@@ -871,6 +871,8 @@ genesis、authorization chain、RealmCommit 或目标的 Realm/Contact 清单。
 
 **载体**：`producer_device_evidence` 位于 `peer_submit_request_body` 的 `authority_forward` 分支，与 `event_submission`、`mls_submission` 或 §9.3 的补偿 `atomic_submission` 并列，类型为 [`forward_account_device_signer_evidence`](../../artifacts/schemas/account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence)，与 §8.2 一般目录的根定义严格分开；其它两个分支 MUST NOT 携带它。它的有无完全由 Event 决定，不是可选字段：实际签名方是 Account 且 `proof.verification_method` 的 fragment 是 `ak:device:` 形态时 MUST 携带，其它情况（例如 Agent、Service 或 principal controller method 签名的 Event）MUST NOT 携带；MLS submission 以其 Commit Event 的实际签名方为准。schema 只能表达分支归属，“由 Event 决定必带或禁带”由治理 Station 在解析 producer 后检查，缺失、多余或形状错误均以 `schema_violation` 零写入拒绝。
 
+**MIMI 请求预像（normative）**：`ak.open.mimi.command.submit_message.v1` 的跨站 Account Device 分支复用该证据类型。原站和治理站 MUST 对完整 MIMI 请求仅删除顶层 `producer_device_evidence` 后取 RFC 8785 JCS 的 SHA-256，始终纳入其它字段与原签 Event，包括存在时的 `content_backup_source`。加密槽有无均按这一个预像，目标绑定到已认证的 Destination-Service-ID。详见 [`mimi-interop.md` §7](../extensions/mimi-interop.md)。
+
 **原生来源与职责（normative）**：角色 MUST 从 accepted PCR purpose 与真实原授权来源判定，不得按 DID、proof fragment、Applet 标签或裸历史 fact 猜测。Human 沿原 regular／accepted_device 授权。缺失、冲突或未知来源 MUST 零写拒绝，不得借 Human Account 行、缓存 current key、Service transport 或 controller／Agent method 补位。
 
 origin MUST 在同一锁定 PCR cut 验完整 producer Event／本人 Device 签名及自己负责的 current Device 门。多资源与 MLS 逐真实资源验证，不跨 pair 拼接，不把 metadata 当资源归属。governor MUST 独立验证 current membership、真实 Service lineage／terminal child、Applet／安装、Policy／管理与动作审批、quota 及领域 revision；Realm actor 不进入本 Account forward 分支，按 §8.2.2.1 验证。origin 的设备 cut 不代表远端业务 current cut。两站的职责 MUST 求 AND。

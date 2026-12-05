@@ -13,13 +13,13 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10852,
+    "total_properties": 10856,
     "total_schema_documents": 171,
     "by_presence_class": {
-      "optional": 2452,
+      "optional": 2454,
       "optional_defaulted": 43,
-      "required": 7689,
-      "required_nullable": 382,
+      "required": 7690,
+      "required_nullable": 383,
       "tristate": 286
     },
     "tristate_occurrences": 286,
@@ -11631,6 +11631,7 @@
         "/$defs/content_mapping_receipt/properties/mimi_room_uri": "required",
         "/$defs/content_mapping_receipt/properties/original_envelope_digest": "required",
         "/$defs/content_mapping_receipt/properties/profile": "required",
+        "/$defs/content_mapping_receipt/properties/proof": "optional",
         "/$defs/content_mapping_receipt/properties/receipt_kind": "required",
         "/$defs/content_mapping_receipt/properties/schema": "optional",
         "/$defs/content_mapping_receipt/properties/source_format": "required",
@@ -11759,6 +11760,9 @@
         "/$defs/mimi_submit_message_request_body/properties/producer_device_evidence": "optional",
         "/$defs/mimi_submit_message_request_body/properties/sender_actor_id": "required",
         "/$defs/mimi_submit_message_request_body/properties/sender_endpoint": "required",
+        "/$defs/mimi_submit_message_response_body/allOf/0/if/properties/delivery": "required_nullable",
+        "/$defs/mimi_submit_message_response_body/allOf/0/if/properties/delivery/properties/status": "required",
+        "/$defs/mimi_submit_message_response_body/properties/content_mapping_receipt": "optional",
         "/$defs/mimi_submit_message_response_body/properties/delivery": "required",
         "/$defs/mimi_submit_message_response_body/properties/delivery/properties/delivered_to_ids": "optional",
         "/$defs/mimi_submit_message_response_body/properties/delivery/properties/status": "required",
@@ -11792,7 +11796,8 @@
       "conditionally_required": [
         "/$defs/mimi_submit_message_request_body/properties/ciphertext",
         "/$defs/mimi_submit_message_request_body/properties/epoch",
-        "/$defs/mimi_submit_message_request_body/properties/mls_group_id"
+        "/$defs/mimi_submit_message_request_body/properties/mls_group_id",
+        "/$defs/mimi_submit_message_response_body/properties/content_mapping_receipt"
       ]
     },
     "mls-commit-submission.schema.json": {

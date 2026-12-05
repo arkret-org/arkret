@@ -31,6 +31,7 @@
       "contact_round_kat",
       "contact_current_contract",
       "mimi_key_material_claim_contract",
+      "mimi_submit_contract",
       "mls_join_finality_contract",
       "published_did_registration_contract",
       "handle_claim_kat",
@@ -182,6 +183,11 @@
       "check_id": "mimi_key_material_claim_contract",
       "label": "MIMI native claim carrier, signatures and adapter boundary",
       "owner_script": "tools/test_mimi_key_material_claim_contract.py"
+    },
+    {
+      "check_id": "mimi_submit_contract",
+      "label": "MIMI signed source projection and receipt response",
+      "owner_script": "tools/test_mimi_submit_contract.py"
     },
     {
       "check_id": "mls_join_finality_contract",

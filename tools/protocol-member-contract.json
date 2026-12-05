@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:5bd20bfd53fe6f8f0998879bc44ab1fc00386cf93825928d8b0670d44f837d4d",
+  "contract_digest": "sha256:3eac49230f4f25c60ba8d3dde3220c5406fd69625831ed864399abb7a1f9f64b",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -87098,6 +87098,7 @@
           },
           "content_mapping_receipt": {
             "type": "object",
+            "x-arkret-proof-context": "ak.mimi_content_mapping_receipt_proof.v1",
             "required": [
               "receipt_kind",
               "profile",
@@ -87210,6 +87211,10 @@
               },
               "accepted_at": {
                 "$ref": "#/$defs/timestamp"
+              },
+              "proof": {
+                "$ref": "./event-envelope.schema.json#/$defs/proof",
+                "description": "Facade assertion method detached JWS over the RFC 8785 JCS of {context: ak.mimi_content_mapping_receipt_proof.v1, receipt: complete receipt with only proof omitted}."
               }
             },
             "additionalProperties": true
@@ -87636,7 +87641,7 @@
               },
               "producer_device_evidence": {
                 "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence",
-                "description": "Cross-Station (Provider-ID != G) fresh Account Device signer evidence for sender_endpoint.kind == 'device' under an Account ActorId. Its event_authorization.forward_body_digest covers sha256(JCS(request without producer_device_evidence)), including content_backup_source when present. Forbidden for same-Station submissions, Agent runtimes, and Realm Actors."
+                "description": "Required for a cross-Station Account Device. The event_authorization.forward_body_digest is SHA-256 of RFC 8785 JCS of the complete MIMI request with only the top-level producer_device_evidence omitted, independent of whether the original Event has encrypted slots."
               },
               "producer_agent_evidence": {
                 "$ref": "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence",
@@ -87865,9 +87870,58 @@
                 "items": {
                   "$ref": "#/$defs/failure"
                 }
+              },
+              "content_mapping_receipt": {
+                "$ref": "./mimi-interop.schema.json#/$defs/content_mapping_receipt",
+                "required": [
+                  "arkret_event_id",
+                  "proof"
+                ],
+                "description": "The original facade-signed receipt persisted atomically with the accepted Event. An exact replay returns the same signed receipt."
               }
             },
             "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "delivery": {
+                      "properties": {
+                        "status": {
+                          "const": "rejected",
+                          "x-arkret-value-ownership": {
+                            "class": "owned_symbol",
+                            "authority": "mimi-operations.schema.json#/$defs/mimi_submit_message_response_body/allOf/0/if/properties/delivery/properties/status",
+                            "owner": "mimi-operations.schema.json#/$defs/mimi_submit_message_response_body/allOf/0/if/properties/delivery/properties/status",
+                            "values": [
+                              "rejected"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "delivery"
+                  ]
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "content_mapping_receipt"
+                    ]
+                  }
+                },
+                "else": {
+                  "required": [
+                    "content_mapping_receipt"
+                  ]
+                }
+              }
+            ],
             "x-arkret-name-role": "response_body"
           },
           "mimi_request_consent_request_body": {
@@ -116834,7 +116888,7 @@
     },
     {
       "file": "proof-context-registry.json",
-      "digest": "sha256:5ff90d4b34cdd23d16bd25b7f04019ed0eaed75772c0de022a02936917b13406"
+      "digest": "sha256:10d44399119a02f5a9c879e1386b2fe6729d706ba9a167825a4d4962d32b3fed"
     },
     {
       "file": "protocol-layer-registry.json",

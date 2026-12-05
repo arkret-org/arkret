@@ -417,7 +417,7 @@
         },
         "producer_device_evidence": {
           "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence",
-          "description": "Cross-Station (Provider-ID != G) fresh Account Device signer evidence for sender_endpoint.kind == 'device' under an Account ActorId. Its event_authorization.forward_body_digest covers sha256(JCS(request without producer_device_evidence)), including content_backup_source when present. Forbidden for same-Station submissions, Agent runtimes, and Realm Actors."
+          "description": "Required for a cross-Station Account Device. The event_authorization.forward_body_digest is SHA-256 of RFC 8785 JCS of the complete MIMI request with only the top-level producer_device_evidence omitted, independent of whether the original Event has encrypted slots."
         },
         "producer_agent_evidence": {
           "$ref": "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence",
@@ -646,9 +646,58 @@
           "items": {
             "$ref": "#/$defs/failure"
           }
+        },
+        "content_mapping_receipt": {
+          "$ref": "./mimi-interop.schema.json#/$defs/content_mapping_receipt",
+          "required": [
+            "arkret_event_id",
+            "proof"
+          ],
+          "description": "The original facade-signed receipt persisted atomically with the accepted Event. An exact replay returns the same signed receipt."
         }
       },
       "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "delivery": {
+                "properties": {
+                  "status": {
+                    "const": "rejected",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "mimi-operations.schema.json#/$defs/mimi_submit_message_response_body/allOf/0/if/properties/delivery/properties/status",
+                      "owner": "mimi-operations.schema.json#/$defs/mimi_submit_message_response_body/allOf/0/if/properties/delivery/properties/status",
+                      "values": [
+                        "rejected"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              }
+            },
+            "required": [
+              "delivery"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "content_mapping_receipt"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "content_mapping_receipt"
+            ]
+          }
+        }
+      ],
       "x-arkret-name-role": "response_body"
     },
     "mimi_request_consent_request_body": {

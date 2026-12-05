@@ -493,6 +493,7 @@
     },
     "content_mapping_receipt": {
       "type": "object",
+      "x-arkret-proof-context": "ak.mimi_content_mapping_receipt_proof.v1",
       "required": [
         "receipt_kind",
         "profile",
@@ -605,6 +606,10 @@
         },
         "accepted_at": {
           "$ref": "#/$defs/timestamp"
+        },
+        "proof": {
+          "$ref": "./event-envelope.schema.json#/$defs/proof",
+          "description": "Facade assertion method detached JWS over the RFC 8785 JCS of {context: ak.mimi_content_mapping_receipt_proof.v1, receipt: complete receipt with only proof omitted}."
         }
       },
       "additionalProperties": true

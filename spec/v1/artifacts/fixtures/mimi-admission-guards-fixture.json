@@ -57,5 +57,29 @@
       "expected_reason_code": "mimi_governance_binding_mismatch",
       "expected_projection_writes": 0
     }
+  ],
+  "account_device_projection_vectors": [
+    {
+      "id": "without_encrypted_slots",
+      "additional_projected_members": {},
+      "forward_body_digest": "sha256:f02de4969643406be4550c766243ebbc2f8e3cc0a3c2c259e32b6cbe68abade3",
+      "origin_jws": "eyJhbGciOiJFZDI1NTE5In0..TCcWSA2z6sK6Hu7l6amhnyLvfGg9q33WW277hzgkolX-dxgwVCLvOmhiT-dhqEn6kLDutWV9SgRKan_jK8CvBg"
+    },
+    {
+      "id": "with_encrypted_slots",
+      "additional_projected_members": {
+        "mls_group_id": "Y3Jvc3Mtc3RhdGlvbi1taW1p",
+        "epoch": 4,
+        "ciphertext": {
+          "content_type": "application/mimi-content",
+          "payload": "Y2lwaGVydGV4dA"
+        },
+        "content_backup_source": {
+          "protections_digest": "sha256:a0be1ac6e82a61ce6f7d582881955461e55affe2d12b775f2c90e715c2d7e281"
+        }
+      },
+      "forward_body_digest": "sha256:4447bae1a0b2d23e9c2c2e34616b5dcffbf569462c7235c73ec5c9adc0b67f94",
+      "origin_jws": "eyJhbGciOiJFZDI1NTE5In0..9LoedfXi-vPZOu7Oh4jyw5K8jbgave6shcDaINmbiQUd-qLmKygoN7TCsUBF_HdiAMn7IEprdYQHVMpIKYA6AQ"
+    }
   ]
 }

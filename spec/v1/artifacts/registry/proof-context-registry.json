@@ -345,6 +345,22 @@
       ]
     },
     {
+      "context": "ak.mimi_content_mapping_receipt_proof.v1",
+      "object_family": "mimi_content_mapping_receipt",
+      "binding_fields": [
+        "receipt_kind",
+        "profile",
+        "mimi_room_uri",
+        "source_format",
+        "target_format",
+        "original_envelope_digest",
+        "mapped_operation_id",
+        "arkret_event_id"
+      ],
+      "defined_in": "zh/extensions/mimi-interop.md#81-content-mapping-receipt",
+      "schema_ref": "schemas/mimi-interop.schema.json#/$defs/content_mapping_receipt"
+    },
+    {
       "context": "ak.mimi_identifier_query_outcome_proof.v1",
       "object_family": "mimi_identifier_query_response_body",
       "binding_fields": [
