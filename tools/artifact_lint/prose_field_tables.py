@@ -28,7 +28,7 @@ from .core import ARTIFACTS, Any, Lint, Path, SPEC_ROOT, TOOLS_ROOT, load_json, 
 from .schema_members import explicit_properties, locate
 
 REGISTRY_PATH = TOOLS_ROOT / "prose-field-table-registry.json"
-OPERATION_NOTE_EXEMPTIONS_PATH = TOOLS_ROOT / "operation-note-field-exemptions.json"
+OPERATION_NOTE_EXEMPTIONS_PATH = TOOLS_ROOT / "config" / "operation-note-field-exemptions.json"
 OPERATION_REGISTRY_PATH = ARTIFACTS / "registry" / "operation-registry.json"
 
 SCHEMAS = ARTIFACTS / "schemas"

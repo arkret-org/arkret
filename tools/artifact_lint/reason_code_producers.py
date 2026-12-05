@@ -33,9 +33,10 @@ from typing import Any
 
 from .core import ARTIFACTS, SPEC_ROOT, TOOLS_ROOT, Lint, load_json
 
-REASON_CODE_PRODUCER_BASELINE_PATH = TOOLS_ROOT / "reason-code-producer-baseline.json"
+REASON_CODE_PRODUCER_BASELINE_PATH = TOOLS_ROOT / "config" / "reason-code-producer-baseline.json"
 ERROR_CODE_REGISTRY_RELATIVE = Path("registry") / "error-code-registry.json"
 _ARTIFACT_SUFFIXES = {".json", ".yaml", ".yml"}
+_TOKEN_RE = re.compile(r"[A-Za-z0-9_]+")
 _CODE_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 _BASELINE_KEYS = {
 
@@ -127,15 +128,13 @@ def producer_artifact_files(artifacts_root: Path) -> list[Path]:
 
 def referenced_reason_codes(codes: list[str], files: list[Path]) -> set[str]:
     """Codes that appear as a bare token in at least one of ``files``."""
-    pattern = _bare_token_pattern(codes)
-    if pattern is None:
-        return set()
+    targets = set(codes)
     seen: set[str] = set()
-    for path in files:
-        for match in pattern.finditer(_read_text(path)):
-            seen.add(match.group(0))
-            if len(seen) == len(codes):
-                return seen
+    if targets:
+        for path in files:
+            seen.update(targets.intersection(_TOKEN_RE.findall(_read_text(path))))
+            if seen == targets:
+                break
     return seen
 
 
@@ -358,7 +357,7 @@ def check_reason_code_producer_paths(
 
 
 def baseline_document(codes: list[str], removed_rows: list[dict[str, str]]) -> dict[str, Any]:
-    """Shape of ``tools/reason-code-producer-baseline.json`` (used to (re)generate it)."""
+    """Shape of ``tools/config/reason-code-producer-baseline.json`` (used to (re)generate it)."""
     return {
 
         "description": (

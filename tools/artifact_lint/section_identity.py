@@ -251,11 +251,6 @@ def check_linked_page_section_refs(lint: Lint) -> None:
 ARTIFACT_ANCHOR_RE = re.compile(r"zh/[^\s\"'`),]*?\.md#[^\s\"'`),]+")
 BARE_NUMBER_RE = re.compile(r"^\d+(?:\.\d+)*\.?$")
 
-ARTIFACT_ANCHOR_RATCHET_PATH = (
-    ROOT / "tools" / "artifact-anchor-fragment-exemptions.json"
-)
-
-
 def _numbers(text: str) -> set[str]:
     out: set[str] = set()
     for _, heading in _headings(text):
@@ -263,40 +258,6 @@ def _numbers(text: str) -> set[str]:
         if match:
             out.add(match.group(1))
     return out
-
-
-def _load_artifact_anchor_ratchet(lint: Lint) -> dict[tuple[str, str], dict]:
-    """Rows this gate is allowed to skip, each owned by an open spec report."""
-    if not ARTIFACT_ANCHOR_RATCHET_PATH.is_file():
-        lint.fail(ARTIFACT_ANCHOR_RATCHET_PATH, "artifact anchor ratchet is missing")
-        return {}
-    try:
-        document = json.loads(
-            ARTIFACT_ANCHOR_RATCHET_PATH.read_text(encoding="utf-8")
-        )
-    except Exception as exc:
-        lint.fail(ARTIFACT_ANCHOR_RATCHET_PATH, f"unable to parse ratchet: {exc}")
-        return {}
-    rows: dict[tuple[str, str], dict] = {}
-    for row in document.get("anchors", []):
-        if not isinstance(row, dict):
-            lint.fail(ARTIFACT_ANCHOR_RATCHET_PATH, f"row is not an object: {row!r}")
-            continue
-        artifact = row.get("artifact")
-        anchor = row.get("anchor")
-        owner = row.get("owner_report")
-        if not isinstance(artifact, str) or not isinstance(anchor, str):
-            lint.fail(ARTIFACT_ANCHOR_RATCHET_PATH, f"row lacks artifact/anchor: {row!r}")
-            continue
-        if not isinstance(owner, str) or not owner.strip():
-            lint.fail(
-                ARTIFACT_ANCHOR_RATCHET_PATH,
-                f"{artifact} {anchor}: no owner_report; an unowned exemption is a "
-                "permanent hole, not a tracked gap",
-            )
-            continue
-        rows[(artifact, anchor)] = row
-    return rows
 
 
 def check_artifact_fragment_targets(lint: Lint) -> None:
@@ -314,40 +275,26 @@ def check_artifact_fragment_targets(lint: Lint) -> None:
     could not be clicked through to the obligation it claimed to cite. Anchors
     written that way are reported here rather than silently resolved against the
     numbering table.
-
-    Rows already broken when this gate landed are listed in a shrink-only
-    ratchet, each owned by the spec report that must close it. A ratchet row
-    that now resolves is an error too: a repaired anchor MUST leave the list
-    rather than sit there licensing the next break.
     """
-    ratchet = _load_artifact_anchor_ratchet(lint)
     slug_cache: dict[Path, set[str]] = {}
     probe = SPEC_ROOT / "artifacts" / "_probe_"
-    resolved_rows: set[tuple[str, str]] = set()
-    seen_rows: set[tuple[str, str]] = set()
     for path in sorted(ARTIFACTS.rglob("*.json")):
         try:
             text = path.read_text(encoding="utf-8")
         except Exception as exc:  # pragma: no cover - unreadable artifact
             lint.fail(path, f"unable to read artifact: {exc}")
             continue
-        rel = lint.rel(path)
         for raw in sorted(set(ARTIFACT_ANCHOR_RE.findall(text))):
             anchor = raw.split("zh/", 1)[1]
-            page, fragment = anchor.split("#", 1)
-            target_path = (SPEC_ROOT / "zh" / page).resolve()
-            exempt = (rel, raw) in ratchet
-            seen_rows.add((rel, raw))
+            fragment = anchor.split("#", 1)[1]
             if BARE_NUMBER_RE.match(fragment):
-                if not exempt:
-                    lint.fail(
-                        path,
-                        f"artifact anchor {raw!r} uses the retired section-number "
-                        "form; write the heading fragment the page really offers "
-                        "so the citation resolves in a renderer",
-                    )
+                lint.fail(
+                    path,
+                    f"artifact anchor {raw!r} uses the retired section-number "
+                    "form; write the heading fragment the page really offers "
+                    "so the citation resolves in a renderer",
+                )
                 continue
-            errors_before = len(lint.errors)
             _resolve_fragment(
                 lint,
                 probe,
@@ -355,25 +302,6 @@ def check_artifact_fragment_targets(lint: Lint) -> None:
                 f"artifact anchor {raw!r}",
                 slug_cache,
                 report_path=path,
-            )
-            broke = len(lint.errors) > errors_before
-            if exempt:
-                if broke:
-                    del lint.errors[errors_before:]
-                else:
-                    resolved_rows.add((rel, raw))
-    for key in sorted(ratchet):
-        if key in resolved_rows:
-            lint.fail(
-                ARTIFACT_ANCHOR_RATCHET_PATH,
-                f"{key[0]} {key[1]}: the anchor resolves now, so its ratchet row "
-                "MUST be removed",
-            )
-        elif key not in seen_rows:
-            lint.fail(
-                ARTIFACT_ANCHOR_RATCHET_PATH,
-                f"{key[0]} {key[1]}: no artifact carries this anchor any more, so "
-                "its ratchet row MUST be removed",
             )
 
 

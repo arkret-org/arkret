@@ -9,7 +9,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from .artifact_lint.semantic_naming import openapi_component_alias_errors,canonical_body_alias_errors,capture_member_reference_errors,enum_errors,member_role_errors,type_role_errors
-from .protocol_member_contract import REFERENCE, check, compare, contract_shape, derive, registry_contract_shape
+from .protocol_member_contract import REFERENCE, check, compact, compare, contract_shape, derive, registry_contract_shape
 
 
 class SemanticNamingTests(unittest.TestCase):
@@ -407,6 +407,8 @@ class SemanticNamingTests(unittest.TestCase):
 
     def test_every_public_contract_axis_is_frozen(self):
         base={'schemas':[{'file':'one.schema.json','contract':{'type':'object','required':['value'],'properties':{'value':{'type':'string','enum':['a'],'x-arkret-member-role':'domain_value'}},'additionalProperties':False}}],'canonical_registries':[],'openapi':{}}
+        frozen = compact(base)
+        self.assertEqual(compare(base, frozen), [])
         for change in ('name','type','required','nullable','enum','encoding','unit','signature','open_slot'):
             with self.subTest(change=change):
                 actual=copy.deepcopy(base);shape=actual['schemas'][0]['contract'];member=shape['properties']['value']
@@ -417,7 +419,7 @@ class SemanticNamingTests(unittest.TestCase):
                 elif change=='enum':member['enum'].append('b')
                 elif change=='open_slot':shape['additionalProperties']=True
                 else:member['x-arkret-'+change]='changed'
-                self.assertTrue(compare(base,actual))
+                self.assertTrue(compare(frozen, actual))
 
 
 if __name__=='__main__':unittest.main()

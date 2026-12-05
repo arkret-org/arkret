@@ -355,6 +355,15 @@ def check_semantic_naming(lint: Lint) -> None:
             lint.fail(path, error)
     paths = sorted((ARTIFACTS / "schemas").glob("*.json"))
     paths += sorted((ARTIFACTS / "openapi").glob("*.yaml"))
+    context_cache = {}
+    def role_context(context_document):
+        key = id(context_document)
+        if key not in context_cache:
+            roots = list(openapi_schema_positions(context_document, follow_references=False)) if "openapi" in context_document else None
+            resolver = SchemaReferenceContext(context_document, roots)
+            context_cache[key] = (resolver, {id(value): pointer for pointer, value in resolver.nodes.items()})
+        return context_cache[key]
+
     for path in paths:
         document = load_yaml(lint,path) if path.suffix == ".yaml" else load_json(lint,path)
         if not isinstance(document,dict):
@@ -372,14 +381,6 @@ def check_semantic_naming(lint: Lint) -> None:
         except ValueError as error:
             lint.fail(path, f"semantic schema positions cannot be enumerated: {error}")
             continue
-        context_cache = {}
-        def role_context(context_document):
-            key = id(context_document)
-            if key not in context_cache:
-                roots = list(openapi_schema_positions(context_document, follow_references=False)) if "openapi" in context_document else None
-                resolver = SchemaReferenceContext(context_document, roots)
-                context_cache[key] = (resolver, {id(value): pointer for pointer, value in resolver.nodes.items()})
-            return context_cache[key]
         def role_shape(node, seen=None, context_path=path, context_document=document, source_pointer=None):
             if not isinstance(node, dict):
                 return {}

@@ -37,7 +37,6 @@ sys.path.insert(0, str(ROOT))
 from tools.artifact_lint import proof_context_schemas as gate
 
 EVENT_KIND_REGISTRY = gate.EVENT_KIND_REGISTRY
-BASELINE = gate.PATCH_BASE_PRODUCER_BASELINE
 
 
 def row_of(registry: dict, kind: str) -> dict:
@@ -57,7 +56,7 @@ def write_of(registry: dict, kind: str, family: str) -> dict:
 class _GateHarness(unittest.TestCase):
     check = None
 
-    def _run(self, mutate=None, mutate_baseline=None) -> list[str]:
+    def _run(self, mutate=None) -> list[str]:
         original_load_json = gate.load_json
         documents = {}
         if mutate is not None:
@@ -66,11 +65,6 @@ class _GateHarness(unittest.TestCase):
             )
             mutate(document)
             documents[EVENT_KIND_REGISTRY.resolve()] = document
-        if mutate_baseline is not None:
-            baseline = copy.deepcopy(original_load_json(gate.Lint(), BASELINE))
-            mutate_baseline(baseline)
-            documents[BASELINE.resolve()] = baseline
-
         def load_json_with_mutation(lint, path):
             return documents.get(path.resolve(), original_load_json(lint, path))
 
@@ -82,9 +76,9 @@ class _GateHarness(unittest.TestCase):
         finally:
             gate.load_json = original_load_json
 
-    def _newly_reported(self, mutate=None, mutate_baseline=None) -> list[str]:
+    def _newly_reported(self, mutate=None) -> list[str]:
         baseline = set(self._run())
-        return sorted(set(self._run(mutate, mutate_baseline)) - baseline)
+        return sorted(set(self._run(mutate)) - baseline)
 
 
 class PartialUpdateBaseProducerTest(_GateHarness):
@@ -94,13 +88,6 @@ class PartialUpdateBaseProducerTest(_GateHarness):
 
     def test_the_live_registry_is_clean(self) -> None:
         self.assertEqual(self._run(), [])
-
-    def test_the_baseline_ledger_is_empty(self) -> None:
-        """`decisions/0029` emptied it on the day it was opened, and the file
-        says it only shrinks. A non-empty ledger here is a live defect that
-        someone chose to record rather than fix."""
-        baseline = gate.load_json(gate.Lint(), BASELINE)
-        self.assertEqual(baseline["families_without_base_producer"], [])
 
     def test_every_partial_update_family_has_a_whole_value_producer(self) -> None:
         registry = gate.load_json(gate.Lint(), EVENT_KIND_REGISTRY)
@@ -231,47 +218,6 @@ class PartialUpdateBaseProducerTest(_GateHarness):
             "a base value has to be written to the same object the update addresses",
             reported[0],
         )
-
-    # ---- the ledger only shrinks ----------------------------------------
-
-    def test_a_recorded_gap_is_not_reported_twice(self) -> None:
-        def mutate(registry: dict) -> None:
-            row = row_of(registry, "ak.mls.genesis")
-            row["state_writes"] = [
-                write
-                for write in row["state_writes"]
-                if write["state_family"] != "mls_group"
-            ]
-
-        def mutate_baseline(baseline: dict) -> None:
-            baseline["families_without_base_producer"] = [
-                {"state_family": "mls_group", "note": "test fixture"}
-            ]
-
-        self.assertEqual(self._newly_reported(mutate, mutate_baseline), [])
-
-    def test_a_ledger_entry_that_no_longer_applies_is_reported(self) -> None:
-        """The ledger is a record of live defects, not a list of names nobody
-        prunes; an entry that has been fixed has to leave."""
-
-        def mutate_baseline(baseline: dict) -> None:
-            baseline["families_without_base_producer"] = [
-                {"state_family": "mls_group", "note": "test fixture"}
-            ]
-
-        reported = self._newly_reported(None, mutate_baseline)
-        self.assertEqual(len(reported), 1, reported)
-        self.assertIn("now has a registered base-value producer", reported[0])
-
-    def test_a_ledger_entry_for_a_family_nobody_updates_is_reported(self) -> None:
-        def mutate_baseline(baseline: dict) -> None:
-            baseline["families_without_base_producer"] = [
-                {"state_family": "call_roster", "note": "test fixture"}
-            ]
-
-        reported = self._newly_reported(None, mutate_baseline)
-        self.assertEqual(len(reported), 1, reported)
-        self.assertIn("is no longer the target of any partial update write", reported[0])
 
 
 class StateFamilyWriteAgreementTest(_GateHarness):

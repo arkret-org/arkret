@@ -7,7 +7,7 @@
 // single source of truth. Run automatically via the `prebuild` / `predev`
 // package.json hooks.
 
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { catalogRedirects } from "./catalog-routes.mjs";
@@ -31,6 +31,14 @@ const outDir = resolve(siteRoot, "public/v1");
 const outFile = resolve(outDir, `contract-registry-${version}.json`);
 
 mkdirSync(outDir, { recursive: true });
+for (const entry of readdirSync(outDir, { withFileTypes: true })) {
+  const name = entry.name;
+  if (entry.isFile() && name !== `contract-registry-${version}.json` &&
+      name.startsWith("contract-registry-") && name.endsWith(".json") &&
+      releaseTagPattern.test(`v${name.slice("contract-registry-".length, -".json".length)}`)) {
+    unlinkSync(resolve(outDir, name));
+  }
+}
 writeFileSync(outFile, readFileSync(source));
 console.log(`gen-public-catalog: wrote ${outFile} (byte-copy of ${source})`);
 

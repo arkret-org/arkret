@@ -60,18 +60,34 @@ def derive(root: Path = ROOT) -> dict:
             "contract_digest":digest(payload),**payload}
 
 
+def compact(document: dict) -> dict:
+    """Hash the full assertion trees and retain the original aggregate digest."""
+    result = document.copy()
+    schemas = []
+    for row in result.get("schemas", []):
+        schema = row.copy()
+        if "contract" in schema:
+            schema["digest"] = digest(schema.pop("contract"))
+        schemas.append(schema)
+    result["schemas"] = schemas
+    if "openapi" in result:
+        result["openapi_digest"] = digest(result.pop("openapi"))
+    return result
+
+
 def compare(expected: dict, actual: dict) -> list[str]:
+    expected, actual = compact(expected), compact(actual)
     if expected == actual:
         return []
     errors = []
-    before={row['file']:row['contract'] for row in expected.get('schemas',[])}
-    after={row['file']:row['contract'] for row in actual.get('schemas',[])}
+    before={row['file']:row for row in expected.get('schemas',[])}
+    after={row['file']:row for row in actual.get('schemas',[])}
     for name in sorted(before.keys() | after.keys()):
         if before.get(name) != after.get(name):
             errors.append(f"schema/member contract changed: {name}")
     if expected.get('canonical_registries') != actual.get('canonical_registries'):
         errors.append('canonical registry contract changed')
-    if expected.get('openapi') != actual.get('openapi'):
+    if expected.get('openapi_digest') != actual.get('openapi_digest'):
         errors.append('HTTP path/query/header/status/body contract changed')
     return errors or ['member-contract provenance or aggregate digest changed']
 
@@ -116,7 +132,7 @@ def main() -> int:
         from release_metadata import current_release_tag
         if '-candidate' not in current_release_tag() or published_v1_tags(ROOT):
             parser.error('a published v1 member contract cannot be refreshed in place')
-        (ROOT/REFERENCE).write_text(json.dumps(derive(),ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
+        (ROOT/REFERENCE).write_text(json.dumps(compact(derive()),ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
     errors=check()
     for error in errors:print(error)
     if not errors:print('Public member contract: exact; published v1 identities remain immutable')

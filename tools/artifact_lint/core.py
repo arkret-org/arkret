@@ -194,8 +194,9 @@ FULL_MARKDOWN_EXAMPLE_SCHEMAS = {
 
 
 class Lint:
-    def __init__(self) -> None:
+    def __init__(self, *, schema_registry: Registry | None = None) -> None:
         self.errors: list[str] = []
+        self.schema_registry = schema_registry
 
     def rel(self, path: Path) -> str:
         try:
@@ -1609,13 +1610,40 @@ def schema_format_checker() -> Any:
 
 
 
-def schema_validator(schema_path: Path, fragment: str) -> Any:
-    schema_document = (
-        parse_yaml_file(schema_path)
-        if schema_path.suffix.lower() in {".yaml", ".yml"}
-        else parse_json_file(schema_path)
+def retrieve_schema(uri: str) -> Any:
+    return Resource.from_contents(load_json_schema_for_uri(uri))
+
+
+def build_schema_registry() -> Registry | None:
+    """Mount the on-disk Schema graph once for one lint invocation."""
+    if Registry is None or Resource is None:
+        return None
+    resources = []
+    for path in sorted((ARTIFACTS / "schemas").glob("*.json")):
+        uri = f"https://arkret.org/v1/schemas/{path.name}"
+        schema = load_json_schema_for_uri(uri)
+        if isinstance(schema, dict) and schema.get("$id") == uri:
+            resources.append((uri, Resource.from_contents(schema)))
+    return Registry(retrieve=retrieve_schema).with_resources(resources).crawl()
+
+
+def schema_validator(
+    schema_path: Path, fragment: str, *, shared_registry: Registry | None = None,
+) -> Any:
+    uri = f"https://arkret.org/v1/schemas/{schema_path.name}"
+    shared_resource = (
+        shared_registry.get(uri)
+        if shared_registry is not None and schema_path.parent == (ARTIFACTS / "schemas").resolve()
+        else None
     )
-    schema_document = schema_assertions(schema_document)
+    if shared_resource is not None:
+        schema_document = shared_resource.contents
+    else:
+        schema_document = schema_assertions(
+            parse_yaml_file(schema_path)
+            if schema_path.suffix.lower() in {".yaml", ".yml"}
+            else parse_json_file(schema_path)
+        )
     schema = resolve_json_pointer(schema_document, fragment)
     if not isinstance(schema, dict):
         raise TypeError("schema_ref fragment is not an object schema")
@@ -1626,17 +1654,14 @@ def schema_validator(schema_path: Path, fragment: str) -> Any:
         and Registry is not None
         and Resource is not None
     ):
-        def retrieve_schema(uri: str) -> Any:
-            return Resource.from_contents(load_json_schema_for_uri(uri))
-
-        registry = Registry(retrieve=retrieve_schema).with_resource(
-            root_id,
-            Resource.from_contents(schema_document),
+        registry = shared_registry if shared_resource is not None else (
+            Registry(retrieve=retrieve_schema).with_resource(
+                root_id, Resource.from_contents(schema_document),
+            )
         )
-        target = root_id + (fragment if fragment.startswith("#") else fragment)
         wrapper = {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "$ref": target,
+            "$ref": root_id + fragment,
         }
         return Draft202012Validator(
             wrapper,
@@ -1674,7 +1699,9 @@ def jsonschema_errors(
         return []
     fragment = "#" + schema_ref.split("#", 1)[1] if "#" in schema_ref else "#"
     try:
-        validator = schema_validator(schema_path.resolve(), fragment)
+        validator = schema_validator(
+            schema_path.resolve(), fragment, shared_registry=lint.schema_registry,
+        )
     except Exception as exc:
         lint.fail(owner, f"schema_ref fragment cannot be resolved: {schema_ref}: {exc}")
         return []

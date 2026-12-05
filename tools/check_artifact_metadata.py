@@ -43,21 +43,22 @@ def check(root: Path = ROOT) -> list[str]:
             errors.append(f"{manifest_path}: duplicate source_of_truth for {row.get('file')}")
         if row.get("source_role") == "generated":
             generated.add(row["file"])
-    paths = sorted(artifacts.rglob("*.json")) + sorted((root / "tools").glob("*.json"))
-    paths += sorted((root / "site/public/v1").glob("contract-registry-*.json"))
+    tools = root / "tools"
+    paths = sorted(artifacts.rglob("*.json"))
+    paths += sorted(tools.glob("*.json")) + sorted((tools / "config").glob("*.json"))
     for path in paths:
         value = json.loads(path.read_text(encoding="utf-8"))
         relative = path.relative_to(root).as_posix()
         messages = metadata_errors(value, fixture=path.parent == artifacts / "fixtures",
                                    catalog=path.parent == artifacts / "registry" or path.name.startswith("contract-registry"))
-        if (isinstance(value, dict) and path.parent == root / "tools"
+        if (isinstance(value, dict) and path.is_relative_to(tools)
                 and value.get("$schema") == "https://json-schema.org/draft/2020-12/schema"
                 and not path.name.endswith(".schema.json")
                 and not set(value) & {"$defs", "$ref", "properties", "type", "oneOf", "allOf", "anyOf", "const", "enum", "if", "not", "additionalProperties"}):
             messages.append("a data ledger cannot declare itself to be a JSON Schema")
         if path.parent == artifacts / "registry":
             messages += [f"duplicate registry metadata: {key}" for key in ("$schema", "kind", "source_role") if key in value]
-        if path.parent == root / "tools" and isinstance(value, dict) and "kind" in value:
+        if path.is_relative_to(tools) and isinstance(value, dict) and "kind" in value:
             messages.append("a fixed-path ledger does not need a duplicate root kind label")
         if path.is_relative_to(artifacts) and path.relative_to(artifacts).as_posix() in generated:
             messages += [f"duplicate generated lineage: {key}" for key in ("generated_from", "generated_by") if key in value]

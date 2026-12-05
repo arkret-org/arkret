@@ -2208,10 +2208,6 @@ def check_account_notification_prose_schema_alignment(lint: Lint) -> None:
         )
 
 
-ARTIFACT_PROSE_SECTION_REF_EXEMPTIONS_PATH = (
-    ROOT / "tools" / "artifact-prose-section-ref-exemptions.json"
-)
-
 _ARTIFACT_PROSE_SECTION_REF_RE = re.compile(
     r"(?P<file>[A-Za-z0-9_./-]+\.mdx?)"
     r"|(?:\u00a7\s*|section\s+)(?P<section>\d+(?:\.\d+)*)"
@@ -2296,18 +2292,6 @@ def _prose_page_index() -> dict[str, list[Path]]:
     return index
 
 
-def _load_prose_section_ref_exemptions() -> set[tuple[str, str, str]]:
-    exemptions: set[tuple[str, str, str]] = set()
-    if not ARTIFACT_PROSE_SECTION_REF_EXEMPTIONS_PATH.is_file():
-        return exemptions
-    ledger = json.loads(
-        ARTIFACT_PROSE_SECTION_REF_EXEMPTIONS_PATH.read_text(encoding="utf-8")
-    )
-    for entry in ledger.get("exemptions", []):
-        exemptions.add((entry["artifact"], entry["target"], str(entry["section"])))
-    return exemptions
-
-
 def check_prose_plain_text_section_refs(lint: Lint) -> None:
     """Every bare ``<page> §N`` in the prose must name a real section.
 
@@ -2318,10 +2302,8 @@ def check_prose_plain_text_section_refs(lint: Lint) -> None:
     so a broken link is one finding from LK001, not two.
     """
     pages = _prose_page_index()
-    exemptions = _load_prose_section_ref_exemptions()
     section_cache: dict[Path, set[str]] = {}
     for path in sorted((SPEC_ROOT / "zh").rglob("*.md")):
-        citing = f"zh/{path.relative_to(SPEC_ROOT / 'zh').as_posix()}"
         stripped = _MARKDOWN_LINK_RE.sub("", path.read_text(encoding="utf-8"))
         seen: set[tuple[str, str]] = set()
         for match in _PLAIN_PROSE_SECTION_REF_RE.finditer(stripped):
@@ -2341,10 +2323,6 @@ def check_prose_plain_text_section_refs(lint: Lint) -> None:
             if section in _prose_numbered_sections(target, section_cache):
                 continue
             target_rel = target.relative_to(SPEC_ROOT).as_posix()
-            if (citing, f"zh/{target_rel}", section) in exemptions:
-                continue
-            if (citing, target_rel, section) in exemptions:
-                continue
             lint.fail(
                 path,
                 f"cites {name} §{section}, "
@@ -2368,10 +2346,8 @@ def check_prose_markdown_link_section_refs(lint: Lint) -> None:
     at, because a text naming another page is how a citation keeps reading true
     after its target moved.
     """
-    exemptions = _load_prose_section_ref_exemptions()
     section_cache: dict[Path, set[str]] = {}
     for path in sorted((SPEC_ROOT / "zh").rglob("*.md")):
-        citing = f"zh/{path.relative_to(SPEC_ROOT / 'zh').as_posix()}"
         seen: set[tuple[str, str]] = set()
         for match in _MARKDOWN_LINK_PARTS_RE.finditer(path.read_text(encoding="utf-8")):
             text, href = match.group("text"), match.group("href").strip()
@@ -2403,10 +2379,6 @@ def check_prose_markdown_link_section_refs(lint: Lint) -> None:
                 if key in seen or section in headings:
                     continue
                 seen.add(key)
-                if (citing, f"zh/{target_rel}", section) in exemptions:
-                    continue
-                if (citing, target_rel, section) in exemptions:
-                    continue
                 lint.fail(
                     path,
                     f"cites {target.stem} \u00a7{section}, "
@@ -2423,7 +2395,6 @@ def check_artifact_prose_section_refs(lint: Lint) -> None:
     artifact-to-prose direction. Generated views are skipped so that one stale
     citation in contract-registry.json is one finding, not four.
     """
-    exemptions = _load_prose_section_ref_exemptions()
 
     section_cache: dict[Path, set[str]] = {}
     for path in raw_artifact_files():
@@ -2435,7 +2406,6 @@ def check_artifact_prose_section_refs(lint: Lint) -> None:
             continue
         if registry_source_role(path) == "generated":
             continue  # generated view; attribute to its source of truth instead
-        artifact_rel = path.relative_to(ARTIFACTS).as_posix()
         for pointer, text in _artifact_json_strings(document):
             for name, section in _artifact_prose_section_citations(text):
                 target = _resolve_prose_citation_target(name)
@@ -2444,10 +2414,6 @@ def check_artifact_prose_section_refs(lint: Lint) -> None:
                 if section in _prose_numbered_sections(target, section_cache):
                     continue
                 target_rel = target.relative_to(SPEC_ROOT).as_posix()
-                if (artifact_rel, f"zh/{target_rel}", section) in exemptions:
-                    continue
-                if (artifact_rel, target_rel, section) in exemptions:
-                    continue
                 lint.fail(
                     path,
                     f"{pointer or '/'}: cites {name} \u00a7{section}, "

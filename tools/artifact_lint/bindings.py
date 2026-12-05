@@ -2340,7 +2340,7 @@ def check_request_material_supply_closure(lint: Lint) -> None:
 
 
 OPERATION_ID_REFERENCE_LEDGER_PATH = (
-    ROOT / "tools" / "artifact-operation-id-reference-exemptions.json"
+    ROOT / "tools" / "config" / "artifact-operation-id-reference-exemptions.json"
 )
 
 
@@ -2482,7 +2482,7 @@ def check_artifact_operation_id_references(lint: Lint) -> None:
                 f"names operation id {token} which operation-registry.json does "
                 "not list; a runner cannot reach it, so either register the "
                 "operation, name the registered one, or record the row in "
-                "tools/artifact-operation-id-reference-exemptions.json",
+                "tools/config/artifact-operation-id-reference-exemptions.json",
             )
     for key in sorted(ledger):
         row = ledger[key]

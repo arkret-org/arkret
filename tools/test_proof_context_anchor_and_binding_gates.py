@@ -7,9 +7,7 @@ lint validates `binding_fields` only as a non-empty string array, so nothing
 noticed that the leaf hashed `producer_revision`, a member of the closed
 forbidden set for `producer_event_envelope_root`.
 
-These tests pin both replacements, plus the ratchet behaviour of the exemption
-ledger and the fact that the runner actually calls them. The last one matters:
-a gate that is imported and never called is indistinguishable from no gate.
+These tests pin carrier anchors, field binding, and runner integration.
 """
 
 from __future__ import annotations
@@ -49,7 +47,6 @@ class AnchorGateTest(unittest.TestCase):
         prose: str | None = None,
         schema: dict | None = None,
         vectors: dict | None = None,
-        exemptions: dict | None = None,
     ) -> list[str]:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -72,15 +69,11 @@ class AnchorGateTest(unittest.TestCase):
             registry_path.write_text(
                 json.dumps({"contexts": [], "domain_separations": rows}), encoding="utf-8"
             )
-            exemption_path = root / "proof-context-anchor-exemptions.json"
-            if exemptions is not None:
-                exemption_path.write_text(json.dumps(exemptions), encoding="utf-8")
             lint = Lint()
             with (
                 mock.patch.object(gate, "SPEC_ROOT", spec_root),
                 mock.patch.object(gate, "ARTIFACTS", artifacts),
                 mock.patch.object(gate, "PROOF_CONTEXT_REGISTRY", registry_path),
-                mock.patch.object(gate, "ANCHOR_EXEMPTIONS", exemption_path),
             ):
                 gate.check_proof_context_carrier_family_anchors(lint)
             return lint.errors
@@ -140,48 +133,7 @@ class AnchorGateTest(unittest.TestCase):
     def test_object_bearing_primitive_is_left_to_the_schema_gate(self) -> None:
         self.assertEqual(self.run_gate([carrier_row(primitive="detached_signature")]), [])
 
-    def test_listed_exemption_suppresses_the_failure(self) -> None:
-        errors = self.run_gate(
-            [carrier_row()],
-            exemptions={
-                "unanchored_families": [
-                    {"object_family": "probe_carrier_digest", "reason": "predates the gate"}
-                ]
-            },
-        )
-        self.assertEqual(errors, [])
-
-    def test_exemption_without_a_reason_fails(self) -> None:
-        errors = self.run_gate(
-            [carrier_row()],
-            exemptions={"unanchored_families": [{"object_family": "probe_carrier_digest"}]},
-        )
-        self.assertTrue(any("must state a reason" in message for message in errors), errors)
-
-    def test_exemption_for_an_anchored_family_fails(self) -> None:
-        """The ledger is a ratchet: cover that is no longer needed must be removed."""
-        errors = self.run_gate(
-            [carrier_row(defined_in="zh/sync/probe.md")],
-            exemptions={
-                "unanchored_families": [
-                    {"object_family": "probe_carrier_digest", "reason": "predates the gate"}
-                ]
-            },
-        )
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("now has an anchor", errors[0])
-
-    def test_exemption_for_a_withdrawn_family_fails(self) -> None:
-        errors = self.run_gate(
-            [],
-            exemptions={
-                "unanchored_families": [{"object_family": "gone_family", "reason": "stale"}]
-            },
-        )
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("no longer a carrier-bound domain separation", errors[0])
-
-    def test_shipped_registry_and_ledger_agree(self) -> None:
+    def test_shipped_registry_anchors_all_carrier_families(self) -> None:
         lint = Lint()
         gate.check_proof_context_carrier_family_anchors(lint)
         self.assertEqual(lint.errors, [])

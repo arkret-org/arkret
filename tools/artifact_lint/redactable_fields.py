@@ -35,7 +35,6 @@ import re
 from .core import (
     ARTIFACTS,
     SPEC_ROOT,
-    TOOLS_ROOT,
     Any,
     Lint,
     Path,
@@ -59,7 +58,6 @@ EVENT_KIND_PATH = ARTIFACTS / "registry" / "event-kind-registry.json"
 
 CURRENT_RESULT_REGISTRY_PATH = ARTIFACTS / "registry" / "current-state-registry.json"
 
-REDUCER_MANAGED_OWNER_BASELINE = TOOLS_ROOT / "reducer-managed-owner-baseline.json"
 
 REASON_CODE = "patch_unset_redactable_field"
 
@@ -523,7 +521,6 @@ def check_reducer_managed_path_registry(lint: Lint) -> None:
     claimed_payloads: dict[str, str] = {}
     active_event_kinds = _active_event_kinds(lint)
     state_families = _registered_state_families(lint)
-    baselined_owners = _baselined_unregistered_owners(lint)
     if not state_families:
         # Fail closed. The previous reader returned the empty set on every run
         # and the owner guard short-circuited on it, so "no families" read
@@ -533,7 +530,6 @@ def check_reducer_managed_path_registry(lint: Lint) -> None:
             "state_kinds[] is empty or unreadable, so the reducer-managed owner guard has "
             "nothing to check owners against; its silence would mean nothing",
         )
-    _check_state_family_owner_baseline(lint, data, state_families, baselined_owners)
 
     for index, row in enumerate(objects):
         label = f"objects[{index}]"
@@ -577,7 +573,6 @@ def check_reducer_managed_path_registry(lint: Lint) -> None:
             set(declared_reason_codes),
             active_event_kinds,
             state_families,
-            baselined_owners,
         )
 
         effective = (universal.keys() & declared_properties) | set(extras)
@@ -862,7 +857,6 @@ def _check_object_paths(
     reason_codes: set[str],
     active_event_kinds: set[str],
     state_families: set[str],
-    baselined_owners: dict[str, dict[str, Any]],
 ) -> dict[str, dict[str, Any]]:
     extras: dict[str, dict[str, Any]] = {}
     rows = row.get("forbidden_patch_paths")
@@ -909,7 +903,7 @@ def _check_object_paths(
         if not isinstance(entry["description"], str) or not entry["description"].strip():
             lint.fail(path, f"{entry_label}.description must be a non-empty string")
         _check_owner(
-            lint, path, entry_label, entry, active_event_kinds, state_families, baselined_owners
+            lint, path, entry_label, entry, active_event_kinds, state_families
         )
     return extras
 
@@ -921,7 +915,6 @@ def _check_owner(
     row: dict[str, Any],
     active_event_kinds: set[str],
     state_families: set[str],
-    baselined_owners: dict[str, dict[str, Any]],
 ) -> None:
     owner_kind = row.get("owner_kind")
     owner = row.get("owner")
@@ -934,8 +927,6 @@ def _check_owner(
     if owner_kind == "event_kind" and active_event_kinds and owner not in active_event_kinds:
         lint.fail(path, f"{label}.owner references unknown or inactive event kind: {owner!r}")
     if owner_kind == "state_family" and owner not in state_families:
-        if owner in baselined_owners:
-            return
         lint.fail(
             path,
             f"{label}.owner references a current state family that "
@@ -965,47 +956,6 @@ def _registered_state_families(lint: Lint) -> set[str]:
         for row in data.get("state_kinds") or []
         if isinstance(row, dict) and isinstance(row.get("state_kind"), str)
     }
-
-
-def _baselined_unregistered_owners(lint: Lint) -> dict[str, dict[str, Any]]:
-    data = load_json(lint, REDUCER_MANAGED_OWNER_BASELINE)
-    if not isinstance(data, dict):
-        return {}
-    return {
-        row["owner"]: row
-        for row in data.get("owners_without_registered_family") or []
-        if isinstance(row, dict) and isinstance(row.get("owner"), str)
-    }
-
-
-def _check_state_family_owner_baseline(
-    lint: Lint,
-    data: Any,
-    state_families: set[str],
-    baselined: dict[str, dict[str, Any]],
-) -> None:
-    """The ledger only shrinks: a baselined owner that resolved must leave it."""
-    cited: set[str] = set()
-    for row in data.get("objects") or []:
-        if not isinstance(row, dict):
-            continue
-        for entry in row.get("forbidden_patch_paths") or []:
-            if isinstance(entry, dict) and entry.get("owner_kind") == "state_family" and isinstance(entry.get("owner"), str):
-                cited.add(entry["owner"])
-    for owner in sorted(baselined):
-        if owner not in cited:
-            lint.fail(
-                REDUCER_MANAGED_OWNER_BASELINE,
-                f"{owner} is no longer cited as a state_family owner by "
-                "reducer-managed-path-registry.json; remove it from "
-                "owners_without_registered_family (the ledger only shrinks)",
-            )
-        elif owner in state_families:
-            lint.fail(
-                REDUCER_MANAGED_OWNER_BASELINE,
-                f"{owner} is now registered in current-state-registry.json; remove it "
-                "from owners_without_registered_family (the ledger only shrinks)",
-            )
 
 
 def _known_reason_codes(lint: Lint) -> set[str]:

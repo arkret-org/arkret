@@ -30,7 +30,6 @@ from tools.artifact_lint.core import Lint
 
 NEWLINE = chr(10)
 
-OWNER = "arkret-work/tasks/spec-open/probe.md"
 
 GREEN_PAGE = """# 探针页
 
@@ -67,7 +66,6 @@ LEDGER = {
     ],
 }
 
-RATCHET: dict = {"anchors": []}
 
 ARTIFACT = {
     "rows": [{"source_anchor": "spec/v1/zh/probe.md#1-第一节"}],
@@ -83,13 +81,11 @@ class SectionIdentityGateTest(unittest.TestCase):
         pages: dict[str, str] | None = None,
         artifacts: dict[str, dict] | None = None,
         ledger: dict | None = None,
-        ratchet: dict | None = None,
         which: str = "all",
     ) -> list[str]:
         pages = {"probe.md": GREEN_PAGE, "other.md": OTHER_PAGE} if pages is None else pages
         artifacts = {"registry/probe.json": ARTIFACT} if artifacts is None else artifacts
         ledger = LEDGER if ledger is None else ledger
-        ratchet = RATCHET if ratchet is None else ratchet
 
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw).resolve()
@@ -114,27 +110,17 @@ class SectionIdentityGateTest(unittest.TestCase):
             tools = root / "tools"
             tools.mkdir()
             ledger_path = tools / "prose-section-identity-ledger.json"
-            ratchet_path = tools / "artifact-anchor-fragment-exemptions.json"
             if ledger is not False:
                 ledger_path.write_text(
                     json.dumps(ledger, ensure_ascii=False, indent=2) + "\n",
                     encoding="utf-8",
                     newline="\n",
                 )
-            if ratchet is not False:
-                ratchet_path.write_text(
-                    json.dumps(ratchet, ensure_ascii=False, indent=2) + "\n",
-                    encoding="utf-8",
-                    newline="\n",
-                )
-
             lint = Lint()
             with mock.patch.object(gate, "ROOT", root), mock.patch.object(
                 gate, "SPEC_ROOT", root / "spec" / "v1"
             ), mock.patch.object(gate, "ARTIFACTS", artifacts_root), mock.patch.object(
                 gate, "LEDGER_PATH", ledger_path
-            ), mock.patch.object(
-                gate, "ARTIFACT_ANCHOR_RATCHET_PATH", ratchet_path
             ), mock.patch.object(
                 gate, "markdown_files", lambda: page_paths
             ), mock.patch.object(
@@ -335,79 +321,6 @@ class SectionIdentityGateTest(unittest.TestCase):
             which="artifacts",
         )
         self.assertTrue(any("artifact anchor" in error for error in errors), errors)
-
-    def test_a_ratchet_row_suppresses_a_known_broken_anchor(self) -> None:
-        artifact = {"rows": [{"source_anchor": "spec/v1/zh/probe.md#1-并不存在"}]}
-        ratchet = {
-            "anchors": [
-                {
-                    "artifact": "spec/v1/artifacts/registry/probe.json",
-                    "anchor": "zh/probe.md#1-并不存在",
-                    "owner_report": OWNER,
-                }
-            ]
-        }
-        self.assertEqual(
-            [],
-            self.run_gates(
-                artifacts={"registry/probe.json": artifact},
-                ratchet=ratchet,
-                which="artifacts",
-            ),
-        )
-
-    def test_a_ratchet_row_for_an_anchor_that_now_resolves_turns_the_gate_red(self) -> None:
-        """A repaired anchor must leave the list, not sit there licensing the next break."""
-        ratchet = {
-            "anchors": [
-                {
-                    "artifact": "spec/v1/artifacts/registry/probe.json",
-                    "anchor": "zh/probe.md#1-第一节",
-                    "owner_report": OWNER,
-                }
-            ]
-        }
-        errors = self.run_gates(ratchet=ratchet, which="artifacts")
-        self.assertTrue(
-            any("resolves now" in error for error in errors), errors
-        )
-
-    def test_a_ratchet_row_no_artifact_carries_turns_the_gate_red(self) -> None:
-        ratchet = {
-            "anchors": [
-                {
-                    "artifact": "spec/v1/artifacts/registry/probe.json",
-                    "anchor": "zh/probe.md#9-早就删掉的节",
-                    "owner_report": OWNER,
-                }
-            ]
-        }
-        errors = self.run_gates(ratchet=ratchet, which="artifacts")
-        self.assertTrue(
-            any("no artifact carries this anchor" in error for error in errors), errors
-        )
-
-    def test_a_ratchet_row_without_an_owner_report_turns_the_gate_red(self) -> None:
-        """An unowned exemption is a permanent hole, not a tracked gap."""
-        artifact = {"rows": [{"source_anchor": "spec/v1/zh/probe.md#1-并不存在"}]}
-        ratchet = {
-            "anchors": [
-                {
-                    "artifact": "spec/v1/artifacts/registry/probe.json",
-                    "anchor": "zh/probe.md#1-并不存在",
-                }
-            ]
-        }
-        errors = self.run_gates(
-            artifacts={"registry/probe.json": artifact},
-            ratchet=ratchet,
-            which="artifacts",
-        )
-        self.assertTrue(any("no owner_report" in error for error in errors), errors)
-
-    def test_a_missing_ratchet_file_turns_the_gate_red(self) -> None:
-        errors = self.run_gates(ratchet=False, which="artifacts")
-        self.assertTrue(any("ratchet is missing" in error for error in errors), errors)
 
     # ---- normative pointers ---------------------------------------------
 

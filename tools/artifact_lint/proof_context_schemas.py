@@ -664,7 +664,6 @@ def check_proof_context_object_family_schemas(lint: Lint) -> None:
                 )
 
 
-ANCHOR_EXEMPTIONS = TOOLS_ROOT / "proof-context-anchor-exemptions.json"
 FORBIDDEN_WIRE_FIELDS = ARTIFACTS / "registry" / "forbidden-wire-fields.json"
 FORBIDDEN_EVENT_CONTEXT = "producer_event_envelope_root"
 
@@ -713,11 +712,7 @@ def check_proof_context_carrier_family_anchors(lint: Lint) -> None:
     (``schema_ref``, ``transcript_schema_refs``, ``defined_in`` or
     ``transcript_defined_in``). A bare ``object_family`` or ``domain`` occurrence
     in prose, a schema, a fixture, a profile or a generated view is not a
-    definition and cannot anchor the row. Rows that predate this gate and have
-    not been adjudicated are named one by one in
-    ``tools/proof-context-anchor-exemptions.json``; that file is a ratchet, so a
-    listed row that has since acquired an anchor is itself an error and must be
-    removed from the list rather than left as cover for the next orphan.
+    definition and cannot anchor the row.
     """
     data = load_json(lint, PROOF_CONTEXT_REGISTRY)
     if not isinstance(data, dict):
@@ -727,59 +722,18 @@ def check_proof_context_carrier_family_anchors(lint: Lint) -> None:
     if not isinstance(rows, list):
         return
 
-    exemptions: dict[str, str] = {}
-    if ANCHOR_EXEMPTIONS.is_file():
-        document = load_json(lint, ANCHOR_EXEMPTIONS)
-        entries = document.get("unanchored_families") if isinstance(document, dict) else None
-        if not isinstance(entries, list):
-            lint.fail(ANCHOR_EXEMPTIONS, "unanchored_families[] must be an array")
-            entries = []
-        for entry in entries:
-            if not isinstance(entry, dict):
-                lint.fail(ANCHOR_EXEMPTIONS, "unanchored_families[] entries must be objects")
-                continue
-            family = entry.get("object_family")
-            reason = entry.get("reason")
-            if not isinstance(family, str) or not family:
-                lint.fail(ANCHOR_EXEMPTIONS, "every entry must name an object_family")
-                continue
-            if not isinstance(reason, str) or not reason:
-                lint.fail(ANCHOR_EXEMPTIONS, f"{family} must state a reason")
-                continue
-            exemptions[family] = reason
-
-    seen: set[str] = set()
     for index, row in enumerate(rows):
         if not isinstance(row, dict) or row.get("primitive") in OBJECT_BEARING_PRIMITIVES:
             continue
         family = row.get("object_family")
         label = family if isinstance(family, str) and family else f"domain_separations[{index}]"
-        if isinstance(family, str):
-            seen.add(family)
-        anchored = _row_is_anchored(row)
-        exempted = isinstance(family, str) and family in exemptions
-        if anchored and exempted:
-            lint.fail(
-                ANCHOR_EXEMPTIONS,
-                f"{family} is exempted but now has an anchor; remove the exemption",
-            )
-            continue
-        if anchored or exempted:
+        if _row_is_anchored(row):
             continue
         lint.fail(
             PROOF_CONTEXT_REGISTRY,
             f"domain_separations[{index}] object_family {label!r} is defined nowhere: the row "
             "declares no schema_ref, transcript_schema_refs, defined_in or transcript_defined_in. "
-            "A bare family/domain occurrence in prose or an artifact is not a definition. Define "
-            "it, withdraw it, or record it in "
-            "tools/proof-context-anchor-exemptions.json with a reason",
-        )
-
-    for family in sorted(set(exemptions) - seen):
-        lint.fail(
-            ANCHOR_EXEMPTIONS,
-            f"{family} is exempted but is no longer a carrier-bound domain separation; "
-            "remove the exemption",
+            "A bare family/domain occurrence in prose or an artifact is not a definition.",
         )
 
 
@@ -3748,7 +3702,7 @@ def check_every_state_family_has_a_writer(lint: Lint) -> None:
 
 
 
-ASSERTED_FAMILY_EXEMPTIONS = TOOLS_ROOT / "asserted-result-family-exemptions.json"
+ASSERTED_FAMILY_EXEMPTIONS = TOOLS_ROOT / "config" / "asserted-result-family-exemptions.json"
 EVENT_PAYLOAD_SCHEMA = ARTIFACTS / "schemas" / "event-payload.schema.json"
 _ASSERTED_FAMILY_RE = re.compile(
     r"\b([a-z][a-z0-9]*(?:_[a-z0-9]+)+) current state\b"
@@ -3833,7 +3787,7 @@ def check_asserted_state_families_are_registered(lint: Lint) -> None:
     language parser.  Correctness continues to come from the registered writer,
     selector, schema and maintenance gates.
 
-    ``tools/asserted-result-family-exemptions.json`` is a ratchet in the same
+    ``tools/config/asserted-result-family-exemptions.json`` is a ratchet in the same
     shape as the proof-context anchor ledger: entries may only be removed, and an
     exempted name that becomes registered is itself an error.
     """
@@ -3897,7 +3851,7 @@ def check_asserted_state_families_are_registered(lint: Lint) -> None:
             "state_writes[] row on its writer and a line in the "
             "zh/sync/current-state.md section 2 list) or rewrites the sentence to "
             "stop asserting one. Record a deliberate lag in "
-            "tools/asserted-result-family-exemptions.json with a reason",
+            "tools/config/asserted-result-family-exemptions.json with a reason",
         )
 
     for family in sorted(set(exemptions) - set(asserted)):
@@ -4006,7 +3960,6 @@ def _check_prose_result_write_citations(lint: Lint, rows: list[Any]) -> None:
 # `set` writes one outright; a `transition` out of the absent state creates the
 # object the same way. Everything else builds on what a previous write left.
 _PARTIAL_UPDATE_PROJECTIONS = frozenset({"merge", "apply_patch"})
-PATCH_BASE_PRODUCER_BASELINE = TOOLS_ROOT / "patch-base-producer-baseline.json"
 
 
 def _is_base_producer(projection: Any) -> bool:
@@ -4264,29 +4217,12 @@ def check_partial_update_base_producers(lint: Lint) -> None:
             "resolves against",
         )
 
-    baseline = load_json(lint, PATCH_BASE_PRODUCER_BASELINE) or {}
-    known = {
-        entry.get("state_family")
-        for entry in baseline.get("families_without_base_producer") or []
-        if isinstance(entry, dict)
-    }
-    for family in sorted(unproduced - known):
+    for family in sorted(unproduced):
         lint.fail(
             EVENT_KIND_REGISTRY,
             f"{family} is the target of partial update write(s) {sorted(updaters[family])} but no "
             "registered write produces a base value for it; an update has no pre-state and the "
             "current-value contract forbids closing the gap with a registered initial_value",
-        )
-    for family in sorted(known - unproduced):
-        detail = (
-            "now has a registered base-value producer"
-            if family in updaters
-            else "is no longer the target of any partial update write"
-        )
-        lint.fail(
-            PATCH_BASE_PRODUCER_BASELINE,
-            f"{family} {detail}; remove it from families_without_base_producer "
-            "(the baseline only shrinks)",
         )
 
 

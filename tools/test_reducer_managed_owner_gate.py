@@ -5,10 +5,6 @@ authority owns the write. `_check_owner` validates that authority: an
 `event_kind` owner must be an active Event kind, and a `state_family` owner must
 be a family `current-state-registry.json` registers.
 
-The ledger is empty now, so the tests that prove how it behaves build their own
-entry instead of borrowing a live one. Every mutation reads as a delta against
-the live baseline, so each test keeps testing its own proposition as the
-registries grow.
 """
 
 from __future__ import annotations
@@ -25,23 +21,6 @@ from tools.artifact_lint import redactable_fields as gate
 
 REGISTRY = gate.REDUCER_MANAGED_REGISTRY_PATH
 FAMILIES = gate.CURRENT_RESULT_REGISTRY_PATH
-BASELINE = gate.REDUCER_MANAGED_OWNER_BASELINE
-
-LEDGER_KEY = "owners_without_registered_family"
-
-
-def ledger_entry(owner: str, object_kind: str, path: str) -> dict:
-    """A ledger row of the shape the live entries had before the ledger closed."""
-    return {
-        "owner": owner,
-        "object_kind": object_kind,
-        "path": path,
-        "prose": "synthetic entry; this test owns it",
-        "blocked_on": "synthetic entry; this test owns it",
-        "opened": "2026-09-18",
-    }
-
-
 def object_of(registry: dict, kind: str) -> dict:
     for row in registry["objects"]:
         if row["object_kind"] == kind:
@@ -87,20 +66,6 @@ class ReducerManagedOwnerGateTest(unittest.TestCase):
         whether the next edit broke something."""
         self.assertEqual(self._run(), [])
 
-    def test_the_ledger_is_closed_and_any_entry_would_be_consistent(self) -> None:
-        """The ledger only shrinks, and the Space coverage batch emptied it by
-        registering both families. The loop stays because it is what checks a
-        re-opened entry against both registries."""
-        registry = gate.load_json(gate.Lint(), REGISTRY)
-        families = gate._registered_state_families(gate.Lint())
-        baselined = gate._baselined_unregistered_owners(gate.Lint())
-        self.assertEqual(sorted(baselined), [])
-        for owner, row in baselined.items():
-            cited = path_row(registry, row["object_kind"], row["path"])
-            self.assertEqual(cited["owner_kind"], "state_family")
-            self.assertEqual(cited["owner"], owner)
-            self.assertNotIn(owner, families)
-
     # ---- the gate cannot be silenced by an empty family set --------------
 
     def test_an_empty_family_registry_is_a_failure_not_a_pass(self) -> None:
@@ -117,11 +82,7 @@ class ReducerManagedOwnerGateTest(unittest.TestCase):
             reported,
         )
 
-    # ---- the ledger is an exemption, and it only shrinks ------------------
-
-    def test_an_owner_outside_the_ledger_is_reported(self) -> None:
-        """The exemption is per-owner and written down. An owner that names no
-        registered family and holds no ledger entry fails immediately."""
+    def test_an_unregistered_state_owner_is_reported(self) -> None:
 
         def mutate(registry: dict) -> None:
             path_row(registry, "space", "parent_space_id")["owner"] = "space_parent_successor"
@@ -132,29 +93,6 @@ class ReducerManagedOwnerGateTest(unittest.TestCase):
             "current-state-registry.json does not register: 'space_parent_successor'",
             reported[0],
         )
-
-    def test_a_resolved_owner_must_leave_the_ledger(self) -> None:
-        """Registering the family is the whole point of the ledger entry, so it
-        must not be possible to register it and keep the exemption."""
-
-        def mutate(baseline: dict) -> None:
-            baseline[LEDGER_KEY] = [ledger_entry("space_parent", "space", "parent_space_id")]
-
-        reported = self._newly_reported({BASELINE: mutate})
-        self.assertEqual(len(reported), 1, reported)
-        self.assertIn("space_parent is now registered", reported[0])
-
-    def test_an_uncited_owner_must_leave_the_ledger(self) -> None:
-        """The other way an entry becomes stale: the registry stops citing the
-        family at all, and an exemption for nothing is a false record of a
-        known gap."""
-
-        def mutate(baseline: dict) -> None:
-            baseline[LEDGER_KEY] = [ledger_entry("space_bystander", "space", "parent_space_id")]
-
-        reported = self._newly_reported({BASELINE: mutate})
-        self.assertEqual(len(reported), 1, reported)
-        self.assertIn("space_bystander is no longer cited", reported[0])
 
     # ---- the half of the guard that was already live ---------------------
 

@@ -239,7 +239,7 @@ _NAMESPACE_DID_PATTERN_POINTERS: set[str] = set()
 def check_did_boundary_allowlist(lint: Lint) -> None:
     """Keep DID use at explicit registration, resolution, or method-evidence boundaries."""
 
-    allowlist_path = ROOT / "tools" / "did-boundary-allowlist.json"
+    allowlist_path = ROOT / "tools" / "config" / "did-boundary-allowlist.json"
     allowlist = load_json(lint, allowlist_path)
     if not isinstance(allowlist, dict):
         return

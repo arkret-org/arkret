@@ -33,6 +33,7 @@ from .approval_eligibility import check_approval_requirement_eligibility
 from .core import (
     Any,
     Lint,
+    build_schema_registry,
     argparse,
     load_json_schema_for_uri,
     parse_json_file,
@@ -345,7 +346,6 @@ def main(argv: list[str] | None = None) -> int:
         help="print individual check timings in addition to phase progress",
     )
     args = parser.parse_args(argv)
-    lint = Lint()
     started = time.perf_counter()
 
     for cached in (
@@ -357,6 +357,7 @@ def main(argv: list[str] | None = None) -> int:
     ):
         cached.cache_clear()
 
+    lint = Lint(schema_registry=build_schema_registry())
     phase_count = 6
     foundation = run_lint_phase(
         1,

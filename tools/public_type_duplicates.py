@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +44,7 @@ DISTINCT_PURPOSES = {
 
 
 def object_duplicates(documents: dict[str, dict]) -> set[frozenset[str]]:
+    @lru_cache(maxsize=None)
     def resolve(reference: str, owner: str):
         if '://' in reference and not reference.startswith('https://arkret.org/v1/schemas/'):
             return None
@@ -56,6 +58,8 @@ def object_duplicates(documents: dict[str, dict]) -> set[frozenset[str]]:
             node = node[int(part)] if isinstance(node, list) else node[part]
         return file_name, node
 
+    resolved_shapes = {}
+
     def shape(value, owner, seen):
         if isinstance(value, list):
             return [shape(child, owner, seen) for child in value]
@@ -64,17 +68,26 @@ def object_duplicates(documents: dict[str, dict]) -> set[frozenset[str]]:
         result = {key: shape(child, owner, seen) for key, child in value.items()
                   if key not in ANNOTATIONS and not key.startswith('x-arkret-') and key != '$defs'}
         reference = value.get('$ref')
-        if reference:
-            target = resolve(reference, owner)
-            identity = (owner, reference)
-            if target and identity not in seen:
-                result.pop('$ref', None)
-                base = shape(target[1], target[0], seen | {identity})
-                if isinstance(base, dict):
-                    # A sibling constrains the referenced schema as well; it
-                    # cannot replace an assertion with a weaker dictionary key.
-                    result = {'allOf': [base, result]} if result else base
+        if not reference:
+            return result
+        identity = (owner, reference)
+        target = resolve(reference, owner)
+        if target is None or identity in seen:
+            return result
+        base = referenced_shape(target[0], target[1], seen | {identity})
+        result.pop('$ref', None)
+        if isinstance(base, dict):
+            # A sibling constrains the referenced schema as well.
+            return {'allOf': [base, result]} if result else base
         return result
+
+    def referenced_shape(owner, node, seen):
+        # Preserve each reference at a cycle boundary. A shape computed on a
+        # different path may have cut the cycle at a different edge.
+        key = (owner, id(node), seen)
+        if key not in resolved_shapes:
+            resolved_shapes[key] = shape(node, owner, seen)
+        return resolved_shapes[key]
 
     groups = defaultdict(list)
     for file_name, document in documents.items():
@@ -83,7 +96,7 @@ def object_duplicates(documents: dict[str, dict]) -> set[frozenset[str]]:
         for pointer, node in declarations:
             if not isinstance(node, dict) or node.get('type') != 'object' or not node.get('properties'):
                 continue
-            normalized = shape(node, file_name, set())
+            normalized = shape(node, file_name, frozenset())
             key = json.dumps(normalized, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
             groups[key].append(file_name + '#' + pointer)
     return {frozenset(owners) for owners in groups.values() if len(owners) > 1}

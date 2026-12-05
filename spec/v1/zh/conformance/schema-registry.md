@@ -71,7 +71,7 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 - `active` 行 MUST 在 `spec/v1/artifacts` 的非 report 机器工件中至少有一条逐字生产者路径；只在正文或定义自身的 registry 行出现不算生产者。
 - `reserved` 行 MUST 携带非空、无重复的 `applies_to[]` 与 `activation_condition`，并且任何生产者都 MUST NOT 发射或引用该 code。只有在同一次变更中加入 canonical 机器生产者并把行提升为 `active` 后，才允许发射。
 - 生产者消失时，行 MUST 在同次变更中转为 `reserved`（并补齐激活条件）或删除；不得用不收敛的豁免表保留“active 但不可达”的公开合同。
-- `tools/reason-code-producer-baseline.json#removed_reason_codes` 若以 `carried_by_code` 指明替代的顶层 code，该承载者 MUST 已登记为 `active` 且有机器生产者；历史删除理由不得落到一个 reserved 或不可达的承载者上。
+- `tools/config/reason-code-producer-baseline.json#removed_reason_codes` 若以 `carried_by_code` 指明替代的顶层 code，该承载者 MUST 已登记为 `active` 且有机器生产者；历史删除理由不得落到一个 reserved 或不可达的承载者上。
 
 `tools/artifact_lint/reason_code_producers.py` 对 `codes[]` 与 `reason_codes[]` 同时执行上述闭包，并对 removed code 执行全仓零残留检查。
 
