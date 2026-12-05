@@ -13,7 +13,7 @@ Layout (post-restructure):
 
 This pipeline owns three responsibilities:
 
-  generate   regenerate derived registry views from contract-registry.json
+  generate   regenerate registry views and the HTTP operation index from contract-registry.json
   snapshot   generate the version-pinned site asset from the canonical registry
   check      verify derived views, fixture digests, source ownership,
              then run lints
@@ -41,10 +41,12 @@ from typing import Any
 
 try:
     from .event_admission_contract import synchronize as synchronize_event_admission
+    from .sync_service_http_operation_table import synchronize as synchronize_http_operation_table
     from .release_metadata import current_release_tag as read_current_release_tag
     from .release_tool_manifest import registered_runners
 except ImportError:  # Direct script execution: python tools/artifact_pipeline.py
     from event_admission_contract import synchronize as synchronize_event_admission
+    from sync_service_http_operation_table import synchronize as synchronize_http_operation_table
     from release_metadata import current_release_tag as read_current_release_tag
     from release_tool_manifest import registered_runners
 
@@ -1247,6 +1249,7 @@ def cmd_generate(_: argparse.Namespace) -> int:
     selector_status = run_openapi_operation_selector("generate")
     closure_status = run_operation_closure_locks("generate")
     write_derived_registry_views()
+    synchronize_http_operation_table(ROOT, check=False)
     write_operation_schema_index()
     completeness_status = run_operation_completeness_report("generate")
     event_reference_status = run_event_reference_inventory("generate")
@@ -1293,6 +1296,10 @@ def cmd_check(_: argparse.Namespace) -> int:
     errors = check_capability_action_derivations()
     try:
         synchronize_event_admission(ROOT, check=True)
+    except ValueError as exc:
+        errors.append(str(exc))
+    try:
+        synchronize_http_operation_table(ROOT, check=True)
     except ValueError as exc:
         errors.append(str(exc))
     errors.extend(check_id_wire_form_derivations())

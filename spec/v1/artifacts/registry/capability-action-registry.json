@@ -1615,7 +1615,7 @@
       "event_mapping_kind": "non_event_surface"
     },
     {
-      "action": "ak.self.agent.command.provision.v1",
+      "action": "ak.agent.provision_identity",
       "category": "management",
       "risk_tier": "high",
       "required_constraints": [],
@@ -1627,7 +1627,7 @@
       "event_mapping_kind": "aggregate_admin"
     },
     {
-      "action": "ak.self.agent.command.renew_pairing.v1",
+      "action": "ak.agent.renew_pairing",
       "category": "management",
       "risk_tier": "high",
       "required_constraints": [],
@@ -1648,7 +1648,7 @@
       "event_mapping_kind": "same_name"
     },
     {
-      "action": "ak.self.agent.participation.resource.replace.v1",
+      "action": "ak.agent.replace_participation",
       "category": "management",
       "risk_tier": "high",
       "required_constraints": [],
@@ -1683,7 +1683,7 @@
       "event_mapping_kind": "same_name"
     },
     {
-      "action": "ak.self.agent.sidecar.command.ensure.v1",
+      "action": "ak.agent.ensure_sidecar",
       "category": "management",
       "risk_tier": "medium",
       "required_constraints": [],

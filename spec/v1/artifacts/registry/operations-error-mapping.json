@@ -697,6 +697,7 @@
       "operation_id": "ak.peer.events.command.submit.v1",
       "http_alias": "POST /_arkret/peer/events",
       "operation_specific": [
+        "applet_e2ee_join_unauthorized",
         "approval_carrier_unregistered",
         "approval_nonce_reused",
         "approval_required",
@@ -707,6 +708,7 @@
         "device_revocation_pending",
         "device_revoked",
         "device_unauthorized",
+        "did_method_successor_invalid",
         "digest_mismatch",
         "direct_conversation_founding_unit_invalid",
         "direct_conversation_pair_materialization_conflict",
@@ -719,7 +721,9 @@
         "invalid_membership_transition",
         "membership_compensation_conflict",
         "not_found",
+        "policy_revision_rollback",
         "quarantine",
+        "quota_exceeded",
         "realm_frozen",
         "recording_denied",
         "snapshot_capacity_exceeded",
@@ -854,9 +858,10 @@
       "operation_id": "ak.root.identity.document.resource.get.v1",
       "http_alias": "GET /_arkret/root/identity/document",
       "operation_specific": [
-        "unsupported_did_method",
+        "current_did_authority_unavailable",
         "did_not_found",
-        "did_revoked"
+        "did_revoked",
+        "unsupported_did_method"
       ],
       "codes": []
     },
@@ -897,11 +902,12 @@
       "operation_id": "ak.root.identity.organization_registration.command.refresh.v1",
       "http_alias": "POST /_arkret/root/identity/organization-registrations:refresh",
       "operation_specific": [
+        "did_not_found",
         "organization_registration_challenge_invalid",
         "organization_registration_control_proof_invalid",
         "organization_registration_quorum_not_met",
         "organization_registration_revoked",
-        "did_not_found"
+        "organization_registration_stale"
       ],
       "description": "Re-proves control at a newer resolved version. A revoked binding is terminal and MUST NOT be revived by refresh; re-establishing the relationship requires a fresh ensure.",
       "codes": []
@@ -928,10 +934,11 @@
       "operation_id": "ak.root.identity.read.resolve.v1",
       "http_alias": "POST /_arkret/root/identity/resolve",
       "operation_specific": [
-        "unsupported_did_method",
+        "current_did_authority_unavailable",
         "did_not_found",
         "did_revoked",
-        "key_transparency_proof_missing"
+        "key_transparency_proof_missing",
+        "unsupported_did_method"
       ],
       "codes": []
     },
@@ -1189,14 +1196,15 @@
       "operation_id": "ak.self.applet.command.install.v1",
       "http_alias": "POST /_arkret/self/applets/install",
       "operation_specific": [
-        "applet_registration_epoch_evidence_deactivated",
-        "duplicate_conflict",
+        "applet_e2ee_join_unauthorized",
         "applet_install_plan_mismatch",
-        "applet_namespace_pattern_invalid",
         "applet_namespace_conflict",
+        "applet_namespace_pattern_invalid",
+        "applet_registration_epoch_evidence_deactivated",
         "applet_registration_unauthorized",
-        "snapshot_capacity_exceeded",
-        "approval_carrier_unregistered"
+        "approval_carrier_unregistered",
+        "duplicate_conflict",
+        "snapshot_capacity_exceeded"
       ],
       "description": "Applet install commit recomputes the exact Service InstallPlan, binds approval to plan_digest, persists idempotency state, and atomically accepts registration/grant facts. It rechecks the signed Service registration CAS, publisher/controller proof, Realm/handle namespace syntax and exclusive conflicts. Stale previews fail closed with the registered errors and zero effects. Installation creates no actor, Profile or membership.",
       "codes": []
@@ -1483,9 +1491,10 @@
       "operation_id": "ak.self.device_messages.command.send.v1",
       "http_alias": "POST /_arkret/self/device-messages",
       "operation_specific": [
-        "duplicate_conflict",
         "device_revocation_pending",
-        "device_revoked"
+        "device_revoked",
+        "duplicate_conflict",
+        "quota_exceeded"
       ],
       "description": "Reusing the same sender-scoped DeviceMessageEnvelope.device_message_id with different canonical target content returns duplicate_conflict (reason device_message_id_conflict) and enqueues neither variant. An exact device_message_id plus canonical intent retry returns the original enqueue result before any expiry check. Any other target whose expires_at is missing, expired, earlier than sent_at or beyond the Station TTL limit fails the whole request with universal param_invalid and enqueues nothing. Undeliverable recipient devices are reported only as indistinguishable unknown_devices rows, never as an error code.",
       "codes": []
@@ -1516,6 +1525,7 @@
       "operation_id": "ak.self.events.command.submit.v1",
       "http_alias": "POST /_arkret/self/events",
       "operation_specific": [
+        "applet_e2ee_join_unauthorized",
         "approval_carrier_unregistered",
         "approval_nonce_reused",
         "approval_required",
@@ -1527,6 +1537,7 @@
         "device_revocation_pending",
         "device_revoked",
         "device_unauthorized",
+        "did_method_successor_invalid",
         "direct_conversation_founding_unit_invalid",
         "direct_conversation_slot_already_committed",
         "discussion_track_disabled",
@@ -1536,8 +1547,10 @@
         "identity_method_evidence_invalid",
         "invalid_membership_transition",
         "membership_compensation_conflict",
+        "policy_revision_rollback",
         "proof_invalid",
         "quarantine",
+        "quota_exceeded",
         "realm_frozen",
         "recording_denied",
         "recovery_policy_genesis_not_v1",

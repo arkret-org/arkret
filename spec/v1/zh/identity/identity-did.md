@@ -503,7 +503,7 @@ Profile 分层（承接 §3.4 的 witness 要求，不新增语义）：
 - `personal_node` / `small_team`：自举产出的 `did:webvh` 若仅由宿主自身见证（self-witness），属 §3.4.2 基线表的单 witness 降级——MUST 向用户暴露降级状态；MUST NOT 把 self-witness 宣称为具备外部见证的信任强度。
 - `organization` / `high_security_organization` / `sovereign_deployment`：自举产出的 service identity MUST 满足 §3.4.2 基线表对应 profile 的 ≥2 distinct-organization witness（及高保障 profile 的 log-backed witness）要求，MUST NOT 以宿主自见证作为高风险控制判断的唯一依据。
 
-> 错误是否进入 registry 取决于观察者。Provider/服务对调用方的 wire 响应使用 [`error-code-registry.json`](../../artifacts/registry/error-code-registry.json) 中的 `service_identity_unavailable`、`service_identity_provider_unavailable`、`service_registration_denied`、`service_identity_conflict`。
+> 错误是否进入 registry 取决于观察者。Provider/服务对调用方的 wire 响应使用 [`error-code-registry.json`](../../artifacts/registry/error-code-registry.json) 中的 `temporarily_unavailable`、`service_identity_provider_unavailable`、`service_registration_denied`、`service_identity_conflict`。
 >
 > 本机启动监督器的 `service_identity_provider_ambiguous`、`service_identity_provider_not_configured`、`service_identity_key_mismatch`、`service_registration_restore_failed`、`service_identity_first_provisioning_required`、`service_identity_registration_key_drift` 是 operator-facing diagnostic，不是 wire code；其中 drift 继续服务，不能笼统描述为“启动失败”。
 

@@ -429,10 +429,6 @@ components:
       $ref: ../schemas/applet-edge-operations.schema.json#/$defs/applet_transaction_request_body
     AppletTransactionResponseBody:
       $ref: ../schemas/applet-edge-operations.schema.json#/$defs/applet_transaction_response_body
-    AuthenticationSessionLogoutRequestBody:
-      $ref: ../schemas/service-operation-dtos.schema.json#/$defs/AuthenticationSessionLogoutRequestBody
-    AuthenticationSessionLogoutResponseBody:
-      $ref: ../schemas/service-operation-dtos.schema.json#/$defs/AuthenticationSessionLogoutResponseBody
     BlobUploadRequestBody:
       $ref: ../schemas/blob-operations.schema.json#/$defs/blob_upload_request_body
     BlobUploadResponseBody:
@@ -473,10 +469,6 @@ components:
       $ref: ../schemas/contact-operations.schema.json#/$defs/contact_tombstone_request_body
     ContentRecoveryPreparation:
       $ref: ../schemas/content-encryption.schema.json#/$defs/recovery_preparation
-    ControllerAccountGateAttestationIssueRequestBody:
-      $ref: ../schemas/agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation_issue_request_body
-    ControllerAccountGateAttestationIssueResponseBody:
-      $ref: ../schemas/agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation_issue_response_body
     CurrentPrincipalRequestBody:
       $ref: ../schemas/identity-resolution.schema.json#/$defs/current_principal_request_body
     CurrentPrincipalResponseBody:
@@ -620,8 +612,6 @@ components:
       $ref: ../schemas/keys-operations.schema.json#/$defs/keys_backups_issue_unlock_challenge_response_body
     KeysBackupsListResponseBody:
       $ref: ../schemas/keys-operations.schema.json#/$defs/keys_backups_list_response_body
-    KeysBackupsPage:
-      $ref: ../schemas/keys-operations.schema.json#/$defs/keys_backups_page
     KeysBackupsReplaceResponseBody:
       $ref: ../schemas/keys-operations.schema.json#/$defs/keys_backups_replace_response_body
     KeysBackupsUnlockRequestBody:
@@ -702,10 +692,6 @@ components:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationResponseBody
     OrganizationRegistrationRevokeRequestBody:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationRevokeRequestBody
-    PcrGenesisSubmitRequestBody:
-      $ref: ../schemas/principal-operations.schema.json#/$defs/pcr_genesis_submit_request_body
-    PcrGenesisSubmitResponseBody:
-      $ref: ../schemas/principal-operations.schema.json#/$defs/pcr_genesis_submit_response_body
     PeerKeyPackagesClaimCommandResponseBody:
       $ref: ../schemas/keypackage-operations.schema.json#/$defs/peer_keypackages_claim_command_response_body
     PeerKeyPackagesClaimQueryRequestBody:
@@ -748,16 +734,6 @@ components:
       $ref: ../schemas/read-cursor-operations.schema.json#/$defs/read_cursor_list
     RealmId:
       $ref: ../schemas/common-ids.schema.json#/$defs/realm_id
-    RealmInviteLinkAcceptPayload:
-      $ref: ../schemas/realm-invite-link.schema.json#/$defs/accept_payload
-    RealmInviteLinkCreatePayload:
-      $ref: ../schemas/realm-invite-link.schema.json#/$defs/create_payload
-    RealmInviteLinkRevokePayload:
-      $ref: ../schemas/realm-invite-link.schema.json#/$defs/revoke_payload
-    RealmInviteLinkUseRecord:
-      $ref: ../schemas/realm-invite-link.schema.json#/$defs/use_record
-    RealmInviteLinkView:
-      $ref: ../schemas/realm-invite-link.schema.json#/$defs/view
     RealmJoinBootstrapRequestBody:
       $ref: ../schemas/realm-join-intake.schema.json#/$defs/peer_bootstrap_request_body
     RealmJoinBootstrapResponseBody:
@@ -808,16 +784,8 @@ components:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/ServiceRegistrationEnsureRequestBody
     ServiceRegistrationResponseBody:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/ServiceRegistrationResponseBody
-    SessionGrantIntrospectRequestBody:
-      $ref: ../schemas/service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectRequestBody
-    SessionGrantIntrospectResponseBody:
-      $ref: ../schemas/service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectResponseBody
     SessionGrantRefreshRequestBody:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/SessionGrantRefreshRequestBody
-    SessionGrantReplayExpiredProblemExtensions:
-      $ref: ../schemas/service-operation-dtos.schema.json#/$defs/SessionGrantReplayExpiredProblemExtensions
-    SessionGrantReplayTerminalProblemExtensions:
-      $ref: ../schemas/service-operation-dtos.schema.json#/$defs/SessionGrantReplayTerminalProblemExtensions
     SessionGrantRequestBody:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/SessionGrantRequestBody
     SessionGrantResponseBody:

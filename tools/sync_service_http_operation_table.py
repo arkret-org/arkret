@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -18,8 +19,7 @@ def escape(value: object) -> str:
     return str(value).replace("|", "\\|").replace("\n", " ")
 
 
-def main() -> None:
-    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+def render(catalog: dict, document: str) -> str:
     rows = [
         "| Operation | HTTP | Required | Optional | Constraints |",
         "| --- | --- | --- | --- | --- |",
@@ -38,11 +38,34 @@ def main() -> None:
             f"| `{escape(operation['operation_id'])}` | `{escape(operation.get('http', '-'))}` | - | - | {escape(constraints)} |"
         )
     generated = BEGIN + "\n" + "\n".join(rows) + "\n" + END
-    text = DOCUMENT.read_text(encoding="utf-8")
-    prefix, remainder = text.split(BEGIN, 1)
+    if document.count(BEGIN) != 1 or document.count(END) != 1 or document.index(BEGIN) >= document.index(END):
+        raise ValueError("HTTP operation table requires one ordered pair of generated markers")
+    prefix, remainder = document.split(BEGIN, 1)
     _, suffix = remainder.split(END, 1)
-    DOCUMENT.write_text(prefix + generated + suffix, encoding="utf-8", newline="\n")
-    print(f"updated {DOCUMENT.relative_to(ROOT).as_posix()} ({len(operations)} operations)")
+    return prefix + generated + suffix
+
+
+def synchronize(root: Path, *, check: bool) -> None:
+    catalog = json.loads((root / CATALOG.relative_to(ROOT)).read_text(encoding="utf-8"))
+    document = root / DOCUMENT.relative_to(ROOT)
+    text = document.read_text(encoding="utf-8")
+    updated = render(catalog, text)
+    if text == updated:
+        return
+    if check:
+        raise ValueError(f"{document.relative_to(root)}: the generated HTTP operation table is stale")
+    document.write_text(updated, encoding="utf-8", newline="\n")
+    print(f"updated {document.relative_to(root).as_posix()} ({len(catalog['operation_registry']['operations'])} operations)")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    try:
+        synchronize(ROOT, check=args.check)
+    except ValueError as error:
+        parser.exit(1, f"{error}\n")
 
 
 if __name__ == "__main__":

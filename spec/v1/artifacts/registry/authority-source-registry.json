@@ -227,7 +227,7 @@
       "binding_event_kind": "ak.sidecar.create",
       "binding_ref_role": "controller_human_pcr",
       "action_allowlist": [
-        "ak.self.agent.sidecar.command.ensure.v1"
+        "ak.agent.ensure_sidecar"
       ],
       "activation_checks": [
         "controller_current_and_exact",

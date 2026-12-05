@@ -516,20 +516,6 @@
       "status": "active"
     },
     {
-      "code": "causal_conflict",
-      "http_status": 409,
-      "scope": "both",
-      "description": "An application-level referenced object, revision, or domain transition is incompatible with current authority-committed state. This code does not describe an Event predecessor graph.",
-      "type_uri": "https://arkret.org/problems/causal_conflict",
-      "title": "Causal conflict",
-      "status": "reserved",
-      "applies_to": [
-        "service_call",
-        "delivery"
-      ],
-      "activation_condition": "Promote causal_conflict to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
       "code": "discussion_track_disabled",
       "http_status": 409,
       "scope": "both",
@@ -1167,20 +1153,6 @@
       "type_uri": "https://arkret.org/problems/service_unavailable",
       "title": "Service unavailable",
       "status": "active"
-    },
-    {
-      "code": "service_identity_unavailable",
-      "http_status": 503,
-      "scope": "both",
-      "description": "The target service cannot serve the request because its runtime service identity is not ready. The response SHOULD carry Retry-After when retry timing is known.",
-      "type_uri": "https://arkret.org/problems/service_identity_unavailable",
-      "title": "Service identity unavailable",
-      "status": "reserved",
-      "applies_to": [
-        "service_call",
-        "delivery"
-      ],
-      "activation_condition": "Promote service_identity_unavailable to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
     },
     {
       "code": "service_identity_provider_unavailable",
