@@ -5,7 +5,7 @@
   "description": "Closed response DTO for the self-surface Realm organization-relationship read operation (ak.self.realm_organization.read.list.v1). Returns the projected ak.realm.organization statements (active / revoked / expired) for a Realm plus the declared owning_organization_ids hints that have no verified statement. The verified rows mirror the canonical realm_organization_payload field order; lifecycle_phase is reducer-derived. A row here is a projection only: an organization relationship is only verified when lifecycle_phase=verified_active, and actual Realm control still requires the corresponding Realm policy, governance-Station authority, capability, or service-binding Event. See spec/v1/zh/models/realm-and-space.md §2.3.0 and schemas/event-payload.schema.json#/$defs/realm_organization_payload.",
   "anyOf": [
     {
-      "$ref": "#/$defs/realm_organization_relationship_list"
+      "$ref": "#/$defs/realm_organization_relationship_page"
     }
   ],
   "$defs": {
@@ -187,12 +187,13 @@
       },
       "additionalProperties": false
     },
-    "realm_organization_relationship_list": {
+    "realm_organization_relationship_page": {
       "type": "object",
       "required": [
         "realm_id",
         "relationships",
-        "declared_organization_hint_ids"
+        "declared_organization_hint_ids",
+        "has_more"
       ],
       "properties": {
         "realm_id": {
@@ -203,7 +204,8 @@
           "items": {
             "$ref": "#/$defs/realm_organization_relationship_view"
           },
-          "description": "Projected ak.realm.organization statement rows (verified_active and revoked_or_expired), latest-per-(organization_id, relationship)."
+          "description": "Projected ak.realm.organization statement rows (verified_active and revoked_or_expired), latest-per-(organization_id, relationship).",
+          "maxItems": 500
         },
         "declared_organization_hint_ids": {
           "type": "array",
@@ -211,7 +213,14 @@
             "$ref": "#/$defs/did_core_id"
           },
           "uniqueItems": true,
-          "description": "owning_organization_ids declared hints (realm-and-space.md §2.3.0) that have NO verified ak.realm.organization statement. These are unverified claims and MUST NOT be rendered as official / governed / endorsed."
+          "description": "owning_organization_ids declared hints (realm-and-space.md §2.3.0) that have NO verified ak.realm.organization statement. These are unverified claims and MUST NOT be rendered as official / governed / endorsed.",
+          "maxItems": 500
+        },
+        "next_cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        },
+        "has_more": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false

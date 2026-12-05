@@ -8694,17 +8694,20 @@
       "operation_id": "ak.self.realm_link.read.list.v1",
       "success_shape_kind": "typed_response",
       "response": {
-        "schema_ref": "schemas/realm-link-operations.schema.json#/$defs/realm_link_list",
+        "schema_ref": "schemas/realm-link-operations.schema.json#/$defs/realm_link_page",
         "schema_kind": "object",
         "required": [
           "realm_id",
           "direction",
-          "links"
+          "links",
+          "has_more"
         ],
         "properties": [
           "realm_id",
           "direction",
-          "links"
+          "links",
+          "next_cursor",
+          "has_more"
         ],
         "closed": true
       }
@@ -8713,17 +8716,20 @@
       "operation_id": "ak.self.realm_organization.read.list.v1",
       "success_shape_kind": "typed_response",
       "response": {
-        "schema_ref": "schemas/realm-organization-operations.schema.json#/$defs/realm_organization_relationship_list",
+        "schema_ref": "schemas/realm-organization-operations.schema.json#/$defs/realm_organization_relationship_page",
         "schema_kind": "object",
         "required": [
           "realm_id",
           "relationships",
-          "declared_organization_hint_ids"
+          "declared_organization_hint_ids",
+          "has_more"
         ],
         "properties": [
           "realm_id",
           "relationships",
-          "declared_organization_hint_ids"
+          "declared_organization_hint_ids",
+          "next_cursor",
+          "has_more"
         ],
         "closed": true
       }

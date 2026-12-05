@@ -71,7 +71,7 @@ class EventLogSignedRequestLintTest(unittest.TestCase):
                     "operation_id": SYNTHETIC_OPERATION_ID,
                     "http": "POST /_arkret/self/examples",
                     "idempotency_mechanism": "none",
-                    "request_schema_ref": "schemas/realm-link-operations.schema.json#/$defs/realm_link_list",
+                    "request_schema_ref": "schemas/realm-link-operations.schema.json#/$defs/realm_link_page",
                     "durable_effect": {"kind": "event_log", "event_kinds": ["ak.realm.link"]},
                 }
             )

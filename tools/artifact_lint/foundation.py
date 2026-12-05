@@ -2004,6 +2004,17 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
 
     for error in operation_bundle_inclusion_errors(operation_registry.get("operation_bundles", [])):
         lint.fail(operation_path, error)
+    discovery = operation_registry.get("discovery_bootstrap_binding")
+    expected_bootstrap = {"operation_id": "ak.server.read.describe.v1", "binding_kind": "http_json"}
+    if discovery != expected_bootstrap:
+        lint.fail(operation_path, "root Describe must be the exact implicit HTTP/JSON bootstrap binding")
+    else:
+        describe = tuple(discovery[key] for key in ("operation_id", "binding_kind"))
+        if describe in bundle_pairs:
+            lint.fail(operation_path, "root Describe must not be a member of any advertised operation bundle")
+        if describe[0] not in operations or describe[1] not in bindings:
+            lint.fail(operation_path, "root Describe must reference a registered operation and binding")
+        bundle_pairs.add(describe)
     uncovered_operations = sorted(operations - {operation_id for operation_id, _ in bundle_pairs})
     if uncovered_operations:
         lint.fail(
@@ -2011,31 +2022,6 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
             "registered operations absent from every operation bundle: "
             f"{uncovered_operations}",
         )
-
-    describe_pair = ("ak.server.read.describe.v1", "http_json")
-    for service_kind in sorted(service_kinds):
-        describe_bundle_id = f"ak.operation_bundle.{service_kind}.describe.v1"
-        matching = [
-            row
-            for row in operation_registry.get("operation_bundles", [])
-            if isinstance(row, dict) and row.get("operation_bundle_id") == describe_bundle_id
-        ]
-        if len(matching) != 1:
-            lint.fail(
-                operation_path,
-                f"{service_kind} must have exactly one role-local {describe_bundle_id}",
-            )
-            continue
-        member_pairs = [
-            (member.get("operation_id"), member.get("binding_kind"))
-            for member in matching[0].get("members", [])
-            if isinstance(member, dict)
-        ]
-        if matching[0].get("service_kind") != service_kind or member_pairs != [describe_pair]:
-            lint.fail(
-                operation_path,
-                f"{describe_bundle_id} must belong to {service_kind} and contain only {describe_pair!r}",
-            )
 
     bundles_by_id = {
         row.get("operation_bundle_id"): row

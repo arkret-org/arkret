@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/service-describe.schema.json",
   "title": "Arkret Service Describe",
-  "description": "Canonical role-scoped ServiceDescribe response. Runtime operation availability is the union of registered supported_operation_bundles intersected with usable transport_bindings; supported_features is the sole feature claim set. Profile claims remain conformance evidence and never add operations. Exact source-tree, generated-registry, SDK, service-build, or release-artifact fingerprints are not compatibility carriers and MUST remain outside this document and all protocol decisions.",
+  "description": "Canonical role-scoped ServiceDescribe response. Runtime operation availability is the union of registered supported_operation_bundles and the implicit HTTP/JSON discovery binding, intersected with usable transport_bindings; supported_features is the sole feature claim set. Profile claims remain conformance evidence and never add operations. Exact source-tree, generated-registry, SDK, service-build, or release-artifact fingerprints are not compatibility carriers and MUST remain outside this document and all protocol decisions.",
   "type": "object",
   "patternProperties": {
     "^x_[a-z][a-z0-9_]{0,63}$": true
@@ -46,13 +46,9 @@
         "blob_node",
         "directory_service",
         "identity_registry",
-        "key_recovery_service",
         "media_service",
         "station",
-        "push_gateway",
-        "recovery_service",
-        "sfu_service",
-        "turn_service"
+        "push_gateway"
       ],
       "description": "One logical role this service plays on the wire. Each ServiceDescribe document describes exactly one role; co-located roles sharing a public binding use separate role-scoped responses selected by GET /_arkret/describe?service_kind=<registered-id>. The value space is registry/service-kind-registry.json filtered to active rows whose valid_in contains service_describe.",
       "x-arkret-value-ownership": {
@@ -65,13 +61,9 @@
           "blob_node",
           "directory_service",
           "identity_registry",
-          "key_recovery_service",
           "media_service",
           "station",
-          "push_gateway",
-          "recovery_service",
-          "sfu_service",
-          "turn_service"
+          "push_gateway"
         ]
       }
     },
@@ -635,17 +627,16 @@
     },
     "supported_operation_bundles": {
       "type": "array",
-      "description": "Canonical-sorted registered bundle ids this role endpoint fully implements. The local registry expands each id to exact (operation_id,binding_kind) pairs; unknown ids never grant availability.",
+      "description": "Canonical-sorted registered bundle ids this role endpoint fully implements. The local registry expands each id to exact (operation_id,binding_kind) pairs; unknown ids never grant availability. This set may be empty. Root Describe is the implicit HTTP/JSON discovery binding.",
       "items": {
         "type": "string",
         "pattern": "^ak\\.operation_bundle\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*\\.v1$"
       },
-      "minItems": 1,
       "uniqueItems": true
     },
     "transport_bindings": {
       "type": "array",
-      "description": "Transport endpoints in descending server preference. Operation coverage is not repeated here and comes only from supported_operation_bundles.",
+      "description": "Transport endpoints in descending server preference. Operation coverage comes from the advertised bundles and the implicit HTTP/JSON discovery binding.",
       "items": {
         "$ref": "#/$defs/transport_binding"
       },

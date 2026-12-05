@@ -474,14 +474,6 @@
       "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },
     {
-      "name": "request_id",
-      "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9_-]+$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 7,
-      "example_path": "keys-operations.schema.json#/$defs/keys_backups_issue_delete_challenge_request_body/properties/request_id",
-      "reason": "Caller/service request correlation token scoped to its operation and not an Arkret object identity."
-    },
-    {
       "name": "revokes_statement_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "opaque_correlation",

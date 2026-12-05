@@ -13,12 +13,12 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10521,
+    "total_properties": 10525,
     "total_schema_documents": 171,
     "by_presence_class": {
-      "optional": 2306,
+      "optional": 2308,
       "optional_defaulted": 41,
-      "required": 7509,
+      "required": 7511,
       "required_nullable": 385,
       "tristate": 280
     },
@@ -12761,9 +12761,11 @@
         "ak.schema.realm_link_operations.v1"
       ],
       "properties": {
-        "/$defs/realm_link_list/properties/direction": "required",
-        "/$defs/realm_link_list/properties/links": "required",
-        "/$defs/realm_link_list/properties/realm_id": "required",
+        "/$defs/realm_link_page/properties/direction": "required",
+        "/$defs/realm_link_page/properties/has_more": "required",
+        "/$defs/realm_link_page/properties/links": "required",
+        "/$defs/realm_link_page/properties/next_cursor": "optional",
+        "/$defs/realm_link_page/properties/realm_id": "required",
         "/$defs/realm_link_view/properties/commitment": "optional",
         "/$defs/realm_link_view/properties/created_at": "required",
         "/$defs/realm_link_view/properties/label": "optional",
@@ -12779,9 +12781,11 @@
         "ak.schema.realm_organization_operations.v1"
       ],
       "properties": {
-        "/$defs/realm_organization_relationship_list/properties/declared_organization_hint_ids": "required",
-        "/$defs/realm_organization_relationship_list/properties/realm_id": "required",
-        "/$defs/realm_organization_relationship_list/properties/relationships": "required",
+        "/$defs/realm_organization_relationship_page/properties/declared_organization_hint_ids": "required",
+        "/$defs/realm_organization_relationship_page/properties/has_more": "required",
+        "/$defs/realm_organization_relationship_page/properties/next_cursor": "optional",
+        "/$defs/realm_organization_relationship_page/properties/realm_id": "required",
+        "/$defs/realm_organization_relationship_page/properties/relationships": "required",
         "/$defs/realm_organization_relationship_view/properties/control_scopes": "required",
         "/$defs/realm_organization_relationship_view/properties/delegation_ref": "optional",
         "/$defs/realm_organization_relationship_view/properties/expires_at": "tristate",

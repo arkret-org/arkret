@@ -63,12 +63,6 @@
     "base64url": {
       "$ref": "./agent-operations.schema.json#/$defs/base64url"
     },
-    "request_id": {
-      "$ref": "#/$defs/base64url",
-      "minLength": 22,
-      "maxLength": 128,
-      "description": "Client-generated idempotency id. The service keys the canonical request digest and terminal outcome by (account_id, backup_id, request_id)."
-    },
     "keys_backups_delete_proof": {
       "$ref": "./high-risk-authority-proof.schema.json",
       "description": "High-risk authority proof over the canonical delete-intent transcript of key-management.md section 7.8.1. Exactly one of recovery_unlock, device_quorum or trusted_recovery_service; an ordinary current-device session proof is not accepted for active-series tail deletion."
@@ -1196,7 +1190,7 @@
       ],
       "properties": {
         "request_id": {
-          "$ref": "#/$defs/request_id"
+          "$ref": "./common-ids.schema.json#/$defs/request_id"
         }
       },
       "additionalProperties": false
@@ -1254,7 +1248,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "request_id": {
-          "$ref": "#/$defs/request_id",
+          "$ref": "./common-ids.schema.json#/$defs/request_id",
           "description": "Echo of the issuance request_id this challenge was minted for."
         },
         "issued_at": {
@@ -1276,7 +1270,7 @@
       ],
       "properties": {
         "request_id": {
-          "$ref": "#/$defs/request_id"
+          "$ref": "./common-ids.schema.json#/$defs/request_id"
         },
         "challenge_id": {
           "$ref": "#/$defs/base64url",
@@ -1423,7 +1417,7 @@
           ],
           "properties": {
             "request_id": {
-              "$ref": "#/$defs/request_id"
+              "$ref": "./common-ids.schema.json#/$defs/request_id"
             },
             "subject_actor_id": {
               "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -1458,7 +1452,7 @@
           ],
           "properties": {
             "request_id": {
-              "$ref": "#/$defs/request_id"
+              "$ref": "./common-ids.schema.json#/$defs/request_id"
             },
             "kind": {
               "enum": [
@@ -1640,7 +1634,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "request_id": {
-          "$ref": "#/$defs/request_id",
+          "$ref": "./common-ids.schema.json#/$defs/request_id",
           "description": "Echo of the issuance request_id this challenge was minted for."
         },
         "issued_at": {
@@ -3235,7 +3229,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "request_id": {
-          "$ref": "#/$defs/request_id",
+          "$ref": "./common-ids.schema.json#/$defs/request_id",
           "description": "Echo of the issuance request_id this challenge was minted for."
         },
         "issued_at": {

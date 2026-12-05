@@ -746,10 +746,10 @@ components:
       $ref: ../schemas/realm-join-intake.schema.json#/$defs/self_preview_request_body
     RealmJoinSelfPreviewResponseBody:
       $ref: ../schemas/realm-join-intake.schema.json#/$defs/self_preview_response_body
-    RealmLinkList:
-      $ref: ../schemas/realm-link-operations.schema.json#/$defs/realm_link_list
-    RealmOrganizationRelationshipList:
-      $ref: ../schemas/realm-organization-operations.schema.json#/$defs/realm_organization_relationship_list
+    RealmLinkPage:
+      $ref: ../schemas/realm-link-operations.schema.json#/$defs/realm_link_page
+    RealmOrganizationRelationshipPage:
+      $ref: ../schemas/realm-organization-operations.schema.json#/$defs/realm_organization_relationship_page
     RealmStreamPage:
       $ref: ../schemas/realm-read-operations.schema.json#/$defs/realm_stream_page
     RecoveryCompletionGrantRequestBody:
@@ -10283,13 +10283,27 @@ paths:
         required: false
         schema:
           type: string
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Cursor'
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 500
       responses:
         '200':
           description: Cross-Realm links.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RealmLinkList'
+                $ref: '#/components/schemas/RealmLinkPage'
+      description: Lists authorized links by target Realm ID, link kind and source Realm ID.
   /_arkret/self/realms/{realm_id}/organizations:
     get:
       operationId: ak.self.realm_organization.read.list
@@ -10316,13 +10330,28 @@ paths:
         required: true
         schema:
           $ref: ../schemas/common-ids.schema.json#/$defs/realm_id
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Cursor'
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 500
       responses:
         '200':
           description: Realm organization-relationship projection.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RealmOrganizationRelationshipList'
+                $ref: '#/components/schemas/RealmOrganizationRelationshipPage'
+      description: Lists accepted Organization relationships and declared hints by Organization ID and relationship
+        or hint.
   /_arkret/self/realms/{realm_id}/spaces:
     get:
       operationId: ak.self.space.read.list
@@ -10333,10 +10362,7 @@ paths:
         SourceServiceId: []
         DestinationServiceId: []
       summary: List Space lifecycle projection rows for a Realm.
-      description: Paginated caller-visible Space lifecycle projection rows for client navigation and sync repair.
-        This is a derived read model, not a canonical truth source or a tree query. Missing parents do not prove
-        roots or inaccessible ancestors; pages do not promise one authority cut. No hidden-ancestor chain, accessible
-        flag, nested children, or Realm summary is returned. See zh/models/space-hierarchy.md section 7.
+      description: Lists authorized Space lifecycle projections by canonical Space ID.
       parameters:
       - name: Arkret-Operation
         in: header
@@ -10375,6 +10401,7 @@ paths:
           type: integer
           minimum: 1
           maximum: 500
+          default: 500
       responses:
         '200':
           description: Space lifecycle projection rows visible to the caller.
@@ -10392,13 +10419,7 @@ paths:
         SourceServiceId: []
         DestinationServiceId: []
       summary: List Strand lifecycle projection rows for a Realm.
-      description: 'Extension read surface over reducer-maintained Strand lifecycle
-
-        projection state. It is a derived read model, not a canonical truth
-
-        source.
-
-        '
+      description: Lists authorized Strand lifecycle projections by canonical Strand ID.
       parameters:
       - name: Arkret-Operation
         in: header
@@ -10437,6 +10458,7 @@ paths:
           type: integer
           minimum: 1
           maximum: 500
+          default: 500
       responses:
         '200':
           description: Strand lifecycle projection rows visible to the caller.

@@ -2382,7 +2382,8 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/SpaceView"
-          }
+          },
+          "maxItems": 500
         },
         "total_count": {
           "type": "integer",
@@ -2520,7 +2521,8 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/StrandView"
-          }
+          },
+          "maxItems": 500
         },
         "total_count": {
           "type": "integer",

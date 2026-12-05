@@ -51,10 +51,11 @@ class CommitArtifactChallengeContract(unittest.TestCase):
             "operation": "ak.self.keys.backups.command.delete.v1", "account_id": ACCOUNT,
             "backup_id": "ak:backup:01964137-0000-7000-8000-000000000001",
             "audience": "https://station.example", "service_id": ACCOUNT["station_id"],
-            "request_id": "01964137-0000-7000-8000-000000000002",
+            "request_id": "ak:request:01964137-0000-7000-8000-000000000002",
             "issued_at": "2026-11-14T00:00:00.000Z", "expires_at": "2026-11-14T00:05:00.000Z",
         }
         self.assertTrue(schema.is_valid(challenge), list(schema.iter_errors(challenge)))
+        self.assertFalse(schema.is_valid(dict(challenge, request_id="A" * 22)))
         extra = dict(challenge, nonce="A" * 43)
         self.assertFalse(schema.is_valid(extra))
         for invalid in (challenge["challenge"] + "=", "A" * 42 + "B", "A" * 42):

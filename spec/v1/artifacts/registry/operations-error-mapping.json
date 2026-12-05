@@ -272,9 +272,10 @@
         "device_unauthorized",
         "device_revocation_pending",
         "device_revoked",
-        "device_generation_fenced"
+        "device_generation_fenced",
+        "policy_denied"
       ],
-      "description": "Account Authority issuer-ledger session grant issuance. `principal_unknown` is returned when the required principal_id has no verified account binding; the authority must not derive or mint a DID as a fallback. Exact replay returns the byte-identical recorded live outcome after current holder/DPoP/target/digest revalidation; conflicting canonical intent is duplicate_conflict. A recorded expired outcome returns session_grant_replay_expired; revoked/superseded returns session_grant_replay_terminal; an evicted replay record returns session_grant_replay_indeterminate. None may issue a replacement under the same request identity. Proof-kind-specific validation failures remain proof_invalid or the registered Agent lifecycle/authority codes. The remediable owned-Agent content branch in owned-agent-authority section 2 returns claim_required with reason_code human_approval_required and opaque approval_request_id; accepted controller capability/delegation Events supply the retry evidence. Normal refresh does not request approval.",
+      "description": "Account Authority issuer-ledger session grant issuance. `principal_unknown` is returned when the required principal_id has no verified account binding; the authority must not derive or mint a DID as a fallback. Exact replay returns the byte-identical recorded live outcome after current holder/DPoP/target/digest revalidation; conflicting canonical intent is duplicate_conflict. A recorded expired outcome returns session_grant_replay_expired; revoked/superseded returns session_grant_replay_terminal; an evicted replay record returns session_grant_replay_indeterminate. None may issue a replacement under the same request identity. Proof-kind-specific validation failures remain proof_invalid or the registered Agent lifecycle/authority codes. The remediable owned-Agent content branch in owned-agent-authority section 2 returns claim_required with reason_code human_approval_required and opaque approval_request_id; accepted controller capability/delegation Events supply the retry evidence. Normal refresh does not request approval. policy_denied is an issuer refusal when a valid proof does not permit a SessionGrant for this session and intent.",
       "codes": []
     },
     {
@@ -1079,9 +1080,10 @@
       "operation_specific": [
         "duplicate_conflict",
         "cas_conflict",
-        "failed_precondition"
+        "failed_precondition",
+        "policy_violation"
       ],
-      "description": "duplicate_conflict when the same Event identity or occupied create-once key arrives with different canonical Event bytes. cas_conflict when ak.device.push_route or ak.account_data.set expected_server_revision does not equal the accepted revision. For Account Data only, include account_data_revision_problem_extensions with account_data_key, current_revision and current_entry when live, so one client merge and retry can follow without GET. failed_precondition for a missing or terminal Agent rejection target, expired proposal or request, or physical delete for a value_tombstone key. All with zero writes. For read cursor candidates, a committed coordinate unavailable at the Station is temporarily_unavailable and a position outside the Realm or readable interval is param_invalid. Wrong owner Station is param_invalid; binding, key capability and policy refusal use capability_denied (universal).",
+      "description": "duplicate_conflict when the same Event identity or occupied create-once key arrives with different canonical Event bytes. cas_conflict when ak.device.push_route or ak.account_data.set expected_server_revision does not equal the accepted revision. For Account Data only, include account_data_revision_problem_extensions with account_data_key, current_revision and current_entry when live, so one client merge and retry can follow without GET. failed_precondition for a missing or terminal Agent rejection target, expired proposal or request, or physical delete for a value_tombstone key. All with zero writes. For read cursor candidates, a committed coordinate unavailable at the Station is temporarily_unavailable and a position outside the Realm or readable interval is param_invalid. Wrong owner Station is param_invalid; binding, key capability and policy refusal use capability_denied (universal). For Account Data, policy_violation rejects a signed event whose actor differs from the authenticated holder.",
       "codes": []
     },
     {
@@ -1867,14 +1869,24 @@
     {
       "operation_id": "ak.self.realm_link.read.list.v1",
       "http_alias": "GET /_arkret/self/realms/{realm_id}/links",
-      "operation_specific": [],
+      "operation_specific": [
+        "cursor_expired",
+        "cursor_integrity_invalid",
+        "cursor_revoked",
+        "invalid_cursor"
+      ],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
     {
       "operation_id": "ak.self.realm_organization.read.list.v1",
       "http_alias": "GET /_arkret/self/realms/{realm_id}/organizations",
-      "operation_specific": [],
+      "operation_specific": [
+        "cursor_expired",
+        "cursor_integrity_invalid",
+        "cursor_revoked",
+        "invalid_cursor"
+      ],
       "description": "No operation-specific error codes beyond the universal failure surface. Read is gated by Realm read authorization (capability_denied, universal).",
       "codes": []
     },
@@ -1962,14 +1974,24 @@
     {
       "operation_id": "ak.self.space.read.list.v1",
       "http_alias": "GET /_arkret/self/realms/{realm_id}/spaces",
-      "operation_specific": [],
+      "operation_specific": [
+        "cursor_expired",
+        "cursor_integrity_invalid",
+        "cursor_revoked",
+        "invalid_cursor"
+      ],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
     {
       "operation_id": "ak.self.strand.read.list.v1",
       "http_alias": "GET /_arkret/self/realms/{realm_id}/strands",
-      "operation_specific": [],
+      "operation_specific": [
+        "cursor_expired",
+        "cursor_integrity_invalid",
+        "cursor_revoked",
+        "invalid_cursor"
+      ],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },

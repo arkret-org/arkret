@@ -34,7 +34,8 @@
     "Within one service_kind, active current-v1 bundles MUST NOT overlap on an identical (operation_id,binding_kind) pair unless one explicitly includes the other through included_operation_bundle_ids. Included IDs MUST be non-empty, unique, canonical-sorted registered current-v1 bundles of the same service_kind whose non-empty exact member sets are strict subsets of the including bundle. Inclusion MUST be acyclic; valid transitive containment is permitted, but undeclared, equal-set and partial overlaps are forbidden. Different binding kinds are distinct. Advertising an included bundle never advertises its parent or other members and never establishes a full lifecycle or profile claim.",
     "Only registered ak.operation_bundle.*.v1 ids may appear in current-v1 ServiceDescribe. Current-v1 defines no vendor bundle wire namespace; vendor-private collections may only appear as ignorable x_* metadata and never affect capability decisions. Unknown bundle ids fail closed and are never expanded by name.",
     "Request wire/canonical byte budget violations MUST return payload_too_large (HTTP 413); count-only schema violations with valid request bytes MUST return schema_violation (HTTP 422), except explicit operation count semantics. An otherwise valid request whose complete response or evaluation exceeds its semantic budget returns limit_exceeded (HTTP 413) or its defined typed unavailable result. Request byte errors take precedence over coincident schema errors. Error classification MUST NOT depend on diagnostic text substring matching.",
-    "wait_for_bindings is the closed catalog of unique (operation_id, binding_kind) wait carriers. Reject unregistered or duplicate carriers with param_invalid; no priority selection or connection-level WebSocket wait header exists. Target type and validation follow cursor.schema.json and client-sync sections 12.2 and 12.2.1."
+    "wait_for_bindings is the closed catalog of unique (operation_id, binding_kind) wait carriers. Reject unregistered or duplicate carriers with param_invalid; no priority selection or connection-level WebSocket wait header exists. Target type and validation follow cursor.schema.json and client-sync sections 12.2 and 12.2.1.",
+    "The HTTP/JSON root Describe operation is implicit for every service_kind valid in Service Describe. It is reachable before any bundles are known and is never advertised in a Describe-only bundle."
   ],
   "surface_classes": {
     "core": "Base interoperable surfaces used for documentation and lint; v1 support does not imply wire reachability without explicit supported_operation_bundles advertisement.",
@@ -3798,7 +3799,7 @@
       "notes": "Lists typed cross-Realm links projected from ak.realm.link. direction is outbound/inbound/both; allowed_link_kinds is a comma-separated allowlist of canonical link kinds.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
-      "response_schema_ref": "schemas/realm-link-operations.schema.json#/$defs/realm_link_list"
+      "response_schema_ref": "schemas/realm-link-operations.schema.json#/$defs/realm_link_page"
     },
     {
       "operation_id": "ak.self.realm_organization.read.list.v1",
@@ -3806,7 +3807,7 @@
       "notes": "Returns the projected ak.realm.organization relationship statements for the Realm (active / revoked / expired, latest-per-(organization_id, relationship)) plus declared owning_organization_ids hints with no verified statement. The caller must be authorized to read the Realm. A relationship is only verified when lifecycle_phase=verified_active; declared_organization_hint_ids are unverified claims and MUST NOT be rendered as official / governed / endorsed.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
-      "response_schema_ref": "schemas/realm-organization-operations.schema.json#/$defs/realm_organization_relationship_list"
+      "response_schema_ref": "schemas/realm-organization-operations.schema.json#/$defs/realm_organization_relationship_page"
     },
     {
       "operation_id": "ak.self.realm_state_snapshot.read.by_ref.v1",
@@ -4272,19 +4273,6 @@
   ],
   "operation_bundles": [
     {
-      "operation_bundle_id": "ak.operation_bundle.agent_runtime.describe.v1",
-      "service_kind": "agent_runtime",
-      "deployment_evidence": [
-        "normative:zh/sync/service-surface.md#3-通用服务描述接口"
-      ],
-      "members": [
-        {
-          "operation_id": "ak.server.read.describe.v1",
-          "binding_kind": "http_json"
-        }
-      ]
-    },
-    {
       "operation_bundle_id": "ak.operation_bundle.applet_service.applet.v1",
       "service_kind": "applet_service",
       "deployment_evidence": [
@@ -4334,19 +4322,6 @@
       ]
     },
     {
-      "operation_bundle_id": "ak.operation_bundle.applet_service.describe.v1",
-      "service_kind": "applet_service",
-      "deployment_evidence": [
-        "normative:zh/sync/service-surface.md#3-通用服务描述接口"
-      ],
-      "members": [
-        {
-          "operation_id": "ak.server.read.describe.v1",
-          "binding_kind": "http_json"
-        }
-      ]
-    },
-    {
       "operation_bundle_id": "ak.operation_bundle.applet_service.service_resolution.v1",
       "service_kind": "applet_service",
       "deployment_evidence": [
@@ -4355,136 +4330,6 @@
       "members": [
         {
           "operation_id": "ak.open.service.read.resolution.v1",
-          "binding_kind": "http_json"
-        }
-      ]
-    },
-    {
-      "operation_bundle_id": "ak.operation_bundle.blob_node.describe.v1",
-      "service_kind": "blob_node",
-      "deployment_evidence": [
-        "normative:zh/sync/service-surface.md#3-通用服务描述接口"
-      ],
-      "members": [
-        {
-          "operation_id": "ak.server.read.describe.v1",
-          "binding_kind": "http_json"
-        }
-      ]
-    },
-    {
-      "operation_bundle_id": "ak.operation_bundle.directory_service.describe.v1",
-      "service_kind": "directory_service",
-      "deployment_evidence": [
-        "ak.deployment_prototype.flagon_directory_service.v1"
-      ],
-      "members": [
-        {
-          "operation_id": "ak.server.read.describe.v1",
-          "binding_kind": "http_json"
-        }
-      ]
-    },
-    {
-      "operation_bundle_id": "ak.operation_bundle.identity_registry.describe.v1",
-      "service_kind": "identity_registry",
-      "deployment_evidence": [
-        "ak.deployment_prototype.coland_identity_registry.v1"
-      ],
-      "members": [
-        {
-          "operation_id": "ak.server.read.describe.v1",
-          "binding_kind": "http_json"
-        }
-      ]
-    },
-    {
-      "operation_bundle_id": "ak.operation_bundle.key_recovery_service.describe.v1",
-      "service_kind": "key_recovery_service",
-      "deployment_evidence": [
-        "normative:zh/sync/service-surface.md#3-通用服务描述接口"
-      ],
-      "members": [
-        {
-          "operation_id": "ak.server.read.describe.v1",
-          "binding_kind": "http_json"
-        }
-      ]
-    },
-    {
-      "operation_bundle_id": "ak.operation_bundle.media_service.describe.v1",
-      "service_kind": "media_service",
-      "deployment_evidence": [
-        "normative:zh/sync/service-surface.md#3-通用服务描述接口"
-      ],
-      "members": [
-        {
-          "operation_id": "ak.server.read.describe.v1",
-          "binding_kind": "http_json"
-        }
-      ]
-    },
-    {
-      "operation_bundle_id": "ak.operation_bundle.station.describe.v1",
-      "service_kind": "station",
-      "deployment_evidence": [
-        "ak.deployment_prototype.coland_station.v1"
-      ],
-      "members": [
-        {
-          "operation_id": "ak.server.read.describe.v1",
-          "binding_kind": "http_json"
-        }
-      ]
-    },
-    {
-      "operation_bundle_id": "ak.operation_bundle.push_gateway.describe.v1",
-      "service_kind": "push_gateway",
-      "deployment_evidence": [
-        "ak.deployment_prototype.floria_push_gateway.v1"
-      ],
-      "members": [
-        {
-          "operation_id": "ak.server.read.describe.v1",
-          "binding_kind": "http_json"
-        }
-      ]
-    },
-    {
-      "operation_bundle_id": "ak.operation_bundle.recovery_service.describe.v1",
-      "service_kind": "recovery_service",
-      "deployment_evidence": [
-        "normative:zh/sync/service-surface.md#3-通用服务描述接口"
-      ],
-      "members": [
-        {
-          "operation_id": "ak.server.read.describe.v1",
-          "binding_kind": "http_json"
-        }
-      ]
-    },
-    {
-      "operation_bundle_id": "ak.operation_bundle.sfu_service.describe.v1",
-      "service_kind": "sfu_service",
-      "deployment_evidence": [
-        "normative:zh/sync/service-surface.md#3-通用服务描述接口"
-      ],
-      "members": [
-        {
-          "operation_id": "ak.server.read.describe.v1",
-          "binding_kind": "http_json"
-        }
-      ]
-    },
-    {
-      "operation_bundle_id": "ak.operation_bundle.turn_service.describe.v1",
-      "service_kind": "turn_service",
-      "deployment_evidence": [
-        "normative:zh/sync/service-surface.md#3-通用服务描述接口"
-      ],
-      "members": [
-        {
-          "operation_id": "ak.server.read.describe.v1",
           "binding_kind": "http_json"
         }
       ]
@@ -5557,5 +5402,9 @@
       "carrier": "header",
       "field": "X-Arkret-Wait-For"
     }
-  ]
+  ],
+  "discovery_bootstrap_binding": {
+    "operation_id": "ak.server.read.describe.v1",
+    "binding_kind": "http_json"
+  }
 }

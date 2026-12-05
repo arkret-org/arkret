@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:cd6aa09334665c1c7d3543043c6408e9b4b75f3c27dd7da21a55165220724e23",
+  "contract_digest": "sha256:06a7366eafdd14c3afdd03994d4dadc96b7a69b6278cfb4177ded5e7e8099583",
   "encoding_profile_digest": "sha256:204cd21c3ac68ec8f9f217f460026c017d36d62e820703952f973e4cb4413a00",
   "schemas": [
     {
@@ -391,7 +391,7 @@
     },
     {
       "file": "keys-operations.schema.json",
-      "digest": "sha256:f66cf4102695310f17a3e9444a6bdb042ca2b1e3bb1e96b19d3cdd18663a7296"
+      "digest": "sha256:3bc4937420da17c9fe2aa3e9d557dce63a17383c69f70edb1b0f5eb500f16d22"
     },
     {
       "file": "management-review-operations.schema.json",
@@ -555,11 +555,11 @@
     },
     {
       "file": "realm-link-operations.schema.json",
-      "digest": "sha256:c9ab2242e2003308f6e69d5f5e515c284d2c05a13c96c6587fbe96c4820c8ed6"
+      "digest": "sha256:f932f9dfc604c169c210f2bf3d84438dfc1da5dc08c43f204139f8fbb395ac23"
     },
     {
       "file": "realm-organization-operations.schema.json",
-      "digest": "sha256:66fdc9faac173d27c8e6ebd9e49c128da4dd8c1eea3494a38a1c1c3d11763da5"
+      "digest": "sha256:d73c33bd38bf05f2b352bb9941df0fd350cb128f021f657ee8ce8042dc004784"
     },
     {
       "file": "realm-profile.schema.json",
@@ -623,7 +623,7 @@
     },
     {
       "file": "service-describe.schema.json",
-      "digest": "sha256:5ec6c2d7d8331ccecd1452004d933bd94d66061a02172f2d0b8fef4872faa865"
+      "digest": "sha256:5b5abd3386a207a0a4b55d19b519c61eab5200580b737d0a88e05b1e496a4a0a"
     },
     {
       "file": "service-identity-bundle.schema.json",
@@ -631,7 +631,7 @@
     },
     {
       "file": "service-operation-dtos.schema.json",
-      "digest": "sha256:9f121c33eabf75707b19a5148792af9d5696f134f88eb1c46c107092265cef3c"
+      "digest": "sha256:db5bf380c530c4aeb2da8cf5f9f77fea3ef402dbff325989f3dc742203db3517"
     },
     {
       "file": "signal-envelope.schema.json",
@@ -737,7 +737,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:8f77c080a5e87adc6613704fc839626cb83def1c772d272c8d7394a729935491"
+      "digest": "sha256:cbad441df453a6ab46786f1ece1c4922380d64c3033747a3b1a80625d724e11c"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -753,7 +753,7 @@
     },
     {
       "file": "error-code-registry.json",
-      "digest": "sha256:1fd75c54246bfb35c2dddf4cc6e80ef7a5293f92f40827019ba80945958860b1"
+      "digest": "sha256:bec643f7e581128876d27536c3fe312abbd41b2ec71441adef62033b904c0f19"
     },
     {
       "file": "event-kind-vector-gap-registry.json",
@@ -793,7 +793,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:f3b87d8861d0d1471bc9e8bff2f91eb9c9adbfeed5c2f328705ce3d440a5635d"
+      "digest": "sha256:567eade71bd2c605e263dc5ab3702505aea271838446c6c9658813eb48207547"
     },
     {
       "file": "operation-clause-registry.json",
@@ -801,7 +801,7 @@
     },
     {
       "file": "operations-error-mapping.json",
-      "digest": "sha256:a4abf91778bcdb4e4e72623ee59a3323a9677f1f2e9e2588e26a37f017895759"
+      "digest": "sha256:119837ed95fe8cf595fa9f00b36b49a0262d6a26287bed0aba5fcaa001bdf394"
     },
     {
       "file": "outward-disclosure-policy-registry.json",
@@ -861,7 +861,7 @@
     },
     {
       "file": "service-kind-registry.json",
-      "digest": "sha256:736dbb602e98be0561a5a56c9ee2ca88a2e202867b3e2b92b993c464e7a9a07f"
+      "digest": "sha256:4527a00f9fb756b8a83f7c9a03f05f05c30b9034beeefb0584a97b8edd5c10bf"
     },
     {
       "file": "signature-alg-registry.json",
@@ -880,5 +880,5 @@
       "digest": "sha256:3a7a5cc71634394967eabf6dc2eedf2a651a8384f7210d32c0c1290d026e18f6"
     }
   ],
-  "openapi_digest": "sha256:b5292ec2168101c64c44e994c4ba1fc060da85bda9fea91f5a3f2406013f6f68"
+  "openapi_digest": "sha256:8e750d44082c8f669bda4d669136a4aaa4ba87641c1c066c4b854dbc3bcc9dc4"
 }

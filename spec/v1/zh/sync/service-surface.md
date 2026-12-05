@@ -98,7 +98,7 @@ Account Authority 是 pending、abuse、admission fence 与 terminal outcome 的
 
 ## 3. 通用服务描述接口
 
-所有可发现服务提供 `GET /_arkret/describe`。响应只广告 registry 中存在且本部署真实实现的 operation bundle。HTTP/JSON 是 v1 core binding；其它 transport 必须逐 operation 等价映射认证、授权、幂等、分页、错误和流控。
+所有可发现服务提供 `GET /_arkret/describe`。根 Describe 是固定的 HTTP/JSON 发现操作，其可达性由本节和 operation registry 直接登记。响应只广告本部署真实实现的业务 bundle，集合可以为空。独立挂载的身份注册、目录和 Applet 子端点继续使用各自的子服务 Describe。HTTP/JSON 是 v1 core binding；其它 transport 必须逐 operation 等价映射认证、授权、幂等、分页、错误和流控。
 
 ### 3.0 Describe response claim levels
 
@@ -107,8 +107,7 @@ Account Authority 是 pending、abuse、admission fence 与 terminal outcome 的
 响应形状由 [`service-describe.schema.json`](../../artifacts/schemas/service-describe.schema.json) 封闭定义，
 其中三个字段承载**不同强度**的断言，实现与下游 MUST 明确区分，MUST NOT 互相替代：
 
-- `supported_operation_bundles` 只表示 **wire 可达性**：展开后的 `(operation_id, binding_kind)` union 是唯一
-  可达性真源。它不构成任何 profile claim。`surface_class` 的 core/extension/deployment_local 等 tier
+- `supported_operation_bundles` 只表示 **wire 可达性**：业务可达性来自展开后的 `(operation_id, binding_kind)` 并集。它不构成任何 profile claim。`surface_class` 的 core/extension/deployment_local 等 tier
   只用于文档与 lint，不隐含任何 operation 可达；endpoint 必须实际实现其广告 bundle 的全部成员。
 - `supported_features` 表示服务**有实现代码**，但不一定通过 conformance verification。构建 conformance
   matrix 的工具 MUST 把它视为严格弱于 `supported_profiles`。
@@ -130,7 +129,7 @@ unresolved，MUST NOT 回退到相邻或更新的 release。空集合或无法�
 
 #### 3.0.1 Bundle 展开与 transport 求交
 
-实现先展开 canonical operation bundle，再与调用方和服务共同支持的 transport 求交。求交为空即不支持，不得静默替换另一个 operation。
+实现先将固定根 Describe 和 canonical bundle 成员合并，再与调用方和服务共同支持的 transport 求交。求交为空即不支持，不得静默替换另一个 operation。
 
 同一 `service_kind` 的 bundle 只在显式登记包含关系时 MAY 共享 `(operation_id, binding_kind)`。包含方的可选 `included_operation_bundle_ids` MUST 是非空、无重复、规范排序的已登记 current-v1 bundle ID 集合；每个被包含 bundle MUST 属于同一 `service_kind`，且其非空成员集合 MUST 是包含方成员集合的严格子集，operation 与 binding 均逐项精确匹配。包含关系 MUST 无环；未声明包含关系、部分相交或成员集合完全相同的同角色 bundle MUST 拒绝。经上述合法关系传递包含的 bundle 同样属于已声明包含关系。
 
@@ -194,6 +193,12 @@ proof，随后把 exact bytes 交给已验证 current authority；未取得 auth
 
 `ak.self.committed_event.resource.get.v1` 返回调用方可见的 committed Event 及其 Commit 坐标。不可见与不存在保持不可区分。
 
+
+### 4.4 Realm 导航分页
+
+Space、Strand、跨 Realm Link 和 Realm Organization 列表均为可读当前投影。每页默认最多 500 项，`limit` 只接受 1 到 500 的整数。服务在每次分页均重新核对读取授权，并从当前可见集合按键继续。Space、Strand 使用各自的规范 ID。Link 使用目标 Realm ID、链接种类、来源 Realm ID 的元组。Organization 使用组织 ID、关系或声明提示的元组，两个集合共用一页额度。
+
+`cursor` 只能用于本次操作、完整调用者、服务、Realm 和相同过滤条件。服务按规范字节顺序严格从游标记录的最后一项之后继续，按 [API 约定](./api-conventions.md) 设置 `has_more` 和 `next_cursor`。游标是否可用取决于其原始失效时间和当前授权。已翻页期间的新增或撤销反映在各页当前可见结果。Space 和 Strand 的 `total_count` 报告本次读取时全部匹配的当前条目数。
 
 ### 4.5 列出 / 回填 Event
 

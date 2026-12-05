@@ -252,6 +252,26 @@
         "next_cursor"
       ],
       "reason": "Account Realm summaries paginate a frozen account-private snapshot; absence of next_cursor marks its terminal page."
+    },
+    {
+      "file": "realm-link-operations.schema.json",
+      "pointer": "/$defs/realm_link_page",
+      "collection_field": "links",
+      "companion_fields": [
+        "next_cursor",
+        "has_more"
+      ],
+      "reason": "The continuation advances only the authorized Realm Link projection for the same request filters."
+    },
+    {
+      "file": "realm-organization-operations.schema.json",
+      "pointer": "/$defs/realm_organization_relationship_page",
+      "collection_field": "relationships",
+      "companion_fields": [
+        "next_cursor",
+        "has_more"
+      ],
+      "reason": "Accepted relationships and declared organization hints share one page budget and one continuation position."
     }
   ]
 }

@@ -876,15 +876,6 @@
       "status": "active"
     },
     {
-      "code": "mls_genesis_binding_proposal_mismatch",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "The proposed_group_genesis_binding differs from the signed Genesis binding, from the winning concurrently accepted Genesis binding, or is supplied after an accepted Genesis already exists. The losing caller MUST discard the proposal-bound proof, re-query without a proposal against the winning immutable binding, and MUST NOT reuse the old query/cache entry.",
-      "type_uri": "https://arkret.org/problems/mls_genesis_binding_proposal_mismatch",
-      "title": "MLS genesis binding proposal mismatch",
-      "status": "active"
-    },
-    {
       "code": "keypackage_already_consumed",
       "http_status": 409,
       "scope": "endpoint",
@@ -1342,15 +1333,6 @@
       "description": "TURN REST-style ephemeral credential is past its TTL; client MUST request a fresh credential. See zh/crypto-media/webrtc-signaling.md §4.1.",
       "type_uri": "https://arkret.org/problems/turn_credential_expired",
       "title": "Turn credential expired",
-      "status": "active"
-    },
-    {
-      "code": "historical_only",
-      "http_status": 200,
-      "scope": "endpoint",
-      "description": "Historical-only diagnostic for endpoints that explicitly register this outcome; it does not bypass current authentication and is not emitted by the closed peer event submit path after origin service-key revocation.",
-      "type_uri": "https://arkret.org/problems/historical_only",
-      "title": "Historical only",
       "status": "active"
     },
     {
@@ -3418,6 +3400,14 @@
       "status": "active"
     },
     {
+      "code": "historical_only",
+      "applies_to": [
+        "push_notify_request"
+      ],
+      "description": "Historical-only diagnostic for endpoints that explicitly register this outcome; it does not bypass current authentication and is not emitted by the closed peer event submit path after origin service-key revocation.",
+      "status": "active"
+    },
+    {
       "code": "human_approval_required",
       "applies_to": [
         "auth_decision",
@@ -3832,6 +3822,14 @@
         "schema_validation"
       ],
       "description": "Incoming MIMI room state uses lifecycle, membership, policy, or extension shape not supported by the declared Arkret MIMI interop profile. Facade MUST reject or require a newer profile. See zh/extensions/mimi-interop.md §4.1.",
+      "status": "active"
+    },
+    {
+      "code": "mls_genesis_binding_proposal_mismatch",
+      "applies_to": [
+        "mls_validation"
+      ],
+      "description": "The proposed_group_genesis_binding differs from the signed Genesis binding, from the winning concurrently accepted Genesis binding, or is supplied after an accepted Genesis already exists. The losing caller MUST discard the proposal-bound proof, re-query without a proposal against the winning immutable binding, and MUST NOT reuse the old query/cache entry.",
       "status": "active"
     },
     {

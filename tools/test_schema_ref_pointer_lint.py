@@ -26,7 +26,7 @@ TARGET = ROOT / "spec" / "v1" / "artifacts" / "schemas" / "event-payload.schema.
 class SchemaRefPointerLintTest(unittest.TestCase):
     def test_existing_local_pointer_passes(self) -> None:
         lint = Lint()
-        ensure_relative_file(lint, TARGET, TARGET.parent, "#/$defs/digest", "probe")
+        ensure_relative_file(lint, TARGET, TARGET.parent, "#/$defs/actor_profile_update_payload", "probe")
         self.assertEqual(lint.errors, [])
 
     def test_missing_local_pointer_fails(self) -> None:

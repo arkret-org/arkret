@@ -178,7 +178,6 @@ extension profile slot，不具有可互操作的 wire format、operation mappin
     }
   ],
   "supported_operation_bundles": [
-    "ak.operation_bundle.station.describe.v1",
     "ak.operation_bundle.station.http_core_current.v1"
   ]
 }

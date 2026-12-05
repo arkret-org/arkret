@@ -124,38 +124,6 @@
       "description": "Media upload / transform / delivery surface."
     },
     {
-      "canonical_id": "sfu_service",
-      "status": "active",
-      "valid_in": [
-        "service_describe"
-      ],
-      "description": "Selective forwarding unit for calls."
-    },
-    {
-      "canonical_id": "turn_service",
-      "status": "active",
-      "valid_in": [
-        "service_describe"
-      ],
-      "description": "TURN / ICE relay surface."
-    },
-    {
-      "canonical_id": "key_recovery_service",
-      "status": "active",
-      "valid_in": [
-        "service_describe"
-      ],
-      "description": "Cryptographic key backup and recovery surface."
-    },
-    {
-      "canonical_id": "recovery_service",
-      "status": "active",
-      "valid_in": [
-        "service_describe"
-      ],
-      "description": "Account recovery orchestration surface."
-    },
-    {
       "canonical_id": "mimi_provider_facade",
       "status": "active",
       "valid_in": [

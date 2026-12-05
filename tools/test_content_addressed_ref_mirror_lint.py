@@ -82,7 +82,7 @@ class MirrorRemovalLockTest(_MutatingLint):
         def mutate(schema) -> None:
             core_def = schema["$defs"]["request_acceptance_receipt_core"]
             core_def["properties"]["request_digest"] = {
-                "$ref": "./principal-operations.schema.json#/$defs/digest"
+                "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
             }
 
         errors = self._lock("contact-operations.schema.json", mutate)
@@ -129,7 +129,7 @@ class SiblingDigestPatternGateTest(_MutatingLint):
     def test_digest_reached_through_ref_chain_is_caught(self) -> None:
         def mutate(schema) -> None:
             schema["$defs"]["MlsGroupStateMaterialResponseBody"]["properties"]["material_digest"] = {
-                "$ref": "./principal-operations.schema.json#/$defs/digest"
+                "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
             }
 
         errors = self._sibling("service-operation-dtos.schema.json", mutate)

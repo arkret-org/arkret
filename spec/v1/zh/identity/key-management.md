@@ -1198,7 +1198,7 @@ Account／Agent 每次读取并尝试解密 key backup 都 MUST 产出一条对�
 - **认证降级阻断**：`POST /_arkret/self/keys/backups/{backup_id}/unlock` 即便对自己的备份也 MUST 要求 fresh device proof（与 §7.4 fresh challenge 相同绑定：challenge / audience / service_id / 完整 account_id / key_id / 过期时间）。HTTP 会话必须使用 `Authorization: DPoP <session_grant_jws>` 和 `DPoP: <dpop_proof_jws>`。
 - **审计记录**：超出阈值或在异常时间窗内的下载 MUST 写入 `ak.audit.accessed`，`access_kind="key_backup_read"`。
 - **跨actor门**：默认envelope.actor_id必须等于caller，不相等不得泄露存在性。唯一Agent内容根custody例外按content-history §8.2的原provision、subject／caller、当前Device及scope精确核对；未知／异主统一not_found，不承认managed_principal_binding或管理角色的隐式授权。该例外不允许Agent活跃私态备份。
-- **删除验证**：active series 内的非尾部 envelope MUST NOT 被单独删除。`DELETE` 尾部 envelope MUST 携带 [`high-risk-authority-proof.schema.json`](../../artifacts/schemas/high-risk-authority-proof.schema.json) 的三分支之一（`recovery_unlock` / `device_quorum` / `trusted_recovery_service`），按 §7.8.1 绑定服务端签发的单次 challenge 并签署 canonical delete-intent transcript，然后写入 `access_kind="key_backup_delete"` 审计。普通 `current_device` proof **不是**该 family 的第四分支：仅持普通 device proof 的 caller 只能删除 `expired_at < now` 且不属于 active series 的旧 envelope，或对已被 active-series record 移出 primary source 的旧 series 发起整组 erasure/retention 删除。设备revoke轮换的整组删除必须使用[`security-transactions.md` §3](./security-transactions.md)登记的transaction-bound operation；普通DELETE outcome不得作为`erase_confirmation_digest`来源。
+- **删除验证**：active series 内的非尾部 envelope MUST NOT 被单独删除。删除尾部 envelope MUST 携带 [`high-risk-authority-proof.schema.json`](../../artifacts/schemas/high-risk-authority-proof.schema.json) 的三分支之一（`recovery_unlock` / `device_quorum` / `trusted_recovery_service`），按 §7.8.1 绑定服务端签发的单次 challenge 并签署 canonical delete-intent transcript，然后写入 `access_kind="key_backup_delete"` 审计。普通 `current_device` proof **不是**该 family 的第四分支：仅持普通 device proof 的 caller 只能删除 `expired_at < now` 且不属于 active series 的旧 envelope，或对已被 active-series record 移出 primary source 的旧 series 发起整组 erasure/retention 删除。设备revoke轮换的整组删除必须使用[`security-transactions.md` §3](./security-transactions.md)登记的transaction-bound operation；普通删除 outcome不得作为`erase_confirmation_digest`来源。
 
 本轮维持单对象授权边界：有限 exact manifest 的一次身份签名方案尚未闭合 holder、expiry、总预算、逐对象 replay 与客户端意图验证，不能作为部署私有扩权。v1 **不定义 batch unlock**：唯一操作仍是逐 object 的 `ak.self.keys.backups.command.unlock.v1`，每个请求只接受 path 中一个 `backup_id` 及其完整独立 proof。不得发明 collection-level `unlock_batch`、跨对象 proof、partial outcome 或私有批量载体；未来若需要批量协议，必须单独走 AKP。实现 MAY 在 deployment policy 中收紧 registry 允许收紧的阈值；MUST NOT 放宽普通下载上限超过 `64`，也 MUST NOT 把收紧配置用于破坏已进入 verified 的 manifest 在 session 过期前的可完成性。
 
@@ -1221,7 +1221,7 @@ freshness MUST 由服务端发放，不得接受 caller 自造 nonce：
    {
      "context": "ak.key_backup_delete_proof.v1",
      "operation": "ak.self.keys.backups.command.delete.v1",
-     "request_id": <DELETE body request_id>,
+     "request_id": <delete command body request_id>,
      "account_id": <authenticated AccountId>,
      "backup_id": <path value, byte-identical>,
      "reason": <request value or JSON null>,
@@ -1247,7 +1247,7 @@ freshness MUST 由服务端发放，不得接受 caller 自造 nonce：
    高风险 operation 时，MUST 先登记该 operation 自己的 context row（带自己的
    `consumer_operation`）并同步该注解，MUST NOT 复用本 context；用另一 consumer 的 context
    生成的签名即使密码学验签通过也 MUST 拒绝。
-3. **验证与消费**。`DELETE` body 为闭合 `{request_id, challenge_id, proof, reason?}`。服务端
+3. **验证与消费**。删除命令 body 为闭合 `{request_id, challenge_id, proof, reason?}`。服务端
    MUST 先按当前 caller / path / audience / service 校验 challenge（重放、过期、path 不同、
    audience / service 不同一律 fail closed），再验证 proof 分支的授权（`recovery_unlock`
    必须携带 exact `recovery_session_id`，该 session 必须属于同一 Account、处于 verified 且未完成/撤销状态、
@@ -1266,6 +1266,8 @@ freshness MUST 由服务端发放，不得接受 caller 自造 nonce：
    `backup_id` / `reason` / `audience` / `challenge` / `context` 任一 transcript 字段后验签必然失败。
 
 #### 7.8.2 普通设备 unlock challenge 与耐久重试
+
+备份删除与解锁 challenge 的 `request_id` MUST 使用通用 `ak:request:<UUIDv7>`（包括 Realm actor 备份请求），并在响应和签名输入中保持字节一致。服务签发的 `challenge_id` 保持其独立的不透明 base64url 格式。
 
 `ak.self.keys.backups.command.issue_unlock_challenge.v1`（`POST /_arkret/self/keys/backups/{backup_id}/unlock-challenge`）使用`keys-operations.schema.json`登记的closed请求：必带`request_id`，可选`subject_actor_id`／`custody_authorization_ref`及`content_history`严格按content-history §8绑定；返回`keys_backups_unlock_challenge`。服务端从当前caller与immutable备份记录填入完整AccountId、requesting device、backup/series/ciphertext、audience/service、challenge_id、challenge、operation、issued_at/expires_at；TTL ≤ 300秒，challenge为32-byte CSPRNG。不得接受caller自造challenge。相同`(AccountId,device_id,backup_id,request_id)`且完整canonical请求相同的有效未消费issuance返回同一对象；更改subject、custody或history选择必须幂等冲突，原challenge过期或消费不允许重绑请求。相同请求过期后的fresh issuance不复用旧challenge。challenge存储、限额、消费与exact result ledger MUST跨实例耐久。
 

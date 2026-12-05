@@ -254,8 +254,8 @@ class RealmActorContractTests(unittest.TestCase):
         self.assertIn(("ak.edge.applet.command.transaction.v1", "http_json"), members(station))
         self.assertIn(("ak.self.applet.configuration.command.submit.v1", "http_json"),
                       members(bundles["ak.operation_bundle.station.applet_install.v1"]))
-        self.assertEqual({("ak.server.read.describe.v1", "http_json")},
-                         members(bundles["ak.operation_bundle.applet_service.describe.v1"]))
+        self.assertNotIn("ak.operation_bundle.applet_service.describe.v1", bundles)
+        self.assertIn(("ak.edge.applet.read.describe.v1", "http_json"), members(applet))
         self.assertEqual({("ak.open.service.read.resolution.v1", "http_json")},
                          members(bundles["ak.operation_bundle.applet_service.service_resolution.v1"]))
         self.assertEqual("applet_service",

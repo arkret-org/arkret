@@ -158,7 +158,7 @@ class AgentDraftPendingIntentGateTest(unittest.TestCase):
     def test_pending_changes_share_one_combined_item_bound(self) -> None:
         def mutate(documents: dict) -> None:
             delta = documents[gate.ACCOUNT_SUBSCRIBE.resolve()]["$defs"]["agent_draft_pending_intent_delta_container"]
-            delta["properties"]["items"]["maxItems"] = 101
+            delta["properties"]["changes"]["maxItems"] = 101
 
         self.assert_red(mutate, "combined 100-change bound")
 

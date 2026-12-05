@@ -5,7 +5,7 @@
   "description": "Closed response DTOs for the self-surface cross-Realm link read operations (ak.self.realm_link.*). Writes use caller-signed ak.realm.link Events submitted through the authority Event submission surface. General link-graph cycles are legal; traversal uses a visited set and does not reject a write merely for forming a cycle. The durable link payload is the canonical ak.realm.link; see spec/v1/zh/models/realm-links.md.",
   "anyOf": [
     {
-      "$ref": "#/$defs/realm_link_list"
+      "$ref": "#/$defs/realm_link_page"
     }
   ],
   "$defs": {
@@ -89,12 +89,13 @@
       "additionalProperties": false,
       "x-arkret-name-role": "view"
     },
-    "realm_link_list": {
+    "realm_link_page": {
       "type": "object",
       "required": [
         "realm_id",
         "direction",
-        "links"
+        "links",
+        "has_more"
       ],
       "properties": {
         "realm_id": {
@@ -109,8 +110,8 @@
           ],
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
-            "authority": "realm-link-operations.schema.json#/$defs/realm_link_list/properties/direction",
-            "owner": "realm-link-operations.schema.json#/$defs/realm_link_list/properties/direction",
+            "authority": "realm-link-operations.schema.json#/$defs/realm_link_page/properties/direction",
+            "owner": "realm-link-operations.schema.json#/$defs/realm_link_page/properties/direction",
             "values": [
               "outbound",
               "inbound",
@@ -122,7 +123,14 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/realm_link_view"
-          }
+          },
+          "maxItems": 500
+        },
+        "next_cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        },
+        "has_more": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false

@@ -43,15 +43,15 @@ class OwnedFieldNamingContractTest(unittest.TestCase):
     def test_account_profile_update_constructs_with_canonical_target_only(self):
         from tools.generate_call_current_fixture import event
 
-        validator = self.validator("account-operations.schema.json",
-                                   "/$defs/account_update_profile_request_body")
+        validator = self.validator("service-operation-dtos.schema.json",
+                                   "/$defs/EventAdmissionSubmission")
         payload = {"actor_profile_id": "ak:actor_profile:" + "A" * 44,
                    "patch": {"display_name": "Updated"}}
-        validator.validate({"profile_event": {"event": event(payload, 1, "ak.profile.update")}})
+        validator.validate({"event": event(payload, 1, "ak.profile.update")})
         legacy = {"target_ref": payload["actor_profile_id"], "patch": payload["patch"]}
         for invalid in (legacy, {**payload, "target_ref": payload["actor_profile_id"]}):
             self.assertFalse(validator.is_valid({
-                "profile_event": {"event": event(invalid, 1, "ak.profile.update")}}))
+                "event": event(invalid, 1, "ak.profile.update")}))
 
     def test_did_service_extension_uses_owned_name_and_keeps_standard_members(self):
         validator = self.validator("service-operation-dtos.schema.json", "/$defs/ServiceDidEndpoint")
