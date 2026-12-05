@@ -341,7 +341,7 @@
           }
         },
         "claim_digest": {
-          "$ref": "./event-envelope.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "revoked_at": {
           "$ref": "#/$defs/timestamp"

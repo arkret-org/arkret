@@ -57,9 +57,6 @@
     "did_url": {
       "$ref": "./account-operations.schema.json#/$defs/did_url"
     },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
-    },
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
     },
@@ -157,7 +154,7 @@
           "description": "Complete service DID whose adapter projection MUST equal derived_registration.service_id."
         },
         "document_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "method_version": {
           "$ref": "#/$defs/did_method_version"
@@ -280,7 +277,7 @@
           "$ref": "#/$defs/did_url"
         },
         "public_key_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
       },
       "additionalProperties": false

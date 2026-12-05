@@ -28,7 +28,7 @@
       ],
       "properties": {
         "pair_key": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "realm_id": {
           "$ref": "./principal-operations.schema.json#/$defs/realm_id"

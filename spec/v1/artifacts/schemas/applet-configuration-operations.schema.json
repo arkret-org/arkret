@@ -172,7 +172,7 @@
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
         },
         "registration_epoch": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "originating_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id",
@@ -264,7 +264,7 @@
           "$ref": "./realm-join-intake.schema.json#/$defs/request_id"
         },
         "intent_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "service_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -431,7 +431,7 @@
           "$ref": "./realm-join-intake.schema.json#/$defs/request_id"
         },
         "intent_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "source_response_body": {
           "$ref": "#/$defs/execution_response_body"

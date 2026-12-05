@@ -82,14 +82,6 @@
       "type": "string",
       "pattern": "^ak:[a-z][a-z0-9_]*:[A-Za-z0-9._:-]+$"
     },
-    "digest": {
-      "type": "string",
-      "pattern": "^(sha256|blake3):[0-9a-f]{64}$"
-    },
-    "sha256_digest": {
-      "type": "string",
-      "pattern": "^sha256:[0-9a-f]{64}$"
-    },
     "request_id": {
       "$ref": "./common-ids.schema.json#/$defs/request_id"
     },
@@ -98,7 +90,7 @@
       "pattern": "^[A-Za-z0-9_-]{22,128}$"
     },
     "account_subject": {
-      "$ref": "#/$defs/sha256_digest",
+      "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
       "description": "Deployment-local, non-reversible authentication subject: SHA-256 over utf8('ak.account-subject.v1\\n') followed by RFC 8785 JCS of the issuer identity and issuer-local authentication row key. It is confined to the private Account Authority boundary, is always issuer-scoped, and is never an AccountId or resource-owner selector."
     },
     "dpop_jkt": {
@@ -410,7 +402,7 @@
     "handle_claim_digests": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/digest"
+        "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
       },
       "uniqueItems": true
     },
@@ -453,7 +445,7 @@
           "minLength": 16
         },
         "request_canonical_digest": {
-          "$ref": "#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "audience_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id",
@@ -538,7 +530,7 @@
           }
         },
         "request_canonical_digest": {
-          "$ref": "#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "SHA-256 over RFC 8785 JCS of the complete account_register_request_body with proof.request_canonical_digest and proof.signature omitted."
         },
         "account_subject": {
@@ -565,11 +557,11 @@
           "description": "Adapter-defined versionId of the entry whose current active update key signed this proof."
         },
         "control_key_digest": {
-          "$ref": "#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "SHA-256 over the canonical multikey bytes of the verified current active update key."
         },
         "registration_anchor_digest": {
-          "$ref": "#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "SHA-256 over RFC 8785 JCS of the complete principal_registration_anchor. The verifier recomputes it from the submitted anchor."
         },
         "pcr_realm_id": {
@@ -577,15 +569,15 @@
           "description": "Principal Control Realm id obtained only by retyping the exact root-signed ak.realm.create event_id; it is not derived from principal_id and MUST equal the pcr_genesis_unit create Event's retyped id."
         },
         "realm_create_payload_digest": {
-          "$ref": "#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "Canonical digest of the ak.realm.create payload only. Event ids and envelope digests MUST NOT be added as separate proof members; the existing request_canonical_digest still commits the complete closed request."
         },
         "founding_authorize_payload_digest": {
-          "$ref": "#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "Canonical digest of the founding ak.device.authorize payload only. Event ids and envelope digests MUST NOT be added as separate proof members; the existing request_canonical_digest still commits the complete closed request."
         },
         "initial_session_request_digest": {
-          "$ref": "#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "SHA-256 digest of RFC 8785 JCS InitialSessionGrantIntent. The embedded session_public_key MUST thumbprint to dpop_jkt; this binds the first Standard grant intent without turning it into a separate root-signed object."
         },
         "genesis_unit_kinds": {
@@ -677,7 +669,7 @@
           "description": "Account Authority-generated challenge persisted with the OIDC authorization transaction and consumed by this exchange."
         },
         "request_canonical_digest": {
-          "$ref": "#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "sha256:<lowercase-hex> of SHA-256 over RFC 8785 JCS bytes of the complete account_handoff_request_body with proof.request_canonical_digest and proof.signature omitted."
         },
         "audience_id": {
@@ -760,7 +752,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did"
         },
         "registration_anchor_digest": {
-          "$ref": "#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "sha256:<lowercase-hex> of SHA-256 over RFC 8785 JCS bytes of the complete principal_registration_anchor object."
         },
         "principal_registration_anchor": {
@@ -1091,13 +1083,13 @@
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
         "realm_create_payload_digest": {
-          "$ref": "#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "founding_authorize_payload_digest": {
-          "$ref": "#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "initial_session_request_digest": {
-          "$ref": "#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
       },
       "additionalProperties": false
@@ -1250,7 +1242,7 @@
           "$ref": "#/$defs/did"
         },
         "registration_anchor_digest": {
-          "$ref": "#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "SHA-256 over RFC 8785 JCS of the complete principal_registration_anchor. The verifier recomputes it from the submitted anchor."
         },
         "did_version_id": {
@@ -1259,22 +1251,22 @@
           "minLength": 1
         },
         "control_key_digest": {
-          "$ref": "#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "pcr_realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id",
           "description": "Principal Control Realm id obtained only by retyping the exact root-signed ak.realm.create event_id; it is not derived from principal_id and MUST equal the pcr_genesis_unit create Event's retyped id."
         },
         "realm_create_payload_digest": {
-          "$ref": "#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "Canonical digest of the ak.realm.create payload only. Event ids and envelope digests are forbidden from this transcript."
         },
         "founding_authorize_payload_digest": {
-          "$ref": "#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "Canonical digest of the founding ak.device.authorize payload only. Event ids and envelope digests are forbidden from this transcript."
         },
         "initial_session_request_digest": {
-          "$ref": "#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "SHA-256 digest of RFC 8785 JCS InitialSessionGrantRequest. The embedded session_public_key MUST thumbprint to dpop_jkt; this binds the first Standard grant intent without turning it into a separate root-signed object."
         },
         "genesis_unit_kinds": {
@@ -1515,7 +1507,7 @@
           "description": "Adapter-defined version identifier pinned when the account binding was accepted."
         },
         "control_key_digest": {
-          "$ref": "#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "Digest of the verified current control key that authorized this binding."
         },
         "identity_creation_lease_id": {
@@ -1545,7 +1537,7 @@
           }
         },
         "registration_anchor_digest": {
-          "$ref": "#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "SHA-256 over RFC8785 JCS of the exact complete typed anchor submitted and independently verified for the selected branch. The authenticated result must match the client frozen anchor."
         },
         "issued_at": {
@@ -1604,7 +1596,7 @@
           "default": false
         },
         "code_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         }
       },
       "additionalProperties": false
@@ -1620,7 +1612,7 @@
         "token_digests": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/digest"
+            "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
           },
           "uniqueItems": true
         }
@@ -1751,7 +1743,7 @@
           "x-arkret-outcome-scope": "account_registration_attempt"
         },
         "policy_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "evidence": {
           "$ref": "#/$defs/account_registration_evidence_summary"
@@ -2157,7 +2149,7 @@
           "$ref": "./common-ids.schema.json#/$defs/account_status_record_id"
         },
         "record_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "account_authority_id": {
           "$ref": "#/$defs/did_core_id"
@@ -2451,13 +2443,13 @@
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
         "realm_create_payload_digest": {
-          "$ref": "#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "founding_authorize_payload_digest": {
-          "$ref": "#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "initial_session_request_digest": {
-          "$ref": "#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
       },
       "additionalProperties": false,
@@ -2528,7 +2520,7 @@
           "description": "versionId of the entry the Account Authority resolved as current; the proof MUST be signed by that entry's active update key."
         },
         "control_key_digest": {
-          "$ref": "#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "dpop_jkt": {
           "$ref": "#/$defs/dpop_jkt"

@@ -152,11 +152,11 @@ Arkret-native reference impl **不实现** SFU-to-SFU cascading；同一 `cascad
 
 ## 8. Failure Mode
 
-| 失败 | 错误码 |
+| 失败 | 拒绝行为 |
 | --- | --- |
-| token signature invalid / expired | `proof_invalid` / `token_expired` |
+| 媒体凭据签名无效或过期 | 签名无效返回 `proof_invalid`。已过期凭据由媒体端拒绝。 |
 | `focus_id` mismatch | `focus_mismatch` |
-| SDP 协商失败 | `media_negotiation_failed` |
+| SDP 协商失败 | 媒体端结束本次协商并报告协商失败。 |
 | SFU 不在 `plaintext_visible_services` 但收到解密请求 | `media_plaintext_service_not_authorised` |
 | backend 试图用非 §5 key 源 | `e2ee_key_source_unauthorised` |
 

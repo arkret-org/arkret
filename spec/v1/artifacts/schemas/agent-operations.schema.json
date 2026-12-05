@@ -101,9 +101,6 @@
       "type": "string",
       "pattern": "^ak:message:[A-Za-z0-9_-]{44}$"
     },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
-    },
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
     },
@@ -195,10 +192,10 @@
           "$ref": "#/$defs/timestamp"
         },
         "runtime_key_binding_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "transcript_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "signature": {
           "$ref": "#/$defs/base64url",
@@ -514,7 +511,7 @@
           "description": "Realm that owns the capability grant current state and therefore the required ak.capability.revoke write surface."
         },
         "grant_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp"
@@ -578,7 +575,7 @@
           "$ref": "#/$defs/did_url"
         },
         "authorized_public_key_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "SHA-256 of the decoded 32-byte Ed25519 public key using the unique agent_signing_public_key_digest helper; the runtime compares it to its own key."
         },
         "active_authorizations": {
@@ -859,7 +856,7 @@
           "$ref": "#/$defs/opaque_local_id"
         },
         "runtime_key_binding_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         }
       },
       "additionalProperties": false
@@ -961,7 +958,7 @@
           "$ref": "#/$defs/did_url"
         },
         "authorized_public_key_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "SHA-256 of the decoded 32-byte Ed25519 public key using the unique agent_signing_public_key_digest helper; the runtime compares it to its own key."
         },
         "signer_resolution_evidence_ref": {
@@ -1417,7 +1414,7 @@
           "$ref": "#/$defs/did_url"
         },
         "requested_scope_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "Unchanged digest of the immutable requested_scope commitment in the Agent DID binding; the complete scope remains controller-private."
         },
         "pairing_request_id": {
@@ -1612,7 +1609,7 @@
       ],
       "properties": {
         "participant_authority_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "Expected own-Station digest of the closed Sidecar participant preimage, including desired-Agent join EventIds that transitively bind their controller generations, without an explicit controller-join mirror. It is not proof of native endpoint eligibility, effective readiness or a global H/G current cut."
         },
         "mls_group_id": {

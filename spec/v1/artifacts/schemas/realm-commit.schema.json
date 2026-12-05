@@ -62,7 +62,7 @@
       "$ref": "./time.schema.json#/$defs/timestamp"
     },
     "producer_signer_fact_digest": {
-      "$ref": "./account-operations.schema.json#/$defs/sha256_digest",
+      "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
       "description": "Fixed SHA256(JCS(original immutable producer signer fact)), before Commit identity/signature. The fact excludes its target Commit coordinate. Human, Service, realm_device and private realm_control facts retain their exact original verification sources through replay and handoff."
     },
     "signature": {

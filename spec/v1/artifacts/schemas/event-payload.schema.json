@@ -231,7 +231,7 @@
           ]
         },
         "expected_state_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "expected_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
@@ -287,7 +287,7 @@
           "x-arkret-preimage-commitment": "fixed_event"
         },
         "draft_content_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "approval_nonce": {
           "type": "string",
@@ -378,7 +378,7 @@
           "$ref": "#/$defs/agent_action_target"
         },
         "request_canonical_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp"
@@ -448,7 +448,7 @@
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
         "object_ref": {
-          "$ref": "#/$defs/object_ref"
+          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
         },
         "operation_id": {
           "allOf": [
@@ -543,7 +543,7 @@
           "$ref": "#/$defs/agent_action_target"
         },
         "content_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "content_handoff": {
           "$ref": "./agent-draft-private.schema.json#/$defs/content_handoff"
@@ -589,10 +589,10 @@
           }
         },
         "evidence_ref": {
-          "$ref": "#/$defs/object_ref"
+          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
         },
         "request_canonical_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "pairing_request_id": {
           "$ref": "./agent-operations.schema.json#/$defs/opaque_local_id",
@@ -715,7 +715,7 @@
           "maxItems": 256
         },
         "revocation_check_ref": {
-          "$ref": "#/$defs/object_ref",
+          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref",
           "description": "Optional freshness source for revocation checking. When expires_at is absent, authorization lifetime is governed by the canonical revocation chain and lifecycle cascade; this field may identify the freshness source used for that check."
         },
         "runtime_attestation": {
@@ -867,7 +867,7 @@
               "resource_ref": {
                 "oneOf": [
                   {
-                    "$ref": "#/$defs/object_ref"
+                    "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
                   },
                   {
                     "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -1256,7 +1256,7 @@
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
         "failed_transaction_ref": {
-          "$ref": "#/$defs/object_ref",
+          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref",
           "description": "Reference to the failed transaction / source Event. MUST NOT inline unauthorized external plaintext."
         },
         "error_class": {
@@ -1424,7 +1424,7 @@
           "uniqueItems": true
         },
         "registration_epoch": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "webhook_signature_policy": {
           "$ref": "applet-package.schema.json#/$defs/webhook_signature_policy",
@@ -1583,7 +1583,7 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "target_ref": {
-          "$ref": "#/$defs/object_ref"
+          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
         },
         "paired_event_id": {
           "$ref": "#/$defs/event_ref",
@@ -2287,7 +2287,7 @@
               "description": "Ordinary capture outcome details. Result status is derived from to and stored with these details. Ready/failed require the exact confirmed stop Event for the same call, segment, capture authority and generation; they cannot modify permission or key access.",
               "properties": {
                 "content_digest": {
-                  "$ref": "#/$defs/digest"
+                  "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
                 },
                 "duration_ms": {
                   "type": "integer",
@@ -2529,7 +2529,7 @@
               "description": "Ordinary capture outcome details. Result status is derived from to and stored with these details. Ready/failed require the exact confirmed stop Event for the same call, segment, capture authority and generation; they cannot modify permission or key access.",
               "properties": {
                 "content_digest": {
-                  "$ref": "#/$defs/digest"
+                  "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
                 },
                 "media_type": {
                   "$ref": "#/$defs/non_empty_string"
@@ -3268,7 +3268,7 @@
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
         },
         "initial_contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "version": {
           "type": "integer",
@@ -3283,14 +3283,14 @@
           "$ref": "./contact-operations.schema.json#/$defs/contact_peer"
         },
         "contact_round_id": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "request_event_ref": {
           "$ref": "#/$defs/event_ref",
           "x-arkret-preimage-commitment": "fixed_event"
         },
         "request_acceptance_receipt_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "granted_to_peer_scopes": {
           "$ref": "./contact-operations.schema.json#/$defs/contact_scopes"
@@ -3347,7 +3347,7 @@
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
         },
         "initial_contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "version": {
           "type": "integer",
@@ -3366,7 +3366,7 @@
           "x-arkret-preimage-commitment": "fixed_event"
         },
         "request_acceptance_receipt_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "reason": {
           "type": "string"
@@ -3423,7 +3423,7 @@
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
         },
         "initial_contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "version": {
           "type": "integer",
@@ -3441,7 +3441,7 @@
           "$ref": "./contact-operations.schema.json#/$defs/contact_scopes"
         },
         "introduction_evidence_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "Required digest of the exact private introduction_evidence carried by the request branch of ak.peer.contacts.command.submit.v1. Raw evidence is not written into the contact fact log."
         },
         "message": {
@@ -3503,7 +3503,7 @@
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
         },
         "initial_contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "version": {
           "type": "integer",
@@ -3518,7 +3518,7 @@
           "$ref": "./contact-operations.schema.json#/$defs/contact_peer"
         },
         "contact_round_id": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "reason": {
           "type": "string"
@@ -4096,7 +4096,7 @@
           "description": "Required by the pcr_recovery branch and omitted for registration_anchor, ordinary accepted_device pairing and realm_managed_delegation."
         },
         "pairing_challenge_transcript_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "Required only for accepted_device. SHA-256 typed digest of the complete canonical challenge descriptor authenticated by device_signature; the verifier persists the descriptor and rechecks the exact final AccountId and authorization core."
         },
         "applet_id": {
@@ -4400,11 +4400,11 @@
           "description": "Must be the immediate monotonic successor of previous_device_generation."
         },
         "did_root_evidence_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "Required only when recovery_authority_kind=did_root; proves the optional factor enabled by the frozen PCR policy."
         },
         "replacement_authorize_payload_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "canonical_digest of the replacement ak.device.authorize payload object, using the Realm live digest suite."
         }
       },
@@ -4692,9 +4692,6 @@
     "grant_id": {
       "$ref": "./agent-operations.schema.json#/$defs/grant_id"
     },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
-    },
     "hierarchy_link_status": {
       "type": "string",
       "enum": [
@@ -4772,7 +4769,7 @@
           "description": "Exact directed invite account. The Invite id is derived from this Event's event_id and MUST NOT be carried in the genesis payload. Delivery resolves this AccountId's station_id outside durable Realm state."
         },
         "introduction_evidence_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "Digest of private invite delivery introduction_evidence. Raw locator tokens and receive-policy state MUST NOT appear in durable Realm events."
         },
         "expires_at": {
@@ -4952,7 +4949,7 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "policy_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "created_at": {
           "$ref": "#/$defs/timestamp"
@@ -5577,7 +5574,7 @@
                 "x-arkret-preimage-commitment": "fixed_event"
               },
               "payload_digest": {
-                "$ref": "#/$defs/digest",
+                "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
                 "description": "sha256 over RFC 8785 JCS canonical JSON of the replaced event's full payload.identity_payload carrier wrapper ({member_identity: ...} or {encrypted_payload: ...}). Prevents replacing a different payload under a reused or confused event id."
               }
             },
@@ -5614,7 +5611,7 @@
           ]
         },
         "expected_state_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "Optional optimistic concurrency guard for the current effective set of this (realm_id, member_id, segment). When present, it MUST equal sha256 over RFC 8785 JCS of the array of the exact signed payload objects of every update in that effective set, ordered by carrying event_id ascending (the empty set is []), before applying this event (zh/sync/current-state.md section 2); a mismatch is member_identity_state_mismatch with zero writes. It is distinct from the locally derived identity_payload carrier digest and from a roster member_display_state_digest."
         }
       },
@@ -5941,7 +5938,7 @@
         "blob_refs": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/object_ref"
+            "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
           }
         },
         "reply_to_id": {
@@ -6657,7 +6654,7 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "participant_authority_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         }
       },
       "allOf": [
@@ -6762,7 +6759,7 @@
       ],
       "properties": {
         "target_ref": {
-          "$ref": "#/$defs/object_ref",
+          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref",
           "description": "The moderated target whose moderation_state current state the lift mutates. Same current state subject as the original ak.moderation.decision."
         },
         "decision_ref": {
@@ -6797,7 +6794,7 @@
       ],
       "properties": {
         "target_ref": {
-          "$ref": "#/$defs/object_ref",
+          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref",
           "description": "The moderated target (event / object). Canonical string of this ref is the moderation_state current state subject."
         },
         "decision": {
@@ -6824,7 +6821,7 @@
           "description": "Actor or service DID issuing the committed moderation decision. It is part of the projected element VALUE, not of the element tag: a keyed_set_add tag is exactly the canonical <event_id>:<write_index> dot (models/event-and-patch.md section 2.4.2), so no payload member ever enters set identity. content-moderation.md section 5.3 folds several issuers' active records together, which is why the issuer has to survive in the value."
         },
         "request_canonical_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "JCS SHA-256 digest of the moderated request or Event preview. It is part of the projected element VALUE, not of the element tag: a keyed_set_add tag is exactly the canonical <event_id>:<write_index> dot, so no payload member ever enters set identity."
         },
         "action": {
@@ -6889,17 +6886,13 @@
       ],
       "properties": {
         "target_ref": {
-          "$ref": "#/$defs/object_ref"
+          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
         },
         "reason": {
           "type": "string"
         }
       },
       "additionalProperties": false
-    },
-    "object_ref": {
-      "type": "string",
-      "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|message|relation|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64}|did:[^\\s]+|(sha256|blake3):[0-9a-f]{64})$"
     },
     "participant_binding": {
       "type": "object",
@@ -6939,7 +6932,7 @@
           "$ref": "#/$defs/pin_scope"
         },
         "target_ref": {
-          "$ref": "#/$defs/object_ref"
+          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
         },
         "rank": {
           "$ref": "#/$defs/rank"
@@ -6961,7 +6954,7 @@
           "$ref": "#/$defs/pin_scope"
         },
         "target_ref": {
-          "$ref": "#/$defs/object_ref"
+          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
         },
         "expected_rank": {
           "$ref": "#/$defs/rank"
@@ -6981,7 +6974,7 @@
           "$ref": "#/$defs/pin_scope"
         },
         "target_ref": {
-          "$ref": "#/$defs/object_ref"
+          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
         },
         "rank": {
           "$ref": "#/$defs/rank"
@@ -7656,7 +7649,7 @@
           ]
         },
         "expected_state_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "Optional guard over the folded current override: sha256 over RFC 8785 JCS of the display object obtained by applying every accepted assertion patch of this target in accepted commit order to {} ({} when there is none), zh/sync/current-state.md section 2. A mismatch rejects with zero writes."
         }
       },
@@ -7690,7 +7683,7 @@
       ],
       "properties": {
         "target_ref": {
-          "$ref": "#/$defs/object_ref"
+          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
         },
         "key": {
           "type": "string",
@@ -7896,7 +7889,7 @@
           "$ref": "string-profiles.schema.json#/$defs/display_text_256"
         },
         "commitment": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "counterpart_event_ref": {
           "$ref": "#/$defs/event_ref",
@@ -7906,7 +7899,7 @@
           "$ref": "#/$defs/non_empty_string"
         },
         "edge_digest_commitment": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "evidence_refs": {
           "type": "array",
@@ -8037,7 +8030,7 @@
           "description": "Optional RealmCommitId naming the authority commit whose current Realm state the organization evaluated when issuing this statement."
         },
         "organization_policy_ref": {
-          "$ref": "#/$defs/object_ref",
+          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref",
           "description": "Optional DID-document delegation URL, policy object, governance decision, or attestation reference used to evaluate the statement."
         },
         "authorization": {
@@ -8079,7 +8072,7 @@
               "$ref": "#/$defs/verification_method"
             },
             "delegation_ref": {
-              "$ref": "#/$defs/object_ref",
+              "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref",
               "description": "Required when issuer_role is governance_service or account_authority. It MUST resolve to a live organization DID delegation whose purpose covers ak.realm.organization and the requested relationship/control_scopes."
             },
             "executed_by": {
@@ -9000,7 +8993,7 @@
           ]
         },
         "expected_state_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         }
       },
       "additionalProperties": false
@@ -9757,7 +9750,7 @@
           }
         },
         "expected_state_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         }
       },
       "additionalProperties": false,
@@ -10365,7 +10358,7 @@
           }
         },
         "expected_state_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         }
       },
       "additionalProperties": false

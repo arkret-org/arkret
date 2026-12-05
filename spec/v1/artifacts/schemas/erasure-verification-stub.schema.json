@@ -31,13 +31,13 @@
       "$ref": "#/$defs/scope"
     },
     "event_digest": {
-      "$ref": "#/$defs/digest",
+      "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
       "description": "Optional redundant digest for an Event subject; it is permitted only when subject.kind is event and MUST be absent for every other subject kind. Its suite and all 32 digest octets MUST exactly match the suite wire code and digest carried by subject.subject_ref. If omitted, the suite and digest are recovered from the Event ID. This field and the Event ID preserve consistency evidence; neither independently verifies erased canonical Event bytes."
     },
     "retained_digests": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/digest"
+        "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
       },
       "uniqueItems": true
     },
@@ -48,7 +48,7 @@
           "$ref": "#/$defs/subject_ref"
         },
         "source_commit_ref": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         }
       },
       "additionalProperties": false
@@ -65,7 +65,7 @@
           "$ref": "#/$defs/policy_id"
         },
         {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         }
       ]
     },
@@ -335,7 +335,7 @@
           }
         },
         "subject_ref": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         }
       },
       "additionalProperties": false
@@ -401,9 +401,6 @@
     },
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
-    },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
     },
     "policy_id": {
       "$ref": "./call-recording-artifact.schema.json#/$defs/policy_id"

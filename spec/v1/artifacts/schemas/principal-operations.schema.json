@@ -42,9 +42,6 @@
     "event_id": {
       "$ref": "./account-operations.schema.json#/$defs/event_id"
     },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
-    },
     "history_share_contract": {
       "type": "object",
       "required": [
@@ -381,7 +378,7 @@
           "description": "Adapter-derived registration versionId: the exact accepted did:webvh entry versionId. It MUST equal the value the Station re-derives from principal_registration_anchor and the same field in identity_creation_control_proof."
         },
         "control_key_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "SHA-256 digest of the registration root control key committed by the identity root proof: the accepted did:webvh entry's active update key."
         },
         "idempotency_key": {
@@ -390,7 +387,7 @@
           "maxLength": 128
         },
         "registration_request_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "principal_registration_anchor": {
           "$ref": "./principal-registration-anchor.schema.json",
@@ -1115,7 +1112,7 @@
           "x-arkret-member-role": "binary_encoding"
         },
         "event_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "SHA-256 digest of unsigned_event_base64url under the fixed current-v1 Event identity suite. The value MUST use the sha256 prefix; no Realm state selects or changes it."
         }
       },

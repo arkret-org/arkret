@@ -21,9 +21,6 @@
     "blob_ref": {
       "$ref": "./agent-operations.schema.json#/$defs/blob_ref"
     },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
-    },
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
     },
@@ -117,7 +114,7 @@
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
         "content_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "media_type": {
           "$ref": "#/$defs/media_type",

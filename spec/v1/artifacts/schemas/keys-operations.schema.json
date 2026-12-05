@@ -51,9 +51,6 @@
     "backup_series_id": {
       "$ref": "./agent-operations.schema.json#/$defs/backup_series_id"
     },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
-    },
     "cursor": {
       "$ref": "./common-ids.schema.json#/$defs/cursor"
     },
@@ -197,7 +194,7 @@
           "description": "Exact source device authorization window. null expiry means no time limit. This is distinct from attestation cache freshness; ordinary publication uses this window and applicable revocation closures."
         },
         "owner_transfer_acceptance_intent_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "Present if and only if the origin is answering peer purpose realm_owner_transfer_acceptance, after checking the exact finite intent and original successor signature against current native Human Account Device sources and the raw Device key-use ceiling. Exactly SHA256(JCS(intent)). This signed field is not a generic verified flag, scope mirror or root authority. Ordinary directory/query purposes MUST omit it. The origin expiry is min(attested_at+30 seconds, actual source/Device window deadlines), and the governor checks this deadline again after every acceptance lock; it is not a lease."
         }
       },
@@ -524,7 +521,7 @@
           ]
         },
         "supersedes_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "expires_at": {
           "oneOf": [
@@ -543,7 +540,7 @@
           "$ref": "#/$defs/timestamp"
         },
         "ciphertext_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "encryption": {
           "type": "object",
@@ -1101,7 +1098,7 @@
               "$ref": "#/$defs/backup_id"
             },
             "ciphertext_digest": {
-              "$ref": "#/$defs/digest"
+              "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
             }
           },
           "additionalProperties": false,
@@ -1136,7 +1133,7 @@
               "$ref": "#/$defs/backup_id"
             },
             "ciphertext_digest": {
-              "$ref": "#/$defs/digest"
+              "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
             },
             "admission": {
               "$ref": "#/$defs/realm_actor_content_backup_admission"
@@ -1321,10 +1318,10 @@
           "$ref": "./security-transaction.schema.json#/$defs/transaction_id"
         },
         "transaction_request_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "prepared_plan_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "series": {
           "type": "array",
@@ -1525,7 +1522,7 @@
               ]
             },
             "envelope_digest": {
-              "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             }
           },
           "additionalProperties": false,
@@ -1659,7 +1656,7 @@
           "$ref": "./agent-operations.schema.json#/$defs/backup_series_id"
         },
         "ciphertext_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "subject_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -1706,7 +1703,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "forward_body_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "authorization_ref": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
@@ -2012,11 +2009,11 @@
           "$ref": "#/$defs/backup_id"
         },
         "envelope_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "SHA256(RFC8785 JCS of the complete immutable original KeyBackup including signature_proof.signature and every actually present optional/x_* member). Never the signature-excluding predecessor supersedes_digest."
         },
         "ciphertext_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "realm_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor_id"
@@ -2395,7 +2392,7 @@
           "minimum": 0
         },
         "inventory_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "entries": {
           "type": "array",
@@ -2574,7 +2571,7 @@
           "$ref": "./realm-actor.schema.json#/$defs/content_backup_recipient"
         },
         "inventory_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "archive_revision": {
           "type": "integer",
@@ -2629,7 +2626,7 @@
       ],
       "properties": {
         "offer_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "inventory_manifest": {
           "$ref": "#/$defs/realm_actor_archive_inventory_manifest"
@@ -2698,13 +2695,13 @@
       ],
       "properties": {
         "offer_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "inventory_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "handover_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "challenge_response_base64url": {
           "type": "string",
@@ -2775,7 +2772,7 @@
           ]
         },
         "supersedes_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "created_at": {
           "$ref": "#/$defs/timestamp"
@@ -2784,7 +2781,7 @@
           "$ref": "#/$defs/timestamp"
         },
         "ciphertext_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "encryption": {
           "type": "object",
@@ -2973,11 +2970,11 @@
           "$ref": "#/$defs/backup_id"
         },
         "envelope_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "SHA256(RFC8785 JCS of the complete immutable original KeyBackup including signature_proof.signature and every actually present optional/x_* member). Never the signature-excluding predecessor supersedes_digest."
         },
         "ciphertext_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "realm_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor_id"
@@ -3076,7 +3073,7 @@
           "$ref": "./realm-actor.schema.json#/$defs/content_backup_recipient"
         },
         "inventory_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "archive_revision": {
           "type": "integer",
@@ -3104,13 +3101,13 @@
       ],
       "properties": {
         "offer_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "inventory_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "handover_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "challenge_response_base64url": {
           "type": "string",
@@ -3251,7 +3248,7 @@
           "$ref": "./agent-operations.schema.json#/$defs/backup_series_id"
         },
         "ciphertext_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "kind": {
           "enum": [
@@ -3334,7 +3331,7 @@
           "minimum": 1
         },
         "envelope_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
       },
       "additionalProperties": false,
@@ -3461,7 +3458,7 @@
           "$ref": "#/$defs/backup_id"
         },
         "supersedes_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "custody_authorization_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
@@ -3519,7 +3516,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "request_digest": {
-          "$ref": "./keypackage-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "checked_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"

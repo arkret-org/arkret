@@ -151,7 +151,7 @@
           }
         },
         "proof_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "Canonical-JSON digest of the proof transcript used to satisfy the active recovery policy. Auditors recompute against the originating proof event to verify."
         },
         "quorum_participant_count": {
@@ -283,7 +283,7 @@
             "pattern": "^ak:backup_series:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
           },
           "ciphertext_digest": {
-            "$ref": "#/$defs/digest"
+            "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
           }
         },
         "additionalProperties": false
@@ -466,9 +466,6 @@
   "$defs": {
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
-    },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
     }
   },
   "x-arkret-signature-domain": "ak.identity.recovery_receipt.signature.v1"

@@ -102,7 +102,7 @@
       "x-arkret-member-role": "binary_encoding"
     },
     "response_signing_public_key_digest": {
-      "$ref": "./event-envelope.schema.json#/$defs/digest"
+      "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
     },
     "effective_at": {
       "$ref": "./time.schema.json#/$defs/timestamp"
@@ -144,7 +144,7 @@
           }
         },
         "payload_digest": {
-          "$ref": "./event-envelope.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "signature": {
           "type": "string",
@@ -279,7 +279,7 @@
           "x-arkret-member-role": "binary_encoding"
         },
         "response_signing_public_key_digest": {
-          "$ref": "./event-envelope.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "effective_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"

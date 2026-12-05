@@ -50,7 +50,7 @@
       "$ref": "#/$defs/backup_series_id"
     },
     "ciphertext_digest": {
-      "$ref": "#/$defs/digest"
+      "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
     },
     "challenge": {
       "type": "string",
@@ -201,7 +201,7 @@
       }
     },
     "envelope_digest": {
-      "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+      "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
     }
   },
   "additionalProperties": false,
@@ -211,9 +211,6 @@
     },
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
-    },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
     },
     "backup_id": {
       "$ref": "./agent-operations.schema.json#/$defs/backup_id"

@@ -322,7 +322,7 @@ profile，除非 Realm schema 显式声明其它 rank profile。rank 是 **produ
 - Rank MUST 是 1..128 字符的字符串，每个字符 MUST 来自上述字符集；超过 128 字符的 rank MUST 被拒绝。
 - 排序 MUST 使用逐字符字典序；一个字符串是另一个的前缀时，较短者在前。
 - `rank_between(left, right)` MUST 返回严格满足 `left < rank < right` 的 rank，或返回
-  `rank_exhausted`（机读归属见 [`error-code-registry.json`](../../artifacts/registry/error-code-registry.json)）。
+  本地分配结果 `rank_exhausted`，表示区间内没有合法 rank。
   `left` 或 `right` MAY 为空，表示容器开头或结尾的哨兵边界。
 - midpoint 算法 MUST 有界，不得在无间隙边界上无限循环。参考伪代码：
 

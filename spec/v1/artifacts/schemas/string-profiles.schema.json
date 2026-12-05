@@ -129,6 +129,23 @@
     "organization_statement_handle": {
       "$ref": "#/$defs/bounded_non_typed_identifier",
       "description": "Organization endorsement audit lineage under exact (realm_id, organization_id, relationship). statement_id, supersedes_statement_id and revokes_statement_id use the same opaque profile and retain that same scope. They correlate audit/replacement/revocation records, not an external SIWE/OIDC identity or the current-state subject. Authority comes from the original signed Event, accepted organization control and current relationship cut; a handle alone grants no authority and never replaces Event deduplication."
+    },
+    "arkret_digest": {
+      "type": "string",
+      "pattern": "^(sha256|blake3):[0-9a-f]{64}$"
+    },
+    "sha256_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "mimi_envelope_digest": {
+      "type": "string",
+      "pattern": "^(sha256:)?[A-Za-z0-9_+\\-/=:.]{32,}$"
+    },
+    "keypackage_reference": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Opaque content-addressed or service-scoped reference. Hash-shaped refs MUST use keypackage_digest for digest bytes."
     }
   }
 }

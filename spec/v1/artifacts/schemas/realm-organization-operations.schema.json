@@ -21,9 +21,6 @@
     "nullable_timestamp": {
       "$ref": "./time.schema.json#/$defs/nullable_timestamp"
     },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
-    },
     "relationship": {
       "type": "string",
       "enum": [
@@ -172,7 +169,7 @@
           "$ref": "./string-profiles.schema.json#/$defs/organization_statement_handle"
         },
         "realm_commit_ref": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "issuer_role": {
           "$ref": "#/$defs/issuer_role"

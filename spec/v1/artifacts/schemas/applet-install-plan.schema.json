@@ -45,10 +45,10 @@
       "$ref": "./common-ids.schema.json#/$defs/did_core_id"
     },
     "package_digest": {
-      "$ref": "#/$defs/digest"
+      "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
     },
     "registration_epoch": {
-      "$ref": "#/$defs/digest"
+      "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
     },
     "effective_scope": {
       "$ref": "#/$defs/effective_scope"
@@ -98,7 +98,7 @@
       }
     },
     "plan_digest": {
-      "$ref": "#/$defs/digest"
+      "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
     }
   },
   "additionalProperties": false,
@@ -108,9 +108,6 @@
     },
     "event_ref": {
       "$ref": "./account-operations.schema.json#/$defs/event_id"
-    },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
     },
     "non_empty_string": {
       "$ref": "./account-operations.schema.json#/$defs/non_empty_string"

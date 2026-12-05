@@ -15,7 +15,7 @@
       "$ref": "./common-ids.schema.json#/$defs/did"
     },
     "document_digest": {
-      "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+      "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
     },
     "method_version_evidence": {
       "$ref": "./applet-registration-epoch-transcript.schema.json#/$defs/did_method_version"

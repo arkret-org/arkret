@@ -112,7 +112,7 @@
               "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
             },
             "registration_epoch": {
-              "$ref": "./applet-package.schema.json#/$defs/digest"
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             },
             "service_id": {
               "$ref": "./common-ids.schema.json#/$defs/did_core_id"

@@ -30,9 +30,6 @@
     }
   ],
   "$defs": {
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
-    },
     "did_core_id": {
       "$ref": "./common-ids.schema.json#/$defs/did_core_id"
     },
@@ -66,7 +63,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "payload_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "created_at": {
           "$ref": "#/$defs/timestamp"
@@ -304,7 +301,7 @@
           "$ref": "#/$defs/did_core_id"
         },
         "package_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "effective_scope": {
           "$ref": "./applet-install-plan.schema.json#/$defs/effective_scope"
@@ -400,7 +397,7 @@
           "$ref": "#/$defs/registration_epoch_evidence"
         },
         "package_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "effective_scope": {
           "$ref": "./applet-install-plan.schema.json#/$defs/effective_scope"
@@ -688,7 +685,7 @@
           "$ref": "#/$defs/registration_epoch_evidence"
         },
         "package_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "effective_scope": {
           "$ref": "./applet-install-plan.schema.json#/$defs/effective_scope"

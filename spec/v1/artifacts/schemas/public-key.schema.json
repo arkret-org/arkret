@@ -11,9 +11,6 @@
     "base64url": {
       "$ref": "./agent-operations.schema.json#/$defs/base64url"
     },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
-    },
     "public_key": {
       "type": "object",
       "description": "Canonical public key. key carries the base64url key material; kid is the typed identifier of the key holder (for a device key, ak:device:<uuidv7>). There is no public_key member: that spelling is not canonical wire and MUST be rejected.",
@@ -37,7 +34,7 @@
           "$ref": "#/$defs/base64url"
         },
         "key_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
       },
       "additionalProperties": false

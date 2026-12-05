@@ -76,7 +76,7 @@
       "description": "backup_id of the immediate predecessor in the same series_id. MUST be absent for series_sequence=0; MUST be present, non-null, and reference an existing predecessor for series_sequence>0."
     },
     "supersedes_digest": {
-      "$ref": "#/$defs/digest",
+      "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
       "description": "Required when supersedes_id is non-null. Hash of the canonical_json of the predecessor envelope (excluding signature_proof.signature). Receivers MUST recompute and reject mismatches as `series_chain_broken`."
     },
     "source_commit_ref": {
@@ -1463,9 +1463,6 @@
   "$defs": {
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
-    },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
     },
     "realm_actor_backup_authorization_binding": {
       "type": "object",

@@ -1151,7 +1151,7 @@
               }
             },
             "target_ref": {
-              "$ref": "./event-payload.schema.json#/$defs/object_ref"
+              "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
             }
           },
           "additionalProperties": false
@@ -3351,7 +3351,7 @@
       ],
       "properties": {
         "target_ref": {
-          "$ref": "./event-payload.schema.json#/$defs/object_ref"
+          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
         },
         "rank": {
           "$ref": "./event-payload.schema.json#/$defs/rank"
@@ -3517,7 +3517,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "requested_scope_digest": {
-          "$ref": "./agent-provision.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         }
       },
       "additionalProperties": false
@@ -3831,7 +3831,7 @@
               }
             },
             "target_ref": {
-              "$ref": "./event-payload.schema.json#/$defs/object_ref"
+              "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
             }
           },
           "additionalProperties": false
@@ -3919,7 +3919,7 @@
               }
             },
             "target_ref": {
-              "$ref": "./event-payload.schema.json#/$defs/object_ref"
+              "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
             }
           },
           "additionalProperties": false
@@ -4197,7 +4197,7 @@
           "pattern": "^ak:recovery_session:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
         },
         "pairing_challenge_transcript_digest": {
-          "$ref": "./event-payload.schema.json#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "Section 5.2.2 requires the accepted payload to keep it so the target signature stays reverifiable after the staged short-link record is cleaned up."
         },
         "device_signature": {
@@ -5071,7 +5071,7 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "payload_digest": {
-          "$ref": "./event-payload.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         }
       },
       "additionalProperties": false

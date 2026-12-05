@@ -71,9 +71,6 @@
     "mimi_room_uri": {
       "$ref": "./mimi-interop.schema.json#/$defs/mimi_room_uri"
     },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
-    },
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
     },
@@ -117,7 +114,7 @@
           "description": "DID URL of a verification method authorized by the issuer's current DID Document (extensions/mimi-interop.md section 5.1)."
         },
         "payload_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "created_at": {
           "$ref": "#/$defs/timestamp"
@@ -158,7 +155,7 @@
           "$ref": "#/$defs/non_empty_string"
         },
         "payload_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "payload": {
           "$ref": "#/$defs/base64url"
@@ -217,7 +214,7 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "confirmed_transcript_hash": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "sender_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -326,7 +323,7 @@
           "$ref": "#/$defs/non_empty_string"
         },
         "ciphertext_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "payload": {
           "$ref": "#/$defs/base64url"
@@ -928,7 +925,7 @@
           }
         },
         "identifier_commitment": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         }
       },
       "additionalProperties": false
@@ -981,7 +978,7 @@
             ],
             "properties": {
               "identifier_commitment": {
-                "$ref": "#/$defs/digest"
+                "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
               },
               "matched": {
                 "type": "boolean"
@@ -1048,7 +1045,7 @@
               ]
             },
             "request_digest": {
-              "$ref": "#/$defs/digest"
+              "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
             },
             "relay_provider_id": {
               "$ref": "#/$defs/did_core_id"

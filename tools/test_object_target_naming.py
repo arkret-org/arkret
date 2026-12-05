@@ -180,7 +180,7 @@ class ObjectTargetNamingTest(unittest.TestCase):
                     'strand_id', {'$ref': reference}, 'strand'))
 
     def test_shared_polymorphism_and_event_proof_roles_are_preserved(self):
-        shape = {'$ref': '#/$defs/object_ref'}
+        shape = {'$ref': './common-ids.schema.json#/$defs/event_payload_object_ref'}
         self.assertEqual(object_target_name_errors(self.documents, 'event-payload.schema.json', 'target_ref', shape, 'strand'), [])
         self.assertTrue(object_target_name_errors(self.documents, 'event-payload.schema.json', 'strand_id', shape, 'strand'))
         proof = {'$ref': './common-ids.schema.json#/$defs/event_id'}
@@ -193,8 +193,8 @@ class ObjectTargetNamingTest(unittest.TestCase):
 
     def test_shared_ref_cannot_become_a_monotype_naming_exemption(self):
         documents = copy.deepcopy(self.documents)
-        documents['event-payload.schema.json']['$defs']['object_ref'] = {'$ref': '#/$defs/strand_id'}
-        self.assertTrue(object_target_name_errors(documents, 'event-payload.schema.json', 'target_ref', {'$ref': '#/$defs/object_ref'}, 'strand'))
+        documents['common-ids.schema.json']['$defs']['event_payload_object_ref'] = {'$ref': './event-payload.schema.json#/$defs/strand_id'}
+        self.assertTrue(object_target_name_errors(documents, 'event-payload.schema.json', 'target_ref', {'$ref': './common-ids.schema.json#/$defs/event_payload_object_ref'}, 'strand'))
 
 
 if __name__ == '__main__':

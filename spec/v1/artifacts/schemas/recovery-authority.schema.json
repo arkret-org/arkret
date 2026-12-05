@@ -8,9 +8,6 @@
       "type": "integer",
       "minimum": 1
     },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
-    },
     "issue_recovery_completion_grant_response_body": {
       "type": "object",
       "description": "Exact durable outcome for one completed recovery transaction. If the original account was deactivated, successful issuance also means the Account Authority atomically restored that same account and authored its deactivated-to-active successor; no replacement account or second PCR is created.",
@@ -71,7 +68,7 @@
           ]
         },
         "canonical_request_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         }
       },
       "additionalProperties": false,
@@ -124,7 +121,7 @@
           "$ref": "#/$defs/receipt_id"
         },
         "terminal_receipt_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "replacement_device_id": {
           "$ref": "./common-ids.schema.json#/$defs/device_id"

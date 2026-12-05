@@ -150,7 +150,7 @@
               "pattern": "^[A-Za-z0-9_-]{22,128}$"
             },
             "target_request_digest": {
-              "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             }
           },
           "additionalProperties": false
@@ -409,7 +409,7 @@
       ],
       "properties": {
         "target_request_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "request_status": {
           "oneOf": [
@@ -586,7 +586,7 @@
           }
         },
         "request_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "request_nonce": {
           "type": "string",
@@ -776,7 +776,7 @@
           }
         },
         "request_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "request_nonce": {
           "type": "string",

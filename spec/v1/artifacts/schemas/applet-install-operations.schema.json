@@ -51,9 +51,6 @@
     "typed_ref": {
       "$ref": "./account-operations.schema.json#/$defs/typed_ref"
     },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
-    },
     "non_empty_string": {
       "$ref": "./account-operations.schema.json#/$defs/non_empty_string"
     },
@@ -110,7 +107,7 @@
           "$ref": "./applet-install-authoring.schema.json#/$defs/install_authoring_request_basis"
         },
         "plan_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
       },
       "additionalProperties": false
@@ -143,7 +140,7 @@
           "$ref": "#/$defs/event_ref"
         },
         "registration_epoch": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "capability_grant_refs": {
           "type": "array",
@@ -208,7 +205,7 @@
       ],
       "properties": {
         "revoke_plan_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "effective_scope": {
           "$ref": "#/$defs/effective_scope"
@@ -396,7 +393,7 @@
           "$ref": "#/$defs/effective_scope"
         },
         "registration_epoch": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "reason_code": {
           "$ref": "#/$defs/non_empty_string",
@@ -476,7 +473,7 @@
           "description": "Exact covering Commit ID of this current write target. Preserve the registered selector, current authority, null/never-written and acceptance-transaction checks; read-side revision retains its position."
         },
         "registration_epoch": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "reason_code": {
           "$ref": "#/$defs/non_empty_string",
@@ -712,7 +709,7 @@
           "pattern": "^ak:operation:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
         },
         "revoke_plan_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "status": {
           "type": "string",

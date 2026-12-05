@@ -93,7 +93,7 @@ LiveKit Cloud SFU mesh 是 backend-internal 概念；Arkret 通过 `foci[].casca
 
 | LiveKit 失败 | Arkret 错误码 |
 | --- | --- |
-| LiveKit JWT signature invalid / expired | `proof_invalid`（token exchange 阶段）/ `token_expired` |
+| LiveKit JWT 签名无效或过期 | 签名无效时 token exchange 返回 `proof_invalid`。已过期凭据由 LiveKit 拒绝。 |
 | `video.room` mismatch | `focus_mismatch`（issuer 派生出的 `backend_room_id` 与该 `(realm_id, call_id, focus_id)` 不一致时返回；否则客户端在 connect 阶段 fail closed） |
 | LiveKit `ConnectionState.Disconnected` (auth) | 客户端 MUST 重新走 media-service-binding §3 token exchange，不得复用旧 token |
 | LiveKit SFU not reachable | 按 [`../media-service-binding.md` §5](../media-service-binding.md) `session_focus` 持久化规则，**不静默切 focus**；暴露为 `focus_unavailable_for_client` |

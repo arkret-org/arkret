@@ -510,8 +510,9 @@
       "operation_id": "ak.open.mimi.command.request_consent.v1",
       "http_alias": "POST /_arkret/open/mimi/consent/request",
       "operation_specific": [
-        "http_signature_required",
         "http_signature_invalid",
+        "http_signature_required",
+        "mimi_draft_unsupported",
         "signature_window_invalid"
       ],
       "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason.",
@@ -533,10 +534,11 @@
       "operation_id": "ak.open.mimi.command.update_consent.v1",
       "http_alias": "POST /_arkret/open/mimi/consent/update",
       "operation_specific": [
-        "http_signature_required",
         "http_signature_invalid",
-        "signature_window_invalid",
+        "http_signature_required",
+        "mimi_draft_unsupported",
         "not_found",
+        "signature_window_invalid",
         "snapshot_capacity_exceeded"
       ],
       "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason. Unknown, expired, source-mismatched and holder-invisible private correlations deliberately share the same not_found shape.",
@@ -546,10 +548,11 @@
       "operation_id": "ak.open.mimi.command.update_room.v1",
       "http_alias": "POST /_arkret/open/mimi/strands/{strand_id}/update",
       "operation_specific": [
-        "http_signature_required",
         "http_signature_invalid",
-        "signature_window_invalid",
+        "http_signature_required",
+        "mimi_draft_unsupported",
         "mimi_room_binding_event_invalid",
+        "signature_window_invalid",
         "snapshot_capacity_exceeded"
       ],
       "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason. Missing, unexpected, kind-inconsistent and binding-mismatched room_binding_event inputs share one pre-admission failure envelope; the exact reason is audit-only.",
@@ -573,8 +576,9 @@
       "operation_id": "ak.open.mimi.read.identifiers.v1",
       "http_alias": "POST /_arkret/open/mimi/identifiers/query",
       "operation_specific": [
-        "http_signature_required",
         "http_signature_invalid",
+        "http_signature_required",
+        "mimi_draft_unsupported",
         "signature_window_invalid"
       ],
       "description": "The identifier query requires a per-request RFC 9421 provider-source signature despite being classified as read: unsigned, invalid and stale-window requests fail before response construction. Valid requests return matched=false for every commitment without invoking private discovery or PSI. provider_directory remains outside this profile.",

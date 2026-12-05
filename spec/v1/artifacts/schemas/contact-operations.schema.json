@@ -241,7 +241,7 @@
               "$ref": "#/$defs/event_id"
             },
             "request_acceptance_receipt_digest": {
-              "$ref": "./principal-operations.schema.json#/$defs/digest"
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             }
           },
           "additionalProperties": false
@@ -288,7 +288,7 @@
                     "$ref": "#/$defs/event_id"
                   },
                   "request_acceptance_receipt_digest": {
-                    "$ref": "./principal-operations.schema.json#/$defs/digest"
+                    "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
                   }
                 },
                 "additionalProperties": false
@@ -317,7 +317,7 @@
       ],
       "properties": {
         "contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "contact_round": {
           "$ref": "#/$defs/contact_round"
@@ -481,10 +481,10 @@
           "$ref": "#/$defs/contact_peer"
         },
         "initial_contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "issuer_id": {
           "$ref": "#/$defs/did_core_id"
@@ -675,10 +675,10 @@
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
         },
         "initial_contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "issuer": {
           "$ref": "#/$defs/contact_peer"
@@ -948,7 +948,7 @@
       ],
       "properties": {
         "contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "version": {
           "type": "integer",
@@ -1911,7 +1911,7 @@
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
         },
         "initial_contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "schema": {
           "const": "ak.schema.contact_scope_update.v1",
@@ -1928,7 +1928,7 @@
           "$ref": "#/$defs/contact_peer"
         },
         "contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "version": {
           "type": "integer",
@@ -1982,7 +1982,7 @@
               "$ref": "#/$defs/contact_peer"
             },
             "contact_round_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/digest"
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             },
             "version": {
               "type": "integer",
@@ -2152,7 +2152,7 @@
               "$ref": "#/$defs/contact_peer"
             },
             "contact_round_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/digest"
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             },
             "version": {
               "type": "integer",
@@ -2296,10 +2296,10 @@
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
         },
         "initial_contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "version": {
           "type": "integer",
@@ -2324,14 +2324,14 @@
         "request_receipt_digests": {
           "type": "array",
           "items": {
-            "$ref": "./principal-operations.schema.json#/$defs/digest"
+            "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
           },
           "minItems": 2,
           "maxItems": 2,
           "uniqueItems": true
         },
         "unconsumed_slot_checkpoint": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "observed_at": {
           "$ref": "#/$defs/timestamp"
@@ -2363,7 +2363,7 @@
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
         },
         "initial_contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "version": {
           "type": "integer",
@@ -2374,7 +2374,7 @@
           "$ref": "#/$defs/event_id"
         },
         "contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "request_receipt": {
           "$ref": "#/$defs/request_acceptance_receipt"
@@ -2387,7 +2387,7 @@
           "$ref": "#/$defs/contact_producer_signer"
         },
         "outgoing_slot_absence_digest": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "H('ak.contact.no_outgoing_slot.v1', outgoing_slot_absence_transcript) over the exact closed transcript defined by identity/contact-and-direct-conversation.md section 2."
         },
         "accepted_at": {
@@ -2509,7 +2509,7 @@
           }
         },
         "request_digest": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "outcome": {
           "type": "string",
@@ -2531,7 +2531,7 @@
           "x-arkret-outcome-scope": "peer_contact_admission_attempt"
         },
         "control_material_digest": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "H('ak.peer-contact.control-result.v1',{request_digest,state_kind,glare_concurrency_attestation?,current_proof?,material?}) over the exact closed successful result."
         },
         "recipient_id": {
@@ -2896,7 +2896,7 @@
           }
         },
         "request_digest": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "signed_event_ref": {
           "$ref": "#/$defs/event_id",
@@ -4149,7 +4149,7 @@
               "$ref": "./common-ids.schema.json#/$defs/trust_domain"
             },
             "initial_contact_round_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/digest"
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             },
             "known_version": {
               "type": "integer",
@@ -4200,7 +4200,7 @@
               "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
             },
             "contact_round_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/digest"
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             },
             "contact_round": {
               "allOf": [
@@ -4269,7 +4269,7 @@
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
         },
         "initial_contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "version": {
           "type": "integer",
@@ -4348,7 +4348,7 @@
           "$ref": "#/$defs/request_acceptance_receipt_core"
         },
         "receipt_digest": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "signature": {
           "$ref": "./principal-operations.schema.json#/$defs/signature"
@@ -4380,7 +4380,7 @@
           "$ref": "#/$defs/contact_peer"
         },
         "initial_contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "version": {
           "type": "integer",
@@ -4398,7 +4398,7 @@
           "$ref": "#/$defs/contact_producer_signer"
         },
         "source_checkpoint": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "accepted_at": {
           "$ref": "#/$defs/timestamp"
@@ -4536,7 +4536,7 @@
       ],
       "properties": {
         "contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "contact_round": {
           "$ref": "#/$defs/contact_round"
@@ -4934,7 +4934,7 @@
       ],
       "properties": {
         "contact_round_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "operation": {
           "type": "object",

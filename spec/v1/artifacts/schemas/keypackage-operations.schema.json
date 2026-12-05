@@ -48,9 +48,6 @@
     "strand_id": {
       "$ref": "./agent-operations.schema.json#/$defs/strand_id"
     },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
-    },
     "signature_key": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]{43}$"
@@ -63,11 +60,6 @@
     },
     "base64url": {
       "$ref": "./agent-operations.schema.json#/$defs/base64url"
-    },
-    "object_ref": {
-      "type": "string",
-      "minLength": 1,
-      "description": "Opaque content-addressed or service-scoped reference. Hash-shaped refs MUST use keypackage_digest for digest bytes."
     },
     "keypackage_capability_id": {
       "type": "string",
@@ -124,7 +116,7 @@
       ],
       "properties": {
         "keypackage_ref": {
-          "$ref": "#/$defs/object_ref"
+          "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference"
         },
         "device_id": {
           "$ref": "#/$defs/device_id"
@@ -143,7 +135,7 @@
     "keypackage_ref_array": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/object_ref"
+        "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference"
       },
       "minItems": 1,
       "uniqueItems": true
@@ -166,7 +158,7 @@
           "description": "Arkret MLS-profile KeyPackage identity. This is the registered ak:mls:kp:<uuidv7> special form, not an opaque external identifier."
         },
         "keypackage_ref": {
-          "$ref": "#/$defs/object_ref"
+          "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference"
         },
         "keypackage": {
           "$ref": "#/$defs/base64url",
@@ -242,7 +234,7 @@
           "$ref": "#/$defs/claim_request_id"
         },
         "request_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "claim_id": {
           "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_ref"
@@ -273,7 +265,7 @@
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "keypackage_ref": {
-          "$ref": "#/$defs/object_ref"
+          "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference"
         },
         "leaf_signature_key_base64url": {
           "$ref": "#/$defs/signature_key",
@@ -292,7 +284,7 @@
           "$ref": "#/$defs/signature"
         },
         "leaf_allocation_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
       },
       "additionalProperties": false,
@@ -413,7 +405,7 @@
           "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_ref"
         },
         "keypackage_ref": {
-          "$ref": "#/$defs/object_ref"
+          "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference"
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id",
@@ -923,7 +915,7 @@
           "$ref": "#/$defs/strand_id"
         },
         "pair_key": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "last_resort_allowed": {
           "type": "boolean",
@@ -931,10 +923,10 @@
           "x-arkret-member-role": "permission"
         },
         "join_admission_receipt_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "leaf_allocation_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
       },
       "allOf": [
@@ -1440,7 +1432,7 @@
           "$ref": "#/$defs/strand_id"
         },
         "pair_key": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "last_resort_allowed": {
           "type": "boolean",
@@ -1454,7 +1446,7 @@
           "$ref": "#/$defs/requester_authorization"
         },
         "join_admission_receipt_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "mls_join_admission_receipt": {
           "$ref": "#/$defs/mls_join_admission_receipt",
@@ -1471,7 +1463,7 @@
           }
         },
         "leaf_allocation_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "leaf_allocation": {
           "$ref": "#/$defs/mls_leaf_allocation"
@@ -1994,10 +1986,10 @@
           "$ref": "#/$defs/claim_request_id"
         },
         "request_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "claims_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "source_id": {
           "$ref": "#/$defs/did_core_id"
@@ -2090,7 +2082,7 @@
           "$ref": "#/$defs/claim_request_id"
         },
         "request_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "terminal_state": {
           "type": "string",
@@ -2233,7 +2225,7 @@
           "$ref": "#/$defs/claim_request_id"
         },
         "request_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
       },
       "additionalProperties": false
@@ -2920,7 +2912,7 @@
           "description": "Exact MlsWelcomeDelivery referenced by this durable receipt. The delivery is not an Event and has no independent RealmCommit."
         },
         "welcome_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "sha256:-prefixed lowercase hex SHA-256 of the RFC 8785 JCS bytes of the complete MlsWelcomeDelivery named by welcome_ref, producer_proof included. The consuming Station compares it with the Welcome binding it wrote on the claim ledger when it enqueued that delivery."
         },
         "durable_at": {
@@ -2960,7 +2952,7 @@
           }
         },
         "request_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "claim_id": {
           "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_ref"
@@ -3155,7 +3147,7 @@
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "join_event_envelope_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "SHA-256 over the RFC 8785 canonical UTF-8 JSON of the complete submitted member Event, including event_id and the original producer_proof. Computed before signing this private reservation and rechecked against the received Event at each admission stage."
         },
         "realm_id": {
@@ -3458,7 +3450,7 @@
       ],
       "properties": {
         "keypackage_ref": {
-          "$ref": "#/$defs/object_ref"
+          "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference"
         }
       },
       "additionalProperties": false,
@@ -3481,7 +3473,7 @@
           "$ref": "#/$defs/mls_join_signer"
         },
         "keypackage_ref": {
-          "$ref": "#/$defs/object_ref"
+          "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference"
         },
         "issued_at": {
           "$ref": "#/$defs/timestamp"

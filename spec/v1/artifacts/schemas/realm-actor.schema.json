@@ -562,10 +562,10 @@
           "$ref": "./realm-actor.schema.json#/$defs/content_backup_recipient"
         },
         "content_backup_inventory_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "content_backup_handover_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
       },
       "additionalProperties": false,
@@ -633,10 +633,10 @@
           "$ref": "./realm-actor.schema.json#/$defs/content_backup_recipient"
         },
         "content_backup_inventory_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "content_backup_handover_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
       },
       "additionalProperties": false,
@@ -945,7 +945,7 @@
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
         },
         "candidate_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "manager_revision": {
           "$ref": "./current-state.schema.json#/$defs/revision"

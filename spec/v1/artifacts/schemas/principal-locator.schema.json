@@ -45,7 +45,7 @@
       "description": "Time after which the locator MUST NOT be used to initiate invite delivery."
     },
     "locator_ref_digest": {
-      "$ref": "#/$defs/digest",
+      "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
       "description": "Digest of the private locator ref material. The raw locator token MUST NOT appear in durable Realm events."
     },
     "display_hint": {
@@ -95,9 +95,6 @@
   "$defs": {
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
-    },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
     },
     "principal_locator_proof": {
       "type": "object",

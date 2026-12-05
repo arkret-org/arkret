@@ -53,7 +53,7 @@
       }
     },
     "manifest_digest": {
-      "$ref": "#/$defs/digest"
+      "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
     },
     "publisher_id": {
       "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -193,9 +193,6 @@
   },
   "additionalProperties": false,
   "$defs": {
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
-    },
     "registry_content_ref": {
       "type": "object",
       "required": [
@@ -209,7 +206,7 @@
           "description": "Versioned registry symbol for a dependency, payload schema, or conformance vector."
         },
         "digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "retrieval_url": {
           "type": "string",
@@ -232,7 +229,7 @@
           "pattern": "^ak\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*\\.v1$"
         },
         "digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         }
       },
       "additionalProperties": false,

@@ -1057,7 +1057,7 @@
               "description": "Complete identity of the accepted Agent provision Event. Its digest is derived by decoding this suite-tagged full-digest EventId; no parallel agent_provision_digest is carried."
             },
             "controller_binding_digest": {
-              "$ref": "./principal-operations.schema.json#/$defs/digest"
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             }
           },
           "additionalProperties": false
@@ -1596,7 +1596,7 @@
           "type": "object"
         },
         "key_log_head": {
-          "$ref": "./account-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "sequence": {
           "type": "integer"

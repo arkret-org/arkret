@@ -294,9 +294,6 @@
       },
       "additionalProperties": false
     },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
-    },
     "event_id": {
       "$ref": "./account-operations.schema.json#/$defs/event_id"
     },
@@ -408,7 +405,7 @@
           "uniqueItems": true
         },
         "source_commit_ref": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "observed_at": {
           "$ref": "#/$defs/timestamp"

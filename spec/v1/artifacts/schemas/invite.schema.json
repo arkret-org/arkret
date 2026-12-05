@@ -40,7 +40,7 @@
       "$ref": "./common-ids.schema.json#/$defs/account_id"
     },
     "introduction_evidence_digest": {
-      "$ref": "#/$defs/digest",
+      "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
       "description": "Digest of private invite delivery introduction_evidence. Raw locator tokens and receive-policy state MUST NOT appear in durable Realm events."
     },
     "capability_grant_refs": {
@@ -89,9 +89,6 @@
   "$defs": {
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
-    },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
     },
     "invite_live_target_occupied_problem_extensions": {
       "type": "object",

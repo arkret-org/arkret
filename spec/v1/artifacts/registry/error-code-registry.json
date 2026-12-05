@@ -148,20 +148,6 @@
       "activation_condition": "Promote agent_mls_leaf_binding_mismatch to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
     },
     {
-      "code": "duplicate_clause_claim",
-      "http_status": 422,
-      "scope": "both",
-      "description": "An SDK conformance claim repeats the same stable clause_id; each applicable clause must appear exactly once.",
-      "type_uri": "https://arkret.org/problems/duplicate_clause_claim",
-      "title": "Duplicate clause claim",
-      "status": "reserved",
-      "applies_to": [
-        "service_call",
-        "delivery"
-      ],
-      "activation_condition": "Promote duplicate_clause_claim to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
       "code": "key_transparency_proof_missing",
       "http_status": 422,
       "scope": "both",
@@ -187,19 +173,6 @@
       "type_uri": "https://arkret.org/problems/param_invalid",
       "title": "Param invalid",
       "status": "active"
-    },
-    {
-      "code": "response_invalid",
-      "http_status": 400,
-      "scope": "service_call",
-      "description": "A downstream service response was syntactically valid transport data but did not satisfy the expected protocol contract, including directory/projection/service-call schema mismatch or missing required pagination/error fields.",
-      "type_uri": "https://arkret.org/problems/response_invalid",
-      "title": "Response invalid",
-      "status": "reserved",
-      "applies_to": [
-        "service_call"
-      ],
-      "activation_condition": "Promote response_invalid to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
     },
     {
       "code": "unauthenticated",
@@ -664,20 +637,6 @@
       "status": "active"
     },
     {
-      "code": "rank_exhausted",
-      "http_status": 409,
-      "scope": "both",
-      "description": "No valid fractional rank exists between the requested bounds; a rebalance or different position is required.",
-      "type_uri": "https://arkret.org/problems/rank_exhausted",
-      "title": "Rank exhausted",
-      "status": "reserved",
-      "applies_to": [
-        "service_call",
-        "delivery"
-      ],
-      "activation_condition": "Promote rank_exhausted to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
       "code": "hlc_logical_overflow",
       "http_status": 503,
       "scope": "both",
@@ -1086,19 +1045,6 @@
       "type_uri": "https://arkret.org/problems/unsupported_media_policy",
       "title": "Unsupported media policy",
       "status": "active"
-    },
-    {
-      "code": "media_negotiation_failed",
-      "http_status": 409,
-      "scope": "service_call",
-      "description": "SDP / ICE media negotiation failed after the request passed authorization and schema validation. Clients MAY retry with a fresh offer or rejoin flow; services MUST NOT treat this as authorization success for any durable call-state transition.",
-      "type_uri": "https://arkret.org/problems/media_negotiation_failed",
-      "title": "Media negotiation failed",
-      "status": "reserved",
-      "applies_to": [
-        "service_call"
-      ],
-      "activation_condition": "Promote media_negotiation_failed to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
     },
     {
       "code": "unsupported_event_kind",
@@ -3001,17 +2947,6 @@
       "status": "active"
     },
     {
-      "code": "deactivation_federation_incomplete",
-      "applies_to": [
-        "account_status",
-        "federation_transaction",
-        "state_resolution"
-      ],
-      "description": "Account deactivation could not be acknowledged by every peer Station inside deactivation_propagation_window_ms. Source services MUST keep deactivation fanout retrying and pause new Realm onboard, session/device grant, and KeyPackage publication for the principal.",
-      "status": "reserved",
-      "activation_condition": "Promote deactivation_federation_incomplete to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
       "code": "decryption_failed",
       "applies_to": [
         "client_sync"
@@ -3836,8 +3771,7 @@
         "schema_validation"
       ],
       "description": "Counterparty declared a MIMI Internet-Draft version not supported by this interop profile. Facade MUST reject instead of guessing a nearby draft shape. See zh/extensions/mimi-interop.md §4.1.",
-      "status": "reserved",
-      "activation_condition": "Promote mimi_draft_unsupported to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "status": "active"
     },
     {
       "code": "mimi_governance_binding_mismatch",
@@ -3874,15 +3808,6 @@
       ],
       "description": "A MIMI room policy component does not match the accepted Arkret ak.realm.policy_bundle revision. Facade MUST reject the update until a fresh policy projection is available. See zh/extensions/mimi-interop.md §4.1.",
       "status": "active"
-    },
-    {
-      "code": "mimi_provider_unreachable",
-      "applies_to": [
-        "service_call"
-      ],
-      "description": "Required MIMI provider directory, key material, or groupInfo dependency is temporarily unreachable. Facade MAY retry with bounded backoff but MUST NOT accept fallback state without governance binding. See zh/extensions/mimi-interop.md §4.1.",
-      "status": "reserved",
-      "activation_condition": "Promote mimi_provider_unreachable to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
     },
     {
       "code": "mimi_room_binding_migration_proof_invalid",
@@ -5132,16 +5057,6 @@
       ],
       "description": "The presented signing material or identifier is registered in artifacts/registry/test-material-registry.json as published test material or as a reserved test identifier, so it MUST NOT be admitted on a formal verification, authorization or trust-admission path even when the signature verifies: its private key ships with the specification. The refusal is fail-closed and MUST NOT leave a verified binding, a resolution cache entry or accepted auth state behind, MUST NOT degrade to a weaker evidence class, a limited_trust pin or a retryable unavailable, and MUST NOT be reachable through a configuration switch on the formal API. See zh/identity/did-usage-and-verification.md §8.",
       "status": "active"
-    },
-    {
-      "code": "token_expired",
-      "applies_to": [
-        "service_call",
-        "auth_decision"
-      ],
-      "description": "A media backend join token presented at connect time is past its `expires_at` (e.g. a LiveKit JWT whose `exp` has elapsed, distinct from `proof_invalid` which covers a structurally bad / wrong-issuer signature). The client MUST re-run the media-service-binding §3 token exchange instead of reusing the stale token; clients MUST NOT extend or replay an expired backend token. See zh/crypto-media/bindings/livekit.md §8 and zh/crypto-media/bindings/arkret-native.md.",
-      "status": "reserved",
-      "activation_condition": "Promote token_expired to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
     },
     {
       "code": "token_issuer_unauthorised",

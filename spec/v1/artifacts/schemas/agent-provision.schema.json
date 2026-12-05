@@ -62,7 +62,7 @@
       }
     },
     "requested_scope_digest": {
-      "$ref": "#/$defs/digest"
+      "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
     },
     "selector_visibility": {
       "type": "string",
@@ -129,9 +129,5 @@
     }
   ],
   "additionalProperties": false,
-  "$defs": {
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
-    }
-  }
+  "$defs": {}
 }

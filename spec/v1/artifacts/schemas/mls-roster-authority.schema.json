@@ -4,10 +4,6 @@
   "title": "Arkret MLS roster authority evidence",
   "description": "Station-signed historical Add authority and complete member-authorized roster read. Leaf indices and MLS secrets are never carried.",
   "$defs": {
-    "digest": {
-      "type": "string",
-      "pattern": "^sha256:[0-9a-f]{64}$"
-    },
     "signature_key": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]{43}$"
@@ -349,7 +345,7 @@
           "maximum": 9007199254740991
         },
         "records_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "issued_at": {
           "$ref": "./event-payload.schema.json#/$defs/timestamp"
@@ -464,7 +460,7 @@
       ],
       "properties": {
         "record_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "SHA-256 of RFC 8785 JCS of the exact complete Add record on this page, including frozen claim_issuer_resolution."
         },
         "claim_attestation_signing_key": {
@@ -648,7 +644,7 @@
       ],
       "properties": {
         "record_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "public_key_base64url": {
           "$ref": "#/$defs/signature_key"

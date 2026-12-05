@@ -759,7 +759,7 @@
           "$ref": "./common-ids.schema.json#/$defs/applet_id"
         },
         "registration_epoch": {
-          "$ref": "./event-payload.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "registration_ref": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
@@ -958,7 +958,7 @@
           "description": "Effective time of the referenced historical authorization fact; not an Event arrival or permanent-history acceptance timestamp."
         },
         "compensation_basis_digest": {
-          "$ref": "./keypackage-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
       },
       "additionalProperties": false,
@@ -999,7 +999,7 @@
           "description": "Original target governance Commit committed_at; frozen before signing its fact digest."
         },
         "compensation_basis_digest": {
-          "$ref": "./keypackage-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
       },
       "additionalProperties": false,

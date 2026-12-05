@@ -231,7 +231,7 @@ MIMI facade 对 Arkret Realm 的入站投影失败时，MUST 使用稳定 reason
 | `mimi_governance_binding_mismatch` | binding 存在，但其 scope／epoch／revision、已验证 GroupInfo group id、从当前 accepted `MlsGroupValue.effective_scope` 推导的 group id、room binding、provider DID 或目标 Realm／Strand 不一致。 | 隔离本次不匹配的输入，零投影写入。可经既有授权路径补齐证据时先补取并重验。无效或陈旧输入按验证结果拒绝；只有同一绑定在同一切面所依赖的权威证据均已验真且仍相互矛盾时，才暂停依赖该绑定的投影，交相应管理方核查。恢复须通过原验证。独立绑定与原生群操作照常处理。 |
 | `mimi_policy_revision_mismatch` | MIMI policy component 与 accepted `ak.realm.policy_bundle` revision 不一致。 | reject 当前 update，等待 fresh policy projection。 |
 | `mimi_room_state_incompatible` | MIMI room state 使用本 profile 不支持的 lifecycle、membership 或 policy 形态。 | reject 或要求使用新 interop profile。 |
-| `mimi_provider_unreachable` | provider directory、key material 或 groupInfo 依赖暂时不可达。 | `temporarily_unavailable` + bounded retry；不得接受无 binding 的 fallback。 |
+| `temporarily_unavailable` | provider directory、key material 或 groupInfo 依赖暂时不可达。 | 有界重试，依赖恢复前不接受缺少 binding 的替代证据。 |
 | `mimi_draft_unsupported` | 对端声明的 MIMI draft version 不在本 profile 支持集合。 | reject；不得按相近草案猜测解析。 |
 | `mimi_room_binding_status_transition_invalid` | `ak.mimi.room_binding.payload.status` 初始值非法、迁移不在 §4.2 表内，或试图修改 `revoked` 终态。 | reject；不得把缺失或未知 status 当作 accepted。 |
 | `mimi_room_binding_migration_proof_invalid` | 结构合法的 `migrating -> accepted` 引用的 Event/RealmCommit 不是同一 room 的相邻 accepted→migrating 权威状态，outcome 与提交拓扑不符，目标 MLS current 状态不符，或其它转换误带成对迁移字段。 | reject；零 Event、RealmCommit 或 typed current 写入。 |

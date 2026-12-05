@@ -100,7 +100,7 @@
           "description": "Exact set of active controlled Agent ActorIds frozen from terminal pre-state, sorted by unsigned UTF-8 bytes of each RFC 8785 JCS ActorId. Every element MUST identify an Agent in that pre-state; a bare principal DID or a different Station is not the same member."
         },
         "cleanup_intent_digest": {
-          "$ref": "./event-envelope.schema.json#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "sha256 of the RFC 8785 canonical record fields through expected_agent_ids. It is the durable idempotency key for emergency cleanup."
         },
         "accepted_at": {

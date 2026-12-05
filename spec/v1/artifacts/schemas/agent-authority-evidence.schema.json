@@ -72,7 +72,7 @@
               "minimum": 0
             },
             "binding_receipt_digest": {
-              "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             }
           },
           "additionalProperties": false
@@ -100,7 +100,7 @@
               "$ref": "./common-ids.schema.json#/$defs/account_status_record_id"
             },
             "status_record_digest": {
-              "$ref": "./account-operations.schema.json#/$defs/sha256_digest",
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
               "description": "SHA-256 of JCS of the complete original signed AccountStatusRecord, including account_status_record_id and proof; not the unsigned core, a reconstructed record or an aggregate checkpoint."
             }
           },
@@ -164,7 +164,7 @@
           "$ref": "#/$defs/controller_account_gate_basis"
         },
         "basis_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "SHA-256(JCS({principal_id:gate.principal_id,accepted_id:gate.authority_id,status:gate.status,basis:gate.basis})), without a domain prefix. accepted_id is a derived preimage key equal to the original internal request agent_authority_id and owning AA/Station; it is not another wire member. Consumers MUST recompute exact equality from these public Gate fields, independently of signature verification; this does not authenticate the hidden original Record/current ledger head."
         },
         "authority_id": {
@@ -347,7 +347,7 @@
           "description": "Closed Ed25519 profile. kid MUST equal verification_method and key MUST decode to exactly 32 octets."
         },
         "public_key_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "SHA-256 over the decoded 32 raw Ed25519 octets. It is never a hash of the PublicKey DTO, a JWK, a multibase form or a hex string."
         },
         "controller_principal_id": {
@@ -624,7 +624,7 @@
           "$ref": "./account-operations.schema.json#/$defs/did_url"
         },
         "state_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "issued_at": {
           "$ref": "./time.schema.json#/$defs/timestamp",
@@ -665,7 +665,7 @@
           "$ref": "#/$defs/agent_authority_state"
         },
         "state_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "attestation": {
           "$ref": "#/$defs/agent_authority_state_attestation"

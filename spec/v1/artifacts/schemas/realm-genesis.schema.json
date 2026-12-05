@@ -305,7 +305,7 @@
           "uniqueItems": true
         },
         "founding_authorize_payload_digest": {
-          "$ref": "./event-envelope.schema.json#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "Canonical digest of the proof-free founding ak.device.authorize payload. It MUST NOT be an Event id or envelope digest."
         }
       },

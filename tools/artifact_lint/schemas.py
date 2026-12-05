@@ -769,7 +769,7 @@ def check_stated_digest_suite_sources(lint: Lint) -> None:
         .get("properties", {})
         .get("event_digest", {})
     )
-    expected_event_digest = "./account-operations.schema.json#/$defs/sha256_digest"
+    expected_event_digest = "./string-profiles.schema.json#/$defs/sha256_digest"
     if draft_digest.get("$ref") != expected_event_digest:
         lint.fail(principal_path, "prepared_event_draft.event_digest must use the fixed current-v1 SHA-256 digest definition")
     if "x-arkret-digest-suite-source" in draft_digest:
@@ -782,7 +782,7 @@ def check_stated_digest_suite_sources(lint: Lint) -> None:
         if value.get("$ref") != expected_plan_digest:
             lint.fail(security_path, f"{json_path} must use fixed sha256_digest, not a Realm-selected digest")
     sha256_def = security.get("$defs", {}).get("sha256_digest")
-    if sha256_def != {"$ref": "./account-operations.schema.json#/$defs/sha256_digest"}:
+    if sha256_def != {"$ref": "./string-profiles.schema.json#/$defs/sha256_digest"}:
         lint.fail(security_path, "$defs/sha256_digest must directly reference the canonical fixed SHA-256 definition")
 
     realm_ref_pattern = r"^ak:blob:(?:sha256|blake3):[0-9a-f]{64}$"

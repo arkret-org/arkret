@@ -97,7 +97,7 @@
               "$ref": "./realm-join-intake.schema.json#/$defs/request_id"
             },
             "intent_digest": {
-              "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             }
           },
           "additionalProperties": false
@@ -480,7 +480,7 @@
           }
         },
         "target_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "expires_at": {
           "$ref": "./account-operations.schema.json#/$defs/timestamp"

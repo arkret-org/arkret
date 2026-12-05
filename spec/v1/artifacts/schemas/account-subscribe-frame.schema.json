@@ -224,10 +224,10 @@
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "canonical_event_digest": {
-          "$ref": "./event-payload.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "content_digest": {
-          "$ref": "./event-payload.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "expires_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"

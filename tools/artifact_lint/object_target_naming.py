@@ -20,14 +20,14 @@ def object_target_name_errors(documents, file_name, name, shape, expected_kind):
 
     The canonical payload definition is inspected before event-specific branch
     refinements. Event/Commit/proof references are outside this ordinary-object
-    role. The shared object_ref contract is an explicit polymorphic source;
+    role. The shared event payload object reference contract is an explicit polymorphic source;
     unknown terminals are never accepted as an implicit naming exception.
     """
     if expected_kind not in MATERIALIZED_KINDS:
         return []
     terminals = resolve_terminal_constraints(documents, file_name, shape)
-    shared = resolve_terminal_constraints(documents, 'event-payload.schema.json',
-        documents['event-payload.schema.json']['$defs']['object_ref'])
+    shared = resolve_terminal_constraints(documents, 'common-ids.schema.json',
+        documents['common-ids.schema.json']['$defs']['event_payload_object_ref'])
     shared_kinds = set()
     for category, value in shared:
         if category == 'pattern':

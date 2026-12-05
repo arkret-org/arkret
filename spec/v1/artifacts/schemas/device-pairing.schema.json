@@ -56,9 +56,6 @@
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
     },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
-    },
     "pairing_nonce": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]{22,86}$",
@@ -459,7 +456,7 @@
           }
         },
         "pairing_challenge_transcript_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "SHA-256 of the domain-separated canonical staged challenge bytes defined in device-lifecycle.md 2.1.2. Verifiers independently reconstruct it from bootstrap/server stage. Covers request id, code, audience, expiry, both nonces, staged key and metadata digest; never accepts a caller-self-reported challenge."
         },
         "device_signature": {

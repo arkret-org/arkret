@@ -2229,7 +2229,7 @@ def check_request_material_supply_closure(lint: Lint) -> None:
         return (
             output.get("$ref") == "#/$defs/sha256_digest"
             and rotation.get("properties", {}).get("local_commit_digest", {}).get("$ref")
-            in {"#/$defs/digest", "#/$defs/sha256_digest"}
+            in {"./string-profiles.schema.json#/$defs/arkret_digest", "#/$defs/sha256_digest"}
         )
 
     def exempted(operation_id: str, field_path: str) -> bool:

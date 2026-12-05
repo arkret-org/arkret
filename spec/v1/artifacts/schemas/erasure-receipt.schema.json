@@ -101,7 +101,7 @@
       "uniqueItems": true
     },
     "retained_stub_digest": {
-      "$ref": "#/$defs/digest",
+      "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
       "description": "Hash of the retained verification stub after erasure: hash(canonical_json(retained_stub)). The stub verifies typed-reference structure, redundant digest consistency, receipt/stub binding, and linkage to retained external proof, RealmCommit, redaction-authorization, and legal-hold evidence. It does not independently verify erased canonical Event bytes."
     },
     "retained_stub": {
@@ -117,7 +117,7 @@
           "$ref": "#/$defs/policy_id"
         },
         {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         }
       ]
     },
@@ -142,7 +142,7 @@
             "$ref": "./common-ids.schema.json#/$defs/did_url"
           },
           "payload_digest": {
-            "$ref": "#/$defs/digest"
+            "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
           },
           "signature": {
             "type": "string",
@@ -254,9 +254,6 @@
     },
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
-    },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
     },
     "policy_id": {
       "$ref": "./call-recording-artifact.schema.json#/$defs/policy_id"

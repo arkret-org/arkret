@@ -11,9 +11,6 @@
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
     },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
-    },
     "policy_id": {
       "$ref": "./call-recording-artifact.schema.json#/$defs/policy_id"
     },
@@ -108,7 +105,7 @@
           "$ref": "#/$defs/proof_kind"
         },
         "proof_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "Digest of the canonical recovery proof transcript that satisfied this session."
         },
         "verification_method": {
@@ -244,7 +241,7 @@
           "$ref": "#/$defs/publication_authority_context"
         },
         "publication_authority_context_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "SHA-256 of JCS(publication_authority_context). Recovery proof transcripts and RecoveryTransaction session snapshots bind this exact digest."
         },
         "challenge": {
@@ -746,7 +743,7 @@
           "description": "Accepted PCR generation fenced by this recovery. DID method versioning is orthogonal."
         },
         "publication_authority_context_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "challenge": {
           "$ref": "#/$defs/challenge"
@@ -1020,7 +1017,7 @@
           "description": "PCR-local monotonic device generation accepted for this recovery session; it is never a DID method versionId."
         },
         "publication_authority_context_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "challenge": {
           "$ref": "#/$defs/challenge"

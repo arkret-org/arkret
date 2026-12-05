@@ -69,13 +69,10 @@
     }
   },
   "$defs": {
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
-    },
     "nonzero_digest": {
       "allOf": [
         {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         {
           "not": {

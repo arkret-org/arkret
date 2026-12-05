@@ -45,7 +45,7 @@
           "description": "Candidate content whose RFC 8785 JCS digest equals content_digest."
         },
         "content_digest": {
-          "$ref": "./event-payload.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "expires_at": {
           "$ref": "./event-payload.schema.json#/$defs/timestamp"
@@ -99,7 +99,7 @@
           "description": "Controller-visible proposal content recovered from the HPKE handoff. Its RFC 8785 JCS digest MUST equal content_digest before encryption and after decryption."
         },
         "content_digest": {
-          "$ref": "./event-payload.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "source_pending_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -147,7 +147,7 @@
           "$ref": "./common-ids.schema.json#/$defs/device_id"
         },
         "recipient_hpke_key_digest": {
-          "$ref": "./event-payload.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "enc": {
           "type": "string",
@@ -158,7 +158,7 @@
           "pattern": "^[A-Za-z0-9_-]{22,}$"
         },
         "ciphertext_digest": {
-          "$ref": "./event-payload.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         }
       },
       "additionalProperties": false
@@ -280,13 +280,13 @@
           "$ref": "./event-payload.schema.json#/$defs/agent_action_target"
         },
         "content_digest": {
-          "$ref": "./event-payload.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "content_handoff": {
           "$ref": "#/$defs/content_handoff"
         },
         "canonical_event_digest": {
-          "$ref": "./event-payload.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "accepted_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -356,10 +356,10 @@
           "$ref": "./event-payload.schema.json#/$defs/agent_action_target"
         },
         "content_digest": {
-          "$ref": "./event-payload.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "canonical_event_digest": {
-          "$ref": "./event-payload.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "accepted_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"

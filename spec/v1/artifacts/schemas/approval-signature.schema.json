@@ -45,7 +45,7 @@
           "$ref": "#/$defs/approval_target"
         },
         "request_canonical_digest": {
-          "$ref": "./account-operations.schema.json#/$defs/sha256_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "SHA-256 over the RFC 8785 JCS bytes of the original input selected by approval_target: the complete authored Event including its own producer proof for the event branch, the original typed RequestBody for the operation branch. The evidence container is outside that original input and never contributes to this digest. This digest and the HTTP Content-Digest over the actually transmitted body, which does include the evidence container, are two independent checks; each MUST be performed and neither substitutes for the other."
         },
         "operation": {

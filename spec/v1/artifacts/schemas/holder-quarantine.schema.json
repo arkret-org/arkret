@@ -39,9 +39,6 @@
     }
   },
   "$defs": {
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/sha256_digest"
-    },
     "surface_kind": {
       "type": "string",
       "enum": [
@@ -99,7 +96,7 @@
       ],
       "properties": {
         "entry_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "Recipient-service-local stable deduplication digest for this quarantined delivery."
         },
         "account_id": {
@@ -172,11 +169,11 @@
           "description": "Accepted invite Event identity. Its suite-tagged token is the sole wire source for the complete Event digest."
         },
         "request_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "Replay deduplication digest of the invite delivery request. invite_delivery branch only: ak.self.consent.command.request.v1 declares idempotency_mechanism none and carries no nonce, so its branch deduplicates by live-entry uniqueness instead."
         },
         "idempotency_key_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "Digest of the invite delivery Idempotency-Key. invite_delivery branch only, for the same reason as request_digest."
         },
         "received_at": {

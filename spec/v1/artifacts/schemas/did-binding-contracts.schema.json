@@ -27,11 +27,6 @@
     "did": {
       "$ref": "./common-ids.schema.json#/$defs/did"
     },
-    "digest": {
-      "type": "string",
-      "pattern": "^sha256:[0-9a-f]{64}$",
-      "description": "Typed lowercase-hex SHA-256 digest."
-    },
     "method_token": {
       "type": "string",
       "pattern": "^[a-z0-9]+$",
@@ -303,7 +298,7 @@
           "$ref": "#/$defs/method_token"
         },
         "document_digest": {
-          "$ref": "#/$defs/digest",
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "Digest of the resolver's verified normalized DID Document projection (did-usage-and-verification.md section 5.1); never the raw response bytes (those use the differently named raw_document_digest)."
         },
         "method_proofs": {
@@ -365,7 +360,7 @@
           "description": "Sorted by witness_did, UTF-8 byte order; duplicates rejected. These rows double as the evidence dependency coordinates for selective invalidation."
         },
         "witness_proofs_digest": {
-          "$ref": "#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
       },
       "additionalProperties": false

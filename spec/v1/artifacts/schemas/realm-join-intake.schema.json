@@ -558,7 +558,7 @@
           }
         },
         "request_digest": {
-          "$ref": "./agent-operations.schema.json#/$defs/digest"
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "strand_id": {
           "$ref": "./agent-operations.schema.json#/$defs/strand_id"

@@ -35,7 +35,7 @@
       "$ref": "#/$defs/subject"
     },
     "key_material_digest": {
-      "$ref": "#/$defs/digest"
+      "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
     },
     "log_head": {
       "$ref": "#/$defs/log_head"
@@ -62,9 +62,6 @@
     "did_url": {
       "$ref": "./common-ids.schema.json#/$defs/did_url",
       "maxLength": 2048
-    },
-    "digest": {
-      "$ref": "./account-operations.schema.json#/$defs/digest"
     },
     "log_head": {
       "type": "object",

@@ -15,7 +15,7 @@
   ],
   "properties": {
     "target_ref": {
-      "$ref": "./event-payload.schema.json#/$defs/object_ref"
+      "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
     },
     "kind": {
       "type": "string",
