@@ -307,6 +307,22 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
         if active_codes.get(code) != status:
             lint.fail(registry_path, f"route producer {code!r} requires active HTTP {status} registry code")
 
+    body_rows = mapping.get("pre_dispatch_body_errors")
+    if not isinstance(body_rows, list) or len(body_rows) != 1 or not isinstance(body_rows[0], dict):
+        lint.fail(mapping_path, "pre_dispatch_body_errors must contain one Content-Encoding rejection")
+    else:
+        body_row = body_rows[0]
+        if (
+            body_row.get("code") != "unsupported_content_encoding"
+            or body_row.get("http_status") != 415
+            or body_row.get("producer_stage") != "body_validation_before_operation_dispatch"
+            or body_row.get("problem_content_type") != "application/problem+json"
+            or body_row.get("side_effects") != "none"
+        ):
+            lint.fail(mapping_path, "invalid pre-dispatch Content-Encoding rejection contract")
+    if active_codes.get("unsupported_content_encoding") != 415:
+        lint.fail(registry_path, "Content-Encoding rejection requires active HTTP 415 unsupported_content_encoding")
+
     openapi_path = ARTIFACTS / "openapi" / "arkret-service-api.openapi.yaml"
     openapi = load_yaml(lint, openapi_path)
     responses = (openapi or {}).get("components", {}).get("responses", {}) if isinstance(openapi, dict) else {}

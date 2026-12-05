@@ -182,15 +182,6 @@
       "reason": "the manager-only archive inventory page advances complete typed entries at the same full Actor and frozen inventory cut"
     },
     {
-      "file": "mimi-operations.schema.json",
-      "pointer": "/$defs/mimi_identifier_query_response_body",
-      "collection_field": "matches",
-      "companion_fields": [
-        "has_more"
-      ],
-      "reason": "has_more applies to match results; proofs are verification material for the returned page"
-    },
-    {
       "file": "realm-read-operations.schema.json",
       "pointer": "/$defs/realm_stream_page",
       "collection_field": "streams",
@@ -220,6 +211,16 @@
         "next_cursor"
       ],
       "reason": "identity log entries are true log entries and form the paginated collection"
+    },
+    {
+      "file": "service-operation-dtos.schema.json",
+      "pointer": "/$defs/IdentityReceiptListResponseBody",
+      "collection_field": "receipts",
+      "companion_fields": [
+        "has_more",
+        "next_cursor"
+      ],
+      "reason": "the receipt list advances the complete DID and version-filtered result set"
     },
     {
       "file": "service-operation-dtos.schema.json",

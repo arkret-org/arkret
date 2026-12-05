@@ -37,7 +37,7 @@ with those qualifications. The current v1 model has an explicit authority per
 Realm. Planned governance handoff requires the old authority to be online;
 permanent loss without handoff leaves verifiable caches read-only and requires
 an explicit successor Realm for continued collaboration. Accounts remain bound
-to their Station and do not automatically carry over to another Station.
+to the complete AccountId pair {principal_id, station_id}. The same principal at different Stations denotes distinct accounts. Each personal Principal Control Realm binds its recoverable content history to the active 24-word recovery phrase, subject to the history ownership and scope rules in the Chinese specification.
 See [authority and handoff](../zh/sync/authority-commit-log.md) and
 [server trust boundaries](../zh/sync/server-trusted-results.md).
 

@@ -968,8 +968,7 @@
       "type": "object",
       "x-arkret-proof-context": "ak.mimi_identifier_query_outcome_proof.v1",
       "required": [
-        "matches",
-        "has_more"
+        "matches"
       ],
       "properties": {
         "matches": {
@@ -1003,9 +1002,6 @@
             "$ref": "#/$defs/proof"
           },
           "minItems": 1
-        },
-        "has_more": {
-          "type": "boolean"
         }
       },
       "additionalProperties": false,

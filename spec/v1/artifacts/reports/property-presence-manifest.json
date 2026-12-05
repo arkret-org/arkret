@@ -13,10 +13,10 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10504,
+    "total_properties": 10505,
     "total_schema_documents": 170,
     "by_presence_class": {
-      "optional": 2305,
+      "optional": 2306,
       "optional_defaulted": 41,
       "required": 7496,
       "required_nullable": 382,
@@ -11311,7 +11311,6 @@
         "/$defs/mimi_identifier_query_request_body/properties/privacy_profile": "optional",
         "/$defs/mimi_identifier_query_request_body/properties/proofs": "optional",
         "/$defs/mimi_identifier_query_request_body/properties/requester_id": "optional",
-        "/$defs/mimi_identifier_query_response_body/properties/has_more": "required",
         "/$defs/mimi_identifier_query_response_body/properties/matches": "required",
         "/$defs/mimi_identifier_query_response_body/properties/matches/items/properties/identifier_commitment": "required",
         "/$defs/mimi_identifier_query_response_body/properties/matches/items/properties/matched": "required",
@@ -13875,6 +13874,8 @@
         "/$defs/IdentityLogListResponseBody/properties/method": "required",
         "/$defs/IdentityLogListResponseBody/properties/native_history": "optional",
         "/$defs/IdentityLogListResponseBody/properties/next_cursor": "optional",
+        "/$defs/IdentityReceiptListResponseBody/properties/has_more": "required",
+        "/$defs/IdentityReceiptListResponseBody/properties/next_cursor": "optional",
         "/$defs/IdentityReceiptListResponseBody/properties/receipts": "required",
         "/$defs/IdentityReceiptListResponseBody/properties/threshold_met": "optional",
         "/$defs/IdentityResolveRequestBody/properties/did": "required",

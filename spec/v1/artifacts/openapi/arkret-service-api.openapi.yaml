@@ -1228,6 +1228,25 @@ paths:
             owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1log/get/parameters/0/schema
             values:
             - ak.root.identity.log.read.list.v1
+      - name: did
+        in: query
+        required: true
+        schema:
+          $ref: ../schemas/common-ids.schema.json#/$defs/did
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque cursor from the previous page of the same query.
+        schema:
+          $ref: ../schemas/common-ids.schema.json#/$defs/cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 100
       security:
       - BearerAuth: []
       - HttpMessageSignature: []
@@ -1629,6 +1648,31 @@ paths:
             owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1receipts/get/parameters/0/schema
             values:
             - ak.root.identity.receipts.read.list.v1
+      - name: did
+        in: query
+        required: true
+        schema:
+          $ref: ../schemas/common-ids.schema.json#/$defs/did
+      - name: version_id
+        in: query
+        required: false
+        description: Restrict method-native witness receipts to the exact did:webvh versionId.
+        schema:
+          $ref: ../schemas/did-webvh-witness-receipt.schema.json#/properties/version_id
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque cursor from the previous page of the same query.
+        schema:
+          $ref: ../schemas/common-ids.schema.json#/$defs/cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 100
       security:
       - BearerAuth: []
       - HttpMessageSignature: []
@@ -9924,6 +9968,20 @@ paths:
             owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agents/get/parameters/0/schema
             values:
             - ak.self.agent.read.list.v1
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque cursor from the previous page of the same query.
+        schema:
+          $ref: ../schemas/common-ids.schema.json#/$defs/cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 100
       description: List Agents visible to the authenticated controller.
       security:
       - SessionGrantAuth: []

@@ -17,7 +17,7 @@ import OperationTable from "~/components/OperationTable.astro";
 本页是 OpenAPI binding 的说明视图（informative）；其中复述的强制规则以 `sync/service-http-binding.md` 与 `sync/api-conventions.md` 为权威来源。
 
 `service-api-schema.mdx` 是 Arkret **canonical operation** 的说明性服务清单。
-HTTP/JSON 是参考绑定；同一操作应能无语义损失映射到其它 transport（gRPC、WebSocket、SSE、MQ、libp2p、IPC）。
+HTTP/JSON 是参考绑定；同一操作应能无语义损失映射到其它 transport（gRPC、WebSocket、MQ、IPC）。
 
 本文件同时承担：
 
@@ -53,9 +53,7 @@ HTTP/JSON 是参考绑定；同一操作应能无语义损失映射到其它 tra
   - `plaintext_visibility`
   - `rate_limit_policy`
   - `development_mode`
-  - `supported_features`
   - `verified_profiles`
-  - `supported_features`
   - `interop_surfaces`
   Arkret v1 领域 reducer 是固定合同，不通过 ServiceDescribe 协商。`supported_features` 只声明可选运行时功能，`supported_schema_profiles` 通过已登记扩展或具体 operation 合同表达。
 
@@ -75,14 +73,12 @@ HTTP 路径的第一段是 trust-surface classifier（信任面分类器），�
 | 加密信号扩展 | `ak.self.signal.command.send.v1`、`ak.self.signal.stream.subscribe.v1`、可选 `ak.peer.signal.command.relay.v1` | `/_arkret/self/signal*`、`/_arkret/peer/signal` |
 | 账号自服务与聚合同步 | `ak.self.account.read.viewer.v1`、`ak.self.account.stream.subscribe.v1`、`ak.self.account.command.revoke_cursor.v1` | `/_arkret/self/account/*` |
 | Realm snapshot 入口 | `ak.self.realm_state_snapshot.*` | `/_arkret/self/realm-state-snapshot/*` |
-| Federation peer snapshot 入口 | `ak.peer.snapshot.*` | `/_arkret/peer/snapshot/*` |
 | 目录发现 | `ak.find.directory.*` | `/_arkret/find/directory/*` |
 | Blob / media | `ak.self.blob.*` | `/_arkret/self/blob/*` |
 | 推送 | `ak.edge.push.*` | `/_arkret/edge/push/*` |
 | 设备加密 | `ak.self.device_messages.*`、`ak.self.keys.*` | `/_arkret/self/device-messages/*`、`/_arkret/self/keys/*` |
 | 授权 | `ak.self.authz.*` | `/_arkret/self/authz/*` |
 | 媒体服务 | `ak.self.media.*`、`ak.self.call.media.exchange.issue_token.v1` | `/_arkret/self/rtc/ice-config`、`/_arkret/self/rtc/token` |
-| 审核 | `ak.self.moderation.*` | `/_arkret/self/moderation/*` |
 | Applet | `ak.edge.applet.*` | `/_arkret/edge/applet/*` |
 | MIMI 外部协议互操作 | `ak.open.mimi.*` | `/_arkret/open/mimi/*` |
 | 账户注册、登录与设备配对 | `ak.gate.account.*` | `/_arkret/gate/account/*` |

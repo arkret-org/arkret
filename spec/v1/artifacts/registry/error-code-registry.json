@@ -2449,15 +2449,6 @@
       "status": "active"
     },
     {
-      "code": "failed_plane",
-      "http_status": 412,
-      "scope": "both",
-      "description": "authority-commit plane invariant failed: the registered reducer projection for a Event targeted a data-plane current state, or a Event targeted a control-plane current state. Terminal failure state; the write MUST NOT be bypassed as cas_conflict. See zh/authz/event-auth-state-resolution.md §13 and zh/sync/service-http-binding.md (write outcomes).",
-      "type_uri": "https://arkret.org/problems/failed_plane",
-      "title": "Failed plane",
-      "status": "active"
-    },
-    {
       "code": "device_revocation_pending",
       "http_status": 409,
       "scope": "endpoint",
@@ -5542,8 +5533,7 @@
         "method_not_allowed",
         "overbroad_request",
         "schema_violation",
-        "failed_precondition",
-        "failed_plane"
+        "failed_precondition"
       ]
     },
     "predicates": {

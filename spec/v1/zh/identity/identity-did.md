@@ -389,6 +389,9 @@ Arkret 层用 [`did-webvh-witness-receipt.schema.json`](../../artifacts/schemas/
 两者用同一个英文词表达不同含义，因此 discriminator 是必需的，verifier MUST 按 `schema` 常量分支，
 不得靠"哪些可选字段恰好出现"来猜测语义。
 
+见证回执请求使用必填 `did`，可按 `version_id` 只选择特定的 did:webvh 方法版本；共识组回执仍按其本身的序号及角色解释。服务接受 `cursor` 与 `limit` 查询参数；同一个不透明 Cursor 仅可在相同 DID 和版本过滤条件下续页。页结果含 `has_more`，后续页存在时给出 `next_cursor`。`threshold_met` 若存在，评估整个请求的冻结集合。
+
+
 receipt 是 Arkret 层的**可缓存、可审计**承载，**MUST NOT** 替代 method conformance：
 verifier 仍 MUST 直接验证标准 `did-witness.json` proof、entry hash chain 与 controller proof。
 `IdentityReceiptListResponseBody.threshold_met` 同理只是便利信号；其缺席 MUST NOT 被读作 `true`。

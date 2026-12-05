@@ -233,8 +233,6 @@ Signal plaintext payload kind（`ak.presence` / `ak.typing` / `ak.receipt.read` 
 | `ak.device.authorize` | Device authorization |
 | `ak.device.revoke` | Device revocation |
 
-### 4.4 加密、协作与扩展
-
 ## 5. Extension 约定
 
 自定义 schema id SHOULD 使用反向域名前缀：

@@ -25,6 +25,16 @@
       "side_effects": "none"
     }
   ],
+  "pre_dispatch_body_errors": [
+    {
+      "predicate": "registered non_streaming_json request carries a Content-Encoding header",
+      "producer_stage": "body_validation_before_operation_dispatch",
+      "http_status": 415,
+      "code": "unsupported_content_encoding",
+      "problem_content_type": "application/problem+json",
+      "side_effects": "none"
+    }
+  ],
   "operations": [
     {
       "operation_id": "ak.edge.applet.actor.read.resolve.v1",

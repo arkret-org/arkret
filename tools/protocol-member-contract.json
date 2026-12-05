@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:bea4e6115810d838127b4a2bb16f1af3fb4f07ce2bcfa469b984b9733c0dac9d",
+  "contract_digest": "sha256:590256c1afb51b2e997e204a641ccdfbe20a758a810603c7c0b61b9ffa73c75b",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -35,7 +35,7 @@
     },
     {
       "file": "account-subscribe-frame.schema.json",
-      "digest": "sha256:f54297b493b194720aaf756c68e82f5168ec3ca53bd8cc1c50fa1ae2873e7bbf"
+      "digest": "sha256:02713f4119560768a67a166e1d261e213720c69c8400e7472749f8631da8a4de"
     },
     {
       "file": "accountability-grant.schema.json",
@@ -427,7 +427,7 @@
     },
     {
       "file": "mimi-operations.schema.json",
-      "digest": "sha256:617d556962bf75a1ba1259be9b07a3f68ab8a209a60e01e0237c8723705142ab"
+      "digest": "sha256:c6059f8c56cbee20d75019e0fa1ccc1837d7b4c0b99e48c14be032c04eb271f1"
     },
     {
       "file": "mls-commit-submission.schema.json",
@@ -627,7 +627,7 @@
     },
     {
       "file": "service-operation-dtos.schema.json",
-      "digest": "sha256:4b7bd2204b8a73a05a55fa92b8ea917d6823310b52800dcb90f553894981daeb"
+      "digest": "sha256:ebab846b5bc80907050e889367d183c6ba503315f0eff606ae7466dcbf28f2dd"
     },
     {
       "file": "signal-envelope.schema.json",
@@ -749,7 +749,7 @@
     },
     {
       "file": "error-code-registry.json",
-      "digest": "sha256:01b0a13ff89c9c27982c8758c701e02cfd8dbf772c43fb02bb12e9d152edd5e0"
+      "digest": "sha256:91d15d8b1e39d91bfdf0c3daedd9657eb8f54a81a30a93daa0a34c7bee693c8a"
     },
     {
       "file": "event-kind-vector-gap-registry.json",
@@ -797,7 +797,7 @@
     },
     {
       "file": "operations-error-mapping.json",
-      "digest": "sha256:1b69d4e61b4a267d848550e624a3e9d3c6788ce2f8dc87381ab60edcef92d782"
+      "digest": "sha256:be1c6df95d091c2fd94648ab1ed02e1de477cdc7ab4ba05196b5a01bc8e9c1c7"
     },
     {
       "file": "outward-disclosure-policy-registry.json",
@@ -876,5 +876,5 @@
       "digest": "sha256:3a7a5cc71634394967eabf6dc2eedf2a651a8384f7210d32c0c1290d026e18f6"
     }
   ],
-  "openapi_digest": "sha256:e46f26bd426fdc17f51b7e77b0ab9b55ba1ac34e3fab5b2ecbbab57c0a7cc365"
+  "openapi_digest": "sha256:e12421c1403e1f974b911238913820fe3fe76c9c97f1e73048f350cb40fdeb46"
 }

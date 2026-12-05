@@ -194,8 +194,6 @@ proof，随后把 exact bytes 交给已验证 current authority；未取得 auth
 
 `ak.self.committed_event.resource.get.v1` 返回调用方可见的 committed Event 及其 Commit 坐标。不可见与不存在保持不可区分。
 
-### 4.4 批量获取 Event
-
 
 ### 4.5 列出 / 回填 Event
 

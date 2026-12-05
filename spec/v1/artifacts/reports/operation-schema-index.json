@@ -1913,13 +1913,11 @@
         "schema_ref": "schemas/mimi-operations.schema.json#/$defs/mimi_identifier_query_response_body",
         "schema_kind": "object",
         "required": [
-          "matches",
-          "has_more"
+          "matches"
         ],
         "properties": [
           "matches",
-          "proofs",
-          "has_more"
+          "proofs"
         ],
         "closed": true
       }
@@ -4098,11 +4096,14 @@
         "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/IdentityReceiptListResponseBody",
         "schema_kind": "object",
         "required": [
-          "receipts"
+          "receipts",
+          "has_more"
         ],
         "properties": [
           "receipts",
-          "threshold_met"
+          "threshold_met",
+          "next_cursor",
+          "has_more"
         ],
         "closed": true
       }
