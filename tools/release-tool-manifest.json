@@ -33,6 +33,7 @@
       "contract_rejection_regressions",
       "mimi_key_material_claim_contract",
       "mimi_submit_contract",
+      "key_transparency_contract",
       "mls_join_finality_contract",
       "published_did_registration_contract",
       "handle_claim_kat",
@@ -174,6 +175,11 @@
       "check_id": "key_backup_hardening_kat",
       "label": "key backup hardening KAT",
       "owner_script": "tools/regenerate_key_backup_hardening_kat.mjs"
+    },
+    {
+      "check_id": "key_transparency_contract",
+      "label": "MIMI signed source projection and receipt response",
+      "owner_script": "tools/test_key_transparency_contract.py"
     },
     {
       "check_id": "long_text_schema_test",

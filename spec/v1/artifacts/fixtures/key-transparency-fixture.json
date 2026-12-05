@@ -25,39 +25,45 @@
       "instance": {
         "schema": "ak.schema.key_transparency.v1",
         "log_id": "ak:did_core:webvh:z6mkfixturetransparencyexample",
-        "principal_id": "ak:did_core:webvh:z6mkfixture",
         "key_material_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
         "log_head": {
-          "leaf_count": 8,
-          "tree_root": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "leaf_count": 2,
+          "tree_root": "sha256:073ce88ec2a82f20745ca86b8aa5f14f5e8ff9a63a391742cc13057673fdf3bc",
           "issued_at": "2026-07-11T00:00:00.000Z"
         },
         "inclusion_proof": {
-          "leaf_index": 7,
-          "leaf_count": 8,
+          "leaf_index": 0,
+          "leaf_count": 2,
           "audit_path": [
-            "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+            "sha256:bfe41b26e1fe70b658b23f5b96edf69a97b9d00adfd237b5ac3658460c319fdc"
           ]
         },
         "consistency_proof": {
-          "from_leaf_count": 4,
-          "to_leaf_count": 8,
+          "from_leaf_count": 1,
+          "to_leaf_count": 2,
           "audit_path": [
-            "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+            "sha256:bfe41b26e1fe70b658b23f5b96edf69a97b9d00adfd237b5ac3658460c319fdc"
           ]
         },
         "witness_signatures": [
           {
             "witness_id": "ak:did_core:webvh:z6mkfixturewitnessaexample",
             "verification_method": "did:webvh:z6mkfixturewitnessaexample:witness-a.example#key-1",
-            "signature": "signature-placeholder-a"
+            "signature": "4zFMHraqiPC_lf1JK3H5YK3O11aV3Z-cFHcGHLySHBoutqIZiqUas-9S_dysVij2tFtWf-u-YRdY46byGmehDg"
           },
           {
             "witness_id": "ak:did_core:webvh:z6mkfixturewitnessbexample",
             "verification_method": "did:webvh:z6mkfixturewitnessbexample:witness-b.example#key-1",
-            "signature": "signature-placeholder-b"
+            "signature": "cauqnRQvqC9pwVcEJIeulElqTgOdW7O6cQHB2l6JCb2bXr0ldAiEAq2kYnRUvhOZSIJaXxoUKFbTbx9_fsUTAA"
           }
-        ]
+        ],
+        "subject": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:webvh:z6mkfixture",
+            "station_id": "ak:did_core:web:transparency-a.example"
+          }
+        }
       }
     },
     {
@@ -70,31 +76,190 @@
       "instance": {
         "schema": "ak.schema.key_transparency.v1",
         "log_id": "ak:did_core:webvh:z6mkfixturetransparencyexample",
-        "principal_id": "ak:did_core:webvh:z6mkfixture",
         "key_material_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
         "log_head": {
-          "leaf_count": 8,
-          "tree_root": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "leaf_count": 2,
+          "tree_root": "sha256:073ce88ec2a82f20745ca86b8aa5f14f5e8ff9a63a391742cc13057673fdf3bc",
           "issued_at": "2026-07-11T00:00:00.000Z"
         },
         "inclusion_proof": {
-          "leaf_index": 7,
-          "leaf_count": 8,
-          "audit_path": []
+          "leaf_index": 0,
+          "leaf_count": 2,
+          "audit_path": [
+            "sha256:bfe41b26e1fe70b658b23f5b96edf69a97b9d00adfd237b5ac3658460c319fdc"
+          ]
         },
         "witness_signatures": [
           {
             "witness_id": "ak:did_core:webvh:z6mkfixturewitnessaexample",
             "verification_method": "did:webvh:z6mkfixturewitnessaexample:witness-a.example#key-1",
-            "signature": "signature-placeholder-a"
+            "signature": "4zFMHraqiPC_lf1JK3H5YK3O11aV3Z-cFHcGHLySHBoutqIZiqUas-9S_dysVij2tFtWf-u-YRdY46byGmehDg"
           },
           {
             "witness_id": "ak:did_core:webvh:z6mkfixturewitnessbexample",
             "verification_method": "did:webvh:z6mkfixturewitnessbexample:witness-b.example#key-1",
-            "signature": "signature-placeholder-b"
+            "signature": "cauqnRQvqC9pwVcEJIeulElqTgOdW7O6cQHB2l6JCb2bXr0ldAiEAq2kYnRUvhOZSIJaXxoUKFbTbx9_fsUTAA"
           }
-        ]
+        ],
+        "subject": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:webvh:z6mkfixture",
+            "station_id": "ak:did_core:web:transparency-a.example"
+          }
+        }
       }
+    },
+    {
+      "name": "did_method_history_has_its_own_subject",
+      "schema_ref": "schemas/key-transparency.schema.json",
+      "expect_valid": true,
+      "semantic_outcome": "accept",
+      "instance": {
+        "schema": "ak.schema.key_transparency.v1",
+        "log_id": "ak:did_core:webvh:z6mkfixturetransparencyexample",
+        "key_material_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "log_head": {
+          "leaf_count": 2,
+          "tree_root": "sha256:073ce88ec2a82f20745ca86b8aa5f14f5e8ff9a63a391742cc13057673fdf3bc",
+          "issued_at": "2026-07-11T00:00:00.000Z"
+        },
+        "inclusion_proof": {
+          "leaf_index": 1,
+          "leaf_count": 2,
+          "audit_path": [
+            "sha256:bd32c9161224302b49e36471a422129962e232c6451d092253baf569c3b2c689"
+          ]
+        },
+        "consistency_proof": {
+          "from_leaf_count": 1,
+          "to_leaf_count": 2,
+          "audit_path": [
+            "sha256:bfe41b26e1fe70b658b23f5b96edf69a97b9d00adfd237b5ac3658460c319fdc"
+          ]
+        },
+        "witness_signatures": [
+          {
+            "witness_id": "ak:did_core:webvh:z6mkfixturewitnessaexample",
+            "verification_method": "did:webvh:z6mkfixturewitnessaexample:witness-a.example#key-1",
+            "signature": "4zFMHraqiPC_lf1JK3H5YK3O11aV3Z-cFHcGHLySHBoutqIZiqUas-9S_dysVij2tFtWf-u-YRdY46byGmehDg"
+          },
+          {
+            "witness_id": "ak:did_core:webvh:z6mkfixturewitnessbexample",
+            "verification_method": "did:webvh:z6mkfixturewitnessbexample:witness-b.example#key-1",
+            "signature": "cauqnRQvqC9pwVcEJIeulElqTgOdW7O6cQHB2l6JCb2bXr0ldAiEAq2kYnRUvhOZSIJaXxoUKFbTbx9_fsUTAA"
+          }
+        ],
+        "subject": {
+          "kind": "did_history",
+          "principal_id": "ak:did_core:webvh:z6mkfixture"
+        }
+      }
+    },
+    {
+      "name": "same_principal_wrong_station_fails_inclusion",
+      "schema_ref": "schemas/key-transparency.schema.json",
+      "expect_valid": true,
+      "semantic_outcome": "reject",
+      "instance": {
+        "schema": "ak.schema.key_transparency.v1",
+        "log_id": "ak:did_core:webvh:z6mkfixturetransparencyexample",
+        "key_material_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "log_head": {
+          "leaf_count": 2,
+          "tree_root": "sha256:073ce88ec2a82f20745ca86b8aa5f14f5e8ff9a63a391742cc13057673fdf3bc",
+          "issued_at": "2026-07-11T00:00:00.000Z"
+        },
+        "inclusion_proof": {
+          "leaf_index": 0,
+          "leaf_count": 2,
+          "audit_path": [
+            "sha256:bfe41b26e1fe70b658b23f5b96edf69a97b9d00adfd237b5ac3658460c319fdc"
+          ]
+        },
+        "consistency_proof": {
+          "from_leaf_count": 1,
+          "to_leaf_count": 2,
+          "audit_path": [
+            "sha256:bfe41b26e1fe70b658b23f5b96edf69a97b9d00adfd237b5ac3658460c319fdc"
+          ]
+        },
+        "witness_signatures": [
+          {
+            "witness_id": "ak:did_core:webvh:z6mkfixturewitnessaexample",
+            "verification_method": "did:webvh:z6mkfixturewitnessaexample:witness-a.example#key-1",
+            "signature": "4zFMHraqiPC_lf1JK3H5YK3O11aV3Z-cFHcGHLySHBoutqIZiqUas-9S_dysVij2tFtWf-u-YRdY46byGmehDg"
+          },
+          {
+            "witness_id": "ak:did_core:webvh:z6mkfixturewitnessbexample",
+            "verification_method": "did:webvh:z6mkfixturewitnessbexample:witness-b.example#key-1",
+            "signature": "cauqnRQvqC9pwVcEJIeulElqTgOdW7O6cQHB2l6JCb2bXr0ldAiEAq2kYnRUvhOZSIJaXxoUKFbTbx9_fsUTAA"
+          }
+        ],
+        "subject": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:webvh:z6mkfixture",
+            "station_id": "ak:did_core:web:transparency-b.example"
+          }
+        }
+      },
+      "expected_reason_code": "signature_invalid"
+    },
+    {
+      "name": "account_subject_without_station_is_closed",
+      "schema_ref": "schemas/key-transparency.schema.json",
+      "expect_valid": false,
+      "semantic_outcome": "reject",
+      "instance": {
+        "schema": "ak.schema.key_transparency.v1",
+        "log_id": "ak:did_core:webvh:z6mkfixturetransparencyexample",
+        "key_material_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "log_head": {
+          "leaf_count": 2,
+          "tree_root": "sha256:073ce88ec2a82f20745ca86b8aa5f14f5e8ff9a63a391742cc13057673fdf3bc",
+          "issued_at": "2026-07-11T00:00:00.000Z"
+        },
+        "inclusion_proof": {
+          "leaf_index": 0,
+          "leaf_count": 2,
+          "audit_path": [
+            "sha256:bfe41b26e1fe70b658b23f5b96edf69a97b9d00adfd237b5ac3658460c319fdc"
+          ]
+        },
+        "consistency_proof": {
+          "from_leaf_count": 1,
+          "to_leaf_count": 2,
+          "audit_path": [
+            "sha256:bfe41b26e1fe70b658b23f5b96edf69a97b9d00adfd237b5ac3658460c319fdc"
+          ]
+        },
+        "witness_signatures": [
+          {
+            "witness_id": "ak:did_core:webvh:z6mkfixturewitnessaexample",
+            "verification_method": "did:webvh:z6mkfixturewitnessaexample:witness-a.example#key-1",
+            "signature": "4zFMHraqiPC_lf1JK3H5YK3O11aV3Z-cFHcGHLySHBoutqIZiqUas-9S_dysVij2tFtWf-u-YRdY46byGmehDg"
+          },
+          {
+            "witness_id": "ak:did_core:webvh:z6mkfixturewitnessbexample",
+            "verification_method": "did:webvh:z6mkfixturewitnessbexample:witness-b.example#key-1",
+            "signature": "cauqnRQvqC9pwVcEJIeulElqTgOdW7O6cQHB2l6JCb2bXr0ldAiEAq2kYnRUvhOZSIJaXxoUKFbTbx9_fsUTAA"
+          }
+        ],
+        "subject": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:webvh:z6mkfixture"
+          }
+        }
+      },
+      "expected_reason_code": "schema_violation",
+      "first_expected_error": "$.subject: {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:webvh:z6mkfixture'}} is not valid under any of the given schemas"
     }
-  ]
+  ],
+  "previous_tree_root": "sha256:bd32c9161224302b49e36471a422129962e232c6451d092253baf569c3b2c689",
+  "witness_public_keys": {
+    "ak:did_core:webvh:z6mkfixturewitnessaexample": "iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w",
+    "ak:did_core:webvh:z6mkfixturewitnessbexample": "gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q"
+  }
 }

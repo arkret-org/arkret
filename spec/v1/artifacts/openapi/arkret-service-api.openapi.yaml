@@ -1195,6 +1195,12 @@ paths:
                 $ref: '#/components/schemas/IdentityResolveResponseBody'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          description: Required high-assurance key transparency proof is missing.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /_arkret/root/identity/document:
     get:
       operationId: ak.root.identity.document.resource.get
@@ -2931,6 +2937,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PeerKeysQueryResponseBody'
+        '422':
+          description: Required high-assurance key transparency proof is missing.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /_arkret/peer/strands/watch/current:
     post:
       operationId: ak.peer.strand.watch.read.current
@@ -5150,6 +5162,12 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/KeysQueryRequestBody'
+        '422':
+          description: Required high-assurance key transparency proof is missing.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /_arkret/self/actor-profiles/query:
     post:
       operationId: ak.self.actor_profile.read.resolve
@@ -6495,6 +6513,12 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/TemporarilyUnavailable'
+        '422':
+          description: Required high-assurance key transparency proof is missing.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /_arkret/open/services/{service_id}/resolution:
     get:
       operationId: ak.open.service.read.resolution

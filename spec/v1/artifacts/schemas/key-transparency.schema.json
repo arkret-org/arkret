@@ -9,7 +9,7 @@
   "required": [
     "schema",
     "log_id",
-    "principal_id",
+    "subject",
     "key_material_digest",
     "log_head",
     "inclusion_proof",
@@ -31,8 +31,8 @@
     "log_id": {
       "$ref": "#/$defs/did_core_id"
     },
-    "principal_id": {
-      "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+    "subject": {
+      "$ref": "#/$defs/subject"
     },
     "key_material_digest": {
       "$ref": "#/$defs/digest"
@@ -81,7 +81,7 @@
           "x-arkret-member-role": "count"
         },
         "tree_root": {
-          "$ref": "#/$defs/digest"
+          "$ref": "#/$defs/tree_digest"
         },
         "issued_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
@@ -110,7 +110,7 @@
           "type": "array",
           "maxItems": 64,
           "items": {
-            "$ref": "#/$defs/digest"
+            "$ref": "#/$defs/tree_digest"
           }
         }
       }
@@ -138,7 +138,7 @@
           "type": "array",
           "maxItems": 64,
           "items": {
-            "$ref": "#/$defs/digest"
+            "$ref": "#/$defs/tree_digest"
           }
         }
       }
@@ -160,10 +160,71 @@
         },
         "signature": {
           "type": "string",
-          "minLength": 16,
-          "maxLength": 16384
+          "minLength": 86,
+          "maxLength": 86,
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
+          "description": "Raw 64-byte Ed25519 signature encoded as canonical unpadded base64url."
         }
       }
+    },
+    "subject": {
+      "description": "Log subject selected by the covered key material. Accounts use their complete AccountId. Only did:webvh method history uses did_history.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "account_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "account",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "key-transparency.schema.json#/$defs/subject/oneOf/0/properties/kind",
+                "owner": "key-transparency.schema.json#/$defs/subject/oneOf/0/properties/kind",
+                "values": [
+                  "account"
+                ]
+              }
+            },
+            "account_id": {
+              "$ref": "./common-ids.schema.json#/$defs/account_id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "principal_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "did_history",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "key-transparency.schema.json#/$defs/subject/oneOf/1/properties/kind",
+                "owner": "key-transparency.schema.json#/$defs/subject/oneOf/1/properties/kind",
+                "values": [
+                  "did_history"
+                ]
+              }
+            },
+            "principal_id": {
+              "$ref": "./common-ids.schema.json#/$defs/did_core_id",
+              "pattern": "^ak:did_core:webvh:[^\\s/?#]+$"
+            }
+          }
+        }
+      ]
+    },
+    "tree_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
     }
-  }
+  },
+  "x-arkret-signature-domain": "ak.key_transparency_log_head.v1"
 }

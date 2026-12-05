@@ -261,9 +261,11 @@ Arkret v1 core conformance 要求如下：
 
 > **高保障 profile 加固（normative，profile-gated）**：`high_security_organization` 与 `sovereign_deployment` 对登记为 `method_successor` 或 `ongoing_governance` 的 `did:webvh` 调用，MUST 使用带 inclusion/consistency proof 的 append-only witness log。该要求不适用于仅由 human PCR 授权的 recovery、membership、device 或 capability 动作。
 
-> **`ak.profile.key_transparency.v1` 覆盖范围（normative，profile-gated）**：log-backed witness 可覆盖账号内部 device key、authorization checkpoint 与 KeyPackage 发布，但其外部 account label MUST 只使用 `(principal_id, station_id)`；PCR realm、genesis receipt 与 checkpoint 只能作为该 pair 内部审计材料，不能形成第二套 principal equality。
->
-> **为什么 fallback 是 cache-only**（rationale）：把既有 `did:webvh` identity 临时改按同域 `did:web` 解析，会把 SCID/history 信任根降级成 DNS+TLS 当前状态。独立注册的 `did:web` anchor 合法，但绝不是另一条 `did:webvh` identity 的 fallback。
+> **`ak.profile.key_transparency.v1` 覆盖范围（normative，profile-gated）**：设备密钥、PCR 授权检查点与 KeyPackage 发布摘要使用闭合 `subject={kind:"account",account_id:AccountId}`。完整 `(principal_id, station_id)` 构成账号标签，PCR realm、genesis receipt 与 checkpoint 只作为这对标识下的内部材料。仅 did:webvh 方法级历史见证使用 `subject={kind:"did_history",principal_id:DidCoreId}`。
+
+Merkle 叶的原像是单字节 `0x00`、UTF-8 域 `ak.key_transparency_leaf.v1` 与一个 LF，再连接 RFC 8785 JCS `{subject,key_material_digest}`，取 SHA-256。内部节点取 SHA-256，输入为 `0x01`、左子节点的 32 字节与右子节点的 32 字节。树以严格小于当前叶数的最大 2 的幂分成左右子树。验证者以调用所期望的完整 subject 与材料摘要重算叶，依 `leaf_index`、`leaf_count` 与 `audit_path` 折叠至 `log_head.tree_root`。两处 leaf count 必须相同，路径必须恰好消费完毕。同 principal 跨 Station 更换 `station_id` 一律不能通过验真。
+
+见证者以 Ed25519 签名 `UTF8("ak.key_transparency_log_head.v1\n") || JCS({log_id,log_head})`。验证者按本地信任配置核对 `witness_id` 与见证时点授权的 `verification_method`，验证 64 字节裸签名的规范无填充 base64url 表示，并核实已信任树头到新树头的一致性。高保障配置要求透明证明时，身份解析与设备密钥查询缺少必要 log head、包含或一致性证明或见证签名，返回 `key_transparency_proof_missing`。
 
 完整 method-specific 操作（创建、轮换、恢复、deactivation、history validation）的规范见
 DIF / identity.foundation `did:webvh` method specification（<https://identity.foundation/didwebvh/v1.0/>）

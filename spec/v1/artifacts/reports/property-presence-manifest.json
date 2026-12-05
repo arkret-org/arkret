@@ -13,12 +13,12 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10843,
+    "total_properties": 10847,
     "total_schema_documents": 171,
     "by_presence_class": {
       "optional": 2452,
       "optional_defaulted": 41,
-      "required": 7681,
+      "required": 7685,
       "required_nullable": 383,
       "tristate": 286
     },
@@ -10544,6 +10544,10 @@
         "/$defs/log_head/properties/issued_at": "required",
         "/$defs/log_head/properties/leaf_count": "required",
         "/$defs/log_head/properties/tree_root": "required",
+        "/$defs/subject/oneOf/0/properties/account_id": "required",
+        "/$defs/subject/oneOf/0/properties/kind": "required",
+        "/$defs/subject/oneOf/1/properties/kind": "required",
+        "/$defs/subject/oneOf/1/properties/principal_id": "required",
         "/$defs/witness_signature/properties/signature": "required",
         "/$defs/witness_signature/properties/verification_method": "required",
         "/$defs/witness_signature/properties/witness_id": "required",
@@ -10552,8 +10556,8 @@
         "/properties/key_material_digest": "required",
         "/properties/log_head": "required",
         "/properties/log_id": "required",
-        "/properties/principal_id": "required",
         "/properties/schema": "required",
+        "/properties/subject": "required",
         "/properties/witness_signatures": "required"
       }
     },

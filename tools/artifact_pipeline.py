@@ -1355,6 +1355,7 @@ def cmd_check(_: argparse.Namespace) -> int:
         ).returncode,
         "mimi_key_material_claim_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.test_mimi_key_material_claim_contract"], cwd=ROOT).returncode,
         "mimi_submit_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.test_mimi_submit_contract"], cwd=ROOT).returncode,
+        "key_transparency_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.test_key_transparency_contract"], cwd=ROOT).returncode,
         "contract_rejection_regressions": lambda: subprocess.run(
             [sys.executable, "-B", "-m", "unittest",
              "tools.test_collection_verb_grammar",

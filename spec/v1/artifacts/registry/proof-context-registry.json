@@ -2187,6 +2187,27 @@
       "prefix_bytes_hex": "616b2e6d6c735f6a6f696e5f6465766963655f636865636b2e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
       "signature_algorithm": "Ed25519"
+    },
+    {
+      "domain": "ak.key_transparency_leaf.v1",
+      "object_family": "key_transparency_leaf",
+      "primitive": "merkle_leaf_sha256",
+      "binding_fields": [
+        "subject",
+        "key_material_digest"
+      ],
+      "defined_in": "zh/identity/identity-did.md"
+    },
+    {
+      "domain": "ak.key_transparency_log_head.v1",
+      "object_family": "key_transparency_log_head",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "log_id",
+        "log_head"
+      ],
+      "defined_in": "zh/identity/identity-did.md",
+      "schema_ref": "schemas/key-transparency.schema.json"
     }
   ]
 }

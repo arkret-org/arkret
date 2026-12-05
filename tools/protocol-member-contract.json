@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:63409fa4b8a18aaa7c273f1b6653ba2104da80d83bd801617664b83b6711547e",
+  "contract_digest": "sha256:36c31b1f8260b23cee516fd1985d3aedd1d8c360e1cc868e8c66859d063d3562",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -383,7 +383,7 @@
     },
     {
       "file": "key-transparency.schema.json",
-      "digest": "sha256:60e4abdeacbd53e2430ed28378b5e9c3b8699e171b87b996338f73aef9c37436"
+      "digest": "sha256:10518dddc6706a2e79a51503760a6a62d5e7652950879008516602f3421f83ea"
     },
     {
       "file": "keypackage-operations.schema.json",
@@ -801,7 +801,7 @@
     },
     {
       "file": "operations-error-mapping.json",
-      "digest": "sha256:5492fd3e788e592aa2c53112c72ef16a20e903caf59e5e2eb6249d8ed2787c7c"
+      "digest": "sha256:e678a6217faaeb8e209ca7416bd51e864e58f572876eaf4d8645e1b9fcaa0c60"
     },
     {
       "file": "outward-disclosure-policy-registry.json",
@@ -825,7 +825,7 @@
     },
     {
       "file": "proof-context-registry.json",
-      "digest": "sha256:10d44399119a02f5a9c879e1386b2fe6729d706ba9a167825a4d4962d32b3fed"
+      "digest": "sha256:390a734cca32d0aa30ad81b869bfd7a074dc58cdd5f7980009c877cd98c92af5"
     },
     {
       "file": "protocol-layer-registry.json",
@@ -880,5 +880,5 @@
       "digest": "sha256:a2779cb3d2d61dbe27f149e2835a3ba2ec145ac5a958414bafd9e25e7f00951c"
     }
   ],
-  "openapi_digest": "sha256:87159541feef13dc3035c76b043287fe7c9ee075bdb1bda6b97f15dfd95bfba7"
+  "openapi_digest": "sha256:42dc3671c855675dd56e151b1f179d4b32d89721dcbf7bad06344571c45b112a"
 }
