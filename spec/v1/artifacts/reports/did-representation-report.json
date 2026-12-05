@@ -3526,6 +3526,136 @@
       ]
     },
     {
+      "schema_path": "event-admission-overlay.schema.json#/allOf/2/if/allOf/1/allOf/0/allOf/0/properties/payload/properties/actor_id",
+      "property_name": "actor_id",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "actor_id",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "ref:actor_id"
+      ]
+    },
+    {
+      "schema_path": "event-admission-overlay.schema.json#/allOf/2/if/allOf/1/allOf/1/not/anyOf/0/allOf/0/not/properties/payload/properties/actor_id",
+      "property_name": "actor_id",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "actor_id",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "ref:actor_id"
+      ]
+    },
+    {
+      "schema_path": "event-admission-overlay.schema.json#/allOf/2/if/allOf/1/allOf/1/not/anyOf/1/allOf/0/not/properties/payload/properties/actor_id",
+      "property_name": "actor_id",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "actor_id",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "ref:actor_id"
+      ]
+    },
+    {
+      "schema_path": "event-admission-overlay.schema.json#/allOf/2/then/properties/actor_id",
+      "property_name": "actor_id",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "actor_id",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "ref:actor_id"
+      ]
+    },
+    {
+      "schema_path": "event-admission-overlay.schema.json#/allOf/3/then/anyOf/0/allOf/0/allOf/0/properties/payload/properties/actor_id",
+      "property_name": "actor_id",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "actor_id",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "ref:actor_id"
+      ]
+    },
+    {
+      "schema_path": "event-admission-overlay.schema.json#/allOf/3/then/anyOf/0/allOf/1/not/anyOf/0/allOf/0/not/properties/payload/properties/actor_id",
+      "property_name": "actor_id",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "actor_id",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "ref:actor_id"
+      ]
+    },
+    {
+      "schema_path": "event-admission-overlay.schema.json#/allOf/3/then/anyOf/0/allOf/1/not/anyOf/1/allOf/0/not/properties/payload/properties/actor_id",
+      "property_name": "actor_id",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "actor_id",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "ref:actor_id"
+      ]
+    },
+    {
+      "schema_path": "event-admission-overlay.schema.json#/allOf/3/then/anyOf/1/allOf/0/allOf/0/not/properties/payload/properties/actor_id",
+      "property_name": "actor_id",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "actor_id",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "ref:actor_id"
+      ]
+    },
+    {
+      "schema_path": "event-admission-overlay.schema.json#/allOf/3/then/anyOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/actor_id",
+      "property_name": "actor_id",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "actor_id",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "ref:actor_id"
+      ]
+    },
+    {
+      "schema_path": "event-admission-overlay.schema.json#/allOf/3/then/anyOf/1/allOf/1/not/anyOf/1/allOf/0/not/properties/payload/properties/actor_id",
+      "property_name": "actor_id",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "actor_id",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "ref:actor_id"
+      ]
+    },
+    {
+      "schema_path": "event-admission-overlay.schema.json#/allOf/3/then/anyOf/2/allOf/0/allOf/0/not/properties/payload/properties/actor_id",
+      "property_name": "actor_id",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "actor_id",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "ref:actor_id"
+      ]
+    },
+    {
+      "schema_path": "event-admission-overlay.schema.json#/allOf/3/then/anyOf/2/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/actor_id",
+      "property_name": "actor_id",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "actor_id",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "ref:actor_id"
+      ]
+    },
+    {
+      "schema_path": "event-admission-overlay.schema.json#/allOf/3/then/anyOf/2/allOf/1/not/anyOf/1/allOf/0/not/properties/payload/properties/actor_id",
+      "property_name": "actor_id",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "actor_id",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "ref:actor_id"
+      ]
+    },
+    {
       "schema_path": "event-envelope.schema.json#/$defs/producer_event_proof/properties/verification_method",
       "property_name": "verification_method",
       "semantic_category": "responsibility_identity_material",
@@ -3543,136 +3673,6 @@
       "external_literal_owner": false,
       "terminal_signature": [
         "pattern:^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
-      ]
-    },
-    {
-      "schema_path": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/2/if/allOf/1/allOf/0/allOf/0/properties/payload/properties/actor_id",
-      "property_name": "actor_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "actor_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:actor_id"
-      ]
-    },
-    {
-      "schema_path": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/2/if/allOf/1/allOf/1/not/anyOf/0/allOf/0/not/properties/payload/properties/actor_id",
-      "property_name": "actor_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "actor_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:actor_id"
-      ]
-    },
-    {
-      "schema_path": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/2/if/allOf/1/allOf/1/not/anyOf/1/allOf/0/not/properties/payload/properties/actor_id",
-      "property_name": "actor_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "actor_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:actor_id"
-      ]
-    },
-    {
-      "schema_path": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/2/then/properties/actor_id",
-      "property_name": "actor_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "actor_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:actor_id"
-      ]
-    },
-    {
-      "schema_path": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/3/then/anyOf/0/allOf/0/allOf/0/properties/payload/properties/actor_id",
-      "property_name": "actor_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "actor_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:actor_id"
-      ]
-    },
-    {
-      "schema_path": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/3/then/anyOf/0/allOf/1/not/anyOf/0/allOf/0/not/properties/payload/properties/actor_id",
-      "property_name": "actor_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "actor_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:actor_id"
-      ]
-    },
-    {
-      "schema_path": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/3/then/anyOf/0/allOf/1/not/anyOf/1/allOf/0/not/properties/payload/properties/actor_id",
-      "property_name": "actor_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "actor_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:actor_id"
-      ]
-    },
-    {
-      "schema_path": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/3/then/anyOf/1/allOf/0/allOf/0/not/properties/payload/properties/actor_id",
-      "property_name": "actor_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "actor_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:actor_id"
-      ]
-    },
-    {
-      "schema_path": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/3/then/anyOf/1/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/actor_id",
-      "property_name": "actor_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "actor_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:actor_id"
-      ]
-    },
-    {
-      "schema_path": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/3/then/anyOf/1/allOf/1/not/anyOf/1/allOf/0/not/properties/payload/properties/actor_id",
-      "property_name": "actor_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "actor_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:actor_id"
-      ]
-    },
-    {
-      "schema_path": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/3/then/anyOf/2/allOf/0/allOf/0/not/properties/payload/properties/actor_id",
-      "property_name": "actor_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "actor_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:actor_id"
-      ]
-    },
-    {
-      "schema_path": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/3/then/anyOf/2/allOf/1/not/anyOf/0/allOf/0/properties/payload/properties/actor_id",
-      "property_name": "actor_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "actor_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:actor_id"
-      ]
-    },
-    {
-      "schema_path": "event-envelope.schema.json#/$defs/registered_admission_shape/allOf/3/then/anyOf/2/allOf/1/not/anyOf/1/allOf/0/not/properties/payload/properties/actor_id",
-      "property_name": "actor_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "actor_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:actor_id"
       ]
     },
     {

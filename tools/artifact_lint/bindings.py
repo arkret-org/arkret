@@ -1618,14 +1618,18 @@ def check_delegated_write_admission_envelope_lock(lint: Lint) -> None:
                 "every non-otherwise branch requires top_level_fields_present "
                 f"{sorted(DELEGATED_WRITE_ENVELOPE_FIELDS)} and whose final otherwise branch denies",
             )
-    from tools.event_admission_contract import schema_definitions
+    from tools.event_admission_contract import OVERLAY_FILE, OVERLAY_REFERENCE, admission_overlay, schema_definitions
 
     try:
         expected = schema_definitions(load_json(lint, ARTIFACTS / "registry" / "contract-registry.json")["event_kind_registry"])
     except (KeyError, ValueError) as exc:
         lint.fail(event_path, f"invalid admission projection: {exc}")
         return
-    if envelope.get("allOf", []).count({"$ref": "#/$defs/registered_admission_shape"}) != 1:
+    overlay_path = envelope_path.with_name(OVERLAY_FILE)
+    overlay = load_json(lint, overlay_path)
+    if overlay != admission_overlay(expected.pop("registered_admission_shape")):
+        lint.fail(overlay_path, "canonical Event admission overlay drift")
+    if envelope.get("allOf", []).count(OVERLAY_REFERENCE) != 1:
         lint.fail(envelope_path, "missing canonical admission projection reference")
     for name, definition in expected.items():
         if envelope.get("$defs", {}).get(name) != definition:

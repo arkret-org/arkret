@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:b3ed33225af524ff0fd9c79e95d0c5e2b81312ef8dcb5d9c9731d85bcce9965e",
+  "contract_digest": "sha256:957a4e61c57b793ccb52c137f4d6cf3eba24984fe4b01de4f8b2b158f290e124",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -294,8 +294,12 @@
       "digest": "sha256:6b7aaf517756ad97b1abff5ad03283451ea1a54d5d066bfd575f5b2751b86e3b"
     },
     {
+      "file": "event-admission-overlay.schema.json",
+      "digest": "sha256:2fb5ea457cf90471e86bd65c1a88cfcf09ba2081eba92120e0b585ec447c6d4c"
+    },
+    {
       "file": "event-envelope.schema.json",
-      "digest": "sha256:e27951293e3f3ab4074794e99cc8759dcffa993ba54206b8250f85ab5e1d0f06"
+      "digest": "sha256:9001817089490a3ff3d1c2dbd371d34180db3646d3052e855a9ba04716d7b26d"
     },
     {
       "file": "event-payload.schema.json",
@@ -733,7 +737,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:6e4cbbb1f508dadf0172209e4e042ff54edf32d0399c2e60074206d14648829b"
+      "digest": "sha256:8f77c080a5e87adc6613704fc839626cb83def1c772d272c8d7394a729935491"
     },
     {
       "file": "derived-wire-field-removal-lock.json",

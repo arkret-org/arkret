@@ -46,6 +46,7 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 | schema id | canonical effective reference | 说明 |
 | --- | --- | --- |
 | `ak.schema.event.v1` | `schemas/event-envelope.schema.json` | schema id 用 `event` 保持协议对象名，文件名用 `event-envelope` 对齐 wire envelope 术语；不得机械推导为 `event.schema.json`。 |
+| `ak.schema.event_admission_overlay.v1` | `schemas/event-admission-overlay.schema.json` | Event 准入分支约束由 Event kind 注册表生成。完整 Event 校验必须解析 `event-envelope.schema.json` 到该叠加层的 `$ref`。 |
 | `ak.schema.capability.v1` | `schemas/capability-grant.schema.json` | id 简化为 `capability`，文件保留 `capability-grant` 以区别于其他 capability 相关 schema（grant-constraint、resource-selector 等）。 |
 | `ak.schema.agent_pairing_bootstrap.v1` | `schemas/agent-operations.schema.json#/$defs/agent_pairing_bootstrap` | 与 `ak.schema.agent_operations.v1` 共用文件，但必须解析 `fragment` 指向的bootstrap 子 schema（含 runtime_identity），不得加载顶层 DTO `oneOf` bundle。 |
 

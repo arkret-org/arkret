@@ -13,6 +13,10 @@ except ImportError:
     from naming_metadata import owned_projection
 
 
+OVERLAY_FILE = "event-admission-overlay.schema.json"
+OVERLAY_REFERENCE = {"$ref": f"./{OVERLAY_FILE}"}
+
+
 def nested(path: str, value: dict) -> dict:
     for part in reversed(path.split(".")):
         if part == "actor_id":
@@ -145,8 +149,21 @@ def schema_definitions(registry: dict) -> dict:
             ],
         },
     }
-    return {name:owned_projection(node,"event-envelope.schema.json","/$defs/"+name)
-            for name,node in result.items()}
+    return {
+        name: owned_projection(node, OVERLAY_FILE, "") if name == "registered_admission_shape"
+        else owned_projection(node, "event-envelope.schema.json", f"/$defs/{name}")
+        for name, node in result.items()
+    }
+
+
+def admission_overlay(definition: dict) -> dict:
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": f"https://arkret.org/v1/schemas/{OVERLAY_FILE}",
+        "title": "Event admission overlay",
+        "description": "Registry-derived Event admission shape. The Event schema applies it in addition to its envelope and payload constraints.",
+        **definition,
+    }
 
 
 def planned_event_schema(registry: dict) -> dict:
@@ -183,6 +200,8 @@ def synchronize(root: Path, *, check: bool) -> None:
     path = artifacts / "schemas/event-envelope.schema.json"
     schema = json.loads(path.read_text(encoding="utf-8"))
     definitions = schema_definitions(registry)
+    overlay = admission_overlay(definitions.pop("registered_admission_shape"))
+    overlay_path = path.with_name(OVERLAY_FILE)
     plan_path=artifacts/'schemas/applet-install-plan.schema.json'
     plan=json.loads(plan_path.read_text(encoding='utf-8'))
     planned=planned_event_schema(registry)
@@ -192,12 +211,18 @@ def synchronize(root: Path, *, check: bool) -> None:
     else:
         plan['$defs']['planned_event']=planned
         plan_path.write_text(json.dumps(plan,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
-    references = [{"$ref": "#/$defs/registered_admission_shape"},
-                  {"$ref": "#/$defs/registered_execution_shape"}]
+    references = [OVERLAY_REFERENCE, {"$ref": "#/$defs/registered_execution_shape"}]
     if check:
-        if any(schema["allOf"].count(ref) != 1 for ref in references) or any(schema["$defs"].get(k) != v for k, v in definitions.items()):
+        if (
+            not overlay_path.is_file()
+            or json.loads(overlay_path.read_text(encoding="utf-8")) != overlay
+            or "registered_admission_shape" in schema["$defs"]
+            or any(schema["allOf"].count(ref) != 1 for ref in references)
+            or any(schema["$defs"].get(k) != v for k, v in definitions.items())
+        ):
             raise ValueError("Event admission schema projection drift; run artifact_pipeline.py generate")
     else:
+        overlay_path.write_text(json.dumps(overlay, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
         schema["$defs"].update(definitions)
         for reference in references:
             if reference not in schema["allOf"]:
