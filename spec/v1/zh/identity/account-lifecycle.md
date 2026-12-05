@@ -657,3 +657,7 @@ MUST 由 Account Authority 直接受理，认证新鲜度由 Account Authority �
 依据 session grant introspection 或本地会话状态自行判定或近似认证新鲜度；
 introspection 响应不投影 `auth_time` 或认证 proof kind 是有意的闭合设计，不得为绕过该闭合
 而在 Station 侧重建新鲜度判定。
+
+恢复策略发布的高风险认证由 Account Authority 的一次性批准签发操作直接受理。
+Station 只验签、核对批准与原签 Event 的绑定，并在 PCR 接纳事务消费批准。
+见 [恢复策略发布](key-management.md#81-policy-生命周期)。

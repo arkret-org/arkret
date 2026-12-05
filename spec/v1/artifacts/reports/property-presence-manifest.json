@@ -13,19 +13,19 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10507,
+    "total_properties": 10521,
     "total_schema_documents": 170,
     "by_presence_class": {
       "optional": 2306,
       "optional_defaulted": 41,
-      "required": 7498,
-      "required_nullable": 382,
+      "required": 7509,
+      "required_nullable": 385,
       "tristate": 280
     },
     "tristate_occurrences": 280,
-    "tristate_audit_targets": 209,
+    "tristate_audit_targets": 208,
     "tristate_sdk_dispositions": {
-      "absent_null_equivalent": 199,
+      "absent_null_equivalent": 198,
       "condition_guarded": 10
     }
   },
@@ -91,6 +91,7 @@
     "authority-commit-operations.schema.json/$defs/realm_authority_handoff_request_body/allOf/2/if/properties/handoff",
     "authority-commit-operations.schema.json/$defs/self_submit_request_body/oneOf/0/allOf/1/properties/event",
     "authority-commit-operations.schema.json/$defs/self_submit_request_body/oneOf/0/allOf/1/properties/event/properties/kind",
+    "authority-commit-operations.schema.json/$defs/self_submit_request_body/oneOf/0/allOf/3/then/properties/event",
     "authority-commit-operations.schema.json/$defs/stream_scan_request_body/properties/after_position",
     "authority-commit-operations.schema.json/$defs/stream_scan_request_body/properties/before_position",
     "authority-commit-operations.schema.json/$defs/submit_request_body/oneOf/0/allOf/1/properties/event",
@@ -270,7 +271,6 @@
     "realm.schema.json/properties/default_strand_id",
     "recovery-policy.schema.json/$defs/recovery_key_agreement_entry/properties/revoked_at",
     "recovery-policy.schema.json/$defs/recovery_key_entry/properties/revoked_at",
-    "recovery-policy.schema.json/$defs/recovery_policy_publish_request_body/allOf/1/properties/event",
     "recovery-policy.schema.json/$defs/recovery_policy_summary/properties/expires_at",
     "recovery-policy.schema.json/$defs/recovery_policy_summary/properties/supersedes_id",
     "recovery-policy.schema.json/properties/expires_at",
@@ -799,7 +799,8 @@
       "shape": "/$defs/self_submit_request_body",
       "instance_path": "/event",
       "occurrences": [
-        "/$defs/self_submit_request_body/oneOf/0/allOf/1/properties/event"
+        "/$defs/self_submit_request_body/oneOf/0/allOf/1/properties/event",
+        "/$defs/self_submit_request_body/oneOf/0/allOf/3/then/properties/event"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -2079,16 +2080,6 @@
       "instance_path": "/revoked_at",
       "occurrences": [
         "/$defs/recovery_key_entry/properties/revoked_at"
-      ],
-      "sdk_disposition": "absent_null_equivalent",
-      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
-    },
-    {
-      "schema_file": "recovery-policy.schema.json",
-      "shape": "/$defs/recovery_policy_publish_request_body",
-      "instance_path": "/event",
-      "occurrences": [
-        "/$defs/recovery_policy_publish_request_body/allOf/1/properties/event"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -4761,6 +4752,13 @@
         "/$defs/self_submit_request_body/oneOf/0/allOf/1/properties/event/properties/kind": "tristate",
         "/$defs/self_submit_request_body/oneOf/0/allOf/2/if/properties/event": "required_nullable",
         "/$defs/self_submit_request_body/oneOf/0/allOf/2/if/properties/event/properties/kind": "required",
+        "/$defs/self_submit_request_body/oneOf/0/allOf/3/if/properties/event": "required_nullable",
+        "/$defs/self_submit_request_body/oneOf/0/allOf/3/if/properties/event/properties/kind": "required",
+        "/$defs/self_submit_request_body/oneOf/0/allOf/3/if/properties/event/properties/payload": "required_nullable",
+        "/$defs/self_submit_request_body/oneOf/0/allOf/3/if/properties/event/properties/payload/properties/value": "required_nullable",
+        "/$defs/self_submit_request_body/oneOf/0/allOf/3/if/properties/event/properties/payload/properties/value/properties/schema": "required",
+        "/$defs/self_submit_request_body/oneOf/0/allOf/3/then/properties/event": "tristate",
+        "/$defs/self_submit_request_body/oneOf/0/allOf/3/then/properties/event/properties/payload": "optional",
         "/$defs/service_historical_signer_fact/properties/accepted_at": "required",
         "/$defs/service_historical_signer_fact/properties/actor": "required",
         "/$defs/service_historical_signer_fact/properties/event_id": "required",
@@ -12968,14 +12966,20 @@
         "/$defs/recovery_method/oneOf/3/properties/services/items/properties/audience": "required",
         "/$defs/recovery_method/oneOf/3/properties/services/items/properties/authorization_verification_method": "required",
         "/$defs/recovery_method/oneOf/3/properties/services/items/properties/service_id": "required",
-        "/$defs/recovery_policy_publish_request_body/allOf/1/properties/event": "tristate",
-        "/$defs/recovery_policy_publish_request_body/allOf/1/properties/event/properties/kind": "optional",
-        "/$defs/recovery_policy_publish_request_body/allOf/1/properties/event/properties/payload": "optional",
-        "/$defs/recovery_policy_publish_response_body/properties/acceptance_basis_ref": "required",
-        "/$defs/recovery_policy_publish_response_body/properties/accepted_at": "required",
-        "/$defs/recovery_policy_publish_response_body/properties/account_id": "required",
-        "/$defs/recovery_policy_publish_response_body/properties/policy_id": "required",
-        "/$defs/recovery_policy_publish_response_body/properties/version": "required",
+        "/$defs/recovery_policy_approval/properties/core": "required",
+        "/$defs/recovery_policy_approval/properties/signature": "required",
+        "/$defs/recovery_policy_approval_core/properties/account_id": "required",
+        "/$defs/recovery_policy_approval_core/properties/approval_id": "required",
+        "/$defs/recovery_policy_approval_core/properties/device_id": "required",
+        "/$defs/recovery_policy_approval_core/properties/expires_at": "required",
+        "/$defs/recovery_policy_approval_core/properties/holder_jkt": "required",
+        "/$defs/recovery_policy_approval_core/properties/issued_at": "required",
+        "/$defs/recovery_policy_approval_core/properties/session_grant_ref": "required",
+        "/$defs/recovery_policy_approval_core/properties/target": "required",
+        "/$defs/recovery_policy_approval_core/properties/verification_method": "required",
+        "/$defs/recovery_policy_approval_request_body/properties/event_digest": "required",
+        "/$defs/recovery_policy_approval_request_body/properties/event_id": "required",
+        "/$defs/recovery_policy_approval_request_body/properties/realm_id": "required",
         "/$defs/recovery_policy_ref/properties/policy_id": "required",
         "/$defs/recovery_policy_ref/properties/policy_version": "required",
         "/$defs/recovery_policy_set_payload/properties/policy_id": "required",
@@ -13850,6 +13854,7 @@
         "/$defs/EventAdmissionSubmission/properties/membership_compensation_delegation/properties/core": "required_nullable",
         "/$defs/EventAdmissionSubmission/properties/mls_group_state_material": "optional",
         "/$defs/EventAdmissionSubmission/properties/mls_join_admission_receipt": "optional",
+        "/$defs/EventAdmissionSubmission/properties/recovery_policy_approval": "optional",
         "/$defs/EventDeliveryStatusResponseBody/properties/event_id": "required",
         "/$defs/EventDeliveryStatusResponseBody/properties/targets": "required",
         "/$defs/EventDeliveryTargetStatus/properties/service_id": "optional",

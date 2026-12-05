@@ -2396,7 +2396,7 @@
       "binding_invariants": [
         "realm_id MUST equal the principal_control_realm_id resolved for the principal DID.",
         "fields.purpose MUST be principal_control for human/organization PCRs, agent_control for Agent PCRs; schema_refs MUST contain ak.profile.principal_control_realm.v1 in both cases.",
-        "Within a Principal Control Realm, ak.policy.set is admitted only for ak.root.identity.recovery_policy.command.publish.v1 with canonical payload {policy_id,value}, value.schema=ak.schema.recovery_policy.v1, equal policy ids, and no state/reason; admitting another policy family or bypassing Event, lease, reducer, allowlist, or RealmCommit processing is non-conformant.",
+        "Within a Principal Control Realm, ak.policy.set is admitted only for ak.self.events.command.submit.v1 with a one-time Account Authority approval with canonical payload {policy_id,value}, value.schema=ak.schema.recovery_policy.v1, equal policy ids, and no state/reason; admitting another policy family or bypassing Event, lease, reducer, allowlist, or RealmCommit processing is non-conformant.",
         "A PCR MUST accept its ak.mls.genesis before any control content write; that accepted RealmCommit irreversibly activates standard RFC 9420 for the PCR scope and no plaintext PCR content write is admissible afterwards.",
         "history_access MUST equal since_join. A new same-principal endpoint starts at its own initial Add/Welcome admission; durable device-list and normalized principal views provide the control baseline, and decryption uses only MLS state held locally by that endpoint.",
         "Control events MUST bind principal_id / device_id / session grant audience to the same principal DID or an explicitly trusted recovery/session issuer.",

@@ -774,6 +774,20 @@
   ],
   "domain_separations": [
     {
+      "domain": "ak.recovery_policy_approval.signature.v1",
+      "object_family": "recovery_policy_approval",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "core"
+      ],
+      "defined_in": "zh/identity/key-management.md",
+      "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_approval",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e7265636f766572795f706f6c6963795f617070726f76616c2e7369676e61747572652e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(core)",
+      "signature_algorithm": "Ed25519"
+    },
+    {
       "domain": "ak.accountability_scope_set.v1",
       "object_family": "accountability_scope_set",
       "primitive": "canonical_json_sha256",

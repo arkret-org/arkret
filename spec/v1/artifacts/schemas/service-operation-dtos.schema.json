@@ -1336,6 +1336,10 @@
         "mls_group_state_material": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/mls_group_state_material",
           "description": "Inline exported GroupInfo and ratchet_tree bytes for a client self ak.mls.genesis submission. Forbidden on every other Event kind and on peer inner EventAdmissionSubmission carriers (where authority_forward carries mls_group_state_material at the top level)."
+        },
+        "recovery_policy_approval": {
+          "$ref": "./recovery-policy.schema.json#/$defs/recovery_policy_approval",
+          "description": "Transport-only approval exclusive to the Human PCR recovery-policy branch of self/events. Peer, batch, facade and managed producer ingresses MUST refuse it."
         }
       },
       "additionalProperties": false,

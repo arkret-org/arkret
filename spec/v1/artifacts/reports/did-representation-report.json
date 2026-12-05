@@ -7276,13 +7276,23 @@
       ]
     },
     {
-      "schema_path": "recovery-policy.schema.json#/$defs/recovery_policy_publish_response_body/properties/account_id",
+      "schema_path": "recovery-policy.schema.json#/$defs/recovery_policy_approval_core/properties/account_id",
       "property_name": "account_id",
       "semantic_category": "responsibility_identity_material",
       "representation_profile": "account_id",
       "external_literal_owner": false,
       "terminal_signature": [
         "ref:account_id"
+      ]
+    },
+    {
+      "schema_path": "recovery-policy.schema.json#/$defs/recovery_policy_approval_core/properties/verification_method",
+      "property_name": "verification_method",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "did_url",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "ref:did_url"
       ]
     },
     {

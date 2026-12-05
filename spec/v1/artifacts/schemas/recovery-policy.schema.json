@@ -143,37 +143,6 @@
       },
       "additionalProperties": false
     },
-    "recovery_policy_publish_request_body": {
-      "allOf": [
-        {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
-        },
-        {
-          "properties": {
-            "event": {
-              "properties": {
-                "kind": {
-                  "const": "ak.policy.set",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "recovery-policy.schema.json#/$defs/recovery_policy_publish_request_body/allOf/1/properties/event/properties/kind",
-                    "owner": "recovery-policy.schema.json#/$defs/recovery_policy_publish_request_body/allOf/1/properties/event/properties/kind",
-                    "values": [
-                      "ak.policy.set"
-                    ]
-                  }
-                },
-                "payload": {
-                  "$ref": "./recovery-policy.schema.json#/$defs/recovery_policy_set_payload"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "description": "Recovery policy publication through the ordinary first-publication Event ingress. Cross-field validation additionally requires payload.policy_id=value.policy_id and actor/scope/lease to bind value.account_id's exact Principal Control Realm.",
-      "x-arkret-name-role": "request_body"
-    },
     "did_url": {
       "$ref": "./account-operations.schema.json#/$defs/did_url"
     },
@@ -483,38 +452,6 @@
       "additionalProperties": false,
       "x-arkret-name-role": "status_view"
     },
-    "recovery_policy_publish_response_body": {
-      "type": "object",
-      "description": "Response for ak.root.identity.recovery_policy.command.publish.v1 after accepting a ak.schema.recovery_policy.v1 publish or rotation.",
-      "required": [
-        "policy_id",
-        "account_id",
-        "version",
-        "acceptance_basis_ref",
-        "accepted_at"
-      ],
-      "properties": {
-        "policy_id": {
-          "$ref": "#/$defs/policy_id_ref"
-        },
-        "account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id"
-        },
-        "version": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "acceptance_basis_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
-          "description": "RealmCommit that accepted this exact recovery policy version."
-        },
-        "accepted_at": {
-          "$ref": "#/$defs/timestamp"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
-    },
     "recovery_method": {
       "oneOf": [
         {
@@ -654,6 +591,95 @@
           "additionalProperties": false
         }
       ]
+    },
+    "recovery_policy_approval_request_body": {
+      "type": "object",
+      "description": "The exact already-signed recovery-policy Event target. The Authority derives the Account, Device, audience and holder key from the authenticated issuer record.",
+      "required": [
+        "realm_id",
+        "event_id",
+        "event_digest"
+      ],
+      "properties": {
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "event_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "SHA256 of JCS of the entire original signed Event, including producer proof."
+        }
+      },
+      "additionalProperties": false
+    },
+    "recovery_policy_approval_core": {
+      "type": "object",
+      "description": "Every member is signed. Approval validity is at most 120 seconds and cannot outlive the grant or the Authority authentication freshness window.",
+      "required": [
+        "approval_id",
+        "account_id",
+        "session_grant_ref",
+        "device_id",
+        "holder_jkt",
+        "target",
+        "issued_at",
+        "expires_at",
+        "verification_method"
+      ],
+      "properties": {
+        "approval_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "session_grant_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/session_grant_ref"
+        },
+        "device_id": {
+          "$ref": "./common-ids.schema.json#/$defs/device_id"
+        },
+        "holder_jkt": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+        },
+        "target": {
+          "$ref": "#/$defs/recovery_policy_approval_request_body"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "verification_method": {
+          "$ref": "#/$defs/did_url"
+        }
+      },
+      "additionalProperties": false
+    },
+    "recovery_policy_approval": {
+      "type": "object",
+      "x-arkret-signature-domain": "ak.recovery_policy_approval.signature.v1",
+      "description": "One Account Authority approval. The Ed25519 detached JWS payload is ASCII 'ak.recovery_policy_approval.signature.v1' followed by LF and JCS(core). The issuer is core.session_grant_ref.issuer_id; the only audience is core.account_id.station_id.",
+      "required": [
+        "core",
+        "signature"
+      ],
+      "properties": {
+        "core": {
+          "$ref": "#/$defs/recovery_policy_approval_core"
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]{85}[AQgw]$"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "x-arkret-signature-domain": "ak.identity.recovery_policy.signature.v1"

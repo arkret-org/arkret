@@ -17,7 +17,7 @@ from tools.artifact_lint import runner
 
 OPENAPI = ROOT / "spec" / "v1" / "artifacts" / "openapi" / "arkret-service-api.openapi.yaml"
 OPERATIONS = (
-    "ak.root.identity.recovery_policy.command.publish.v1",
+    "ak.gate.account.command.issue_recovery_policy_approval.v1",
     "ak.self.recovery_policy.resource.get.v1",
     "ak.self.recovery_session.command.create.v1",
     "ak.self.recovery_session.resource.get.v1",

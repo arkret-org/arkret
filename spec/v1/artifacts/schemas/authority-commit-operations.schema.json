@@ -231,6 +231,85 @@
                   ]
                 }
               }
+            },
+            {
+              "if": {
+                "required": [
+                  "event"
+                ],
+                "properties": {
+                  "event": {
+                    "required": [
+                      "kind",
+                      "payload"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "ak.policy.set",
+                        "x-arkret-value-ownership": {
+                          "class": "namespaced_symbol",
+                          "authority": "authority-commit-operations.schema.json#/$defs/self_submit_request_body/oneOf/0/allOf/3/if/properties/event/properties/kind",
+                          "owner": "authority-commit-operations.schema.json#/$defs/self_submit_request_body/oneOf/0/allOf/3/if/properties/event/properties/kind",
+                          "values": [
+                            "ak.policy.set"
+                          ]
+                        }
+                      },
+                      "payload": {
+                        "required": [
+                          "value"
+                        ],
+                        "properties": {
+                          "value": {
+                            "required": [
+                              "schema"
+                            ],
+                            "properties": {
+                              "schema": {
+                                "const": "ak.schema.recovery_policy.v1",
+                                "x-arkret-value-ownership": {
+                                  "class": "namespaced_symbol",
+                                  "authority": "recovery-policy.schema.json#/properties/schema",
+                                  "owner": "authority-commit-operations.schema.json#/$defs/self_submit_request_body/oneOf/0/allOf/3/if/properties/event/properties/payload/properties/value/properties/schema",
+                                  "values": [
+                                    "ak.schema.recovery_policy.v1"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "recovery_policy_approval"
+                ],
+                "not": {
+                  "required": [
+                    "approval_signatures"
+                  ]
+                },
+                "properties": {
+                  "event": {
+                    "properties": {
+                      "payload": {
+                        "$ref": "./recovery-policy.schema.json#/$defs/recovery_policy_set_payload"
+                      }
+                    }
+                  }
+                }
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "recovery_policy_approval"
+                  ]
+                }
+              }
             }
           ]
         },

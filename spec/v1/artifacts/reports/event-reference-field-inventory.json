@@ -1308,6 +1308,18 @@
       "classification": "complete_event_id"
     },
     {
+      "schema": "recovery-policy.schema.json",
+      "json_pointer": "/$defs/recovery_policy_approval_request_body/properties/event_digest",
+      "field": "event_digest",
+      "classification": "digest_copy_or_commitment"
+    },
+    {
+      "schema": "recovery-policy.schema.json",
+      "json_pointer": "/$defs/recovery_policy_approval_request_body/properties/event_id",
+      "field": "event_id",
+      "classification": "complete_event_id"
+    },
+    {
       "schema": "resource-selector.schema.json",
       "json_pointer": "/properties/event_id",
       "field": "event_id",

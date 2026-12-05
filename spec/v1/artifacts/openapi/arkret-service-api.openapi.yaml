@@ -1685,39 +1685,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/IdentityReceiptListResponseBody'
-  /_arkret/root/identity/recovery-policy:
-    post:
-      operationId: ak.root.identity.recovery_policy.command.publish
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.root.identity.recovery_policy.command.publish.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1recovery-policy/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1recovery-policy/post/parameters/0/schema
-            values:
-            - ak.root.identity.recovery_policy.command.publish.v1
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: ../schemas/recovery-policy.schema.json#/$defs/recovery_policy_publish_request_body
-      responses:
-        '200':
-          description: Recovery policy accepted
-          content:
-            application/json:
-              schema:
-                $ref: ../schemas/recovery-policy.schema.json#/$defs/recovery_policy_publish_response_body
   /_arkret/self/recovery-policy:
     get:
       operationId: ak.self.recovery_policy.resource.get
@@ -1985,7 +1952,8 @@ paths:
         transport-only evidence and a single-use CAS. The Account Station reports committed only after receiving
         the authority-signed RealmCommit(s). Native manager Service ak.key_backup.active_series Events use only
         the existing ak.edge.applet.command.transaction.v1 events[] closed Service-producer ingress. This operation
-        grants no new Service SessionGrant, Bearer or generic self/events permission.
+        grants no new Service SessionGrant, Bearer or generic self/events permission. The Human PCR recovery-policy
+        branch requires an exact one-time Account Authority approval and returns the original signed RealmCommit.
       parameters:
       - name: Arkret-Operation
         in: header
@@ -9167,6 +9135,45 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SessionRevokeRequestBody'
+  /_arkret/gate/account/recovery-policy-approvals:
+    servers:
+    - url: https://{host}
+      variables:
+        host:
+          default: localhost
+    post:
+      operationId: ak.gate.account.command.issue_recovery_policy_approval
+      summary: Issue one Account Authority approval for an exact signed recovery-policy Event
+      parameters:
+      - name: Arkret-Operation
+        in: header
+        required: true
+        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
+        schema:
+          type: string
+          const: ak.gate.account.command.issue_recovery_policy_approval.v1
+          x-arkret-value-ownership:
+            class: namespaced_symbol
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1recovery-policy-approvals/post/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1recovery-policy-approvals/post/parameters/0/schema
+            values:
+            - ak.gate.account.command.issue_recovery_policy_approval.v1
+      security:
+      - SessionGrantAuth: []
+        DpopProof: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/recovery-policy.schema.json#/$defs/recovery_policy_approval_request_body
+      responses:
+        '200':
+          description: Signed one-time approval for the original Event.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/recovery-policy.schema.json#/$defs/recovery_policy_approval
   /_arkret/gate/account/session-grants/refresh:
     servers:
     - url: https://{host}

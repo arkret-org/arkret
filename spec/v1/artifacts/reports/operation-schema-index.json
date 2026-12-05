@@ -1040,6 +1040,38 @@
       }
     },
     {
+      "operation_id": "ak.gate.account.command.issue_recovery_policy_approval.v1",
+      "success_shape_kind": "schema_resource",
+      "request": {
+        "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_approval_request_body",
+        "schema_kind": "object",
+        "required": [
+          "realm_id",
+          "event_id",
+          "event_digest"
+        ],
+        "properties": [
+          "realm_id",
+          "event_id",
+          "event_digest"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_approval",
+        "schema_kind": "object",
+        "required": [
+          "core",
+          "signature"
+        ],
+        "properties": [
+          "core",
+          "signature"
+        ],
+        "closed": true
+      }
+    },
+    {
       "operation_id": "ak.gate.account.command.refresh_session_grant.v1",
       "success_shape_kind": "typed_response",
       "request": {
@@ -4106,36 +4138,6 @@
           "threshold_met",
           "next_cursor",
           "has_more"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.root.identity.recovery_policy.command.publish.v1",
-      "success_shape_kind": "schema_resource",
-      "request": {
-        "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_publish_request_body",
-        "schema_kind": null,
-        "required": [],
-        "properties": [],
-        "closed": false
-      },
-      "response": {
-        "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_publish_response_body",
-        "schema_kind": "object",
-        "required": [
-          "policy_id",
-          "account_id",
-          "version",
-          "acceptance_basis_ref",
-          "accepted_at"
-        ],
-        "properties": [
-          "policy_id",
-          "account_id",
-          "version",
-          "acceptance_basis_ref",
-          "accepted_at"
         ],
         "closed": true
       }

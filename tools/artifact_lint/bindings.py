@@ -932,7 +932,7 @@ def check_openapi_auth_semantics(lint: Lint) -> None:
         "ak.edge.applet.managed_actor.command.author.v1",
     }
     recovery_session_grant_operations = {
-        "ak.root.identity.recovery_policy.command.publish.v1",
+        "ak.gate.account.command.issue_recovery_policy_approval.v1",
         "ak.self.recovery_policy.resource.get.v1",
         "ak.self.recovery_session.command.create.v1",
         "ak.self.recovery_session.resource.get.v1",

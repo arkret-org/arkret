@@ -1373,6 +1373,25 @@ publication authority、UI 与 session verifier MUST 从该 entry 同源派生�
 **可执行性与失败合同**：v1 没有通用 approval AND 层、announcement 等待或部署级支持矩阵；`min_approvals`、`announcement_required`、`attestation_required` 与服务 k-of-n 都不是 v1 wire 字段，实现 MUST NOT 复活它们。
 policy 的唯一附加约束是顶层 `cooldown_seconds`：出现即 MUST 执行，接收方 MUST 拒绝在恢复会话 `created_at` 起未满该秒数时提交的 proof。
 
+**发布批准**：客户端先签出完整的 `ak.policy.set` Event，然后以当前 Human Device
+Standard SessionGrant 和针对 Account Authority 的 DPoP 证明调用
+`POST /_arkret/gate/account/recovery-policy-approvals`。Account Authority 只从自身仍活动的
+认证会话判断新鲜度，最后一次成功认证距签发不得超过 300 秒；签发或续期 SessionGrant
+不刷新该时点。签发端从 grant 的权威记录派生完整 AccountId、Station、授权 Device 和
+持有者 JKT，并核对目标 Human PCR。批准的有效期不得超过 120 秒、对应 grant 的有效期
+或原认证新鲜度截止点中的最早者。批准签名使用该 issuer 在 Service DID 中登记的
+Account Authority assertion key，签名转录与闭合字段见 `recovery-policy.schema.json`。
+
+客户端用同一 grant、针对 Station 的新 DPoP 证明及原签 Event，通过
+`POST /_arkret/self/events` 携带 `recovery_policy_approval`。Station 直接比对 grant
+引用、JKT、Device、Account、目标 Station、PCR、Event ID 及完整已签 Event 的
+JCS SHA256；发布方与当前代有效 Device 的授权、策略 CAS 和原有双签名检查仍适用。
+批准只对 `ak.policy.set` 且 `value.schema=ak.schema.recovery_policy.v1` 的 Human PCR
+分支有效。其余 Event 以及 managed Device、Service、peer 和 batch 入口不得接纳此载体。
+持有者通过当前来请求的认证后，相同批准与原始 Event 的精确重放返回原签 RealmCommit。
+首发必须在批准有效期内，Station 在接纳事务中消费 nonce 并保留私有证据。失败不消费
+nonce 或推进 PCR；更换批准或 Event 不产生第二次接纳。
+
 发布（publish / rotate）时接收方 MUST 拒绝自身不可执行的 policy，而不是接受后在真正恢复时才暴露：`device_quorum.min_device_count` 大于去重后的有效成员数、`recovery_unlock` entry 的有效期或 `backup_hpke` ref 自相矛盾、`trusted_recovery_service` entry 的 `authorization_verification_method` 的 controller 投影不等于同 entry 的 `service_id`，都 MUST reject，且这一类**发布期**拒绝 MUST 使用 `failed_precondition`——它判定的是这份 policy 自身不可执行，不是某次恢复证明与 policy 不匹配，MUST NOT 复用下文的 `recovery_policy_mismatch`。**恢复执行期**的四类失败必须稳定可分且只使用 [`error-code-registry.json`](../../artifacts/registry/error-code-registry.json) 已登记的 code：不支持用 `recovery_proof_kind_unimplemented`（501），policy 不允许该 kind 用 `recovery_proof_kind_not_allowed`（409），授权条件未满足（冷却未到、门限不足、逐字匹配失败、设备未授权）用 `recovery_policy_mismatch` / `recovery_policy_device_unauthorized`（409），签名不验证用 `signature_invalid`（401），失效或撤销用 `recovery_policy_revoked`（409）与 `auth_expired`（401）。已签的约束 MUST NOT 被静默忽略：无法执行时 fail closed，不得把多因素授权降级成单因素。部署能力仍复用既有 ServiceDescribe 能力声明与协商，MUST NOT 另建第二套恢复策略来源或方法支持矩阵。
 
 恢复权限只授权受限 reanchor/unlock，MUST NOT 自动授予历史内容解密、active backup 删除或任意内容发布；高风险删除仍执行 §7.8.1 的独立 intent 与权限条件，历史内容解密仍以 MLS 与 backup envelope 自身的授权与密钥要求为准。恢复通过不等于备份或历史消息已恢复。

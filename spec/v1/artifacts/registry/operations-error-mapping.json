@@ -311,6 +311,16 @@
       "codes": []
     },
     {
+      "operation_id": "ak.gate.account.command.issue_recovery_policy_approval.v1",
+      "http_alias": "POST /_arkret/gate/account/recovery-policy-approvals",
+      "operation_specific": [
+        "proof_invalid",
+        "reauthentication_required"
+      ],
+      "description": "Active standard Human Device SessionGrant, its exact DPoP proof and a fresh underlying Authority authentication are required. The operation does not change recovery policy state.",
+      "codes": []
+    },
+    {
       "operation_id": "ak.gate.account.command.refresh_session_grant.v1",
       "http_alias": "POST /_arkret/gate/account/session-grants/refresh",
       "operation_specific": [
@@ -933,23 +943,6 @@
       "codes": []
     },
     {
-      "operation_id": "ak.root.identity.recovery_policy.command.publish.v1",
-      "http_alias": "POST /_arkret/root/identity/recovery-policy",
-      "operation_specific": [
-        "failed_precondition",
-        "revision_unavailable",
-        "proof_invalid",
-        "recovery_principal_isolation",
-        "recovery_policy_genesis_not_v1",
-        "recovery_policy_supersedes_invalid",
-        "recovery_policy_version_not_monotonic",
-        "recovery_proof_kind_unknown",
-        "snapshot_capacity_exceeded"
-      ],
-      "description": "Publishing or rotating a recovery policy requires authenticated principal isolation, valid Event/lease and the closed policy signature transcript/authority, a known proof-kind enum, and strictly monotonic version/supersedes linkage. revision_unavailable is the retry-safe response while the submitted Event is valid but its covering control RealmCommit/AuthorityRevision has not materialized.",
-      "codes": []
-    },
-    {
       "operation_id": "ak.self.recovery_policy.resource.get.v1",
       "http_alias": "GET /_arkret/self/recovery-policy",
       "operation_specific": [],
@@ -1543,14 +1536,21 @@
         "identity_method_evidence_invalid",
         "invalid_membership_transition",
         "membership_compensation_conflict",
+        "proof_invalid",
         "quarantine",
         "realm_frozen",
         "recording_denied",
+        "recovery_policy_genesis_not_v1",
+        "recovery_policy_supersedes_invalid",
+        "recovery_policy_version_not_monotonic",
+        "recovery_principal_isolation",
+        "recovery_proof_kind_unknown",
+        "revision_unavailable",
         "snapshot_capacity_exceeded",
         "unknown_event_kind",
         "unsupported_profile_patch_path"
       ],
-      "description": "Endpoint-specific self authority-commit union. Ordinary and MLS branches keep single-submit semantics; Direct Conversation founding atomically commits exactly four ordered Events into four consecutive RealmCommits and returns no second receipt; membership compensation verifies transport-only evidence and claims its single-use CAS in the same Event transaction. A human device producer is resolved from the local PCR when this Station governs the target; otherwise the account Station refuses to forward an unusable device with device_unauthorized, device_revoked, device_revocation_pending or device_generation_fenced. Realm actor recovery uses standing current manager/recovery authority, exact pending CAS and native evidence; lifecycle outcome is separate from immutable Event acceptance. Ordinary MLS admission returns claim_required with approval_required for insufficient quorum. A confirmed exact refusal permits a fresh retry key on unchanged static originals with supplemented ballots. Reuse of an already consumed nonce for a different target returns failed_precondition with approval_nonce_reused.",
+      "description": "Endpoint-specific self authority-commit union. Ordinary and MLS branches keep single-submit semantics; Direct Conversation founding atomically commits exactly four ordered Events into four consecutive RealmCommits and returns no second receipt; membership compensation verifies transport-only evidence and claims its single-use CAS in the same Event transaction. A human device producer is resolved from the local PCR when this Station governs the target; otherwise the account Station refuses to forward an unusable device with device_unauthorized, device_revoked, device_revocation_pending or device_generation_fenced. Realm actor recovery uses standing current manager/recovery authority, exact pending CAS and native evidence; lifecycle outcome is separate from immutable Event acceptance. Ordinary MLS admission returns claim_required with approval_required for insufficient quorum. A confirmed exact refusal permits a fresh retry key on unchanged static originals with supplemented ballots. Reuse of an already consumed nonce for a different target returns failed_precondition with approval_nonce_reused. Only the exact local Human PCR recovery-policy branch requires a fresh Account Authority approval. It binds the owning Station, complete Account, exact active standard Human Device SessionGrant reference and DPoP key, producer Device, PCR, Event id and SHA256 of the complete canonical signed Event. The Station atomically consumes the approval in the same locked transaction as the policy Event and returns the original signed RealmCommit on exact replay.",
       "codes": []
     },
     {

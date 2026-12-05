@@ -12779,8 +12779,7 @@
           "ak.root.identity.organization_registration.command.ensure.v1",
           "ak.root.identity.organization_registration.resource.get.v1",
           "ak.root.identity.organization_registration.command.refresh.v1",
-          "ak.root.identity.organization_registration.command.revoke.v1",
-          "ak.root.identity.recovery_policy.command.publish.v1"
+          "ak.root.identity.organization_registration.command.revoke.v1"
         ],
         "surface_class": "core"
       },
@@ -13103,6 +13102,7 @@
           "ak.gate.account.command.pair_device.v1",
           "ak.gate.account.read.claim_device_pairing_code.v1",
           "ak.gate.account.command.issue_session_grant.v1",
+          "ak.gate.account.command.issue_recovery_policy_approval.v1",
           "ak.gate.account.command.refresh_session_grant.v1",
           "ak.gate.account.command.issue_recovery_completion_grant.v1",
           "ak.gate.account.command.logout.v1",
@@ -13627,6 +13627,25 @@
           "event_submission_path": "/authorize_event"
         },
         "canonical_hash_input": "/"
+      },
+      {
+        "operation_id": "ak.gate.account.command.issue_recovery_policy_approval.v1",
+        "http": "POST /_arkret/gate/account/recovery-policy-approvals",
+        "http_only_variant": true,
+        "notes": "Account Authority checks high-security authentication freshness using its own active authentication session. A currently active ordinary Human Device SessionGrant with exact DPoP authenticates the request. Native freshness is at most 300 seconds from the last accepted Authority authentication, never derived from SessionGrant issuance or refresh. The credential must be authorized for its own Account Station. A successful issue grants only one Event-specific approval expiring within 120 seconds; retry with fresh DPoP may mint another identifier for that same Event, and only one canonical submission can be accepted. No Station authorization is issued and no Event is authored here.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "schema_resource",
+        "request_schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_approval_request_body",
+        "response_schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_approval",
+        "idempotency_mechanism": "none",
+        "retry_safe": false,
+        "uncertain_outcome": {
+          "strategy": "manual_confirmation"
+        },
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
+        }
       },
       {
         "operation_id": "ak.gate.account.command.refresh_session_grant.v1",
@@ -14787,23 +14806,6 @@
         "notes": ""
       },
       {
-        "operation_id": "ak.root.identity.recovery_policy.command.publish.v1",
-        "http": "POST /_arkret/root/identity/recovery-policy",
-        "notes": "Publish a signed ak.schema.recovery_policy.v1 genesis policy or rotation as a Principal Control Realm ak.policy.set EventAdmissionSubmission. The canonical Event payload is {policy_id,value}; value is the complete RecoveryPolicy, both policy ids MUST match, and state/reason MUST be absent. Event actor/scope, value.principal_id, lease and accepted control RealmCommit MUST agree. The command returns success only after the Event is covered by the immutable acceptance_basis_ref; before RealmCommit materialization it returns retry-safe revision_unavailable for the same Event id.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "schema_resource",
-        "idempotency_mechanism": "protocol_sequence",
-        "retry_safe": true,
-        "request_schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_publish_request_body",
-        "response_schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_publish_response_body",
-        "durable_effect": {
-          "kind": "event_log",
-          "event_kinds": [
-            "ak.policy.set"
-          ]
-        }
-      },
-      {
         "operation_id": "ak.self.recovery_policy.resource.get.v1",
         "http": "GET /_arkret/self/recovery-policy",
         "notes": "Read the currently accepted ak.schema.recovery_policy.v1 projection for the authenticated or explicitly selected principal. Returns active_policy=null when no accepted policy exists; does not publish, rotate, or revoke policy state.",
@@ -15792,7 +15794,7 @@
       {
         "operation_id": "ak.self.events.command.submit.v1",
         "http": "POST /_arkret/self/events",
-        "notes": "Submit an exact producer-signed Event, MLS Commit, ordinary Realm bootstrap unit, Direct Conversation founding unit, or membership compensation unit to the current governance Station. Ordinary bootstrap uses the registered ordered slots in one Realm stream and one all-or-nothing storage transaction; success and exact replay return the same consecutive source RealmCommits without a batch-level receipt. Direct Conversation founding is its own ordered four-Event all-or-nothing unit with a separate founding-slot fence; success and exact replay return the same four consecutive source RealmCommits, whose fourth committed_at is the sole acceptance time. No founding receipt exists. Compensation carries closed transport-only evidence and a single-use CAS. canonical_hash/full_body remains the operation replay identity for every branch; no arbitrary atomic Event batch is admitted. An Event whose kind has wire_scope actor_private_event is refused with unsupported_event_kind and zero writes; it is submitted only through its dedicated actor-private operation. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Service authentication admits its exact permitted Applet Service Event, including realm.actor.create. Realm controller authentication admits only registered private control Events from the current accepted method, with native predicates and actual payload authorization where required. It never substitutes for a Device business signature or permits private stream enumeration. Realm actor recovery uses current manager Service authentication and accepted standing recovery authority; begin/finish never require the lost control key or a business grant. Exact lifecycle outcomes remain separate from immutable Event acceptance. See extensions/realm-actors.md section 10. The native RealmActor ak.key_backup.active_series manager-maintenance branch is excluded from this self operation even though its actual producer is a Service; its only ingress is ak.edge.applet.command.transaction.v1 events[]. No new Service SessionGrant/Bearer permission follows from the native branch. All first ak.mls.commit transitions use the complete client MLS branch with an empty Welcome array when no Add needs a delivery; the single Event branch excludes that kind for every Actor. Client recovery_source is forbidden, while the separate peer native recovery source contract is preserved. Origin transport acknowledgement recovery is not proof of a readable/installed replica. The exact local Human Account PCR accepts account-owned ak.profile.create and ak.profile.update with an empty Event precondition list and no executed_by, authorization_ref, applet_id or external_ref. The signed Profile payload controls current-state CAS. Its writable members and public image gate follow discovery/profiles-presence.md section 2.3.1. Consent replacement is a complete root_control_only caller-signed Event with an exact prior-state CAS and returns the original RealmCommit on replay.",
+        "notes": "Submit an exact producer-signed Event, MLS Commit, ordinary Realm bootstrap unit, Direct Conversation founding unit, or membership compensation unit to the current governance Station. Ordinary bootstrap uses the registered ordered slots in one Realm stream and one all-or-nothing storage transaction; success and exact replay return the same consecutive source RealmCommits without a batch-level receipt. Direct Conversation founding is its own ordered four-Event all-or-nothing unit with a separate founding-slot fence; success and exact replay return the same four consecutive source RealmCommits, whose fourth committed_at is the sole acceptance time. No founding receipt exists. Compensation carries closed transport-only evidence and a single-use CAS. canonical_hash/full_body remains the operation replay identity for every branch; no arbitrary atomic Event batch is admitted. An Event whose kind has wire_scope actor_private_event is refused with unsupported_event_kind and zero writes; it is submitted only through its dedicated actor-private operation. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Service authentication admits its exact permitted Applet Service Event, including realm.actor.create. Realm controller authentication admits only registered private control Events from the current accepted method, with native predicates and actual payload authorization where required. It never substitutes for a Device business signature or permits private stream enumeration. Realm actor recovery uses current manager Service authentication and accepted standing recovery authority; begin/finish never require the lost control key or a business grant. Exact lifecycle outcomes remain separate from immutable Event acceptance. See extensions/realm-actors.md section 10. The native RealmActor ak.key_backup.active_series manager-maintenance branch is excluded from this self operation even though its actual producer is a Service; its only ingress is ak.edge.applet.command.transaction.v1 events[]. No new Service SessionGrant/Bearer permission follows from the native branch. All first ak.mls.commit transitions use the complete client MLS branch with an empty Welcome array when no Add needs a delivery; the single Event branch excludes that kind for every Actor. Client recovery_source is forbidden, while the separate peer native recovery source contract is preserved. Origin transport acknowledgement recovery is not proof of a readable/installed replica. The exact local Human Account PCR accepts account-owned ak.profile.create and ak.profile.update with an empty Event precondition list and no executed_by, authorization_ref, applet_id or external_ref. The signed Profile payload controls current-state CAS. Its writable members and public image gate follow discovery/profiles-presence.md section 2.3.1. Consent replacement is a complete root_control_only caller-signed Event with an exact prior-state CAS and returns the original RealmCommit on replay. Only the exact local Human PCR recovery-policy branch requires a fresh Account Authority approval. It binds the owning Station, complete Account, exact active standard Human Device SessionGrant reference and DPoP key, producer Device, PCR, Event id and SHA256 of the complete canonical signed Event. The Station atomically consumes the approval in the same locked transaction as the policy Event and returns the original signed RealmCommit on exact replay.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "schema_resource",
         "request_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/self_submit_request_body",
@@ -17242,6 +17244,10 @@
             "binding_kind": "http_json"
           },
           {
+            "operation_id": "ak.gate.account.command.issue_recovery_policy_approval.v1",
+            "binding_kind": "http_json"
+          },
+          {
             "operation_id": "ak.gate.account.command.issue_session_grant.v1",
             "binding_kind": "http_json"
           },
@@ -17337,10 +17343,6 @@
           },
           {
             "operation_id": "ak.root.identity.receipts.read.list.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation_id": "ak.root.identity.recovery_policy.command.publish.v1",
             "binding_kind": "http_json"
           },
           {

@@ -18,6 +18,14 @@
   "pending_rename_convergence": [],
   "classifications": [
     {
+      "name": "approval_id",
+      "terminal_signature": "[[\"pattern\", \"^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\"]]",
+      "category": "opaque_correlation",
+      "occurrences": 1,
+      "example_path": "recovery-policy.schema.json#/$defs/recovery_policy_approval_core/properties/approval_id",
+      "reason": "Issuer-local UUIDv7 nonce for one recovery policy approval. The signing issuer and this nonce select the Station's single-use audit record."
+    },
+    {
       "name": "action_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "document_local_symbol",
