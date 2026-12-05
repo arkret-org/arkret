@@ -2242,7 +2242,7 @@
       "x-arkret-name-role": "request_body"
     },
     "cursor": {
-      "$ref": "./authorization-operations.schema.json#/$defs/cursor"
+      "$ref": "./common-ids.schema.json#/$defs/cursor"
     },
     "did_core_id": {
       "$ref": "./common-ids.schema.json#/$defs/did_core_id"

@@ -35,7 +35,7 @@
       }
     },
     "cursor": {
-      "$ref": "#/$defs/cursor_value",
+      "$ref": "./common-ids.schema.json#/$defs/cursor",
       "description": "Stream cursor (purpose='stream'). On `delta` / `catchup_complete` / `checkpoint` frames it points to the position covered by this frame; pass back as `after=` on the next subscribe call to resume. REQUIRED on `dropped` frames as the account-aggregate catch-up start for `GET /account/subscribe?after=<cursor>&catchup=true`. MUST be present on `delta` / `catchup_complete` / `checkpoint` / `dropped`; absent on `heartbeat` / `resync_required` / `unauthorized`. This one stays opaque even though each individual stream now has a total order: the account aggregate spans N independent streams so there is no scalar position to state in the clear, a cleartext position vector would let the caller infer private streams it cannot see from the gaps (zh/sync/client-sync.md §4), and the server-side handle also binds filter_digest and device so a changed filter cannot silently skip events. Single-stream reads do NOT use a cursor — see zh/sync/api-conventions.md §7.2."
     },
     "realms": {
@@ -101,11 +101,6 @@
     }
   },
   "$defs": {
-    "cursor_value": {
-      "type": "string",
-      "pattern": "^ak:cursor:[A-Za-z0-9_-]{1,2028}$",
-      "maxLength": 2048
-    },
     "event_container": {
       "type": "object",
       "required": [
@@ -876,7 +871,7 @@
           "description": "True when this account subscribe recipient-delivery batch is truncated by the stream frame budget. When true, `next_cursor` is REQUIRED and the client MUST continue the same queue with ak.self.device_messages.read.list.v1?after=<next_cursor>."
         },
         "next_cursor": {
-          "$ref": "#/$defs/cursor_value",
+          "$ref": "./common-ids.schema.json#/$defs/cursor",
           "description": "Read-only to-device queue continuation cursor for ak.self.device_messages.read.list.v1?after=... . Recovered Welcomes remain reachable after this frontier. It is not an acknowledgement and MUST NOT delete queued messages; queue deletion happens only through `acknowledgement_token` passed to ak.self.device_messages.command.ack.v1."
         }
       },
@@ -1051,7 +1046,7 @@
           "description": "True when the caller is authorized to see more streams in this Realm than the 64-entry streams[] ceiling admits. Truncation is deterministic and depends only on the caller's own visible stream set: the Realm stream (stream_ref.kind='realm') MUST be retained whenever the caller can see it, and the remaining slots are filled in ascending unsigned-byte order of JCS(stream_ref). The server MUST NOT silently drop streams — a client that reads this as false may treat streams[] as the complete visible set, while true means it MUST fetch the remainder through the per-stream surfaces (ak.self.committed_event.read.scan.v1 and Realm detail) and MUST NOT conclude that an absent stream does not exist. Omitted means false."
         },
         "window_snapshot_cursor": {
-          "$ref": "#/$defs/cursor_value",
+          "$ref": "./common-ids.schema.json#/$defs/cursor",
           "description": "Identifies and binds the frozen window generation of this Realm bucket. Repeated identically in every segment of that window. It is an identity, not a position: never used as the account `after` parameter, never parsed, never compared as an ordered token. Distinct from realm_detail_baseline.snapshot_cursor, which freezes a different generation."
         },
         "state_at_window_start": {
@@ -1384,7 +1379,7 @@
           "description": "True when entries[] is truncated and MUST NOT be treated as the complete Realm roster."
         },
         "next_cursor": {
-          "$ref": "#/$defs/cursor_value",
+          "$ref": "./common-ids.schema.json#/$defs/cursor",
           "description": "Optional pagination cursor for continuing member roster retrieval."
         }
       },
@@ -1620,7 +1615,7 @@
       "type": "object",
       "properties": {
         "after": {
-          "$ref": "#/$defs/cursor_value"
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
         },
         "limit": {
           "type": "integer",
@@ -1637,7 +1632,7 @@
       "type": "object",
       "properties": {
         "after": {
-          "$ref": "#/$defs/cursor_value"
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
         },
         "catchup": {
           "type": "boolean",
@@ -1721,7 +1716,7 @@
               }
             },
             "continuation_cursor": {
-              "$ref": "#/$defs/cursor_value"
+              "$ref": "./common-ids.schema.json#/$defs/cursor"
             }
           }
         }
@@ -1780,7 +1775,7 @@
       "type": "object",
       "properties": {
         "snapshot_cursor": {
-          "$ref": "#/$defs/cursor_value"
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
         },
         "snapshot_revision": {
           "type": "integer",
@@ -1796,7 +1791,7 @@
           }
         },
         "next_cursor": {
-          "$ref": "#/$defs/cursor_value"
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
         }
       },
       "required": [
@@ -1871,7 +1866,7 @@
       "type": "object",
       "properties": {
         "snapshot_cursor": {
-          "$ref": "#/$defs/cursor_value"
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
         },
         "channels": {
           "type": "array",
@@ -1942,7 +1937,7 @@
       "type": "object",
       "properties": {
         "snapshot_cursor": {
-          "$ref": "#/$defs/cursor_value"
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
         },
         "cut_revision": {
           "type": "integer",

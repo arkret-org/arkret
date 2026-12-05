@@ -500,7 +500,7 @@ Applet transaction push 的幂等记录（[`applet-integration.md` §7.3](../ext
 >
 > **具名例外（normative）**：单条 stream 的扫描——`ak.self.committed_event.read.scan.v1` 与 federation peer `ak.peer.committed_event.read.scan.v1`——**不使用 cursor**，见 §7.2。本节的 cursor 出现位置、方向表与三字段合同都不覆盖这两个 operation；任何把它们读成"cursor 分页"的实现都是错的。
 
-Arkret v1 在**仍然需要**不透明 token 的位置使用**单一** `cursor` 类型，wire 形态固定为 `ak:cursor:<base64url(canonical_json)>`，schema 见 [`cursor.schema.json`](../../artifacts/schemas/cursor.schema.json)。它承担 account 聚合流的增量同步、列表分页和写后读屏障三类用途；单 stream 扫描不在其中（§7.2）。
+Arkret v1 在线上使用统一的 `cursor` 字符串 `ak:cursor:<base64url(canonical_json)>`，由 [`common-ids.schema.json#/$defs/cursor`](../../artifacts/schemas/common-ids.schema.json#/$defs/cursor) 定义。4,096 字节的解码体对应最多 5,462 个无填充 Base64URL 字符，包含前缀的线上字符串最多 5,472 字符。签发服务解码后的内部对象由 [`cursor.schema.json`](../../artifacts/schemas/cursor.schema.json) 定义。Cursor 用于 account 聚合流的增量同步、列表分页和写后读屏障。单 stream 扫描按 §7.2 使用位置整数。
 
 cursor 内部包含一个 `purpose` 字段（客户端不解析；仅供 issuing 服务自检）：
 

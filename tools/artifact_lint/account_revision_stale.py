@@ -24,7 +24,7 @@ def contract_errors(schema: dict, mapping: dict, fixture: dict) -> list[str]:
         errors.append("carrier must pin the registered Problem type")
     if properties.get("status") != {"const": 409}:
         errors.append("carrier must pin status 409")
-    if properties.get("continuation_cursor") != {"$ref": "#/$defs/cursor_value"}:
+    if properties.get("continuation_cursor") != {"$ref": "./common-ids.schema.json#/$defs/cursor"}:
         errors.append("continuation must use the canonical stream cursor shape")
     operation = next((row for row in mapping.get("operations", []) if row.get("operation_id") == OPERATION), {})
     if "revision_stale" not in operation.get("operation_specific", []):

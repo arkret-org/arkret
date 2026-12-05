@@ -44,7 +44,7 @@
       "$ref": "./time.schema.json#/$defs/timestamp"
     },
     "cursor": {
-      "$ref": "./account-subscribe-frame.schema.json#/$defs/cursor_value"
+      "$ref": "./common-ids.schema.json#/$defs/cursor"
     },
     "account_filter": {
       "$ref": "./account-subscribe-frame.schema.json#/$defs/account_filter"

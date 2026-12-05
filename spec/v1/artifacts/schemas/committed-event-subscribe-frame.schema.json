@@ -42,9 +42,7 @@
       "$ref": "./common-ids.schema.json#/$defs/realm_id"
     },
     "cursor": {
-      "type": "string",
-      "pattern": "^ak:cursor:[A-Za-z0-9_-]{1,2028}$",
-      "maxLength": 2048
+      "$ref": "./common-ids.schema.json#/$defs/cursor"
     },
     "payload": {
       "type": "object"

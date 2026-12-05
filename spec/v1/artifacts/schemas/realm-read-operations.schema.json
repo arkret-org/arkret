@@ -6,7 +6,7 @@
   "$ref": "#/$defs/realm_stream_page",
   "$defs": {
     "cursor": {
-      "$ref": "./authorization-operations.schema.json#/$defs/cursor"
+      "$ref": "./common-ids.schema.json#/$defs/cursor"
     },
     "realm_stream_view": {
       "type": "object",

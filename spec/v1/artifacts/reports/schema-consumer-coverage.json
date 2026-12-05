@@ -47,7 +47,7 @@
       "outbound": 66,
       "prose": 100,
       "prose_only": 2,
-      "schema_reference": 168,
+      "schema_reference": 167,
       "startup_compile": 231,
       "vectors": 108
     },
@@ -1196,7 +1196,6 @@
       "file": "schemas/authorization-operations.schema.json",
       "consumers": {
         "outbound": "fragment",
-        "schema_reference": "fragment",
         "startup_compile": "exact"
       },
       "wire_covered": true,
@@ -1419,6 +1418,7 @@
           "ak.schema.authenticated_signer_resolution_evidence.v1",
           "ak.schema.authority_commit_operations.v1",
           "ak.schema.authority_set_policy.v1",
+          "ak.schema.authorization_operations.v1",
           "ak.schema.backup_series_erase_confirmation.v1",
           "ak.schema.blob.v1",
           "ak.schema.blob_operations.v1",

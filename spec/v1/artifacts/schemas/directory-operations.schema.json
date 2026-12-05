@@ -57,9 +57,7 @@
           "default": 20
         },
         "cursor": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 2048
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
         }
       },
       "additionalProperties": false
@@ -82,9 +80,7 @@
           "type": "boolean"
         },
         "next_cursor": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 2048
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
         }
       },
       "additionalProperties": false,

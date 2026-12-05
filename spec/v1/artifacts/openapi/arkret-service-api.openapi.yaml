@@ -502,8 +502,7 @@ components:
     CurrentPrincipalResponseBody:
       $ref: ../schemas/identity-resolution.schema.json#/$defs/current_principal_response_body
     Cursor:
-      type: string
-      pattern: ^ak:cursor:[A-Za-z0-9_-]+$
+      $ref: ../schemas/common-ids.schema.json#/$defs/cursor
     DeviceMessagesAcknowledgementRequestBody:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/DeviceMessagesAcknowledgementRequestBody
     DeviceMessagesAcknowledgementResponseBody:
@@ -3487,8 +3486,7 @@ paths:
 
           '
         schema:
-          type: string
-          pattern: ^ak:cursor:[A-Za-z0-9_-]+$
+          $ref: '#/components/schemas/Cursor'
       - name: catchup
         in: query
         description: End this bounded catchup round with catchup_complete. Baselines may continue across rounds
@@ -3528,8 +3526,7 @@ paths:
           Shared validation and immutable issuance follow client-sync sections 12.2 and 12.2.1. Waiting requires
           durable local projection coverage and current permission.
         schema:
-          type: string
-          pattern: ^ak:cursor:[A-Za-z0-9_-]+$
+          $ref: '#/components/schemas/Cursor'
       responses:
         '200':
           description: One bounded NDJSON round, at most 16 frames and 16 MiB; each canonical frame is at most 8
@@ -3863,8 +3860,7 @@ paths:
         in: query
         required: false
         schema:
-          type: string
-          pattern: ^ak:cursor:[A-Za-z0-9_-]+$
+          $ref: '#/components/schemas/Cursor'
       - name: limit
         in: query
         required: false
@@ -4389,8 +4385,7 @@ paths:
         in: query
         required: false
         schema:
-          type: string
-          pattern: ^ak:cursor:[A-Za-z0-9_-]+$
+          $ref: '#/components/schemas/Cursor'
       - name: limit
         in: query
         required: false
@@ -4452,8 +4447,7 @@ paths:
         in: query
         required: false
         schema:
-          type: string
-          pattern: ^ak:cursor:[A-Za-z0-9_-]+$
+          $ref: '#/components/schemas/Cursor'
       - name: limit
         in: query
         required: false
@@ -4574,8 +4568,7 @@ paths:
           Shared validation and immutable issuance follow client-sync sections 12.2 and 12.2.1. Waiting requires
           durable local projection coverage and current permission.
         schema:
-          type: string
-          pattern: ^ak:cursor:[A-Za-z0-9_-]+$
+          $ref: '#/components/schemas/Cursor'
       security:
       - SessionGrantAuth: []
         DpopProof: []
@@ -4626,8 +4619,7 @@ paths:
           Shared validation and immutable issuance follow client-sync sections 12.2 and 12.2.1. Waiting requires
           durable local projection coverage and current permission.
         schema:
-          type: string
-          pattern: ^ak:cursor:[A-Za-z0-9_-]+$
+          $ref: '#/components/schemas/Cursor'
       responses:
         '200':
           description: Blob content
@@ -7507,8 +7499,7 @@ paths:
         name: cursor
         required: false
         schema:
-          type: string
-          pattern: ^ak:cursor:[A-Za-z0-9_-]+$
+          $ref: '#/components/schemas/Cursor'
       responses:
         '200':
           description: Authorized invite query
@@ -8245,8 +8236,7 @@ paths:
         in: query
         required: false
         schema:
-          type: string
-          pattern: ^ak:cursor:[A-Za-z0-9_-]+$
+          $ref: '#/components/schemas/Cursor'
       - name: limit
         in: query
         required: false

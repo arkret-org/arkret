@@ -11,6 +11,10 @@ def catalog_errors(registry: dict, openapi: dict) -> list[str]:
     if not isinstance(catalog, list):
         return ["wait_for_bindings must be an array"]
     http_waits = set()
+    cursor_ref = {"$ref": "#/components/schemas/Cursor"}
+    canonical_cursor = {"$ref": "../schemas/common-ids.schema.json#/$defs/cursor"}
+    if openapi.get("components", {}).get("schemas", {}).get("Cursor") != canonical_cursor:
+        errors.append("OpenAPI Cursor must use the shared opaque cursor definition")
     for row in catalog:
         if not isinstance(row, dict) or set(row) != {"operation_id", "binding_kind", "carrier", "field"}:
             errors.append("wait carrier must use the closed four-field shape")
@@ -42,7 +46,7 @@ def catalog_errors(registry: dict, openapi: dict) -> list[str]:
             if bool(waits) != (operation_id in http_waits) or len(waits) > 1:
                 errors.append(f"OpenAPI wait carrier differs from catalog: {method} {path}")
             for parameter in waits:
-                if parameter.get("in") != "header" or parameter.get("schema", {}).get("pattern") != "^ak:cursor:[A-Za-z0-9_-]+$":
+                if parameter.get("in") != "header" or parameter.get("schema") != cursor_ref:
                     errors.append(f"wait header must carry exactly one opaque cursor: {method} {path}")
     return errors
 

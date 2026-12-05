@@ -309,8 +309,7 @@
       ],
       "properties": {
         "cursor": {
-          "type": "string",
-          "pattern": "^ak:cursor:[A-Za-z0-9_-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
         },
         "reason_code": {
           "type": "string",
@@ -977,7 +976,7 @@
           "description": "Server-issued opaque acknowledgement token, REQUIRED whenever deliveries[] is non-empty. Freezes actual outputs in this page and its predecessor pages on the same continuation chain, for the exact recipient authorization. Excludes unreturned items. Queue deletion happens only through ak.self.device_messages.command.ack.v1 with this token, never through the after= read cursor (client-sync.md §10.1)."
         },
         "next_cursor": {
-          "type": "string",
+          "$ref": "./common-ids.schema.json#/$defs/cursor",
           "description": "Read-only visible delivery frontier. Restored Welcomes remain reachable beyond previously issued continuations; cursor advancement never acknowledges any item."
         },
         "has_more": {
@@ -1635,7 +1634,7 @@
           }
         },
         "next_cursor": {
-          "type": "string",
+          "$ref": "./common-ids.schema.json#/$defs/cursor",
           "description": "Opaque continuation cursor for the next page when has_more=true."
         },
         "has_more": {
@@ -2474,8 +2473,7 @@
           "x-arkret-member-role": "count"
         },
         "next_cursor": {
-          "type": "string",
-          "pattern": "^ak:cursor:[A-Za-z0-9_-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
         },
         "has_more": {
           "type": "boolean"
@@ -2613,8 +2611,7 @@
           "x-arkret-member-role": "count"
         },
         "next_cursor": {
-          "type": "string",
-          "pattern": "^ak:cursor:[A-Za-z0-9_-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
         },
         "has_more": {
           "type": "boolean"

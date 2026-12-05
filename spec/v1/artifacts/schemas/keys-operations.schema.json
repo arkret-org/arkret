@@ -55,7 +55,7 @@
       "$ref": "./account-operations.schema.json#/$defs/digest"
     },
     "cursor": {
-      "$ref": "./authorization-operations.schema.json#/$defs/cursor"
+      "$ref": "./common-ids.schema.json#/$defs/cursor"
     },
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"

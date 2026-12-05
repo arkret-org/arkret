@@ -10,8 +10,7 @@
   ],
   "$defs": {
     "cursor": {
-      "type": "string",
-      "pattern": "^ak:cursor:[A-Za-z0-9_-]+$"
+      "$ref": "./common-ids.schema.json#/$defs/cursor"
     },
     "authorization_invite_page": {
       "type": "object",

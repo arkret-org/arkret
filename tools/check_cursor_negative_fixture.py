@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Validate the cursor negative fixture's pre-decode size vector.
 
-The production Rust decoder computes its encoded-body ceiling as
-``MAX_ENCODED_SIZE.div_ceil(3) * 4`` before attempting base64url decode.
-This gate mirrors that formula for the normative 4096-byte cursor body cap and
+The production Rust decoder uses the exact unpadded base64url length ceiling
+before attempting base64url decode. This gate mirrors that calculation and
 requires the shipped oversized vector to cross it with syntactically valid
 unpadded base64url.
 """
@@ -22,7 +21,7 @@ FIXTURE = ROOT / "spec" / "v1" / "artifacts" / "fixtures" / "cursor-negative-fix
 PREFIX = "ak:cursor:"
 CURSOR_SCHEMA = ROOT / "spec/v1/artifacts/schemas/cursor.schema.json"
 MAX_DECODED_BODY_BYTES = json.loads(CURSOR_SCHEMA.read_text(encoding="utf-8"))["x-arkret-max-canonical-bytes"]
-MAX_ENCODED_BODY_CHARS = ((MAX_DECODED_BODY_BYTES + 2) // 3) * 4
+MAX_ENCODED_BODY_CHARS = (MAX_DECODED_BODY_BYTES * 8 + 5) // 6
 VECTOR_ID = "ak.vector.encoding.reject_invalid_cursor.core.v1"
 CASE_ID = "oversized_token"
 BASE64URL_RE = re.compile(r"[A-Za-z0-9_-]+")
