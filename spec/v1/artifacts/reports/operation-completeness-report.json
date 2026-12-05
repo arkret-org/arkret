@@ -15,21 +15,21 @@
     "schema_missing": "OpenAPI declares a typed request/response component not yet mirrored to an artifact schema ref."
   },
   "summary": {
-    "total_operations": 205,
+    "total_operations": 202,
     "by_completeness_class": {
       "binary_or_redirect": 2,
-      "typed_schema": 203
+      "typed_schema": 200
     },
     "by_surface_class_and_completeness_class": {
       "core": {
-        "typed_schema": 42
+        "typed_schema": 41
       },
       "deployment_local": {
         "typed_schema": 15
       },
       "extension": {
         "binary_or_redirect": 2,
-        "typed_schema": 125
+        "typed_schema": 123
       },
       "interop_bridge": {
         "typed_schema": 21
@@ -1375,20 +1375,6 @@
       "reason": "registry declares artifact schema ref(s) for request, response."
     },
     {
-      "operation_id": "ak.self.account.command.update_profile.v1",
-      "surface_class": "core",
-      "http": "POST /_arkret/self/account/profile",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/account-operations.schema.json#/$defs/account_update_profile_request_body",
-      "response_schema_ref": "schemas/account-operations.schema.json#/$defs/account_update_profile_response_body",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/AccountUpdateProfileRequestBody",
-        "response": "#/components/schemas/AccountUpdateProfileResponseBody"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
-    },
-    {
       "operation_id": "ak.self.account.read.viewer.v1",
       "surface_class": "core",
       "http": "GET /_arkret/self/account/viewer",
@@ -1829,20 +1815,6 @@
       "reason": "registry declares artifact schema ref(s) for response."
     },
     {
-      "operation_id": "ak.self.consent.command.replace.v1",
-      "surface_class": "extension",
-      "http": "POST /_arkret/self/consent/results/replace",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_replace_request_body",
-      "response_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_view",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/ConsentReplaceRequestBody",
-        "response": "#/components/schemas/ConsentView"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
-    },
-    {
       "operation_id": "ak.self.consent.command.request.v1",
       "surface_class": "extension",
       "http": "POST /_arkret/self/consent/request",
@@ -1879,19 +1851,6 @@
       "response_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_list",
       "openapi_component_refs": {
         "response": "#/components/schemas/ConsentList"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for response."
-    },
-    {
-      "operation_id": "ak.self.consent.resource.get.v1",
-      "surface_class": "extension",
-      "http": "GET /_arkret/self/consent/result",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": null,
-      "response_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_view",
-      "openapi_component_refs": {
-        "response": "#/components/schemas/ConsentView"
       },
       "completeness_class": "typed_schema",
       "reason": "registry declares artifact schema ref(s) for response."

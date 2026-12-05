@@ -38,9 +38,9 @@ current revision 与 value 同层，为封闭 `{commit_id,stream_position}`，�
 
 关闭一个 scope 是显式移除该项；关闭全部是签空集合。重新许可必须以包括 empty 在内的真实 current revision 作新替换。首次写谓词不能覆盖另一设备已接纳的 empty。旧 Event 重投只恢复原终局，不能重新安装旧值。
 
-提交前耐久冻结 exact signed Event、PCR／holder／peer 与提交身份。unknown 沿统一 submit 的原 authority 终局规则恢复原 Event／Commit；已接纳 exact retry 在新的 current CAS 前识别并返回原 ConsentView／来源，且重验当前披露权限，不以之后的 current 重算旧差异。私有 version 读取使用 exact peer、原 event_id 和 commit_id；缺失／未知终局不得猜作未接受。
+提交前耐久冻结 exact signed Event、PCR／holder／peer 与提交身份。unknown 沿统一 submit 的原 authority 终局规则恢复原 Event／Commit；已接纳 exact retry 在新的 current CAS 前识别并返回原签 RealmCommit，且重验当前披露权限，不以之后的 current 重算旧差异。缺失／未知终局不得猜作未接受。
 
-`ak.self.consent.command.replace.v1` 只接纳调用方原 `consent_event: EventAdmissionSubmission`，不得代写、重建或代签。root_control_only 不允许不同主体 managed-behalf、consent_write delegation、普通 PCR／co-owner grant 或 automation 替代 holder 原控制权。
+`POST /_arkret/self/events` 接纳调用方原签 `ak.consent.replace`，不得代写、重建或代签。root_control_only 不允许不同主体 managed-behalf、consent_write delegation、普通 PCR／co-owner grant 或 automation 替代 holder 原控制权。
 
 ## 4. Concrete scope 与失效
 
@@ -135,7 +135,6 @@ Human 的 完整替换、current、quarantine、quota／去重、policy、delive
 | command.kind | context | 接受语义与结果 |
 | --- | --- | --- |
 | `list` | `holder_session` | 同 cut 读取 holder 的 `ConsentList`；只用于展示 exact peer summary，不作为最终准入。 |
-| `version` | `holder_session` | 按 exact `peer,event_id,commit_id` 返回原 accepted 替换的 `ConsentView`，供 Event 精确重试；不得把原结果解释成当前许可。 |
 | `effects` | `holder_session` | 同 cut 读取 holder quarantine、invite delivery 与 receive policy 的完整 revision/content。required nullable cell 的 null 只证明该 cut 从未写入／当前不存在；缺项或来源未知不能当空值。 |
 | `invite_policy` | `holder_session` | 复用原 closed receive policy，完整 account 必须等于 holder；在同一 PCR 私有接受锁下耐久替换并返回 revision/content。 |
 | `invite_delivery` | `station` | 保留原完整 `InviteDeliveryRequest` 及原认证 notification source；重验 Event／Commit／原 producer 证据和 recipient／introduction 关系，沿同一个 receive-policy、quota、去重、Consent current 与最终 private CAS 接受路径执行。对原 requester 仍只给原 opaque 结果。 |
@@ -143,7 +142,7 @@ Human 的 完整替换、current、quarantine、quota／去重、policy、delive
 
 `holder_session` 的完整 actor 必须等于 exact holder Account；device 必须来自 hosting 侧真实认证会话，并由 PCR authority 在同一接受锁下验证仍为当前 active endpoint。`station` 的 actor 必须是认证 Source 的完整 Service actor，且只准使用表中两项服务命令；不得借它读取、写 policy 或声称 holder root 控制权。两个分支都不能把 caller 的声明当作授权。当前方还须验证 holder 的 inception PCR 绑定与实际本地治理权，冻结中、旧任期或导入未完成均不可用、零写入。
 
-proxy outcome 绑定完整 request digest、PCR、generation、实际 effective Realm stream head、evaluated_at、expires_at 及同名 outcome 分支，窗口不得超出原请求或 evaluated_at 后30秒。hosting Station 必须在认证的当前 authority transport 上核全部绑定、会话／device fence 与已知 head／private-cell revision 高水位，再经原 self surface 交付。缓存的 list、version、effects 或旧 proxy outcome 永不授权新的 delivery CAS。旧任期、已知新撤权、旧 head／cell revision、过期或不完整材料都刷新／拒绝本次；不能回退或换本地 writer。
+proxy outcome 绑定完整 request digest、PCR、generation、实际 effective Realm stream head、evaluated_at、expires_at 及同名 outcome 分支，窗口不得超出原请求或 evaluated_at 后30秒。hosting Station 必须在认证的当前 authority transport 上核全部绑定、会话／device fence 与已知 head／private-cell revision 高水位，再经原 self surface 交付。缓存的 list、effects 或旧 proxy outcome 永不授权新的 delivery CAS。旧任期、已知新撤权、旧 head／cell revision、过期或不完整材料都刷新／拒绝本次；不能回退或换本地 writer。
 
 proxy 的写命令以 `(holder,governance_generation,nonce)` 与完整 request digest 保留原窗口内的耐久精确重试 fence；相同 key 不同 bytes 拒绝，相同请求不再执行私有写入、不延长窗口。原结果回放仍重验当前 disclosure 与设备权限。读取命令重新取得当前 cut，不冻结可反复使用的授权结果。所有这些 fence、policy revision、source quota、去重、quarantine 与 delivery 状态必须随 PCR 私有冻结状态一起完整迁入；新方未证明其完整性时不能签 handoff acceptance。
 

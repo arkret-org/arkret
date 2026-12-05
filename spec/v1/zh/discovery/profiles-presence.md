@@ -50,6 +50,7 @@ updated: 2026-07-03
 ```
 字段顺序与 §2.2 表 / canonical schema property ordering 一致（…`schema`、`realm_id`、`principal_id`、`actor_kind`、`display_name`、`handle`、`agent_slug`、`avatar_blob_ref`、`accountable_principal_ids`、`profile_fields`、`encrypted_private_fields`、`created_at`、`updated_by`、`updated_at`）；`realm_id`、`updated_by` / `updated_at` 为可选字段，初始 `ak.profile.create` 后尚未发生更新时 MAY 省略。
 
+
 ### 2.2 标准 Profile 字段
 
 | 字段 | 类型 | 必需 | 说明 |
@@ -139,6 +140,8 @@ Profile 后续变更通过 `ak.profile.update` Event / compatible Event 提交�
 `ak.profile.create` 与 `ak.profile.update` 是 principal-scoped profile state。顶层 `realm_id` MUST 是该 actor 的 `principal_control_realm_id`；不得把全局 profile 更新写入任意 Collaboration Realm history（Principal Control Realm 与 Collaboration Realm 的分类见 [`models/realm-and-space.md` §2.8](../models/realm-and-space.md)）。两 kind 共写入同一 current state，登记名为 **`actor_profile`**（`current-value projection`；当前值是该 stream 上最后一个被接受的写入，次序由 `stream_position` 给出），`state_selector` 由 schema registry 派生：create 把 `envelope.event_id` retype 为 `ak:actor_profile:*`，update 使用必须逐字等于该派生 ID 的 `payload.actor_profile_id`。本段曾把它写成 `profile_create:<target_actor_profile_id>`——那是一个 create-only 的拼法，而 update 写的是同一个值；登记名只有一个，不登记别名、也不另造 create-only family。`ak.profile.update` 的可选 `payload.expected_state_digest` 按 [`../sync/current-state.md` §2](../sync/current-state.md) 的统一算法对冻结的完整 `actor_profile` value 求摘要，失配以 `failed_precondition` 零写入拒绝。
 
 ### 2.3.1 PCR 私有 Profile 字段
+
+账号自身 PCR 的 `ak.profile.create` 与 `ak.profile.update` 经 `POST /_arkret/self/events` 提交，返回原签 `RealmCommit`。外层 `event.preconditions` 为空，`executed_by`、`authorization_ref`、`applet_id` 与 `external_ref` 不得出现。create 在谱系内只接纳一次，ID 由 Event 派生。update 使用签名负载的 `expected_state_digest` 和可选 `expected_commit_id`。允许字段为 `display_name`、`avatar_blob_ref`、`profile_fields.*` 与 `encrypted_private_fields`。头像继续按公开未加密图片验收，账号读模型提供完整物化结果。
 
 `encrypted_private_fields` 是既有 `ak.profile.create/update` 的独立、typed 可选槽，位于 create 的
 `/payload/object/encrypted_private_fields`，或 update 的 `payload.patch.encrypted_private_fields`

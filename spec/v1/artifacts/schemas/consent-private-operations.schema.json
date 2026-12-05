@@ -120,9 +120,6 @@
           "$ref": "#/$defs/list_command"
         },
         {
-          "$ref": "#/$defs/version_command"
-        },
-        {
           "$ref": "#/$defs/effects_command"
         },
         {
@@ -140,9 +137,6 @@
       "oneOf": [
         {
           "$ref": "#/$defs/list_response_body"
-        },
-        {
-          "$ref": "#/$defs/version_response_body"
         },
         {
           "$ref": "#/$defs/effects_response_body"
@@ -181,48 +175,6 @@
           "type": "object",
           "required": [],
           "properties": {},
-          "additionalProperties": false
-        }
-      },
-      "additionalProperties": false
-    },
-    "version_command": {
-      "type": "object",
-      "required": [
-        "kind",
-        "body"
-      ],
-      "properties": {
-        "kind": {
-          "const": "version",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "consent-private-operations.schema.json#/$defs/version_command/properties/kind",
-            "owner": "consent-private-operations.schema.json#/$defs/version_command/properties/kind",
-            "values": [
-              "version"
-            ]
-          }
-        },
-        "body": {
-          "type": "object",
-          "description": "Exact original accepted replacement source for historical retry; never a native consent_id lookup or current authorization.",
-          "required": [
-            "peer",
-            "event_id",
-            "commit_id"
-          ],
-          "properties": {
-            "peer": {
-              "$ref": "./consent-operations.schema.json#/$defs/consent_peer"
-            },
-            "event_id": {
-              "$ref": "./common-ids.schema.json#/$defs/event_id"
-            },
-            "commit_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
-            }
-          },
           "additionalProperties": false
         }
       },
@@ -373,31 +325,6 @@
         },
         "body": {
           "$ref": "./consent-operations.schema.json#/$defs/consent_list"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
-    },
-    "version_response_body": {
-      "type": "object",
-      "required": [
-        "kind",
-        "body"
-      ],
-      "properties": {
-        "kind": {
-          "const": "version",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "consent-private-operations.schema.json#/$defs/version_response_body/properties/kind",
-            "owner": "consent-private-operations.schema.json#/$defs/version_response_body/properties/kind",
-            "values": [
-              "version"
-            ]
-          }
-        },
-        "body": {
-          "$ref": "./consent-operations.schema.json#/$defs/consent_view"
         }
       },
       "additionalProperties": false,

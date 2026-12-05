@@ -13,19 +13,19 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10528,
+    "total_properties": 10504,
     "total_schema_documents": 170,
     "by_presence_class": {
-      "optional": 2308,
+      "optional": 2305,
       "optional_defaulted": 41,
-      "required": 7510,
-      "required_nullable": 384,
-      "tristate": 285
+      "required": 7496,
+      "required_nullable": 382,
+      "tristate": 280
     },
-    "tristate_occurrences": 285,
-    "tristate_audit_targets": 212,
+    "tristate_occurrences": 280,
+    "tristate_audit_targets": 209,
     "tristate_sdk_dispositions": {
-      "absent_null_equivalent": 202,
+      "absent_null_equivalent": 199,
       "condition_guarded": 10
     }
   },
@@ -36,11 +36,6 @@
   },
   "tristate_properties": [
     "account-blocklist.schema.json/properties/entries/items/properties/expires_at",
-    "account-operations.schema.json/$defs/account_profile_event_submission/allOf/1/properties/event/properties/preconditions",
-    "account-operations.schema.json/$defs/account_profile_event_submission/allOf/2/oneOf/0/properties/event",
-    "account-operations.schema.json/$defs/account_profile_event_submission/allOf/2/oneOf/0/properties/event/properties/payload",
-    "account-operations.schema.json/$defs/account_profile_event_submission/allOf/2/oneOf/1/properties/event",
-    "account-operations.schema.json/$defs/account_profile_event_submission/allOf/2/oneOf/1/properties/event/properties/payload",
     "account-operations.schema.json/$defs/registration_anchor_control_proof_pairing/allOf/0/then/properties/control_proof",
     "account-operations.schema.json/$defs/registration_anchor_control_proof_pairing/allOf/0/then/properties/identity_creation_control_proof",
     "account-subscribe-frame.schema.json/$defs/realm_list_page/allOf/0/then/properties/items",
@@ -328,38 +323,6 @@
       "instance_path": "/entries/*/expires_at",
       "occurrences": [
         "/properties/entries/items/properties/expires_at"
-      ],
-      "sdk_disposition": "absent_null_equivalent",
-      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
-    },
-    {
-      "schema_file": "account-operations.schema.json",
-      "shape": "/$defs/account_profile_event_submission",
-      "instance_path": "/event",
-      "occurrences": [
-        "/$defs/account_profile_event_submission/allOf/2/oneOf/0/properties/event",
-        "/$defs/account_profile_event_submission/allOf/2/oneOf/1/properties/event"
-      ],
-      "sdk_disposition": "absent_null_equivalent",
-      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
-    },
-    {
-      "schema_file": "account-operations.schema.json",
-      "shape": "/$defs/account_profile_event_submission",
-      "instance_path": "/event/payload",
-      "occurrences": [
-        "/$defs/account_profile_event_submission/allOf/2/oneOf/0/properties/event/properties/payload",
-        "/$defs/account_profile_event_submission/allOf/2/oneOf/1/properties/event/properties/payload"
-      ],
-      "sdk_disposition": "absent_null_equivalent",
-      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
-    },
-    {
-      "schema_file": "account-operations.schema.json",
-      "shape": "/$defs/account_profile_event_submission",
-      "instance_path": "/event/preconditions",
-      "occurrences": [
-        "/$defs/account_profile_event_submission/allOf/1/properties/event/properties/preconditions"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -2664,16 +2627,6 @@
         "/$defs/account_onboarding_state/properties/goal": "required",
         "/$defs/account_onboarding_state/properties/handoff_request_id": "required",
         "/$defs/account_onboarding_state/properties/observed_at": "required",
-        "/$defs/account_profile_event_submission/allOf/1/properties/event": "required",
-        "/$defs/account_profile_event_submission/allOf/1/properties/event/properties/preconditions": "tristate",
-        "/$defs/account_profile_event_submission/allOf/2/oneOf/0/properties/event": "tristate",
-        "/$defs/account_profile_event_submission/allOf/2/oneOf/0/properties/event/properties/kind": "optional",
-        "/$defs/account_profile_event_submission/allOf/2/oneOf/0/properties/event/properties/payload": "tristate",
-        "/$defs/account_profile_event_submission/allOf/2/oneOf/0/properties/event/properties/payload/properties/object": "required_nullable",
-        "/$defs/account_profile_event_submission/allOf/2/oneOf/1/properties/event": "tristate",
-        "/$defs/account_profile_event_submission/allOf/2/oneOf/1/properties/event/properties/kind": "optional",
-        "/$defs/account_profile_event_submission/allOf/2/oneOf/1/properties/event/properties/payload": "tristate",
-        "/$defs/account_profile_event_submission/allOf/2/oneOf/1/properties/event/properties/payload/properties/patch": "required",
         "/$defs/account_register_request_body/properties/did": "required",
         "/$defs/account_register_request_body/properties/display_name": "optional",
         "/$defs/account_register_request_body/properties/identity_creation": "optional",
@@ -2794,9 +2747,6 @@
         "/$defs/account_status_resolve_response_body/properties/has_more": "required",
         "/$defs/account_status_resolve_response_body/properties/next_status_sequence": "optional",
         "/$defs/account_status_resolve_response_body/properties/records": "required",
-        "/$defs/account_update_profile_request_body/properties/profile_event": "required",
-        "/$defs/account_update_profile_response_body/properties/commit": "required",
-        "/$defs/account_update_profile_response_body/properties/profile": "required",
         "/$defs/account_view/properties/devices": "required",
         "/$defs/account_view/properties/handle_claim_digests": "optional",
         "/$defs/account_view/properties/is_server_admin": "optional",
@@ -5276,10 +5226,6 @@
         "/$defs/consent_current_read_response_body/properties/realm_id": "required",
         "/$defs/consent_current_read_response_body/properties/request_digest": "required",
         "/$defs/consent_list/properties/consents": "required",
-        "/$defs/consent_replace_request_body/properties/consent_event": "required",
-        "/$defs/consent_replace_request_body/properties/consent_event/allOf/1/properties/event": "required_nullable",
-        "/$defs/consent_replace_request_body/properties/consent_event/allOf/1/properties/event/properties/kind": "required",
-        "/$defs/consent_replace_request_body/properties/consent_event/allOf/1/properties/event/properties/payload": "optional",
         "/$defs/consent_request_request_body/properties/consent_scope": "required",
         "/$defs/consent_request_request_body/properties/holder_account_id": "required",
         "/$defs/consent_request_response_body/properties/accepted_for_processing": "required",
@@ -5377,14 +5323,7 @@
         "/$defs/request_response_body/properties/kind": "required",
         "/$defs/station_context/properties/actor_id": "required",
         "/$defs/station_context/properties/actor_id/allOf/1/properties/kind": "required",
-        "/$defs/station_context/properties/kind": "required",
-        "/$defs/version_command/properties/body": "required",
-        "/$defs/version_command/properties/body/properties/commit_id": "required",
-        "/$defs/version_command/properties/body/properties/event_id": "required",
-        "/$defs/version_command/properties/body/properties/peer": "required",
-        "/$defs/version_command/properties/kind": "required",
-        "/$defs/version_response_body/properties/body": "required",
-        "/$defs/version_response_body/properties/kind": "required"
+        "/$defs/station_context/properties/kind": "required"
       }
     },
     "contact-operations.schema.json": {

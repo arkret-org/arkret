@@ -88,7 +88,6 @@
         "ak.self.committed_event.read.scan.v1",
         "ak.self.committed_event.stream.subscribe.v1",
         "ak.self.account.read.viewer.v1",
-        "ak.self.account.command.update_profile.v1",
         "ak.self.actor_profile.read.resolve.v1",
         "ak.self.account.stream.subscribe.v1",
         "ak.self.account.command.revoke_cursor.v1",
@@ -185,8 +184,6 @@
       "surface": "consent_management",
       "operations": [
         "ak.self.consent.read.list.v1",
-        "ak.self.consent.resource.get.v1",
-        "ak.self.consent.command.replace.v1",
         "ak.self.consent.command.request.v1",
         "ak.self.consent.read.current.v1",
         "ak.peer.consent.read.current.v1",
@@ -1486,7 +1483,7 @@
     {
       "operation_id": "ak.peer.consent.command.proxy.v1",
       "http": "POST /_arkret/peer/consent/proxy",
-      "notes": "Separated-governor branch only for verified transferable Organization PCR provenance under pcr_governance_policy. Human uses owning-Station native acceptance/read/notification. Human and user-managed Agent cross-Station proxy/publication/current reads reject without effects; this does not grant Agent Consent or Human Device capabilities. No new holder_session authority is implied for other subjects. Only the exact holder hosting Station proxies the six closed private commands to its independently verified current PCR authority. Holder-session list/version/effects/policy commands require the exact holder Account and a currently active holder device rechecked in the same PCR lock. Station-context invite/request commands preserve the complete authenticated original source and original canonical evidence, use the original opaque result, and never return private values. Current, queue, quota, deduplication and final delivery CAS have one authority-local transaction; a remote verdict never authorizes a hosting-local CAS. Authority generation, nonce/request digest, exact result branch and the 30-second outstanding delivery window are mandatory. See identity/consent-model section 6.3.2. The closed nonce is the request id scoped by exact holder and governance_generation; the complete request digest fences byte-identical writes within the original outstanding window. Reads always reevaluate the current cut and do not replay authority.",
+      "notes": "Separated-governor branch only for verified transferable Organization PCR provenance under pcr_governance_policy. Human uses owning-Station native acceptance/read/notification. Human and user-managed Agent cross-Station proxy/publication/current reads reject without effects; this does not grant Agent Consent or Human Device capabilities. No new holder_session authority is implied for other subjects. Only the exact holder hosting Station proxies the five closed private commands to its independently verified current PCR authority. Holder-session list/effects/policy commands require the exact holder Account and a currently active holder device rechecked in the same PCR lock. Station-context invite/request commands preserve the complete authenticated original source and original canonical evidence, use the original opaque result, and never return private values. Current, queue, quota, deduplication and final delivery CAS have one authority-local transaction; a remote verdict never authorizes a hosting-local CAS. Authority generation, nonce/request digest, exact result branch and the 30-second outstanding delivery window are mandatory. See identity/consent-model section 6.3.2. The closed nonce is the request id scoped by exact holder and governance_generation; the complete request digest fences byte-identical writes within the original outstanding window. Reads always reevaluate the current cut and do not replay authority.",
       "body_class": "non_streaming_json",
       "max_canonical_body_bytes": 65536,
       "success_shape_kind": "schema_resource",
@@ -2203,25 +2200,6 @@
       }
     },
     {
-      "operation_id": "ak.self.account.command.update_profile.v1",
-      "http": "POST /_arkret/self/account/profile",
-      "notes": "Carries exactly one holder-signed profile_event EventAdmissionSubmission and no unsigned patch. event.realm_id is the exact account-local PCR Realm selector; accepted-profile presence is evaluated only in that PCR lineage. If it has no accepted Actor Profile, the Event must be ak.profile.create; its actor_profile ID is derived by retyping the create Event ID and payload.object must omit id. If it has an accepted Profile, the Event must be ak.profile.update, payload.actor_profile_id must equal that create-derived ID, and the signed patch remains limited to display_name, avatar_blob_ref and profile_fields.<key>. Both branches bind realm scope to the same PCR and event.actor_id to the authenticated session's exact Account ActorId. On create payload.object.principal_id must equal event.actor_id.account_id.principal_id; on update the accepted target profile's materialized principal_id must equal that same principal core. Direct holder proof is required without executor or Applet provenance. Event preconditions are empty; update concurrency uses only optional signed payload.expected_state_digest. The service forwards the exact bytes through authority Event submission without authoring, rebuilding, co-signing, choosing an ID or adding a concurrency guard. Success exists only after the current PCR governance Station atomically accepts the Event, writes the actor_profile current state and signs the returned RealmCommit. Exact retry returns the byte-identical stored outcome and the same Commit. The single accepted effect advances the holder account-aggregate projection once; it creates no Directory announcement or account-data Event.",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "idempotency_mechanism": "object_id",
-      "idempotency_object_path": "/profile_event/event/event_id",
-      "retry_safe": true,
-      "request_schema_ref": "schemas/account-operations.schema.json#/$defs/account_update_profile_request_body",
-      "response_schema_ref": "schemas/account-operations.schema.json#/$defs/account_update_profile_response_body",
-      "durable_effect": {
-        "kind": "event_log",
-        "event_kinds": [
-          "ak.profile.create",
-          "ak.profile.update"
-        ]
-      }
-    },
-    {
       "operation_id": "ak.self.account.read.viewer.v1",
       "http": "GET /_arkret/self/account/viewer",
       "notes": "Holder-bound one-shot read of the current principal account projection. Returns principal_id, account lifecycle state, device summaries, optional ActorProfile, and signed handle-claim evidence or refs. Because the operation has no account-local-lineage selector, profile is present only when exactly one accepted profile is unambiguous across the principal's PCR lineages; multiple accepted lineages fail closed by omitting profile, never by choosing an implicit current PCR. It MUST NOT return an unsigned bare handle as authoritative identity. Naming: the trailing segment 'viewer' is intentionally outside the api-conventions.md §2.4 read-verb taxonomy; it follows the GraphQL 'viewer' convention (the authenticated subject's own projection). The target is located by the holder-bound session rather than an external id, so 'get' does not apply, and 'viewer' (subject identity projection) stays distinct from 'describe' (service capability metadata).",
@@ -2772,28 +2750,6 @@
       }
     },
     {
-      "operation_id": "ak.self.consent.command.replace.v1",
-      "http": "POST /_arkret/self/consent/results/replace",
-      "notes": "Submit the caller-signed complete ak.consent.replace Event unchanged, with holder PCR root-control-only authority and exact peer prior-current CAS. Empty is a durable closed set. Exact Event retry returns the original accepted ConsentView even after later replacements, without writing current again. The service never merges or signs permissions.",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "idempotency_mechanism": "object_id",
-      "retry_safe": true,
-      "uncertain_outcome": {
-        "strategy": "replay_same_operation",
-        "operation_id": "ak.self.consent.command.replace.v1",
-        "requires_same_request_identity_and_canonical_intent": true
-      },
-      "request_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_replace_request_body",
-      "response_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_view",
-      "durable_effect": {
-        "kind": "event_log",
-        "event_kinds": [
-          "ak.consent.replace"
-        ]
-      }
-    },
-    {
       "operation_id": "ak.self.consent.command.request.v1",
       "http": "POST /_arkret/self/consent/request",
       "notes": "Accept an opaque request for one non-invite scope from the exact locally authenticated ActorId. Bind the stable Idempotency-Key to the canonical intent. The requester Station applies outbound admission before a single signed hop to the exact holder Station when remote. All authorized requests use the same opaque response, including missing holder, policy denial, rate limiting, silent drop and quarantine acceptance. The holder Station admits the request at the common first-contact chokepoint or proxies it to the separated Organization PCR authority.",
@@ -2838,14 +2794,6 @@
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "response_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_list"
-    },
-    {
-      "operation_id": "ak.self.consent.resource.get.v1",
-      "http": "GET /_arkret/self/consent/result",
-      "notes": "Read the authenticated holder exact peer current ConsentView for display; no scope filter or multiple-match branch. Missing peer uses the existing absent response and is not an authenticated never_written predicate. Full editing input comes only from consent.read.current.",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "response_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_view"
     },
     {
       "operation_id": "ak.self.contact.command.reject.v1",
@@ -3130,7 +3078,7 @@
     {
       "operation_id": "ak.self.events.command.submit.v1",
       "http": "POST /_arkret/self/events",
-      "notes": "Submit an exact producer-signed Event, MLS Commit, ordinary Realm bootstrap unit, Direct Conversation founding unit, or membership compensation unit to the current governance Station. Ordinary bootstrap uses the registered ordered slots in one Realm stream and one all-or-nothing storage transaction; success and exact replay return the same consecutive source RealmCommits without a batch-level receipt. Direct Conversation founding is its own ordered four-Event all-or-nothing unit with a separate founding-slot fence; success and exact replay return the same four consecutive source RealmCommits, whose fourth committed_at is the sole acceptance time. No founding receipt exists. Compensation carries closed transport-only evidence and a single-use CAS. canonical_hash/full_body remains the operation replay identity for every branch; no arbitrary atomic Event batch is admitted. An Event whose kind has wire_scope actor_private_event is refused with unsupported_event_kind and zero writes; it is submitted only through its dedicated actor-private operation. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Service authentication admits its exact permitted Applet Service Event, including realm.actor.create. Realm controller authentication admits only registered private control Events from the current accepted method, with native predicates and actual payload authorization where required. It never substitutes for a Device business signature or permits private stream enumeration. Realm actor recovery uses current manager Service authentication and accepted standing recovery authority; begin/finish never require the lost control key or a business grant. Exact lifecycle outcomes remain separate from immutable Event acceptance. See extensions/realm-actors.md section 10. The native RealmActor ak.key_backup.active_series manager-maintenance branch is excluded from this self operation even though its actual producer is a Service; its only ingress is ak.edge.applet.command.transaction.v1 events[]. No new Service SessionGrant/Bearer permission follows from the native branch. All first ak.mls.commit transitions use the complete client MLS branch with an empty Welcome array when no Add needs a delivery; the single Event branch excludes that kind for every Actor. Client recovery_source is forbidden, while the separate peer native recovery source contract is preserved. Origin transport acknowledgement recovery is not proof of a readable/installed replica.",
+      "notes": "Submit an exact producer-signed Event, MLS Commit, ordinary Realm bootstrap unit, Direct Conversation founding unit, or membership compensation unit to the current governance Station. Ordinary bootstrap uses the registered ordered slots in one Realm stream and one all-or-nothing storage transaction; success and exact replay return the same consecutive source RealmCommits without a batch-level receipt. Direct Conversation founding is its own ordered four-Event all-or-nothing unit with a separate founding-slot fence; success and exact replay return the same four consecutive source RealmCommits, whose fourth committed_at is the sole acceptance time. No founding receipt exists. Compensation carries closed transport-only evidence and a single-use CAS. canonical_hash/full_body remains the operation replay identity for every branch; no arbitrary atomic Event batch is admitted. An Event whose kind has wire_scope actor_private_event is refused with unsupported_event_kind and zero writes; it is submitted only through its dedicated actor-private operation. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Service authentication admits its exact permitted Applet Service Event, including realm.actor.create. Realm controller authentication admits only registered private control Events from the current accepted method, with native predicates and actual payload authorization where required. It never substitutes for a Device business signature or permits private stream enumeration. Realm actor recovery uses current manager Service authentication and accepted standing recovery authority; begin/finish never require the lost control key or a business grant. Exact lifecycle outcomes remain separate from immutable Event acceptance. See extensions/realm-actors.md section 10. The native RealmActor ak.key_backup.active_series manager-maintenance branch is excluded from this self operation even though its actual producer is a Service; its only ingress is ak.edge.applet.command.transaction.v1 events[]. No new Service SessionGrant/Bearer permission follows from the native branch. All first ak.mls.commit transitions use the complete client MLS branch with an empty Welcome array when no Add needs a delivery; the single Event branch excludes that kind for every Actor. Client recovery_source is forbidden, while the separate peer native recovery source contract is preserved. Origin transport acknowledgement recovery is not proof of a readable/installed replica. The exact local Human Account PCR accepts account-owned ak.profile.create and ak.profile.update with an empty Event precondition list and no executed_by, authorization_ref, applet_id or external_ref. The signed Profile payload controls current-state CAS. Its writable members and public image gate follow discovery/profiles-presence.md section 2.3.1. Consent replacement is a complete root_control_only caller-signed Event with an exact prior-state CAS and returns the original RealmCommit on replay.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "request_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/self_submit_request_body",
@@ -5009,10 +4957,6 @@
           "binding_kind": "http_json"
         },
         {
-          "operation_id": "ak.self.account.command.update_profile.v1",
-          "binding_kind": "http_json"
-        },
-        {
           "operation_id": "ak.self.account.read.viewer.v1",
           "binding_kind": "http_json"
         },
@@ -5077,10 +5021,6 @@
           "binding_kind": "http_json"
         },
         {
-          "operation_id": "ak.self.consent.command.replace.v1",
-          "binding_kind": "http_json"
-        },
-        {
           "operation_id": "ak.self.consent.command.request.v1",
           "binding_kind": "http_json"
         },
@@ -5090,10 +5030,6 @@
         },
         {
           "operation_id": "ak.self.consent.read.list.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.consent.resource.get.v1",
           "binding_kind": "http_json"
         },
         {

@@ -304,7 +304,6 @@
           "ak.gate.account.read.onboarding.v1",
           "ak.peer.account_status.command.submit.v1",
           "ak.peer.account_status.read.resolve.v1",
-          "ak.self.account.command.update_profile.v1",
           "ak.self.account.read.viewer.v1"
         ],
         "rationale": "This logical schema is a whole operation catalog or operation-bound DTO. Instance coverage belongs to the listed request/response E2E owners; a second whole-document vector would only exercise the catalog union rather than an independently admitted wire object."
@@ -1567,11 +1566,9 @@
         "owners": [
           "ak.peer.consent.command.request.v1",
           "ak.peer.consent.read.current.v1",
-          "ak.self.consent.command.replace.v1",
           "ak.self.consent.command.request.v1",
           "ak.self.consent.read.current.v1",
-          "ak.self.consent.read.list.v1",
-          "ak.self.consent.resource.get.v1"
+          "ak.self.consent.read.list.v1"
         ],
         "rationale": "This logical schema is a whole operation catalog or operation-bound DTO. Instance coverage belongs to the listed request/response E2E owners; a second whole-document vector would only exercise the catalog union rather than an independently admitted wire object."
       }
@@ -3114,8 +3111,6 @@
       "vector_coverage": {
         "disposition": "composed_schema_owned",
         "owners": [
-          "ak.schema.account_operations.v1",
-          "ak.schema.account_status_record.v1",
           "ak.schema.event_payload.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."

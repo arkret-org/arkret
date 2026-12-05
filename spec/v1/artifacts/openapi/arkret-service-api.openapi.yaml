@@ -347,10 +347,6 @@ components:
     AccountSubscribeFrame:
       x-arkret-schema-ref: ../schemas/account-subscribe-frame.schema.json
       $ref: ../schemas/account-subscribe-frame.schema.json
-    AccountUpdateProfileRequestBody:
-      $ref: ../schemas/account-operations.schema.json#/$defs/account_update_profile_request_body
-    AccountUpdateProfileResponseBody:
-      $ref: ../schemas/account-operations.schema.json#/$defs/account_update_profile_response_body
     AccountView:
       $ref: ../schemas/account-operations.schema.json#/$defs/account_view
     ActorPrivateEventSubmitRequestBody:
@@ -447,8 +443,6 @@ components:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView
     ConsentList:
       $ref: ../schemas/consent-operations.schema.json#/$defs/consent_list
-    ConsentReplaceRequestBody:
-      $ref: ../schemas/consent-operations.schema.json#/$defs/consent_replace_request_body
     ConsentRequestRequestBody:
       $ref: ../schemas/consent-operations.schema.json#/$defs/consent_request_request_body
     ConsentRequestResponseBody:
@@ -3530,80 +3524,6 @@ paths:
                 anyOf:
                 - $ref: ../schemas/account-subscribe-frame.schema.json#/$defs/account_revision_stale_problem
                 - $ref: ../schemas/http-problem-details.schema.json
-  /_arkret/self/account/profile:
-    post:
-      operationId: ak.self.account.command.update_profile
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.account.command.update_profile.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1account~1profile/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1account~1profile/post/parameters/0/schema
-            values:
-            - ak.self.account.command.update_profile.v1
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      summary: Update the authenticated principal's Actor Profile projection.
-      description: 'Carries exactly one holder-signed profile_event EventAdmissionSubmission.
-
-        event.realm_id is the account-local PCR Realm selector, and
-
-        accepted-profile presence is evaluated only in that PCR lineage. With no
-
-        accepted Actor Profile there the Event is ak.profile.create and its
-
-        materialized actor_profile ID is derived from the Event ID; payload.object
-
-        omits id. With an accepted Profile there the Event is ak.profile.update,
-
-        payload.actor_profile_id equals that create-derived ID, and patch paths are limited
-
-        to display_name, avatar_blob_ref, and profile_fields.<key>.
-
-
-        Both branches use the authenticated session''s exact Account ActorId and local
-
-        PCR as event.realm_id and realm scope. event.actor_id must equal that complete
-
-        Account ActorId, and direct holder proof is required. On create payload.object.principal_id
-
-        equals event.actor_id.account_id.principal_id; on update the accepted target Profile''s
-
-        materialized principal_id equals that same principal core. Event preconditions are empty; update concurrency
-
-        uses only optional signed payload.expected_state_digest. The service submits the exact Event
-
-        through ordinary admission without authoring, rebuilding, co-signing, choosing
-
-        an ID, or adding a concurrency guard. Until accepted RealmCommit coverage is available
-
-        it returns revision_unavailable; exact retry then returns the stored outcome
-
-        without a second account-aggregate delta. No Directory or account-data Event is
-
-        synthesized.
-
-        '
-      responses:
-        '200':
-          description: Profile update accepted and projected.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AccountUpdateProfileResponseBody'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AccountUpdateProfileRequestBody'
   /_arkret/self/account/cursor/revoke:
     post:
       operationId: ak.self.account.command.revoke_cursor
@@ -8155,75 +8075,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConsentList'
-  /_arkret/self/consent/result:
-    get:
-      operationId: ak.self.consent.resource.get
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      summary: Read one exact-peer current summary for display.
-      description: Exact peer identifies the one holder-private current summary; complete signing input requires
-        current read.
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.consent.resource.get.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1consent~1result/get/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1consent~1result/get/parameters/0/schema
-            values:
-            - ak.self.consent.resource.get.v1
-      - name: peer
-        in: query
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Consent result.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ConsentView'
-  /_arkret/self/consent/results/replace:
-    post:
-      operationId: ak.self.consent.command.replace
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      summary: Replace the complete exact-peer permission set.
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.consent.command.replace.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1consent~1results~1replace/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1consent~1results~1replace/post/parameters/0/schema
-            values:
-            - ak.self.consent.command.replace.v1
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ConsentReplaceRequestBody'
-      responses:
-        '200':
-          description: Complete replacement accepted.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ConsentView'
   /_arkret/self/consent/request:
     post:
       operationId: ak.self.consent.command.request

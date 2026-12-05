@@ -11,9 +11,6 @@
       "$ref": "#/$defs/consent_list"
     },
     {
-      "$ref": "#/$defs/consent_replace_request_body"
-    },
-    {
       "$ref": "#/$defs/consent_request_request_body"
     },
     {
@@ -100,53 +97,6 @@
           "items": {
             "$ref": "#/$defs/consent_view"
           }
-        }
-      },
-      "additionalProperties": false
-    },
-    "consent_replace_request_body": {
-      "type": "object",
-      "description": "One caller-signed complete ak.consent.replace Event, submitted unchanged under holder root-control-only authorization and exact expected_current CAS.",
-      "required": [
-        "consent_event"
-      ],
-      "properties": {
-        "consent_event": {
-          "allOf": [
-            {
-              "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
-            },
-            {
-              "properties": {
-                "event": {
-                  "properties": {
-                    "kind": {
-                      "const": "ak.consent.replace",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "consent-operations.schema.json#/$defs/consent_replace_request_body/properties/consent_event/allOf/1/properties/event/properties/kind",
-                        "owner": "consent-operations.schema.json#/$defs/consent_replace_request_body/properties/consent_event/allOf/1/properties/event/properties/kind",
-                        "values": [
-                          "ak.consent.replace"
-                        ]
-                      }
-                    },
-                    "payload": {
-                      "$ref": "./event-payload.schema.json#/$defs/consent_replace_payload"
-                    }
-                  },
-                  "required": [
-                    "kind",
-                    "realm_id"
-                  ]
-                }
-              },
-              "required": [
-                "event"
-              ]
-            }
-          ],
-          "description": "One caller-signed complete ak.consent.replace Event, submitted unchanged under holder root-control-only authorization and exact expected_current CAS. Never delegate, merge, rebuild or co-sign."
         }
       },
       "additionalProperties": false

@@ -1018,20 +1018,6 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.account.command.update_profile.v1",
-      "http_alias": "POST /_arkret/self/account/profile",
-      "operation_specific": [
-        "avatar_blob_ref_invalid",
-        "unsupported_profile_patch_path",
-        "failed_precondition",
-        "revision_unavailable",
-        "duplicate_conflict",
-        "snapshot_capacity_exceeded"
-      ],
-      "description": "Profile self-service accepts exactly one holder-signed ak.profile.create or ak.profile.update EventAdmissionSubmission. failed_precondition covers create against an existing Profile, update without an accepted Profile, target/PCR/session authority mismatch, expected_state_digest mismatch, and deterministic profile reducer guards. revision_unavailable is retry-safe while the valid Event lacks accepted RealmCommit coverage. Replaying the same Event identity with different bytes returns duplicate_conflict; exact replay after coverage returns the stored outcome without another aggregate delta. Update patch paths remain limited to display_name, avatar_blob_ref, and profile_fields.<key>; avatar_url is rejected.",
-      "codes": []
-    },
-    {
       "operation_id": "ak.self.account.read.viewer.v1",
       "http_alias": "GET /_arkret/self/account/viewer",
       "operation_specific": [
@@ -1367,15 +1353,6 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.consent.command.replace.v1",
-      "http_alias": "POST /_arkret/self/consent/results/replace",
-      "operation_specific": [
-        "snapshot_capacity_exceeded"
-      ],
-      "description": "Event admission may reject with failed_precondition/snapshot_capacity_exceeded before signing a RealmCommit when the final maximal-disclosure inline Realm snapshot would exceed 8 MiB; rejection has zero durable effects.",
-      "codes": []
-    },
-    {
       "operation_id": "ak.self.consent.command.request.v1",
       "http_alias": "POST /_arkret/self/consent/request",
       "operation_specific": [
@@ -1389,16 +1366,6 @@
       "http_alias": "GET /_arkret/self/consent/results",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.self.consent.resource.get.v1",
-      "http_alias": "GET /_arkret/self/consent/result",
-      "operation_specific": [
-        "not_found",
-        "failed_precondition"
-      ],
-      "description": "Exact peer absent is not_found; there is no scope filtering or multiple-match branch. An absent summary cannot serve as never_written proof.",
       "codes": []
     },
     {
@@ -1539,28 +1506,30 @@
       "operation_id": "ak.self.events.command.submit.v1",
       "http_alias": "POST /_arkret/self/events",
       "operation_specific": [
-        "duplicate_conflict",
-        "epoch_mismatch",
-        "direct_conversation_founding_unit_invalid",
-        "direct_conversation_slot_already_committed",
-        "failed_precondition",
-        "membership_compensation_conflict",
-        "realm_frozen",
-        "quarantine",
-        "unknown_event_kind",
-        "snapshot_capacity_exceeded",
         "approval_carrier_unregistered",
-        "device_unauthorized",
-        "device_revoked",
-        "device_revocation_pending",
-        "device_generation_fenced",
-        "invalid_membership_transition",
-        "identity_method_evidence_invalid",
-        "dependency_missing",
+        "approval_nonce_reused",
+        "approval_required",
+        "avatar_blob_ref_invalid",
         "call_already_answered",
         "claim_required",
-        "approval_required",
-        "approval_nonce_reused"
+        "dependency_missing",
+        "device_generation_fenced",
+        "device_revocation_pending",
+        "device_revoked",
+        "device_unauthorized",
+        "direct_conversation_founding_unit_invalid",
+        "direct_conversation_slot_already_committed",
+        "duplicate_conflict",
+        "epoch_mismatch",
+        "failed_precondition",
+        "identity_method_evidence_invalid",
+        "invalid_membership_transition",
+        "membership_compensation_conflict",
+        "quarantine",
+        "realm_frozen",
+        "snapshot_capacity_exceeded",
+        "unknown_event_kind",
+        "unsupported_profile_patch_path"
       ],
       "description": "Endpoint-specific self authority-commit union. Ordinary and MLS branches keep single-submit semantics; Direct Conversation founding atomically commits exactly four ordered Events into four consecutive RealmCommits and returns no second receipt; membership compensation verifies transport-only evidence and claims its single-use CAS in the same Event transaction. A human device producer is resolved from the local PCR when this Station governs the target; otherwise the account Station refuses to forward an unusable device with device_unauthorized, device_revoked, device_revocation_pending or device_generation_fenced. Realm actor recovery uses standing current manager/recovery authority, exact pending CAS and native evidence; lifecycle outcome is separate from immutable Event acceptance. Ordinary MLS admission returns claim_required with approval_required for insufficient quorum. A confirmed exact refusal permits a fresh retry key on unchanged static originals with supplemented ballots. Reuse of an already consumed nonce for a different target returns failed_precondition with approval_nonce_reused.",
       "codes": []

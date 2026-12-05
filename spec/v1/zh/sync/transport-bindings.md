@@ -71,6 +71,8 @@ libp2p）属于 **binding extension profile**，core 实现 **不要求** 提供
 - 内容协商：能声明 JSON、binary blob、encrypted envelope、event stream 格式。
 - 背压与限流：能表达 retry-after、quota、max frame/body size。
 
+账号自服务 Profile 与完整 Consent 替换的签名 Event 均走 `POST /_arkret/self/events`，返回原签 `RealmCommit`。Profile 正文从账号读取模型物化。
+
 ## 4. Canonical Operation IDs
 
 Transport binding MUST 映射到 `artifacts/registry/contract-registry.json#operation_registry` 中定义的 canonical `operation_id`。`artifacts/registry/operation-registry.json` 是实现可直接消费的生成视图。`operation_id` 的逐段词法、surface、kind/action 与版本遵守 [`api-conventions.md` §2.4](./api-conventions.md)；HTTP 路径／参数与非 HTTP binding 名称分别遵守其 §2.4.3／§2.4.4，不共享分隔符规则。下表只是核心示例；完整集合以 generated registry 为准，OpenAPI、gRPC、MQ、SSE、WebSocket 和 libp2p binding 均不得声明 catalog 中不存在的 operation。
@@ -91,7 +93,6 @@ Transport binding MUST 映射到 `artifacts/registry/contract-registry.json#oper
 | `ak.self.contact.command.scope_update.v1` | Contact issuer-local signed full-set scope replacement，固定`phase=prepare\|commit`。 |
 | `ak.self.agent.participation.resource.replace.v1` | controller 携带 `Authorization: DPoP <session_grant_jws>` 与 `DPoP: <dpop_proof_jws>` 在自己的 Account Authority 原子替换一个 versioned per-scope selection；不产生 Realm Event、不走 peer relay。 |
 | `ak.self.account.read.viewer.v1` | 当前 holder 的账号主体自读；响应使用 signed handle claim / ref / digest。 |
-| `ak.self.account.command.update_profile.v1` | closed `{profile_event}` 提交 holder-signed `ak.profile.create` 或 `ak.profile.update`；Event 的 `actor_id` 必须是 `kind="account"` 且其 `account_id` 逐字段等于 authenticated session 的 exact `AccountId`，`realm_id` 必须等于该账号的本地唯一 PCR lineage，服务端只走 ordinary admission。create ID 由 Event 派生；Event preconditions 为空，update 并发只使用可选 signed `payload.expected_state_digest`，patch 仍只允许 display/avatar/profile_fields；exact replay 不重复 account-aggregate delta。 |
 | `ak.self.account.stream.subscribe.v1` | 客户端账号视角聚合同步入口；HTTP binding 使用 `AccountSubscribeFrame` NDJSON account-aggregate frame stream。 |
 | `ak.gate.account.exchange.create_handoff.v1` | OIDC code 换 DPoP-bound account handoff，并返回 binding / identity-creation lease 状态；不是 session grant。 |
 | `ak.gate.account.command.issue_identity_binding_challenge.v1` | 为当前 handoff lease 保留DID operation，并签发服务端持久化的一次性 root-control challenge。 |

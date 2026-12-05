@@ -426,12 +426,6 @@
       "classification": "complete_event_id"
     },
     {
-      "schema": "consent-private-operations.schema.json",
-      "json_pointer": "/$defs/version_command/properties/body/properties/event_id",
-      "field": "event_id",
-      "classification": "complete_event_id"
-    },
-    {
       "schema": "contact-operations.schema.json",
       "json_pointer": "/$defs/contact_accept_request_body/oneOf/0/properties/request_event_ref",
       "field": "request_event_ref",
