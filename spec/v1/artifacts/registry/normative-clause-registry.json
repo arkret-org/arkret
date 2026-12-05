@@ -129,7 +129,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#2-http-传输与编码",
-      "section_digest": "sha256:6f8a8560538b43d92473430e4479b603d2da24b0f9a7fad1f37318f640d73989",
+      "section_digest": "sha256:a3aeb3466c713d082f3233305598fb0a92a634d94785c34fb5fcfaa51c1b868e",
       "requirement": "Transport encoding bounds: Content-Encoding is forbidden on non-streaming JSON operations and every size limit MUST be enforced before the body is fully buffered or parsed.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -259,7 +259,7 @@
       "status": "active",
       "category": "distributed_write",
       "source_anchor": "spec/v1/zh/models/account-data.md#5-并发写入与收敛契约normative",
-      "section_digest": "sha256:881798b64ce4b9f0dea73767ebbf522d98d54d2c9003cc2d654601709be207dc",
+      "section_digest": "sha256:e9db3763e95068bb542354e6aadcf4eaedb8c227cf32ad52cda859ff2ca01ae5",
       "requirement": "Account Data keys are server-versioned compare-and-set registers with explicitly registered writer authority and holder self operations. An exact retry of an accepted Event returns its original outcome with zero writes, including after a later accepted write; a different Event with a stale revision MUST fail with cas_conflict. The revision high-water mark never goes backwards, and domain merge runs client-side on plaintext.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -589,7 +589,7 @@
       "status": "active",
       "category": "privacy",
       "source_anchor": "spec/v1/zh/conformance/conformance-vectors.md#31-account-与偏好",
-      "section_digest": "sha256:ece0b53196c248fe19977348b386c6612f1c3b6b8a1ee5640b8df82a9a94e532",
+      "section_digest": "sha256:6a12ec7eba07177ce8841d49c2b38d3c8b945e6cd2fb706fffe8032f1d6eacd6",
       "requirement": "The personal blocklist is a holder-private whole-value CAS result on one revision counter with a closed target set; shared history and holder-private requests are received before client-side filtering, unblocking rebuilds the projection from retained material, and server submission responses do not reveal blocklist hits. Holder-side automatic receipt differences may reveal filtering and are outside that server guarantee.",
       "testability_grade": "vector",
       "evidence_refs": [

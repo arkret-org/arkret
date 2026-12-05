@@ -123,7 +123,7 @@ envelope 成员取承载该 message 的 `DeviceMessageEnvelope` 原始 canonical
 
 状态更新（例如 `downloaded`、`dismissed`、`deleted`）写回同一个 `ak.file_transfer.v1:<transfer_key>`。v1 对该 key 固定采用 `current-value projection` 合并语义，registry row 只登记 `deletion_mode=value_tombstone`，不再复制 merge-strategy 常量：所有写入 MUST 走 [`account-data.md` §5](./account-data.md) 的 compare-and-set 循环，服务端只做 `expected_server_revision` 比较，下述状态规则 MUST 由客户端在解密明文上执行。
 
-三个非 terminal 状态 `available`、`downloaded`、`dismissed` 之间允许双向迁移：重新下载可写 `downloaded`，从 UI 收起可写 `dismissed`，重新发送到同一授权设备集合前可写回 `available`；它们之间的冲突按 `(actor, transfer_key)` 做 last-writer-wins，比较源为 `updated_hlc`。`deleted` 是该 `transfer_key` 的不可逆 terminal tombstone，且 MUST 作为 value 永久保留在同一 key（而不是通过 `ak.self.account_data.resource.delete.v1` 物理删除），使任何长期离线设备重连后仍能观察删除事实：任一副本一旦观察到 `status="deleted"`，同一 `transfer_key` 后续或并发的非 deleted 状态 MUST NOT 复活该 transfer；需要重新发送时必须生成新的 `transfer_id` 与新的 `transfer_key`。多个 deleted tombstone 之间 MAY 用较新的 `updated_hlc` 更新保留元数据。
+三个非 terminal 状态 `available`、`downloaded`、`dismissed` 之间允许双向迁移：重新下载可写 `downloaded`，从 UI 收起可写 `dismissed`，重新发送到同一授权设备集合前可写回 `available`；它们之间的冲突按 `(actor, transfer_key)` 做 last-writer-wins，比较源为 `updated_hlc`。`deleted` 是该 `transfer_key` 的不可逆 terminal tombstone，且 MUST 作为 value 永久保留在同一 key（使用 `ak.account_data.set` 的值分支），使任何长期离线设备重连后仍能观察删除事实：任一副本一旦观察到 `status="deleted"`，同一 `transfer_key` 后续或并发的非 deleted 状态 MUST NOT 复活该 transfer；需要重新发送时必须生成新的 `transfer_id` 与新的 `transfer_key`。多个 deleted tombstone 之间 MAY 用较新的 `updated_hlc` 更新保留元数据。
 
 CAS 冲突（`cas_conflict`）时客户端 MUST 重新解密 `current_entry`、按上述规则合并后以新的 `expected_server_revision` 重写一次；离线设备的旧字节级 retry 因此必然失败，不会把已被覆盖的状态整体写回。如果设备本地时钟或 HLC 来源不可信，客户端 SHOULD 保留本地冲突副本供用户恢复，但 shared reducer 不参与 file-transfer 合并。
 

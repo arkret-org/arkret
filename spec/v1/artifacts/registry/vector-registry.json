@@ -22,7 +22,7 @@
       "applies_to_fixtures": [
         "account-data-cas-convergence-fixture.json"
       ],
-      "description": "Account Data keys are server-versioned compare-and-set registers whose only signed Event CAS field is expected_server_revision: the noncanonical expected_commit_id alias and a payload carrying both names fail schema validation; a stale byte-identical retry after a newer write is rejected with cas_conflict, concurrent delete/update elects exactly one winner, opposite arrival orders reach the same final state, the revision high-water mark survives tombstone GC so deleted values cannot be resurrected, and value_tombstone key patterns refuse physical delete.",
+      "description": "Account Data keys are server-versioned compare-and-set registers whose only signed Event CAS field is expected_server_revision: the noncanonical expected_commit_id alias and a payload carrying both names fail schema validation; a new stale Event is rejected with cas_conflict and typed current revision, while an exact retry of an accepted Event replays its original outcome, concurrent delete/update elects exactly one winner, opposite arrival orders reach the same final state, the revision high-water mark survives tombstone GC so deleted values cannot be resurrected, and value_tombstone key patterns refuse physical delete. Account Data submits through ak.self.actor_private_events.command.submit.v1.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/account-data-cas-convergence-fixture.json",
         "spec/v1/zh/models/account-data.md"
@@ -48,7 +48,7 @@
       "applies_to_fixtures": [
         "notification-inbox-account-data-fixture.json"
       ],
-      "description": "Notification inbox account data requires a full notification ID, encrypted holder storage and matching decrypted identity. Its closed state merges by HLC and device ID. Versioned physical delete rejects a stale rewrite.",
+      "description": "Notification inbox account data requires a full notification ID, encrypted holder storage and matching decrypted identity. Its closed state merges by HLC and device ID. Versioned physical delete rejects a stale rewrite. An original-signed tombstone submitted to ak.self.actor_private_events.command.submit.v1 records physical deletion.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/notification-inbox-account-data-fixture.json",
         "spec/v1/zh/discovery/client-preferences.md"
@@ -87,7 +87,7 @@
       "applies_to_fixtures": [
         "actor-private-events-submit-fixture.json"
       ],
-      "description": "ak.device.push_route, ak.agent.action_request, ak.agent.action_reject and ak.agent.draft.propose are admitted only through ak.self.actor_private_events.command.submit.v1 with a closed per-kind outcome and no RealmCommit; an exact retry returns the first stored outcome even after a later write; the same event_id with different bytes or an occupied create-once key is duplicate_conflict, a push_route revision mismatch is cas_conflict, an owner AccountId on another Station is param_invalid, a missing or terminal rejection target is failed_precondition, and an action_reject without request_id is schema_violation, all with zero writes; ak.self.events.command.submit.v1 refuses every actor-private kind with unsupported_event_kind and writes nothing.",
+      "description": "All six actor-private kinds are admitted only through ak.self.actor_private_events.command.submit.v1 with a closed outcome and no RealmCommit. An exact retry returns the first stored outcome even after later writes, including an older account-data revision and an accepted no-op read cursor marker. The same event_id with different bytes or an occupied create-once key is duplicate_conflict. Push route and Account Data revision mismatch is cas_conflict; Account Data includes the typed current revision and any current live entry. An owner AccountId on another Station is param_invalid; a missing or terminal rejection target is failed_precondition; a missing read cursor committed coordinate is temporarily_unavailable; and an action rejection without request_id is schema_violation, all with zero writes. The shared submit refuses every actor-private kind with unsupported_event_kind and writes nothing.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/actor-private-events-submit-fixture.json",
         "spec/v1/zh/conformance/conformance-vectors.md"

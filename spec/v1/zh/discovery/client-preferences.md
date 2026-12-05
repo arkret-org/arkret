@@ -139,7 +139,7 @@ Notification projection 的 `dismissed` / `archived` 跨设备状态使用
 用户可以在私有 account data 中保存个人 blocklist。该数据只影响用户自己的客户端、本地搜索/投影、通知规则和联系请求处理，不改变 Realm 的共享事实。
 
 blocklist 没有独立 Event kind：它是 account-data key `ak.account.blocklist` 的加密值，只经 `ak.account_data.set`
-（`ak.self.account_data.resource.replace.v1`／`.delete.v1`）以 server-revision CAS 整值写入，owner、唯一键、exact retry
+（`POST /_arkret/self/actor-private-events`）以 server-revision CAS 整值写入，owner、唯一键、exact retry
 与零副作用拒绝见 [`../models/actor-private-effects.md` §3.1](../models/actor-private-effects.md#31-account-data含个人-blocklist)。
 下列明文是 holder 设备解密后的值。
 
@@ -314,7 +314,7 @@ storage key 绑定、显式确认证据与 tag 命名空间是同一客户端另
 - Contact accept 生效后，客户端仅可在该 key 从未存在、并且接受界面当场持有并展示了经 `ak.self.actor_profile.read.resolve.v1` 取得并自行验签的 exact signed Profile Event 时，把接受动作作为首次身份确认，初始化 `confirmed_display_name`；此动作 MUST NOT 自动创建或覆盖 `petname`。当时没有可验证 Profile 时保持两字段缺失，Contact accept 仍成功；稍后的静默后台读取不得冒充用户确认。不得以 Realm override、Directory 裸结果、handle、DID、MemberIdentity display 或 OIDC `name` 代替 verified PCR Profile。已有记录的 `petname`、note、tags、pin、`saved_at` 与确认值必须保留；并发初始化必须按 account-data whole-value CAS 做 read/decrypt → domain merge → encrypt/write，且保持幂等。
 - 备注初始化或同步失败 MUST NOT 回滚、拒绝或伪装成 Contact accept 失败；客户端 SHOULD 持久重试并可显示“备注尚未跨设备同步”。手工输入备注和备注写入成功都不得成为 request / respond / glare accepted 的协议前置，也不得成为 typing / presence 等可被对端观察的差异信号。
 - 客户端 MUST NOT 在未加密的本地缓存、日志、push payload 或崩溃报告中泄露 `petname` 与 `note`。服务端仍可能观察不透明 key 的数量、大小与更新时间；实现不得声称消除了这些流量 metadata。
-- 删除联系人备注 MUST 使用 `ak.self.account_data.resource.delete.v1` 写入 [`../models/account-data.md` §5.3](../models/account-data.md) 定义的有版本 physical-delete tombstone，不依赖客户端本地清理，也不得用无法通过本节字段验证的空对象冒充删除。
+- 删除联系人备注 MUST 提交带 `tombstone: true` 的 `ak.account_data.set` 写入 [`../models/account-data.md` §5.3](../models/account-data.md) 定义的有版本 physical-delete tombstone，不依赖客户端本地清理，也不得用无法通过本节字段验证的空对象冒充删除。
 
 不透明 key transcript、raw principal / Realm / service DID 负例与解密后 slot-binding 校验由 `ak.vector.account_data.contact_petname_binding.v1` 闭合；成对名称碰撞由 `ak.vector.encoding.confusable_check.v1` 闭合。
 
@@ -368,7 +368,7 @@ storage key 绑定、显式确认证据与 tag 命名空间是同一客户端另
 - 当 Realm 公开 `title` 与 `verified_title_at_save` 不一致，或 `owning_organization_ids` 与 `verified_owning_organization_ids_at_save` 不一致时，客户端 SHOULD 在该 Realm 渲染处显示 title changed / organization changed 标记，并提示用户复核备注；该机制与 §3.6 `verified_handle_at_save` 对称。
 - 当用户已加入的多个 Realm 的公开 `title` 字符串经 `arkret_display_confusable_v1` 判为碰撞时，UI MUST 优先按 `local_name` 区分；缺少 `local_name` 时 MUST 退化到 `owning_organization_ids` / source Realm / `ak:realm:` 短摘要等附加上下文，不得在仅显示 `title` 的情况下让用户做破坏性或不可逆操作。
 - 客户端 MUST NOT 在未加密的本地缓存、日志、push payload 或崩溃报告中泄露 `local_name` 与 `note`。
-- 删除 Realm 备注 MUST 使用 `ak.self.account_data.resource.delete.v1` 写入 [`../models/account-data.md` §5.3](../models/account-data.md) 定义的有版本 physical-delete tombstone（与 §3.6 联系人备注同一机制），不依赖客户端本地清理，也不得用空对象冒充删除——空对象会被 `ak.self.account_data.resource.replace.v1` 的 closed schema 当作普通值写入，删不掉任何东西。用户离开或被踢出 Realm MAY 触发自动 tombstone（客户端策略，规范不强制）。
+- 删除 Realm 备注 MUST 提交带 `tombstone: true` 的 `ak.account_data.set` 写入 [`../models/account-data.md` §5.3](../models/account-data.md) 定义的有版本 physical-delete tombstone（与 §3.6 联系人备注同一机制），不依赖客户端本地清理，空对象按正常值分支校验。用户离开或被踢出 Realm MAY 触发自动 tombstone（客户端策略，规范不强制）。
 - `ak.contacts.realm.<realm_id>` 与 §3.1 `ak.tags.realm.<realm_id>` 并存：前者负责命名与笔记，后者负责分组与 `order` 排序；客户端 SHOULD 在本地 projection 中按 `realm_id` join 二者，规范上互不替代。
 
 Realm 偏好编辑入口（包括本节备注与 §3.8 已读回执覆盖）SHOULD 提供基于本账户当前可见 Realm 列表的选择器，并沿用本节的同名消歧规则。选择值 MUST 绑定完整 `realm_id`，不得以列表下标、公开标题或本地备注作为身份；候选变化使原选择失效时，客户端 MUST 要求重新选择，不得静默改为另一 Realm。既存私有偏好 MAY 保留并允许持有者清理；其存在、历史选择器缓存或本地收藏均不证明当前 membership，也不得授予正文、Signal 或 current 读取权。此处不要求成员资格变更时自动删除私有备注或偏好，不改变 §3.8 的 scope 策略门。

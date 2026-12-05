@@ -8637,7 +8637,7 @@
           },
           "exact_retry": {
             "identity": "canonical Event bytes and their verified Event.event_id",
-            "same_bytes": "return the original accepted revision and outcome without increment or fanout",
+            "same_bytes": "return the original accepted event_kind, accepted_event_id, revision and updated_at without another write or fanout",
             "different_bytes": "the same Event identity or occupied revision with different bytes returns duplicate_conflict or cas_conflict"
           },
           "rejection": {
@@ -9045,7 +9045,7 @@
           },
           "exact_retry": {
             "identity": "canonical Event bytes and their verified Event.event_id",
-            "same_bytes": "return the same winner/outcome without another write, badge recomputation or device fanout",
+            "same_bytes": "return the original accepted event_kind, accepted_event_id and winning marker snapshot, including a losing candidate, without another write, badge recomputation or device fanout",
             "different_bytes": "same Event identity with different bytes returns duplicate_conflict"
           },
           "rejection": {
@@ -12916,16 +12916,13 @@
         "surface": "account_data",
         "operations": [
           "ak.self.account_data.read.list.v1",
-          "ak.self.account_data.resource.get.v1",
-          "ak.self.account_data.resource.replace.v1",
-          "ak.self.account_data.resource.delete.v1"
+          "ak.self.account_data.resource.get.v1"
         ],
         "surface_class": "extension"
       },
       {
         "surface": "read_cursor",
         "operations": [
-          "ak.self.read_cursor.command.advance.v1",
           "ak.self.read_cursor.read.list.v1"
         ],
         "surface_class": "extension"
@@ -12935,7 +12932,7 @@
         "operations": [
           "ak.self.actor_private_events.command.submit.v1"
         ],
-        "surface_class": "extension"
+        "surface_class": "core"
       },
       {
         "surface": "blob_storage",
@@ -14925,21 +14922,6 @@
         "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/account_data_list"
       },
       {
-        "operation_id": "ak.self.account_data.resource.delete.v1",
-        "http": "DELETE /_arkret/self/account-data/{account_data_key}",
-        "notes": "Submits the caller-signed tombstone ak.account_data.set Event. The actor-private current state subject is composite[envelope.actor_id, payload.key], so only the holder may sign it and the service MUST NOT author it under its own DID. expected_server_revision is the Event payload's; it is no longer a query parameter. expected_commit_id is not accepted as an alias. deletion_mode=value_tombstone keys MUST still be refused here.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "idempotency_mechanism": "protocol_sequence",
-        "retry_safe": true,
-        "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/account_data_delete_response_body",
-        "durable_effect": {
-          "kind": "actor_private_event",
-          "event_kind": "ak.account_data.set"
-        },
-        "request_schema_ref": "schemas/account-data-operations.schema.json#/$defs/account_data_delete_request_body"
-      },
-      {
         "operation_id": "ak.self.account_data.resource.get.v1",
         "http": "GET /_arkret/self/account-data/{account_data_key}",
         "notes": "Reads one account_data entry by account_data_key key, including its compare-and-set revision. Returns not_found when the key is unset or holds a tombstone; the not_found Problem extension members carry account_data_revision_problem_extensions so the caller still learns current_revision.",
@@ -14948,24 +14930,9 @@
         "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/account_data_entry"
       },
       {
-        "operation_id": "ak.self.account_data.resource.replace.v1",
-        "http": "PUT /_arkret/self/account-data/{account_data_key}",
-        "notes": "Builds a ak.account_data.set actor-private write as a compare-and-set whole-value replacement: expected_server_revision must equal the accepted revision (0 to create) and the stored revision becomes expected_server_revision + 1. expected_commit_id is not accepted as an alias or second field. A mismatch returns cas_conflict with account_data_revision_problem_extensions and stores nothing, so a stale offline retry can never overwrite a newer write. Controller-private registered types reject agent / applet / service principals. content is stored verbatim; clients own canonical encoding and (for sensitive keys) client-side encryption.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "idempotency_mechanism": "protocol_sequence",
-        "retry_safe": true,
-        "request_schema_ref": "schemas/account-data-operations.schema.json#/$defs/account_data_replace_request_body",
-        "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/account_data_entry",
-        "durable_effect": {
-          "kind": "actor_private_event",
-          "event_kind": "ak.account_data.set"
-        }
-      },
-      {
         "operation_id": "ak.self.actor_private_events.command.submit.v1",
         "http": "POST /_arkret/self/actor-private-events",
-        "notes": "Accepts exactly one caller-signed actor-private Event whose kind is ak.device.push_route, ak.agent.action_request, ak.agent.action_reject or ak.agent.draft.propose; ak.account_data.set and ak.read_cursor.advance keep their dedicated operations. The authenticated caller MUST be the Event's actual signing actor, and the AccountId selected by the kind's storage_owner.account_id_source MUST belong to this Station, otherwise param_invalid with zero writes. The service validates the exact Event bytes, never rebuilds the payload or co-signs, and in one private transaction evaluates the kind's registered concurrency, writes its value projection and records the exact-retry ledger row (zh/models/actor-private-effects.md section 2). The write produces no RealmCommit and enters no commit stream. The outcome is discriminated by event_kind; ak.device.push_route also returns the accepted revision. An exact retry of the same canonical Event bytes returns the first stored outcome; the same event_id with different bytes is duplicate_conflict, a push_route revision mismatch is cas_conflict, and a missing, terminal, expired or otherwise unwritable target is failed_precondition, all with zero writes.",
+        "notes": "Accepts exactly one caller-signed actor-private Event of any registered actor-private kind. The authenticated caller MUST be the actual signing actor, and the AccountId selected by storage_owner.account_id_source MUST belong to this Station, otherwise param_invalid with zero writes. The service validates the exact Event bytes and never rebuilds or co-signs. The private transaction evaluates the registered concurrency, persists the value projection and records the exact-retry outcome (zh/models/actor-private-effects.md section 2). No RealmCommit or shared stream write is produced. An exact retry of the same canonical Event bytes returns the first stored outcome; the same event_id with different bytes is duplicate_conflict. For ak.account_data.set the signed payload key determines holder_self_operations and deletion_mode, expected_server_revision is the single CAS precondition, and expected_commit_id is not accepted as an alias. A revision mismatch returns cas_conflict with account_data_revision_problem_extensions, without storing the value or tombstone. A push_route revision mismatch also returns cas_conflict. Account Data success returns revision and updated_at without echoing the key or value; read cursor success returns the winning marker as of first acceptance, including a losing no-op. A missing, terminal, expired or otherwise unwritable target returns failed_precondition with zero writes.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "canonical_hash",
@@ -14980,6 +14947,14 @@
             "description": "The kind of the submitted actor-private Event; each branch writes only that kind's registered private effect."
           },
           "effect_branches": [
+            {
+              "equals": "ak.account_data.set",
+              "effect": {
+                "kind": "actor_private_event",
+                "event_kind": "ak.account_data.set",
+                "rationale": "state_transition: atomically replace a holder register value or its tombstone under the registered per-key CAS."
+              }
+            },
             {
               "equals": "ak.agent.action_reject",
               "effect": {
@@ -14999,6 +14974,14 @@
               "effect": {
                 "kind": "actor_private_event",
                 "event_kind": "ak.agent.draft.propose"
+              }
+            },
+            {
+              "equals": "ak.read_cursor.advance",
+              "effect": {
+                "kind": "actor_private_event",
+                "event_kind": "ak.read_cursor.advance",
+                "rationale": "monotonic_progress: accept the candidate and retain the deterministic winning cursor, including an accepted no-op."
               }
             },
             {
@@ -16344,21 +16327,6 @@
         }
       },
       {
-        "operation_id": "ak.self.read_cursor.command.advance.v1",
-        "http": "POST /_arkret/self/read-cursors",
-        "notes": "Accepts exactly one caller-signed ak.read_cursor.advance actor-private Event. The Event payload is the complete ak.schema.read_cursor.v1 cursor; envelope.actor_id and payload.actor_id MUST equal the authenticated holder, payload.device_id MUST equal the authenticated session device, and envelope.realm_id MUST equal payload.realm_id. The service validates and forwards the exact Event bytes and MUST NOT rebuild the payload or co-sign. The cursor object carries neither an id nor an updated_at — a cursor is never updated in place, its identity is the (actor_id, realm_id, read_scope) tuple and there is no read_cursor typed ID kind — so the update time of an advance is the Event envelope created_at, and the read_marker_response_body updated_at is that derived envelope time of the winning advance. Sibling devices observe the winner as the ak.read_cursor.update device message whose content is ak.schema.read_cursor_update.v1. Multi-device convergence follows zh/discovery/read-receipts.md section 6.5: a position committed on the same CommitStreamRef with the larger stream_position wins regardless of HLC; HLC max applies only when neither position dominates (different streams or the same Event), and device_id lexicographic order only breaks equal HLCs. A position Event whose committed coordinate this Station does not hold is refused with temporarily_unavailable and zero writes; the position need not belong to the read_scope container. The cursor is never published into shared Realm history.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "idempotency_mechanism": "protocol_sequence",
-        "retry_safe": true,
-        "request_schema_ref": "schemas/read-cursor-operations.schema.json#/$defs/read_cursor_advance_request_body",
-        "response_schema_ref": "schemas/read-cursor-operations.schema.json#/$defs/read_marker_response_body",
-        "durable_effect": {
-          "kind": "actor_private_event",
-          "event_kind": "ak.read_cursor.advance"
-        }
-      },
-      {
         "operation_id": "ak.self.read_cursor.read.list.v1",
         "http": "GET /_arkret/self/read-cursors",
         "notes": "Lists the authenticated actor's read markers, optionally filtered by the realm_id query param.",
@@ -17641,15 +17609,11 @@
             "binding_kind": "http_json"
           },
           {
-            "operation_id": "ak.self.account_data.resource.delete.v1",
-            "binding_kind": "http_json"
-          },
-          {
             "operation_id": "ak.self.account_data.resource.get.v1",
             "binding_kind": "http_json"
           },
           {
-            "operation_id": "ak.self.account_data.resource.replace.v1",
+            "operation_id": "ak.self.actor_private_events.command.submit.v1",
             "binding_kind": "http_json"
           },
           {
@@ -17870,10 +17834,6 @@
           },
           {
             "operation_id": "ak.self.mls.read.roster_authority.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation_id": "ak.self.read_cursor.command.advance.v1",
             "binding_kind": "http_json"
           },
           {
@@ -18120,19 +18080,6 @@
         "members": [
           {
             "operation_id": "ak.peer.realm_authority.command.handoff.v1",
-            "binding_kind": "http_json"
-          }
-        ]
-      },
-      {
-        "operation_bundle_id": "ak.operation_bundle.station.actor_private_events.v1",
-        "service_kind": "station",
-        "deployment_evidence": [
-          "normative:zh/models/actor-private-effects.md#21-提交面normative"
-        ],
-        "members": [
-          {
-            "operation_id": "ak.self.actor_private_events.command.submit.v1",
             "binding_kind": "http_json"
           }
         ]

@@ -1351,6 +1351,18 @@
     },
     {
       "schema": "service-operation-dtos.schema.json",
+      "json_pointer": "/$defs/ActorPrivateEventSubmitResponseBody/oneOf/2/properties/accepted_event_id",
+      "field": "accepted_event_id",
+      "classification": "complete_event_id"
+    },
+    {
+      "schema": "service-operation-dtos.schema.json",
+      "json_pointer": "/$defs/ActorPrivateEventSubmitResponseBody/oneOf/3/properties/accepted_event_id",
+      "field": "accepted_event_id",
+      "classification": "complete_event_id"
+    },
+    {
+      "schema": "service-operation-dtos.schema.json",
       "json_pointer": "/$defs/DidOperationSubmitRequestBody/properties/previous_event_digest",
       "field": "previous_event_digest",
       "classification": "digest_copy_or_commitment"

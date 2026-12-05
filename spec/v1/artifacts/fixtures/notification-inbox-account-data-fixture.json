@@ -140,7 +140,7 @@
       "requests": [
         {
           "id": "physical_delete",
-          "surface": "ak.self.account_data.resource.delete.v1",
+          "surface": "ak.self.actor_private_events.command.submit.v1",
           "operation": "delete",
           "expected_server_revision": 4
         },

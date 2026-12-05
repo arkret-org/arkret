@@ -1974,6 +1974,11 @@
           "direction": "provide",
           "operation_id": "ak.peer.committed_event.read.scan.v1",
           "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.actor_private_events.command.submit.v1",
+          "binding_kind": "http_json"
         }
       ],
       "wire_contract_refs": [
@@ -2823,6 +2828,11 @@
         {
           "direction": "consume",
           "operation_id": "ak.root.identity.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "consume",
+          "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -4399,6 +4409,11 @@
           "direction": "provide",
           "operation_id": "ak.self.committed_event.read.scan.v1",
           "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.actor_private_events.command.submit.v1",
+          "binding_kind": "http_json"
         }
       ],
       "inherits": [
@@ -5272,6 +5287,11 @@
           "direction": "provide",
           "operation_id": "ak.self.account.stream.subscribe.v1",
           "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.actor_private_events.command.submit.v1",
+          "binding_kind": "http_json"
         }
       ],
       "inherits": [
@@ -5856,6 +5876,11 @@
           "direction": "consume",
           "operation_id": "ak.self.events.command.submit.v1",
           "binding_kind": "http_json"
+        },
+        {
+          "direction": "consume",
+          "operation_id": "ak.self.actor_private_events.command.submit.v1",
+          "binding_kind": "http_json"
         }
       ],
       "required_event_kinds": [
@@ -5890,6 +5915,11 @@
         {
           "direction": "consume",
           "operation_id": "ak.self.account.stream.subscribe.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "consume",
+          "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -5955,6 +5985,11 @@
         {
           "direction": "consume",
           "operation_id": "ak.self.device_messages.command.ack.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "consume",
+          "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -6125,6 +6160,11 @@
         {
           "direction": "consume",
           "operation_id": "ak.self.blob.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "consume",
+          "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "binding_kind": "http_json"
         }
       ],

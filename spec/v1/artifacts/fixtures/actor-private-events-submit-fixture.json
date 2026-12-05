@@ -33,20 +33,26 @@
     },
     "controller_accepted_devices": [
       "ak:device:01964137-0000-7000-8000-000000000001"
+    ],
+    "read_cursor_positions": [
+      "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hR",
+      "ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
     ]
   },
   "decision_points": [
     {
       "id": "submit_surface",
-      "requirement": "The four kinds are admitted only through ak.self.actor_private_events.command.submit.v1; the outcome is closed per event_kind and no RealmCommit is produced.",
+      "requirement": "All six actor-private kinds are admitted only through ak.self.actor_private_events.command.submit.v1; each outcome is closed and no RealmCommit is produced.",
       "accept": [
         "/cases/0/variants/0",
         "/cases/1/variants/0",
         "/cases/1/variants/6",
-        "/cases/2/variants/0"
+        "/cases/2/variants/0",
+        "/cases/5/variants/0",
+        "/cases/5/variants/4"
       ],
       "reject": [
-        "/cases/5/variants/0"
+        "/cases/5/variants/1"
       ]
     },
     {
@@ -57,7 +63,9 @@
         "/cases/0/variants/6",
         "/cases/1/variants/1",
         "/cases/1/variants/7",
-        "/cases/2/variants/1"
+        "/cases/2/variants/1",
+        "/cases/6/variants/3",
+        "/cases/7/variants/3"
       ],
       "reject": [
         "/cases/0/variants/2"
@@ -114,7 +122,9 @@
         "/cases/4/variants/0",
         "/cases/4/variants/1",
         "/cases/4/variants/2",
-        "/cases/4/variants/3"
+        "/cases/4/variants/3",
+        "/cases/4/variants/5",
+        "/cases/4/variants/6"
       ]
     },
     {
@@ -128,6 +138,29 @@
         "/cases/1/variants/8",
         "/cases/5/variants/1",
         "/cases/5/variants/2"
+      ]
+    },
+    {
+      "id": "account_data_cas",
+      "requirement": "A new stale write loses CAS, while successful deletion returns the accepted revision and update time.",
+      "accept": [
+        "/cases/6/variants/0",
+        "/cases/6/variants/2"
+      ],
+      "reject": [
+        "/cases/6/variants/1"
+      ]
+    },
+    {
+      "id": "read_cursor_monotonic_progress",
+      "requirement": "A losing cursor is admitted with the then-winning marker; a missing coordinate has zero effects.",
+      "accept": [
+        "/cases/7/variants/0",
+        "/cases/7/variants/1",
+        "/cases/7/variants/2"
+      ],
+      "reject": [
+        "/cases/7/variants/4"
       ]
     }
   ],
@@ -652,12 +685,38 @@
             "private_writes": 1,
             "realm_commits": 0
           }
+        },
+        {
+          "name": "account_data_set_on_shared_submit",
+          "operation_id": "ak.self.events.command.submit.v1",
+          "event_kind": "ak.account_data.set",
+          "signer": "device_owner",
+          "payload_from": "account_data_set_payload_valid",
+          "expected": {
+            "decision": "reject",
+            "rejected_as": "unsupported_event_kind",
+            "private_writes": 0,
+            "realm_commits": 0
+          }
+        },
+        {
+          "name": "read_cursor_advance_on_shared_submit",
+          "operation_id": "ak.self.events.command.submit.v1",
+          "event_kind": "ak.read_cursor.advance",
+          "signer": "device_owner",
+          "payload_from": "read_cursor_advance_payload_valid",
+          "expected": {
+            "decision": "reject",
+            "rejected_as": "unsupported_event_kind",
+            "private_writes": 0,
+            "realm_commits": 0
+          }
         }
       ]
     },
     {
       "name": "closed_request_and_payload_shapes",
-      "given": "the request admits exactly the four kinds and each payload is its closed schema",
+      "given": "Each of the six kinds uses its closed payload shape.",
       "variants": [
         {
           "name": "account_data_set_on_actor_private_submit",
@@ -666,9 +725,13 @@
           "signer": "device_owner",
           "payload_from": "account_data_set_payload_valid",
           "expected": {
-            "decision": "reject",
-            "rejected_as": "schema_violation",
-            "private_writes": 0,
+            "decision": "accept",
+            "outcome": {
+              "event_kind": "ak.account_data.set",
+              "revision": 1,
+              "updated_at": "2026-09-26T00:59:00.000Z"
+            },
+            "private_writes": 1,
             "realm_commits": 0
           }
         },
@@ -727,6 +790,285 @@
               "event_kind": "ak.agent.action_request"
             },
             "private_writes": 1,
+            "realm_commits": 0
+          }
+        },
+        {
+          "name": "read_cursor_advance_on_actor_private_submit",
+          "operation_id": "ak.self.actor_private_events.command.submit.v1",
+          "event_kind": "ak.read_cursor.advance",
+          "signer": "device_owner",
+          "payload_from": "read_cursor_advance_payload_valid",
+          "expected": {
+            "decision": "accept",
+            "outcome": {
+              "event_kind": "ak.read_cursor.advance",
+              "marker": {
+                "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+                "actor_id": {
+                  "kind": "account",
+                  "account_id": {
+                    "principal_id": "ak:did_core:web:owner.example",
+                    "station_id": "ak:did_core:web:station.example"
+                  }
+                },
+                "device_id": "ak:device:01964137-0000-7000-8000-00000000000a",
+                "read_scope": {
+                  "kind": "realm"
+                },
+                "position": {
+                  "event_id": "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hR",
+                  "hlc": "019641370000-0000-0000000a"
+                },
+                "updated_at": "2026-09-26T00:59:00.000Z"
+              }
+            },
+            "private_writes": 1,
+            "realm_commits": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "account_data_cas_and_exact_retry",
+      "given": "An accepted value and its later tombstone preserve separate response snapshots.",
+      "variants": [
+        {
+          "name": "account_data_create",
+          "operation_id": "ak.self.actor_private_events.command.submit.v1",
+          "event_kind": "ak.account_data.set",
+          "signer": "device_owner",
+          "payload_from": "account_data_set_payload_valid",
+          "expected": {
+            "decision": "accept",
+            "outcome": {
+              "event_kind": "ak.account_data.set",
+              "revision": 1,
+              "updated_at": "2026-09-26T00:59:00.000Z"
+            },
+            "private_writes": 1,
+            "realm_commits": 0
+          }
+        },
+        {
+          "name": "account_data_stale_new_event",
+          "operation_id": "ak.self.actor_private_events.command.submit.v1",
+          "event_kind": "ak.account_data.set",
+          "signer": "device_owner",
+          "payload_from": "account_data_set_payload_valid",
+          "payload_mutations": [
+            {
+              "op": "replace",
+              "path": "/encrypted_payload/ciphertext",
+              "value": "BBBBBBBBBBBBBBBBBBBBBB"
+            }
+          ],
+          "expected": {
+            "decision": "reject",
+            "rejected_as": "cas_conflict",
+            "private_writes": 0,
+            "realm_commits": 0
+          }
+        },
+        {
+          "name": "account_data_physical_delete",
+          "operation_id": "ak.self.actor_private_events.command.submit.v1",
+          "event_kind": "ak.account_data.set",
+          "signer": "device_owner",
+          "payload_from": "account_data_set_payload_valid",
+          "payload_mutations": [
+            {
+              "op": "replace",
+              "path": "/expected_server_revision",
+              "value": 1
+            },
+            {
+              "op": "remove",
+              "path": "/encrypted_payload"
+            },
+            {
+              "op": "add",
+              "path": "/tombstone",
+              "value": true
+            }
+          ],
+          "expected": {
+            "decision": "accept",
+            "outcome": {
+              "event_kind": "ak.account_data.set",
+              "revision": 2,
+              "updated_at": "2026-09-26T00:59:00.000Z"
+            },
+            "private_writes": 1,
+            "realm_commits": 0
+          }
+        },
+        {
+          "name": "account_data_create_after_delete",
+          "retry_of": "account_data_create",
+          "retry_bytes": "identical",
+          "expected": {
+            "decision": "replay",
+            "outcome_of": "account_data_create",
+            "private_writes": 0,
+            "realm_commits": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "read_cursor_noop_and_exact_retry",
+      "given": "read_cursor_positions lists committed positions on one stream in increasing order.",
+      "variants": [
+        {
+          "name": "read_cursor_first_winner",
+          "operation_id": "ak.self.actor_private_events.command.submit.v1",
+          "event_kind": "ak.read_cursor.advance",
+          "signer": "device_owner",
+          "payload_from": "read_cursor_advance_payload_valid",
+          "payload_mutations": [
+            {
+              "op": "replace",
+              "path": "/position/event_id",
+              "value": "ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
+            }
+          ],
+          "expected": {
+            "decision": "accept",
+            "outcome": {
+              "event_kind": "ak.read_cursor.advance",
+              "marker": {
+                "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+                "actor_id": {
+                  "kind": "account",
+                  "account_id": {
+                    "principal_id": "ak:did_core:web:owner.example",
+                    "station_id": "ak:did_core:web:station.example"
+                  }
+                },
+                "device_id": "ak:device:01964137-0000-7000-8000-00000000000a",
+                "read_scope": {
+                  "kind": "realm"
+                },
+                "position": {
+                  "event_id": "ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+                  "hlc": "019641370000-0000-0000000a"
+                },
+                "updated_at": "2026-09-26T00:59:00.000Z"
+              }
+            },
+            "private_writes": 1,
+            "realm_commits": 0
+          }
+        },
+        {
+          "name": "read_cursor_accepted_noop",
+          "operation_id": "ak.self.actor_private_events.command.submit.v1",
+          "event_kind": "ak.read_cursor.advance",
+          "signer": "device_owner",
+          "payload_from": "read_cursor_advance_payload_valid",
+          "expected": {
+            "decision": "accept",
+            "outcome": {
+              "event_kind": "ak.read_cursor.advance",
+              "marker": {
+                "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+                "actor_id": {
+                  "kind": "account",
+                  "account_id": {
+                    "principal_id": "ak:did_core:web:owner.example",
+                    "station_id": "ak:did_core:web:station.example"
+                  }
+                },
+                "device_id": "ak:device:01964137-0000-7000-8000-00000000000a",
+                "read_scope": {
+                  "kind": "realm"
+                },
+                "position": {
+                  "event_id": "ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+                  "hlc": "019641370000-0000-0000000a"
+                },
+                "updated_at": "2026-09-26T00:59:00.000Z"
+              }
+            },
+            "private_writes": 1,
+            "realm_commits": 0
+          }
+        },
+        {
+          "name": "read_cursor_same_position_higher_hlc",
+          "operation_id": "ak.self.actor_private_events.command.submit.v1",
+          "event_kind": "ak.read_cursor.advance",
+          "signer": "device_owner",
+          "payload_from": "read_cursor_advance_payload_valid",
+          "payload_mutations": [
+            {
+              "op": "replace",
+              "path": "/position/event_id",
+              "value": "ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
+            },
+            {
+              "op": "replace",
+              "path": "/position/hlc",
+              "value": "019641370001-0000-0000000a"
+            }
+          ],
+          "expected": {
+            "decision": "accept",
+            "outcome": {
+              "event_kind": "ak.read_cursor.advance",
+              "marker": {
+                "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+                "actor_id": {
+                  "kind": "account",
+                  "account_id": {
+                    "principal_id": "ak:did_core:web:owner.example",
+                    "station_id": "ak:did_core:web:station.example"
+                  }
+                },
+                "device_id": "ak:device:01964137-0000-7000-8000-00000000000a",
+                "read_scope": {
+                  "kind": "realm"
+                },
+                "position": {
+                  "event_id": "ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+                  "hlc": "019641370001-0000-0000000a"
+                },
+                "updated_at": "2026-09-26T00:59:00.000Z"
+              }
+            },
+            "private_writes": 1,
+            "realm_commits": 0
+          }
+        },
+        {
+          "name": "read_cursor_noop_retry_after_later_winner",
+          "retry_of": "read_cursor_accepted_noop",
+          "retry_bytes": "identical",
+          "expected": {
+            "decision": "replay",
+            "outcome_of": "read_cursor_accepted_noop",
+            "private_writes": 0,
+            "realm_commits": 0
+          }
+        },
+        {
+          "name": "read_cursor_unknown_committed_position",
+          "operation_id": "ak.self.actor_private_events.command.submit.v1",
+          "event_kind": "ak.read_cursor.advance",
+          "signer": "device_owner",
+          "payload_from": "read_cursor_advance_payload_valid",
+          "payload_mutations": [
+            {
+              "op": "replace",
+              "path": "/position/event_id",
+              "value": "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hS"
+            }
+          ],
+          "expected": {
+            "decision": "reject",
+            "rejected_as": "temporarily_unavailable",
+            "private_writes": 0,
             "realm_commits": 0
           }
         }
@@ -866,9 +1208,28 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/account_data_set_payload",
       "expect_valid": true,
       "instance": {
-        "key": "ak.preferences.v1",
+        "key": "ak.push_rules",
         "expected_server_revision": 0,
-        "body": "ciphertext:value"
+        "encrypted_payload": {
+          "schema": "ak.schema.account_data_encrypted_value.v1",
+          "version": "1.0",
+          "aead_profile": "ak.aead.xchacha20_poly1305.v1",
+          "key_ref": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "nonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "ciphertext": "AAAAAAAAAAAAAAAAAAAAAA",
+          "aad": {
+            "schema": "ak.schema.account_data_encrypted_value.v1",
+            "version": "1.0",
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:web:owner.example",
+                "station_id": "ak:did_core:web:station.example"
+              }
+            },
+            "account_data_key": "ak.push_rules"
+          }
+        }
       }
     },
     {
@@ -891,6 +1252,30 @@
         "commit_id": "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hR"
       },
       "first_expected_error": "contains:is not valid under any of the given schemas"
+    },
+    {
+      "name": "read_cursor_advance_payload_valid",
+      "schema_ref": "schemas/read-cursor.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+        "actor_id": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:web:owner.example",
+            "station_id": "ak:did_core:web:station.example"
+          }
+        },
+        "device_id": "ak:device:01964137-0000-7000-8000-00000000000a",
+        "read_scope": {
+          "kind": "realm"
+        },
+        "position": {
+          "event_id": "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hR",
+          "hlc": "019641370000-0000-0000000a"
+        },
+        "schema": "ak.schema.read_cursor.v1"
+      }
     }
   ]
 }

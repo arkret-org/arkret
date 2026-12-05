@@ -2,19 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/account-data-operations.schema.json",
   "title": "Arkret Account Data Self-Management Operation DTOs",
-  "description": "Closed request/response DTOs for the self-surface actor-private account_data operations (ak.self.account_data.*). PUT builds a ak.account_data.set actor-private write; the server stores content verbatim (clients own canonical encoding and, for sensitive keys, client-side encryption). Every key is a server-versioned compare-and-set whole-value register: writes carry expected_server_revision and the accepted revision is expected_server_revision + 1, so concurrent multi-device writes converge instead of silently overwriting each other. See spec/v1/zh/models/account-data.md §5. account_data_key keys are dot-delimited namespaces validated against account-data-key-registry.json.",
+  "description": "Closed self read DTOs and RFC 9457 extension members for private Account Data. Holder writes use ak.account_data.set via ak.self.actor_private_events.command.submit.v1 with signed expected_server_revision. See spec/v1/zh/models/account-data.md section 5.",
   "anyOf": [
-    {
-      "$ref": "#/$defs/account_data_replace_request_body"
-    },
     {
       "$ref": "#/$defs/account_data_entry"
     },
     {
       "$ref": "#/$defs/account_data_list"
-    },
-    {
-      "$ref": "#/$defs/account_data_delete_response_body"
     },
     {
       "$ref": "#/$defs/account_data_revision_problem_extensions"
@@ -61,110 +55,6 @@
       },
       "additionalProperties": false
     },
-    "account_data_replace_request_body": {
-      "type": "object",
-      "description": "Carries the caller-signed ak.account_data.set Event and nothing else. The actor-private current state subject is composite[envelope.actor_id, payload.key], so the subject *is* the owner: the Event MUST be signed by the holder and the service MUST NOT author it under its own DID. key, expected_server_revision, and body / encrypted_payload live exclusively in set_event.event.payload and MUST NOT appear at the request top level. A tombstone payload is rejected here: erasure goes through ak.self.account_data.resource.delete.v1, which enforces the registered deletion_mode.",
-      "required": [
-        "set_event"
-      ],
-      "properties": {
-        "set_event": {
-          "allOf": [
-            {
-              "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
-            },
-            {
-              "type": "object",
-              "required": [
-                "event"
-              ],
-              "properties": {
-                "event": {
-                  "type": "object",
-                  "required": [
-                    "kind",
-                    "payload"
-                  ],
-                  "properties": {
-                    "kind": {
-                      "const": "ak.account_data.set",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "account-data-operations.schema.json#/$defs/account_data_replace_request_body/properties/set_event/allOf/1/properties/event/properties/kind",
-                        "owner": "account-data-operations.schema.json#/$defs/account_data_replace_request_body/properties/set_event/allOf/1/properties/event/properties/kind",
-                        "values": [
-                          "ak.account_data.set"
-                        ]
-                      }
-                    },
-                    "payload": {
-                      "type": "object",
-                      "not": {
-                        "required": [
-                          "tombstone"
-                        ]
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      },
-      "additionalProperties": false
-    },
-    "account_data_delete_request_body": {
-      "type": "object",
-      "description": "Carries the caller-signed tombstone ak.account_data.set Event and nothing else. Same subject rule as the replace body: composite[envelope.actor_id, payload.key] makes the holder the only legal signer. expected_server_revision is the payload's, not a query parameter -- one CAS precondition, one place. deletion_mode=value_tombstone keys MUST still be refused on this endpoint.",
-      "required": [
-        "set_event"
-      ],
-      "properties": {
-        "set_event": {
-          "allOf": [
-            {
-              "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
-            },
-            {
-              "type": "object",
-              "required": [
-                "event"
-              ],
-              "properties": {
-                "event": {
-                  "type": "object",
-                  "required": [
-                    "kind",
-                    "payload"
-                  ],
-                  "properties": {
-                    "kind": {
-                      "const": "ak.account_data.set",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "account-data-operations.schema.json#/$defs/account_data_delete_request_body/properties/set_event/allOf/1/properties/event/properties/kind",
-                        "owner": "account-data-operations.schema.json#/$defs/account_data_delete_request_body/properties/set_event/allOf/1/properties/event/properties/kind",
-                        "values": [
-                          "ak.account_data.set"
-                        ]
-                      }
-                    },
-                    "payload": {
-                      "type": "object",
-                      "required": [
-                        "tombstone"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      },
-      "additionalProperties": false
-    },
     "account_data_list": {
       "type": "object",
       "required": [
@@ -180,27 +70,9 @@
       },
       "additionalProperties": false
     },
-    "account_data_delete_response_body": {
-      "type": "object",
-      "required": [
-        "account_data_key",
-        "revision"
-      ],
-      "properties": {
-        "account_data_key": {
-          "$ref": "#/$defs/account_data_key"
-        },
-        "revision": {
-          "$ref": "#/$defs/revision",
-          "description": "Revision of the stored tombstone (expected_server_revision + 1). Recreating the key requires this value as the next expected_server_revision."
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
-    },
     "account_data_revision_problem_extensions": {
       "type": "object",
-      "description": "Closed RFC 9457 Problem extension members for cas_conflict and not_found on ak.self.account_data.resource.*. Members are merged at the top level of Problem, never nested in details. The current revision allows one bounded caller-side merge and CAS retry.",
+      "description": "RFC 9457 extension members for ak.account_data.set cas_conflict on ak.self.actor_private_events.command.submit.v1 and not_found on ak.self.account_data.resource.get.v1. Merge these members at the Problem top level. The current revision and any live entry let the client perform one bounded merge and retry.",
       "required": [
         "account_data_key",
         "current_revision"

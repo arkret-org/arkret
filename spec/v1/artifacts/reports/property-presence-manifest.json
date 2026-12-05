@@ -13,12 +13,12 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10528,
+    "total_properties": 10521,
     "total_schema_documents": 170,
     "by_presence_class": {
       "optional": 2304,
       "optional_defaulted": 41,
-      "required": 7515,
+      "required": 7508,
       "required_nullable": 383,
       "tristate": 285
     },
@@ -2574,21 +2574,11 @@
         "ak.schema.account_data_operations.v1"
       ],
       "properties": {
-        "/$defs/account_data_delete_request_body/properties/set_event": "required",
-        "/$defs/account_data_delete_request_body/properties/set_event/allOf/1/properties/event": "required",
-        "/$defs/account_data_delete_request_body/properties/set_event/allOf/1/properties/event/properties/kind": "required",
-        "/$defs/account_data_delete_request_body/properties/set_event/allOf/1/properties/event/properties/payload": "required",
-        "/$defs/account_data_delete_response_body/properties/account_data_key": "required",
-        "/$defs/account_data_delete_response_body/properties/revision": "required",
         "/$defs/account_data_entry/properties/account_data_key": "required",
         "/$defs/account_data_entry/properties/content": "required_nullable",
         "/$defs/account_data_entry/properties/revision": "required",
         "/$defs/account_data_entry/properties/updated_at": "required",
         "/$defs/account_data_list/properties/account_data_entries": "required",
-        "/$defs/account_data_replace_request_body/properties/set_event": "required",
-        "/$defs/account_data_replace_request_body/properties/set_event/allOf/1/properties/event": "required",
-        "/$defs/account_data_replace_request_body/properties/set_event/allOf/1/properties/event/properties/kind": "required",
-        "/$defs/account_data_replace_request_body/properties/set_event/allOf/1/properties/event/properties/payload": "required",
         "/$defs/account_data_revision_problem_extensions/properties/account_data_key": "required",
         "/$defs/account_data_revision_problem_extensions/properties/current_entry": "optional",
         "/$defs/account_data_revision_problem_extensions/properties/current_revision": "required"
@@ -12207,10 +12197,6 @@
         "ak.schema.read_cursor_operations.v1"
       ],
       "properties": {
-        "/$defs/read_cursor_advance_request_body/properties/advance_event": "required",
-        "/$defs/read_cursor_advance_request_body/properties/advance_event/allOf/1/properties/event": "required",
-        "/$defs/read_cursor_advance_request_body/properties/advance_event/allOf/1/properties/event/properties/kind": "required",
-        "/$defs/read_cursor_advance_request_body/properties/advance_event/allOf/1/properties/event/properties/payload": "required",
         "/$defs/read_cursor_list/properties/markers": "required",
         "/$defs/read_marker_response_body/properties/actor_id": "required",
         "/$defs/read_marker_response_body/properties/device_id": "required",
@@ -13770,6 +13756,13 @@
         "/$defs/ActorPrivateEventSubmitResponseBody/oneOf/0/properties/revision": "required",
         "/$defs/ActorPrivateEventSubmitResponseBody/oneOf/1/properties/accepted_event_id": "required",
         "/$defs/ActorPrivateEventSubmitResponseBody/oneOf/1/properties/event_kind": "required",
+        "/$defs/ActorPrivateEventSubmitResponseBody/oneOf/2/properties/accepted_event_id": "required",
+        "/$defs/ActorPrivateEventSubmitResponseBody/oneOf/2/properties/event_kind": "required",
+        "/$defs/ActorPrivateEventSubmitResponseBody/oneOf/2/properties/revision": "required",
+        "/$defs/ActorPrivateEventSubmitResponseBody/oneOf/2/properties/updated_at": "required",
+        "/$defs/ActorPrivateEventSubmitResponseBody/oneOf/3/properties/accepted_event_id": "required",
+        "/$defs/ActorPrivateEventSubmitResponseBody/oneOf/3/properties/event_kind": "required",
+        "/$defs/ActorPrivateEventSubmitResponseBody/oneOf/3/properties/marker": "required",
         "/$defs/AgentSessionGrantRefreshRequestBody/properties/agent_key_authorization_ref": "required",
         "/$defs/AgentSessionGrantRefreshRequestBody/properties/agent_session_refresh_proof": "required",
         "/$defs/AgentSessionGrantRefreshRequestBody/properties/audience_id": "optional",

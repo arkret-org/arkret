@@ -15,21 +15,21 @@
     "schema_missing": "OpenAPI declares a typed request/response component not yet mirrored to an artifact schema ref."
   },
   "summary": {
-    "total_operations": 207,
+    "total_operations": 204,
     "by_completeness_class": {
       "binary_or_redirect": 2,
-      "typed_schema": 205
+      "typed_schema": 202
     },
     "by_surface_class_and_completeness_class": {
       "core": {
-        "typed_schema": 45
+        "typed_schema": 46
       },
       "deployment_local": {
         "typed_schema": 15
       },
       "extension": {
         "binary_or_redirect": 2,
-        "typed_schema": 124
+        "typed_schema": 120
       },
       "interop_bridge": {
         "typed_schema": 21
@@ -1466,20 +1466,6 @@
       "reason": "registry declares artifact schema ref(s) for response."
     },
     {
-      "operation_id": "ak.self.account_data.resource.delete.v1",
-      "surface_class": "extension",
-      "http": "DELETE /_arkret/self/account-data/{account_data_key}",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/account-data-operations.schema.json#/$defs/account_data_delete_request_body",
-      "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/account_data_delete_response_body",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/AccountDataDeleteRequestBody",
-        "response": "#/components/schemas/AccountDataDeleteResponseBody"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
-    },
-    {
       "operation_id": "ak.self.account_data.resource.get.v1",
       "surface_class": "extension",
       "http": "GET /_arkret/self/account-data/{account_data_key}",
@@ -1493,22 +1479,8 @@
       "reason": "registry declares artifact schema ref(s) for response."
     },
     {
-      "operation_id": "ak.self.account_data.resource.replace.v1",
-      "surface_class": "extension",
-      "http": "PUT /_arkret/self/account-data/{account_data_key}",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/account-data-operations.schema.json#/$defs/account_data_replace_request_body",
-      "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/account_data_entry",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/AccountDataReplaceRequestBody",
-        "response": "#/components/schemas/AccountDataEntry"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
-    },
-    {
       "operation_id": "ak.self.actor_private_events.command.submit.v1",
-      "surface_class": "extension",
+      "surface_class": "core",
       "http": "POST /_arkret/self/actor-private-events",
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitRequestBody",
@@ -2583,20 +2555,6 @@
       "openapi_component_refs": {
         "request": "#/components/schemas/MlsMemberRosterAuthorityReadRequestBody",
         "response": "#/components/schemas/MlsSelfRosterAuthorityReadResponseBody"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
-    },
-    {
-      "operation_id": "ak.self.read_cursor.command.advance.v1",
-      "surface_class": "extension",
-      "http": "POST /_arkret/self/read-cursors",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/read-cursor-operations.schema.json#/$defs/read_cursor_advance_request_body",
-      "response_schema_ref": "schemas/read-cursor-operations.schema.json#/$defs/read_marker_response_body",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/ReadCursorAdvanceRequestBody",
-        "response": "#/components/schemas/ReadMarkerResponseBody"
       },
       "completeness_class": "typed_schema",
       "reason": "registry declares artifact schema ref(s) for request, response."

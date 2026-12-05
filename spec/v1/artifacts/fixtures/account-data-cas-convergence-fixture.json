@@ -7,7 +7,7 @@
   "covers_vectors": [
     "ak.vector.account_data.cas_convergence.v1"
   ],
-  "account_data_key": "ak.preferences.v1",
+  "account_data_key": "ak.push_rules",
   "cases": [
     {
       "name": "old_retry_after_new_write",
@@ -309,20 +309,14 @@
       "name": "missing_expected_server_revision_rejected_before_handler",
       "requests": [
         {
-          "id": "event_set_missing_revision",
-          "surface": "ak.account_data.set",
-          "operation": "replace",
-          "content": "ciphertext:value"
-        },
-        {
           "id": "resource_replace_missing_revision",
-          "surface": "ak.self.account_data.resource.replace.v1",
+          "surface": "ak.self.actor_private_events.command.submit.v1",
           "operation": "replace",
           "content": "ciphertext:value"
         },
         {
           "id": "resource_delete_missing_revision",
-          "surface": "ak.self.account_data.resource.delete.v1",
+          "surface": "ak.self.actor_private_events.command.submit.v1",
           "operation": "delete"
         }
       ],

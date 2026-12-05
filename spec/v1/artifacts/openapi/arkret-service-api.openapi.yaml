@@ -314,16 +314,10 @@ components:
       schema:
         type: string
   schemas:
-    AccountDataDeleteRequestBody:
-      $ref: ../schemas/account-data-operations.schema.json#/$defs/account_data_delete_request_body
-    AccountDataDeleteResponseBody:
-      $ref: ../schemas/account-data-operations.schema.json#/$defs/account_data_delete_response_body
     AccountDataEntry:
       $ref: ../schemas/account-data-operations.schema.json#/$defs/account_data_entry
     AccountDataList:
       $ref: ../schemas/account-data-operations.schema.json#/$defs/account_data_list
-    AccountDataReplaceRequestBody:
-      $ref: ../schemas/account-data-operations.schema.json#/$defs/account_data_replace_request_body
     AccountDevicePairRequestBody:
       $ref: ../schemas/agent-operations.schema.json#/$defs/account_device_pair_request_body
     AccountDevicePairResponseBody:
@@ -756,12 +750,8 @@ components:
       $ref: ../schemas/query.schema.json#/$defs/query_filter
     QueryRequestBody:
       $ref: ../schemas/query.schema.json#/$defs/query_request_body
-    ReadCursorAdvanceRequestBody:
-      $ref: ../schemas/read-cursor-operations.schema.json#/$defs/read_cursor_advance_request_body
     ReadCursorList:
       $ref: ../schemas/read-cursor-operations.schema.json#/$defs/read_cursor_list
-    ReadMarkerResponseBody:
-      $ref: ../schemas/read-cursor-operations.schema.json#/$defs/read_marker_response_body
     RealmId:
       $ref: ../schemas/common-ids.schema.json#/$defs/realm_id
     RealmInviteLinkAcceptPayload:
@@ -8325,82 +8315,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AccountDataEntry'
-    put:
-      operationId: ak.self.account_data.resource.replace
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      summary: Set an account_data entry.
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.account_data.resource.replace.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1account-data~1{account_data_key}/put/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1account-data~1{account_data_key}/put/parameters/0/schema
-            values:
-            - ak.self.account_data.resource.replace.v1
-      - in: path
-        name: account_data_key
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AccountDataReplaceRequestBody'
-      responses:
-        '200':
-          description: Account data entry set.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AccountDataEntry'
-    delete:
-      operationId: ak.self.account_data.resource.delete
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      summary: Delete an account_data entry.
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.account_data.resource.delete.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1account-data~1{account_data_key}/delete/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1account-data~1{account_data_key}/delete/parameters/0/schema
-            values:
-            - ak.self.account_data.resource.delete.v1
-      - in: path
-        name: account_data_key
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AccountDataDeleteRequestBody'
-      responses:
-        '200':
-          description: Account data entry deleted.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AccountDataDeleteResponseBody'
   /_arkret/self/read-cursors:
     get:
       operationId: ak.self.read_cursor.read.list
@@ -8434,39 +8348,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReadCursorList'
-    post:
-      operationId: ak.self.read_cursor.command.advance
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.read_cursor.command.advance.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1read-cursors/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1read-cursors/post/parameters/0/schema
-            values:
-            - ak.self.read_cursor.command.advance.v1
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      summary: Set the authenticated actor's read marker for a Realm.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ReadCursorAdvanceRequestBody'
-      responses:
-        '200':
-          description: Read marker set.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReadMarkerResponseBody'
   /_arkret/self/actor-private-events:
     post:
       operationId: ak.self.actor_private_events.command.submit
@@ -8487,7 +8368,7 @@ paths:
       security:
       - SessionGrantAuth: []
         DpopProof: []
-      summary: Submit one caller-signed actor-private Event without a dedicated operation.
+      summary: Submit one caller-signed actor-private Event.
       requestBody:
         required: true
         content:
@@ -8502,6 +8383,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ActorPrivateEventSubmitResponseBody'
+        '409':
+          description: Exact Event identity conflict or an optimistic concurrency mismatch. For ak.account_data.set
+            cas_conflict, includes account_data_key and current_revision with current_entry when live.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+                dependentRequired:
+                  account_data_key:
+                  - current_revision
+                  current_revision:
+                  - account_data_key
+                  current_entry:
+                  - account_data_key
+                  - current_revision
+                properties:
+                  account_data_key:
+                    $ref: ../schemas/account-data-operations.schema.json#/$defs/account_data_revision_problem_extensions/properties/account_data_key
+                  current_revision:
+                    $ref: ../schemas/account-data-operations.schema.json#/$defs/account_data_revision_problem_extensions/properties/current_revision
+                  current_entry:
+                    $ref: ../schemas/account-data-operations.schema.json#/$defs/account_data_revision_problem_extensions/properties/current_entry
   /_arkret/self/rtc/ice-config:
     servers:
     - url: https://{host}

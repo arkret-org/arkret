@@ -145,11 +145,12 @@ fixture 存在、suite id 已登记或向量 active 都不等于参考实现已�
 `ak.vector.account.blocklist_projection.v1` MUST 证明：个人 blocklist 是 holder-private account-data 值，只经 `ak.account_data.set` 以 `expected_server_revision` 整值 CAS 更新；
 target 闭包完整；共享历史先接收后按 holder 侧投影过滤；新的 holder-private 请求由服务端按既有权限转发、仅在持钥客户端过滤；解除屏蔽后投影可从既有材料重建；服务端提交响应不随 block 命中变化。持钥客户端的自动回执可能因过滤而不同，向发送方明确暴露这一隐私限制。
 
-`ak.vector.actor_private_events.submit.v1` MUST 证明：`ak.device.push_route`、`ak.agent.action_request`、
-`ak.agent.action_reject`、`ak.agent.draft.propose` 只经 `ak.self.actor_private_events.command.submit.v1` 接纳，不产生 RealmCommit；
-exact retry 返回首次 outcome；同 event_id 异 bytes 为 `duplicate_conflict`、push route revision 失配为 `cas_conflict`、
-owner 不属本 Station 为 `param_invalid`，均零写入；`ak.self.events.command.submit.v1` 对任一 actor-private kind 返回
-`unsupported_event_kind`。
+`ak.vector.actor_private_events.submit.v1` MUST 证明六种 actor-private Event 都只经
+`ak.self.actor_private_events.command.submit.v1` 接纳，响应按 kind 判别，且不产生 RealmCommit。
+exact retry MUST 返回首次 outcome，包括账户数据的写入版本及时间和落后游标接纳时的胜出 marker。
+账户数据 CAS 失配 MUST 以 `cas_conflict` 返回当前版本及可用的 live entry，无需额外读取。
+同 event_id 异 bytes 为 `duplicate_conflict`，owner 不属本 Station 为 `param_invalid`，均零写入。
+`ak.self.events.command.submit.v1` 对任一 actor-private kind 返回 `unsupported_event_kind`。
 
 ### 3.2 Agent signer evidence
 

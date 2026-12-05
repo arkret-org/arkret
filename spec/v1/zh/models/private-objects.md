@@ -89,7 +89,7 @@ Schema id: `ak.schema.notification.v1`
 
 ### 3.3 行为规则
 
-- 本人通知 MUST 在已认证的 `account/subscribe` 上读取，来源对象仍受当前可见性约束。客户端以本人 `ak.read_cursor.advance` 确认已读，以本人 `ak.account_data.set` 提交忽略与归档标记。跨主体特权审计 MUST 按 [`capabilities.md` §13](../authz/capabilities.md) 授权。
+- 本人通知 MUST 在已认证的 `account/subscribe` 上读取，来源对象仍受当前可见性约束。客户端以本人 `ak.read_cursor.advance` 确认已读，以本人 `ak.account_data.set` 提交忽略与归档标记，两类原签 Event 都提交至 `POST /_arkret/self/actor-private-events`。跨主体特权审计 MUST 按 [`capabilities.md` §13](../authz/capabilities.md) 授权。
 - Notification 是派生 projection，不是 canonical truth，MUST NOT 被持久化为 durable canonical event。普通源 Event 分支的当前行由接收者自己的 Station 物化，并且只经 account subscribe 的 `notifications.items` 普通分支交付（[`../sync/client-sync.md` §3.1.2](../sync/client-sync.md)）；客户端信任自己 Station 的当前判定，但仍 MUST 用完整 recipient `AccountId` 重算 `ak:notification_projection:*` 身份（[`../discovery/read-receipts.md` §6.3](../discovery/read-receipts.md)），按当前访问权与 actor-private preferences 决定是否展示，并在该通道不可用时从已验证的原始 source Event 与适用 accepted evidence 本地重建。服务端 MAY 从同一事实计算粗粒度 push wakeup，但 MUST NOT 改写 source Event、伪造 recipient-authored Event，MUST NOT 把 Notification 放入 `account_data.events[]`，也 MUST NOT 另建第二套通知列表 operation。
 - 每条 Notification 必须恰好选择 `source_event_id` 或 `source_account_artifact`；Agent runtime approval 使用后者、`notification_kind="agent"`，且不得携带 `realm_id`、`source_ref`、`strand_id` 或 `track_name`。`source_account_artifact.id` 是 profile-local 短期 id，不是 durable protocol object ref；Notification 终止后 durable 真相只有 accepted `ak.agent.key.authorize` / lifecycle state。
 - E2EE Realm 中 `preview` 必须由发送者客户端脱敏后置入推送 envelope；服务端不得用明文重新生成 preview。

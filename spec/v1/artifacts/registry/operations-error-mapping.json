@@ -1059,32 +1059,12 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.account_data.resource.delete.v1",
-      "http_alias": "DELETE /_arkret/self/account-data/{account_data_key}",
-      "operation_specific": [
-        "cas_conflict",
-        "duplicate_conflict"
-      ],
-      "description": "cas_conflict when expected_server_revision does not equal the accepted per-key revision; the tombstone is not stored and Problem extension members use account_data_revision_problem_extensions. duplicate_conflict when the same Event identity arrives with different canonical Event bytes; zero writes.",
-      "codes": []
-    },
-    {
       "operation_id": "ak.self.account_data.resource.get.v1",
       "http_alias": "GET /_arkret/self/account-data/{account_data_key}",
       "operation_specific": [
         "not_found"
       ],
       "description": "not_found carries account_data_revision_problem_extensions so a caller reading an unset or tombstoned key still learns current_revision for its next compare-and-set write.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.self.account_data.resource.replace.v1",
-      "http_alias": "PUT /_arkret/self/account-data/{account_data_key}",
-      "operation_specific": [
-        "cas_conflict",
-        "duplicate_conflict"
-      ],
-      "description": "cas_conflict when expected_server_revision does not equal the accepted per-key revision; Problem extension members use account_data_revision_problem_extensions so the client can merge and re-issue exactly one write. duplicate_conflict when the same Event identity arrives with different canonical Event bytes; zero writes.",
       "codes": []
     },
     {
@@ -1095,7 +1075,7 @@
         "cas_conflict",
         "failed_precondition"
       ],
-      "description": "duplicate_conflict when the same Event identity or occupied create-once key arrives with different canonical Event bytes; cas_conflict when an ak.device.push_route expected_server_revision does not equal the accepted revision; failed_precondition when an ak.agent.action_reject target is missing, terminal or not rejectable, or an agent proposal or request is expired. All with zero writes. Wrong owner Station is param_invalid and binding, capability or policy refusal is capability_denied (universal).",
+      "description": "duplicate_conflict when the same Event identity or occupied create-once key arrives with different canonical Event bytes. cas_conflict when ak.device.push_route or ak.account_data.set expected_server_revision does not equal the accepted revision. For Account Data only, include account_data_revision_problem_extensions with account_data_key, current_revision and current_entry when live, so one client merge and retry can follow without GET. failed_precondition for a missing or terminal Agent rejection target, expired proposal or request, or physical delete for a value_tombstone key. All with zero writes. For read cursor candidates, a committed coordinate unavailable at the Station is temporarily_unavailable and a position outside the Realm or readable interval is param_invalid. Wrong owner Station is param_invalid; binding, key capability and policy refusal use capability_denied (universal).",
       "codes": []
     },
     {
@@ -1829,15 +1809,6 @@
         "not_found"
       ],
       "description": "The exact authenticated Actor must be current and target-cut authorized. Unknown and unauthorized selectors share the universal not_found; incomplete signed history is uniformly revision_unavailable.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.self.read_cursor.command.advance.v1",
-      "http_alias": "POST /_arkret/self/read-cursors",
-      "operation_specific": [
-        "duplicate_conflict"
-      ],
-      "description": "duplicate_conflict when the same Event identity arrives with different canonical Event bytes; zero writes. A position Event whose committed coordinate this Station does not hold uses the universal temporarily_unavailable, and one outside the Realm or the owner's readable interval uses param_invalid.",
       "codes": []
     },
     {

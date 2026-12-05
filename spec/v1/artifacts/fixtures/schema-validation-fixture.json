@@ -232,7 +232,7 @@
       "first_expected_error": "contains:is not valid under any of the given schemas"
     },
     {
-      "name": "actor_private_submit_outcome_rejects_dedicated_kind",
+      "name": "actor_private_submit_read_cursor_outcome_requires_marker",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody",
       "expect_valid": false,
       "instance": {
@@ -493,6 +493,57 @@
           }
         ]
       }
+    },
+    {
+      "name": "actor_private_submit_read_cursor_outcome_valid",
+      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody",
+      "expect_valid": true,
+      "instance": {
+        "event_kind": "ak.read_cursor.advance",
+        "accepted_event_id": "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hR",
+        "marker": {
+          "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:owner.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "device_id": "ak:device:01964137-0000-7000-8000-00000000000a",
+          "read_scope": {
+            "kind": "realm"
+          },
+          "position": {
+            "event_id": "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hR",
+            "hlc": "019641370000-0000-0000000a"
+          },
+          "updated_at": "2026-09-26T00:59:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "actor_private_submit_account_data_outcome_valid",
+      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody",
+      "expect_valid": true,
+      "instance": {
+        "event_kind": "ak.account_data.set",
+        "accepted_event_id": "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hR",
+        "revision": 1,
+        "updated_at": "2026-09-26T00:59:00.000Z"
+      }
+    },
+    {
+      "name": "actor_private_submit_account_data_outcome_rejects_revision_zero",
+      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody",
+      "expect_valid": false,
+      "instance": {
+        "event_kind": "ak.account_data.set",
+        "accepted_event_id": "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hR",
+        "revision": 0,
+        "updated_at": "2026-09-26T00:59:00.000Z"
+      },
+      "first_expected_error": "contains:is not valid under any of the given schemas"
     }
   ]
 }

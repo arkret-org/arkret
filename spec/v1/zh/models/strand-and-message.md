@@ -928,7 +928,7 @@ canonical event log 不因此改变：全部历史 revision 仍保留在 revisio
 - 当前输入草稿
 - 尚未提交的生成式正文预览
 - 临时在线状态
-- 高频 read cursor
+- 高频 read cursor，经 `POST /_arkret/self/actor-private-events` 提交原签 `ak.read_cursor.advance`
 
 它们 SHOULD 使用强制密文的 [Signal Extension](../sync/signal.md)，或由各端本地缓存。声明
 `ak.profile.signal_message_stream.v1` 的实现可按 [`signal.md` §7](../sync/signal.md#7-message-正文流式预览-payload-profile)

@@ -8187,7 +8187,7 @@
         },
         "exact_retry": {
           "identity": "canonical Event bytes and their verified Event.event_id",
-          "same_bytes": "return the original accepted revision and outcome without increment or fanout",
+          "same_bytes": "return the original accepted event_kind, accepted_event_id, revision and updated_at without another write or fanout",
           "different_bytes": "the same Event identity or occupied revision with different bytes returns duplicate_conflict or cas_conflict"
         },
         "rejection": {
@@ -8595,7 +8595,7 @@
         },
         "exact_retry": {
           "identity": "canonical Event bytes and their verified Event.event_id",
-          "same_bytes": "return the same winner/outcome without another write, badge recomputation or device fanout",
+          "same_bytes": "return the original accepted event_kind, accepted_event_id and winning marker snapshot, including a losing candidate, without another write, badge recomputation or device fanout",
           "different_bytes": "same Event identity with different bytes returns duplicate_conflict"
         },
         "rejection": {

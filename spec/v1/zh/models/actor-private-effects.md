@@ -49,23 +49,26 @@ CAS revision / create-once key 的不同 Event 按 branch 的 `concurrency.confl
 
 ### 2.1 提交面（normative）
 
-每个 actor-private Event 恰有一个提交 operation，均以 caller 签名的 exact Event bytes 提交，服务 MUST NOT 重建
-payload 或以服务身份代签：
+六种 actor-private Event 统一提交到 `ak.self.actor_private_events.command.submit.v1`（`POST /_arkret/self/actor-private-events`）。
+Station 基线操作包 `ak.operation_bundle.station.http_core_current.v1` 提供此操作。请求按 closed
+`service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitRequestBody` 只携一个原签 `event`，其 `kind`
+是 §1 的六类之一。服务 MUST 按 §2 验证已认证 caller 是 Event 的实际签名 actor，并逐字校验原签 Event。
+按 `storage_owner.account_id_source` 选出的 AccountId 的 `station_id` MUST 等于本服务，否则返回
+`param_invalid` 且零写入。通过校验后，在同一私有事务求值 `concurrency`、保存 `value_projection` 和首次接纳响应。
+该操作不产生 RealmCommit，也不进入任何 commit stream。
 
-| Event | 提交 operation |
+响应 `ActorPrivateEventSubmitResponseBody` 由 `event_kind` 判别，`accepted_event_id` 始终指向提交的 Event：
+
+| Event | 附加响应字段 |
 | --- | --- |
-| `ak.account_data.set` | `ak.self.account_data.resource.replace.v1`／`.delete.v1` |
-| `ak.read_cursor.advance` | `ak.self.read_cursor.command.advance.v1` |
-| `ak.device.push_route`、`ak.agent.action_request`、`ak.agent.action_reject`、`ak.agent.draft.propose` | `ak.self.actor_private_events.command.submit.v1` |
+| `ak.device.push_route` | `revision` |
+| `ak.account_data.set` | `revision`（至少 1）和 `updated_at`，包括有版本的物理删除 tombstone |
+| `ak.read_cursor.advance` | `marker`，类型为 `read_marker_response_body`，取首次接纳时的胜出游标 |
+| `ak.agent.action_request`、`ak.agent.action_reject`、`ak.agent.draft.propose` | 无 |
 
-`ak.self.actor_private_events.command.submit.v1`（`POST /_arkret/self/actor-private-events`）的请求是 closed
-`service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitRequestBody`，只携一个 `event`，其 `kind` 必须是
-上表第三行四个 kind 之一。服务 MUST 按本章 §2 顺序验证：已认证 caller 就是 Event 的实际签名 actor；按该 kind 的
-`storage_owner.account_id_source` 选出的 AccountId 其 `station_id` MUST 等于本服务，否则 `param_invalid` 零写入；
-随后在一个私有事务内求值 `concurrency`、写入 `value_projection` 与 exact-retry ledger。响应是 closed
-`ActorPrivateEventSubmitResponseBody`：`ak.device.push_route` 返回 `{event_kind, accepted_event_id, revision}`，其余三个
-kind 返回 `{event_kind, accepted_event_id}`；exact retry 返回首次保存的同一 outcome。该 operation 不产生 RealmCommit、
-不进入任何 commit stream，也不返回 RealmCommit。
+落后的游标候选仍可接纳为 no-op，响应保留当时的胜出 marker。任一分支的 exact retry MUST 重放首次保存的响应。
+Account Data 响应省略 key 和内容。只读恢复仍通过 `GET /_arkret/self/account-data`、`GET /_arkret/self/account-data/{account_data_key}`
+和 `GET /_arkret/self/read-cursors`。
 
 `ak.self.events.command.submit.v1` 与 peer Event ingress 只接纳 shared durable Event：收到任一 `wire_scope=actor_private_event`
 的 kind MUST 以 `unsupported_event_kind` 零写入拒绝，不得把它写入 RealmCommit coverage。
@@ -91,8 +94,14 @@ Realm 状态。只有 exact retry 命中已经存在的相同 outcome 时可以�
 `ak.account_data.set`，按下文 server-revision CAS 整值替换；明文形状见
 [`../discovery/client-preferences.md` §3.5](../discovery/client-preferences.md)。`entries=[]` 是有效的空列表，不是删除共享事实。
 
-`ak.account_data.set` 在 `body`、`encrypted_payload`、`tombstone` 中恰选一支；接受后 revision 等于
-`expected_server_revision + 1`。`updated_at` 投影取 payload 中已签名的值，省略时取已签名 Event
+`ak.account_data.set` 在 `body`、`encrypted_payload`、`tombstone` 中恰选一支，按原签 `payload.key` 查
+`account-data-key-registry.json`。值写入要求 `holder_self_operations` 包含 `put`。物理删除要求
+`tombstone: true`、`holder_self_operations` 包含 `delete` 且 `deletion_mode=physical_delete`。
+`value_tombstone` key 的物理删除请求返回 `failed_precondition`。Station-CAS key 和 Agent 会话对
+`controller_private` key 的写入都 MUST 零效果拒绝。首次 draft 消费仍按 §3.2 与写入同一事务完成。
+
+接受后 revision 等于 `expected_server_revision + 1`。CAS 失配返回 `cas_conflict`，并在 Problem 顶层附带
+`account_data_revision_problem_extensions` 的 `account_data_key`、`current_revision` 和 live 时的 `current_entry`。`updated_at` 投影取 payload 中已签名的值，省略时取已签名 Event
 envelope 的 `created_at`。服务端不得合并 opaque encrypted bytes。tombstone GC 后仍必须保留 revision
 high-water。
 

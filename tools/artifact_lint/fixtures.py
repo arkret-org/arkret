@@ -3458,12 +3458,10 @@ def check_declared_schema_fixture_instances(lint: Lint) -> None:
             schema_ref = schema_refs.get(schema_id) if isinstance(schema_id, str) else None
             is_case_overlay = "accepted" in value and "name" in value
             if schema_ref is not None and not local_negative and not is_case_overlay:
+                if not owns_discriminator(owner, payload_contract, schema_id):
+                    payload_contract = schema_ref
                 check_json_instance_against_schema(
-                    lint,
-                    owner,
-                    pointer or "/",
-                    payload_contract if owns_discriminator(owner, payload_contract, schema_id) else schema_ref,
-                    value,
+                    lint, owner, pointer or "/", payload_contract, value,
                 )
             event_kind = value.get("kind")
             event_contract = event_payloads.get(event_kind) if isinstance(event_kind, str) else None

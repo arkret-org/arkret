@@ -78,19 +78,13 @@
     "ak.self.account_data.read.list.v1": [
       "account_data"
     ],
-    "ak.self.account_data.resource.delete.v1": [
-      "expected_commit_id",
-      "expected_server_revision"
-    ],
     "ak.self.account_data.resource.get.v1": [
       "account_data",
       "current_revision"
     ],
-    "ak.self.account_data.resource.replace.v1": [
-      "expected_commit_id",
-      "expected_server_revision"
-    ],
     "ak.self.actor_private_events.command.submit.v1": [
+      "expected_commit_id",
+      "expected_server_revision",
       "push_route"
     ],
     "ak.self.applet.command.revoke.v1": [

@@ -22,10 +22,7 @@ RELATED_PROSE = (
     SPEC_ROOT / "zh" / "sync" / "invite-addressing.md",
 )
 EVENT_KIND = "ak.account_data.set"
-OPERATIONS = {
-    "ak.self.account_data.resource.delete.v1",
-    "ak.self.account_data.resource.replace.v1",
-}
+OPERATION = "ak.self.actor_private_events.command.submit.v1"
 VECTOR_ID = "ak.vector.account_data.cas_convergence.v1"
 
 
@@ -136,11 +133,10 @@ def check_account_data_revision_name(lint: Lint) -> None:
         _fail(lint, CONTRACT_REGISTRY, "private effect contract uses the shared revision field")
 
     operation_rows = contract.get("operation_registry", {}).get("operations")
-    for operation_id in sorted(OPERATIONS):
-        row = _find(operation_rows, "operation_id", operation_id)
-        notes = str(row.get("notes", "")) if isinstance(row, dict) else ""
-        if "expected_server_revision" not in notes or "not accepted as an alias" not in notes:
-            _fail(lint, CONTRACT_REGISTRY, f"{operation_id} does not close canonical use and alias rejection")
+    row = _find(operation_rows, "operation_id", OPERATION)
+    notes = str(row.get("notes", "")) if isinstance(row, dict) else ""
+    if "expected_server_revision" not in notes or "not accepted as an alias" not in notes:
+        _fail(lint, CONTRACT_REGISTRY, f"{OPERATION} does not close canonical use and alias rejection")
 
     key_rules = " ".join(_all_strings(key_registry.get("registry_rules", [])))
     for marker in ("expected_server_revision", "shared typed expected_commit_id", "not an alias"):
@@ -148,10 +144,10 @@ def check_account_data_revision_name(lint: Lint) -> None:
             _fail(lint, KEY_REGISTRY, f"registry rule does not separate {marker!r}")
 
     error_rows = error_mapping.get("operations")
-    for operation_id in sorted(OPERATIONS):
-        row = _find(error_rows, "operation_id", operation_id)
-        if not isinstance(row, dict) or "expected_server_revision" not in str(row.get("description", "")):
-            _fail(lint, ERROR_MAPPING, f"{operation_id} error mapping uses the wrong CAS field name")
+    row = _find(error_rows, "operation_id", OPERATION)
+    description = str(row.get("description", "")) if isinstance(row, dict) else ""
+    if "expected_server_revision" not in description or "account_data_revision_problem_extensions" not in description:
+        _fail(lint, ERROR_MAPPING, f"{OPERATION} error mapping omits the CAS field or typed extensions")
 
     vector = _find(vector_registry.get("vectors"), "vector_id", VECTOR_ID)
     vector_text = " ".join(_all_strings(vector or {}))
