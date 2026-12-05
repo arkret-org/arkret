@@ -165,7 +165,10 @@ class OwnerTransferAcceptance(unittest.TestCase):
 
     def test_only_owner_transfer_single_forward_can_carry_successor_evidence(self):
         raw=json.loads((SCHEMAS/'authority-commit-operations.schema.json').read_text(encoding='utf-8'))
-        index=len(raw['$defs']['peer_submit_request_body']['allOf'])-1
+        index = next(
+            index for index, branch in enumerate(raw['$defs']['peer_submit_request_body']['allOf'])
+            if branch.get('then', {}).get('required') == ['successor_device_evidence']
+        )
         guard=schema_validator(SCHEMAS/'authority-commit-operations.schema.json','#/$defs/peer_submit_request_body/allOf/'+str(index))
         ordinary={'branch':'authority_forward','event_submission':{'event':{'kind':'ak.call.state'}}}
         self.assertTrue(guard.is_valid(ordinary))

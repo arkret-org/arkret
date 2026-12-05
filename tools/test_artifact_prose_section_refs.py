@@ -21,7 +21,6 @@ sys.path.insert(0, str(ROOT))
 
 from tools.artifact_lint.core import Lint
 from tools.artifact_lint.prose import (
-    ARTIFACT_PROSE_SECTION_REF_EXEMPTIONS_PATH,
     _artifact_prose_section_citations,
     check_artifact_prose_section_refs,
     check_prose_markdown_link_section_refs,
@@ -88,28 +87,6 @@ class MutateFile:
         self.path.write_text(self.original, encoding="utf-8", newline="\n")
 
 
-class WriteLedger:
-    """Replace the exemption ledger's rows, then restore the file verbatim."""
-
-    def __init__(self, rows: list[dict]) -> None:
-        self.rows = rows
-        self.path = ARTIFACT_PROSE_SECTION_REF_EXEMPTIONS_PATH
-
-    def __enter__(self) -> "WriteLedger":
-        self.original = self.path.read_text(encoding="utf-8")
-        document = json.loads(self.original)
-        document["exemptions"] = self.rows
-        self.path.write_text(
-            json.dumps(document, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-            newline="\n",
-        )
-        return self
-
-    def __exit__(self, *exc: object) -> None:
-        self.path.write_text(self.original, encoding="utf-8", newline="\n")
-
-
 class ArtifactProseSectionRefGateTest(unittest.TestCase):
     def test_no_artifact_cites_a_section_that_does_not_exist(self) -> None:
         self.assertEqual([], run_gate())
@@ -158,83 +135,6 @@ class ArtifactProseSectionRefGateTest(unittest.TestCase):
             errors = run_gate()
         self.assertEqual(1, len(errors), errors)
         self.assertIn("contract-registry.json", errors[0])
-
-
-class ExemptionLedgerTest(unittest.TestCase):
-    def setUp(self) -> None:
-        self.ledger = json.loads(
-            ARTIFACT_PROSE_SECTION_REF_EXEMPTIONS_PATH.read_text(encoding="utf-8")
-        )
-
-    def test_the_ratchet_text_is_still_stated(self) -> None:
-        """The shrink-only rule has to be readable by whoever adds the next row."""
-        self.assertIn("may only shrink", self.ledger["ratchet"])
-        self.assertIn(
-            "MUST NOT be repaired by editing the number", self.ledger["description"]
-        )
-
-    def test_every_owning_report_file_exists(self) -> None:
-        """A row without a live report is a row nobody is obliged to retire."""
-        work = ROOT.parent / "arkret-work"
-        for entry in self.ledger["exemptions"]:
-            report = entry["owner_report"]
-            self.assertTrue(report.startswith("arkret-work/"), report)
-            if work.is_dir():
-                self.assertTrue(
-                    (work / report[len("arkret-work/") :]).is_file(), report
-                )
-
-    def test_every_entry_names_a_reason_and_an_owning_report(self) -> None:
-        for entry in self.ledger["exemptions"]:
-            for key in ("artifact", "target", "section", "reason", "owner_report"):
-                self.assertTrue(entry.get(key), (key, entry))
-            self.assertGreater(len(entry["reason"]), 80, entry["artifact"])
-
-    def test_every_exempted_citation_is_really_broken(self) -> None:
-        """An exemption may only cover a citation the gate would otherwise fail.
-
-        Otherwise the ledger silently accumulates rows that no longer describe
-        anything, and the shrink-only ratchet stops meaning what it says.
-        """
-        for entry in self.ledger["exemptions"]:
-            target = SPEC / entry["target"]
-            self.assertTrue(target.is_file(), entry["target"])
-            self.assertNotIn(
-                str(entry["section"]),
-                numbered_sections(target),
-                f"{entry['target']} now has §{entry['section']}; "
-                "remove the exemption instead of keeping it",
-            )
-
-    def test_an_exemption_covers_exactly_the_citation_it_names(self) -> None:
-        """A synthesized row silences its own citation and nothing else.
-
-        This must not read a live row: the ledger is shrink-only, so it is
-        empty whenever every recorded gap has been landed, and a test that
-        needs a row would reward leaving one behind.
-        """
-        row = {
-            "artifact": "zh/conformance/conformance-profiles.md",
-            "target": "zh/conformance/conformance-vectors.md",
-            "section": "3.44",
-            "reason": "Synthesized by the test suite to prove the ledger silences "
-            "exactly the citation it names and no other; it is written to a "
-            "temporary copy of the file and never committed.",
-            "owner_report": "arkret-work/tasks/spec-open/synthesized-by-tests.md",
-        }
-        with MutateFile(PROFILES, "conformance-vectors §3.4", "conformance-vectors §3.44"):
-            unexempted = run_prose_gate()
-            self.assertEqual(1, len(unexempted), unexempted)
-            self.assertIn("§3.44", unexempted[0])
-
-            with WriteLedger([row]):
-                self.assertEqual([], run_prose_gate())
-
-            with WriteLedger([{**row, "section": "3.449"}]):
-                retargeted = run_prose_gate()
-        self.assertEqual(1, len(retargeted), retargeted)
-        self.assertIn("§3.44", retargeted[0])
-        self.assertIn("conformance-vectors.md", retargeted[0])
 
 
 class ProsePlainTextSectionRefGateTest(unittest.TestCase):

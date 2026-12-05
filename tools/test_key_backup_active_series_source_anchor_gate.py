@@ -114,7 +114,7 @@ class KeyBackupActiveSeriesSourceAnchorGateTest(unittest.TestCase):
                 if failure=="missing_ref":native["required"].remove("recipient_ref")
                 if failure=="pcr":native["not"]["anyOf"].pop(0)
                 if failure=="device":native["properties"]["signature_proof"].clear()
-                if failure=="open_scope":schema["properties"]["effective_scope"]["oneOf"][1]["additionalProperties"]=True
+                if failure=="open_scope":schema["properties"]["effective_scope"]["oneOf"][0]["additionalProperties"]=True
                 if failure=="weak_ref":schema["properties"]["manager_ref"]={"type":"object"}
             with self.subTest(failure=failure):self.assert_red(mutate,"native")
 

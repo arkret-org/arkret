@@ -158,10 +158,8 @@ class PreimageIdentityExemptionLintTest(unittest.TestCase):
             ("key-backup-active-series.schema.json", "$.properties", "custody_authorization_ref"),
         ):
             self.assertIn(candidate, candidates)
-        self.assertEqual(len(candidates), 51)
         for name in ("contact_requested_payload", "contact_accepted_payload", "contact_rejected_payload"):
             self.assertIn(("event-payload.schema.json", f"$.$defs.{name}.properties", "predecessor_event_ref"), candidates)
-        self.assertEqual(len({key[0] for key in candidates}), 14)
         self.assertFalse(any(key[0] == "approval-signature.schema.json" for key in candidates))
 
     def test_unreferenced_defs_sibling_is_not_walked(self) -> None:

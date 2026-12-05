@@ -318,6 +318,11 @@
   ],
   "negative_cases": [
     {
+      "rule_id": "NC-CLASSIFICATION-001",
+      "candidate": "risk_tier_kind",
+      "expected": "reject"
+    },
+    {
       "rule_id": "NC-COLLECTION-001",
       "candidate": "status",
       "expected": "reject"
