@@ -30,6 +30,7 @@
       "session_grant_kat",
       "contact_round_kat",
       "contact_current_contract",
+      "contract_rejection_regressions",
       "mimi_key_material_claim_contract",
       "mimi_submit_contract",
       "mls_join_finality_contract",
@@ -123,6 +124,11 @@
       "check_id": "content_history_contract",
       "label": "Recoverable content encryption and history contract",
       "owner_script": "tools/test_content_history_contract.py"
+    },
+    {
+      "check_id": "contract_rejection_regressions",
+      "label": "Collection, identifier, authoring, MLS and object-member regressions",
+      "owner_script": "tools/test_object_member_source_gates.py"
     },
     {
       "check_id": "creator_bootstrap_transaction_test",
