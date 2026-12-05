@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:4bf4a1fd7f61d160bc558bcdf794bb031ccb17ef962410dffc7ee116c28bb783",
+  "contract_digest": "sha256:5bd20bfd53fe6f8f0998879bc44ab1fc00386cf93825928d8b0670d44f837d4d",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -58421,7 +58421,6 @@
                         "schema",
                         "policy",
                         "invite",
-                        "notification",
                         "read_cursor",
                         "blob",
                         "operation",
@@ -58443,7 +58442,6 @@
                           "schema",
                           "policy",
                           "invite",
-                          "notification",
                           "read_cursor",
                           "blob",
                           "operation",
@@ -58492,7 +58490,6 @@
                               "schema",
                               "policy",
                               "invite",
-                              "notification",
                               "read_cursor",
                               "blob"
                             ],
@@ -58512,7 +58509,6 @@
                                 "schema",
                                 "policy",
                                 "invite",
-                                "notification",
                                 "read_cursor",
                                 "blob"
                               ]
@@ -103253,7 +103249,6 @@
               "schema",
               "policy",
               "invite",
-              "notification",
               "read_cursor",
               "blob",
               "*",
@@ -103275,7 +103270,6 @@
                 "schema",
                 "policy",
                 "invite",
-                "notification",
                 "read_cursor",
                 "blob",
                 "*",
@@ -103361,7 +103355,6 @@
               "properties": {
                 "kind": {
                   "enum": [
-                    "notification",
                     "read_cursor"
                   ],
                   "x-arkret-value-ownership": {
@@ -103369,7 +103362,6 @@
                     "authority": "resource-selector.schema.json#/allOf/0/if/properties/kind",
                     "owner": "resource-selector.schema.json#/allOf/0/if/properties/kind",
                     "values": [
-                      "notification",
                       "read_cursor"
                     ]
                   }
@@ -116754,7 +116746,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:d835768f1ffec16eae40cce243fce36b7968228128f0ee98aa176abbe26f60f8"
+      "digest": "sha256:0e9f1ea00c64a145d5561af785731e14e21993d39ab831cd6b209508392d545f"
     },
     {
       "file": "derived-wire-field-removal-lock.json",

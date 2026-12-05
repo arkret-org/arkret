@@ -268,7 +268,6 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 - `schema`
 - `policy`
 - `invite`
-- `notification`
 - `read_cursor`
 - `blob`
 - `*`（wildcard，见 [`resource-selector-grammar.md` §3.1](./resource-selector-grammar.md)）
@@ -331,7 +330,7 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 | 动词 | 语义 | 实例 |
 | --- | --- | --- |
 | `owner` | 对象最高权，含转让与销毁等 admin 不可推导的能力 | `ak.realm.owner`（112 event kinds） |
-| `admin` | 治理面全权，不含所有权转移 | `ak.realm.admin`（26）、`ak.strand.admin` |
+| `admin` | 治理面全权，不含所有权转移 | `ak.realm.admin`（26）与各具体 `ak.strand.*` 治理动作 |
 | `manage` | 单一子域的聚合管理权 | `ak.policy.manage` |
 
 持有上位词 **MUST NOT** 在授权层自动等价于持有下位词（§5 的逐字命中规则照常适用）；层级只表达覆盖面的包含关系与风险排序。`ak.realm.owner` 的末段是名词而非动词，属 §5.0.2-A 的**已登记专名例外**。
@@ -423,7 +422,7 @@ Strand 权限只覆盖 Strand 自身字段、track entry 和 position / relation
 - `ak.realm.alias`（high risk；占用、改名或 tombstone Realm 的人类可读 alias，target=`ak.realm.alias`；alias 是用户会键入和转发的地址，夺取或改指它是钓鱼 / 冒名原语，见 [`../discovery/object-addressing.md` §3.3](../discovery/object-addressing.md)）
 - `ak.realm.plaintext_visible_services`（high risk；修改 E2EE 边界外可见明文的服务声明，target=`ak.realm.plaintext_visible_services`）
 - `ak.realm.preview_policy`（high risk；修改加入前 / token-scoped preview 可披露字段、历史 stub 或明文 snippet 的策略，target=`ak.realm.preview_policy`）
-- `ak.strand.admin`
+- Strand 治理 MUST 按具体 `ak.strand.*` 动作或 `ak.realm.admin` 确切收录的动作校验。
 - `ak.realm.notification.audit`（读取完整 watch 状态含 `muted`；MUST 与 `ak.audit.accessed` 同时持有，详见 [`../models/strand-and-message.md` §8.5](../models/strand-and-message.md)）
 - `ak.schema.define`
 - `ak.capability.grant`
@@ -452,7 +451,6 @@ Strand 权限只覆盖 Strand 自身字段、track entry 和 position / relation
 - `ak.invite.revoke`
 - `ak.member.leave.own`（risk_tier=medium；profile=`ak.profile.direct_conversation_realm.v1`；scope_suffix_variant，target=`ak.member.state`；只允许 `actor_id == payload.member_id`（完整 ActorId）的 `join → leave`，不得 leave/ban 对方或执行 join）
 - `ak.member.rejoin.own`（risk_tier=medium；profile=`ak.profile.direct_conversation_repair.v1`；scope_suffix_variant，target=`ak.member.state`；Direct Conversation exact-pair self-rejoin 专用，只允许 `actor_id == payload.member_id`（完整 ActorId）的 `leave → join`，不得承载首次 join、第三 participant 或代对方 join，也不得取得 grant/policy/admin/Strand/binding 变更权）
-- `ak.approval.vote`
 - `ak.moderation.decision`（写入 committed moderation state current state；详见 [`../governance/content-moderation.md`](../governance/content-moderation.md)）
 - `ak.moderation.decision.lift`（解除已 committed 的 moderation 决策）
 
@@ -465,8 +463,6 @@ Audit action 只授权对已可见材料的特权读取留痕（`ak.audit.access
 ### 5.6 人类界面与个人状态动作
 
 - `ak.read_cursor.advance`（capability action; 对应 event kind 同名 `ak.read_cursor.advance`）
-- `ak.notification.read`
-- `ak.notification.ack`
 - `ak.invite.accept`（`subject_only`：唯一授权来源是 actor 为该 invite 的被邀请者，见 §13）
 
 ## 6. Constraints
@@ -659,7 +655,7 @@ canonical 展开表:
 **Agent 全局 ceiling 的子集判定（normative）。** `POST /_arkret/self/agents` 的 `requested_scope` 是必填且创建后 immutable；改变或扩大该值必须创建新的 Agent principal。其后接受的 `ak.agent.key.authorize.payload.agent_key_scope`、Realm-scoped grant 与 session request 都 MUST 是该 ceiling 的收窄子集，而非必须与其完全相等。Participation 不派生 grant，也不进入本子集关系；它在动作时作为额外 deny gate 独立求值。子集判定固定如下：
 
 - `actions[]`：子项逐字包含于父 ceiling；不得依靠 action family、前缀或 subsumption 补回未列 action。
-- `resources[]`：子项中的每个 selector 必须被至少一个父 selector 覆盖。`operation` / `service` 只覆盖同 kind 且对应 `operation` / `service_id` 相同或父字段省略的服务资源；这两种服务 selector 不得携带内容字段。内容 kind 固定为 `realm` / `space` / `strand` / `message` / `object` / `relation` / `event` / `actor` / `schema` / `policy` / `invite` / `notification` / `read_cursor` / `blob`，不得把 `operation` / `service` 或 `*` 当作内容 kind。父 `kind=realm` 覆盖匹配 Realm 内的全部上述 Realm-local content kinds；其它父 content kind 只覆盖同 kind。父省略 `realm_id` 表示跨 Realm ceiling wildcard，省略精确 ref 表示该 kind / Realm 内 wildcard；父声明的字段必须与子项逐字相同。grant 的 `space_id` / `strand_id` / `message_id` / `object_ref` / `relation_id` / `event_id` / `actor_id` / `schema_ref` / `policy_id` / `invite_id` / `blob_ref` 分别映射为 ceiling selector 的 `resource_ref`（`schema_ref` 使用同名 ceiling 字段）后再判定。对于 `kind="actor"`，已签 ceiling 的精确 `resource_ref` MUST 直接承载完整 tagged ActorId，与子 ceiling 的 `resource_ref` 或普通 grant 的 `actor_id` 逐字段相等。Account 的 Station、Realm Actor 的 Realm 以及主体分支都参与比较；缺少任一身份分量、裸 DID 和序列化 JSON 字符串均无效。父 actor ceiling 省略 `resource_ref` 可覆盖一个具名 Actor；具名父项不能覆盖省略该字段的子项。其它 kind 的 `resource_ref` 仍只接收各自允许的字符串。`notification` / `read_cursor` 仅按 `realm_id` 收窄。没有内容 selector 时，只表示 provision ceiling 未额外限制后续 grant 的具体内容资源；它不授予内容 wildcard，实际资源仍必须来自独立 Realm grant。
+- `resources[]`：子项中的每个 selector 必须被至少一个父 selector 覆盖。`operation` / `service` 只覆盖同 kind 且对应 `operation` / `service_id` 相同或父字段省略的服务资源；这两种服务 selector 不得携带内容字段。内容 kind 固定为 `realm` / `space` / `strand` / `message` / `object` / `relation` / `event` / `actor` / `schema` / `policy` / `invite` / `read_cursor` / `blob`，不得把 `operation` / `service` 或 `*` 当作内容 kind。父 `kind=realm` 覆盖匹配 Realm 内的全部上述 Realm-local content kinds；其它父 content kind 只覆盖同 kind。父省略 `realm_id` 表示跨 Realm ceiling wildcard，省略精确 ref 表示该 kind / Realm 内 wildcard；父声明的字段必须与子项逐字相同。grant 的 `space_id` / `strand_id` / `message_id` / `object_ref` / `relation_id` / `event_id` / `actor_id` / `schema_ref` / `policy_id` / `invite_id` / `blob_ref` 分别映射为 ceiling selector 的 `resource_ref`（`schema_ref` 使用同名 ceiling 字段）后再判定。对于 `kind="actor"`，已签 ceiling 的精确 `resource_ref` MUST 直接承载完整 tagged ActorId，与子 ceiling 的 `resource_ref` 或普通 grant 的 `actor_id` 逐字段相等。Account 的 Station、Realm Actor 的 Realm 以及主体分支都参与比较；缺少任一身份分量、裸 DID 和序列化 JSON 字符串均无效。父 actor ceiling 省略 `resource_ref` 可覆盖一个具名 Actor；具名父项不能覆盖省略该字段的子项。其它 kind 的 `resource_ref` 仍只接收各自允许的字符串。`read_cursor` 仅按 `realm_id` 收窄。没有内容 selector 时，只表示 provision ceiling 未额外限制后续 grant 的具体内容资源；它不授予内容 wildcard，实际资源仍必须来自独立 Realm grant。
 - `constraints[]`：provision ceiling 中的每条 constraint 都是全局 mandatory constraint；key authorization、grant/session 的有效求值必须继续与其做 AND。任何下游 scope 不得删除或放宽这些 constraint，可以增加更严格的 constraint。若下游对象无法直接承载该 constraint，authz evaluator 仍必须从 immutable provision state 注入并强制执行；不可解析时 fail closed。
 
 **Ceiling 权威绑定与私有披露（normative）。** Provisioning MUST 只把 `requested_scope_digest` 固定到 Agent DID accepted create-locked bootstrap history entry 1 中唯一 `ArkretPrincipalControlRealm.serviceEndpoint`；entry 0 不含 PCR binding 或该 digest。该 endpoint 的闭合四元组见 [`../identity/key-management.md` §4.1](../identity/key-management.md)，公开 DID Document 与可解析历史 MUST NOT 包含完整 `requested_scope`。digest 固定为 `sha256(canonical_json({"agent_id": <Agent DID>, "controller_principal_id": <controller principal core>, "kind": "ak.agent.requested_scope_commitment.v1", "requested_scope": <完整 AgentKeyScope>}))`。完整 scope 只通过 controller 签名的 [`agent-requested-scope-disclosure.schema.json`](../../artifacts/schemas/agent-requested-scope-disclosure.schema.json) 私有出示：disclosure MUST 绑定 verifier DID、audience、presentation request、不可预测 challenge 与不超过 300 秒的接收窗口；proof MUST 覆盖去掉 `proofs` 后的完整对象。Receiver MUST 在 authorizing Event / grant 的 accepted-at 时点解析 Agent DID history，验证 disclosure 的当前 controller proof、单次 challenge、audience/freshness，重算 digest 与公开 commitment 相等，再以披露 scope 执行本节子集判定。只读 service-local Agent record、当前时刻 DID document、调用方自报 scope 或未绑定 verifier/challenge 的缓存均不构成权威证据。首次 accepted binding 后任何 DID update 若删除或改变 `realm_id`、`controller_did`、`authorization_ref` 或 `requested_scope_digest`，该 Agent binding 对新 key/grant/session MUST fail closed；需要改变 ceiling 必须 provision 新 Agent DID。成功验证的披露 MAY 仅以加密 verifier-private evidence 缓存，并由 accepted-at digest/controller lifecycle 约束；不得把完整 scope 复制到 pairing code、通知、runtime private key、Realm plaintext、durable Event 或其它公开记录。
@@ -832,13 +828,12 @@ conformance：[`capability-fixture.json`](../sync/authority-commit-log.md) **MUS
 
 ## 13. Invite、通知与已读状态
 
-invite / notification / read-cursor 等用户可见操作 MUST 由对应 capability action 或下列登记的 invite subject 绑定授权；实现 MUST NOT 通过权限模型之外的私有通道授予这些操作。
+邀请按登记动作或 invite 主体绑定授权。本人通知与已读状态按下列账号通道与私有事件准入规则处理。
 
 - 创建普通定向 invite 需要 `ak.invite.create`；由邀请人以外的 actor 取消普通定向 invite 需要 `ak.invite.cancel`；第三方/token invite 撤销与其余终态推进需要 `ak.invite.revoke`
 - 被邀请者接受（`ak.invite.accept`）或拒绝（`ak.invite.cancel`，`target_state=rejected`）发给自己的 invite、邀请人取消自己仍在成员期内发出的 invite，唯一授权来源是 invite 自身的已接纳绑定，不经 grant 求值；`ak.invite.accept` 因此登记为 `subject_only`，不可授予。逐分支判定见 [`../models/governance-objects.md` §5.3](../models/governance-objects.md)
 - 写入自己的 `read_cursor` 需要 `ak.read_cursor.advance`（事件 kind 同名）
-- 读取 notification 需要 `ak.notification.read`
-- `ak.notification.ack` 只应影响自己的派生 inbox 状态
+- 本人通知 MUST 经已认证的 `account/subscribe` 派生流读取，并受底层对象的当前可见性约束。已读由本人 `ak.read_cursor.advance` 推进，归档与忽略由本人 `ak.account_data.set` 提交，各自通过私有事件准入。跨主体的特权通知审计使用 `ak.realm.notification.audit` 并同时持有 `ak.audit.accessed`。
 
 ## 14. Role 只是 bundle
 
@@ -970,7 +965,7 @@ Arkret v1 固定：
 - 权限采用 capability 模型。
 - Strand、discussion 和 Agent 执行统一使用 grant；同一普通 Strand 的各 track 共享 Realm。
 - `ak.message.revise.own` 与 `ak.message.redact` 分开。
-- invite / notification / read cursor 进入统一 capability 体系。
+- invite 与本人 read cursor 按对应动作或主体绑定授权；本人通知使用已认证的账号同步及私有事件准入。
 - 协议级语义采用 allow-grant + explicit revoke。
 - agent 使用窄权限、短时效、可审计授权。
 - accountable Actor 是通用授权对象。

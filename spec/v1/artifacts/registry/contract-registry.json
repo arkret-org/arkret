@@ -18730,15 +18730,6 @@
         "notes": "Management gate for public intent of an accepted Applet-managed Bot/Ghost, using reserved closed applet_interaction in the subject-signed profile. It does not authorize arbitrary profile edits or override native self-authored control."
       },
       {
-        "action": "ak.approval.vote",
-        "category": "management",
-        "risk_tier": "medium",
-        "required_constraints": [],
-        "target_event_kinds": [],
-        "profile": null,
-        "event_mapping_kind": "non_event_surface"
-      },
-      {
         "action": "ak.audit.accessed",
         "category": "service",
         "risk_tier": "medium",
@@ -18748,24 +18739,6 @@
         ],
         "profile": null,
         "event_mapping_kind": "same_name"
-      },
-      {
-        "action": "ak.audit.export",
-        "category": "service",
-        "risk_tier": "high",
-        "required_constraints": [],
-        "target_event_kinds": [],
-        "profile": null,
-        "event_mapping_kind": "non_event_surface"
-      },
-      {
-        "action": "ak.audit.query",
-        "category": "service",
-        "risk_tier": "medium",
-        "required_constraints": [],
-        "target_event_kinds": [],
-        "profile": null,
-        "event_mapping_kind": "non_event_surface"
       },
       {
         "action": "ak.call.join",
@@ -19218,24 +19191,6 @@
         "event_mapping_kind": "same_name"
       },
       {
-        "action": "ak.notification.ack",
-        "category": "personal",
-        "risk_tier": "low",
-        "required_constraints": [],
-        "target_event_kinds": [],
-        "profile": null,
-        "event_mapping_kind": "non_event_surface"
-      },
-      {
-        "action": "ak.notification.read",
-        "category": "personal",
-        "risk_tier": "low",
-        "required_constraints": [],
-        "target_event_kinds": [],
-        "profile": null,
-        "event_mapping_kind": "non_event_surface"
-      },
-      {
         "action": "ak.object.archive",
         "category": "general",
         "risk_tier": "medium",
@@ -19380,15 +19335,6 @@
         ],
         "profile": null,
         "event_mapping_kind": "same_name"
-      },
-      {
-        "action": "ak.presence.broadcast",
-        "category": "service",
-        "risk_tier": "low",
-        "required_constraints": [],
-        "target_event_kinds": [],
-        "profile": null,
-        "event_mapping_kind": "non_event_surface"
       },
       {
         "action": "ak.reaction.add",
@@ -19714,10 +19660,7 @@
           "ak.applet.configure",
           "ak.applet.join",
           "ak.applet.publish",
-          "ak.approval.vote",
           "ak.audit.accessed",
-          "ak.audit.export",
-          "ak.audit.query",
           "ak.call.join",
           "ak.call.moderate",
           "ak.call.record",
@@ -19755,7 +19698,6 @@
           "ak.policy.action",
           "ak.policy.manage",
           "ak.policy.set",
-          "ak.presence.broadcast",
           "ak.reaction.add",
           "ak.reaction.remove",
           "ak.realm.actor.audit",
@@ -19788,7 +19730,6 @@
           "ak.space.restore",
           "ak.space.tombstone",
           "ak.space.update",
-          "ak.strand.admin",
           "ak.strand.archive",
           "ak.strand.create",
           "ak.strand.move",
@@ -20326,15 +20267,6 @@
         ],
         "profile": null,
         "event_mapping_kind": "same_name"
-      },
-      {
-        "action": "ak.strand.admin",
-        "category": "management",
-        "risk_tier": "high",
-        "required_constraints": [],
-        "target_event_kinds": [],
-        "profile": null,
-        "event_mapping_kind": "non_event_surface"
       },
       {
         "action": "ak.strand.archive",

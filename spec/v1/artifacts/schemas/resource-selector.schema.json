@@ -21,7 +21,6 @@
         "schema",
         "policy",
         "invite",
-        "notification",
         "read_cursor",
         "blob",
         "*",
@@ -43,7 +42,6 @@
           "schema",
           "policy",
           "invite",
-          "notification",
           "read_cursor",
           "blob",
           "*",
@@ -125,12 +123,11 @@
   },
   "allOf": [
     {
-      "$comment": "resource-selector-grammar.md §3.1: notification / read_cursor selectors are realm-scoped and the object part is *-only (notification:<realm>:* / read_cursor:<realm>:*). A bare {\"kind\":\"read_cursor\"} with no realm_id would otherwise match every principal's read cursors across all Realms (see C04-07). Force realm_id and forbid a precise object id (no notification_id / read_cursor_id field exists; selection is realm-wide *-only).",
+      "$comment": "resource-selector-grammar.md §3.1: read_cursor is a Realm-scoped selector with a wildcard-only object part (read_cursor:<realm>:*).",
       "if": {
         "properties": {
           "kind": {
             "enum": [
-              "notification",
               "read_cursor"
             ],
             "x-arkret-value-ownership": {
@@ -138,7 +135,6 @@
               "authority": "resource-selector.schema.json#/allOf/0/if/properties/kind",
               "owner": "resource-selector.schema.json#/allOf/0/if/properties/kind",
               "values": [
-                "notification",
                 "read_cursor"
               ]
             }

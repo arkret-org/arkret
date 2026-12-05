@@ -133,7 +133,6 @@ selector_term        ::= wildcard_selector
                       | invite_selector
                       | object_selector
                       | blob_selector
-                      | notification_selector
                       | read_cursor_selector
 
 wildcard_selector    ::= "*"
@@ -162,7 +161,6 @@ object_selector      ::= "object" ":" realm_part ":" (object_ref | object_kind |
 
 blob_selector        ::= "blob" ":" (blob_ref | "*")
 
-notification_selector ::= "notification" ":" realm_part ":" "*"
 
 read_cursor_selector ::= "read_cursor" ":" realm_part ":" "*"
 
@@ -218,7 +216,7 @@ Shorthand 中位于对象-id 位置的 `*` 只表示“省略对应 canonical id
 `realm:ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5`
 
 - 匹配：特定 Realm。
-- 适用：该 Realm 中的对象、Event、policy、invite、read cursor、notification 和 Blob 引用。
+- 适用：该 Realm 中的对象、Event、policy、invite、read cursor 和 Blob 引用。
 - 不含义：不自动匹配 linked Realm 的内容，除非 selector 或继承策略明确声明。
 
 `realm:*`
@@ -435,19 +433,14 @@ function matches(target, selector):
             not selector.blob_ref or selector.blob_ref == target.id
         )
 
-    if selector.kind == "notification":
-        # realm-scoped, *-only：schema 强制 realm_id required 且无 notification_id；
-        # realm 裁剪已由顶部 realm_id guard 完成，此处只判类型。
-        return target.type == "notification"
-
     if selector.kind == "read_cursor":
-        # realm-scoped, *-only：同 notification，realm 裁剪由顶部 guard 完成。
+        # realm-scoped, *-only：realm 裁剪由顶部 guard 完成。
         return target.type == "read_cursor"
 
     return false
 ```
 
-> `space` 配合 `allowed_space_kinds` 等 constraint 在 selector 命中之后再做收窄（见 §6 末段与 §7）；`space` / `object` 的 `realm_wide` wildcard 形态 MUST 携带 `realm_id`，不得跨 Realm 命中（`object` 的 `realm_wide` 命中该 Realm 内对应 `object_kind` 的全部资源，用于表达 Realm 全域的对象 授权）；`blob` 的目标身份字段为 `blob_ref`；`notification` / `read_cursor` 是 realm-scoped 的 \*-only selector，schema 已强制 `realm_id` 必填、不接受精确对象 id。
+> `space` 配合 `allowed_space_kinds` 等 constraint 在 selector 命中之后再做收窄（见 §6 末段与 §7）；`space` / `object` 的 `realm_wide` wildcard 形态 MUST 携带 `realm_id`，不得跨 Realm 命中（`object` 的 `realm_wide` 命中该 Realm 内对应 `object_kind` 的全部资源，用于表达 Realm 全域的对象 授权）；`blob` 的目标身份字段为 `blob_ref`；`read_cursor` 是 realm-scoped 的 \*-only selector，schema 已强制 `realm_id` 必填、不接受精确对象 id。
 
 `match_scope` 的语义固定如下：
 

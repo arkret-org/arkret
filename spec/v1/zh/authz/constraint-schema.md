@@ -526,6 +526,8 @@ quota-only、未知条件或 authority/identity 不可证的准备 MUST 在任�
 
 ### 9.1 预审批
 
+批准人资格 MUST 按目标动作登记的管理或业务 capability 校验，包括 §9.2.2 规定的例外资格。
+
 v1 的 approval constraint 只有一种模式：`approval_mode="before_commit"`——目标写入在被批准之前 MUST NOT 生效（§9.2.7）。
 
 ```json schema=schemas/grant-constraint.schema.json
