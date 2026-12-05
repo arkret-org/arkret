@@ -8714,29 +8714,6 @@
       }
     },
     {
-      "operation_id": "ak.self.realm.read.export.v1",
-      "success_shape_kind": "typed_response",
-      "response": {
-        "schema_ref": "schemas/realm-read-operations.schema.json#/$defs/realm_export",
-        "schema_kind": "object",
-        "required": [
-          "schema",
-          "realm_id",
-          "generated_at",
-          "operations",
-          "events"
-        ],
-        "properties": [
-          "schema",
-          "realm_id",
-          "generated_at",
-          "operations",
-          "events"
-        ],
-        "closed": true
-      }
-    },
-    {
       "operation_id": "ak.self.realm.read.streams.v1",
       "success_shape_kind": "typed_response",
       "response": {
@@ -8752,31 +8729,6 @@
           "streams",
           "next_cursor",
           "has_more"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.self.realm.resource.get.v1",
-      "success_shape_kind": "typed_response",
-      "response": {
-        "schema_ref": "schemas/realm-read-operations.schema.json#/$defs/realm_lifecycle_view",
-        "schema_kind": "object",
-        "required": [
-          "realm_id",
-          "owner_id",
-          "member_ids",
-          "deleted"
-        ],
-        "properties": [
-          "realm_id",
-          "owner_id",
-          "member_ids",
-          "deleted",
-          "archived",
-          "frozen",
-          "terminal_state",
-          "successor_realm_id"
         ],
         "closed": true
       }

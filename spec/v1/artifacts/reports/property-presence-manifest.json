@@ -13,12 +13,12 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10856,
+    "total_properties": 10843,
     "total_schema_documents": 171,
     "by_presence_class": {
-      "optional": 2454,
-      "optional_defaulted": 43,
-      "required": 7690,
+      "optional": 2452,
+      "optional_defaulted": 41,
+      "required": 7681,
       "required_nullable": 383,
       "tristate": 286
     },
@@ -13194,19 +13194,6 @@
         "ak.schema.realm_stream_page.v1 -> #/$defs/realm_stream_page"
       ],
       "properties": {
-        "/$defs/realm_export/properties/events": "required",
-        "/$defs/realm_export/properties/generated_at": "required",
-        "/$defs/realm_export/properties/operations": "required",
-        "/$defs/realm_export/properties/realm_id": "required",
-        "/$defs/realm_export/properties/schema": "required",
-        "/$defs/realm_lifecycle_view/properties/archived": "optional_defaulted",
-        "/$defs/realm_lifecycle_view/properties/deleted": "required",
-        "/$defs/realm_lifecycle_view/properties/frozen": "optional_defaulted",
-        "/$defs/realm_lifecycle_view/properties/member_ids": "required",
-        "/$defs/realm_lifecycle_view/properties/owner_id": "required",
-        "/$defs/realm_lifecycle_view/properties/realm_id": "required",
-        "/$defs/realm_lifecycle_view/properties/successor_realm_id": "optional",
-        "/$defs/realm_lifecycle_view/properties/terminal_state": "optional",
         "/$defs/realm_stream_page/properties/has_more": "required",
         "/$defs/realm_stream_page/properties/next_cursor": "optional",
         "/$defs/realm_stream_page/properties/realm_id": "required",

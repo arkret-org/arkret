@@ -1414,7 +1414,7 @@
       "schema_id": "ak.schema.realm_read_operations.v1",
       "file": "schemas/realm-read-operations.schema.json",
       "status": "active",
-      "description": "Closed request/response DTO bundle for self-surface Realm read and moderation-policy operations (ak.self.realm.*); see zh/models/realm-and-space.md and zh/governance/content-moderation.md."
+      "description": "Closed response DTOs for ACL-filtered enumeration of one Realm authority streams; see zh/sync/service-surface.md section 4.6."
     },
     {
       "schema_id": "ak.schema.realm_state_snapshot.v1",

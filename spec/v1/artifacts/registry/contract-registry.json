@@ -10808,7 +10808,7 @@
         "schema_id": "ak.schema.realm_read_operations.v1",
         "file": "schemas/realm-read-operations.schema.json",
         "status": "active",
-        "description": "Closed request/response DTO bundle for self-surface Realm read and moderation-policy operations (ak.self.realm.*); see zh/models/realm-and-space.md and zh/governance/content-moderation.md."
+        "description": "Closed response DTOs for ACL-filtered enumeration of one Realm authority streams; see zh/sync/service-surface.md section 4.6."
       },
       {
         "schema_id": "ak.schema.realm_state_snapshot.v1",
@@ -12962,8 +12962,6 @@
       {
         "surface": "realm_read",
         "operations": [
-          "ak.self.realm.resource.get.v1",
-          "ak.self.realm.read.export.v1",
           "ak.self.mls.read.group_state_material.v1",
           "ak.self.mls.read.roster_authority.v1",
           "ak.self.mls.command.reconcile_recovery_scope.v1"
@@ -16466,28 +16464,12 @@
         "response_schema_ref": "schemas/read-cursor-operations.schema.json#/$defs/read_cursor_list"
       },
       {
-        "operation_id": "ak.self.realm.read.export.v1",
-        "http": "GET /_arkret/self/realms/{realm_id}/export",
-        "notes": "Full event-log + operation dump for a Realm (schema ak.export.realm.v1). Caller must be authorized to read the Realm; payload visibility still follows Realm policy.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "response_schema_ref": "schemas/realm-read-operations.schema.json#/$defs/realm_export"
-      },
-      {
         "operation_id": "ak.self.realm.read.streams.v1",
         "http": "GET /_arkret/self/realms/{realm_id}/streams",
         "notes": "ACL-filtered paginated enumeration of the authority streams of one Realm that the caller is permitted to know exist and whose Commit chain is established. It is core, not an extension read: positional scan requires a stream_ref the caller already holds and the subscribe window is bounded to 64 streams, so without enumeration a stream outside the first screen would be undiscoverable and could starve. Pagination is one fixed server-side generation with a per-page permission recheck; a stream that appears later is discovered by a later enumeration or by the visible discovery delta, never inserted into an earlier page. Containers with no Commit yet are omitted rather than reported with an empty head.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "response_schema_ref": "schemas/realm-read-operations.schema.json#/$defs/realm_stream_page"
-      },
-      {
-        "operation_id": "ak.self.realm.resource.get.v1",
-        "http": "GET /_arkret/self/realms/{realm_id}",
-        "notes": "Reads the Realm lifecycle projection (owner + members + deleted). Returns not_found when the Realm is invisible to the caller.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "response_schema_ref": "schemas/realm-read-operations.schema.json#/$defs/realm_lifecycle_view"
       },
       {
         "operation_id": "ak.self.realm_actor.read.material.v1",
@@ -18008,15 +17990,7 @@
             "binding_kind": "http_json"
           },
           {
-            "operation_id": "ak.self.realm.read.export.v1",
-            "binding_kind": "http_json"
-          },
-          {
             "operation_id": "ak.self.realm.read.streams.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation_id": "ak.self.realm.resource.get.v1",
             "binding_kind": "http_json"
           },
           {

@@ -1864,13 +1864,6 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.realm.read.export.v1",
-      "http_alias": "GET /_arkret/self/realms/{realm_id}/export",
-      "operation_specific": [],
-      "description": "No operation-specific error codes beyond the universal failure surface.",
-      "codes": []
-    },
-    {
       "operation_id": "ak.self.realm.read.streams.v1",
       "http_alias": "GET /_arkret/self/realms/{realm_id}/streams",
       "operation_specific": [
@@ -1880,15 +1873,6 @@
         "not_found"
       ],
       "description": "A Realm the caller may not see shares the universal non-enumerating not_found with a nonexistent Realm. A cursor from another Realm, another caller or a generation this Station no longer serves is cursor_integrity_invalid and the client restarts the enumeration; losing permission mid-enumeration is not an error, the affected rows simply stop appearing.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.self.realm.resource.get.v1",
-      "http_alias": "GET /_arkret/self/realms/{realm_id}",
-      "operation_specific": [
-        "not_found"
-      ],
-      "description": "Operation-specific errors include the non-enumerating not_found required by the canonical operation contract.",
       "codes": []
     },
     {

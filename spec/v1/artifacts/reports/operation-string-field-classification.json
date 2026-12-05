@@ -6,11 +6,11 @@
   ],
   "description": "Exhaustive classification of operation DTO schema/status/reason_code/reason properties into closed literals/enums, validated open protocol tokens, or bounded human-readable text. Any unconstrained audited string fails generation.",
   "summary": {
-    "total_fields": 73,
+    "total_fields": 72,
     "by_classification": {
       "bounded_free_text": 4,
       "closed_enum": 31,
-      "closed_literal": 21,
+      "closed_literal": 20,
       "validated_open_reason_code": 17
     },
     "unclassified": 0
@@ -432,14 +432,6 @@
       "pointer": "#/$defs/realm_organization_relationship_view/properties/status",
       "classification": "closed_enum",
       "basis": "JSON Schema enum"
-    },
-    {
-      "schema_file": "realm-read-operations.schema.json",
-      "shape": "realm_export",
-      "field": "schema",
-      "pointer": "#/$defs/realm_export/properties/schema",
-      "classification": "closed_literal",
-      "basis": "JSON Schema const"
     },
     {
       "schema_file": "service-operation-dtos.schema.json",

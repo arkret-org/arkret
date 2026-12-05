@@ -15,10 +15,10 @@
     "schema_missing": "OpenAPI declares a typed request/response component not yet mirrored to an artifact schema ref."
   },
   "summary": {
-    "total_operations": 212,
+    "total_operations": 210,
     "by_completeness_class": {
       "binary_or_redirect": 2,
-      "typed_schema": 210
+      "typed_schema": 208
     },
     "by_surface_class_and_completeness_class": {
       "core": {
@@ -29,7 +29,7 @@
       },
       "extension": {
         "binary_or_redirect": 2,
-        "typed_schema": 128
+        "typed_schema": 126
       },
       "interop_bridge": {
         "typed_schema": 21
@@ -2655,19 +2655,6 @@
       "reason": "registry declares artifact schema ref(s) for response."
     },
     {
-      "operation_id": "ak.self.realm.read.export.v1",
-      "surface_class": "extension",
-      "http": "GET /_arkret/self/realms/{realm_id}/export",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": null,
-      "response_schema_ref": "schemas/realm-read-operations.schema.json#/$defs/realm_export",
-      "openapi_component_refs": {
-        "response": "#/components/schemas/RealmExport"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for response."
-    },
-    {
       "operation_id": "ak.self.realm.read.streams.v1",
       "surface_class": "core",
       "http": "GET /_arkret/self/realms/{realm_id}/streams",
@@ -2676,19 +2663,6 @@
       "response_schema_ref": "schemas/realm-read-operations.schema.json#/$defs/realm_stream_page",
       "openapi_component_refs": {
         "response": "#/components/schemas/RealmStreamPage"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for response."
-    },
-    {
-      "operation_id": "ak.self.realm.resource.get.v1",
-      "surface_class": "extension",
-      "http": "GET /_arkret/self/realms/{realm_id}",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": null,
-      "response_schema_ref": "schemas/realm-read-operations.schema.json#/$defs/realm_lifecycle_view",
-      "openapi_component_refs": {
-        "response": "#/components/schemas/RealmLifecycleView"
       },
       "completeness_class": "typed_schema",
       "reason": "registry declares artifact schema ref(s) for response."

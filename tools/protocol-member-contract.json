@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:3eac49230f4f25c60ba8d3dde3220c5406fd69625831ed864399abb7a1f9f64b",
+  "contract_digest": "sha256:62fb7365d06911092405206547d02dee5fc3803c259642c88fb2d63828ccc38a",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -99375,25 +99375,9 @@
       "contract": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://arkret.org/v1/schemas/realm-read-operations.schema.json",
-        "description": "Closed response DTOs for the self-surface Realm read operations (ak.self.realm.*). Realm read returns the lifecycle projection, stream enumeration returns the visible authority streams of one Realm, and export returns a full event-log + operation dump. See spec/v1/zh/models/realm-and-space.md.",
-        "anyOf": [
-          {
-            "$ref": "#/$defs/realm_lifecycle_view"
-          },
-          {
-            "$ref": "#/$defs/realm_stream_page"
-          },
-          {
-            "$ref": "#/$defs/realm_export"
-          }
-        ],
+        "description": "Closed response DTOs for the ACL-filtered enumeration of one Realm authority streams.",
+        "$ref": "#/$defs/realm_stream_page",
         "$defs": {
-          "did_core_id": {
-            "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-          },
-          "timestamp": {
-            "$ref": "./time.schema.json#/$defs/timestamp"
-          },
           "cursor": {
             "$ref": "./authorization-operations.schema.json#/$defs/cursor"
           },
@@ -99457,105 +99441,6 @@
             },
             "additionalProperties": false,
             "x-arkret-name-role": "page"
-          },
-          "realm_lifecycle_view": {
-            "type": "object",
-            "required": [
-              "realm_id",
-              "owner_id",
-              "member_ids",
-              "deleted"
-            ],
-            "properties": {
-              "realm_id": {
-                "$ref": "./common-ids.schema.json#/$defs/realm_id"
-              },
-              "owner_id": {
-                "$ref": "#/$defs/did_core_id"
-              },
-              "member_ids": {
-                "type": "array",
-                "items": {
-                  "$ref": "./common-ids.schema.json#/$defs/actor_id"
-                },
-                "uniqueItems": true
-              },
-              "deleted": {
-                "type": "boolean"
-              },
-              "archived": {
-                "type": "boolean",
-                "default": false
-              },
-              "frozen": {
-                "type": "boolean",
-                "default": false
-              },
-              "terminal_state": {
-                "type": "string",
-                "enum": [
-                  "tombstoned",
-                  "destroyed"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "realm-read-operations.schema.json#/$defs/realm_lifecycle_view/properties/terminal_state",
-                  "owner": "realm-read-operations.schema.json#/$defs/realm_lifecycle_view/properties/terminal_state",
-                  "values": [
-                    "tombstoned",
-                    "destroyed"
-                  ]
-                }
-              },
-              "successor_realm_id": {
-                "$ref": "./common-ids.schema.json#/$defs/realm_id"
-              }
-            },
-            "additionalProperties": false
-          },
-          "realm_export": {
-            "type": "object",
-            "required": [
-              "schema",
-              "realm_id",
-              "generated_at",
-              "operations",
-              "events"
-            ],
-            "properties": {
-              "schema": {
-                "const": "ak.export.realm.v1",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "realm-read-operations.schema.json#/$defs/realm_export/properties/schema",
-                  "owner": "realm-read-operations.schema.json#/$defs/realm_export/properties/schema",
-                  "values": [
-                    "ak.export.realm.v1"
-                  ]
-                }
-              },
-              "realm_id": {
-                "$ref": "./common-ids.schema.json#/$defs/realm_id"
-              },
-              "generated_at": {
-                "$ref": "#/$defs/timestamp"
-              },
-              "operations": {
-                "type": "array",
-                "items": {
-                  "type": "object"
-                },
-                "description": "Operation dump rows {operation_id, realm_id, object_kind, operation_type, payload, created_at}."
-              },
-              "events": {
-                "type": "array",
-                "items": {
-                  "type": "object"
-                },
-                "description": "Event-log dump rows {event_id, realm_id, event_kind, operation_type, operation_id, sender, payload, created_at}."
-              }
-            },
-            "additionalProperties": false
           }
         }
       }
@@ -116800,7 +116685,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:0e9f1ea00c64a145d5561af785731e14e21993d39ab831cd6b209508392d545f"
+      "digest": "sha256:7bf75407789e40180e4d10fa40a50198fdb0700ece7c8ce79f1996ee94b700d0"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -116864,7 +116749,7 @@
     },
     {
       "file": "operations-error-mapping.json",
-      "digest": "sha256:d38d7d01797e5f8650e19c7f6a7d0651715cb742c13af883858488a826b76ac0"
+      "digest": "sha256:5492fd3e788e592aa2c53112c72ef16a20e903caf59e5e2eb6249d8ed2787c7c"
     },
     {
       "file": "outward-disclosure-policy-registry.json",
@@ -117773,9 +117658,6 @@
         "ReadMarkerResponseBody": {
           "$ref": "../schemas/read-cursor-operations.schema.json#/$defs/read_marker_response_body"
         },
-        "RealmExport": {
-          "$ref": "../schemas/realm-read-operations.schema.json#/$defs/realm_export"
-        },
         "RealmId": {
           "$ref": "../schemas/common-ids.schema.json#/$defs/realm_id"
         },
@@ -117817,9 +117699,6 @@
         },
         "RealmJoinSelfPreviewResponseBody": {
           "$ref": "../schemas/realm-join-intake.schema.json#/$defs/self_preview_response_body"
-        },
-        "RealmLifecycleView": {
-          "$ref": "../schemas/realm-read-operations.schema.json#/$defs/realm_lifecycle_view"
         },
         "RealmLinkList": {
           "$ref": "../schemas/realm-link-operations.schema.json#/$defs/realm_link_list"
@@ -127814,58 +127693,6 @@
           }
         }
       },
-      "/_arkret/self/realms/{realm_id}": {
-        "get": {
-          "operationId": "ak.self.realm.resource.get",
-          "security": [
-            {
-              "SessionGrantAuth": [],
-              "DpopProof": []
-            }
-          ],
-          "summary": "Read the Realm lifecycle projection.",
-          "parameters": [
-            {
-              "name": "Arkret-Operation",
-              "in": "header",
-              "required": true,
-              "description": "Required exact versioned operation_id selector for every canonical Arkret HTTP request.",
-              "schema": {
-                "type": "string",
-                "const": "ak.self.realm.resource.get.v1",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1realms~1{realm_id}/get/parameters/0/schema",
-                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1realms~1{realm_id}/get/parameters/0/schema",
-                  "values": [
-                    "ak.self.realm.resource.get.v1"
-                  ]
-                }
-              }
-            },
-            {
-              "in": "path",
-              "name": "realm_id",
-              "required": true,
-              "schema": {
-                "$ref": "../schemas/common-ids.schema.json#/$defs/realm_id"
-              }
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "Realm lifecycle projection.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/RealmLifecycleView"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
       "/_arkret/self/realms/{realm_id}/streams": {
         "get": {
           "operationId": "ak.self.realm.read.streams",
@@ -127931,58 +127758,6 @@
                 "application/json": {
                   "schema": {
                     "$ref": "#/components/schemas/RealmStreamPage"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "/_arkret/self/realms/{realm_id}/export": {
-        "get": {
-          "operationId": "ak.self.realm.read.export",
-          "security": [
-            {
-              "SessionGrantAuth": [],
-              "DpopProof": []
-            }
-          ],
-          "summary": "Full event-log + operation dump for a Realm.",
-          "parameters": [
-            {
-              "name": "Arkret-Operation",
-              "in": "header",
-              "required": true,
-              "description": "Required exact versioned operation_id selector for every canonical Arkret HTTP request.",
-              "schema": {
-                "type": "string",
-                "const": "ak.self.realm.read.export.v1",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1realms~1{realm_id}~1export/get/parameters/0/schema",
-                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1realms~1{realm_id}~1export/get/parameters/0/schema",
-                  "values": [
-                    "ak.self.realm.read.export.v1"
-                  ]
-                }
-              }
-            },
-            {
-              "in": "path",
-              "name": "realm_id",
-              "required": true,
-              "schema": {
-                "$ref": "../schemas/common-ids.schema.json#/$defs/realm_id"
-              }
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "Realm export dump.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/RealmExport"
                   }
                 }
               }

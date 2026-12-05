@@ -771,8 +771,6 @@ components:
       $ref: ../schemas/read-cursor-operations.schema.json#/$defs/read_cursor_list
     ReadMarkerResponseBody:
       $ref: ../schemas/read-cursor-operations.schema.json#/$defs/read_marker_response_body
-    RealmExport:
-      $ref: ../schemas/realm-read-operations.schema.json#/$defs/realm_export
     RealmId:
       $ref: ../schemas/common-ids.schema.json#/$defs/realm_id
     RealmInviteLinkAcceptPayload:
@@ -801,8 +799,6 @@ components:
       $ref: ../schemas/realm-join-intake.schema.json#/$defs/self_preview_request_body
     RealmJoinSelfPreviewResponseBody:
       $ref: ../schemas/realm-join-intake.schema.json#/$defs/self_preview_response_body
-    RealmLifecycleView:
-      $ref: ../schemas/realm-read-operations.schema.json#/$defs/realm_lifecycle_view
     RealmLinkList:
       $ref: ../schemas/realm-link-operations.schema.json#/$defs/realm_link_list
     RealmOrganizationRelationshipList:
@@ -8184,39 +8180,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RealmOrganizationRelationshipList'
-  /_arkret/self/realms/{realm_id}:
-    get:
-      operationId: ak.self.realm.resource.get
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      summary: Read the Realm lifecycle projection.
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.realm.resource.get.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1realms~1{realm_id}/get/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1realms~1{realm_id}/get/parameters/0/schema
-            values:
-            - ak.self.realm.resource.get.v1
-      - in: path
-        name: realm_id
-        required: true
-        schema:
-          $ref: ../schemas/common-ids.schema.json#/$defs/realm_id
-      responses:
-        '200':
-          description: Realm lifecycle projection.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RealmLifecycleView'
   /_arkret/self/realms/{realm_id}/streams:
     get:
       operationId: ak.self.realm.read.streams
@@ -8274,39 +8237,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RealmStreamPage'
-  /_arkret/self/realms/{realm_id}/export:
-    get:
-      operationId: ak.self.realm.read.export
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      summary: Full event-log + operation dump for a Realm.
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.realm.read.export.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1realms~1{realm_id}~1export/get/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1realms~1{realm_id}~1export/get/parameters/0/schema
-            values:
-            - ak.self.realm.read.export.v1
-      - in: path
-        name: realm_id
-        required: true
-        schema:
-          $ref: ../schemas/common-ids.schema.json#/$defs/realm_id
-      responses:
-        '200':
-          description: Realm export dump.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RealmExport'
   /_arkret/self/consent/results:
     get:
       operationId: ak.self.consent.read.list

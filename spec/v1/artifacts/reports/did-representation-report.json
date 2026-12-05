@@ -7226,26 +7226,6 @@
       ]
     },
     {
-      "schema_path": "realm-read-operations.schema.json#/$defs/realm_lifecycle_view/properties/member_ids",
-      "property_name": "member_ids",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "actor_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:actor_id"
-      ]
-    },
-    {
-      "schema_path": "realm-read-operations.schema.json#/$defs/realm_lifecycle_view/properties/owner_id",
-      "property_name": "owner_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "did_core_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:did_core_id"
-      ]
-    },
-    {
       "schema_path": "realm-state-snapshot.schema.json#/$defs/history_basis/properties/account_id",
       "property_name": "account_id",
       "semantic_category": "responsibility_identity_material",
