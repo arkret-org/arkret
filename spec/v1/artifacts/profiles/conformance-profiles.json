@@ -3293,6 +3293,26 @@
           "direction": "consume",
           "operation_id": "ak.peer.strand.watch.command.audit_read.v1",
           "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.recovery_policy.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.recovery_session.command.create.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.recovery_session.command.submit_proof.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.recovery_session.resource.get.v1",
+          "binding_kind": "http_json"
         }
       ],
       "inherits": [
@@ -5821,6 +5841,26 @@
         {
           "direction": "provide",
           "operation_id": "ak.self.keys.backups.resource.delete.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.recovery_policy.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.recovery_session.command.create.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.recovery_session.command.submit_proof.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.recovery_session.resource.get.v1",
           "binding_kind": "http_json"
         }
       ],

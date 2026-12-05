@@ -166,7 +166,7 @@
     },
     {
       "site_kind": "operation",
-      "site_id": "ak.root.identity.recovery_session.command.submit_proof.v1",
+      "site_id": "ak.self.recovery_session.command.submit_proof.v1",
       "evidence_class": "optional_did_root_recovery",
       "freshness_profile_id": "ak.did_freshness.optional_did_root_recovery.v1",
       "when": "proof_kind == did_root and the accepted PCR recovery policy explicitly enables the factor"

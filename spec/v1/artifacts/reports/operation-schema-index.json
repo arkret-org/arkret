@@ -4138,7 +4138,7 @@
       }
     },
     {
-      "operation_id": "ak.root.identity.recovery_policy.resource.get.v1",
+      "operation_id": "ak.self.recovery_policy.resource.get.v1",
       "success_shape_kind": "schema_resource",
       "response": {
         "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_status_view",
@@ -4157,7 +4157,7 @@
       }
     },
     {
-      "operation_id": "ak.root.identity.recovery_session.command.create.v1",
+      "operation_id": "ak.self.recovery_session.command.create.v1",
       "success_shape_kind": "schema_resource",
       "request": {
         "schema_ref": "schemas/recovery-session.schema.json#/$defs/recovery_session_create_request_body",
@@ -4237,7 +4237,7 @@
       }
     },
     {
-      "operation_id": "ak.root.identity.recovery_session.command.submit_proof.v1",
+      "operation_id": "ak.self.recovery_session.command.submit_proof.v1",
       "success_shape_kind": "schema_resource",
       "request": {
         "schema_ref": "schemas/recovery-session.schema.json#/$defs/recovery_session_proof_submit_request_body",
@@ -4264,7 +4264,7 @@
       }
     },
     {
-      "operation_id": "ak.root.identity.recovery_session.resource.get.v1",
+      "operation_id": "ak.self.recovery_session.resource.get.v1",
       "success_shape_kind": "schema_resource",
       "response": {
         "schema_ref": "schemas/recovery-session.schema.json#/$defs/recovery_session_state",

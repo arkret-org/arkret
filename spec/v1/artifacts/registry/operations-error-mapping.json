@@ -938,27 +938,31 @@
       "codes": []
     },
     {
-      "operation_id": "ak.root.identity.recovery_policy.resource.get.v1",
-      "http_alias": "GET /_arkret/root/identity/recovery-policy",
+      "operation_id": "ak.self.recovery_policy.resource.get.v1",
+      "http_alias": "GET /_arkret/self/recovery-policy",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface. A missing accepted policy is a successful response with active_policy=null.",
       "codes": []
     },
     {
-      "operation_id": "ak.root.identity.recovery_session.command.create.v1",
-      "http_alias": "POST /_arkret/root/identity/recovery-sessions",
+      "operation_id": "ak.self.recovery_session.command.create.v1",
+      "http_alias": "POST /_arkret/self/recovery-sessions",
       "operation_specific": [
         "recovery_policy_mismatch"
       ],
       "codes": []
     },
     {
-      "operation_id": "ak.root.identity.recovery_session.command.submit_proof.v1",
-      "http_alias": "POST /_arkret/root/identity/recovery-sessions/{recovery_session_id}/proofs",
+      "operation_id": "ak.self.recovery_session.command.submit_proof.v1",
+      "http_alias": "POST /_arkret/self/recovery-sessions/{recovery_session_id}/proofs",
       "operation_specific": [
         "failed_precondition",
-        "recovery_policy_mismatch",
         "recovery_evidence_unbound",
+        "recovery_policy_device_unauthorized",
+        "recovery_policy_mismatch",
+        "recovery_policy_revoked",
+        "recovery_proof_kind_not_allowed",
+        "recovery_proof_kind_unimplemented",
         "recovery_session_challenge_mismatch",
         "recovery_session_not_pending"
       ],
@@ -968,8 +972,8 @@
       "description": "A session outside pending is rejected with recovery_session_not_pending; this is the machine carrier for the superseded terminal-session subreason."
     },
     {
-      "operation_id": "ak.root.identity.recovery_session.resource.get.v1",
-      "http_alias": "GET /_arkret/root/identity/recovery-sessions/{recovery_session_id}",
+      "operation_id": "ak.self.recovery_session.resource.get.v1",
+      "http_alias": "GET /_arkret/self/recovery-sessions/{recovery_session_id}",
       "operation_specific": [
         "not_found"
       ],

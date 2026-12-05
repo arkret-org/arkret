@@ -1339,6 +1339,8 @@ Recovery policy 是 PCR control state。Genesis policy 只能由 founding accept
 
 ### 8.1 Policy 生命周期
 
+原账号 Station 通过 ak.operation_bundle.station.recovery.v1 提供恢复策略读取，以及恢复会话创建、读取和提交证明。恢复会话操作必须使用专用 recovery_session grant 与匹配的 DPoP，精确绑定 grant id 和 cnf.jkt。恢复策略读取按持有者及受权的读取合同验证 SessionGrant 与 DPoP。Human PCR 的治理代始终为 0。
+
 **账号边界（normative）**：recovery policy、proof、session 与 device re-anchor 只恢复其绑定的 exact
 AccountId，MUST 遵守 [`common-fields.md` §4.2](../models/common-fields.md#42-主体引用字段)。另一 Station
 上相同 principal 的账号、设备授权、PCR 或 session 没有替代效力；持有相同 DID control key 也不产生

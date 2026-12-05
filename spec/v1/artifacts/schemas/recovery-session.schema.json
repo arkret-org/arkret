@@ -646,7 +646,7 @@
     },
     "recovery_session_proof_submit_response_body": {
       "type": "object",
-      "description": "Success outcome of ak.root.identity.recovery_session.command.submit_proof.v1. A 2xx reply means the proof verified and the session entered state=verified; a proof that does not verify is an error reply, so no state member is echoed.",
+      "description": "Success outcome of ak.self.recovery_session.command.submit_proof.v1. A 2xx reply means the proof verified and the session entered state=verified; a proof that does not verify is an error reply, so no state member is echoed.",
       "required": [
         "recovery_session_id"
       ],

@@ -933,10 +933,10 @@ def check_openapi_auth_semantics(lint: Lint) -> None:
     }
     recovery_session_grant_operations = {
         "ak.root.identity.recovery_policy.command.publish.v1",
-        "ak.root.identity.recovery_policy.resource.get.v1",
-        "ak.root.identity.recovery_session.command.create.v1",
-        "ak.root.identity.recovery_session.resource.get.v1",
-        "ak.root.identity.recovery_session.command.submit_proof.v1",
+        "ak.self.recovery_policy.resource.get.v1",
+        "ak.self.recovery_session.command.create.v1",
+        "ak.self.recovery_session.resource.get.v1",
+        "ak.self.recovery_session.command.submit_proof.v1",
     }
     operation_registry = load_json(
         lint, ARTIFACTS / "registry" / "operation-registry.json"
@@ -988,6 +988,8 @@ def check_openapi_auth_semantics(lint: Lint) -> None:
         if not isinstance(operation, dict):
             lint.fail(openapi_path, f"{operation_id} operation missing")
             continue
+        if operation_id.startswith("ak.self.recovery_session.") and operation.get("x-arkret-session-grant-kind") != "recovery_session":
+            lint.fail(openapi_path, f"{operation_id} must bind the dedicated recovery_session grant")
         security = operation.get("security")
         if not isinstance(security, list):
             lint.fail(openapi_path, f"{operation_id} security requirements missing")

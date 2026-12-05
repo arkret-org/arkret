@@ -56,7 +56,7 @@ def build_fixture(previous: dict) -> dict:
     recovery["holder_binding"] = {"kind": "recovery_candidate_device", "device_id": DEVICE}
     recovery["device_id"] = DEVICE
     recovery.pop("device_binding")
-    recovery["scopes"] = ["ak.root.identity.recovery_session.command.create.v1"]
+    recovery["scopes"] = ["ak.self.recovery_session.command.create.v1"]
     recovery["expires_at"] = "2026-08-08T12:15:00.000Z"
     agent = copy.deepcopy(base)
     agent["id"] = RECORD[:-2] + "13"

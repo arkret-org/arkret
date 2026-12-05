@@ -66,11 +66,7 @@
         "ak.root.identity.organization_registration.resource.get.v1",
         "ak.root.identity.organization_registration.command.refresh.v1",
         "ak.root.identity.organization_registration.command.revoke.v1",
-        "ak.root.identity.recovery_policy.resource.get.v1",
-        "ak.root.identity.recovery_policy.command.publish.v1",
-        "ak.root.identity.recovery_session.command.create.v1",
-        "ak.root.identity.recovery_session.resource.get.v1",
-        "ak.root.identity.recovery_session.command.submit_proof.v1"
+        "ak.root.identity.recovery_policy.command.publish.v1"
       ],
       "surface_class": "core"
     },
@@ -445,6 +441,16 @@
         "ak.peer.call.invitation.command.relay.v1",
         "ak.peer.call.invitation.read.admission.v1"
       ]
+    },
+    {
+      "surface": "recovery",
+      "operations": [
+        "ak.self.recovery_policy.resource.get.v1",
+        "ak.self.recovery_session.command.create.v1",
+        "ak.self.recovery_session.command.submit_proof.v1",
+        "ak.self.recovery_session.resource.get.v1"
+      ],
+      "surface_class": "extension"
     }
   ],
   "operations": [
@@ -2087,16 +2093,16 @@
       }
     },
     {
-      "operation_id": "ak.root.identity.recovery_policy.resource.get.v1",
-      "http": "GET /_arkret/root/identity/recovery-policy",
+      "operation_id": "ak.self.recovery_policy.resource.get.v1",
+      "http": "GET /_arkret/self/recovery-policy",
       "notes": "Read the currently accepted ak.schema.recovery_policy.v1 projection for the authenticated or explicitly selected principal. Returns active_policy=null when no accepted policy exists; does not publish, rotate, or revoke policy state.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "response_schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_status_view"
     },
     {
-      "operation_id": "ak.root.identity.recovery_session.command.create.v1",
-      "http": "POST /_arkret/root/identity/recovery-sessions",
+      "operation_id": "ak.self.recovery_session.command.create.v1",
+      "http": "POST /_arkret/self/recovery-sessions",
       "notes": "Creates one durable recovery session owned by the exact recovery_session grant id and cnf.jkt presented as Authorization: DPoP plus matching DPoP. request_id, canonical create intent, candidate device, principal, audience and grant coordinates are immutable. Same request identity plus identical intent returns the retained session; a different intent or reuse of one grant for another session fails duplicate_conflict.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
@@ -2104,7 +2110,7 @@
       "retry_safe": true,
       "uncertain_outcome": {
         "strategy": "replay_same_operation",
-        "operation_id": "ak.root.identity.recovery_session.command.create.v1",
+        "operation_id": "ak.self.recovery_session.command.create.v1",
         "requires_same_request_identity_and_canonical_intent": true
       },
       "request_schema_ref": "schemas/recovery-session.schema.json#/$defs/recovery_session_create_request_body",
@@ -2115,13 +2121,13 @@
       }
     },
     {
-      "operation_id": "ak.root.identity.recovery_session.command.submit_proof.v1",
+      "operation_id": "ak.self.recovery_session.command.submit_proof.v1",
       "did_authority": {
         "evidence_class": "optional_did_root_recovery",
         "freshness_profile_id": "ak.did_freshness.optional_did_root_recovery.v1",
         "when": "proof_kind == did_root and the accepted PCR recovery policy explicitly enables the factor"
       },
-      "http": "POST /_arkret/root/identity/recovery-sessions/{recovery_session_id}/proofs",
+      "http": "POST /_arkret/self/recovery-sessions/{recovery_session_id}/proofs",
       "notes": "Requires the exact recovery_session grant id and cnf.jkt frozen by create. Proof transcript binds request_id, grant id, cnf.jkt and the complete recovery session tuple. Exact proof replay returns the retained verified outcome; another proof intent after terminal transition fails closed.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
@@ -2129,7 +2135,7 @@
       "retry_safe": false,
       "uncertain_outcome": {
         "strategy": "query_operation",
-        "operation_id": "ak.root.identity.recovery_session.resource.get.v1"
+        "operation_id": "ak.self.recovery_session.resource.get.v1"
       },
       "request_schema_ref": "schemas/recovery-session.schema.json#/$defs/recovery_session_proof_submit_request_body",
       "response_schema_ref": "schemas/recovery-session.schema.json#/$defs/recovery_session_proof_submit_response_body",
@@ -2139,8 +2145,8 @@
       }
     },
     {
-      "operation_id": "ak.root.identity.recovery_session.resource.get.v1",
-      "http": "GET /_arkret/root/identity/recovery-sessions/{recovery_session_id}",
+      "operation_id": "ak.self.recovery_session.resource.get.v1",
+      "http": "GET /_arkret/self/recovery-sessions/{recovery_session_id}",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "response_schema_ref": "schemas/recovery-session.schema.json#/$defs/recovery_session_state",
@@ -4676,22 +4682,6 @@
           "binding_kind": "http_json"
         },
         {
-          "operation_id": "ak.root.identity.recovery_policy.resource.get.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.root.identity.recovery_session.command.create.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.root.identity.recovery_session.command.submit_proof.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.root.identity.recovery_session.resource.get.v1",
-          "binding_kind": "http_json"
-        },
-        {
           "operation_id": "ak.root.identity.registry.read.describe.v1",
           "binding_kind": "http_json"
         },
@@ -5324,6 +5314,31 @@
         },
         {
           "operation_id": "ak.self.strand.watch.read.current.v1",
+          "binding_kind": "http_json"
+        }
+      ]
+    },
+    {
+      "operation_bundle_id": "ak.operation_bundle.station.recovery.v1",
+      "service_kind": "station",
+      "deployment_evidence": [
+        "ak.deployment_prototype.coland_station.v1"
+      ],
+      "members": [
+        {
+          "operation_id": "ak.self.recovery_policy.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.recovery_session.command.create.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.recovery_session.command.submit_proof.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.recovery_session.resource.get.v1",
           "binding_kind": "http_json"
         }
       ]

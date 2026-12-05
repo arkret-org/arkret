@@ -1680,8 +1680,9 @@ paths:
             application/json:
               schema:
                 $ref: ../schemas/recovery-policy.schema.json#/$defs/recovery_policy_publish_response_body
+  /_arkret/self/recovery-policy:
     get:
-      operationId: ak.root.identity.recovery_policy.resource.get
+      operationId: ak.self.recovery_policy.resource.get
       security:
       - SessionGrantAuth: []
         DpopProof: []
@@ -1692,13 +1693,13 @@ paths:
         description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
         schema:
           type: string
-          const: ak.root.identity.recovery_policy.resource.get.v1
+          const: ak.self.recovery_policy.resource.get.v1
           x-arkret-value-ownership:
             class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1recovery-policy/get/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1recovery-policy/get/parameters/0/schema
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1recovery-policy/get/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1recovery-policy/get/parameters/0/schema
             values:
-            - ak.root.identity.recovery_policy.resource.get.v1
+            - ak.self.recovery_policy.resource.get.v1
       - name: principal_id
         in: query
         required: false
@@ -1713,9 +1714,10 @@ paths:
             application/json:
               schema:
                 $ref: ../schemas/recovery-policy.schema.json#/$defs/recovery_policy_status_view
-  /_arkret/root/identity/recovery-sessions:
+  /_arkret/self/recovery-sessions:
     post:
-      operationId: ak.root.identity.recovery_session.command.create
+      operationId: ak.self.recovery_session.command.create
+      x-arkret-session-grant-kind: recovery_session
       parameters:
       - name: Arkret-Operation
         in: header
@@ -1723,13 +1725,13 @@ paths:
         description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
         schema:
           type: string
-          const: ak.root.identity.recovery_session.command.create.v1
+          const: ak.self.recovery_session.command.create.v1
           x-arkret-value-ownership:
             class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1recovery-sessions/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1recovery-sessions/post/parameters/0/schema
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1recovery-sessions/post/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1recovery-sessions/post/parameters/0/schema
             values:
-            - ak.root.identity.recovery_session.command.create.v1
+            - ak.self.recovery_session.command.create.v1
       security:
       - SessionGrantAuth: []
         DpopProof: []
@@ -1746,9 +1748,10 @@ paths:
             application/json:
               schema:
                 $ref: ../schemas/recovery-session.schema.json#/$defs/recovery_session_state
-  /_arkret/root/identity/recovery-sessions/{recovery_session_id}:
+  /_arkret/self/recovery-sessions/{recovery_session_id}:
     get:
-      operationId: ak.root.identity.recovery_session.resource.get
+      operationId: ak.self.recovery_session.resource.get
+      x-arkret-session-grant-kind: recovery_session
       security:
       - SessionGrantAuth: []
         DpopProof: []
@@ -1759,13 +1762,13 @@ paths:
         description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
         schema:
           type: string
-          const: ak.root.identity.recovery_session.resource.get.v1
+          const: ak.self.recovery_session.resource.get.v1
           x-arkret-value-ownership:
             class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1recovery-sessions~1{recovery_session_id}/get/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1recovery-sessions~1{recovery_session_id}/get/parameters/0/schema
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1recovery-sessions~1{recovery_session_id}/get/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1recovery-sessions~1{recovery_session_id}/get/parameters/0/schema
             values:
-            - ak.root.identity.recovery_session.resource.get.v1
+            - ak.self.recovery_session.resource.get.v1
       - name: recovery_session_id
         in: path
         required: true
@@ -1778,9 +1781,10 @@ paths:
             application/json:
               schema:
                 $ref: ../schemas/recovery-session.schema.json#/$defs/recovery_session_state
-  /_arkret/root/identity/recovery-sessions/{recovery_session_id}/proofs:
+  /_arkret/self/recovery-sessions/{recovery_session_id}/proofs:
     post:
-      operationId: ak.root.identity.recovery_session.command.submit_proof
+      operationId: ak.self.recovery_session.command.submit_proof
+      x-arkret-session-grant-kind: recovery_session
       security:
       - SessionGrantAuth: []
         DpopProof: []
@@ -1791,13 +1795,13 @@ paths:
         description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
         schema:
           type: string
-          const: ak.root.identity.recovery_session.command.submit_proof.v1
+          const: ak.self.recovery_session.command.submit_proof.v1
           x-arkret-value-ownership:
             class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1recovery-sessions~1{recovery_session_id}~1proofs/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1recovery-sessions~1{recovery_session_id}~1proofs/post/parameters/0/schema
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1recovery-sessions~1{recovery_session_id}~1proofs/post/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1recovery-sessions~1{recovery_session_id}~1proofs/post/parameters/0/schema
             values:
-            - ak.root.identity.recovery_session.command.submit_proof.v1
+            - ak.self.recovery_session.command.submit_proof.v1
       - name: recovery_session_id
         in: path
         required: true

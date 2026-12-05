@@ -449,7 +449,7 @@
     },
     "recovery_policy_status_view": {
       "type": "object",
-      "description": "Response for ak.root.identity.recovery_policy.resource.get.v1. `active_policy=null` is a successful read meaning no accepted recovery policy currently exists for the resolved exact account.",
+      "description": "Response for ak.self.recovery_policy.resource.get.v1. `active_policy=null` is a successful read meaning no accepted recovery policy currently exists for the resolved exact account.",
       "required": [
         "active_policy"
       ],
