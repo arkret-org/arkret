@@ -265,7 +265,7 @@ def check_direct_conversation_local_blocker_clean_break(lint: Lint) -> None:
 
 
 def check_operations_error_mapping_closure(lint: Lint) -> None:
-    """Every operations-error-mapping code must be in the error registry."""
+    """Registered active HTTP Problems and their producers must agree."""
     registry_path = ARTIFACTS / "registry" / "error-code-registry.json"
     mapping_path = ARTIFACTS / "registry" / "operations-error-mapping.json"
     registry = load_json(lint, registry_path)
@@ -301,7 +301,7 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
     active_codes = {
         row.get("code"): row.get("http_status")
         for row in registry.get("codes", [])
-        if isinstance(row, dict) and row.get("status") == "active"
+        if isinstance(row, dict) and isinstance(row.get("code"), str) and row.get("status") == "active"
     }
     for code, status in expected_route_codes.items():
         if active_codes.get(code) != status:
@@ -338,6 +338,13 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
         if isinstance(row, dict) and isinstance(row.get("code"), str)
     }
     unresolved: set[str] = set()
+    mapped: set[str] = set()
+    for rows in (route_rows, body_rows):
+        if isinstance(rows, list):
+            mapped.update(
+                row["code"] for row in rows
+                if isinstance(row, dict) and isinstance(row.get("code"), str)
+            )
 
     rules = mapping.get("rules")
     if isinstance(rules, dict):
@@ -349,6 +356,7 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
                 code = raw_code.strip().strip(".")
                 if not re.fullmatch(r"[a-z][a-z0-9_]+", code):
                     continue
+                mapped.add(code)
                 if code not in known_codes:
                     unresolved.add(code)
 
@@ -371,11 +379,14 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
                 if not isinstance(code, str):
                     lint.fail(mapping_path, f"operations[{index}].operation_specific contains non-string code")
                     continue
+                mapped.add(code)
                 if code not in known_codes:
                     unresolved.add(code)
 
     for code in sorted(unresolved):
         lint.fail(mapping_path, f"error code referenced but not in error-code-registry.json: {code!r}")
+    for code in sorted(active_codes.keys() - mapped):
+        lint.fail(registry_path, f"active HTTP Problem has no operation or pre-dispatch producer: {code!r}")
 
     # Coverage invariant (rules.operation_coverage): every operation_id in
     # operation-registry.json MUST appear in operations[] exactly once, and

@@ -6,7 +6,8 @@
     "An unknown id, an unregistered action or a non-matching did_method_selector MUST be treated as the high tier with synchronous_refresh_or_fail_closed; there is no path that defaults to accepting any cached binding",
     "risk_tier is fixed by registration. A deployment declares only the numeric windows, which MUST satisfy the tier constraints in did-usage-and-verification.md section 5.4",
     "Adding a profile is a backward-compatible minor; changing an existing profile's risk_tier requires a new id",
-    "call_sites is the exhaustive bidirectional map. Every row MUST byte-match did_authority on the corresponding operation or event-kind source row; risk_tier never creates an implicit call site"
+    "call_sites is the exhaustive bidirectional map. Every row MUST byte-match did_authority on the corresponding operation or event-kind source row; risk_tier never creates an implicit call site",
+    "A resolver with verified did:webvh cached evidence older than seven days reports webvh_cache_too_stale in its local identity-fact rejection before a current-DID-dependent call may consume the evidence. HTTP failures use the operation's mapped Problem."
   ],
   "evidence_classes": [
     {
@@ -18,13 +19,13 @@
       "evidence_class": "accepted_at_history",
       "requires_current_did": false,
       "freshness_profile_id": null,
-      "failure_code": "historical_did_evidence_invalid"
+      "reason_code": "historical_did_evidence_invalid"
     },
     {
       "evidence_class": "pcr_authority",
       "requires_current_did": false,
       "freshness_profile_id": null,
-      "failure_code": "pcr_authority_stale"
+      "failure_code": "cas_conflict"
     },
     {
       "evidence_class": "current_external_claim",

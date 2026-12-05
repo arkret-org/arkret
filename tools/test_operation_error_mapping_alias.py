@@ -40,6 +40,17 @@ class OperationErrorMappingAliasTest(unittest.TestCase):
     def test_current_aliases_match_operation_registry(self) -> None:
         self.assertEqual(self.run_gate(), [])
 
+    def test_last_http_producer_cannot_be_removed(self) -> None:
+        def mutate(mapping: dict) -> None:
+            for row in mapping["operations"]:
+                if "track_disabled" in row["operation_specific"]:
+                    row["operation_specific"].remove("track_disabled")
+
+        self.assertTrue(any(
+            "active HTTP Problem has no operation or pre-dispatch producer: 'track_disabled'" in error
+            for error in self.run_gate(mutate)
+        ))
+
     def test_account_cursor_recovery_errors_cannot_be_omitted(self) -> None:
         for code in ("cursor_expired", "cursor_integrity_invalid", "cursor_revoked"):
             with self.subTest(code=code):

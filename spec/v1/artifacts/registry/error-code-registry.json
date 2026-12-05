@@ -28,30 +28,12 @@
       "status": "active"
     },
     {
-      "code": "historical_did_evidence_invalid",
-      "http_status": 422,
-      "scope": "both",
-      "description": "Registration-time or Event accepted-at DID evidence cannot be replayed at its frozen historical boundary. Current DID state MUST NOT be substituted.",
-      "type_uri": "https://arkret.org/problems/historical_did_evidence_invalid",
-      "title": "Historical did evidence invalid",
-      "status": "active"
-    },
-    {
       "code": "current_did_authority_unavailable",
       "http_status": 503,
       "scope": "both",
       "description": "A call site explicitly registered as current-DID-dependent cannot obtain fresh current authority. Unrelated human PCR operations remain available.",
       "type_uri": "https://arkret.org/problems/current_did_authority_unavailable",
       "title": "Current did authority unavailable",
-      "status": "active"
-    },
-    {
-      "code": "pcr_authority_stale",
-      "http_status": 409,
-      "scope": "both",
-      "description": "The accepted PCR authority checkpoint, device generation, recovery-policy version or account-local-lineage binding is stale. DID freshness cannot repair this failure.",
-      "type_uri": "https://arkret.org/problems/pcr_authority_stale",
-      "title": "Pcr authority stale",
       "status": "active"
     },
     {
@@ -402,15 +384,6 @@
       "status": "active"
     },
     {
-      "code": "consent_required",
-      "http_status": 403,
-      "scope": "service_call",
-      "description": "The holder requires explicit consent before disclosing the requested information or accepting the requested interaction.",
-      "type_uri": "https://arkret.org/problems/consent_required",
-      "title": "Consent required",
-      "status": "active"
-    },
-    {
       "code": "signal_class_denied",
       "http_status": 403,
       "scope": "service_call",
@@ -509,19 +482,6 @@
       "type_uri": "https://arkret.org/problems/track_disabled",
       "title": "Track disabled",
       "status": "active"
-    },
-    {
-      "code": "selector_too_complex",
-      "http_status": 422,
-      "scope": "both",
-      "description": "Resource selector or constraint exceeds parser hard limits defined in resource-selector-grammar.md §3.3 (string length, resources[] length, token count, nesting depth, single-field length, required_claims item count, constraint nesting). Dual-registered as a service code and a reason_code (see reason_codes[]) so it can be emitted as a top-level error and audit / abuse-detection can separate suspected parser-DoS attempts from ordinary format errors. See zh/authz/resource-selector-grammar.md §5.",
-      "type_uri": "https://arkret.org/problems/selector_too_complex",
-      "title": "Selector too complex",
-      "status": "active",
-      "applies_to": [
-        "service_call",
-        "delivery"
-      ]
     },
     {
       "code": "device_generation_fenced",
@@ -637,15 +597,6 @@
       "status": "active"
     },
     {
-      "code": "hlc_logical_overflow",
-      "http_status": 503,
-      "scope": "both",
-      "description": "The producer cannot allocate a fresh HLC logical counter in the current millisecond without violating monotonicity.",
-      "type_uri": "https://arkret.org/problems/hlc_logical_overflow",
-      "title": "Hlc logical overflow",
-      "status": "active"
-    },
-    {
       "code": "payload_too_large",
       "http_status": 413,
       "scope": "both",
@@ -661,24 +612,6 @@
       "description": "A declared digest does not match the transferred content.",
       "type_uri": "https://arkret.org/problems/digest_mismatch",
       "title": "Digest mismatch",
-      "status": "active"
-    },
-    {
-      "code": "aad_digest_mismatch",
-      "http_status": 422,
-      "scope": "both",
-      "description": "Encrypted envelope AAD digest does not match the canonical normalized AAD.",
-      "type_uri": "https://arkret.org/problems/aad_digest_mismatch",
-      "title": "Aad digest mismatch",
-      "status": "active"
-    },
-    {
-      "code": "payload_digest_mismatch",
-      "http_status": 422,
-      "scope": "both",
-      "description": "Encrypted payload digest does not match the declared encrypted envelope content.",
-      "type_uri": "https://arkret.org/problems/payload_digest_mismatch",
-      "title": "Payload digest mismatch",
       "status": "active"
     },
     {
@@ -729,15 +662,6 @@
       "description": "The caller exceeded the current rate limit policy. Dual-registered as a per-device reason_code for ak.edge.push.command.notify.v1 (see reason_codes[]).",
       "type_uri": "https://arkret.org/problems/rate_limited",
       "title": "Rate limited",
-      "status": "active"
-    },
-    {
-      "code": "timeout",
-      "http_status": 504,
-      "scope": "both",
-      "description": "A wait-for, long-poll, or upstream dependency timed out.",
-      "type_uri": "https://arkret.org/problems/timeout",
-      "title": "Timeout",
       "status": "active"
     },
     {
@@ -903,15 +827,6 @@
       "status": "active"
     },
     {
-      "code": "policy_stale",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "The request depends on policy state older than the freshness window required for this operation or risk tier.",
-      "type_uri": "https://arkret.org/problems/policy_stale",
-      "title": "Policy stale",
-      "status": "active"
-    },
-    {
       "code": "principal_unknown",
       "http_status": 404,
       "scope": "endpoint",
@@ -1053,15 +968,6 @@
       "description": "The operation is registered but this deployment has not implemented the endpoint or binding.",
       "type_uri": "https://arkret.org/problems/not_implemented",
       "title": "Not implemented",
-      "status": "active"
-    },
-    {
-      "code": "projection_incomplete",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "The requested projection cannot be claimed complete under the current supported feature set or dependency checkpoint.",
-      "type_uri": "https://arkret.org/problems/projection_incomplete",
-      "title": "Projection incomplete",
       "status": "active"
     },
     {
@@ -1264,33 +1170,6 @@
       "activation_condition": "Promote contact_request_expired to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
     },
     {
-      "code": "unsupported_ciphersuite",
-      "http_status": 422,
-      "scope": "both",
-      "description": "An MLS ciphersuite selector is not an active row of artifacts/registry/mls-ciphersuite-registry.json (unknown, inactive, or reserved-but-not-activated) during KeyPackage publish, claim or Commit submission. One of the four algorithm-agility fail-closed errors; dual-registered as a service code and a reason_code (see unsupported_digest_algorithm). Receivers MUST fail closed even if the underlying MLS library supports the suite. See zh/crypto-media/encryption-and-audit.md §2.1.",
-      "type_uri": "https://arkret.org/problems/unsupported_ciphersuite",
-      "title": "Unsupported ciphersuite",
-      "status": "active"
-    },
-    {
-      "code": "unsupported_digest_algorithm",
-      "http_status": 422,
-      "scope": "both",
-      "description": "The digest suite prefix in a typed digest value (e.g. sha256:<hex>, cbor.sha256:<hex>) is not an active row of artifacts/registry/digest-suite-registry.json supported by the receiver (unknown id, unregistered tuple, or reserved suite) on a critical field. See zh/conformance/encoding.md §3.1-§3.2. Dual-registered (also a reason_code): all four algorithm-agility fail-closed errors (unsupported_digest_algorithm / unsupported_signature_alg / unsupported_hpke_suite / unsupported_ciphersuite) appear in both `codes` (top-level service error) and `reason_codes` (per-item sub-reason); see zh/conformance/schema-registry.md §1.1.1.",
-      "type_uri": "https://arkret.org/problems/unsupported_digest_algorithm",
-      "title": "Unsupported digest algorithm",
-      "status": "active"
-    },
-    {
-      "code": "unsupported_signature_alg",
-      "http_status": 422,
-      "scope": "both",
-      "description": "Proof / event signature `alg` is not in the conformance signature-algorithm allowlist (artifacts/registry/signature-alg-registry.json) on a critical field. One of the four algorithm-agility fail-closed errors; dual-registered as a service code and a reason_code (see unsupported_digest_algorithm). See zh/conformance/encoding.md §6.1.",
-      "type_uri": "https://arkret.org/problems/unsupported_signature_alg",
-      "title": "Unsupported signature alg",
-      "status": "active"
-    },
-    {
       "code": "unsupported_hpke_suite",
       "http_status": 422,
       "scope": "both",
@@ -1440,15 +1319,6 @@
       "status": "active"
     },
     {
-      "code": "not_member",
-      "http_status": 403,
-      "scope": "both",
-      "description": "Actor is not a member of the target Realm or scoped membership set for this operation.",
-      "type_uri": "https://arkret.org/problems/not_member",
-      "title": "Not member",
-      "status": "active"
-    },
-    {
       "code": "call_not_found",
       "http_status": 404,
       "scope": "service_call",
@@ -1516,15 +1386,6 @@
       "applies_to": [
         "service_call"
       ]
-    },
-    {
-      "code": "e2ee_required",
-      "http_status": 403,
-      "scope": "service_call",
-      "description": "Realm or call policy requires E2EE and the requested media path did not satisfy it.",
-      "type_uri": "https://arkret.org/problems/e2ee_required",
-      "title": "E2ee required",
-      "status": "active"
     },
     {
       "code": "applet_already_registered",
@@ -2354,6 +2215,14 @@
   ],
   "reason_codes": [
     {
+      "code": "aad_digest_mismatch",
+      "applies_to": [
+        "crypto"
+      ],
+      "description": "The local verifier recomputed a different AAD digest before attempting decryption.",
+      "status": "active"
+    },
+    {
       "code": "abuse_network",
       "applies_to": [
         "moderation_decision"
@@ -2361,15 +2230,6 @@
       "description": "Cross-Realm abuse network signal aggregated by moderation server.",
       "status": "reserved",
       "activation_condition": "Promote abuse_network to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
-      "code": "abuse_review",
-      "applies_to": [
-        "moderation_decision"
-      ],
-      "description": "Awaiting moderator review.",
-      "status": "reserved",
-      "activation_condition": "Promote abuse_review to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
     },
     {
       "code": "account_binding_principal_mismatch",
@@ -2429,16 +2289,6 @@
       ],
       "description": "Returned in three surfaces. (1) `event_envelope` / `auth_decision`: an Actor Profile update declares an `accountable_principal_ids[]` entry without a corresponding active `ak.identity.accountability_grant` (issuer=that DID, subject=profile.principal_id, grant_status=active, within validity window). Reducer MUST reject the entire Event with this reason and MUST NOT accept a field-stripped projection. See zh/models/actor.md §3.3.1. (2) `service_call`: returned by orchestrator HTTP operations that fan-out an accountability grant â€” `ak.self.agent.command.provision.v1` rejects when the controller cannot present an issuable accountability grant for the new agent principal, and `ak.self.agent.resume` rejects when the controller's accountability grant over the agent has been revoked or has lapsed its freshness window since `ak.self.agent.pause`. HTTP callers MUST treat this as a precondition-class failure, not transient.",
       "status": "active"
-    },
-    {
-      "code": "actor_signature_revoked",
-      "applies_to": [
-        "event_envelope",
-        "auth_decision"
-      ],
-      "description": "An event was signed with a device key that the deactivation/lock fanout has marked revoked. Subsequent ak.self.events.command.submit.v1 signed by that device MUST be rejected. See zh/identity/account-lifecycle.md §7.1.",
-      "status": "reserved",
-      "activation_condition": "Promote actor_signature_revoked to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
     },
     {
       "code": "aead_nonce_counter_replay",
@@ -2674,8 +2524,7 @@
         "auth_decision"
       ],
       "description": "A grant was issued from a ref carrying authority_regrant_allowed=false, or declares a max_authority_depth above what its refs leave. With authority_regrant_allowed=false the child's max_authority_depth MUST be 0 and no further grant may name it. See zh/authz/capabilities.md §6 / §10.",
-      "status": "reserved",
-      "activation_condition": "Promote authority_regrant_denied to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "status": "active"
     },
     {
       "code": "authority_scope_custom_unsupported",
@@ -2946,16 +2795,6 @@
       "status": "active"
     },
     {
-      "code": "delegation_revoked",
-      "applies_to": [
-        "auth_decision",
-        "service_call"
-      ],
-      "description": "An applet/service call used a delegated device session that the deactivation/lock fanout revoked (ak.applet.registration delegated devices). The call MUST fail closed. See zh/identity/account-lifecycle.md §7.1.",
-      "status": "reserved",
-      "activation_condition": "Promote delegation_revoked to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
       "code": "dependency_missing",
       "applies_to": [
         "batch_item",
@@ -3160,6 +2999,14 @@
       "status": "active"
     },
     {
+      "code": "e2ee_required",
+      "applies_to": [
+        "realtime_signaling"
+      ],
+      "description": "The Realm requires end-to-end encryption and the selected media path cannot provide it.",
+      "status": "active"
+    },
+    {
       "code": "effective_scope_reducer_managed",
       "applies_to": [
         "schema_validation"
@@ -3343,16 +3190,6 @@
       "status": "active"
     },
     {
-      "code": "grant_revoke_not_authorized",
-      "applies_to": [
-        "event_envelope",
-        "auth_decision"
-      ],
-      "description": "A ak.capability.revoke passed ordinary action authorization but failed the target guard: the actor is neither the target grant's issuer nor the current root controller of the target grant's own realm_id. Controlling some upstream root reachable through authority_root_ref is deliberately not enough â€” a co-owner or sibling MUST NOT be able to revoke an upstream or peer grant by holding ak.realm.owner. The rejection MUST NOT disclose whether the target exists or which Realm it belongs to.",
-      "status": "reserved",
-      "activation_condition": "Promote grant_revoke_not_authorized to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
       "code": "grant_revoked_before_event_checkpoint",
       "applies_to": [
         "auth_decision"
@@ -3400,11 +3237,28 @@
       "status": "active"
     },
     {
+      "code": "historical_did_evidence_invalid",
+      "applies_to": [
+        "identity_resolution",
+        "event_envelope"
+      ],
+      "description": "Frozen registration-time or Event accepted-at DID evidence could not be replayed. The verifier never substitutes current DID state.",
+      "status": "active"
+    },
+    {
       "code": "historical_only",
       "applies_to": [
         "push_notify_request"
       ],
       "description": "Historical-only diagnostic for endpoints that explicitly register this outcome; it does not bypass current authentication and is not emitted by the closed peer event submit path after origin service-key revocation.",
+      "status": "active"
+    },
+    {
+      "code": "hlc_logical_overflow",
+      "applies_to": [
+        "local_clock"
+      ],
+      "description": "A local HLC allocator reached ffff without an advance of the physical clock. No signed bytes may be emitted with a wrapped counter.",
       "status": "active"
     },
     {
@@ -3825,23 +3679,6 @@
       "status": "active"
     },
     {
-      "code": "mls_genesis_binding_proposal_mismatch",
-      "applies_to": [
-        "mls_validation"
-      ],
-      "description": "The proposed_group_genesis_binding differs from the signed Genesis binding, from the winning concurrently accepted Genesis binding, or is supplied after an accepted Genesis already exists. The losing caller MUST discard the proposal-bound proof, re-query without a proposal against the winning immutable binding, and MUST NOT reuse the old query/cache entry.",
-      "status": "active"
-    },
-    {
-      "code": "routing_unlinkability_presign_forbidden",
-      "applies_to": [
-        "authz",
-        "service_call"
-      ],
-      "description": "A presigned blob URL was requested for a Realm whose asset policy declares routing_unlinkability_required=true. The service MUST deny presign and require an authenticated proxy, OHTTP relay, or equivalent non-bearer direct download path.",
-      "status": "active"
-    },
-    {
       "code": "mls_activation_irreversible",
       "applies_to": [
         "state_resolution"
@@ -3866,6 +3703,14 @@
       "description": "An MLS genesis operation attempted to initialize a group whose genesis state is already durably accepted. Receivers MUST preserve the existing group state and reject the conflicting initialization.",
       "status": "reserved",
       "activation_condition": "Promote mls_genesis_already_exists to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+    },
+    {
+      "code": "mls_genesis_binding_proposal_mismatch",
+      "applies_to": [
+        "mls_validation"
+      ],
+      "description": "The proposed_group_genesis_binding differs from the signed Genesis binding, from the winning concurrently accepted Genesis binding, or is supplied after an accepted Genesis already exists. The losing caller MUST discard the proposal-bound proof, re-query without a proposal against the winning immutable binding, and MUST NOT reuse the old query/cache entry.",
+      "status": "active"
     },
     {
       "code": "mls_governance_binding_stale",
@@ -3902,6 +3747,14 @@
       "description": "No active capability grant authorises ak.message.create on the targeted Strand track for the actor.",
       "status": "reserved",
       "activation_condition": "Promote no_strand_track_message_grant to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+    },
+    {
+      "code": "not_member",
+      "applies_to": [
+        "auth_decision"
+      ],
+      "description": "The actor is not a joined Realm member for the evaluated action. Where revealing membership is forbidden, the endpoint uses its ordinary opaque refusal.",
+      "status": "active"
     },
     {
       "code": "object_id_not_event_derived",
@@ -4005,6 +3858,14 @@
         "event_envelope"
       ],
       "description": "An `ak.schema.patch.v1` `$op=\"unset\"` addressed a redactable content-carrier slot. The normative path set is registry/redactable-field-registry.json (Message content pairs; Strand Description and synthesis content pairs) plus any Realm-schema field marked `redactable: true`; the description here is not the criterion. Absence of a content slot on the materialized object is reserved for `never authored` and `cleared by redaction`, so an ordinary update MUST NOT remove it. This is a slot-existence rule, not a capability boundary: `$op=\"set\"` on the same path is ordinary authoring and MUST be accepted even when the new value carries an empty body, and no patch op can reproduce the whole-object, terminal, audit-committed effect of redaction. `metadata`, `encrypted_metadata`, `metadata.title`, `metadata.summary` and paths under `metadata.fields` are NOT covered and MUST accept `$op=\"unset\"`. See zh/models/event-and-patch.md §4.2.4.",
+      "status": "active"
+    },
+    {
+      "code": "payload_digest_mismatch",
+      "applies_to": [
+        "crypto"
+      ],
+      "description": "The local verifier recomputed a different digest for the ciphertext bytes before attempting decryption.",
       "status": "active"
     },
     {
@@ -4487,6 +4348,15 @@
       "status": "active"
     },
     {
+      "code": "recording_denied",
+      "applies_to": [
+        "service_call",
+        "auth_decision"
+      ],
+      "description": "Recording capture is refused because the producer lacks ak.call.record or Realm policy denies capture. This is the authorization reason on the capture-start Event admission surface.",
+      "status": "active"
+    },
+    {
       "code": "recording_state_transition_invalid",
       "applies_to": [
         "event_envelope"
@@ -4571,8 +4441,7 @@
         "state_resolution"
       ],
       "description": "An existing account endpoint lacks the durable account MLS root, dependent snapshot/reference unit, or material claimed by its emitted marker. Ordinary feature APIs MUST stop and enter the existing recovery/pairing path; they MUST NOT mint a replacement root or tree. See zh/identity/key-management.md section 7.3.1.",
-      "status": "reserved",
-      "activation_condition": "Promote recovery_required to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "status": "active"
     },
     {
       "code": "recovery_session_challenge_mismatch",
@@ -4647,6 +4516,15 @@
       "status": "active"
     },
     {
+      "code": "routing_unlinkability_presign_forbidden",
+      "applies_to": [
+        "authz",
+        "service_call"
+      ],
+      "description": "A presigned blob URL was requested for a Realm whose asset policy declares routing_unlinkability_required=true. The service MUST deny presign and require an authenticated proxy, OHTTP relay, or equivalent non-bearer direct download path.",
+      "status": "active"
+    },
+    {
       "code": "rsvp_basis_malformed",
       "applies_to": [
         "event_envelope",
@@ -4694,12 +4572,10 @@
     {
       "code": "segment_aead_failed",
       "applies_to": [
-        "crypto",
-        "service_call"
+        "crypto"
       ],
       "description": "Streaming-chunked AEAD attachment: a per-segment AEAD tag fails to verify. Receivers MUST reject the segment and abort the stream. See zh/crypto-media/media-and-blob.md §3.3.6.",
-      "status": "reserved",
-      "activation_condition": "Promote segment_aead_failed to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "status": "active"
     },
     {
       "code": "segment_bounds_invalid",
@@ -4747,32 +4623,12 @@
       "status": "active"
     },
     {
-      "code": "selector_governance_wildcard_forbidden",
-      "applies_to": [
-        "authz",
-        "schema_violation"
-      ],
-      "description": "Governance-plane resource selector wildcard (e.g. policy:*, schema:*, or a governance object:* selector) was used without the required mitigation (denied by deployment policy, or constrained with max_authority_depth=0 plus bounded expiry plus admin approval). Receiver MUST reject.",
-      "status": "reserved",
-      "activation_condition": "Promote selector_governance_wildcard_forbidden to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
-      "code": "selector_missing_realm_scope",
-      "applies_to": [
-        "authz",
-        "schema_validation"
-      ],
-      "description": "Sub-reason for schema_violation when a resource selector names a Realm-local kind without a realm_id, including the shorthand form where both the realm part and the object id are the wildcard. Parsers MUST reject the whole grant rather than silently treating the selector as global. See zh/authz/resource-selector-grammar.md sections 3.1 and 6.",
-      "status": "reserved",
-      "activation_condition": "Promote selector_missing_realm_scope to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
       "code": "selector_too_complex",
       "applies_to": [
         "auth_decision",
         "service_call"
       ],
-      "description": "Resource selector or constraint exceeds parser hard limits defined in resource-selector-grammar.md §3.3 (string length, resources[] length, token count, nesting depth, single-field length, required_claims item count, constraint nesting). Distinct from param_invalid so audit / abuse-detection can separate suspected parser-DoS attempts from ordinary format errors. Dual-registered as a reason_code and a top-level service code (see codes[]).",
+      "description": "The selector parser refused a resource selector or constraint for exceeding a registered byte, token, field or nesting bound. Local validation reports this reason directly. HTTP validation carries it in reason_code under schema_violation.",
       "status": "active"
     },
     {
@@ -4935,8 +4791,7 @@
         "auth_decision"
       ],
       "description": "`ak.space.parent` would create a cycle in the Space ancestor chain (self-loop or chain loop). Reducer MUST reject (zh/models/realm-and-space.md §3.5).",
-      "status": "reserved",
-      "activation_condition": "Promote space_parent_cycle to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "status": "active"
     },
     {
       "code": "space_parent_mismatch",
@@ -5161,7 +5016,7 @@
         "auth_decision",
         "keypackage_lifecycle"
       ],
-      "description": "An MLS ciphersuite selector is not an active row of artifacts/registry/mls-ciphersuite-registry.json (unknown, inactive, or reserved-but-not-activated) during KeyPackage publish, claim or Commit submission. Receivers MUST fail closed even if the underlying MLS library supports the suite. Dual-registered as a reason_code and a top-level service code (see codes[]). See zh/crypto-media/encryption-and-audit.md §2.1.",
+      "description": "An MLS ciphersuite selector is not an active row of artifacts/registry/mls-ciphersuite-registry.json (unknown, inactive, or reserved-but-not-activated) during KeyPackage publish, claim or Commit submission. Receivers MUST fail closed even if the underlying MLS library supports the suite. See zh/crypto-media/encryption-and-audit.md §2.1.",
       "status": "active"
     },
     {
@@ -5171,7 +5026,7 @@
         "batch_item",
         "event_envelope"
       ],
-      "description": "Per-item algorithm-agility failure: a critical digest prefix is not an active digest-suite registry row. Receiver MUST fail closed. Dual-registered with the top-level service code.",
+      "description": "Per-item algorithm-agility failure: a critical digest prefix is not an active digest-suite registry row. Receiver MUST fail closed.",
       "status": "active"
     },
     {
@@ -5224,7 +5079,7 @@
         "event_envelope",
         "auth_decision"
       ],
-      "description": "Proof / event signature `alg` is not in the conformance signature-algorithm allowlist. Dual-registered as a reason_code and a top-level service code (see codes[]). See zh/conformance/encoding.md.",
+      "description": "Proof / event signature `alg` is not in the conformance signature-algorithm allowlist. See zh/conformance/encoding.md.",
       "status": "active"
     },
     {
@@ -5289,17 +5144,7 @@
         "service_call"
       ],
       "description": "A did:webvh resolver cache entry exceeded the per-entry maximum evidence age, even if the global cache-only outage window has not expired. High-risk writes, service delegation, capability reconstruction, and snapshot witness acceptance MUST fail closed. See zh/identity/identity-did.md §5.",
-      "status": "reserved",
-      "activation_condition": "Promote webvh_cache_too_stale to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
-      "code": "webvh_cache_unavailable",
-      "applies_to": [
-        "identity_resolution"
-      ],
-      "description": "did:webvh resolution is in cache-only degraded mode and either the requested operation is outside the closed low-risk read-only set, or no committed, controller-proof-verified cache evidence is available. Resolver MUST fail closed rather than treat unresolvable as valid.",
-      "status": "reserved",
-      "activation_condition": "Promote webvh_cache_unavailable to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "status": "active"
     },
     {
       "code": "webvh_witness_controlling_organization_unverified",
@@ -5371,15 +5216,6 @@
         "federation_transaction"
       ],
       "description": "Confirmed fork evidence: two byte-distinct canonical Event preimages pass structure, suite and proof prerequisites and independently recompute to the same complete suite-tagged event_id (full-hash collision evidence); two byte-distinct signed RealmCommit objects name the same (stream_ref, stream_position); or a profile declares the observed combination non-joinable. A carried event_id whose recomputed digest differs is only event_id_digest_mismatch and MUST be rejected before quarantine. Two different accepted Events by one actor are not by themselves disagreement: an actor may author any number of Events and event-and-patch.md section 2.6 gives ordering precedence to the RealmCommit alone, so only one stream position carrying two distinct commits is equivocation. Raw stream head differences observed across different replication or disclosure scopes also are not disagreement: a consumer only ever observes the heads of the streams it is granted. The verifier MUST quarantine only the affected evidence scope and fail closed; recovery requires raw replay plus an accepted operator-approved fork resolution. See zh/sync/operations-sync.md §12 and zh/sync/federation.md §4.5.1.",
-      "status": "active"
-    },
-    {
-      "code": "recording_denied",
-      "applies_to": [
-        "service_call",
-        "auth_decision"
-      ],
-      "description": "Recording capture is refused because the producer lacks ak.call.record or Realm policy denies capture. This is the authorization reason on the capture-start Event admission surface.",
       "status": "active"
     }
   ],

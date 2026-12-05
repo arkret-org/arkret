@@ -72,7 +72,8 @@
       "assertions": [
         "the join is refused and no media key is published",
         "the stable failure reason is the registered media_plaintext_service_not_authorised",
-        "the refusal is evaluated against current Realm policy rather than a cached negotiation result"
+        "the refusal is evaluated against current Realm policy rather than a cached negotiation result",
+        "the client may signal e2ee_required when the negotiated media path fails the Realm encryption floor"
       ]
     },
     {

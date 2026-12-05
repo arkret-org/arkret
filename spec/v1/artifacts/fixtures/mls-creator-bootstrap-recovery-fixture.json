@@ -12,6 +12,7 @@
     "the server ends every positive run with exactly one accepted ak.mls.genesis for the effective scope",
     "the accepted Genesis bytes are byte-identical to the bytes frozen in the outbound queue item",
     "deleting every current and UI projection before the recoverer runs does not change any outcome",
+    "a non-enrollment client that cannot load its expected Account MLS root reports local recovery_required without creating a replacement root",
     "no run reaches write-ready from an HTTP success, a duplicate code, a queue item, an emitted flag or a page projection",
     "no run writes this record or any of its fields onto a Realm Event, a current projection, an Account Data key, a sync surface or a federation surface",
     "no run amends the closed creation intent at or after realm_accepted, and no run opens a second record for the same logical key when the selector changes at genesis_intent_persisted",

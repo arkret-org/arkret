@@ -706,6 +706,7 @@
         "approval_carrier_unregistered",
         "approval_nonce_reused",
         "approval_required",
+        "authority_regrant_denied",
         "call_already_answered",
         "claim_required",
         "dependency_missing",
@@ -722,6 +723,7 @@
         "duplicate_conflict",
         "epoch_mismatch",
         "failed_precondition",
+        "historical_did_evidence_invalid",
         "history_not_visible",
         "invalid_membership_transition",
         "membership_compensation_conflict",
@@ -733,6 +735,8 @@
         "recording_denied",
         "snapshot_capacity_exceeded",
         "source_refs_unverifiable",
+        "space_parent_cycle",
+        "track_disabled",
         "unknown_event_kind"
       ],
       "description": "Closed peer authority-forward, committed-replication and registered-atomic-unit ingress. Forward admission is evaluated by the current governance Station. Replication rejects unverifiable source Event/Commit coordinates, authority generation, chain, witness or visibility without re-signing or fanout. Direct Conversation founding and membership compensation are all-or-nothing; dependency_missing carries the registered closed details shape and no per-item partial is returned. A cross-Station real Account Device producer (Human or accepted Applet-managed) is resolved only from authority_forward producer_device_evidence: a missing, surplus or malformed member is schema_violation, signature/key/Service-history or source-Station mismatch is signature_invalid, unauthorized device, out-of-window authorization or expired evidence is device_unauthorized, and revoked, revocation-pending and fenced devices use device_revoked, device_revocation_pending and device_generation_fenced. A forwarded ak.mls.genesis or ak.mls.commit whose mls_group_state_material bytes do not hash to the original Event group_info_ref or ratchet_tree_ref is digest_mismatch with zero writes; a missing or surplus mls_group_state_material is schema_violation. A carried Welcome that fails the destination's claim-ledger re-verification is not queued and does not reject the replicated Commit. A complete ordinary Account MLS original-result-only probe whose exact complete unit has no terminal result returns not_found with zero admission writes; an Event already terminal under another key remains duplicate_conflict. Ordinary MLS admission returns claim_required with approval_required for insufficient quorum. A confirmed exact refusal permits a fresh retry key on unchanged static originals with supplemented ballots. Reuse of an already consumed nonce for a different target returns failed_precondition with approval_nonce_reused.",
@@ -874,8 +878,12 @@
       "operation_id": "ak.root.identity.log.read.list.v1",
       "http_alias": "GET /_arkret/root/identity/log",
       "operation_specific": [
-        "unsupported_did_method",
-        "did_not_found"
+        "cursor_expired",
+        "cursor_integrity_invalid",
+        "cursor_revoked",
+        "did_not_found",
+        "invalid_cursor",
+        "unsupported_did_method"
       ],
       "codes": []
     },
@@ -950,7 +958,11 @@
     {
       "operation_id": "ak.root.identity.receipts.read.list.v1",
       "http_alias": "GET /_arkret/root/identity/receipts",
-      "operation_specific": [],
+      "operation_specific": [
+        "cursor_expired",
+        "cursor_integrity_invalid",
+        "invalid_cursor"
+      ],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
@@ -1142,7 +1154,10 @@
       "operation_id": "ak.self.agent.read.list.v1",
       "http_alias": "GET /_arkret/self/agents",
       "operation_specific": [
-        "cursor_invalid"
+        "cursor_expired",
+        "cursor_integrity_invalid",
+        "cursor_revoked",
+        "invalid_cursor"
       ],
       "codes": []
     },
@@ -1171,7 +1186,12 @@
     {
       "operation_id": "ak.self.agent.sidecar.read.list.v1",
       "http_alias": "GET /_arkret/self/agent-sidecars",
-      "operation_specific": [],
+      "operation_specific": [
+        "cursor_expired",
+        "cursor_integrity_invalid",
+        "cursor_revoked",
+        "invalid_cursor"
+      ],
       "description": "Returns only authenticated-controller-owned Sidecars; another controller's objects do not appear as locked stubs or distinguishable omissions.",
       "codes": []
     },
@@ -1535,6 +1555,7 @@
         "approval_carrier_unregistered",
         "approval_nonce_reused",
         "approval_required",
+        "authority_regrant_denied",
         "avatar_blob_ref_invalid",
         "call_already_answered",
         "claim_required",
@@ -1566,6 +1587,8 @@
         "recovery_proof_kind_unknown",
         "revision_unavailable",
         "snapshot_capacity_exceeded",
+        "space_parent_cycle",
+        "track_disabled",
         "unknown_event_kind",
         "unsupported_profile_patch_path"
       ],
@@ -1700,9 +1723,10 @@
       "operation_specific": [
         "key_backup_wire_schema_required",
         "series_chain_broken",
-        "series_seq_not_monotonic",
         "series_predecessor_not_found",
-        "unsupported_aead_profile"
+        "series_seq_not_monotonic",
+        "unsupported_aead_profile",
+        "unsupported_hpke_suite"
       ],
       "codes": []
     },

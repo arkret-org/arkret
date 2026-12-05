@@ -170,7 +170,7 @@ strand_part            ::= strand_id | "*"
 
 **运算符优先级**：`+`（合取/AND）优先级高于 `,`（析取/OR）。即 `a+b,c` 解析为 `(a AND b) OR c`。需要表达 `a AND (b OR c)` 时，MUST 使用 §2 JSON canonical selector，不得仅用 shorthand 表达。
 
-Shorthand 中位于对象-id 位置的 `*` 只表示“省略对应 canonical id 字段”，绝不是 canonical JSON 的字段值。例如 `strand:<realm>:*` 解析为 `{"kind":"strand","realm_id":<realm>}`，MUST NOT 产生 `"strand_id":"*"`。同理适用于 `space_id`、`message_id`、`relation_id`、`event_id`、`policy_id`、`invite_id` 与 `object_ref`。`realm_part="*"` 只允许能由全局 kind 安全表达的 shorthand；对 Realm-local kind，若对象 id 也为 `*`，parser MUST 拒绝 `selector_missing_realm_scope`。
+Shorthand 中位于对象-id 位置的 `*` 只表示“省略对应 canonical id 字段”，绝不是 canonical JSON 的字段值。例如 `strand:<realm>:*` 解析为 `{"kind":"strand","realm_id":<realm>}`，MUST NOT 产生 `"strand_id":"*"`。同理适用于 `space_id`、`message_id`、`relation_id`、`event_id`、`policy_id`、`invite_id` 与 `object_ref`。`realm_part="*"` 只允许能由全局 kind 安全表达的 shorthand；对 Realm-local kind，若对象 id 也为 `*`，parser MUST 拒绝缺失 Realm 范围的选择器；HTTP 参数入口返回 `param_invalid`。
 
 ### 3.2 词法规则（reference）
 
@@ -189,7 +189,7 @@ Shorthand 中位于对象-id 位置的 `*` 只表示“省略对应 canonical id
 
 ### 3.3 Parser 硬上限（normative，DoS 防护）
 
-资源选择器在 capability evaluation 路径中被频繁解析，恶意构造的嵌套表达式可触发指数级 parser 行为。所有 selector parser（无论是 §2 JSON 形态还是 §3 shorthand 形态）MUST 强制以下硬上限；任何超限输入 MUST fail closed 并返回 `selector_too_complex` error code：
+资源选择器在 capability evaluation 路径中被频繁解析，恶意构造的嵌套表达式可触发指数级 parser 行为。所有 selector parser（无论是 §2 JSON 形态还是 §3 shorthand 形态）MUST 强制以下硬上限；任何超限输入 MUST fail closed 并返回 `selector_too_complex` 拒绝原因。HTTP 准入通过 `schema_violation` 的 `reason_code` 返回该原因：
 
 | 限制项 | 上限 | 说明 |
 | --- | --- | --- |
@@ -205,7 +205,7 @@ Shorthand 中位于对象-id 位置的 `*` 只表示“省略对应 canonical id
 | Constraint object 内嵌套层级 | 4 层 | approval / claim object 内部最多 4 层嵌套。|
 | Selector JSON canonical form 总 byte | 64 KiB | 即便所有单项上限均未触发，整个 JSON canonical form 序列化后的 byte 总长仍 MUST ≤ 64 KiB；超过即 `selector_too_complex`，防止以 256 × 1024 byte selector_term 合法堆叠为 DoS 面。|
 
-实现 MUST 在解析入口先验证 byte-size 与 token-count 上限，再做语法解析；不得让恶意输入进入 EBNF 递归下降。`selector_too_complex` error 必须独立于 `param_invalid`，以便审计层将疑似 DoS 攻击与普通格式错误区分。
+实现 MUST 在解析入口先验证 byte-size 与 token-count 上限，再做语法解析；不得让恶意输入进入 EBNF 递归下降。`selector_too_complex` 原因必须可与 `param_invalid` 区分，以便审计层将疑似 DoS 攻击与普通格式错误区分。
 
 `additionalProperties` / 未注册字段不计入嵌套深度，但实现 MUST 把单个 grant 内未知字段总数限制为 ≤ 256（与 `selector_term` 上限一致）；超过即 `selector_too_complex`。此外，未知字段所占 byte **MUST** 同样计入上表的 64 KiB Selector JSON canonical form 总 byte 上限——实现 MUST NOT 因字段未注册就把它排除在 byte 预算之外，否则攻击者可用大量未知字段绕过 byte 上限放大攻击面。
 
@@ -472,7 +472,7 @@ Selector match 之后，节点还必须执行 action、constraint、claim、appr
 
 `*`、`realm:*` 和 `object:*:*` 可能匹配非预期资源。`actor:*` 因会把 subject 侧授权扩大到任意 principal / service / agent，v1 明确禁止；若需要跨 actor 群组授权，必须用 subject condition + claim / organization policy 表达，而不是 actor selector 通配。
 
-**治理面 wildcard 硬约束（normative）**：`policy:*`、`schema:*` 以及覆盖治理对象的 `object:*:policy` / `object:*:schema` 等通配，会把 policy / schema 管理面授权扩大到整个 Realm 的全部 policy / schema 对象，是与 `actor:*` 同级的高危授权放大面。因此这些治理面 wildcard **MUST** 满足以下二者之一，否则 receiver / reducer **MUST** 以 `schema_violation` + `selector_governance_wildcard_forbidden` 拒绝：
+**治理面 wildcard 硬约束（normative）**：`policy:*`、`schema:*` 以及覆盖治理对象的 `object:*:policy` / `object:*:schema` 等通配，会把 policy / schema 管理面授权扩大到整个 Realm 的全部 policy / schema 对象，是与 `actor:*` 同级的高危授权放大面。因此这些治理面 wildcard **MUST** 满足以下二者之一，否则 receiver / reducer **MUST** 以 `schema_violation` 拒绝：
 
 - **被拒绝**：部署 policy 声明不允许治理面 wildcard 时，`policy:*` / `schema:*` / 治理 `object` wildcard 一律 **MUST** 拒绝；或
 - **被强收窄**：grant **MUST** 同时携带 `max_authority_depth=0`（不可再委托）与有限 `effective_expires_at`（不得无限期），且 **MUST** 配管理员审批与审计理由。

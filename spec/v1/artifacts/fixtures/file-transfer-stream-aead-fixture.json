@@ -27,7 +27,7 @@
       "vector_id": "ak.vector.file_transfer.range_binding_rejected.v1",
       "assertions": [
         "each authenticated record segment maps to one exact inclusive Range and Content-Range",
-        "wrong start, end, total, unit, truncation, and segment tampering are rejected"
+        "wrong start, end, total, unit and truncation are rejected; a segment tag mismatch produces local segment_aead_failed before plaintext release"
       ]
     },
     {
