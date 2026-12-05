@@ -333,7 +333,7 @@ DPoP: <DPoP proof JWT>
 
 需要 fresh 高风险动作认证的操作（如用户自助擦除入口）不落在本面：它们 MUST 由 Account Authority 在 `/_arkret/gate/account/*` 直接受理。session grant introspection 刻意不投影 `auth_time` 或认证 proof kind，Station MUST NOT 依据 introspection 或本地会话状态自行判定或近似认证新鲜度（见 [`../identity/account-lifecycle.md` §8.1 与 §10](../identity/account-lifecycle.md) 的认证新鲜度归属原则）。
 
-Station 对每次 `/_arkret/self/*` 请求 MUST 校验（任一项判定为不满足即 `unauthenticated`，fail closed；权威依赖本身不可达或响应不完整不属于本列表的失败项，按下文「依赖不可达」处理）：
+`/_arkret/self/*` 的所有操作都要求认证。服务的公开 Profile 与能力发现使用 `GET /_arkret/describe`。Station 对每次 `/_arkret/self/*` 请求 MUST 校验（任一项判定为不满足即 `unauthenticated`，fail closed；权威依赖本身不可达或响应不完整不属于本列表的失败项，按下文「依赖不可达」处理）：
 
 - **DPoP 签名**:DPoP proof JWT MUST 用该 grant 的 grant-binding(DPoP)key 签名，其公钥 JWK thumbprint（[RFC 7638](https://www.rfc-editor.org/rfc/rfc7638)）MUST 等于 grant metadata 的 `cnf_jkt`(Station 通过 session-grant 内省取得 `cnf_jkt`,见 §3.1 与下文)。
 - **DPoP 绑定声明**:`htm` MUST 等于请求方法、`htu` MUST 等于请求 URL、`ath` MUST 等于 base64url_no_pad(SHA-256(ASCII(所出示43字符session_grant)));这些把该 proof 钉死到「本方法 + 本 URL + 本 grant」,防跨 endpoint / 跨 grant 复用。`htu` 比对遵循 [RFC 9449](https://www.rfc-editor.org/rfc/rfc9449) §4.3,先剥离 query 与 fragment，再逐字比较经规范化的 scheme + authority + path。**外部 URI 重建**:`htu` 的 authority 是客户端看到的 gate origin。直连部署 MUST 使用请求自身的 scheme 与 authority；反向代理部署 MUST 使用静态配置的 public origin，或仅接受由受信最后一跳代理写入、并在入口清洗所有客户端同名 header 后得到的 `Forwarded` / `X-Forwarded-Host` / `X-Forwarded-Proto`。实现不得信任任意首跳转发值，也不得退化为 path-only 比对；无法可靠重建完整外部 URI 时 MUST 以 `unauthenticated` 拒绝 DPoP 出示。

@@ -552,7 +552,6 @@ def check_service_describe_alignment(lint: Lint) -> None:
     describe_bindings = [
         ("/_arkret/describe", "get"),
         ("/_arkret/root/identity/describe", "get"),
-        ("/_arkret/self/account/describe", "get"),
         ("/_arkret/find/directory/describe", "get"),
         ("/_arkret/edge/applet/describe", "get"),
     ]
@@ -900,7 +899,6 @@ def check_openapi_auth_semantics(lint: Lint) -> None:
         "ak.server.read.describe.v1",
         "ak.open.mimi.read.provider_directory.v1",
         "ak.root.identity.registry.read.describe.v1",
-        "ak.self.account.read.describe.v1",
         "ak.open.identity.read.resolution.v1",
         "ak.open.service.read.resolution.v1",
         "ak.open.realm_authority.read.bundle.v1",

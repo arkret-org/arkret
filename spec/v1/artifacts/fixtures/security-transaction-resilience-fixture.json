@@ -922,7 +922,7 @@
           "session_public_key": "{\"crv\":\"Ed25519\",\"kty\":\"OKP\",\"x\":\"rcFAEfgtHFbZVqpPnXPYhYNhpgYEhSXg0Ixjjcdd2Mc\"}",
           "audience_id": "ak:did_core:web:station.example",
           "granted_scope": [
-            "ak.self.account.read.describe.v1",
+            "ak.self.account.read.viewer.v1",
             "ak.self.committed_event.read.scan.v1"
           ]
         },
@@ -1747,7 +1747,7 @@
         "session_public_key": "{\"crv\":\"Ed25519\",\"kty\":\"OKP\",\"x\":\"rcFAEfgtHFbZVqpPnXPYhYNhpgYEhSXg0Ixjjcdd2Mc\"}",
         "audience_id": "ak:did_core:web:station.example",
         "granted_scope": [
-          "ak.self.account.read.describe.v1",
+          "ak.self.account.read.viewer.v1",
           "ak.self.committed_event.read.scan.v1"
         ]
       },

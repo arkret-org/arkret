@@ -1319,15 +1319,8 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
             lint.fail(operation_path, "high-security session policy must classify the ak.self. surface")
         if high_security_policy.get("protected_operation_default") != "rfc9421_session_public_key_required":
             lint.fail(operation_path, "high-security session policy must fail closed to RFC 9421 PoP")
-        public_operations = high_security_policy.get("unauthenticated_public_projection_operations")
-        if not isinstance(public_operations, list) or not public_operations:
-            lint.fail(operation_path, "high-security session policy must declare its public projection exceptions")
-        else:
-            for public_operation in public_operations:
-                if public_operation not in operation_ids:
-                    lint.fail(operation_path, f"high-security public projection operation is not registered: {public_operation!r}")
-                elif not isinstance(public_operation, str) or not public_operation.startswith("ak.self.") or ".read." not in public_operation:
-                    lint.fail(operation_path, f"invalid high-security public projection operation: {public_operation!r}")
+        if "unauthenticated_public_projection_operations" in high_security_policy:
+            lint.fail(operation_path, "the self surface does not allow unauthenticated operation exceptions")
     operation_http_map: dict[str, str] = {}
     for operation_id in operation_ids:
         if not OPERATION_ID_RE.fullmatch(operation_id):

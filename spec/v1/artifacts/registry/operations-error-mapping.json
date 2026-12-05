@@ -1028,13 +1028,6 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.account.read.describe.v1",
-      "http_alias": "GET /_arkret/self/account/describe",
-      "operation_specific": [],
-      "description": "No operation-specific error codes beyond the universal failure surface.",
-      "codes": []
-    },
-    {
       "operation_id": "ak.self.account.read.viewer.v1",
       "http_alias": "GET /_arkret/self/account/viewer",
       "operation_specific": [
@@ -1283,21 +1276,6 @@
       "http_alias": "GET /_arkret/self/authz/effective-grants",
       "operation_specific": [],
       "description": "Missing or malformed realm_id or subject_actor_id uses universal param_invalid; unknown or unauthorized exact actors remain non-enumerable.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.self.authz.invites.read.list.v1",
-      "http_alias": "GET /_arkret/self/authz/invites",
-      "operation_specific": [],
-      "description": "No operation-specific error codes beyond the universal failure surface.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.self.authz.read.check.v1",
-      "http_alias": "POST /_arkret/self/authz/check",
-      "operation_specific": [
-        "policy_unavailable"
-      ],
       "codes": []
     },
     {

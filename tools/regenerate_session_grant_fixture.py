@@ -40,7 +40,7 @@ def build_fixture(previous: dict) -> dict:
         "id": RECORD, "issuer_id": ISSUER_A, "device_id": DEVICE,
         "account_id": {"principal_id": PRINCIPAL, "station_id": AUDIENCE},
         "audience_id": AUDIENCE,
-        "scopes": ["ak.self.account.read.describe.v1", "ak.self.committed_event.read.scan.v1"],
+        "scopes": ["ak.self.account.read.viewer.v1", "ak.self.committed_event.read.scan.v1"],
         "not_before": NOW, "expires_at": "2026-08-08T13:00:00.000Z",
         "session_id": "session-chain-fixture-001", "session_public_key": canonical,
         "cnf_jkt": jwk_thumbprint(canonical), "credential_class": "standard",

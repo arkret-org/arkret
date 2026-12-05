@@ -461,12 +461,6 @@
       }
     },
     {
-      "schema_id": "ak.schema.authorization_operations.v1",
-      "file": "schemas/authorization-operations.schema.json",
-      "status": "active",
-      "description": "Closed response DTO bundle for authorization query operations."
-    },
-    {
       "schema_id": "ak.schema.backup_series_erase_confirmation.v1",
       "file": "schemas/keys-operations.schema.json",
       "fragment": "#/$defs/backup_series_erase_confirmation",
@@ -901,7 +895,11 @@
     },
     {
       "schema_id": "ak.schema.invite.v1",
-      "file": "schemas/invite.schema.json"
+      "file": "schemas/invite.schema.json",
+      "consumer_binding": {
+        "kind": "prose_only",
+        "rationale": "Reducer-owned directed Invite record documented in zh/models/governance-objects.md section 5. Wire consumers receive signed Invite lifecycle current state and holder-private invite_delivery, whose own schemas define those projections."
+      }
     },
     {
       "schema_id": "ak.schema.invite_delivery.v1",

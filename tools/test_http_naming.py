@@ -90,7 +90,6 @@ class HttpNamingTests(unittest.TestCase):
         self.assertEqual(lint.errors, [])
         self.assertEqual(http_naming_errors(document, registry["operations"]), [])
         for path, name, carrier in (
-            ("/_arkret/self/authz/invites", "subject_account_id", "account_id"),
             ("/_arkret/self/authz/effective-grants", "subject_actor_id", "actor_id"),
         ):
             parameters = document["paths"][path]["get"]["parameters"]

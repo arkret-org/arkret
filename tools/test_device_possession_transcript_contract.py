@@ -141,7 +141,7 @@ class DevicePossessionTranscriptContractTest(unittest.TestCase):
                 self.assertRejected(self.mutated(**{member: _REMOVE}))
 
     def test_non_null_registration_branch_members_are_rejected(self) -> None:
-        self.assertRejected(self.mutated(scopes=["ak.self.account.read.describe.v1"]))
+        self.assertRejected(self.mutated(scopes=["ak.self.account.read.viewer.v1"]))
         self.assertRejected(
             self.mutated(
                 recovery_session_id=(

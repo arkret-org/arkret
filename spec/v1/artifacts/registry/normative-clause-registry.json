@@ -168,8 +168,8 @@
       "status": "active",
       "category": "security",
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#3-认证",
-      "section_digest": "sha256:e1ca4e066c253d70bb251fe57730d2637df69b1d41fb7b57e7abe6e4f2545357",
-      "requirement": "Protected current-v1 endpoints require sender-constrained proof of possession; a bare bearer session grant MUST NOT authenticate a protected request.",
+      "section_digest": "sha256:d467082efec124a842aa48e24a44b98352a71e3e29ead9ce0dc9e371790eb69e",
+      "requirement": "All current-v1 self endpoints require sender-constrained proof of possession. Bare bearer session grants MUST NOT authenticate a protected request.",
       "testability_grade": "vector",
       "evidence_refs": [
         "ak.vector.session.pop_presentation.v1",

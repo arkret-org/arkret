@@ -2817,11 +2817,6 @@
         },
         {
           "direction": "consume",
-          "operation_id": "ak.self.authz.read.check.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "consume",
           "operation_id": "ak.self.authz.grants.read.effective.v1",
           "binding_kind": "http_json"
         },
@@ -3206,11 +3201,6 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.account.read.describe.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
           "operation_id": "ak.self.account.stream.subscribe.v1",
           "binding_kind": "http_json"
         },
@@ -3232,11 +3222,6 @@
         {
           "direction": "provide",
           "operation_id": "ak.self.realm_state_snapshot.read.manifest_head.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.self.authz.read.check.v1",
           "binding_kind": "http_json"
         },
         {
@@ -4321,11 +4306,6 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.authz.read.check.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
           "operation_id": "ak.self.keys.keypackages.upload.create.v1",
           "binding_kind": "http_json"
         },
@@ -4523,13 +4503,7 @@
         "conformance",
         "startup_claim_guard"
       ],
-      "operation_requirements": [
-        {
-          "direction": "provide",
-          "operation_id": "ak.self.authz.read.check.v1",
-          "binding_kind": "http_json"
-        }
-      ],
+      "operation_requirements": [],
       "inherits": [
         "ak.profile.agent_runtime.v1"
       ],
@@ -4905,11 +4879,6 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.authz.read.check.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
           "operation_id": "ak.self.events.command.submit.v1",
           "binding_kind": "http_json"
         },
@@ -4990,11 +4959,6 @@
         {
           "direction": "provide",
           "operation_id": "ak.root.identity.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.self.authz.read.check.v1",
           "binding_kind": "http_json"
         },
         {

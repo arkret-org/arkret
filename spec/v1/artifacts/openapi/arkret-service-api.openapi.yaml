@@ -2,8 +2,6 @@ openapi: 3.2.0
 x-arkret-high-security-session-authentication-policy:
   applies_to_operation_id_prefix: ak.self.
   protected_operation_default: rfc9421_session_public_key_required
-  unauthenticated_public_projection_operations:
-  - ak.self.account.read.describe.v1
   new_operations_fail_closed: true
 info:
   title: Arkret Service API
@@ -445,12 +443,6 @@ components:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/AuthenticationSessionLogoutRequestBody
     AuthenticationSessionLogoutResponseBody:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/AuthenticationSessionLogoutResponseBody
-    AuthorizationCheckRequestBody:
-      $ref: ../schemas/service-operation-dtos.schema.json#/$defs/AuthorizationCheckRequestBody
-    AuthorizationCheckResponseBody:
-      $ref: ../schemas/service-operation-dtos.schema.json#/$defs/AuthorizationCheckResponseBody
-    AuthorizationInvitePage:
-      $ref: ../schemas/authorization-operations.schema.json#/$defs/authorization_invite_page
     BlobUploadRequestBody:
       $ref: ../schemas/blob-operations.schema.json#/$defs/blob_upload_request_body
     BlobUploadResponseBody:
@@ -3416,7 +3408,7 @@ paths:
 
         handle-claim evidence or refs. This endpoint is distinct from
 
-        ak.self.account.read.describe.v1, which describes service capabilities.
+        ak.server.read.describe.v1, which describes service capabilities.
 
 
         The authenticated session selects one exact (principal_id, station_id)
@@ -4894,43 +4886,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/PushNotifyRequestBody'
-  /_arkret/self/authz/check:
-    post:
-      operationId: ak.self.authz.read.check
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.authz.read.check.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1authz~1check/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1authz~1check/post/parameters/0/schema
-            values:
-            - ak.self.authz.read.check.v1
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      - HttpMessageSignature: []
-        SourceServiceId: []
-        DestinationServiceId: []
-        ContentDigest: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AuthorizationCheckRequestBody'
-      responses:
-        '200':
-          description: Authorization decision
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthorizationCheckResponseBody'
   /_arkret/self/authz/effective-grants:
     get:
       operationId: ak.self.authz.grants.read.effective
@@ -7337,31 +7292,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ServiceDescribe'
-  /_arkret/self/account/describe:
-    get:
-      operationId: ak.self.account.read.describe
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.account.read.describe.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1account~1describe/get/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1account~1describe/get/parameters/0/schema
-            values:
-            - ak.self.account.read.describe.v1
-      security: []
-      responses:
-        '200':
-          description: Account-aggregate Station sync-surface metadata and limits
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ServiceDescribe'
   /_arkret/find/directory/describe:
     get:
       operationId: ak.find.directory.read.describe
@@ -7459,54 +7389,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DirectoryResolveRealmRequestBody'
-  /_arkret/self/authz/invites:
-    get:
-      operationId: ak.self.authz.invites.read.list
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.authz.invites.read.list.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1authz~1invites/get/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1authz~1invites/get/parameters/0/schema
-            values:
-            - ak.self.authz.invites.read.list.v1
-      - in: query
-        name: subject_account_id
-        required: false
-        description: Percent-encoded RFC 8785 JCS serialization of one complete closed AccountId. The server validates
-          both principal_id and station_id before exact identity comparison. Omission selects only the authenticated
-          credential's exact AccountId. Bare subject, subject_station_id, handles, duplicate selectors, unknown
-          members and inferred Station fallbacks are forbidden. Secret invites remain non-enumerable.
-        content:
-          application/json:
-            schema:
-              $ref: ../schemas/common-ids.schema.json#/$defs/account_id
-      - in: query
-        name: realm_id
-        required: false
-        schema:
-          $ref: ../schemas/common-ids.schema.json#/$defs/realm_id
-      - in: query
-        name: cursor
-        required: false
-        schema:
-          $ref: '#/components/schemas/Cursor'
-      responses:
-        '200':
-          description: Authorized invite query
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthorizationInvitePage'
   /_arkret/edge/applet/ping:
     get:
       operationId: ak.edge.applet.read.ping

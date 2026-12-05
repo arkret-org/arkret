@@ -13,12 +13,12 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10548,
-    "total_schema_documents": 171,
+    "total_properties": 10528,
+    "total_schema_documents": 170,
     "by_presence_class": {
-      "optional": 2319,
+      "optional": 2304,
       "optional_defaulted": 41,
-      "required": 7520,
+      "required": 7515,
       "required_nullable": 383,
       "tristate": 285
     },
@@ -4880,16 +4880,6 @@
         "/properties/schema": "required",
         "/properties/scope_ref": "required",
         "/properties/source_commit_id": "required"
-      }
-    },
-    "authorization-operations.schema.json": {
-      "schema_ids": [
-        "ak.schema.authorization_operations.v1"
-      ],
-      "properties": {
-        "/$defs/authorization_invite_page/properties/has_more": "required",
-        "/$defs/authorization_invite_page/properties/invites": "required",
-        "/$defs/authorization_invite_page/properties/next_cursor": "optional"
       }
     },
     "blob-operations.schema.json": {
@@ -13830,23 +13820,6 @@
         "/$defs/AuthenticationSessionLogoutRequestBody/properties/validated_at": "optional",
         "/$defs/AuthenticationSessionLogoutResponseBody/properties/authentication_session_logged_out": "required",
         "/$defs/AuthenticationSessionLogoutResponseBody/properties/grant_chain_terminated": "required",
-        "/$defs/AuthorizationCheckRequestBody/properties/action": "required",
-        "/$defs/AuthorizationCheckRequestBody/properties/actor_id": "required",
-        "/$defs/AuthorizationCheckRequestBody/properties/context": "optional",
-        "/$defs/AuthorizationCheckRequestBody/properties/resource": "optional",
-        "/$defs/AuthorizationCheckResponseBody/properties/applied_constraints": "optional",
-        "/$defs/AuthorizationCheckResponseBody/properties/authority_status": "optional",
-        "/$defs/AuthorizationCheckResponseBody/properties/cache_expires_at": "optional",
-        "/$defs/AuthorizationCheckResponseBody/properties/checkpoint": "optional",
-        "/$defs/AuthorizationCheckResponseBody/properties/decision": "required",
-        "/$defs/AuthorizationCheckResponseBody/properties/freshness_state": "optional",
-        "/$defs/AuthorizationCheckResponseBody/properties/last_known_checkpoint_age_ms": "optional",
-        "/$defs/AuthorizationCheckResponseBody/properties/matched_grants": "optional",
-        "/$defs/AuthorizationCheckResponseBody/properties/missing_proofs": "optional",
-        "/$defs/AuthorizationCheckResponseBody/properties/obligations": "optional",
-        "/$defs/AuthorizationCheckResponseBody/properties/policy_evaluations": "optional",
-        "/$defs/AuthorizationCheckResponseBody/properties/reason_code": "optional",
-        "/$defs/AuthorizationCheckResponseBody/properties/retry_after_ms": "optional",
         "/$defs/BlobPresignRequestBody/properties/blob_ref": "required",
         "/$defs/BlobPresignRequestBody/properties/max_age_seconds": "optional",
         "/$defs/BlobPresignRequestBody/properties/purpose": "optional",

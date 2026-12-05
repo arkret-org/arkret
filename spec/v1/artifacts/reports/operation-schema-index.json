@@ -4459,57 +4459,6 @@
       }
     },
     {
-      "operation_id": "ak.self.account.read.describe.v1",
-      "success_shape_kind": "service_describe",
-      "response": {
-        "schema_ref": "schemas/service-describe.schema.json",
-        "schema_kind": "object",
-        "required": [
-          "service_id",
-          "service_resolution",
-          "trust_domain",
-          "service_kind",
-          "protocol_version",
-          "supported_profiles",
-          "supported_features",
-          "authentication_metadata",
-          "limits",
-          "plaintext_visibility",
-          "verified_profiles",
-          "interop_surfaces",
-          "development_mode",
-          "supported_operation_bundles",
-          "transport_bindings"
-        ],
-        "properties": [
-          "service_id",
-          "service_resolution",
-          "trust_domain",
-          "service_kind",
-          "protocol_version",
-          "supported_profiles",
-          "profile_bindings",
-          "supported_features",
-          "calendar_tzdb_versions",
-          "authentication_metadata",
-          "limits",
-          "plaintext_visibility",
-          "receive_policy_constraints",
-          "rate_limit_policy_id",
-          "rate_limit_policy",
-          "egress_network_policy",
-          "resource_kinds",
-          "verified_profiles",
-          "interop_surfaces",
-          "development_mode",
-          "supported_operation_bundles",
-          "transport_bindings",
-          "invite_addressing"
-        ],
-        "closed": true
-      }
-    },
-    {
       "operation_id": "ak.self.account.read.viewer.v1",
       "success_shape_kind": "typed_response",
       "response": {
@@ -5564,66 +5513,6 @@
           "grants",
           "state_digest",
           "evaluated_at"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.self.authz.invites.read.list.v1",
-      "success_shape_kind": "typed_response",
-      "response": {
-        "schema_ref": "schemas/authorization-operations.schema.json#/$defs/authorization_invite_page",
-        "schema_kind": "object",
-        "required": [
-          "invites",
-          "has_more"
-        ],
-        "properties": [
-          "invites",
-          "next_cursor",
-          "has_more"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.self.authz.read.check.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/AuthorizationCheckRequestBody",
-        "schema_kind": "object",
-        "required": [
-          "actor_id",
-          "action"
-        ],
-        "properties": [
-          "actor_id",
-          "action",
-          "resource",
-          "context"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/AuthorizationCheckResponseBody",
-        "schema_kind": "object",
-        "required": [
-          "decision"
-        ],
-        "properties": [
-          "decision",
-          "matched_grants",
-          "applied_constraints",
-          "policy_evaluations",
-          "missing_proofs",
-          "checkpoint",
-          "freshness_state",
-          "last_known_checkpoint_age_ms",
-          "authority_status",
-          "cache_expires_at",
-          "reason_code",
-          "retry_after_ms",
-          "obligations"
         ],
         "closed": true
       }

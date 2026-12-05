@@ -978,15 +978,6 @@
       "status": "active"
     },
     {
-      "code": "policy_unavailable",
-      "http_status": 503,
-      "scope": "endpoint",
-      "description": "The policy service, Realm policy facet revision, or policy proof required for this operation is temporarily unavailable.",
-      "type_uri": "https://arkret.org/problems/policy_unavailable",
-      "title": "Policy unavailable",
-      "status": "active"
-    },
-    {
       "code": "principal_unknown",
       "http_status": 404,
       "scope": "endpoint",
@@ -4782,16 +4773,6 @@
         "service_call"
       ],
       "description": "Sub-reason for param_invalid when ak.self.identity.read.resolution_audit.v1 receives an after_resolution_event_ref that is neither the genesis Event nor an accepted ak.identity.resolution.update in this account's current resolution lineage. The audit surface is already exact-current-holder authorized, so a stale or foreign cursor is reported as an invalid parameter rather than folded into the anti-enumeration outcome. See zh/identity/identity-did.md §4.2.",
-      "status": "active"
-    },
-    {
-      "code": "revocation_freshness_unknown",
-      "applies_to": [
-        "auth_decision",
-        "federation_transaction",
-        "state_resolution"
-      ],
-      "description": "Revocation / grant freshness cannot be established for a high-risk, cross-domain, or delegated action. Receiver MUST fail closed and return freshness diagnostics instead of treating missing revoke evidence as allow.",
       "status": "active"
     },
     {

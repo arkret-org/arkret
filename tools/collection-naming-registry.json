@@ -142,16 +142,6 @@
       "reason": "agent_sidecar_page paginates sidecars"
     },
     {
-      "file": "authorization-operations.schema.json",
-      "pointer": "/$defs/authorization_invite_page",
-      "collection_field": "invites",
-      "companion_fields": [
-        "has_more",
-        "next_cursor"
-      ],
-      "reason": "authorization_invite_page paginates invites"
-    },
-    {
       "file": "contact-operations.schema.json",
       "pointer": "/$defs/contact_page",
       "collection_field": "contacts",

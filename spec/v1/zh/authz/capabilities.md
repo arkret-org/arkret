@@ -315,7 +315,7 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 | --- | --- | --- |
 | `command` | 改变状态的 POST | `ak.self.agent.command.renew_pairing.v1`、`ak.self.blob.command.presign.v1` |
 | `resource` | 只读 GET / HEAD | `ak.self.blob.resource.get.v1`、`ak.self.blob.resource.head.v1` |
-| `read` | 查询 / 扫描 | `ak.self.committed_event.read.scan.v1`、`ak.self.account.read.describe.v1` |
+| `read` | 查询 / 扫描 | `ak.self.committed_event.read.scan.v1`、`ak.server.read.describe.v1` |
 | `stream` | 长连接订阅 | `ak.self.committed_event.stream.subscribe.v1`、`ak.self.account.stream.subscribe.v1` |
 | `upload` | 分片上传会话 | `ak.self.blob.upload.create.v1` |
 

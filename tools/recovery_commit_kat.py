@@ -251,7 +251,7 @@ def issue_completion(request, completion, qualified, ledger):
     token = qualified['secret_entropy']
     if len(unb64(token)) != 32:
         raise ValueError('invalid_entropy')
-    outcome = {'transaction_id': receipt['transaction_id'], 'issued_session': {'account_id': receipt['account_id'], 'issuer_id': qualified['issuer_id'], 'device_id': qualified['device_id'], 'session_grant': token, 'expires_at': later(qualified['now'], 3600), 'session_grant_id': 'ak:session_grant:019ba000-0000-7000-8000-000000000009', 'session_public_key': initial['session_public_key'], 'audience_id': initial['audience_id'], 'granted_scope': ['ak.self.account.read.describe.v1', 'ak.self.committed_event.read.scan.v1']}, 'issued_at': qualified['now']}
+    outcome = {'transaction_id': receipt['transaction_id'], 'issued_session': {'account_id': receipt['account_id'], 'issuer_id': qualified['issuer_id'], 'device_id': qualified['device_id'], 'session_grant': token, 'expires_at': later(qualified['now'], 3600), 'session_grant_id': 'ak:session_grant:019ba000-0000-7000-8000-000000000009', 'session_public_key': initial['session_public_key'], 'audience_id': initial['audience_id'], 'granted_scope': ['ak.self.account.read.viewer.v1', 'ak.self.committed_event.read.scan.v1']}, 'issued_at': qualified['now']}
     ledger[identity] = {'request': frozen, 'outcome': copy.deepcopy(outcome), 'state': 'active'}
     qualified['account_state'] = 'active'
     return outcome

@@ -1607,15 +1607,6 @@
       "event_mapping_kind": "same_name"
     },
     {
-      "action": "ak.self.account.read.describe.v1",
-      "category": "service",
-      "risk_tier": "low",
-      "required_constraints": [],
-      "target_event_kinds": [],
-      "profile": null,
-      "event_mapping_kind": "non_event_surface"
-    },
-    {
       "action": "ak.self.account.stream.subscribe.v1",
       "category": "service",
       "risk_tier": "low",

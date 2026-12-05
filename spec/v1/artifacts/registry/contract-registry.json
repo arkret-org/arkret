@@ -9791,12 +9791,6 @@
         }
       },
       {
-        "schema_id": "ak.schema.authorization_operations.v1",
-        "file": "schemas/authorization-operations.schema.json",
-        "status": "active",
-        "description": "Closed response DTO bundle for authorization query operations."
-      },
-      {
         "schema_id": "ak.schema.backup_series_erase_confirmation.v1",
         "file": "schemas/keys-operations.schema.json",
         "fragment": "#/$defs/backup_series_erase_confirmation",
@@ -10231,7 +10225,11 @@
       },
       {
         "schema_id": "ak.schema.invite.v1",
-        "file": "schemas/invite.schema.json"
+        "file": "schemas/invite.schema.json",
+        "consumer_binding": {
+          "kind": "prose_only",
+          "rationale": "Reducer-owned directed Invite record documented in zh/models/governance-objects.md section 5. Wire consumers receive signed Invite lifecycle current state and holder-private invite_delivery, whose own schemas define those projections."
+        }
       },
       {
         "schema_id": "ak.schema.invite_delivery.v1",
@@ -12719,9 +12717,6 @@
     "high_security_session_authentication_policy": {
       "applies_to_operation_id_prefix": "ak.self.",
       "protected_operation_default": "rfc9421_session_public_key_required",
-      "unauthenticated_public_projection_operations": [
-        "ak.self.account.read.describe.v1"
-      ],
       "public_projection_rule": "Without valid sender-constrained proof, an allowlisted operation may return only its contract-defined public metadata projection and MUST NOT grant session or capability semantics. All other ak.self.* operations fail closed.",
       "new_operation_rule": "A new or unknown ak.self.* operation is protected by default; adding an unauthenticated public projection requires explicit registration in this list and a normative operation contract defining that projection."
     },
@@ -12809,7 +12804,6 @@
           "ak.self.events.read.delivery_status.v1",
           "ak.self.committed_event.read.scan.v1",
           "ak.self.committed_event.stream.subscribe.v1",
-          "ak.self.account.read.describe.v1",
           "ak.self.account.read.viewer.v1",
           "ak.self.account.command.update_profile.v1",
           "ak.self.actor_profile.read.resolve.v1",
@@ -12968,9 +12962,7 @@
       {
         "surface": "authz_policy",
         "operations": [
-          "ak.self.authz.read.check.v1",
-          "ak.self.authz.grants.read.effective.v1",
-          "ak.self.authz.invites.read.list.v1"
+          "ak.self.authz.grants.read.effective.v1"
         ],
         "surface_class": "extension"
       },
@@ -14909,14 +14901,6 @@
         }
       },
       {
-        "operation_id": "ak.self.account.read.describe.v1",
-        "http": "GET /_arkret/self/account/describe",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "service_describe",
-        "response_schema_ref": "schemas/service-describe.schema.json",
-        "notes": ""
-      },
-      {
         "operation_id": "ak.self.account.read.viewer.v1",
         "http": "GET /_arkret/self/account/viewer",
         "notes": "Holder-bound one-shot read of the current principal account projection. Returns principal_id, account lifecycle state, device summaries, optional ActorProfile, and signed handle-claim evidence or refs. Because the operation has no account-local-lineage selector, profile is present only when exactly one accepted profile is unambiguous across the principal's PCR lineages; multiple accepted lineages fail closed by omitting profile, never by choosing an implicit current PCR. It MUST NOT return an unsigned bare handle as authoritative identity. Naming: the trailing segment 'viewer' is intentionally outside the api-conventions.md §2.4 read-verb taxonomy; it follows the GraphQL 'viewer' convention (the authenticated subject's own projection). The target is located by the holder-bound session rather than an external id, so 'get' does not apply, and 'viewer' (subject identity projection) stays distinct from 'describe' (service capability metadata).",
@@ -15316,23 +15300,6 @@
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/EffectiveGrantSnapshot"
-      },
-      {
-        "operation_id": "ak.self.authz.invites.read.list.v1",
-        "http": "GET /_arkret/self/authz/invites",
-        "notes": "Optional query realm_id, cursor and subject_account_id. subject_account_id is the percent-encoded RFC 8785 JCS serialization of one complete closed AccountId; the decoded value is validated against common-ids.schema.json#/$defs/account_id before exact identity comparison. Omission selects only the authenticated credential's exact AccountId. Bare subject, subject_station_id, handles, principal-only requests, duplicate selectors, unknown members and inferred Station fallbacks are forbidden; self authorization compares the entire AccountId.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "response_schema_ref": "schemas/authorization-operations.schema.json#/$defs/authorization_invite_page"
-      },
-      {
-        "operation_id": "ak.self.authz.read.check.v1",
-        "http": "POST /_arkret/self/authz/check",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/AuthorizationCheckRequestBody",
-        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/AuthorizationCheckResponseBody",
-        "notes": ""
       },
       {
         "operation_id": "ak.self.blob.command.presign.v1",
@@ -17662,10 +17629,6 @@
             "binding_kind": "http_json"
           },
           {
-            "operation_id": "ak.self.account.read.describe.v1",
-            "binding_kind": "http_json"
-          },
-          {
             "operation_id": "ak.self.account.read.viewer.v1",
             "binding_kind": "http_json"
           },
@@ -17695,14 +17658,6 @@
           },
           {
             "operation_id": "ak.self.authz.grants.read.effective.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation_id": "ak.self.authz.invites.read.list.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation_id": "ak.self.authz.read.check.v1",
             "binding_kind": "http_json"
           },
           {
@@ -19885,15 +19840,6 @@
         ],
         "profile": null,
         "event_mapping_kind": "same_name"
-      },
-      {
-        "action": "ak.self.account.read.describe.v1",
-        "category": "service",
-        "risk_tier": "low",
-        "required_constraints": [],
-        "target_event_kinds": [],
-        "profile": null,
-        "event_mapping_kind": "non_event_surface"
       },
       {
         "action": "ak.self.account.stream.subscribe.v1",

@@ -73,7 +73,7 @@ HTTP 路径的第一段是 trust-surface classifier（信任面分类器），�
 | Events | `ak.self.events.*` | `/_arkret/self/events/*` |
 | Federation peer events | `ak.peer.events.*` | `/_arkret/peer/events/*` |
 | 加密信号扩展 | `ak.self.signal.command.send.v1`、`ak.self.signal.stream.subscribe.v1`、可选 `ak.peer.signal.command.relay.v1` | `/_arkret/self/signal*`、`/_arkret/peer/signal` |
-| 账号自服务与聚合同步 | `ak.self.account.read.viewer.v1`、`ak.self.account.command.update_profile.v1`、`ak.self.account.stream.subscribe.v1`、`ak.self.account.read.describe.v1`、`ak.self.account.command.revoke_cursor.v1` | `/_arkret/self/account/*` |
+| 账号自服务与聚合同步 | `ak.self.account.read.viewer.v1`、`ak.self.account.command.update_profile.v1`、`ak.self.account.stream.subscribe.v1`、`ak.self.account.command.revoke_cursor.v1` | `/_arkret/self/account/*` |
 | Realm snapshot 入口 | `ak.self.realm_state_snapshot.*` | `/_arkret/self/realm-state-snapshot/*` |
 | Federation peer snapshot 入口 | `ak.peer.snapshot.*` | `/_arkret/peer/snapshot/*` |
 | 目录发现 | `ak.find.directory.*` | `/_arkret/find/directory/*` |
@@ -270,15 +270,9 @@ paths:
   /_arkret/gate/account/device-pair:
     post:
       operationId: ak.gate.account.command.pair_device
-  /_arkret/self/authz/check:
-    post:
-      operationId: ak.self.authz.read.check
   /_arkret/self/authz/effective-grants:
     get:
       operationId: ak.self.authz.grants.read.effective
-  /_arkret/self/authz/invites:
-    get:
-      operationId: ak.self.authz.invites.read.list
   /_arkret/self/rtc/ice-config:
     post:
       operationId: ak.self.media.read.ice_config
@@ -342,7 +336,7 @@ paths:
 | `ak.self.device_messages.command.send.v1` / `ak.self.device_messages.read.list.v1` | `POST /_arkret/self/device-messages`, `GET /_arkret/self/device-messages` | 本地 IPC |
 | `ak.self.keys.upload.create.v1` / `ak.self.keys.read.lookup.v1` / `ak.self.keys.command.claim.v1` | `POST /_arkret/self/keys/upload`, `POST /_arkret/self/keys/query`, `POST /_arkret/self/keys/claim` | E2EE key service binding |
 | `ak.self.keys.backups.resource.replace.v1` / `ak.self.keys.backups.read.list.v1` / `ak.self.keys.backups.command.unlock.v1` / `ak.self.keys.backups.resource.delete.v1` | `PUT /_arkret/self/keys/backups/{backup_id}`, `GET /_arkret/self/keys/backups`, `POST /_arkret/self/keys/backups/{backup_id}/unlock`, `DELETE /_arkret/self/keys/backups/{backup_id}` | Encrypted key backup storage binding |
-| `ak.self.authz.read.check.v1` / `ak.self.authz.grants.read.effective.v1` / `ak.self.authz.invites.read.list.v1` | `POST /_arkret/self/authz/check`, `GET /_arkret/self/authz/effective-grants`, `GET /_arkret/self/authz/invites` | policy 插件回调 |
+| `ak.self.authz.grants.read.effective.v1` | `GET /_arkret/self/authz/effective-grants` | 已同步授权的读模型 |
 | `ak.self.media.read.ice_config.v1` | `POST /_arkret/self/rtc/ice-config` | Realtime Media Services / TURN credential adapter |
 | `ak.self.call.media.exchange.issue_token.v1` | `POST /_arkret/self/rtc/token` | Realtime Media Services token 兑换 |
 | `ak.self.applet.install.command.preview.v1` / `ak.self.applet.command.install.v1` / `ak.self.applet.revoke.command.preview.v1` / `ak.self.applet.command.revoke.v1` | `POST /_arkret/self/applets/install/preview`, `POST /_arkret/self/applets/install`, `POST /_arkret/self/applets/{applet_id}/revoke/preview`, `POST /_arkret/self/applets/{applet_id}/revoke` | Applet self/admin aggregate operation；install fan-out registration/grant facts；revoke 以 caller-signed Event saga 撤销 grant/membership，并持久化 external/local step ledger |

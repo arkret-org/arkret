@@ -431,24 +431,17 @@ def openapi_high_security_policy_block(catalog: dict[str, Any]) -> str:
         )
     prefix = policy.get("applies_to_operation_id_prefix")
     protected_default = policy.get("protected_operation_default")
-    public_operations = policy.get("unauthenticated_public_projection_operations")
     new_operation_rule = policy.get("new_operation_rule")
     if not isinstance(prefix, str) or not prefix:
         raise SystemExit("high-security policy prefix must be a non-empty string")
     if not isinstance(protected_default, str) or not protected_default:
         raise SystemExit("high-security policy protected default must be a non-empty string")
-    if not isinstance(public_operations, list) or any(
-        not isinstance(operation, str) or not operation for operation in public_operations
-    ):
-        raise SystemExit("high-security policy public operations must be non-empty strings")
     if not isinstance(new_operation_rule, str) or not new_operation_rule:
         raise SystemExit("high-security policy new-operation rule must be a non-empty string")
     lines = [
         f"{OPENAPI_HIGH_SECURITY_POLICY_KEY}:",
         f"  applies_to_operation_id_prefix: {prefix}",
         f"  protected_operation_default: {protected_default}",
-        "  unauthenticated_public_projection_operations:",
-        *(f"  - {operation}" for operation in public_operations),
         "  new_operations_fail_closed: true",
     ]
     return "\n".join(lines) + "\n"
