@@ -588,7 +588,8 @@ To-device 消息不是长期 Event history。发送方 MUST 设置 `expires_at`�
 
 ```http
 POST /_arkret/self/device-messages
-Authorization: Bearer <token>
+Authorization: DPoP <session_grant_jws>
+DPoP: <dpop_proof_jws>
 Idempotency-Key: <opaque-string>
 Content-Type: application/json
 ```
@@ -652,7 +653,8 @@ Content-Type: application/json
 
 ```http
 GET /_arkret/self/device-messages?after=<cursor>&limit=<n>
-Authorization: Bearer <token>
+Authorization: DPoP <session_grant_jws>
+DPoP: <dpop_proof_jws>
 ```
 
 请求字段：
@@ -682,7 +684,8 @@ Authorization: Bearer <token>
 
 ```http
 POST /_arkret/self/device-messages/ack
-Authorization: Bearer <token>
+Authorization: DPoP <session_grant_jws>
+DPoP: <dpop_proof_jws>
 Content-Type: application/json
 ```
 

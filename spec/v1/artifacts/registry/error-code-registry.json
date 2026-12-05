@@ -429,91 +429,13 @@
       "status": "active"
     },
     {
-      "code": "verifier_unauthorized",
-      "http_status": 403,
-      "scope": "service_call",
-      "description": "A presentation verifier could not prove authority to represent its claimed organization or relying party.",
-      "type_uri": "https://arkret.org/problems/verifier_unauthorized",
-      "title": "Verifier unauthorized",
-      "status": "reserved",
-      "applies_to": [
-        "service_call"
-      ],
-      "activation_condition": "Promote verifier_unauthorized to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
       "code": "consent_required",
       "http_status": 403,
       "scope": "service_call",
-      "description": "The holder requires explicit user consent before disclosing the requested presentation.",
+      "description": "The holder requires explicit consent before disclosing the requested information or accepting the requested interaction.",
       "type_uri": "https://arkret.org/problems/consent_required",
       "title": "Consent required",
       "status": "active"
-    },
-    {
-      "code": "unsupported_proof_profile",
-      "http_status": 422,
-      "scope": "service_call",
-      "description": "Wallet and verifier have no mutually supported proof profile for the requested presentation.",
-      "type_uri": "https://arkret.org/problems/unsupported_proof_profile",
-      "title": "Unsupported proof profile",
-      "status": "reserved",
-      "applies_to": [
-        "service_call"
-      ],
-      "activation_condition": "Promote unsupported_proof_profile to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
-      "code": "credential_not_found",
-      "http_status": 404,
-      "scope": "service_call",
-      "description": "The holder has no credential matching the authorized presentation request.",
-      "type_uri": "https://arkret.org/problems/credential_not_found",
-      "title": "Credential not found",
-      "status": "reserved",
-      "applies_to": [
-        "service_call"
-      ],
-      "activation_condition": "Promote credential_not_found to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
-      "code": "credential_expired",
-      "http_status": 410,
-      "scope": "service_call",
-      "description": "A credential matching the presentation request exists but is expired.",
-      "type_uri": "https://arkret.org/problems/credential_expired",
-      "title": "Credential expired",
-      "status": "reserved",
-      "applies_to": [
-        "service_call"
-      ],
-      "activation_condition": "Promote credential_expired to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
-      "code": "status_unavailable",
-      "http_status": 503,
-      "scope": "service_call",
-      "description": "Required credential revocation or status material is temporarily unavailable.",
-      "type_uri": "https://arkret.org/problems/status_unavailable",
-      "title": "Status unavailable",
-      "status": "reserved",
-      "applies_to": [
-        "service_call"
-      ],
-      "activation_condition": "Promote status_unavailable to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
-      "code": "overbroad_request",
-      "http_status": 422,
-      "scope": "service_call",
-      "description": "A presentation request asks for unrelated handles, credential identifiers, or global identifiers beyond its declared purpose.",
-      "type_uri": "https://arkret.org/problems/overbroad_request",
-      "title": "Overbroad request",
-      "status": "reserved",
-      "applies_to": [
-        "service_call"
-      ],
-      "activation_condition": "Promote overbroad_request to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
     },
     {
       "code": "signal_class_denied",
@@ -838,34 +760,6 @@
       "type_uri": "https://arkret.org/problems/state_mismatch",
       "title": "State mismatch",
       "status": "active"
-    },
-    {
-      "code": "audit_receipt_invalidated",
-      "http_status": 409,
-      "scope": "both",
-      "description": "An auditable E2EE decrypt receipt was invalidated by backfill, witness, or state verification.",
-      "type_uri": "https://arkret.org/problems/audit_receipt_invalidated",
-      "title": "Audit receipt invalidated",
-      "status": "reserved",
-      "applies_to": [
-        "service_call",
-        "delivery"
-      ],
-      "activation_condition": "Promote audit_receipt_invalidated to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
-      "code": "did_unknown",
-      "http_status": 422,
-      "scope": "both",
-      "description": "A DID cannot be resolved or validated under the active resolver policy.",
-      "type_uri": "https://arkret.org/problems/did_unknown",
-      "title": "DID unknown",
-      "status": "reserved",
-      "applies_to": [
-        "service_call",
-        "delivery"
-      ],
-      "activation_condition": "Promote did_unknown to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
     },
     {
       "code": "quota_exceeded",
@@ -2114,32 +2008,6 @@
       "activation_condition": "Promote recovery_control_event_not_found to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
     },
     {
-      "code": "recovery_list_update_device_mismatch",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "The recovery list update device does not match.",
-      "type_uri": "https://arkret.org/problems/recovery_list_update_device_mismatch",
-      "title": "Recovery list update device mismatch",
-      "status": "reserved",
-      "applies_to": [
-        "endpoint"
-      ],
-      "activation_condition": "Promote recovery_list_update_device_mismatch to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
-      "code": "recovery_list_update_principal_mismatch",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "The recovery list update principal does not match.",
-      "type_uri": "https://arkret.org/problems/recovery_list_update_principal_mismatch",
-      "title": "Recovery list update principal mismatch",
-      "status": "reserved",
-      "applies_to": [
-        "endpoint"
-      ],
-      "activation_condition": "Promote recovery_list_update_principal_mismatch to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
       "code": "recovery_policy_conflict",
       "http_status": 409,
       "scope": "endpoint",
@@ -2504,19 +2372,6 @@
         "delivery"
       ],
       "activation_condition": "Promote mls_genesis_already_exists to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
-      "code": "realm_state_snapshot_chunk_digest_mismatch",
-      "http_status": 400,
-      "scope": "endpoint",
-      "description": "A conformance snapshot chunk digest does not match the declared digest.",
-      "type_uri": "https://arkret.org/problems/realm_state_snapshot_chunk_digest_mismatch",
-      "title": "Snapshot chunk digest mismatch",
-      "status": "reserved",
-      "applies_to": [
-        "endpoint"
-      ],
-      "activation_condition": "Promote realm_state_snapshot_chunk_digest_mismatch to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
     },
     {
       "code": "unsupported_content_encoding",

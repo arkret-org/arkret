@@ -178,7 +178,8 @@ holder hosting Station 只能向 **holder PCR 的当前 authority** 发起 `admi
 
 ```http
 POST /_arkret/self/rtc/ice-config
-Authorization: Bearer <token>
+Authorization: DPoP <session_grant_jws>
+DPoP: <dpop_proof_jws>
 Content-Type: application/json
 ```
 
@@ -194,7 +195,8 @@ Content-Type: application/json
 
 | 字段 | 位置 | 类型 | 必填 | 说明与约束 |
 | --- | --- | --- | --- | --- |
-| `Authorization` | header | `bearer token` 或 `device proof` | required | 调用者认证，MUST 绑定 `actor_id` 与 `device_id`。 |
+| `Authorization` | header | `DPoP <session_grant_jws>` | required | 调用者出示与 `actor_id`、`device_id` 绑定的会话。 |
+| `DPoP` | header | `<dpop_proof_jws>` | required | 与会话及本次请求绑定的持有证明。 |
 | `realm_id` | body | `id` | required | 通话所在 Realm。 |
 | `call_id` | body | `id` | required | 通话 ID。 |
 | `actor_id` | body | `ActorId` | required | 请求 ICE 配置的 Actor，完整 tagged `ActorId` 对象（`common-ids.schema.json#/$defs/actor_id`）；裸 DID 字符串 MUST `schema_violation`。 |

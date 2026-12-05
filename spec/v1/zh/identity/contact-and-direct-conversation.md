@@ -257,7 +257,7 @@ current_refresh 是只读分支，required 输入为 kind、fresh idempotency_ke
 
 ## 4. Contact operation surface
 
-所有非 public `ak.self.*` operation 的同一个 OpenAPI security object **MUST** 同时要求 bearer 与 DPoP；HTTP
+所有非 public `ak.self.*` operation 的同一个 OpenAPI security object **MUST** 同时要求 `SessionGrantAuth` 与 `DpopProof`，分别对应 `Authorization: DPoP <session_grant_jws>` 与 `DPoP: <dpop_proof_jws>`；HTTP
 Message Signature只能额外叠加，不能替代其中任一项。实现 **MUST** 登记并实现下列 closed operation：
 
 | operation | 语义 |
