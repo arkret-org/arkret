@@ -291,9 +291,9 @@
           "surface": "operation",
           "operation_id": "ak.self.keys.backups.read.list.v1",
           "direction": "response",
-          "schema_ref": "schemas/keys-operations.schema.json#/$defs/sidecar_backup_prepare_response_body",
+          "schema_ref": "schemas/keys-operations.schema.json#/$defs/sidecar_backup_series_context_response_body",
           "json_pointers": [
-            "/$defs/sidecar_backup_prepare_response_body/properties/custody_authorization_ref"
+            "/$defs/sidecar_backup_series_context_response_body/properties/custody_authorization_ref"
           ],
           "authorization_policy_id": "ak.pcr_exposure_policy.current_sidecar_root_writer.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.single_valued_failure.v1"

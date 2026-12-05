@@ -71,7 +71,8 @@
       "pointer": "/$defs/roster_read_response_body",
       "collection_field": "records",
       "companion_fields": [
-        "next_cursor"
+        "next_cursor",
+        "has_more"
       ],
       "reason": "the signed manifest binds the complete ordered roster; next_cursor advances only this records page at the same frozen head and caller"
     },
@@ -137,7 +138,8 @@
       "pointer": "/$defs/agent_sidecar_page",
       "collection_field": "sidecars",
       "companion_fields": [
-        "next_cursor"
+        "next_cursor",
+        "has_more"
       ],
       "reason": "agent_sidecar_page paginates sidecars"
     },

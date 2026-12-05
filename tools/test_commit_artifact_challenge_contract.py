@@ -48,7 +48,7 @@ class CommitArtifactChallengeContract(unittest.TestCase):
         schema = schema_validator(SCHEMAS / "keys-operations.schema.json", "#/$defs/keys_backups_delete_challenge")
         challenge = {
             "challenge_id": "A" * 22, "challenge": base64.urlsafe_b64encode(bytes(range(32))).decode().rstrip("="),
-            "operation": "ak.self.keys.backups.resource.delete.v1", "account_id": ACCOUNT,
+            "operation": "ak.self.keys.backups.command.delete.v1", "account_id": ACCOUNT,
             "backup_id": "ak:backup:01964137-0000-7000-8000-000000000001",
             "audience": "https://station.example", "service_id": ACCOUNT["station_id"],
             "request_id": "01964137-0000-7000-8000-000000000002",

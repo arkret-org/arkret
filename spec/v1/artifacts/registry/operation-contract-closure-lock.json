@@ -300,7 +300,7 @@
     },
     {
       "operation_id": "ak.peer.mls.read.roster_authority.v1",
-      "sha256": "sha256:74d610daa006a925fabbd5811a0d21bd273ed81f4c40752ef02dcdbe0e93c8e8"
+      "sha256": "sha256:8cdd9bde9fdadc41b7b6d80dfc110d59d77003e33252fff8319ee8db253fd1c0"
     },
     {
       "operation_id": "ak.peer.realm_actor.read.material.v1",
@@ -396,7 +396,7 @@
     },
     {
       "operation_id": "ak.self.account.stream.subscribe.v1",
-      "sha256": "sha256:df37973ab46186e0bee27c61499578f70515fc0523e83f1abddc455929295f46"
+      "sha256": "sha256:9c053d79667a30875e0201f7cd4ae6be9fe73ddc3814450ff7ec5cf84b695e64"
     },
     {
       "operation_id": "ak.self.account_data.read.list.v1",
@@ -420,7 +420,7 @@
     },
     {
       "operation_id": "ak.self.agent.command.renew_pairing.v1",
-      "sha256": "sha256:86ea21de4beb77b58cbf2aa9812cd2432e865f4508b623b9b89959691cd5290b"
+      "sha256": "sha256:d6557e9becc3eca0e0e5b6e32b572f4dc0984d331e80297ff11f0e4bb77153c7"
     },
     {
       "operation_id": "ak.self.agent.participation.resource.get.v1",
@@ -444,7 +444,7 @@
     },
     {
       "operation_id": "ak.self.agent.sidecar.read.list.v1",
-      "sha256": "sha256:89415d1ba6da07d813acee3f9ece67659ade6614673b1ec6a13aac12fe6c99b7"
+      "sha256": "sha256:39d34451651477ed7de4ff2b6ebb414eec5b32bf9bc01cac54e15434c9b804ee"
     },
     {
       "operation_id": "ak.self.agent.sidecar.resource.get.v1",
@@ -619,8 +619,12 @@
       "sha256": "sha256:3d3ec1dec58d00241158141051108a3719f96f218d73f3cad8c94818f01005bc"
     },
     {
+      "operation_id": "ak.self.keys.backups.command.delete.v1",
+      "sha256": "sha256:245f775e9cd300a454b32d5a3564260a99951b9253fdedf4ecd14eb1a51ac053"
+    },
+    {
       "operation_id": "ak.self.keys.backups.command.issue_delete_challenge.v1",
-      "sha256": "sha256:98503b1577118f6adc23f89ff16571f53a184302c9856f0d14a4a179df58217c"
+      "sha256": "sha256:430897e2949fc0b620ecfdd6624235072059440a10d73a9c75638f2dd50cac35"
     },
     {
       "operation_id": "ak.self.keys.backups.command.issue_unlock_challenge.v1",
@@ -632,11 +636,7 @@
     },
     {
       "operation_id": "ak.self.keys.backups.read.list.v1",
-      "sha256": "sha256:2f538c0b9709a1d76363d4a77f52e9a92b856b5796bed1218db3cfba9fabf401"
-    },
-    {
-      "operation_id": "ak.self.keys.backups.resource.delete.v1",
-      "sha256": "sha256:790f5ea2a66fbad9b92be5a0c79e0a6e7afc5844dd498900912d00ce5b1ea869"
+      "sha256": "sha256:25873ab03b4e4b0ae43a35305e657db8f152655346dbb4fb70bf382a24ebb580"
     },
     {
       "operation_id": "ak.self.keys.backups.resource.replace.v1",
@@ -712,7 +712,7 @@
     },
     {
       "operation_id": "ak.self.mls.read.roster_authority.v1",
-      "sha256": "sha256:73fc321192d9beb72438a1558c787adc6ec8077fe509126e2f7199cbbc50bd81"
+      "sha256": "sha256:c32ac7f55ec55d4258e787661c2d13b272455e0c307a3f2c869ab13b60f376f8"
     },
     {
       "operation_id": "ak.self.read_cursor.read.list.v1",

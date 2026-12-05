@@ -1109,9 +1109,10 @@
         "failed_precondition",
         "agent_deactivated",
         "accountability_grant_missing",
-        "agent_requested_scope_commitment_invalid"
+        "agent_requested_scope_commitment_invalid",
+        "duplicate_conflict"
       ],
-      "description": "Re-open bootstrap pairing or replace an Agent runtime. A renewed pairing MUST issue a fresh single-use `pairing_request_id` + `pairing_code` and MUST leave every previously issued handle permanently unresolvable. An Agent without an active accepted runtime-key authorization uses bootstrap; an Agent holding an active authorized key (lifecycle `active` or `paused`) uses replacement, whose single controller-signed authorize Event atomically supersedes prior authorization dots while preserving lifecycle intent. Generic views expose open-handle fields and readiness blockers, never runtime_state. `deactivated` returns `agent_deactivated`. Neither branch creates, revokes, or re-issues Realm grants; handle expiry has no side effects beyond clearing open-handle fields and recomputing readiness.",
+      "description": "Re-open bootstrap pairing or replace an Agent runtime. A renewed pairing MUST issue a fresh single-use `pairing_request_id` + `pairing_code` and MUST leave every previously issued handle permanently unresolvable. An Agent without an active accepted runtime-key authorization uses bootstrap; an Agent holding an active authorized key (lifecycle `active` or `paused`) uses replacement, whose single controller-signed authorize Event atomically supersedes prior authorization dots while preserving lifecycle intent. Generic views expose open-handle fields and readiness blockers, never runtime_state. `deactivated` returns `agent_deactivated`. Neither branch creates, revokes, or re-issues Realm grants; handle expiry has no side effects beyond clearing open-handle fields and recomputing readiness. An exact Idempotency-Key replay returns the original response. Changed intent returns duplicate_conflict.",
       "codes": []
     },
     {
@@ -1664,8 +1665,8 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.keys.backups.resource.delete.v1",
-      "http_alias": "DELETE /_arkret/self/keys/backups/{backup_id}",
+      "operation_id": "ak.self.keys.backups.command.delete.v1",
+      "http_alias": "POST /_arkret/self/keys/backups/{backup_id}/delete",
       "operation_specific": [
         "not_found",
         "failed_precondition",

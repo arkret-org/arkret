@@ -67,7 +67,7 @@ class RequiredConstantFamilySchemaTest(unittest.TestCase):
             if isinstance(item, dict) and "operation_id" in item
         }
         for operation_id in (
-            "ak.self.keys.backups.resource.delete.v1",
+            "ak.self.keys.backups.command.delete.v1",
             "ak.peer.signal.command.relay.v1",
         ):
             with self.subTest(operation_id=operation_id):

@@ -385,7 +385,7 @@
       "required": [
         "mode",
         "projection_position",
-        "items"
+        "changes"
       ],
       "properties": {
         "mode": {
@@ -405,7 +405,7 @@
           "maximum": 9007199254740991,
           "description": "Highest independent pending-intent projection position covered by this container and its enclosing account cursor."
         },
-        "items": {
+        "changes": {
           "type": "array",
           "maxItems": 100,
           "items": {
@@ -422,7 +422,7 @@
         "snapshot_cut_position",
         "page_offset",
         "next_page_offset",
-        "items"
+        "changes"
       ],
       "properties": {
         "mode": {
@@ -456,7 +456,7 @@
           "maximum": 9007199254740991,
           "description": "Next offset in the same frozen cut, or null on the terminal page. Completion still requires baseline.completed_channels to name agent_draft_pending_intents."
         },
-        "items": {
+        "changes": {
           "type": "array",
           "maxItems": 100,
           "items": {
@@ -469,10 +469,10 @@
     "notification_container": {
       "type": "object",
       "required": [
-        "items"
+        "deltas"
       ],
       "properties": {
-        "items": {
+        "deltas": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/notification_delta"

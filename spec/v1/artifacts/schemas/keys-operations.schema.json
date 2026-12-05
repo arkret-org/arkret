@@ -1232,13 +1232,13 @@
           "description": "Exactly 32 CSPRNG octets encoded as canonical unpadded Base64URL. The service atomically binds and consumes this one unpredictable challenge with the complete existing operation context."
         },
         "operation": {
-          "const": "ak.self.keys.backups.resource.delete.v1",
+          "const": "ak.self.keys.backups.command.delete.v1",
           "x-arkret-value-ownership": {
             "class": "namespaced_symbol",
             "authority": "keys-operations.schema.json#/$defs/keys_backups_delete_challenge/properties/operation",
             "owner": "keys-operations.schema.json#/$defs/keys_backups_delete_challenge/properties/operation",
             "values": [
-              "ak.self.keys.backups.resource.delete.v1"
+              "ak.self.keys.backups.command.delete.v1"
             ]
           }
         },
@@ -1271,7 +1271,7 @@
     },
     "keys_backups_delete_request_body": {
       "type": "object",
-      "description": "Request body for ak.self.keys.backups.resource.delete.v1. The service verifies the referenced challenge against the current caller/path/service, verifies the high-risk proof over the canonical delete-intent transcript, and consumes the challenge in the same transaction as the successful delete. A byte-identical network retry returns the stored terminal outcome without re-admitting the consumed challenge; the same request_id with a different canonical digest is a duplicate conflict.",
+      "description": "Request body for ak.self.keys.backups.command.delete.v1. The service verifies the referenced challenge against the current caller/path/service, verifies the high-risk proof over the canonical delete-intent transcript, and consumes the challenge in the same transaction as the successful delete. A byte-identical network retry returns the stored terminal outcome without re-admitting the consumed challenge; the same request_id with a different canonical digest is a duplicate conflict.",
       "required": [
         "request_id",
         "challenge_id",
@@ -3128,7 +3128,7 @@
         "realm_actor_id",
         "effective_scope",
         "active_series",
-        "items"
+        "backup_heads"
       ],
       "properties": {
         "purpose": {
@@ -3151,7 +3151,7 @@
         "active_series": {
           "$ref": "#/$defs/realm_actor_backup_active_series_state"
         },
-        "items": {
+        "backup_heads": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/realm_actor_backup_head_entry"
@@ -3175,7 +3175,7 @@
           "$ref": "#/$defs/realm_actor_archive_inventory_page"
         },
         {
-          "$ref": "#/$defs/sidecar_backup_prepare_response_body"
+          "$ref": "#/$defs/sidecar_backup_series_context_response_body"
         }
       ],
       "x-arkret-name-role": "response_body",
@@ -3429,7 +3429,7 @@
       "x-arkret-name-role": "response_body",
       "description": "Closed issued-challenge response selected by authenticated request role. The Account/Agent branch preserves its original Challenge object. Native Device predecessor and current Manager archive roles use the separately closed native Challenge. Current requester manager/recovery/Device qualification remains separate from target original recipient and complete signed packet digest."
     },
-    "sidecar_backup_prepare_response_body": {
+    "sidecar_backup_series_context_response_body": {
       "type": "object",
       "x-arkret-pcr-outward-event-kinds": [
         "ak.agent.provision"

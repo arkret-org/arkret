@@ -240,7 +240,7 @@ paths:
     put:
       operationId: ak.self.keys.backups.resource.replace
     delete:
-      operationId: ak.self.keys.backups.resource.delete
+      operationId: ak.self.keys.backups.command.delete
   /_arkret/self/keys/backups/{backup_id}/unlock:
     post:
       operationId: ak.self.keys.backups.command.unlock
@@ -327,7 +327,7 @@ paths:
 | `ak.edge.push.command.register_device.v1` / `ak.edge.push.command.notify.v1` | `POST /_arkret/edge/push/register-device`, `POST /_arkret/edge/push/notify` | APNs/FCM adapter |
 | `ak.self.device_messages.command.send.v1` / `ak.self.device_messages.read.list.v1` | `POST /_arkret/self/device-messages`, `GET /_arkret/self/device-messages` | 本地 IPC |
 | `ak.self.keys.upload.create.v1` / `ak.self.keys.read.lookup.v1` / `ak.self.keys.command.claim.v1` | `POST /_arkret/self/keys/upload`, `POST /_arkret/self/keys/query`, `POST /_arkret/self/keys/claim` | E2EE key service binding |
-| `ak.self.keys.backups.resource.replace.v1` / `ak.self.keys.backups.read.list.v1` / `ak.self.keys.backups.command.unlock.v1` / `ak.self.keys.backups.resource.delete.v1` | `PUT /_arkret/self/keys/backups/{backup_id}`, `GET /_arkret/self/keys/backups`, `POST /_arkret/self/keys/backups/{backup_id}/unlock`, `DELETE /_arkret/self/keys/backups/{backup_id}` | Encrypted key backup storage binding |
+| `ak.self.keys.backups.resource.replace.v1` / `ak.self.keys.backups.read.list.v1` / `ak.self.keys.backups.command.unlock.v1` / `ak.self.keys.backups.command.delete.v1` | `PUT /_arkret/self/keys/backups/{backup_id}`, `GET /_arkret/self/keys/backups`, `POST /_arkret/self/keys/backups/{backup_id}/unlock`, `POST /_arkret/self/keys/backups/{backup_id}/delete` | Encrypted key backup storage binding |
 | `ak.self.authz.grants.read.effective.v1` | `GET /_arkret/self/authz/effective-grants` | 已同步授权的读模型 |
 | `ak.self.media.read.ice_config.v1` | `POST /_arkret/self/rtc/ice-config` | Realtime Media Services / TURN credential adapter |
 | `ak.self.call.media.exchange.issue_token.v1` | `POST /_arkret/self/rtc/token` | Realtime Media Services token 兑换 |

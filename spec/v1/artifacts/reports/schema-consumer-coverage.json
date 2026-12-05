@@ -2753,11 +2753,11 @@
         "disposition": "operation_e2e_owned",
         "owners": [
           "ak.peer.keys.read.lookup.v1",
+          "ak.self.keys.backups.command.delete.v1",
           "ak.self.keys.backups.command.issue_delete_challenge.v1",
           "ak.self.keys.backups.command.issue_unlock_challenge.v1",
           "ak.self.keys.backups.command.unlock.v1",
           "ak.self.keys.backups.read.list.v1",
-          "ak.self.keys.backups.resource.delete.v1",
           "ak.self.keys.backups.resource.replace.v1",
           "ak.self.keys.read.lookup.v1"
         ],

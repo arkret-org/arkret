@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:7a7b85a20d51650d1d87c1464783c31f642bd965fa1d211d985bc7dada197445",
+  "contract_digest": "sha256:041eb96232a3af1a01a48da9d725900ec30f72bea27f39e740fbb7def8252280",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -35,7 +35,7 @@
     },
     {
       "file": "account-subscribe-frame.schema.json",
-      "digest": "sha256:02713f4119560768a67a166e1d261e213720c69c8400e7472749f8631da8a4de"
+      "digest": "sha256:cad58bb05ab2d28f42fd7d332aaad33e00b8e42c01918331f0b8901c28f95011"
     },
     {
       "file": "accountability-grant.schema.json",
@@ -63,7 +63,7 @@
     },
     {
       "file": "agent-operations.schema.json",
-      "digest": "sha256:3173e6d40feed29cebbc98528fd145cb95a9cee3c6a15e7fe90335f8db3bedfa"
+      "digest": "sha256:4891692379d7ce15e8729f7a8328b3358213fddeba3fa7d6b4af1817ec5f76d6"
     },
     {
       "file": "agent-provision.schema.json",
@@ -387,7 +387,7 @@
     },
     {
       "file": "keys-operations.schema.json",
-      "digest": "sha256:bfbc0d3fc6ed4dd96668c473bdcfb8b4d5ad464e7d64460698c73fe2c6654a60"
+      "digest": "sha256:d06b070531684a91191a882f8a7666ece42440f92dbdf28ce7c63cfe8f46d178"
     },
     {
       "file": "management-review-operations.schema.json",
@@ -435,7 +435,7 @@
     },
     {
       "file": "mls-roster-authority.schema.json",
-      "digest": "sha256:df29d732df2e2189aeefa0e7b4e11fc53856d64b1e1a06301f17cebe42a80fbb"
+      "digest": "sha256:4d4572d24173be27098f64ff8d932e31c6de112a48c5bba2a83f1abcc4da9030"
     },
     {
       "file": "mls-welcome-delivery.schema.json",
@@ -733,7 +733,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:14c09d01c7a58326943b9b2be9fd1a0fe04e2397ca7172a90972c3ac01a1125f"
+      "digest": "sha256:6b0580f92ea930c2713b8bf9da51eb16ae869eb7d853c7d962b5e2a759f3031a"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -797,7 +797,7 @@
     },
     {
       "file": "operations-error-mapping.json",
-      "digest": "sha256:f48a16aa6192b612a77281a532313e2e6cc6291e3848976ed7c8f3e0dfff9ccc"
+      "digest": "sha256:6689e4525bc567550c7bf559c1b914dbba4ff307f7586266eef77eec1beacbc8"
     },
     {
       "file": "outward-disclosure-policy-registry.json",
@@ -813,7 +813,7 @@
     },
     {
       "file": "pcr-exposure-registry.json",
-      "digest": "sha256:c6ae2aff8f4ecc52875d9e807a2235767c84f96468cde0642d684fe80c3a65a4"
+      "digest": "sha256:ed472e93bbcbbadca4b50c38befa822345cbed38d499f5827a85caea850c1bde"
     },
     {
       "file": "preimage-identity-exemption-registry.json",
@@ -821,7 +821,7 @@
     },
     {
       "file": "proof-context-registry.json",
-      "digest": "sha256:390a734cca32d0aa30ad81b869bfd7a074dc58cdd5f7980009c877cd98c92af5"
+      "digest": "sha256:1a34fffaf15516637b758be7a407e3a9a1b72e4a49f9633250999c543ea8b28d"
     },
     {
       "file": "protocol-layer-registry.json",
@@ -876,5 +876,5 @@
       "digest": "sha256:3a7a5cc71634394967eabf6dc2eedf2a651a8384f7210d32c0c1290d026e18f6"
     }
   ],
-  "openapi_digest": "sha256:e12421c1403e1f974b911238913820fe3fe76c9c97f1e73048f350cb40fdeb46"
+  "openapi_digest": "sha256:9818dd468f1ec6f588521bf2a9f5d932df098a43e893c9e73d2d392b765e98dd"
 }

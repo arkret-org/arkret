@@ -3445,13 +3445,15 @@
         "required": [
           "manifest",
           "page_index",
-          "records"
+          "records",
+          "has_more"
         ],
         "properties": [
           "manifest",
           "page_index",
           "records",
-          "next_cursor"
+          "next_cursor",
+          "has_more"
         ],
         "closed": true
       }
@@ -5151,11 +5153,13 @@
         "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_sidecar_page",
         "schema_kind": "object",
         "required": [
-          "sidecars"
+          "sidecars",
+          "has_more"
         ],
         "properties": [
           "sidecars",
-          "next_cursor"
+          "next_cursor",
+          "has_more"
         ],
         "closed": true
       }
@@ -7493,7 +7497,7 @@
           "purpose",
           "realm_actor_id",
           "effective_scope",
-          "items",
+          "backup_heads",
           "manager_ref",
           "archive_revision",
           "inventory_digest",
@@ -7534,14 +7538,14 @@
               "realm_actor_id",
               "effective_scope",
               "active_series",
-              "items"
+              "backup_heads"
             ],
             "properties": [
               "purpose",
               "realm_actor_id",
               "effective_scope",
               "active_series",
-              "items"
+              "backup_heads"
             ],
             "closed": true
           },
@@ -7570,7 +7574,7 @@
             "closed": true
           },
           {
-            "schema_ref": "schemas/keys-operations.schema.json#/$defs/sidecar_backup_prepare_response_body",
+            "schema_ref": "schemas/keys-operations.schema.json#/$defs/sidecar_backup_series_context_response_body",
             "schema_kind": "object",
             "required": [
               "sidecar_id",
@@ -7598,7 +7602,7 @@
       }
     },
     {
-      "operation_id": "ak.self.keys.backups.resource.delete.v1",
+      "operation_id": "ak.self.keys.backups.command.delete.v1",
       "success_shape_kind": "empty_response",
       "request": {
         "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_delete_request_body",

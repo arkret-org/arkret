@@ -156,7 +156,7 @@ class RealmActorBackupContractTest(unittest.TestCase):
         unlock.validate(self.f["device_unlock_response"])
         for expiry in ["2026-11-09T00:00:00.000Z",None]:
             page=copy.deepcopy(self.f["device_head_response"])
-            page["items"][0]["metadata"]["expires_at"]=expiry
+            page["backup_heads"][0]["metadata"]["expires_at"]=expiry
             response=copy.deepcopy(self.f["device_unlock_response"])
             response["backup"]["expires_at"]=expiry
             with self.subTest(expiry=expiry):

@@ -262,11 +262,11 @@ def check_agent_draft_pending_intent(lint: Lint) -> None:
         branch = subscribe_defs.get(name, {})
         if branch.get("additionalProperties") is not False:
             _fail(lint, ACCOUNT_SUBSCRIBE, f"{name} must remain closed")
-        items = branch.get("properties", {}).get("items", {})
+        items = branch.get("properties", {}).get("changes", {})
         if items.get("maxItems") != 100 or items.get("items", {}).get("$ref") != "#/$defs/agent_draft_pending_intent_change":
-            _fail(lint, ACCOUNT_SUBSCRIBE, f"{name}.items must retain one combined 100-change bound")
-        if "items" not in branch.get("required", []) or {"upserts", "removals"} & set(branch.get("properties", {})):
-            _fail(lint, ACCOUNT_SUBSCRIBE, f"{name} must use only the combined items change array")
+            _fail(lint, ACCOUNT_SUBSCRIBE, f"{name}.changes must retain one combined 100-change bound")
+        if "changes" not in branch.get("required", []) or {"upserts", "removals"} & set(branch.get("properties", {})):
+            _fail(lint, ACCOUNT_SUBSCRIBE, f"{name} must use only the combined changes array")
     change = subscribe_defs.get("agent_draft_pending_intent_change", {})
     if change.get("oneOf") != [
         {"$ref": "#/$defs/agent_draft_pending_intent_upsert"},
@@ -446,6 +446,6 @@ def check_agent_draft_pending_intent(lint: Lint) -> None:
         if marker not in prose:
             _fail(lint, PROSE, f"normative prose is missing {marker!r}")
     client_sync = CLIENT_SYNC_PROSE.read_text(encoding="utf-8") if CLIENT_SYNC_PROSE.is_file() else ""
-    for marker in ("AccountSubscribeFrame.agent_draft_pending_intents", "AccountBaselineChannel", "AgentDraftPendingIntents", "completed_channels", "Agent session、其它 AccountId", "不得进入 `account_data.events`", "`items[]` 合计至多 100 项", "action=upsert|remove"):
+    for marker in ("AccountSubscribeFrame.agent_draft_pending_intents", "AccountBaselineChannel", "AgentDraftPendingIntents", "completed_channels", "Agent session、其它 AccountId", "不得进入 `account_data.events`", "`changes[]` 合计至多 100 项", "action=upsert|remove"):
         if marker not in client_sync:
             _fail(lint, CLIENT_SYNC_PROSE, f"normative sync prose is missing {marker!r}")

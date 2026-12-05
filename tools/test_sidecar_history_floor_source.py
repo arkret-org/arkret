@@ -313,7 +313,7 @@ class OwnedAgentWireTest(unittest.TestCase):
         [entry] = [row for row in provision["exposures"] if row.get("authorization_policy_id") == "ak.pcr_exposure_policy.current_sidecar_root_writer.v1"]
         self.assertEqual((entry["carrier"], entry["operation_id"], entry["direction"], entry["json_pointers"]),
                          ("derived_field", "ak.self.keys.backups.read.list.v1", "response",
-                          ["/$defs/sidecar_backup_prepare_response_body/properties/custody_authorization_ref"]))
+                          ["/$defs/sidecar_backup_series_context_response_body/properties/custody_authorization_ref"]))
 
         previous = {"supersedes_id": envelope["backup_id"], "supersedes_digest": "sha256:" + "a" * 64}
         self.assertFalse(response.is_valid({**prepared, **previous}))

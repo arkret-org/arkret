@@ -450,7 +450,7 @@ class ManagedGovernanceTests(unittest.TestCase):
             self.assertEqual(action["category"], "service")
             self.assertEqual(action["event_mapping_kind"], "non_event_surface")
             self.assertEqual(action["target_event_kinds"], [])
-        self.assertNotIn("ak.self.keys.backups.resource.delete.v1", allowed)
+        self.assertNotIn("ak.self.keys.backups.command.delete.v1", allowed)
         self.assertNotIn("ak.self.keys.backups.command.issue_delete_challenge.v1", allowed)
         self.assertEqual(contract["personal_agent_source"], "owned_agent")
         self.assertFalse(contract["creation_scope_revoke_is_global_device_revoke"])
@@ -462,7 +462,7 @@ class ManagedGovernanceTests(unittest.TestCase):
                 changed = copy.deepcopy(contract)
                 changed["device_authentication"]["operations"].remove(operation)
                 self.assertTrue(native_backup_device_permission_errors(changed))
-        for operation in ("ak.self.keys.backups.resource.delete.v1",
+        for operation in ("ak.self.keys.backups.command.delete.v1",
                           "ak.self.keys.backups.command.issue_delete_challenge.v1",
                           "ak.gate.account.command.pair_device.v1",
                           "ak.root.identity.recovery_session.command.create.v1"):

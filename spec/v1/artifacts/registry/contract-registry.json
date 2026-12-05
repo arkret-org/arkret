@@ -12976,7 +12976,7 @@
           "ak.self.keys.backups.command.unlock.v1",
           "ak.self.keys.backups.command.issue_delete_challenge.v1",
           "ak.self.keys.backups.command.issue_unlock_challenge.v1",
-          "ak.self.keys.backups.resource.delete.v1",
+          "ak.self.keys.backups.command.delete.v1",
           "ak.self.mls.content_recovery.command.stage_manifest.v1",
           "ak.self.mls.content_recovery.resource.get.v1",
           "ak.self.keys.keypackages.read.disposal.v1",
@@ -16035,8 +16035,8 @@
         }
       },
       {
-        "operation_id": "ak.self.keys.backups.resource.delete.v1",
-        "http": "DELETE /_arkret/self/keys/backups/{backup_id}",
+        "operation_id": "ak.self.keys.backups.command.delete.v1",
+        "http": "POST /_arkret/self/keys/backups/{backup_id}/delete",
         "notes": "High-risk delete guarded by a server-issued single-use challenge and the shared high-risk authority proof family (key-management.md section 7.8/7.8.1). The challenge is consumed atomically with the first successful delete; a byte-identical retry returns the same empty success response, and the same request_id with a different canonical digest is a duplicate conflict.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "empty_response",
@@ -17827,6 +17827,10 @@
             "binding_kind": "http_json"
           },
           {
+            "operation_id": "ak.self.keys.backups.command.delete.v1",
+            "binding_kind": "http_json"
+          },
+          {
             "operation_id": "ak.self.keys.backups.command.issue_delete_challenge.v1",
             "binding_kind": "http_json"
           },
@@ -17840,10 +17844,6 @@
           },
           {
             "operation_id": "ak.self.keys.backups.read.list.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation_id": "ak.self.keys.backups.resource.delete.v1",
             "binding_kind": "http_json"
           },
           {
@@ -23830,7 +23830,7 @@
     "sidecar_agent_first_use": {
       "normative_ref": "zh/crypto-media/content-history.md#33-个人-sidecar-的-agent-首次业务根",
       "prepare_operation": "ak.self.keys.backups.read.list.v1",
-      "prepare_response_schema_ref": "schemas/keys-operations.schema.json#/$defs/sidecar_backup_prepare_response_body",
+      "prepare_response_schema_ref": "schemas/keys-operations.schema.json#/$defs/sidecar_backup_series_context_response_body",
       "put_operation": "ak.self.keys.backups.resource.replace.v1",
       "backup_subject": "actual_agent_account",
       "recipient_source": "accepted_sidecar_controller_current_backup_hpke",

@@ -2958,7 +2958,7 @@
         },
         {
           "direction": "consume",
-          "operation_id": "ak.self.keys.backups.resource.delete.v1",
+          "operation_id": "ak.self.keys.backups.command.delete.v1",
           "binding_kind": "http_json"
         },
         {
@@ -5840,7 +5840,7 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.keys.backups.resource.delete.v1",
+          "operation_id": "ak.self.keys.backups.command.delete.v1",
           "binding_kind": "http_json"
         },
         {

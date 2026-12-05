@@ -64,7 +64,7 @@ Realm 进度、MLS 私态及 to-device ACK。Realm Snapshot 仍是完整内联�
 `completed_channels`；中间页缺少某 item 不是 removal，客户端不得据此清除本地行。
 
 每个 NDJSON canonical frame 仍至多 8 MiB，每轮至多 16 MiB／16 帧。`agent_draft_pending_intents` 每帧的
-`items[]` 合计至多 100 项；每项是封闭的 `action=upsert|remove` 联合，单个 upsert value 的 canonical JSON
+`changes[]` 合计至多 100 项；每项是封闭的 `action=upsert|remove` 联合，单个 upsert value 的 canonical JSON
 至多 1 MiB。达到 count 或 bytes 任一上限都
 必须分页，不得通过截短 `content_handoff`、丢 terminal metadata 或借用其它 channel 规避预算。
 

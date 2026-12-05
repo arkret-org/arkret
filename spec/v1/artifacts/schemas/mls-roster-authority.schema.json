@@ -406,7 +406,8 @@
       "required": [
         "manifest",
         "page_index",
-        "records"
+        "records",
+        "has_more"
       ],
       "properties": {
         "manifest": {
@@ -426,9 +427,12 @@
           }
         },
         "next_cursor": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 1024
+          "$ref": "./common-ids.schema.json#/$defs/cursor",
+          "description": "Continuation of the same result set."
+        },
+        "has_more": {
+          "type": "boolean",
+          "description": "True exactly when next_cursor is present."
         }
       },
       "additionalProperties": false,
