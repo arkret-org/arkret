@@ -62,7 +62,13 @@ class ContentHistoryContractTest(unittest.TestCase):
         self.invalid(discovery, {**preparation, "state": "pending"})
         self.invalid(discovery, {**preparation, "replacement": self.fixture["recovery_checkpoint"]["replacement"]})
         # Exercise the Event kind's admission shape separately from the payload sum.
-        envelope = "event-envelope.schema.json#/allOf/141"
+        envelope_doc = json.loads((ART / "schemas/event-envelope.schema.json").read_text(encoding="utf-8"))
+        index = next(
+            index for index, branch in enumerate(envelope_doc["allOf"])
+            if branch.get("if", {}).get("properties", {}).get("kind", {}).get("const")
+            == "ak.mls.history_recovery"
+        )
+        envelope = f"event-envelope.schema.json#/allOf/{index}"
         event = {"kind": "ak.mls.history_recovery", "payload": runtime}
         controller = copy.deepcopy(owner["replacement"]["actor_id"])
         controller["account_id"]["principal_id"] = "ak:did_core:web:controller.example"

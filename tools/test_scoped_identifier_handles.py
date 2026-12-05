@@ -72,11 +72,6 @@ EXISTING_FIXTURE_FIELDS = [
     ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/8/current_state_entries/2/value/entries/0/value/participant/focus_id', 'focus_id'),
     ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/10/current_state_entries/2/value/entries/0/value/participant/focus_id', 'focus_id'),
     ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/10/current_state_entries/2/value/last_source/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/event-payload-value-closure-fixture.json', '/schema_validation_cases/11/instance/action_id', 'action_id'),
-    ('spec/v1/artifacts/fixtures/event-payload-value-closure-fixture.json', '/schema_validation_cases/12/instance/action_id', 'action_id'),
-    ('spec/v1/artifacts/fixtures/event-payload-value-closure-fixture.json', '/schema_validation_cases/13/instance/action_id', 'action_id'),
-    ('spec/v1/artifacts/fixtures/event-payload-value-closure-fixture.json', '/schema_validation_cases/14/instance/action_id', 'action_id'),
-    ('spec/v1/artifacts/fixtures/event-payload-value-closure-fixture.json', '/schema_validation_cases/15/instance/action_id', 'action_id'),
     ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/0/instance/statement_id', 'statement_id'),
     ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/1/instance/statement_id', 'statement_id'),
     ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/2/instance/statement_id', 'statement_id'),
@@ -145,6 +140,16 @@ class ScopedIdentifierHandleTests(unittest.TestCase):
                 value = value[int(token)] if isinstance(value,list) else value[token]
             with self.subTest(owner=file_name+"#"+pointer):
                 self.validator("string-profiles.schema.json", "/$defs/"+PROFILE_NAMES[name]).validate(value)
+
+        fixture = ROOT / "spec/v1/artifacts/fixtures/event-payload-value-closure-fixture.json"
+        cases = json.loads(fixture.read_text(encoding="utf-8"))["schema_validation_cases"]
+        action_ids = [(case["name"], case["instance"]["action_id"]) for case in cases
+                      if isinstance(case.get("instance"), dict) and "action_id" in case["instance"]]
+        self.assertTrue(action_ids, "Policy Action fixture must exercise an action_id")
+        action_validator = self.validator("string-profiles.schema.json", "/$defs/" + PROFILE_NAMES["action_id"])
+        for name, action_id in action_ids:
+            with self.subTest(case=name):
+                action_validator.validate(action_id)
 
     def test_rate_limit_policy_reuses_the_existing_policy_kind(self):
         validator = self.validator("service-describe.schema.json", "/properties/rate_limit_policy_id")

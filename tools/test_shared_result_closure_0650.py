@@ -21,7 +21,6 @@ from tools.event_admission_contract import selected_branches, schema_definitions
 TARGETS = {
     "ak.agent.action_approve": ("agent_action_approval",),
     "ak.agent.sidecar.exchange.control": ("agent_sidecar_exchange_controls",),
-    "ak.applet.discovery": ("applet_discovery",),
     "ak.applet.registration": ("applet_registration",),
     "ak.call.create": ("call_state",),
     "ak.key_backup.active_series": ("key_backup_active_series", "realm_actor_key_backup_active_series"),

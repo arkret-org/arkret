@@ -75,10 +75,6 @@ Realm 与每个 Sidecar 分别拥有独立 commit stream。当前结果响应携
   同一对象上可以并存多条 redaction，协议不为它们定义任何排序或择一规则（`ak.message.redact` 的 Message
   主体是例外：撤回是 Message 终态，至多一个 dot，见 [`../models/strand-and-message.md` §9.5.1](../models/strand-and-message.md)），
   因此这里既没有"最后一条生效"也没有单值 `redaction_ref`；`ak:event:` 目标只裁剪该 Event 自身；
-- `applet_discovery`：以 AppletId 选择该 Applet 的 discovery 设置，整体置换封闭 value，
-  Directory 仍须独立验证 `resource_kind` 与 `directory_ids[]`；
-- `organization_moderation_policy`：以 `payload.organization_id` 选择一个 Organization 的 moderation 策略，
-  整体置换；
 - `policy`：以 `payload.policy_id` 选择一份 Policy 文档整体，由 `ak.policy.set` 单一写者整体置换
   （见 [`../models/governance-objects.md` §3.2](../models/governance-objects.md)）；
   `rules[]` 是该值的必填非空成员，优先级与 `default_effect` 求值全在这份文档内进行，

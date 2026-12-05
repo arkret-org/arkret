@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:36c31b1f8260b23cee516fd1985d3aedd1d8c360e1cc868e8c66859d063d3562",
+  "contract_digest": "sha256:1bf625d80d3e8f1ef73351ea4f05487411e00b0d293efad33c4be614aefd4d23",
   "encoding_profile_digest": "sha256:57ac5c472ab9fa09ab812660130d7a4740bddfe9b96c7e632eab394954b2f9f4",
   "schemas": [
     {
@@ -127,7 +127,7 @@
     },
     {
       "file": "applet-install-plan.schema.json",
-      "digest": "sha256:eebc8bf78486e68fc17ad912e53d8f552079f212b39758419f2b175847a821a8"
+      "digest": "sha256:69fb92028816b1206b95f3ee8977e2bdc456dd114aa7c80575c5b9a260b237bc"
     },
     {
       "file": "applet-package.schema.json",
@@ -227,7 +227,7 @@
     },
     {
       "file": "current-state.schema.json",
-      "digest": "sha256:fac3393fe8eb5820ebfc03954dbf8231e622c38e52cc660bd37cbe7ec634270a"
+      "digest": "sha256:7e3fa0eaa9c44424c15c64d795b79a0373d6a16e37c12142521abda1e0ce7f5e"
     },
     {
       "file": "cursor.schema.json",
@@ -299,11 +299,11 @@
     },
     {
       "file": "event-envelope.schema.json",
-      "digest": "sha256:a50d2c7316133dc199a4c9e89e54a9449503c5324dcaa26f6c3086682f09827a"
+      "digest": "sha256:e27951293e3f3ab4074794e99cc8759dcffa993ba54206b8250f85ab5e1d0f06"
     },
     {
       "file": "event-payload.schema.json",
-      "digest": "sha256:3a5cf9232d9ade9bf1fe9554bd6f9f0403664e66ef2127a07c8c026a75e8ed3b"
+      "digest": "sha256:d6c6b68c5c6a78ad52f203281318bc6665541732af43f7423dae8ab99543bc2e"
     },
     {
       "file": "exact-current-state-read.schema.json",
@@ -737,7 +737,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:7bf75407789e40180e4d10fa40a50198fdb0700ece7c8ce79f1996ee94b700d0"
+      "digest": "sha256:4367b1ebb5a40c97ad183c03df0a2a0cd9a6efe4d1738d4e17b7a8fdbcbe1e86"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -829,7 +829,7 @@
     },
     {
       "file": "protocol-layer-registry.json",
-      "digest": "sha256:eba1f3005aabe4d7f42a65bf406f3a56ee7d5bf34458b99969d69cf31a39e15a"
+      "digest": "sha256:7dec518d6cce9ea063be1f28794fa74c8623209261e320a9f2697adbf945e704"
     },
     {
       "file": "redactable-field-registry.json",

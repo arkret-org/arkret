@@ -158,9 +158,6 @@
       "$ref": "#/$defs/current_object_redaction"
     },
     {
-      "$ref": "#/$defs/current_organization_moderation_policy"
-    },
-    {
       "$ref": "#/$defs/current_policy"
     },
     {
@@ -177,9 +174,6 @@
     },
     {
       "$ref": "#/$defs/current_agent_sidecar_exchange_controls"
-    },
-    {
-      "$ref": "#/$defs/current_applet_discovery"
     },
     {
       "$ref": "#/$defs/current_applet_registration"
@@ -399,52 +393,6 @@
         },
         "value": {
           "$ref": "#/$defs/agent_sidecar_exchange_controls_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "current_applet_discovery": {
-      "type": "object",
-      "required": [
-        "selector",
-        "source_stream_ref",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind",
-            "applet_id"
-          ],
-          "properties": {
-            "kind": {
-              "const": "applet_discovery",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_applet_discovery/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_applet_discovery/properties/selector/properties/kind",
-                "values": [
-                  "applet_discovery"
-                ]
-              }
-            },
-            "applet_id": {
-              "$ref": "./common-ids.schema.json#/$defs/applet_id"
-            }
-          },
-          "additionalProperties": false
-        },
-        "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "./event-payload.schema.json#/$defs/applet_discovery_state_payload/properties/value"
         }
       },
       "additionalProperties": false,
@@ -3984,56 +3932,6 @@
         },
         "value": {
           "$ref": "#/$defs/object_redaction_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "organization_moderation_policy_value": {
-      "$ref": "./event-payload.schema.json#/$defs/organization_moderation_policy_state_payload/properties/value"
-    },
-    "current_organization_moderation_policy": {
-      "type": "object",
-      "required": [
-        "selector",
-        "source_stream_ref",
-        "revision",
-        "value"
-      ],
-      "description": "Registered projection of one Organization's moderation policy document, selected by the Organization did_core_id.",
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind",
-            "organization_id"
-          ],
-          "properties": {
-            "kind": {
-              "const": "organization_moderation_policy",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_organization_moderation_policy/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_organization_moderation_policy/properties/selector/properties/kind",
-                "values": [
-                  "organization_moderation_policy"
-                ]
-              }
-            },
-            "organization_id": {
-              "$ref": "./event-payload.schema.json#/$defs/did_core_id"
-            }
-          },
-          "additionalProperties": false
-        },
-        "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "#/$defs/organization_moderation_policy_value"
         }
       },
       "additionalProperties": false,

@@ -153,7 +153,7 @@ v1 不定义 `organization` 或 `realm` personal-blocklist target。
 
 v1 不定义可复制的 Realm 级 blocklist、server ACL 或 content-filter policy Event。Realm 内持久化治理动作由既有原语直接表达：成员封禁使用 `ak.member.state{membership=ban}`，内容撤回使用 `ak.message.redact`，隔离、复核及其解除使用 committed `ak.moderation.decision` / `ak.moderation.decision.lift`。
 
-服务端 MAY 配置部署本地的风险信号、过滤器与 ACL，但这些配置不是 Realm 共享状态，不得伪装成标准 Event，也不得赋予 capability。Organization 明确适用于某 Realm 的 `ak.organization.moderation_policy` 可作为额外 deny 层；Realm 不存在独立 override current state。
+服务端 MAY 配置部署本地的风险信号、过滤器与 ACL，但这些配置不是 Realm 共享状态，不得伪装成标准 Event，也不得赋予 capability。
 ## 6. 服务器级访问控制
 
 ### 6.1 本地部署 ACL 与 Realm ACL 的边界
@@ -177,7 +177,7 @@ Station 可以配置本地服务器级 ACL，控制哪些 peer 的联邦请求�
 
 ### 6.2 Realm 级 peer 限制
 
-v1 不提供可复制的 Realm 级 server ACL。接收方以 §6.1 的部署本地 ACL 拒绝 peer；由 Organization 治理的部署还可应用明确覆盖目标 Realm / service 的 `ak.organization.moderation_policy`。两者都是 capability 之后的 deny 层，不得授予权限，也不得静默改写已接受历史。
+v1 不提供可复制的 Realm 级 server ACL。接收方以 §6.1 的部署本地 ACL 拒绝 peer。ACL 是 capability 之后的 deny 层，仅用于拒绝当前请求。
 
 需要跨独立 peer 协调 Realm 级 ACL 时，必须另行定义完整扩展（包括 Event kind、合并语义、授权、SDK 与 conformance），不得提交未注册的 `ak.realm.server_acl`、`ak.server.acl` 或其他临时 Realm policy Event。
 ### 6.3 与联邦协议的关系
@@ -188,69 +188,11 @@ Server ACL 在联邦层（参见 [`../sync/federation.md`](../sync/federation.md
 
 ## 7. 组织级审核策略
 
-Organization MAY 为其控制或背书的 Realm 与服务发布组织级审核策略。该策略仅通过显式引用生效，不会隐式继承、自动级联或作为全局默认策略适用。
-
-每个 `organization_id` 仅有一个由 Organization DID 当前认证治理状态指定的 policy authority Realm；仅该 Realm 的已接受 `ak.organization.moderation_policy` Event 可以更新全局 `(organization_id)` current state。`ak.realm.organization` 关系只决定适用范围，不授予普通 Realm 写权威。接纳方 MUST 验证认证绑定、Event 外层 `realm_id`、covering RealmCommit 与当前绑定相同，并在同一治理事务中校验 source revision；跨 Realm 复制或读取方 MUST 验证同一 source Commit 和未被取代的绑定，不能按到达顺序选 winner。v1 当前没有可认证的唯一绑定及跨 Realm current 读取载体，因此该 Event 的生产接纳和依赖它的跨 Realm join/federation deny 读取 MUST fail closed 且零写入，不得从本地配置、发现投影、关系、PCR 密文或首个到达的 Event 推断权威。转移协议落规前不得变更 authority Realm；本段不引入新的转移入口。
-
-该策略由 `ak.organization.moderation_policy` Event 承载。它的 payload 是
-[`event-payload.schema.json#/$defs/organization_moderation_policy_state_payload`](../../artifacts/schemas/event-payload.schema.json)：
-`organization_id: did_core_id`（即唯一 current state subject）加上
-whole-value `value`；策略内容全部位于 `value` 内，**不得**平铺到 payload 顶层——该 schema 是
-`additionalProperties:false`，平铺形态会被直接拒绝。`value` 是 required，且 v1 只有
-`organization_moderation_policy_document` 这一 closed family：不存在 `value.schema` selector、外部 schema
-分派或 subject-only no-op/tombstone；未知 value 字段同样以 `schema_violation` 拒绝。Event 本身已由 Organization 治理密钥签名并进入
-accepted RealmCommit state，因此 payload **不携带**独立的 detached `proof`：再签一次覆盖的是同一批 canonical
-bytes，只会多出一条可漂移的第二真相源。
-
-```json fragment
-{
-  "kind": "ak.organization.moderation_policy",
-  "payload": {
-    "organization_id": "ak:did_core:webvh:zGUwpRSnyVCLzU7upsm9iSwEv",
-    "value": {
-      "policy_id": "ak:policy:0198f1a2-4c3d-7e56-8a90-1b2c3d4e5f60",
-      "policy_scope": {
-        "realm_ids": ["ak:realm:AcNT448P7qPaGrcUoLXxUyutbNGE4ZXv8UN835EnK4Wp"],
-        "service_ids": [
-          "ak:did_core:webvh:z5a3yeFnKQFn6ZqPY1Qgv3RrZ",
-          "ak:did_core:webvh:z9hEFwrg1A6sjcDxhuzWJGKhe"
-        ],
-        "applies_to_owned_realms": true
-      },
-      "rules": [
-        {
-          "target": {
-            "kind": "organization",
-            "organization_id": "ak:did_core:webvh:z6zPnbtvkN7vxa9zUyCgGyX52"
-          },
-          "action": "deny_federation",
-          "reason_code": "abuse_network"
-        },
-        {
-          "target": {
-            "kind": "claim_selector",
-            "claim_kind": "organization_membership",
-            "issuer_id": "ak:did_core:webvh:zCJLLNnZDTQJWQp7tztodmPUc"
-          },
-          "action": "deny_restricted_join"
-        }
-      ],
-      "not_before": "2026-04-26T00:00:00.000Z"
-    }
-  }
-}
-```
-规则：
-
-- 组织策略只对显式引用它的 Realm / 服务有权威；对官方 Realm 也仅当其 `ak.realm.organization` 背书声明组织策略适用时才生效。
-- v1 不定义 Realm 级 override；组织策略是否适用完全由已接受的 Organization / Realm 关联与 `policy_scope` 决定。
-- 组织级 deny SHOULD 由 Station ACL、Directory 过滤与直接治理 Event 共同执行。
-- 组织策略 MUST 由 Organization DID 或受授权的 governance service DID 签名。
-- 组织策略 MUST NOT 暴露用户私有 blocklist、私有 handle 或未披露的组织成员关系。
+v1 的审核执行入口是 Realm 已接受的 Policy 与部署本地 ACL。组织级策略的跨 Realm 发布、复制与读取留待独立的权威载体登记。已接受的组织关系若明确要求治理范围内的审核权威，准入仍须凭可认证的权威证据，缺失时拒绝。
 
 ## 8. 运行时 moderation 求值
 
-Organization 审核策略与部署本地审核配置由接收请求的服务根据 accepted policy state 在本地求值，可覆盖以下场景：
+接收请求的服务根据 Realm 已接受的策略和部署本地审核配置求值，可覆盖以下场景：
 
 - invite / join request
 - knock request
@@ -265,7 +207,7 @@ Organization 审核策略与部署本地审核配置由接收请求的服务根�
 
 ### 8.1 Runtime decision
 
-运行时判定结果为 `allow`、`soft_deny`、`hard_deny`、`quarantine` 或 `require_review`。Organization policy 的 `deny_*` 规则按被拒动作映射为 `hard_deny`；`quarantine_message` 与 `require_review` 分别映射为同名运行时结果。部署本地过滤器 MAY 产生更严格的结果，但不得把本地结果写成不存在的 Realm policy 状态。
+运行时判定结果为 `allow`、`soft_deny`、`hard_deny`、`quarantine` 或 `require_review`。部署本地过滤器 MAY 产生更严格的结果，但不得把本地结果写成不存在的 Realm policy 状态。
 ## 9. 服务端威胁借鉴
 
 服务端抗滥用经验（入口源身份强制、多级限速、批量事件反滥用、最小可观察性差异、可疑媒体隔离、

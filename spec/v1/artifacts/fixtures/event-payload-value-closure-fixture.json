@@ -4,10 +4,9 @@
     "spec/v1/artifacts/schemas/event-payload.schema.json",
     "spec/v1/artifacts/schemas/policy.schema.json",
     "spec/v1/artifacts/schemas/recovery-policy.schema.json",
-    "spec/v1/zh/governance/content-moderation.md",
     "spec/v1/zh/models/governance-objects.md"
   ],
-  "description": "Executable positive and negative schema cases for the three finite Event value families closed in v1. Former prose selectors and subject-only payloads are explicitly rejected. policy.set identifier equality is additionally covered as semantic admission because JSON Schema cannot compare sibling values.",
+  "description": "Executable positive and negative schema cases for the two finite Event value families closed in v1. Former prose selectors and subject-only payloads are explicitly rejected. policy.set identifier equality is additionally covered as semantic admission because JSON Schema cannot compare sibling values.",
   "runner": {
     "kind": "json_schema_and_semantic_cases",
     "schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -22,116 +21,6 @@
     ]
   },
   "schema_validation_cases": [
-    {
-      "name": "organization_moderation_policy_valid",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/organization_moderation_policy_state_payload",
-      "expect_valid": true,
-      "semantic_outcome": "accept",
-      "instance": {
-        "organization_id": "ak:did_core:webvh:z6mkfixtureorganization",
-        "value": {
-          "policy_id": "ak:policy:0198f1a2-4c3d-7e56-8a90-1b2c3d4e5f60",
-          "policy_scope": {
-            "service_ids": [
-              "ak:did_core:webvh:z6mkfixtureservice"
-            ]
-          },
-          "rules": [
-            {
-              "target": {
-                "kind": "claim_selector",
-                "claim_kind": "organization_membership",
-                "issuer_id": "ak:did_core:webvh:z6mkfixtureissuer"
-              },
-              "action": "deny_restricted_join"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "name": "organization_moderation_policy_missing_value_rejected",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/organization_moderation_policy_state_payload",
-      "expect_valid": false,
-      "first_expected_error": "contains:required property",
-      "semantic_outcome": "reject",
-      "expected_reason_code": "schema_violation",
-      "instance": {
-        "organization_id": "ak:did_core:webvh:z6mkfixtureorganization"
-      }
-    },
-    {
-      "name": "organization_moderation_policy_former_schema_selector_rejected",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/organization_moderation_policy_state_payload",
-      "expect_valid": false,
-      "first_expected_error": "contains:Additional properties are not allowed",
-      "semantic_outcome": "reject",
-      "expected_reason_code": "schema_violation",
-      "instance": {
-        "organization_id": "ak:did_core:webvh:z6mkfixtureorganization",
-        "value": {
-          "schema": "organization_moderation_policy",
-          "policy_id": "ak:policy:0198f1a2-4c3d-7e56-8a90-1b2c3d4e5f60",
-          "policy_scope": {
-            "applies_to_owned_realms": true
-          },
-          "rules": [
-            {
-              "target": {
-                "kind": "content_label",
-                "label": "spam"
-              },
-              "action": "require_review"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "name": "organization_moderation_policy_body_mismatch_rejected",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/organization_moderation_policy_state_payload",
-      "expect_valid": false,
-      "first_expected_error": "contains:should be non-empty",
-      "semantic_outcome": "reject",
-      "expected_reason_code": "schema_violation",
-      "instance": {
-        "organization_id": "ak:did_core:webvh:z6mkfixtureorganization",
-        "value": {
-          "policy_id": "ak:policy:0198f1a2-4c3d-7e56-8a90-1b2c3d4e5f60",
-          "policy_scope": {
-            "applies_to_owned_realms": true
-          },
-          "rules": []
-        }
-      }
-    },
-    {
-      "name": "organization_moderation_policy_unknown_wrapper_field_rejected",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/organization_moderation_policy_state_payload",
-      "expect_valid": false,
-      "first_expected_error": "contains:Additional properties are not allowed",
-      "semantic_outcome": "reject",
-      "expected_reason_code": "schema_violation",
-      "instance": {
-        "organization_id": "ak:did_core:webvh:z6mkfixtureorganization",
-        "value": {
-          "policy_id": "ak:policy:0198f1a2-4c3d-7e56-8a90-1b2c3d4e5f60",
-          "policy_scope": {
-            "applies_to_owned_realms": true
-          },
-          "rules": [
-            {
-              "target": {
-                "kind": "content_label",
-                "label": "spam"
-              },
-              "action": "require_review"
-            }
-          ]
-        },
-        "state": "active"
-      }
-    },
     {
       "name": "policy_set_generic_policy_valid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/policy_set_state_payload",

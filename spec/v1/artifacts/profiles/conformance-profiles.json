@@ -3087,7 +3087,6 @@
         "ak.profile.full_client.v1"
       ],
       "required_event_kinds": [
-        "ak.organization.moderation_policy",
         "ak.policy.set"
       ],
       "rejected_event_kinds": [],
@@ -5443,7 +5442,6 @@
         "ak.profile.identity_registry.v1"
       ],
       "required_event_kinds": [
-        "ak.organization.moderation_policy",
         "ak.policy.set"
       ],
       "rejected_event_kinds": [],

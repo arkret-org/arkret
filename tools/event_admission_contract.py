@@ -150,8 +150,15 @@ def schema_definitions(registry: dict) -> dict:
 
 
 def planned_event_schema(registry: dict) -> dict:
-    rows=[row for row in registry['event_kinds']
-          if row.get('status')=='active' and row.get('wire_scope')=='durable_event']
+    install_kinds = {"ak.applet.registration", "ak.capability.grant"}
+    rows = [
+        row for row in registry["event_kinds"]
+        if row["event_kind"] in install_kinds
+        and row.get("status") == "active"
+        and row.get("wire_scope") == "durable_event"
+    ]
+    if {row["event_kind"] for row in rows} != install_kinds:
+        raise ValueError("Applet install requires active durable registration and capability grant Events")
     node={
         'type':'object','required':['event_kind','payload'],
         'properties':{
@@ -164,7 +171,7 @@ def planned_event_schema(registry: dict) -> dict:
         'allOf':[{'if':{'properties':{'event_kind':{'const':row['event_kind']}},'required':['event_kind']},
                   'then':{'properties':{'payload':{'$ref':row['payload_schema_ref'].replace('schemas/','./',1)}}}}
                  for row in rows],
-        '$comment':'Generated kind-to-payload projection of contract-registry.json event_kind_registry; an unsigned plan is not a signed or admitted Event.',
+        '$comment':'Generated registration/grant projection of contract-registry.json event_kind_registry. The plan carries unsigned events.',
         'x-arkret-name-role':'planned_event',
     }
     return owned_projection(node,'applet-install-plan.schema.json','/$defs/planned_event')

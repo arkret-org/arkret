@@ -48,9 +48,7 @@
         "resolve_hidden_expired_and_unknown_realms_are_indistinguishable": true,
         "write_operations_are_unregistered": true,
         "query_results_are_not_authorization_evidence": true,
-        "unsupported_non_realm_discovery_event_kinds": [
-          "ak.applet.discovery"
-        ],
+        "unsupported_non_realm_discovery_event_kinds": [],
         "forbidden_resource_families": [
           "organization",
           "user",

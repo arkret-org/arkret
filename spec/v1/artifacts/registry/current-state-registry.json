@@ -542,17 +542,6 @@
       }
     },
     {
-      "state_kind": "organization_moderation_policy",
-      "schema_ref": "schemas/current-state.schema.json#/$defs/current_organization_moderation_policy",
-      "consumption": {
-        "class": "admission_input",
-        "consumed_by": [
-          "governance/content-moderation.md §7"
-        ],
-        "note": "Organization-level moderation policy is one global current state per Organization DID. Production writes and dependent cross-Realm reads fail closed until the unique authenticated policy authority Realm binding and verified source Commit carrier exist; no arrival-order winner is permitted."
-      }
-    },
-    {
       "state_kind": "policy",
       "schema_ref": "schemas/current-state.schema.json#/$defs/current_policy",
       "consumption": {
@@ -701,17 +690,6 @@
           "models/sidecar.md §8"
         ],
         "note": "Authorized Sidecar participants decrypt and fold the control assertion set into coordinator and terminal exchange state."
-      }
-    },
-    {
-      "state_kind": "applet_discovery",
-      "schema_ref": "schemas/current-state.schema.json#/$defs/current_applet_discovery",
-      "consumption": {
-        "class": "delivery_input",
-        "consumed_by": [
-          "discovery/discovery-directory.md §4"
-        ],
-        "note": "Directory indexing reads the Applet self-declared discovery value."
       }
     },
     {

@@ -51,10 +51,10 @@ class EventAdmissionContractTest(unittest.TestCase):
         self.assertNotIn("proof", planned["properties"])
         self.assertNotIn("event", planned["properties"])
         expected = {
-            row["event_kind"]: row["payload_schema_ref"].replace("schemas/", "./", 1)
-            for row in self.canonical["event_kinds"]
-            if row.get("status") == "active" and row.get("wire_scope") == "durable_event"
+            "ak.applet.registration": "./event-payload.schema.json#/$defs/applet_registration_payload",
+            "ak.capability.grant": "./event-payload.schema.json#/$defs/capability_grant_payload",
         }
+        self.assertEqual(planned["properties"]["event_kind"]["enum"], sorted(expected))
         actual = {
             branch["if"]["properties"]["event_kind"]["const"]:
             branch["then"]["properties"]["payload"]["$ref"]
@@ -62,7 +62,7 @@ class EventAdmissionContractTest(unittest.TestCase):
         }
         self.assertEqual(actual, expected)
         validator = Draft202012Validator(planned, registry=self.resources)
-        self.assertFalse(validator.is_valid({"event_kind": "ak.unknown", "payload": {}}))
+        self.assertFalse(validator.is_valid({"event_kind": "ak.realm.create", "payload": {}}))
         self.assertFalse(validator.is_valid({"event": {}, "proof": {}}))
         for name in ("authority-commit-operations.schema.json",):
             document = read("schemas/" + name)
