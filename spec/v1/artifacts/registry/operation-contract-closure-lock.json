@@ -240,11 +240,15 @@
     },
     {
       "operation_id": "ak.peer.consent.command.proxy.v1",
-      "sha256": "sha256:b05cd1fde3f219f07007092972ecc968b26485244fe8ec48da96f0f29058f6a0"
+      "sha256": "sha256:ec57a78d57418c88e3e974494066da68eb883e76fcbe0dc984909cdc82a3a86f"
     },
     {
       "operation_id": "ak.peer.consent.command.publish_effects.v1",
       "sha256": "sha256:c20ec821ce0b11db78ba3693a8271b921e20434f27b552e8ad4146a727df0c1f"
+    },
+    {
+      "operation_id": "ak.peer.consent.command.request.v1",
+      "sha256": "sha256:f619e61344012c9a71991e81a15d8956a0615dfd57cb535f405b1827fdde3ba1"
     },
     {
       "operation_id": "ak.peer.consent.read.current.v1",
@@ -544,7 +548,7 @@
     },
     {
       "operation_id": "ak.self.consent.command.request.v1",
-      "sha256": "sha256:3d9cdceccd6dc83ffdaf77b4d7ed46f8fb401ad96ccc7366110d8c4276b340e2"
+      "sha256": "sha256:766190a156c09198615c2c738b48fefbb8b7b74d5be092de6ae972c8e46aecfe"
     },
     {
       "operation_id": "ak.self.consent.read.current.v1",
@@ -668,15 +672,15 @@
     },
     {
       "operation_id": "ak.self.keys.keypackages.command.claim.v1",
-      "sha256": "sha256:cdd66e6b98236193b20d71acc986f24924f4fd83935253c3ed7267ad6f1dd766"
+      "sha256": "sha256:0c554508be511f9a2aec7fa1226b0a3c6888b4dcbbb383dc8e6307ca26a7ca5e"
     },
     {
       "operation_id": "ak.self.keys.keypackages.command.consume.v1",
-      "sha256": "sha256:8eba4094fe649837451470e05f75b0a8e119fb375c9a02229d10ef83c87cf9d5"
+      "sha256": "sha256:9730fb4b735601d5607d6f2fe62d7ff8d57d2e7cb2aa363bf476f0febf6133c9"
     },
     {
       "operation_id": "ak.self.keys.keypackages.command.revoke.v1",
-      "sha256": "sha256:1fe9cb562b1e9fb796017a6a590bcb83bda72a4296cce781330433c6a3dec14b"
+      "sha256": "sha256:7d81cde07ffe2f89ee92dce65f747fb76fd1359be5133825a2e556bc4cf3c285"
     },
     {
       "operation_id": "ak.self.keys.keypackages.read.claim.v1",

@@ -2381,6 +2381,36 @@
       }
     },
     {
+      "operation_id": "ak.peer.consent.command.request.v1",
+      "success_shape_kind": "schema_resource",
+      "request": {
+        "schema_ref": "schemas/consent-operations.schema.json#/$defs/peer_consent_request_body",
+        "schema_kind": "object",
+        "required": [
+          "requester_actor_id",
+          "holder_account_id",
+          "consent_scope"
+        ],
+        "properties": [
+          "requester_actor_id",
+          "holder_account_id",
+          "consent_scope"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_request_response_body",
+        "schema_kind": "object",
+        "required": [
+          "accepted_for_processing"
+        ],
+        "properties": [
+          "accepted_for_processing"
+        ],
+        "closed": true
+      }
+    },
+    {
       "operation_id": "ak.peer.consent.command.publish_effects.v1",
       "success_shape_kind": "schema_resource",
       "request": {

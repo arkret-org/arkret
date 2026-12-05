@@ -12149,6 +12149,7 @@
         "machine_projections": [],
         "operations": [
           "ak.peer.consent.command.proxy.v1",
+          "ak.peer.consent.command.request.v1",
           "ak.peer.consent.command.publish_effects.v1",
           "ak.peer.keys.read.lookup.v1",
           "ak.peer.mls.read.roster_authority.v1",
@@ -12908,6 +12909,7 @@
           "ak.self.consent.read.current.v1",
           "ak.peer.consent.read.current.v1",
           "ak.peer.consent.command.proxy.v1",
+          "ak.peer.consent.command.request.v1",
           "ak.peer.consent.command.publish_effects.v1"
         ],
         "surface_class": "extension"
@@ -14214,6 +14216,36 @@
         "retry_safe": true
       },
       {
+        "operation_id": "ak.peer.consent.command.request.v1",
+        "http": "POST /_arkret/peer/consent/request",
+        "notes": "One-hop Consent request from the verified home Station of requester_actor_id to the exact holder AccountId.station_id. The destination applies the same private quota, exact-source deduplication and transactional quarantine as local first contact. A separated Organization PCR uses the existing request proxy from its hosting Station. Pass a stable signed hop-specific Idempotency-Key. Return the constant opaque response without holder state.",
+        "body_class": "non_streaming_json",
+        "max_canonical_body_bytes": 65536,
+        "success_shape_kind": "schema_resource",
+        "request_schema_ref": "schemas/consent-operations.schema.json#/$defs/peer_consent_request_body",
+        "response_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_request_response_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
+        },
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
+        },
+        "idempotency_mechanism": "idempotency_key",
+        "retry_safe": true,
+        "uncertain_outcome": {
+          "strategy": "replay_same_operation",
+          "operation_id": "ak.peer.consent.command.request.v1",
+          "requires_same_request_identity_and_canonical_intent": true,
+          "verification_operations": []
+        }
+      },
+      {
         "operation_id": "ak.peer.consent.command.publish_effects.v1",
         "http": "POST /_arkret/peer/consent/effects",
         "notes": "Separated-governor branch only for verified transferable Organization PCR provenance under pcr_governance_policy. Human uses owning-Station native acceptance/read/notification. Human and user-managed Agent cross-Station proxy/publication/current reads reject without effects; this does not grant Agent Consent or Human Device capabilities. No new holder_session authority is implied for other subjects. Only the independently verified current holder PCR authority is the RFC9421 Source; Destination is the exact holder hosting Station. Publish the three closed private cells at the actual current cut, with a CSPRNG nonce and a 30-second outstanding window. Authority-local acceptance and the durable publication intent commit atomically. Hosting only materializes original revisions and cursor-covered Station-CAS display, never accepts a second business CAS. Same revision with changed content, stale tenure/head/cell, an unknown source or an incomplete cut is rejected. Duplicate delivery does not change the business revision or repeat fanout. Hosting wakes devices under its own real Service identity. Pending intents migrate, and only the new authority may recover them. See identity/consent-model section 6.3.3.",
@@ -15472,14 +15504,16 @@
       {
         "operation_id": "ak.self.consent.command.request.v1",
         "http": "POST /_arkret/self/consent/request",
-        "notes": "Submits an opaque consent-contact request from the authenticated peer. The peer is the exact authenticated ActorId and is never caller-supplied. The response is identical for missing holders, policy denial, rate limiting, silent drop and quarantine acceptance; the operation never returns a consent current state. On admission the recipient Station writes one holder-private ak.account.holder_quarantine entry with surface_kind consent_request, carrying no Event ref and none of the invite_delivery branch members; it shares the invite delivery quota, ledger and CAS chokepoint. Because this operation declares no idempotency key and carries no nonce, that branch deduplicates by live-entry uniqueness over (account_id, source_peer_principal_id, consent_scope). The written entry is holder-private service-local material, so durable_effect stays none.",
+        "notes": "Accept an opaque request for one non-invite scope from the exact locally authenticated ActorId. Bind the stable Idempotency-Key to the canonical intent. The requester Station applies outbound admission before a single signed hop to the exact holder Station when remote. All authorized requests use the same opaque response, including missing holder, policy denial, rate limiting, silent drop and quarantine acceptance. The holder Station admits the request at the common first-contact chokepoint or proxies it to the separated Organization PCR authority.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
-        "idempotency_mechanism": "none",
-        "retry_safe": false,
+        "idempotency_mechanism": "idempotency_key",
+        "retry_safe": true,
         "uncertain_outcome": {
-          "strategy": "query_operation",
-          "operation_id": "ak.self.consent.read.list.v1"
+          "strategy": "replay_same_operation",
+          "operation_id": "ak.self.consent.command.request.v1",
+          "requires_same_request_identity_and_canonical_intent": true,
+          "verification_operations": []
         },
         "request_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_request_request_body",
         "response_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_request_response_body",
@@ -16093,7 +16127,9 @@
         "retry_safe": false,
         "uncertain_outcome": {
           "strategy": "query_operation",
-          "operation_id": "ak.peer.keys.keypackages.read.claim.v1"
+          "verification_operations": [
+            "ak.self.keys.keypackages.read.claim.v1"
+          ]
         },
         "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_request_body",
         "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_response_body",
@@ -16119,7 +16155,10 @@
         "retry_safe": false,
         "uncertain_outcome": {
           "strategy": "query_operation",
-          "operation_id": "ak.self.keys.read.lookup.v1"
+          "verification_operations": [
+            "ak.self.keys.keypackages.read.disposal.v1",
+            "ak.self.keys.keypackages.read.claim.v1"
+          ]
         },
         "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_consume_request_body",
         "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_consume_response_body",
@@ -16128,7 +16167,7 @@
           "kind": "none",
           "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
         },
-        "notes": " Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+        "notes": "Query disposal by the original request identity after an uncertain consume; any resend must preserve the original Idempotency-Key and canonical request. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
         "auth_requirements": {
           "managed_device_signature": {
             "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
@@ -16146,7 +16185,9 @@
         "retry_safe": false,
         "uncertain_outcome": {
           "strategy": "query_operation",
-          "operation_id": "ak.self.keys.read.lookup.v1"
+          "verification_operations": [
+            "ak.self.keys.keypackages.read.disposal.v1"
+          ]
         },
         "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_revoke_request_body",
         "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_revoke_response_body",
@@ -16155,7 +16196,7 @@
           "kind": "none",
           "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
         },
-        "notes": " Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+        "notes": "Query disposal by the original request identity after an uncertain revoke; any resend must preserve the original Idempotency-Key and canonical request. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
         "auth_requirements": {
           "managed_device_signature": {
             "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
@@ -17617,6 +17658,10 @@
           },
           {
             "operation_id": "ak.peer.consent.command.publish_effects.v1",
+            "binding_kind": "http_json"
+          },
+          {
+            "operation_id": "ak.peer.consent.command.request.v1",
             "binding_kind": "http_json"
           },
           {

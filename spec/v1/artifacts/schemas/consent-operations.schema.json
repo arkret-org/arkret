@@ -17,6 +17,9 @@
       "$ref": "#/$defs/consent_request_request_body"
     },
     {
+      "$ref": "#/$defs/peer_consent_request_body"
+    },
+    {
       "$ref": "#/$defs/consent_request_response_body"
     },
     {
@@ -161,19 +164,7 @@
           "description": "Exact target AccountId. The same principal hosted by another Station is a different holder and MUST NOT hit this request or its rate-limit/cache key."
         },
         "consent_scope": {
-          "$ref": "#/$defs/consent_scope",
-          "not": {
-            "const": "invite",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "consent-operations.schema.json#/$defs/consent_request_request_body/properties/consent_scope/not",
-              "owner": "consent-operations.schema.json#/$defs/consent_request_request_body/properties/consent_scope/not",
-              "values": [
-                "invite"
-              ]
-            }
-          },
-          "description": "Requested scope, taken from the section 4 enum minus invite. An invite-scope request has no carrier here: it would have to become a holder_quarantine entry whose surface_kind is consent_request, and that branch pins consent_scope away from invite because an invite belongs to invite delivery. Rejecting it at the request boundary keeps the server from inventing a behaviour for a scope it can never store."
+          "$ref": "#/$defs/consent_request_scope"
         }
       },
       "additionalProperties": false
@@ -333,6 +324,42 @@
       ],
       "description": "Signed same-cut exact subject assertion: request_digest binds holder/peer/audience/nonce; PCR/generation/head binds the actual authority cut. Present contains complete original value including empty, expired, future and unevaluable entries. Never_written asserts no accepted current ever existed, never position zero or missing scope.",
       "x-arkret-name-role": "response_body"
+    },
+    "consent_request_scope": {
+      "$ref": "#/$defs/consent_scope",
+      "not": {
+        "const": "invite",
+        "x-arkret-value-ownership": {
+          "class": "owned_symbol",
+          "authority": "consent-operations.schema.json#/$defs/consent_request_scope/not",
+          "owner": "consent-operations.schema.json#/$defs/consent_request_scope/not",
+          "values": [
+            "invite"
+          ]
+        }
+      },
+      "description": "Requested scope, taken from the section 4 enum minus invite. An invite-scope request has no carrier here: it would have to become a holder_quarantine entry whose surface_kind is consent_request, and that branch pins consent_scope away from invite because an invite belongs to invite delivery. Rejecting it at the request boundary keeps the server from inventing a behaviour for a scope it can never store."
+    },
+    "peer_consent_request_body": {
+      "type": "object",
+      "description": "One-hop scoped Consent request from the exact requester Actor home Station to the addressed holder Account Station.",
+      "required": [
+        "requester_actor_id",
+        "holder_account_id",
+        "consent_scope"
+      ],
+      "properties": {
+        "requester_actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/actor_id"
+        },
+        "holder_account_id": {
+          "$ref": "#/$defs/account_id"
+        },
+        "consent_scope": {
+          "$ref": "#/$defs/consent_request_scope"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

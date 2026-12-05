@@ -1374,8 +1374,10 @@
     {
       "operation_id": "ak.self.consent.command.request.v1",
       "http_alias": "POST /_arkret/self/consent/request",
-      "operation_specific": [],
-      "description": "No operation-specific error codes beyond the universal failure surface.",
+      "operation_specific": [
+        "duplicate_conflict"
+      ],
+      "description": "Reusing the same key with a different canonical request returns duplicate_conflict. Authenticated business dispositions use the opaque success body.",
       "codes": []
     },
     {
@@ -2028,6 +2030,15 @@
       ],
       "codes": [],
       "description": "Unknown or unauthorized holder uses non-enumerating not_found. Frozen, incomplete or stale authority is temporarily_unavailable; altered nonce bytes or private CAS conflicts use existing conflict/failed_precondition. Canonical schema/auth/body-budget failures remain universal. Station admission branches preserve their original opaque outcomes."
+    },
+    {
+      "operation_id": "ak.peer.consent.command.request.v1",
+      "http_alias": "POST /_arkret/peer/consent/request",
+      "operation_specific": [
+        "duplicate_conflict"
+      ],
+      "description": "Enforces the authenticated source and signed exact replay identity. Authorized business dispositions use the opaque success body.",
+      "codes": []
     },
     {
       "operation_id": "ak.peer.consent.command.publish_effects.v1",

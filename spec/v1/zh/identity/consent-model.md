@@ -80,6 +80,10 @@ holder Station必须在 invite delivery、Contact delivery 与 consent request �
 
 ### 6.2 跨 Station
 
+请求者可通过 `POST /_arkret/self/consent/request` 请求单项 `voice_call`、`video_call` 或 `presence`。请求者归属站 MUST 从有效的本地会话取得完整 ActorId，按真实来源执行出站限速，并将 `Idempotency-Key` 与同一规范化请求绑定。网络结果不确定时以同一键重放同一请求。响应固定为 `{ "accepted_for_processing": true }`，发起方无核查读口。
+
+目标 `AccountId.station_id` 与发起站不同时，发起站 MUST 使用 `ak.peer.consent.command.request.v1`，按 RFC 9421 签名向精确目标归属站单跳提交 `{requester_actor_id, holder_account_id, consent_scope}`。签名绑定本次投递的稳定幂等键。接收站 MUST 验证实际签名源是 `requester_actor_id` 的归属站，且签名目的地、本机与 `holder_account_id.station_id` 一致。接收站以完整来源身份进入 §6.1.1 的当地共同入口，限速、去重和 `holder_quarantine` 写入共用事务。分离治理的 Organization PCR 继续由目标归属站经 §6.3.2 代理 `request`，原来源保持不变。Peer 请求的授权成功响应与客户端一致，均不披露目标存在性和受理结果。
+
 跨 Station requester 不得查询 holder 的 Consent 列表。holder Station只返回最小、短期、audience-bound admission outcome，且 requester 不得把该 outcome 当成 Realm authorization。
 
 #### 6.2.2 主动披露

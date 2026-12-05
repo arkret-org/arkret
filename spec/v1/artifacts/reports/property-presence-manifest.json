@@ -13,12 +13,12 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10525,
+    "total_properties": 10528,
     "total_schema_documents": 170,
     "by_presence_class": {
       "optional": 2308,
       "optional_defaulted": 41,
-      "required": 7507,
+      "required": 7510,
       "required_nullable": 384,
       "tristate": 285
     },
@@ -5286,7 +5286,10 @@
         "/$defs/consent_view/properties/peer": "required",
         "/$defs/consent_view/properties/permission_scopes": "required",
         "/$defs/consent_view/properties/revision": "required",
-        "/$defs/consent_view/properties/updated_at": "required"
+        "/$defs/consent_view/properties/updated_at": "required",
+        "/$defs/peer_consent_request_body/properties/consent_scope": "required",
+        "/$defs/peer_consent_request_body/properties/holder_account_id": "required",
+        "/$defs/peer_consent_request_body/properties/requester_actor_id": "required"
       }
     },
     "consent-private-operations.schema.json": {

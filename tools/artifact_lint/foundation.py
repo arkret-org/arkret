@@ -1403,6 +1403,20 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
                     f"{operation_id} may declare canonical_hash_input only with idempotency_mechanism=canonical_hash",
                 )
             uncertain_outcome = row.get("uncertain_outcome")
+            verification = uncertain_outcome.get("verification_operations") if isinstance(uncertain_outcome, dict) else None
+            if verification is not None:
+                strategy = uncertain_outcome.get("strategy")
+                surface = operation_id.split(".")[1]
+                if not (
+                    type(verification) is list
+                    and all(isinstance(target, str) and target in operation_ids and target.startswith(f"ak.{surface}.")
+                            and (".read." in target or ".resource.get." in target or ".resource.head." in target)
+                            for target in verification)
+                    and len(set(verification)) == len(verification)
+                    and ((strategy == "query_operation" and bool(verification) and "operation_id" not in uncertain_outcome)
+                         or (strategy == "replay_same_operation" and not verification))
+                ):
+                    lint.fail(operation_path, f"{operation_id} has invalid same-surface verification_operations")
             if retry_safe is False:
                 if not isinstance(uncertain_outcome, dict):
                     lint.fail(
@@ -1425,7 +1439,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
                         )
                     recovery_operation = uncertain_outcome.get("operation_id")
                     if strategy in {"query_operation", "reissue_material"}:
-                        if recovery_operation not in operation_ids:
+                        if recovery_operation not in operation_ids and not (strategy == "query_operation" and verification):
                             lint.fail(
                                 operation_path,
                                 f"{operation_id} uncertain_outcome references unknown operation {recovery_operation!r}",

@@ -101,12 +101,6 @@
     "ak.self.committed_event.stream.subscribe.v1": [
       "rate_limited"
     ],
-    "ak.self.consent.command.request.v1": [
-      "account_id",
-      "invite_delivery",
-      "source_peer_principal_id",
-      "surface_kind"
-    ],
     "ak.self.current_state.read.exact.v1": [
       "expected_commit_id"
     ],
