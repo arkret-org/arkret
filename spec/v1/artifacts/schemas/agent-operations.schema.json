@@ -1035,7 +1035,7 @@
           }
         },
         "operation_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+          "$ref": "./principal-operations.schema.json#/$defs/operation_handle"
         },
         "idempotency_key": {
           "$ref": "./principal-operations.schema.json#/$defs/opaque_id"

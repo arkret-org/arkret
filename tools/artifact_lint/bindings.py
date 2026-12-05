@@ -144,16 +144,29 @@ def check_operation_durable_effect_contract(lint: Lint) -> None:
             lint.fail(path, f"{operation_id} branched durable effect requires request_schema_ref")
             return None
         node = load_artifact_schema_from_ref(lint, path, request_ref)
+
+        def property_nodes(schema: Any, key: str) -> list[dict[str, Any]]:
+            if not isinstance(schema, dict):
+                return []
+            fields = schema.get("properties")
+            if isinstance(fields, dict) and isinstance(fields.get(key), dict):
+                return [fields[key]]
+            alternatives = schema.get("oneOf")
+            if not isinstance(alternatives, list) or not alternatives:
+                return []
+            branches = [property_nodes(alternative, key) for alternative in alternatives]
+            if not all(branches):
+                return []
+            return [field for branch in branches for field in branch]
+
+        nodes = [node]
         for raw_token in pointer[1:].split("/"):
             token = raw_token.replace("~1", "/").replace("~0", "~")
-            if not isinstance(node, dict):
-                node = None
-                break
-            properties = node.get("properties")
-            node = properties.get(token) if isinstance(properties, dict) else None
-        if node is None:
+            nodes = [field for branch in nodes for field in property_nodes(branch, token)]
+        if not nodes:
             lint.fail(path, f"{operation_id} durable-effect request path does not resolve: {pointer}")
-        return node
+            return None
+        return nodes[0] if len(nodes) == 1 else {"oneOf": nodes}
 
     # api-conventions.md 2.4.1: each leaf kind has a literally closed member set,
     # plus one pair that is orthogonal to kind and must co-occur.

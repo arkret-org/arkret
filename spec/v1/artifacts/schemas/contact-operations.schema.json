@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/contact-operations.schema.json",
   "title": "Arkret Contact and Direct Conversation Operation DTOs",
-  "description": "Closed request/response DTO bundle for the Contact lifecycle: request, respond, reject, scope replacement, tombstone, the portable Contact round evidence bundle, acceptance receipts and the peer Contact carrier, plus the contact-list projection.",
+  "description": "Closed request/response DTO bundle for the Contact lifecycle: request, respond, reject, scope replacement, tombstone, the portable Contact round evidence bundle, acceptance receipts and the peer Contact carrier, plus the contact-list projection. The contact_operation_id and reservation_handle pair the prepare and commit phases. The idempotency_key binds only one phase request.",
   "anyOf": [
     {
       "$ref": "./contact-operations.schema.json#/$defs/contact_request_request_body"
@@ -57,11 +57,10 @@
           "type": "object",
           "required": [
             "phase",
-            "operation_id",
+            "contact_operation_id",
             "idempotency_key",
             "peer",
             "request_event_ref",
-            "action",
             "granted_to_peer_scopes"
           ],
           "properties": {
@@ -76,8 +75,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "idempotency_key": {
               "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
@@ -87,17 +86,6 @@
             },
             "request_event_ref": {
               "$ref": "#/$defs/event_id"
-            },
-            "action": {
-              "const": "accept",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_accept_request_body/oneOf/0/properties/action",
-                "owner": "contact-operations.schema.json#/$defs/contact_accept_request_body/oneOf/0/properties/action",
-                "values": [
-                  "accept"
-                ]
-              }
             },
             "granted_to_peer_scopes": {
               "$ref": "#/$defs/contact_scopes"
@@ -109,7 +97,7 @@
           "type": "object",
           "required": [
             "phase",
-            "operation_id",
+            "contact_operation_id",
             "idempotency_key",
             "reservation_handle",
             "signed_event"
@@ -126,8 +114,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "idempotency_key": {
               "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
@@ -980,7 +968,7 @@
           "required": [
             "status",
             "operation_kind",
-            "operation_id",
+            "contact_operation_id",
             "reservation_handle",
             "expires_at",
             "event_draft"
@@ -1008,8 +996,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "reservation_handle": {
               "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
@@ -1028,7 +1016,7 @@
           "required": [
             "status",
             "operation_kind",
-            "operation_id",
+            "contact_operation_id",
             "reservation_handle",
             "expires_at",
             "event_draft"
@@ -1056,8 +1044,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "reservation_handle": {
               "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
@@ -1076,7 +1064,7 @@
           "required": [
             "status",
             "operation_kind",
-            "operation_id",
+            "contact_operation_id",
             "reservation_handle",
             "expires_at",
             "event_draft"
@@ -1104,8 +1092,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "reservation_handle": {
               "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
@@ -1124,7 +1112,7 @@
           "required": [
             "status",
             "operation_kind",
-            "operation_id",
+            "contact_operation_id",
             "reservation_handle",
             "expires_at",
             "event_draft"
@@ -1152,8 +1140,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "reservation_handle": {
               "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
@@ -1172,7 +1160,7 @@
           "required": [
             "status",
             "operation_kind",
-            "operation_id",
+            "contact_operation_id",
             "reservation_handle",
             "expires_at",
             "event_draft"
@@ -1200,8 +1188,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "reservation_handle": {
               "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
@@ -1220,7 +1208,7 @@
           "required": [
             "status",
             "operation_kind",
-            "operation_id",
+            "contact_operation_id",
             "request_acceptance_receipt"
           ],
           "properties": {
@@ -1246,8 +1234,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "request_acceptance_receipt": {
               "$ref": "#/$defs/request_acceptance_receipt"
@@ -1260,7 +1248,7 @@
           "required": [
             "status",
             "operation_kind",
-            "operation_id",
+            "contact_operation_id",
             "normal_response_acceptance_receipt",
             "lineage",
             "current_proof"
@@ -1288,8 +1276,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "normal_response_acceptance_receipt": {
               "$ref": "#/$defs/normal_response_acceptance_receipt"
@@ -1308,7 +1296,7 @@
           "required": [
             "status",
             "operation_kind",
-            "operation_id",
+            "contact_operation_id",
             "reject_acceptance_receipt"
           ],
           "properties": {
@@ -1334,8 +1322,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "reject_acceptance_receipt": {
               "$ref": "#/$defs/reject_acceptance_receipt"
@@ -1348,7 +1336,7 @@
           "required": [
             "status",
             "operation_kind",
-            "operation_id",
+            "contact_operation_id",
             "lineage",
             "current_proof"
           ],
@@ -1375,8 +1363,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "lineage": {
               "$ref": "#/$defs/contact_lineage"
@@ -1392,7 +1380,7 @@
           "required": [
             "status",
             "operation_kind",
-            "operation_id",
+            "contact_operation_id",
             "lineage",
             "current_proof"
           ],
@@ -1419,8 +1407,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "lineage": {
               "$ref": "#/$defs/contact_lineage"
@@ -1436,7 +1424,7 @@
           "required": [
             "status",
             "operation_kind",
-            "operation_id",
+            "contact_operation_id",
             "reason"
           ],
           "properties": {
@@ -1472,8 +1460,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "reason": {
               "type": "string",
@@ -1509,7 +1497,7 @@
           "type": "object",
           "required": [
             "phase",
-            "operation_id",
+            "contact_operation_id",
             "idempotency_key",
             "peer",
             "granted_to_peer_scopes",
@@ -1527,8 +1515,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "idempotency_key": {
               "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
@@ -1552,7 +1540,7 @@
           "type": "object",
           "required": [
             "phase",
-            "operation_id",
+            "contact_operation_id",
             "idempotency_key",
             "reservation_handle",
             "signed_event"
@@ -1569,8 +1557,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "idempotency_key": {
               "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
@@ -1698,7 +1686,7 @@
           "type": "object",
           "required": [
             "phase",
-            "operation_id",
+            "contact_operation_id",
             "idempotency_key",
             "peer",
             "request_event_ref",
@@ -1716,8 +1704,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "idempotency_key": {
               "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
@@ -1746,7 +1734,7 @@
           "type": "object",
           "required": [
             "phase",
-            "operation_id",
+            "contact_operation_id",
             "idempotency_key",
             "reservation_handle",
             "signed_event"
@@ -1763,8 +1751,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "idempotency_key": {
               "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
@@ -1964,7 +1952,7 @@
           "type": "object",
           "required": [
             "phase",
-            "operation_id",
+            "contact_operation_id",
             "idempotency_key",
             "peer",
             "contact_round_id",
@@ -1984,8 +1972,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "idempotency_key": {
               "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
@@ -2013,7 +2001,7 @@
           "type": "object",
           "required": [
             "phase",
-            "operation_id",
+            "contact_operation_id",
             "idempotency_key",
             "reservation_handle",
             "signed_event"
@@ -2030,8 +2018,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "idempotency_key": {
               "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
@@ -2134,7 +2122,7 @@
           "type": "object",
           "required": [
             "phase",
-            "operation_id",
+            "contact_operation_id",
             "idempotency_key",
             "peer",
             "contact_round_id",
@@ -2154,8 +2142,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "idempotency_key": {
               "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
@@ -2184,7 +2172,7 @@
           "type": "object",
           "required": [
             "phase",
-            "operation_id",
+            "contact_operation_id",
             "idempotency_key",
             "reservation_handle",
             "signed_event"
@@ -2201,8 +2189,8 @@
                 ]
               }
             },
-            "operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/operation_id"
+            "contact_operation_id": {
+              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
             },
             "idempotency_key": {
               "$ref": "./principal-operations.schema.json#/$defs/opaque_id"

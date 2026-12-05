@@ -10,6 +10,7 @@ from .core import ARTIFACTS, Lint, load_json, resolve_json_pointer
 
 ACTION_REGISTRY = ARTIFACTS / "registry" / "capability-action-registry.json"
 OPERATION_REGISTRY = ARTIFACTS / "registry" / "operation-registry.json"
+EVENT_REGISTRY = ARTIFACTS / "registry" / "event-kind-registry.json"
 APPROVAL_SCHEMA = ARTIFACTS / "schemas" / "approval-signature.schema.json"
 
 ELIGIBILITY_KINDS = {
@@ -97,7 +98,8 @@ def check_approval_requirement_eligibility(lint: Lint) -> None:
     registry = load_json(lint, ACTION_REGISTRY)
     operations = load_json(lint, OPERATION_REGISTRY)
     schema = load_json(lint, APPROVAL_SCHEMA)
-    if not all(isinstance(value, dict) for value in (registry, operations, schema)):
+    events = load_json(lint, EVENT_REGISTRY)
+    if not all(isinstance(value, dict) for value in (registry, operations, schema, events)):
         return
 
     block = registry.get("approval_requirement_eligibility")
@@ -112,6 +114,7 @@ def check_approval_requirement_eligibility(lint: Lint) -> None:
         "action_overrides",
         "operation_action_overrides",
         "event_carrier_by_ingress",
+        "actor_private_event_eligibility",
     }
     if set(block) != expected_block_keys:
         lint.fail(
@@ -318,11 +321,24 @@ def check_approval_requirement_eligibility(lint: Lint) -> None:
         if carrier.get("operation_id") != override.get("operation_id") or override.get("action") not in action_by_id:
             lint.fail(ACTION_REGISTRY, "operation/action approval override does not resolve its exact reachable carrier")
 
+    actor_private_kinds = {
+        row["event_kind"] for row in events.get("event_kinds", [])
+        if row.get("wire_scope") == "actor_private_event" and row.get("status") == "active"
+    }
+    private_eligibility = block.get("actor_private_event_eligibility")
+    if private_eligibility != "ineligible_no_registered_carrier":
+        lint.fail(ACTION_REGISTRY, "actor-private Event actions must have no approval carrier")
+
     for action, row in action_by_id.items():
         mapping_kind = row.get("event_mapping_kind")
         eligibility = defaults.get(mapping_kind)
         override = override_by_action.get(action)
-        if override is not None:
+        targets = row.get("target_event_kinds")
+        if isinstance(targets, list) and targets and all(isinstance(kind, str) and kind in actor_private_kinds for kind in targets):
+            if override is not None:
+                lint.fail(ACTION_REGISTRY, f"actor-private action {action!r} must not override its approval carrier")
+            eligibility = private_eligibility
+        elif override is not None:
             eligibility = override.get("eligibility_kind")
         if eligibility not in ELIGIBILITY_KINDS:
             lint.fail(ACTION_REGISTRY, f"action {action!r} has no closed approval eligibility")

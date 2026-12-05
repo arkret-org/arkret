@@ -1405,7 +1405,7 @@
         "contact_lineage_conflict",
         "snapshot_capacity_exceeded"
       ],
-      "description": "Only the request target may sign the proposal-terminal rejection. Glare, late reverse requests, slot conflicts and consumed refs fail closed; no Private Consent is written.",
+      "description": "Only the request target may sign the proposal-terminal rejection. Glare, late reverse requests, slot conflicts and consumed refs fail closed; no Private Consent is written. A contact_operation_id and reservation_handle bind the exact phases; retry identity uses each phase request idempotency key.",
       "codes": []
     },
     {
@@ -1419,7 +1419,7 @@
         "contact_lineage_conflict",
         "snapshot_capacity_exceeded"
       ],
-      "description": "Two-phase holder-local Contact request acceptance stores one signed fact and its source receipt. Target resolution and delivery occur later through the receipted peer carrier, so an unresolved target does not reject prepare. It writes no Private Consent and conflicts on byte drift, slot reuse or an already-consumed request ref; revision_unavailable is retry-safe while the holder PCR actor or accepted RealmCommit checkpoint is unavailable.",
+      "description": "Two-phase holder-local Contact request acceptance stores one signed fact and its source receipt. Target resolution and delivery occur later through the receipted peer carrier, so an unresolved target does not reject prepare. It writes no Private Consent and conflicts on byte drift, slot reuse or an already-consumed request ref; revision_unavailable is retry-safe while the holder PCR actor or accepted RealmCommit checkpoint is unavailable. A contact_operation_id and reservation_handle bind the exact phases; retry identity uses each phase request idempotency key.",
       "codes": []
     },
     {
@@ -1432,7 +1432,7 @@
         "contact_lineage_conflict",
         "snapshot_capacity_exceeded"
       ],
-      "description": "Only the request target may sign a normal acceptance. Glare, late reverse requests, slot conflicts and consumed refs fail closed; rejection uses the separate reject operation.",
+      "description": "Only the request target may sign a normal acceptance. Glare, late reverse requests, slot conflicts and consumed refs fail closed; rejection uses the separate reject operation. A contact_operation_id and reservation_handle bind the exact phases; retry identity uses each phase request idempotency key.",
       "codes": []
     },
     {
@@ -1443,7 +1443,7 @@
         "contact_scope_stale",
         "snapshot_capacity_exceeded"
       ],
-      "description": "Issuer-local version/predecessor conflicts quarantine; stale current proof cannot authorize an update or subsequent Contact-based create/send.",
+      "description": "Issuer-local version/predecessor conflicts quarantine; stale current proof cannot authorize an update or subsequent Contact-based create/send. A contact_operation_id and reservation_handle bind the exact phases; retry identity uses each phase request idempotency key.",
       "codes": []
     },
     {
@@ -1455,7 +1455,7 @@
         "contact_lineage_conflict",
         "snapshot_capacity_exceeded"
       ],
-      "description": "A holder-signed tombstone ends one issuer-local Contact generation and cannot be replayed as a scope replacement or Private Consent revocation.",
+      "description": "A holder-signed tombstone ends one issuer-local Contact generation and cannot be replayed as a scope replacement or Private Consent revocation. A contact_operation_id and reservation_handle bind the exact phases; retry identity uses each phase request idempotency key.",
       "codes": []
     },
     {

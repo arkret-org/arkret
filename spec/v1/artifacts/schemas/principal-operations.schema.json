@@ -177,7 +177,7 @@
       "minLength": 1,
       "maxLength": 512
     },
-    "operation_id": {
+    "operation_handle": {
       "type": "string",
       "pattern": "^ak:operation:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
@@ -848,7 +848,7 @@
               }
             },
             "operation_id": {
-              "$ref": "#/$defs/operation_id"
+              "$ref": "#/$defs/operation_handle"
             },
             "reservation_handle": {
               "$ref": "#/$defs/opaque_id"
@@ -900,7 +900,7 @@
               }
             },
             "operation_id": {
-              "$ref": "#/$defs/operation_id"
+              "$ref": "#/$defs/operation_handle"
             },
             "reservation_handle": {
               "$ref": "#/$defs/opaque_id"
@@ -941,7 +941,7 @@
               }
             },
             "operation_id": {
-              "$ref": "#/$defs/operation_id"
+              "$ref": "#/$defs/operation_handle"
             },
             "accepted_phase": {
               "type": "string",
@@ -1006,7 +1006,7 @@
               }
             },
             "operation_id": {
-              "$ref": "#/$defs/operation_id"
+              "$ref": "#/$defs/operation_handle"
             },
             "idempotency_key": {
               "$ref": "#/$defs/opaque_id"
@@ -1046,7 +1046,7 @@
               }
             },
             "operation_id": {
-              "$ref": "#/$defs/operation_id"
+              "$ref": "#/$defs/operation_handle"
             },
             "idempotency_key": {
               "$ref": "#/$defs/opaque_id"
@@ -1085,7 +1085,7 @@
               }
             },
             "operation_id": {
-              "$ref": "#/$defs/operation_id"
+              "$ref": "#/$defs/operation_handle"
             },
             "idempotency_key": {
               "$ref": "#/$defs/opaque_id"
@@ -1234,6 +1234,10 @@
     },
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
+    },
+    "contact_operation_id": {
+      "$ref": "#/$defs/operation_handle",
+      "description": "Pairs one Contact prepare with its exact commit and opaque reservation handle."
     }
   }
 }

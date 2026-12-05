@@ -2811,7 +2811,7 @@
     {
       "operation_id": "ak.self.contact.command.reject.v1",
       "http": "POST /_arkret/self/contacts/reject",
-      "notes": "Holder prepare/commit of the exact reserved command Event. Full holder/peer/trust-domain lifetime version and exact own predecessor advance only after real confirmation. Fixed initial identity is bound after first establishment. Request/reject have no future round. Slot consumption and known closures rechecked in the confirmation transaction; exact retry returns original outcome without reinstalling historical authorization. Pure narrowing/reject/revoke do not wait for remote freshness. No Consent or history-continuity dependency.",
+      "notes": "Holder prepare/commit of the exact reserved command Event. Full holder/peer/trust-domain lifetime version and exact own predecessor advance only after real confirmation. Fixed initial identity is bound after first establishment. Request/reject have no future round. Slot consumption and known closures rechecked in the confirmation transaction; exact retry returns original outcome without reinstalling historical authorization. Pure narrowing/reject/revoke do not wait for remote freshness. No Consent or history-continuity dependency. The contact_operation_id and reservation_handle pair the phases. The HTTP Idempotency-Key and body idempotency_key bind one phase request only.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
@@ -2819,16 +2819,35 @@
       "request_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_reject_request_body",
       "response_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_reject_response_body",
       "durable_effect": {
-        "kind": "event_log",
-        "event_kinds": [
-          "ak.contact.rejected"
+        "kind": "branched",
+        "discriminator": {
+          "request_path": "/phase",
+          "description": "Prepare reserves exact signing material; only commit can append a durable Contact Event."
+        },
+        "effect_branches": [
+          {
+            "equals": "prepare",
+            "effect": {
+              "kind": "none",
+              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or RealmCommit is appended."
+            }
+          },
+          {
+            "otherwise": true,
+            "effect": {
+              "kind": "event_log",
+              "event_kinds": [
+                "ak.contact.rejected"
+              ]
+            }
+          }
         ]
       }
     },
     {
       "operation_id": "ak.self.contact.command.request.v1",
       "http": "POST /_arkret/self/contacts/request",
-      "notes": "Holder prepare/commit of the exact reserved command Event. Full holder/peer/trust-domain lifetime version and exact own predecessor advance only after real confirmation. Fixed initial identity is bound after first establishment. Request/reject have no future round. Slot consumption and known closures rechecked in the confirmation transaction; exact retry returns original outcome without reinstalling historical authorization. Pure narrowing/reject/revoke do not wait for remote freshness. No Consent or history-continuity dependency.",
+      "notes": "Holder prepare/commit of the exact reserved command Event. Full holder/peer/trust-domain lifetime version and exact own predecessor advance only after real confirmation. Fixed initial identity is bound after first establishment. Request/reject have no future round. Slot consumption and known closures rechecked in the confirmation transaction; exact retry returns original outcome without reinstalling historical authorization. Pure narrowing/reject/revoke do not wait for remote freshness. No Consent or history-continuity dependency. The contact_operation_id and reservation_handle pair the phases. The HTTP Idempotency-Key and body idempotency_key bind one phase request only.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
@@ -2836,16 +2855,35 @@
       "request_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_request_request_body",
       "response_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_request_response_body",
       "durable_effect": {
-        "kind": "event_log",
-        "event_kinds": [
-          "ak.contact.requested"
+        "kind": "branched",
+        "discriminator": {
+          "request_path": "/phase",
+          "description": "Prepare reserves exact signing material; only commit can append a durable Contact Event."
+        },
+        "effect_branches": [
+          {
+            "equals": "prepare",
+            "effect": {
+              "kind": "none",
+              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or RealmCommit is appended."
+            }
+          },
+          {
+            "otherwise": true,
+            "effect": {
+              "kind": "event_log",
+              "event_kinds": [
+                "ak.contact.requested"
+              ]
+            }
+          }
         ]
       }
     },
     {
       "operation_id": "ak.self.contact.command.respond.v1",
       "http": "POST /_arkret/self/contacts/respond",
-      "notes": "Holder prepare/commit of the exact reserved command Event. Full holder/peer/trust-domain lifetime version and exact own predecessor advance only after real confirmation. Fixed initial identity is bound after first establishment. Request/reject have no future round. Slot consumption and known closures rechecked in the confirmation transaction; exact retry returns original outcome without reinstalling historical authorization. Pure narrowing/reject/revoke do not wait for remote freshness. No Consent or history-continuity dependency.",
+      "notes": "Holder prepare/commit of the exact reserved command Event. Full holder/peer/trust-domain lifetime version and exact own predecessor advance only after real confirmation. Fixed initial identity is bound after first establishment. Request/reject have no future round. Slot consumption and known closures rechecked in the confirmation transaction; exact retry returns original outcome without reinstalling historical authorization. Pure narrowing/reject/revoke do not wait for remote freshness. No Consent or history-continuity dependency. The contact_operation_id and reservation_handle pair the phases. The HTTP Idempotency-Key and body idempotency_key bind one phase request only.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
@@ -2853,16 +2891,35 @@
       "request_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_accept_request_body",
       "response_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_respond_response_body",
       "durable_effect": {
-        "kind": "event_log",
-        "event_kinds": [
-          "ak.contact.accepted"
+        "kind": "branched",
+        "discriminator": {
+          "request_path": "/phase",
+          "description": "Prepare reserves exact signing material; only commit can append a durable Contact Event."
+        },
+        "effect_branches": [
+          {
+            "equals": "prepare",
+            "effect": {
+              "kind": "none",
+              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or RealmCommit is appended."
+            }
+          },
+          {
+            "otherwise": true,
+            "effect": {
+              "kind": "event_log",
+              "event_kinds": [
+                "ak.contact.accepted"
+              ]
+            }
+          }
         ]
       }
     },
     {
       "operation_id": "ak.self.contact.command.scope_update.v1",
       "http": "POST /_arkret/self/contacts/scope-update",
-      "notes": "Holder prepare/commit of the exact reserved command Event. Full holder/peer/trust-domain lifetime version and exact own predecessor advance only after real confirmation. Fixed initial identity is bound after first establishment. Request/reject have no future round. Slot consumption and known closures rechecked in the confirmation transaction; exact retry returns original outcome without reinstalling historical authorization. Pure narrowing/reject/revoke do not wait for remote freshness. No Consent or history-continuity dependency.",
+      "notes": "Holder prepare/commit of the exact reserved command Event. Full holder/peer/trust-domain lifetime version and exact own predecessor advance only after real confirmation. Fixed initial identity is bound after first establishment. Request/reject have no future round. Slot consumption and known closures rechecked in the confirmation transaction; exact retry returns original outcome without reinstalling historical authorization. Pure narrowing/reject/revoke do not wait for remote freshness. No Consent or history-continuity dependency. The contact_operation_id and reservation_handle pair the phases. The HTTP Idempotency-Key and body idempotency_key bind one phase request only.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
@@ -2870,16 +2927,35 @@
       "request_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_scope_update_request_body",
       "response_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_scope_update_response_body",
       "durable_effect": {
-        "kind": "event_log",
-        "event_kinds": [
-          "ak.contact.scope.update"
+        "kind": "branched",
+        "discriminator": {
+          "request_path": "/phase",
+          "description": "Prepare reserves exact signing material; only commit can append a durable Contact Event."
+        },
+        "effect_branches": [
+          {
+            "equals": "prepare",
+            "effect": {
+              "kind": "none",
+              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or RealmCommit is appended."
+            }
+          },
+          {
+            "otherwise": true,
+            "effect": {
+              "kind": "event_log",
+              "event_kinds": [
+                "ak.contact.scope.update"
+              ]
+            }
+          }
         ]
       }
     },
     {
       "operation_id": "ak.self.contact.command.tombstone.v1",
       "http": "POST /_arkret/self/contacts/tombstone",
-      "notes": "Holder prepare/commit of the exact reserved command Event. Full holder/peer/trust-domain lifetime version and exact own predecessor advance only after real confirmation. Fixed initial identity is bound after first establishment. Request/reject have no future round. Slot consumption and known closures rechecked in the confirmation transaction; exact retry returns original outcome without reinstalling historical authorization. Pure narrowing/reject/revoke do not wait for remote freshness. No Consent or history-continuity dependency.",
+      "notes": "Holder prepare/commit of the exact reserved command Event. Full holder/peer/trust-domain lifetime version and exact own predecessor advance only after real confirmation. Fixed initial identity is bound after first establishment. Request/reject have no future round. Slot consumption and known closures rechecked in the confirmation transaction; exact retry returns original outcome without reinstalling historical authorization. Pure narrowing/reject/revoke do not wait for remote freshness. No Consent or history-continuity dependency. The contact_operation_id and reservation_handle pair the phases. The HTTP Idempotency-Key and body idempotency_key bind one phase request only.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
@@ -2887,9 +2963,28 @@
       "request_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_tombstone_request_body",
       "response_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_tombstone_response_body",
       "durable_effect": {
-        "kind": "event_log",
-        "event_kinds": [
-          "ak.contact.tombstone"
+        "kind": "branched",
+        "discriminator": {
+          "request_path": "/phase",
+          "description": "Prepare reserves exact signing material; only commit can append a durable Contact Event."
+        },
+        "effect_branches": [
+          {
+            "equals": "prepare",
+            "effect": {
+              "kind": "none",
+              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or RealmCommit is appended."
+            }
+          },
+          {
+            "otherwise": true,
+            "effect": {
+              "kind": "event_log",
+              "event_kinds": [
+                "ak.contact.tombstone"
+              ]
+            }
+          }
         ]
       }
     },

@@ -91,6 +91,33 @@
       },
       "additionalProperties": false,
       "x-arkret-name-role": "problem_extensions"
+    },
+    "actor_private_submit_conflict_response_body": {
+      "$ref": "./http-problem-details.schema.json",
+      "description": "Problem returned on an actor-private Event identity or revision conflict. An Account Data CAS conflict returns the current revision and key together, plus the current entry when live. Other conflicts use the base Problem members.",
+      "dependentRequired": {
+        "account_data_key": [
+          "current_revision"
+        ],
+        "current_revision": [
+          "account_data_key"
+        ],
+        "current_entry": [
+          "account_data_key",
+          "current_revision"
+        ]
+      },
+      "properties": {
+        "account_data_key": {
+          "$ref": "#/$defs/account_data_revision_problem_extensions/properties/account_data_key"
+        },
+        "current_revision": {
+          "$ref": "#/$defs/account_data_revision_problem_extensions/properties/current_revision"
+        },
+        "current_entry": {
+          "$ref": "#/$defs/account_data_revision_problem_extensions/properties/current_entry"
+        }
+      }
     }
   }
 }

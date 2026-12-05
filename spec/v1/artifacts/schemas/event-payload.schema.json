@@ -3056,6 +3056,9 @@
                   }
                 }
               }
+            },
+            {
+              "$ref": "./capability-grant.schema.json#/allOf/1"
             }
           ]
         }

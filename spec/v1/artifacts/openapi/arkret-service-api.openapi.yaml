@@ -3681,7 +3681,7 @@ paths:
               $ref: '#/components/schemas/ContactRequestRequestBody'
       responses:
         '200':
-          description: Contact request fact accepted for delivery.
+          description: Signing reservation on prepare, or Contact fact accepted for delivery on commit.
           content:
             application/json:
               schema:
@@ -3724,7 +3724,7 @@ paths:
               $ref: '#/components/schemas/ContactRespondRequestBody'
       responses:
         '200':
-          description: Contact response fact accepted.
+          description: Signing reservation on prepare, or Contact response fact accepted on commit.
           content:
             application/json:
               schema:
@@ -8389,22 +8389,7 @@ paths:
           content:
             application/problem+json:
               schema:
-                $ref: '#/components/schemas/Problem'
-                dependentRequired:
-                  account_data_key:
-                  - current_revision
-                  current_revision:
-                  - account_data_key
-                  current_entry:
-                  - account_data_key
-                  - current_revision
-                properties:
-                  account_data_key:
-                    $ref: ../schemas/account-data-operations.schema.json#/$defs/account_data_revision_problem_extensions/properties/account_data_key
-                  current_revision:
-                    $ref: ../schemas/account-data-operations.schema.json#/$defs/account_data_revision_problem_extensions/properties/current_revision
-                  current_entry:
-                    $ref: ../schemas/account-data-operations.schema.json#/$defs/account_data_revision_problem_extensions/properties/current_entry
+                $ref: ../schemas/account-data-operations.schema.json#/$defs/actor_private_submit_conflict_response_body
   /_arkret/self/rtc/ice-config:
     servers:
     - url: https://{host}

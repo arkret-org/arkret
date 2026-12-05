@@ -705,6 +705,11 @@ request schema、carrier schema pointer、字段名、evidence schema 与允许�
 从该 operation 的 canonical request schema **真实可达**。原 typed RequestBody MUST NOT 为容纳 evidence 而放开
 `additionalProperties`，未登记字段也不得被借用。
 
+目标 Event 都属于 `actor_private_event` 的 action 适用
+`approval_requirement_eligibility.actor_private_event_eligibility`，即 `ineligible_no_registered_carrier`。
+`ak.agent.action_request`、`ak.agent.action_reject`、`ak.agent.draft.propose` 与
+`ak.read_cursor.advance` 的私有提交只携 `event`，MUST 拒绝面向这些 action 的外层审批配置。
+
 v1 的 `non_event_surface` 默认值是 `ineligible_no_registered_carrier`；没有 exact registered-operation
 override 的 action MUST NOT 被 grant approval constraint 或 `ak.policy.action` 要求审批。
 只有先登记真实 carrier 并为 exact action 指定 `registered_operation_carrier`，才可表达该要求；

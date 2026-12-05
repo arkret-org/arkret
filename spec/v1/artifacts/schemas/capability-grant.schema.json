@@ -441,6 +441,41 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "required": [
+          "actions"
+        ],
+        "properties": {
+          "actions": {
+            "contains": {
+              "const": "ak.agent.sidecar.write",
+              "x-arkret-value-ownership": {
+                "class": "namespaced_symbol",
+                "authority": "capability-grant.schema.json#/allOf/1/if/properties/actions/contains",
+                "owner": "capability-grant.schema.json#/allOf/1/if/properties/actions/contains",
+                "values": [
+                  "ak.agent.sidecar.write"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "constraints": {
+            "not": {
+              "contains": {
+                "required": [
+                  "allowed_strand_ids"
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "patternProperties": {
