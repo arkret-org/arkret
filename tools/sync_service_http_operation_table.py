@@ -24,8 +24,27 @@ def render(catalog: dict, document: str) -> str:
         "| Operation | HTTP | Required | Optional | Constraints |",
         "| --- | --- | --- | --- | --- |",
     ]
-    operations = catalog["operation_registry"]["operations"]
+    registry = catalog["operation_registry"]
+    operations = registry["operations"]
+    bindings = catalog["http_openapi"]
     for operation in sorted(operations, key=lambda row: row["operation_id"]):
+        operation_id = operation["operation_id"]
+        _, _, path = operation["http"].partition(" ")
+        endpoint = operation_id.rsplit(".v", 1)[0]
+        parameters = [
+            *bindings["path_items"].get(path, {}).get("parameters", []),
+            *bindings["operations"][endpoint].get("parameters", []),
+        ]
+        required = ["`Arkret-Operation` (header)"]
+        optional = []
+        for parameter in parameters:
+            if reference := parameter.get("openapi_reference"):
+                prefix = "#/components/parameters/"
+                if not reference.startswith(prefix):
+                    raise ValueError(f"unsupported parameter reference for {operation_id}: {reference}")
+                parameter = bindings["document"]["components"]["parameters"][reference.removeprefix(prefix)]
+            destination = required if parameter.get("required") else optional
+            destination.append(f"`{escape(parameter['name'])}` ({escape(parameter['in'])})")
         refs = []
         request_ref = operation.get("request_schema_ref")
         response_ref = operation.get("response_schema_ref")
@@ -34,9 +53,10 @@ def render(catalog: dict, document: str) -> str:
         if response_ref:
             refs.append(f"response_schema_ref={response_ref}")
         constraints = "; ".join(refs) if refs else "registry-declared non-JSON or shared binding"
-        rows.append(
-            f"| `{escape(operation['operation_id'])}` | `{escape(operation.get('http', '-'))}` | - | - | {escape(constraints)} |"
-        )
+        required_display = ", ".join(required)
+        optional_display = ", ".join(optional) or "-"
+        rows.append(f"| `{escape(operation_id)}` | `{escape(operation['http'])}` | "
+                    f"{required_display} | {optional_display} | {escape(constraints)} |")
     generated = BEGIN + "\n" + "\n".join(rows) + "\n" + END
     if document.count(BEGIN) != 1 or document.count(END) != 1 or document.index(BEGIN) >= document.index(END):
         raise ValueError("HTTP operation table requires one ordered pair of generated markers")

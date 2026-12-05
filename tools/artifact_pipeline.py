@@ -41,11 +41,13 @@ from typing import Any
 
 try:
     from .event_admission_contract import synchronize as synchronize_event_admission
+    from .openapi_projection import project as project_openapi
     from .sync_service_http_operation_table import synchronize as synchronize_http_operation_table
     from .release_metadata import current_release_tag as read_current_release_tag
     from .release_tool_manifest import registered_runners
 except ImportError:  # Direct script execution: python tools/artifact_pipeline.py
     from event_admission_contract import synchronize as synchronize_event_admission
+    from openapi_projection import project as project_openapi
     from sync_service_http_operation_table import synchronize as synchronize_http_operation_table
     from release_metadata import current_release_tag as read_current_release_tag
     from release_tool_manifest import registered_runners
@@ -106,7 +108,6 @@ OPERATION_CLOSURE_LOCK_SCRIPT = Path(__file__).with_name(
 OPERATION_SCHEMA_INDEX_PATH = ARTIFACTS / "reports" / "operation-schema-index.json"
 CLASSIFICATION_FIELD_REGISTRY_PATH = REGISTRY / "classification-field-registry.json"
 OPENAPI_PATH = ARTIFACTS / "openapi" / "arkret-service-api.openapi.yaml"
-OPENAPI_HIGH_SECURITY_POLICY_KEY = "x-arkret-high-security-session-authentication-policy"
 
 
 def load_json(path: Path) -> Any:
@@ -422,68 +423,23 @@ def generated_registry_payloads(catalog: dict[str, Any]) -> dict[Path, dict[str,
     return payloads
 
 
-def openapi_high_security_policy_block(catalog: dict[str, Any]) -> str:
-    operation_registry = catalog.get("operation_registry")
-    if not isinstance(operation_registry, dict):
-        raise SystemExit("contract registry missing operation_registry")
-    policy = operation_registry.get("high_security_session_authentication_policy")
-    if not isinstance(policy, dict):
-        raise SystemExit(
-            "contract registry missing operation_registry.high_security_session_authentication_policy"
-        )
-    prefix = policy.get("applies_to_operation_id_prefix")
-    protected_default = policy.get("protected_operation_default")
-    new_operation_rule = policy.get("new_operation_rule")
-    if not isinstance(prefix, str) or not prefix:
-        raise SystemExit("high-security policy prefix must be a non-empty string")
-    if not isinstance(protected_default, str) or not protected_default:
-        raise SystemExit("high-security policy protected default must be a non-empty string")
-    if not isinstance(new_operation_rule, str) or not new_operation_rule:
-        raise SystemExit("high-security policy new-operation rule must be a non-empty string")
-    lines = [
-        f"{OPENAPI_HIGH_SECURITY_POLICY_KEY}:",
-        f"  applies_to_operation_id_prefix: {prefix}",
-        f"  protected_operation_default: {protected_default}",
-        "  new_operations_fail_closed: true",
-    ]
-    return "\n".join(lines) + "\n"
-
-
 def projected_openapi_text(catalog: dict[str, Any]) -> str:
-    text = OPENAPI_PATH.read_text(encoding="utf-8")
-    pattern = re.compile(
-        rf"(?ms)^{re.escape(OPENAPI_HIGH_SECURITY_POLICY_KEY)}:\n.*?(?=^info:)"
-    )
-    replacement = openapi_high_security_policy_block(catalog)
-    projected, count = pattern.subn(replacement, text, count=1)
-    if count != 1:
-        raise SystemExit(
-            f"{OPENAPI_PATH.relative_to(ROOT).as_posix()} must contain exactly one "
-            f"{OPENAPI_HIGH_SECURITY_POLICY_KEY} block before info"
-        )
-    info_pattern = re.compile(r"(?ms)(^info:\n(?:(?!^[^\s]).)*?^  version:) [^\n]+")
-    projected, count = info_pattern.subn(
-        lambda match: f"{match[1]} {current_release_tag()[1:]}", projected, count=1
-    )
-    if count != 1:
-        raise SystemExit("OpenAPI must contain exactly one info.version")
-    return projected
+    return project_openapi(catalog, current_release_tag()[1:])
 
 
-def write_openapi_policy_projection() -> None:
+def write_openapi_projection() -> None:
     projected = projected_openapi_text(load_contract_registry())
-    OPENAPI_PATH.write_text(projected, encoding="utf-8", newline="\n")
-    print(f"updated {OPENAPI_PATH.relative_to(ROOT).as_posix()} high-security policy projection")
+    if not OPENAPI_PATH.is_file() or OPENAPI_PATH.read_text(encoding="utf-8") != projected:
+        OPENAPI_PATH.write_text(projected, encoding="utf-8", newline="\n")
+        print(f"updated {OPENAPI_PATH.relative_to(ROOT).as_posix()}")
 
 
-def check_openapi_policy_projection() -> list[str]:
-    actual = OPENAPI_PATH.read_text(encoding="utf-8")
+def check_openapi_projection() -> list[str]:
     expected = projected_openapi_text(load_contract_registry())
-    if actual == expected:
+    if OPENAPI_PATH.is_file() and OPENAPI_PATH.read_text(encoding="utf-8") == expected:
         return []
     return [
-        "OpenAPI high-security session authentication policy drift: "
-        f"{OPENAPI_PATH.relative_to(ROOT).as_posix()} "
+        f"OpenAPI projection drift: {OPENAPI_PATH.relative_to(ROOT).as_posix()} "
         "(run python tools/artifact_pipeline.py generate)"
     ]
 
@@ -1245,8 +1201,8 @@ def cmd_generate(_: argparse.Namespace) -> int:
     synchronize_event_admission(ROOT, check=False)
     write_capability_action_derivations()
     write_id_wire_form_derivations()
-    write_openapi_policy_projection()
-    selector_status = run_openapi_operation_selector("generate")
+    write_openapi_projection()
+    selector_status = run_openapi_operation_selector("check")
     closure_status = run_operation_closure_locks("generate")
     write_derived_registry_views()
     synchronize_http_operation_table(ROOT, check=False)
@@ -1303,7 +1259,7 @@ def cmd_check(_: argparse.Namespace) -> int:
     except ValueError as exc:
         errors.append(str(exc))
     errors.extend(check_id_wire_form_derivations())
-    errors.extend(check_openapi_policy_projection())
+    errors.extend(check_openapi_projection())
     errors.extend(check_derived_registry_views())
     errors.extend(check_operation_schema_index())
     errors.extend(check_public_registry_snapshot())

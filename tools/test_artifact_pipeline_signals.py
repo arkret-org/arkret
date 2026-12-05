@@ -72,7 +72,7 @@ class CheckVerdictTest(unittest.TestCase):
             for name in (
                 "check_capability_action_derivations",
                 "check_id_wire_form_derivations",
-                "check_openapi_policy_projection",
+                "check_openapi_projection",
                 "check_derived_registry_views",
                 "check_operation_schema_index",
                 "check_public_registry_snapshot",
@@ -128,7 +128,7 @@ class CheckVerdictTest(unittest.TestCase):
             name: Mock(return_value=[])
             for name in (
                 "check_id_wire_form_derivations",
-                "check_openapi_policy_projection",
+                "check_openapi_projection",
                 "check_derived_registry_views",
                 "check_operation_schema_index",
                 "check_public_registry_snapshot",
