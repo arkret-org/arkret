@@ -343,7 +343,7 @@
         "mls_add_claim_sources": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 64,
+          "maxItems": 1000,
           "uniqueItems": true,
           "items": {
             "$ref": "#/$defs/mls_add_claim_source"
@@ -1369,7 +1369,7 @@
     },
     "mls_group_state_material": {
       "type": "object",
-      "description": "Exact raw GroupInfo and ratchet_tree Blob bytes for the new epoch published by an ak.mls.genesis or ak.mls.commit. Unpadded canonical base64url; no ref or digest echoes. Supplied inline by the client on ak.self.events.command.submit.v1 (for ak.mls.genesis and every client_mls_commit_submission) and forwarded at the top level of peer authority_forward; never pre-uploaded via ak.self.blob.upload.create.v1. The original producer-signed Event carries both content addresses. Each member is at most 5592406 characters and decodes to at most 4194304 bytes; their decoded sum is bounded by 8388608 bytes. Complete canonical self and peer submit bodies independently have an 8 MiB budget enforced before schema validation. Origin journals exact bytes with the outgoing intent; lost responses retry that same candidate.",
+      "description": "Exact raw GroupInfo and ratchet_tree Blob bytes for the new epoch published by an ak.mls.genesis or ak.mls.commit. Unpadded canonical base64url; no ref or digest echoes. Supplied inline by the client on ak.self.events.command.submit.v1 (for ak.mls.genesis and every client_mls_commit_submission) and forwarded at the top level of peer authority_forward; never pre-uploaded via ak.self.blob.upload.create.v1. The original producer-signed Event carries both content addresses. Each member is at most 5592406 characters and decodes to at most 4194304 bytes; their decoded sum is bounded by 8388608 bytes. The complete outer self and peer submit requests, including the encoded material and all evidence, each have a maximum of 8388608 UTF-8 bytes after RFC 8785 canonicalization. This budget is measured before Schema validation and is independent of the decoded material bounds. Origin journals exact bytes with the outgoing intent; lost responses retry that same candidate.",
       "required": [
         "group_info_base64url",
         "ratchet_tree_base64url"

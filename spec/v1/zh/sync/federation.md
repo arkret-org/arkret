@@ -137,7 +137,7 @@ Event forwarding 始终保留 exact producer bytes，并只将 current authority
 治理Station核对内容寻址、RFC签名／external_pub及exact post-context／tree后与winning Commit原子保存；
 其它Event、atomic和replication分支禁带（规则见
 [`../crypto-media/encryption-and-audit.md` §5.1.2](../crypto-media/encryption-and-audit.md)）。
-转发 `ak.mls.commit` 的 `mls_submission` 且 `welcomes[]` 中包含跨站 recipient（其权威路由站不是当前治理 Station）时，`authority_forward` 另 MUST 携带 `mls_add_claim_sources[]`，按这些跨站 Welcome 在 `welcomes[]` 中的精确相对顺序一对一提供 `{claim_attestation, claim_issuer_resolution}`；无跨站 Welcome、纯 Remove／Update 或其它分支均 MUST 省略。来源在构造 `producer_device_evidence` 之前冻结并纳入既有 `forward_body_digest`；治理 Station 在接纳事务内离线验签、核对 `target_membership_commit_id`（普通 Human 首次入群及重新入群必带）与 2 MiB 名册页预算，并与获胜 Commit 原子冻结完整历史名册原件（[`../crypto-media/encryption-and-audit.md` §2.2.2](../crypto-media/encryption-and-audit.md)）。
+转发 `ak.mls.commit` 的 `mls_submission` 且 `welcomes[]` 中包含跨站 recipient（其权威路由站不是当前治理 Station）时，`authority_forward` 另 MUST 携带 `mls_add_claim_sources[]`，按这些跨站 Welcome 在 `welcomes[]` 中的精确相对顺序一对一提供 `{claim_attestation, claim_issuer_resolution}`，来源数组与 `welcomes[]` 同为最多 1,000 条；无跨站 Welcome、纯 Remove／Update 或其它分支均 MUST 省略。来源在构造 `producer_device_evidence` 之前冻结并纳入既有 `forward_body_digest`；治理 Station 在接纳事务内离线验签、核对 `target_membership_commit_id`（普通 Human 首次入群及重新入群必带）与 2 MiB 名册页预算，并与获胜 Commit 原子冻结完整历史名册原件（[`../crypto-media/encryption-and-audit.md` §2.2.2](../crypto-media/encryption-and-audit.md)）。
 
 **跨站真实 Account Device producer（normative）**：transport 认证不证明 producer 设备授权，治理 Station 也没有 producer
 account Station 的 PCR。因此 producer 是 Human Account Device 且其 `account_id.station_id` 不是治理 Station 时，

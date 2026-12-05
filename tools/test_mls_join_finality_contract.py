@@ -336,11 +336,11 @@ class AdmissionAndFinalityTests(unittest.TestCase):
             self.assertEqual(slot in claimed,duplicate)
             claimed.add(slot)
         distinct = []
-        for index in range(65):
+        for index in range(1001):
             item = deepcopy(original)
             item['claim_attestation']['claim_request_id'] = f'{index:032d}'
             distinct.append(item)
-        self.assertTrue(schema.is_valid(distinct[:64]))
+        self.assertTrue(schema.is_valid(distinct[:1000]))
         self.assertFalse(schema.is_valid(distinct))
 
     def test_complete_peer_and_self_byte_limit(self):

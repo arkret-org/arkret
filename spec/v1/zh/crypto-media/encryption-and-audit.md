@@ -683,7 +683,7 @@ signature key，并验证该 leaf 的 RFC 自签名；任一不符以 `failed_pr
 **MLS 状态的 public material 内联交付与跨站转发（normative）**：Genesis 或 Commit 引用的 GroupInfo 与 ratchet tree 不通过 `ak.self.blob.upload.create.v1` 预上传，而是由客户端在调用 `ak.self.events.command.submit.v1` 时随请求单轨必带内联 `mls_group_state_material`（`{group_info_base64url, ratchet_tree_base64url}`，两份 unpadded base64url 原始字节）：单 Event 分支仅 `ak.mls.genesis` 必带（其余全部 Event kind 禁带），MLS 分支每份 `client_mls_commit_submission`（包括普通 Member、日常 `self-update`、获准的恢复 External Commit 与后继 Member Remove 清理 Commit，以及同站受管 Bot／Ghost 提交）均必带。producer 的 Account Station 不是治理 Station 时，它在接纳 self submit 进入转发队列前先验证调用方提交资格、原签 producer 及恢复 episode，再校验两份内联字节的规范编码并按 `group_info_ref`／`ratchet_tree_ref` 各自内嵌的 digest suite 重算核对，不符以 `digest_mismatch` 零写入拒绝，缺失或越支携带以 `schema_violation` 零写入拒绝，不得转发未通过核验的请求；随后 `ak.peer.events.command.submit.v1` 的 `authority_forward` 在顶层 `event_submission` 或 `mls_submission` 旁必带同一 `mls_group_state_material`（内层 `event_submission`／`mls_submission`、其它 Event、`atomic` 及 `committed_replication` 分支一律禁带）。同站接纳直接核验客户端内联材料，执行完全相同的字节、RFC 及耐久验证。
 两个成员各自至多 5592406 个 unpadded base64url 字符，即解码后每份至多 4194304 bytes，两份解码后的字节合计至多 8388608 bytes。
 成员均取上限时，局部材料形状合法。完整客户端提交与转发请求均适用 scalability-constraints §2.1 的独立预算：签名 Event 至多 1 MiB，
-非流式 HTTP content 至多 16 MiB，含编码材料和证据的完整 canonical operation body 至多 8 MiB。
+非流式 HTTP content 至多 16 MiB。含编码材料、Event 与全部证明的完整外层请求按 RFC 8785 规范化后，UTF-8 长度至多 8,388,608 字节。
 正文超预算时在 schema 校验前返回 `payload_too_large`；通过预算检查后，任一成员超长或编码不规范才返回
 `schema_violation`。两类拒绝均零写入。自站与治理 Station 在任何写入前解码两份字节，按 ref 内嵌 suite 重算 digest，
 与原 producer 签名的 Genesis／Commit payload ref 逐字比较：首次提交（未命中已登记的 `idempotency_key`、请求幂等哈希或已终局 Event）摘要不符以 `digest_mismatch` 零写入拒绝；复用已登记同一幂等键或对已终局 Event 换键而增删／篡改材料字节则以 `duplicate_conflict` 拒绝。

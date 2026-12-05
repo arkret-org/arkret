@@ -131,8 +131,10 @@ signature 字段后按 RFC 8785 序列化。结果不得超过 8,388,608 bytes�
 `failed_precondition`／`snapshot_capacity_exceeded` 拒绝，Realm 状态零变化；不得先提交再让 snapshot read 失败。
 
 任一实际 caller 的返回只能是该最大披露投影按权限删除元素后的 closed 同-cut 子投影，因此不得比已验收的最大投影更大。
-实现不得依赖元素计数或平均大小估算，必须测量最终 canonical bytes。并发写入必须在同一 durable admission serialization/CAS
-边界内计算，不能让两个分别未超限的候选共同越界。读取仍须复测最终 body；若旧数据、损坏或迁移造成超限，读取整份
+容量准入 MUST 以最终 canonical bytes 的精确长度为准。治理 Station MAY 在同一 durable admission serialization/CAS
+边界内维护逐行 RFC 8785 UTF-8 长度及容器开销的增量账本。账本 MUST 与该候选 cut 的整份序列化长度数学等价，
+包括新增、替换和删除造成的字段、数组分隔符、转义、固定字段与签名开销变化。无法确认同一 cut 或等价性时，
+MUST 测量整份候选投影。并发候选不能分别用同一旧总量通过容量边界。读取仍须复测最终 body；若旧数据、损坏或迁移造成超限，读取整份
 `payload_too_large` fail closed。该 Realm 随后只允许能在同一事务中使最大披露投影回到上限内的治理缩减写入，其他写入拒绝；
 不得截断、返回 partial success 或恢复旧 unsigned chunk。
 

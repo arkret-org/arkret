@@ -229,7 +229,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     if set(peer_properties) != {"branch", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "atomic_producer_evidence", "successor_device_evidence"}:
         _fail(lint, SCHEMA, "peer_submit_request_body properties must be the exact branch field set")
     add_claim_sources = peer_properties.get("mls_add_claim_sources", {})
-    if add_claim_sources.get("minItems") != 1 or add_claim_sources.get("maxItems") != 64 or add_claim_sources.get("uniqueItems") is not True or _ref_name(add_claim_sources.get("items")) != "#/$defs/mls_add_claim_source":
+    if add_claim_sources.get("minItems") != 1 or add_claim_sources.get("maxItems") != 1000 or add_claim_sources.get("uniqueItems") is not True or _ref_name(add_claim_sources.get("items")) != "#/$defs/mls_add_claim_source":
         _fail(lint, SCHEMA, "authority_forward mls_add_claim_sources must be a bounded unique array of closed mls_add_claim_source objects")
     add_claim_source = defs.get("mls_add_claim_source", {})
     if (
