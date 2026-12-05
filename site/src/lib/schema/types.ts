@@ -57,10 +57,13 @@ export interface SchemaRow {
   format?: string;
   pattern?: string;
   example?: unknown;
+  constraints?: Record<string, unknown>;
   /** Children of object/array shapes; rendered as nested expandable rows. */
   children?: SchemaRow[];
   /** Composition kind, if this row represents a oneOf/anyOf/allOf branch. */
-  composition?: "oneOf" | "anyOf" | "allOf" | "if" | "then" | "else";
+  composition?: "oneOf" | "anyOf" | "allOf" | "if" | "then" | "else" | "not";
   /** Reference target, if the source schema used $ref. */
   ref?: string;
+  /** Link to the first expanded copy of a shared schema in this tree. */
+  refPath?: string;
 }

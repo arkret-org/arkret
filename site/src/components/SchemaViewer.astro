@@ -1,5 +1,6 @@
 ---
 import { loadSchemaDocument, getSchemaEntry } from "~/lib/artifacts";
+import { resolvePointer } from "~/lib/schema/deref";
 import { walkSchema } from "~/lib/schema/walk";
 import type { JsonSchema, SchemaRow } from "~/lib/schema/types";
 import { specFileUrl } from "~/lib/site-meta";
@@ -15,17 +16,26 @@ interface Props {
 }
 
 const { schema: schemaRef, showHeader = true, expand = 1 } = Astro.props;
-const doc = loadSchemaDocument(schemaRef);
-const file = getSchemaEntry(schemaRef)?.file ?? schemaRef;
+const entry = getSchemaEntry(schemaRef);
+const file = entry?.file ?? schemaRef;
+const fragment = entry?.fragment ?? "";
+const doc = loadSchemaDocument(file) as JsonSchema;
+const selected = resolvePointer(doc, fragment);
+if (selected === undefined) throw new Error(`Invalid schema fragment: ${file}${fragment}`);
+const rawUrl = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/artifacts/${file}`;
+const instance = `schema-${encodeURIComponent(schemaRef)}`;
+
+function anchor(path: string): string {
+  return `${instance}-${encodeURIComponent(path)}`;
+}
 
 // loadFile resolves sibling references like `./event-envelope.schema.json`.
-const root = walkSchema(doc as JsonSchema, {
-  doc: doc as JsonSchema,
+const root = walkSchema(selected, {
+  doc,
   docId: file,
-  loadFile: (rel) => {
+  loadFile: (path) => {
     try {
-      const tail = rel.replace(/^\.\//, "").replace(/^schemas\//, "");
-      return loadSchemaDocument(`schemas/${tail}`) as JsonSchema;
+      return loadSchemaDocument(path) as JsonSchema;
     } catch {
       return undefined;
     }
@@ -44,9 +54,12 @@ function render(row: SchemaRow, depth: number, conditional = false): string {
   const pattern = row.pattern ? `<div><small>pattern:</small> <code>${escapeHtml(row.pattern)}</code></div>` : "";
   const example = row.example !== undefined ? `<div><small>example:</small> <code>${escapeHtml(JSON.stringify(row.example))}</code></div>` : "";
   const requirements = row.requiredNames?.length ? `<p class="ak-schema-constraint">${branch ? "此分支" : "此对象"}的 required：<code>${row.requiredNames.map(escapeHtml).join(", ")}</code></p>` : "";
-  const attrs = `class="ak-schema-node" data-search="${escapeHtml([row.path,row.name,row.description,row.ref,...(row.requiredNames ?? [])].filter(Boolean).join(" ").toLowerCase())}" data-required="${Boolean(row.required || row.requiredNames?.length)}"`;
+  const bounds = Object.entries(row.constraints ?? {}).map(([key, value]) =>
+    `<code>${escapeHtml(key)}: ${escapeHtml(JSON.stringify(value))}</code>`).join(" ");
+  const shared = row.refPath ? `<p><a data-schema-shared href="#${anchor(row.refPath)}">查看已展开的定义</a></p>` : "";
+  const attrs = `id="${anchor(row.path)}" class="ak-schema-node" data-search="${escapeHtml([row.path,row.name,row.description,row.ref,...(row.requiredNames ?? [])].filter(Boolean).join(" ").toLowerCase())}" data-required="${Boolean(row.required || row.requiredNames?.length)}"`;
   const summary = `${required}${composition}<strong>${escapeHtml(row.name)}</strong> · <code>${escapeHtml(row.type)}</code>${format}${ref}`;
-  const content = `${desc}${requirements}${enums}${pattern}${example}`;
+  const content = `${desc}${requirements}${enums}${pattern}${bounds}${example}${shared}`;
   if (!row.children?.length) return `<div ${attrs}><div>${summary}</div>${content}</div>`;
   return `<details ${attrs} data-default-open="${open}"${open ? " open" : ""}><summary>${summary}</summary>${content}<div class="ak-schema-children">${row.children.map(child => render(child,depth+1,branch)).join("")}</div></details>`;
 }
@@ -61,11 +74,12 @@ function escapeHtml(value: unknown): string {
 }
 
 const html = render(root, 0);
-const title = (doc as JsonSchema).title ?? schemaRef;
+const title = typeof selected === "object" ? selected.title ?? schemaRef : schemaRef;
+const description = typeof selected === "object" ? selected.description : undefined;
 ---
 
 <section class="ak-schema-viewer" aria-label={`Schema ${schemaRef}`}>
-  {showHeader && <header class="ak-card" style="margin:0 0 .5rem 0"><strong>{title}</strong><div><code>{schemaRef}</code><small> · <code>{file}</code></small></div>{(doc as JsonSchema).description && <p>{(doc as JsonSchema).description}</p>}</header>}
+  {showHeader && <header class="ak-card" style="margin:0 0 .5rem 0"><strong>{title}</strong><div><code>{schemaRef}</code><small> · <code>{file}{fragment}</code></small></div>{description && <p>{description}</p>}</header>}
   <div class="ak-catalog-controls">
     <label>搜索可视树中的字段、路径或说明<input type="search" data-field-query placeholder="例如 payload 或 required 字段名" /></label>
     <label class="ak-check"><input type="checkbox" data-required-only />仅含 required 的节点</label>
@@ -74,10 +88,15 @@ const title = (doc as JsonSchema).title ?? schemaRef;
   <p class="ak-schema-scope-note">必填标记属于当前 Schema 对象或分支。oneOf、anyOf、if / then / else 中的 required 不表示所有实例均必填。树状视图有递归深度限制；完整约束以 canonical 原件为准。</p>
   <p role="status" data-schema-count></p><p data-schema-empty hidden>可视树中没有匹配项。清除条件或查看下面的完整 JSON。</p>
   <div class="ak-schema-tree" set:html={html} />
-  <details class="ak-schema-raw"><summary>完整 JSON（格式化展示）</summary><button type="button" data-copy-json>复制完整 JSON</button><span role="status" data-copy-status></span><pre><code>{JSON.stringify(doc,null,2)}</code></pre></details>
+  <details class="ak-schema-raw" data-schema-url={rawUrl} data-schema-fragment={fragment}>
+    <summary>{fragment ? "当前 Schema 的 JSON" : "完整 JSON（格式化展示）"}</summary>
+    <button type="button" data-copy-json>复制 JSON</button><span role="status" data-copy-status></span><pre><code></code></pre>
+  </details>
   <p><a href={specFileUrl(`artifacts/${file}`)}>查看 canonical 原件：<code>spec/v1/artifacts/{file}</code></a></p>
 </section>
 <script>
+import { resolvePointer } from "~/lib/schema/deref";
+
 function bootSchemaViewers() {
   document.querySelectorAll<HTMLElement>('.ak-schema-viewer').forEach(root => {
     if (root.dataset.ready) return; root.dataset.ready = 'true';
@@ -108,10 +127,41 @@ function bootSchemaViewers() {
     root.querySelector('[data-reset]')!.addEventListener('click',() => {input.value='';required.checked=false;apply();input.focus();});
     root.querySelector('[data-expand]')!.addEventListener('click',() => details.forEach(node => node.open = true));
     root.querySelector('[data-collapse]')!.addEventListener('click',() => details.forEach(node => node.open = false));
-    root.querySelector('[data-copy-json]')!.addEventListener('click',async () => {
-      const status = root.querySelector('[data-copy-status]')!;
-      try { await navigator.clipboard.writeText(root.querySelector('.ak-schema-raw code')!.textContent!);status.textContent='已复制'; }
-      catch { status.textContent='复制不可用，请在完整 JSON 中选择文本后复制。'; }
+    root.querySelectorAll<HTMLAnchorElement>('[data-schema-shared]').forEach(link => {
+      link.addEventListener('click', event => {
+        const target = root.querySelector<HTMLElement>(`#${CSS.escape(link.hash.slice(1))}`);
+        if (!target) return;
+        event.preventDefault();
+        input.value = '';
+        required.checked = false;
+        apply();
+        for (let parent: HTMLElement | null = target; parent && parent !== root; parent = parent.parentElement) {
+          if (parent instanceof HTMLDetailsElement) parent.open = true;
+        }
+        target.scrollIntoView({ block: 'center' });
+      });
+    });
+    const raw = root.querySelector<HTMLDetailsElement>('.ak-schema-raw')!;
+    const rawContent = raw.querySelector('code')!;
+    const status = raw.querySelector('[data-copy-status]')!;
+    let rawLoad: Promise<string> | undefined;
+    function loadRaw(): Promise<string> {
+      rawLoad ??= fetch(raw.dataset.schemaUrl!).then(async response => {
+        if (!response.ok) throw new Error(`Schema fetch returned ${response.status}`);
+        const selected = resolvePointer(await response.json(), raw.dataset.schemaFragment ?? '');
+        if (selected === undefined) throw new Error('Schema fragment missing');
+        return JSON.stringify(selected, null, 2);
+      }).catch(error => { rawLoad = undefined; throw error; });
+      return rawLoad;
+    }
+    raw.addEventListener('toggle', async () => {
+      if (!raw.open) return;
+      try { rawContent.textContent = await loadRaw(); }
+      catch { status.textContent = '加载失败，可打开下方原件查看。'; }
+    });
+    raw.querySelector('[data-copy-json]')!.addEventListener('click',async () => {
+      try { await navigator.clipboard.writeText(await loadRaw()); status.textContent = '已复制'; }
+      catch { status.textContent = '复制不可用，请在 JSON 中选择文本后复制。'; }
     });
     apply();
   });

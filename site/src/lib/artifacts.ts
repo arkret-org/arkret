@@ -73,6 +73,7 @@ export interface SurfaceGroup {
 export interface SchemaEntry {
   schema_id: string;
   file: string;
+  fragment?: string;
 }
 
 export interface ConformanceProfileMatrix {

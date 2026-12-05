@@ -15,7 +15,7 @@ export function catalogRedirects() {
     schemas: read('registry/schema-registry.json').schemas.map(row => row.schema_id),
     profiles: ['implementation_profiles', 'deployment_profiles', 'vector_groups', 'hardening_profiles'].flatMap(key => profiles[key] ?? []),
   };
-  const redirects = { '/openapi/': '/zh/openapi/', '/en/openapi/': '/zh/openapi/', '/en/guide/': '/zh/guide/' };
+  const redirects = { '/openapi/': '/zh/openapi/', '/en/openapi/': '/zh/openapi/', '/guide/': '/zh/guide/', '/en/guide/': '/zh/guide/' };
   for (const [kind, ids] of Object.entries(groups)) {
     for (const prefix of ['', '/en']) {
       redirects[`${prefix}/catalog/${kind}/`] = `/zh/catalog/${kind}/`;

@@ -18,44 +18,63 @@ export interface DerefContext {
   loadFile?: (relativeRef: string) => JsonSchema | undefined;
   /** Tracks visited refs to break cycles. */
   visited?: Set<string>;
+  /** First expanded occurrence of a shared schema in the current tree. */
+  expanded?: Map<string, string>;
 }
 
 const POINTER_DECODE = (token: string) => token.replace(/~1/g, "/").replace(/~0/g, "~");
+const ANNOTATIONS = new Set(["$ref", "$comment", "$id", "$schema", "title", "description", "examples", "default"]);
 
-function resolvePointer(doc: JsonSchema, pointer: string): JsonSchema | undefined {
-  if (pointer === "" || pointer === "/") return doc;
-  const parts = pointer.replace(/^\//, "").split("/").map(POINTER_DECODE);
+export function siblingAssertions(node: JsonSchema): JsonSchema {
+  return Object.fromEntries(Object.entries(node).filter(([key]) =>
+    !ANNOTATIONS.has(key) && !key.startsWith("x-")
+  ));
+}
+
+export function resolvePointer(doc: JsonSchema, reference: string): JsonSchema | boolean | undefined {
+  const pointer = reference.startsWith("#") ? decodeURIComponent(reference.slice(1)) : reference;
+  if (pointer === "") return doc;
+  if (!pointer.startsWith("/")) return undefined;
+  const parts = pointer.slice(1).split("/").map(POINTER_DECODE);
   let cur: unknown = doc;
   for (const part of parts) {
-    if (cur && typeof cur === "object" && part in (cur as Record<string, unknown>)) {
+    if (cur && typeof cur === "object" && Object.hasOwn(cur, part)) {
       cur = (cur as Record<string, unknown>)[part];
     } else {
       return undefined;
     }
   }
-  return cur as JsonSchema;
+  return typeof cur === "boolean" || (cur && typeof cur === "object" && !Array.isArray(cur))
+    ? cur as JsonSchema | boolean
+    : undefined;
 }
 
-export function deref(node: JsonSchema, ctx: DerefContext): JsonSchema {
-  if (!node || typeof node !== "object" || !node.$ref) return node;
+export function deref(node: JsonSchema | boolean, ctx: DerefContext): {
+  node: JsonSchema | boolean;
+  context: DerefContext;
+} {
+  if (typeof node !== "object" || !node.$ref) return { node, context: ctx };
   const ref = node.$ref;
-  const visited = ctx.visited ?? new Set<string>();
-  const cycleKey = `${ctx.docId}::${ref}`;
-  if (visited.has(cycleKey)) return { ...node, description: node.description ?? `cycle: ${ref}` };
-  visited.add(cycleKey);
-
-  // same-doc fragment
-  if (ref.startsWith("#")) {
-    const target = resolvePointer(ctx.doc, ref.slice(1));
-    if (!target) return node;
-    return deref(target, { ...ctx, visited });
-  }
-
-  // cross-file: optional fragment
   const [filePart, fragment] = ref.split("#");
-  const next = ctx.loadFile?.(filePart);
-  if (!next) return node;
-  const target = fragment ? resolvePointer(next, fragment) : next;
-  if (!target) return node;
-  return deref(target, { doc: next, docId: filePart, loadFile: ctx.loadFile, visited });
+  const tail = filePart.replace(/^(?:https:\/\/arkret\.org\/v1\/schemas\/|\.\/|schemas\/)/, "");
+  const docId = tail ? `schemas/${tail}` : ctx.docId;
+  const doc = tail ? ctx.loadFile?.(docId) : ctx.doc;
+  const target = doc && resolvePointer(doc, fragment ? `#${fragment}` : "");
+  if (!doc || target === undefined) return { node, context: ctx };
+  const cycleKey = `${docId}#${fragment ?? ""}`;
+  if (ctx.visited?.has(cycleKey)) {
+    return { node: { ...node, description: node.description ?? `cycle: ${ref}` }, context: ctx };
+  }
+  const visited = new Set(ctx.visited).add(cycleKey);
+  const context = { ...ctx, doc, docId, visited };
+  if (typeof target === "object" && target.$ref && Object.keys(siblingAssertions(target)).length) {
+    return { node: target, context };
+  }
+  return deref(target, context);
+}
+
+export function referenceKey(context: DerefContext, reference: string): string {
+  const [file, fragment] = reference.split("#");
+  const tail = file.replace(/^(?:https:\/\/arkret\.org\/v1\/schemas\/|\.\/|schemas\/)/, "");
+  return `${tail ? `schemas/${tail}` : context.docId}#${fragment ?? ""}`;
 }

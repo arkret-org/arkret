@@ -9,9 +9,9 @@
 .gnupg
 .secrets
 .env
-.env.local
-.env.production
-.*.log
+.env.*
+**/*.log
+/artifacts/
 **/__pycache__
 **/node_modules
 site/dist

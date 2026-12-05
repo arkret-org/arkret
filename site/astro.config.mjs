@@ -12,6 +12,15 @@ import remarkRelMdLinks from "./plugins/remark-rel-md-links.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 const specRoot = resolve(here, "../spec/v1");
 
+function languageRedirects() {
+  const slugs = (locale) => readdirSync(resolve(specRoot, locale), { recursive: true, encoding: "utf8" })
+    .filter((file) => /\.(md|mdx)$/.test(file))
+    .map((file) => file.replaceAll("\\", "/").replace(/\.(md|mdx)$/, "").replace(/(?:^|\/)index$/, ""));
+  const english = new Set(slugs("en"));
+  return Object.fromEntries(slugs("zh").filter((slug) => slug && !english.has(slug))
+    .map((slug) => [`/en/v1/${slug}/`, `/zh/v1/${slug}/`]));
+}
+
 /**
  * Build explicit `items` array for a plane directory at spec/v1/zh/<plane>/.
  *
@@ -86,6 +95,7 @@ export default defineConfig({
   redirects: {
     "/zh/": "/zh/v1/",
     "/en/": "/en/v1/",
+    ...languageRedirects(),
     ...catalogRedirects(),
   },
   vite: {

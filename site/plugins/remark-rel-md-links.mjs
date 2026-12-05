@@ -64,14 +64,18 @@ function rewrite(url, sourceDir) {
   const path = cut >= 0 ? url.slice(0, cut) : url;
   const tail = cut >= 0 ? url.slice(cut) : "";
 
-  if (!/\.(md|mdx)$/i.test(path)) return null;
-
   const target = resolve(sourceDir, path);
   const rel = relative(specRoot, target).split(sep).join("/");
+  const overview = /^(v\d+)\/(zh|en)$/.exec(rel);
+  if (overview) return `/${overview[2]}/${overview[1]}/${tail}`;
+  if (/^v\d+\/artifacts$/.test(rel)) {
+    return `https://github.com/arkret-org/arkret/tree/main/spec/${rel}${tail}`;
+  }
   // Expected shape after relativizing against spec root:
   //   <version>/<locale>/<rest>.md
   const m = /^(v\d+)\/(zh|en)\/(.+)\.(md|mdx)$/.exec(rel);
   if (!m) return null;
   const [, version, locale, rest] = m;
-  return `/${locale}/${version}/${rest}/${tail}`;
+  const doc = rest.replace(/(?:^|\/)index$/i, "");
+  return `/${locale}/${version}/${doc ? `${doc}/` : ""}${tail}`;
 }
