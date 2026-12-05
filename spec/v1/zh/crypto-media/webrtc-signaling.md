@@ -619,15 +619,15 @@ Push payload MUST NOT 包含 SDP、ICE candidate、TURN credential、principal D
 
 | code | 含义 |
 | --- | --- |
-| `call_not_found` | call id 不存在或不可见。 |
-| `call_expired` | invite 或 call 已过期。 |
+| `call_not_found` | 票据兑换找不到可见的 accepted Call scope。首枚票据可早于 roster，缺少 roster 本身允许兑换。 |
+| `call_expired` | 票据兑换携带的匹配 invitation 已过期。 |
 | `call_already_answered` | 其他设备已经接听。 |
-| `media_permission_denied` | 缺少 video/audio/screen/record 权限。 |
+| `media_permission_denied` | 票据兑换请求超出 invitation 授权的媒体范围，或缺少对应媒体权限。 |
 | `ice_config_denied` | 无权获取 ICE 配置。 |
 | `turn_credential_expired` | TURN credential 已过期。 |
-| `sfu_not_allowed` | Realm policy 不允许该 SFU。 |
+| `sfu_not_allowed` | 尚未提交 `session_focus` 时，所请求 SFU 未列入当前 Realm 绑定允许的 `foci[]`。已提交 focus 的冲突使用 `focus_mismatch`。 |
 | `e2ee_required` | Realm 要求 E2EE，但当前媒体路径不满足。 |
-| `recording_denied` | 录制未授权或 policy 禁止。 |
+| `recording_denied` | 录制启动 Event 缺少能力或 policy 拒绝，以 `reason_code` 返回。 |
 | `transcription_denied` | 转写未授权或 policy 禁止(见 [`call-state.md` §5.1](./call-state.md))。 |
 | `recording_consent_required` | 进入录制 / 转写捕获态但缺少客户端二次确认(见 [`call-state.md` §5.2](./call-state.md))。 |
 | `call_moderation_unauthorised` | v1 已开放的主持动作(kick / ban / end-for-all)由不具 `ak.call.moderate` 的 actor 发起(见 §3a)。 |
