@@ -91,9 +91,7 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "cursor": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 1024
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
         }
       },
       "additionalProperties": false,
@@ -134,9 +132,7 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "cursor": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 1024
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
         }
       },
       "additionalProperties": false,

@@ -527,6 +527,7 @@ HTTP/JSON binding 的 cursor purpose 位置一致性如下：`purpose=stream` �
 - 客户端 MUST 把 cursor 当作不透明字符串，禁止解析以推断排序、权限或服务身份。
 - Cursor 字段缺失或外层请求形状违规沿该 operation 的请求 schema 分类；已提供的 token 词法、canonical body、版本、TTL 或 context purpose 无效统一使用 `param_invalid`／`invalid_cursor`。完整阶段与优先级唯一见 [`client-sync.md` §12.2](./client-sync.md)：合法 wire 过期为 `cursor_expired`，未知、时间绑定或请求绑定失配为 `cursor_integrity_invalid`，有效绑定确认后才分类明确撤销。
 - 同一字符串 cursor 在不同 issuing 服务间不可移植；合法外站未知句柄与本地未知句柄均 MUST 返回 `cursor_integrity_invalid`，不得猜测 issuer。
+- MLS 名册的 self 和 peer 查询都使用 `purpose=stream` 的通用 cursor。归属站向客户端签发绑定当前持有者与精确查询的游标；治理站在 peer 边界另行绑定已认证的来源站、查询 Actor 和查询切面。归属站负责保存及续用治理站的游标。每页重新检查准入，并保留同一已签 manifest 和已接纳记录顺序。
 - TTL 硬上限：barrier cursor 与 stream cursor 的 `expires_at - issued_at` 硬上限的**唯一 canonical 数值定义点**是 [`cursor.schema.json`](../../artifacts/schemas/cursor.schema.json) 的 `expires_at`；本节与 [`encoding.md` §8](../conformance/encoding.md) 都不重复字面毫秒数值。
 - 声明 `ak.feature.cursor_revoke_high_assurance.v1` feature 的服务必须实现 [`client-sync.md` §12.2.1](./client-sync.md) 的 revocation set。已撤销但仍在 TTL 内的 cursor MUST 返回 `cursor_revoked`；完整性失败仍返回 `cursor_integrity_invalid`，不得泄露 revocation set。
 

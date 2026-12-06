@@ -803,10 +803,13 @@
       "http_alias": "POST /_arkret/peer/mls/roster-authority/query",
       "operation_specific": [
         "revision_unavailable",
-        "cursor_invalid",
+        "invalid_cursor",
+        "cursor_expired",
+        "cursor_integrity_invalid",
+        "cursor_revoked",
         "not_found"
       ],
-      "description": "Unknown and unauthorized selectors share the universal not_found; incomplete or inconsistent history is uniformly revision_unavailable after authorization. A cursor from another caller, head or cut is invalid.",
+      "description": "Unknown and unauthorized selectors share not_found. After authorization, an incomplete or inconsistent historical cut is revision_unavailable. A stream cursor binds the receiving governor, authenticated source Station, caller and exact query. Cursor failures use the common structure, expiry, binding and revocation classification.",
       "codes": []
     },
     {
@@ -1842,10 +1845,13 @@
       "http_alias": "POST /_arkret/self/mls/roster-authority/query",
       "operation_specific": [
         "revision_unavailable",
-        "cursor_invalid",
+        "invalid_cursor",
+        "cursor_expired",
+        "cursor_integrity_invalid",
+        "cursor_revoked",
         "not_found"
       ],
-      "description": "The exact authenticated Actor must be current and target-cut authorized. Unknown and unauthorized selectors share the universal not_found; incomplete signed history is uniformly revision_unavailable.",
+      "description": "The exact authenticated Actor must be current and target-cut authorized. Unknown and unauthorized selectors share not_found; incomplete signed history is revision_unavailable. The Account Station issues its own stream cursor, bound to the authenticated holder and exact selector. Cursor failures use the common structure, expiry, binding and revocation classification.",
       "codes": []
     },
     {

@@ -91,6 +91,18 @@ class RosterClientRoleTests(unittest.TestCase):
                 row["request_schema_ref"] = "schemas/mls-roster-authority.schema.json#/$defs/mls_roster_authority_read_request_body"
         self.assertTrue(self.run_gate(mutate))
 
+    def test_roster_continuations_use_the_same_wire_contract_in_both_directions(self):
+        for definition, field in (
+            ("mls_member_roster_authority_read_request_body", "cursor"),
+            ("mls_roster_authority_read_request_body", "cursor"),
+            ("roster_read_response_body", "next_cursor"),
+        ):
+            with self.subTest(definition=definition, field=field):
+                def mutate(name, data):
+                    if name == "mls-roster-authority.schema.json":
+                        data["$defs"][definition]["properties"][field] = {"type": "string", "maxLength": 1024}
+                self.assertTrue(any("common Cursor" in error for error in self.run_gate(mutate)))
+
     def test_signature_tampering_and_wrong_historical_key_rejected(self):
         for field in ("claim_receipt", "claim_attestation", "manifest"):
             with self.subTest(field=field):

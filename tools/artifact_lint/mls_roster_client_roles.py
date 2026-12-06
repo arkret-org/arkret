@@ -80,6 +80,16 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
             lint.fail(profile_path, f"{profile} must require roster role vectors")
     schema_path = ARTIFACTS / "schemas/mls-roster-authority.schema.json"
     definitions = load_json(lint, schema_path)["$defs"]
+    for name, field in (
+        ("mls_member_roster_authority_read_request_body", "cursor"),
+        ("mls_roster_authority_read_request_body", "cursor"),
+        ("roster_read_response_body", "next_cursor"),
+    ):
+        prop = definitions.get(name, {}).get("properties", {}).get(field, {})
+        if prop.get("$ref") != "./common-ids.schema.json#/$defs/cursor" or {
+            "type", "pattern", "minLength", "maxLength"
+        } & prop.keys():
+            lint.fail(schema_path, f"{name}.{field} must use the common Cursor wire contract")
     for name, fields in (
         ("mls_member_roster_authority_read_request_body", ["realm_id", "effective_scope", "mls_group_id", "target_commit_event_ref", "target_epoch", "caller_actor_id", "cursor"]),
         ("roster_add_record", ["kind", "commit_event_ref", "commit_stream_position", "epoch", "consumed_proposal_ordinal", "sender_actor_id", "proposal_wire_base64url", "claim_attestation", "claim_issuer_resolution"]),
