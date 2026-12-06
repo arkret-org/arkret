@@ -920,7 +920,7 @@ Reaction 是附着在 discussion timeline 对象上的轻量表态。它**不是
 
 写入路径只有 `ak.reaction.add` / `ak.reaction.remove`（均 `durable_event` / `reducer_input`，见 [`event-kind-registry.json`](../../artifacts/registry/event-kind-registry.json)）。Reaction **不**定义 `revise` / `redact` 形态——改变表态用 remove + add，移除表态用 remove。
 
-Payload schema：[`event-payload.schema.json#/$defs/reaction_payload`](../../artifacts/schemas/event-payload.schema.json)。
+Payload schema：add 使用 [`event-payload.schema.json#/$defs/reaction_payload`](../../artifacts/schemas/event-payload.schema.json)，remove 使用同文件的 `reaction_remove_payload`。
 
 | 字段 | 必填 | 类型 | 约束 | 说明 |
 | --- | --- | --- | --- | --- |
@@ -928,6 +928,13 @@ Payload schema：[`event-payload.schema.json#/$defs/reaction_payload`](../../art
 | `key` | yes | `string` | 1..128 chars。非 E2EE：单 Unicode emoji cluster（NFC 归一化）或 profile 注册的短 tag；E2EE：MUST 为 §2.9 的 keyed-HMAC routing tag，真实 emoji 在 `encrypted_payload`。 | 表情键 / 路由键；active current 成员键之一。 |
 | `annotation` | no | `string` | E2EE 下 MUST 省略（随 `encrypted_payload` 一同加密）。 | 可选附注。 |
 | `encrypted_payload` | conditional | `EncryptedPayload` | E2EE Realm 下必填，承载真实 emoji 与 annotation；存在时外层明文 `key` MUST 为 routing tag、`annotation` MUST 省略。 | E2EE 载体。 |
+
+审核 remove 使用 [`event-payload.schema.json#/$defs/reaction_remove_payload`](../../artifacts/schemas/event-payload.schema.json)，在上述共同字段之外增加：
+
+| 字段 | 必填 | 类型 | 约束 | 说明 |
+| --- | --- | --- | --- | --- |
+| `reaction_actor_id` | conditional | `ActorId` | 仅 remove 可携带，须与 expected_reaction_event_id 同时出现。 | 被审核移除的完整原作者，含 Station。 |
+| `expected_reaction_event_id` | conditional | `id:event` | 仅 remove 可携带，须等于该原作者／target／key 的当前 active add source。 | 精确防止旧审核操作移除后来重新表态。 |
 
 `encrypted_payload` 解密后的 plaintext JSON MUST validate as [`event-payload.schema.json#/$defs/reaction_encrypted_payload_plaintext`](../../artifacts/schemas/event-payload.schema.json)：
 
@@ -947,7 +954,7 @@ v1 core 的 Reaction `target_ref` MUST 指向与该 reaction 同一 effective sc
 
 `message_reactions` MUST 使用专属 `commit-ordered projection`。业务键为 `(完整 actor_id,target_ref,外层 key,effective scope)`；target 与 scope 由 current selector／source_stream_ref 固定。current value 的唯一 closed shape 是 `{entries:[{actor_id,key,source},...]}`，只存 active add；`source` 复用完整 `CommittedEventRef` 四坐标，取该键最后一个尚未被 remove 覆盖的 accepted add。
 
-receiver MUST 从原签 Event、完整冻结前态与真实 covering Commit 通过已登记 `reaction_effective_entries` 派生整份 entries。`ak.reaction.add` 插入或替换自己的键，`ak.reaction.remove` 真实删除自己的键；不得修改其他 actor。新 remove 即使针对当前不存在的键也可在完整准入通过后接纳，保留真实新 revision，不能伪称 exact replay。空集合 MUST 为带真实整行 revision 的 `entries:[]`，不能变成 never_written 或省略。current 不存历史 dot、remove 墓碑、annotation、encrypted_payload 或 count/members 镜像。
+receiver MUST 从原签 Event、完整冻结前态与真实 covering Commit 通过已登记 `reaction_effective_entries` 派生整份 entries。`ak.reaction.add` 插入或替换自己的键；未携带审核字段的 `ak.reaction.remove` 真实删除自己的键。携带 `reaction_actor_id` 与 `expected_reaction_event_id` 的审核分支仅在同一接受事务中验证目标 scope 的 `ak.reaction.remove.others`、当前 active add 的完整原作者与精确 EventId 后删除该键；前态不符 MUST 以 `revision_stale` 拒绝且零写入。新 remove 即使针对当前不存在的键也可在完整准入通过后接纳，保留真实新 revision，不能伪称 exact replay。空集合 MUST 为带真实整行 revision 的 `entries:[]`，不能变成 never_written 或省略。current 不存历史 dot、remove 墓碑、annotation、encrypted_payload 或 count/members 镜像。
 
 entries MUST 按 `UTF8(RFC8785_JCS(actor_id))` 再按 key 的 UTF-8 字节序排序，同 `(actor_id,key)` 不得出现两项。完整 ActorId 的 Station 分量参与身份。每项 source 的 stream MUST 等于外行 source_stream_ref，position 不晚于 row revision 和该 stream head；嵌套 source 只定位状态，不构造完整 committed_event_view、不作为历史 signer-key selector，也不授予 floor 以下原件读取权。
 
@@ -968,7 +975,7 @@ partial baseline、缺页、preview、无可靠 checkpoint 或缺依赖时，MUS
 #### 9.8.4 授权与防滥用
 
 - Capability：`ak.reaction.add` / `ak.reaction.remove`（均 low risk_tier，admin 默认 bundle 给成员）。capability 撤销后，因果上位于 revoke checkpoint 之后的 add MUST 在 reducer 改状态前被拒（`capability_denied`）；revoke checkpoint 之前已接受的 reaction 保留在 authority-ordered current（见 fixture `capability_revoked_blocks_subsequent_add`）。
-- **Self-scoped**：actor 的 add/remove 只影响**它自己**的 active current 成员；`ak.reaction.remove` 按 `(actor_id, target_ref, key)` 只删除该 actor 自己的 active add。v1 **不**定义"移除他人 reaction"的标准 action；清除他人滥用表态走 §9.8.5 的治理路径。
+- **精确作者边界**：add 与不带审核字段的 remove 只影响 actor 自己的 active current 成员；带完整审核字段的 remove 必须持有目标 scope 的 `ak.reaction.remove.others`，不得回退到普通 remove 权限。其余原件可见性、scope、MLS 与治理门禁保持有效。
 - **限流**：Server MAY 对 `ak.reaction.add` 按 actor 限流；reducer MUST 把被限流事件归为 `rate_limited` / `quota_exceeded` / `quarantine` 之一，绝不可"接受后静默丢弃"（见 fixture `rate_limit_high_rate_reaction_burst`）。频率约束通过 `quota`(`constraint_subkind=rate`) constraint 表达。
 - **允许的 key 集合**：非 E2EE Realm MAY 通过 profile 把允许的 `key` 限定为注册 emoji 集合 / 短 tag 白名单；未命中白名单的 add 按 profile 声明 `deny` / `quarantine` 处理。E2EE Realm 下 server 看不到真实 emoji，key 集合策略只能在客户端 / 解密后 enforce。
 - **每 target / 每 actor 的去重 key 上限**：Realm/profile MAY 通过 `quota`(`constraint_subkind=resource`) 约束单 target 的 distinct key 数与单 actor 的 distinct key 数，防止表态轰炸。
@@ -977,7 +984,7 @@ partial baseline、缺页、preview、无可靠 checkpoint 或缺依赖时，MUS
 
 - **annotation 是用户内容**：admission 与展示时 MUST 与 Message content 接受同级的部署本地过滤、Organization deny 层和 committed moderation decision；命中可 `quarantine` / `require_review`（见 [`../governance/content-moderation.md` §5.3](../governance/content-moderation.md)）。
 - **目标撤回级联**：目标 Message redact 后其 reaction 一并从默认视图消失（§9.8.3）；不需要逐条 remove。
-- **清除他人滥用表态**：v1 无跨 actor reaction 删除 action。可用手段是（a）moderator redact 目标 Message（级联清除其全部 reaction），（b）`ak.capability.revoke` 撤销滥用者的 `ak.reaction.add` 阻止后续表态，（c）profile 注册的 moderation action。跨 actor 的细粒度 reaction 治理是已知 extension point，v1 core 不发明新 action。
+- **清除单条滥用表态**：有 `ak.reaction.remove.others` 的操作者使用 §9.8.1 的精确审核分支。原 moderator Event／Commit 保留实际操作者审计；只删除指定原作者／对象／key 的当前 add，不删除其它表态，也不禁止原作者后来重新 add。需要阻止后续表态时仍走独立 capability／moderation 治理。
 
 #### 9.8.6 通知
 
