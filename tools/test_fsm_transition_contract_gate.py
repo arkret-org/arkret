@@ -136,7 +136,7 @@ class FsmTransitionContractGateTest(unittest.TestCase):
             # The prestate is read from the payload rather than restated here:
             # deactivate legally starts from either non-terminal state, so no
             # single const could carry both of its edges.
-            self.assertEqual(projection["from"], {"field": "payload.previous_status"})
+            self.assertEqual(projection["from"], {"field": "payload.expected_status"})
 
     # ---- the gate cannot be silenced by removing its input ---------------
 
@@ -325,7 +325,7 @@ class TransitionProjectionEndpointTest(unittest.TestCase):
         def mutate(registry: dict) -> None:
             self._write(registry)["state_projection"]["from"] = {
                 "const": "active",
-                "field": "payload.previous_status",
+                "field": "payload.expected_status",
             }
 
         reported = self._newly_reported(mutate)
@@ -335,7 +335,7 @@ class TransitionProjectionEndpointTest(unittest.TestCase):
     def test_an_unwalkable_field_path_is_reported(self) -> None:
         def mutate(registry: dict) -> None:
             self._write(registry)["state_projection"]["from"] = {
-                "field": "payload.previous_status[0]"
+                "field": "payload.expected_status[0]"
             }
 
         reported = self._newly_reported(mutate)

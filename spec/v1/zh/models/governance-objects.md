@@ -377,9 +377,9 @@ Invite 是针对一个完整 AccountId 的定向邀请。它不携带可转发�
 唯一非终态是 pending；四个终态为 accepted、rejected、revoked、expired。允许边仅为 pending 到上述四种终态。后续任何状态变更 MUST 以 `invite_already_terminal` 拒绝；精确已接纳 Event 的重试只返回原结果，不重复写入。
 
 - `ak.invite.accept`：仅被邀请完整账号本人接受，payload.invitee_account_id MUST 等于 envelope.actor_id 的 account 分量，并等于 stored target。接受时必须尚未过期、成员前态在 knock_restricted 下必须为已接纳的 knock，其它允许接受的规则要求 leave，ban 不可绕过。普通 Realm、当前 join-policy、主体资格及 MLS 等独立边界继续适用。定向接受入口需要申请人证明时，被邀请账号在签署实际接受 Event 前于 payload 中附同一成员 join 定义的 `gate_proofs[]`；每项的完整申请人是该 Event.actor_id。成员事务验证原 Event、当前策略和邀请，成功时才推进邀请生命周期。Applet-managed Bot／Ghost 按现有 Applet 规则验证精确执行者及目标，不扩大账号授权。
-- `ak.invite.cancel`：target_state 为 rejected 时只有被邀请人可拒绝；target_state 为 revoked 时由当前仍有相应资格的创建者或有权管理者撤销。invitee_account_id 与 previous_state 均必填。
-- `ak.invite.revoke`：由当前具备该操作权限的 producer 执行，target_state 只为 revoked／expired。invitee_account_id 与 previous_state 均必填。
-- `previous_state` 必须为 pending，接纳时与锁定的 lifecycle 精确比较。过期的准入拒绝不能凭空生成 expired Event；状态推进仍需要合法原签 Event 与 RealmCommit。
+- `ak.invite.cancel`：target_state 为 rejected 时只有被邀请人可拒绝；target_state 为 revoked 时由当前仍有相应资格的创建者或有权管理者撤销。invitee_account_id 与 expected_state 均必填。
+- `ak.invite.revoke`：由当前具备该操作权限的 producer 执行，target_state 只为 revoked／expired。invitee_account_id 与 expected_state 均必填。
+- `expected_state` 必须为 pending，接纳时与锁定的 lifecycle 精确比较。过期的准入拒绝不能凭空生成 expired Event；状态推进仍需要合法原签 Event 与 RealmCommit。
 
 普通加密 Realm 的接受者按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md)为本次接受 Event 取得私有签名回执，治理站原子消费回执并接纳同一 Event。精确重试恢复该 Event 的原始 Commit。
 
@@ -389,7 +389,7 @@ Invite 是针对一个完整 AccountId 的定向邀请。它不携带可转发�
 2. `invite_directed_invitee` 以 InviteId 为键；只由创建 Event 写一次不可变目标。所有后续变更都必须将 signed target 与该记录逐字比较；缺失或不匹配不得释放任何 slot。
 3. `invite_live_target` 以 canonical_json(完整 invitee_account_id) 为键，只保存占位的 `{create_event_id}` 或 JSON null。同一 Realm 的一个完整账号最多持有一个 pending Invite；同 principal 异 Station 是不同 slot。
 
-创建必须在空槽上占位；占位冲突 MUST 原子拒绝为 failed_precondition、reason_code=invite_live_target_occupied，不得改写为 cas_conflict 或把第二次 create 当作精确重试。slot 的占用本身表示 live 状态，不增加第二状态轴。
+创建必须在同一治理站接纳事务中锁定目标槽。空槽可占用；若原 signed expires_at <= 新 RealmCommit.committed_at 且原 create／target／lifecycle 已核实，可原子替换到期旧占位。未到期占位拒绝 failed_precondition / invite_live_target_occupied。两人并发重邀串行化，至多一份成功；副本按同一 Commit 时间重放，不依赖本地时钟或过期定时器，不补造终态 Event。旧邀请后续收尾不得清掉新占位。
 
 接受／拒绝／撤销／到期的终态事务必须确认 slot 仍指向本邀请的创建 Event，然后显式 set null。释放后保留该 current head；它是可复用寄存器，不是 singleton-once-set，下一次合法 create 可以重新占位。旧邀请永远不能释放后继邀请的 slot。
 

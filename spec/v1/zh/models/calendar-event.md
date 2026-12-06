@@ -79,7 +79,7 @@ v1 recurrence 是 RFC 8984 JSCalendar `RecurrenceRule` 的 snake_case 子集：`
 - `count` 收窄为 `1..=10000`；`by_set_position` 与 `nth_of_period` 收窄为 `-366..=-1 | 1..=366`；`by_month_day` 收窄为 `-31..=-1 | 1..=31`；`by_month` 只允许无前导零的 `"1"`..`"12"`。
 - 所有出现的 `by_*` 数组 MUST 非空且元素唯一；空数组一律 `schema_violation`，MUST NOT 等价于缺省。
 - 搭配前置条件：`nth_of_period` 只允许 `monthly` / `yearly`；`by_month_day` MUST NOT 与 `weekly` 搭配；`by_set_position` MUST 至少与一个 `by_day` / `by_month` / `by_month_day` 同时出现。不满足前置条件 MUST 直接拒绝，MUST NOT 接受后忽略。
-- `excludedRecurrenceRules`、`recurrenceOverrides`、RDATE / EXDATE、逐实例 reschedule 或 cancel，以及任何未列出的 RecurrenceRule 成员，在 v1 baseline 中 MUST 以 schema reject 或 `unsupported_feature` 失败，MUST NOT 静默忽略。
+- 逐实例取消／改期只使用本对象的闭合 `occurrence_overrides[]`（最多 1,000 项、按原 occurrence_key 字节升序且键唯一）；须有 recurrence，键必须命中按原 recurrence、timezone、all_day 展开的真实实例。cancelled 不携 start/end/location/call_id；rescheduled 必填新 start/end，保持原 all_day/timezone 形状，可覆写 location/call_id，其余继承母日程。仍按原 occurrence_key 寻址，不以新日期造新身份；end 须晚于 start。其它未登记的 EXDATE／RDATE／原始 recurrenceOverrides 仍拒绝，不静默忽略。
 
 ### 4.3 展开边界
 
@@ -131,6 +131,7 @@ Calendar schedule projection MUST 暴露 canonical `schedule_revision_source` �
 | `location` | `needs_reconfirmation` | `needs_reconfirmation` | 是 |
 | `call_id` | `needs_reconfirmation` | `needs_reconfirmation` | 是 |
 | `attendees` | 不变 | 不变 | 是，但只对被增删的 actor |
+| `occurrence_overrides` | 只对该原 key 实际取消／改期的实例标记 cancelled／needs_reconfirmation，未变化实例保持 RSVP | 不变 | 仅通知实际改变实例的参会人；取消仍保留原 RSVP 审计 |
 
 `start`、`timezone`、`all_day`、`recurrence` 四行是 **identity-affecting fields**：它们改变 occurrence key 本身，因此旧 instance RSVP MUST 保留审计并标记 `stale_orphaned`，MUST NOT 自动迁移到新 key；series RSVP 的 subject 不含 occurrence，故不 orphan，只需重新确认。
 
@@ -266,7 +267,7 @@ Calendar schedule 变更通过 `ak.strand.update` 修改 §2 字段。`metadata.
 
 ## 11. 一致性与非目标
 
-两个 profile 的 fixture **必须分开**，因为 [`conformance-suite.md` §2](../conformance/conformance-suite.md) 的向量适用性闭包规定profile 的认证集合包含其 `required_fixtures[]` 所映射向量的并集：client profile 要求 [`calendar-rsvp-fixture.json`](../../artifacts/fixtures/calendar-rsvp-fixture.json)（§1–§9 的 12 条向量），server notification profile 只要求 [`calendar-notification-fixture.json`](../../artifacts/fixtures/calendar-notification-fixture.json)（§10 的 1 条向量）。若让 server profile 引用 client fixture，它会被闭包规则要求通过 recurrence authoring 与 RSVP 投影等它根本不声明的向量，声明块自身即不可满足。只有 submit / scan endpoint 可达而未通过对应向量的实现 MUST NOT verified-claim 任一 profile。局部实现只 MAY 逐项列入 `supported_features` / `supported_features`。
+两个 profile 的 fixture **必须分开**，因为 [`conformance-suite.md` §2](../conformance/conformance-suite.md) 的向量适用性闭包规定profile 的认证集合包含其 `required_fixtures[]` 所映射向量的并集：client profile 要求 [`calendar-rsvp-fixture.json`](../../artifacts/fixtures/calendar-rsvp-fixture.json)（§1–§9 的 12 条向量），server notification profile 只要求 [`calendar-notification-fixture.json`](../../artifacts/fixtures/calendar-notification-fixture.json)（§10 的 1 条向量）。若让 server profile 引用 client fixture，它会被闭包规则要求通过 recurrence authoring 与 RSVP 投影等它根本不声明的向量，声明块自身即不可满足。只有 submit / scan endpoint 可达而未通过对应向量的实现 MUST NOT verified-claim 任一 profile。局部实现只 MAY 逐项列入 `supported_features`。
 
 v1 明确不包含下列能力；它们是 non-goal / unsupported extension，未实现时 MUST NOT 用"完整日历系统"表述 profile 能力：
 
@@ -274,7 +275,6 @@ v1 明确不包含下列能力；它们是 non-goal / unsupported extension，�
 - free/busy 与会议室资源预订；
 - iCalendar / CalDAV / JMAP Calendar 导入导出；
 - 提醒器 / 闹钟 / 到点通知；
-- recurring instance override、单次取消或改期；
 - 外部邮件邀请与 iTIP / iMIP。
 
 若产品目标需要其中任一项，MUST 新增独立 profile / schema / vector，MUST NOT 扩大当前字段的隐含语义。

@@ -186,7 +186,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
         missing = copy.deepcopy(publication)
         del missing["mls_group_state_material"]
         self.assertFalse(validator.is_valid(missing))
-        for field in ("event_submission", "replications", "unit", "atomic_submission", "atomic_producer_evidence"):
+        for field in ("event_submission", "replications", "unit", "atomic_submission"):
             with self.subTest(field=field):
                 mixed = {**publication, field: {}}
                 self.assertFalse(validator.is_valid(mixed))
@@ -400,7 +400,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
         def mutate(documents: dict) -> None:
             self.defs(documents)["peer_registered_atomic_unit"]["oneOf"].append({"$ref": "#/$defs/submit_request_body"})
 
-        self.assert_red(mutate, "exactly founding, compensation and audit-paired source units")
+        self.assert_red(mutate, "exactly founding and compensation source units")
 
     def test_compensation_requires_terminal_certificate(self) -> None:
         def mutate(documents: dict) -> None:

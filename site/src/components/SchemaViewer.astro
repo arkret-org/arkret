@@ -47,7 +47,7 @@ function render(row: SchemaRow, depth: number, conditional = false): string {
   const open = depth < expand;
   const required = row.required ? `<span class="ak-required" title="${branch ? "分支内的 required，不等于全局必填" : "当前对象中的 required"}">${branch ? "分支必填" : "必填"}</span> ` : "";
   const composition = row.composition ? `<em>${row.composition}</em> · ` : "";
-  const ref = row.ref ? `<small> · $ref ${escapeHtml(row.ref)}</small>` : "";
+  const ref = row.ref ? `<small> · $ref ${row.refHref ? `<a href="${escapeHtml(row.refHref)}">${escapeHtml(row.ref)}</a>` : escapeHtml(row.ref)}</small>` : "";
   const desc = row.description ? `<p class="ak-schema-description">${escapeHtml(row.description)}</p>` : "";
   const enums = row.enumValues?.length ? `<div><small>enum:</small> ${row.enumValues.map(value => `<code>${escapeHtml(JSON.stringify(value))}</code>`).join(" ")}</div>` : "";
   const format = row.format ? `<small> · format=${escapeHtml(row.format)}</small>` : "";

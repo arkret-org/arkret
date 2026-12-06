@@ -2991,17 +2991,6 @@
               {
                 "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
                 "schema_kind": null,
-                "required": [
-                  "atomic_producer_evidence"
-                ],
-                "properties": [
-                  "atomic_submission"
-                ],
-                "closed": false
-              },
-              {
-                "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
-                "schema_kind": null,
                 "required": [],
                 "properties": [
                   "atomic_submission"
@@ -3706,50 +3695,6 @@
         "properties": [
           "realm_id",
           "signals"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.peer.strand.watch.command.audit_read.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/watch-audit-operations.schema.json#/$defs/peer_watch_audit_read_request_body",
-        "schema_kind": "oneOf",
-        "required": [],
-        "properties": [],
-        "closed": false,
-        "variants": [
-          {
-            "schema_ref": "schemas/watch-audit-operations.schema.json#/$defs/peer_watch_audit_read_request_body",
-            "schema_kind": null,
-            "required": [
-              "producer_device_evidence"
-            ],
-            "properties": [],
-            "closed": false
-          },
-          {
-            "schema_ref": "schemas/watch-audit-operations.schema.json#/$defs/peer_watch_audit_read_request_body",
-            "schema_kind": null,
-            "required": [
-              "producer_agent_evidence"
-            ],
-            "properties": [],
-            "closed": false
-          }
-        ]
-      },
-      "response": {
-        "schema_ref": "schemas/watch-audit-operations.schema.json#/$defs/watch_audit_read_response_body",
-        "schema_kind": "object",
-        "required": [
-          "audit_commit",
-          "current"
-        ],
-        "properties": [
-          "audit_commit",
-          "current"
         ],
         "closed": true
       }
@@ -4591,13 +4536,16 @@
       "operation_id": "ak.self.account_data.read.list.v1",
       "success_shape_kind": "typed_response",
       "response": {
-        "schema_ref": "schemas/account-data-operations.schema.json#/$defs/account_data_list",
+        "schema_ref": "schemas/account-data-operations.schema.json#/$defs/account_data_page",
         "schema_kind": "object",
         "required": [
-          "account_data_entries"
+          "account_data_entries",
+          "has_more"
         ],
         "properties": [
-          "account_data_entries"
+          "account_data_entries",
+          "next_cursor",
+          "has_more"
         ],
         "closed": true
       }
@@ -5232,7 +5180,7 @@
       }
     },
     {
-      "operation_id": "ak.self.applet.bot.command.preview.v1",
+      "operation_id": "ak.self.applet.bot.command.prepare.v1",
       "success_shape_kind": "schema_resource",
       "request": {
         "schema_ref": "schemas/applet-bot-operations.schema.json#/$defs/bot_preview_request_body",
@@ -5392,7 +5340,7 @@
       }
     },
     {
-      "operation_id": "ak.self.applet.ghost.command.preview.v1",
+      "operation_id": "ak.self.applet.ghost.command.prepare.v1",
       "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/ghost_preview_request_body",
@@ -5422,7 +5370,7 @@
       }
     },
     {
-      "operation_id": "ak.self.applet.install.command.preview.v1",
+      "operation_id": "ak.self.applet.install.command.prepare.v1",
       "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/applet-install-operations.schema.json#/$defs/applet_install_preview_request_body",
@@ -5944,13 +5892,16 @@
       "operation_id": "ak.self.consent.read.list.v1",
       "success_shape_kind": "typed_response",
       "response": {
-        "schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_list",
+        "schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_page",
         "schema_kind": "object",
         "required": [
-          "consents"
+          "consents",
+          "has_more"
         ],
         "properties": [
-          "consents"
+          "consents",
+          "next_cursor",
+          "has_more"
         ],
         "closed": true
       }
@@ -6750,19 +6701,6 @@
               "membership_compensation_evidence"
             ],
             "closed": true
-          },
-          {
-            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/audit_paired_event_unit_submission",
-            "schema_kind": "object",
-            "required": [
-              "unit_kind",
-              "events"
-            ],
-            "properties": [
-              "unit_kind",
-              "events"
-            ],
-            "closed": true
           }
         ]
       },
@@ -6864,21 +6802,6 @@
               "unit_kind",
               "status",
               "commit"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/audit_paired_event_acceptance_outcome",
-            "schema_kind": "object",
-            "required": [
-              "unit_kind",
-              "status",
-              "commits"
-            ],
-            "properties": [
-              "unit_kind",
-              "status",
-              "commits"
             ],
             "closed": true
           }
@@ -8482,13 +8405,16 @@
       "operation_id": "ak.self.read_cursor.read.list.v1",
       "success_shape_kind": "typed_response",
       "response": {
-        "schema_ref": "schemas/read-cursor-operations.schema.json#/$defs/read_cursor_list",
+        "schema_ref": "schemas/read-cursor-operations.schema.json#/$defs/read_cursor_page",
         "schema_kind": "object",
         "required": [
-          "markers"
+          "markers",
+          "has_more"
         ],
         "properties": [
-          "markers"
+          "markers",
+          "next_cursor",
+          "has_more"
         ],
         "closed": true
       }
@@ -9350,34 +9276,6 @@
       }
     },
     {
-      "operation_id": "ak.self.strand.watch.command.audit_read.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/watch-audit-operations.schema.json#/$defs/watch_audit_read_request_body",
-        "schema_kind": "object",
-        "required": [
-          "audit_submission"
-        ],
-        "properties": [
-          "audit_submission"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/watch-audit-operations.schema.json#/$defs/watch_audit_read_response_body",
-        "schema_kind": "object",
-        "required": [
-          "audit_commit",
-          "current"
-        ],
-        "properties": [
-          "audit_commit",
-          "current"
-        ],
-        "closed": true
-      }
-    },
-    {
       "operation_id": "ak.self.strand.watch.read.current.v1",
       "success_shape_kind": "typed_response",
       "request": {
@@ -9504,6 +9402,84 @@
           "invite_addressing"
         ],
         "closed": true
+      }
+    },
+    {
+      "operation_id": "ak.peer.current_state.read.exact.v1",
+      "success_shape_kind": "typed_response",
+      "request": {
+        "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
+        "schema_kind": "object",
+        "required": [
+          "realm_id",
+          "requester_account_id",
+          "selector"
+        ],
+        "properties": [
+          "realm_id",
+          "requester_account_id",
+          "selector"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
+        "schema_kind": "oneOf",
+        "required": [
+          "status",
+          "realm_id",
+          "governance_generation",
+          "effective_stream_head"
+        ],
+        "properties": [
+          "status",
+          "realm_id",
+          "governance_generation",
+          "effective_stream_head",
+          "current_state",
+          "selector"
+        ],
+        "closed": true,
+        "variants": [
+          {
+            "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_present",
+            "schema_kind": "object",
+            "required": [
+              "status",
+              "realm_id",
+              "governance_generation",
+              "effective_stream_head",
+              "current_state"
+            ],
+            "properties": [
+              "status",
+              "realm_id",
+              "governance_generation",
+              "effective_stream_head",
+              "current_state"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_never_written",
+            "schema_kind": "object",
+            "required": [
+              "status",
+              "realm_id",
+              "governance_generation",
+              "effective_stream_head",
+              "selector"
+            ],
+            "properties": [
+              "status",
+              "realm_id",
+              "governance_generation",
+              "effective_stream_head",
+              "selector"
+            ],
+            "closed": true
+          }
+        ]
       }
     }
   ]

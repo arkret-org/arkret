@@ -164,12 +164,7 @@
       "document": "spec/v1/zh/models/strand-and-message.md",
       "schema_ref": "event-payload.schema.json#/$defs/strand_watch_set_payload",
       "external_field_mentions": [
-        "access_kind",
-        "paired_event_id",
-        "semantic_refs",
-        "target_actor_id",
-        "target_ref",
-        "writer_actor_id"
+        "actor_id"
       ]
     },
     {

@@ -105,9 +105,9 @@ def main(argv: list[str]) -> int:
     _pin_stdio_to_utf8()
     strict = "--strict" in argv
     command_builders = {
-        "artifact_pipeline": lambda: [sys.executable, "tools/artifact_pipeline.py", "check"],
+        "artifact_pipeline": lambda: [sys.executable, "tools/artifact_pipeline.py", "check", *(["--strict"] if strict else [])],
         "crossref": lambda: ["node", "site/scripts/crossref-check.mjs"],
-        "strict_spec_lint": lambda: [sys.executable, "tools/lint_spec.py", "--strict"],
+        "tool_self_tests": lambda: [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tools", "-t", ".", "-p", "test_*.py"],
     }
     try:
         registered = registered_runners(

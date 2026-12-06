@@ -49,6 +49,8 @@ Realm 的延续只能依据其他参与者自身有效的授权。完整规则�
 
 > **关于 “v1”（消歧）**：本规范树的 `v1/` 目录、`stability: v1` 以及 `ak.*.v1` 标识符中的 `v1`，指的是**协议代际**（对应 `protocol_version="1.0"` 与 schema id / event kind 后缀承载的 wire 级版本），**不是 URL 路径版本号**。HTTP path 不含任何版本段（不存在 `/v1/`、`/api/v1`），版本是元数据，通过 `*.describe` 协商；规则见 [`sync/api-conventions.md` §11](./sync/api-conventions.md)。current-v1 树只定义这一代协议标识符；未发布阶段的破坏性修订直接更新 canonical v1 真源，不增加 path 版本或未来 major profile。
 
+从可运行的 [10 分钟报文导览](./overview/quickstart.md) 开始，逐步核对契约、签名字节、接纳结果和当前状态。
+
 ### 1.1 5 分钟读法
 
 先按下表理解对象边界，再进入字段和 event 细节：

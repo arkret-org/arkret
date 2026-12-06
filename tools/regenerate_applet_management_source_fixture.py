@@ -19,7 +19,7 @@ def b64(v):return base64.urlsafe_b64encode(v).rstrip(b'=').decode('ascii')
 def digest(v):return 'sha256:'+hashlib.sha256(canonical(v)).hexdigest()
 def sign(domain,host):
     header=b64(b'{"alg":"Ed25519"}')
-    payload=domain.encode()+b'\x00'+canonical(host)
+    payload=domain.encode()+b'\x0a'+canonical(host)
     signing=(header+'.'+b64(payload)).encode()
     signature=Ed25519PrivateKey.from_private_bytes(SEED).sign(signing)
     return {'domain':domain,'unsigned_host':host,'canonical_hex':canonical(host).hex(),'payload_hex':payload.hex(),'jws_signing_input_hex':signing.hex(),'jws':header+'..'+b64(signature)}

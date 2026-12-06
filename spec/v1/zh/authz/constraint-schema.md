@@ -707,7 +707,7 @@ request schema、carrier schema pointer、字段名、evidence schema 与允许�
 
 目标 Event 都属于 `actor_private_event` 的 action 适用
 `approval_requirement_eligibility.actor_private_event_eligibility`，即 `ineligible_no_registered_carrier`。
-`ak.agent.action_request`、`ak.agent.action_reject`、`ak.agent.draft.propose` 与
+`ak.agent.action_request`、`ak.agent.action_reject` 与
 `ak.read_cursor.advance` 的私有提交只携 `event`，MUST 拒绝面向这些 action 的外层审批配置。
 
 v1 的 `non_event_surface` 默认值是 `ineligible_no_registered_carrier`；没有 exact registered-operation
@@ -810,10 +810,7 @@ MUST NOT 互用 nonce，也 MUST NOT 把一方的满足自动换算成另一方�
 重新出现。`approval_threshold` / `timeout` 保留；没有独立 proposal 状态的 v1 不定义
 `auto_reject_on_timeout`，该成员不在 closed constraint 中，MUST `schema_violation`。
 
-Agent 自己的私有 draft 能力（`ak.agent.draft.propose` / `ak.agent.action_request` /
-`ak.agent.action_reject`，见 [`../conformance/conformance-profiles.md`](../conformance/conformance-profiles.md)）
-与本节无关，**不受**影响：它是 controller-owned account-data 上的 draft 流程，不是审批 constraint。
-将来若要提供真正的提案产品能力，MUST 先有完整独立设计与登记对象。
+Agent 的 Sidecar 私密提案与既有 action_request／action_reject 不产生本节的审批 constraint，也不制造项目写权。
 
 #### 9.2.8 字节 KAT（normative）
 

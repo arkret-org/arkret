@@ -303,7 +303,7 @@
             },
             "signature": {
               "type": "string",
-              "pattern": "^[A-Za-z0-9_-]+$",
+              "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
               "description": "Canonical Base64URL Ed25519 signature over RFC8785_JCS({step,output_ref,transaction_id,transaction_request_digest,prepared_plan_digest,attestation_digest}). attestation_digest is SHA-256(JCS(the same typed SecurityRotation local_commit artifact)); it is reconstructed, not a wire field. Recovery cannot use this wrapper."
             }
           },

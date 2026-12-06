@@ -60,6 +60,7 @@ export interface SchemaRow {
   constraints?: Record<string, unknown>;
   /** Children of object/array shapes; rendered as nested expandable rows. */
   children?: SchemaRow[];
+  refHref?: string;
   /** Composition kind, if this row represents a oneOf/anyOf/allOf branch. */
   composition?: "oneOf" | "anyOf" | "allOf" | "if" | "then" | "else" | "not";
   /** Reference target, if the source schema used $ref. */

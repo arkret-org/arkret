@@ -8,7 +8,7 @@
       "$ref": "#/$defs/account_data_entry"
     },
     {
-      "$ref": "#/$defs/account_data_list"
+      "$ref": "#/$defs/account_data_page"
     },
     {
       "$ref": "#/$defs/account_data_revision_problem_extensions"
@@ -55,20 +55,62 @@
       },
       "additionalProperties": false
     },
-    "account_data_list": {
+    "account_data_page": {
       "type": "object",
       "required": [
-        "account_data_entries"
+        "account_data_entries",
+        "has_more"
       ],
       "properties": {
         "account_data_entries": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/account_data_entry"
-          }
+          },
+          "maxItems": 200
+        },
+        "next_cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        },
+        "has_more": {
+          "type": "boolean"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true,
+                "x-arkret-value-ownership": {
+                  "class": "numeric",
+                  "authority": "account-data-operations.schema.json#/$defs/account_data_page/allOf/0/if/properties/has_more",
+                  "owner": "account-data-operations.schema.json#/$defs/account_data_page/allOf/0/if/properties/has_more",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            },
+            "required": [
+              "has_more"
+            ]
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      ]
     },
     "account_data_revision_problem_extensions": {
       "type": "object",

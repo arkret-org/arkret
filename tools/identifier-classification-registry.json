@@ -213,17 +213,17 @@
       "name": "did_version_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "external_system_identifier",
-      "occurrences": 2,
-      "example_path": "principal-operations.schema.json#/$defs/pcr_genesis_submit_request_body/properties/did_version_id",
+      "occurrences": 1,
+      "example_path": "account-operations.schema.json#/$defs/identity_creation_control_proof/properties/did_version_id",
       "reason": "did:webvh DID Log coordinate copied verbatim; its lexical space belongs to the external method."
     },
     {
       "name": "draft_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "opaque_correlation",
-      "occurrences": 8,
-      "example_path": "account-subscribe-frame.schema.json#/$defs/agent_draft_pending_intent_key/properties/draft_id",
-      "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/agent_draft_handle. One private pending-intent lifecycle under exact (controller_account_id, agent_id). Account Data and pending-intent carriers retain this same owner scope and the same UTF-8 literal; key derivation uses the registered domain-separated digests, not an alternate normalized identifier. The signed proposal, content commitment, accepted controller binding and source-gated CAS remain authority. The handle alone is not a principal identity, authorization bearer, or Event deduplication key."
+      "occurrences": 1,
+      "example_path": "event-payload.schema.json#/$defs/agent_action_request_payload/properties/draft_id",
+      "reason": "Exact semantic scope is defined by string-profiles.schema.json#/$defs/agent_draft_handle. This optional action-request correlation is scoped to the complete controller Account and Agent. It is not a pending-intent lifecycle, Account Data key, HPKE delivery identifier, identity, bearer authorization or Event deduplication key. Accepted action requests and the controller-signed exact approved Event supply authority independently."
     },
     {
       "name": "endpoint_id",
@@ -501,7 +501,7 @@
       "name": "session_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "opaque_correlation",
-      "occurrences": 2,
+      "occurrences": 1,
       "example_path": "service-operation-dtos.schema.json#/$defs/SessionGrantMetadata/properties/session_id",
       "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },
@@ -608,6 +608,14 @@
       "occurrences": 12,
       "example_path": "did-webvh-witness-receipt.schema.json#/properties/version_id",
       "reason": "did:webvh DID Log coordinate copied verbatim; its lexical space belongs to the external method."
+    },
+    {
+      "name": "track_id",
+      "terminal_signature": "[[\"pattern\", \"^(?!ak:)[A-Za-z0-9._~-]{1,128}$\"]]",
+      "category": "external_system_identifier",
+      "reason": "The verified SFU backend track handle is bound to one admitted actor/device/focus and currently published media track. It is never an Arkret object ID, bearer authorization or principal identity.",
+      "occurrences": 1,
+      "example_path": "event-payload.schema.json#/$defs/call_state_payload/properties/moderation_delta/oneOf/2/properties/track_id"
     }
   ]
 }

@@ -48,9 +48,8 @@ class ConsentModel:
                 old_identity, old_correlation) else ("conflict", None)
         peer = canonical(payload["peer"])
         old = self.current.get(peer)
-        expected = {"state": "never_written"} if old is None else {
-            "state": "present", "commit_id": old["revision"]["commit_id"]}
-        if payload["expected_current"] != expected:
+        expected = None if old is None else old["revision"]["commit_id"]
+        if payload["expected_commit_id"] != expected:
             return "stale", None
         if not valid_permissions(payload["permissions"]):
             return "invalid", None

@@ -27,7 +27,6 @@
         "ak.agent.action_approve",
         "ak.agent.action_reject",
         "ak.agent.action_request",
-        "ak.agent.draft.propose",
         "ak.agent.interaction.set",
         "ak.agent.key.authorize",
         "ak.agent.key.revoke",
@@ -156,7 +155,6 @@
           "ak.agent.action_approve",
           "ak.agent.action_reject",
           "ak.agent.action_request",
-          "ak.agent.draft.propose",
           "ak.agent.interaction.set",
           "ak.agent.key.authorize",
           "ak.agent.key.revoke",
@@ -834,38 +832,11 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.agent.draft.propose",
+            "const": "ak.agent.key.authorize",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
               "authority": "event-envelope.schema.json#/allOf/11/if/properties/kind",
               "owner": "event-envelope.schema.json#/allOf/11/if/properties/kind",
-              "values": [
-                "ak.agent.draft.propose"
-              ]
-            }
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/agent_draft_propose_payload"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.agent.key.authorize",
-            "x-arkret-value-ownership": {
-              "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/12/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/12/if/properties/kind",
               "values": [
                 "ak.agent.key.authorize"
               ]
@@ -891,8 +862,8 @@
             "const": "ak.agent.key.revoke",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/13/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/13/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/12/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/12/if/properties/kind",
               "values": [
                 "ak.agent.key.revoke"
               ]
@@ -918,8 +889,8 @@
             "const": "ak.agent.provision",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/14/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/14/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/13/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/13/if/properties/kind",
               "values": [
                 "ak.agent.provision"
               ]
@@ -945,8 +916,8 @@
             "const": "ak.agent.sidecar.exchange.control",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/15/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/15/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/14/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/14/if/properties/kind",
               "values": [
                 "ak.agent.sidecar.exchange.control"
               ]
@@ -972,8 +943,8 @@
             "const": "ak.applet.bridge_error",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/16/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/16/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/15/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/15/if/properties/kind",
               "values": [
                 "ak.applet.bridge_error"
               ]
@@ -999,8 +970,8 @@
             "const": "ak.applet.registration",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/17/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/17/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/16/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/16/if/properties/kind",
               "values": [
                 "ak.applet.registration"
               ]
@@ -1026,8 +997,8 @@
             "const": "ak.audit.accessed",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/18/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/18/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/17/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/17/if/properties/kind",
               "values": [
                 "ak.audit.accessed"
               ]
@@ -1053,8 +1024,8 @@
             "const": "ak.audit.erasure_receipt",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/19/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/19/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/18/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/18/if/properties/kind",
               "values": [
                 "ak.audit.erasure_receipt"
               ]
@@ -1080,8 +1051,8 @@
             "const": "ak.call.create",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/20/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/20/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/19/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/19/if/properties/kind",
               "values": [
                 "ak.call.create"
               ]
@@ -1107,8 +1078,8 @@
             "const": "ak.call.recording.start",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/21/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/21/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/20/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/20/if/properties/kind",
               "values": [
                 "ak.call.recording.start"
               ]
@@ -1141,8 +1112,8 @@
             "const": "ak.call.state",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/22/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/22/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/21/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/21/if/properties/kind",
               "values": [
                 "ak.call.state"
               ]
@@ -1171,8 +1142,8 @@
                           "const": "ready",
                           "x-arkret-value-ownership": {
                             "class": "owned_symbol",
-                            "authority": "event-envelope.schema.json#/allOf/22/then/allOf/0/if/properties/payload/properties/recording_transition/properties/to",
-                            "owner": "event-envelope.schema.json#/allOf/22/then/allOf/0/if/properties/payload/properties/recording_transition/properties/to",
+                            "authority": "event-envelope.schema.json#/allOf/21/then/allOf/0/if/properties/payload/properties/recording_transition/properties/to",
+                            "owner": "event-envelope.schema.json#/allOf/21/then/allOf/0/if/properties/payload/properties/recording_transition/properties/to",
                             "values": [
                               "ready"
                             ]
@@ -1204,8 +1175,8 @@
                           "const": "service",
                           "x-arkret-value-ownership": {
                             "class": "owned_symbol",
-                            "authority": "event-envelope.schema.json#/allOf/22/then/allOf/0/then/anyOf/0/properties/actor_id/properties/kind",
-                            "owner": "event-envelope.schema.json#/allOf/22/then/allOf/0/then/anyOf/0/properties/actor_id/properties/kind",
+                            "authority": "event-envelope.schema.json#/allOf/21/then/allOf/0/then/anyOf/0/properties/actor_id/properties/kind",
+                            "owner": "event-envelope.schema.json#/allOf/21/then/allOf/0/then/anyOf/0/properties/actor_id/properties/kind",
                             "values": [
                               "service"
                             ]
@@ -1235,8 +1206,8 @@
                           "const": "service",
                           "x-arkret-value-ownership": {
                             "class": "owned_symbol",
-                            "authority": "event-envelope.schema.json#/allOf/22/then/allOf/0/then/anyOf/1/properties/executed_by/properties/kind",
-                            "owner": "event-envelope.schema.json#/allOf/22/then/allOf/0/then/anyOf/1/properties/executed_by/properties/kind",
+                            "authority": "event-envelope.schema.json#/allOf/21/then/allOf/0/then/anyOf/1/properties/executed_by/properties/kind",
+                            "owner": "event-envelope.schema.json#/allOf/21/then/allOf/0/then/anyOf/1/properties/executed_by/properties/kind",
                             "values": [
                               "service"
                             ]
@@ -1265,8 +1236,8 @@
             "const": "ak.capability.grant",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/23/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/23/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/22/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/22/if/properties/kind",
               "values": [
                 "ak.capability.grant"
               ]
@@ -1292,8 +1263,8 @@
             "const": "ak.capability.relinquish",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/24/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/24/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/23/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/23/if/properties/kind",
               "values": [
                 "ak.capability.relinquish"
               ]
@@ -1319,8 +1290,8 @@
             "const": "ak.capability.revoke",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/25/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/25/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/24/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/24/if/properties/kind",
               "values": [
                 "ak.capability.revoke"
               ]
@@ -1346,8 +1317,8 @@
             "const": "ak.consent.replace",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/26/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/26/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/25/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/25/if/properties/kind",
               "values": [
                 "ak.consent.replace"
               ]
@@ -1373,8 +1344,8 @@
             "const": "ak.contact.accepted",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/27/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/27/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/26/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/26/if/properties/kind",
               "values": [
                 "ak.contact.accepted"
               ]
@@ -1400,8 +1371,8 @@
             "const": "ak.contact.rejected",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/28/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/28/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/27/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/27/if/properties/kind",
               "values": [
                 "ak.contact.rejected"
               ]
@@ -1427,8 +1398,8 @@
             "const": "ak.contact.requested",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/29/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/29/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/28/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/28/if/properties/kind",
               "values": [
                 "ak.contact.requested"
               ]
@@ -1454,8 +1425,8 @@
             "const": "ak.contact.scope.update",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/30/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/30/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/29/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/29/if/properties/kind",
               "values": [
                 "ak.contact.scope.update"
               ]
@@ -1481,8 +1452,8 @@
             "const": "ak.contact.tombstone",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/31/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/31/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/30/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/30/if/properties/kind",
               "values": [
                 "ak.contact.tombstone"
               ]
@@ -1508,8 +1479,8 @@
             "const": "ak.device.authorize",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/32/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/32/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/31/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/31/if/properties/kind",
               "values": [
                 "ak.device.authorize"
               ]
@@ -1535,8 +1506,8 @@
             "const": "ak.device.push_route",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/33/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/33/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/32/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/32/if/properties/kind",
               "values": [
                 "ak.device.push_route"
               ]
@@ -1562,8 +1533,8 @@
             "const": "ak.device.reanchor",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/34/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/34/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/33/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/33/if/properties/kind",
               "values": [
                 "ak.device.reanchor"
               ]
@@ -1589,8 +1560,8 @@
             "const": "ak.device.revoke",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/35/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/35/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/34/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/34/if/properties/kind",
               "values": [
                 "ak.device.revoke"
               ]
@@ -1616,8 +1587,8 @@
             "const": "ak.direct_conversation.bound",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/36/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/36/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/35/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/35/if/properties/kind",
               "values": [
                 "ak.direct_conversation.bound"
               ]
@@ -1643,8 +1614,8 @@
             "const": "ak.identity.accountability_grant",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/37/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/37/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/36/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/36/if/properties/kind",
               "values": [
                 "ak.identity.accountability_grant"
               ]
@@ -1670,8 +1641,8 @@
             "const": "ak.identity.resolution.update",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/38/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/38/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/37/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/37/if/properties/kind",
               "values": [
                 "ak.identity.resolution.update"
               ]
@@ -1697,8 +1668,8 @@
             "const": "ak.invite.accept",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/39/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/39/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/38/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/38/if/properties/kind",
               "values": [
                 "ak.invite.accept"
               ]
@@ -1724,8 +1695,8 @@
             "const": "ak.invite.cancel",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/40/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/40/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/39/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/39/if/properties/kind",
               "values": [
                 "ak.invite.cancel"
               ]
@@ -1751,8 +1722,8 @@
             "const": "ak.invite.create",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/41/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/41/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/40/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/40/if/properties/kind",
               "values": [
                 "ak.invite.create"
               ]
@@ -1778,8 +1749,8 @@
             "const": "ak.invite.revoke",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/42/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/42/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/41/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/41/if/properties/kind",
               "values": [
                 "ak.invite.revoke"
               ]
@@ -1805,8 +1776,8 @@
             "const": "ak.key_backup.active_series",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/43/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/43/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/42/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/42/if/properties/kind",
               "values": [
                 "ak.key_backup.active_series"
               ]
@@ -1831,8 +1802,8 @@
                   "const": "ak.key_backup.active_series",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/43/then/allOf/0/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/43/then/allOf/0/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/42/then/allOf/0/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/42/then/allOf/0/if/properties/kind",
                     "values": [
                       "ak.key_backup.active_series"
                     ]
@@ -1868,8 +1839,8 @@
                           "const": "service",
                           "x-arkret-value-ownership": {
                             "class": "owned_symbol",
-                            "authority": "event-envelope.schema.json#/allOf/43/then/allOf/0/then/properties/actor_id/allOf/1/properties/kind",
-                            "owner": "event-envelope.schema.json#/allOf/43/then/allOf/0/then/properties/actor_id/allOf/1/properties/kind",
+                            "authority": "event-envelope.schema.json#/allOf/42/then/allOf/0/then/properties/actor_id/allOf/1/properties/kind",
+                            "owner": "event-envelope.schema.json#/allOf/42/then/allOf/0/then/properties/actor_id/allOf/1/properties/kind",
                             "values": [
                               "service"
                             ]
@@ -1929,8 +1900,8 @@
             "const": "ak.member.identity.update",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/44/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/44/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/43/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/43/if/properties/kind",
               "values": [
                 "ak.member.identity.update"
               ]
@@ -1956,8 +1927,8 @@
             "const": "ak.member.state",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/45/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/45/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/44/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/44/if/properties/kind",
               "values": [
                 "ak.member.state"
               ]
@@ -1983,8 +1954,8 @@
             "const": "ak.message.create",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/46/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/46/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/45/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/45/if/properties/kind",
               "values": [
                 "ak.message.create"
               ]
@@ -2010,8 +1981,8 @@
             "const": "ak.message.redact",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/47/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/47/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/46/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/46/if/properties/kind",
               "values": [
                 "ak.message.redact"
               ]
@@ -2037,8 +2008,8 @@
             "const": "ak.message.revise",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/48/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/48/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/47/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/47/if/properties/kind",
               "values": [
                 "ak.message.revise"
               ]
@@ -2064,8 +2035,8 @@
             "const": "ak.mimi.room_binding",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/49/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/49/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/48/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/48/if/properties/kind",
               "values": [
                 "ak.mimi.room_binding"
               ]
@@ -2091,8 +2062,8 @@
             "const": "ak.mls.commit",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/50/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/50/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/49/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/49/if/properties/kind",
               "values": [
                 "ak.mls.commit"
               ]
@@ -2118,8 +2089,8 @@
             "const": "ak.mls.genesis",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/51/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/51/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/50/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/50/if/properties/kind",
               "values": [
                 "ak.mls.genesis"
               ]
@@ -2145,8 +2116,8 @@
             "const": "ak.moderation.decision",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/52/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/52/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/51/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/51/if/properties/kind",
               "values": [
                 "ak.moderation.decision"
               ]
@@ -2172,8 +2143,8 @@
             "const": "ak.moderation.decision.lift",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/53/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/53/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/52/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/52/if/properties/kind",
               "values": [
                 "ak.moderation.decision.lift"
               ]
@@ -2199,8 +2170,8 @@
             "const": "ak.pin.add",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/54/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/54/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/53/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/53/if/properties/kind",
               "values": [
                 "ak.pin.add"
               ]
@@ -2226,8 +2197,8 @@
             "const": "ak.pin.remove",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/55/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/55/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/54/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/54/if/properties/kind",
               "values": [
                 "ak.pin.remove"
               ]
@@ -2253,8 +2224,8 @@
             "const": "ak.pin.reorder",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/56/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/56/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/55/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/55/if/properties/kind",
               "values": [
                 "ak.pin.reorder"
               ]
@@ -2280,8 +2251,8 @@
             "const": "ak.policy.action",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/57/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/57/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/56/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/56/if/properties/kind",
               "values": [
                 "ak.policy.action"
               ]
@@ -2307,8 +2278,8 @@
             "const": "ak.policy.set",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/58/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/58/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/57/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/57/if/properties/kind",
               "values": [
                 "ak.policy.set"
               ]
@@ -2334,8 +2305,8 @@
             "const": "ak.profile.create",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/59/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/59/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/58/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/58/if/properties/kind",
               "values": [
                 "ak.profile.create"
               ]
@@ -2361,8 +2332,8 @@
             "const": "ak.profile.realm_override",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/60/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/60/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/59/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/59/if/properties/kind",
               "values": [
                 "ak.profile.realm_override"
               ]
@@ -2388,8 +2359,8 @@
             "const": "ak.profile.update",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/61/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/61/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/60/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/60/if/properties/kind",
               "values": [
                 "ak.profile.update"
               ]
@@ -2415,8 +2386,8 @@
             "const": "ak.reaction.add",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/62/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/62/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/61/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/61/if/properties/kind",
               "values": [
                 "ak.reaction.add"
               ]
@@ -2442,8 +2413,8 @@
             "const": "ak.reaction.remove",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/63/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/63/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/62/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/62/if/properties/kind",
               "values": [
                 "ak.reaction.remove"
               ]
@@ -2457,7 +2428,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/reaction_payload"
+            "$ref": "./event-payload.schema.json#/$defs/reaction_remove_payload"
           }
         }
       }
@@ -2469,8 +2440,8 @@
             "const": "ak.read_cursor.advance",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/64/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/64/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/63/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/63/if/properties/kind",
               "values": [
                 "ak.read_cursor.advance"
               ]
@@ -2496,8 +2467,8 @@
             "const": "ak.realm.alias",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/65/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/65/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/64/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/64/if/properties/kind",
               "values": [
                 "ak.realm.alias"
               ]
@@ -2523,8 +2494,8 @@
             "const": "ak.realm.archive",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/66/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/66/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/65/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/65/if/properties/kind",
               "values": [
                 "ak.realm.archive"
               ]
@@ -2550,8 +2521,8 @@
             "const": "ak.realm.asset_privacy_policy",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/67/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/67/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/66/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/66/if/properties/kind",
               "values": [
                 "ak.realm.asset_privacy_policy"
               ]
@@ -2577,8 +2548,8 @@
             "const": "ak.realm.authority.reset",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/68/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/68/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/67/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/67/if/properties/kind",
               "values": [
                 "ak.realm.authority.reset"
               ]
@@ -2604,8 +2575,8 @@
             "const": "ak.realm.create",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/69/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/69/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/68/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/68/if/properties/kind",
               "values": [
                 "ak.realm.create"
               ]
@@ -2631,8 +2602,8 @@
             "const": "ak.realm.destroy",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/70/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/70/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/69/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/69/if/properties/kind",
               "values": [
                 "ak.realm.destroy"
               ]
@@ -2658,8 +2629,8 @@
             "const": "ak.realm.discovery",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/71/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/71/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/70/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/70/if/properties/kind",
               "values": [
                 "ak.realm.discovery"
               ]
@@ -2685,8 +2656,8 @@
             "const": "ak.realm.freeze",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/72/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/72/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/71/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/71/if/properties/kind",
               "values": [
                 "ak.realm.freeze"
               ]
@@ -2712,8 +2683,8 @@
             "const": "ak.realm.governance_station.change",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/73/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/73/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/72/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/72/if/properties/kind",
               "values": [
                 "ak.realm.governance_station.change"
               ]
@@ -2739,8 +2710,8 @@
             "const": "ak.realm.history_access",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/74/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/74/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/73/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/73/if/properties/kind",
               "values": [
                 "ak.realm.history_access"
               ]
@@ -2766,8 +2737,8 @@
             "const": "ak.realm.join_rule",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/75/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/75/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/74/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/74/if/properties/kind",
               "values": [
                 "ak.realm.join_rule"
               ]
@@ -2793,8 +2764,8 @@
             "const": "ak.realm.link",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/76/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/76/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/75/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/75/if/properties/kind",
               "values": [
                 "ak.realm.link"
               ]
@@ -2820,8 +2791,8 @@
             "const": "ak.realm.media_service",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/77/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/77/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/76/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/76/if/properties/kind",
               "values": [
                 "ak.realm.media_service"
               ]
@@ -2847,8 +2818,8 @@
             "const": "ak.realm.organization",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/78/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/78/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/77/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/77/if/properties/kind",
               "values": [
                 "ak.realm.organization"
               ]
@@ -2874,8 +2845,8 @@
             "const": "ak.realm.owner.transfer",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/79/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/79/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/78/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/78/if/properties/kind",
               "values": [
                 "ak.realm.owner.transfer"
               ]
@@ -2901,8 +2872,8 @@
             "const": "ak.realm.plaintext_visible_services",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/80/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/80/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/79/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/79/if/properties/kind",
               "values": [
                 "ak.realm.plaintext_visible_services"
               ]
@@ -2928,8 +2899,8 @@
             "const": "ak.realm.policy_bundle",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/81/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/81/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/80/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/80/if/properties/kind",
               "values": [
                 "ak.realm.policy_bundle"
               ]
@@ -2955,8 +2926,8 @@
             "const": "ak.realm.preview_policy",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/82/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/82/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/81/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/81/if/properties/kind",
               "values": [
                 "ak.realm.preview_policy"
               ]
@@ -2982,8 +2953,8 @@
             "const": "ak.realm.profile",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/83/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/83/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/82/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/82/if/properties/kind",
               "values": [
                 "ak.realm.profile"
               ]
@@ -3009,8 +2980,8 @@
             "const": "ak.scope.read_receipt_policy",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/84/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/84/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/83/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/83/if/properties/kind",
               "values": [
                 "ak.scope.read_receipt_policy"
               ]
@@ -3039,8 +3010,8 @@
             "const": "ak.realm.restore",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/85/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/85/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/84/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/84/if/properties/kind",
               "values": [
                 "ak.realm.restore"
               ]
@@ -3066,8 +3037,8 @@
             "const": "ak.realm.schema",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/86/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/86/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/85/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/85/if/properties/kind",
               "values": [
                 "ak.realm.schema"
               ]
@@ -3093,8 +3064,8 @@
             "const": "ak.realm.search_policy",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/87/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/87/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/86/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/86/if/properties/kind",
               "values": [
                 "ak.realm.search_policy"
               ]
@@ -3120,8 +3091,8 @@
             "const": "ak.realm.set_default_strand",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/88/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/88/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/87/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/87/if/properties/kind",
               "values": [
                 "ak.realm.set_default_strand"
               ]
@@ -3147,8 +3118,8 @@
             "const": "ak.realm.tombstone",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/89/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/89/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/88/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/88/if/properties/kind",
               "values": [
                 "ak.realm.tombstone"
               ]
@@ -3174,8 +3145,8 @@
             "const": "ak.realm.unfreeze",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/90/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/90/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/89/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/89/if/properties/kind",
               "values": [
                 "ak.realm.unfreeze"
               ]
@@ -3201,8 +3172,8 @@
             "const": "ak.redaction",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/91/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/91/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/90/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/90/if/properties/kind",
               "values": [
                 "ak.redaction"
               ]
@@ -3228,8 +3199,8 @@
             "const": "ak.relation.create",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/92/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/92/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/91/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/91/if/properties/kind",
               "values": [
                 "ak.relation.create"
               ]
@@ -3255,8 +3226,8 @@
             "const": "ak.relation.tombstone",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/93/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/93/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/92/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/92/if/properties/kind",
               "values": [
                 "ak.relation.tombstone"
               ]
@@ -3282,8 +3253,8 @@
             "const": "ak.relation.update",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/94/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/94/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/93/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/93/if/properties/kind",
               "values": [
                 "ak.relation.update"
               ]
@@ -3309,8 +3280,8 @@
             "const": "ak.rsvp.set",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/95/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/95/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/94/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/94/if/properties/kind",
               "values": [
                 "ak.rsvp.set"
               ]
@@ -3336,8 +3307,8 @@
             "const": "ak.schema.define",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/96/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/96/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/95/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/95/if/properties/kind",
               "values": [
                 "ak.schema.define"
               ]
@@ -3363,8 +3334,8 @@
             "const": "ak.self.agent.deactivate",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/97/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/97/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/96/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/96/if/properties/kind",
               "values": [
                 "ak.self.agent.deactivate"
               ]
@@ -3390,8 +3361,8 @@
             "const": "ak.self.agent.pause",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/98/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/98/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/97/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/97/if/properties/kind",
               "values": [
                 "ak.self.agent.pause"
               ]
@@ -3417,8 +3388,8 @@
             "const": "ak.self.agent.resume",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/99/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/99/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/98/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/98/if/properties/kind",
               "values": [
                 "ak.self.agent.resume"
               ]
@@ -3444,8 +3415,8 @@
             "const": "ak.sidecar.context.attach",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/100/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/100/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/99/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/99/if/properties/kind",
               "values": [
                 "ak.sidecar.context.attach"
               ]
@@ -3471,8 +3442,8 @@
             "const": "ak.sidecar.create",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/101/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/101/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/100/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/100/if/properties/kind",
               "values": [
                 "ak.sidecar.create"
               ]
@@ -3498,8 +3469,8 @@
             "const": "ak.space.archive",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/102/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/102/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/101/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/101/if/properties/kind",
               "values": [
                 "ak.space.archive"
               ]
@@ -3525,8 +3496,8 @@
             "const": "ak.space.create",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/103/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/103/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/102/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/102/if/properties/kind",
               "values": [
                 "ak.space.create"
               ]
@@ -3552,8 +3523,8 @@
             "const": "ak.space.parent",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/104/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/104/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/103/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/103/if/properties/kind",
               "values": [
                 "ak.space.parent"
               ]
@@ -3579,8 +3550,8 @@
             "const": "ak.space.restore",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/105/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/105/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/104/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/104/if/properties/kind",
               "values": [
                 "ak.space.restore"
               ]
@@ -3606,8 +3577,8 @@
             "const": "ak.space.tombstone",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/106/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/106/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/105/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/105/if/properties/kind",
               "values": [
                 "ak.space.tombstone"
               ]
@@ -3633,8 +3604,8 @@
             "const": "ak.space.update",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/107/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/107/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/106/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/106/if/properties/kind",
               "values": [
                 "ak.space.update"
               ]
@@ -3660,8 +3631,8 @@
             "const": "ak.strand.archive",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/108/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/108/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/107/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/107/if/properties/kind",
               "values": [
                 "ak.strand.archive"
               ]
@@ -3687,8 +3658,8 @@
             "const": "ak.strand.create",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/109/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/109/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/108/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/108/if/properties/kind",
               "values": [
                 "ak.strand.create"
               ]
@@ -3714,8 +3685,8 @@
             "const": "ak.strand.move",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/110/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/110/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/109/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/109/if/properties/kind",
               "values": [
                 "ak.strand.move"
               ]
@@ -3741,8 +3712,8 @@
             "const": "ak.strand.reorder",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/111/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/111/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/110/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/110/if/properties/kind",
               "values": [
                 "ak.strand.reorder"
               ]
@@ -3768,8 +3739,8 @@
             "const": "ak.strand.restore",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/112/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/112/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/111/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/111/if/properties/kind",
               "values": [
                 "ak.strand.restore"
               ]
@@ -3795,8 +3766,8 @@
             "const": "ak.strand.stage.set",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/113/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/113/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/112/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/112/if/properties/kind",
               "values": [
                 "ak.strand.stage.set"
               ]
@@ -3822,8 +3793,8 @@
             "const": "ak.strand.tracks.update",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/114/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/114/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/113/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/113/if/properties/kind",
               "values": [
                 "ak.strand.tracks.update"
               ]
@@ -3849,8 +3820,8 @@
             "const": "ak.strand.update",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/115/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/115/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/114/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/114/if/properties/kind",
               "values": [
                 "ak.strand.update"
               ]
@@ -3876,8 +3847,8 @@
             "const": "ak.strand.watch.set",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/116/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/116/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/115/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/115/if/properties/kind",
               "values": [
                 "ak.strand.watch.set"
               ]
@@ -3903,8 +3874,8 @@
             "const": "ak.agent.interaction.set",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/117/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/117/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/116/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/116/if/properties/kind",
               "values": [
                 "ak.agent.interaction.set"
               ]
@@ -3926,8 +3897,8 @@
                 "const": "realm",
                 "x-arkret-value-ownership": {
                   "class": "owned_symbol",
-                  "authority": "event-envelope.schema.json#/allOf/117/then/properties/scope_ref/properties/kind",
-                  "owner": "event-envelope.schema.json#/allOf/117/then/properties/scope_ref/properties/kind",
+                  "authority": "event-envelope.schema.json#/allOf/116/then/properties/scope_ref/properties/kind",
+                  "owner": "event-envelope.schema.json#/allOf/116/then/properties/scope_ref/properties/kind",
                   "values": [
                     "realm"
                   ]
@@ -3941,8 +3912,8 @@
                 "const": "account",
                 "x-arkret-value-ownership": {
                   "class": "owned_symbol",
-                  "authority": "event-envelope.schema.json#/allOf/117/then/properties/actor_id/properties/kind",
-                  "owner": "event-envelope.schema.json#/allOf/117/then/properties/actor_id/properties/kind",
+                  "authority": "event-envelope.schema.json#/allOf/116/then/properties/actor_id/properties/kind",
+                  "owner": "event-envelope.schema.json#/allOf/116/then/properties/actor_id/properties/kind",
                   "values": [
                     "account"
                   ]
@@ -3966,8 +3937,8 @@
             "const": "ak.realm.actor.create",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/118/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/118/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/117/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/117/if/properties/kind",
               "values": [
                 "ak.realm.actor.create"
               ]
@@ -3996,8 +3967,8 @@
             "const": "ak.realm.actor.control.update",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/119/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/119/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/118/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/118/if/properties/kind",
               "values": [
                 "ak.realm.actor.control.update"
               ]
@@ -4026,8 +3997,8 @@
             "const": "ak.realm.actor.status.set",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/120/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/120/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/119/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/119/if/properties/kind",
               "values": [
                 "ak.realm.actor.status.set"
               ]
@@ -4056,8 +4027,8 @@
             "const": "ak.realm.actor.devices.reset",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/121/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/121/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/120/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/120/if/properties/kind",
               "values": [
                 "ak.realm.actor.devices.reset"
               ]
@@ -4086,8 +4057,8 @@
             "const": "ak.realm.actor.manager.change",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/122/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/122/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/121/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/121/if/properties/kind",
               "values": [
                 "ak.realm.actor.manager.change"
               ]
@@ -4140,8 +4111,8 @@
             ],
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/123/then/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/123/then/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/122/then/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/122/then/properties/kind",
               "values": [
                 "ak.realm.actor.create",
                 "ak.realm.actor.control.update",
@@ -4171,8 +4142,8 @@
                   "const": "ak.key_backup.active_series",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/123/then/allOf/0/if/properties/kind",
-                    "owner": "event-envelope.schema.json#/allOf/123/then/allOf/0/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/122/then/allOf/0/if/properties/kind",
+                    "owner": "event-envelope.schema.json#/allOf/122/then/allOf/0/if/properties/kind",
                     "values": [
                       "ak.key_backup.active_series"
                     ]
@@ -4196,8 +4167,8 @@
                           "const": "service",
                           "x-arkret-value-ownership": {
                             "class": "owned_symbol",
-                            "authority": "event-envelope.schema.json#/allOf/123/then/allOf/0/then/properties/actor_id/allOf/1/properties/kind",
-                            "owner": "event-envelope.schema.json#/allOf/123/then/allOf/0/then/properties/actor_id/allOf/1/properties/kind",
+                            "authority": "event-envelope.schema.json#/allOf/122/then/allOf/0/then/properties/actor_id/allOf/1/properties/kind",
+                            "owner": "event-envelope.schema.json#/allOf/122/then/allOf/0/then/properties/actor_id/allOf/1/properties/kind",
                             "values": [
                               "service"
                             ]
@@ -4257,8 +4228,8 @@
             "const": "ak.realm.actor.create",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/124/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/124/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/123/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/123/if/properties/kind",
               "values": [
                 "ak.realm.actor.create"
               ]
@@ -4277,8 +4248,8 @@
                 "const": "service",
                 "x-arkret-value-ownership": {
                   "class": "owned_symbol",
-                  "authority": "event-envelope.schema.json#/allOf/124/then/properties/actor_id/properties/kind",
-                  "owner": "event-envelope.schema.json#/allOf/124/then/properties/actor_id/properties/kind",
+                  "authority": "event-envelope.schema.json#/allOf/123/then/properties/actor_id/properties/kind",
+                  "owner": "event-envelope.schema.json#/allOf/123/then/properties/actor_id/properties/kind",
                   "values": [
                     "service"
                   ]
@@ -4313,8 +4284,8 @@
             ],
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/125/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/125/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/124/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/124/if/properties/kind",
               "values": [
                 "ak.realm.actor.control.update",
                 "ak.realm.actor.devices.reset",
@@ -4349,8 +4320,8 @@
             ],
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/126/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/126/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/125/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/125/if/properties/kind",
               "values": [
                 "ak.realm.actor.status.set"
               ]
@@ -4370,8 +4341,8 @@
                   "const": "owner",
                   "x-arkret-value-ownership": {
                     "class": "owned_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/126/then/if/properties/payload/properties/gate",
-                    "owner": "event-envelope.schema.json#/allOf/126/then/if/properties/payload/properties/gate",
+                    "authority": "event-envelope.schema.json#/allOf/125/then/if/properties/payload/properties/gate",
+                    "owner": "event-envelope.schema.json#/allOf/125/then/if/properties/payload/properties/gate",
                     "values": [
                       "owner"
                     ]
@@ -4404,8 +4375,8 @@
                       "const": "account",
                       "x-arkret-value-ownership": {
                         "class": "owned_symbol",
-                        "authority": "event-envelope.schema.json#/allOf/126/then/else/properties/actor_id/allOf/1/properties/kind",
-                        "owner": "event-envelope.schema.json#/allOf/126/then/else/properties/actor_id/allOf/1/properties/kind",
+                        "authority": "event-envelope.schema.json#/allOf/125/then/else/properties/actor_id/allOf/1/properties/kind",
+                        "owner": "event-envelope.schema.json#/allOf/125/then/else/properties/actor_id/allOf/1/properties/kind",
                         "values": [
                           "account"
                         ]
@@ -4441,8 +4412,8 @@
                 ],
                 "x-arkret-value-ownership": {
                   "class": "namespaced_symbol",
-                  "authority": "event-envelope.schema.json#/allOf/127/if/allOf/0/properties/kind",
-                  "owner": "event-envelope.schema.json#/allOf/127/if/allOf/0/properties/kind",
+                  "authority": "event-envelope.schema.json#/allOf/126/if/allOf/0/properties/kind",
+                  "owner": "event-envelope.schema.json#/allOf/126/if/allOf/0/properties/kind",
                   "values": [
                     "ak.device.authorize",
                     "ak.device.revoke",
@@ -4483,8 +4454,8 @@
             "const": "ak.realm.actor.recovery.begin",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/128/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/128/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/127/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/127/if/properties/kind",
               "values": [
                 "ak.realm.actor.recovery.begin"
               ]
@@ -4513,8 +4484,8 @@
             "const": "ak.realm.actor.control.reset",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/129/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/129/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/128/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/128/if/properties/kind",
               "values": [
                 "ak.realm.actor.control.reset"
               ]
@@ -4543,8 +4514,8 @@
             "const": "ak.realm.actor.recovery.set",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/130/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/130/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/129/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/129/if/properties/kind",
               "values": [
                 "ak.realm.actor.recovery.set"
               ]
@@ -4576,8 +4547,8 @@
             ],
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/131/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/131/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/130/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/130/if/properties/kind",
               "values": [
                 "ak.realm.actor.recovery.begin",
                 "ak.realm.actor.control.reset"
@@ -4602,8 +4573,8 @@
                     "const": "service",
                     "x-arkret-value-ownership": {
                       "class": "owned_symbol",
-                      "authority": "event-envelope.schema.json#/allOf/131/then/properties/actor_id/allOf/1/properties/kind",
-                      "owner": "event-envelope.schema.json#/allOf/131/then/properties/actor_id/allOf/1/properties/kind",
+                      "authority": "event-envelope.schema.json#/allOf/130/then/properties/actor_id/allOf/1/properties/kind",
+                      "owner": "event-envelope.schema.json#/allOf/130/then/properties/actor_id/allOf/1/properties/kind",
                       "values": [
                         "service"
                       ]
@@ -4620,8 +4591,8 @@
             ],
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/131/then/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/131/then/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/130/then/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/130/then/properties/kind",
               "values": [
                 "ak.realm.actor.recovery.begin",
                 "ak.realm.actor.control.reset"
@@ -4658,8 +4629,8 @@
             "const": "ak.realm.actor.recovery.set",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/132/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/132/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/131/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/131/if/properties/kind",
               "values": [
                 "ak.realm.actor.recovery.set"
               ]
@@ -4683,8 +4654,8 @@
                     "const": "account",
                     "x-arkret-value-ownership": {
                       "class": "owned_symbol",
-                      "authority": "event-envelope.schema.json#/allOf/132/then/properties/actor_id/allOf/1/properties/kind",
-                      "owner": "event-envelope.schema.json#/allOf/132/then/properties/actor_id/allOf/1/properties/kind",
+                      "authority": "event-envelope.schema.json#/allOf/131/then/properties/actor_id/allOf/1/properties/kind",
+                      "owner": "event-envelope.schema.json#/allOf/131/then/properties/actor_id/allOf/1/properties/kind",
                       "values": [
                         "account"
                       ]
@@ -4713,8 +4684,8 @@
             "const": "ak.applet.registration",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/133/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/133/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/132/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/132/if/properties/kind",
               "values": [
                 "ak.applet.registration"
               ]
@@ -4733,8 +4704,8 @@
                 "const": "realm",
                 "x-arkret-value-ownership": {
                   "class": "owned_symbol",
-                  "authority": "event-envelope.schema.json#/allOf/133/then/properties/scope_ref/properties/kind",
-                  "owner": "event-envelope.schema.json#/allOf/133/then/properties/scope_ref/properties/kind",
+                  "authority": "event-envelope.schema.json#/allOf/132/then/properties/scope_ref/properties/kind",
+                  "owner": "event-envelope.schema.json#/allOf/132/then/properties/scope_ref/properties/kind",
                   "values": [
                     "realm"
                   ]
@@ -4752,8 +4723,8 @@
             "const": "ak.realm_invite_link.create",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/134/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/134/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/133/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/133/if/properties/kind",
               "values": [
                 "ak.realm_invite_link.create"
               ]
@@ -4779,8 +4750,8 @@
             "const": "ak.realm_invite_link.revoke",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/135/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/135/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/134/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/134/if/properties/kind",
               "values": [
                 "ak.realm_invite_link.revoke"
               ]
@@ -4806,8 +4777,8 @@
             "const": "ak.realm_invite_link.accept",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/136/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/136/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/135/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/135/if/properties/kind",
               "values": [
                 "ak.realm_invite_link.accept"
               ]
@@ -4833,8 +4804,8 @@
             "const": "ak.mls.history_grant",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/137/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/137/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/136/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/136/if/properties/kind",
               "values": [
                 "ak.mls.history_grant"
               ]
@@ -4860,8 +4831,8 @@
             "const": "ak.mls.history_request",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/138/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/138/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/137/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/137/if/properties/kind",
               "values": [
                 "ak.mls.history_request"
               ]
@@ -4901,8 +4872,8 @@
             "const": "ak.mls.history_recovery",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/139/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/139/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/138/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/138/if/properties/kind",
               "values": [
                 "ak.mls.history_recovery"
               ]
@@ -4968,8 +4939,8 @@
             "const": "ak.key_backup.active_series",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/140/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/140/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/139/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/139/if/properties/kind",
               "values": [
                 "ak.key_backup.active_series"
               ]
@@ -5026,8 +4997,8 @@
             "const": "ak.sidecar.member.state",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "event-envelope.schema.json#/allOf/141/if/properties/kind",
-              "owner": "event-envelope.schema.json#/allOf/141/if/properties/kind",
+              "authority": "event-envelope.schema.json#/allOf/140/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/140/if/properties/kind",
               "values": [
                 "ak.sidecar.member.state"
               ]
@@ -5785,7 +5756,6 @@
             "ak.agent.action_approve",
             "ak.agent.action_reject",
             "ak.agent.action_request",
-            "ak.agent.draft.propose",
             "ak.agent.interaction.set",
             "ak.agent.key.authorize",
             "ak.agent.key.revoke",
@@ -5917,7 +5887,6 @@
               "ak.agent.action_approve",
               "ak.agent.action_reject",
               "ak.agent.action_request",
-              "ak.agent.draft.propose",
               "ak.agent.interaction.set",
               "ak.agent.key.authorize",
               "ak.agent.key.revoke",

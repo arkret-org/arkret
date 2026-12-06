@@ -20,6 +20,7 @@ const rows = errorCodes.filter((row) => {
     <tr>
       <th>code</th>
       <th>kind</th>
+      <th>status</th>
       <th>HTTP</th>
       <th>scope / applies to</th>
       <th>description</th>
@@ -30,11 +31,12 @@ const rows = errorCodes.filter((row) => {
       rows.map((row) => (
         <tr>
           <td>
-            <a href={`/zh/catalog/errors/${encodeURIComponent(row.code)}/`}>
+            <a href={`/zh/catalog/errors/${encodeURIComponent(row.code)}/#${row.kind}`}>
               <code>{row.code}</code>
             </a>
           </td>
           <td>{row.kind}</td>
+          <td>{row.status}</td>
           <td>{row.http_status ?? "—"}</td>
           <td>{row.scope ?? row.applies_to?.join(", ") ?? "—"}</td>
           <td>{row.description}</td>

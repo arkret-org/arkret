@@ -165,7 +165,7 @@
       "x-arkret-name-role": "response_body"
     },
     "self_submit_request_body": {
-      "description": "Closed self Event-submit union: single producer Event, MLS Commit, and exactly the registered ordinary Realm bootstrap, Direct Conversation founding, membership compensation or audit_paired_event unit. Shared atomic execution rules are in authority-commit-log section 5.1 and contract-registry.atomic_unit_registry; each registered branch retains its own typed shape and admission policy. No arbitrary events[] or atomic=true. Every ak.mls.genesis in the single-Event branch and every ak.mls.commit in client_mls_commit_submission MUST inline mls_group_state_material instead of pre-uploading via ak.self.blob.upload.create.v1; every other Event kind forbids mls_group_state_material. Every first ak.mls.commit uses the complete client MLS branch, including no-Add Commit with welcomes=[]; the single-Event branch excludes that kind for every Actor. Client recovery_source is forbidden; only the independent peer recovery specialization may carry it.",
+      "description": "Closed self Event-submit union: single producer Event, MLS Commit, and exactly the registered ordinary Realm bootstrap, Direct Conversation founding, membership compensation unit. Shared atomic execution rules are in authority-commit-log section 5.1 and contract-registry.atomic_unit_registry; each registered branch retains its own typed shape and admission policy. No arbitrary events[] or atomic=true. Every ak.mls.genesis in the single-Event branch and every ak.mls.commit in client_mls_commit_submission MUST inline mls_group_state_material instead of pre-uploading via ak.self.blob.upload.create.v1; every other Event kind forbids mls_group_state_material. Every first ak.mls.commit uses the complete client MLS branch, including no-Add Commit with welcomes=[]; the single-Event branch excludes that kind for every Actor. Client recovery_source is forbidden; only the independent peer recovery specialization may carry it.",
       "oneOf": [
         {
           "allOf": [
@@ -324,9 +324,6 @@
         },
         {
           "$ref": "#/$defs/membership_compensation_unit_submission"
-        },
-        {
-          "$ref": "#/$defs/audit_paired_event_unit_submission"
         }
       ],
       "x-arkret-name-role": "request_body"
@@ -345,9 +342,6 @@
         },
         {
           "$ref": "#/$defs/membership_compensation_acceptance_outcome"
-        },
-        {
-          "$ref": "#/$defs/audit_paired_event_acceptance_outcome"
         }
       ],
       "x-arkret-name-role": "response_body"
@@ -437,7 +431,7 @@
           "items": {
             "$ref": "./content-encryption.schema.json#/$defs/backup_source"
           },
-          "description": "Only authority_forward: exactly one source per original Event containing registered epoch-content encrypted slots, in submission order (including the audit-paired carrier). Clear Events have no source. Every source is frozen before producer evidence, whose unchanged complete forward-body digest covers this field. The governor independently verifies physical Blob dependencies and commits this private audit source with the winning Event/Commit and coverage. Other ingress branches cannot substitute this source for their own native dependency checks. See content-history section 3.1."
+          "description": "Only authority_forward: exactly one source per original Event containing registered epoch-content encrypted slots, in submission order. Clear Events have no source. Every source is frozen before producer evidence, whose unchanged complete forward-body digest covers this field. The governor independently verifies physical Blob dependencies and commits this private audit source with the winning Event/Commit and coverage. Other ingress branches cannot substitute this source for their own native dependency checks. See content-history section 3.1."
         },
         "producer_device_evidence": {
           "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence",
@@ -479,15 +473,9 @@
         "atomic_submission": {
           "oneOf": [
             {
-              "$ref": "#/$defs/audit_paired_event_unit_submission"
-            },
-            {
               "$ref": "#/$defs/membership_compensation_unit_submission"
             }
           ]
-        },
-        "atomic_producer_evidence": {
-          "$ref": "#/$defs/audit_pair_producer_evidence"
         },
         "successor_device_evidence": {
           "$ref": "./account-device-signer-evidence.schema.json",
@@ -538,11 +526,6 @@
               {
                 "required": [
                   "atomic_submission"
-                ]
-              },
-              {
-                "required": [
-                  "atomic_producer_evidence"
                 ]
               }
             ]
@@ -642,11 +625,6 @@
               },
               {
                 "required": [
-                  "atomic_producer_evidence"
-                ]
-              },
-              {
-                "required": [
                   "successor_device_evidence"
                 ]
               }
@@ -717,28 +695,8 @@
           },
           "oneOf": [
             {
-              "required": [
-                "atomic_producer_evidence"
-              ],
-              "properties": {
-                "atomic_submission": {
-                  "$ref": "#/$defs/audit_paired_event_unit_submission"
-                }
-              },
-              "not": {
-                "required": [
-                  "producer_device_evidence"
-                ]
-              }
-            },
-            {
               "not": {
                 "anyOf": [
-                  {
-                    "required": [
-                      "atomic_producer_evidence"
-                    ]
-                  },
                   {
                     "required": [
                       "content_backup_sources"
@@ -831,11 +789,6 @@
               },
               {
                 "required": [
-                  "atomic_producer_evidence"
-                ]
-              },
-              {
-                "required": [
                   "content_backup_sources"
                 ]
               },
@@ -905,11 +858,6 @@
               {
                 "required": [
                   "atomic_submission"
-                ]
-              },
-              {
-                "required": [
-                  "atomic_producer_evidence"
                 ]
               },
               {
@@ -1197,9 +1145,6 @@
               "$ref": "#/$defs/submit_response_body"
             },
             {
-              "$ref": "#/$defs/audit_paired_event_acceptance_outcome"
-            },
-            {
               "$ref": "#/$defs/membership_compensation_acceptance_outcome"
             }
           ]
@@ -1448,7 +1393,7 @@
     },
     "mls_group_state_material": {
       "type": "object",
-      "description": "Exact raw GroupInfo and ratchet_tree Blob bytes for the new epoch published by an ak.mls.genesis or ak.mls.commit. Unpadded canonical base64url; no ref or digest echoes. Supplied inline by the client on ak.self.events.command.submit.v1 (for ak.mls.genesis and every client_mls_commit_submission) and forwarded at the top level of peer authority_forward; never pre-uploaded via ak.self.blob.upload.create.v1. The original producer-signed Event carries both content addresses. Each member is at most 5592406 characters and decodes to at most 4194304 bytes; their decoded sum is bounded by 8388608 bytes. The complete outer self and peer submit requests, including the encoded material and all evidence, each have a maximum of 8388608 UTF-8 bytes after RFC 8785 canonicalization. This budget is measured before Schema validation and is independent of the decoded material bounds. Origin journals exact bytes with the outgoing intent; lost responses retry that same candidate.",
+      "description": "Exact raw GroupInfo and ratchet_tree Blob bytes for the new epoch published by an ak.mls.genesis or ak.mls.commit. Unpadded canonical base64url; no ref or digest echoes. Supplied inline by the client on ak.self.events.command.submit.v1 (for ak.mls.genesis and every client_mls_commit_submission) and forwarded at the top level of peer authority_forward; never pre-uploaded via ak.self.blob.upload.create.v1. The original producer-signed Event carries both content addresses. Each member is at most 5592406 characters and decodes to at most 4194304 bytes; each decodes to at most 4194304 bytes; the complete encoded canonical request, including all other fields, is bounded by 8388608 bytes. The complete outer self and peer submit requests, including the encoded material and all evidence, each have a maximum of 8388608 UTF-8 bytes after RFC 8785 canonicalization. This budget is measured before Schema validation and is independent of the decoded material bounds. Origin journals exact bytes with the outgoing intent; lost responses retry that same candidate.",
       "required": [
         "group_info_base64url",
         "ratchet_tree_base64url"
@@ -1625,7 +1570,7 @@
         "idempotency_key": {
           "type": "string",
           "format": "uuid",
-          "description": "UUIDv7 whole-unit replay fence. Same key and identical canonical request return the original ordered RealmCommits; same key with different request bytes is duplicate_conflict."
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
         },
         "events": {
           "description": "Exactly the ordinary_collaboration ordered slots in contract-registry.json.realm_bootstrap_registry. Runtime validation also checks the conditional visibility slot, all producer/approval proofs, staged authority-root evidence, exact Realm and actor bindings, and the final creator join.",
@@ -2074,7 +2019,8 @@
         "idempotency_key": {
           "type": "string",
           "format": "uuid",
-          "description": "UUIDv7 founding-slot fence. Byte-identical replay returns the same four byte-identical source RealmCommits without changing the fourth committed_at; the same key with different canonical unit bytes is duplicate_conflict."
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "description": "Lowercase UUIDv7 founding slot key. Exact replay returns the same four byte-identical source RealmCommits without changing the fourth committed_at."
         },
         "events": {
           "type": "array",
@@ -2327,7 +2273,7 @@
     },
     "direct_conversation_founding_acceptance_outcome": {
       "type": "object",
-      "description": "One indivisible Direct Conversation founding outcome. Self first success, peer success and exact replay return the same four verified source commits. The commits are ordered like the unit and form one consecutive source chain; the fourth committed_at is the founding acceptance time. No receipt or per-item partial result exists.",
+      "description": "One indivisible Direct Conversation founding outcome. Self first success, peer success and exact replay return the same four verified source commits. The commits are ordered like the unit and form one consecutive source chain; the fourth committed_at is the founding acceptance time. No receipt or per-item partial result exists. Exact replay returns the same four byte-identical source RealmCommits without changing the fourth committed_at.",
       "required": [
         "unit_kind",
         "status",
@@ -2374,16 +2320,13 @@
       "x-arkret-outcome-scope": "direct_conversation_founding_acceptance"
     },
     "peer_registered_atomic_unit": {
-      "description": "Closed source-committed atomic-unit union: Direct Conversation founding, membership compensation and audit_paired_event. No first admission or arbitrary Event collection.",
+      "description": "Closed source-committed atomic-unit union: Direct Conversation founding and membership compensation. No first admission or arbitrary Event collection.",
       "oneOf": [
         {
           "$ref": "#/$defs/direct_conversation_founding_federation_submission"
         },
         {
           "$ref": "#/$defs/membership_compensation_federation_submission"
-        },
-        {
-          "$ref": "#/$defs/audit_paired_event_federation_submission"
         }
       ]
     },
@@ -2412,9 +2355,6 @@
             },
             {
               "$ref": "#/$defs/membership_compensation_acceptance_outcome"
-            },
-            {
-              "$ref": "#/$defs/audit_paired_event_acceptance_outcome"
             },
             {
               "$ref": "#/$defs/registered_atomic_unit_rejection"
@@ -3671,293 +3611,6 @@
         }
       },
       "additionalProperties": false
-    },
-    "audit_paired_watch_submission": {
-      "allOf": [
-        {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
-        },
-        {
-          "properties": {
-            "event": {
-              "properties": {
-                "kind": {
-                  "const": "ak.strand.watch.set",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "authority-commit-operations.schema.json#/$defs/audit_paired_watch_submission/allOf/1/properties/event/properties/kind",
-                    "owner": "authority-commit-operations.schema.json#/$defs/audit_paired_watch_submission/allOf/1/properties/event/properties/kind",
-                    "values": [
-                      "ak.strand.watch.set"
-                    ]
-                  }
-                },
-                "payload": {
-                  "$ref": "./event-payload.schema.json#/$defs/strand_watch_set_payload"
-                }
-              },
-              "required": [
-                "kind"
-              ]
-            }
-          }
-        }
-      ]
-    },
-    "audit_paired_business_submission": {
-      "oneOf": [
-        {
-          "$ref": "#/$defs/audit_paired_watch_submission"
-        }
-      ]
-    },
-    "audit_paired_access_submission": {
-      "allOf": [
-        {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
-        },
-        {
-          "properties": {
-            "event": {
-              "properties": {
-                "kind": {
-                  "const": "ak.audit.accessed",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "authority-commit-operations.schema.json#/$defs/audit_paired_access_submission/allOf/1/properties/event/properties/kind",
-                    "owner": "authority-commit-operations.schema.json#/$defs/audit_paired_access_submission/allOf/1/properties/event/properties/kind",
-                    "values": [
-                      "ak.audit.accessed"
-                    ]
-                  }
-                },
-                "payload": {
-                  "allOf": [
-                    {
-                      "$ref": "./event-payload.schema.json#/$defs/audit_accessed_payload"
-                    },
-                    {
-                      "required": [
-                        "target_actor_id",
-                        "paired_event_id"
-                      ],
-                      "properties": {
-                        "access_kind": {
-                          "enum": [
-                            "watch_set_others"
-                          ],
-                          "x-arkret-value-ownership": {
-                            "class": "owned_symbol",
-                            "authority": "authority-commit-operations.schema.json#/$defs/audit_paired_access_submission/allOf/1/properties/event/properties/payload/allOf/1/properties/access_kind",
-                            "owner": "authority-commit-operations.schema.json#/$defs/audit_paired_access_submission/allOf/1/properties/event/properties/payload/allOf/1/properties/access_kind",
-                            "values": [
-                              "watch_set_others"
-                            ]
-                          }
-                        }
-                      }
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "kind"
-              ]
-            }
-          }
-        }
-      ]
-    },
-    "audit_paired_event_unit_submission": {
-      "type": "object",
-      "required": [
-        "unit_kind",
-        "events"
-      ],
-      "properties": {
-        "unit_kind": {
-          "const": "audit_paired_event",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/audit_paired_event_unit_submission/properties/unit_kind",
-            "owner": "authority-commit-operations.schema.json#/$defs/audit_paired_event_unit_submission/properties/unit_kind",
-            "values": [
-              "audit_paired_event"
-            ]
-          }
-        },
-        "events": {
-          "type": "array",
-          "minItems": 2,
-          "maxItems": 2,
-          "prefixItems": [
-            {
-              "$ref": "#/$defs/audit_paired_business_submission"
-            },
-            {
-              "$ref": "#/$defs/audit_paired_access_submission"
-            }
-          ],
-          "items": false
-        }
-      },
-      "additionalProperties": false,
-      "description": "Exactly one producer-signed cross-actor business Event followed by its producer-signed audit Event. The same Realm, effective stream, complete actor and actual producer/key must bind both slots. Runtime checks the registered pair, one-way critical audit_pair ref, canonical Event IDs, current authorization and business CAS. Full canonical unit bytes and unique business/audit Event IDs are the replay fence; no caller-selected atomic batch or parallel UUID is added."
-    },
-    "audit_paired_event_acceptance_outcome": {
-      "type": "object",
-      "required": [
-        "unit_kind",
-        "status",
-        "commits"
-      ],
-      "properties": {
-        "unit_kind": {
-          "const": "audit_paired_event",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/audit_paired_event_acceptance_outcome/properties/unit_kind",
-            "owner": "authority-commit-operations.schema.json#/$defs/audit_paired_event_acceptance_outcome/properties/unit_kind",
-            "values": [
-              "audit_paired_event"
-            ]
-          }
-        },
-        "status": {
-          "enum": [
-            "committed",
-            "duplicate"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/audit_paired_event_acceptance_outcome/properties/status",
-            "owner": "authority-commit-operations.schema.json#/$defs/audit_paired_event_acceptance_outcome/properties/status",
-            "values": [
-              "committed",
-              "duplicate"
-            ]
-          }
-        },
-        "commits": {
-          "type": "array",
-          "minItems": 2,
-          "maxItems": 2,
-          "items": {
-            "$ref": "./realm-commit.schema.json"
-          }
-        }
-      },
-      "additionalProperties": false,
-      "description": "Original source RealmCommits in business/audit order. Same stream, generation and consecutive positions; exact replay preserves the first outcome bytes. No unit-level acceptance receipt or new Event identity.",
-      "x-arkret-name-role": "terminal_outcome",
-      "x-arkret-outcome-scope": "audit_paired_event_acceptance"
-    },
-    "audit_paired_event_federation_submission": {
-      "type": "object",
-      "required": [
-        "unit_kind",
-        "committed_events"
-      ],
-      "properties": {
-        "unit_kind": {
-          "const": "audit_paired_event",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/audit_paired_event_federation_submission/properties/unit_kind",
-            "owner": "authority-commit-operations.schema.json#/$defs/audit_paired_event_federation_submission/properties/unit_kind",
-            "values": [
-              "audit_paired_event"
-            ]
-          }
-        },
-        "committed_events": {
-          "type": "array",
-          "minItems": 2,
-          "maxItems": 2,
-          "prefixItems": [
-            {
-              "allOf": [
-                {
-                  "$ref": "#/$defs/committed_event_submission"
-                },
-                {
-                  "properties": {
-                    "event_submission": {
-                      "$ref": "#/$defs/audit_paired_business_submission"
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "allOf": [
-                {
-                  "$ref": "#/$defs/committed_event_submission"
-                },
-                {
-                  "properties": {
-                    "event_submission": {
-                      "$ref": "#/$defs/audit_paired_access_submission"
-                    }
-                  }
-                }
-              ]
-            }
-          ],
-          "items": false
-        }
-      },
-      "additionalProperties": false,
-      "description": "Source-committed business/audit pair only. Original proofs, signer facts, same-stream consecutive source Commits and authorized disclosure of both slots are verified before atomic materialization. Approval signatures, first-admission producer evidence and private audited-read outcomes are not copied. Missing/conflicting slot is zero-write refusal, never partial materialization or new finality."
-    },
-    "atomic_slot_producer_evidence": {
-      "description": "One fixed admission slot actual-producer closure. Human Device reuses exact Event-bound forward evidence; Agent reuses its complete closure; a Service producer uses the empty branch and its existing Service history. Presence follows the actual producer, never caller choice. Exactly one family per slot.",
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "producer_device_evidence"
-          ],
-          "properties": {
-            "producer_device_evidence": {
-              "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "producer_agent_evidence"
-          ],
-          "properties": {
-            "producer_agent_evidence": {
-              "$ref": "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {},
-          "additionalProperties": false
-        }
-      ]
-    },
-    "audit_pair_producer_evidence": {
-      "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
-      "prefixItems": [
-        {
-          "$ref": "#/$defs/atomic_slot_producer_evidence"
-        },
-        {
-          "$ref": "#/$defs/atomic_slot_producer_evidence"
-        }
-      ],
-      "items": false,
-      "description": "Fixed business/audit order; fresh actual-producer evidence for each original Event at one origin cut. Each Human event_authorization.event_id binds its own slot. Each forward_body_digest binds the entire canonical peer request with atomic_producer_evidence omitted. Empty slot is permitted only for actual Service producer. Same producer/key identity does not replace either Event-specific authorization."
     },
     "pcr_private_handoff_manifest": {
       "type": "object",

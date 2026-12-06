@@ -3,7 +3,7 @@ import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import SchemaViewer from "~/components/SchemaViewer.astro";
 import CatalogBreadcrumb from "~/components/CatalogBreadcrumb.astro";
 import CatalogSource from "~/components/CatalogSource.astro";
-import { schemaEntries, getSchemaEntry } from "~/lib/artifacts";
+import { schemaEntries, getSchemaEntry, operations, eventKinds } from "~/lib/artifacts";
 
 export function getStaticPaths() {
   return schemaEntries.map((row) => ({ params: { id: row.schema_id } }));
@@ -12,11 +12,15 @@ export function getStaticPaths() {
 const { id } = Astro.params as { id: string };
 const entry = getSchemaEntry(id);
 const schemaFile = entry ? `artifacts/${entry.file}` : undefined;
+const consumers = entry ? operations.filter(row => [row.request_schema_ref, row.response_schema_ref].some(ref => ref?.split('#')[0] === entry.file)) : [];
+const events = entry ? eventKinds.filter(row => row.payload_schema_ref?.split('#')[0] === entry.file) : [];
 ---
 
 <StarlightPage frontmatter={{ title: id }}>
   <CatalogBreadcrumb label="Schema 目录" href="/zh/catalog/schemas/" />
   <SchemaViewer schema={id} expand={2} />
+  {consumers.length > 0 && <p>使用此文件的操作：{consumers.map(row => <a style="margin-inline-end:.5rem" href={`/zh/catalog/operations/${encodeURIComponent(row.operation_id)}/`}>{row.operation_id}</a>)}</p>}
+  {events.length > 0 && <p>使用此文件的事件：{events.map(row => <a style="margin-inline-end:.5rem" href={`/zh/catalog/event-kinds/${encodeURIComponent(row.event_kind)}/`}>{row.event_kind}</a>)}</p>}
   <CatalogSource
     entries={[
       {

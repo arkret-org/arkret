@@ -1,0 +1,19 @@
+{
+  "runner": {
+    "kind": "named_suite",
+    "entrypoint": "ak.suite.state.registered_atomic_units.v1",
+    "in_tree_checker": "tools/test_registered_atomic_units.py"
+  },
+  "covers_vectors": [
+    "ak.vector.state.registered_atomic_units.v1"
+  ],
+  "description": "Executable schema/registry mutation checks for the three surviving domain units. This is protocol-contract evidence; native SQL, original outcomes and transport execution remain downstream obligations.",
+  "cases": [
+    {"name": "canonical_registered_units", "mutation": "none", "expect_valid": true},
+    {"name": "arbitrary_unit_rejected", "mutation": "unregistered_unit", "expect_valid": false},
+    {"name": "cross_stream_rejected", "mutation": "cross_stream", "expect_valid": false},
+    {"name": "partial_acceptance_rejected", "mutation": "partial_acceptance", "expect_valid": false},
+    {"name": "wrong_retry_identity_rejected", "mutation": "wrong_retry_identity", "expect_valid": false},
+    {"name": "replica_first_admission_rejected", "mutation": "first_admission_replica", "expect_valid": false}
+  ]
+}

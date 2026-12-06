@@ -58,17 +58,14 @@ Realm 进度、MLS 私态及 to-device ACK。Realm Snapshot 仍是完整内联�
 
 
 账号全局 baseline 的封闭 channel 集合是
-`account_data_events / station_cas / device_lists / notifications / agent_draft_pending_intents` 五项。每个
+`account_data_events / station_cas / device_lists / notifications` 四项。每个
 `account_baseline_segment` MUST 携同一个冻结窗口的 `snapshot_cursor`。只有某 channel 的末页已经交付，
 服务端才能把它列入
 `completed_channels`；中间页缺少某 item 不是 removal，客户端不得据此清除本地行。
 
-每个 NDJSON canonical frame 仍至多 8 MiB，每轮至多 16 MiB／16 帧。`agent_draft_pending_intents` 每帧的
-`changes[]` 合计至多 100 项；每项是封闭的 `action=upsert|remove` 联合，单个 upsert value 的 canonical JSON
-至多 1 MiB。达到 count 或 bytes 任一上限都
-必须分页，不得通过截短 `content_handoff`、丢 terminal metadata 或借用其它 channel 规避预算。
+每个 NDJSON canonical frame 至多 8 MiB，每轮至多 16 MiB／16 帧；达到任一 count 或 bytes 上限必须按原 channel 完成分页，不截断业务值或借其它 channel 规避预算。
 
-**Agent 自身成员列表。** 主人授权运行时发现其已加入的 Realm 时，immutable provision、当前有效的 key authorization 和会话 MUST 均覆盖 `ak.self.account.stream.subscribe.v1`。own Station MUST 接受满足上述条件的 Agent holder，并从凭据确定完整 Agent AccountId（含 Station）和当前运行时密钥；客户端不指定查询主体。仅申请自身成员列表时无需先知道 Realm ID 或持有 `ak.event.read`。该 operation 为可选能力，缺项按[自有 Agent 授权 §2](../authz/owned-agent-authority.md)的原层级恢复。
+**Agent 自身成员列表。** 主人授权运行时发现其已加入的 Realm 时，当前主人原签的 key authorization 和会话 MUST 均覆盖 `ak.self.account.stream.subscribe.v1`。own Station MUST 接受满足上述条件的 Agent holder，并从凭据确定完整 Agent AccountId（含 Station）和当前运行时密钥；客户端不指定查询主体。仅申请自身成员列表时无需先知道 Realm ID 或持有 `ak.event.read`。该 operation 为可选能力，缺项按[自有 Agent 授权 §2](../authz/owned-agent-authority.md)的原层级恢复。
 
 Station MUST 通过 `realm_list.items` 和 `realm_list_changes` 仅披露该账号已被接纳、当前仍有效且在凭据允许范围内可见的 `join`。每个 upsert 使用已有的 `realm_id`、`membership`、`revision`、`activity_position`；仅凭成员发现权限 MUST 省略 `title` 和 `default_strand_id`。列表的变化、排序和位置只反映可披露的活动。不得从 controller、同一主人其他 Agent 或其他 Station 的同 principal 继承成员关系。删除只用于撤回本调用方原可见的条目；未获准披露的 Realm 不得经删除、失效提示或分页泄露。
 
@@ -107,39 +104,6 @@ notification channel 使用自己的 Station-local revision。它不与任何 Re
 ### 3.2 Agent signer 按需结果（normative）
 
 Agent signer material 按需返回并绑定 exact Agent、controller、account 与 current authorization revision。客户端不从历史 Event自行挑选 signer。
-
-### 3.3 Agent draft pending-intent channel（normative）
-
-`AccountSubscribeFrame.agent_draft_pending_intents` 是独立 controller-holder-private projection；SDK 必须将它
-投影为 `AgentDraftPendingIntentContainer::{Baseline,Delta}`，并在 `AccountBaselineChannel` 增加唯一
-`AgentDraftPendingIntents` 分支。它不得进入 `account_data.events`、`account_data.station_cas`、
-`notifications` 或 `to_device`，也不得通过 storage-private API 冒充公开 handoff。
-
-稳定 item key 是 exact `(controller_account_id, agent_id, draft_id)`。`Baseline` 的
-`snapshot_cut_position + page_offset + next_page_offset` 与外层 `baseline.snapshot_cursor` 共同冻结分页；
-offset 仅属于该 pending-intent container，换 snapshot 或 `resync_required` 后必须丢弃。只有
-`next_page_offset=null` 的末页可把该 channel 加入 `completed_channels`。`Delta` 的
-`projection_position` 是本 channel 单调位置，并由外层 opaque account cursor 覆盖。cursor 续传必须返回遗漏的
-available upsert 或 terminal update/removal；两类变化都在同一有序 `items[]` 中，以
-`action=upsert|remove` 区分。cursor 失效时重做本 channel baseline，不得回退到 notification、to-device 或
-account-data register 推测状态。
-
-upsert value 直接验证为 `ak.schema.agent_draft_pending_intent.v1` 的 closed union：
-
-- `Live` 分支仅允许 `state=available` 且 MUST 携完整 `content_handoff`；
-- `TerminalRedacted` 分支仅允许 `state=consumed|expired`，MUST NOT 携 `content_handoff`／ciphertext，并 MUST
-  保留 controller/agent/draft create-once identity、`accepted_event_id`、`canonical_event_digest`、
-  `content_digest`、`created_at`、`expires_at` 与对应 `consumption` 或 `expired_at`；
-- removal 只发生在 terminal metadata retention 之后，仍携稳定 key、source Event id、canonical/content
-  digest、expiry、最后 terminal state／metadata 与 `removed_at`。客户端按 projection position 应用，旧
-  available upsert 不得复活 terminal-redacted 或 removed item，也不得被误作 account-data revision。
-
-每一 baseline page 与 delta 在披露前都 MUST 重验 session 对应 exact `controller_account_id` 的 active device。
-Agent session、其它 AccountId、目标 Realm member 与 federation peer 一律不可见；错误 audience 必须 withheld，
-不得用空 ciphertext 或 redacted 行泄露该 key 的存在。
-
-`ak.vector.agent.draft_pending_intent.v1` MUST 覆盖本 channel 的多页 baseline、cursor delta、live／terminal-redacted、
-terminal removal、no-resurrection、active controller device allow、四类 audience deny 与四个既有 carrier 禁用分支。
 
 ## 4. Realm Buckets
 
@@ -339,8 +303,7 @@ H 先验证 token 的有效性及签发时的 exact endpoint 授权实例。Huma
 通用 `quota_exceeded`，且同一批次零部分入队；MLS Commit 携 Welcome 时，容量拒绝必须使
 Commit、公开 MLS state 与所有 Welcome 一起零写入。成员站经 committed replication 写入的跨站 Welcome
 （[`../crypto-media/encryption-and-audit.md` §2.2](../crypto-media/encryption-and-audit.md)）计入容量但不因容量被拒绝，
-因为它所属的 Commit 已被治理 Station 接纳，其数量由成员站自己的 claim 发放约束。队列容量按同一 exact endpoint 下两种
-待处理分支合计，进入 delivered 或 invalidated 的同一事务即释放容量。`lost` 仅可表示有持久证据的历史缺口或故障，不得把
+因为它所属的 Commit 已被治理 Station 接纳，其数量由成员站自己的 claim 发放约束。同一 exact endpoint 的普通 DeviceMessage 与 Welcome 必须分设有界预算并分别计数，普通消息不能消耗 Welcome 预留。Welcome 预算至少覆盖已经接纳但尚未交付的全部条目，以及本端已经合法发放且仍可能并发消费的 claim 预留；发放新 claim 时须先在同一权威事务预留相应交付容量，不得以无依据的固定 256 限制合法交付。Welcome 自身满时拒绝新的本地接纳，不能先提交无法交付的 Add；跨站已经接纳的原 Commit 按已预留容量入队。进入 delivered 或 invalidated 的同一事务释放对应分支容量。只有可从权威源重新读取的唤醒提示可以合并；未确认的密钥交付不得挤掉或替换。`lost` 仅可表示有持久证据的历史缺口或故障，不得把
 正常 TTL／容量淘汰当作它的生产来源；`lost` 为真时客户端 MUST 重建 MLS／密钥就绪状态。
 
 ### 10.2 队列分页

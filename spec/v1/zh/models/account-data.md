@@ -23,19 +23,6 @@ updated: 2026-09-20
 创建一个从未写入的 key 使用 `expected_server_revision=0`。该整数是 account-private `server_revision_cas`
 的唯一名称，shared Realm current state 使用 `expected_commit_id: RealmCommitId`，二者不得互换、别名、双写或在验签后改名。
 
-`ak.agent.draft.v1:<agent_id_sha256_b64u43>:<draft_id_sha256_b64u43>` 的首次创建还有一个不改变上述唯一
-counter 的 source gate：两个 component 分别是完整 canonical `agent_id` / `draft_id` 在独立注册 domain 下的
-SHA-256，再编码为固定 43 字符 unpadded base64url，总 key 固定 105 字符；完整 transcript 与唯一
-builder/parser 见 [`actor-private-effects.md` §3.2](./actor-private-effects.md#32-agent-draftrequest-与-rejection)。
-holder-authored `ak.account_data.set` 必须携带 `source_pending_event_id` 并以
-`expected_server_revision=0` 消费同 owner/agent/draft 的 available、未过期
-`ak.agent.draft.propose` pending intent。account-data revision 1 与 intent `available→consumed` 在同一事务；
-CAS 或任一校验失败两侧均零写入。proposal 本身不在该 key 的 writer allowlist 中，也不是 account-data value。
-Station 必须从 source row 重算 key，不反解 component、不接受调用方 selector；旧 literal key、padding、错长度、
-错 domain 或 wrong agent/draft 均在写前拒绝。
-对应 `ak.vector.agent.draft_pending_intent.v1` 必须证明 revision-1 与 consume 原子提交，以及 CAS conflict
-保留 available intent。
-
 ## 2. Namespace key 与不透明寻址（normative）
 
 需要从私有对象引用、集合名、搜索索引 shard 或其它敏感输入派生 account-data key 片段时，producer MUST 使用同一 principal 的 `account_data_namespace_key`。该密钥属于 client-local `secret_storage/account_data_namespace/v1` 子域，并按 [`../identity/key-management.md` §7.1 / §7.10](../identity/key-management.md) 进入备份与轮换；server、Directory、Search 与 relay MUST NOT 获得。
@@ -75,7 +62,7 @@ AEAD AAD 是 envelope `aad` 的 canonical JSON，且 MUST 精确包含 `actor_id
 - 每次被接受的写入（包括 tombstone 写入）存储 `expected_server_revision + 1`。
 - `revision` 是**高水位**：MUST NOT 回退。即使 tombstone 已被 GC，服务端仍 MUST 保留该 key 的最后 `revision`。
 
-`holder_event` writer 的 `ak.account_data.set` payload MUST 携带 `expected_server_revision`。只有 registry row 的 `holder_self_operations` 显式包含相应操作时，`ak.self.account_data.resource.replace.v1` / `.delete` 才可用于该 key；其 request body 只承载一个 signed `ak.account_data.set` Event，`expected_server_revision` 因此始终取自该 Event 的 payload，没有并行的 query 参数入口。`station_cas` writer 从其受限内部投递事务携带同名 `expected_server_revision`，不得构造 holder Event，也不得经 self PUT/DELETE surface 暴露为客户端可写。创建一个从未写入的 key 使用 `expected_server_revision=0`。该整数是 account-private `server_revision_cas` 的唯一名称；shared Realm current state 的 `expected_commit_id: RealmCommitId` 是另一合同，二者不得互换、别名、双写或在验签后改名。
+`holder_event` writer 的 `ak.account_data.set` payload MUST 携带 `expected_server_revision`。只有 registry row 的 `holder_self_operations` 显式包含相应操作时，`ak.self.actor_private_events.command.submit.v1` 才可承载该 key 对应的 signed `ak.account_data.set` Event，`expected_server_revision` 因此始终取自该 Event 的 payload，没有并行的 query 参数入口。`station_cas` writer 从其受限内部投递事务携带同名 `expected_server_revision`，不得构造 holder Event，也不得经 self PUT/DELETE surface 暴露为客户端可写。创建一个从未写入的 key 使用 `expected_server_revision=0`。该整数是 account-private `server_revision_cas` 的唯一名称；shared Realm current state 的 `expected_commit_id: RealmCommitId` 是另一合同，二者不得互换、别名、双写或在验签后改名。
 
 服务端 MUST 先按 [actor-private-effects.md §2](actor-private-effects.md#2-共同事务规则) 与 canonical `exact_retry` 合同处理已接受 Event 的精确重试：相同 Event ID 与相同 canonical Event bytes MUST 返回首次保存的 revision 和 outcome，MUST NOT 重写当前值、推进 revision 或重复 fanout；即使另一设备已接受后继写入，也不得把旧 outcome 重新应用到当前值。未命中该已接受 Event outcome 的新写入，MUST 在同一 key 上原子地比较并写入：`expected_server_revision` 不等于当前 `revision` 时 MUST 以 `cas_conflict` 拒绝，MUST NOT 存储任何内容、MUST NOT 推进 `revision`，也 MUST NOT 向其它设备 fanout。因此携带过期 revision 的不同 Event 必然失败；旧 Event 的精确重试只返回原 outcome，不会把 key 整体退回旧值。
 

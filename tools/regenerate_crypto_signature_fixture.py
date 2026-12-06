@@ -127,6 +127,11 @@ def regenerate(data: dict[str, Any]) -> None:
     es["proof"]["jws"] = f"{es_header}..{b64u(es_signature)}"
 
     ml_public, ml_signature = sign_mldsa65(ml, refresh_binding(ml))
+    try:
+        from .domain_signature_kats import build as domain_signature_kats
+    except ImportError:
+        from domain_signature_kats import build as domain_signature_kats
+    data["domain_separation_kats"] = domain_signature_kats()
 
     cases = {case["name"]: case for case in data["negative_cases"]}
     flipped = bytes([ed_signature[0] ^ 1]) + ed_signature[1:]

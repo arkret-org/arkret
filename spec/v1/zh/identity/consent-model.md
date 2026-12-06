@@ -30,7 +30,7 @@ current revision 与 value 同层，为封闭 `{commit_id,stream_position}`，�
 
 ### 3.1 `ak.consent.replace`
 
-唯一原生 writer 是 `ak.consent.replace`，closed payload 为 `event-payload.schema.json#/$defs/consent_replace_payload`：`peer,expected_current,permissions`。首次写签 `{state:"never_written"}`；已有 current 签 `{state:"present",commit_id:RealmCommitId}`。该前态必须从 §6.3.1 完整读取取得；不把 read proof 塞入 payload 或创建预约。
+唯一原生 writer 是 `ak.consent.replace`，closed payload 为 `event-payload.schema.json#/$defs/consent_replace_payload`：`peer,expected_commit_id,permissions`。首次写签 `expected_commit_id:null`，且须完整权威读取确认 never_written；已有 current 签其 exact RealmCommitId。已写入空许可集仍有 Commit，未知前态拒绝提交。该前态必须从 §6.3.1 完整读取取得；不把 read proof 塞入 payload 或创建预约。
 
 接受方在 PCR 原有 serializable admission 事务内验证实际 holder PCR、用户原签、当前 root controller、authorization_ref／设备与完整 peer，再检查从未写入谓词或 exact revision，接受整份目标集合并签原 covering RealmCommit。同前态竞争至多接受一份，另一份 `failed_precondition`、零 Event／Commit／current／私有效果写入，必须重读并重新确认；不得自动 union、按时间合并、服务端补字段或重签。
 
@@ -107,7 +107,7 @@ current authority 在与替换／私有接受相同的 PCR 串行化边界内以
 
 present 必须返回所有尚未被显式移除的条目，包括过期、未来、不可求值约束和各项完整窗口／附属字段。不能筛出“当前有效”再交编辑，不能拼不同 cut 的逐 scope 结果。缺某 scope、空列表、超时、not_found、拒绝披露都不是 never_written。读取失败不能签替换；显式删除无效项须展示真实差异。
 
-request_digest 为完整请求 RFC8785 JCS 的 SHA-256；proof 是 closed `{verification_method,jws}`，签名输入为 `UTF8("ak.consent.current_read.v1") || 0x00 || RFC8785_JCS(outcome仅去除proof)`。authority key／generation 从独立可信来源锚定。expires_at 不超过 evaluated_at 后30秒；验证 outstanding 请求、nonce、audience、holder、完整 peer、签名、实际 PCR／generation／head 与已知高水位／撤权后交付。present 的 selector、source stream、revision 与 accepted source 必须一致。旧读不得覆盖更新的 head／empty。窗口过期、任期变化或缺材料时刷新，不能补本地空值。
+request_digest 为完整请求 RFC8785 JCS 的 SHA-256；proof 是 closed `{verification_method,jws}`，签名输入为 `UTF8("ak.consent.current_read.v1") || 0x0A || RFC8785_JCS(outcome仅去除proof)`。authority key／generation 从独立可信来源锚定。expires_at 不超过 evaluated_at 后30秒；验证 outstanding 请求、nonce、audience、holder、完整 peer、签名、实际 PCR／generation／head 与已知高水位／撤权后交付。present 的 selector、source stream、revision 与 accepted source 必须一致。旧读不得覆盖更新的 head／empty。窗口过期、任期变化或缺材料时刷新，不能补本地空值。
 
 读取不是预约：后续替换在新的接受事务检查 exact current；never_written 同样须仍未写入。所有真实 gate 仍在获准边界内部对所需 concrete scope 求值，对外只返回既有最小短期 audience-bound outcome，不能转发完整编辑结果。
 
@@ -130,11 +130,11 @@ Human 的 完整替换、current、quarantine、quota／去重、policy、delive
 
 完整替换 MUST 继续携原 `EventAdmissionSubmission` 经既有 `ak.peer.events.command.submit.v1` 的 `authority_forward` 接纳。该 PCR native 分支只允许 exact holder hosting Station 转发，目标必须是已验证的 holder inception PCR／当前治理任期，producer 必须仍为该 PCR 当前 authority-root controller；当前方在同一 PCR 锁下重验原 device proof、当前设备状态、root ref 与 Consent CAS，并同事务更新 quarantine。它不变成普通协作 Human writer，不创建 `producer_signer_fact_digest`，不复制其它 PCR 历史，也不以 hosting 侧缓存证明当前授权。转发原件、已接受原件的精确重试和原结果必须保留；不能在 hosting Station 重新接纳或代签。
 
-其它私有服务接受正式使用 `ak.peer.consent.command.proxy.v1`（`POST /_arkret/peer/consent/proxy`），closed DTO 见 `consent-private-operations.schema.json`。这不是任意 RPC 或 AccountData PUT；命令集合只包含下表六项。所有请求绑定完整 holder、inception PCR、当前治理 generation、至少128 bit CSPRNG nonce、最多30秒的 outstanding `expires_at`、认证上下文与完整命令。只允许 exact holder hosting Station 作为 RFC9421 Source，Destination 必须是独立验证的当前 PCR authority。沿用 `ak.http_signature.scenario.service_to_service.v1`，不另抄覆盖集，不转发用户 bearer／DPoP／session credential。
+其它私有服务接受正式使用 `ak.peer.consent.command.proxy.v1`（`POST /_arkret/peer/consent/proxy`），closed DTO 见 `consent-private-operations.schema.json`。这不是任意 RPC 或 AccountData PUT；命令集合只包含下表五项。所有请求绑定完整 holder、inception PCR、当前治理 generation、至少128 bit CSPRNG nonce、最多30秒的 outstanding `expires_at`、认证上下文与完整命令。只允许 exact holder hosting Station 作为 RFC9421 Source，Destination 必须是独立验证的当前 PCR authority。沿用 `ak.http_signature.scenario.service_to_service.v1`，不另抄覆盖集，不转发用户 bearer／DPoP／session credential。
 
 | command.kind | context | 接受语义与结果 |
 | --- | --- | --- |
-| `list` | `holder_session` | 同 cut 读取 holder 的 `ConsentList`；只用于展示 exact peer summary，不作为最终准入。 |
+| `list` | `holder_session` | 同 cut 读取 holder 的 `ConsentPage`；只用于展示 exact peer summary，不作为最终准入。 |
 | `effects` | `holder_session` | 同 cut 读取 holder quarantine、invite delivery 与 receive policy 的完整 revision/content。required nullable cell 的 null 只证明该 cut 从未写入／当前不存在；缺项或来源未知不能当空值。 |
 | `invite_policy` | `holder_session` | 复用原 closed receive policy，完整 account 必须等于 holder；在同一 PCR 私有接受锁下耐久替换并返回 revision/content。 |
 | `invite_delivery` | `station` | 保留原完整 `InviteDeliveryRequest` 及原认证 notification source；重验 Event／Commit／原 producer 证据和 recipient／introduction 关系，沿同一个 receive-policy、quota、去重、Consent current 与最终 private CAS 接受路径执行。对原 requester 仍只给原 opaque 结果。 |
@@ -152,7 +152,7 @@ hosting 侧 AccountData／device 更新只展示已验证 authority 接受的内
 
 本节仅服务 §6.3.2 的已验证 Organization 分离 governor；Human 的本地通知不依赖此 peer publication，Human／用户管理的 Agent 的跨站请求零效果拒绝。
 
-`ak.peer.consent.command.publish_effects.v1`（`POST /_arkret/peer/consent/effects`）是当前 PCR authority 到 exact holder hosting Station 的闭合发布载体，DTO 见 `consent-private-operations.schema.json`。它只发布 `holder_quarantine,invite_delivery,invite_receive_policy` 三个 required nullable cell 的完整原 revision/content；不是第七个 proxy 命令，不提供任意 key 或任意 AccountData PUT，也不放宽 §6.3.2 的 holder-session／station 两个 context。
+`ak.peer.consent.command.publish_effects.v1`（`POST /_arkret/peer/consent/effects`）是当前 PCR authority 到 exact holder hosting Station 的闭合发布载体，DTO 见 `consent-private-operations.schema.json`。它只发布 `holder_quarantine,invite_delivery,invite_receive_policy` 三个 required nullable cell 的完整原 revision/content；不是第六个 proxy 命令，不提供任意 key 或任意 AccountData PUT，也不放宽 §6.3.2 的 holder-session／station 两个 context。
 
 Source MUST 是从 holder inception PCR 与连续 handoff chain 独立验证的当前治理 Station，Destination MUST 等于完整 holder 的 hosting Station。沿用 `ak.http_signature.scenario.service_to_service.v1`。请求绑定完整 holder、realm、generation、至少128 bit CSPRNG nonce、实际 effective Realm stream head、evaluated_at、expires_at 和完整 effects；窗口最多30秒。hosting 不接受调用方地址、自报 key、旧任期、冻结或不完整来源作为权威。新收到的 cut 不得低于包括新 authority assertion 在内的已知 head；同位置不同 Commit 或同 cell revision 不同 content 是分叉，必须拒绝。null 不得抹去已知的非空 cell revision，来源缺失不能被投影成空。
 

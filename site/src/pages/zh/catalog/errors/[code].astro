@@ -6,22 +6,21 @@ import CatalogSource from "~/components/CatalogSource.astro";
 import { errorCodes } from "~/lib/artifacts";
 
 export function getStaticPaths() {
-  return errorCodes.map((row) => ({ params: { code: row.code } }));
+  return [...new Set(errorCodes.map(row => row.code))].map(code => ({ params: { code } }));
 }
 
 const { code } = Astro.params as { code: string };
+const rows = errorCodes.filter(row => row.code === code);
 ---
 
 <StarlightPage frontmatter={{ title: code }}>
   <CatalogBreadcrumb label="错误码" href="/zh/catalog/errors/" />
-  <ErrorCode code={code} />
+  {rows.map(row => <ErrorCode code={code} kind={row.kind} />)}
   <CatalogSource
-    entries={[
-      {
-        label: "canonical row",
+    entries={rows.map(row => ({
+        label: row.kind ?? "code",
         path: "artifacts/registry/error-code-registry.json",
-        pointer: "#codes",
-      },
-    ]}
+        pointer: row.kind === "reason_code" ? "#/reason_codes" : "#/codes",
+      }))}
   />
 </StarlightPage>

@@ -38,9 +38,9 @@ class CommitArtifactChallengeContract(unittest.TestCase):
         self.assertFalse(guard.is_valid({"commit_id": COMMIT, "stream_position": 0}))
 
     def test_consent_present_guard_has_one_identity(self):
-        guard = schema_validator(SCHEMAS / "event-payload.schema.json", "#/$defs/consent_expected_current")
-        self.assertTrue(guard.is_valid({"state": "present", "commit_id": COMMIT}))
-        self.assertTrue(guard.is_valid({"state": "never_written"}))
+        guard = schema_validator(SCHEMAS / "event-payload.schema.json", "#/$defs/consent_replace_payload/properties/expected_commit_id")
+        self.assertTrue(guard.is_valid(COMMIT))
+        self.assertTrue(guard.is_valid(None))
         self.assertFalse(guard.is_valid({"state": "present", "revision": {"commit_id": COMMIT, "stream_position": 1}}))
         self.assertFalse(guard.is_valid({"state": "present"}))
 

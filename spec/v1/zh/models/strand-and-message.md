@@ -78,6 +78,7 @@ Schema id: `ak.schema.strand.v1`
 | `created_at` | yes | `timestamp` |  | 创建时间。 |
 | `updated_by` | no | `ActorId` |  | 最近更新者。 |
 | `updated_at` | no | `timestamp` |  | 更新时间。 |
+| `synthesis_revision` | conditional | `CurrentRevision` | reducer 派生，不可由作者填写；仅从未写纪要时省略。 | 最后显式纪要正文写入的独立 Commit 修订，其它卡片字段变更保留。 |
 
 ### 3.1 最小示例
 
@@ -166,6 +167,8 @@ Schema id: `ak.schema.strand.v1`
 **与本地 workflow 的关系**：v1 没有 Realm workflow profile carrier；actor 直接调用 `ak.strand.stage.set` 推进 stage，reducer 只执行 [common-fields.md §5.3.3](./common-fields.md) 硬约束，不得按任何 Realm 私有配置收紧。产品侧的细粒度 workflow state 是本地语义，按 [common-fields.md §5.3.4](./common-fields.md) 放在 domain-named `metadata.fields.<domain>_status`，并由客户端把粗粒度进度另写为 `stage`——携带 `stage` 的 Strand 以该字段作为跨 Realm dashboard 可聚合的协议级粗投影。
 
 **与 `metadata.fields.*` 的关系**：`metadata.fields.status` 与 `stage` / `stage_reason` / `lifecycle` / `progress_state` 一样是 [`forbidden-wire-fields.json`](../../artifacts/registry/forbidden-wire-fields.json) 的 `hard_reject` 保留名（`status` 是 stage 概念最直接的同义拼写），出现即 `schema_violation`。fine-grained 业务子状态 MUST 使用领域命名 key（例如 `metadata.fields.jira_status`），并把粗粒度进度映射到顶层 `stage`；stage 本身也**不允许**藏在 `metadata.fields` 下。
+
+纪要发布沿用 `ak.strand.update`。`synthesis_revision` 是 reducer 维护的独立纪要槽修订：create 携纪要或显式写 `tracks.synthesis.content`／`tracks.synthesis.encrypted_content`（含清空及同值写）时取本次 accepted Commit 的完整 CurrentRevision，其余标题、优先级、Description、stage 与 track 启停写保留旧值；从未写入时省略。作者不得在 create 或 patch 中提供此派生字段。明密文使用同一槽，不另设版本。发布任一纪要正文路径必须签入 `expected_synthesis_commit_id`，为起草时该槽的 exact CommitId，或仅在完整权威 current 确认从未写入时为 null。G 在同一接纳事务比较此槽，并检查当前写权及 synthesis track 仍存在且启用；冲突返回 failed_precondition，草稿保留并提示冲突，不自动换成最新修订重签。若作者另签整 Strand expected_state_digest，该条件仍独立执行；只写纪要不强制整对象摘要。因此他人仅改卡片字段不阻挡纪要提交，而两份基于同一纪要的并发发布至多一份成功。私有 Sidecar 可独立保存草稿；父群暂不可确认与明确拒绝须分别呈现，项目撤权不使仍有私人资格的 Sidecar 整体只读。
 
 ## 4. Tracks 模型
 
@@ -399,7 +402,7 @@ value shape := { "level": "mentions_only" | "participating" | "all" | "muted",
 | 字段 | 必填 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `strand_id` | yes | `id:strand` | 被订阅的 Strand（current state key 之一）。 |
-| `watcher_actor_id` | yes | `did` | 订阅者 DID（current state key 之一）。默认 MUST 等于 envelope `actor_id`，admin 写他人需要 `ak.strand.watch.set.others`（见 §8.4）。 |
+| `watcher_actor_id` | yes | `did` | 订阅者 DID（current state key 之一）。MUST 等于 envelope 的完整 `actor_id`（见 §8.4）。 |
 | `level` | **yes** | `enum / null` | 期望写入的级别；`null` 等价于"清空 current state"（= `mentions_only` 默认行为）。`level=null` 时 `level_public` MUST 省略。 |
 | `level_public` | conditional | `boolean` | Opt-in publication；默认 `false`。仅在 `level` 为非 null 字符串值时允许出现；详见 §8.5。 |
 | `expected_value` | no | `null \| { level, level_public? }` | 编译为 current state `expected_commit_id` precondition（**whole-value compare**）；省略时等价 `expected_commit_id null`，仅允许首次写入，不允许绕过 CAS。 |
@@ -425,15 +428,14 @@ peer 请求 MUST 使用 [HTTP service-to-service 签名](../sync/service-http-bi
 接收方 MUST 核对 `watcher_actor_id.kind=account`、完整 `account_id.station_id` 等于已认证 `Source-Service-ID`，
 且自身 current governing service 等于 `Destination-Service-ID`。来源站为其本人认证决定负责；S2S 签名不代替治理站的
 当前 Realm／effective scope 可读权校验。相同 principal、另一 station、`.others` 写能力、普通复制权、审计能力或
-`level_public=true` 均不授权本 peer 面读取他人的 cell；审计读仍走 §8.5 的原闭环。
+`level_public=true` 均不授权本 peer 面读取他人的 cell；其它主体的私人 watch 不披露。
 
 **治理 cut 与肯定未写入**：治理站 MUST 在同一次一致耐久观察中验证 current tenure、Strand effective scope、
 完整 watcher 的当前成员资格和可读权、持久化行以及该 Realm 流的准确 head。
 `current` 的 `source_stream_ref` MUST 等于所报
 `stream_head.stream_ref`，revision 必须属于该 stream 的已接纳连续前缀，不得跨 stream 比较 position。
 `never_written` 仅在治理站已证明该 effective namespace 的 accepted Watch 写入来源完整、同 cut durable 物化完整，且
-该完整 selector 从未写入时成立；检查对象是 payload 的 `watcher_actor_id`，不是 envelope author，因此 `.others`
-接纳的写入同样排除 never-written。generation 为零、缺 durable row、成员 snapshot 省略或保留历史 floor 都不构成证明。
+该完整 selector 从未写入时成立；检查对象是 payload 的 `watcher_actor_id`，不是 envelope author，必须覆盖该 selector 的全部合法原 accepted 写入。generation 为零、缺 durable row、成员 snapshot 省略或保留历史 floor 都不构成证明。
 已写后清空的 `value:null` 与 revision MUST 保留，压缩、重启和交接不得删除该事实或重置为初始态。
 
 **handoff 与恢复**：新治理站 MUST 在 [planned handoff](../sync/authority-commit-log.md#8-治理-station-更换) 的同一冻结 cut
@@ -468,45 +470,11 @@ signature／audience／请求字节错误保持既有通用认证及预算错误
 
 ### 8.4 写入授权
 
-- 默认：`ak.strand.watch.set` MUST 满足 `payload.watcher_actor_id == envelope.actor_id`。reducer 在写入前校验，不满足 `failed_precondition`（`reason="watch_must_be_self"`）。普通成员写入自己的 watch state 需要持有 `ak.strand.watch.set` capability（low risk_tier，admin 默认 bundle 给所有成员）。
-- 帮他人订阅：actor 持有 `ak.strand.watch.set.others` capability（high risk_tier）时 MAY 写入 `payload.watcher_actor_id != envelope.actor_id` 的 watch current state，典型用法是 Strand creator 在创建对话时把核心相关人加为 `participating`。`.others` 写入受以下硬约束：
-  - `.others` 不是读取他人私有 watch 前态的权限。若需精确前态，只能走 §8.5 已有 `ak.realm.notification.audit` + `ak.audit.accessed(access_kind="watch_audit_read")` accepted 审计读闭环；缺该权限或审计证据时不得借本人的 exact current 操作、公开 watcher 列表或 `level_public` 猜测前态。首次写可尝试省略 `expected_value`，但仅从未写入时由 Station CAS 接纳；冲突后没有合法读面就 fail closed。
-  - `payload.level` MUST ∈ `{mentions_only, participating, all}`；写入 `level="muted"` MUST 以 active `failed_precondition` 拒绝且零写入。理由：`muted` 会抑制 mention / 审核 / 工作流定向通知，必须由本人主动选择，不得被管理员或自动化代写。
-  - `payload.level_public` MUST 省略或显式 `false`；写入 `level_public=true` MUST 以 active `failed_precondition` 拒绝且零写入。理由：是否公开自己的订阅意图属于个人 opt-in publication，不得由他人代写。
-  - 每条 `.others` 写入 MUST 与一条 `ak.audit.accessed` Event 形成可验证配对。**配对边由 audit Event 指向业务 Event，方向单向**：audit Event 的 `semantic_refs[]` MUST 包含 `{id: <业务 event_id>, role: "audit_pair", critical: true}`，其 payload MUST 使用 `access_kind="watch_set_others"`，`writer_actor_id` 等于业务 Event 的 actor，`target_actor_id` 等于 `watcher_actor_id`，`target_ref` 等于业务 payload 的 `strand_id`，`paired_event_id` 等于业务 Event id；业务 Event 自身 **MUST NOT** 引用 audit Event 的 id 或 digest。二者 MUST 位于唯一已登记的 `audit_paired_event` ordered unit（见 [authority-commit-log §5.2](../sync/authority-commit-log.md#52-业务与审计配对单元normative)）；unit 验证器在接受任何一条前先检查该配对 invariant：批内 MUST 存在恰好一条满足全部绑定的 audit Event，并从业务 Event id 解码 digest 后与业务 Event canonical digest 交叉验证。Station 在同批提交时依据当前 typed watch result 验证 CAS 并原子写入两条 Event 与结果；audit payload 不承载签署时尚不可知的前后 result head。缺失、目标不一致、ID/digest 不匹配、批内配对多于一条或不在同 unit 时 reducer MUST 以 active `failed_precondition` 整批拒绝且零写入；三个未激活的 `.others` 专用 reason 不得发射。
-  - 方向不可反转（normative rationale）：`semantic_refs` 在 `event_digest` 的 preimage 内，而 `event_id` 由该 digest 派生。业务 event 若引用 audit id、audit 又承诺业务 id，两条 Event 互为原像，无解——见 [`../conformance/encoding.md` §3.1](../conformance/encoding.md)。业务 event 先成型、audit 后成型是唯一可构造的顺序。
-  - 被加为 watcher 的 actor MAY 随时通过自写 current state 覆盖（升级 / 降级 / 自行 `muted` / 自行 `level_public`），无需对方同意。
-- 创建者隐式订阅：`ak.strand.create` 后，notification dispatcher MAY 在 actor-private 派生状态中把 `created_by` 视为 `level=participating`；该默认值不写共享 current state、不进入任何 RealmCommit。需要 durable 共享 watch 状态时，创建者客户端必须另行提交已登记的 `ak.strand.watch.set` state-changing Event。
-- 如需管理员强制静音某 actor 的通知（e.g. 反骚扰、moderation 场景），MUST 使用独立 moderation event（`ak.moderation.decision` 或 profile-specific kind），不得复用个人 watch preference。
+`watcher_actor_id` MUST 等于 Event 的完整 `actor_id`，且必须是本人有效账号。跨主体写入以 `failed_precondition` / `watch_must_be_self` 零写入拒绝。管理员权限、审计权限与 Agent 委派不能替代本人选择。Realm 治理站继续在同一 current cut 核成员、scope 读取权及原 whole-value CAS。
 
 ### 8.5 投影脱敏（normative）
 
-Watch 级别暴露程度按下表派发。projection executor MUST 在响应包含 watch 的 view（例如"Strand watchers 列表"、"我的订阅 Strand"）时严格执行：
-
-| current state value | 自己（`requester == current state.watcher_actor_id`） | Realm 其他成员 | `ak.realm.notification.audit` 持有方 | Station sync surface / 通知 dispatcher |
-| --- | --- | --- | --- | --- |
-| 无记录 / `level=mentions_only` | "未订阅" | **不出现**在 watcher 列表 | 完整可见 | 走 `mentions_only` 路径 |
-| `level=participating` | 完整 `{actor, level}` | 默认**不出现**；`level_public=true` 时见下方 opt-in 规则 | 完整可见 | 完整 level |
-| `level=all` | 完整 `{actor, level}` | 默认**不出现**；`level_public=true` 时见下方 opt-in 规则 | 完整可见 | 完整 level |
-| `level=muted` | "已静音" | **不出现**在 watcher 列表（投影上与"无记录"不可区分） | 完整可见 | 一律不推送 |
-
-`ak.realm.notification.audit` 是纯 READ capability（target_event_kinds 为空），授予读取完整 watch 状态（含 `muted`）的权限。
-读取方必须同时持有 `ak.audit.accessed`，并使用 [authority-commit-log §5.3](../sync/authority-commit-log.md#53-带审计的-watch-精确读取normative)
-登记的 `ak.self.strand.watch.command.audit_read.v1`；跨站由 Account Station 转发到同名 peer command。
-请求带本次 caller-signed `ak.audit.accessed{access_kind:"watch_audit_read"}` Event 及 required approval evidence，
-完整 writer／target actor／Strand／scope 绑定、audit 接纳与 exact current 冻结在同一治理事务完成，提交后才释放结果。
-普通预先 accepted audit ref 不是可重复使用的读票；普通 projection／本人 current read 不接纳 audit 字段或释放他人 cell。
-每次新的观察需新的 audit Event，exact retry 只回放原冻结结果且仍重验当前交付许可。audit payload 不携独立 result id 或自报 head。
-
-Watch 行属于 watcher。读取其他账号的 Watch 继续执行配对审计和权限检查；普通 Realm 成员资格不授予该读取权。
-
-- 仅持有 `ak.realm.notification.audit` 而无 `ak.audit.accessed` 的 actor MUST 被 reducer / projection executor 拒绝（`failed_precondition`，`reason="audit_capability_incomplete"`）。
-- 默认 admin 角色 bundle SHOULD 同时包含两者；profile SHOULD 把它们作为不可拆分的 bundle 授予。
-- 被读取的当事人通过 `ak.audit.accessed` event 链获得事后审计权；缺失对应 audit event 的 watch 读取 MUST 在投影 / sync 层 fail closed。
-
-**Opt-in 暴露**：actor 在自写 watch current state 时 MAY 设置 `level_public = true`。该 flag 为 true 时，projection 在向 Realm 其他成员投影该 actor 的 watch 时返回 `{actor, level}`（即区分 `participating` vs `all`）。`muted` **永远**不投影给非自己 / 非 audit 持有方，即使 `level_public=true`（防止社交核弹）。默认 `level_public = false`，此时 human actor 的 watch 不出现在其他成员可见的 watcher 列表中。
-
-> v1 不定义共享可见的"全局隐身（hide_watching）"wire 位。默认语义是 watch 不公开：`ak.strand.watch.set` 是通知路由 truth source，projection executor 只向本人、通知 dispatcher、完成审计配对的 audit reader 暴露完整值。`level_public=true` 是显式展示关注状态的 opt-in；不设置该 flag 不得被他人从 watcher 列表、`@here` 投递结果或 delivery response 中反推出来。
+本人可经既有 self/peer current-read 精确读取自己的完整 watch。默认不向其它主体披露私人 watch；只有作者明确 `level_public=true` 时可按当前 scope 的正常读取权限公开该值。公共 opt-in 不授予审计入口或枚举私有值。通知派发与 Agent 可见性的既有门继续生效；任何读取不增加写权。
 
 ### 8.6 Agent / Bot watcher
 

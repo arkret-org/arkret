@@ -33,7 +33,7 @@ def render(catalog: dict, document: str) -> str:
         endpoint = operation_id.rsplit(".v", 1)[0]
         parameters = [
             *bindings["path_items"].get(path, {}).get("parameters", []),
-            *bindings["operations"][endpoint].get("parameters", []),
+            *operation["http_binding"].get("parameters", []),
         ]
         required = ["`Arkret-Operation` (header)"]
         optional = []

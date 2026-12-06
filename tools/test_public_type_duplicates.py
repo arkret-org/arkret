@@ -5,6 +5,24 @@ from tools.public_type_duplicates import object_duplicates
 
 
 class PublicTypeDuplicateTests(unittest.TestCase):
+    def test_empty_and_nonempty_strings_remain_distinct_through_shared_refs(self):
+        documents = {'one.schema.json': {'$defs': {
+            'text': {'type': 'string'},
+            'first': {'type': 'object', 'properties': {'value': {'$ref': '#/$defs/text'}}},
+            'second': {'type': 'object', 'properties': {
+                'value': {'$ref': '#/$defs/text', 'minLength': 1}}},
+        }}}
+        self.assertFalse(object_duplicates(documents))
+
+    def test_cycle_context_does_not_depend_on_unrelated_ancestor(self):
+        documents = {'one.schema.json': {'$defs': {
+            'node': {'type': 'object', 'properties': {'next': {'$ref': '#/$defs/node'}}},
+            'first': {'type': 'object', 'properties': {'value': {'$ref': '#/$defs/node'}}},
+            'second': {'type': 'object', 'properties': {'value': {'$ref': '#/$defs/node'}}},
+        }}}
+        expected = frozenset({'one.schema.json#/$defs/first', 'one.schema.json#/$defs/second'})
+        self.assertIn(expected, object_duplicates(documents))
+
     def test_reference_siblings_are_conjunctions_not_overrides(self):
         documents = {'one.schema.json': {'$defs': {
             'strict': {'type': 'integer', 'minimum': 2},

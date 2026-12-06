@@ -324,7 +324,7 @@
           "principal_id": "ak:did_core:webvh:z6mkkatordinary",
           "station_id": "ak:did_core:webvh:z6mkfixturestationa"
         },
-        "previous_state": "pending",
+        "expected_state": "pending",
         "invite_id": "ak:invite:AXQNu-Cry-bGkWXdjIkByJgPckeWiQGdm1HSVdIWSXd5",
         "gate_proofs": [
           {
@@ -356,13 +356,13 @@
           }
         ]
       },
-      "event_id": "ak:event:AV5jfHE7vaaeNx8aq_h2NrXQJ8uZbe49ivTaUIgC26qt",
+      "event_id": "ak:event:AbsdsMB57ZPr0wd9b6NbYYwQevGxw9q0pHAXul-sMTRv",
       "producer_proof": {
         "kind": "detached_jws",
         "created_at": "2026-08-25T17:33:02.920Z",
         "verification_method": "did:webvh:z6mkkatordinary:target.example#ak:device:01904100-0000-7000-8000-00000000aa11",
-        "event_digest": "sha256:5e637c713bbda69e371f1aabf87636b5d027cb996dee3d8af4da508802dbaaad",
-        "jws": "eyJhbGciOiJFZDI1NTE5In0..QeDP01pzdH8MapaEmM9hXGCk_wKPDRrwdsezBLEKDioF3z9qr7H6FcyyG1bGpotmTuIpTep-FqEhfGfzYloICQ"
+        "event_digest": "sha256:bb1db0c079ed93ebd3077d6fa35b618c107af1b1c3dab4a47017ba5fac31346f",
+        "jws": "eyJhbGciOiJFZDI1NTE5In0.._7b3QPWP56NrgwfDU-yG5th-p18qkFwLyL_MI5EWw27Fe48KS5vwhSRXUF-rFp63GzMJck2vp0roZlvbw_NACg"
       }
     },
     "membership_cases": [

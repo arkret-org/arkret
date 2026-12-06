@@ -268,7 +268,6 @@ from .ref_overlay_closure import check_schema_ref_overlay_closure
 
 from .reason_code_producers import check_reason_code_producer_paths
 from .effect_ownership import check_effect_ownership
-from .agent_draft_pending_intent import check_agent_draft_pending_intent
 from .event_submit_idempotency import check_event_submit_idempotency
 from .peer_event_submit import (
     check_peer_event_submit_semantic_union,
@@ -407,7 +406,6 @@ def main(argv: list[str] | None = None) -> int:
                 lambda: check_typed_current_key_derivations(lint),
             ),
             ("effect_ownership", lambda: check_effect_ownership(lint)),
-            ("agent_draft_pending_intent", lambda: check_agent_draft_pending_intent(lint)),
             ("event_submit_idempotency", lambda: check_event_submit_idempotency(lint)),
             (
                 "peer_event_submit_semantic_union",

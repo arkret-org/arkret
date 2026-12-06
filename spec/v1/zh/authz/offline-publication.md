@@ -33,7 +33,7 @@ Event 提交入口，不能视为 lease-issue 的别名。旧 ordered-batch／ge
 lease carrier／发行合同尚未闭合，不能借通用 Agent 发行面补空。
 
 需要并发保护的领域写入在 typed payload 中携带 `expected_commit_id`。排队期间 revision 变化时，治理
-Station 返回 `cas_conflict`，客户端必须获取新 current、要求用户确认语义变化，并生成新 Event。
+Station 返回 `failed_precondition`，客户端必须获取新 current、要求用户确认语义变化，并生成新 Event。
 
 ## 3. 状态机
 

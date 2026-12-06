@@ -127,7 +127,7 @@ def build():
     case('complete_did_challenge', 'account-operations.schema.json#/$defs/did_binding_challenge_request_body', challenge, True)
     case('old_did_only_challenge', 'account-operations.schema.json#/$defs/did_binding_challenge_request_body', {k: challenge[k] for k in ('request_id', 'principal_id', 'did')}, False)
     for name, value, valid in [('external_validation', complete_external, True), ('new_registry_acceptance', complete_new, True), ('mixed_time_roles', dict(complete_external, accepted_at=complete_new['accepted_at']), False)]:
-        case(name, 'registration-did-evidence.schema.json#/$defs/accepted_registration_did_evidence', value, valid)
+        case(name, 'registration-did-evidence.schema.json', value, valid)
     return {
           'generated_by': 'tools/generate_published_did_registration_fixture.py',
         'covers_vectors': ['ak.vector.identity.published_did_registration.v1'],

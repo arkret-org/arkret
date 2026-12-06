@@ -89,7 +89,7 @@ TUS 创建请求的 `POST` MUST 携带
 - 该 binding 按 [`sync/transport-bindings.md` §6.1](../sync/transport-bindings.md) 分类为 **per-operation HTTP 伴生 binding**：本节即其 normative binding 文档，不需要独立 `ak.profile.binding.*` profile。
 - 支持该 binding 的服务端 MUST 在 `/_arkret/describe` 同时声明：
   - `supported_features` 含 `ak.feature.blob.resumable_upload.tus.v1`；
-  - `transport_bindings` 含一条 `kind="tus"` 的 binding，携带 tus endpoint 的 `base_url`、`operations: ["ak.self.blob.upload.create.v1"]`、`extension_profile_required: null`、`tus_version`（支持的协议版本列表）与 `tus_extensions`（支持的扩展列表）；
+  - `transport_bindings` 含一条 `kind="tus"` 的 binding，携带 tus endpoint 的 `base_url`、`extension_profile_required: null`、`tus_version`（支持的协议版本列表）与 `tus_extensions`（支持的扩展列表）；
   - `limits` 携带下文的续传相关上限。
 - 该 binding 只伴随 authenticated `ak.self.blob.upload.create.v1`，目标固定为当前账号会话已经绑定的自己 Station；v1 不允许客户端从任意 `blob_node` describe 选择一个写入目标。客户端首次接受 binding、binding / policy 变化或会话/route freshness 失效时，MUST 核对当前会话的 exact Station/HTTPS origin 与 describe 中该 operation 的声明；不得为此下载 DID 历史或信任陌生 endpoint 自报。`/_arkret/describe` 是**服务级**能力声明面；tus `OPTIONS` 响应（`Tus-Resumable`、`Tus-Version`、`Tus-Extension`、`Tus-Max-Size`）是 **endpoint 级**的线上确认。二者 MUST 一致；冲突时客户端以已绑定自己 Station 的 describe 与服务端实际拒绝为准，不得仅凭对猜测 endpoint 的裸 `OPTIONS` 探测作为发现手段。跨 Station/独立 Blob 服务若未来需要该 binding，必须先登记具体代理/结果合同；本节不提供该能力。
 
@@ -759,7 +759,11 @@ Blob service SHOULD:
 - support unsafe flag
 - support GC grace period
 
+tus 上传能力由 Describe 的 `supported_operation_bundles` 声明 `ak.operation_bundle.station.tus_upload.v1`；transport binding 不再重复操作数组。
+
 ## 8. Lifecycle
+
+部署 MUST 公开或配置显式的未引用 Blob 保留策略，覆盖成功上传至合法引用接纳之间的窗口及精确重试；不得默认为上传即丢弃。v1 不强制统一 24 小时。对象尚未引用且按策略合法回收后，读取返回既有 not_found；客户端保留原材料并按目标 scope 的当前权限重新上传，再提交引用，不能把回收失败当作原 Event 已接纳。legal hold 与已引用内容的保管义务继续生效。
 
 Blob MAY be GC'ed if:
 

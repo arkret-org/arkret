@@ -143,21 +143,6 @@
       ]
     },
     {
-      "vector_id": "ak.vector.agent.draft_pending_intent.v1",
-      "status": "active",
-      "domain": "agent",
-      "applies_to_fixtures": [
-        "agent-draft-pending-intent-fixture.json"
-      ],
-      "description": "D3 two-step Agent draft: proposal creates one owner-bound Station-private structured pending intent with controller-device HPKE handoff; the controller holder's unique initial account-data CAS uses two registered domain-prefixed UTF-8 SHA-256 base64url components, Station recomputes the signed 105-character key only from the source row, and revision 1 atomically consumes the intent. The dedicated account-subscribe agent_draft_pending_intents channel carries a closed live | terminal-redacted union with independent frozen baseline pages, cursor-covered deltas, terminal removals and active-controller-device authorization. The vector covers byte-exact KAT, padding/length/canonicality/prefix/domain/source-selector negatives, exact replay, conflict, expiry, rollback, ciphertext GC, no-resurrection, forbidden carrier reuse, audience denial, no-plaintext and no-shared-reducer boundaries.",
-      "source_refs": [
-        "spec/v1/artifacts/fixtures/agent-draft-pending-intent-fixture.json",
-        "spec/v1/zh/models/actor-private-effects.md",
-        "spec/v1/zh/models/account-data.md",
-        "spec/v1/zh/sync/client-sync.md"
-      ]
-    },
-    {
       "vector_id": "ak.vector.agent.historical_evidence_materialization.v1",
       "status": "reserved",
       "domain": "agent",
@@ -4950,18 +4935,6 @@
       ]
     },
     {
-      "vector_id": "ak.vector.state.registered_atomic_units.v1",
-      "status": "active",
-      "domain": "state",
-      "applies_to_fixtures": [
-        "registered-atomic-unit-and-watch-audit-fixture.json"
-      ],
-      "description": "Closed typed unit registry, same-governor/same-stream atomicity, exact replay, business/audit slot bindings, producer proofs, CAS and rollback; first admission is distinct from source-committed atomic materialization.",
-      "source_refs": [
-        "spec/v1/artifacts/fixtures/registered-atomic-unit-and-watch-audit-fixture.json"
-      ]
-    },
-    {
       "vector_id": "ak.vector.state.strand_watch_current_read.v1",
       "status": "active",
       "domain": "state",
@@ -4971,18 +4944,6 @@
       "description": "Exact own watch current read distinguishes never-written from a written null with revision, binds one confirmed governing generation and effective stream head, preserves whole-value CAS including level_public, and rejects foreign/invisible selectors, stale handoff results and raw Event arrival-order guesses. Cross-Station cases cover authenticated own-Account-Station binding, remote delivery without local tenure, authorized and unauthorized Realm reads, full Account isolation, handoff provenance including cleared rows and other-author writes, revocation/session/device fences and submit-time CAS.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/strand-watch-current-read-fixture.json"
-      ]
-    },
-    {
-      "vector_id": "ak.vector.state.watch_audit_operations.v1",
-      "status": "active",
-      "domain": "state",
-      "applies_to_fixtures": [
-        "registered-atomic-unit-and-watch-audit-fixture.json"
-      ],
-      "description": "Side-effecting audited Watch read binds signed auditor/target/scope, independent read and audit capabilities, accepted audit and frozen result, exact replay without a new query, current delivery gates and handoff failure closure.",
-      "source_refs": [
-        "spec/v1/artifacts/fixtures/registered-atomic-unit-and-watch-audit-fixture.json"
       ]
     },
     {
@@ -5178,6 +5139,19 @@
         "spec/v1/zh/extensions/realm-actors.md",
         "spec/v1/zh/crypto-media/content-history.md",
         "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.state.registered_atomic_units.v1",
+      "status": "active",
+      "domain": "state",
+      "applies_to_fixtures": [
+        "registered-atomic-units-fixture.json"
+      ],
+      "description": "Closed typed ordinary bootstrap, Direct founding and membership compensation units preserve one governor/stream, all-or-nothing writes, exact whole-unit replay fences and separate source-committed replication. Dedicated watch audit pairing is retired.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/registered-atomic-units-fixture.json",
+        "spec/v1/zh/sync/authority-commit-log.md"
       ]
     }
   ]

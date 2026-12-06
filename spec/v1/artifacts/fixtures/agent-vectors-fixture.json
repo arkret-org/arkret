@@ -369,14 +369,14 @@
         "an exact commit retry identified by the allocation and one Event id returns the original outcome, while an Event-id byte mismatch conflicts",
         "a crash is recovered by replaying the same Event and never by minting replacement Event ids or proofs",
         "complete returns the Agent PCR binding and runtime pairing material without any backup-readiness projection, and does not pre-write an Agent profile or runtime key authorization",
-        "requested_scope is required, immutable and records a global hard ceiling rather than a grant",
+        "requested_scope is required and immutable as a birth commitment; subsequent controller-signed key authorizations may explicitly widen on the same identity without changing it",
         "the accepted Agent DID service entry is a closed four-field binding that fixes only the domain-separated requested_scope digest and contains no complete scope",
         "pairing and grant admission require a controller-signed verifier-bound private requested_scope disclosure whose digest matches the accepted-at DID commitment",
         "provisioning writes one durable fact whose projections include accountability and selector and never materializes Realm grants",
-        "a narrower per-key scope is accepted while a wider action/resource scope or omitted mandatory provision constraint is rejected",
+        "a new controller-signed key authorization may explicitly widen actions, resources and constraints on the same Agent DID/PCR; old keys and sessions retain their own ceilings",
         "grant attach accepts a complete controller-authored ak.capability.grant EventAdmissionSubmission and submits its exact bytes through authority Event submission",
         "the ordinary CapabilityGrantBody has no inner proof or signature; the Event envelope proof is the sole durable issuer signature and service signing or proof fallback is rejected",
-        "a narrower Realm grant is accepted while an omitted action or out-of-ceiling content resource is rejected with agent_grant_exceeds_requested_scope",
+        "a narrower Realm grant is accepted while an omitted action or out-of-ceiling content resource is rejected with agent_grant_exceeds_key_scope",
         "missing accountability grants fail with accountability_grant_missing"
       ]
     },
@@ -702,7 +702,6 @@
       "phase": "issue",
       "action": "ak.event.read",
       "resource": "A",
-      "provision_allows": true,
       "key_allows": true,
       "request_allows": true,
       "session_allows": true,
@@ -787,7 +786,7 @@
       "one_complete_path_among_alternatives",
       "revoked_grant_path_cannot_restore",
       "revoked_literal_read_does_not_erase_membership",
-      "provision_omits_content",
+      "birth_scope_omits_content_but_new_key_explicitly_allows",
       "key_omits_content",
       "request_omits_content",
       "content_selector_missing",
@@ -1441,11 +1440,12 @@
         "expected": "allow"
       },
       {
-        "name": "provision_omits_content",
+        "name": "birth_scope_omits_content_but_new_key_explicitly_allows",
         "input": {
-          "provision_allows": false
+          "birth_scope_contains_action": false,
+          "key_allows": true
         },
-        "expected": "deny"
+        "expected": "allow"
       },
       {
         "name": "key_omits_content",

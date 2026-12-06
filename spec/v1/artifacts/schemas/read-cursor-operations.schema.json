@@ -8,7 +8,7 @@
       "$ref": "#/$defs/read_marker_response_body"
     },
     {
-      "$ref": "#/$defs/read_cursor_list"
+      "$ref": "#/$defs/read_cursor_page"
     }
   ],
   "$defs": {
@@ -49,20 +49,62 @@
       "additionalProperties": false,
       "x-arkret-name-role": "response_body"
     },
-    "read_cursor_list": {
+    "read_cursor_page": {
       "type": "object",
       "required": [
-        "markers"
+        "markers",
+        "has_more"
       ],
       "properties": {
         "markers": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/read_marker_response_body"
-          }
+          },
+          "maxItems": 200
+        },
+        "next_cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        },
+        "has_more": {
+          "type": "boolean"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true,
+                "x-arkret-value-ownership": {
+                  "class": "numeric",
+                  "authority": "read-cursor-operations.schema.json#/$defs/read_cursor_page/allOf/0/if/properties/has_more",
+                  "owner": "read-cursor-operations.schema.json#/$defs/read_cursor_page/allOf/0/if/properties/has_more",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            },
+            "required": [
+              "has_more"
+            ]
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      ]
     }
   }
 }

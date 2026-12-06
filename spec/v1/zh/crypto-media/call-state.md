@@ -154,10 +154,10 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
   当 `focus.mode ∈ {sfu, mcu}` 或已 committed `session_focus` 时，上述两个字段反而都 MUST
   出现并按本节四项校验。模式分支由包含 roster delta 的同一 accepted call-state basis
   决定，producer 不得自行声明第三个判据。
-- v1 只允许参与者通过 `mute_state{by=self}` 调整自身媒体。主持人可按授权执行 kick、ban 或 end-for-all。
+- 参与者通过 mute_state{by=self} 控制自身采集。具备已验证 SFU／MCU 控制能力时，有当前 ak.call.moderate 的主持人可提交 moderation_delta.operation=stop_track，精确绑定已入会的完整 actor_id、真实 device_id、当前已发布 track_id 与 media=audio／screen_share。接纳与耐久控制意图同事务；执行器幂等停止该轨后续转发。轨必须属于当前 admission/focus，不能仅凭猜测 handle 停止别的连接。当前表每个 actor/device/media 只保留最新停止原件；新采集须由本人显式操作并使用新的 track 身份。mesh 不声称可强制端点停麦；通用远程开麦与 lock_audio 均不提供。
 - `moderation_delta.operation=remove_participant`：以 `(call_id, actor_id, device_id?)` 作为稳定领域目标；`kick` MUST 含 `device_id`，`ban` MUST 省略它。`moderation_delta.operation=restore_participant` 必须携带 moderation `expected_commit_id`，且只能恢复 actor 一致的 active ban，不能恢复 kick。
 
-高频 speaking、自主 mute/video 状态 SHOULD 走 encrypted Signal Extension；主持人强制静音在 v1 失败关闭，不能用仅作用于客户端的信令冒充服务端媒体权限。
+高频 speaking、自主 mute/video 状态 SHOULD 走 encrypted Signal Extension；主持控制仅按上述明确的 backend 转发能力执行，不能把客户端提示冒充媒体路径切断。成员／设备／scope／主持授权失效时，必须停止后续媒体交付、结束受影响连接并按原 E2EE 合同换钥，不能仅缩短 token 后保留已建连接。允许的治理交接恢复原 accepted 计时依据；进程重启不无条件续期。快照仅裁剪可证明不再影响恢复或披露的终态派生项，保留原审计 Event／Commit。
 
 ### 4.2 `state` 状态机（normative）
 

@@ -39,22 +39,22 @@
     "unresolved": "no direct vector or reviewed higher-level coverage owner has been identified; this is a release blocker."
   },
   "summary": {
-    "total_schemas": 231,
+    "total_schemas": 225,
     "by_consumer": {
-      "declared_wire": 61,
-      "event_kind": 7,
-      "inbound": 53,
-      "outbound": 65,
-      "prose": 101,
+      "declared_wire": 58,
+      "event_kind": 5,
+      "inbound": 52,
+      "outbound": 64,
+      "prose": 99,
       "prose_only": 3,
-      "schema_reference": 168,
-      "startup_compile": 231,
-      "vectors": 109
+      "schema_reference": 164,
+      "startup_compile": 225,
+      "vectors": 105
     },
     "without_wire_consumer": 2,
     "explicit_prose_only": 3,
     "unresolved_consumer_coverage": 0,
-    "without_vector_coverage": 122,
+    "without_vector_coverage": 120,
     "unresolved_vector_disposition": 0
   },
   "without_wire_consumer": [
@@ -111,7 +111,6 @@
     "ak.schema.content_encryption.v1",
     "ak.schema.content_encryption_context.v1",
     "ak.schema.content_recovery_preparation.v1",
-    "ak.schema.controller_account_gate_attestation_issue_request_body.v1",
     "ak.schema.controller_account_gate_attestation_issue_response_body.v1",
     "ak.schema.current_principal_request.v1",
     "ak.schema.current_principal_response_body.v1",
@@ -188,8 +187,7 @@
     "ak.schema.signal_presence.v1",
     "ak.schema.signal_typing.v1",
     "ak.schema.string_profiles.v1",
-    "ak.schema.time.v1",
-    "ak.schema.watch_audit_operations.v1"
+    "ak.schema.time.v1"
   ],
   "unresolved_vector_disposition": [],
   "schemas": [
@@ -217,7 +215,6 @@
       "file": "schemas/account-data-encrypted-value.schema.json",
       "consumers": {
         "declared_wire": "account_data_storage",
-        "event_kind": "registered",
         "prose": "normative_text",
         "startup_compile": "exact",
         "vectors": "fixture"
@@ -269,10 +266,8 @@
           "ak.schema.applet_edge_operations.v1",
           "ak.schema.authority_commit_operations.v1",
           "ak.schema.controller_account_gate_attestation.v1",
-          "ak.schema.controller_account_gate_attestation_issue_request_body.v1",
           "ak.schema.controller_account_gate_attestation_issue_response_body.v1",
-          "ak.schema.mimi_operations.v1",
-          "ak.schema.watch_audit_operations.v1"
+          "ak.schema.mimi_operations.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
       },
@@ -422,7 +417,6 @@
           "ak.schema.agent_authority_state_evidence.v1",
           "ak.schema.agent_producer_evidence.v1",
           "ak.schema.controller_account_gate_attestation.v1",
-          "ak.schema.controller_account_gate_attestation_issue_request_body.v1",
           "ak.schema.controller_account_gate_attestation_issue_response_body.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
@@ -444,91 +438,11 @@
           "ak.schema.agent_authority_state_attestation.v1",
           "ak.schema.agent_producer_evidence.v1",
           "ak.schema.controller_account_gate_attestation.v1",
-          "ak.schema.controller_account_gate_attestation_issue_request_body.v1",
           "ak.schema.controller_account_gate_attestation_issue_response_body.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
       },
       "fragment": "#/$defs/agent_authority_state_evidence"
-    },
-    {
-      "schema_id": "ak.schema.agent_draft.v1",
-      "file": "schemas/agent-draft-private.schema.json",
-      "consumers": {
-        "declared_wire": "account_data_storage",
-        "prose": "normative_text",
-        "schema_reference": "fragment",
-        "startup_compile": "exact",
-        "vectors": "fixture"
-      },
-      "wire_covered": true,
-      "vector_coverage": {
-        "disposition": "direct",
-        "evidence": "fixture"
-      },
-      "consumer_binding": {
-        "kind": "account_data_storage",
-        "selector": "account-data-key-registry.json#/account_data_key_patterns[key_pattern=ak.agent.draft.v1:<agent_id_sha256_b64u43>:<draft_id_sha256_b64u43>]",
-        "normative_ref": "zh/models/actor-private-effects.md#32-agent-draftrequest-与-rejection"
-      }
-    },
-    {
-      "schema_id": "ak.schema.agent_draft_content_handoff.v1",
-      "file": "schemas/agent-draft-private.schema.json",
-      "consumers": {
-        "schema_reference": "exact",
-        "startup_compile": "exact",
-        "vectors": "fixture"
-      },
-      "wire_covered": true,
-      "vector_coverage": {
-        "disposition": "direct",
-        "evidence": "fixture"
-      },
-      "fragment": "#/$defs/content_handoff"
-    },
-    {
-      "schema_id": "ak.schema.agent_draft_content_handoff_plaintext.v1",
-      "file": "schemas/agent-draft-private.schema.json",
-      "consumers": {
-        "declared_wire": "dynamic_schema_ref",
-        "startup_compile": "exact",
-        "vectors": "fixture"
-      },
-      "wire_covered": true,
-      "vector_coverage": {
-        "disposition": "direct",
-        "evidence": "fixture"
-      },
-      "consumer_binding": {
-        "kind": "dynamic_schema_ref",
-        "selector": "contract-registry.json#/event_kind_registry/actor_private_contracts/event_writes/ak.agent.draft.propose/pending_intent_lifecycle/content_handoff/plaintext_schema",
-        "normative_ref": "zh/models/actor-private-effects.md#32-agent-draftrequest-与-rejection"
-      },
-      "fragment": "#/$defs/agent_draft_content_handoff_plaintext"
-    },
-    {
-      "schema_id": "ak.schema.agent_draft_pending_intent.v1",
-      "file": "schemas/agent-draft-private.schema.json",
-      "consumers": {
-        "declared_wire": "dynamic_schema_ref",
-        "event_kind": "registered",
-        "prose": "normative_text",
-        "schema_reference": "exact",
-        "startup_compile": "exact",
-        "vectors": "fixture"
-      },
-      "wire_covered": true,
-      "vector_coverage": {
-        "disposition": "direct",
-        "evidence": "fixture"
-      },
-      "consumer_binding": {
-        "kind": "dynamic_schema_ref",
-        "selector": "contract-registry.json#/event_kind_registry/actor_private_contracts/event_writes/ak.agent.draft.propose/value_projection/schema_ref",
-        "normative_ref": "zh/models/actor-private-effects.md#32-agent-draftrequest-与-rejection"
-      },
-      "fragment": "#/$defs/agent_draft_pending_intent"
     },
     {
       "schema_id": "ak.schema.agent_membership_cascade.v1",
@@ -612,10 +526,8 @@
           "ak.schema.agent_authority_state_evidence.v1",
           "ak.schema.authority_commit_operations.v1",
           "ak.schema.controller_account_gate_attestation.v1",
-          "ak.schema.controller_account_gate_attestation_issue_request_body.v1",
           "ak.schema.controller_account_gate_attestation_issue_response_body.v1",
-          "ak.schema.mimi_operations.v1",
-          "ak.schema.watch_audit_operations.v1"
+          "ak.schema.mimi_operations.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
       },
@@ -791,7 +703,7 @@
       "vector_coverage": {
         "disposition": "operation_e2e_owned",
         "owners": [
-          "ak.self.applet.bot.command.preview.v1"
+          "ak.self.applet.bot.command.prepare.v1"
         ],
         "rationale": "This logical schema is a whole operation catalog or operation-bound DTO. Instance coverage belongs to the listed request/response E2E owners; a second whole-document vector would only exercise the catalog union rather than an independently admitted wire object."
       }
@@ -913,8 +825,8 @@
         "disposition": "operation_e2e_owned",
         "owners": [
           "ak.edge.applet.managed_actor.command.author.v1",
-          "ak.self.applet.ghost.command.preview.v1",
-          "ak.self.applet.install.command.preview.v1"
+          "ak.self.applet.ghost.command.prepare.v1",
+          "ak.self.applet.install.command.prepare.v1"
         ],
         "rationale": "This logical schema is a whole operation catalog or operation-bound DTO. Instance coverage belongs to the listed request/response E2E owners; a second whole-document vector would only exercise the catalog union rather than an independently admitted wire object."
       }
@@ -960,7 +872,7 @@
         "owners": [
           "ak.self.applet.command.install.v1",
           "ak.self.applet.command.revoke.v1",
-          "ak.self.applet.install.command.preview.v1",
+          "ak.self.applet.install.command.prepare.v1",
           "ak.self.applet.revoke.command.preview.v1"
         ],
         "rationale": "This logical schema is a whole operation catalog or operation-bound DTO. Instance coverage belongs to the listed request/response E2E owners; a second whole-document vector would only exercise the catalog union rather than an independently admitted wire object."
@@ -1137,7 +1049,6 @@
           "ak.schema.agent_producer_evidence.v1",
           "ak.schema.backup_series_erase_confirmation.v1",
           "ak.schema.controller_account_gate_attestation.v1",
-          "ak.schema.controller_account_gate_attestation_issue_request_body.v1",
           "ak.schema.controller_account_gate_attestation_issue_response_body.v1",
           "ak.schema.keys_operations.v1"
         ],
@@ -1355,6 +1266,7 @@
         "owners": [
           "ak.schema.account_blocklist.v1",
           "ak.schema.account_data_encrypted_value.v1",
+          "ak.schema.account_data_operations.v1",
           "ak.schema.account_operations.v1",
           "ak.schema.account_state_view.v1",
           "ak.schema.account_status_record.v1",
@@ -1364,10 +1276,6 @@
           "ak.schema.actor_profile_operations.v1",
           "ak.schema.agent_authority_state_attestation.v1",
           "ak.schema.agent_authority_state_evidence.v1",
-          "ak.schema.agent_draft.v1",
-          "ak.schema.agent_draft_content_handoff.v1",
-          "ak.schema.agent_draft_content_handoff_plaintext.v1",
-          "ak.schema.agent_draft_pending_intent.v1",
           "ak.schema.agent_membership_cascade.v1",
           "ak.schema.agent_operations.v1",
           "ak.schema.agent_pairing_bootstrap.v1",
@@ -1419,7 +1327,6 @@
           "ak.schema.content_encryption_context.v1",
           "ak.schema.content_recovery_preparation.v1",
           "ak.schema.controller_account_gate_attestation.v1",
-          "ak.schema.controller_account_gate_attestation_issue_request_body.v1",
           "ak.schema.controller_account_gate_attestation_issue_response_body.v1",
           "ak.schema.current_principal_request.v1",
           "ak.schema.current_principal_response_body.v1",
@@ -1534,7 +1441,6 @@
           "ak.schema.signer_key_query_response_body.v1",
           "ak.schema.space.v1",
           "ak.schema.strand.v1",
-          "ak.schema.watch_audit_operations.v1",
           "ak.schema.websocket_authenticate_frame.v1",
           "ak.schema.websocket_challenge_frame.v1",
           "ak.schema.websocket_client_frame.v1",
@@ -1765,27 +1671,6 @@
       "fragment": "#/$defs/controller_account_gate_attestation"
     },
     {
-      "schema_id": "ak.schema.controller_account_gate_attestation_issue_request_body.v1",
-      "file": "schemas/agent-authority-evidence.schema.json",
-      "consumers": {
-        "schema_reference": "exact",
-        "startup_compile": "exact"
-      },
-      "wire_covered": true,
-      "vector_coverage": {
-        "disposition": "composed_schema_owned",
-        "owners": [
-          "ak.schema.agent_authority_state_attestation.v1",
-          "ak.schema.agent_authority_state_evidence.v1",
-          "ak.schema.agent_producer_evidence.v1",
-          "ak.schema.controller_account_gate_attestation.v1",
-          "ak.schema.controller_account_gate_attestation_issue_response_body.v1"
-        ],
-        "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
-      },
-      "fragment": "#/$defs/controller_account_gate_attestation_issue_request_body"
-    },
-    {
       "schema_id": "ak.schema.controller_account_gate_attestation_issue_response_body.v1",
       "file": "schemas/agent-authority-evidence.schema.json",
       "consumers": {
@@ -1799,8 +1684,7 @@
           "ak.schema.agent_authority_state_attestation.v1",
           "ak.schema.agent_authority_state_evidence.v1",
           "ak.schema.agent_producer_evidence.v1",
-          "ak.schema.controller_account_gate_attestation.v1",
-          "ak.schema.controller_account_gate_attestation_issue_request_body.v1"
+          "ak.schema.controller_account_gate_attestation.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
       },
@@ -1864,7 +1748,6 @@
           "ak.schema.content_encryption_context.v1",
           "ak.schema.content_recovery_preparation.v1",
           "ak.schema.controller_account_gate_attestation.v1",
-          "ak.schema.controller_account_gate_attestation_issue_request_body.v1",
           "ak.schema.controller_account_gate_attestation_issue_response_body.v1",
           "ak.schema.exact_current_state_read.v1",
           "ak.schema.keys_operations.v1",
@@ -1877,7 +1760,8 @@
           "ak.schema.recovery_scope_cleanup_source.v1",
           "ak.schema.scope_retirement_delivery_attestation.v1",
           "ak.schema.scope_retirement_proof.v1",
-          "ak.schema.service_operation_dtos.v1"
+          "ak.schema.service_operation_dtos.v1",
+          "ak.schema.strand.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
       }
@@ -2339,6 +2223,7 @@
       "vector_coverage": {
         "disposition": "operation_e2e_owned",
         "owners": [
+          "ak.peer.current_state.read.exact.v1",
           "ak.self.current_state.read.exact.v1"
         ],
         "rationale": "This logical schema is a whole operation catalog or operation-bound DTO. Instance coverage belongs to the listed request/response E2E owners; a second whole-document vector would only exercise the catalog union rather than an independently admitted wire object."
@@ -3291,8 +3176,7 @@
         "disposition": "composed_schema_owned",
         "owners": [
           "ak.schema.account_operations.v1",
-          "ak.schema.account_status_record.v1",
-          "ak.schema.principal_operations.v1"
+          "ak.schema.account_status_record.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
       }
@@ -4008,8 +3892,7 @@
         "disposition": "composed_schema_owned",
         "owners": [
           "ak.schema.account_operations.v1",
-          "ak.schema.account_status_record.v1",
-          "ak.schema.principal_operations.v1"
+          "ak.schema.account_status_record.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
       }
@@ -4426,10 +4309,6 @@
           "ak.schema.actor_profile.v1",
           "ak.schema.agent_authority_state_attestation.v1",
           "ak.schema.agent_authority_state_evidence.v1",
-          "ak.schema.agent_draft.v1",
-          "ak.schema.agent_draft_content_handoff.v1",
-          "ak.schema.agent_draft_content_handoff_plaintext.v1",
-          "ak.schema.agent_draft_pending_intent.v1",
           "ak.schema.agent_membership_cascade.v1",
           "ak.schema.agent_operations.v1",
           "ak.schema.agent_pairing_bootstrap.v1",
@@ -4460,7 +4339,6 @@
           "ak.schema.contact_remark.v1",
           "ak.schema.contact_scope_update.v1",
           "ak.schema.controller_account_gate_attestation.v1",
-          "ak.schema.controller_account_gate_attestation_issue_request_body.v1",
           "ak.schema.controller_account_gate_attestation_issue_response_body.v1",
           "ak.schema.current_state.v1",
           "ak.schema.device_pairing_bootstrap.v1",
@@ -4583,7 +4461,6 @@
           "ak.schema.content_encryption_context.v1",
           "ak.schema.content_recovery_preparation.v1",
           "ak.schema.controller_account_gate_attestation.v1",
-          "ak.schema.controller_account_gate_attestation_issue_request_body.v1",
           "ak.schema.controller_account_gate_attestation_issue_response_body.v1",
           "ak.schema.current_principal_request.v1",
           "ak.schema.current_principal_response_body.v1",
@@ -4710,24 +4587,6 @@
         "kind": "standalone_schema_alias",
         "selector": "schemas/service-describe.schema.json#/$defs/transport_binding",
         "normative_ref": "zh/sync/transport-bindings.md#7-binding-discovery"
-      }
-    },
-    {
-      "schema_id": "ak.schema.watch_audit_operations.v1",
-      "file": "schemas/watch-audit-operations.schema.json",
-      "consumers": {
-        "inbound": "fragment",
-        "outbound": "fragment",
-        "startup_compile": "exact"
-      },
-      "wire_covered": true,
-      "vector_coverage": {
-        "disposition": "operation_e2e_owned",
-        "owners": [
-          "ak.peer.strand.watch.command.audit_read.v1",
-          "ak.self.strand.watch.command.audit_read.v1"
-        ],
-        "rationale": "This logical schema is a whole operation catalog or operation-bound DTO. Instance coverage belongs to the listed request/response E2E owners; a second whole-document vector would only exercise the catalog union rather than an independently admitted wire object."
       }
     },
     {

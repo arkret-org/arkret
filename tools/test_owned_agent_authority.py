@@ -145,7 +145,7 @@ class AgentSessionContentTest(unittest.TestCase):
         self.assertEqual(self.run_gate(), [])
 
     def test_session_metadata_and_introspection_share_one_scope_contract(self):
-        for owner in ('SessionGrantMetadata', 'SessionGrantIntrospectGrant'):
+        for owner in ('SessionGrantMetadata',):
             with self.subTest(owner=owner):
                 def mutate(name, doc):
                     if name == 'service-operation-dtos.schema.json':

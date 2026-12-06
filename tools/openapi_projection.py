@@ -32,6 +32,8 @@ def decode_openapi(value: Any) -> Any:
 def project(catalog: dict[str, Any], version: str) -> str:
     registry = catalog["operation_registry"]
     source = decode_openapi(catalog["http_openapi"])
+    if "operations" in source:
+        raise ValueError("HTTP operations must be owned by their canonical operation rows")
     document = copy.deepcopy(source["document"])
     policy = registry["high_security_session_authentication_policy"]
     document[POLICY_KEY] = {
@@ -42,6 +44,26 @@ def project(catalog: dict[str, Any], version: str) -> str:
     document["info"]["version"] = version
     path_items: dict[str, dict[str, Any]] = {}
     endpoint_versions: dict[tuple[str, str, str], list[str]] = {}
+    methods = {}
+    components = source["document"].get("components", {}).get("schemas", {})
+    aliases = {value["$ref"]: name for name, value in components.items()
+               if isinstance(value, dict) and set(value) == {"$ref"}}
+
+    def bind_schema(value: Any, row: dict[str, Any]) -> Any:
+        if isinstance(value, list):
+            return [bind_schema(child, row) for child in value]
+        if not isinstance(value, dict):
+            return value
+        result = {key: bind_schema(child, row) for key, child in value.items()
+                  if key != "operation_schema"}
+        if role := value.get("operation_schema"):
+            if role not in {"request", "response"} or "schema" in value:
+                raise ValueError(f"invalid body schema binding for {row['operation_id']}")
+            reference = "../" + row[role + "_schema_ref"]
+            component = aliases.get(reference)
+            result["schema"] = {"$ref": "#/components/schemas/" + component if component else reference}
+        return result
+
     for row in registry["operations"]:
         operation_id = row["operation_id"]
         endpoint, separator, revision = operation_id.rpartition(".v")
@@ -52,8 +74,11 @@ def project(catalog: dict[str, Any], version: str) -> str:
         if method not in METHODS or not path.startswith("/"):
             raise ValueError(f"invalid HTTP binding for {operation_id}")
         endpoint_versions.setdefault((path, method, endpoint), []).append(operation_id)
+        binding = bind_schema(decode_openapi(row["http_binding"]), row)
+        if endpoint in methods and methods[endpoint] != binding:
+            raise ValueError(f"conflicting HTTP versions for {endpoint}")
+        methods[endpoint] = binding
 
-    methods = copy.deepcopy(source["operations"])
     shared_items = copy.deepcopy(source["path_items"])
     for (path, method, endpoint), versions in sorted(endpoint_versions.items()):
         if path not in path_items:

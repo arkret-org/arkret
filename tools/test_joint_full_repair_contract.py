@@ -38,7 +38,10 @@ class JointFullRepairContractTest(unittest.TestCase):
         target = 'ak:strand:' + 'A' * 44
         for path in ('tracks.synthesis.content', 'tracks.synthesis.encrypted_content', 'metadata.title'):
             with self.subTest(path=path):
-                self.assertTrue(validator.is_valid({'strand_id': target, 'patch': {path: 'value'}}))
+                body = {'strand_id': target, 'patch': {path: 'value'}}
+                if path.startswith('tracks.synthesis.'):
+                    body['expected_synthesis_commit_id'] = None
+                self.assertTrue(validator.is_valid(body))
         for path in ('tracks', 'tracks.synthesis', 'tracks.synthesis.enabled',
                      'tracks.discussion.content', 'tracks.synthesis.content.text'):
             with self.subTest(path=path):

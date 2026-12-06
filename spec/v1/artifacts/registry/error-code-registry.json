@@ -926,15 +926,6 @@
       "status": "active"
     },
     {
-      "code": "too_large",
-      "http_status": 413,
-      "scope": "both",
-      "description": "Generic request, query, batch, or envelope size limit exceeded. More specific blob/push/payload variants may be used when available.",
-      "type_uri": "https://arkret.org/problems/too_large",
-      "title": "Too large",
-      "status": "active"
-    },
-    {
       "code": "unsupported_did_method",
       "http_status": 422,
       "scope": "endpoint",
@@ -2319,13 +2310,13 @@
       "status": "active"
     },
     {
-      "code": "agent_grant_exceeds_requested_scope",
+      "code": "agent_grant_exceeds_key_scope",
       "applies_to": [
         "event_envelope",
         "auth_decision",
         "service_call"
       ],
-      "description": "A Agent Realm grant contains an action or resource not covered by the Agent's immutable provision requested_scope, or attempts to omit or relax a mandatory provision constraint. Grant attach and reducer admission MUST fail closed with failed_precondition; Realm membership, policy, participation, pairing or key authorization cannot restore authority omitted at provision time. See zh/authz/capabilities.md section 9.1 and zh/identity/key-management.md section 3.6.1.",
+      "description": "The requested grant or execution scope exceeds the exact current controller-signed authorizing key scope. The immutable birth requested_scope commitment is an identity binding only; a new explicit controller-signed key authorization may widen scope on the same Agent DID/PCR.",
       "status": "active"
     },
     {
@@ -2342,7 +2333,7 @@
         "auth_decision",
         "service_call"
       ],
-      "description": "The immutable provision ceiling contains every operation required by the selected runtime capability, but the accepted Agent key authorization omits one or more of them. The operation fails with failed_precondition; the controller may re-authorize or rotate the key only within the immutable provision ceiling. See zh/identity/key-management.md §3.6.1 and agent-runtime-scope-registry.json.",
+      "description": "The exact accepted key authorization omits operations required by its selected runtime capability. Reject with failed_precondition; the controller may explicitly authorize a new key scope, including widening on the same Agent DID/PCR. Initial provision completeness is checked independently.",
       "status": "active"
     },
     {
@@ -2392,21 +2383,12 @@
       "status": "active"
     },
     {
-      "code": "agent_provision_scope_migration_required",
-      "applies_to": [
-        "auth_decision",
-        "service_call"
-      ],
-      "description": "The Agent's immutable provision requested_scope omits an operation mandatory for the selected runtime capability. The operation fails with failed_precondition and recovery requires provisioning a new Agent principal; key re-pairing, Realm grants and session issuance MUST NOT widen this ceiling. See zh/identity/key-management.md §3.6.1 and agent-runtime-scope-registry.json.",
-      "status": "active"
-    },
-    {
       "code": "agent_provisioning_already_declared",
       "applies_to": [
         "event_envelope",
         "service_call"
       ],
-      "description": "A second ak.agent.provision declared an agent_id that an accepted provision in this controller PCR already carries in the agent_provisioning family. The write set is empty and the earlier fact is untouched. The realm-id claim cannot catch this case: a second provision freezes a different genesis create, so it declares a different principal_control_realm_id and conflicts with nothing. Re-declaring one agent_id is how the immutable requested_scope ceiling would be widened, which zh/identity/key-management.md section 3.6.1 answers with provisioning a new Agent principal instead. See zh/identity/key-management.md section 3.6.3.",
+      "description": "An accepted provision already declares the Agent in this controller PCR. Reject the second provision with zero writes. Preserve the immutable birth binding; later explicit scope widening uses a new controller-signed key authorization on the same identity.",
       "status": "active"
     },
     {
@@ -2441,7 +2423,7 @@
         "auth_decision",
         "service_call"
       ],
-      "description": "The immutable provision ceiling and accepted Agent key authorization both contain every operation required by the selected runtime capability, but the requested or current session scope omits one or more. The operation fails with failed_precondition and recovery is a new session constrained by both upper ceilings. See zh/identity/key-management.md §3.6.1 and agent-runtime-scope-registry.json.",
+      "description": "The accepted key contains the required operation, but the requested/current session omits it. Reject with failed_precondition; use fresh issue within that exact key ceiling. Refresh only preserves or narrows its predecessor.",
       "status": "active"
     },
     {
@@ -2500,15 +2482,6 @@
       "status": "active"
     },
     {
-      "code": "audit_capability_incomplete",
-      "applies_to": [
-        "auth_decision"
-      ],
-      "description": "Reading the full per-Strand watch state (including `muted` entries) requires both `ak.realm.notification.audit` and `ak.audit.accessed` capabilities; one was missing. See zh/models/strand-and-message.md §8.5.",
-      "status": "reserved",
-      "activation_condition": "Promote audit_capability_incomplete to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
       "code": "authority_expiry_widening",
       "applies_to": [
         "event_envelope",
@@ -2533,8 +2506,16 @@
         "auth_decision"
       ],
       "description": "A grant declared `authority_scope=custom`, which v1 does not define an evaluable semantics for. The reducer MUST reject (schema_violation) until a future profile assigns custom-scope evaluation rules. See zh/authz/constraint-schema.md §7.",
-      "status": "reserved",
-      "activation_condition": "Promote authority_scope_custom_unsupported to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "status": "active",
+      "producer_contract": {
+        "parent_code": "schema_violation",
+        "operation_ids": [
+          "ak.self.events.command.submit.v1",
+          "ak.peer.events.command.submit.v1"
+        ],
+        "condition": "The requested custom authority scope has no registered semantics.",
+        "disclosure_gate": "Only after authenticating the original subject and verifying current scope authority; hidden or foreign objects retain the operation non-enumerating outcome."
+      }
     },
     {
       "code": "authority_scope_mismatch",
@@ -2543,8 +2524,16 @@
         "auth_decision"
       ],
       "description": "A child grant violated its issuer authority's `authority_scope`: `narrowing_only` requires the child resources/actions to be a strict-or-equal subset that narrows at least one axis, and `same_scope` requires the child to match the issuer authority's scope exactly. The reducer MUST reject a child that exceeds or fails to satisfy the declared narrowing discipline. See zh/authz/constraint-schema.md §7.",
-      "status": "reserved",
-      "activation_condition": "Promote authority_scope_mismatch to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "status": "active",
+      "producer_contract": {
+        "parent_code": "schema_violation",
+        "operation_ids": [
+          "ak.self.events.command.submit.v1",
+          "ak.peer.events.command.submit.v1"
+        ],
+        "condition": "The actual resource scope is outside the complete parent authority scope.",
+        "disclosure_gate": "Only after authenticating the original subject and verifying current scope authority; hidden or foreign objects retain the operation non-enumerating outcome."
+      }
     },
     {
       "code": "authorized_grant_revoked",
@@ -3224,8 +3213,15 @@
         "service_call"
       ],
       "description": "A restricted HandleClaim status view was presented as status=verified while its immutable claim core omitted or invalidated the required holder_acceptance proof over the exact claim_digest (including claim.subject_account_id, claim.handle and claim.audience). Verifiers MUST reject the entire status view: it MUST NOT enter the verified candidate set, be displayed as verified, or drive grant conditions, roster strong attribution or AccountId targeting. This closes issuer-unilateral impersonation within the issuer's audience. See zh/identity/identity-handles.md §6.",
-      "status": "reserved",
-      "activation_condition": "Promote handle_holder_acceptance_missing to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "status": "active",
+      "producer_contract": {
+        "parent_code": "failed_precondition",
+        "operation_ids": [],
+        "condition": "Required holder acceptance is absent from the verified handle claim.",
+        "disclosure_gate": "Only after authenticating the original subject and verifying current scope authority; hidden or foreign objects retain the operation non-enumerating outcome.",
+        "producer_kind": "local_handle_claim_verifier",
+        "result": "issuer_attested_not_verified"
+      }
     },
     {
       "code": "handle_homograph_forbidden",
@@ -3833,8 +3829,16 @@
         "state_resolution"
       ],
       "description": "A single payload.patch contains parent/child writes, duplicate target paths, selector-affecting writes, or another multi-path combination that cannot be applied as one deterministic atomic Event. Reducer MUST reject the whole patch rather than partially applying paths. See zh/models/event-and-patch.md §4.3.1.",
-      "status": "reserved",
-      "activation_condition": "Promote patch_atomic_conflict to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "status": "active",
+      "producer_contract": {
+        "parent_code": "schema_violation",
+        "operation_ids": [
+          "ak.self.events.command.submit.v1",
+          "ak.peer.events.command.submit.v1"
+        ],
+        "condition": "Parent/child, duplicate or incompatible patch targets cannot be applied atomically.",
+        "disclosure_gate": "Only after authenticating the original subject and verifying current scope authority; hidden or foreign objects retain the operation non-enumerating outcome."
+      }
     },
     {
       "code": "patch_path_invalid",
@@ -3963,8 +3967,16 @@
         "state_resolution"
       ],
       "description": "An ak.strand.tracks.update patch attempted to disable or remove the current primary track without atomically transferring primary status to another active track. Carried under failed_precondition; the patch is rejected atomically. See zh/models/strand-and-message.md section 4.7.",
-      "status": "reserved",
-      "activation_condition": "Promote primary_track_required to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "status": "active",
+      "producer_contract": {
+        "parent_code": "failed_precondition",
+        "operation_ids": [
+          "ak.self.events.command.submit.v1",
+          "ak.peer.events.command.submit.v1"
+        ],
+        "condition": "The proposed track configuration would leave no enabled primary track.",
+        "disclosure_gate": "Only after authenticating the original subject and verifying current scope authority; hidden or foreign objects retain the operation non-enumerating outcome."
+      }
     },
     {
       "code": "principal_control_event_kind_forbidden",
@@ -4070,8 +4082,15 @@
         "service_call"
       ],
       "description": "Internal audit reason recorded when push-route registration / rotation writes for a `(recipient_id, principal_id, device_id)` exceed the default rate (8 writes per 60s). The outward response uses a generic rate-limited envelope; this reason is for server-side abuse detection only. See zh/crypto-media/device-lifecycle.md §5.6.2 and zh/conformance/scalability-constraints.md §6.1.",
-      "status": "reserved",
-      "activation_condition": "Promote push_route_registration_rate_limited to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "status": "active",
+      "producer_contract": {
+        "parent_code": "rate_limited",
+        "operation_ids": [
+          "ak.self.actor_private_events.command.submit.v1"
+        ],
+        "condition": "The authenticated device has exceeded its route registration rate window.",
+        "disclosure_gate": "Only after authenticating the original subject and verifying current scope authority; hidden or foreign objects retain the operation non-enumerating outcome."
+      }
     },
     {
       "code": "push_target_unknown",
@@ -4167,8 +4186,14 @@
         "service_call"
       ],
       "description": "Realm alias registration collided with the same authority-local realm-alias-namespace UTS #39 skeleton index or failed its declared Highly Restrictive registration policy. Skeletons do not define canonical equality; cross-namespace handle/realm-alias homographs are disambiguated by sigil and type context. See zh/discovery/object-addressing.md §3.3.",
-      "status": "reserved",
-      "activation_condition": "Promote realm_alias_homograph_forbidden to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "status": "active",
+      "producer_contract": {
+        "parent_code": "failed_precondition",
+        "operation_ids": [],
+        "condition": "The requested alias violates the registered homograph policy.",
+        "disclosure_gate": "Only after authenticating the original subject and verifying current scope authority; hidden or foreign objects retain the operation non-enumerating outcome.",
+        "producer_kind": "namespace_issuer_activation_after_accepted_realm_alias"
+      }
     },
     {
       "code": "realm_alias_taken",
@@ -4177,8 +4202,14 @@
         "service_call"
       ],
       "description": "An ak.realm.alias declaration requested a canonical alias already held by a different Realm in the same issuing authority's realm-alias namespace. The alias registrar MUST reject the later claim rather than re-pointing the alias; releasing an alias requires the holding Realm to publish an ak.realm.alias tombstone first. Handle namespace occupancy is NOT a collision (the two namespaces are disjoint). See zh/discovery/object-addressing.md §3.3.",
-      "status": "reserved",
-      "activation_condition": "Promote realm_alias_taken to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "status": "active",
+      "producer_contract": {
+        "parent_code": "failed_precondition",
+        "operation_ids": [],
+        "condition": "The exact authorized Realm alias is already claimed.",
+        "disclosure_gate": "Only after authenticating the original subject and verifying current scope authority; hidden or foreign objects retain the operation non-enumerating outcome.",
+        "producer_kind": "namespace_issuer_activation_after_accepted_realm_alias"
+      }
     },
     {
       "code": "realm_already_exists",
@@ -4187,8 +4218,16 @@
         "state_resolution"
       ],
       "description": "A ak.realm.create event attempted to create a Realm id whose genesis current state is already set. Reducer MUST reject the duplicate create without rewriting create-locked fields.",
-      "status": "reserved",
-      "activation_condition": "Promote realm_already_exists to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "status": "active",
+      "producer_contract": {
+        "parent_code": "failed_precondition",
+        "operation_ids": [
+          "ak.self.events.command.submit.v1",
+          "ak.peer.events.command.submit.v1"
+        ],
+        "condition": "The exact derived Realm identity is already occupied by a different create intent.",
+        "disclosure_gate": "Only after authenticating the original subject and verifying current scope authority; hidden or foreign objects retain the operation non-enumerating outcome."
+      }
     },
     {
       "code": "realm_authority_controller_mismatch",
@@ -4198,8 +4237,16 @@
         "auth_decision"
       ],
       "description": "An Event presented ak:result:realm_authority_root:null as its authorization_ref but the current state's current controller_actor_id is not the authorizing ActorId, or the epoch / authority_generation bound at issuance no longer matches the current state in that basis. Includes replaying a staged genesis-batch root proof outside its atomic bootstrap unit. See zh/authz/capabilities.md section 3.2.",
-      "status": "reserved",
-      "activation_condition": "Promote realm_authority_controller_mismatch to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "status": "active",
+      "producer_contract": {
+        "parent_code": "failed_precondition",
+        "operation_ids": [
+          "ak.self.events.command.submit.v1",
+          "ak.peer.events.command.submit.v1"
+        ],
+        "condition": "The independently verified root controller differs from the signed root authority.",
+        "disclosure_gate": "Only after authenticating the original subject and verifying current scope authority; hidden or foreign objects retain the operation non-enumerating outcome."
+      }
     },
     {
       "code": "realm_authority_root_conflict",
@@ -4218,8 +4265,16 @@
         "auth_decision"
       ],
       "description": "The Realm has no registered realm_authority_root current state in the authorization basis, or an ak.realm.create bootstrap unit failed to materialize it. Reducer MUST reject the entire bootstrap unit atomically without leaving genesis, profile, policy, or membership facets, and MUST NOT fall back to membership or a realm_state.owner projection mirror. See zh/models/realm-and-space.md section 2.5.",
-      "status": "reserved",
-      "activation_condition": "Promote realm_authority_root_missing to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "status": "active",
+      "producer_contract": {
+        "parent_code": "failed_precondition",
+        "operation_ids": [
+          "ak.self.events.command.submit.v1",
+          "ak.peer.events.command.submit.v1"
+        ],
+        "condition": "No complete registered authority root at the exact authorization basis or complete bootstrap transaction.",
+        "disclosure_gate": "Only after authenticating the original subject and verifying current scope authority; hidden or foreign objects retain the operation non-enumerating outcome."
+      }
     },
     {
       "code": "realm_id_not_event_derived",
@@ -5102,40 +5157,21 @@
       "status": "active"
     },
     {
-      "code": "watch_level_public_must_be_self",
-      "applies_to": [
-        "auth_decision"
-      ],
-      "description": "`ak.strand.watch.set` writing `level_public=true` for another actor is rejected â€” publishing one's own subscription level is an opt-in personal disclosure and MUST be written by the target actor themself. `ak.strand.watch.set.others` writes MUST omit `level_public` or set it to `false`. See zh/models/strand-and-message.md §8.4.",
-      "status": "reserved",
-      "activation_condition": "Promote watch_level_public_must_be_self to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
       "code": "watch_must_be_self",
       "applies_to": [
         "auth_decision"
       ],
-      "description": "`ak.strand.watch.set` may only set the watch state of the submitting actor; cross-actor writes require `ak.strand.watch.set.others` (audit / accessibility scope). See zh/models/strand-and-message.md §8.4.",
-      "status": "reserved",
-      "activation_condition": "Promote watch_must_be_self to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
-      "code": "watch_muted_must_be_self",
-      "applies_to": [
-        "auth_decision"
-      ],
-      "description": "`ak.strand.watch.set` writing `level=\"muted\"` for another actor is rejected â€” `muted` suppresses mention / moderation / workflow notifications and MUST be opt-in by the target actor themself. `ak.strand.watch.set.others` only authorizes writing `level âˆˆ {mentions_only, participating, all}` for other actors. See zh/models/strand-and-message.md §8.4.",
-      "status": "reserved",
-      "activation_condition": "Promote watch_muted_must_be_self to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
-    },
-    {
-      "code": "watch_set_others_audit_missing",
-      "applies_to": [
-        "auth_decision"
-      ],
-      "description": "A `ak.strand.watch.set` write that uses `ak.strand.watch.set.others` to set another actor's watch state was rejected because it lacked semantic_refs[role=audit_pair] to a same-batch `ak.audit.accessed` event, or the paired audit payload did not identify the same writer DID, target actor DID, current state id, paired event id/digest, and before/after heads. See zh/models/strand-and-message.md §8.4.",
-      "status": "reserved",
-      "activation_condition": "Promote watch_set_others_audit_missing to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "description": "Watch writes require watcher_actor_id equal to the complete Event actor_id. Cross-actor writes are rejected after authenticated scope checks; no delegated others branch.",
+      "status": "active",
+      "producer_contract": {
+        "parent_code": "failed_precondition",
+        "operation_ids": [
+          "ak.self.events.command.submit.v1",
+          "ak.peer.events.command.submit.v1"
+        ],
+        "condition": "The complete watcher ActorId differs from the signed Event actor.",
+        "disclosure_gate": "Only after authenticating the original subject and verifying current scope authority; hidden or foreign objects retain the operation non-enumerating outcome."
+      }
     },
     {
       "code": "webvh_cache_too_stale",

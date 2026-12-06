@@ -211,11 +211,11 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         allowed_fields = (
             {"branch", "event_submission", "mls_group_state_material", "content_backup_sources", "producer_device_evidence", "producer_agent_evidence", "successor_device_evidence"},
             {"branch", "mls_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "producer_device_evidence", "producer_agent_evidence"},
-            {"branch", "atomic_submission", "content_backup_sources", "atomic_producer_evidence", "producer_device_evidence"},
+            {"branch", "atomic_submission", "content_backup_sources", "producer_device_evidence"},
             {"branch", "replications"},
             {"branch", "unit"},
         )
-        all_branch_fields = {"event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "atomic_producer_evidence", "successor_device_evidence"}
+        all_branch_fields = {"event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "successor_device_evidence"}
         for index, (item, allowed) in enumerate(zip(branches, allowed_fields, strict=True)):
             forbidden = {
                 next(iter(_required(candidate)))
@@ -226,7 +226,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
                 _fail(lint, SCHEMA, f"peer_submit_request_body alternative {index} must reject every cross-branch field")
 
     peer_properties = peer.get("properties", {})
-    if set(peer_properties) != {"branch", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "atomic_producer_evidence", "successor_device_evidence"}:
+    if set(peer_properties) != {"branch", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "successor_device_evidence"}:
         _fail(lint, SCHEMA, "peer_submit_request_body properties must be the exact branch field set")
     add_claim_sources = peer_properties.get("mls_add_claim_sources", {})
     if add_claim_sources.get("minItems") != 1 or add_claim_sources.get("maxItems") != 1000 or add_claim_sources.get("uniqueItems") is not True or _ref_name(add_claim_sources.get("items")) != "#/$defs/mls_add_claim_source":
@@ -387,8 +387,8 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
 
     atomic = defs.get("peer_registered_atomic_unit", {}).get("oneOf", [])
     atomic_refs = [_ref_name(item) for item in atomic if isinstance(item, dict)]
-    if atomic_refs != ["#/$defs/direct_conversation_founding_federation_submission", "#/$defs/membership_compensation_federation_submission", "#/$defs/audit_paired_event_federation_submission"]:
-        _fail(lint, SCHEMA, "registered atomic unit registry must contain exactly founding, compensation and audit-paired source units")
+    if atomic_refs != ["#/$defs/direct_conversation_founding_federation_submission", "#/$defs/membership_compensation_federation_submission"]:
+        _fail(lint, SCHEMA, "registered atomic unit registry must contain exactly founding and compensation source units")
 
     evidence = defs["membership_compensation_evidence"]
     if _required(evidence) != {"delegation", "terminal_certificate", "single_use_binding"} or evidence.get("additionalProperties") is not False:

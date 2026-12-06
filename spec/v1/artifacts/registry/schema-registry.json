@@ -70,81 +70,7 @@
       "schema_id": "ak.schema.account_subscribe_frame.v1",
       "file": "schemas/account-subscribe-frame.schema.json",
       "status": "active",
-      "description": "Closed account aggregate stream frame with five independently completed global baseline channels, including the holder-private agent_draft_pending_intents baseline/delta projection.",
-      "sdk_projection": {
-        "frame_type": "AccountSubscribeFrame",
-        "top_level_field": "agent_draft_pending_intents",
-        "container_type": "AgentDraftPendingIntentContainer",
-        "container_variants": [
-          "Baseline",
-          "Delta"
-        ],
-        "baseline_channel_enum_type": "AccountBaselineChannel",
-        "baseline_channel_variant": "AgentDraftPendingIntents",
-        "pending_intent_type": "AgentDraftPendingIntent",
-        "pending_intent_variants": [
-          "Live",
-          "TerminalRedacted"
-        ],
-        "change_type": "AgentDraftPendingIntentChange",
-        "change_variants": [
-          "Upsert",
-          "Remove"
-        ],
-        "removal_type": "AgentDraftPendingIntentRemoval",
-        "forbidden_field_reuse": [
-          "account_data.events",
-          "account_data.station_cas",
-          "notifications",
-          "to_device"
-        ]
-      },
-      "channel_contract": {
-        "top_level_field": "agent_draft_pending_intents",
-        "baseline_channel": "agent_draft_pending_intents",
-        "container_schema_ref": "schemas/account-subscribe-frame.schema.json#/$defs/agent_draft_pending_intent_container",
-        "item_schema_ref": "schemas/account-subscribe-frame.schema.json#/$defs/agent_draft_pending_intent_change",
-        "stable_key": [
-          "controller_account_id",
-          "agent_id",
-          "draft_id"
-        ],
-        "authorization": {
-          "allow": "authenticated active device of exact controller_account_id",
-          "deny": [
-            "agent_session",
-            "foreign_account",
-            "target_realm_member",
-            "federation_peer"
-          ],
-          "recheck": "on every baseline page and delta before disclosure"
-        },
-        "paging": {
-          "snapshot_cut": "baseline container snapshot_cut_position bound to baseline.snapshot_cursor",
-          "page_offset": "baseline container page_offset/next_page_offset scoped only to the pending-intent snapshot cut",
-          "completion": "baseline.completed_channels contains agent_draft_pending_intents only on next_page_offset=null",
-          "delta_position": "delta container projection_position covered by the opaque account cursor",
-          "resync": "discard the old pending-intent snapshot offset and rebuild the channel; never clear from an intermediate page"
-        },
-        "limits": {
-          "max_items_per_frame": 100,
-          "max_canonical_item_bytes": 1048576,
-          "max_canonical_frame_bytes": 8388608,
-          "max_round_bytes": 16777216
-        },
-        "state_projection": {
-          "live_schema_ref": "schemas/agent-draft-private.schema.json#/$defs/agent_draft_pending_intent_live",
-          "terminal_redacted_schema_ref": "schemas/agent-draft-private.schema.json#/$defs/agent_draft_pending_intent_terminal_redacted",
-          "removal_schema_ref": "schemas/account-subscribe-frame.schema.json#/$defs/agent_draft_pending_intent_removal",
-          "no_resurrection": "projection_position and terminal source/digest metadata prevent stale available rows or removals from reviving a consumed/expired intent"
-        },
-        "forbidden_carriers": [
-          "account_data.events",
-          "account_data.station_cas",
-          "notifications",
-          "to_device"
-        ]
-      }
+      "description": "Closed account aggregate stream frame with independently completed to-device, device-list, account-data and notification baseline channels."
     },
     {
       "schema_id": "ak.schema.accountability_grant.v1",
@@ -175,48 +101,6 @@
       "fragment": "#/$defs/agent_authority_state_evidence",
       "status": "active",
       "description": "Portable Agent Authority state evidence: one exact confirmed RealmCommit state, its JCS SHA-256 digest and the single Agent Authority attestation over that digest."
-    },
-    {
-      "schema_id": "ak.schema.agent_draft.v1",
-      "file": "schemas/agent-draft-private.schema.json",
-      "status": "active",
-      "description": "Closed decrypted plaintext of controller-holder-created encrypted ak.agent.draft.v1 account data. Station never receives this plaintext.",
-      "consumer_binding": {
-        "kind": "account_data_storage",
-        "selector": "account-data-key-registry.json#/account_data_key_patterns[key_pattern=ak.agent.draft.v1:<agent_id_sha256_b64u43>:<draft_id_sha256_b64u43>]",
-        "normative_ref": "zh/models/actor-private-effects.md#32-agent-draftrequest-与-rejection"
-      }
-    },
-    {
-      "schema_id": "ak.schema.agent_draft_content_handoff.v1",
-      "file": "schemas/agent-draft-private.schema.json",
-      "fragment": "#/$defs/content_handoff",
-      "status": "active",
-      "description": "Closed HPKE multi-recipient content handoff carried by ak.agent.draft.propose for accepted controller devices."
-    },
-    {
-      "schema_id": "ak.schema.agent_draft_content_handoff_plaintext.v1",
-      "file": "schemas/agent-draft-private.schema.json",
-      "fragment": "#/$defs/agent_draft_content_handoff_plaintext",
-      "status": "active",
-      "description": "Closed plaintext inside each Agent draft HPKE content handoff; only the selected accepted controller device opens it.",
-      "consumer_binding": {
-        "kind": "dynamic_schema_ref",
-        "selector": "contract-registry.json#/event_kind_registry/actor_private_contracts/event_writes/ak.agent.draft.propose/pending_intent_lifecycle/content_handoff/plaintext_schema",
-        "normative_ref": "zh/models/actor-private-effects.md#32-agent-draftrequest-与-rejection"
-      }
-    },
-    {
-      "schema_id": "ak.schema.agent_draft_pending_intent.v1",
-      "file": "schemas/agent-draft-private.schema.json",
-      "fragment": "#/$defs/agent_draft_pending_intent",
-      "status": "active",
-      "description": "Closed live | terminal-redacted Station-private pending-intent union created by ak.agent.draft.propose and consumed atomically by the holder's first encrypted draft account-data CAS. Live available values require content_handoff; terminal consumed/expired values forbid ciphertext and retain create-once identity, source/digest, expiry and terminal metadata.",
-      "consumer_binding": {
-        "kind": "dynamic_schema_ref",
-        "selector": "contract-registry.json#/event_kind_registry/actor_private_contracts/event_writes/ak.agent.draft.propose/value_projection/schema_ref",
-        "normative_ref": "zh/models/actor-private-effects.md#32-agent-draftrequest-与-rejection"
-      }
     },
     {
       "schema_id": "ak.schema.agent_membership_cascade.v1",
@@ -382,7 +266,7 @@
       "schema_id": "ak.schema.applet_install_operations.v1",
       "file": "schemas/applet-install-operations.schema.json",
       "status": "active",
-      "description": "Closed request/response DTO bundle for ak.self.applet.install.command.preview.v1 and ak.applet.install."
+      "description": "Closed request/response DTO bundle for ak.self.applet.install.command.prepare.v1 and ak.applet.install."
     },
     {
       "schema_id": "ak.schema.applet_install_plan.v1",
@@ -608,13 +492,6 @@
       "fragment": "#/$defs/controller_account_gate_attestation",
       "status": "active",
       "description": "Account Authority controller-account eligibility gate signed under ak.controller_account_gate.v1; privacy minimised and valid for at most 300 seconds."
-    },
-    {
-      "schema_id": "ak.schema.controller_account_gate_attestation_issue_request_body.v1",
-      "file": "schemas/agent-authority-evidence.schema.json",
-      "fragment": "#/$defs/controller_account_gate_attestation_issue_request_body",
-      "status": "active",
-      "description": "Deployment-authenticated controller gate issuance request; carries no service resolution carrier."
     },
     {
       "schema_id": "ak.schema.controller_account_gate_attestation_issue_response_body.v1",
@@ -1632,12 +1509,6 @@
         "selector": "schemas/service-describe.schema.json#/$defs/transport_binding",
         "normative_ref": "zh/sync/transport-bindings.md#7-binding-discovery"
       }
-    },
-    {
-      "schema_id": "ak.schema.watch_audit_operations.v1",
-      "status": "active",
-      "file": "schemas/watch-audit-operations.schema.json",
-      "description": "Side-effecting own-Station audited Watch read broker, frozen result and source audit Commit."
     },
     {
       "schema_id": "ak.schema.websocket_authenticate_frame.v1",

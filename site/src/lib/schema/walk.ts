@@ -16,7 +16,7 @@ import { deref, referenceKey, siblingAssertions, type DerefContext } from "./der
  * about coverage by silently dropping shape.
  */
 /** Bound inline expansion. Deeper constraints are available in the source JSON. */
-const MAX_DEPTH = 6;
+const MAX_DEPTH = 4;
 
 export function walkSchema(root: JsonSchema | boolean, ctx: DerefContext): SchemaRow {
   return buildRow("$", "$", root, true, { ...ctx, expanded: new Map() }, 0);
@@ -52,6 +52,11 @@ function buildRow(
     };
   }
   const refTarget = node.$ref;
+  const refHref = refTarget ? `/artifacts/${referenceKey(ctx, refTarget)}` : undefined;
+  if (refTarget && depth >= 2) {
+    return { path, name, required, type: "$ref", ref: refTarget, refHref,
+      description: node.description ?? "引用定义及完整约束见链接中的 canonical Schema。" };
+  }
   const siblings = refTarget ? siblingAssertions(node) : undefined;
   if (refTarget && siblings && Object.keys(siblings).length > 0) {
     const referenced = buildRow(`${path}.$ref`, "$ref", { $ref: refTarget }, false, ctx, depth + 1);
@@ -88,6 +93,7 @@ function buildRow(
     example,
     constraints,
     ref: refTarget,
+    refHref,
   };
   if (refTarget && (resolved.properties || resolved.items || resolved.allOf || resolved.anyOf || resolved.oneOf)) {
     const key = referenceKey(ctx, refTarget);

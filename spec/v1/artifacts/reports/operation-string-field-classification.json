@@ -6,10 +6,10 @@
   ],
   "description": "Exhaustive classification of operation DTO schema/status/reason_code/reason properties into closed literals/enums, validated open protocol tokens, or bounded human-readable text. Any unconstrained audited string fails generation.",
   "summary": {
-    "total_fields": 71,
+    "total_fields": 68,
     "by_classification": {
       "bounded_free_text": 4,
-      "closed_enum": 31,
+      "closed_enum": 28,
       "closed_literal": 20,
       "validated_open_reason_code": 16
     },
@@ -235,14 +235,6 @@
     },
     {
       "schema_file": "authority-commit-operations.schema.json",
-      "shape": "audit_paired_event_acceptance_outcome",
-      "field": "status",
-      "pointer": "#/$defs/audit_paired_event_acceptance_outcome/properties/status",
-      "classification": "closed_enum",
-      "basis": "JSON Schema enum"
-    },
-    {
-      "schema_file": "authority-commit-operations.schema.json",
       "shape": "direct_conversation_founding_acceptance_outcome",
       "field": "status",
       "pointer": "#/$defs/direct_conversation_founding_acceptance_outcome/properties/status",
@@ -443,14 +435,6 @@
     },
     {
       "schema_file": "service-operation-dtos.schema.json",
-      "shape": "AuthenticationSessionLogoutRequestBody",
-      "field": "reason_code",
-      "pointer": "#/$defs/AuthenticationSessionLogoutRequestBody/properties/reason_code",
-      "classification": "closed_enum",
-      "basis": "JSON Schema enum"
-    },
-    {
-      "schema_file": "service-operation-dtos.schema.json",
       "shape": "DeviceMessageDeliveredEntry",
       "field": "status",
       "pointer": "#/$defs/DeviceMessageDeliveredEntry/properties/status",
@@ -502,14 +486,6 @@
       "shape": "OrganizationRegistrationRevokeRequestBody",
       "field": "reason_code",
       "pointer": "#/$defs/OrganizationRegistrationRevokeRequestBody/properties/reason_code",
-      "classification": "closed_enum",
-      "basis": "JSON Schema enum"
-    },
-    {
-      "schema_file": "service-operation-dtos.schema.json",
-      "shape": "SessionGrantIntrospectResponseBody",
-      "field": "status",
-      "pointer": "#/$defs/SessionGrantIntrospectResponseBody/properties/status",
       "classification": "closed_enum",
       "basis": "JSON Schema enum"
     },

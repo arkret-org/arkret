@@ -114,7 +114,7 @@
     "Wire capability grant.actions[] entries MUST be drawn from this registry; wildcards / segment globs are statically rejected by capability-grant.schema.json.",
     "Receivers MUST default to risk_tier=high when an action submitted in a grant or evaluated in policy is not present in this registry; this is the freshness fail-closed default required by capabilities.md §18.",
     "required_constraints lists typed-constraint shorthand names that the capability evaluator MUST enforce for the action regardless of the grant author's declarations; absence in this list does NOT disable other declared constraints.",
-    "required_evaluator_checks lists non-grant-field invariants (for example actor_eq_target_author or audit_pair_required) that admission control MUST enforce from Event context, reducer state, or paired audit evidence. These are not grant-constraint schema fields.",
+    "required_evaluator_checks lists non-grant-field invariants (for example actor_eq_target_author) that admission control MUST enforce from Event context, reducer state, or registered atomic-unit evidence. These are not grant-constraint schema fields.",
     "applet_managed_self_join requires the candidate's actual accepted managed Bot/Ghost Realm Device, actor equal to member_id, membership=join and the exact native Realm scope, with accepted realm_actor identity, current manager/installation and original Device bounds. It is an additional management/governance gate. Subject, registered join rule and managed Device authorization remain required.",
     "target_event_kinds links the action to one or more ak.* event_kinds in event_kind_registry. Empty array means the action authorizes a read / projection / signaling path that does not produce a durable reducer-input event. Reducer admission for a listed event_kind MUST verify the actor holds at least one matching action grant, except for a root_control_only or subject_only action, whose authority is the registered root-control or subject binding, and except for the subject-bound branches the owning section registers for that event kind (the invitee decline and the joined inviter self-cancel of ak.invite.cancel, zh/models/governance-objects.md section 5.3).",
     "profile is null for v1 core actions, or a ak.profile.*.v<n> id when the action is only meaningful inside that profile. Receivers without the named profile MUST treat the action as unknown (risk_tier=high default).",
@@ -156,17 +156,6 @@
       "required_constraints": [],
       "target_event_kinds": [
         "ak.agent.action_request"
-      ],
-      "profile": "ak.profile.agent_provisioning.v1",
-      "event_mapping_kind": "same_name"
-    },
-    {
-      "action": "ak.agent.draft.propose",
-      "category": "general",
-      "risk_tier": "low",
-      "required_constraints": [],
-      "target_event_kinds": [
-        "ak.agent.draft.propose"
       ],
       "profile": "ak.profile.agent_provisioning.v1",
       "event_mapping_kind": "same_name"
@@ -1327,6 +1316,7 @@
         "ak.policy.set",
         "ak.reaction.add",
         "ak.reaction.remove",
+        "ak.reaction.remove.others",
         "ak.realm.actor.audit",
         "ak.realm.actor.manage",
         "ak.realm.actor.manager.change",
@@ -1367,7 +1357,6 @@
         "ak.strand.tracks.update",
         "ak.strand.update",
         "ak.strand.watch.set",
-        "ak.strand.watch.set.others",
         "ak.typing.broadcast"
       ],
       "profile": null,
@@ -1997,21 +1986,6 @@
       "event_mapping_kind": "same_name"
     },
     {
-      "action": "ak.strand.watch.set.others",
-      "category": "discussion",
-      "risk_tier": "high",
-      "required_constraints": [],
-      "required_evaluator_checks": [
-        "actor_ne_watcher_actor",
-        "audit_pair_required"
-      ],
-      "target_event_kinds": [
-        "ak.strand.watch.set"
-      ],
-      "profile": null,
-      "event_mapping_kind": "scope_suffix_variant"
-    },
-    {
       "action": "ak.typing.broadcast",
       "category": "service",
       "risk_tier": "low",
@@ -2019,6 +1993,21 @@
       "target_event_kinds": [],
       "profile": null,
       "event_mapping_kind": "non_event_surface"
+    },
+    {
+      "action": "ak.reaction.remove.others",
+      "category": "discussion",
+      "risk_tier": "high",
+      "required_constraints": [],
+      "target_event_kinds": [
+        "ak.reaction.remove"
+      ],
+      "profile": null,
+      "event_mapping_kind": "scope_suffix_variant",
+      "required_evaluator_checks": [
+        "exact_reaction_actor_key_and_source",
+        "current_target_read_and_moderation_authority"
+      ]
     }
   ],
   "event_mapping_kind_definitions": {

@@ -22,7 +22,7 @@ def verify(domain,host,jws,key):
     head,empty,signature=jws.split('.')
     if empty or decode(head)!=b'{"alg":"Ed25519"}':return False
     try:
-        Ed25519PublicKey.from_public_bytes(key).verify(decode(signature),(head+'.'+base64.urlsafe_b64encode(domain.encode()+b'\x00'+canonical(host)).rstrip(b'=').decode()).encode())
+        Ed25519PublicKey.from_public_bytes(key).verify(decode(signature),(head+'.'+base64.urlsafe_b64encode(domain.encode()+b'\x0a'+canonical(host)).rstrip(b'=').decode()).encode())
         return True
     except (InvalidSignature,ValueError):return False
 
@@ -275,7 +275,7 @@ class AppletManagementSourceTests(unittest.TestCase):
             with self.subTest(domain=kat['domain']):
                 host=kat['unsigned_host'];domain=kat['domain']
                 self.assertEqual(canonical(host).hex(),kat['canonical_hex'])
-                self.assertEqual((domain.encode()+b'\0'+canonical(host)).hex(),kat['payload_hex'])
+                self.assertEqual((domain.encode()+b'\n'+canonical(host)).hex(),kat['payload_hex'])
                 self.assertTrue(verify(domain,host,kat['jws'],key))
                 for member in host:
                     changed=copy.deepcopy(host);changed.pop(member)
@@ -307,7 +307,7 @@ class AppletManagementSourceTests(unittest.TestCase):
         domains=json.loads((ART/'registry/proof-context-registry.json').read_text(encoding='utf-8'))['domain_separations']
         for domain in ['ak.applet.configuration_command.v1','ak.applet.configuration_outcome.v1']:
             row=next(x for x in domains if x['domain']==domain)
-            self.assertEqual(row['prefix_bytes_hex'],(domain.encode()+b'\0').hex())
+            self.assertEqual(row['prefix_bytes_hex'],(domain.encode()+b'\n').hex())
             self.assertEqual(row['signature_algorithm'],'Ed25519')
 
     def test_source_and_approval_dependencies_are_acyclic(self):

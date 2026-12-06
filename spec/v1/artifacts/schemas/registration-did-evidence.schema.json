@@ -183,17 +183,6 @@
         }
       },
       "additionalProperties": false
-    },
-    "accepted_registration_did_evidence": {
-      "oneOf": [
-        {
-          "$ref": "#/$defs/registration_did_evidence"
-        },
-        {
-          "$ref": "#/$defs/published_registration_did_evidence"
-        }
-      ],
-      "description": "Closed complete historical registration evidence, discriminated by accepted_at for new registry publication or validated_at for existing-DID validation. Exactly one branch, never caller-authored timing."
     }
   }
 }

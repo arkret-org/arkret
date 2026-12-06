@@ -144,7 +144,7 @@ Arkret-native SFU 接受标准 WebRTC offer/answer。协议层不约束具体 co
 | `ak.call.join` | 接受 SDP offer |
 | `ak.call.screen_share` | 接受 `screen` track 协商；否则拒绝并报 `capability_denied` |
 | `ak.call.record` | 录制由 Arkret-side recorder 触发；SFU 不直接产 artifact |
-| `ak.call.moderate` | SFU 接受 `mute_remote` / `kick_participant` 控制指令，但 MUST 校验 actor 持有该 capability |
+| `ak.call.moderate` | 按已接纳的 `ak.call.state` 执行 kick／ban，或对当前 admission／focus 的指定 audio／screen_share 轨执行 `stop_track`、停止后续转发；必须复核当前主持权限。客户端信令不授予控制权，不提供远程开麦或永久锁麦。精确绑定及幂等执行见 [`call-state.md` §4.1](../call-state.md#41-字段语义normative)。 |
 
 ## 7. Cascading
 

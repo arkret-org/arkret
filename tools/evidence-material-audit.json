@@ -251,42 +251,6 @@
     },
     {
       "file": "authority-commit-operations.schema.json",
-      "key": "atomic_producer_evidence",
-      "occurrences": 1,
-      "disposition": "polymorphic_container",
-      "material_families": [
-        "proof",
-        "attestation",
-        "transcript"
-      ],
-      "reason": "Exactly two ordered actual-producer closures for the fixed business/audit unit; each reuses the existing Event-bound Device or Agent proof family, or an empty slot for a Service signer resolved through its existing history. This outer container grants no rights and is excluded as a whole from the proof body digest."
-    },
-    {
-      "file": "authority-commit-operations.schema.json",
-      "key": "atomic_slot_producer_evidence",
-      "occurrences": 1,
-      "disposition": "polymorphic_container",
-      "material_families": [
-        "proof",
-        "attestation",
-        "transcript"
-      ],
-      "reason": "Exactly two ordered actual-producer closures for the fixed business/audit unit; each reuses the existing Event-bound Device or Agent proof family, or an empty slot for a Service signer resolved through its existing history. This outer container grants no rights and is excluded as a whole from the proof body digest."
-    },
-    {
-      "file": "authority-commit-operations.schema.json",
-      "key": "audit_pair_producer_evidence",
-      "occurrences": 1,
-      "disposition": "polymorphic_container",
-      "material_families": [
-        "proof",
-        "attestation",
-        "transcript"
-      ],
-      "reason": "Exactly two ordered actual-producer closures for the fixed business/audit unit; each reuses the existing Event-bound Device or Agent proof family, or an empty slot for a Service signer resolved through its existing history. This outer container grants no rights and is excluded as a whole from the proof body digest."
-    },
-    {
-      "file": "authority-commit-operations.schema.json",
       "key": "founding_authority_evidence",
       "occurrences": 1,
       "disposition": "polymorphic_container",
@@ -324,7 +288,7 @@
     {
       "file": "authority-commit-operations.schema.json",
       "key": "producer_agent_evidence",
-      "occurrences": 2,
+      "occurrences": 1,
       "disposition": "polymorphic_container",
       "reason": "Agent producer closure uses only actual signer dependencies; authority evidence never grants participation current. References address exact canonical roots and do not themselves carry material.",
       "material_families": [
@@ -336,7 +300,7 @@
     {
       "file": "authority-commit-operations.schema.json",
       "key": "producer_device_evidence",
-      "occurrences": 2,
+      "occurrences": 1,
       "disposition": "polymorphic_container",
       "material_families": [
         "proof",
@@ -449,7 +413,7 @@
     {
       "file": "contract-registry.json",
       "key": "deployment_evidence",
-      "occurrences": 28,
+      "occurrences": 27,
       "disposition": "registry_contract",
       "reason": "References the registered implementation prototype or normative role requirement that proves one frozen operation bundle support vector."
     },
@@ -940,7 +904,7 @@
     {
       "file": "normative-clause-registry.json",
       "key": "evidence_refs",
-      "occurrences": 44,
+      "occurrences": 42,
       "disposition": "registry_contract",
       "reason": "Names the conformance vectors that prove a normative clause; it is a coverage pointer, not a wire material instance."
     },
@@ -975,7 +939,7 @@
     {
       "file": "operation-registry.json",
       "key": "deployment_evidence",
-      "occurrences": 28,
+      "occurrences": 27,
       "disposition": "registry_contract",
       "reason": "Generated operation-bundle projection of the canonical deployment evidence references."
     },
@@ -1015,18 +979,6 @@
       "reason": "Names the closed request member containing narrowing references; no new authority material is defined."
     },
     {
-      "file": "principal-operations.schema.json",
-      "key": "registration_did_evidence",
-      "occurrences": 3,
-      "disposition": "polymorphic_container",
-      "material_families": [
-        "proof",
-        "attestation",
-        "commitment"
-      ],
-      "reason": "Relays the complete frozen registration evidence to the Station for independent historical verification."
-    },
-    {
       "file": "realm-actor.schema.json",
       "key": "method_history_evidence",
       "disposition": "polymorphic_container",
@@ -1047,18 +999,6 @@
       ],
       "reason": "Complete published native DID chain, signatures and witness material for the exact accepted recovery target; independently verified at finish.",
       "occurrences": 1
-    },
-    {
-      "file": "registration-did-evidence.schema.json",
-      "key": "accepted_registration_did_evidence",
-      "occurrences": 1,
-      "disposition": "polymorphic_container",
-      "material_families": [
-        "proof",
-        "attestation",
-        "commitment"
-      ],
-      "reason": "Closed complete historical registration material combines the client control signature, verified method evidence and the authority-frozen validation or registry acceptance observation; the PCR genesis closure commits its exact digest."
     },
     {
       "file": "registration-did-evidence.schema.json",
@@ -1167,29 +1107,6 @@
       "occurrences": 1,
       "disposition": "qualifier",
       "reason": "Selects material families from a heterogeneous evidence response."
-    },
-    {
-      "file": "watch-audit-operations.schema.json",
-      "key": "producer_agent_evidence",
-      "occurrences": 1,
-      "disposition": "polymorphic_container",
-      "reason": "Dedicated audited-read command carries the same fresh actual-producer signer dependencies as authority_forward; it grants neither target disclosure nor participation. Agent producer closure uses only actual signer dependencies; authority evidence never grants participation current. References address exact canonical roots and do not themselves carry material.",
-      "material_families": [
-        "proof",
-        "attestation",
-        "transcript"
-      ]
-    },
-    {
-      "file": "watch-audit-operations.schema.json",
-      "key": "producer_device_evidence",
-      "occurrences": 1,
-      "disposition": "polymorphic_container",
-      "material_families": [
-        "proof",
-        "attestation"
-      ],
-      "reason": "Dedicated audited-read command carries the same fresh actual-producer signer dependencies as authority_forward; it grants neither target disclosure nor participation. authority_forward-only carrier of the complete account_device signer evidence (origin device projection attestation plus method-native Service resolution) that a forwarding account Station signs fresh per attempt so the cross-Station governance Station can resolve a real Account Device producer (Human or accepted Applet-managed); its presence is decided by the Event."
     }
   ]
 }

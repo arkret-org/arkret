@@ -127,10 +127,6 @@ Event forwarding 始终保留 exact producer bytes，并只将 current authority
 `committed_replication` 则遵守 §4.1.1 的私密证据剥离规则。
 普通 MLS 成员 join 的私有 mls_join_admission_receipt 与适用的预签 membership_compensation_delegation 逐字进入首次转发的 event_submission 和 forward_body_digest。G 在已接纳的审计与单次槽中冻结它，目标 H 的 committed_replication 私有项另携获胜 join_admission_receipt_digest，按 device-lifecycle §9.2.2 与原 J 一起持久保存。其它成员站只取得原成员事实；预约、回执和预签委托不进入成员复制。H 收到已获胜 Add 的复制按 device-lifecycle §9.2.5 核准入时刻与原绑定，端点离线不阻止入队。
 
-登记的 audit-paired 首次转发复用本入口的 closed `atomic_submission` 与 fixed `atomic_producer_evidence[2]`：
-两个槽位各自的原 Event 授权／证明与整组请求绑定，同事务接纳，禁止顶层单 Event evidence。
-已 source-committed 的配对复制仅走 `registered_atomic_unit`，不能拆成普通复制项；
-具体顺序、逐 Event signer fact、重放与整体失败关闭见 [authority-commit §5.2](./authority-commit-log.md#52-业务与审计配对单元normative)。
 
 转发`ak.mls.genesis`的event_submission或`ak.mls.commit`的mls_submission时，`authority_forward`另必携
 `mls_group_state_material`：原签Event所引GroupInfo与ratchet tree两个Blob的原始字节。
@@ -314,7 +310,7 @@ DID route 更新不得泄露隐藏 stream inventory，也不得取代已签 hand
 
 ## Account Device historical signer fact transport (Normative)
 
-committed_replication的每项沿现 committed_event_submission原四字段后追加producer_signer_fact。当原sourceCommit有producer_signer_fact_digest时 MUST 恰携一份fact；缺digest禁带fact，原Event仍完整逐字不变，approval_signatures、完整producer_device_evidence/Service audit闭包仍不复制。registered Atomic Direct四项与audit-paired两项复用相同nested载体，各事实与原四项同一materialization事务，无新receipt。local governor 的 Human Account Device／Realm Device 普通业务来源同样必须按已登记的 account_device／realm_device 分支冻结并运输；不得因未走authority_forward而缺供材，也不得据此披露私有 realm_control 原件或位置。
+committed_replication的每项沿现 committed_event_submission原四字段后追加producer_signer_fact。当原sourceCommit有producer_signer_fact_digest时 MUST 恰携一份fact；缺digest禁带fact，原Event仍完整逐字不变，approval_signatures、完整producer_device_evidence/Service audit闭包仍不复制。registered Atomic Direct四项复用相同nested载体，各事实与原四项同一materialization事务，无新receipt。local governor 的 Human Account Device／Realm Device 普通业务来源同样必须按已登记的 account_device／realm_device 分支冻结并运输；不得因未走authority_forward而缺供材，也不得据此披露私有 realm_control 原件或位置。
 
 按 device-lifecycle §9.3，补偿减员的执行者事实位于 membership_compensation_signer_fact 中，原治理 Commit 签明完整 fact 的摘要。对有权看到此次减员、历史 floor 晚于原 J 的 R，获胜复制和 peer scan／恢复的 Full 行均只给此次执行者 fact 和含盐私有依据的承诺，R 独立验证执行者签名、原任期签名、披露资格与单次应用。此承诺不提供旧成员或设备记录的读取权。
 

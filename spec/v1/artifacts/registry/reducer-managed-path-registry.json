@@ -416,6 +416,11 @@
             "path": "updated_at",
             "derivation": "object_update_time",
             "justification": "Every accepted Strand object write records the accepted Event time."
+          },
+          {
+            "path": "synthesis_revision",
+            "derivation": "strand_synthesis_revision",
+            "justification": "Explicit synthesis content set/unset advances to the accepting Commit revision; all other writes retain it; absence means no accepted synthesis write."
           }
         ],
         "conditional_producers": [
@@ -511,6 +516,15 @@
           "owner": "ak.strand.stage.set",
           "schema_enforced": false,
           "description": "Reducer overwrites it with the triggering stage event's created_at and ignores any wire value."
+        },
+        {
+          "path": "synthesis_revision",
+          "basis": "reducer_derived",
+          "reason_code": "patch_path_reducer_managed",
+          "owner_kind": "reducer",
+          "owner": "strand_synthesis_revision from the frozen prestate and accepted synthesis content intent.",
+          "description": "The author cannot choose a synthesis revision.",
+          "schema_enforced": false
         }
       ]
     }

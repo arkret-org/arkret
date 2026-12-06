@@ -735,7 +735,7 @@
             }
           },
           "value_schema_ref": "schemas/event-payload.schema.json#/$defs/agent_action_approve_payload",
-          "notes": "authz/constraint-schema.md section 9.2.6. approval_id selects the immutable confirmation record. Before this write the reducer verifies controller authority, exact agent/draft/request and approved_event_id binding, covering RealmCommit committed_at <= payload.expires_at (inclusive, zero tolerance; envelope created_at and Station-local time are never compared; a late confirmation fails with generic failed_precondition without a dedicated reason and allocates no nonce), and uniqueness of (envelope.actor_id, payload.approval_nonce). The approved Event's own publication gate applies the same inclusive comparison to its covering committed_at; a late Event is treated as lacking a valid confirmation and fails with claim_required reason approval_required and zero writes. Exact replay returns the original Commit and outcome without re-judging expiry; nonce reuse for different bytes fails with approval_nonce_reused and writes nothing."
+          "notes": "authz/constraint-schema.md section 9.2.6. approval_id selects the immutable confirmation record. Before this write the reducer verifies controller authority, exact Agent, accepted action-request and approved_event_id binding, covering RealmCommit committed_at <= payload.expires_at (inclusive, zero tolerance; envelope created_at and Station-local time are never compared; a late confirmation fails with generic failed_precondition without a dedicated reason and allocates no nonce), and uniqueness of (envelope.actor_id, payload.approval_nonce). The approved Event's own publication gate applies the same inclusive comparison to its covering committed_at; a late Event is treated as lacking a valid confirmation and fails with claim_required reason approval_required and zero writes. Exact replay returns the original Commit and outcome without re-judging expiry; nonce reuse for different bytes fails with approval_nonce_reused and writes nothing."
         }
       ]
     },
@@ -763,21 +763,6 @@
       "reducer_input": false,
       "payload": "Agent-initiated action request. Carries proposed_action, target descriptor and request_canonical_digest, the digest of the complete pre-authored Event awaiting controller approval before it is submitted.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/agent_action_request_payload",
-      "id_source": "not_an_object_id",
-      "effect_ownership": {
-        "kind": "private_service_effect",
-        "service_contract_id": "ak.actor_private.effects.v1"
-      }
-    },
-    {
-      "event_kind": "ak.agent.draft.propose",
-      "category": "agent",
-      "status": "active",
-      "verb_form": "base",
-      "wire_scope": "actor_private_event",
-      "reducer_input": false,
-      "payload": "Agent-initiated draft proposal. Acceptance creates one structured Station-private pending intent with HPKE content handoff after capability / policy / accountability / risk checks. A controller holder device later creates encrypted ak.agent.draft.v1 account data through the unique account-data CAS. Station MUST NOT generate ciphertext, hold the holder secret, treat the pending intent as account data, or enter it into shared Realm history.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/agent_draft_propose_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
         "kind": "private_service_effect",
@@ -1213,7 +1198,7 @@
       "verb_form_rationale": "Pure audit announcement: the Event records the accomplished fact that a privileged read or privacy-sensitive paired write already happened, and carries no reducer action to perform.",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Auditable access marker for privileged reads or privacy-sensitive paired writes such as watch_set_others, late recovery, and policy reads.",
+      "payload": "Auditable access marker for privileged reads or registered late-recovery and policy reads.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/audit_accessed_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -1691,6 +1676,20 @@
       "admission_checks": [
         "Applet Service-authored terminal child: exact active installation, accepted managed Realm actor subject/role, real business parent with ordinary authority_control and allowed_managed_actor_roles; parent.subject equals issuer ActorId.service, full narrowing and historical Service signer evidence. No creation-only parent or arbitrary recipient. See authz/managed-governance.md section 4. Parent and child each have exactly one allow/grant_local applet_authority: parent executor is its Service subject, child executor is its full managed Realm actor subject; same Applet and registration epoch. Only this accepted managed terminal relationship permits executor rebinding; every other constraint and current ancestor ceiling remains mandatory. A Service cannot consume the Realm actor child.",
         "Finite Applet Service terminal Grant derives one exact historical installation tuple from all actual contributing accepted parents, their unique canonical resources/Applet/Service/epoch and frozen original registration and immutable parent-to-accepted-installation-instance binding; signed authorization_ref must contribute. Governance Event/Commit source is Realm. No submitted-resource, singleton or latest-install inference; current lineage/installation/role/constraints/quota/approvals remain required."
+      ],
+      "admission_rejections": [
+        {
+          "error_code": "schema_violation",
+          "reason_code": "authority_scope_custom_unsupported",
+          "condition": "The requested custom authority scope has no registered semantics.",
+          "disclosure": "authenticated_current_scope_only"
+        },
+        {
+          "error_code": "schema_violation",
+          "reason_code": "authority_scope_mismatch",
+          "condition": "The actual resource scope is outside the complete parent authority scope.",
+          "disclosure": "authenticated_current_scope_only"
+        }
       ]
     },
     {
@@ -1829,7 +1828,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/consent_value",
-          "notes": "One exact ActorId subject inside the holder PCR. The acceptance transaction checks expected_current: never_written requires no previous accepted current, present requires its exact revision. Empty is present, never deleted. Exact accepted Event retries recover original finality before evaluating current CAS, without replaying the write. No union, scope filtering, independent any, stable consent_id or lifecycle derivation."
+          "notes": "One exact ActorId subject inside the holder PCR. The acceptance transaction checks expected_commit_id: null requires authoritative never_written and no previous accepted current; a non-null value requires the exact current revision. Empty is present, never deleted. Exact accepted Event retries recover original finality before evaluating current CAS, without replaying the write. No union, scope filtering, independent any, stable consent_id or lifecycle derivation."
         }
       ],
       "effect_ownership": {
@@ -2151,7 +2150,15 @@
       "effect_ownership": {
         "kind": "private_service_effect",
         "service_contract_id": "ak.actor_private.effects.v1"
-      }
+      },
+      "admission_rejections": [
+        {
+          "error_code": "rate_limited",
+          "reason_code": "push_route_registration_rate_limited",
+          "condition": "The authenticated device has exceeded its route registration rate window.",
+          "disclosure": "authenticated_current_scope_only"
+        }
+      ]
     },
     {
       "event_kind": "ak.device.reanchor",
@@ -2463,14 +2470,14 @@
           "state_projection": {
             "kind": "transition",
             "from": {
-              "field": "payload.previous_state"
+              "field": "payload.expected_state"
             },
             "to": {
               "const": "accepted"
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/invite_lifecycle_value",
-          "notes": "Only pending is nonterminal. Producer previous_state is compared with current; exact accepted Event retry returns its original outcome."
+          "notes": "Only pending is nonterminal. Producer expected_state is compared with current; exact accepted Event retry returns its original outcome."
         },
         {
           "state_family": "member_state",
@@ -2561,14 +2568,14 @@
           "state_projection": {
             "kind": "transition",
             "from": {
-              "field": "payload.previous_state"
+              "field": "payload.expected_state"
             },
             "to": {
               "field": "payload.target_state"
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/invite_lifecycle_value",
-          "notes": "Only pending is nonterminal. Producer previous_state is compared with current; exact accepted Event retry returns its original outcome."
+          "notes": "Only pending is nonterminal. Producer expected_state is compared with current; exact accepted Event retry returns its original outcome."
         },
         {
           "state_family": "invite_live_target",
@@ -2655,7 +2662,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/invite_lifecycle_value",
-          "notes": "Only pending is nonterminal. Producer previous_state is compared with current; exact accepted Event retry returns its original outcome."
+          "notes": "Only pending is nonterminal. Producer expected_state is compared with current; exact accepted Event retry returns its original outcome."
         },
         {
           "state_family": "invite_directed_invitee",
@@ -2701,7 +2708,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/invite_live_target_value",
-          "notes": "models/governance-objects.md section 5.3 makes this slot the single source of truth for directed-invite liveness: occupancy itself means a live directed invite exists, so the slot carries no second state axis. The occupant is stored as the verbatim ak:event: create event id rather than the ak:invite: retype, because none of the seven registered value sources can change a token's typed prefix. Hitting an occupied slot MUST reject the Event atomically with failed_precondition and reason_code invite_live_target_occupied; it MUST NOT be rewritten as cas_conflict and there is no idempotent-replay branch, because a second create can never compute the first one's event id."
+          "notes": "A target slot may be empty or point to a pending invitation whose signed expires_at is at or before this accepting RealmCommit.committed_at. In one serializable admission transaction, verify the original slot/create/target/lifecycle and replace that expired occupant with this create_event_id. A nonexpired occupant rejects invite_live_target_occupied. No expiry daemon, local wall-clock rewrite, synthetic terminal Event or cross-actor partial commit. Replicas decide from the same accepted Commit time; concurrent replacements serialize and only one succeeds. Later terminal writes of the expired old invite must not clear the new occupant."
         }
       ],
       "effect_ownership": {
@@ -2728,14 +2735,14 @@
           "state_projection": {
             "kind": "transition",
             "from": {
-              "field": "payload.previous_state"
+              "field": "payload.expected_state"
             },
             "to": {
               "field": "payload.target_state"
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/invite_lifecycle_value",
-          "notes": "Only pending is nonterminal. Producer previous_state is compared with current; exact accepted Event retry returns its original outcome."
+          "notes": "Only pending is nonterminal. Producer expected_state is compared with current; exact accepted Event retry returns its original outcome."
         },
         {
           "state_family": "invite_live_target",
@@ -3976,8 +3983,8 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Reaction remove",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/reaction_payload",
+      "payload": "Remove own reaction, or explicitly authorized exact moderation removal by full original actor/key and original accepted add Event. Changed source conflicts; a later add remains independent.",
+      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/reaction_remove_payload",
       "state_writes": [
         {
           "state_family": "message_reactions",
@@ -4000,7 +4007,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/message_reactions_value",
-          "notes": "models/strand-and-message.md section 9.8.3. The registered receiver derivation reaction_effective_entries computes the complete active map from frozen current, the signed Event and its actual Commit: add replaces its full actor/key, remove deletes it, and an empty row retains its true revision. Only verified contiguous stream input after a complete Snapshot/checkpoint can mutate current; history scans are read-only. The current carries no assertion history, remove tombstone, annotation or encrypted payload. Active accepted source metadata is not a historical read permit or a signer-key selector."
+          "notes": "models/strand-and-message.md section 9.8.3. The registered receiver derivation reaction_effective_entries computes the complete active map from frozen current, the signed Event and its actual Commit: add replaces its full actor/key, remove deletes it, and an empty row retains its true revision. Only verified contiguous stream input after a complete Snapshot/checkpoint can mutate current; history scans are read-only. The current carries no assertion history, remove tombstone, annotation or encrypted payload. Active accepted source metadata is not a historical read permit or a signer-key selector. An explicit reaction_actor_id branch requires ak.reaction.remove.others at the target scope and expected_reaction_event_id equal to the active add source; derive deletion for that exact actor/key only, preserve moderator Event audit and permit later author re-add."
         }
       ],
       "id_source": "reference",
@@ -4887,7 +4894,21 @@
       "id_source": "not_an_object_id",
       "effect_ownership": {
         "kind": "typed_state_writer"
-      }
+      },
+      "post_commit_namespace_activation_rejections": [
+        {
+          "error_code": "failed_precondition",
+          "reason_code": "realm_alias_homograph_forbidden",
+          "condition": "The requested alias violates the registered homograph policy.",
+          "disclosure": "authenticated_current_scope_only"
+        },
+        {
+          "error_code": "failed_precondition",
+          "reason_code": "realm_alias_taken",
+          "condition": "The exact authorized Realm alias is already claimed.",
+          "disclosure": "authenticated_current_scope_only"
+        }
+      ]
     },
     {
       "event_kind": "ak.realm.archive",
@@ -5236,7 +5257,27 @@
       "id_kind": "realm",
       "effect_ownership": {
         "kind": "typed_state_writer"
-      }
+      },
+      "admission_rejections": [
+        {
+          "error_code": "failed_precondition",
+          "reason_code": "realm_already_exists",
+          "condition": "The exact derived Realm identity is already occupied by a different create intent.",
+          "disclosure": "authenticated_current_scope_only"
+        },
+        {
+          "error_code": "failed_precondition",
+          "reason_code": "realm_authority_controller_mismatch",
+          "condition": "The independently verified root controller differs from the signed root authority.",
+          "disclosure": "authenticated_current_scope_only"
+        },
+        {
+          "error_code": "failed_precondition",
+          "reason_code": "realm_authority_root_missing",
+          "condition": "No complete registered authority root at the exact authorization basis or complete bootstrap transaction.",
+          "disclosure": "authenticated_current_scope_only"
+        }
+      ]
     },
     {
       "event_kind": "ak.realm.destroy",
@@ -6397,13 +6438,13 @@
           "state_projection": {
             "kind": "transition",
             "from": {
-              "field": "payload.previous_status"
+              "field": "payload.expected_status"
             },
             "to": {
               "const": "deactivated"
             }
           },
-          "notes": "identity/account-lifecycle.md section 9.1 allows deactivation from either non-terminal state, so from MUST be read from payload.previous_status, whose enum is exactly [active, paused]; no single const could carry both edges. deactivated is terminal. The subject is the same canonical composite over the complete Agent account ActorId that the ak.realm.create genesis write uses (identity/key-management.md section 3.6.3)."
+          "notes": "identity/account-lifecycle.md section 9.1 allows deactivation from either non-terminal state, so from MUST be read from payload.expected_status, whose enum is exactly [active, paused]; no single const could carry both edges. deactivated is terminal. The subject is the same canonical composite over the complete Agent account ActorId that the ak.realm.create genesis write uses (identity/key-management.md section 3.6.3)."
         }
       ],
       "id_source": "not_an_object_id",
@@ -6453,13 +6494,13 @@
           "state_projection": {
             "kind": "transition",
             "from": {
-              "field": "payload.previous_status"
+              "field": "payload.expected_status"
             },
             "to": {
               "const": "paused"
             }
           },
-          "notes": "identity/account-lifecycle.md section 9.1 fixes the edge as active to paused. from is read from payload.previous_status, which agent_pause_payload pins to the const active, rather than restated here: a hand-copied constant beside the schema that already closes it is the drift this array exists to prevent. to cannot be read from payload.transition, whose const is the verb pause, not the state name. The subject is the same canonical composite over the complete Agent account ActorId that the ak.realm.create genesis write uses (identity/key-management.md section 3.6.3)."
+          "notes": "identity/account-lifecycle.md section 9.1 fixes the edge as active to paused. from is read from payload.expected_status, which agent_pause_payload pins to the const active, rather than restated here: a hand-copied constant beside the schema that already closes it is the drift this array exists to prevent. to cannot be read from payload.transition, whose const is the verb pause, not the state name. The subject is the same canonical composite over the complete Agent account ActorId that the ak.realm.create genesis write uses (identity/key-management.md section 3.6.3)."
         }
       ],
       "id_source": "not_an_object_id",
@@ -6509,13 +6550,13 @@
           "state_projection": {
             "kind": "transition",
             "from": {
-              "field": "payload.previous_status"
+              "field": "payload.expected_status"
             },
             "to": {
               "const": "active"
             }
           },
-          "notes": "identity/account-lifecycle.md section 9.1 fixes the edge as paused to active, and requires the reducer to re-check controller, agent, key, capability, Realm policy and accountability grant before it is taken. from is read from payload.previous_status (const paused). The subject is the same canonical composite over the complete Agent account ActorId that the ak.realm.create genesis write uses (identity/key-management.md section 3.6.3)."
+          "notes": "identity/account-lifecycle.md section 9.1 fixes the edge as paused to active, and requires the reducer to re-check controller, agent, key, capability, Realm policy and accountability grant before it is taken. from is read from payload.expected_status (const paused). The subject is the same canonical composite over the complete Agent account ActorId that the ak.realm.create genesis write uses (identity/key-management.md section 3.6.3)."
         }
       ],
       "id_source": "not_an_object_id",
@@ -7125,6 +7166,10 @@
             {
               "name": "updated_at",
               "derivation": "object_update_time"
+            },
+            {
+              "name": "synthesis_revision",
+              "derivation": "strand_synthesis_revision"
             }
           ],
           "retained_members": [
@@ -7267,6 +7312,10 @@
             {
               "name": "updated_at",
               "derivation": "object_update_time"
+            },
+            {
+              "name": "synthesis_revision",
+              "derivation": "strand_synthesis_revision"
             }
           ],
           "value_schema_ref": "schemas/strand.schema.json",
@@ -7480,6 +7529,10 @@
             {
               "name": "updated_at",
               "derivation": "object_update_time"
+            },
+            {
+              "name": "synthesis_revision",
+              "derivation": "strand_synthesis_revision"
             }
           ],
           "retained_members": [
@@ -7580,6 +7633,10 @@
             {
               "name": "updated_at",
               "derivation": "object_update_time"
+            },
+            {
+              "name": "synthesis_revision",
+              "derivation": "strand_synthesis_revision"
             }
           ],
           "retained_members": [
@@ -7665,6 +7722,10 @@
             {
               "name": "updated_at",
               "derivation": "object_update_time"
+            },
+            {
+              "name": "synthesis_revision",
+              "derivation": "strand_synthesis_revision"
             }
           ],
           "retained_members": [
@@ -7717,7 +7778,15 @@
       ],
       "effect_ownership": {
         "kind": "typed_state_writer"
-      }
+      },
+      "admission_rejections": [
+        {
+          "error_code": "failed_precondition",
+          "reason_code": "primary_track_required",
+          "condition": "The proposed track configuration would leave no enabled primary track.",
+          "disclosure": "authenticated_current_scope_only"
+        }
+      ]
     },
     {
       "event_kind": "ak.strand.update",
@@ -7761,6 +7830,10 @@
             {
               "name": "updated_at",
               "derivation": "object_update_time"
+            },
+            {
+              "name": "synthesis_revision",
+              "derivation": "strand_synthesis_revision"
             }
           ],
           "retained_members": [
@@ -7774,7 +7847,7 @@
             "created_at"
           ],
           "value_schema_ref": "schemas/strand.schema.json",
-          "notes": "Ordinary Strand patches may reach only the ordinary fields and the exact tracks.synthesis.content / tracks.synthesis.encrypted_content paths admitted by strand_patch_payload. Ancestor replacements, track configuration, lifecycle and stage axes are forbidden. For Synthesis content writes the track must exist and be active both before and after acceptance. expected_state_digest and all scope checks precede the atomic write; every rejection has zero side effects. Whole topic set/unset requires expected_state_digest over the full strand current. In an ordinary Realm the effective Strand update grant must cover topic; set requires a readable active root Topic Space in the same Realm, at the Chat's own Realm. Classification stays in the Strand scope. A stably bound Direct Conversation uses its participant contract and Realm targets. Flat Chat chat_rank is whole explicit set/unset with a full Strand SHA-256 CAS, discussion-primary set and existing-value unset, independent of Topic and Board position; see strand-and-message section 9.4.7."
+          "notes": "Ordinary Strand patches may reach only the ordinary fields and the exact tracks.synthesis.content / tracks.synthesis.encrypted_content paths admitted by strand_patch_payload. Ancestor replacements, track configuration, lifecycle and stage axes are forbidden. For Synthesis content writes the track must exist and be active both before and after acceptance. expected_state_digest and all scope checks precede the atomic write; every rejection has zero side effects. Whole topic set/unset requires expected_state_digest over the full strand current. In an ordinary Realm the effective Strand update grant must cover topic; set requires a readable active root Topic Space in the same Realm, at the Chat's own Realm. Classification stays in the Strand scope. A stably bound Direct Conversation uses its participant contract and Realm targets. Flat Chat chat_rank is whole explicit set/unset with a full Strand SHA-256 CAS, discussion-primary set and existing-value unset, independent of Topic and Board position; see strand-and-message section 9.4.7. Synthesis writes require expected_synthesis_commit_id equal to the same-cut last synthesis revision, or null only for complete authoritative never-written. Both plaintext and encrypted bodies share one slot. Check current write authority and enabled synthesis track in the same admission transaction. Other Strand changes do not advance synthesis_revision; an explicitly supplied expected_state_digest still applies independently. Conflict retains the private draft and never silently rebases or resigns it."
         },
         {
           "state_family": "calendar_schedule_source",
@@ -7812,7 +7885,15 @@
       ],
       "effect_ownership": {
         "kind": "typed_state_writer"
-      }
+      },
+      "admission_rejections": [
+        {
+          "error_code": "schema_violation",
+          "reason_code": "patch_atomic_conflict",
+          "condition": "Parent/child, duplicate or incompatible patch targets cannot be applied atomically.",
+          "disclosure": "authenticated_current_scope_only"
+        }
+      ]
     },
     {
       "event_kind": "ak.strand.watch.set",
@@ -7821,7 +7902,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Set or clear a per-(strand, actor) watch subscription. Writes a current-value projection current state keyed by (strand_id, watcher_actor_id). Payload carries level in {mentions_only, participating, all, muted} (or null to clear, equivalent to mentions_only). Default invariant: payload.watcher_actor_id MUST equal envelope actor_id, unless writer holds ak.strand.watch.set.others. Cross-actor writes MUST be paired with a same-batch ak.audit.accessed event with access_kind=watch_set_others; the audit event carries semantic_refs[role=audit_pair] plus the suite-bearing paired_event_id pointing at the write, and derives its digest from that ID. The write MUST NOT reference the audit event (encoding.md §3.1 forbids mutual preimages). The watches Relation (actor --watches--> strand) is a derived projection of this current state, not a separate truth source — direct ak.relation.create relation_kind=watches MUST schema_violation. See models/strand-and-message.md §8.",
+      "payload": "Set or clear only the author account own watch. watcher_actor_id must equal the complete Event actor_id. Current whole-value CAS, scope read authority, public opt-in and notification semantics are unchanged. No cross-actor write or dedicated audit-read authority.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/strand_watch_set_payload",
       "id_source": "reference",
       "state_writes": [
@@ -7849,7 +7930,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/strand_watch_value",
-          "notes": "zh/models/strand-and-message.md sections 8.3-8.4. Null clears the explicit watch value and normalizes to the mentions_only default. expected_value is a whole-value CAS guard and is not stored. The self/others authorization, Realm membership and mandatory audit-pair checks precede this atomic clear."
+          "notes": "zh/models/strand-and-message.md sections 8.3-8.4. Null clears the explicit watch value and normalizes to the mentions_only default. expected_value is a whole-value CAS guard and is not stored. The own-account authorization, Realm membership and current delivery checks precede this atomic clear."
         },
         {
           "state_family": "strand_watch",
@@ -7886,7 +7967,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/strand_watch_value",
-          "notes": "zh/models/strand-and-message.md sections 8.3-8.4. Non-null watch values are closed {level, level_public?} objects. expected_value is the exact whole-value CAS basis and is not copied. Self/others authority, scope membership and audit pairing are admission guards; rejection has zero side effects."
+          "notes": "zh/models/strand-and-message.md sections 8.3-8.4. Non-null watch values are closed {level, level_public?} objects. expected_value is the exact whole-value CAS basis and is not copied. Own-account authority, scope membership and current authorization are admission guards; rejection has zero side effects."
         },
         {
           "state_family": "strand_watch",
@@ -8002,7 +8083,15 @@
       ],
       "effect_ownership": {
         "kind": "typed_state_writer"
-      }
+      },
+      "admission_rejections": [
+        {
+          "error_code": "failed_precondition",
+          "reason_code": "watch_must_be_self",
+          "condition": "The complete watcher ActorId differs from the signed Event actor.",
+          "disclosure": "authenticated_current_scope_only"
+        }
+      ]
     },
     {
       "event_kind": "ak.mls.history_request",
@@ -8079,11 +8168,6 @@
         "accepted_result": "create the record once; an equal digest returns the stored outcome without another write",
         "conflict_result": "duplicate_conflict with zero durable or externally visible side effects"
       },
-      "pending_intent_create_consume": {
-        "comparison": "proposal create is create-once by (controller AccountId, agent_id, draft_id) plus canonical Event digest; consumption requires state=available, now < expires_at, exact holder/key/source binding and the account-data create CAS expected_server_revision=0",
-        "accepted_result": "proposal creates one available pending intent; the later holder-authored ak.account_data.set atomically creates revision 1 of the encrypted draft and transitions that same intent to consumed without a second revision counter",
-        "conflict_result": "a different proposal at an occupied key returns duplicate_conflict; expiry, source mismatch or account-data CAS conflict writes neither account data nor a pending-intent transition"
-      },
       "target_state_cas": {
         "comparison": "the rejection id is unused and exactly one named target exists in the non-terminal proposed/requested state",
         "accepted_result": "atomically store the rejection and transition only that target to rejected",
@@ -8099,10 +8183,6 @@
       "ak.private.account_data.v1": {
         "merge": "server_revision_cas",
         "tombstone": "versioned_tombstone"
-      },
-      "ak.private.agent.draft_pending_intent.v1": {
-        "merge": "pending_intent_create_consume",
-        "tombstone": "consumed_or_expired_then_retention_gc"
       },
       "ak.private.agent.action_request.v1": {
         "merge": "create_once_digest",
@@ -8155,10 +8235,6 @@
             {
               "target": "updated_at",
               "source": "coalesce(payload.updated_at,envelope.created_at)"
-            },
-            {
-              "target": "pending_intent_transition",
-              "source": "when payload.source_pending_event_id exists, available -> consumed with this Event.event_id and accepted revision"
             }
           ]
         },
@@ -8172,17 +8248,12 @@
             "target": "content_or_tombstone",
             "source": "payload tagged branch",
             "rule": "replace as one whole value; never merge opaque encrypted bytes server-side"
-          },
-          {
-            "target": "agent_draft_pending_intent",
-            "source": "payload.source_pending_event_id when present",
-            "rule": "for the first ak.agent.draft.v1 create, validate exact owner/agent/draft/key binding and atomically transition the available unexpired intent to consumed; later draft revisions omit the source and never consume again"
           }
         ],
         "concurrency": {
           "kind": "server_revision_cas",
           "precondition": "payload.expected_server_revision equals the current per-key revision",
-          "accepted_write": "atomically store the selected value branch and revision + 1 before device fanout; an initial agent-draft create also consumes its exact pending intent in this same transaction",
+          "accepted_write": "Atomically store the selected value branch and revision + 1 before device fanout.",
           "conflict": "return cas_conflict with the current revision and any permitted current entry"
         },
         "exact_retry": {
@@ -8194,153 +8265,9 @@
           "conditions": [
             "owner or registered key binding fails",
             "payload value branch or schema fails",
-            "revision precondition fails",
-            "an initial ak.agent.draft.v1 create lacks an available unexpired exact source pending intent or its owner/agent/draft/content binding fails"
+            "revision precondition fails"
           ],
           "side_effects": "zero"
-        },
-        "shared_realm_effect": "none"
-      },
-      "ak.agent.draft.propose": {
-        "state_family": "ak.private.agent.draft_pending_intent.v1",
-        "durable_effect": "Create one structured Station-private pending intent after capability, policy, accountability and risk admission; this write is not encrypted Account Data and never materializes ak.agent.draft.v1.",
-        "storage_owner": {
-          "kind": "account_station_private_store",
-          "account_id_source": "payload.controller_account_id",
-          "station_id_source": "selected_account_id.station_id"
-        },
-        "unique_key": {
-          "components": [
-            "canonical_json(payload.controller_account_id)",
-            "payload.agent_id",
-            "payload.draft_id"
-          ]
-        },
-        "value_projection": {
-          "kind": "structured_pending_intent",
-          "schema_ref": "schemas/agent-draft-private.schema.json#/$defs/agent_draft_pending_intent",
-          "members": [
-            {
-              "target": "schema",
-              "source": "const:ak.schema.agent_draft_pending_intent.v1"
-            },
-            {
-              "target": "controller_account_id",
-              "source": "payload.controller_account_id"
-            },
-            {
-              "target": "agent_id",
-              "source": "payload.agent_id"
-            },
-            {
-              "target": "draft_id",
-              "source": "payload.draft_id"
-            },
-            {
-              "target": "proposed_action",
-              "source": "payload.proposed_action"
-            },
-            {
-              "target": "target",
-              "source": "payload.target"
-            },
-            {
-              "target": "content_digest",
-              "source": "payload.content_digest"
-            },
-            {
-              "target": "content_handoff",
-              "source": "payload.content_handoff"
-            },
-            {
-              "target": "expires_at",
-              "source": "payload.expires_at"
-            },
-            {
-              "target": "created_at",
-              "source": "payload.created_at"
-            },
-            {
-              "target": "state",
-              "source": "const:available"
-            },
-            {
-              "target": "accepted_event_id",
-              "source": "Event.event_id"
-            },
-            {
-              "target": "canonical_event_digest",
-              "source": "digest(canonical Event bytes)"
-            }
-          ]
-        },
-        "field_maintenance": [
-          {
-            "target": "controller_account_id",
-            "source": "payload.controller_account_id",
-            "rule": "bind the selected storage account before any materialization"
-          },
-          {
-            "target": "content_handoff",
-            "source": "payload.content_handoff",
-            "rule": "retain only the HPKE envelopes whose unique recipient devices and hpke-key digests match current accepted devices of the exact controller account; Station never decrypts or substitutes content"
-          },
-          {
-            "target": "state",
-            "source": "const:available then the registered expiry/consumption transitions",
-            "rule": "available changes exactly once to consumed or expired; neither terminal state can return to available"
-          }
-        ],
-        "concurrency": {
-          "kind": "pending_intent_create_consume",
-          "precondition": "the controller/agent/draft key is absent or holds this exact canonical Event digest",
-          "accepted_write": "store the structured available pending intent in the same private transaction as the canonical Event and its exact-retry ledger row; that transaction produces no RealmCommit; a later exact holder CAS consumes it as defined below",
-          "conflict": "a different proposal at the occupied key returns duplicate_conflict; any failed consume leaves the available intent and account-data register unchanged"
-        },
-        "exact_retry": {
-          "identity": "canonical Event bytes and their verified Event.event_id",
-          "same_bytes": "return the original pending-intent outcome without another intent, state transition or notification",
-          "different_bytes": "same Event identity or draft key with different bytes returns duplicate_conflict"
-        },
-        "rejection": {
-          "conditions": [
-            "controller/agent binding or authority fails",
-            "capability, policy, accountability or risk check fails",
-            "schema, expiry, content digest or controller-device HPKE recipient binding fails"
-          ],
-          "side_effects": "zero"
-        },
-        "pending_intent_lifecycle": {
-          "reading": {
-            "audience": "authenticated active devices of payload.controller_account_id only",
-            "delivery_surface": "the dedicated account subscribe agent_draft_pending_intents projection with its own baseline channel and cursor-covered catch-up",
-            "visible_value": "the structured pending intent including HPKE content_handoff; never account-data plaintext or holder secret"
-          },
-          "content_handoff": {
-            "producer": "the authorized Agent runtime",
-            "recipient_key_source": "current accepted controller device hpke_key",
-            "schema_ref": "schemas/agent-draft-private.schema.json#/$defs/content_handoff",
-            "plaintext_schema": "schemas/agent-draft-private.schema.json#/$defs/agent_draft_content_handoff_plaintext",
-            "info_and_aad": "RFC8785-JCS({schema:'ak.agent_draft_content_handoff.v1',controller_account_id,agent_id,draft_id,proposed_action,target,content_digest,created_at,expires_at,recipient_device_id,recipient_hpke_key_digest})",
-            "station_plaintext_access": "forbidden"
-          },
-          "expiry": {
-            "comparison": "at consume time Station protocol time is strictly before payload.expires_at",
-            "transition": "available -> expired exactly once; consumed is never expired",
-            "retention": "retain a schema-valid terminal-redacted consumed/expired record and exact-retry outcome after HPKE ciphertext GC; retain the occupied create-once key digest for deployment retention"
-          },
-          "consumption": {
-            "trigger_event_kind": "ak.account_data.set",
-            "source_field": "payload.source_pending_event_id",
-            "account_data_key": "ak.agent.draft.v1:<agent_id_sha256_b64u43>:<draft_id_sha256_b64u43>",
-            "preconditions": "holder actor equals controller owner; source selects this available unexpired pending intent; Station recomputes both registered domain-prefixed UTF-8 SHA-256 components from the source row's exact agent_id and draft_id and byte-compares the complete signed key; no reverse decoding or caller-supplied selector is accepted; decrypted client-validated content_digest matches; expected_server_revision=0; encrypted_payload validates as ak.schema.account_data_encrypted_value.v1",
-            "atomic_effect": "create account-data revision 1 and transition available -> consumed recording the consuming Event id, key, revision and consumed_at; no second counter"
-          },
-          "failure_recovery": {
-            "before_commit": "any validation, CAS, exact-retry ledger or storage failure rolls back Event/account-data/pending transition together and leaves the intent available",
-            "uncertain_outcome": "retry the byte-identical signed ak.account_data.set Event; exact retry returns the stored revision-1 and consumed outcome",
-            "conflicting_retry": "same Event id with different bytes or another consumer returns duplicate_conflict/cas_conflict with zero writes"
-          }
         },
         "shared_realm_effect": "none"
       },
@@ -8751,5 +8678,12 @@
   "invite_terminal_transition_failure": {
     "code": "failed_precondition",
     "reason_code": "invite_already_terminal"
-  }
+  },
+  "handle_claim_verification_rejections": [
+    {
+      "reason_code": "handle_holder_acceptance_missing",
+      "result": "issuer_attested_not_verified",
+      "condition": "The restricted handle core lacks a valid holder acceptance proof; no verified candidate, targeting or authorization is produced."
+    }
+  ]
 }

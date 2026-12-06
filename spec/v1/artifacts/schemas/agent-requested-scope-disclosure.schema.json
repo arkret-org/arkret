@@ -42,7 +42,7 @@
     },
     "requested_scope": {
       "$ref": "./event-payload.schema.json#/$defs/agent_key_scope",
-      "description": "Complete immutable Agent ceiling disclosed only to the bound verifier. It does not grant any action or resource."
+      "description": "Complete immutable initial birth scope, disclosed only to the bound verifier to verify the original provision/DID commitment. It grants no action and is not a parent ceiling for later controller-signed keys."
     },
     "verifier_id": {
       "$ref": "./common-ids.schema.json#/$defs/did_core_id",
@@ -63,7 +63,7 @@
     },
     "expires_at": {
       "$ref": "#/$defs/timestamp",
-      "description": "Presentation admission expiry. expires_at MUST be later than issued_at and expires_at - issued_at MUST NOT exceed 300 seconds. It does not change the immutable ceiling; it only bounds disclosure delivery/replay."
+      "description": "Presentation admission expiry. expires_at MUST be later than issued_at and expires_at - issued_at MUST NOT exceed 300 seconds. It does not change the immutable birth commitment; it only bounds disclosure delivery/replay."
     },
     "proofs": {
       "type": "array",

@@ -1,25 +1,25 @@
 {
-  "description": "Canonical closed Agent runtime operation sets shared by immutable provision scope, accepted key authorization and requested session scope.",
+  "description": "Canonical Agent runtime operation floors. The initial provision scope is an immutable birth commitment, not a lifetime authorization ceiling; each new controller-signed key authorization explicitly defines its own ceiling.",
   "layers": [
     {
       "layer": "provision",
-      "missing_reason": "agent_provision_scope_migration_required",
-      "recovery": "provision_new_agent"
+      "missing_reason": "agent_key_scope_reauthorization_required",
+      "recovery": "complete_initial_scope_before_provision"
     },
     {
       "layer": "key_authorization",
       "missing_reason": "agent_key_scope_reauthorization_required",
-      "recovery": "reauthorize_key_within_provision_ceiling"
+      "recovery": "controller_sign_new_explicit_key_authorization_same_agent"
     },
     {
       "layer": "session",
       "missing_reason": "agent_session_scope_refresh_required",
-      "recovery": "issue_session_within_provision_and_key_ceilings"
+      "recovery": "fresh_issue_within_current_key_ceiling_refresh_only_narrows_predecessor"
     }
   ],
   "capability_sets": {
     "interactive_chat": {
-      "selection_rule": "any_activation_operation_present_in_immutable_provision_actions",
+      "selection_rule": "any_activation_operation_present_in_authorizing_key_actions",
       "activation_operations": [
         "ak.self.events.command.submit.v1",
         "ak.self.committed_event.read.scan.v1",
@@ -32,7 +32,7 @@
       ]
     },
     "e2ee": {
-      "selection_rule": "any_activation_operation_present_in_immutable_provision_actions",
+      "selection_rule": "any_activation_operation_present_in_authorizing_key_actions",
       "activation_operations": [
         "ak.self.keys.keypackages.upload.create.v1",
         "ak.self.keys.keypackages.command.consume.v1"
@@ -48,10 +48,11 @@
     ]
   },
   "invariants": [
-    "Capability selection MUST use exact operation-token equality against only the accepted immutable provision requested_scope.actions array.",
-    "Key authorization, session scope, content actions, runtime attestation, grants, participation and product presets MUST NOT select or suppress a capability.",
-    "Every selected mandatory operation MUST be present independently at all three layers.",
-    "Every mandatory operation MUST also be an activation operation of the same capability.",
-    "Recovery MUST NOT widen an upper-layer ceiling."
+    "Initial provisioning validates its requested scope before the immutable birth commitment is accepted. That commitment and DID/PCR/controller bindings never change.",
+    "For a new key authorization, capability selection uses exact activation operation equality against that controller-signed agent_key_scope, independently of the birth scope.",
+    "A session inherits capability selection from its exact accepted authorizing key, never from a narrower session request or product preset.",
+    "Every selected mandatory operation must be present in the proposed key and its requested session; the initial provision intent separately satisfies its own selected floor.",
+    "New controller-signed key authorizations may explicitly widen scope on the same Agent DID/PCR. Existing key and session ceilings remain unchanged; refresh only inherits or narrows the predecessor.",
+    "Content authority, controller current authority, Realm policy, participation and action-specific conditions remain independent current gates."
   ]
 }

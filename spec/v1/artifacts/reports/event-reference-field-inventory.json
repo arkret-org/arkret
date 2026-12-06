@@ -13,18 +13,6 @@
     },
     {
       "schema": "account-subscribe-frame.schema.json",
-      "json_pointer": "/$defs/agent_draft_pending_intent_removal/properties/accepted_event_id",
-      "field": "accepted_event_id",
-      "classification": "complete_event_id"
-    },
-    {
-      "schema": "account-subscribe-frame.schema.json",
-      "json_pointer": "/$defs/agent_draft_pending_intent_removal/properties/canonical_event_digest",
-      "field": "canonical_event_digest",
-      "classification": "digest_copy_or_commitment"
-    },
-    {
-      "schema": "account-subscribe-frame.schema.json",
       "json_pointer": "/$defs/member_roster_entry/properties/identity_event_ids",
       "field": "identity_event_ids",
       "classification": "complete_event_id"
@@ -57,42 +45,6 @@
       "schema": "agent-authority-evidence.schema.json",
       "json_pointer": "/$defs/agent_lifecycle_provenance/oneOf/3/properties/deactivate_event_id",
       "field": "deactivate_event_id",
-      "classification": "complete_event_id"
-    },
-    {
-      "schema": "agent-draft-private.schema.json",
-      "json_pointer": "/$defs/agent_draft_account_data_value/properties/source_pending_event_id",
-      "field": "source_pending_event_id",
-      "classification": "complete_event_id"
-    },
-    {
-      "schema": "agent-draft-private.schema.json",
-      "json_pointer": "/$defs/agent_draft_pending_intent_live/properties/accepted_event_id",
-      "field": "accepted_event_id",
-      "classification": "complete_event_id"
-    },
-    {
-      "schema": "agent-draft-private.schema.json",
-      "json_pointer": "/$defs/agent_draft_pending_intent_live/properties/canonical_event_digest",
-      "field": "canonical_event_digest",
-      "classification": "digest_copy_or_commitment"
-    },
-    {
-      "schema": "agent-draft-private.schema.json",
-      "json_pointer": "/$defs/agent_draft_pending_intent_terminal_redacted/properties/accepted_event_id",
-      "field": "accepted_event_id",
-      "classification": "complete_event_id"
-    },
-    {
-      "schema": "agent-draft-private.schema.json",
-      "json_pointer": "/$defs/agent_draft_pending_intent_terminal_redacted/properties/canonical_event_digest",
-      "field": "canonical_event_digest",
-      "classification": "digest_copy_or_commitment"
-    },
-    {
-      "schema": "agent-draft-private.schema.json",
-      "json_pointer": "/$defs/pending_intent_consumption/properties/account_data_set_event_id",
-      "field": "account_data_set_event_id",
       "classification": "complete_event_id"
     },
     {
@@ -787,12 +739,6 @@
     },
     {
       "schema": "event-payload.schema.json",
-      "json_pointer": "/$defs/account_data_set_payload/properties/source_pending_event_id",
-      "field": "source_pending_event_id",
-      "classification": "complete_event_id"
-    },
-    {
-      "schema": "event-payload.schema.json",
       "json_pointer": "/$defs/agent_action_approve_payload/properties/approved_event_id",
       "field": "approved_event_id",
       "classification": "complete_event_id"
@@ -807,12 +753,6 @@
       "schema": "event-payload.schema.json",
       "json_pointer": "/$defs/audit_accessed_payload/properties/late_recovery_original_event_id",
       "field": "late_recovery_original_event_id",
-      "classification": "complete_event_id"
-    },
-    {
-      "schema": "event-payload.schema.json",
-      "json_pointer": "/$defs/audit_accessed_payload/properties/paired_event_id",
-      "field": "paired_event_id",
       "classification": "complete_event_id"
     },
     {
@@ -909,6 +849,12 @@
       "schema": "event-payload.schema.json",
       "json_pointer": "/$defs/poll_response_head/properties/response_event_ref",
       "field": "response_event_ref",
+      "classification": "complete_event_id"
+    },
+    {
+      "schema": "event-payload.schema.json",
+      "json_pointer": "/$defs/reaction_remove_payload/properties/expected_reaction_event_id",
+      "field": "expected_reaction_event_id",
       "classification": "complete_event_id"
     },
     {

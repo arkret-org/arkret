@@ -25,7 +25,7 @@ see_also:
 
 - 用 `ak.self.blob.upload.create.v1` / `ak.self.blob.resource.get.v1` / `ak.self.blob.resource.head.v1` 承载文件密文字节。
 - 用 `ak.account_data.set` 写入 `ak.file_transfer.v1:<transfer_key>` 加密 account-data 记录。
-- 用 `ak.self.events.command.submit.v1` 承载 `ak.account_data.set` 的实际写入路径。
+- 用 `ak.self.actor_private_events.command.submit.v1` 承载 `ak.account_data.set` 的实际写入路径。
 - 用 `ak.self.account.stream.subscribe.v1` 把 account-data 更新同步到 holder 的其它授权设备。
 - 用 `ak.self.device_messages.command.send.v1` / `ak.self.device_messages.read.list.v1` 承载 device-bound key delivery（见 §4.2）。
 

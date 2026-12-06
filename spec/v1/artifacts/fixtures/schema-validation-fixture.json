@@ -215,7 +215,7 @@
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody",
       "expect_valid": true,
       "instance": {
-        "event_kind": "ak.agent.draft.propose",
+        "event_kind": "ak.agent.action_request",
         "accepted_event_id": "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hR"
       }
     },
@@ -543,6 +543,82 @@
         "updated_at": "2026-09-26T00:59:00.000Z"
       },
       "first_expected_error": "contains:is not valid under any of the given schemas"
+    },
+    {
+      "name": "audit_accessed_policy_read_valid",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/audit_accessed_payload",
+      "expect_valid": true,
+      "instance": {
+        "access_kind": "policy_audit_read",
+        "writer_actor_id": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:web:alice.example",
+            "station_id": "ak:did_core:web:station.example"
+          }
+        },
+        "target_ref": "ak:policy:0198f1a2-4c3d-7e56-8a90-1b2c3d4e5f60",
+        "purpose": "Review the current access policy",
+        "accessed_at": "2026-12-06T00:00:00.000Z"
+      }
+    },
+    {
+      "name": "audit_accessed_rejects_retired_watch_audit",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/audit_accessed_payload",
+      "expect_valid": false,
+      "instance": {
+        "access_kind": "watch_audit_read",
+        "writer_actor_id": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:web:alice.example",
+            "station_id": "ak:did_core:web:station.example"
+          }
+        },
+        "target_ref": "ak:policy:0198f1a2-4c3d-7e56-8a90-1b2c3d4e5f60",
+        "purpose": "Review the current access policy",
+        "accessed_at": "2026-12-06T00:00:00.000Z"
+      },
+      "first_expected_error": "contains:'watch_audit_read' is not one of ['e2ee_late_recovery', 'policy_audit_read', 'other']"
+    },
+    {
+      "name": "audit_accessed_rejects_retired_paired_event",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/audit_accessed_payload",
+      "expect_valid": false,
+      "instance": {
+        "access_kind": "policy_audit_read",
+        "writer_actor_id": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:web:alice.example",
+            "station_id": "ak:did_core:web:station.example"
+          }
+        },
+        "target_ref": "ak:policy:0198f1a2-4c3d-7e56-8a90-1b2c3d4e5f60",
+        "purpose": "Review the current access policy",
+        "accessed_at": "2026-12-06T00:00:00.000Z",
+        "paired_event_id": "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hR"
+      },
+      "first_expected_error": "contains:Additional properties are not allowed ('paired_event_id' was unexpected)"
+    },
+    {
+      "name": "audit_accessed_late_recovery_requires_original",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/audit_accessed_payload",
+      "expect_valid": false,
+      "instance": {
+        "access_kind": "e2ee_late_recovery",
+        "writer_actor_id": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:web:alice.example",
+            "station_id": "ak:did_core:web:station.example"
+          }
+        },
+        "target_ref": "ak:policy:0198f1a2-4c3d-7e56-8a90-1b2c3d4e5f60",
+        "purpose": "Review the current access policy",
+        "accessed_at": "2026-12-06T00:00:00.000Z"
+      },
+      "first_expected_error": "contains:'late_recovery_original_event_id' is a required property"
     }
   ]
 }

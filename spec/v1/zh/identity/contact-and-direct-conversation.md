@@ -256,7 +256,7 @@ current_refresh 是只读分支，required 输入为 kind、fresh idempotency_ke
 
 当前 root basis 含原首次 Event(s)／receipts／normal或glare依据，是 unsigned deterministic 对象，不另签新 root 证书。来源只能刷新自己方向；转交另一方向必须保留原 issuer／原有效期，不能用本次 response 时间续期。所需双方 fresh 分别认证；固定历史凭据无需首次 lease 至今 fresh。
 
-完整请求与响应的 canonical JSON 各 **MUST NOT** 超过 2 MiB，历史实例最多5个；current scope 恰属于既有5值 enum，唯一按 scope 排序且不重复。超限使用现有 too_large 语义，缺件保持既有 deferred／暂不可用，不截断成可授权成功。无全轮枚举、continuity export、通用 snapshot 或第二恢复 authority。
+完整请求与响应的 canonical JSON 各 **MUST NOT** 超过 2 MiB，历史实例最多5个；current scope 恰属于既有5值 enum，唯一按 scope 排序且不重复。正文超限使用 payload_too_large；历史实例项数超限使用 limit_exceeded，缺件保持既有 deferred／暂不可用，不截断成可授权成功。无全轮枚举、continuity export、通用 snapshot 或第二恢复 authority。
 
 返回的 control receipt **MUST** 签本次 request_digest 和完整 material 的 control_material_digest。相同 key／请求返回第一次冻结结果，不能因此续期；需 fresh 查询用新 key。接收者验证身份／原件／所有绑定后，锁本地状态重核固定身份、方向进度和已知关闭，再原子安装；有效关闭可独立先保存，不能用等待中的旧响应覆盖本地撤回。
 
@@ -679,7 +679,7 @@ Chat／Topic 用户 metadata 使用同一 Realm group 下的完整 encrypted_met
 
 稳定 participant authority 的单 Event 动作 allowlist 另包含 `ak.strand.watch.set`，它不是 §8.3.1 的结构动作。仅允许 participant 写自己的完整 `(strand_id, watcher_actor_id)` cell：`payload.watcher_actor_id` MUST 逐字等于 envelope 的完整 `actor_id`，target MUST 是同一 DM Realm 内 Chat 的实际 Strand。必须携带既有 participant authorization_ref 与合法 accepted binding confirmation ref；bootstrap source、technical root、普通 grant 和 founder 身份不授予该动作。
 
-该权限不包含 `ak.strand.watch.set.others`，包括写 pair 中另一 participant 的 cell；失败按 closed participant evaluator 折叠为 `direct_conversation_participant_authority_denied`，零 durable 写入。membership、Contact／owned-Agent controller、MLS、device、executor delegation 与实际 target lifecycle gates 均继续适用。合法 authority 后保留 Strand watch whole-value CAS、读回与本人私有披露规则；未写 cell 的默认 mentions-only 不变。通知按实际 Strand 路由，不按 Main Chat 或 Topic 汇总后冒充目标。
+该权限不包括为 pair 中另一 participant 写私人 watch cell；失败按 closed participant evaluator 折叠为 `direct_conversation_participant_authority_denied`，零 durable 写入。membership、Contact／owned-Agent controller、MLS、device、executor delegation 与实际 target lifecycle gates 均继续适用。合法 authority 后保留 Strand watch whole-value CAS、读回与本人私有披露规则；未写 cell 的默认 mentions-only 不变。通知按实际 Strand 路由，不按 Main Chat 或 Topic 汇总后冒充目标。
 
 ### 8.4 admission reason producer 与优先级（normative）
 

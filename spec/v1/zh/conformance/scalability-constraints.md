@@ -168,7 +168,7 @@ Account baseline 的账号分页不提供 Realm 同 cut 状态承诺，不能作
 | KeyPackage claim batch | 100 | 每个 claim一次消费。 |
 | MLS Welcome deliveries / submission | 1,000 | 与 `ak.mls.commit`原子全成或全败。 |
 | Welcome ciphertext | 1 MiB | 每 recipient独立测量。 |
-| MLS public tree material | 8 MiB | 更大材料走内容寻址 Blob。 |
+| MLS public tree material | 每项解码后 4 MiB | GroupInfo 与 ratchet_tree 随提交内联；编码后的完整 canonical 请求仍限 8 MiB，不得经 Blob 旁路。 |
 | epoch gap 恢复 | 32 | 更大 gap 使用 snapshot/public-state 与已持有的本地 MLS state；服务器不交付 epoch secret。 |
 | active push routes / device | 16 | Account-private delivery限制。 |
 

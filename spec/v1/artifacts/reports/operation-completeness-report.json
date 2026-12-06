@@ -15,14 +15,14 @@
     "schema_missing": "OpenAPI declares a typed request/response component not yet mirrored to an artifact schema ref."
   },
   "summary": {
-    "total_operations": 202,
+    "total_operations": 201,
     "by_completeness_class": {
       "binary_or_redirect": 2,
-      "typed_schema": 200
+      "typed_schema": 199
     },
     "by_surface_class_and_completeness_class": {
       "core": {
-        "typed_schema": 40
+        "typed_schema": 39
       },
       "deployment_local": {
         "typed_schema": 16
@@ -935,6 +935,20 @@
       "reason": "registry declares artifact schema ref(s) for request, response."
     },
     {
+      "operation_id": "ak.peer.current_state.read.exact.v1",
+      "surface_class": "extension",
+      "http": "POST /_arkret/peer/current-state/exact",
+      "success_shape_kind": "typed_response",
+      "request_schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
+      "response_schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
+      "openapi_component_refs": {
+        "request": "../schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
+        "response": "#/components/schemas/ExactCurrentStateReadResponseBody"
+      },
+      "completeness_class": "typed_schema",
+      "reason": "registry declares artifact schema ref(s) for request, response."
+    },
+    {
       "operation_id": "ak.peer.erasure_receipt.command.submit.v1",
       "surface_class": "extension",
       "http": "POST /_arkret/peer/erasure-receipts",
@@ -1155,20 +1169,6 @@
       },
       "completeness_class": "typed_schema",
       "reason": "registry declares artifact schema ref(s) for request."
-    },
-    {
-      "operation_id": "ak.peer.strand.watch.command.audit_read.v1",
-      "surface_class": "extension",
-      "http": "POST /_arkret/peer/strands/watch/audit-read",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/watch-audit-operations.schema.json#/$defs/peer_watch_audit_read_request_body",
-      "response_schema_ref": "schemas/watch-audit-operations.schema.json#/$defs/watch_audit_read_response_body",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/PeerWatchAuditReadRequestBody",
-        "response": "#/components/schemas/WatchAuditReadResponseBody"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
     },
     {
       "operation_id": "ak.peer.strand.watch.read.current.v1",
@@ -1404,9 +1404,9 @@
       "http": "GET /_arkret/self/account-data",
       "success_shape_kind": "typed_response",
       "request_schema_ref": null,
-      "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/account_data_list",
+      "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/account_data_page",
       "openapi_component_refs": {
-        "response": "#/components/schemas/AccountDataList"
+        "response": "#/components/schemas/AccountDataPage"
       },
       "completeness_class": "typed_schema",
       "reason": "registry declares artifact schema ref(s) for response."
@@ -1588,9 +1588,9 @@
       "reason": "registry declares artifact schema ref(s) for request, response."
     },
     {
-      "operation_id": "ak.self.applet.bot.command.preview.v1",
+      "operation_id": "ak.self.applet.bot.command.prepare.v1",
       "surface_class": "interop_bridge",
-      "http": "POST /_arkret/self/applets/{applet_id}/bots/provision/preview",
+      "http": "POST /_arkret/self/applets/{applet_id}/bots/provision/prepare",
       "success_shape_kind": "schema_resource",
       "request_schema_ref": "schemas/applet-bot-operations.schema.json#/$defs/bot_preview_request_body",
       "response_schema_ref": "schemas/applet-bot-operations.schema.json#/$defs/bot_preview_response_body",
@@ -1644,9 +1644,9 @@
       "reason": "registry declares artifact schema ref(s) for request, response."
     },
     {
-      "operation_id": "ak.self.applet.ghost.command.preview.v1",
+      "operation_id": "ak.self.applet.ghost.command.prepare.v1",
       "surface_class": "interop_bridge",
-      "http": "POST /_arkret/self/applets/{applet_id}/ghosts/provision/preview",
+      "http": "POST /_arkret/self/applets/{applet_id}/ghosts/provision/prepare",
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/ghost_preview_request_body",
       "response_schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/ghost_preview_response_body",
@@ -1658,9 +1658,9 @@
       "reason": "registry declares artifact schema ref(s) for request, response."
     },
     {
-      "operation_id": "ak.self.applet.install.command.preview.v1",
+      "operation_id": "ak.self.applet.install.command.prepare.v1",
       "surface_class": "extension",
-      "http": "POST /_arkret/self/applets/install/preview",
+      "http": "POST /_arkret/self/applets/install/prepare",
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/applet-install-operations.schema.json#/$defs/applet_install_preview_request_body",
       "response_schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/install_preview_response_body",
@@ -1848,9 +1848,9 @@
       "http": "GET /_arkret/self/consent/results",
       "success_shape_kind": "typed_response",
       "request_schema_ref": null,
-      "response_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_list",
+      "response_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_page",
       "openapi_component_refs": {
-        "response": "#/components/schemas/ConsentList"
+        "response": "#/components/schemas/ConsentPage"
       },
       "completeness_class": "typed_schema",
       "reason": "registry declares artifact schema ref(s) for response."
@@ -2484,9 +2484,9 @@
       "http": "GET /_arkret/self/read-cursors",
       "success_shape_kind": "typed_response",
       "request_schema_ref": null,
-      "response_schema_ref": "schemas/read-cursor-operations.schema.json#/$defs/read_cursor_list",
+      "response_schema_ref": "schemas/read-cursor-operations.schema.json#/$defs/read_cursor_page",
       "openapi_component_refs": {
-        "response": "#/components/schemas/ReadCursorList"
+        "response": "#/components/schemas/ReadCursorPage"
       },
       "completeness_class": "typed_schema",
       "reason": "registry declares artifact schema ref(s) for response."
@@ -2757,20 +2757,6 @@
       },
       "completeness_class": "typed_schema",
       "reason": "registry declares artifact schema ref(s) for response."
-    },
-    {
-      "operation_id": "ak.self.strand.watch.command.audit_read.v1",
-      "surface_class": "core",
-      "http": "POST /_arkret/self/strands/watch/audit-read",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/watch-audit-operations.schema.json#/$defs/watch_audit_read_request_body",
-      "response_schema_ref": "schemas/watch-audit-operations.schema.json#/$defs/watch_audit_read_response_body",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/WatchAuditReadRequestBody",
-        "response": "#/components/schemas/WatchAuditReadResponseBody"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
     },
     {
       "operation_id": "ak.self.strand.watch.read.current.v1",

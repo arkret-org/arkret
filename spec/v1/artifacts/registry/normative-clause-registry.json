@@ -58,7 +58,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/conformance/encoding.md#3-digest-suite",
-      "section_digest": "sha256:7e375d33494456d596775077337f3fa011740cb6dcf8a48de3decb7111bf0f29",
+      "section_digest": "sha256:b67b742cf59bca8d969187a7ec013d98627b583a783d78b9cf3b917ef3ef42f3",
       "requirement": "Digest suite identifiers, canonical event digest computation and the bytewise tie-break order are fixed; implementations MUST NOT substitute another hash encoding or comparison direction.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -154,7 +154,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#6-幂等",
-      "section_digest": "sha256:511097744ded001fbdfa04d837014579a98b65cec15b4a31fc70873bdd32e307",
+      "section_digest": "sha256:59d440563b91aaf649773d4233a1155598200c8486a796f9049e5a64783369a0",
       "requirement": "Every write operation declares a machine-readable idempotency mechanism and retry safety; clients MUST NOT be left to guess the recovery path of an uncertain outcome. Committed-replication dependency_missing is an unfinished position: retry the original complete canonical body after verified repair without rewriting successful positions or bypassing current transport, origin binding or recipient authority; existing terminal idempotency retention remains at least 24 hours. Recovery scope reconciliation uses canonical_hash/full_body at the outer principal/operation layer, independently of the durable subject/episode/nonce intent. Stable I excludes current route and delivery challenge. Source renewal or polling uses a fresh challenge and outer body; the original pending observation stays immutable, and the inner intent may reach its original terminal without duplicate effects.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -240,7 +240,7 @@
       "status": "active",
       "category": "state_machine",
       "source_anchor": "spec/v1/zh/crypto-media/call-state.md#4-会议状态事件",
-      "section_digest": "sha256:bbd2cde3ee73c4978e9ccd59a3e5600ba8a2dcd4ded6185288c0cd98c3cecb94",
+      "section_digest": "sha256:a4ac4c3f7bcc8faab96b1681c79b6a22ac01f714e9d5aaf3077a0b737d520c9e",
       "requirement": "Call transitions retain their registered matrix, terminal absorption, exact replay and whole-axis CAS. Direct answers reuse the device-signed join Event with an exact signed per-holder invitation digest and expiry. The holder Station rechecks current consent and the governance Station serializes admission, preventing new uses after expiry, duplicate consumption and competing accepted legs. Roster join/leave use complete ActorId and real DeviceId; account identity includes principal_id and station_id. Public participant_binding contains expires_at/issuer_kid/signature and signs the exact nine fields realm_id,call_id,focus_id,actor_id,device_id,participant_id,expires_at,media,issuer_kid. Refresh resolves the accepted active full actor/device/participant at a current cut and preserves historical issuer verification and independent permissions; anonymous aliases, private subject receipts and their digests are not protocol inputs. A moderator cannot force a participant to mute. Call roster/moderation current is the complete effective entries plus last_source, not accumulated history: leave/restore advance the whole-axis revision even when empty, restore preserves kick, exact full ActorId/device isolates targets, and each effective SFU binding retains its original issuer key. Ordinary reads are complete authority Snapshots with explicit context and omission trust limits. Capture start atomically creates permission and pending result; stop is one-way and source-derived. Only ready/failed result writes carry scalar expected_commit_id against the artifact axis. Complete result currents are status plus branch-specific details, and recording ready details contain only the signed artifact. Actual Service signer provenance and the exact original selected initiator grant remain independently enforced; historical approval/quota fulfillment is not repeated at publication.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -259,7 +259,7 @@
       "status": "active",
       "category": "distributed_write",
       "source_anchor": "spec/v1/zh/models/account-data.md#5-并发写入与收敛契约normative",
-      "section_digest": "sha256:e9db3763e95068bb542354e6aadcf4eaedb8c227cf32ad52cda859ff2ca01ae5",
+      "section_digest": "sha256:ade085c79151f18f8550c69b43624d8ea15c3e0867bd3e23a465d51f0af2e1da",
       "requirement": "Account Data keys are server-versioned compare-and-set registers with explicitly registered writer authority and holder self operations. An exact retry of an accepted Event returns its original outcome with zero writes, including after a later accepted write; a different Event with a stale revision MUST fail with cas_conflict. The revision high-water mark never goes backwards, and domain merge runs client-side on plaintext.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -272,7 +272,7 @@
       "status": "active",
       "category": "distributed_write",
       "source_anchor": "spec/v1/zh/sync/client-sync.md#10-to-device-delivery",
-      "section_digest": "sha256:67822a152ba2a62d63a7c2c12c94a134a06ce9443d8bb1a43cc7dc4d4583b307",
+      "section_digest": "sha256:c835191d08fb6d92d48ee12834ab77ba1b224e8230ff481a7bf828c4b857fc16",
       "requirement": "Recipient-private delivery preserves exact DeviceMessageEnvelope and MlsWelcomeDelivery branches in one ordered queue: each kind uses its closed durable deduplication key, unacknowledged items survive content expiry and capacity pressure, full capacity rejects new first admission atomically while a Welcome a member Station stores through committed replication counts toward capacity without being refused, and only explicit ACK confirms durable processing. Deferred items keep capacity while other Realms and DeviceMessages progress. Freeze the continuation chain's actual outputs at token issuance and restore deferred Welcomes beyond prior cursors in Realm order. Invalidation releases capacity without claiming receipt and survives replication and late ACK. Both account delta and list/continuation execute the same home-Station Welcome delivery gate for Human devices and Agent runtimes before emitting Welcome ciphertext (local exact session/endpoint authorization plus the anchored local verified Realm replica cut for current effective membership, current join generation, and applicable owned-Agent delivery policy, under the symmetric G-to-H replication propagation boundary without per-read remote governor RPC). Leave/ban or rejoin Commit installation terminally invalidates prior-generation undelivered Welcomes in the same transaction so cumulative ACK stays intact; re-emitting Welcome ciphertext re-runs the gate while ACK/consume confirmation retries never emit new Welcome bytes. Realm Bot/Ghost Devices receive only Welcome, never DeviceMessage; unexpected deliveries cannot be processed, skipped or cumulatively acknowledged.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -295,13 +295,12 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/conformance/encoding.md#31-内容寻址预映射",
-      "section_digest": "sha256:d5de4cfa5330e61e4cad8b6b93a85db837795667c1e7b1cdb5e6e71af9a989f7",
+      "section_digest": "sha256:4db3afd022c0de3a80285900a094e77020919272c07f3d49df46eaf79325806f",
       "requirement": "The pointer-level closure seeded by the Event envelope root and every registered payload pointer is the jurisdiction of the event_digest preimage rule; following a document-root $ref MUST NOT pull in unreferenced $defs siblings. Every Event-identity candidate in that closure MUST carry one closed x-arkret-preimage-commitment declaration, and prose wording MUST NOT select the verdict. self_identity and same_unit_sibling have no fixed point and MUST NOT be exempted. later_submission is constructible only when preimage-identity-exemption-registry.json carries the exact active row, including the holder-authored Agent draft source-pending forward declaration; non-Event objects outside the closure need no §3.1 exemption.",
       "testability_grade": "vector",
       "evidence_refs": [
         "ak.vector.event_id.content_bound.v1",
-        "ak.vector.encoding.derived_relation_evidence.v1",
-        "ak.vector.agent.draft_pending_intent.v1"
+        "ak.vector.encoding.derived_relation_evidence.v1"
       ]
     },
     {
@@ -421,7 +420,7 @@
       "status": "active",
       "category": "state_machine",
       "source_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md#512-创建-transaction",
-      "section_digest": "sha256:465cd20d874676a5e7f77f4cfa6fdce2e052ad8d85320e31c69b619b96e136ba",
+      "section_digest": "sha256:fdd35d8ed843ee906198432646c14a8a78c45aea77e65fc3795cadc4ef7724f2",
       "requirement": "A creator client keeps exactly one client-local durable transaction per (owner_actor_id, effective_scope, operation=mls_genesis) for an ordinary realm scope, never for a sidecar scope, and advances it only along the registered arrows genesis_intent_persisted -> realm_accepted -> governance_result_pinned -> epoch0_state_persisted -> genesis_queued -> genesis_accepted -> artifacts_converged -> ready. The selector is persisted before the first Realm-create side effect, before any governance-evidence read and before any selector-dependent randomness; while the record is still at genesis_intent_persisted the whole closed creation intent MAY be replaced in one atomic durable commit and it is immutable from realm_accepted on; the signed Genesis bytes and the outbound queue item are established atomically; ready and the send-gate index are published atomically. Only an exact accepted Event proves completion, the record never reaches a wire, projection, Account Data key, sync or federation surface, and it never authorizes a peer to trust another party's local state. The accepted Genesis producer explicitly signs creator_leaf_authority binding its sole RFC leaf signature key, endpoint and historical authorization Event; the leaf key need not equal the Event signer key. Before any MLS randomness, governance_result_pinned durably binds the exact accepted scope-create Event and covering Commit, independently verified nonce-bound current authority bundle and complete chain, a verified complete authorized current cut proving exact-scope Genesis absence, complete current creator Actor/device/signer authorization, canonical closed local proposal bytes and digest, and its unchanged governance_binding. Missing, partial, unauthenticated or unavailable reads cannot establish absence or permit generation, signing or enqueue. Existing verified reads supply this evidence; no proof RPC, new wire carrier or Station-signed local proposal is introduced. Every Genesis, including Sidecar, freezes one canonical authoring timestamp into both Event.created_at and payload.created_at. The governing Station rejects inequality with generic failed_precondition before any accepted effect, and consumers independently revalidate this equality before accepting a winner. Proof and commit clocks are independent. The independently qualified original Agent PCR controller role in content-history section 6.1 preserves Agent resource ownership while binding its sole Genesis leaf and actual MLS sender to the current Human controller Device; this does not authorize ordinary business scopes, clone runtime private state or make history custody a write grant. The complete recovery inventory attributes such leaves to the actual endpoint Actor, including empty groups. Clients submit mls_group_state_material inline on ak.self.events.command.submit.v1 for every Genesis and Commit rather than pre-uploading via ak.self.blob.upload.create.v1; the complete outer self and cross-Station peer request bodies must fit 8,388,608 canonical UTF-8 bytes before material schema validation, each member independently allows up to 4194304 decoded bytes, first-submit ref mismatch is digest_mismatch with zero writes, and reused idempotency keys or finalized Events with altered material return duplicate_conflict.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -448,7 +447,7 @@
       "status": "active",
       "category": "security",
       "source_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md#22-commit-与-welcome",
-      "section_digest": "sha256:5cae76ec5271439536e41746ef674fd7e28dfdd6c94193c664d733d6037df23a",
+      "section_digest": "sha256:14c4402092c3b2015af08025cff8ac600e1f6e1b86a8dc31b4962d385a752a7c",
       "requirement": "Every first ak.mls.commit uses the complete closed MlsCommitSubmission, including an explicit empty welcomes array when there is no Add, independently of Actor or Self/peer path. Bare Event is not first admission; Genesis keeps its separate single-Event branch with inline mls_group_state_material and accepted historical originals are not rewritten. Client carriers require inline mls_group_state_material and exclude the peer-only native recovery source; peer authority_forward carries mls_group_state_material at the top level and forbids nested copies. A Commit and all of its Welcome deliveries land in one database transaction: the governance Station verifies the Commit Event, current membership/policy, base group revision and the RFC 9420 public transition, verifies every delivery binding and per-claim claim_attestation + offline claim_issuer_resolution (reusing local durable records when H==G or C==G, or consuming mls_add_claim_sources[] on authority_forward for cross-Station Adds), enforces target_membership_commit_id causal matching on rejoin, claim_id uniqueness per effective_scope, and 2 MiB roster page fit, then atomically appends the RealmCommit, freezes each roster_add_record with its claim_attestation and claim_issuer_resolution, enqueues each hosted recipient's Welcome durably together with that claim's Welcome binding on the claim ledger and writes each cross-Station recipient's Welcome into that routing service's committed-replication outbox intent. Any missing, duplicate, over-limit or mis-bound delivery or claim proof makes the transaction write nothing, and Commit accepted is returned only after the transaction is durable. The member Station re-verifies a replicated Welcome's claim against its own ledger and queues it, with the same claim-ledger Welcome binding, in the same replica transaction as the Commit replica; a Welcome failing that check is never queued and never blocks the Commit replica. No post-commit recipient round trip is required to complete the historical roster. The own-Station member roster selector binds the authorized accepted target to immutable Genesis provenance without a prejoin client baseline; missing/conflicting authorized provenance fails closed, and ordinary clients independently verify all original signatures and RFC installation. Realm actor claims retain their original signed claim_authority_ref and claim issuer in claim_receipt and claim_attestation; governance commits the Add in roster_manifest. Frozen claim-issuer history plus verified same-Realm governance succession and actual imported ledger replace the fixed-Account same-Station comparison only for Realm actors. A bare Event lookup does not establish acceptance of a different complete key/Welcome unit and cannot create a retry alias or another Welcome delivery. The original complete ordinary MLS committed/rejected result follows its retained source through eligible handoff and cache eviction without granting present authentication, disclosure or local read readiness. Exact terminal replay cannot resurrect a Welcome. A verified superseded grant records invalidation even on late replica arrival. For ordinary MLS, both ingresses carry original Event-target approvals privately and the accepting transaction consumes qualified nonces with the Commit. A confirmed quorum shortage permits a fresh key for the identical Event, Welcomes and static mls_group_state_material with supplemented ballots; exact original attempts recover their own outcomes.",
       "testability_grade": "audit",
       "test_plan": "Audited against the Commit/Welcome transaction contract: a conformance run submits an MlsCommitSubmission whose welcomes[] contains one mis-bound delivery and asserts the Station returns no acceptance and leaves the RealmCommit log, the public group result and every recipient queue unchanged. No vector exists because the obligation is on server transaction atomicity rather than on a byte-level artifact. The historical roster proof read is additionally checked by ak.vector.mls.roster_authority.v1. Member selection additionally requires the roster-client-role carrier vectors and a real authorized since-join replica test without a client Genesis baseline, with wrong Actor/scope/group/target/epoch and missing/conflicting immutable provenance negatives. RA-CLAIM-1 and RA-HANDOFF-1 through RA-HANDOFF-6 additionally require real request decoding, original two-issuer signatures, complete ledger import, crash/replay, sequential handoffs and zero effects under wrong history, expiry and generation fences. The schema/KAT/ledger reference model in tools/test_realm_actor_mls_contract.py is partial specification evidence, not real database or multistation acceptance. The complete-carrier boundary additionally requires generic/Self/peer ingress checks for ordinary Account, Realm and attributed actors, zero-Welcome positive submissions, bare-Commit negatives, unchanged Genesis and byte-exact historical EventAdmission/CommittedEvent round trips. Complete-unit original-key/body conflicts, terminal Event under a new key, source-bound cache pruning and eligible handoff, and H original-status recovery must exercise actual implementations; schema shapes, signature KATs and unexecuted source tests do not establish native acceptance. The separate peer ContentRecoverySource owner remains mandatory and is not covered by ordinary None replay. The approval-signature KAT checks the private carrier, signed Event digest, retry comparison and atomic outcome sequence. Real authority rollback, historical replay and replica privacy must also be exercised."
@@ -468,7 +467,7 @@
       "status": "active",
       "category": "security",
       "source_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md#222-公开握手契约",
-      "section_digest": "sha256:a1633089d7b363a18dd8e9dbc163c8be0178a2b7db60563e371eac50af4bcc3f",
+      "section_digest": "sha256:937984708d57fa9286cb077e75f5acff0c8faf3a7f038329dd14204fd6905c7f",
       "requirement": "For ordinary realm effective scopes the Proposal and Commit wire inputs are complete RFC 9420 PublicMessage MLSMessages, and the governance Station verifies the public transition from the bytes it parsed itself. The membership MAC is verifiable only by a member holding that epoch membership_key, so the Station never obtains member secrets and never treats that MAC as its admission criterion. Shared v1 Commit Events consume inline Proposals only; a referenced Proposal is unsupported_feature with zero writes. The Station freezes, in the accepted Commit transaction, the original zero-based ordinal among all Proposal kinds, exact inline TLS Proposal body, verified full Member sender ActorId, applicable leaf target, recipient claim_attestation and frozen claim_issuer_resolution, then signs that accepted source relation in the roster manifest. A prejoin member need not fetch historically unreadable Commit Events; it verifies the governance manifest, the signed full-record digest, each claim_attestation signature, roster-wide claim_id uniqueness, and the Add KeyPackage binding (with its own Station independently verifying each frozen claim_issuer_resolution at claimed_at), and compares an original Commit only when separately authorized to read it. Remove+Add always creates new provenance even when the leaf tuple is unchanged. Application content and Welcome keep their existing protection, the public handshake discloses nothing beyond the public quantities the section already lists, and a sidecar scope keeps its own separate contract. A Welcome recipient installs a leaf authority map only after a complete signed historical roster is reconstructed from accepted Genesis/Commit provenance and claim-time recipient-Station claim_attestations frozen at Commit admission; a later-joined member takes immutable Genesis Blob refs from the verified governance-signed roster manifest before the dual-cut authorized self-to-peer material read and derives leaf indices solely from verified RFC public tree bytes. The separate Sidecar contract explicitly uses complete PublicMessage within Sidecar-only disclosure, verifies the actual transition and freezes inline provenance at its governance acceptance cut; the controller owning Station separately checks native authority at its own authoring/forwarding and supply cuts using the existing complete carrier, without disclosure of its private PCR or a global-current guarantee. It gives MAC verification only to members, and excludes the creator-bootstrap transaction. Realm actor claims retain their original signed claim_authority_ref and claim issuer in claim_receipt and claim_attestation; governance commits the Add in roster_manifest. Frozen claim-issuer history plus verified same-Realm governance succession and actual imported ledger replace the fixed-Account same-Station comparison only for Realm actors. Ordinary policy and rejoin do not increment key_access_revision; qualifying membership loss requires cryptographic exclusion. The historical Realm-requester source follows verified governing tenure at claim time. Complete single-record peer and self page bounds use the deterministic admission reserves. A normal head advance preserves authorized pagination on the original manifest.",
       "testability_grade": "audit",
       "test_plan": "Audited against the x-arkret-public-handshake-contract annotation in event-payload.schema.json, which fixes all eight keys this clause states. The review pass asserts the prose and the annotation agree key by key, that no operation accepts a PrivateMessage or standalone bare Proposal handshake input, that no Station-facing schema carries membership_key or any member secret, and that each inline consumed-proposal provenance record comes from the accepted signed Commit bytes. The ak.vector.mls.roster_authority.v1 named fixture tests true wire ordinals across non-Add kinds, referenced-Proposal zero-write refusal, wrong body/sender/ordinal rejection, complete roster, dual-cut disclosure and fail-closed reads. The independent x-arkret-sidecar-handshake-contract is checked by the governance-binding gate with mutations for PrivateMessage, Realm disclosure, Station MAC role and missing own-Station native responsibility, remote private recomputation or a fabricated global-current cut; the public handshake annotation applies only to Realm. RA-CLAIM-1 and RA-HANDOFF-1 through RA-HANDOFF-6 additionally require real request decoding, original two-issuer signatures, complete ledger import, crash/replay, sequential handoffs and zero effects under wrong history, expiry and generation fences. The schema/KAT/ledger reference model in tools/test_realm_actor_mls_contract.py is partial specification evidence, not real database or multistation acceptance."
@@ -724,7 +723,7 @@
       "status": "active",
       "category": "authorization",
       "source_anchor": "spec/v1/zh/authz/owned-agent-authority.md#2-动作与持续上界",
-      "section_digest": "sha256:43e4973085fef4795216bfd3b92431d8c313a9fb087de51d5bf2cbf6bcc70623",
+      "section_digest": "sha256:75b4186ef6fe29f5fa26159c18455870afe96cf8f38decef403286019d18400e",
       "requirement": "All ordinary owned-Agent grant and reading paths remain bounded by current controller authority, original scope, global/key ceilings and shared parent quotas; partial loss, global deny, own-object conditions and equivalent current sources are evaluated without cross-grant splicing. Agent session issuance includes complete registered profile read sources without mandatory literal grants, preserves resource/action correlation, and uses fresh issue for scope changes; refresh is non-expanding and Sidecar bootstrap eligibility is distinct from effective payload access. A sole remediable missing owned-Agent grant returns a non-authorizing opaque approval correlation; a fresh signed issue intent pins current accepted controller grant Events, while all nonremediable gates fail closed and normal refresh and completed replay preserve their existing ceilings. Participation predicates apply only to registered gates for the actual action; the current reply-selection refusal uses a complete capability grant for message.create and does not invent a reading selection bit. The payload approval example binds a granted message.create to the existing exact-target act-on-behalf confirmation; session-scope approval does not replace that independent action confirmation. The payload condition and quota examples bind actual constrained message.create grant paths: a temporal window closes while the row and session remain active; issuance does not debit quota, accepted effects count once, exact retry does not count twice, and an exhausted fresh operation leaves no business or reservation effect. Independent membership reading is not charged to an unrelated allow path. An explicitly authorized Agent may recover its own current joined-Realm locators using account sync before requesting content access; each disclosure and later content action retains its independent current gate.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -776,7 +775,7 @@
       "status": "active",
       "category": "security",
       "source_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#foreign-account-device-event-authorization-source-normative",
-      "section_digest": "sha256:cd594c9d07f470e53129292b112de3e4814b1fcf4aadc66d20db8bba120d6222",
+      "section_digest": "sha256:6e3763428e426916b29596f0a92812cf21cea8ab634068a351248b15205714b7",
       "requirement": "Foreign Account Device event authorization source (Normative)",
       "testability_grade": "audit",
       "test_plan": "Executed in the isolated candidate: independent canonical preimage/content-ID recomputation and real public conformance Ed25519 bytes for Human Event, sole Origin wrapper (including a second authentic same-key/different-revision source), GovCommit fact digest and dual-signed handoff transcript; 17 schema cases and 208 signed-leaf mutations, including validly re-signed incomplete handoff inventory and source replacement, passed. Official spec generation, closure, version, full check, determinism, all 169 mandatory CI self-test modules, Naming require-full and Node cross-reference gates passed. These conformance transcripts do not prove real original PCR admission lineage, historical Service/DID authority chains, PostgreSQL atomic freeze/retain/archive, complete Direct4 or MLS business admission, live peer bootstrap/coldscan/backfill, fenced handoff transfer or native/full/S3 behavior. Those audit obligations remain pending; no fabricated accepted outcome, current-key backfill or implementation conformance claim is licensed. Shared live Account Device applicability is additionally guarded by peer-submit native-source/pair/business semantic cases and requirement mutations. Real managed origin/governor acceptance and cold peer delivery remain implementation obligations of 0847; static normative validation does not discharge them. The 2026-11-15 owner-transfer supplement preserves the original actual-producer source and adds only the registered finite successor source. Its distinct C proof, stable-business/full-HTTP preimages, own wrapper references and immutable W1 retention contract were re-reviewed; byte/reference KATs are not native PCR/peer/PG/handoff evidence. Native implementation remains the single 2133 task."
@@ -806,7 +805,7 @@
       "status": "active",
       "category": "distributed_write",
       "source_anchor": "spec/v1/zh/sync/federation.md#account-device-historical-signer-fact-transport-normative",
-      "section_digest": "sha256:807d8ffc19a74d749d024caa6cf12a5df8bb2cc60a47d337b0b1217bb134d540",
+      "section_digest": "sha256:0a82500fe4a79fb64b3a52884d6efc29824bce62056591d458519a142097bf86",
       "requirement": "Account Device historical signer fact transport (Normative)",
       "testability_grade": "audit",
       "test_plan": "Executed in the isolated candidate: independent canonical preimage/content-ID recomputation and real public conformance Ed25519 bytes for Human Event, sole Origin wrapper (including a second authentic same-key/different-revision source), GovCommit fact digest and dual-signed handoff transcript; 17 schema cases and 208 signed-leaf mutations, including validly re-signed incomplete handoff inventory and source replacement, passed. Official spec generation, closure, version, full check, determinism, all 169 mandatory CI self-test modules, Naming require-full and Node cross-reference gates passed. These conformance transcripts do not prove real original PCR admission lineage, historical Service/DID authority chains, PostgreSQL atomic freeze/retain/archive, complete Direct4 or MLS business admission, live peer bootstrap/coldscan/backfill, fenced handoff transfer or native/full/S3 behavior. Those audit obligations remain pending; no fabricated accepted outcome, current-key backfill or implementation conformance claim is licensed. Invite notification supplement: closed original fact carrier iff original Commit has its digest, no self-dispatch fact echo, exact recipient Station only, no membership/PCR read or holder value expansion. Four mandatory gate tests (including both conditional mutations) execute these shape and boundary obligations. Real accepted Invite delivery, historical Event Ed verification and zero holder writes on refusal remain native/PG/live implementation obligations. Realm actor formalization supplies separate realm_device and private realm_control facts in the registered four-branch union; RealmActor uses its own DID/control/Device schema and does not acquire an Account or PCR identity. Existing signed Human KAT evidence remains Human-only. Schema/KAT validation does not prove new native origin admission, atomic retention, private disclosure or live Realm Device delivery; those implementation obligations remain under 0847."
@@ -838,7 +837,7 @@
       "status": "active",
       "category": "privacy",
       "source_anchor": "spec/v1/zh/crypto-media/webrtc-signaling.md#3b-通话邀请的三层-consent-准入normative",
-      "section_digest": "sha256:54f9954065090785b53c4a5dfefe65809e9f6333498bd46135ca1c064b979b10",
+      "section_digest": "sha256:0e78d2611cc29db772eded06d7c831ee5cc64334eb0a32e25828c2695a27fab5",
       "requirement": "Producer-signed exact encrypted invitation and per-holder current product/ring/token cuts, unique exact-peer concrete permissions with no OR fallback, revoke races, explicit token lifecycle branches, opaque responses and lawful recovery. Human and user-managed Agent PCRs reject independent handoff; only independently authorized Organization PCRs with existing Consent capability may switch governor.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -850,7 +849,7 @@
       "status": "active",
       "category": "authorization",
       "source_anchor": "spec/v1/zh/sync/authority-commit-log.md#51-登记式原子单元normative",
-      "section_digest": "sha256:175fab26626c57a861903efa8254da825e49fc4a7739ebc908b8181c2a8855c5",
+      "section_digest": "sha256:663a73655aa42cb412ce3fcb53f3ee9ab94e224adcd539c8d1d24eeada8a974b",
       "requirement": "Registered closed typed unit execution, durable whole-unit replay, one stream and separate first admission/replication.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -859,27 +858,23 @@
     },
     {
       "clause_id": "AK-NC-129",
-      "status": "active",
+      "status": "inactive",
       "category": "authorization",
-      "source_anchor": "spec/v1/zh/sync/authority-commit-log.md#52-业务与审计配对单元normative",
-      "section_digest": "sha256:8721b4e379dfa5261cccb1770e5ebdad2ddacd5c8378104d30d38ce6a7e2e1b4",
+      "source_anchor": "spec/v1/zh/models/strand-and-message.md#84-写入授权",
+      "section_digest": "sha256:840939a0db222ae0b41e1ed81ea753f0bb015ee681bc97e18f7c4a14d9a229f8",
       "requirement": "Exactly business then audit, complete actor/producer/target/scope binding, capability and CAS gates, indivisible source pair materialization.",
-      "testability_grade": "vector",
-      "evidence_refs": [
-        "ak.vector.state.registered_atomic_units.v1"
-      ]
+      "testability_grade": "audit",
+      "test_plan": "Retired by 1834: no cross-actor watch setting, paired audit admission or dedicated private watch audit read. Surviving own writes and own exact reads retain their current authorization obligations."
     },
     {
       "clause_id": "AK-NC-130",
-      "status": "active",
+      "status": "inactive",
       "category": "authorization",
-      "source_anchor": "spec/v1/zh/sync/authority-commit-log.md#53-带审计的-watch-精确读取normative",
-      "section_digest": "sha256:09059b46f81e0a9eedf8ed5ebada7559357f22d9665b646768fc05b27473b075",
+      "source_anchor": "spec/v1/zh/models/strand-and-message.md#85-投影脱敏normative",
+      "section_digest": "sha256:44e0271c2e796593c4beb219ed9d420dfe4fbd140b453e12c817df9f6352bdea",
       "requirement": "One signed audit command, two capabilities, same-cut accepted audit/frozen result, replay and final delivery privacy gates.",
-      "testability_grade": "vector",
-      "evidence_refs": [
-        "ak.vector.state.watch_audit_operations.v1"
-      ]
+      "testability_grade": "audit",
+      "test_plan": "Retired by 1834: no cross-actor watch setting, paired audit admission or dedicated private watch audit read. Surviving own writes and own exact reads retain their current authorization obligations."
     },
     {
       "clause_id": "AK-NC-131",
@@ -932,7 +927,7 @@
       "status": "active",
       "category": "security",
       "source_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#93-普通-mls-join-admission-与补偿normative",
-      "section_digest": "sha256:1e2637c5ea26b940e5f78e4a48e5776794d3f2c12ffb16607806abdf170599ad",
+      "section_digest": "sha256:491dbec67965196a88285d35433d17e6df69c22aded42b6be3d3632ad6a25653",
       "requirement": "Ordinary Human MLS first join and rejoin activate the exact conditional compensation delegation and winning receipt at the member Commit J. Only the target Station receives the winning digest. New allocation requires anchored J, current endpoint authorization and a single durable winning slot. Remote executor compensation is first-admitted at the governor only for the activated, still-current J before any winning Add.",
       "testability_grade": "vector",
       "evidence_refs": [

@@ -11,11 +11,6 @@ from referencing import Registry, Resource
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = ROOT / "spec/v1/artifacts/schemas"
 OWNERS = [
-    ('account-subscribe-frame.schema.json', '/$defs/agent_draft_pending_intent_key/properties/draft_id'),
-    ('agent-draft-private.schema.json', '/$defs/agent_draft_content_handoff_plaintext/properties/draft_id'),
-    ('agent-draft-private.schema.json', '/$defs/agent_draft_account_data_value/properties/draft_id'),
-    ('agent-draft-private.schema.json', '/$defs/agent_draft_pending_intent_live/properties/draft_id'),
-    ('agent-draft-private.schema.json', '/$defs/agent_draft_pending_intent_terminal_redacted/properties/draft_id'),
     ('applet-install-operations.schema.json', '/$defs/applet_install_response_body/properties/install_id'),
     ('authority-commit-operations.schema.json', '/$defs/membership_compensation_delegation_core/properties/admission_id'),
     ('authority-commit-operations.schema.json', '/$defs/membership_compensation_terminal_certificate/properties/admission_id'),
@@ -25,10 +20,8 @@ OWNERS = [
     ('current-state.schema.json', '/$defs/current_agent_action_approval/properties/selector/properties/approval_id'),
     ('current-state.schema.json', '/$defs/current_policy_action/properties/selector/properties/action_id'),
     ('event-payload.schema.json', '/$defs/agent_action_approve_payload/properties/approval_id'),
-    ('event-payload.schema.json', '/$defs/agent_action_approve_payload/properties/draft_id'),
     ('event-payload.schema.json', '/$defs/agent_action_reject_payload/properties/rejection_id'),
     ('event-payload.schema.json', '/$defs/agent_action_request_payload/properties/draft_id'),
-    ('event-payload.schema.json', '/$defs/agent_draft_propose_payload/properties/draft_id'),
     ('event-payload.schema.json', '/$defs/call_participant/properties/focus_id'),
     ('event-payload.schema.json', '/$defs/policy_action_state_payload/properties/action_id'),
     ('event-payload.schema.json', '/$defs/realm_organization_payload/properties/statement_id'),
@@ -44,10 +37,6 @@ OWNERS = [
 ]
 EXISTING_FIXTURE_FIELDS = [
     ('spec/v1/artifacts/fixtures/actor-private-events-submit-fixture.json', '/schema_validation_cases/3/instance/rejection_id', 'rejection_id'),
-    ('spec/v1/artifacts/fixtures/actor-private-events-submit-fixture.json', '/schema_validation_cases/6/instance/draft_id', 'draft_id'),
-    ('spec/v1/artifacts/fixtures/agent-draft-pending-intent-fixture.json', '/schema_validation_cases/0/instance/draft_id', 'draft_id'),
-    ('spec/v1/artifacts/fixtures/agent-draft-pending-intent-fixture.json', '/schema_validation_cases/3/instance/draft_id', 'draft_id'),
-    ('spec/v1/artifacts/fixtures/agent-draft-pending-intent-fixture.json', '/schema_validation_cases/7/instance/draft_id', 'draft_id'),
     ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/original_rows/2/event/payload/roster_delta/participant/focus_id', 'focus_id'),
     ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/original_rows/3/event/payload/roster_delta/participant/focus_id', 'focus_id'),
     ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/original_rows/7/event/payload/roster_delta/participant/focus_id', 'focus_id'),
@@ -117,7 +106,7 @@ class ScopedIdentifierHandleTests(unittest.TestCase):
         return Draft202012Validator({"$ref":self.documents[file_name]["$id"]+"#"+pointer}, registry=self.registry)
 
     def test_every_exact_owner_has_the_bounded_non_typed_profile(self):
-        self.assertEqual(len(OWNERS), 30)
+        self.assertEqual(len(OWNERS), 23)
         for file_name, pointer in OWNERS:
             with self.subTest(owner=file_name+"#"+pointer):
                 validator = self.validator(file_name, pointer)

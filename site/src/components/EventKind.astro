@@ -1,5 +1,5 @@
 ---
-import { getEventKind } from "~/lib/artifacts";
+import { getEventKind, schemaCatalogUrl } from "~/lib/artifacts";
 
 interface Props {
   /** Fully-qualified event kind, e.g. `ak.message.create`. */
@@ -28,6 +28,7 @@ const href = `/zh/catalog/event-kinds/${encodeURIComponent(name)}/`;
     </a>
   ) : (
     <article class="ak-card">
+      {row.payload_schema_ref && <p>载荷：<a href={schemaCatalogUrl(row.payload_schema_ref)}><code>{row.payload_schema_ref}</code></a></p>}
       <header>
         <span class="ak-tag" data-kind="event">event</span>
         <a class="ak-card-title" href={href}>

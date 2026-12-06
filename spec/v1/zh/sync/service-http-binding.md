@@ -208,7 +208,7 @@ Blob 和其它 binary operation 使用各自登记的 streaming/binary body cont
 `ordinary_realm_bootstrap` 是按 `contract-registry.json.realm_bootstrap_registry.ordinary_collaboration`
 固定 slot 顺序、在同一治理 Station／Realm stream 上整体接纳或整体回滚的原子分支；
 `direct_conversation_founding` 是恰四条有序 Event 的原子分支；`membership_compensation` 是一条 Event、
-closed transport-only evidence 与 single-use CAS 的原子分支；`audit_paired_event` 是恰 business／audit 两条 Event 的原子分支。所有 branch 共用 [authority-commit-log §5.1](./authority-commit-log.md#51-登记式原子单元normative) 登记式执行与重放规则，保留各自 typed shape。Account Station 必须先耐久保存 exact
+closed transport-only evidence 与 single-use CAS 的原子分支。所有 branch 共用 [authority-commit-log §5.1](./authority-commit-log.md#51-登记式原子单元normative) 登记式执行与重放规则，保留各自 typed shape。Account Station 必须先耐久保存 exact
 producer-signed bytes，再解析 current authority bundle 并转发；没有验证到 authority-signed
 `RealmCommit` 时不得返回 `committed` 或对其它成员 fanout。这里没有 schema 外的 `queued`／`forwarding`
 success body。`wire_scope=actor_private_event` 的 kind 不经本 operation 接纳：MUST 以 `unsupported_event_kind` 零写入拒绝，
@@ -254,7 +254,7 @@ HTTP operation 的通用 batch 分支。以后若登记独立 Event 的便捷 ba
   [`key-management.md` §3.6.1](../identity/key-management.md) 验证并在首接纳事务原子保留；
   compact state cache miss 为 `dependency_missing`，只能经同一 ingress 完整重交，不新增取回端点。
 Realm Bot／Ghost 直接由所属 Realm 当前治理方验证 realm_control 中的身份、控制、Device 与当前业务门；不得携跨站 Account 来源证明。普通 Account 的 producer_device_evidence 合同保持不变。历史复制只披露最小 realm_device fact，私有控制原件不进入成员 fanout。
-  `authority_forward` 另有 closed `atomic_submission` alternative，仅携 `audit_paired_event` caller-signed unit；它与 `event_submission`／`mls_submission` exact XOR。两 slot 的 actual producer/key 必须一致，按 `atomic_producer_evidence[2]` 携两份同 origin cut、各自 Event-bound 的 fresh Device 或 Agent evidence并逐项核验，禁止 MLS material／顶层单 Event evidence。外层全 body replay 与内层 signed unit fence 分别验证。
+  authority_forward 的 closed atomic_submission 仅承载已激活委托的 membership_compensation，沿其原设备／Agent 来源证据、精确执行者、single-use 与全体原件重试合同；它不接受任意 Event 列表。
   含登记Epoch Content AEAD槽的原Event还须按原顺序携`content_backup_sources`，每Event恰好一份；
   这是独立原生根保管来源，按[content-history §3.1](../crypto-media/content-history.md#31-跨station的根保管来源normative)验证。
   先冻结此来源再签producer evidence；既有forward_body_digest包含该字段，不改签名投影或以signer证明代替保管。
@@ -274,7 +274,7 @@ Realm Bot／Ghost 直接由所属 Realm 当前治理方验证 realm_control 中�
   重签 Commit 或创建第二轮 fanout。response 的同序 `replication_outcomes[]` 只允许
   `{status:"stored"|"duplicate"}` 或 `{status:"rejected",reason_code}`；数组位置已绑定输入项，故不重复
   `index` 或 `committed_ref`，也不把 replica persistence 称为 `accepted` finality。
-- `registered_atomic_unit`：只允许 registry 内的 Direct Conversation founding、membership compensation 与 `audit_paired_event` source-committed unit。
+- `registered_atomic_unit`：只允许 registry 内的 Direct Conversation founding 与 membership compensation source-committed unit。
   整个 unit 要么 materialize、要么零写；不存在 per-item partial。DC dependency 缺口使用
   `direct_conversation_founding_missing_dependency_list` 的有界 typed set。
 
@@ -416,24 +416,6 @@ Directory、Invite 和分享链接只能提供 `realm_id`、authority locator ca
 客户端必须向 candidate 请求 nonce-bound authority bundle，从 Realm genesis 连续验证 old→new handoff chain，
 然后才接受 current authority 的 snapshot/tail。
 
-atomic first-admission 使用 fixed `atomic_producer_evidence[2]`，按 business／audit 槽位分别携既有 Device／Agent 证明；
-顶层单 Event 的两种 producer evidence 在此分支禁止。证明内的 Event 绑定逐 slot 校验，整体 body 摘要按
-[authority-commit §5.2](./authority-commit-log.md#52-业务与审计配对单元normative)排除该完整证明数组。
-
-### 3.3.2 带审计的 Watch 精确读取（normative）
-
-| operation | HTTP | request → outcome |
-| --- | --- | --- |
-| `ak.self.strand.watch.command.audit_read.v1` | `POST /_arkret/self/strands/watch/audit-read` | `watch-audit-operations.schema.json#/$defs/watch_audit_read_request_body` → `#/$defs/watch_audit_read_response_body` |
-| `ak.peer.strand.watch.command.audit_read.v1` | `POST /_arkret/peer/strands/watch/audit-read` | `watch-audit-operations.schema.json#/$defs/peer_watch_audit_read_request_body` → 同一 outcome |
-
-两面都是写 audit Event 的 command，canonical request／response budget 均为 1 MiB，S2S signature 与 actual-producer
-fresh device／Agent evidence复用 §2.7，不能传本地用户凭据或服务端代签 Event。self 的完整 Account 来源与 peer 的
-Source-Service-ID 绑定 auditor，而 watcher 可是另一 actor；专用审计权限由治理站独立核对。
-`authority-commit-log` §5.3 定义唯一 selector 来源、受控审计例外、同事务 audit 与 frozen current、
-exact replay 和最终交付。HTTP 成功／失败均 `Cache-Control: no-store`；普通本人 current read保持只读及本人绑定。
-提供 `ak.operation_bundle.station.http_audit_operations.v1` 必须同时支持现有 self／peer Event-submit 的 `audit_paired_event`
-分支与上述两个 audited-read command；未知 unit 或未声明支持不能按通用 batch接纳。Station／federation profile提供与消费义务以机器矩阵为准。
 
 ### 3.3.3 Peer 权威复制
 
@@ -700,6 +682,7 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.peer.consent.command.request.v1` | `POST /_arkret/peer/consent/request` | `Arkret-Operation` (header), `Idempotency-Key` (header) | - | request_schema_ref=schemas/consent-operations.schema.json#/$defs/peer_consent_request_body; response_schema_ref=schemas/consent-operations.schema.json#/$defs/consent_request_response_body |
 | `ak.peer.consent.read.current.v1` | `POST /_arkret/peer/consent/current` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/consent-operations.schema.json#/$defs/consent_current_read_request_body; response_schema_ref=schemas/consent-operations.schema.json#/$defs/consent_current_read_response_body |
 | `ak.peer.contacts.command.submit.v1` | `POST /_arkret/peer/contacts` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/contact-operations.schema.json#/$defs/peer_contact_submit_request_body; response_schema_ref=schemas/contact-operations.schema.json#/$defs/peer_contact_submit_response_body |
+| `ak.peer.current_state.read.exact.v1` | `POST /_arkret/peer/current-state/exact` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body; response_schema_ref=schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body |
 | `ak.peer.erasure_receipt.command.submit.v1` | `POST /_arkret/peer/erasure-receipts` | `Arkret-Operation` (header), `Idempotency-Key` (header) | - | request_schema_ref=schemas/erasure-receipt-operations.schema.json#/$defs/erasure_receipt_package; response_schema_ref=schemas/erasure-receipt-operations.schema.json#/$defs/erasure_receipt_submit_response_body |
 | `ak.peer.erasure_receipt.resource.get.v1` | `GET /_arkret/peer/erasure-receipts/{receipt_id}` | `Arkret-Operation` (header), `receipt_id` (path) | - | response_schema_ref=schemas/erasure-receipt-operations.schema.json#/$defs/erasure_receipt_package |
 | `ak.peer.events.command.submit.v1` | `POST /_arkret/peer/events` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body; response_schema_ref=schemas/authority-commit-operations.schema.json#/$defs/peer_submit_response_body |
@@ -716,7 +699,6 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.peer.realm_join.read.bootstrap.v1` | `POST /_arkret/peer/realm-joins/bootstrap` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/realm-join-intake.schema.json#/$defs/peer_bootstrap_request_body; response_schema_ref=schemas/realm-join-intake.schema.json#/$defs/peer_bootstrap_response_body |
 | `ak.peer.realm_join.read.preview.v1` | `POST /_arkret/peer/realm-joins/preview` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/realm-join-intake.schema.json#/$defs/peer_preview_request_body; response_schema_ref=schemas/realm-join-intake.schema.json#/$defs/peer_preview_response_body |
 | `ak.peer.signal.command.relay.v1` | `POST /_arkret/peer/signal` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/signal-relay.schema.json |
-| `ak.peer.strand.watch.command.audit_read.v1` | `POST /_arkret/peer/strands/watch/audit-read` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/watch-audit-operations.schema.json#/$defs/peer_watch_audit_read_request_body; response_schema_ref=schemas/watch-audit-operations.schema.json#/$defs/watch_audit_read_response_body |
 | `ak.peer.strand.watch.read.current.v1` | `POST /_arkret/peer/strands/watch/current` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentRequestBody; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentResponseBody |
 | `ak.root.identity.command.submit_did_operation.v1` | `POST /_arkret/root/identity/submit-did-operation` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/DidOperationSubmitRequestBody; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/DidOperationSubmitResponseBody |
 | `ak.root.identity.document.resource.get.v1` | `GET /_arkret/root/identity/document` | `Arkret-Operation` (header), `did` (query) | - | response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/IdentityDocumentView |
@@ -734,7 +716,7 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.self.account.command.revoke_cursor.v1` | `POST /_arkret/self/account/cursor/revoke` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/AccountCursorRevokeRequestBody; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/AccountCursorRevokeResponseBody |
 | `ak.self.account.read.viewer.v1` | `GET /_arkret/self/account/viewer` | `Arkret-Operation` (header) | - | response_schema_ref=schemas/account-operations.schema.json#/$defs/account_view |
 | `ak.self.account.stream.subscribe.v1` | `GET /_arkret/self/account/subscribe` | `Arkret-Operation` (header) | `after` (query), `catchup` (query), `filter` (query), `realm_list_parameters` (query), `replace_filter` (query), `X-Arkret-Wait-For` (header) | response_schema_ref=schemas/account-subscribe-frame.schema.json |
-| `ak.self.account_data.read.list.v1` | `GET /_arkret/self/account-data` | `Arkret-Operation` (header) | - | response_schema_ref=schemas/account-data-operations.schema.json#/$defs/account_data_list |
+| `ak.self.account_data.read.list.v1` | `GET /_arkret/self/account-data` | `Arkret-Operation` (header) | `cursor` (query), `limit` (query) | response_schema_ref=schemas/account-data-operations.schema.json#/$defs/account_data_page |
 | `ak.self.account_data.resource.get.v1` | `GET /_arkret/self/account-data/{account_data_key}` | `Arkret-Operation` (header), `account_data_key` (path) | - | response_schema_ref=schemas/account-data-operations.schema.json#/$defs/account_data_entry |
 | `ak.self.actor_private_events.command.submit.v1` | `POST /_arkret/self/actor-private-events` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitRequestBody; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody |
 | `ak.self.actor_profile.read.resolve.v1` | `POST /_arkret/self/actor-profiles/query` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/actor-profile-operations.schema.json#/$defs/resolve_request_body; response_schema_ref=schemas/actor-profile-operations.schema.json#/$defs/resolve_response_body |
@@ -745,15 +727,15 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.self.agent.read.list.v1` | `GET /_arkret/self/agents` | `Arkret-Operation` (header) | `cursor` (query), `limit` (query) | response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_page |
 | `ak.self.agent.resource.get.v1` | `GET /_arkret/self/agents/{agent_id}` | `Arkret-Operation` (header), `agent_id` (path) | - | response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_view |
 | `ak.self.agent.sidecar.command.ensure.v1` | `POST /_arkret/self/agent-sidecars:ensure` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/principal-operations.schema.json#/$defs/agent_sidecar_ensure_request_body; response_schema_ref=schemas/principal-operations.schema.json#/$defs/sidecar_ensure_response_body |
-| `ak.self.agent.sidecar.read.list.v1` | `GET /_arkret/self/agent-sidecars` | `Arkret-Operation` (header) | `realm_id` (query), `cursor` (query) | response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_sidecar_page |
+| `ak.self.agent.sidecar.read.list.v1` | `GET /_arkret/self/agent-sidecars` | `Arkret-Operation` (header) | `realm_id` (query), `cursor` (query), `limit` (query) | response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_sidecar_page |
 | `ak.self.agent.sidecar.resource.get.v1` | `GET /_arkret/self/agent-sidecars/{sidecar_id}` | `Arkret-Operation` (header), `sidecar_id` (path) | - | response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_sidecar_view |
 | `ak.self.applet.authority.read.material.v1` | `POST /_arkret/self/applets/{applet_id}/authority/material` | `Arkret-Operation` (header), `applet_id` (path) | - | request_schema_ref=schemas/applet-authority-material.schema.json#/$defs/applet_authority_material_request_body; response_schema_ref=schemas/applet-authority-material.schema.json#/$defs/response_body |
-| `ak.self.applet.bot.command.preview.v1` | `POST /_arkret/self/applets/{applet_id}/bots/provision/preview` | `Arkret-Operation` (header), `applet_id` (path) | - | request_schema_ref=schemas/applet-bot-operations.schema.json#/$defs/bot_preview_request_body; response_schema_ref=schemas/applet-bot-operations.schema.json#/$defs/bot_preview_response_body |
+| `ak.self.applet.bot.command.prepare.v1` | `POST /_arkret/self/applets/{applet_id}/bots/provision/prepare` | `Arkret-Operation` (header), `applet_id` (path) | - | request_schema_ref=schemas/applet-bot-operations.schema.json#/$defs/bot_preview_request_body; response_schema_ref=schemas/applet-bot-operations.schema.json#/$defs/bot_preview_response_body |
 | `ak.self.applet.command.install.v1` | `POST /_arkret/self/applets/install` | `Arkret-Operation` (header), `Idempotency-Key` (header) | - | request_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_install_request_body; response_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_install_response_body |
 | `ak.self.applet.command.revoke.v1` | `POST /_arkret/self/applets/{applet_id}/revoke` | `Arkret-Operation` (header), `applet_id` (path), `Idempotency-Key` (header) | - | request_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_revoke_request_body; response_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_revoke_response_body |
 | `ak.self.applet.configuration.command.submit.v1` | `POST /_arkret/self/applets/{applet_id}/configuration` | `Arkret-Operation` (header), `applet_id` (path) | - | request_schema_ref=schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_request_body; response_schema_ref=schemas/applet-configuration-operations.schema.json#/$defs/response_body |
-| `ak.self.applet.ghost.command.preview.v1` | `POST /_arkret/self/applets/{applet_id}/ghosts/provision/preview` | `Arkret-Operation` (header), `applet_id` (path) | - | request_schema_ref=schemas/applet-install-authoring.schema.json#/$defs/ghost_preview_request_body; response_schema_ref=schemas/applet-install-authoring.schema.json#/$defs/ghost_preview_response_body |
-| `ak.self.applet.install.command.preview.v1` | `POST /_arkret/self/applets/install/preview` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_install_preview_request_body; response_schema_ref=schemas/applet-install-authoring.schema.json#/$defs/install_preview_response_body |
+| `ak.self.applet.ghost.command.prepare.v1` | `POST /_arkret/self/applets/{applet_id}/ghosts/provision/prepare` | `Arkret-Operation` (header), `applet_id` (path) | - | request_schema_ref=schemas/applet-install-authoring.schema.json#/$defs/ghost_preview_request_body; response_schema_ref=schemas/applet-install-authoring.schema.json#/$defs/ghost_preview_response_body |
+| `ak.self.applet.install.command.prepare.v1` | `POST /_arkret/self/applets/install/prepare` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_install_preview_request_body; response_schema_ref=schemas/applet-install-authoring.schema.json#/$defs/install_preview_response_body |
 | `ak.self.applet.revoke.command.preview.v1` | `POST /_arkret/self/applets/{applet_id}/revoke/preview` | `Arkret-Operation` (header), `applet_id` (path) | - | request_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_revoke_preview_request_body; response_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_revoke_preview_response_body |
 | `ak.self.authz.grants.read.effective.v1` | `GET /_arkret/self/authz/effective-grants` | `Arkret-Operation` (header), `realm_id` (query) | `subject_actor_id` (query), `evaluation_at` (query) | response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/EffectiveGrantSnapshot |
 | `ak.self.blob.command.presign.v1` | `POST /_arkret/self/blob/presign` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/BlobPresignRequestBody; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/BlobPresignResponseBody |
@@ -767,7 +749,7 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.self.committed_event.stream.subscribe.v1` | `GET /_arkret/self/committed-events/subscribe` | `Arkret-Operation` (header) | `realm_ids` (query), `actor_ids` (query), `after` (query), `catchup` (query) | response_schema_ref=schemas/committed-event-subscribe-frame.schema.json |
 | `ak.self.consent.command.request.v1` | `POST /_arkret/self/consent/request` | `Arkret-Operation` (header), `Idempotency-Key` (header) | - | request_schema_ref=schemas/consent-operations.schema.json#/$defs/consent_request_request_body; response_schema_ref=schemas/consent-operations.schema.json#/$defs/consent_request_response_body |
 | `ak.self.consent.read.current.v1` | `POST /_arkret/self/consent/current` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/consent-operations.schema.json#/$defs/consent_current_read_request_body; response_schema_ref=schemas/consent-operations.schema.json#/$defs/consent_current_read_response_body |
-| `ak.self.consent.read.list.v1` | `GET /_arkret/self/consent/results` | `Arkret-Operation` (header) | - | response_schema_ref=schemas/consent-operations.schema.json#/$defs/consent_list |
+| `ak.self.consent.read.list.v1` | `GET /_arkret/self/consent/results` | `Arkret-Operation` (header) | `cursor` (query), `limit` (query) | response_schema_ref=schemas/consent-operations.schema.json#/$defs/consent_page |
 | `ak.self.contact.command.reject.v1` | `POST /_arkret/self/contacts/reject` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/contact-operations.schema.json#/$defs/contact_reject_request_body; response_schema_ref=schemas/contact-operations.schema.json#/$defs/contact_reject_response_body |
 | `ak.self.contact.command.request.v1` | `POST /_arkret/self/contacts/request` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/contact-operations.schema.json#/$defs/contact_request_request_body; response_schema_ref=schemas/contact-operations.schema.json#/$defs/contact_request_response_body |
 | `ak.self.contact.command.respond.v1` | `POST /_arkret/self/contacts/respond` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/contact-operations.schema.json#/$defs/contact_accept_request_body; response_schema_ref=schemas/contact-operations.schema.json#/$defs/contact_respond_response_body |
@@ -813,7 +795,7 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.self.mls.content_recovery.resource.get.v1` | `GET /_arkret/self/mls/content-recoveries/{authorization_event_ref}` | `Arkret-Operation` (header), `authorization_event_ref` (path) | - | response_schema_ref=schemas/content-encryption.schema.json#/$defs/recovery_preparation |
 | `ak.self.mls.read.group_state_material.v1` | `POST /_arkret/self/mls/group-state-material/query` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/mls-roster-authority.schema.json#/$defs/mls_member_group_state_material_read_request_body; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialResponseBody |
 | `ak.self.mls.read.roster_authority.v1` | `POST /_arkret/self/mls/roster-authority/query` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/mls-roster-authority.schema.json#/$defs/mls_member_roster_authority_read_request_body; response_schema_ref=schemas/mls-roster-authority.schema.json#/$defs/self_roster_read_response_body |
-| `ak.self.read_cursor.read.list.v1` | `GET /_arkret/self/read-cursors` | `Arkret-Operation` (header) | `realm_id` (query) | response_schema_ref=schemas/read-cursor-operations.schema.json#/$defs/read_cursor_list |
+| `ak.self.read_cursor.read.list.v1` | `GET /_arkret/self/read-cursors` | `Arkret-Operation` (header) | `realm_id` (query), `cursor` (query), `limit` (query) | response_schema_ref=schemas/read-cursor-operations.schema.json#/$defs/read_cursor_page |
 | `ak.self.realm.read.streams.v1` | `GET /_arkret/self/realms/{realm_id}/streams` | `Arkret-Operation` (header), `realm_id` (path) | `cursor` (query), `limit` (query) | response_schema_ref=schemas/realm-read-operations.schema.json#/$defs/realm_stream_page |
 | `ak.self.realm_actor.read.material.v1` | `POST /_arkret/self/realm-actors/material` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/realm-actor-material.schema.json#/$defs/realm_actor_material_request_body; response_schema_ref=schemas/realm-actor-material.schema.json#/$defs/realm_actor_material_response_body |
 | `ak.self.realm_join.command.prepare.v1` | `POST /_arkret/self/realm-joins/prepare` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/realm-join-intake.schema.json#/$defs/self_prepare_request_body; response_schema_ref=schemas/realm-join-intake.schema.json#/$defs/self_prepare_response_body |
@@ -834,7 +816,6 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.self.signer_keys.read.resolve.v1` | `POST /_arkret/self/signer-keys/query` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/signer-key-operations.schema.json#/$defs/query_request_body; response_schema_ref=schemas/signer-key-operations.schema.json#/$defs/query_response_body |
 | `ak.self.space.read.list.v1` | `GET /_arkret/self/realms/{realm_id}/spaces` | `Arkret-Operation` (header), `realm_id` (path) | `include_terminal` (query), `cursor` (query), `limit` (query) | response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/SpacePage |
 | `ak.self.strand.read.list.v1` | `GET /_arkret/self/realms/{realm_id}/strands` | `Arkret-Operation` (header), `realm_id` (path) | `include_terminal` (query), `cursor` (query), `limit` (query) | response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/StrandPage |
-| `ak.self.strand.watch.command.audit_read.v1` | `POST /_arkret/self/strands/watch/audit-read` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/watch-audit-operations.schema.json#/$defs/watch_audit_read_request_body; response_schema_ref=schemas/watch-audit-operations.schema.json#/$defs/watch_audit_read_response_body |
 | `ak.self.strand.watch.read.current.v1` | `POST /_arkret/self/strands/watch/current` | `Arkret-Operation` (header) | - | request_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentRequestBody; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentResponseBody |
 | `ak.server.read.describe.v1` | `GET /_arkret/describe` | `Arkret-Operation` (header) | `service_kind` (query) | response_schema_ref=schemas/service-describe.schema.json |
 <!-- END GENERATED OPERATION FIELD TABLE -->

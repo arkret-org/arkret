@@ -63,7 +63,7 @@ Board Space / List Space 作为容器由 `space.kind` 与 `contains` relation �
   ],
   "filters": [
     {
-      "field": "metadata.fields.status",
+      "field": "metadata.fields.stage",
       "operator": "in",
       "value": [
         "todo",
@@ -91,7 +91,7 @@ Board Space / List Space 作为容器由 `space.kind` 与 `contains` relation �
 {
     "object_kinds": ["strand"],
     "filters": [
-    { "field": "metadata.fields.status", "operator": "in", "value": ["todo", "in_progress"] },
+    { "field": "metadata.fields.stage", "operator": "in", "value": ["todo", "in_progress"] },
     { "field": "state", "operator": "eq", "value": "active" }
   ],
   "relation": {
@@ -109,8 +109,7 @@ Board Space / List Space 作为容器由 `space.kind` 与 `contains` relation �
   "object_kinds": ["message"],
   "filters": [
     { "field": "state", "operator": "eq", "value": "active" },
-    { "field": "strand_id", "operator": "eq", "value": "ak:strand:AbhmeQ4M4-eW5loBbZkKXaGD-nYJmCb0CFGR5f42neL-" },
-    { "field": "track_name", "operator": "eq", "value": "discussion" }
+    { "field": "strand_id", "operator": "eq", "value": "ak:strand:AbhmeQ4M4-eW5loBbZkKXaGD-nYJmCb0CFGR5f42neL-" }
   ],
   "order_by": [
     { "field": "created_at", "direction": "asc" }
@@ -120,7 +119,7 @@ Board Space / List Space 作为容器由 `space.kind` 与 `contains` relation �
 ### 2.3 Strand 上下文权限裁剪
 
 使用 `query.schema.json#/$defs/query_request_body` 登记的 `context_ref` 查询 Strand 时，projection
-MUST NOT 因为 actor 可读 Strand synthesis 就展开未被有效 access policy 授权的 discussion timeline。
+MUST 按同一有效 scope 的当前读取权限与历史边界裁剪；track selector 只能缩小动作范围，不产生独立 track ACL。
 请求不得携带该 closed schema 未声明的投影或授权控制字段。
 
 ## 3. Board Projection

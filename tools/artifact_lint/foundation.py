@@ -1371,6 +1371,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
             "request_id",
             "canonical_hash",
             "protocol_sequence",
+            "nonce",
             "none",
         }
         if is_write_operation:

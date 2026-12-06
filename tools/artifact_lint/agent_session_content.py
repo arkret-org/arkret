@@ -21,7 +21,7 @@ INVARIANTS = {
     'old_overlay_is_current_authority': False,
     'unrelated_realm_limits_independent_direct': False,
     'future_material_rechecks_current': True,
-    'all_content_paths_obey_provision_key_session': True,
+    'all_content_paths_obey_key_session': True,
     'same_resource_complete_allow_path': True,
     'all_matching_denies_apply': True,
     'current_gate_each_delivery': True,
@@ -42,7 +42,7 @@ queued_welcome_after_desired_revoke future_epoch_material_after_desired_revoke v
 cross_authority_source_unregistered no_policy_with_complete_current_evidence policy_unknown_is_not_absent
 explicit_policy_allow policy_deny action_resource_cannot_be_spliced unsafe_flat_cross_product
 one_complete_path_among_alternatives revoked_grant_path_cannot_restore revoked_literal_read_does_not_erase_membership
-provision_omits_content key_omits_content request_omits_content content_selector_missing
+birth_scope_omits_content_but_new_key_explicitly_allows key_omits_content request_omits_content content_selector_missing
 runtime_mandatory_floor_missing issuer_proof_invalid holder_authorization_replaced source_stale_or_unknown
 ordinary_controller_read_revoked management_read_denied global_deny_overrides_complete_allow
 session_service_only_cannot_read history_not_visible participation_current_denied condition_not_satisfied
@@ -86,7 +86,7 @@ def decide(case):
     if phase in ('issue', 'refresh') and replay != 'none':
         return 'reuse_original' if replay == 'active_exact' else 'deny'
     if not all(case.get(key) is True for key in (
-        'provision_allows', 'key_allows', 'request_allows', 'runtime_floor_complete',
+        'key_allows', 'request_allows', 'runtime_floor_complete',
     )):
         return 'deny'
     if phase != 'issue' and case.get('session_allows') is not True:
@@ -269,7 +269,7 @@ def check_agent_session_content(lint: Lint) -> None:
     refresh = schemas['AgentSessionGrantRefreshRequestBody']
     if refresh.get('additionalProperties') is not False or {'requested_scope', 'agent_scope_request'} & set(refresh.get('properties', {})):
         lint.fail(registry_path, 'Agent refresh must remain a closed non-expanding rotation request')
-    for name in ('SessionGrantIntrospectGrant', 'SessionGrantMetadata'):
+    for name in ('SessionGrantMetadata',):
         scope = schemas.get(name, {}).get('properties', {}).get('scope_details', {})
         if scope.get('$ref') != '#/$defs/SessionGrantScope':
             lint.fail(registry_path, f'{name} must consume the canonical SessionGrantScope')

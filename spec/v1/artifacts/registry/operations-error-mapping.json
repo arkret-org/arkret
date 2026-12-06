@@ -1,7 +1,7 @@
 {
   "description": "Canonical mapping from canonical operation_id (artifacts/registry/operation-registry.json) to the error codes the operation MAY emit. Derived from prose error policy in zh/sync/service-http-binding.md §2.3 and from error-code-registry.json scope/description. Receivers of an operation SHOULD treat any error code listed here as a known reply shape; codes that map only to the universal failure surface (e.g. internal_error, service_unavailable) are not repeated per operation. cross-link target for zh/sync/service-http-binding.md §2.3. snapshot_capacity_exceeded applies to every event_log admission branch in the operation registry, including peer authority_forward; committed_replication and other non-admission branches do not produce it.",
   "rules": {
-    "universal_codes": "Every protected operation MAY additionally return any of: unauthenticated, auth_expired, soft_logged_out, account_locked, account_suspended, account_deactivated, account_erased, did_proof_required, signature_invalid, capability_denied, schema_violation, json_invalid, query_invalid, param_missing, param_invalid, rate_limited, too_large, conflict, internal_error, service_unavailable, temporarily_unavailable, not_implemented, unsupported_feature, unsupported_event_kind, unsupported_protocol_version, operation_selector_required, unsupported_operation_version. These are the universal failure surface and are NOT repeated in each operation entry. unsupported_protocol_version applies only when the binding implements Arkret-Protocol-Version header or equivalent media-type negotiation; ServiceDescribe consumers also use the same stable code locally before capability intersection. operation_selector_required and unsupported_operation_version are binding-level pre-dispatch failures evaluated before body parsing for every canonical operation.",
+    "universal_codes": "Every protected operation MAY additionally return any of: unauthenticated, auth_expired, soft_logged_out, account_locked, account_suspended, account_deactivated, account_erased, did_proof_required, signature_invalid, capability_denied, schema_violation, json_invalid, query_invalid, param_missing, param_invalid, rate_limited, payload_too_large, conflict, internal_error, service_unavailable, temporarily_unavailable, not_implemented, unsupported_feature, unsupported_event_kind, unsupported_protocol_version, operation_selector_required, unsupported_operation_version. These are the universal failure surface and are NOT repeated in each operation entry. unsupported_protocol_version applies only when the binding implements Arkret-Protocol-Version header or equivalent media-type negotiation; ServiceDescribe consumers also use the same stable code locally before capability intersection. operation_selector_required and unsupported_operation_version are binding-level pre-dispatch failures evaluated before body parsing for every canonical operation.",
     "operation_specific": "operation_specific[] lists the error codes that are semantically tied to this operation's domain logic (event ingest, key claim, blob upload, push gateway, directory ingest, ...). An entry may name either a top-level code from error-code-registry.json `codes` or a sub-code from its `reason_codes` section (carried under a top-level code such as failed_precondition or schema_violation). Consumers discriminate by first matching the entry against the registry's top-level `codes` set; an entry not found there is a reason_code and matches the error reply's `reason_code` field rather than its top-level `code`. Receivers SHOULD recognize and surface these codes specifically.",
     "endpoint_aliases": "Each operation entry lists its canonical HTTP method+path alias for human navigation; alternative bindings (gRPC, MQ) inherit the same error code set.",
     "operation_coverage": "Every operation_id in artifacts/registry/operation-registry.json MUST appear exactly once in operations[]. An empty operation_specific[] means the operation has no domain-specific reply shape beyond the universal failure surface."
@@ -263,7 +263,6 @@
         "agent_paused",
         "agent_deactivated",
         "agent_key_authorization_expired",
-        "agent_provision_scope_migration_required",
         "agent_key_scope_reauthorization_required",
         "agent_session_scope_refresh_required",
         "human_approval_required",
@@ -294,7 +293,6 @@
         "proof_invalid",
         "agent_deactivated",
         "agent_requested_scope_commitment_invalid",
-        "agent_provision_scope_migration_required",
         "agent_key_scope_reauthorization_required"
       ],
       "description": "Agent runtime key pairing. Admission verifies current controller/Agent authority, the pairing handle, requested-scope disclosure, proof-of-possession and accepted authority-committed current state; backup availability is neither an input nor a gate. Pairing into an already-deactivated agent principal is terminal. Runtime replacement uses one controller-signed ak.agent.key.authorize with an exact supersedes[] set to atomically replace every prior active authorization dot and record reason=superseded_by_repairing; the service does not synthesize ak.agent.key.revoke Events.",
@@ -737,7 +735,19 @@
         "source_refs_unverifiable",
         "space_parent_cycle",
         "track_disabled",
-        "unknown_event_kind"
+        "unknown_event_kind",
+        "unsupported_feature",
+        "authority_scope_custom_unsupported",
+        "capability_denied",
+        "authority_scope_mismatch",
+        "patch_atomic_conflict",
+        "primary_track_required",
+        "realm_alias_homograph_forbidden",
+        "realm_alias_taken",
+        "realm_already_exists",
+        "realm_authority_controller_mismatch",
+        "realm_authority_root_missing",
+        "watch_must_be_self"
       ],
       "description": "Closed peer authority-forward, committed-replication and registered-atomic-unit ingress. Forward admission is evaluated by the current governance Station. Replication rejects unverifiable source Event/Commit coordinates, authority generation, chain, witness or visibility without re-signing or fanout. Direct Conversation founding and membership compensation are all-or-nothing; dependency_missing carries the registered closed details shape and no per-item partial is returned. A cross-Station real Account Device producer (Human or accepted Applet-managed) is resolved only from authority_forward producer_device_evidence: a missing, surplus or malformed member is schema_violation, signature/key/Service-history or source-Station mismatch is signature_invalid, unauthorized device, out-of-window authorization or expired evidence is device_unauthorized, and revoked, revocation-pending and fenced devices use device_revoked, device_revocation_pending and device_generation_fenced. A forwarded ak.mls.genesis or ak.mls.commit whose mls_group_state_material bytes do not hash to the original Event group_info_ref or ratchet_tree_ref is digest_mismatch with zero writes; a missing or surplus mls_group_state_material is schema_violation. A carried Welcome that fails the destination's claim-ledger re-verification is not queued and does not reject the replicated Commit. A complete ordinary Account MLS original-result-only probe whose exact complete unit has no terminal result returns not_found with zero admission writes; an Event already terminal under another key remains duplicate_conflict. Ordinary MLS admission returns claim_required with approval_required for insufficient quorum. A confirmed exact refusal permits a fresh retry key on unchanged static originals with supplemented ballots. Reuse of an already consumed nonce for a different target returns failed_precondition with approval_nonce_reused.",
       "codes": []
@@ -1076,7 +1086,10 @@
     {
       "operation_id": "ak.self.account_data.read.list.v1",
       "http_alias": "GET /_arkret/self/account-data",
-      "operation_specific": [],
+      "operation_specific": [
+        "cursor_expired",
+        "cursor_integrity_invalid"
+      ],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
@@ -1096,7 +1109,9 @@
         "duplicate_conflict",
         "cas_conflict",
         "failed_precondition",
-        "policy_violation"
+        "policy_violation",
+        "rate_limited",
+        "push_route_registration_rate_limited"
       ],
       "description": "duplicate_conflict when the same Event identity or occupied create-once key arrives with different canonical Event bytes. cas_conflict when ak.device.push_route or ak.account_data.set expected_server_revision does not equal the accepted revision. For Account Data only, include account_data_revision_problem_extensions with account_data_key, current_revision and current_entry when live, so one client merge and retry can follow without GET. failed_precondition for a missing or terminal Agent rejection target, expired proposal or request, or physical delete for a value_tombstone key. All with zero writes. For read cursor candidates, a committed coordinate unavailable at the Station is temporarily_unavailable and a position outside the Realm or readable interval is param_invalid. Wrong owner Station is param_invalid; binding, key capability and policy refusal use capability_denied (universal). For Account Data, policy_violation rejects a signed event whose actor differs from the authenticated holder.",
       "codes": []
@@ -1117,7 +1132,7 @@
         "failed_precondition",
         "accountability_grant_missing",
         "agent_requested_scope_commitment_invalid",
-        "agent_provision_scope_migration_required",
+        "agent_key_scope_reauthorization_required",
         "snapshot_capacity_exceeded"
       ],
       "description": "Provision an Agent principal. The controller first publishes a PCR-independent Agent DID inception. prepare verifies its caller-supplied did and returns the exact accepted initial_resolution plus an allocation without generating a DID/private key or choosing a PCR id. commit accepts exactly one controller-signed ak.agent.provision Event that forward-declares the realm id derived from the locally frozen genesis create, atomically projects provision/accountability/selector/realm-id-claim and returns awaiting_pcr_genesis. Separate PCR acceptance advances to awaiting_did_binding; only the controller-signed continuous DID entry 1 with the exact create-locked binding advances to complete and exposes pairing/list/get. requested_scope is a ceiling, not a grant; the service never generates Agent DID/PCR/MLS private state.",
@@ -1215,8 +1230,8 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.applet.bot.command.preview.v1",
-      "http_alias": "POST /_arkret/self/applets/{applet_id}/bots/provision/preview",
+      "operation_id": "ak.self.applet.bot.command.prepare.v1",
+      "http_alias": "POST /_arkret/self/applets/{applet_id}/bots/provision/prepare",
       "operation_specific": [],
       "description": "Current identity, scope, approval and install gates follow managed governance; universal failures are retained.",
       "codes": []
@@ -1252,8 +1267,8 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.applet.ghost.command.preview.v1",
-      "http_alias": "POST /_arkret/self/applets/{applet_id}/ghosts/provision/preview",
+      "operation_id": "ak.self.applet.ghost.command.prepare.v1",
+      "http_alias": "POST /_arkret/self/applets/{applet_id}/ghosts/provision/prepare",
       "operation_specific": [
         "applet_registration_epoch_evidence_deactivated",
         "applet_registration_unauthorized"
@@ -1262,8 +1277,8 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.applet.install.command.preview.v1",
-      "http_alias": "POST /_arkret/self/applets/install/preview",
+      "operation_id": "ak.self.applet.install.command.prepare.v1",
+      "http_alias": "POST /_arkret/self/applets/install/prepare",
       "operation_specific": [
         "applet_registration_epoch_evidence_deactivated",
         "applet_namespace_pattern_invalid",
@@ -1319,7 +1334,8 @@
         "invalid_cursor",
         "cursor_expired",
         "cursor_integrity_invalid",
-        "cursor_revoked"
+        "cursor_revoked",
+        "revision_stale"
       ],
       "codes": []
     },
@@ -1333,7 +1349,8 @@
         "invalid_cursor",
         "cursor_expired",
         "cursor_integrity_invalid",
-        "cursor_revoked"
+        "cursor_revoked",
+        "revision_stale"
       ],
       "codes": []
     },
@@ -1411,7 +1428,10 @@
     {
       "operation_id": "ak.self.consent.read.list.v1",
       "http_alias": "GET /_arkret/self/consent/results",
-      "operation_specific": [],
+      "operation_specific": [
+        "cursor_expired",
+        "cursor_integrity_invalid"
+      ],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
@@ -1593,7 +1613,19 @@
         "space_parent_cycle",
         "track_disabled",
         "unknown_event_kind",
-        "unsupported_profile_patch_path"
+        "unsupported_profile_patch_path",
+        "unsupported_feature",
+        "authority_scope_custom_unsupported",
+        "capability_denied",
+        "authority_scope_mismatch",
+        "patch_atomic_conflict",
+        "primary_track_required",
+        "realm_alias_homograph_forbidden",
+        "realm_alias_taken",
+        "realm_already_exists",
+        "realm_authority_controller_mismatch",
+        "realm_authority_root_missing",
+        "watch_must_be_self"
       ],
       "description": "Endpoint-specific self authority-commit union. Ordinary and MLS branches keep single-submit semantics; Direct Conversation founding atomically commits exactly four ordered Events into four consecutive RealmCommits and returns no second receipt; membership compensation verifies transport-only evidence and claims its single-use CAS in the same Event transaction. A human device producer is resolved from the local PCR when this Station governs the target; otherwise the account Station refuses to forward an unusable device with device_unauthorized, device_revoked, device_revocation_pending or device_generation_fenced. Realm actor recovery uses standing current manager/recovery authority, exact pending CAS and native evidence; lifecycle outcome is separate from immutable Event acceptance. Ordinary MLS admission returns claim_required with approval_required for insufficient quorum. A confirmed exact refusal permits a fresh retry key on unchanged static originals with supplemented ballots. Reuse of an already consumed nonce for a different target returns failed_precondition with approval_nonce_reused. Only the exact local Human PCR recovery-policy branch requires a fresh Account Authority approval. It binds the owning Station, complete Account, exact active standard Human Device SessionGrant reference and DPoP key, producer Device, PCR, Event id and SHA256 of the complete canonical signed Event. The Station atomically consumes the approval in the same locked transaction as the policy Event and returns the original signed RealmCommit on exact replay.",
       "codes": []
@@ -1857,7 +1889,10 @@
     {
       "operation_id": "ak.self.read_cursor.read.list.v1",
       "http_alias": "GET /_arkret/self/read-cursors",
-      "operation_specific": [],
+      "operation_specific": [
+        "cursor_expired",
+        "cursor_integrity_invalid"
+      ],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
@@ -2065,26 +2100,6 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.strand.watch.command.audit_read.v1",
-      "http_alias": "POST /_arkret/self/strands/watch/audit-read",
-      "operation_specific": [
-        "not_found",
-        "revision_unavailable"
-      ],
-      "description": "Universal auth/budget/schema failures remain. Invisible or unauthorized target is not_found; missing current/import/replay basis is revision_unavailable; malformed pairing/CAS is failed_precondition; changed bytes or reused audit identity is duplicate_conflict. No reserved reason or private result is emitted.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.peer.strand.watch.command.audit_read.v1",
-      "http_alias": "POST /_arkret/peer/strands/watch/audit-read",
-      "operation_specific": [
-        "not_found",
-        "revision_unavailable"
-      ],
-      "description": "Universal auth/budget/schema failures remain. Invisible or unauthorized target is not_found; missing current/import/replay basis is revision_unavailable; malformed pairing/CAS is failed_precondition; changed bytes or reused audit identity is duplicate_conflict. No reserved reason or private result is emitted.",
-      "codes": []
-    },
-    {
       "operation_id": "ak.peer.consent.command.proxy.v1",
       "http_alias": "POST /_arkret/peer/consent/proxy",
       "operation_specific": [
@@ -2242,6 +2257,16 @@
         "signature_invalid"
       ],
       "description": "Issue the committer Station receipt after verifying the original device reservation, commitment and exact join draft and durably freezing the private journal.",
+      "codes": []
+    },
+    {
+      "operation_id": "ak.peer.current_state.read.exact.v1",
+      "http_alias": "POST /_arkret/peer/current-state/exact",
+      "operation_specific": [
+        "not_found",
+        "revision_unavailable"
+      ],
+      "description": "Operation-specific errors include the non-enumerating not_found required by the canonical operation contract. Unauthorized, invisible, foreign and unknown selectors collapse to not_found and never return never_written; an unresolved current governing basis uses revision_unavailable. Invalid closed selectors use schema_violation, request overflow uses payload_too_large and response overflow uses limit_exceeded.",
       "codes": []
     }
   ],

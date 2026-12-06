@@ -61,6 +61,32 @@ def object_duplicates(documents: dict[str, dict]) -> set[frozenset[str]]:
 
     resolved_shapes = {}
 
+    @lru_cache(maxsize=None)
+    def reachable_references(owner, node_id):
+        pending = [(owner, nodes[node_id])]
+        visited = set()
+        references = set()
+        while pending:
+            base, value = pending.pop()
+            if isinstance(value, list):
+                pending.extend((base, child) for child in value)
+            elif isinstance(value, dict):
+                identity = (base, id(value))
+                if identity in visited:
+                    continue
+                visited.add(identity)
+                reference = value.get('$ref')
+                if reference:
+                    references.add((base, reference))
+                    target = resolve(reference, base)
+                    if target is not None:
+                        pending.append(target)
+                pending.extend((base, child) for key, child in value.items()
+                               if key not in ANNOTATIONS and not key.startswith('x-arkret-') and key != '$defs')
+        return frozenset(references)
+
+    nodes = {}
+
     def shape(value, owner, seen):
         if isinstance(value, list):
             return [shape(child, owner, seen) for child in value]
@@ -85,7 +111,8 @@ def object_duplicates(documents: dict[str, dict]) -> set[frozenset[str]]:
     def referenced_shape(owner, node, seen):
         # Preserve each reference at a cycle boundary. A shape computed on a
         # different path may have cut the cycle at a different edge.
-        key = (owner, id(node), seen)
+        nodes[id(node)] = node
+        key = (owner, id(node), seen & reachable_references(owner, id(node)))
         if key not in resolved_shapes:
             resolved_shapes[key] = shape(node, owner, seen)
         return resolved_shapes[key]

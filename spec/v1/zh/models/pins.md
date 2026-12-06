@@ -36,7 +36,7 @@ Pin payload 使用 `pin_scope`，MUST NOT 使用裸 `scope` 或 scope-reference 
 
 Pin MUST 按原始目标已接纳的 Realm 和调用者的读取权核验，拒绝跨 Realm 的目标且不得泄露其存在性。
 
-Pin note 若存在 MUST 使用 `EncryptedPayload` 加密；v1 不提供 plaintext-visible note 分支。需要公开说明时应创建普通 Message 并 pin 该对象，不得把 Pin 元数据变成额外明文通道。
+`note` 为最多 2,048 字符的明文说明；`encrypted_note` 为原 EncryptedPayload，二者互斥。未激活 MLS 且允许明文的 scope 可用 note；要求加密的 scope 必须省略 note 并使用 encrypted_note。服务按目标 scope 当前策略验证，持钥读者沿原来源 Event 与加密上下文解密；任何备注均不扩大目标披露权。
 
 ## 4. Events
 

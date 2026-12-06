@@ -3358,7 +3358,7 @@
         },
         "note_source": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref",
-          "description": "Actual committed add carrying the active encrypted note. Omitted when no note is available to this reader. Reorder preserves this source."
+          "description": "Actual accepted add carrying the active plaintext or encrypted note, under its original scope and disclosure conditions; omitted when absent. Reorder preserves the exact source."
         }
       },
       "additionalProperties": false
@@ -3524,7 +3524,7 @@
     },
     "current_agent_provisioning": {
       "type": "object",
-      "description": "One Agent provisioning fact (family agent_provisioning), the first of the four typed results one accepted ak.agent.provision writes atomically. zh/identity/key-management.md section 3.6.3 is authoritative. The subject is the Agent DID alone and deliberately not the Agent's full account ActorId: zh/models/actor.md derives that ActorId from payload.agent_id plus this Event's exact controller account and Station and only reconciles it against genesis.actor_id after genesis, so an ActorId subject would be unconstructible at the moment this write happens. The reason zh/identity/key-management.md section 3.6 forbids a bare DidCoreId for the LIFECYCLE subject -- one principal on two Stations is two accounts -- is already discharged here: this result lives in the controller PCR, and the same-Station rule of section 3.6.3 pins the Agent PCR to that same Station. It is a commit-ordered projection, and a second ak.agent.provision declaring an agent_id an accepted provision already carries MUST be rejected with zero writes (agent_provisioning_already_declared): the immutable requested_scope ceiling of section 3.6.1 can only be changed by provisioning a new Agent principal, so re-declaring one agent_id is the widening that section forbids.",
+      "description": "One Agent provisioning fact (family agent_provisioning), the first of the four typed results one accepted ak.agent.provision writes atomically. zh/identity/key-management.md section 3.6.3 is authoritative. The subject is the Agent DID alone and deliberately not the Agent's full account ActorId: zh/models/actor.md derives that ActorId from payload.agent_id plus this Event's exact controller account and Station and only reconciles it against genesis.actor_id after genesis, so an ActorId subject would be unconstructible at the moment this write happens. The reason zh/identity/key-management.md section 3.6 forbids a bare DidCoreId for the LIFECYCLE subject -- one principal on two Stations is two accounts -- is already discharged here: this result lives in the controller PCR, and the same-Station rule of section 3.6.3 pins the Agent PCR to that same Station. It is a commit-ordered projection, and a second ak.agent.provision declaring an agent_id an accepted provision already carries MUST be rejected with zero writes (agent_provisioning_already_declared). The birth fact and its DID/PCR binding cannot be rewritten. Explicit later scope widening uses a new controller-signed key authorization on the same identity, never a second provision.",
       "required": [
         "selector",
         "source_stream_ref",
@@ -5311,7 +5311,14 @@
           "$ref": "./realm-commit.schema.json"
         },
         "value": {
-          "$ref": "./event-payload.schema.json#/$defs/call_state_payload/properties/moderation_delta/oneOf/0"
+          "oneOf": [
+            {
+              "$ref": "./event-payload.schema.json#/$defs/call_state_payload/properties/moderation_delta/oneOf/0"
+            },
+            {
+              "$ref": "./event-payload.schema.json#/$defs/call_state_payload/properties/moderation_delta/oneOf/2"
+            }
+          ]
         }
       },
       "additionalProperties": false

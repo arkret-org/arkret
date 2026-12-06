@@ -4,15 +4,16 @@ import { getErrorCode } from "~/lib/artifacts";
 interface Props {
   code: string;
   inline?: boolean;
+  kind?: "code" | "reason_code";
 }
-const { code, inline = false } = Astro.props;
-const row = getErrorCode(code);
+const { code, inline = false, kind = "code" } = Astro.props;
+const row = getErrorCode(code, kind);
 if (!row) {
   throw new Error(
     `<ErrorCode code="${code}"> does not exist in error-code-registry.json.`
   );
 }
-const href = `/zh/catalog/errors/${encodeURIComponent(code)}/`;
+const href = `/zh/catalog/errors/${encodeURIComponent(code)}/#${row.kind}`;
 ---
 
 {
@@ -21,13 +22,14 @@ const href = `/zh/catalog/errors/${encodeURIComponent(code)}/`;
       <code>{code}</code>
     </a>
   ) : (
-    <article class="ak-card">
+    <article class="ak-card" id={row.kind}>
       <header>
         <span class="ak-tag" data-kind="error">error</span>
         <a class="ak-card-title" href={href}>
           <code>{code}</code>
         </a>
         <span>· {row.kind}</span>
+        <span>· {row.status}</span>
         {row.http_status ? <span>· HTTP {row.http_status}</span> : null}
         {row.scope ? <span>· scope {row.scope}</span> : null}
         {row.applies_to ? <span>· applies to {row.applies_to.join(", ")}</span> : null}

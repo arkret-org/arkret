@@ -37,8 +37,7 @@ class ConsentIntroductionSchemaTest(unittest.TestCase):
 
 
 def payload(entries, revision=None, peer=PEER):
-    return {"peer": copy.deepcopy(peer), "permissions": copy.deepcopy(entries), "expected_current":
-            {"state": "never_written"} if revision is None else {"state": "present", "commit_id": revision["commit_id"]}}
+    return {"peer": copy.deepcopy(peer), "permissions": copy.deepcopy(entries), "expected_commit_id": None if revision is None else revision["commit_id"]}
 
 
 class ConsentPeerCurrentTest(unittest.TestCase):

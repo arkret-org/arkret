@@ -591,6 +591,21 @@
       },
       "preimage": "SHA-256 of UTF8(ak.content.cleanup_inventory.v1 followed by LF) concatenated with JCS(cleanup_inventory); Blob ref commits only raw JCS without the required domain prefix.",
       "spec_anchor": "spec/v1/zh/crypto-media/content-history.md"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.strand_patch_full_state_basis.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/event-payload.schema.json",
+        "json_path": "$.$defs.strand_patch_payload.properties",
+        "digest_field": "expected_state_digest",
+        "content_addressed_refs": [
+          "expected_synthesis_commit_id"
+        ]
+      },
+      "preimage": "SHA-256 of the complete frozen Strand current object selected by the author; the synthesis CommitId addresses only the last explicit synthesis content write. A full-object guard is optional for synthesis-only writes and remains independently enforced when supplied.",
+      "spec_anchor": "spec/v1/zh/models/strand-and-message.md"
     }
   ]
 }

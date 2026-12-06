@@ -2970,6 +2970,16 @@
           "direction": "consume",
           "operation_id": "ak.self.mls.read.group_state_material.v1",
           "binding_kind": "http_json"
+        },
+        {
+          "direction": "consume",
+          "operation_id": "ak.self.keys.backups.command.issue_unlock_challenge.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "consume",
+          "operation_id": "ak.self.keys.backups.command.issue_delete_challenge.v1",
+          "binding_kind": "http_json"
         }
       ],
       "inherits": [
@@ -3281,21 +3291,6 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.strand.watch.command.audit_read.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.peer.strand.watch.command.audit_read.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "consume",
-          "operation_id": "ak.peer.strand.watch.command.audit_read.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
           "operation_id": "ak.self.recovery_policy.resource.get.v1",
           "binding_kind": "http_json"
         },
@@ -3312,6 +3307,46 @@
         {
           "direction": "provide",
           "operation_id": "ak.self.recovery_session.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.strand.watch.read.current.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.current_state.read.exact.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "consume",
+          "operation_id": "ak.peer.current_state.read.exact.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.call.media.exchange.issue_token.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "consume",
+          "operation_id": "ak.peer.call.media.exchange.issue_token.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.media_service_binding.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "consume",
+          "operation_id": "ak.gate.account.command.issue_recovery_completion_grant.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "consume",
+          "operation_id": "ak.gate.account.command.issue_recovery_policy_approval.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -3352,14 +3387,12 @@
         "mls-roster-client-roles-fixture.json",
         "governance-result-consumption-roles-fixture.json",
         "strand-watch-current-read-fixture.json",
-        "registered-atomic-unit-and-watch-audit-fixture.json"
+        "registered-atomic-units-fixture.json"
       ],
       "required_vectors": [
         "ak.vector.authority_commit_projection.result_consumption_roles.v1",
         "ak.vector.mls.roster_client_roles.v1",
-        "ak.vector.state.strand_watch_current_read.v1",
-        "ak.vector.state.registered_atomic_units.v1",
-        "ak.vector.state.watch_audit_operations.v1"
+        "ak.vector.state.strand_watch_current_read.v1"
       ],
       "optional_extensions": [
         "ak.profile.federation_minimal.v1",
@@ -3436,16 +3469,6 @@
           "direction": "consume",
           "operation_id": "ak.peer.strand.watch.read.current.v1",
           "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.peer.strand.watch.command.audit_read.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "consume",
-          "operation_id": "ak.peer.strand.watch.command.audit_read.v1",
-          "binding_kind": "http_json"
         }
       ],
       "inherits": [
@@ -3464,7 +3487,7 @@
       ],
       "required_fixtures": [
         "strand-watch-current-read-fixture.json",
-        "registered-atomic-unit-and-watch-audit-fixture.json"
+        "registered-atomic-units-fixture.json"
       ],
       "prose_requirement_coverage": [
         {
@@ -3533,9 +3556,7 @@
         "minimum_binding": "The fixed v1 MLS GroupContext binding of crypto-media/encryption-and-audit.md section 2.5.1 {effective_scope, base_group_state_ref, previous_epoch, next_epoch, key_access_revision}."
       },
       "required_vectors": [
-        "ak.vector.state.strand_watch_current_read.v1",
-        "ak.vector.state.registered_atomic_units.v1",
-        "ak.vector.state.watch_audit_operations.v1"
+        "ak.vector.state.strand_watch_current_read.v1"
       ]
     },
     "ak.profile.signal_message_stream.v1": {
@@ -4434,6 +4455,11 @@
           "direction": "provide",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.keys.backups.command.issue_unlock_challenge.v1",
+          "binding_kind": "http_json"
         }
       ],
       "inherits": [
@@ -4447,7 +4473,6 @@
         "ak.self.agent.pause",
         "ak.self.agent.resume",
         "ak.self.agent.deactivate",
-        "ak.agent.draft.propose",
         "ak.agent.action_request",
         "ak.agent.action_approve",
         "ak.agent.action_reject",
@@ -4478,7 +4503,7 @@
           "pairing_request",
           "agent_slug_selector",
           "runtime_key_binding_conflict_cas",
-          "agent_requested_scope_global_ceiling",
+          "agent_requested_scope_birth_commitment",
           "agent_requested_scope_did_commitment",
           "provision_no_realm_grant",
           "executed_by_attribution",
@@ -4527,7 +4552,7 @@
       },
       "rules": {
         "session_content_authority_contract_ref": "registry/owned-agent-authority-registry.json#/session_content_authority_contract",
-        "scope_addition_must": "Use fresh issue with a new signed intent within verified provision/key ceilings; refresh preserves the predecessor ceiling.",
+        "scope_addition_must": "Use fresh issue with a new signed intent within verified current controller-signed key ceilings; refresh preserves the predecessor ceiling.",
         "content_source_must": "Evaluate complete resource-profile authority paths; literal reading grants are not mandatory for membership, Direct or Sidecar reading.",
         "sidecar_bootstrap_must": "Use desired exact endpoint authority and accepted Add/Welcome/claim lineage for bootstrap; payload still requires effective access.",
         "current_gate_must": "Revalidate actual content, delivery and future material under original profile freshness and known-revocation rules; unregistered cross-authority supply fails closed."
@@ -5105,7 +5130,7 @@
     },
     "ak.profile.media_service_binding.v1": {
       "role": "server",
-      "description": "Transport-agnostic media backend binding framework. Requires ak.realm.media_service to declare a multi-focus list with backend type discriminator; defines normative token exchange, session focus selection, participant binding, E2EE key injection via MLS-Exporter label ak.rtc-frame-key/v1, and recording artifact pipeline. Specific backends (livekit / arkret_native) declare an additional sub-profile. See zh/crypto-media/media-service-binding.md §2 / §3 / §5–§8 and zh/crypto-media/call-state.md §4. A Station may fulfill the media credential issuer role under its actual station DID endpoint, without a new service identity or relabeling. The accepted Realm assignment, verified current method state and Describe media binding profile, selected backend sub-profile and registered token HTTP operation bundle must all agree; assertion-capable signing keys come from that same current DID Document. This role does not require media traffic to traverse the Station process.",
+      "description": "Transport-agnostic media backend binding framework. Requires ak.realm.media_service to declare a multi-focus list with backend type discriminator; defines normative token exchange, session focus selection, participant binding, E2EE key injection via MLS-Exporter label ak.rtc-frame-key/v1, and recording artifact pipeline. Specific backends (livekit / arkret_native) declare an additional sub-profile. See zh/crypto-media/media-service-binding.md §2 / §3 / §5–§8 and zh/crypto-media/call-state.md §4. A Station may fulfill the media credential issuer role under its actual station DID endpoint, without a new service identity or relabeling. The accepted Realm assignment, verified current method state and Describe media binding profile, selected backend sub-profile and registered token HTTP operation bundle must all agree; assertion-capable signing keys come from that same current DID Document. This role does not require media traffic to traverse the Station process. Token issuer endpoints provide the self and peer exchange legs. Station routing consumes the peer leg and provides its authenticated current media-binding resolve surface; caller and issuer roles must not be conflated.",
       "enforcement_phases": [
         "conformance",
         "startup_claim_guard"
@@ -5114,6 +5139,16 @@
         {
           "direction": "provide",
           "operation_id": "ak.self.call.media.exchange.issue_token.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.call.media.exchange.issue_token.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.media_service_binding.read.resolve.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -5817,7 +5852,7 @@
       "profile_set": "candidate"
     },
     "ak.profile.key_backup.memory_hard.v1": {
-      "description": "Hardening profile for passphrase-protected key backups. Requires memory-hard Argon2id defaults, explicit PBKDF2 downgrade, domain-separated backup classes, deterministic AEAD nonce recomputation, series-chain freshness (series_id / series_sequence / supersedes / supersedes_digest), and server-side rate limiting / fresh device proof on backup access.",
+      "description": "Hardening profile for passphrase-protected key backups. Requires memory-hard Argon2id defaults, explicit PBKDF2 downgrade, domain-separated backup classes, deterministic AEAD nonce recomputation, series-chain freshness (series_id / series_sequence / supersedes / supersedes_digest), and server-side rate limiting / fresh device proof on backup access. The backup/recovery coordinator consumes the Account Authority Gate completion and policy approvals; this profile does not make the storage service their credential issuer.",
       "enforcement_phases": [
         "build",
         "conformance"
@@ -5861,6 +5896,26 @@
         {
           "direction": "provide",
           "operation_id": "ak.self.recovery_session.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.keys.backups.command.issue_unlock_challenge.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.keys.backups.command.issue_delete_challenge.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "consume",
+          "operation_id": "ak.gate.account.command.issue_recovery_completion_grant.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "consume",
+          "operation_id": "ak.gate.account.command.issue_recovery_policy_approval.v1",
           "binding_kind": "http_json"
         }
       ],

@@ -174,11 +174,22 @@
         "body": {
           "type": "object",
           "required": [],
-          "properties": {},
+          "properties": {
+            "cursor": {
+              "$ref": "./common-ids.schema.json#/$defs/cursor"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 100
+            }
+          },
           "additionalProperties": false
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "One holder-private Consent summary page. Continuation binds the same complete query and frozen value cut; each request rechecks current holder/device/PCR authorization. The hosting Station wraps a governor cursor under its own caller-bound cursor and never forwards a governor token as a self token. Fresh nonce/read authorization does not replace the pinned value cut."
     },
     "effects_command": {
       "type": "object",
@@ -324,7 +335,7 @@
           }
         },
         "body": {
-          "$ref": "./consent-operations.schema.json#/$defs/consent_list"
+          "$ref": "./consent-operations.schema.json#/$defs/consent_page"
         }
       },
       "additionalProperties": false,
@@ -624,7 +635,6 @@
                   "kind": {
                     "enum": [
                       "list",
-                      "version",
                       "effects",
                       "invite_policy"
                     ],
@@ -634,7 +644,6 @@
                       "owner": "consent-private-operations.schema.json#/$defs/proxy_request_body/allOf/0/if/properties/command/properties/kind",
                       "values": [
                         "list",
-                        "version",
                         "effects",
                         "invite_policy"
                       ]

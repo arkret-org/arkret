@@ -231,6 +231,10 @@
     },
     "updated_at": {
       "$ref": "#/$defs/timestamp"
+    },
+    "synthesis_revision": {
+      "$ref": "./current-state.schema.json#/$defs/revision",
+      "description": "Reducer-owned revision of the last explicit synthesis content write, including an explicit clear. Absent only if no synthesis content write has ever been accepted. Title, priority, Description, stage and track enable changes preserve it."
     }
   },
   "allOf": [

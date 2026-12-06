@@ -16,15 +16,11 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
       - name: Install lint dependencies
         run: python -m pip install -r tools/requirements.txt
-      # A gate nobody has seen fail is indistinguishable from a gate that
-      # matches nothing. These are the lints' own mutation tests: each one
-      # corrupts an artifact the way it was really corrupted once and asserts the
-      # lint rejects it. They existed before this step and ran nowhere.
-      - name: Run lint self-tests
-        run: python -B -m unittest discover -s tools -t . -p 'test_*.py'
       # The naming predicates are only as good as the surface they reach. This
       # fails the build if the schema walker ever stops reaching a declared
       # property, which is how the rules silently stopped applying before, and

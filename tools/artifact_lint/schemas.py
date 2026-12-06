@@ -988,7 +988,7 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
         return
 
     expected_layers = {
-        "provision": "agent_provision_scope_migration_required",
+        "provision": "agent_key_scope_reauthorization_required",
         "key_authorization": "agent_key_scope_reauthorization_required",
         "session": "agent_session_scope_refresh_required",
     }
@@ -1004,7 +1004,7 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
     capability_sets = data.get("capability_sets") or {}
     if set(capability_sets) != {"interactive_chat", "e2ee"}:
         lint.fail(path, "capability_sets must contain exactly interactive_chat and e2ee")
-    expected_selection_rule = "any_activation_operation_present_in_immutable_provision_actions"
+    expected_selection_rule = "any_activation_operation_present_in_authorizing_key_actions"
     expected_interactive = {
         "ak.self.committed_event.stream.subscribe.v1",
         "ak.self.committed_event.read.scan.v1",
@@ -1085,10 +1085,10 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
     layer_reasons = set(expected_layers.values())
     expected_by_operation = {
         "ak.self.agent.command.provision.v1": {
-            "agent_provision_scope_migration_required",
+            "agent_key_scope_reauthorization_required",
         },
         "ak.gate.account.command.pair_agent_key.v1": {
-            "agent_provision_scope_migration_required",
+            "agent_key_scope_reauthorization_required",
             "agent_key_scope_reauthorization_required",
         },
         "ak.gate.account.command.issue_session_grant.v1": layer_reasons,
@@ -3353,7 +3353,6 @@ CONTENT_ADDRESSED_REF_MIRROR_REMOVALS = (
     ("event-payload.schema.json", ("$defs", "mls_commit_payload"), "commit_message_ref", "commit_digest"),
     ("event-payload.schema.json", ("$defs", "agent_key_authorize_payload", "properties", "runtime_attestation"), "attestation_ref", "attestation_digest"),
     ("agent-membership-cascade.schema.json", ("$defs", "agent_cleanup_record"), "controller_terminal_event_id", "controller_terminal_event_digest"),
-    ("event-payload.schema.json", ("$defs", "audit_accessed_payload"), "paired_event_id", "paired_event_digest"),
     ("recovery-authority.schema.json", ("$defs", "recovery_completion_attestation"), "device_authorization_event_ref", "device_authorization_event_digest"),
     ("contact-operations.schema.json", ("$defs", "contact_current_proof"), "head_event_ref", "head_digest"),
     ("contact-operations.schema.json", ("$defs", "request_acceptance_receipt_core"), "request_event_ref", "request_digest"),
@@ -4002,18 +4001,8 @@ def check_did_and_device_constraints(lint: Lint) -> None:
         )
 
     principal_schema_path = ARTIFACTS / "schemas" / "principal-operations.schema.json"
-    pcr_did = (
-        schema_docs.get("principal-operations.schema.json", {})
-        .get("$defs", {})
-        .get("pcr_genesis_submit_request_body", {})
-        .get("properties", {})
-        .get("did", {})
-    )
-    if pcr_did.get("$ref") != "./common-ids.schema.json#/$defs/human_principal_did":
-        lint.fail(
-            principal_schema_path,
-            "account-authority PCR genesis did must use the closed registry-derived human principal schema",
-        )
+    if "pcr_genesis_submit_request_body" in schema_docs.get("principal-operations.schema.json", {}).get("$defs", {}):
+        lint.fail(principal_schema_path, "retired public PCR genesis submission must remain absent")
 
     realm_genesis_path = ARTIFACTS / "schemas" / "realm-genesis.schema.json"
     realm_genesis_doc = schema_docs.get("realm-genesis.schema.json", {})

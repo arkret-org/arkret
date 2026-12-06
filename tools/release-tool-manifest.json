@@ -57,7 +57,7 @@
     "release_strict": [
       "artifact_pipeline",
       "crossref",
-      "strict_spec_lint"
+      "tool_self_tests"
     ]
   },
   "checks": [
@@ -302,9 +302,9 @@
       "owner_script": "tools/test_state_family_writer_gate.py"
     },
     {
-      "check_id": "strict_spec_lint",
-      "label": "strict spec lint",
-      "owner_script": "tools/lint_spec.py"
+      "check_id": "tool_self_tests",
+      "label": "complete protocol tool self-tests",
+      "owner_script": "tools/release_gate.py"
     },
     {
       "check_id": "vector_registry_traceability",

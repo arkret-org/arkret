@@ -75,7 +75,7 @@ WebRTC 信令会暴露设备、网络和媒体能力。所有信令 MUST：
 
 主持操作统一由 `ak.call.moderate` capability 授权(§3)。无该 capability 的 actor 发出任一主持信令 / 写任一主持字段，接收方与 reducer MUST 拒绝，错误码 `call_moderation_unauthorised`。
 
-v1 的主持动作只有 kick／ban／end-for-all：通过 `ak.call.signal{signal_kind=moderation}` 表达瞬时控制，并在 durable `ak.call.state` 留痕，前两者写入 `moderation_delta`，后者写入 `state_transition.to="ended"`。主持人强制静音暂缓；§6.1 的 `mute_state{by=moderator}` 即使可从加密信令解出，也 MUST 以 `unsupported_feature` 拒绝，不得改变本地或服务端媒体权限。`moderation` payload `data` 形态:
+v1 的参与管理动作包括 kick／ban／end-for-all：通过 `ak.call.signal{signal_kind=moderation}` 表达瞬时控制，并在 durable `ak.call.state` 留痕，前两者写入 `moderation_delta`，后者写入 `state_transition.to="ended"`。具备 SFU 控制能力时由 call-state 的 stop_track 停止指定轨转发；§6.1 的 `mute_state{by=moderator}` 即使可从加密信令解出，也 MUST 以 `unsupported_feature` 拒绝，不得改变本地或服务端媒体权限。`moderation` payload `data` 形态:
 
 ```json fragment
 {
@@ -98,7 +98,7 @@ v1 的主持动作只有 kick／ban／end-for-all：通过 `ak.call.signal{signa
 - `ban`:移除某 `target_actor_id`(其全部设备)并在本通话生命周期内禁止其重新加入。被 ban 的 actor 重新兑换 join token 时，token issuer MUST 拒绝 `call_participant_removed`。
 - `end_for_all`:对全体结束通话。它由 `ak.call.moderate` 授权(v1 不注册独立的 `call.end_for_all`)，并 MUST 紧随一条携带 `ak.call.state.state_transition.to="ended"` 的 durable event；收到的客户端 MUST 全部挂断。
 - kick / ban MUST 以 `ak.call.state.moderation_delta.operation="remove_participant"` 留痕(其 `removal` 为 `{ actor_id, device_id?, action, removed_by, removed_at }`;`ban` 省略 `device_id` 表示按 actor 维度)。token issuer 与 SFU 在签发 / 接纳 participant 前 MUST 校验目标不在 `call_moderation` 完整有效 entries 的 ban 集合内，违反 `call_participant_removed`。entries 保留原 remove 与 Commit；同设备最新 kick 的来源晚于当前 join 时拒绝该旧 leg refresh，后来合法 join 不被旧 kick 永久禁止，restore 仅解 ban。确定性投影、来源与整轴 revision 见 [call-state §4.3](./call-state.md#43-完整有效-current-与接受来源normative)。
-- v1 的媒体令牌只授予已验证的参与权限，主持人没有强制静音权限。
+- v1 的参与者媒体令牌只授予已验证的参与权限，不授予远程采集控制。主持人的 `stop_track` 只经已接纳的 durable CallState 路径由具备控制能力的 SFU 停止指定轨转发，不通过参与者 token 或客户端信令取得后端管理权。
 - 所有主持信令受 §5 的 `seq` 单调性防回滚；`moderation` 帧 MUST 由具备 `ak.call.moderate` 的 actor 签名。
 
 ### 3b. 通话邀请的三层 Consent 准入（normative）
@@ -113,7 +113,7 @@ v1 的主持动作只有 kick／ban／end-for-all：通过 `ak.call.signal{signa
 
 `envelope_digest` 是 SHA-256 的 RFC 8785 JCS **完整 producer-signed SignalEnvelope（含 proof）**，仅绑定此次 exact 密文。它 **MUST NOT** 成为持久 Signal ID，也不能证明明文为 invite。关系 `expires_at` **MUST** 不晚于 envelope expiry；各消费者仍独立检查实际时间和 Invite 的解密 lifetime。每个 holder 单独签一份关系，禁止一个 holder 的通过覆盖多人邀请。
 
-关系由实际 producer 以与 envelope.proof 相同的受权 verification method 签名。签名输入为 `UTF8("ak.call.invitation.v1") || 0x00 || RFC8785_JCS(invitation_envelope 去除 proof)`，JWS 为 detached；`proof` 仅含 `verification_method,jws`。验证者 **MUST** 校验完整 inviter 等于已验证 envelope sender、scope 与 Realm 相等、exact digest、当前设备／Agent key 权限以及原 Signal rail 的 membership／capability／AEAD 规则。仅 requester 自报关系、签名有效但来源未受权或 digest 相等都不足以准入。不得改变、解密、重签或再加密原 envelope。
+关系由实际 producer 以与 envelope.proof 相同的受权 verification method 签名。签名输入为 `UTF8("ak.call.invitation.v1") || 0x0A || RFC8785_JCS(invitation_envelope 去除 proof)`，JWS 为 detached；`proof` 仅含 `verification_method,jws`。验证者 **MUST** 校验完整 inviter 等于已验证 envelope sender、scope 与 Realm 相等、exact digest、当前设备／Agent key 权限以及原 Signal rail 的 membership／capability／AEAD 规则。仅 requester 自报关系、签名有效但来源未受权或 digest 相等都不足以准入。不得改变、解密、重签或再加密原 envelope。
 
 #### 3b.2 受权提交、交付与 current 判定
 
@@ -142,7 +142,7 @@ holder hosting Station 只能向 **holder PCR 的当前 authority** 发起 `admi
 
 判定请求必须携带 exact invitation 与 envelope、stage、audience、subject actor／device 和 CSPRNG 至少 128 bit 的 nonce。每次实际放行须有新的 outstanding request，不能复用旧 nonce／旧 outcome。authority 在同一个 PCR serializable admission cut 读取 exact peer 唯一完整集合，只校验所需 concrete scope 条目的 `not_before <= cut_time < expires_at` 与 constraints；缺席时间端点无相应界。empty、never_written 或缺项均不授权，无 any／其它记录兜底。当前 v1 的 Consent constraints 无已登记非空子字段语义，只有缺席或空数组不收窄；任一非空约束数组 **MUST** 使该 scope 条目 不可授权，而不能跳过约束。不得寻找其它同 scope record 兜底。
 
-`admission_decision` 只包含 `request_digest, admitted, authority_generation, evaluated_at, expires_at, proof`；request_digest 是完整 canonical 请求的 SHA-256。它不披露 Consent ID／revision／值／列表／PCR head／历史。签名输入为 `UTF8("ak.call.invitation.admission.v1") || 0x00 || RFC8785_JCS(outcome 去除 proof)`；key **MUST** 命中独立锚定的 holder 当前 PCR governance Station signing key，generation **MUST** 等于同一可信配置，表示实际 PCR 治理任期；Human 同 Station endpoint／key 轮换不推进它。窗口上限为 evaluated_at 后 30 秒且不晚于 invitation expiry；消费者必须核验 exact outstanding request digest、audience／subject／stage 和当前 generation。`admitted=false` 及不可验证 authority／outcome 均不放行，不向原 requester 转发判定。
+`admission_decision` 只包含 `request_digest, admitted, authority_generation, evaluated_at, expires_at, proof`；request_digest 是完整 canonical 请求的 SHA-256。它不披露 Consent ID／revision／值／列表／PCR head／历史。签名输入为 `UTF8("ak.call.invitation.admission.v1") || 0x0A || RFC8785_JCS(outcome 去除 proof)`；key **MUST** 命中独立锚定的 holder 当前 PCR governance Station signing key，generation **MUST** 等于同一可信配置，表示实际 PCR 治理任期；Human 同 Station endpoint／key 轮换不推进它。窗口上限为 evaluated_at 后 30 秒且不晚于 invitation expiry；消费者必须核验 exact outstanding request digest、audience／subject／stage 和当前 generation。`admitted=false` 及不可验证 authority／outcome 均不放行，不向原 requester 转发判定。
 
 只有通过 holder product cut 的 exact envelope 才能在自身受认证 live Signal stream 的 `delivery_authority.call_invitation` 携带闭合 `delivery_view`。它包含 exact invitation、该设备的 product request 与 outcome，**MUST** 绑定同 frame recipient、sender、scope 和 envelope；不扩展 generic envelope／peer Signal relay。push 只能由同 product gate 的内部交付动作产生，不携带公开可转用材料。没有该材料的普通 rail Invite 可以解密，但客户端 **MUST** 丢弃其响铃、push 与首次接触 token 产品路径；不得再查“Call 存在”后绕过材料要求。
 
@@ -161,7 +161,7 @@ holder hosting Station 只能向 **holder PCR 的当前 authority** 发起 `admi
 `CallMediaTokenExchangeRequestBody.join_context` 必填，是闭合 union，原 body 其它字段保持各自语义：
 
 - `kind=invitation` 携带此次 invitation 与 exact envelope。首次邀请导致的加入及尚未完成相应准入只能走此分支；请求 actor 必须是 holder，media 不超过关系，token issuer 在 §3b.3 final cut 向 holder current authority 重新求值，不能以 product verdict 替代。重复邀请必须重新检查。
-- `kind=voluntary` 必填 `created_at,expires_at,nonce,proof`，有效窗口不超过 60 秒，nonce 为至少 128 bit CSPRNG；不得重放为另一次主动意图。它携带独立 detached proof，表达本次请求 actor／device 的显式主动建会／加入意图。签名输入为 `UTF8("ak.call.voluntary_join.v1") || 0x00 || RFC8785_JCS(完整 token RequestBody 仅去除 join_context.proof)`，preserve 所有 optional 成员存在性。verification method 必须是当前受权请求设备／Agent endpoint 的 signer；接收邀请、后台重试、自动 push handler 不得选择或生成此分支，客户端必须由新的明确主动用户意图驱动。该分支无 inviter／holder 推断，不取消 membership／capability／focus／device 检查。
+- `kind=voluntary` 必填 `created_at,expires_at,nonce,proof`，有效窗口不超过 60 秒，nonce 为至少 128 bit CSPRNG；不得重放为另一次主动意图。它携带独立 detached proof，表达本次请求 actor／device 的显式主动建会／加入意图。签名输入为 `UTF8("ak.call.voluntary_join.v1") || 0x0A || RFC8785_JCS(完整 token RequestBody 仅去除 join_context.proof)`，preserve 所有 optional 成员存在性。verification method 必须是当前受权请求设备／Agent endpoint 的 signer；接收邀请、后台重试、自动 push handler 不得选择或生成此分支，客户端必须由新的明确主动用户意图驱动。该分支无 inviter／holder 推断，不取消 membership／capability／focus／device 检查。
 - `kind=refresh` 必填 `participant_id`。issuer **MUST** 从 accepted durable roster 校验同 Realm／Call／完整 actor／device 的当前 active participant 与 participant binding，不接受 requester 自报 established；媒体只能在现有已接受 participant 授权范围内。没有 accepted participant、尚未完成 first invite 或扩大媒体不得走 refresh；前两者须 invitation／显式 voluntary，扩大媒体需适用的新准入及既有独立 capability。
 
 三分支都继续执行 [`media-service-binding.md` §3／§6](./media-service-binding.md) 的全部参与授权与后续 durable roster 落账。本节关系／判定不签发 Realm membership、不替代 participant binding，不把 call.create 作者当 inviter，不引入第二 Consent 授权账本。

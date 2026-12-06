@@ -1185,12 +1185,12 @@
             "claim_purpose": {
               "const": "realm_membership",
               "x-arkret-value-ownership": {
-                "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/dependentSchemas/join_admission_receipt_digest/properties/claim_purpose",
+                "class": "owned_symbol",
                 "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/properties/claim_purpose",
+                "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/dependentSchemas/join_admission_receipt_digest/properties/claim_purpose",
                 "values": [
                   "realm_membership"
-                ],
-                "class": "owned_symbol"
+                ]
               }
             },
             "target_device_ids": {
@@ -1201,12 +1201,12 @@
                 "kind": {
                   "const": "realm",
                   "x-arkret-value-ownership": {
-                    "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/dependentSchemas/join_admission_receipt_digest/properties/effective_scope/properties/kind",
+                    "class": "owned_symbol",
                     "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/allOf/0/then/properties/effective_scope/properties/kind",
+                    "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/dependentSchemas/join_admission_receipt_digest/properties/effective_scope/properties/kind",
                     "values": [
                       "realm"
-                    ],
-                    "class": "owned_symbol"
+                    ]
                   }
                 }
               }
@@ -1821,12 +1821,12 @@
             "claim_purpose": {
               "const": "realm_membership",
               "x-arkret-value-ownership": {
-                "owner": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/dependentSchemas/join_admission_receipt_digest/properties/claim_purpose",
+                "class": "owned_symbol",
                 "authority": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/properties/claim_purpose",
+                "owner": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/dependentSchemas/join_admission_receipt_digest/properties/claim_purpose",
                 "values": [
                   "realm_membership"
-                ],
-                "class": "owned_symbol"
+                ]
               }
             },
             "target_device_ids": {
@@ -1837,12 +1837,12 @@
                 "kind": {
                   "const": "realm",
                   "x-arkret-value-ownership": {
-                    "owner": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/dependentSchemas/join_admission_receipt_digest/properties/effective_scope/properties/kind",
+                    "class": "owned_symbol",
                     "authority": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/allOf/0/then/properties/effective_scope/properties/kind",
+                    "owner": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/dependentSchemas/join_admission_receipt_digest/properties/effective_scope/properties/kind",
                     "values": [
                       "realm"
-                    ],
-                    "class": "owned_symbol"
+                    ]
                   }
                 }
               }
@@ -3196,12 +3196,12 @@
           "const": 1,
           "description": "Target authorizes one single-use allocation for this signed reservation after its winning membership Commit, for ordinary Human admission only.",
           "x-arkret-value-ownership": {
-            "owner": "keypackage-operations.schema.json#/$defs/mls_join_reservation/properties/post_join_claim_limit",
+            "class": "numeric",
             "authority": "keypackage-operations.schema.json#/$defs/mls_join_reservation/properties/post_join_claim_limit",
+            "owner": "keypackage-operations.schema.json#/$defs/mls_join_reservation/properties/post_join_claim_limit",
             "values": [
               1
-            ],
-            "class": "numeric"
+            ]
           }
         },
         "signature": {
@@ -3429,12 +3429,12 @@
             "pending": {
               "const": true,
               "x-arkret-value-ownership": {
-                "owner": "keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body/oneOf/1/properties/pending",
+                "class": "numeric",
                 "authority": "keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body/oneOf/1/properties/pending",
+                "owner": "keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body/oneOf/1/properties/pending",
                 "values": [
                   true
-                ],
-                "class": "numeric"
+                ]
               }
             }
           },
@@ -3508,12 +3508,12 @@
             "pending": {
               "const": true,
               "x-arkret-value-ownership": {
-                "owner": "keypackage-operations.schema.json#/$defs/keypackage_disposal_response_body/oneOf/1/properties/pending",
+                "class": "numeric",
                 "authority": "keypackage-operations.schema.json#/$defs/keypackage_disposal_response_body/oneOf/1/properties/pending",
+                "owner": "keypackage-operations.schema.json#/$defs/keypackage_disposal_response_body/oneOf/1/properties/pending",
                 "values": [
                   true
-                ],
-                "class": "numeric"
+                ]
               }
             }
           },
@@ -3539,12 +3539,12 @@
                 "kind": {
                   "const": "ak.member.state",
                   "x-arkret-value-ownership": {
-                    "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/0/properties/kind",
+                    "class": "namespaced_symbol",
                     "authority": "event-envelope.schema.json#/allOf/46/if/properties/kind",
+                    "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/0/properties/kind",
                     "values": [
                       "ak.member.state"
-                    ],
-                    "class": "namespaced_symbol"
+                    ]
                   }
                 },
                 "payload": {
@@ -3555,12 +3555,12 @@
                     "membership": {
                       "const": "join",
                       "x-arkret-value-ownership": {
-                        "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/0/properties/payload/properties/membership",
+                        "class": "owned_symbol",
                         "authority": "event-payload.schema.json#/$defs/membership_state",
+                        "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/0/properties/payload/properties/membership",
                         "values": [
                           "join"
-                        ],
-                        "class": "owned_symbol"
+                        ]
                       }
                     }
                   }
@@ -3576,12 +3576,12 @@
                 "kind": {
                   "const": "ak.invite.accept",
                   "x-arkret-value-ownership": {
-                    "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/1/properties/kind",
+                    "class": "namespaced_symbol",
                     "authority": "event-envelope.schema.json#/allOf/40/if/properties/kind",
+                    "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/1/properties/kind",
                     "values": [
                       "ak.invite.accept"
-                    ],
-                    "class": "namespaced_symbol"
+                    ]
                   }
                 }
               }
@@ -3595,12 +3595,12 @@
                 "kind": {
                   "const": "ak.realm_invite_link.accept",
                   "x-arkret-value-ownership": {
-                    "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/2/properties/kind",
+                    "class": "namespaced_symbol",
                     "authority": "event-envelope.schema.json#/allOf/146/if/properties/kind",
+                    "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/2/properties/kind",
                     "values": [
                       "ak.realm_invite_link.accept"
-                    ],
-                    "class": "namespaced_symbol"
+                    ]
                   }
                 }
               }

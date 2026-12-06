@@ -244,7 +244,7 @@ G 须修复可重建的本地索引。其他已有完整可验证状态的设备
 | --- | --- |
 | peer 页的 manifest（self 内嵌页同算一次） | 32,768 字节，已包含 caller、authority、头与目标、页数、可选 Sidecar 策略和原签 |
 | peer 页的 page_index | 16 字节，JSON 安全整数上界 9,007,199,254,740,991；page_count 和 total_record_count 同上界，在 manifest 内计入 |
-| peer 页的 next_cursor | 6,146 字节，1,024 个 Unicode 码点各最多 6 个转义字节，另加两端引号 |
+| peer 页的 next_cursor | 固定保守预留 6,146 字节；共享 ASCII cursor 最长 5,472 字符，含 JSON 引号实际最多 5,474 字节 |
 | self 外层 manifest_signing_key.verification_method | 13,826 字节，2,304 个 Unicode 码点各最多 6 字节，另加引号 |
 
 首次接纳还须核新增后记录总数在上述安全整数上界内。治理站必须使用符合名册专用上限的历史 assertion method 签发 manifest，设立、轮换或合法交接治理签名 key 时须保有这样的可用方法。`signature.kid` 须为已登记 DID URL，最多 2,304 个码点，Ed25519 签名为固定 86 个无填充 base64url 字符。该上限仅约束 manifest 及其同值 self 投影。收件站已冻结的原签方法标识在 Add record 和 self 公钥条目中按其实际完整编码分别计入。32,768 字节足以容纳一个 2,304 码点的 kid、治理站与最长 Account caller 共三个各至多 512 码点的 DID core、固定长度的 Realm／Blob／Event 引用、合法 scope、uint64 epoch、两个安全整数计数及其余封闭成员；实际签发与读取仍须验证 manifest 和两个完整响应的上限。接纳预算采用固定预留，签发分页仍按真实编码装入最长前缀。
@@ -310,7 +310,7 @@ Station 角色、same-core、已登记 method 版本、完整方法证明、`cla
 在其授权内验证完整 closure；审计角色不会扩大普通客户端的职责或披露范围。
 
 peer 返回原 `roster_read_response_body`；self 返回封闭 `self_roster_read_response_body`，按 wire 顺序包含：
-`roster`（原peer页逐字不变）、`manifest_signing_key`、`add_signing_keys[]`及仅有recovery记录时必带的`recovery_signing_keys[]`，精确规则见content-history §9。每个 signing key
+`roster`（验证 G 原页后保持 manifest、记录、页序与 has_more；跨站且有后页时仅替换外层 `next_cursor`，绑定原请求、持有者和 G 的续页；末页省略游标，替换后的完整 self 响应仍须满足页预算）、`manifest_signing_key`、`add_signing_keys[]`及仅有recovery记录时必带的`recovery_signing_keys[]`，精确规则见content-history §9。每个 signing key
 只有 `verification_method` 与 `public_key_base64url`；manifest key 必须在原 `issued_at` 授权给该
 generation 的治理 Station。每条 Add key row 按该页 Add 顺序携 `record_digest` 与
 `claim_attestation_signing_key`；digest 是完整该记录（含 `claim_issuer_resolution`）的 JCS
@@ -701,7 +701,7 @@ origin 与 outgoing intent 耐久冻结 exact 物料，终局未知仅重放原�
 `claim_attestation` 已过期或单条 `roster_add_record` 超过 2 MiB 名册页预算等既有前置条件不成立时，治理 Station
 以不带 `reason_code` 的 `failed_precondition` 零写入拒绝（载荷形状错误或越支携带为 `schema_violation`，`claim_attestation`
 签名或历史方法无效为 `signature_invalid`，同一 `claim_id` 复用于另一 Commit／Welcome 为 `duplicate_conflict`）。
-治理站首先核当前传输认证、披露权限及封闭形状；来源数组越支携带、超过 64 项或两个完整 JSON 值相等（对象成员书写次序不影响 `uniqueItems`）为 `schema_violation`。按完整提交的幂等身份与原字节查询终局，精确重放返回原结果，换原件或对同一终局 Event 换 key 为 `duplicate_conflict`。首次接纳先核来源数量／相对顺序，再核原签、签发站及历史方法。有效证明中不同 Add 或 Welcome 在同一 scope 使用相同 claim（同一提交内或与已消费记录冲突）为 `duplicate_conflict`。随后核目标绑定、成员世代、期限与页预算。这些拒绝均不新增 Event、RealmCommit、名册、消费事实或 Welcome。
+治理站首先核当前传输认证、披露权限及封闭形状；来源数组越支携带、超过 1,000 项或两个完整 JSON 值相等（对象成员书写次序不影响 `uniqueItems`）为 `schema_violation`。按完整提交的幂等身份与原字节查询终局，精确重放返回原结果，换原件或对同一终局 Event 换 key 为 `duplicate_conflict`。首次接纳先核来源数量／相对顺序，再核原签、签发站及历史方法。有效证明中不同 Add 或 Welcome 在同一 scope 使用相同 claim（同一提交内或与已消费记录冲突）为 `duplicate_conflict`。随后核目标绑定、成员世代、期限与页预算。这些拒绝均不新增 Event、RealmCommit、名册、消费事实或 Welcome。
 收件站 H 仍唯一负责其私有 claim ledger、私钥与投递队列并在复制／交付事务复核 Welcome；不能从本段推导 G 的额外远端私库查询权限，
 也不得因 H 后续拒投递或离线回滚已接纳 Commit。只有 §2.5.1 的
 `governance_binding_mismatch` 与重复 Genesis 的 `mls_activation_irreversible` 使用专用 reason，本规范不为上列情形
@@ -815,6 +815,6 @@ sender只有在exact submission已由current governance Station确认为accepted
 才把本地transition标为完成。recipient只有在Welcome、producer proof、经 `ak.self.keys.keypackages.read.claim.v1` 读取并验证的
 claim binding、Commit lineage与完整RFC 9420处理均成功且private state耐久保存后才ACK。任何崩溃恢复都重放相同ID和bytes，不生成平行transition。
 
-Watch 跨 actor 写入与 Watch 私有前态读取的唯一已登记审计接纳、重放和交付合同见 [authority-commit-log §5.2／§5.3](../sync/authority-commit-log.md#52-业务与审计配对单元normative)。`watch_audit_read` 记录获授权的治理读取，不作为可复用读票或网络交付成功证明；不能通过普通投影绕过该 command。
+Watch 只允许本人写入与本人精确读取；显式公开值按正常 scope 披露，不提供专用私人 watch 审计读取或代设授权。
 
 恢复专用External Commit的current资格、recovery_binding、exact-base CAS及全旧leaf清理例外以[content-history §5](./content-history.md#5-pcr24词恢复与旧端失效)为准；未满足该例外的ExternalInit／new_member_commit继续拒绝。所有winning Commit须原签并耐久保存group_info_ref／ratchet_tree_ref。

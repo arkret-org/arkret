@@ -71,7 +71,7 @@ LiveKit 通过 [SFrame](https://www.rfc-editor.org/rfc/rfc9605.html) 实现 fram
 | `video: true` | `video.canPublishSources` 含 `camera` |
 | `screen: true` + `ak.call.screen_share` | `video.canPublishSources` 含 `screen_share` |
 | `ak.call.record` | recording 走 §6 不签 LiveKit recorder claim |
-| `ak.call.moderate` | v1 不向参与者签发 `video.roomAdmin=true`：该后端权限含 remote mute，不能与已暂缓的强制静音分开授权。kick／ban 的 backend disconnect 由 Arkret 服务在 durable moderation 接纳后执行，不借参与者的 roomAdmin claim。 |
+| `ak.call.moderate` | v1 不向参与者签发 `video.roomAdmin=true`：该后端权限包含超出单条已接纳控制意图的管理能力。kick／ban 的 backend disconnect 与 `stop_track` 的指定轨停止转发均由 Arkret 服务在 durable moderation 接纳后复核当前资格并执行，不借参与者的 roomAdmin claim；不提供远程开麦或永久锁麦。 |
 
 ## 6. Recording
 

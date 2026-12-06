@@ -1,46 +1,45 @@
-"""Single-point mutation tests for registered atomic admission and audited reads."""
+"""Reject widening the surviving registered atomic boundaries."""
 import copy
 import json
 import unittest
-from tools.artifact_lint.core import Lint
-from tools.artifact_lint.registered_atomic_units import CONTRACT, SCHEMA, AUDIT_SCHEMA, FIXTURE, SELF, PEER, check_registered_atomic_units, contract_errors
+from tools.artifact_lint.registered_atomic_units import CONTRACT, SCHEMA, contract_errors
 
 class RegisteredAtomicUnitsTest(unittest.TestCase):
     def setUp(self):
-        self.catalog=json.loads(CONTRACT.read_text());self.schema=json.loads(SCHEMA.read_text());self.audit=json.loads(AUDIT_SCHEMA.read_text());self.fixture=json.loads(FIXTURE.read_text())
-    def errors(self):return contract_errors(self.catalog,self.schema,self.audit,self.fixture)
-    def test_canonical_contract_and_vectors(self):
-        lint=Lint();check_registered_atomic_units(lint);self.assertEqual([],lint.errors)
-    def test_arbitrary_registered_unit_is_rejected(self):
-        self.catalog['atomic_unit_registry']['units'].append(copy.deepcopy(self.catalog['atomic_unit_registry']['units'][0]));self.assertTrue(self.errors())
-    def test_cross_stream_atomic_claim_is_rejected(self):
-        self.catalog['atomic_unit_registry']['units'][-1]['same_realm_stream']=False;self.assertTrue(self.errors())
-    def test_extra_audit_slot_is_rejected(self):
-        self.schema['$defs']['audit_paired_event_unit_submission']['properties']['events']['maxItems']=3;self.assertTrue(self.errors())
-    def test_setting_another_watch_requires_audit(self):
-        next(x for x in self.catalog['capability_action_registry']['actions'] if x['action']=='ak.strand.watch.set.others')['required_evaluator_checks']=[];self.assertTrue(self.errors())
-    def test_audit_read_cannot_be_declared_read_only(self):
-        next(x for x in self.catalog['operation_registry']['operations'] if x['operation_id']==SELF)['durable_effect']['kind']='none';self.assertTrue(self.errors())
-    def test_peer_signature_cannot_be_removed(self):
-        next(x for x in self.catalog['operation_registry']['operations'] if x['operation_id']==PEER).pop('auth_requirements');self.assertTrue(self.errors())
-    def test_parallel_unsigned_selector_is_rejected(self):
-        self.audit['$defs']['watch_audit_read_request_body']['properties']['watcher_actor_id']={};self.assertTrue(self.errors())
-    def test_missing_replay_or_delivery_case_is_rejected(self):
-        self.fixture['read_cases']=[x for x in self.fixture['read_cases'] if x['name']!='delivery_revoked'];self.assertTrue(self.errors())
-    def test_negative_cannot_be_blessed(self):
-        next(x for x in self.fixture['unit_cases'] if x['name']=='cas_conflict')['expected']='accepted_two_commits';self.assertTrue(self.errors())
-    def test_read_requires_actual_producer_proof(self):
-        self.audit['$defs']['peer_watch_audit_read_request_body'].pop('oneOf');self.assertTrue(self.errors())
-    def test_audit_pair_requires_per_event_fences(self):
-        self.catalog['atomic_unit_registry']['units'][-1]['replay_fence']='pair_only';self.assertTrue(self.errors())
-    def test_audited_reads_cannot_disclose_to_nonmembers(self):
-        next(case for case in self.fixture['read_cases'] if case['name']=='nonmember')['expected']='audit_commit_and_never_written'
-        self.assertTrue(self.errors())
-    def test_response_head_mismatch_cannot_be_blessed(self):
-        next(x for x in self.fixture['response_cases'] if x['name']=='wrong_head_position')['expected']='verified_original_audit_cut';self.assertTrue(self.errors())
-    def test_replayed_observation_cannot_be_replaced(self):
-        next(x for x in self.fixture['response_cases'] if x['name']=='replay_cannot_replace_frozen_value')['expected']='verified_original_audit_cut';self.assertTrue(self.errors())
-    def test_old_audit_cannot_query_new_value(self):
-        next(x for x in self.fixture['read_cases'] if x['name']=='old_audit_cannot_query_new_value')['expected']='audit_commit_and_never_written';self.assertTrue(self.errors())
+        self.catalog = json.loads(CONTRACT.read_text(encoding='utf-8'))
+        self.schema = json.loads(SCHEMA.read_text(encoding='utf-8'))
+    def test_registered_units_are_closed(self):
+        self.assertEqual([], contract_errors(self.catalog, self.schema))
+    def test_unregistered_unit_is_rejected(self):
+        row = copy.deepcopy(self.catalog['atomic_unit_registry']['units'][0])
+        row['unit_kind'] = 'arbitrary_event_batch'
+        self.catalog['atomic_unit_registry']['units'].append(row)
+        self.assertTrue(contract_errors(self.catalog, self.schema))
+    def test_cross_stream_claim_is_rejected(self):
+        self.catalog['atomic_unit_registry']['units'][-1]['same_realm_stream'] = False
+        self.assertTrue(contract_errors(self.catalog, self.schema))
+    def test_replication_cannot_introduce_first_admission(self):
+        self.schema['$defs']['peer_registered_atomic_unit']['oneOf'].append({'$ref': '#/$defs/ordinary_realm_bootstrap_unit_submission'})
+        self.assertTrue(contract_errors(self.catalog, self.schema))
 
-if __name__=='__main__':unittest.main()
+    def test_registered_boundary_fixture_mutations(self):
+        fixture = json.loads((CONTRACT.parent.parent / 'fixtures/registered-atomic-units-fixture.json').read_text(encoding='utf-8'))
+        for case in fixture['cases']:
+            with self.subTest(case=case['name']):
+                catalog, schema = copy.deepcopy(self.catalog), copy.deepcopy(self.schema)
+                mutation = case['mutation']
+                if mutation == 'unregistered_unit':
+                    row = copy.deepcopy(catalog['atomic_unit_registry']['units'][0])
+                    row['unit_kind'] = 'arbitrary_batch'
+                    catalog['atomic_unit_registry']['units'].append(row)
+                elif mutation == 'cross_stream':
+                    catalog['atomic_unit_registry']['units'][-1]['same_realm_stream'] = False
+                elif mutation == 'partial_acceptance':
+                    catalog['atomic_unit_registry']['units'][-1]['all_or_nothing'] = False
+                elif mutation == 'wrong_retry_identity':
+                    catalog['atomic_unit_registry']['units'][-1]['replay_fence'] = 'transport_retry_only'
+                elif mutation == 'first_admission_replica':
+                    schema['$defs']['peer_registered_atomic_unit']['oneOf'].append({'$ref': '#/$defs/ordinary_realm_bootstrap_unit_submission'})
+                elif mutation != 'none':
+                    self.fail('unregistered fixture mutation: ' + mutation)
+                self.assertEqual(case['expect_valid'], not contract_errors(catalog, schema))

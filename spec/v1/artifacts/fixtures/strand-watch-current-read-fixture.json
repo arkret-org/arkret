@@ -73,13 +73,13 @@
       }
     },
     {
-      "name": "others_write_does_not_grant_private_read",
-      "has_watch_set_others": true,
+      "name": "administrator_cannot_read_private_watch",
       "has_notification_audit": false,
       "expected": {
         "read_result": "not_found",
         "watch_value_disclosed": false
-      }
+      },
+      "has_realm_admin": true
     },
     {
       "name": "handoff_and_cas_conflict_require_re_read",

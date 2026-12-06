@@ -46,6 +46,7 @@ export interface EventKind {
   wire_scope: "durable_event" | "actor_private_event" | string;
   reducer_input?: boolean;
   payload?: string;
+  payload_schema_ref?: string;
 }
 
 export interface ErrorCode {
@@ -55,6 +56,7 @@ export interface ErrorCode {
   scope?: "service" | "item" | "both" | string;
   applies_to?: string[];
   description: string;
+  status: "active" | "reserved";
 }
 
 export interface Operation {
@@ -62,6 +64,8 @@ export interface Operation {
   http: string;
   /** For interop_bridge surface-class ops, the in-spec operation this bridge mirrors. */
   bridges_to?: string;
+  request_schema_ref?: string;
+  response_schema_ref?: string;
 }
 
 export interface SurfaceGroup {
@@ -129,18 +133,11 @@ export const eventKinds: EventKind[] = eventRegistry.event_kinds.slice().sort((a
   a.event_kind.localeCompare(b.event_kind)
 );
 
-const errorCodeMap = new Map<string, ErrorCode>();
-for (const row of errorRegistry.codes) {
-  errorCodeMap.set(row.code, { ...row, kind: "code" });
-}
-for (const row of errorRegistry.reason_codes ?? []) {
-  if (!errorCodeMap.has(row.code)) {
-    errorCodeMap.set(row.code, { ...row, kind: "reason_code" });
-  }
-}
-
-export const errorCodes: ErrorCode[] = Array.from(errorCodeMap.values()).sort((a, b) =>
-  a.code.localeCompare(b.code)
+export const errorCodes: ErrorCode[] = [
+  ...errorRegistry.codes.map(row => ({ ...row, kind: "code" as const })),
+  ...(errorRegistry.reason_codes ?? []).map(row => ({ ...row, kind: "reason_code" as const })),
+].sort((a, b) =>
+  a.code.localeCompare(b.code) || a.kind.localeCompare(b.kind)
 );
 
 export const operations: Operation[] = operationRegistry.operations.slice().sort((a, b) =>
@@ -159,7 +156,7 @@ export const profileMatrix = conformanceProfiles;
 // --- lookup helpers ----------------------------------------------------------
 
 const eventByKind = new Map(eventKinds.map((row) => [row.event_kind, row]));
-const errorByCode = new Map(errorCodes.map((row) => [row.code, row]));
+const errorByCode = new Map(errorCodes.map((row) => [`${row.kind}:${row.code}`, row]));
 const operationById = new Map(operations.map((row) => [row.operation_id, row]));
 const schemaById = new Map(schemaEntries.map((row) => [row.schema_id, row]));
 
@@ -171,8 +168,8 @@ for (const group of surfaceGroups) {
 export function getEventKind(kind: string): EventKind | undefined {
   return eventByKind.get(kind);
 }
-export function getErrorCode(code: string): ErrorCode | undefined {
-  return errorByCode.get(code);
+export function getErrorCode(code: string, kind: "code" | "reason_code" = "code"): ErrorCode | undefined {
+  return errorByCode.get(`${kind}:${code}`) ?? (kind === "code" ? errorByCode.get(`reason_code:${code}`) : undefined);
 }
 export function getOperation(id: string): Operation | undefined {
   return operationById.get(id);
@@ -182,6 +179,13 @@ export function getOperationSurface(id: string): SurfaceGroup | undefined {
 }
 export function getSchemaEntry(id: string): SchemaEntry | undefined {
   return schemaById.get(id);
+}
+
+export function schemaCatalogUrl(reference: string): string {
+  const [file, fragment = ""] = reference.replace(/^\.\.\//, "").split("#");
+  const entry = schemaEntries.find(row => row.file === file && (row.fragment ?? "").replace(/^#/, "") === fragment)
+    ?? schemaEntries.find(row => row.file === file);
+  return entry ? `/zh/catalog/schemas/${encodeURIComponent(entry.schema_id)}/` : `/artifacts/${reference}`;
 }
 
 // --- schema document loading -------------------------------------------------

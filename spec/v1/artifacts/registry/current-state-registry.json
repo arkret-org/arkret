@@ -1004,7 +1004,7 @@
     ],
     "derivations": {
       "call_roster_effective_entries": "replace_join_or_remove_leave_by_exact_full_actor_and_real_device",
-      "call_moderation_effective_entries": "latest_ban_per_full_actor_and_latest_kick_per_full_actor_device_restore_only_ban",
+      "call_moderation_effective_entries": "latest_ban_per_full_actor_and_latest_kick_per_full_actor_device_restore_only_ban; latest stopped track per full actor/device/media kind, retaining exact original stop delta and Commit; no remote capture or persistent media lock",
       "call_axis_last_source": "original_delta_canonical_write_dot_and_actual_accepting_commit"
     },
     "ordinary_carrier": "complete_inline_authority_snapshot_via_bound_authenticated_own_station",

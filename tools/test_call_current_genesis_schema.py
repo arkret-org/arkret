@@ -139,7 +139,7 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
         self.assertFalse(self.signal.is_valid(signal))
 
     def test_public_binding_rejects_retired_private_commitment(self):
-        binding = {"expires_at": "2026-10-17T00:05:00.000Z", "issuer_kid": "did:web:media.example#key", "signature": "AA"}
+        binding = {"expires_at": "2026-10-17T00:05:00.000Z", "issuer_kid": "did:web:media.example#key", "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}
         self.binding.validate(binding)
         binding["subject_binding_digest"] = "sha256:" + "00" * 32
         self.assertFalse(self.binding.is_valid(binding))

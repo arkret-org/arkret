@@ -35,66 +35,6 @@
           ]
         }
       ],
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "key": {
-                "pattern": "^ak\\.agent\\.draft\\.v1:"
-              },
-              "expected_server_revision": {
-                "const": 0,
-                "x-arkret-value-ownership": {
-                  "class": "numeric",
-                  "authority": "event-payload.schema.json#/$defs/account_data_set_payload/allOf/0/if/properties/expected_server_revision",
-                  "owner": "event-payload.schema.json#/$defs/account_data_set_payload/allOf/0/if/properties/expected_server_revision",
-                  "values": [
-                    0
-                  ]
-                }
-              }
-            },
-            "required": [
-              "key",
-              "expected_server_revision"
-            ]
-          },
-          "then": {
-            "required": [
-              "encrypted_payload",
-              "source_pending_event_id"
-            ]
-          }
-        },
-        {
-          "if": {
-            "required": [
-              "source_pending_event_id"
-            ]
-          },
-          "then": {
-            "properties": {
-              "key": {
-                "$ref": "./agent-draft-private.schema.json#/$defs/agent_draft_account_data_key"
-              },
-              "expected_server_revision": {
-                "const": 0,
-                "x-arkret-value-ownership": {
-                  "class": "numeric",
-                  "authority": "event-payload.schema.json#/$defs/account_data_set_payload/allOf/1/then/properties/expected_server_revision",
-                  "owner": "event-payload.schema.json#/$defs/account_data_set_payload/allOf/1/then/properties/expected_server_revision",
-                  "values": [
-                    0
-                  ]
-                }
-              }
-            },
-            "required": [
-              "encrypted_payload"
-            ]
-          }
-        }
-      ],
       "properties": {
         "key": {
           "$ref": "#/$defs/non_empty_string"
@@ -124,11 +64,6 @@
           "type": "integer",
           "minimum": 0,
           "description": "Compare-and-set precondition against the accepted per-key revision. A mismatch MUST be rejected with cas_conflict and MUST NOT be stored; the revision counter is a high-water mark that never goes backwards, so a stale offline retry cannot resurrect a superseded value. This is the Station-maintained monotone per-key counter of the server_revision_cas merge on the account-private face. It is a different mechanism from the shared face’s scalar expected_commit_id (RealmCommitId) and carries a different name so the two can never be compared against each other."
-        },
-        "source_pending_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "x-arkret-preimage-commitment": "later_submission",
-          "description": "Required only for the first create of ak.agent.draft.v1:<agent_id_sha256_b64u43>:<draft_id_sha256_b64u43>. It selects the available Station-private ak.agent.draft.propose pending intent whose exact agent_id and draft_id literals are domain-separated, SHA-256 hashed and unpadded-base64url encoded to recompute the signed key before the intent is consumed atomically with the successful account-data CAS. The Station does not reverse the components and accepts no caller-supplied selector. This one-way later-submission commitment is the named forward-declaration exception in zh/conformance/encoding.md §3.1."
         }
       },
       "additionalProperties": false
@@ -270,9 +205,6 @@
           ],
           "maxLength": 256
         },
-        "draft_id": {
-          "$ref": "./string-profiles.schema.json#/$defs/agent_draft_handle"
-        },
         "agent_id": {
           "$ref": "#/$defs/did_core_id"
         },
@@ -285,9 +217,6 @@
         "approved_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
-        },
-        "draft_content_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "approval_nonce": {
           "type": "string",
@@ -391,7 +320,7 @@
     },
     "agent_action_target": {
       "type": "object",
-      "description": "Minimal target descriptor for an actor-private agent draft or approval. It identifies the eventual shared write surface without disclosing private draft content.",
+      "description": "Minimal target descriptor for an actor-private Agent action request. It identifies the eventual shared write surface without disclosing private proposal content.",
       "required": [
         "kind"
       ],
@@ -471,7 +400,7 @@
       "description": "Payload for the single terminal ak.self.agent.deactivate Event. The lifecycle current state is addressed only by the complete account ActorId in envelope.actor_id using the registered canonical composite subject; the Agent principal is derived from envelope.actor_id and the controller from envelope.executed_by, so the payload carries no agent or controller coordinate mirror. executed_by and its paired authorization_ref are mandatory for this kind under the registered event-kind admission rule. At the accepted RealmCommit covering this Event, every verifier mechanically AND-gates all subordinate Agent runtime-key authorizations, sessions, pairing handles, capability grants, KeyPackages, presence and future submissions on lifecycle=active. Historical child Events remain auditable; explicit child revokes are not prerequisites and are reserved for targeted revocation while the Agent is non-terminal. The lifecycle state witness is sufficient transition evidence for every derived ineffective child.",
       "required": [
         "transition",
-        "previous_status",
+        "expected_status",
         "status_changed_at"
       ],
       "properties": {
@@ -486,7 +415,7 @@
             ]
           }
         },
-        "previous_status": {
+        "expected_status": {
           "type": "string",
           "description": "Controller lifecycle intent at deactivation time. Generic Agent status has only lifecycle, readiness and presence; pairing-poll runtime_state is operation-local and never appears here (key-management.md §3.6.1).",
           "enum": [
@@ -495,8 +424,8 @@
           ],
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
-            "authority": "event-payload.schema.json#/$defs/agent_deactivate_payload/properties/previous_status",
-            "owner": "event-payload.schema.json#/$defs/agent_deactivate_payload/properties/previous_status",
+            "authority": "event-payload.schema.json#/$defs/agent_deactivate_payload/properties/expected_status",
+            "owner": "event-payload.schema.json#/$defs/agent_deactivate_payload/properties/expected_status",
             "values": [
               "active",
               "paused"
@@ -508,55 +437,6 @@
         },
         "reason": {
           "$ref": "string-profiles.schema.json#/$defs/audit_reason_text"
-        }
-      },
-      "additionalProperties": false
-    },
-    "agent_draft_propose_payload": {
-      "type": "object",
-      "description": "Payload for ak.agent.draft.propose. Acceptance creates one Station-private pending intent and never creates encrypted account data. content_handoff is HPKE ciphertext for current accepted controller devices; Station cannot decrypt it.",
-      "required": [
-        "draft_id",
-        "agent_id",
-        "controller_account_id",
-        "proposed_action",
-        "target",
-        "content_digest",
-        "content_handoff",
-        "expires_at",
-        "created_at"
-      ],
-      "properties": {
-        "draft_id": {
-          "$ref": "./string-profiles.schema.json#/$defs/agent_draft_handle"
-        },
-        "agent_id": {
-          "$ref": "#/$defs/did_core_id"
-        },
-        "controller_account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id"
-        },
-        "proposed_action": {
-          "$ref": "#/$defs/non_empty_string"
-        },
-        "target": {
-          "$ref": "#/$defs/agent_action_target"
-        },
-        "content_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
-        },
-        "content_handoff": {
-          "$ref": "./agent-draft-private.schema.json#/$defs/content_handoff"
-        },
-        "expires_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "created_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "summary": {
-          "$ref": "string-profiles.schema.json#/$defs/short_text",
-          "maxLength": 2048
         }
       },
       "additionalProperties": false
@@ -799,7 +679,7 @@
     },
     "agent_key_scope": {
       "type": "object",
-      "description": "Agent scope object with two uses. In POST /_arkret/self/agents requested_scope it is the required immutable global Agent ceiling; in ak.agent.key.authorize it is a per-key ceiling that MAY be narrower but MUST be an actions/resources/constraints subset of the provision ceiling. It is never a capability grant. actions may contain service operation ids and content action tokens; an omitted action can never be restored by a key, Realm grant or session. resources constrain the service surface and may optionally narrow later content resources, but never authorize content by themselves. Provisioning and pairing do not materialize capability grants from this object; effective authority is the intersection of provision ceiling, key ceiling, independent Realm-scoped grants, session request, membership and policy, with participation applied as an additional deny gate.",
+      "description": "Explicit controller-signed scope. requested_scope at provision is the immutable birth commitment only. Each subsequent ak.agent.key.authorize independently declares its key ceiling and may widen it on the same Agent DID/PCR; sessions remain subsets of their exact authorizing key, refresh only inherits or narrows, and no scope manufactures content authority.",
       "required": [
         "actions",
         "resources"
@@ -1136,7 +1016,7 @@
       "description": "Payload for ak.self.agent.pause. The status current state is keyed by the complete account ActorId in envelope.actor_id using the registered canonical composite subject and moves from active to paused; the Agent principal is derived from envelope.actor_id and the controller from envelope.executed_by, so the payload carries no agent or controller coordinate mirror. executed_by and its paired authorization_ref are mandatory for this kind under the registered event-kind admission rule. Authorization is evaluated against the current authority-committed state; the reducer accepts the transition only under the accepted current authority-committed results.",
       "required": [
         "transition",
-        "previous_status",
+        "expected_status",
         "status_changed_at"
       ],
       "properties": {
@@ -1151,12 +1031,12 @@
             ]
           }
         },
-        "previous_status": {
+        "expected_status": {
           "const": "active",
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
-            "authority": "event-payload.schema.json#/$defs/agent_pause_payload/properties/previous_status",
-            "owner": "event-payload.schema.json#/$defs/agent_pause_payload/properties/previous_status",
+            "authority": "event-payload.schema.json#/$defs/agent_pause_payload/properties/expected_status",
+            "owner": "event-payload.schema.json#/$defs/agent_pause_payload/properties/expected_status",
             "values": [
               "active"
             ]
@@ -1176,7 +1056,7 @@
       "description": "Payload for ak.self.agent.resume. The status current state is keyed by the complete account ActorId in envelope.actor_id using the registered canonical composite subject; the Agent principal is derived from envelope.actor_id and the controller from envelope.executed_by, so the payload carries no agent or controller coordinate mirror. executed_by and its paired authorization_ref are mandatory for this kind under the registered event-kind admission rule. Authorization is evaluated against the current authority-committed state, and reducers re-check controller, agent, key, capability, Realm policy, and accountability grant against the accepted current authority-committed results before returning the agent to active. Sidecar desired membership is derived afterward and is not carried in this payload.",
       "required": [
         "transition",
-        "previous_status",
+        "expected_status",
         "status_changed_at"
       ],
       "properties": {
@@ -1191,12 +1071,12 @@
             ]
           }
         },
-        "previous_status": {
+        "expected_status": {
           "const": "paused",
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
-            "authority": "event-payload.schema.json#/$defs/agent_resume_payload/properties/previous_status",
-            "owner": "event-payload.schema.json#/$defs/agent_resume_payload/properties/previous_status",
+            "authority": "event-payload.schema.json#/$defs/agent_resume_payload/properties/expected_status",
+            "owner": "event-payload.schema.json#/$defs/agent_resume_payload/properties/expected_status",
             "values": [
               "paused"
             ]
@@ -1545,7 +1425,7 @@
     },
     "audit_accessed_payload": {
       "type": "object",
-      "description": "Strict audit payload. watch_set_others belongs to one registered audit_paired_event unit. watch_audit_read is admitted only through the dedicated audited-read command and is not a reusable preaccepted read ticket. The target and writer are checked against the signed business Event or authenticated auditor and current effective scope. No caller-authored state head or result ID is carried.",
+      "description": "Strict audit payload for the remaining registered access purposes. No watch audit or private-watch enumeration authority.",
       "required": [
         "access_kind",
         "writer_actor_id",
@@ -1557,8 +1437,6 @@
         "access_kind": {
           "type": "string",
           "enum": [
-            "watch_set_others",
-            "watch_audit_read",
             "e2ee_late_recovery",
             "policy_audit_read",
             "other"
@@ -1568,8 +1446,6 @@
             "authority": "event-payload.schema.json#/$defs/audit_accessed_payload/properties/access_kind",
             "owner": "event-payload.schema.json#/$defs/audit_accessed_payload/properties/access_kind",
             "values": [
-              "watch_set_others",
-              "watch_audit_read",
               "e2ee_late_recovery",
               "policy_audit_read",
               "other"
@@ -1584,10 +1460,6 @@
         },
         "target_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
-        },
-        "paired_event_id": {
-          "$ref": "#/$defs/event_ref",
-          "x-arkret-preimage-commitment": "fixed_event"
         },
         "late_recovery_original_event_id": {
           "$ref": "#/$defs/event_ref",
@@ -1607,78 +1479,11 @@
           "if": {
             "properties": {
               "access_kind": {
-                "enum": [
-                  "watch_set_others"
-                ],
+                "const": "e2ee_late_recovery",
                 "x-arkret-value-ownership": {
                   "class": "owned_symbol",
                   "authority": "event-payload.schema.json#/$defs/audit_accessed_payload/allOf/0/if/properties/access_kind",
                   "owner": "event-payload.schema.json#/$defs/audit_accessed_payload/allOf/0/if/properties/access_kind",
-                  "values": [
-                    "watch_set_others"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "access_kind"
-            ]
-          },
-          "then": {
-            "required": [
-              "target_actor_id",
-              "paired_event_id"
-            ]
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "access_kind": {
-                "const": "watch_audit_read",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "event-payload.schema.json#/$defs/audit_accessed_payload/allOf/1/if/properties/access_kind",
-                  "owner": "event-payload.schema.json#/$defs/audit_accessed_payload/allOf/1/if/properties/access_kind",
-                  "values": [
-                    "watch_audit_read"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "access_kind"
-            ]
-          },
-          "then": {
-            "required": [
-              "target_actor_id"
-            ],
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "paired_event_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "late_recovery_original_event_id"
-                  ]
-                }
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "access_kind": {
-                "const": "e2ee_late_recovery",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "event-payload.schema.json#/$defs/audit_accessed_payload/allOf/2/if/properties/access_kind",
-                  "owner": "event-payload.schema.json#/$defs/audit_accessed_payload/allOf/2/if/properties/access_kind",
                   "values": [
                     "e2ee_late_recovery"
                   ]
@@ -2885,6 +2690,58 @@
                 }
               },
               "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "operation",
+                "actor_id",
+                "device_id",
+                "track_id",
+                "media"
+              ],
+              "properties": {
+                "operation": {
+                  "const": "stop_track",
+                  "x-arkret-value-ownership": {
+                    "class": "owned_symbol",
+                    "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/moderation_delta/oneOf/2/properties/operation",
+                    "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/moderation_delta/oneOf/2/properties/operation",
+                    "values": [
+                      "stop_track"
+                    ]
+                  }
+                },
+                "actor_id": {
+                  "$ref": "./common-ids.schema.json#/$defs/actor_id"
+                },
+                "device_id": {
+                  "$ref": "./common-ids.schema.json#/$defs/device_id"
+                },
+                "track_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^(?!ak:)[A-Za-z0-9._~-]{1,128}$"
+                },
+                "media": {
+                  "enum": [
+                    "audio",
+                    "screen_share"
+                  ],
+                  "x-arkret-value-ownership": {
+                    "class": "owned_symbol",
+                    "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/moderation_delta/oneOf/2/properties/media",
+                    "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/moderation_delta/oneOf/2/properties/media",
+                    "values": [
+                      "audio",
+                      "screen_share"
+                    ]
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "description": "With current ak.call.moderate and a verified SFU/MCU control backend, stop forwarding this exact currently published track of this admitted participant. Never starts capture, grants media permission, installs lock_audio or authorizes mesh endpoint control. Recapture requires the participant own action and a fresh track identity."
             }
           ]
         }
@@ -3136,15 +2993,22 @@
       "description": "Complete holder-signed exact-peer replacement. Admission enforces unique scopes and canonical scope order. Empty is accepted current; never_written is rechecked atomically and cannot overwrite empty. No independent consent_id, any or server merge.",
       "required": [
         "peer",
-        "expected_current",
+        "expected_commit_id",
         "permissions"
       ],
       "properties": {
         "peer": {
           "$ref": "#/$defs/consent_peer"
         },
-        "expected_current": {
-          "$ref": "#/$defs/consent_expected_current"
+        "expected_commit_id": {
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "permissions": {
           "type": "array",
@@ -4786,15 +4650,15 @@
       "type": "object",
       "required": [
         "invite_id",
-        "previous_state",
+        "expected_state",
         "invitee_account_id"
       ],
       "properties": {
         "invite_id": {
           "$ref": "#/$defs/invite_id"
         },
-        "previous_state": {
-          "$ref": "#/$defs/invite_previous_state"
+        "expected_state": {
+          "$ref": "#/$defs/invite_expected_state"
         },
         "invitee_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id",
@@ -4808,13 +4672,13 @@
         "^x_[a-z][a-z0-9_]{0,63}$": true
       },
       "additionalProperties": false,
-      "description": "At new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule. previous_state is the pending invitation lifecycle."
+      "description": "At new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule. expected_state is the pending invitation lifecycle."
     },
     "invite_cancel_payload": {
       "type": "object",
       "required": [
         "invite_id",
-        "previous_state",
+        "expected_state",
         "invitee_account_id",
         "target_state"
       ],
@@ -4822,8 +4686,8 @@
         "invite_id": {
           "$ref": "#/$defs/invite_id"
         },
-        "previous_state": {
-          "$ref": "#/$defs/invite_previous_state"
+        "expected_state": {
+          "$ref": "#/$defs/invite_expected_state"
         },
         "invitee_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id",
@@ -4863,7 +4727,7 @@
       "type": "object",
       "required": [
         "invite_id",
-        "previous_state",
+        "expected_state",
         "invitee_account_id",
         "target_state"
       ],
@@ -4871,8 +4735,8 @@
         "invite_id": {
           "$ref": "#/$defs/invite_id"
         },
-        "previous_state": {
-          "$ref": "#/$defs/invite_previous_state"
+        "expected_state": {
+          "$ref": "#/$defs/invite_expected_state"
         },
         "invitee_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id",
@@ -6912,7 +6776,8 @@
           "pattern": "^did:[a-z0-9]+:[^\\s?]+#[^\\s#?]+$"
         },
         "signature": {
-          "$ref": "#/$defs/non_empty_string"
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
         }
       },
       "additionalProperties": false
@@ -6938,10 +6803,24 @@
           "$ref": "#/$defs/rank"
         },
         "note": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "encrypted_note": {
           "$ref": "#/$defs/encrypted_envelope"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "note",
+              "encrypted_note"
+            ]
+          }
+        }
+      ]
     },
     "pin_remove_payload": {
       "type": "object",
@@ -8672,7 +8551,7 @@
     },
     "schema_define_state_payload": {
       "type": "object",
-      "description": "Schema definition payload. value is a JSON Schema 2020-12 document validated by the executable ak.validator.json_schema_2020_12_definition.v1 profile; value.$id is the stable definition current state subject.",
+      "description": "Schema definition payload. value is a JSON Schema 2020-12 document validated by the executable ak.validator.json_schema_2020_12_definition.v1 profile; value.$id is the stable schema_definition current state subject.",
       "required": [
         "value"
       ],
@@ -9577,6 +9456,13 @@
                   "topic"
                 ]
               }
+            },
+            {
+              "not": {
+                "required": [
+                  "synthesis_revision"
+                ]
+              }
             }
           ]
         }
@@ -9751,6 +9637,17 @@
         },
         "expected_state_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+        },
+        "expected_synthesis_commit_id": {
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Required for either synthesis content path. The exact synthesis revision used by the author, or null only for authoritative never-written. Independent of the full Strand object digest."
         }
       },
       "additionalProperties": false,
@@ -9785,6 +9682,41 @@
             "required": [
               "expected_state_digest"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "patch": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "tracks.synthesis.content"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "tracks.synthesis.encrypted_content"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "patch"
+            ]
+          },
+          "then": {
+            "required": [
+              "expected_synthesis_commit_id"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "expected_synthesis_commit_id"
+              ]
+            }
           }
         }
       ]
@@ -9938,7 +9870,7 @@
     },
     "strand_watch_set_payload": {
       "type": "object",
-      "description": "Payload for ak.strand.watch.set. Writes the (strand_id, watcher_actor_id) watch current state. The new current state value is computed from payload.level + payload.level_public: when level is null the effect is set null (clear, equivalent to mentions_only); when level is a string the effect is set { level, level_public? }. Reducer invariants: (1) watcher_actor_id MUST equal envelope.actor_id unless writer holds ak.strand.watch.set.others; (2) when watcher_actor_id != envelope.actor_id (.others write), level MUST be one of {mentions_only, participating, all} and level_public MUST be omitted or false — writing muted or level_public=true on behalf of another actor MUST failed_precondition; (3) .others writes MUST have exactly one ak.audit.accessed Event as the second slot of the registered audit_paired_event unit pointing to the watch Event with semantic_refs[role=audit_pair], and its payload access_kind=watch_set_others must bind writer_actor_id, target_actor_id, target_ref=strand_id and paired_event_id. The Station validates current watch state and atomically commits both Events; no caller-authored result head is carried. See models/strand-and-message.md §8.4.",
+      "description": "Own-account watch update. watcher_actor_id must equal the complete Event actor_id; no cross-actor authorization branch. Existing whole-value CAS, current scope authority and explicit public opt-in apply.",
       "required": [
         "strand_id",
         "watcher_actor_id",
@@ -10602,63 +10534,15 @@
       },
       "additionalProperties": false
     },
-    "consent_expected_current": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "state"
-          ],
-          "properties": {
-            "state": {
-              "const": "never_written",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "event-payload.schema.json#/$defs/consent_expected_current/oneOf/0/properties/state",
-                "owner": "event-payload.schema.json#/$defs/consent_expected_current/oneOf/0/properties/state",
-                "values": [
-                  "never_written"
-                ]
-              }
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "state",
-            "commit_id"
-          ],
-          "properties": {
-            "state": {
-              "const": "present",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "event-payload.schema.json#/$defs/consent_expected_current/oneOf/1/properties/state",
-                "owner": "event-payload.schema.json#/$defs/consent_expected_current/oneOf/1/properties/state",
-                "values": [
-                  "present"
-                ]
-              }
-            },
-            "commit_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
-            }
-          },
-          "additionalProperties": false
-        }
-      ]
-    },
-    "invite_previous_state": {
+    "invite_expected_state": {
       "type": "string",
       "enum": [
         "pending"
       ],
       "x-arkret-value-ownership": {
         "class": "owned_symbol",
-        "authority": "event-payload.schema.json#/$defs/invite_previous_state",
-        "owner": "event-payload.schema.json#/$defs/invite_previous_state",
+        "authority": "event-payload.schema.json#/$defs/invite_expected_state",
+        "owner": "event-payload.schema.json#/$defs/invite_expected_state",
         "values": [
           "pending"
         ]
@@ -10746,6 +10630,77 @@
           }
         }
       }
+    },
+    "reaction_remove_payload": {
+      "type": "object",
+      "description": "Remove an exact own reaction, or with explicit ak.reaction.remove.others authorization one exact reaction by its full original actor and accepted add Event. No persistent ban; later re-add remains valid.",
+      "required": [
+        "target_ref",
+        "key"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "encrypted_payload"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "annotation"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "reaction_actor_id"
+            ]
+          },
+          "then": {
+            "required": [
+              "expected_reaction_event_id"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "expected_reaction_event_id"
+              ]
+            }
+          }
+        }
+      ],
+      "properties": {
+        "target_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Reaction key. Plaintext scopes SHOULD use a single Unicode emoji cluster or registered short tag. End-to-end-encrypted scopes MUST carry the v1 keyed-HMAC routing tag here and carry the equivalent base64url tag in encrypted_payload.encryption_context.routing_context. The exact standard MLS derivation is routing_root[N] = MLS-Exporter(\"ak.reaction-routing-root-v1\", canonical_effective_scope_key_bytes(effective_scope), KDF.Nh), then ExpandWithLabel(routing_root[N], \"ak.reaction-routing-v1\", JCS({effective_scope,target_ref,routing_window}), 32), followed by HMAC-SHA256 over NFC(canonical_emoji). routing_window is derived from outer Event.created_at and does not require an hourly MLS Commit. See zh/crypto-media/encryption-and-audit.md §2.8. The canonical emoji travels only in encrypted_payload."
+        },
+        "annotation": {
+          "type": "string",
+          "maxLength": 2048,
+          "description": "Optional free-form annotation (e.g. issue triage label). MUST be omitted when `encrypted_payload` is present; in E2EE realms the annotation MUST instead be carried inside `encrypted_payload`."
+        },
+        "encrypted_payload": {
+          "$ref": "#/$defs/encrypted_envelope",
+          "description": "Encrypted canonical reaction key and optional annotation. Its plaintext follows the registered encrypted payload shape. The outer key is the routing tag; annotation is omitted outside. Accepted current uses only active public actor/key/source metadata and does not imply that this ciphertext was decrypted or verified."
+        },
+        "reaction_actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/actor_id"
+        },
+        "expected_reaction_event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "x-arkret-public-handshake-contract": {

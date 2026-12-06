@@ -1024,8 +1024,8 @@ def run_lint() -> int:
     return result.returncode
 
 
-def run_prose_lint() -> int:
-    result = subprocess.run([sys.executable, str(PROSE_LINT_SCRIPT)], cwd=ROOT)
+def run_prose_lint(strict: bool = False) -> int:
+    result = subprocess.run([sys.executable, str(PROSE_LINT_SCRIPT), *(["--strict"] if strict else [])], cwd=ROOT)
     return result.returncode
 
 
@@ -1248,7 +1248,7 @@ def verdict(command: str, failed: Sequence[str]) -> int:
     return 0
 
 
-def cmd_check(_: argparse.Namespace) -> int:
+def cmd_check(args: argparse.Namespace) -> int:
     errors = check_capability_action_derivations()
     try:
         synchronize_event_admission(ROOT, check=True)
@@ -1330,7 +1330,7 @@ def cmd_check(_: argparse.Namespace) -> int:
         "key_backup_hardening_kat": run_key_backup_hardening_kat_check,
         "cursor_negative_fixture": run_cursor_negative_fixture_check,
         "artifact_lint": run_lint,
-        "prose_lint": run_prose_lint,
+        "prose_lint": lambda: run_prose_lint(getattr(args, "strict", False)),
     }
     try:
         checks = registered_runners("artifact_check", runners)
@@ -1367,6 +1367,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="check generated registries and run artifact lint",
     )
     check_parser.set_defaults(func=cmd_check)
+    check_parser.add_argument("--strict", action="store_true", help="fail on prose warnings within this pipeline")
 
     snapshot_parser = subparsers.add_parser(
         "snapshot",

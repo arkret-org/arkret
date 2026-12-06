@@ -697,12 +697,12 @@
             "kind": {
               "const": "mls_join_reservation",
               "x-arkret-value-ownership": {
-                "owner": "keys-operations.schema.json#/$defs/peer_keys_relationship_basis/oneOf/2/properties/kind",
+                "class": "owned_symbol",
                 "authority": "keys-operations.schema.json#/$defs/peer_keys_relationship_basis/oneOf/2/properties/kind",
+                "owner": "keys-operations.schema.json#/$defs/peer_keys_relationship_basis/oneOf/2/properties/kind",
                 "values": [
                   "mls_join_reservation"
-                ],
-                "class": "owned_symbol"
+                ]
               }
             },
             "reservation": {
@@ -926,12 +926,12 @@
                   "kind": {
                     "const": "mls_join_reservation",
                     "x-arkret-value-ownership": {
-                      "owner": "keys-operations.schema.json#/$defs/peer_keys_query_request_body/allOf/2/if/properties/relationship_basis/properties/kind",
+                      "class": "owned_symbol",
                       "authority": "keys-operations.schema.json#/$defs/peer_keys_relationship_basis/oneOf/2/properties/kind",
+                      "owner": "keys-operations.schema.json#/$defs/peer_keys_query_request_body/allOf/2/if/properties/relationship_basis/properties/kind",
                       "values": [
                         "mls_join_reservation"
-                      ],
-                      "class": "owned_symbol"
+                      ]
                     }
                   }
                 },
@@ -949,12 +949,12 @@
               "purpose": {
                 "const": "mls_group_admission",
                 "x-arkret-value-ownership": {
-                  "owner": "keys-operations.schema.json#/$defs/peer_keys_query_request_body/allOf/2/then/properties/purpose",
+                  "class": "owned_symbol",
                   "authority": "keys-operations.schema.json#/$defs/peer_keys_query_request_body/allOf/0/then/properties/purpose",
+                  "owner": "keys-operations.schema.json#/$defs/peer_keys_query_request_body/allOf/2/then/properties/purpose",
                   "values": [
                     "mls_group_admission"
-                  ],
-                  "class": "owned_symbol"
+                  ]
                 }
               },
               "device_keys": {

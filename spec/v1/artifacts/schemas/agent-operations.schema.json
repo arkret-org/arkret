@@ -546,7 +546,7 @@
         },
         "requested_scope": {
           "$ref": "#/$defs/agent_key_scope",
-          "description": "Controller-private projection of the required immutable global Agent key/session ceiling captured at provision time, not a grant. Content actions are the maximum actions that later key scopes, Realm-scoped grants and sessions may allow; an omitted action cannot be added later. Participation is a separate action-time deny gate and cannot add authority. Provisioning never materializes content grants from this field. Operation/service resources constrain the service surface; explicit content resource selectors only further narrow later grants. Receiver authority comes from a valid agent-requested-scope-disclosure whose digest matches the accepted-at Agent DID commitment, not this service projection."
+          "description": "Required immutable initial requested scope, committed by the original provision and accepted DID binding. It does not grant content authority or constrain later independently controller-signed key authorizations. New keys may explicitly widen on the same Agent DID/PCR; existing keys and sessions keep their exact original ceilings. Current controller, resource policy, membership and participation gates remain independent."
         },
         "pairing_request_id": {
           "$ref": "#/$defs/opaque_local_id",
@@ -592,7 +592,7 @@
         },
         "current_key_authorization": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/CommittedEventView",
-          "description": "Complete accepted current ak.agent.key.authorize Event and its covering RealmCommit; the full Event branch is required, never withheld. Required when an active authorization exists and omitted otherwise. Event id, actor Account, controller execution/delegation, PCR, method, raw key digest, expiry and covering Commit must match the active dot and sibling compact signer evidence. The source grants no authority and cannot replace current lifecycle, accountability or immutable provision ceiling checks. It carries neither private requested_scope disclosure nor raw pairing PoP."
+          "description": "Complete accepted current ak.agent.key.authorize Event and its covering RealmCommit; the full Event branch is required, never withheld. Required when an active authorization exists and omitted otherwise. Event id, actor Account, controller execution/delegation, PCR, method, raw key digest, expiry and covering Commit must match the active dot and sibling compact signer evidence. The source grants no authority and cannot replace current lifecycle, accountability or current signed key ceiling checks. It carries neither private requested_scope disclosure nor raw pairing PoP."
         }
       },
       "dependentRequired": {
@@ -1053,7 +1053,7 @@
         },
         "requested_scope": {
           "$ref": "#/$defs/agent_key_scope",
-          "description": "Required immutable global Agent key/session ceiling, not a grant. Later key scopes, Realm grants and session requests MUST NOT exceed its actions, resource selectors or mandatory constraints. Participation is an independent action-time deny gate and cannot restore authority omitted here. Provisioning never materializes content grants from this field. Operation/service resources constrain the service surface; explicit content resource selectors only further narrow later grants."
+          "description": "Required immutable initial requested scope, committed by the original provision and accepted DID binding. It does not grant content authority or constrain later independently controller-signed key authorizations. New keys may explicitly widen on the same Agent DID/PCR; existing keys and sessions keep their exact original ceilings. Current controller, resource policy, membership and participation gates remain independent."
         },
         "allocation_handle": {
           "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
@@ -1698,19 +1698,52 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/agent_sidecar_view"
-          }
+          },
+          "maxItems": 100
         },
         "next_cursor": {
-          "$ref": "./common-ids.schema.json#/$defs/cursor",
-          "description": "Continuation of the same result set."
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
         },
         "has_more": {
-          "type": "boolean",
-          "description": "True exactly when next_cursor is present."
+          "type": "boolean"
         }
       },
       "additionalProperties": false,
-      "x-arkret-name-role": "page"
+      "x-arkret-name-role": "page",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true,
+                "x-arkret-value-ownership": {
+                  "class": "numeric",
+                  "authority": "agent-operations.schema.json#/$defs/agent_sidecar_page/allOf/0/if/properties/has_more",
+                  "owner": "agent-operations.schema.json#/$defs/agent_sidecar_page/allOf/0/if/properties/has_more",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            },
+            "required": [
+              "has_more"
+            ]
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      ]
     },
     "agent_participation": {
       "$ref": "./principal-operations.schema.json#/$defs/participation_bits"

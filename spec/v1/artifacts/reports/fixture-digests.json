@@ -14,15 +14,11 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/actor-private-events-submit-fixture.json",
-      "sha256": "23a69a25251c56f7c2d3e2a010ec78182b2caa299f5d4500d93364d82fb847c2"
+      "sha256": "827a8c69fb62201e8e97cac649cf8ec630319c305e641e24850a3ea82f34d6c6"
     },
     {
       "path": "spec/v1/artifacts/fixtures/aead-nonce-replay-fixture.json",
       "sha256": "2d770fa67dbec65d932e9b9645814bde970e9c73bb71a22dc849d24a3f7d2608"
-    },
-    {
-      "path": "spec/v1/artifacts/fixtures/agent-draft-pending-intent-fixture.json",
-      "sha256": "83dfea648e8cf0017ff8a400a6ab9fa6e0eb1ede32a7266232cd84219514daaa"
     },
     {
       "path": "spec/v1/artifacts/fixtures/agent-membership-cascade-fixture.json",
@@ -38,7 +34,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/agent-vectors-fixture.json",
-      "sha256": "e3f2a6fe93d4a8971d4aaae1d664cce767926228b9b90ee7c8ed2f7a5737fd8e"
+      "sha256": "ebd3af4beb1f9c183ce0a2ccd70e828b59754a0d7603822d5a9c93654380b5d6"
     },
     {
       "path": "spec/v1/artifacts/fixtures/applet-device-scope-fixture.json",
@@ -50,7 +46,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/applet-management-source-fixture.json",
-      "sha256": "f620bb67becb186ec54e9c7a5590e0a1a87c9f6329ef3cbe9f5f96911b7a1e6b"
+      "sha256": "0ce18ae87c29c0780e37cd6ec36adba7f6e11f75db10b24d05b6a4b06fdd2ca7"
     },
     {
       "path": "spec/v1/artifacts/fixtures/applet-registration-epoch-fixture.json",
@@ -154,7 +150,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
-      "sha256": "8bc173bbbdabd9c8155a39498d26ed6603ce4d253c818c68fbf70033c2a2ed14"
+      "sha256": "ed22e6252e936d1b6d9ca26ff2f3863774ce0e491c477d73e95d027c5523f2aa"
     },
     {
       "path": "spec/v1/artifacts/fixtures/current-cas-failure-read-boundary-fixture.json",
@@ -354,7 +350,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json",
-      "sha256": "dda5487b663155ec2f1684cd3b3dff924d0c2cd5b6b86da8381f43f02dc2b7ac"
+      "sha256": "033c36dbf723ab0e4bae4de38b5636275004b226a8348be9da9c792fc2d34f7b"
     },
     {
       "path": "spec/v1/artifacts/fixtures/mls-roster-client-roles-fixture.json",
@@ -402,7 +398,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/protocol-simplification-fixture.json",
-      "sha256": "ace76bf2c5aa1147c9e2d8716c3955f382233a31d11ff2d557601c495293a67e"
+      "sha256": "3654472b37217fec09f619bfa5d3037a23a22a700f373e5e48fe3da8171025a2"
     },
     {
       "path": "spec/v1/artifacts/fixtures/protocol-time-tolerance-fixture.json",
@@ -410,7 +406,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/published-did-registration-fixture.json",
-      "sha256": "24d5d89061899c91abb5ffb7d8d79a8e1ee8f65b8039a87008e14dc6a91abfc3"
+      "sha256": "9041e0ec80b7dcb98b0fc5244d418a397ce700f70e34e25ad0b757c41dfb27ed"
     },
     {
       "path": "spec/v1/artifacts/fixtures/push-notify-outcome-fixture.json",
@@ -442,7 +438,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/realm-invite-link-proof-kat-fixture.json",
-      "sha256": "6b0291ac967072ecc7e71a8d40b4662feca646a8de84ffece2f48303cd589496"
+      "sha256": "7d7b439dc374386b19709c6064ca2c3e06c1bca7aa71ef3cfbac174e165dd94e"
     },
     {
       "path": "spec/v1/artifacts/fixtures/realm-join-candidate-locator-fixture.json",
@@ -461,8 +457,8 @@
       "sha256": "40b37a8ad78a4991f3a46a067e1e3aab9ebae7b3be0b9d97515bf0cb8c85abbc"
     },
     {
-      "path": "spec/v1/artifacts/fixtures/registered-atomic-unit-and-watch-audit-fixture.json",
-      "sha256": "2f2987d2e34d6f6498591b2538bf36d32aaebc9dd418ee6c722ab2048071135f"
+      "path": "spec/v1/artifacts/fixtures/registered-atomic-units-fixture.json",
+      "sha256": "2a9d3780fb59e643b2c221041b6c96cc4d98cd800fdb7734140f801e9ae75daa"
     },
     {
       "path": "spec/v1/artifacts/fixtures/relation-structural-realm-fixture.json",
@@ -482,7 +478,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/schema-validation-fixture.json",
-      "sha256": "3281fe76a4c1bae66ec483329e8dd8ba88d9daf024901dfd298b7092f3d85f34"
+      "sha256": "9f2d6835c82ab21d4f1177afd13632a06d52a337388157cbe57dd1081450d130"
     },
     {
       "path": "spec/v1/artifacts/fixtures/sdk-conformance-claim-fixture.json",
@@ -534,7 +530,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/strand-watch-current-read-fixture.json",
-      "sha256": "b31669994aa01538b5aa42ad59c174cde5e319b595be61d43485118b6e7fa0c1"
+      "sha256": "b7c21bfee10461a0d15f06f27cfcfc7662464e3c470c15c21442ddff530b2252"
     },
     {
       "path": "spec/v1/artifacts/fixtures/string-profile-fixture.json",

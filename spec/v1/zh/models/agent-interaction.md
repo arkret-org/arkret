@@ -114,7 +114,7 @@ operation；不得恢复已撤回的 invocation/result/relay 合同。原通知�
 
 实际模型输入发送前，消费者 MUST 在原治理 Station 的当前串行屏障内独立验证 caller 的实际权限、
 Agent public、Execute 与 Serve、主人动态上界、Agent 原 authority、当前 participation、key/session/
-immutable provision ceiling、membership/lifecycle，以及实际目标和全部 mandatory constraints。
+membership/lifecycle，以及实际目标和全部 mandatory constraints。
 该准备把原 MessageCreate 作为本次固定回复的实际业务目的，MUST NOT 授予其它动作；模型仅生成
 回复 text，无已登记实际 action/resource 的工具与其它副作用 MUST 禁用。正文内容、write field、
 data label 或 endpoint 所需事实在发送前未知时 MUST fail closed，不能等待模型或最终 Event 补证。

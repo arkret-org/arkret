@@ -9,6 +9,9 @@
     },
     {
       "$ref": "#/$defs/exact_current_state_read_response_body"
+    },
+    {
+      "$ref": "#/$defs/peer_exact_current_state_read_request_body"
     }
   ],
   "$defs": {
@@ -122,6 +125,9 @@
         },
         {
           "$ref": "./current-state.schema.json#/$defs/current_policy"
+        },
+        {
+          "$ref": "./current-state.schema.json#/$defs/current_applet_registration"
         }
       ]
     },
@@ -213,11 +219,36 @@
             },
             {
               "$ref": "./current-state.schema.json#/$defs/current_policy/properties/selector"
+            },
+            {
+              "$ref": "./current-state.schema.json#/$defs/current_applet_registration/properties/selector"
             }
           ]
         }
       },
       "additionalProperties": false
+    },
+    "peer_exact_current_state_read_request_body": {
+      "type": "object",
+      "description": "Account Station assertion of the original complete account; no requester session credential is forwarded.",
+      "required": [
+        "realm_id",
+        "requester_account_id",
+        "selector"
+      ],
+      "properties": {
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "requester_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "selector": {
+          "$ref": "#/$defs/exact_current_state_selector"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
     }
   }
 }

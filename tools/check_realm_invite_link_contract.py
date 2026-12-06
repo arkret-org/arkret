@@ -146,7 +146,7 @@ def check_invitation_membership(case):
         required = 'knock' if rule == 'knock_restricted' else 'leave'
         return current == required and state not in ('revoked', 'proof_no_longer_valid')
 
-    assert case['directed_event']['payload']['previous_state'] == 'pending'
+    assert case['directed_event']['payload']['expected_state'] == 'pending'
     for event in (case['event'], case['directed_event']):
         link = event['kind'] == PREFIX + 'accept'
         for row in case['membership_cases']:

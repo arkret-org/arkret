@@ -18,7 +18,6 @@ updated: 2026-09-25
 - `ak.account_data.set`
 - `ak.agent.action_reject`
 - `ak.agent.action_request`
-- `ak.agent.draft.propose`
 - `ak.device.push_route`
 - `ak.read_cursor.advance`
 
@@ -64,7 +63,7 @@ Station 基线操作包 `ak.operation_bundle.station.http_core_current.v1` 提�
 | `ak.device.push_route` | `revision` |
 | `ak.account_data.set` | `revision`（至少 1）和 `updated_at`，包括有版本的物理删除 tombstone |
 | `ak.read_cursor.advance` | `marker`，类型为 `read_marker_response_body`，取首次接纳时的胜出游标 |
-| `ak.agent.action_request`、`ak.agent.action_reject`、`ak.agent.draft.propose` | 无 |
+| `ak.agent.action_request`、`ak.agent.action_reject` | 无 |
 
 落后的游标候选仍可接纳为 no-op，响应保留当时的胜出 marker。任一分支的 exact retry MUST 重放首次保存的响应。
 Account Data 响应省略 key 和内容。只读恢复仍通过 `GET /_arkret/self/account-data`、`GET /_arkret/self/account-data/{account_data_key}`
@@ -82,7 +81,6 @@ Realm 状态。只有 exact retry 命中已经存在的相同 outcome 时可以�
 | Event | owner AccountId 来源 | 唯一键摘要 | 并发 / merge |
 | --- | --- | --- | --- |
 | `ak.account_data.set` | `envelope.actor_id.account_id` | `(AccountId, payload.key)` | `expected_server_revision` CAS |
-| `ak.agent.draft.propose` | `payload.controller_account_id` | `(controller AccountId, agent_id, draft_id)` | pending-intent create-once；holder CAS 原子消费 |
 | `ak.agent.action_request` | `payload.controller_account_id` | `(controller AccountId, agent_id, request_id)` | canonical Event digest create-once |
 | `ak.agent.action_reject` | `envelope.actor_id.account_id` | `(controller AccountId, agent_id, rejection_id)` | rejection-id create-once + target-state CAS |
 | `ak.device.push_route` | `payload.account_id` | `(AccountId, device_id, push_route)` | `expected_server_revision` CAS |
@@ -105,89 +103,9 @@ Realm 状态。只有 exact retry 命中已经存在的相同 outcome 时可以�
 envelope 的 `created_at`。服务端不得合并 opaque encrypted bytes。tombstone GC 后仍必须保留 revision
 high-water。
 
-### 3.2 Agent draft、request 与 rejection
+### 3.2 Sidecar 私密提案
 
-`ak.agent.draft.propose` 与 `ak.agent.action_request` 是两个不同身份空间。前者由 `draft_id` 定址；后者
-始终由 `request_id` 定址，`draft_id` 仅是可选关联，省略它仍是合法 request，也不得改用它作为唯一键。
-二者只有在 controller/agent binding、capability、policy、accountability、risk 与 expiry
-校验全部通过后才可 materialize 到 controller-private store。`ak.agent.action_request` 的
-`request_canonical_digest` 的 original input 是等待批准的**完整预写 Event**（含其 producer proof），与
-[`../authz/constraint-schema.md` §9.2.3](../authz/constraint-schema.md) 的 `event` 支相同：
-`sha256:` + SHA-256(JCS(该 Event))。Station 不持有该 Event，只按 `digest` 形状校验并逐字保存，
-MUST NOT 重算或据此拒绝；controller 在以 `ak.agent.action_approve` 批准 exact `approved_event_id` 之前，
-MUST 用它批准的那份 Event 重算并逐字比对。`ak.agent.draft.propose` 的 materialization
-严格是 `ak.schema.agent_draft_pending_intent.v1` 的 **Station-private pending intent**，不是
-`ak.agent.draft.v1:<agent_id_sha256_b64u43>:<draft_id_sha256_b64u43>` encrypted account data，也不得作为
-后者的 current value 返回。
-
-Agent MUST 把候选 `content` 按 `agent-draft-private.schema.json#/$defs/content_handoff` 用 active controller
-AccountId 的当前 accepted device `hpke_key` 分别 HPKE 加密。每个 recipient 使用新 ephemeral key；RFC 9180
-`info` 与单次 AEAD `aad` 都是下列对象的 RFC 8785 JCS bytes：
-
-`{schema:"ak.agent_draft_content_handoff.v1",controller_account_id,agent_id,draft_id,proposed_action,target,content_digest,created_at,expires_at,recipient_device_id,recipient_hpke_key_digest}`。
-
-Station MUST 校验 recipient device 去重、属于 exact controller AccountId、仍 accepted，且
-`recipient_hpke_key_digest` 等于该 device 当前 HPKE key 的 digest；它只能保存和交付 ciphertext，MUST NOT
-取得 holder account secret、解密 content、生成 account-data ciphertext 或代 controller 重加密。
-
-proposal 接受时，服务在同一 private transaction 保存 canonical Event、exact-retry ledger 行（含首次 outcome）
-与 `state=available` pending intent；该事务不产生 RealmCommit。controller 的 active devices 只能通过 account subscribe 顶层独立
-`agent_draft_pending_intents` controller-private projection（五项 global baseline 之一 + cursor-covered
-catch-up）读取该记录；该 carrier 不得复用 `account_data.events`、`account_data.station_cas`、notification、
-to-device 或 storage-private API。每一 baseline page／delta 都必须重验 exact controller AccountId 的 active
-device；不得向 Agent、目标 Realm 成员、federation peer 或其它 AccountId 暴露。recipient device 解密 handoff 后 MUST 校验 plaintext draft 坐标和
-`content_digest == digest(RFC8785-JCS(content))`，再用 controller account secret 生成
-`ak.schema.account_data_encrypted_value.v1`，其解密 plaintext验证为 `ak.schema.agent_draft.v1`。
-
-Agent draft Account Data key 的唯一 builder 使用下列两个不可逆 component；通用 construction 是
-`UTF8(domain + "\n") || UTF8(canonical_literal)`，不做 JCS、Unicode normalization、截断、salt 或 fallback：
-
-```text
-agent_domain = "ak.agent-draft.account-data-key.agent-id.v1"
-draft_domain = "ak.agent-draft.account-data-key.draft-id.v1"
-agent_id_sha256_b64u43 = BASE64URL_NOPAD(SHA-256(
-  UTF8(agent_domain + "\n") || UTF8(canonical agent_id)
-))
-draft_id_sha256_b64u43 = BASE64URL_NOPAD(SHA-256(
-  UTF8(draft_domain + "\n") || UTF8(draft_id)
-))
-account_data_key = "ak.agent.draft.v1:" || agent_id_sha256_b64u43 || ":" || draft_id_sha256_b64u43
-```
-
-`agent_id` 与 `draft_id` 必须先分别通过 `did_core_id` 与 proposal `draft_id` schema，再把其完整 literal 的
-UTF-8 bytes 输入 transcript。两段都是完整 32-byte SHA-256 digest 的 43 字符 unpadded base64url；总 key
-固定 105 ASCII 字符。SDK MUST 只提供这一 builder。parser MUST 要求 exact prefix、其后恰好一个分隔符、
-两段各 43 字符、解码为 32 bytes 且 decode/re-encode 逐字相等；它只返回 opaque digest components，MUST NOT
-声称反解 agent/draft literal。padding、错长度、非 canonical trailing bits、错误 prefix、额外分隔符与旧
-literal key 均必须在验签／写入前拒绝；不存在 percent-escape、literal split、兼容别名或调用方 selector。
-
-首次写
-`ak.agent.draft.v1:<agent_id_sha256_b64u43>:<draft_id_sha256_b64u43>` 时，controller holder 提交唯一的
-`ak.account_data.set` CAS：`expected_server_revision=0`、`encrypted_payload`、
-`source_pending_event_id=<proposal Event.event_id>`。Station 在**同一事务**验证 holder/owner、agent/draft/key、
-source、未过期和 available 状态。Station 必须仅从 `source_pending_event_id` 定位的 accepted pending row 取得
-exact `agent_id` / `draft_id`，按上式重算两段并把完整结果与 signed `payload.key` 逐字比较；MUST NOT 反解、
-猜测、规范化 payload key，或接受调用方另传的 decoded selector。成功时仅创建 account-data `revision=1`，并把 pending intent 转为
-`consumed`，记录 consuming Event id/key/revision/time。这里没有第二个 draft revision counter。
-CAS conflict、authority-commit 失败、存储中断或任一校验失败都必须同时回滚两侧，pending intent 保持
-`available`；byte-identical `ak.account_data.set` retry 返回第一次的 revision-1/consumed outcome。相同 Event id
-不同 bytes 或另一 consumer 返回 conflict 且零写入。后续 draft revision 不再携带 source，也不重复消费。
-
-当 Station protocol time 不再严格早于 `expires_at`，available intent 单向转成 `expired`；consumed 不得再
-过期。`ak.schema.agent_draft_pending_intent.v1` 是封闭的 `live | terminal-redacted` union：live 只允许
-`state=available` 且必须携 `content_handoff`；terminal-redacted 只允许 `consumed|expired`，禁止
-`content_handoff`／ciphertext，同时必须保留 controller/agent/draft、source Event id、canonical/content digest、
-created/expiry 与对应 consumption／expired metadata。终态 metadata 与 exact-retry outcome 按部署 retention
-保留；随后可发出携上述 terminal summary 的 removal，但必须保留已占用 create-once key digest，防止不同
-proposal 或旧 available delta 复活同一 key。独立 channel 的 frozen baseline、offset、completion、position 与
-权限规则见 [`../sync/client-sync.md` §3.3](../sync/client-sync.md)。
-
-`ak.agent.action_reject` 只以必填的 `request_id` 为目标：该 request 必须属于同一 controller/agent 对、存在且
-仍是 `requested`。服务必须在同一事务写 rejection record 并把该 request 转为 `rejected`；该终态清除 publish
-eligibility 且不得复活。draft 不是 Station 侧的拒绝目标：`available` pending intent 只允许 controller holder
-消费，未被消费即按 `expires_at` 单向转为 `expired`；已消费 draft 的 `workflow_state`（含 `rejected`）位于
-controller 加密的 Account Data 中，只由 controller 以 `ak.account_data.set` 改写，Station 不可读也不可写。
-拒绝 Event 自身不会撤回、删除或伪造任何 shared Realm Event。
+自有 Agent 向主人交付私密提案使用现有个人 Sidecar 的标准 MLS Message，沿已有成员、设备／Agent 授权、密文耐久与恢复合同发送和接收。提案保持普通可读消息；v1 不提供自动导入可编辑草稿的专用协议，也不创建独立 HPKE pending-intent、AccountSubscribe 顶层通道或 AccountData 草稿键。离线恢复沿原 Sidecar 消息恢复，不以项目状态不明推断撤权。需要发布时，主人使用当前目标 scope 权限明确构造并签署正式 Event；纪要仍按独立 synthesis CAS 校验。未来若增加多设备可编辑导入，必须先证明离线恢复、到期与最多导入一次，不能恢复一套未经闭合的平行交接状态机。
 
 ### 3.3 Push route
 
@@ -207,9 +125,6 @@ envelope `created_at`；后者只投影为 read-marker / device-message 的 `upd
 `ak.schema.read_cursor.v1` payload。
 
 ## 4. 门禁要求
-
-一致性向量 `ak.vector.agent.draft_pending_intent.v1` 必须覆盖 create、exact replay、冲突、controller-only
-读取、HPKE handoff、到期、消费、CAS rollback、失败恢复、禁止 plaintext/account-data 冒充与禁止 shared reducer。
 
 `tools/artifact_lint:effect_ownership` 必须拒绝：未知或 inactive Event kind、漏 branch、重复或孤儿
 branch、`effect_ownership` 指向错误 service、错误 account owner source、shared/private scope

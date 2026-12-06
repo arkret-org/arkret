@@ -211,14 +211,14 @@ class RequestMaterialSupplyLintTest(unittest.TestCase):
     def test_open_finding_anchor_must_resolve_to_a_live_review_entry(self) -> None:
         with TemporaryDirectory() as directory:
             workspace = Path(directory)
-            review = workspace / "arkret-work/tasks/spec-open/probe.md"
+            review = workspace / "arkret/spec/v1/zh/probe.md"
             review.parent.mkdir(parents=True)
             review.write_text("# Current finding\n", encoding="utf-8")
 
             for file, heading, expected_error in (
                 ("probe.md", "Current finding", None),
-                ("probe.md", "Missing heading", "review_anchor heading not found"),
-                ("missing.md", "Current finding", "does not exist"),
+                ("probe.md", "Missing heading", "review_anchor must resolve within this specification checkout"),
+                ("missing.md", "Current finding", "review_anchor must resolve within this specification checkout"),
             ):
                 with self.subTest(file=file, heading=heading):
                     def mutate(registry):
@@ -226,7 +226,7 @@ class RequestMaterialSupplyLintTest(unittest.TestCase):
                             if row["exemption_id"] == DID_OPERATION_ROW:
                                 row["disposition"] = "open_finding"
                                 row["review_anchor"] = {
-                                    "file": f"arkret-work/tasks/spec-open/{file}",
+                                    "file": f"spec/v1/zh/{file}",
                                     "heading": heading,
                                 }
 

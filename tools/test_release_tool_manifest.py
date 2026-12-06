@@ -15,7 +15,7 @@ class ReleaseToolManifestTest(unittest.TestCase):
         self.assertEqual(body["pipelines"]["release_default"], ["artifact_pipeline", "crossref"])
         self.assertEqual(
             body["pipelines"]["release_strict"],
-            ["artifact_pipeline", "crossref", "strict_spec_lint"],
+            ["artifact_pipeline", "crossref", "tool_self_tests"],
         )
         self.assertIn("public_type_semantics", body["pipelines"]["artifact_check"])
         self.assertIn("mimi_key_material_claim_contract", body["pipelines"]["artifact_check"])

@@ -312,8 +312,8 @@ components:
   schemas:
     AccountDataEntry:
       $ref: ../schemas/account-data-operations.schema.json#/$defs/account_data_entry
-    AccountDataList:
-      $ref: ../schemas/account-data-operations.schema.json#/$defs/account_data_list
+    AccountDataPage:
+      $ref: ../schemas/account-data-operations.schema.json#/$defs/account_data_page
     AccountDevicePairRequestBody:
       $ref: ../schemas/agent-operations.schema.json#/$defs/account_device_pair_request_body
     AccountDevicePairResponseBody:
@@ -433,14 +433,12 @@ components:
       $ref: ../schemas/query.schema.json#/$defs/boolean_filter
     CommittedEventView:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView
-    ConsentList:
-      $ref: ../schemas/consent-operations.schema.json#/$defs/consent_list
+    ConsentPage:
+      $ref: ../schemas/consent-operations.schema.json#/$defs/consent_page
     ConsentRequestRequestBody:
       $ref: ../schemas/consent-operations.schema.json#/$defs/consent_request_request_body
     ConsentRequestResponseBody:
       $ref: ../schemas/consent-operations.schema.json#/$defs/consent_request_response_body
-    ConsentView:
-      $ref: ../schemas/consent-operations.schema.json#/$defs/consent_view
     ContactPage:
       $ref: ../schemas/contact-operations.schema.json#/$defs/contact_page
     ContactRejectRequestBody:
@@ -698,8 +696,6 @@ components:
       $ref: ../schemas/keys-operations.schema.json#/$defs/peer_keys_query_request_body
     PeerKeysQueryResponseBody:
       $ref: ../schemas/keys-operations.schema.json#/$defs/peer_keys_query_response_body
-    PeerWatchAuditReadRequestBody:
-      $ref: ../schemas/watch-audit-operations.schema.json#/$defs/peer_watch_audit_read_request_body
     PrincipalLocator:
       $ref: ../schemas/principal-locator.schema.json
     PrincipalLocatorResolveRequestBody:
@@ -726,8 +722,8 @@ components:
       $ref: ../schemas/query.schema.json#/$defs/query_filter
     QueryRequestBody:
       $ref: ../schemas/query.schema.json#/$defs/query_request_body
-    ReadCursorList:
-      $ref: ../schemas/read-cursor-operations.schema.json#/$defs/read_cursor_list
+    ReadCursorPage:
+      $ref: ../schemas/read-cursor-operations.schema.json#/$defs/read_cursor_page
     RealmId:
       $ref: ../schemas/common-ids.schema.json#/$defs/realm_id
     RealmJoinBootstrapRequestBody:
@@ -806,10 +802,6 @@ components:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentRequestBody
     StrandWatchCurrentResponseBody:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentResponseBody
-    WatchAuditReadRequestBody:
-      $ref: ../schemas/watch-audit-operations.schema.json#/$defs/watch_audit_read_request_body
-    WatchAuditReadResponseBody:
-      $ref: ../schemas/watch-audit-operations.schema.json#/$defs/watch_audit_read_response_body
   responses:
     MethodNotAllowed:
       description: Pre-dispatch router failure for a registered path with an unsupported method; Problem code method_not_allowed
@@ -4555,6 +4547,52 @@ paths:
             application/json:
               schema:
                 $ref: ../schemas/contact-operations.schema.json#/$defs/peer_contact_submit_response_body
+  /_arkret/peer/current-state/exact:
+    post:
+      operationId: ak.peer.current_state.read.exact
+      summary: Read one authorized exact current state from its current governing Station.
+      description: Authenticated Account Station H conveys the original complete requester_account_id; its station_id
+        must equal Source-Service-ID. Destination G independently verifies its current governance tenure and the
+        same selector-specific disclosure conditions as self exact read, at one consistent authority/read cut. Only
+        the original owned_agent grant issuer retains the existing post-membership exact-read exception. Applet-managed
+        Devices access G directly, never via account proxy. No forwarded credential, write authority or enumeration.
+        Missing, invisible, foreign and unauthorized selectors use the same not_found. Only complete authoritative
+        accepted history can prove never_written for relation, agent_interaction, policy or applet_registration.
+        Grants, moderation and calendar have no never_written. Unknown coverage, timeout, governance change or replica
+        omission uses revision_unavailable, never absence. H verifies exact selector, Realm, stream, generation
+        and response provenance against independently resolved current governance, and rechecks its original session/device
+        and current disclosure before delivery.
+      security:
+      - HttpMessageSignature: []
+        SourceServiceId: []
+        DestinationServiceId: []
+      parameters:
+      - name: Arkret-Operation
+        in: header
+        required: true
+        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
+        schema:
+          type: string
+          const: ak.peer.current_state.read.exact.v1
+          x-arkret-value-ownership:
+            class: namespaced_symbol
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1peer~1current-state~1exact/post/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1peer~1current-state~1exact/post/parameters/0/schema
+            values:
+            - ak.peer.current_state.read.exact.v1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body
+      responses:
+        '200':
+          description: Same-cut current_state or affirmative never_written for the exact selector.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExactCurrentStateReadResponseBody'
   /_arkret/peer/erasure-receipts:
     post:
       operationId: ak.peer.erasure_receipt.command.submit
@@ -5549,45 +5587,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /_arkret/peer/strands/watch/audit-read:
-    post:
-      operationId: ak.peer.strand.watch.command.audit_read
-      summary: Commit an authorized Watch audit and return its frozen exact observation.
-      description: Signed audit Event selects the target. Audit acceptance and exact Watch observation are one governing
-        transaction. Exact command replay returns the original frozen observation under current disclosure and final
-        delivery guards. No standalone audit ticket, watcher enumeration, forwarded session credential, or caller-authored
-        head.
-      security:
-      - HttpMessageSignature: []
-        SourceServiceId: []
-        DestinationServiceId: []
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.peer.strand.watch.command.audit_read.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1peer~1strands~1watch~1audit-read/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1peer~1strands~1watch~1audit-read/post/parameters/0/schema
-            values:
-            - ak.peer.strand.watch.command.audit_read.v1
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PeerWatchAuditReadRequestBody'
-      responses:
-        '200':
-          description: Original accepted audit Commit and its frozen authorized Watch observation.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/WatchAuditReadResponseBody'
   /_arkret/peer/strands/watch/current:
     post:
       operationId: ak.peer.strand.watch.read.current
@@ -6263,6 +6262,19 @@ paths:
             owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1account-data/get/parameters/0/schema
             values:
             - ak.self.account_data.read.list.v1
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: ../schemas/common-ids.schema.json#/$defs/cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 100
       security:
       - SessionGrantAuth: []
         DpopProof: []
@@ -6273,7 +6285,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AccountDataList'
+                $ref: '#/components/schemas/AccountDataPage'
   /_arkret/self/account-data/{account_data_key}:
     get:
       operationId: ak.self.account_data.resource.get
@@ -6669,11 +6681,19 @@ paths:
         required: false
         schema:
           $ref: ../schemas/common-ids.schema.json#/$defs/realm_id
-      - in: query
-        name: cursor
+      - name: cursor
+        in: query
         required: false
         schema:
-          type: string
+          $ref: ../schemas/common-ids.schema.json#/$defs/cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
       responses:
         '200':
           description: Agent Sidecar list
@@ -6833,7 +6853,8 @@ paths:
         projects provision/accountability/selector/realm-id-claim and returns awaiting_pcr_genesis. Separate PCR
         acceptance returns awaiting_did_binding; only the controller-signed continuous DID entry 1 carrying the
         exact create-locked binding exposes Agent/pairing/list/get and returns complete. requested_scope is an immutable
-        ceiling, not a grant; the service creates no Agent DID/PCR/MLS private state.
+        birth commitment, not a lifetime key ceiling or a grant; the service creates no Agent DID/PCR/MLS private
+        state.
       security:
       - SessionGrantAuth: []
         DpopProof: []
@@ -7054,9 +7075,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/AppletInstallRequestBody'
-  /_arkret/self/applets/install/preview:
+  /_arkret/self/applets/install/prepare:
     post:
-      operationId: ak.self.applet.install.command.preview
+      operationId: ak.self.applet.install.command.prepare
       parameters:
       - name: Arkret-Operation
         in: header
@@ -7064,13 +7085,13 @@ paths:
         description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
         schema:
           type: string
-          const: ak.self.applet.install.command.preview.v1
+          const: ak.self.applet.install.command.prepare.v1
           x-arkret-value-ownership:
             class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1applets~1install~1preview/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1applets~1install~1preview/post/parameters/0/schema
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1applets~1install~1prepare/post/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1applets~1install~1prepare/post/parameters/0/schema
             values:
-            - ak.self.applet.install.command.preview.v1
+            - ak.self.applet.install.command.prepare.v1
       security:
       - SessionGrantAuth: []
         DpopProof: []
@@ -7127,9 +7148,9 @@ paths:
           application/json:
             schema:
               $ref: ../schemas/applet-authority-material.schema.json#/$defs/applet_authority_material_request_body
-  /_arkret/self/applets/{applet_id}/bots/provision/preview:
+  /_arkret/self/applets/{applet_id}/bots/provision/prepare:
     post:
-      operationId: ak.self.applet.bot.command.preview
+      operationId: ak.self.applet.bot.command.prepare
       parameters:
       - name: Arkret-Operation
         in: header
@@ -7137,13 +7158,13 @@ paths:
         description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
         schema:
           type: string
-          const: ak.self.applet.bot.command.preview.v1
+          const: ak.self.applet.bot.command.prepare.v1
           x-arkret-value-ownership:
             class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1applets~1{applet_id}~1bots~1provision~1preview/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1applets~1{applet_id}~1bots~1provision~1preview/post/parameters/0/schema
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1applets~1{applet_id}~1bots~1provision~1prepare/post/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1applets~1{applet_id}~1bots~1provision~1prepare/post/parameters/0/schema
             values:
-            - ak.self.applet.bot.command.preview.v1
+            - ak.self.applet.bot.command.prepare.v1
       - name: applet_id
         in: path
         required: true
@@ -7204,9 +7225,9 @@ paths:
           application/json:
             schema:
               $ref: ../schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_request_body
-  /_arkret/self/applets/{applet_id}/ghosts/provision/preview:
+  /_arkret/self/applets/{applet_id}/ghosts/provision/prepare:
     post:
-      operationId: ak.self.applet.ghost.command.preview
+      operationId: ak.self.applet.ghost.command.prepare
       summary: Issue the current signed Ghost managed-actor authoring request.
       description: The active Applet service supplies only the Realm, exact external tuple, and optional display
         name. The Station derives all current installation and hosting coordinates and durably supersedes any prior
@@ -7223,13 +7244,13 @@ paths:
         description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
         schema:
           type: string
-          const: ak.self.applet.ghost.command.preview.v1
+          const: ak.self.applet.ghost.command.prepare.v1
           x-arkret-value-ownership:
             class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1applets~1{applet_id}~1ghosts~1provision~1preview/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1applets~1{applet_id}~1ghosts~1provision~1preview/post/parameters/0/schema
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1applets~1{applet_id}~1ghosts~1provision~1prepare/post/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1applets~1{applet_id}~1ghosts~1provision~1prepare/post/parameters/0/schema
             values:
-            - ak.self.applet.ghost.command.preview.v1
+            - ak.self.applet.ghost.command.prepare.v1
       - in: path
         name: applet_id
         required: true
@@ -7395,9 +7416,10 @@ paths:
     - name: blob_ref
       in: query
       required: true
-      description: Content-addressed blob reference (`ak:blob:sha256:<hex>`) or metadata id (`ak:blob:<uuid>`).
+      description: Canonical content-addressed BlobRef using a registered digest suite; metadata object IDs are
+        not accepted.
       schema:
-        type: string
+        $ref: ../schemas/common-ids.schema.json#/$defs/blob_ref
     - name: presign
       in: query
       required: false
@@ -7629,13 +7651,13 @@ paths:
         required: true
         content:
           multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/BlobUploadRequestBody'
             encoding:
               content:
                 contentType: application/octet-stream
               encryption:
                 contentType: application/json
+            schema:
+              $ref: '#/components/schemas/BlobUploadRequestBody'
   /_arkret/self/committed-events/subscribe:
     get:
       operationId: ak.self.committed_event.stream.subscribe
@@ -7924,6 +7946,19 @@ paths:
             owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1consent~1results/get/parameters/0/schema
             values:
             - ak.self.consent.read.list.v1
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: ../schemas/common-ids.schema.json#/$defs/cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 100
       security:
       - SessionGrantAuth: []
         DpopProof: []
@@ -7934,7 +7969,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ConsentList'
+                $ref: '#/components/schemas/ConsentPage'
   /_arkret/self/contacts:
     get:
       operationId: ak.self.contact.read.list
@@ -10018,13 +10053,26 @@ paths:
         required: false
         schema:
           $ref: ../schemas/common-ids.schema.json#/$defs/realm_id
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: ../schemas/common-ids.schema.json#/$defs/cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 100
       responses:
         '200':
           description: Read markers.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReadCursorList'
+                $ref: '#/components/schemas/ReadCursorPage'
   /_arkret/self/realm-actors/material:
     post:
       operationId: ak.self.realm_actor.read.material
@@ -11123,44 +11171,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SignerKeyQueryResponseBody'
-  /_arkret/self/strands/watch/audit-read:
-    post:
-      operationId: ak.self.strand.watch.command.audit_read
-      summary: Commit an authorized Watch audit and return its frozen exact observation.
-      description: Signed audit Event selects the target. Audit acceptance and exact Watch observation are one governing
-        transaction. Exact command replay returns the original frozen observation under current disclosure and final
-        delivery guards. No standalone audit ticket, watcher enumeration, forwarded session credential, or caller-authored
-        head.
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.strand.watch.command.audit_read.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1strands~1watch~1audit-read/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1strands~1watch~1audit-read/post/parameters/0/schema
-            values:
-            - ak.self.strand.watch.command.audit_read.v1
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/WatchAuditReadRequestBody'
-      responses:
-        '200':
-          description: Original accepted audit Commit and its frozen authorized Watch observation.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/WatchAuditReadResponseBody'
   /_arkret/self/strands/watch/current:
     post:
       operationId: ak.self.strand.watch.read.current

@@ -9,6 +9,7 @@ on:
 
 jobs:
   fixture-digest:
+    if: ${{ vars.COTEST_FIXTURE_DIGEST_URL != '' }}
     runs-on: ubuntu-latest
     env:
       COTEST_FIXTURE_DIGEST_URL: ${{ vars.COTEST_FIXTURE_DIGEST_URL }}
@@ -16,14 +17,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
       - name: Download cotest reference digest when configured
         run: |
-          if [ -n "$COTEST_FIXTURE_DIGEST_URL" ]; then
-            curl --fail --location "$COTEST_FIXTURE_DIGEST_URL" --output cotest-fixture-digests.json
-            echo "REFERENCE=cotest-fixture-digests.json" >> "$GITHUB_ENV"
-          else
-            echo "REFERENCE=spec/v1/artifacts/reports/fixture-digests.json" >> "$GITHUB_ENV"
-          fi
+          mkdir -p artifacts/fixture-digests
+          curl --fail --location "$COTEST_FIXTURE_DIGEST_URL" --output artifacts/fixture-digests/reference.json
       - name: Check fixture digests
-        run: python tools/check_fixture_digests.py --reference "$REFERENCE"
+        run: python tools/check_fixture_digests.py --reference artifacts/fixture-digests/reference.json

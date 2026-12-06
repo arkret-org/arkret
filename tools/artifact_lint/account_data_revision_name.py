@@ -86,20 +86,8 @@ def check_account_data_revision_name(lint: Lint) -> None:
         if marker not in payload_text:
             _fail(lint, EVENT_SCHEMA, f"signed payload contract does not pin {marker!r}")
 
-    branches = payload.get("allOf", [])
-    if not isinstance(branches, list) or len(branches) < 2:
-        _fail(lint, EVENT_SCHEMA, "agent-draft create branches are missing")
-    else:
-        revision_guards = []
-        for branch in branches:
-            if not isinstance(branch, dict):
-                continue
-            for side in ("if", "then"):
-                guard = branch.get(side, {}).get("properties", {}).get("expected_server_revision")
-                if isinstance(guard, dict) and guard.get("const") == 0:
-                    revision_guards.append(guard)
-        if len(revision_guards) != 2:
-            _fail(lint, EVENT_SCHEMA, "both agent-draft source branches must pin expected_server_revision=0")
+    if "source_pending_event_id" in properties:
+        _fail(lint, EVENT_SCHEMA, "retired draft pending-intent source must not return")
 
     operation_schema_text = " ".join(_all_strings(operations_schema))
     if "expected_server_revision" not in operation_schema_text:

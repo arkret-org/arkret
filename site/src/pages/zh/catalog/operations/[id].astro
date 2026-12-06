@@ -10,14 +10,15 @@ export function getStaticPaths() {
 }
 
 const { id } = Astro.params as { id: string };
+const endpoint = id.replace(/\.v[1-9][0-9]*$/, "");
 ---
 
 <StarlightPage frontmatter={{ title: id }}>
   <CatalogBreadcrumb label="操作目录" href="/zh/catalog/operations/" />
   <OperationRef id={id} />
   <p>
-    OpenAPI 中的 <code>operationId</code> 与本 ID 完全一致。打开
-    <a href={`/openapi/#operation/${encodeURIComponent(id)}`}>/openapi/#operation/{id}</a>
+    请求头 <code>Arkret-Operation</code> 使用本页完整 ID；OpenAPI 的 <code>operationId</code> 为去掉版本后缀的 <code>{endpoint}</code>。打开
+    <a href={`/openapi/#operation/${encodeURIComponent(endpoint)}`}>OpenAPI 操作 {endpoint}</a>
     查看请求/响应 schema 与示例。
   </p>
   <CatalogSource

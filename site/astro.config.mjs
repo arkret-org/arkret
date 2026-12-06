@@ -56,15 +56,14 @@ function planeItems(plane, order = []) {
   // though — Starlight routes it as the directory landing page, which
   // conflicts with explicit slug items.
   const isEntry = (s) => /\/(overview|index)$/.test(s);
-  return readdirSync(dir, { withFileTypes: true })
+  const entries = readdirSync(dir, { recursive: true, encoding: "utf8" })
     .filter(
       (e) =>
-        e.isFile() &&
-        /\.(md|mdx)$/.test(e.name) &&
-        e.name.toLowerCase() !== "readme.md",
+        /\.(md|mdx)$/.test(e) &&
+        !/(?:^|[/\\])readme\.md$/i.test(e),
     )
     .map((e) => ({
-      slug: `v1/${plane}/${e.name.replace(/\.(md|mdx)$/, "")}`,
+      slug: `v1/${plane}/${e.replaceAll("\\", "/").replace(/\.(md|mdx)$/, "")}`,
     }))
     .sort((a, b) => {
       const ra = rank(a.slug);
@@ -76,6 +75,24 @@ function planeItems(plane, order = []) {
       if (!aEntry && bEntry) return 1;
       return a.slug.localeCompare(b.slug);
     });
+  const grouped = [];
+  const folders = new Map();
+  for (const entry of entries) {
+    const relative = entry.slug.slice(`v1/${plane}/`.length);
+    const parts = relative.split("/");
+    if (parts.length === 1) {
+      grouped.push(entry);
+      continue;
+    }
+    const directory = parts[0];
+    if (!folders.has(directory)) {
+      const group = { label: directory === "bindings" ? "媒体后端绑定" : directory, collapsed: true, items: [] };
+      folders.set(directory, group);
+      grouped.push(group);
+    }
+    folders.get(directory).items.push(entry);
+  }
+  return grouped;
 }
 
 /**
@@ -247,6 +264,8 @@ document.addEventListener("astro:after-swap", boot);
           label: "v1",
           collapsed: false,
           items: [
+            { slug: "v1/index" },
+            { slug: "v1/spec-map" },
             // Reading order follows spec-map.md §4 document grouping, not raw
             // filename alphabetical. See planeItems() for the fallback rule.
             {
@@ -391,7 +410,6 @@ document.addEventListener("astro:after-swap", boot);
         },
         {
           label: "目录参考",
-          collapsed: true,
           collapsed: false,
           items: [
             { label: "事件类型", link: "/catalog/event-kinds/" },

@@ -26,12 +26,6 @@
       "$ref": "#/$defs/AccountLogoutRequestBody"
     },
     {
-      "$ref": "#/$defs/AuthenticationSessionLogoutResponseBody"
-    },
-    {
-      "$ref": "#/$defs/AuthenticationSessionLogoutRequestBody"
-    },
-    {
       "$ref": "#/$defs/BlobPresignResponseBody"
     },
     {
@@ -141,12 +135,6 @@
     },
     {
       "$ref": "#/$defs/ServiceRegistrationResponseBody"
-    },
-    {
-      "$ref": "#/$defs/SessionGrantIntrospectResponseBody"
-    },
-    {
-      "$ref": "#/$defs/SessionGrantIntrospectRequestBody"
     },
     {
       "$ref": "#/$defs/SessionGrantResponseBody"
@@ -351,63 +339,6 @@
       "additionalProperties": false,
       "properties": {}
     },
-    "AuthenticationSessionLogoutResponseBody": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "grant_chain_terminated",
-        "authentication_session_logged_out"
-      ],
-      "properties": {
-        "grant_chain_terminated": {
-          "type": "boolean",
-          "description": "Whether the grant rotation chain is now unable to refresh, including the already-terminated idempotent case."
-        },
-        "authentication_session_logged_out": {
-          "type": "boolean",
-          "description": "Whether the underlying Auth-side browser/auth session is now logged out, including the already-logged-out idempotent case."
-        }
-      },
-      "x-arkret-name-role": "response_body"
-    },
-    "AuthenticationSessionLogoutRequestBody": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Service-to-service Account Authority to Auth Server request that logs out the Auth-side session owning a ak.session.grant rotation chain.",
-      "required": [
-        "session_grant"
-      ],
-      "properties": {
-        "session_grant": {
-          "type": "string",
-          "description": "Session grant used to locate the Auth-side session and its rotation chain."
-        },
-        "logout_request_digest": {
-          "type": "string",
-          "pattern": "^(sha256|blake3):[0-9a-f]{64}$",
-          "description": "Optional digest of the validated client-visible account /logout request that caused this S2S sub-operation."
-        },
-        "validated_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp",
-          "description": "When the Account Authority validated the client-visible account /logout request."
-        },
-        "reason_code": {
-          "type": "string",
-          "enum": [
-            "account_logout"
-          ],
-          "description": "Reason for logging out the Auth-side session. v1 defines only account_logout for this S2S sub-operation.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/AuthenticationSessionLogoutRequestBody/properties/reason_code",
-            "owner": "service-operation-dtos.schema.json#/$defs/AuthenticationSessionLogoutRequestBody/properties/reason_code",
-            "values": [
-              "account_logout"
-            ]
-          }
-        }
-      }
-    },
     "BlobPresignResponseBody": {
       "type": "object",
       "required": [
@@ -543,7 +474,7 @@
         },
         "signature": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
         },
         "signature_algorithm": {
           "const": "Ed25519",
@@ -1150,7 +1081,6 @@
                 "ak.account_data.set",
                 "ak.agent.action_reject",
                 "ak.agent.action_request",
-                "ak.agent.draft.propose",
                 "ak.device.push_route",
                 "ak.read_cursor.advance"
               ],
@@ -1162,7 +1092,6 @@
                   "ak.account_data.set",
                   "ak.agent.action_reject",
                   "ak.agent.action_request",
-                  "ak.agent.draft.propose",
                   "ak.device.push_route",
                   "ak.read_cursor.advance"
                 ]
@@ -1218,8 +1147,7 @@
             "event_kind": {
               "enum": [
                 "ak.agent.action_reject",
-                "ak.agent.action_request",
-                "ak.agent.draft.propose"
+                "ak.agent.action_request"
               ],
               "x-arkret-value-ownership": {
                 "class": "namespaced_symbol",
@@ -1227,8 +1155,7 @@
                 "owner": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody/oneOf/1/properties/event_kind",
                 "values": [
                   "ak.agent.action_reject",
-                  "ak.agent.action_request",
-                  "ak.agent.draft.propose"
+                  "ak.agent.action_request"
                 ]
               }
             },
@@ -3312,451 +3239,6 @@
         }
       }
     },
-    "SessionGrantIntrospectGrant": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Exact issuer-record metadata and revocation audit fields, returned only on the authenticated issuer channel. A management ID lookup never authorizes an exact credential.",
-      "required": [
-        "id",
-        "issuer_id",
-        "account_id",
-        "audience_id",
-        "scopes",
-        "not_before",
-        "expires_at",
-        "session_id",
-        "session_public_key",
-        "cnf_jkt",
-        "credential_class",
-        "holder_binding",
-        "revocation_ref"
-      ],
-      "properties": {
-        "id": {
-          "$ref": "./common-ids.schema.json#/$defs/session_grant_id"
-        },
-        "issuer_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id"
-        },
-        "device_id": {
-          "$ref": "./common-ids.schema.json#/$defs/device_id"
-        },
-        "audience_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id",
-          "description": "Stable did_core_id of the resource service this grant is valid for."
-        },
-        "scopes": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "not_before": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "expires_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "session_id": {
-          "type": "string",
-          "pattern": "^(?!ak:)",
-          "minLength": 1,
-          "maxLength": 256
-        },
-        "session_public_key": {
-          "type": "string",
-          "format": "canonical-public-jwk-jcs",
-          "minLength": 1,
-          "description": "Supported public JWK encoded as its exact RFC 8785 JCS string. Private members are forbidden; its RFC 7638 thumbprint must equal cnf_jkt."
-        },
-        "cnf_jkt": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$",
-          "description": "RFC 7638 SHA-256 thumbprint of session_public_key; equality is verified by the issuer and resource consumer."
-        },
-        "credential_class": {
-          "$ref": "#/$defs/SessionGrantCredentialClass"
-        },
-        "holder_binding": {
-          "$ref": "./principal-operations.schema.json#/$defs/session_grant_holder_binding",
-          "description": "Required closed accepted human-device, recovery candidate-device, or Agent-runtime holder binding."
-        },
-        "device_binding": {
-          "$ref": "#/$defs/SessionGrantDeviceBinding",
-          "description": "Exact origin-derived device authorization preimage taken from the revocation gate's allow receipt. Required only for standard human_device grants and forbidden for recovery candidate-device and Agent grants."
-        },
-        "proof_kind": {
-          "type": "string",
-          "enum": [
-            "account_handoff",
-            "agent_key_proof"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectGrant/properties/proof_kind",
-            "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectGrant/properties/proof_kind",
-            "values": [
-              "account_handoff",
-              "agent_key_proof"
-            ]
-          }
-        },
-        "scope_details": {
-          "$ref": "#/$defs/SessionGrantScope"
-        },
-        "revoked_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "revocation_ref": {
-          "type": "string"
-        }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "credential_class": {
-                "const": "recovery_session",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectGrant/allOf/0/if/properties/credential_class",
-                  "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectGrant/allOf/0/if/properties/credential_class",
-                  "values": [
-                    "recovery_session"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "credential_class"
-            ]
-          },
-          "then": {
-            "properties": {
-              "holder_binding": {
-                "properties": {
-                  "kind": {
-                    "const": "recovery_candidate_device",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectGrant/allOf/0/then/properties/holder_binding/properties/kind",
-                      "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectGrant/allOf/0/then/properties/holder_binding/properties/kind",
-                      "values": [
-                        "recovery_candidate_device"
-                      ]
-                    }
-                  }
-                },
-                "required": [
-                  "kind"
-                ]
-              }
-            }
-          },
-          "else": {
-            "properties": {
-              "holder_binding": {
-                "properties": {
-                  "kind": {
-                    "enum": [
-                      "human_device",
-                      "agent_runtime"
-                    ],
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectGrant/allOf/0/else/properties/holder_binding/properties/kind",
-                      "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectGrant/allOf/0/else/properties/holder_binding/properties/kind",
-                      "values": [
-                        "human_device",
-                        "agent_runtime"
-                      ]
-                    }
-                  }
-                },
-                "required": [
-                  "kind"
-                ]
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "holder_binding": {
-                "properties": {
-                  "kind": {
-                    "const": "human_device",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectGrant/allOf/1/if/properties/holder_binding/properties/kind",
-                      "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectGrant/allOf/1/if/properties/holder_binding/properties/kind",
-                      "values": [
-                        "human_device"
-                      ]
-                    }
-                  }
-                },
-                "required": [
-                  "kind"
-                ]
-              }
-            },
-            "required": [
-              "holder_binding"
-            ]
-          },
-          "then": {
-            "required": [
-              "device_id",
-              "device_binding"
-            ]
-          },
-          "else": {
-            "not": {
-              "required": [
-                "device_binding"
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "holder_binding": {
-                "properties": {
-                  "kind": {
-                    "const": "recovery_candidate_device",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectGrant/allOf/2/if/properties/holder_binding/properties/kind",
-                      "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectGrant/allOf/2/if/properties/holder_binding/properties/kind",
-                      "values": [
-                        "recovery_candidate_device"
-                      ]
-                    }
-                  }
-                },
-                "required": [
-                  "kind"
-                ]
-              }
-            },
-            "required": [
-              "holder_binding"
-            ]
-          },
-          "then": {
-            "required": [
-              "device_id"
-            ]
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "holder_binding": {
-                "properties": {
-                  "kind": {
-                    "const": "agent_runtime",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectGrant/allOf/3/if/properties/holder_binding/properties/kind",
-                      "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectGrant/allOf/3/if/properties/holder_binding/properties/kind",
-                      "values": [
-                        "agent_runtime"
-                      ]
-                    }
-                  }
-                },
-                "required": [
-                  "kind"
-                ]
-              }
-            },
-            "required": [
-              "holder_binding"
-            ]
-          },
-          "then": {
-            "required": [
-              "scope_details"
-            ],
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "device_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "device_binding"
-                  ]
-                }
-              ]
-            }
-          },
-          "else": {
-            "not": {
-              "required": [
-                "scope_details"
-              ]
-            }
-          }
-        }
-      ]
-    },
-    "SessionGrantIntrospectResponseBody": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "active",
-        "status",
-        "proof_required",
-        "one_time_use_consumed"
-      ],
-      "properties": {
-        "active": {
-          "type": "boolean",
-          "description": "Whether the grant is currently valid for the requested audience. READ-ONLY: introspection never consumes the grant."
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "active",
-            "revoked",
-            "superseded",
-            "expired",
-            "locked",
-            "suspended",
-            "audience_mismatch",
-            "proof_required",
-            "invalid_proof",
-            "not_found"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectResponseBody/properties/status",
-            "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectResponseBody/properties/status",
-            "values": [
-              "active",
-              "revoked",
-              "superseded",
-              "expired",
-              "locked",
-              "suspended",
-              "audience_mismatch",
-              "proof_required",
-              "invalid_proof",
-              "not_found"
-            ]
-          }
-        },
-        "proof_required": {
-          "type": "boolean",
-          "description": "Whether an additional S2S holder proof is required to confirm the grant active for this introspection request. Default Station grant+DPoP validation uses the request DPoP instead of this field.",
-          "x-arkret-member-role": "obligation"
-        },
-        "one_time_use_consumed": {
-          "type": "boolean",
-          "description": "Always false: introspection is read-only and never consumes single-use state (rotation is the refresh endpoint's job)."
-        },
-        "grant": {
-          "$ref": "#/$defs/SessionGrantIntrospectGrant"
-        }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "active": {
-                "const": true,
-                "x-arkret-value-ownership": {
-                  "class": "numeric",
-                  "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectResponseBody/allOf/0/if/properties/active",
-                  "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectResponseBody/allOf/0/if/properties/active",
-                  "values": [
-                    true
-                  ]
-                }
-              }
-            },
-            "required": [
-              "active"
-            ]
-          },
-          "then": {
-            "required": [
-              "grant"
-            ]
-          }
-        }
-      ],
-      "x-arkret-name-role": "response_body"
-    },
-    "SessionGrantIntrospectRequestBody": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Closed XOR of exact opaque credential authorization and authenticated management ID status. The exact branch requires audience_id and a bound issuer channel.",
-      "oneOf": [
-        {
-          "required": [
-            "id"
-          ],
-          "not": {
-            "required": [
-              "session_grant"
-            ]
-          }
-        },
-        {
-          "required": [
-            "session_grant",
-            "audience_id"
-          ],
-          "not": {
-            "required": [
-              "id"
-            ]
-          }
-        }
-      ],
-      "properties": {
-        "id": {
-          "$ref": "./common-ids.schema.json#/$defs/session_grant_id",
-          "description": "Grant id. Mutually exclusive with session_grant."
-        },
-        "session_grant": {
-          "$ref": "./common-ids.schema.json#/$defs/session_grant_secret"
-        },
-        "audience_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id",
-          "description": "Stable service did_core_id the caller is validating the grant for; a mismatch yields status audience_mismatch."
-        },
-        "proof": {
-          "type": "object",
-          "additionalProperties": false,
-          "description": "Optional S2S holder confirmation signed by the session key bound into the grant. Stations validating /_arkret/self/* grant+DPoP requests do not require a client-carried introspection proof; they verify the request DPoP locally against the returned cnf_jkt.",
-          "required": [
-            "challenge",
-            "proof_jwt"
-          ],
-          "properties": {
-            "challenge": {
-              "type": "string"
-            },
-            "proof_jwt": {
-              "type": "string",
-              "description": "JWS over closed ak.session_grant.introspection_proof.v1 claims: context, session_grant_ref, session_grant_digest, audience_id, challenge, issued_at, expires_at. The digest is SHA-256 of the ASCII opaque credential; the complete ref binds its issuer and record."
-            }
-          }
-        }
-      }
-    },
     "SessionGrantResponseBody": {
       "type": "object",
       "additionalProperties": false,
@@ -3911,7 +3393,7 @@
         },
         "signature": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$",
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
           "description": "64-byte raw Ed25519 signature encoded as canonical unpadded base64url."
         }
       },
@@ -4023,7 +3505,7 @@
         },
         "signature": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$"
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
         }
       }
     },
@@ -4187,7 +3669,7 @@
             "type": "string",
             "minLength": 1
           },
-          "description": "This issuance request action/operation ceiling is distinct from the immutable provision requested_scope. Content additions require fresh issue intent and current legitimate resource authority within provision/key ceilings; refresh cannot add scope."
+          "description": "This issuance request action/operation ceiling is distinct from the immutable provision requested_scope. Content additions require fresh issue intent and current legitimate resource authority within the exact accepted key ceiling; the birth commitment does not cap later explicit key authorizations; refresh cannot add scope."
         },
         "agent_key_authorization_ref": {
           "type": "string",
@@ -4291,8 +3773,8 @@
             },
             "signature": {
               "type": "string",
-              "minLength": 1,
-              "description": "Canonical unpadded Base64URL raw Ed25519 signature over RFC 8785 JCS of the entire proof with signature omitted; no Event JWS wrapper or extra prefix."
+              "description": "Canonical unpadded Base64URL raw Ed25519 signature over RFC 8785 JCS of the entire proof with signature omitted; no Event JWS wrapper or extra prefix.",
+              "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
             }
           },
           "description": "Closed initial Agent proof. Require 0 < expires_at-issued_at <= 300 seconds, issued_at <= now+30 seconds, and now < expires_at for first validation. No additional nonce. Exact completed issuer-ledger replay reuses durable one-shot verification, with fresh matching-holder HTTP DPoP."

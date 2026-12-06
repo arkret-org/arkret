@@ -204,17 +204,6 @@ class SessionGrantKatTests(unittest.TestCase):
             changed["scope_details"][field]["unregistered"] = []
             self.assertFalse(check.is_valid(changed))
 
-    def test_active_introspection_requires_complete_metadata(self):
-        check = validator("schemas/service-operation-dtos.schema.json#/$defs/SessionGrantIntrospectResponseBody", self.schema, self.common)
-        inactive = {"active": False, "status": "not_found", "proof_required": False, "one_time_use_consumed": False}
-        self.assertTrue(check.is_valid(inactive))
-        for name in ("issuer_a_standard", "recovery_candidate", "agent_runtime"):
-            active = {"active": True, "status": "active", "proof_required": False, "one_time_use_consumed": False,
-                      "grant": {**copy.deepcopy(self.vectors[name]["metadata"]), "revocation_ref": "issuer-ledger-kat"}}
-            self.assertEqual(list(check.iter_errors(active)), [], name)
-            del active["grant"]["cnf_jkt"]
-            self.assertFalse(check.is_valid(active))
-
     def test_ledger_fixture_executes_all_replay_and_refresh_cases(self):
         self.assertEqual(checker.run_ledger_cases(self.fixture), [])
         self.assertTrue(REQUIRED_CASES <= {case["name"] for case in self.fixture["ledger_cases"]})

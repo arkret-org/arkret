@@ -51,6 +51,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from .core import (
     ARTIFACTS,
+    ROOT,
     CELL_WRITE_DERIVATIONS,
     Lint,
     SPEC_ROOT,
@@ -1940,10 +1941,11 @@ def check_digest_construction_registration(lint: Lint) -> None:
                 lint.fail(PROOF_CONTEXT_REGISTRY, f"{where} without a KAT requires kat_absence_reason")
             if (
                 not isinstance(owner, str)
-                or not owner.startswith("arkret-work/tasks/spec-open/")
+                or not owner.startswith(("spec/v1/", "tools/config/"))
                 or not owner.endswith(".md")
+                or not (ROOT / owner).is_file()
             ):
-                lint.fail(PROOF_CONTEXT_REGISTRY, f"{where} without a KAT requires a spec-open owner_report")
+                lint.fail(PROOF_CONTEXT_REGISTRY, f"{where} without a KAT requires a checkout-local owner_report")
         else:
             lint.fail(PROOF_CONTEXT_REGISTRY, f"{where}.known_answer_ref must be a string or null")
 
@@ -3441,7 +3443,7 @@ def check_result_write_contracts(lint: Lint) -> None:
                 # A const endpoint is the sharper declaration and stays the norm.
                 # A field endpoint exists because one row can carry several edges
                 # whose prestate only the payload knows: agent_deactivate_payload
-                # closes previous_status to [active, paused], and
+                # closes expected_status to [active, paused], and
                 # history_access_payload closes from to null plus both states. In
                 # those two shapes a const would have to pick one edge and drop
                 # the rest, or restate a closed set the payload schema already

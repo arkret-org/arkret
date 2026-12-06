@@ -11,9 +11,6 @@
       "$ref": "#/$defs/controller_account_gate_attestation"
     },
     {
-      "$ref": "#/$defs/controller_account_gate_attestation_issue_request_body"
-    },
-    {
       "$ref": "#/$defs/controller_account_gate_attestation_issue_response_body"
     }
   ],
@@ -673,30 +670,6 @@
       },
       "additionalProperties": false,
       "x-arkret-max-canonical-bytes": 262144
-    },
-    "controller_account_gate_attestation_issue_request_body": {
-      "type": "object",
-      "description": "Deployment-authenticated request an Agent Authority sends to obtain the Account Authority-owned controller gate. Caller identity comes only from the authenticated deployment relationship: the body carries no service resolution carrier, and a self-asserted DID, URL, bearer subject, public key or account-active boolean is a schema violation rather than an identity source.",
-      "required": [
-        "request_id",
-        "principal_id",
-        "agent_authority_id"
-      ],
-      "properties": {
-        "request_id": {
-          "$ref": "./account-operations.schema.json#/$defs/request_id"
-        },
-        "principal_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id",
-          "description": "Controller principal whose eligibility is asked about."
-        },
-        "agent_authority_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id",
-          "description": "Agent Authority the gate is issued for. It MUST equal the authenticated caller and the Station of the controller's complete AccountId; a mismatch is an unenumerable not_found."
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-max-canonical-bytes": 4096
     },
     "controller_account_gate_attestation_issue_response_body": {
       "type": "object",

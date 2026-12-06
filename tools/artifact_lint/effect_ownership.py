@@ -52,12 +52,10 @@ _ACTOR_PRIVATE_EFFECT_KEYS = frozenset(
         "shared_realm_effect",
     }
 )
-_AGENT_DRAFT_PENDING_EFFECT_KEYS = _ACTOR_PRIVATE_EFFECT_KEYS | {"pending_intent_lifecycle"}
 _ACTOR_PRIVATE_OWNER_SOURCES = {
     "ak.account_data.set": "envelope.actor_id",
     "ak.agent.action_reject": "envelope.actor_id",
     "ak.agent.action_request": "payload.controller_account_id",
-    "ak.agent.draft.propose": "payload.controller_account_id",
     "ak.device.push_route": "payload.account_id",
     "ak.read_cursor.advance": "payload.actor_id.account_id",
 }
@@ -144,11 +142,7 @@ def _validate_actor_private_effect(
     if not isinstance(effect, dict):
         lint.fail(CONTRACT_REGISTRY, f"{where} does not resolve to a structured effect contract")
         return
-    expected_effect_keys = (
-        _AGENT_DRAFT_PENDING_EFFECT_KEYS
-        if event_kind == "ak.agent.draft.propose"
-        else _ACTOR_PRIVATE_EFFECT_KEYS
-    )
+    expected_effect_keys = _ACTOR_PRIVATE_EFFECT_KEYS
     if set(effect) != expected_effect_keys:
         lint.fail(CONTRACT_REGISTRY, f"{where} must have exactly {sorted(expected_effect_keys)}")
 
@@ -263,16 +257,9 @@ def _validate_actor_private_effect(
 
 
 def _owner_report_exists(owner: str) -> bool:
-    """Resolve a coordination owner when the sibling work repository is present."""
-
-    workspace = ROOT.parent
-    work = workspace / "arkret-work"
-    if not work.is_dir():
-        # Standalone arkret checkouts cannot validate a sibling repository,
-        # but the closed path shape remains mandatory below.
-        return True
-    prefix = "arkret-work/"
-    return owner.startswith(prefix) and (work / owner[len(prefix) :]).is_file()
+    """A gate dependency must be tracked within this specification checkout."""
+    path = (ROOT / owner).resolve()
+    return path.is_relative_to(ROOT.resolve()) and path.is_file()
 
 
 def check_effect_ownership(lint: Lint) -> None:
@@ -434,7 +421,7 @@ def check_effect_ownership(lint: Lint) -> None:
                 )
             if (
                 not isinstance(owner, str)
-                or not owner.startswith("arkret-work/tasks/spec-open/")
+                or not owner.startswith(("spec/v1/", "tools/config/"))
                 or not owner.endswith(".md")
                 or not _owner_report_exists(owner)
             ):

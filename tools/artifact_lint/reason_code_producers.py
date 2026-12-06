@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -58,6 +59,12 @@ def _bare_token_pattern(codes: list[str]) -> re.Pattern[str] | None:
 
 
 def _read_text(path: Path) -> str:
+    stat = path.stat()
+    return _read_version(path.resolve(), stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size)
+
+
+@lru_cache(maxsize=2048)
+def _read_version(path: Path, mtime: int, ctime: int, size: int) -> str:
     return path.read_text(encoding="utf-8", errors="ignore")
 
 
@@ -232,7 +239,7 @@ def prose_files(prose_roots: tuple[Path, ...]) -> list[Path]:
     files: list[Path] = []
     for root in prose_roots:
         if root.is_dir():
-            files.extend(sorted(root.rglob("*.md")))
+            files.extend(sorted(path for path in root.rglob("*") if path.suffix in {".md", ".mdx"}))
     return files
 
 

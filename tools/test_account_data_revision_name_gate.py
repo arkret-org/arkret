@@ -79,15 +79,6 @@ class AccountDataRevisionNameGateTest(unittest.TestCase):
 
         self.assert_red(mutate, "non-negative integer")
 
-    def test_agent_draft_guard_cannot_use_shared_name(self) -> None:
-        def mutate(documents: dict) -> None:
-            branch = documents[gate.EVENT_SCHEMA.resolve()]["$defs"]["account_data_set_payload"]["allOf"][0]
-            branch["if"]["properties"]["expected_commit_id"] = branch["if"]["properties"].pop(
-                "expected_server_revision"
-            )
-
-        self.assert_red(mutate, "both agent-draft source branches")
-
     def test_operation_schema_description_is_guarded(self) -> None:
         def mutate(documents: dict) -> None:
             schema = documents[gate.OPERATIONS_SCHEMA.resolve()]

@@ -18,6 +18,8 @@ import hashlib
 
 import re
 
+import os
+
 import sys
 
 import time
@@ -406,6 +408,7 @@ VALUE_PROJECTION_DERIVATIONS = {
     "call_axis_last_source",
     "calendar_source_effective_scope",
     "calendar_schedule_source_ref",
+    "strand_synthesis_revision",
     "accepted_current_revision",
     "calendar_metadata_context",
     "realm_authority_event_ref",
@@ -479,6 +482,7 @@ CELL_WRITE_DERIVATIONS = {
     "realm_authority_event_ref",
     "calendar_source_effective_scope",
     "calendar_schedule_source_ref",
+    "strand_synthesis_revision",
     "accepted_current_revision",
     "calendar_metadata_context",
     "realm_controller_epoch_successor",
@@ -653,7 +657,6 @@ SHARED_PAYLOAD_DISPATCH: set[tuple[str, str]] = {
     ("ak.invite.create", "invite_create_payload"),
     ("ak.invite.revoke", "invite_revoke_payload"),
     ("ak.reaction.add", "reaction_payload"),
-    ("ak.reaction.remove", "reaction_payload"),
     ("ak.realm.profile", "realm_profile_payload"),
     ("ak.space.archive", "space_state_transition_payload"),
     ("ak.space.restore", "space_state_transition_payload"),
@@ -1614,21 +1617,63 @@ def retrieve_schema(uri: str) -> Any:
     return Resource.from_contents(load_json_schema_for_uri(uri))
 
 
-def build_schema_registry() -> Registry | None:
+def schema_graph_version() -> tuple:
+    directory = (ARTIFACTS / "schemas").resolve()
+    # DirEntry carries directory metadata on Windows; resolving and statting
+    # every path repeatedly would turn each cached validation into hundreds
+    # of filesystem calls. The directory is already a resolved absolute base.
+    with os.scandir(directory) as entries:
+        version = []
+        for entry in entries:
+            if not entry.name.endswith('.json') or not entry.is_file():
+                continue
+            stat = entry.stat()
+            version.append((entry.path, stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size))
+    return tuple(sorted(version))
+
+
+@lru_cache(maxsize=4)
+def _build_schema_registry(version: tuple) -> Registry | None:
     """Mount the on-disk Schema graph once for one lint invocation."""
     if Registry is None or Resource is None:
         return None
     resources = []
-    for path in sorted((ARTIFACTS / "schemas").glob("*.json")):
+    for file, *_ in version:
+        path = Path(file)
         uri = f"https://arkret.org/v1/schemas/{path.name}"
-        schema = load_json_schema_for_uri(uri)
+        schema = schema_assertions(parse_json_text(path.read_text(encoding="utf-8")))
         if isinstance(schema, dict) and schema.get("$id") == uri:
             resources.append((uri, Resource.from_contents(schema)))
     return Registry(retrieve=retrieve_schema).with_resources(resources).crawl()
 
 
+def build_schema_registry() -> Registry | None:
+    return _build_schema_registry(schema_graph_version())
+
+
+_SCHEMA_VALIDATORS: dict[tuple, tuple[Any, Any]] = {}
+
+
 def schema_validator(
     schema_path: Path, fragment: str, *, shared_registry: Registry | None = None,
+) -> Any:
+    schema_path = schema_path.resolve()
+    canonical = schema_path.parent == (ARTIFACTS / "schemas").resolve()
+    if shared_registry is None and canonical:
+        shared_registry = build_schema_registry()
+    stat = schema_path.stat()
+    key = (str(schema_path), fragment, id(shared_registry), stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size)
+    if key in _SCHEMA_VALIDATORS:
+        return _SCHEMA_VALIDATORS[key][1]
+    validator = _new_schema_validator(schema_path, fragment, shared_registry=shared_registry)
+    if len(_SCHEMA_VALIDATORS) >= 2048:
+        _SCHEMA_VALIDATORS.clear()
+    _SCHEMA_VALIDATORS[key] = (shared_registry, validator)
+    return validator
+
+
+def _new_schema_validator(
+    schema_path: Path, fragment: str, *, shared_registry: Registry | None,
 ) -> Any:
     uri = f"https://arkret.org/v1/schemas/{schema_path.name}"
     shared_resource = (
@@ -1640,9 +1685,9 @@ def schema_validator(
         schema_document = shared_resource.contents
     else:
         schema_document = schema_assertions(
-            parse_yaml_file(schema_path)
+            yaml.safe_load(schema_path.read_text(encoding="utf-8"))
             if schema_path.suffix.lower() in {".yaml", ".yml"}
-            else parse_json_file(schema_path)
+            else parse_json_text(schema_path.read_text(encoding="utf-8"))
         )
     schema = resolve_json_pointer(schema_document, fragment)
     if not isinstance(schema, dict):
@@ -1815,7 +1860,6 @@ def _supply_load_exemptions(lint: Lint) -> list[dict[str, Any]]:
     if not isinstance(rows, list) or not rows:
         lint.fail(path, "exemptions must be a non-empty list")
         return []
-    workspace_root = ROOT.parent
     seen_ids: set[str] = set()
     valid_rows: list[dict[str, Any]] = []
     for index, row in enumerate(rows):
@@ -1909,20 +1953,11 @@ def _supply_load_exemptions(lint: Lint) -> list[dict[str, Any]]:
                     f"{label}: {disposition} rows must carry review_anchor.file and .heading",
                 )
                 continue
-            anchor_path = workspace_root / anchor["file"]
-            if (workspace_root / "arkret-work").is_dir():
-                if not anchor_path.is_file():
-                    lint.fail(
-                        path,
-                        f"{label}: review_anchor file {anchor['file']} does not exist",
-                    )
-                    continue
-                if anchor["heading"] not in anchor_path.read_text(encoding="utf-8"):
-                    lint.fail(
-                        path,
-                        f"{label}: review_anchor heading not found in {anchor['file']}",
-                    )
-                    continue
+            anchor_path = (ROOT / anchor["file"]).resolve()
+            if (not anchor_path.is_relative_to(ROOT.resolve()) or not anchor_path.is_file()
+                    or anchor["heading"] not in anchor_path.read_text(encoding="utf-8")):
+                lint.fail(path, f"{label}: review_anchor must resolve within this specification checkout")
+                continue
         elif anchor is not None:
             lint.fail(path, f"{label}: external_form rows must set review_anchor null")
             continue

@@ -102,7 +102,7 @@
       "old_overlay_is_current_authority": false,
       "unrelated_realm_limits_independent_direct": false,
       "future_material_rechecks_current": true,
-      "all_content_paths_obey_provision_key_session": true,
+      "all_content_paths_obey_key_session": true,
       "same_resource_complete_allow_path": true,
       "all_matching_denies_apply": true,
       "current_gate_each_delivery": true,
@@ -128,7 +128,7 @@
     "required_gates": [
       "holder_proof",
       "current_agent_and_controller",
-      "provision_and_key_ceilings",
+      "current_signed_key_ceiling",
       "exact_membership_and_ownership",
       "management_authorize_and_execute",
       "participation",
@@ -248,8 +248,14 @@
       "policy_delivery_denial": "deferred_recheck_on_restore",
       "ack_coverage": "frozen_exact_output_identities_on_continuation_chain",
       "recovery_position": "after_issued_frontiers_in_original_realm_order",
-      "capacity_states": ["queued", "deferred"],
-      "terminal_states": ["delivered", "invalidated"],
+      "capacity_states": [
+        "queued",
+        "deferred"
+      ],
+      "terminal_states": [
+        "delivered",
+        "invalidated"
+      ],
       "ack_and_consume_return_new_welcome": false
     }
   }

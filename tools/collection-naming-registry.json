@@ -272,6 +272,36 @@
         "has_more"
       ],
       "reason": "Accepted relationships and declared organization hints share one page budget and one continuation position."
+    },
+    {
+      "file": "account-data-operations.schema.json",
+      "pointer": "/$defs/account_data_page",
+      "collection_field": "account_data_entries",
+      "companion_fields": [
+        "next_cursor",
+        "has_more"
+      ],
+      "reason": "Frozen exact-account read cut, stable ordering, current authorization rechecks and count/bytes bounds under api-conventions section 7.1."
+    },
+    {
+      "file": "consent-operations.schema.json",
+      "pointer": "/$defs/consent_page",
+      "collection_field": "consents",
+      "companion_fields": [
+        "next_cursor",
+        "has_more"
+      ],
+      "reason": "Frozen exact-account read cut, stable ordering, current authorization rechecks and count/bytes bounds under api-conventions section 7.1."
+    },
+    {
+      "file": "read-cursor-operations.schema.json",
+      "pointer": "/$defs/read_cursor_page",
+      "collection_field": "markers",
+      "companion_fields": [
+        "next_cursor",
+        "has_more"
+      ],
+      "reason": "Frozen exact-account read cut, stable ordering, current authorization rechecks and count/bytes bounds under api-conventions section 7.1."
     }
   ]
 }

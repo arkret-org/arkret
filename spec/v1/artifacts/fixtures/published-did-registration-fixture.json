@@ -5057,7 +5057,7 @@
     },
     {
       "name": "external_validation",
-      "schema_ref": "schemas/registration-did-evidence.schema.json#/$defs/accepted_registration_did_evidence",
+      "schema_ref": "schemas/registration-did-evidence.schema.json",
       "instance": {
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "did": "did:webvh:z6mkfixture:alice.example",
@@ -5082,7 +5082,7 @@
     },
     {
       "name": "new_registry_acceptance",
-      "schema_ref": "schemas/registration-did-evidence.schema.json#/$defs/accepted_registration_did_evidence",
+      "schema_ref": "schemas/registration-did-evidence.schema.json",
       "instance": {
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "did": "did:webvh:z6mkfixture:alice.example",
@@ -5107,7 +5107,7 @@
     },
     {
       "name": "mixed_time_roles",
-      "schema_ref": "schemas/registration-did-evidence.schema.json#/$defs/accepted_registration_did_evidence",
+      "schema_ref": "schemas/registration-did-evidence.schema.json",
       "instance": {
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "did": "did:webvh:z6mkfixture:alice.example",

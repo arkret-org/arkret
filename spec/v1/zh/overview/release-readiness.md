@@ -16,6 +16,8 @@ updated: 2026-09-25
 
 ## 2. 当前发布基线
 
+发布与认证 MUST 分别列出产品核心基线、显式声明的可选能力与各自完整依赖闭包。未声明的可选能力不计入该产品认证；一旦声明，必须执行其全部适用向量与角色依赖。VOPRF、盲索引、Key Transparency、隔离部署、PQC、CBOR 与 ExtensionManifest 保留现有标识，不因静态引用少而退役。既有已承诺的完整安全执行范围不能靠改标签免验。MIMI 保留现有版本绑定、签名域与互通向量；普通 Station 可不声明网关，声明网关的产品必须验完整收发路径。Ghost／Bot 仍为独立 Realm Actor；Service 代签不替代逐主体归属与撤销证据。
+
 实现者应从机器工件与中文规范读取同一套协议事实模型：
 
 - 唯一共享 wire fact 是 Event Envelope
@@ -30,10 +32,10 @@ candidate v1 目标基线下，机器 registry 的当前覆盖范围由下表索
 
 | Registry | 计数（CI 校验，与 registry 精确一致） | Canonical 文件 |
 | --- | --- | --- |
-| Event kind（active） | 126 | `artifacts/registry/event-kind-registry.json` |
-| Schema | 231 | `artifacts/registry/schema-registry.json` |
+| Event kind（active） | 125 | `artifacts/registry/event-kind-registry.json` |
+| Schema | 225 | `artifacts/registry/schema-registry.json` |
 | Typed ID kind | 36 | `artifacts/registry/id-kind-registry.json` |
-| Service operation | 202 | `artifacts/registry/operation-registry.json` |
+| Service operation | 201 | `artifacts/registry/operation-registry.json` |
 | Claimable conformance profile | 56 | `artifacts/profiles/conformance-profiles.json` |
 | Profile id references | 75 | `artifacts/profiles/conformance-profiles.json` |
 

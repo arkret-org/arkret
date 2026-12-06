@@ -1,5 +1,5 @@
 ---
-import { getOperation, getOperationSurface } from "~/lib/artifacts";
+import { getOperation, getOperationSurface, schemaCatalogUrl } from "~/lib/artifacts";
 
 interface Props {
   id: string;
@@ -38,6 +38,7 @@ const href = `/zh/catalog/operations/${encodeURIComponent(id)}/`;
       <dl>
         <dt>HTTP</dt>
         <dd><code>{row.http}</code></dd>
+        {[['请求 Schema', row.request_schema_ref], ['响应 Schema', row.response_schema_ref]].map(([label, ref]) => ref && <><dt>{label}</dt><dd><a href={schemaCatalogUrl(ref)}><code>{ref}</code></a></dd></>)}
         {row.bridges_to && (
           <>
             <dt>bridges to</dt>

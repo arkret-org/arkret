@@ -62,7 +62,7 @@ class CheckVerdictTest(unittest.TestCase):
     def test_failing_step_still_ends_on_a_failure_marker(self) -> None:
         """The regression: a failing step followed by reassuring tail output."""
 
-        def reassuring_prose_lint() -> int:
+        def reassuring_prose_lint(strict=False) -> int:
             print("0 error(s), 0 warning(s)")
             print("registry diff: clean")
             return 0
@@ -143,6 +143,7 @@ class CheckVerdictTest(unittest.TestCase):
                 check_capability_action_derivations=Mock(return_value=["derivation drift"]),
                 profile_summary_text=Mock(return_value="profiles: n/a"),
             ),
+            patch.object(artifact_pipeline, "registered_runners", return_value=[]),
             redirect_stdout(stream),
         ):
             status = artifact_pipeline.cmd_check(None)

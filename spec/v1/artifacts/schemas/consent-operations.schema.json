@@ -8,7 +8,7 @@
       "$ref": "#/$defs/consent_view"
     },
     {
-      "$ref": "#/$defs/consent_list"
+      "$ref": "#/$defs/consent_page"
     },
     {
       "$ref": "#/$defs/consent_request_request_body"
@@ -86,20 +86,62 @@
       },
       "additionalProperties": false
     },
-    "consent_list": {
+    "consent_page": {
       "type": "object",
       "required": [
-        "consents"
+        "consents",
+        "has_more"
       ],
       "properties": {
         "consents": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/consent_view"
-          }
+          },
+          "maxItems": 200
+        },
+        "next_cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        },
+        "has_more": {
+          "type": "boolean"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true,
+                "x-arkret-value-ownership": {
+                  "class": "numeric",
+                  "authority": "consent-operations.schema.json#/$defs/consent_page/allOf/0/if/properties/has_more",
+                  "owner": "consent-operations.schema.json#/$defs/consent_page/allOf/0/if/properties/has_more",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            },
+            "required": [
+              "has_more"
+            ]
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      ]
     },
     "consent_request_request_body": {
       "type": "object",

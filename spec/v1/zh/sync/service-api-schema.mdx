@@ -48,7 +48,7 @@ HTTP/JSON 是参考绑定；同一操作应能无语义损失映射到其它 tra
   - `supported_operation_bundles`
   - `transport_bindings`
   - `supported_features`
-  - `auth_metadata`
+  - `authentication`
   - `limits`
   - `plaintext_visibility`
   - `rate_limit_policy`
@@ -172,9 +172,6 @@ paths:
   /_arkret/self/account/subscribe:
     get:
       operationId: ak.self.account.stream.subscribe
-  /_arkret/self/account/describe:
-    get:
-      operationId: ak.self.account.read.describe
   /_arkret/self/account/cursor/revoke:
     post:
       operationId: ak.self.account.command.revoke_cursor
@@ -215,15 +212,9 @@ paths:
       operationId: ak.self.device_messages.command.send
     get:
       operationId: ak.self.device_messages.read.list
-  /_arkret/self/keys/upload:
-    post:
-      operationId: ak.self.keys.upload.create
   /_arkret/self/keys/query:
     post:
       operationId: ak.self.keys.read.lookup
-  /_arkret/self/keys/claim:
-    post:
-      operationId: ak.self.keys.command.claim
   /_arkret/self/keys/keypackages/upload:
     post:
       operationId: ak.self.keys.keypackages.upload.create
@@ -239,7 +230,8 @@ paths:
   /_arkret/self/keys/backups/{backup_id}:
     put:
       operationId: ak.self.keys.backups.resource.replace
-    delete:
+  /_arkret/self/keys/backups/{backup_id}/delete:
+    post:
       operationId: ak.self.keys.backups.command.delete
   /_arkret/self/keys/backups/{backup_id}/unlock:
     post:
@@ -326,12 +318,11 @@ paths:
 | `ak.self.blob.upload.create.v1` / `ak.self.blob.resource.head.v1` / `ak.self.blob.resource.get.v1` | `POST /_arkret/self/blob/upload`, `HEAD/GET /_arkret/self/blob/get` | Object-store signed URL binding |
 | `ak.edge.push.command.register_device.v1` / `ak.edge.push.command.notify.v1` | `POST /_arkret/edge/push/register-device`, `POST /_arkret/edge/push/notify` | APNs/FCM adapter |
 | `ak.self.device_messages.command.send.v1` / `ak.self.device_messages.read.list.v1` | `POST /_arkret/self/device-messages`, `GET /_arkret/self/device-messages` | 本地 IPC |
-| `ak.self.keys.upload.create.v1` / `ak.self.keys.read.lookup.v1` / `ak.self.keys.command.claim.v1` | `POST /_arkret/self/keys/upload`, `POST /_arkret/self/keys/query`, `POST /_arkret/self/keys/claim` | E2EE key service binding |
 | `ak.self.keys.backups.resource.replace.v1` / `ak.self.keys.backups.read.list.v1` / `ak.self.keys.backups.command.unlock.v1` / `ak.self.keys.backups.command.delete.v1` | `PUT /_arkret/self/keys/backups/{backup_id}`, `GET /_arkret/self/keys/backups`, `POST /_arkret/self/keys/backups/{backup_id}/unlock`, `POST /_arkret/self/keys/backups/{backup_id}/delete` | Encrypted key backup storage binding |
 | `ak.self.authz.grants.read.effective.v1` | `GET /_arkret/self/authz/effective-grants` | 已同步授权的读模型 |
 | `ak.self.media.read.ice_config.v1` | `POST /_arkret/self/rtc/ice-config` | Realtime Media Services / TURN credential adapter |
 | `ak.self.call.media.exchange.issue_token.v1` | `POST /_arkret/self/rtc/token` | Realtime Media Services token 兑换 |
-| `ak.self.applet.install.command.preview.v1` / `ak.self.applet.command.install.v1` / `ak.self.applet.revoke.command.preview.v1` / `ak.self.applet.command.revoke.v1` | `POST /_arkret/self/applets/install/preview`, `POST /_arkret/self/applets/install`, `POST /_arkret/self/applets/{applet_id}/revoke/preview`, `POST /_arkret/self/applets/{applet_id}/revoke` | Applet self/admin aggregate operation；install fan-out registration/grant facts；revoke 以 caller-signed Event saga 撤销 grant/membership，并持久化 external/local step ledger |
+| `ak.self.applet.install.command.prepare.v1` / `ak.self.applet.command.install.v1` / `ak.self.applet.revoke.command.preview.v1` / `ak.self.applet.command.revoke.v1` | `POST /_arkret/self/applets/install/prepare`, `POST /_arkret/self/applets/install`, `POST /_arkret/self/applets/{applet_id}/revoke/preview`, `POST /_arkret/self/applets/{applet_id}/revoke` | Applet self/admin aggregate operation；install fan-out registration/grant facts；revoke 以 caller-signed Event saga 撤销 grant/membership，并持久化 external/local step ledger |
 | `ak.edge.applet.command.transaction.v1` / `ak.edge.applet.actor.read.resolve.v1` / `ak.edge.applet.realm.read.resolve.v1` | `POST /_arkret/edge/applet/transactions`, `GET /_arkret/edge/applet/actors/{actor_id}`, `GET /_arkret/edge/applet/realms/{realm_id_or_alias}` | Applet webhook / bridge adapter |
 
 ### 4.1 Generated Full Inventory

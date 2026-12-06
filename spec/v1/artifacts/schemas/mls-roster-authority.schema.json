@@ -467,7 +467,7 @@
     },
     "self_roster_read_response_body": {
       "type": "object",
-      "description": "Non-portable authenticated own-Station result. roster is the unchanged signed governance page. Exactly one key entry per Add record on that page, in the same order; no entry for Genesis. Keys bind exact signature kid, purpose, timestamp and record digest; current or remote self-asserted keys cannot substitute. Entire canonical response is at most 2 MiB. Recovery records additionally require one ordered recovery_signing_keys entry each, derived by the own Station from independent native historical Event verification, digest-bound to the original record and matching the path/replacement key; never from caller claims or current DID keys.",
+      "description": "Non-portable authenticated own-Station result. roster preserves the verified governance manifest, records, page order and has_more; only its outer next_cursor is rebound by the Account Station for cross-Station continuation. Exactly one key entry per Add record on that page, in the same order; no entry for Genesis. Keys bind exact signature kid, purpose, timestamp and record digest; current or remote self-asserted keys cannot substitute. Entire canonical response is at most 2 MiB. Recovery records additionally require one ordered recovery_signing_keys entry each, derived by the own Station from independent native historical Event verification, digest-bound to the original record and matching the path/replacement key; never from caller claims or current DID keys.",
       "required": [
         "roster",
         "manifest_signing_key",
