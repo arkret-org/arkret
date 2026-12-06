@@ -10662,7 +10662,11 @@
           "then": {
             "required": [
               "expected_reaction_event_id"
-            ]
+            ],
+            "properties": {
+              "annotation": false,
+              "encrypted_payload": false
+            }
           },
           "else": {
             "not": {
@@ -10681,7 +10685,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "description": "Reaction key. Plaintext scopes SHOULD use a single Unicode emoji cluster or registered short tag. End-to-end-encrypted scopes MUST carry the v1 keyed-HMAC routing tag here and carry the equivalent base64url tag in encrypted_payload.encryption_context.routing_context. The exact standard MLS derivation is routing_root[N] = MLS-Exporter(\"ak.reaction-routing-root-v1\", canonical_effective_scope_key_bytes(effective_scope), KDF.Nh), then ExpandWithLabel(routing_root[N], \"ak.reaction-routing-v1\", JCS({effective_scope,target_ref,routing_window}), 32), followed by HMAC-SHA256 over NFC(canonical_emoji). routing_window is derived from outer Event.created_at and does not require an hourly MLS Commit. See zh/crypto-media/encryption-and-audit.md §2.8. The canonical emoji travels only in encrypted_payload."
+          "description": "Reaction key. Plaintext scopes SHOULD use a single Unicode emoji cluster or registered short tag. End-to-end-encrypted scopes MUST carry the v1 keyed-HMAC routing tag here and carry the equivalent base64url tag in encrypted_payload.encryption_context.routing_context. The exact standard MLS derivation is routing_root[N] = MLS-Exporter(\"ak.reaction-routing-root-v1\", canonical_effective_scope_key_bytes(effective_scope), KDF.Nh), then ExpandWithLabel(routing_root[N], \"ak.reaction-routing-v1\", JCS({effective_scope,target_ref,routing_window}), 32), followed by HMAC-SHA256 over NFC(canonical_emoji). routing_window is derived from outer Event.created_at and does not require an hourly MLS Commit. See zh/crypto-media/encryption-and-audit.md §2.8. The canonical emoji travels only in encrypted_payload. For the exact moderated-removal branch, copy the active original add key unchanged, including its original opaque routing tag; this branch carries no new reaction content or encrypted_payload."
         },
         "annotation": {
           "type": "string",

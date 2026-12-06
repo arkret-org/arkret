@@ -936,6 +936,8 @@ Payload schema：add 使用 [`event-payload.schema.json#/$defs/reaction_payload`
 | `reaction_actor_id` | conditional | `ActorId` | 仅 remove 可携带，须与 expected_reaction_event_id 同时出现。 | 被审核移除的完整原作者，含 Station。 |
 | `expected_reaction_event_id` | conditional | `id:event` | 仅 remove 可携带，须等于该原作者／target／key 的当前 active add source。 | 精确防止旧审核操作移除后来重新表态。 |
 
+审核 remove 是精确引用已接受 active add 的控制原件，不是新的表态内容：`key` MUST 原样复制该 active add 的 key（包括其原 routing tag），MUST NOT 携带 `annotation` 或 `encrypted_payload`。该分支不重新推导当前 epoch／routing window 的 tag，不复制或重放旧密文，不要求已失去历史密钥的有权审核者解密旧表态；接受事务仍 MUST 完整核对原作者、target、key、expected source、当前 scope 可见性及独立审核权限。普通 add／自行 remove 的加密合同不变。
+
 `encrypted_payload` 解密后的 plaintext JSON MUST validate as [`event-payload.schema.json#/$defs/reaction_encrypted_payload_plaintext`](../../artifacts/schemas/event-payload.schema.json)：
 
 | 字段 | 必填 | 类型 | 约束 | 说明 |
@@ -975,7 +977,7 @@ partial baseline、缺页、preview、无可靠 checkpoint 或缺依赖时，MUS
 #### 9.8.4 授权与防滥用
 
 - Capability：`ak.reaction.add` / `ak.reaction.remove`（均 low risk_tier，admin 默认 bundle 给成员）。capability 撤销后，因果上位于 revoke checkpoint 之后的 add MUST 在 reducer 改状态前被拒（`capability_denied`）；revoke checkpoint 之前已接受的 reaction 保留在 authority-ordered current（见 fixture `capability_revoked_blocks_subsequent_add`）。
-- **精确作者边界**：add 与不带审核字段的 remove 只影响 actor 自己的 active current 成员；带完整审核字段的 remove 必须持有目标 scope 的 `ak.reaction.remove.others`，不得回退到普通 remove 权限。其余原件可见性、scope、MLS 与治理门禁保持有效。
+- **精确作者边界**：add 与不带审核字段的 remove 只影响 actor 自己的 active current 成员；带完整审核字段的 remove 必须持有目标 scope 的 `ak.reaction.remove.others`，不得回退到普通 remove 权限。其余原件可见性、scope 与治理门禁保持有效；审核分支仅引用现有 metadata，不产生 MLS application 内容。
 - **限流**：Server MAY 对 `ak.reaction.add` 按 actor 限流；reducer MUST 把被限流事件归为 `rate_limited` / `quota_exceeded` / `quarantine` 之一，绝不可"接受后静默丢弃"（见 fixture `rate_limit_high_rate_reaction_burst`）。频率约束通过 `quota`(`constraint_subkind=rate`) constraint 表达。
 - **允许的 key 集合**：非 E2EE Realm MAY 通过 profile 把允许的 `key` 限定为注册 emoji 集合 / 短 tag 白名单；未命中白名单的 add 按 profile 声明 `deny` / `quarantine` 处理。E2EE Realm 下 server 看不到真实 emoji，key 集合策略只能在客户端 / 解密后 enforce。
 - **每 target / 每 actor 的去重 key 上限**：Realm/profile MAY 通过 `quota`(`constraint_subkind=resource`) 约束单 target 的 distinct key 数与单 actor 的 distinct key 数，防止表态轰炸。

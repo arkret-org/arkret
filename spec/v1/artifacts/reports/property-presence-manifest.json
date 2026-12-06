@@ -13,10 +13,10 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10354,
+    "total_properties": 10356,
     "total_schema_documents": 169,
     "by_presence_class": {
-      "optional": 2283,
+      "optional": 2285,
       "optional_defaulted": 42,
       "required": 7371,
       "required_nullable": 380,
@@ -8741,6 +8741,8 @@
         "/$defs/reaction_payload/properties/encrypted_payload": "optional",
         "/$defs/reaction_payload/properties/key": "required",
         "/$defs/reaction_payload/properties/target_ref": "required",
+        "/$defs/reaction_remove_payload/allOf/1/then/properties/annotation": "optional",
+        "/$defs/reaction_remove_payload/allOf/1/then/properties/encrypted_payload": "optional",
         "/$defs/reaction_remove_payload/properties/annotation": "optional",
         "/$defs/reaction_remove_payload/properties/encrypted_payload": "optional",
         "/$defs/reaction_remove_payload/properties/expected_reaction_event_id": "optional",
