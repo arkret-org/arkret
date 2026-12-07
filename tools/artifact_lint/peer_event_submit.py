@@ -202,11 +202,11 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     if peer.get("additionalProperties") is not False or _required(peer) != {"branch"}:
         _fail(lint, SCHEMA, "peer_submit_request_body must be closed with branch as its common required field")
     branches = peer.get("oneOf") if isinstance(peer, dict) else None
-    if not isinstance(branches, list) or len(branches) != 5:
-        _fail(lint, SCHEMA, "peer_submit_request_body must have three authority-forward alternatives plus replication and atomic-unit alternatives")
+    if not isinstance(branches, list) or len(branches) != 6:
+        _fail(lint, SCHEMA, "peer_submit_request_body must have four authority-forward alternatives plus replication and atomic-unit alternatives")
     else:
         constants = [item.get("properties", {}).get("branch", {}).get("const") for item in branches if isinstance(item, dict)]
-        if constants != ["authority_forward", "authority_forward", "authority_forward", "committed_replication", "registered_atomic_unit"]:
+        if constants != ["authority_forward", "authority_forward", "authority_forward", "committed_replication", "registered_atomic_unit", "authority_forward"]:
             _fail(lint, SCHEMA, "peer_submit_request_body alternatives drift from the registered branch partition")
         allowed_fields = (
             {"branch", "event_submission", "mls_group_state_material", "content_backup_sources", "producer_device_evidence", "producer_agent_evidence", "successor_device_evidence"},
@@ -214,8 +214,9 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             {"branch", "atomic_submission", "content_backup_sources", "producer_device_evidence"},
             {"branch", "replications"},
             {"branch", "unit"},
+            {"branch", "direct_conversation_founding_forward"},
         )
-        all_branch_fields = {"event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "successor_device_evidence"}
+        all_branch_fields = {"event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "successor_device_evidence", "direct_conversation_founding_forward"}
         for index, (item, allowed) in enumerate(zip(branches, allowed_fields, strict=True)):
             forbidden = {
                 next(iter(_required(candidate)))
@@ -226,7 +227,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
                 _fail(lint, SCHEMA, f"peer_submit_request_body alternative {index} must reject every cross-branch field")
 
     peer_properties = peer.get("properties", {})
-    if set(peer_properties) != {"branch", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "successor_device_evidence"}:
+    if set(peer_properties) != {"branch", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "successor_device_evidence", "direct_conversation_founding_forward"}:
         _fail(lint, SCHEMA, "peer_submit_request_body properties must be the exact branch field set")
     add_claim_sources = peer_properties.get("mls_add_claim_sources", {})
     if add_claim_sources.get("minItems") != 1 or add_claim_sources.get("maxItems") != 1000 or add_claim_sources.get("uniqueItems") is not True or _ref_name(add_claim_sources.get("items")) != "#/$defs/mls_add_claim_source":

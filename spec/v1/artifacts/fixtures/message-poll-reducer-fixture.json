@@ -1,0 +1,79 @@
+{
+  "profile": "ak.profile.chat_mvp.v1",
+  "runner": {
+    "kind": "named_suite",
+    "entrypoint": "ak.suite.message.poll_reducer.v1"
+  },
+  "covers_vectors": [
+    "ak.vector.message.poll_reducer.v1"
+  ],
+  "cases": [
+    {
+      "case": "quiet_stream_past_closes_at_rejects_late_plaintext_vote_zero_writes",
+      "event_kind": "ak.message.create",
+      "process_monotonic_utc_ms_past_closes_at": true,
+      "expected": {
+        "decision": "reject",
+        "error_code": "failed_precondition",
+        "reason_code": "poll_already_closed",
+        "commits": 0
+      }
+    },
+    {
+      "case": "e2ee_vote_at_or_after_cutoff_ignored_by_reducer",
+      "scope": "e2ee",
+      "expected": {
+        "counted": false
+      }
+    },
+    {
+      "case": "creator_revise_modifying_p0_poll_block_rejected_and_ignored",
+      "event_kind": "ak.message.revise",
+      "expected": {
+        "plaintext_decision": "reject",
+        "error_code": "failed_precondition",
+        "reason_code": "poll_immutable_field_modified",
+        "e2ee_tally_uses_p0_snapshot": true
+      }
+    },
+    {
+      "case": "creator_explicit_poll_close_accepted",
+      "event_kind": "ak.poll.close",
+      "actor_is_poll_creator": true,
+      "expected": {
+        "decision": "accept",
+        "commits": 1
+      }
+    },
+    {
+      "case": "non_creator_poll_close_rejected",
+      "event_kind": "ak.poll.close",
+      "actor_is_poll_creator": false,
+      "expected": {
+        "decision": "reject",
+        "error_code": "forbidden",
+        "reason_code": "poll_close_not_creator",
+        "commits": 0
+      }
+    },
+    {
+      "case": "redaction_targeting_poll_close_event_rejected",
+      "event_kind": "ak.redaction",
+      "target_event_kind": "ak.poll.close",
+      "expected": {
+        "decision": "reject",
+        "error_code": "failed_precondition",
+        "reason_code": "poll_close_redaction_forbidden",
+        "commits": 0
+      }
+    },
+    {
+      "case": "quarantine_sole_poll_close_reopens_poll_under_new_baseline",
+      "quarantined_event_kind": "ak.poll.close",
+      "expected": {
+        "p_cutoff": null,
+        "poll_status": "provisional"
+      }
+    }
+  ]
+}

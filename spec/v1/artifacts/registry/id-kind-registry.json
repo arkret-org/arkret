@@ -426,6 +426,18 @@
       "identity_authority": "canonical_event_content"
     },
     {
+      "kind": "ghost",
+      "category": "actor",
+      "status": "active",
+      "wire_form": "ak:ghost:<44-char-event-token>",
+      "description": "Lightweight external bridge Ghost Actor ID derived from ak.realm.ghost.create Event.",
+      "id_form": "event_derived",
+      "identity_authority": "event",
+      "genesis_event_kinds": [
+        "ak.realm.ghost.create"
+      ]
+    },
+    {
       "kind": "grant",
       "category": "authz",
       "status": "active",
@@ -590,7 +602,8 @@
       "id_form": "event_derived",
       "identity_authority": "event",
       "genesis_event_kinds": [
-        "ak.relation.create"
+        "ak.relation.create",
+        "ak.relation.replace"
       ]
     },
     {

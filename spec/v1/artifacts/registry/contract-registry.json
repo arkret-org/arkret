@@ -975,7 +975,7 @@
       "Event carries no chain predecessor or authority-commit proof. Only RealmCommit carries previous_commit_ref, and only within the same stream.",
       "Reducers derive typed current state by replaying committed Events in stream position order. Account-private material is outside shared authority-commit streams.",
       "wire_scope=durable_event does NOT imply reducer_input=true. A durable Event is one whose exact bytes a RealmCommit can cover; reducer_input=true additionally asserts that replaying this Realm's committed Events suffices to derive the typed current state the kind writes. A kind whose real durable effect is holder-Station private service state -- keyed on material that never enters the Event stream, or on a counterpart mirror that zh/identity/contact-and-direct-conversation.md section 3 forbids from advancing a reducer -- MUST carry reducer_input=false and MUST name the canonical service_contracts row that spells out its branches, durable effect, unique key, prior-state CAS, exact retry and zero-side-effect rejection. Withdrawing Realm typed-result dispatch never withdraws the kind's admission, signature, commit evidence or private transactional effect: the five ak.contact.* kinds are the worked example (ak.contact.admission.v1). Setting reducer_input=false without registering where the effect actually lands is the defect this rule exists to prevent.",
-      "state_writes[] is the machine contract for which typed current state one Event kind writes, in what order, and under which closed condition; zh/models/realm-and-space.md section 2.5.1 and zh/authz/capabilities.md section 10 read it as the source of truth, and tools/artifact_lint:result_write_contracts validates every declared row: a declared value_projection member MUST be declared by that row's value_schema_ref, and a whole-value set MUST write every member that schema requires. COVERAGE IS PARTIAL AND THIS IS A KNOWN GAP: 107 of the 111 reducer_input kinds declare it; the remaining 4 have an explicit durable-fact or authority-commit effect classification and intentionally no current-state row. The declaring kinds are deliberately not enumerated here: event_kinds[] already is that list, and tools/artifact_lint:result_write_coverage_note recomputes both counts from the rows. Normative prose MUST NOT cite state_writes[] for a kind that does not declare it. The converse obligation binds a declaring kind: its rows MUST enumerate EVERY current state its accepted admission writes on the shared face; atomic multi-family writes land all rows in one batch or none.",
+      "state_writes[] is the machine contract for which typed current state one Event kind writes, in what order, and under which closed condition; zh/models/realm-and-space.md section 2.5.1 and zh/authz/capabilities.md section 10 read it as the source of truth, and tools/artifact_lint:result_write_contracts validates every declared row: a declared value_projection member MUST be declared by that row's value_schema_ref, and a whole-value set MUST write every member that schema requires. COVERAGE IS PARTIAL AND THIS IS A KNOWN GAP: 112 of the 117 reducer_input kinds declare it; the remaining 5 have an explicit durable-fact or authority-commit effect classification and intentionally no current-state row. The declaring kinds are deliberately not enumerated here: event_kinds[] already is that list, and tools/artifact_lint:result_write_coverage_note recomputes both counts from the rows. Normative prose MUST NOT cite state_writes[] for a kind that does not declare it. The converse obligation binds a declaring kind: its rows MUST enumerate EVERY current state its accepted admission writes on the shared face; atomic multi-family writes land all rows in one batch or none.",
       "Every active persistent kind (durable_event or actor_private_event) MUST carry one closed effect_ownership object. A typed_state_writer owns non-empty state_writes[] and no second owner; a private_service_effect names an active service_contracts row whose branches cover that exact actor-private Event kind; a durable_fact_no_current_projection names its normative definition and carries no current-state write; an authority_commit_effect names the structured authority-commit service contract and MUST NOT introduce a second governance counter; an owned_gap is temporary only while it names a live owner_report and exact closure condition. Unknown classifications, unresolved definitions, orphan service branches, shared/private mixing, malformed authority contracts or any classification that contradicts reducer_input/state_writes[] fail tools/artifact_lint:effect_ownership.",
       "transition_contracts declares the lifecycle axis of a current state family: its closed state set, its entry idiom (exactly one of initial_state / initial_states / template), its terminal states and its allowed (from, to) edges. tools/artifact_lint:fsm_reachability reads it together with every transition state_projection and requires that each declared state be reachable from the entry set, that each allowed edge have a write that can perform it, that no const edge leave the table and that no terminal state carry an outgoing edge. A family that declares a machine MUST NOT be written by any non-transition projection: a set installs a state without passing the table, which would make allowed_transitions documentation rather than a rule. Between the authority-commit clean break and 2026-09-18 this block did not exist while the gate still read it under the removed cell_* names, so check reported success over two normative chapters (zh/models/realm-and-space.md, zh/models/strand-and-message.md) that name transition_contracts as the source of truth for object lifecycle transitions; an absent or empty block is now a failure. Those object families are themselves still unregistered, so their archive / restore lifecycle has no machine contract yet -- that is a coverage gap, not a licence to read the prose as satisfied.",
       "Dot-bearing keyed sets serialize by the tuple (complete event_id in unsigned UTF-8 byte order, numeric write_index). write_index is canonical decimal without leading zeros. Duplicate dots or one dot with conflicting values are rejected, never silently folded. This ordering is not authority or causal ordering."
@@ -1381,6 +1381,21 @@
         "id_source": "not_an_object_id",
         "effect_ownership": {
           "kind": "typed_state_writer"
+        }
+      },
+      {
+        "event_kind": "ak.agent.participation.set",
+        "category": "agent",
+        "status": "active",
+        "verb_form": "not_applicable",
+        "wire_scope": "actor_private_event",
+        "reducer_input": false,
+        "payload": "Controller-signed actor_private_event replacing one per-scope participation selection (agent_id, target_scope, selection, expected_server_revision) at the controller's own Account Station H.",
+        "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/agent_participation_set_payload",
+        "id_source": "not_an_object_id",
+        "effect_ownership": {
+          "kind": "private_service_effect",
+          "service_contract_id": "ak.actor_private.effects.v1"
         }
       },
       {
@@ -3828,6 +3843,25 @@
         }
       },
       {
+        "event_kind": "ak.poll.close",
+        "category": "message",
+        "status": "active",
+        "verb_form": "base",
+        "wire_scope": "durable_event",
+        "reducer_input": true,
+        "admission": "capability_gated",
+        "payload": "Explicit poll closure event ak.poll.close (plaintext {strand_id, poll_ref} or E2EE {strand_id, encrypted_content}). Protected from ak.redaction; creator-only in plaintext admission and E2EE reduction; recomputed under governance quarantine/lift.",
+        "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/poll_close_payload",
+        "conformance_vectors": [
+          "ak.vector.message.poll_reducer.v1"
+        ],
+        "id_source": "not_an_object_id",
+        "effect_ownership": {
+          "kind": "durable_fact_no_current_projection",
+          "defined_in": "zh/models/content-types.md"
+        }
+      },
+      {
         "event_kind": "ak.pin.add",
         "category": "discussion",
         "status": "active",
@@ -4257,8 +4291,7 @@
                 "agent_slug",
                 "avatar_blob_ref",
                 "accountable_principal_ids",
-                "profile_fields",
-                "encrypted_private_fields"
+                "profile_fields"
               ]
             },
             "derived_members": [
@@ -4279,7 +4312,7 @@
               "created_at"
             ],
             "value_schema_ref": "schemas/actor-profile.schema.json",
-            "notes": "zh/discovery/profiles-presence.md section 2.3: the same family the create writes, selected by a payload.actor_profile_id that MUST equal the derived id byte for byte. The six allowed paths are the display members; every other member actor-profile.schema.json declares is either in universal_forbidden_patch_paths or in this object's own ban set, and the payload's propertyNames guard rejects all three object-specific ones before the reducer sees them. encrypted_private_fields is the independent optional PCR-only private Profile slot: whole-envelope set only, no descendant/unset/Realm override; native original Account PCR and content-root admission are required.",
+            "notes": "zh/discovery/profiles-presence.md section 2.3: the same family the create writes, selected by a payload.actor_profile_id that MUST equal the derived id byte for byte. The six allowed paths are the display members; every other member actor-profile.schema.json declares is either in universal_forbidden_patch_paths or in this object's own ban set, and the payload's propertyNames guard rejects all three object-specific ones before the reducer sees them.",
             "condition": {
               "kind": "field_equals",
               "field": "envelope.actor_id.kind",
@@ -4303,8 +4336,7 @@
                 "agent_slug",
                 "avatar_blob_ref",
                 "accountable_principal_ids",
-                "profile_fields",
-                "encrypted_private_fields"
+                "profile_fields"
               ]
             },
             "derived_members": [
@@ -4325,7 +4357,7 @@
               "created_at"
             ],
             "value_schema_ref": "schemas/actor-profile.schema.json",
-            "notes": "zh/discovery/profiles-presence.md section 2.3: the same family the create writes, selected by a payload.actor_profile_id that MUST equal the derived id byte for byte. The six allowed paths are the display members; every other member actor-profile.schema.json declares is either in universal_forbidden_patch_paths or in this object's own ban set, and the payload's propertyNames guard rejects all three object-specific ones before the reducer sees them. encrypted_private_fields is the independent optional PCR-only private Profile slot: whole-envelope set only, no descendant/unset/Realm override; native original Account PCR and content-root admission are required.",
+            "notes": "zh/discovery/profiles-presence.md section 2.3: the same family the create writes, selected by a payload.actor_profile_id that MUST equal the derived id byte for byte. The six allowed paths are the display members; every other member actor-profile.schema.json declares is either in universal_forbidden_patch_paths or in this object's own ban set, and the payload's propertyNames guard rejects all three object-specific ones before the reducer sees them.",
             "condition": {
               "kind": "field_equals",
               "field": "envelope.actor_id.kind",
@@ -5786,6 +5818,159 @@
         }
       },
       {
+        "event_kind": "ak.realm.ghost.create",
+        "category": "realm",
+        "status": "active",
+        "verb_form": "base",
+        "wire_scope": "durable_event",
+        "reducer_input": true,
+        "admission": "capability_gated",
+        "payload": "Create a lightweight external bridge Ghost Actor (ActorId kind=ghost, zero did:webvh hosting, zero MLS leaf) in realm_control.",
+        "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_ghost_create_payload",
+        "id_source": "event_derived",
+        "id_kind": "ghost",
+        "state_writes": [
+          {
+            "state_family": "realm_ghost_status",
+            "state_selector": {
+              "kind": "id:ghost"
+            },
+            "state_projection": {
+              "kind": "set",
+              "value_projection": {
+                "kind": "object",
+                "members": [
+                  {
+                    "name": "external_ref",
+                    "field": "payload.external_ref"
+                  },
+                  {
+                    "name": "display_name",
+                    "field": "payload.display_name"
+                  },
+                  {
+                    "name": "avatar_blob_ref",
+                    "field": "payload.avatar_blob_ref"
+                  }
+                ]
+              }
+            },
+            "derived_members": [
+              {
+                "name": "realm_ghost_id",
+                "derivation": "object_create_id"
+              },
+              {
+                "name": "status",
+                "derivation": "object_initial_state"
+              },
+              {
+                "name": "updated_at",
+                "derivation": "object_update_time"
+              }
+            ],
+            "value_schema_ref": "schemas/realm-ghost.schema.json#/$defs/realm_ghost_status_value",
+            "notes": "zh/extensions/realm-actors.md. Maps (realm_id, protocol, instance_id, external_user_id) -> ghost_id = retype('ak:ghost:', event.event_id) and initializes realm_ghost_status.status = active."
+          }
+        ],
+        "effect_ownership": {
+          "kind": "typed_state_writer"
+        }
+      },
+      {
+        "event_kind": "ak.realm.ghost.profile.update",
+        "category": "realm",
+        "status": "active",
+        "verb_form": "base",
+        "wire_scope": "durable_event",
+        "reducer_input": true,
+        "admission": "capability_gated",
+        "payload": "Update display_name or avatar_blob_ref of an existing external bridge Ghost Actor.",
+        "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_ghost_profile_update_payload",
+        "id_source": "reference",
+        "state_writes": [
+          {
+            "state_family": "realm_ghost_status",
+            "state_selector": {
+              "kind": "id:ghost",
+              "field": "payload.realm_ghost_id.ghost_id"
+            },
+            "state_projection": {
+              "kind": "apply_patch",
+              "patch": {
+                "field": "payload"
+              },
+              "allowed_paths": [
+                "display_name",
+                "avatar_blob_ref"
+              ]
+            },
+            "retained_members": [
+              "realm_ghost_id",
+              "status",
+              "external_ref"
+            ],
+            "derived_members": [
+              {
+                "name": "updated_at",
+                "derivation": "object_update_time"
+              }
+            ],
+            "value_schema_ref": "schemas/realm-ghost.schema.json#/$defs/realm_ghost_status_value",
+            "notes": "zh/extensions/realm-actors.md. Updates display_name/avatar_blob_ref in realm_ghost_status."
+          }
+        ],
+        "effect_ownership": {
+          "kind": "typed_state_writer"
+        }
+      },
+      {
+        "event_kind": "ak.realm.ghost.status.set",
+        "category": "realm",
+        "status": "active",
+        "verb_form": "base",
+        "wire_scope": "durable_event",
+        "reducer_input": true,
+        "admission": "capability_gated",
+        "payload": "Set single-value realm_ghost_status.status in {active, paused, retired} for an external bridge Ghost Actor. retired is irreversible.",
+        "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_ghost_status_set_payload",
+        "id_source": "reference",
+        "state_writes": [
+          {
+            "state_family": "realm_ghost_status",
+            "state_selector": {
+              "kind": "id:ghost",
+              "field": "payload.realm_ghost_id.ghost_id"
+            },
+            "state_projection": {
+              "kind": "apply_patch",
+              "patch": {
+                "field": "payload"
+              },
+              "allowed_paths": [
+                "status"
+              ]
+            },
+            "retained_members": [
+              "realm_ghost_id",
+              "external_ref",
+              "display_name"
+            ],
+            "derived_members": [
+              {
+                "name": "updated_at",
+                "derivation": "object_update_time"
+              }
+            ],
+            "value_schema_ref": "schemas/realm-ghost.schema.json#/$defs/realm_ghost_status_value",
+            "notes": "zh/extensions/realm-actors.md. Single-value lifecycle status for Ghost Actor; retired is irreversible."
+          }
+        ],
+        "effect_ownership": {
+          "kind": "typed_state_writer"
+        }
+      },
+      {
         "event_kind": "ak.realm.freeze",
         "category": "realm",
         "status": "active",
@@ -6578,6 +6763,80 @@
             },
             "value_schema_ref": "schemas/relation.schema.json",
             "notes": "zh/models/relation.md section 6. payload.primary_conflict_domain is the single domain subject and MUST match payload.relation's registered immutable identity fields. relation_id remains event-derived inside the value; the selector no longer uses it. expected_commit_id is an admission-only CAS guard and is not projected. A null revision is valid only for an unwritten domain; a tombstoned value may be replaced at its exact revision with a new event-derived RelationId, while an active value cannot be overwritten by create. payload.relation is relation_definition, so reducer-owned object members are derived here.",
+            "derived_members": [
+              {
+                "name": "schema",
+                "derivation": "object_schema_identifier"
+              },
+              {
+                "name": "realm_id",
+                "derivation": "object_realm_binding"
+              },
+              {
+                "name": "created_by",
+                "derivation": "object_create_actor"
+              },
+              {
+                "name": "created_at",
+                "derivation": "object_create_time"
+              },
+              {
+                "name": "state",
+                "derivation": "object_initial_state"
+              },
+              {
+                "name": "updated_by",
+                "derivation": "object_update_actor"
+              },
+              {
+                "name": "updated_at",
+                "derivation": "object_update_time"
+              }
+            ]
+          }
+        ],
+        "effect_ownership": {
+          "kind": "typed_state_writer"
+        }
+      },
+      {
+        "event_kind": "ak.relation.replace",
+        "category": "relation",
+        "status": "active",
+        "verb_form": "base",
+        "wire_scope": "durable_event",
+        "reducer_input": true,
+        "admission": "capability_gated",
+        "payload": "Atomic same-realm same-origin same-kind Relation reassignment. Single Event, single RealmCommit, zero dual-slot read buffering.",
+        "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/relation_replace_payload",
+        "admission_checks": [
+          "submitter MUST hold both ak.relation.tombstone on the old Relation and ak.relation.create on the new Relation (or ak.relation.*) at the acceptance cut",
+          "resolved (relation_kind, from, to) shape MUST be directly writable (truth_source_class != derived_projection and writability != derived_only)",
+          "old_primary_conflict_domain MUST be active with id == payload.old_relation_id and current_commit_id == payload.old_expected_commit_id; payload.relation.relation_kind and from_ref MUST match old, to_ref MUST differ, and endpoints MUST belong to the current realm_id or be full ActorIds",
+          "for tuple domain, new_expected_commit_id MUST be null (unwritten) or equal tombstoned current_commit_id (active rejects); for from domain, new_expected_commit_id MUST equal old_expected_commit_id"
+        ],
+        "id_source": "event_derived",
+        "id_kind": "relation",
+        "state_writes": [
+          {
+            "state_family": "relation",
+            "state_selector": {
+              "kind": "composite",
+              "components": [
+                {
+                  "kind": "canonical_json",
+                  "field": "payload.new_primary_conflict_domain"
+                }
+              ]
+            },
+            "state_projection": {
+              "kind": "set",
+              "value": {
+                "field": "payload.relation"
+              }
+            },
+            "value_schema_ref": "schemas/relation.schema.json",
+            "notes": "zh/models/relation.md section 6.3. In the same Realm stream lock and transaction, tombstones old_primary_conflict_domain (recording old_relation_id as tombstoned) and materializes new_primary_conflict_domain as an active Relation with id = retype('ak:relation:', event.event_id).",
             "derived_members": [
               {
                 "name": "schema",
@@ -7513,6 +7772,55 @@
             ],
             "value_schema_ref": "schemas/space.schema.json",
             "notes": "zh/models/common-fields.md section 5.2 maps the kind to its target state, so the payload names only the target object and an optional reason. allowed_paths is empty and there is no patch field: this write moves the value only through derived_members[], which is what the state axis has always required -- `state` is in universal_forbidden_patch_paths with basis dedicated_event_owned, so no author may reach it and object_initial_state only ever produces the value a create installs. Before object_lifecycle_state existed this kind had nothing it could legally declare and sat at state_writes: []. Pre-state guards are normative in section 5.2 and in this object's own model section: a same-state transition, a restore of a tombstoned object and any lifecycle write onto a terminal object MUST fail with failed_precondition and write nothing. Every member other than the four named here is retained verbatim."
+          }
+        ],
+        "effect_ownership": {
+          "kind": "typed_state_writer"
+        }
+      },
+      {
+        "event_kind": "ak.space.rebalance_ranks",
+        "category": "space",
+        "status": "active",
+        "verb_form": "base",
+        "wire_scope": "durable_event",
+        "reducer_input": true,
+        "payload": "Order-preserving deterministic LexoRank rebalance for all active strand_position entries in one Board List Space using canonical_even_ranks(N).",
+        "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/space_rebalance_ranks_payload",
+        "admission_checks": [
+          "board_space_id (kind=board) and list_space_id (kind=list, parented under board_space_id) MUST belong to realm_id and be active; 1 <= expected_card_count <= 1000000",
+          "ordered snapshot O_before sorted by (rank, strand_id) MUST match expected_card_count and sha256(JCS(O_before)) == expected_list_snapshot_digest",
+          "necessity gate MUST hold: r_0 == '0', rank_between(r_{N-1}, '') == rank_exhausted, some len(r_i) >= 64, some r_i == r_{i+1}, or some r_i < r_{i+1} with rank_between(r_i, r_{i+1}) == rank_exhausted",
+          "caller MUST be an active Realm member with ak.strand.read on list_space_id and either ak.space.rebalance_ranks on list_space_id or ak.strand.move / ak.strand.reorder on any active Strand in the Realm"
+        ],
+        "id_source": "not_an_object_id",
+        "state_writes": [
+          {
+            "state_family": "strand_position",
+            "state_selector": {
+              "kind": "id:space",
+              "field": "payload.list_space_id"
+            },
+            "state_projection": {
+              "kind": "set",
+              "value_projection": {
+                "kind": "object",
+                "members": [
+                  {
+                    "name": "list_space_id",
+                    "field": "payload.list_space_id"
+                  }
+                ]
+              }
+            },
+            "derived_members": [
+              {
+                "name": "rank",
+                "derivation": "canonical_even_ranks"
+              }
+            ],
+            "value_schema_ref": "schemas/current-state.schema.json#/$defs/strand_position_value",
+            "notes": "zh/models/realm-and-space.md section 3.6.1. Updates rank for each active strand_position in list_space_id in one RealmCommit transaction without modifying WIP counts or emitting notifications."
           }
         ],
         "effect_ownership": {
@@ -8642,6 +8950,10 @@
           "merge": "target_state_cas",
           "tombstone": "terminal_rejection_record"
         },
+        "ak.private.agent.participation.v1": {
+          "merge": "server_revision_cas",
+          "tombstone": "none"
+        },
         "ak.private.device.push_route.v1": {
           "merge": "server_revision_cas",
           "tombstone": "versioned_tombstone"
@@ -8848,6 +9160,66 @@
               "signer is not the target controller",
               "request target or controller/agent binding fails",
               "target is missing, terminal or otherwise not rejectable"
+            ],
+            "side_effects": "zero"
+          },
+          "shared_realm_effect": "none"
+        },
+        "ak.agent.participation.set": {
+          "state_family": "ak.private.agent.participation.v1",
+          "durable_effect": "Replace one controller-private per-scope Agent participation selection under expected_server_revision CAS.",
+          "storage_owner": {
+            "kind": "account_station_private_store",
+            "account_id_source": "envelope.actor_id",
+            "station_id_source": "selected_account_id.station_id"
+          },
+          "unique_key": {
+            "components": [
+              "canonical_json(envelope.actor_id.account_id)",
+              "payload.agent_id",
+              "canonical_json(payload.target_scope)"
+            ]
+          },
+          "value_projection": {
+            "kind": "whole_value_replace",
+            "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_participation_set_payload",
+            "members": [
+              {
+                "target": "selection",
+                "source": "payload.selection"
+              },
+              {
+                "target": "revision",
+                "source": "checked_add(payload.expected_server_revision,1)"
+              },
+              {
+                "target": "accepted_event_id",
+                "source": "Event.event_id"
+              }
+            ]
+          },
+          "field_maintenance": [
+            {
+              "target": "revision",
+              "source": "payload.expected_server_revision",
+              "rule": "increment exactly once from 0 on initial write"
+            }
+          ],
+          "concurrency": {
+            "kind": "server_revision_cas",
+            "precondition": "payload.expected_server_revision equals current revision (0 if unwritten)",
+            "accepted_write": "atomically replace selection and increment revision",
+            "conflict": "stale or skipped revision returns cas_conflict with current_revision and current selection"
+          },
+          "exact_retry": {
+            "identity": "canonical Event bytes and their verified Event.event_id",
+            "same_bytes": "return the first stored revision and outcome without advancing revision",
+            "different_bytes": "the same Event identity or occupied revision with different bytes returns duplicate_conflict or cas_conflict"
+          },
+          "rejection": {
+            "conditions": [
+              "caller is not the controller AccountId or uses an Agent runtime session/key",
+              "expected_server_revision mismatch"
             ],
             "side_effects": "zero"
           },
@@ -9171,6 +9543,10 @@
           "effect_contract_ref": "#/event_kind_registry/actor_private_contracts/event_writes/ak.agent.action_request"
         },
         {
+          "event_kind": "ak.agent.participation.set",
+          "effect_contract_ref": "#/event_kind_registry/actor_private_contracts/event_writes/ak.agent.participation.set"
+        },
+        {
           "event_kind": "ak.device.push_route",
           "effect_contract_ref": "#/event_kind_registry/actor_private_contracts/event_writes/ak.device.push_route"
         },
@@ -9487,22 +9863,10 @@
         "description": "Closed request/response DTO bundle for Applet edge and bridge operations."
       },
       {
-        "schema_id": "ak.schema.applet_ghost_authoring_request_basis.v1",
-        "file": "schemas/applet-install-authoring.schema.json",
-        "fragment": "#/$defs/ghost_authoring_request_basis",
+        "schema_id": "ak.schema.realm_ghost.v1",
+        "file": "schemas/realm-ghost.schema.json",
         "status": "active",
-        "description": "Station-derived Ghost basis binding the exact target server, active installation coordinates, Realm and external tuple.",
-        "consumer_binding": {
-          "kind": "standalone_schema_alias",
-          "selector": "Ghost preview authoring_request.basis",
-          "normative_ref": "zh/extensions/applet-integration.md"
-        }
-      },
-      {
-        "schema_id": "ak.schema.applet_ghost_operations.v1",
-        "file": "schemas/applet-ghost-operations.schema.json",
-        "status": "active",
-        "description": "Closed request/response DTO bundle for ak.self.events.command.submit.v1 (Applet-managed Ghost Actor provisioning by an installed bridge Applet)."
+        "description": "Closed schemas for lightweight external bridge Ghost Actors (ActorId kind=ghost, realm_ghost_status, and ak.realm.ghost.{create,profile.update,status.set})."
       },
       {
         "schema_id": "ak.schema.applet_install_authoring.v1",
@@ -9868,6 +10232,23 @@
         "file": "schemas/directory-operations.schema.json",
         "status": "active",
         "description": "Closed request/response DTO bundle for registered Directory discovery search, resolve, and private contact discovery operations; no Agent selector lookup operation is registered."
+      },
+      {
+        "schema_id": "ak.schema.content_block_forwarded.v1",
+        "file": "schemas/content-block-forwarded.schema.json",
+        "status": "active",
+        "description": "Closed single-layer flat snapshot content-block schema for ak.content.forwarded."
+      },
+      {
+        "schema_id": "ak.schema.private_profile_fields.v1",
+        "file": "schemas/private-profile-fields.schema.json",
+        "status": "active",
+        "description": "Closed decrypted plaintext shape for ak.profile.private_fields.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.profile.private_fields",
+          "normative_ref": "zh/discovery/profiles-presence.md#231-私有-profile-字段"
+        }
       },
       {
         "schema_id": "ak.schema.dnd_schedule.v1",
@@ -11390,6 +11771,18 @@
         "identity_authority": "canonical_event_content"
       },
       {
+        "kind": "ghost",
+        "category": "actor",
+        "status": "active",
+        "wire_form": "ak:ghost:<44-char-event-token>",
+        "description": "Lightweight external bridge Ghost Actor ID derived from ak.realm.ghost.create Event.",
+        "id_form": "event_derived",
+        "identity_authority": "event",
+        "genesis_event_kinds": [
+          "ak.realm.ghost.create"
+        ]
+      },
+      {
         "kind": "grant",
         "category": "authz",
         "status": "active",
@@ -11554,7 +11947,8 @@
         "id_form": "event_derived",
         "identity_authority": "event",
         "genesis_event_kinds": [
-          "ak.relation.create"
+          "ak.relation.create",
+          "ak.relation.replace"
         ]
       },
       {
@@ -11961,7 +12355,6 @@
           "ak.peer.strand.watch.read.current.v1",
           "ak.self.applet.authority.read.material.v1",
           "ak.self.applet.bot.command.prepare.v1",
-          "ak.self.applet.ghost.command.prepare.v1",
           "ak.self.events.command.submit.v1",
           "ak.self.management_review.command.decide.v1",
           "ak.self.management_review.command.request.v1",
@@ -12781,7 +13174,6 @@
           "ak.self.keys.backups.command.issue_delete_challenge.v1",
           "ak.self.keys.backups.command.issue_unlock_challenge.v1",
           "ak.self.keys.backups.command.delete.v1",
-          "ak.self.mls.content_recovery.command.stage_manifest.v1",
           "ak.self.mls.content_recovery.resource.get.v1",
           "ak.self.keys.keypackages.read.disposal.v1",
           "ak.self.mls.command.issue_join_receipt.v1"
@@ -12840,7 +13232,6 @@
       {
         "surface": "applet_ghost",
         "operations": [
-          "ak.self.applet.ghost.command.prepare.v1",
           "ak.self.applet.bot.command.prepare.v1"
         ],
         "surface_class": "interop_bridge"
@@ -12927,7 +13318,6 @@
           "ak.self.agent.sidecar.command.ensure.v1",
           "ak.self.agent.sidecar.resource.get.v1",
           "ak.self.agent.sidecar.read.list.v1",
-          "ak.self.agent.participation.resource.replace.v1",
           "ak.self.agent.participation.resource.get.v1"
         ],
         "surface_class": "extension"
@@ -19377,6 +19767,13 @@
               }
             },
             {
+              "equals": "ak.agent.participation.set",
+              "effect": {
+                "kind": "actor_private_event",
+                "event_kind": "ak.agent.participation.set"
+              }
+            },
+            {
               "equals": "ak.read_cursor.advance",
               "effect": {
                 "kind": "actor_private_event",
@@ -19494,7 +19891,7 @@
         "notes": "",
         "http_binding": {
           "parameters": [],
-          "description": "Agent provisioning. The controller first publishes a signed PCR-independent did:webvh entry 0. phase=prepare requires the authenticated controller account's controller_station_id, validates the pair against the current session, then verifies caller-supplied did and returns its exact accepted initial_resolution, controller PCR, delegation ref, scope digest and allocation without generating a DID/private key or choosing a PCR id. The controller freezes the PCR create with that commitment, derives principal_control_realm_id from its event_id and commits one controller-signed ak.agent.provision Event. Ordinary admission atomically projects provision/accountability/selector/realm-id-claim and returns awaiting_pcr_genesis. Separate PCR acceptance returns awaiting_did_binding; only the controller-signed continuous DID entry 1 carrying the exact create-locked binding exposes Agent/pairing/list/get and returns complete. requested_scope is an immutable birth commitment, not a lifetime key ceiling or a grant; the service creates no Agent DID/PCR/MLS private state.",
+          "description": "Agent provisioning using did:key self-certifying birth anchor. phase=prepare validates controller session and caller-supplied did:key, returning initial_resolution, controller PCR, scope digest and allocation without generating keys or choosing a PCR id. Controller freezes ak.realm.create(purpose=agent_control, authorization_ref=ak.authority.owned_agent_birth_anchor.v1, birth_anchor_assertion) locally, commits ak.agent.provision (awaiting_pcr_genesis), then commits Agent PCR ak.realm.create to reach status=complete with the pairing handle.",
           "security": [
             {
               "SessionGrantAuth": [],
@@ -19503,7 +19900,7 @@
           ],
           "responses": {
             "200": {
-              "description": "Prepare returns awaiting_controller_event; commit returns awaiting_pcr_genesis; PCR acceptance returns awaiting_did_binding; accepting the exact controller-signed DID binding entry 1 makes replay return complete with pending PCR recovery and the runtime pairing handle.",
+              "description": "Prepare returns awaiting_controller_event; commit returns awaiting_pcr_genesis; Agent PCR acceptance completes directly to complete with the runtime pairing handle.",
               "content": {
                 "application/json": {
                   "operation_schema": "response"
@@ -19621,58 +20018,6 @@
                 "application/json": {
                   "operation_schema": "response"
                 }
-              }
-            }
-          }
-        }
-      },
-      {
-        "operation_id": "ak.self.agent.participation.resource.replace.v1",
-        "http": "PUT /_arkret/self/agents/{agent_id}/participation",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "idempotency_mechanism": "object_id",
-        "retry_safe": true,
-        "notes": "Controller-only full replacement of one Account-Authority-owned per-scope selection. The authenticated bearer+DPoP session is the authority proof. First write uses expected_version=0; each accepted write increments the exact agent/scope slot by one. Governance ceilings and ordinary Agent capabilities are evaluated at action time and are not copied into this record. Controller-only bearer+DPoP; Agent runtime is forbidden. Runtime consumes authenticated session participation overlay only, never as action-time current.",
-        "request_schema_ref": "schemas/principal-operations.schema.json#/$defs/agent_participation_replace_request_body",
-        "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_participation_response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "controller_private_versioned_account_state"
-        },
-        "http_binding": {
-          "description": "Replace one controller-private per-scope participation selection at its Account Authority. First write uses expected_version=0; successful writes increment by one. Selection grants no capability and is intersected with current target policy at action time.",
-          "security": [
-            {
-              "SessionGrantAuth": [],
-              "DpopProof": []
-            }
-          ],
-          "parameters": [
-            {
-              "in": "path",
-              "name": "agent_id",
-              "required": true,
-              "schema": {
-                "openapi_reference": "../schemas/common-ids.schema.json#/$defs/did_core_id"
-              }
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "Participation selection stored",
-              "content": {
-                "application/json": {
-                  "operation_schema": "response"
-                }
-              }
-            }
-          },
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "operation_schema": "request"
               }
             }
           }
@@ -20192,69 +20537,6 @@
           "responses": {
             "200": {
               "description": "Exact registered outcome",
-              "content": {
-                "application/json": {
-                  "operation_schema": "response"
-                }
-              }
-            }
-          },
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "operation_schema": "request"
-              }
-            }
-          }
-        }
-      },
-      {
-        "operation_id": "ak.self.applet.ghost.command.prepare.v1",
-        "http": "POST /_arkret/self/applets/{applet_id}/ghosts/provision/prepare",
-        "notes": "Installed Service provides exact effective_scope and external tuple; Station selects that one active installation and current creation grant. Mapping uniqueness is Applet, hosting Station and exact external tuple, not scope.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "idempotency_mechanism": "canonical_hash",
-        "canonical_hash_input": "full_body",
-        "retry_safe": true,
-        "request_schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/ghost_preview_request_body",
-        "response_schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/ghost_preview_response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "No Event is admitted, but the Station durably records the current subject generation and exact signed request before returning"
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false
-          }
-        },
-        "http_binding": {
-          "summary": "Issue the current signed Ghost managed-actor authoring request.",
-          "description": "The active Applet service supplies only the Realm, exact external tuple, and optional display name. The Station derives all current installation and hosting coordinates and durably supersedes any prior uncommitted generation for the same subject before returning exact bytes.",
-          "security": [
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": [],
-              "ContentDigest": []
-            }
-          ],
-          "parameters": [
-            {
-              "in": "path",
-              "name": "applet_id",
-              "required": true,
-              "schema": {
-                "openapi_reference": "../schemas/common-ids.schema.json#/$defs/applet_id"
-              }
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "Exact persisted Station-signed authoring request",
               "content": {
                 "application/json": {
                   "operation_schema": "response"
@@ -23726,79 +24008,6 @@
         }
       },
       {
-        "operation_id": "ak.self.mls.content_recovery.command.stage_manifest.v1",
-        "http": "PUT /_arkret/self/mls/content-recoveries/{authorization_event_ref}/manifest",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "request_schema_ref": "schemas/content-encryption.schema.json#/$defs/sealed_manifest_write",
-        "response_schema_ref": "schemas/content-encryption.schema.json#/$defs/sealed_manifest_address",
-        "idempotency_mechanism": "canonical_hash",
-        "canonical_hash_input": "full_body",
-        "retry_safe": true,
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
-        },
-        "notes": "Stage the exact recipient-sealed bytes under the already prepared Agent replacement authorization. Only the current original Human custodian device qualifies through the same native episode as the preparation read. The response identifies the actual stored bytes by content address. Repeating the same write is idempotent. A write alone does not publish a locator or attest recovery. Once admitted, the custodian commit fixes the immutable recipient delivery. Other readers, including an ordinary Agent runtime, cannot stage material.",
-        "http_binding": {
-          "parameters": [
-            {
-              "name": "authorization_event_ref",
-              "in": "path",
-              "required": true,
-              "schema": {
-                "openapi_reference": "#/components/schemas/EventId"
-              }
-            }
-          ],
-          "security": [
-            {
-              "SessionGrantAuth": [],
-              "DpopProof": []
-            }
-          ],
-          "summary": "Stage recipient-sealed material for the current owner's Agent replacement.",
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "operation_schema": "request"
-              }
-            }
-          },
-          "responses": {
-            "200": {
-              "description": "Content address of the exact privately staged bytes.",
-              "content": {
-                "application/json": {
-                  "operation_schema": "response"
-                }
-              }
-            },
-            "404": {
-              "description": "Unknown, unauthorized, fenced or old-episode selector (not_found).",
-              "content": {
-                "application/problem+json": {
-                  "schema": {
-                    "openapi_reference": "#/components/schemas/Problem"
-                  }
-                }
-              }
-            },
-            "503": {
-              "description": "Accepted source or required durable material is unavailable (revision_unavailable).",
-              "content": {
-                "application/problem+json": {
-                  "schema": {
-                    "openapi_reference": "#/components/schemas/Problem"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      {
         "operation_id": "ak.self.mls.content_recovery.resource.get.v1",
         "http": "GET /_arkret/self/mls/content-recoveries/{authorization_event_ref}",
         "body_class": "non_streaming_json",
@@ -24680,17 +24889,17 @@
       {
         "operation_id": "ak.self.signal.command.send.v1",
         "http": "POST /_arkret/self/signal",
-        "notes": "Transient encrypted Signal rail. It creates no durable Event or RealmCommit, does not advance any authority stream, and grants no delivery or authorization proof.",
+        "notes": "Transient encrypted Signal batch rail (1..64 SignalEnvelope items, 1 MiB total canonical body, 64 KiB per envelope). It creates no durable Event or RealmCommit, does not advance any authority stream, and grants no delivery or authorization proof.",
         "body_class": "non_streaming_json",
-        "max_canonical_body_bytes": 65536,
+        "max_canonical_body_bytes": 1048576,
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "none",
         "retry_safe": false,
         "uncertain_outcome": {
           "strategy": "drop_unconfirmed"
         },
-        "request_schema_ref": "schemas/signal-envelope.schema.json",
-        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/SignalSubmitResponseBody",
+        "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/SignalBatchSubmitRequestBody",
+        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/SignalBatchSubmitResponseBody",
         "durable_effect": {
           "kind": "none",
           "rationale": "ephemeral_signal_must_not_be_durable_event"
@@ -25695,10 +25904,6 @@
             "binding_kind": "http_json"
           },
           {
-            "operation_id": "ak.self.agent.participation.resource.replace.v1",
-            "binding_kind": "http_json"
-          },
-          {
             "operation_id": "ak.self.agent.read.list.v1",
             "binding_kind": "http_json"
           },
@@ -25771,10 +25976,6 @@
         "members": [
           {
             "operation_id": "ak.self.applet.bot.command.prepare.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation_id": "ak.self.applet.ghost.command.prepare.v1",
             "binding_kind": "http_json"
           }
         ]
@@ -26181,10 +26382,6 @@
           },
           {
             "operation_id": "ak.self.mls.command.reconcile_recovery_scope.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation_id": "ak.self.mls.content_recovery.command.stage_manifest.v1",
             "binding_kind": "http_json"
           },
           {
@@ -27470,6 +27667,17 @@
         "event_mapping_kind": "same_name"
       },
       {
+        "action": "ak.poll.close",
+        "category": "discussion",
+        "risk_tier": "low",
+        "required_constraints": [],
+        "target_event_kinds": [
+          "ak.poll.close"
+        ],
+        "profile": null,
+        "event_mapping_kind": "same_name"
+      },
+      {
         "action": "ak.policy.action",
         "category": "management",
         "risk_tier": "high",
@@ -27774,6 +27982,7 @@
           "ak.moderation.decision.lift",
           "ak.policy.action",
           "ak.policy.set",
+          "ak.poll.close",
           "ak.profile.create",
           "ak.profile.update",
           "ak.reaction.add",
@@ -27786,6 +27995,9 @@
           "ak.realm.asset_privacy_policy",
           "ak.realm.discovery",
           "ak.realm.freeze",
+          "ak.realm.ghost.create",
+          "ak.realm.ghost.profile.update",
+          "ak.realm.ghost.status.set",
           "ak.realm.history_access",
           "ak.realm.join_rule",
           "ak.realm.link",
@@ -27804,6 +28016,7 @@
           "ak.realm_invite_link.revoke",
           "ak.redaction",
           "ak.relation.create",
+          "ak.relation.replace",
           "ak.relation.tombstone",
           "ak.relation.update",
           "ak.schema.define",
@@ -27811,6 +28024,7 @@
           "ak.space.archive",
           "ak.space.create",
           "ak.space.parent",
+          "ak.space.rebalance_ranks",
           "ak.space.restore",
           "ak.space.tombstone",
           "ak.space.update",
@@ -27871,6 +28085,7 @@
           "ak.policy.action",
           "ak.policy.manage",
           "ak.policy.set",
+          "ak.poll.close",
           "ak.reaction.add",
           "ak.reaction.remove",
           "ak.reaction.remove.others",
@@ -27882,6 +28097,9 @@
           "ak.realm.archive",
           "ak.realm.discover",
           "ak.realm.freeze",
+          "ak.realm.ghost.create",
+          "ak.realm.ghost.profile.update",
+          "ak.realm.ghost.status.set",
           "ak.realm.link",
           "ak.realm.media_service",
           "ak.realm.notification.audit",
@@ -27894,6 +28112,7 @@
           "ak.realm_invite_link.revoke",
           "ak.receipt.broadcast",
           "ak.relation.create",
+          "ak.relation.replace",
           "ak.relation.tombstone",
           "ak.relation.update",
           "ak.rsvp.set",
@@ -27901,6 +28120,7 @@
           "ak.space.archive",
           "ak.space.create",
           "ak.space.parent",
+          "ak.space.rebalance_ranks",
           "ak.space.restore",
           "ak.space.tombstone",
           "ak.space.update",
@@ -28051,6 +28271,39 @@
         "event_mapping_kind": "same_name"
       },
       {
+        "action": "ak.realm.ghost.create",
+        "category": "management",
+        "risk_tier": "high",
+        "required_constraints": [],
+        "target_event_kinds": [
+          "ak.realm.ghost.create"
+        ],
+        "profile": null,
+        "event_mapping_kind": "same_name"
+      },
+      {
+        "action": "ak.realm.ghost.profile.update",
+        "category": "management",
+        "risk_tier": "medium",
+        "required_constraints": [],
+        "target_event_kinds": [
+          "ak.realm.ghost.profile.update"
+        ],
+        "profile": null,
+        "event_mapping_kind": "same_name"
+      },
+      {
+        "action": "ak.realm.ghost.status.set",
+        "category": "management",
+        "risk_tier": "high",
+        "required_constraints": [],
+        "target_event_kinds": [
+          "ak.realm.ghost.status.set"
+        ],
+        "profile": null,
+        "event_mapping_kind": "same_name"
+      },
+      {
         "action": "ak.realm_invite_link.accept",
         "category": "personal",
         "risk_tier": "low",
@@ -28103,6 +28356,17 @@
         "required_constraints": [],
         "target_event_kinds": [
           "ak.relation.create"
+        ],
+        "profile": null,
+        "event_mapping_kind": "same_name"
+      },
+      {
+        "action": "ak.relation.replace",
+        "category": "strand",
+        "risk_tier": "medium",
+        "required_constraints": [],
+        "target_event_kinds": [
+          "ak.relation.replace"
         ],
         "profile": null,
         "event_mapping_kind": "same_name"
@@ -28420,6 +28684,17 @@
         "event_mapping_kind": "same_name"
       },
       {
+        "action": "ak.space.rebalance_ranks",
+        "category": "strand",
+        "risk_tier": "medium",
+        "required_constraints": [],
+        "target_event_kinds": [
+          "ak.space.rebalance_ranks"
+        ],
+        "profile": null,
+        "event_mapping_kind": "same_name"
+      },
+      {
         "action": "ak.space.update",
         "category": "strand",
         "risk_tier": "medium",
@@ -28460,10 +28735,11 @@
         "risk_tier": "medium",
         "required_constraints": [],
         "target_event_kinds": [
-          "ak.strand.move"
+          "ak.strand.move",
+          "ak.space.rebalance_ranks"
         ],
         "profile": null,
-        "event_mapping_kind": "same_name"
+        "event_mapping_kind": "operation_verb"
       },
       {
         "action": "ak.strand.read",
@@ -28480,10 +28756,11 @@
         "risk_tier": "medium",
         "required_constraints": [],
         "target_event_kinds": [
-          "ak.strand.reorder"
+          "ak.strand.reorder",
+          "ak.space.rebalance_ranks"
         ],
         "profile": null,
-        "event_mapping_kind": "same_name"
+        "event_mapping_kind": "operation_verb"
       },
       {
         "action": "ak.strand.restore",
@@ -30787,6 +31064,17 @@
         }
       },
       {
+        "state_kind": "realm_ghost_status",
+        "schema_ref": "schemas/current-state.schema.json#/$defs/current_realm_ghost_status",
+        "consumption": {
+          "class": "admission_input",
+          "consumed_by": [
+            "extensions/realm-actors.md §11"
+          ],
+          "note": "Lightweight external bridge Ghost Actor status and profile; zero did:webvh hosting, zero MLS leaf."
+        }
+      },
+      {
         "state_kind": "realm_invite_link_definition",
         "schema_ref": "schemas/current-state.schema.json#/$defs/current_realm_invite_link_definition",
         "consumption": {
@@ -31896,8 +32184,6 @@
     "coverage_page_size": 256,
     "history_recovery_event_kind": "ak.mls.history_recovery",
     "recovery_source_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_source",
-    "pcr_private_profile_contract_ref": "registry/content-encryption-registry.json#/pcr_private_profile",
-    "agent_pcr_controller_endpoint_contract_ref": "registry/content-encryption-registry.json#/agent_pcr_controller_endpoint",
     "scope_cleanup_states": [
       "rekeyed",
       "removed",
@@ -32291,9 +32577,6 @@
           "AgentPairingResolveRequestBody": {
             "openapi_reference": "../schemas/agent-operations.schema.json#/$defs/agent_pairing_resolve_request_body"
           },
-          "AgentParticipationReplaceRequestBody": {
-            "openapi_reference": "../schemas/principal-operations.schema.json#/$defs/agent_participation_replace_request_body"
-          },
           "AgentParticipationResponseBody": {
             "openapi_reference": "../schemas/agent-operations.schema.json#/$defs/agent_participation_response_body"
           },
@@ -32552,12 +32835,6 @@
           },
           "FieldFilter": {
             "openapi_reference": "../schemas/query.schema.json#/$defs/field_filter"
-          },
-          "GhostPreviewRequestBody": {
-            "openapi_reference": "../schemas/applet-install-authoring.schema.json#/$defs/ghost_preview_request_body"
-          },
-          "GhostPreviewResponseBody": {
-            "openapi_reference": "../schemas/applet-install-authoring.schema.json#/$defs/ghost_preview_response_body"
           },
           "IdentityAbandonmentRequestBody": {
             "openapi_reference": "../schemas/account-operations.schema.json#/$defs/identity_abandonment_request_body"
@@ -32892,12 +33169,6 @@
           "RelationQuery": {
             "openapi_reference": "../schemas/query.schema.json#/$defs/relation_query"
           },
-          "SealedManifestAddress": {
-            "openapi_reference": "../schemas/content-encryption.schema.json#/$defs/sealed_manifest_address"
-          },
-          "SealedManifestWrite": {
-            "openapi_reference": "../schemas/content-encryption.schema.json#/$defs/sealed_manifest_write"
-          },
           "SearchRequestBody": {
             "openapi_reference": "../schemas/query.schema.json#/$defs/search_request_body"
           },
@@ -32928,8 +33199,11 @@
           "SessionRevokeResponseBody": {
             "openapi_reference": "../schemas/account-operations.schema.json#/$defs/session_revoke_response_body"
           },
-          "SignalSubmitResponseBody": {
-            "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/SignalSubmitResponseBody"
+          "SignalBatchSubmitRequestBody": {
+            "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/SignalBatchSubmitRequestBody"
+          },
+          "SignalBatchSubmitResponseBody": {
+            "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/SignalBatchSubmitResponseBody"
           },
           "SignerKeyQueryRequestBody": {
             "openapi_reference": "../schemas/signer-key-operations.schema.json#/$defs/query_request_body"

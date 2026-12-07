@@ -84,26 +84,6 @@ class RequestMaterialSupplyLintTest(unittest.TestCase):
             errors,
         )
 
-    def test_removing_the_echo_supply_fails_the_cas_field(self) -> None:
-        # SUPPLY-004 regression guard: the participation read surface must keep
-        # returning the verbatim next_replace_input echo container.
-        def mutate(schema):
-            entry = schema["$defs"]["agent_participation_view"]
-            entry["required"] = [
-                name for name in entry["required"] if name != "next_replace_input"
-            ]
-            entry["properties"].pop("next_replace_input")
-
-        errors = self._run(json_mutations={AGENT_OPERATIONS_PATH: mutate})
-        self.assertTrue(
-            any(
-                "ak.self.agent.participation.resource.replace.v1" in e
-                and "expected_version" in e
-                for e in errors
-            ),
-            errors,
-        )
-
     def test_caller_signed_subtree_is_client_local(self) -> None:
         # SUPPLY-005 regression: the recovery terminal receipt is signed by the
         # replacement device that is also the caller, so neither the object nor

@@ -60,6 +60,7 @@ key；`verification_method` 必须属于该 exact service identity。验证方�
 
 - `stream_ref` 必须由 Event 的 effective scope 和注册 kind 派生，caller 不得选择；
 - 每条 stream 的 position 从 0 开始严格加一；
+- 同一条 `stream_ref` 上 `stream_position > 0` 时，`committed_at >= previous_commit.committed_at`（单调不减，含治理交接 handoff 承接前驱下界）；
 - position 0 的 `previous_commit_ref` 必须为 null；
 - 其它 position 必须引用同一 stream 的 position - 1 Commit；
 - predecessor 不得引用另一 Realm 或 Sidecar stream；

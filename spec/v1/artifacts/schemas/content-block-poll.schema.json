@@ -108,6 +108,10 @@
           "items": {
             "$ref": "#/$defs/poll_answer"
           }
+        },
+        "closes_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp",
+          "description": "Optional UTC millisecond deadline frozen at the original poll creation position p_0. When present, plaintext creation validators MUST require closes_at > creation time."
         }
       },
       "additionalProperties": false

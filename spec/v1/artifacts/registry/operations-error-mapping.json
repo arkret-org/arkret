@@ -1135,7 +1135,7 @@
         "agent_key_scope_reauthorization_required",
         "snapshot_capacity_exceeded"
       ],
-      "description": "Provision an Agent principal. The controller first publishes a PCR-independent Agent DID inception. prepare verifies its caller-supplied did and returns the exact accepted initial_resolution plus an allocation without generating a DID/private key or choosing a PCR id. commit accepts exactly one controller-signed ak.agent.provision Event that forward-declares the realm id derived from the locally frozen genesis create, atomically projects provision/accountability/selector/realm-id-claim and returns awaiting_pcr_genesis. Separate PCR acceptance advances to awaiting_did_binding; only the controller-signed continuous DID entry 1 with the exact create-locked binding advances to complete and exposes pairing/list/get. requested_scope is a ceiling, not a grant; the service never generates Agent DID/PCR/MLS private state.",
+      "description": "Provision an Agent principal using a self-certifying did:key birth anchor. prepare verifies caller-supplied did:key and returns initial_resolution plus an allocation without generating a DID/private key or choosing a PCR id. commit accepts ak.agent.provision (awaiting_pcr_genesis), and Agent PCR ak.realm.create(purpose=agent_control) with birth_anchor_assertion completes directly to complete and exposes pairing/list/get.",
       "codes": []
     },
     {
@@ -1156,16 +1156,6 @@
       "http_alias": "GET /_arkret/self/agents/{agent_id}/participation",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.self.agent.participation.resource.replace.v1",
-      "http_alias": "PUT /_arkret/self/agents/{agent_id}/participation",
-      "operation_specific": [
-        "cas_conflict",
-        "not_found"
-      ],
-      "description": "expected_version must equal the Account Authority's current version for the exact agent/scope slot. First write uses zero; a mismatch returns cas_conflict and performs no write. An unknown or invisible Agent or target scope returns not_found without writing a selection.",
       "codes": []
     },
     {
@@ -1264,16 +1254,6 @@
         "snapshot_capacity_exceeded"
       ],
       "description": "Applet revoke validates caller-signed revoke/member submissions against a fresh plan, then resumes a durable event/external/local saga; the first accepted revoke fences future writes.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.self.applet.ghost.command.prepare.v1",
-      "http_alias": "POST /_arkret/self/applets/{applet_id}/ghosts/provision/prepare",
-      "operation_specific": [
-        "applet_registration_epoch_evidence_deactivated",
-        "applet_registration_unauthorized"
-      ],
-      "description": "The active Applet service supplies only the requested Realm, exact external tuple and optional display name. The Station derives all current installation coordinates and fails closed if the pinned registration epoch is deactivated or the Realm is outside current authorization.",
       "codes": []
     },
     {
@@ -2188,16 +2168,6 @@
         "identity_method_evidence_invalid"
       ],
       "description": "Source Station authentication and exact Account authority precede any private configuration write; original intent and result remain solely on the current governor.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.self.mls.content_recovery.command.stage_manifest.v1",
-      "http_alias": "PUT /_arkret/self/mls/content-recoveries/{authorization_event_ref}/manifest",
-      "operation_specific": [
-        "not_found",
-        "revision_unavailable"
-      ],
-      "description": "Stage the exact recipient-sealed bytes under the already prepared Agent replacement authorization. Only the current original Human custodian device qualifies through the same native episode as the preparation read. The response identifies the actual stored bytes by content address. Repeating the same write is idempotent. A write alone does not publish a locator or attest recovery. Once admitted, the custodian commit fixes the immutable recipient delivery. Other readers, including an ordinary Agent runtime, cannot stage material.",
       "codes": []
     },
     {

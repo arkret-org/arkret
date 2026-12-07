@@ -72,9 +72,9 @@
     },
     "ttl_ms": {
       "type": "integer",
-      "minimum": 1,
-      "maximum": 30000,
-      "description": "Plaintext presence lifetime. It MUST NOT widen the outer Signal TTL, whose session-class ceiling is 30 seconds (zh/sync/signal.md section 2); receivers treat the effective lifetime as the minimum of this value and the envelope expires_at."
+      "minimum": 20000,
+      "maximum": 120000,
+      "description": "Required plaintext presence lifetime in milliseconds (20000..120000). MUST NOT exceed own_station_session_outer_ttl_ms; receivers treat the effective lifetime as min(outer_expires_at, sent_at + ttl_ms)."
     }
   },
   "additionalProperties": false

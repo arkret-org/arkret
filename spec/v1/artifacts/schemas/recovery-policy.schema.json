@@ -492,11 +492,12 @@
             "keys": {
               "type": "array",
               "minItems": 1,
-              "maxItems": 32,
+              "maxItems": 4,
               "uniqueItems": true,
               "items": {
                 "$ref": "#/$defs/recovery_key_entry"
-              }
+              },
+              "description": "Priority-ordered list of 1..4 recovery unlock keys."
             }
           },
           "additionalProperties": false

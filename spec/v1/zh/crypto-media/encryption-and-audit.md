@@ -386,7 +386,7 @@ MLS继续承担成员／epoch及握手，应用ciphertext不再是RFC PrivateMes
 
 closed envelope为`{version,content_type,encryption_scheme,encryption_context,ciphertext}`。
 context只含epoch、group_state_ref、content_key_salt、root_ref、key_commitment、protection及已登记routing context。
-原签outer Event、历史scope／group结果、producer原授权共同重建封闭AAD；不得传入header副本、counter或任意算法开关。
+原签outer Event、历史scope／group结果、producer原授权共同重建封闭AAD；不得传入header副本、counter或任意算法开关。对于外部桥接 Ghost（`actor_id.kind == "ghost"`、`executed_by = BridgeGatewayActorId`），持久消息走 `epoch_content_aead.v1` 并由接收端从 `mls_roster_authority` 的 Bridge 唯一网关叶子确定性重建 `C_item.producer`，同时核验完整外层 `outer_event`（含 `actor_id` 与 `authorization_ref`）的 AAD、`producer_proof` 及治理站 `producer_signer_fact_digest` 绑定（见 [`../extensions/realm-actors.md` §1.1](../extensions/realm-actors.md#11-ghost-actor-与共享安装级单-mls-叶子)）。
 byte-exact KDF、AAD、原件key承诺、nonce和备份耐久规则以[可恢复内容 §2／§3](./content-history.md#2-精确kdf与原件绑定)为准。
 encryption_scheme与Realm encryption_backup_strategy不是同一个字段；必须核对原件产生时的已接纳basis，
 不能根据Realm当前配置猜旧密文。未知／不匹配格式拒绝，不尝试降级或另一组secret，不产生部分typed current／outbox结果。

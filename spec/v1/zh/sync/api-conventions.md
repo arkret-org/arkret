@@ -210,7 +210,7 @@ HTTP method 选择 MUST 服从资源语义，而不是简单照搬 `operation_id
 - `DELETE`：删除一个已知 URI 表示的资源、binding 或 slot；重复删除必须有定义良好的幂等结果。
 - `PATCH`：仅在规范显式定义 patch document 语义、冲突检测和幂等边界时使用；否则 partial update 使用 `POST` command 或 `PUT` slot replacement。
 
-因此，`ak.self.device_messages.command.send.v1` 表示“把 to-device message 批次放入目标设备短期队列”，HTTP binding 必须是 `POST /_arkret/self/device-messages`，并以 `(sender, Idempotency-Key)` 去重：该操作没有单个由 URI 标识、可完整替换的消息资源；队列删除只由 `ak.self.device_messages.command.ack.v1` 触发。`ak.self.keys.backups.resource.replace.v1` 与 `ak.self.agent.participation.resource.replace.v1` 由 path 标识单一 slot，HTTP binding MUST 使用 `PUT`。`ak.account_data.set` 的值替换和物理删除以已签 Event 的 payload 定址，统一使用 `POST /_arkret/self/actor-private-events`。
+因此，`ak.self.device_messages.command.send.v1` 表示“把 to-device message 批次放入目标设备短期队列”，HTTP binding 必须是 `POST /_arkret/self/device-messages`，并以 `(sender, Idempotency-Key)` 去重：该操作没有单个由 URI 标识、可完整替换的消息资源；队列删除只由 `ak.self.device_messages.command.ack.v1` 触发。`ak.self.keys.backups.resource.replace.v1` 由 path 标识单一 slot，HTTP binding MUST 使用 `PUT`。`ak.account_data.set` 与 `ak.agent.participation.set` 统一使用 `POST /_arkret/self/actor-private-events`。
 
 ## 3. 认证
 

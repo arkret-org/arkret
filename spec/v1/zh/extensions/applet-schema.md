@@ -162,7 +162,7 @@ realm_control Commit 建立身份。完整 realm ActorId 是唯一主体键；Bo
 
 Service安装与Bot／Ghost创建已分离。唯一wire源是[install operations](../../artifacts/schemas/applet-install-operations.schema.json)、
 [install plan](../../artifacts/schemas/applet-install-plan.schema.json)、[managed authoring](../../artifacts/schemas/applet-install-authoring.schema.json)、
-[Bot operations](../../artifacts/schemas/applet-bot-operations.schema.json)及[Ghost operations](../../artifacts/schemas/applet-ghost-operations.schema.json)。
+[Bot operations](../../artifacts/schemas/applet-bot-operations.schema.json)及[Realm ghost](../../artifacts/schemas/realm-ghost.schema.json)。
 
 install preview request携package与管理员basis，basis唯一内嵌registration/grant完整原签Events，返回plan。
 commit携同样对象、plan_digest与幂等header；没有默认Bot、managed bundle或reuse分支。

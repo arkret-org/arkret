@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arkret.org/v1/schemas/private-profile-fields.schema.json",
+  "title": "Arkret Private Profile Fields Account Data",
+  "description": "Decrypted plaintext shape for ak.profile.private_fields. Private user profile data only; it does not install identity, device authority, capabilities, recovery material or active MLS state.",
+  "type": "object",
+  "required": [
+    "profile_fields"
+  ],
+  "properties": {
+    "profile_fields": {
+      "$ref": "./actor-profile.schema.json#/properties/profile_fields"
+    }
+  },
+  "additionalProperties": false
+}

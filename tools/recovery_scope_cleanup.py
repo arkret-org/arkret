@@ -331,7 +331,7 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
     if scope_kind in {'human_pcr', 'user_managed_agent_pcr'}:
         governor_id, governor_method = origin_id, 'did:web:origin.example#scope-retirement'
     scope_cut = {**copy.deepcopy(pcr_cut), 'stream_ref': copy.deepcopy(entry['effective_scope']),
-                 'event_id': entry['base_group_state_ref'],
+                 'event_id': entry.get('base_group_state_ref', entry['genesis_event_ref']),
                  'commit_id': 'ak:realm_commit:' + b64(b'\x01' + bytes([211]) * 32), 'stream_position': 17}
     if terminal_source_ref is None:
         if entry['effective_scope']['kind'] == 'sidecar':
@@ -354,7 +354,7 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
                   'native_source_complete': True, 'episode_fenced': True, 'pending_admission_count': 0,
                   'old_endpoint_count': 0, 'governance_station_id': governor_id, 'governance_generation': 0,
                   'scope_authority': scope_authority, 'handoff_native_qualified': False,
-                  'scope_cut': scope_cut, 'group_state_ref': entry['base_group_state_ref'], 'epoch': entry['epoch'],
+                  'scope_cut': scope_cut, 'group_state_ref': entry.get('base_group_state_ref', entry['genesis_event_ref']), 'epoch': entry.get('epoch', '12'),
                   'terminal_irreversible': True, 'terminal_all_writes_blocked': True,
                   'terminal_source_ref': copy.deepcopy(terminal_source_ref), 'terminal_source_native_qualified': True,
                   'terminal_source_digest': terminal_source_digest(entry, terminal_source_ref, authorization['nonce_base64url'])}
@@ -362,7 +362,7 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
                'inventory_entry_digest': digest(entry), 'request_digest': request_digest(authorization),
                'effective_scope': entry['effective_scope'], 'genesis_event_ref': entry['genesis_event_ref'],
                'governance_station_id': governor_id, 'governance_generation': 0, 'scope_cut': scope_cut,
-               'group_state_ref': entry['base_group_state_ref'], 'epoch': entry['epoch'],
+               'group_state_ref': entry.get('base_group_state_ref', entry['genesis_event_ref']), 'epoch': entry.get('epoch', '12'),
                'nonce_base64url': authorization['nonce_base64url'], 'attested_at': '2026-11-09T00:00:01.000Z',
                'verification_method': governor_method, 'remaining_old_leaf_count': 0}
     terminated = copy.deepcopy(removed)
@@ -565,7 +565,7 @@ def complete_scope_rekey(terminals, blockers, authorization, result, native):
             or not native['current_governance_qualified'] or not native['handoff_import_complete']
             or not native['all_old_endpoints_removed'] or not native['roots_and_backups_durable']
             or native['replacement'] != authorization['replacement']
-            or native['epoch'] <= int(entry['epoch'])):
+            or native['epoch'] <= int(entry.get('epoch', '12'))):
         raise ValueError('rekeyed completion is not natively qualified')
     verify_exact_committed_ref(result['winning_commit'], native['accepted_commit_refs'])
     identity = scope_episode_identity(authorization)
@@ -801,7 +801,7 @@ def combination_fixture(base):
     entry = inventory['entries'][0]
     other = {**copy.deepcopy(entry), 'effective_scope': {'kind': 'realm',
              'realm_id': 'ak:realm:' + b64(b'\x01' + bytes([230]) * 32)},
-             'genesis_event_ref': event(231), 'base_group_state_ref': event(232)}
+             'genesis_event_ref': event(231)}
     inventory['entries'] = sorted([entry, other], key=lambda row: jcs({
         'effective_scope': row['effective_scope'], 'genesis_event_ref': row['genesis_event_ref']}))
     first = sign({**base['authorization'], 'inventory_digest': inventory_digest(inventory)}, origin, source=True)
@@ -837,7 +837,7 @@ def combination_fixture(base):
                     'current_governance_qualified': True, 'handoff_import_complete': True,
                     'terminal_at_completion_cut': False,
                     'accepted_commit_refs': [historical['scope_cut'], winning],
-                    'replacement': replacement, 'epoch': int(entry['epoch']) + 1}
+                    'replacement': replacement, 'epoch': int(entry.get('epoch', '12')) + 1}
     obligation = {'request_digest': request_digest(base['authorization']),
                   'intent_bytes_hex': jcs(request_intent(base['authorization'])).hex(),
                   'endpoint_ids': ['old-native-endpoint', 'other-displaced-native-endpoint'],

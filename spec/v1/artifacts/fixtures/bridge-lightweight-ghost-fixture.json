@@ -1,0 +1,64 @@
+{
+  "profile": "ak.profile.core_event_store.v1",
+  "runner": {
+    "kind": "named_suite",
+    "entrypoint": "ak.suite.bridge.lightweight_ghost.v1"
+  },
+  "covers_vectors": [
+    "ak.vector.bridge.lightweight_ghost_attribution_and_ban.v1"
+  ],
+  "cases": [
+    {
+      "case": "new_ghost_first_encrypted_message_without_mls_rekey",
+      "event_kinds": [
+        "ak.realm.ghost.create",
+        "ak.message.create"
+      ],
+      "mls_epoch_advanced": false,
+      "expected": {
+        "decision": "accept",
+        "actor_id_kind": "ghost",
+        "executed_by_kind": "realm"
+      }
+    },
+    {
+      "case": "paused_ghost_subsequent_message_rejected_zero_writes",
+      "ghost_status": "paused",
+      "event_kind": "ak.message.create",
+      "expected": {
+        "decision": "reject",
+        "commits": 0
+      }
+    },
+    {
+      "case": "sibling_active_ghost_on_same_bridge_leaf_accepted",
+      "ghost_status": "active",
+      "expected": {
+        "decision": "accept",
+        "commits": 1
+      }
+    },
+    {
+      "case": "retired_ghost_terminal_irreversible",
+      "current_status": "retired",
+      "requested_status": "active",
+      "expected": {
+        "decision": "reject",
+        "commits": 0
+      }
+    },
+    {
+      "case": "replacement_bridge_applet_inherits_ghost_id_and_ban_status",
+      "mapping_key": [
+        "realm_id",
+        "protocol",
+        "instance_id",
+        "external_user_id"
+      ],
+      "expected": {
+        "ghost_id_preserved": true,
+        "ban_status_inherited": true
+      }
+    }
+  ]
+}

@@ -178,7 +178,7 @@ class ManagedGovernanceTests(unittest.TestCase):
         operation = next(o for o in self.catalog["operation_registry"]["operations"] if o["operation_id"] == "ak.self.applet.command.install.v1")
         self.assertEqual(operation["durable_effect"]["event_kinds"], ["ak.applet.registration", "ak.capability.grant"])
         actor = json.loads((ART / "schemas/realm-actor.schema.json").read_text(encoding="utf-8"))
-        self.assertEqual(actor["$defs"]["create_payload"]["properties"]["actor_role"]["enum"], ["bot", "ghost"])
+        self.assertEqual(actor["$defs"]["create_payload"]["properties"]["actor_role"]["const"], "bot")
 
     def test_scope_and_role_creation_contract_cannot_reintroduce_pull(self):
         operations = {o["operation_id"] for o in self.catalog["operation_registry"]["operations"]}
@@ -186,9 +186,7 @@ class ManagedGovernanceTests(unittest.TestCase):
         self.assertIn("ak.self.realm_actor.read.material.v1", operations)
         self.assertNotIn("ak.edge.applet.client.command.exchange.v1", operations)
         defs = json.loads((ART / "schemas/applet-install-authoring.schema.json").read_text(encoding="utf-8"))["$defs"]
-        self.assertEqual(defs["authoring_request"]["properties"]["purpose"]["enum"], ["provision_bot", "provision_ghost"])
-        self.assertIn("effective_scope", defs["ghost_preview_request_body"]["required"])
-        self.assertNotIn("realm_id", defs["ghost_preview_request_body"]["properties"])
+        self.assertEqual(defs["authoring_request"]["properties"]["purpose"]["const"], "provision_bot")
         self.assertEqual(defs["author_response_body"]["required"], ["create_event"])
 
     def test_real_parent_terminal_child_and_all_bypass_negatives(self):

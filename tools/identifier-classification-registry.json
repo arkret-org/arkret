@@ -330,6 +330,14 @@
       "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/applet_install_handle. One Applet install operation lifecycle under the exact caller, applet_id and service_id. This response handle does not identify an independent authorization object: registration_event_ref, registration_epoch and the accepted capability/E2EE authorization references prove the installed state. It must not select authorization, replace the registration coordinate, or deduplicate an Event by itself."
     },
     {
+      "name": "external_user_id",
+      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
+      "category": "external_system_identifier",
+      "occurrences": 1,
+      "example_path": "realm-ghost.schema.json#/$defs/ghost_external_ref/properties/external_user_id",
+      "reason": "Identifier minted by an external bridge system and retained verbatim; Arkret never parses it as a typed ID."
+    },
+    {
       "name": "instance_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
       "category": "external_system_identifier",
@@ -341,7 +349,7 @@
       "name": "instance_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "external_system_identifier",
-      "occurrences": 1,
+      "occurrences": 2,
       "example_path": "event-envelope.schema.json#/$defs/external_ref/properties/instance_id",
       "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
     },

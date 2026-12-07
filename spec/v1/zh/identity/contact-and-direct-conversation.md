@@ -308,7 +308,7 @@ handle、display name、设备 ID、endpoint、Realm ID、Strand ID 与 Contact 
 
 ### 5.2 founder 派生（normative）
 
-同一 pair 的 Direct Conversation Realm **MUST** 由且仅由从该 pair 的 **固定首次 Contact round** 确定性派生出的 `founder` 创建。派生只读 §2 已定义的 `contact_round` core，不引入新字段：
+同一 pair 的唯一创世与终身治理站 `G_0` **MUST** 从该 pair 的 **固定首次 Contact round** 确定性派生：`designated_anchor_actor = founder(contact_round)`，`G_0 = designated_anchor_actor.account_id.station_id`（`authority_generation` 恒为 `0`，终身禁止治理站迁移或换站接管，严格遵守 0181）。派生只读 §2 已定义的 `contact_round` core，不引入新字段：
 
 ```text
 founder(contact_round) =
@@ -316,7 +316,7 @@ founder(contact_round) =
     glare  分支 -> requests[0].request_event_ref 之 author/requester
 ```
 
-**normal 分支取 responder 而非 requester 是 normative 选择**：Contact round 由 responder 的 `normal_response_acceptance_receipt` 点亮，该 receipt 证明 responder 在该 round 成立时在线且刚完成签名；requester 可能在数日前发出请求后即长期离线。base v1 不定义 fallback（§5.7），因此把 founder 定为可能不在场的一方会使该 pair 永久无法创建。
+- **唯一创世治理站围栏 `G_0` 与双端参与者创世授权（normative）**：为消除 `glare` 字典序落到离线方或 `normal` 断网造成的 `awaiting_founder` 死锁，在 `human↔human` 与 `Agent↔第三方` 分支中，将**“哪台 Station 终身担任唯一治理站 `G_0` 并持有 `(trust_domain_id, pair_key)` 单机不可逆槽位锁”**与**“两位已双向同意的参与者 `{p0, p1}` 谁先执笔提交创世单元至 `G_0`”**解耦：任意一方 `{p0, p1}` 均可构造并提交 4-Event 创世单元至 `G_0`（同站直接 `POST /_arkret/self/events`；外站 `H_other != G_0` 先交本账号站 `H_other`，由 `H_other` 经 `POST /_arkret/peer/events` 的 `authority_forward.direct_conversation_founding_forward` 转发至 `G_0`）。`controller↔自己的 owned Agent` 分支仍保持 `founder = controller` 唯一执笔不变。
 
 glare 分支不存在 responder；`requests[0]` 是 §2 按完整 `request_event_ref` wire 字符串的 UTF-8 unsigned bytes 严格升序排列后的第一项。founder 是该项引用的 signed request Event 的完整 author `ActorId`，不是 receipt 的 Station `issuer_id`，也不是 `sorted_pair_member_ids[0]`。到达顺序、墙钟时间、请求发起先后及收据摘要都不参与选择，**MUST NOT** 另立排序规则。
 
@@ -350,14 +350,14 @@ glare 分支不存在 responder；`requests[0]` 是 §2 按完整 `request_event
 `direct_conversation_genesis` **MUST** 逐项验证，任一不符整组零写入：
 
 1. 该 ref 指向完整 portable Contact round evidence bundle，首次固定身份、本轮 normal/glare 原件、双方 current scope 实例与原源关闭均可验证；
-2. 按 §5.2/§5.3 求出 `founder`；
-3. `created_by == actor_id == founder`（追加约束，**不**放松既有 `created_by == actor_id`）；
+2. 按 §5.2/§5.3 求出唯一创世治理站 `G_0 = founder(contact_round).account_id.station_id`；
+3. 对 `human↔human` 与 `Agent↔第三方` 分支，`created_by == actor_id ∈ {p0, p1}` 且 `ak.realm.create.payload.object.governance_station_id == G_0`（`controller↔自己的 owned Agent` 分支保持 `created_by == actor_id == controller`）；
 4. payload 的 `pair_key` 等于从 round 的 `sorted_pair_member_ids` 与 trust domain 重算之值；
 5. Realm profile 为 `ak.profile.direct_conversation_realm.v1`，`collaboration_role="direct_conversation"`，effective participants 恰为该 pair；
 6. §6.2 的固定 baseline 投影全部命中；
 7. 该 `realm_id` 无对象身份冲突。
 
-**accepted-at 与 current gate MUST 分开求值**：source self admission 在 slot commit 线性化点要求两条 directional current heads 共同引用该 current round、授予 `direct_message` 且 fresh；peer replay 以第四条 source RealmCommit 的 `committed_at` 作为 founding acceptance time，并验证 bounded authority evidence 在该时点有效。因此即使 Event 到达时 Contact 已撤回，peer 仍 **MUST** 接受该历史 Realm identity，并以 current gate 投影 `suspended`；否则 Event 有效性会依赖投递顺序。
+**accepted-at 与 current gate MUST 分开求值**：`G_0` 在本地 CAS 占用 `(trust_domain_id, pair_key)` 槽位的同一数据库事务线性化点（即第四条 `RealmCommit.committed_at`）同时核验本端实时 current head 与对端最新已达 `founding_authority_evidence`（含跨站 `direct_conversation_founding_forward` 携带者）仍共同引用该 current round、授予 `direct_message` 且 fresh；若撤回已在 `G_0` 先提交则整组零写入拒绝，若创世先占槽成功则历史 Realm 身份合法成立并在后续撤回后按既有规则投影为 `suspended`。peer replay 以第四条 source RealmCommit 的 `committed_at` 作为 founding acceptance time，并验证 bounded authority evidence 在该时点有效。因此即使 Event 到达时 Contact 已撤回，peer 仍 **MUST** 接受该历史 Realm identity，并以 current gate 投影 `suspended`；否则 Event 有效性会依赖投递顺序。
 
 `direct_conversation_agent_genesis` 改验 participants 恰为该 controller/Agent、profile 为 DM 而非 PCR、`ak.agent.provision` 已 accepted 且 controller binding current，并令 `founder = controller`。Agent 与第三方之间的 DM 仍 **MUST** 使用该 pair 的 current Contact round，**MUST NOT** 以 provision 绕过第三方 consent。
 
@@ -386,7 +386,7 @@ founding_unit_digest = H("ak.direct-conversation.founding-unit.v1",
 
 四个 Event ID **MUST** 按 §6.1 的 wire 顺序列出，**MUST NOT** 排序、去重或替换为 digest。该值不进入任一 unit Event 的 preimage，因此不存在自指；founding outcome 与 `ak.direct_conversation.bound` 只引用或重算它。实现 **MUST** 执行 [`ak.vector.direct_conversation.founding_unit.v1`](../../artifacts/registry/vector-registry.json) 的逐字节 KAT。
 
-founder 的 current Station **MUST** 以本地唯一约束保证同一 `(founder_id, trust_domain_id, pair_key)` 至多一组 founding unit 被 accepted。self admission **MUST** 在同一事务内完成：确认该 pair 尚无 accepted DM Realm、CAS 占用 slot、按 §5.4 与 §6 完整验证四条 Event、round 与派生坐标、零项或四项原子接受、签发四条连续 RealmCommit、写入 peer-delivery outbox。acceptance **只固定 caller 已派生的坐标**，**MUST NOT** 分配、替换或重新协商任一 ID。
+唯一创世治理站 `G_0` **MUST** 以本地唯一约束保证同一 `(trust_domain_id, pair_key)` 至多一组 founding unit 被 accepted。`G_0` 的接纳事务（无论来自同站 `self/events` 还是外站 `H_other` 的 `peer/events` `direct_conversation_founding_forward`）**MUST** 在同一事务内完成：确认该 pair 尚无 accepted DM Realm、CAS 占用 slot、按 §5.4 与 §6 完整验证四条 Event、round 与派生坐标、零项或四项原子接受、签发四条连续 RealmCommit、写入 peer-delivery outbox。acceptance **只固定 caller 已派生的坐标**，**MUST NOT** 分配、替换或重新协商任一 ID。
 
 founding 不再定义第二张 acceptance receipt。peer verifier 所需事实全部来自四个 Event、四个 source RealmCommit 与同一 peer carrier 的 `founding_authority_evidence`，逐字段推导如下：
 
@@ -446,9 +446,9 @@ source facts，**MUST NOT** 重签第二套 Commit 或创建第二轮 fanout。�
 
 Realm 在对端 accepted 后立即回落普通 federation 规则。因 §5.4 第 3 条已钉死作者，该例外不需要方向性约束。
 
-### 5.7 无 fallback 与 pair materialization conflict
+### 5.7 唯一治理站 `G_0` 不可换站与无超时接管
 
-base v1 **MUST NOT** 定义 timeout fallback、takeover lease 或 `founder_fallback_window`。仅凭"本地与对端当前都没看到 Realm"不能证明 founder 没有 accepted 但尚未送达的 Realm；旧 founder 创建权未被全局可验证且不可逆的 fence 关闭前，non-founder 创建可能与迟到的 founder 创建同时合法。因此 timeout、HLC、到达顺序、Realm token 的词法大小与一次 negative query **MUST NOT** 改变 founder authority。
+base v1 **MUST NOT** 定义跨站 timeout fallback、takeover lease、换站接管或 `founder_fallback_window`（0181 铁律：`G_0` 终身不可变）。在 `human↔human` 与 `Agent↔第三方` 分支中，由于任意已同意参与者 `{p0, p1}` 均可直接向同一台 `G_0` 提交创世单元并由 `G_0` 单机 `(trust_domain_id, pair_key)` 唯一约束互斥，普通对等私聊不再产生建群前的 `awaiting_founder` 死锁；`awaiting_founder` 仅保留给 `controller↔自己的 owned Agent` 分支下尚未由主人建群的 Agent runtime。
 
 base v1 同样 **MUST NOT** 定义 Direct Conversation 专用的 founder succession、root-committed
 recovery authority、recovery generation 或 versioned successor pair coordinate。设备、恢复材料或
@@ -553,7 +553,7 @@ membership gate，不来自 key-source allowlist。DC 的 `history_access` 永�
 
 binding 尚不存在时普通 DM participant authority 未激活，因此 **MUST NOT** 以 founder、`created_by` 或技术 root owner 身份暗中放行 Message。本规范登记封闭 authority source `ak.authority.direct_conversation_bootstrap_participant.v1`，只含两个由 verifier 从 accepted facts 重算、producer 不可自选的互斥 phase：
 
-1. `provisional_history_send`：founding unit 与唯一 scope-derived group Genesis RealmCommit 已 accepted、对应 current authorization 与 endpoint gates 通过时，仅 founder 可管理自身 leaf、发送 standard MLS Message、claim exact peer KeyPackage 并 author 同组 Add/Welcome；不得放行 policy、grant、第三 participant、其它 Strand 或普通 membership 写。
+1. `provisional_history_send`：founding unit 与唯一 scope-derived group Genesis RealmCommit 已 accepted、对应 current authorization 与 endpoint gates 通过时，定义 **`winning_founder = accepted_realm_create.created_by`**（即实际成功在 `G_0` 占槽的执笔参与者，而非静态站点派生锚点）。仅 `winning_founder` 可管理自身 leaf、提交唯一 `ak.mls.genesis`、按 `contact.read.list` 的 `peer_endpoint` 领取离线对端 `KeyPackage`、提交同组 `Add/Welcome` 并在 `bound` 前发送标准 MLS 加密 `ak.message.create`（若 `winning_founder` 在外站 `H_other != G_0`，上述事件照常经 `H_other` `authority_forward` 投递至 `G_0`）；不得放行 policy、grant、第三 participant、其它 Strand 或普通 membership 写。若 `winning_founder` 在完成 `Add/Welcome` 前掉线，对端须等待其恢复完成引导，协议不转授 `provisional` 引导权以维护单一 MLS 群创世唯一性。
 2. `exact_pair_founding_completion`：该同一 group 的 accepted winning state 已含 exact pair authorized leaves、joiner 已 durable 接受 Welcome、current gates 通过且 binding 尚未确认 时，只允许提交 `ak.direct_conversation.bound` 确认；不得创建第二组、重建 Genesis 或扩大成员。
 
 每条 Event **MUST** 使用该 source 的 registered `authorization_ref`/proof context 并携 action-specific critical refs；owned Agent 分支仍叠加 controller delegation。wire 承载是 `authorization_ref` 的封闭常量
@@ -742,9 +742,9 @@ effect **MUST** 全部保持零写入。拒绝不是已提交 exact replay；后
 
 | state | 条件 |
 | --- | --- |
-| `creation_required` | 无 accepted DM Realm，本方 `== founder`，且 current gate 允许创建；**MUST** 携带 §9.1.1 的 `next_founding_input` |
-| `creation_blocked` | 无 accepted DM Realm 且本方 `== founder`，但 current Contact/account/Agent/profile/governance-Station gate 确定性拒绝；**MUST NOT** author genesis Event 或派生 Realm token，也不得诱导重试 |
-| `awaiting_founder` | 无 accepted DM Realm 且本方 `!= founder`；等待时长 **MUST NOT** 改变 create authority；即使 exact founder authority 永久不可恢复，v1 也不把权限转给 successor，不另造“永久丢失”wire state |
+| `creation_required` | 无 accepted DM Realm（在 `human↔human` / `Agent↔第三方` 下对 `{p0, p1}` 任一方均开放，外站 `H_other` 先核 `G_0` 尚未建群；在 `controller↔owned Agent` 下仅 `== controller`），且 current gate 允许创建；**MUST** 携带 §9.1.1 的 `next_founding_input` |
+| `creation_blocked` | 无 accepted DM Realm，且 current Contact/account/Agent/profile/governance-Station gate 确定性拒绝；**MUST NOT** author genesis Event 或派生 Realm token，也不得诱导重试 |
+| `awaiting_founder` | 仅限 `controller↔owned Agent` 分支下无 accepted DM Realm 且本方为 Agent runtime 时；等待时长 **MUST NOT** 改变 create authority |
 | `provisional` | 唯一 founding unit 已 accepted 但尚无合法 binding；只可执行 §7.2 的封闭 bootstrap 动作 |
 | `found` | 唯一合法 binding confirmation、唯一 group 的 exact-pair winning state 与普通 participant authority evaluator 均通过 |
 | `suspended` | 已有 Realm 但 materialization/object conflict、terminal fault 或 membership/Contact/Agent/account/MLS/governance-Station/lifecycle gate 阻止继续；blocker **MUST** 可机读 |

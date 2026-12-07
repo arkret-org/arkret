@@ -86,19 +86,11 @@ Applet 保管控制／Device 私钥，无须提供 Station 账号服务；没有
 
 ### 3.4 Ghost Actor
 
-外部网络用户在 Arkret 中的镜像 Actor。例如 Slack 用户 `U123` 映射为一个独立 Actor DID：
+外部网络用户在 Arkret 中的镜像 Actor。例如 Slack 工作区 `T123` 下的用户 `U123` 在 Realm 内通过 `ak.realm.ghost.create` 映射为唯一轻量 `ActorId(kind="ghost")`（见 [`realm-actors.md` §1.1](./realm-actors.md#11-ghost-actor-与共享安装级单-mls-叶子)）：
 
-```text
-did:webvh:z6MkGhostU123:slack-bridge.example:ghost:u123
-```
-
-`#fragment` 只用于 DID URL 形式的 verification method（例如 `did:webvh:z6MkGhostU123:slack-bridge.example:ghost:u123#key-1`），不得作为 `actor_id` / `bot_actor_id` 的一部分。稳定 `actor_id` 使用 `realm` 分支，完整 `realm_actor_id` 同时包含不可变的所属 `realm_id` 与独立 DID 的 adapter projection `principal_id`（例如 `ak:did_core:webvh:z6MkGhostU123`）；当前治理 Station 不进入该身份，治理交接不改变它；每个 Ghost 必须有自己的 validated SCID，不能复用 Applet service SCID 后仅靠 host/path 区分。
-
-**Ghost DID 与托管边界（normative）**：每个 Ghost 的 validated SCID 必须独立于 Service/controller。Bot 与 Ghost 均依 [Realm actors §1／§7](./realm-actors.md) 验原生 inception、portable、日志连续性和持钥授权。DID 托管可与 Applet Service 异域，不要求额外路径或 actors namespace；共享托管域名不产生受管主体的排他占用。归属仅由 accepted create 与唯一 current manager 建立，不能靠地址相同认领。
-
-Ghost 使用与 Bot 相同的 realm_control 创建合同，role 固定为 ghost，必须逐字绑定 external tuple。
-namespace 对原生方法证据验证的 initial_resolution.did 匹配，不对 core 匹配；不得从 tuple 或 Service DID 生成主体 DID。
-创建不产生 Profile 或 accountability grant。外部 tuple 由不可变创建身份记录承载；Profile 不承担身份或管理来源证明。
+- 不再铸造独立 `did:webvh`、不注册独立 Device、不占用独立 MLS 叶子；
+- 以 `(realm_id, protocol, instance_id, external_user_id) -> ghost_id` 为唯一映射键（独立于 `applet_id`），更换 Bridge 服务时无缝继承 `ghost_id` 与单值 `realm_ghost_status`（`active` / `paused` / `retired`）；
+- E2EE 群内共用 Bridge 安装级唯一 1 个受管网关设备与 MLS 叶子按 `epoch_content_aead.v1` 代发消息。
 
 #### 3.4.1 Agent、Bot 与 Ghost Actor 边界
 
@@ -356,7 +348,7 @@ Base URL 来自 registration 的 `base_url`。
 **`ak.applet.*` 标识符的两类用途（normative 区分）**：`ak.applet.*` 前缀的标识符根据上下文分属两个互不混淆的命名空间，实现不得把二者当作同一对象：
 
 - **Event kind（进 Realm history）**：`ak.applet.registration` 与 `ak.applet.bridge_error`。这些是 durable Arkret Event，进入 Realm history，由 reducer 按 schema 校验；`ak.applet.bridge_error` payload 以 `artifacts/schemas/event-payload.schema.json` 与 `applet-schema.md` §7 为权威。Applet runtime 的调用进度、私有 session id、opaque params/detail 与实现状态只属于 operation response/stream 或部署本地状态，MUST NOT 写入共享 Realm history；跨实现有意义的业务结果必须落为既有 Event、Strand、Message、Relation 或封闭的 result artifact。
-- **operation_id（HTTP，不进 history）**：本节表中的 edge operations、§4b 的 install/revoke operations，以及 §9.1 的 `ak.self.applet.ghost.command.prepare.v1` 与 `ak.edge.applet.managed_actor.command.author.v1` 是 HTTP API operation 标识符，只描述 Arkret 节点 ↔ Applet 或 self/admin aggregate operation 的请求/响应绑定，本身不是 wire Event，不进入 Realm history。
+- **operation_id（HTTP，不进 history）**：本节表中的 edge operations、§4b 的 install/revoke operations，以及 §9.1 的 `ak.edge.applet.managed_actor.command.author.v1` 是 HTTP API operation 标识符，只描述 Arkret 节点 ↔ Applet 或 self/admin aggregate operation 的请求/响应绑定，本身不是 wire Event，不进入 Realm history。
 
 `ak.edge.applet.command.transaction.v1` 在 v1 artifacts 中只作为 operation_id 存在，指 §7.3 的 transaction push HTTP 调用；它 MUST NOT 作为 durable Event kind 或 transaction-origin Event 写入 Realm history。transaction push 的幂等记录属于 Applet service / transport audit log；Applet 写入 Arkret 的事实由具体 Event Envelope 的 signed `applet_id`、适用 `external_ref`、event signature 与其正式 admission 表达；普通业务另携真实 `authorization_ref`／capability grant，原生 series 维护按§7.3.1禁止业务 grant 替身。
 
@@ -375,12 +367,12 @@ Base URL 来自 registration 的 `base_url`。
 | `ak.edge.applet.third_party_users.read.list.v1` | edge（节点→Applet） | `query.applet_id: applet_id`; `query.realm_id: realm_id`; `query.protocol: string`; `query.instance_id: string`; `query.external_id: string`（全部必填） | 无 | `exists: boolean`; `actor_id: ActorId.realm`／`external_ref`（exists=true 必填，false 禁带） | 查询仅限当前治理方获准读取的 exact Realm／Applet／tuple；返回值必须匹配所属 Realm 与已接受映射，不能凭 Applet 返回值创建／重绑身份，不提供枚举。 |
 | `ak.edge.applet.third_party_locations.read.list.v1` | edge（节点→Applet） | `query.protocol: string`; 外部 ID query 字段 | 无 | `realm_id: id?`; `exists: boolean`; `external_ref: object?` | 查询字段必须在 portal namespace 内。 |
 | `ak.self.applet.install.command.prepare.v1` | self（管理员→Station） | `applet_package`; `authoring_request_basis`（唯一内嵌 caller-signed registration/grant Events） | 无 | `{plan}`（契约 `applet-install-authoring.schema.json`） | Station 重算 plan，不产生 managed authoring request；registration epoch evidence 只在 registration Event manifest，不属于 package digest / proof。 |
-| `ak.edge.applet.managed_actor.command.author.v1` | edge（客户端→Applet service） | `authoring_request` | 无 | `create_event` | 统一消费 `purpose=provision_bot\|provision_ghost`；返回一个 Service 原签创建 Event。 |
+| `ak.edge.applet.managed_actor.command.author.v1` | edge（客户端→Applet service） | `authoring_request` | 无 | `create_event` | 统一消费 `purpose=provision_bot`；返回一个 Service 原签创建 Event。 |
 | `ak.self.applet.command.install.v1` | self（管理员→Station） | `Idempotency-Key`; `applet_package`; `authoring_request_basis`; `plan_digest` | 无 | install / commit response 的完整 required 字段集合以 [`applet-schema.md` §1b](./applet-schema.md) 与契约 `applet-install-operations.schema.json` 为权威源 | 只接纳 Service registration 与管理员原签 grants，不创建或复用 managed Actor。 |
 | `ak.self.applet.revoke.command.preview.v1` | self（管理员→Station） | `path.applet_id`; `effective_scope`; `service_id`; `reason_code`; `revoke_mode` | 无 | `revoke_plan` | 从同一 durable current snapshot 枚举 exact revoke intents；每个 capability intent 必填同一 Grant 的 `expected_commit_id`，并进入 caller 自算的 `revoke_plan_digest`；见 §4b。 |
 | `ak.self.applet.command.revoke.v1` | self（管理员→Station） | `header.Idempotency-Key`; `path.applet_id`; `revoke_plan_digest`; `effective_scope`; `service_id`; `reason_code`; `revoke_mode`; `capability_revoke_events[]`; `membership_state_events[]` | `proof?: AccountLifecycleProof` | `operation_id`; `revoke_plan_digest`; `status`; `steps[]`; `revoked_refs: AppletRevokeEffectRef[]?`; `rejected[]?` | 重算 plan 并逐项校验 signed revoke 的 exact revision；stale 必须重新 preview／确认／重签。Event effect 使用 `CommittedEventRef`；服务本地 effect 使用非 Event typed resource string；见 §4b。 |
 | `ak.self.applet.bot.command.prepare.v1` | self（已安装 Applet Service→Station） | `path.applet_id`; `effective_scope`; `service_id`; `request_id` | `display_name` | `authoring_request` | 从 exact active install 派生 Service 创建授权，签发独立 Bot candidate；不消费安装隐含 Bot，契约见 `applet-bot-operations.schema.json`。 |
-| `ak.self.applet.ghost.command.prepare.v1` | self（已安装 Applet service→Station） | `path.applet_id`; `effective_scope`; `external_ref` | `display_name` | `authoring_request` | PS 从 active install 派生全部 current 坐标并签发唯一 current generation；preview 有 durable winner/supersede ledger。 |
+| `ak.self.applet.bot.command.prepare.v1` | self（已安装 Applet service→Station） | `path.applet_id`; `effective_scope` | 无 | `authoring_request` | PS 从 active install 派生 Managed Bot 的 current 坐标。 |
 
 ### 7.1 Ping
 
@@ -602,10 +594,10 @@ GET /_arkret/edge/applet/actors/{actor_id}
 {
   "exists": true,
   "actor_id": {
-    "kind": "realm",
-    "realm_actor_id": {
+    "kind": "ghost",
+    "realm_ghost_id": {
       "realm_id": "ak:realm:Adoyg50aOV537gzxNy87EOdUlHiIujznqwZcMLSGFmzg",
-      "principal_id": "ak:did_core:webvh:z6MkGhostU123"
+      "ghost_id": "ak:ghost:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
     }
   },
   "display_name": "Alice on Slack",
@@ -728,10 +720,10 @@ manager／registration／known scope／recipient 原件／refs／CAS／pending=n
   "event_id": "ak:event:AQsHmGu_9sPOyJ4aG8VlWQBp8wGGhdC-BjfAaXqrIbk-",
   "realm_id": "ak:realm:Adoyg50aOV537gzxNy87EOdUlHiIujznqwZcMLSGFmzg",
   "actor_id": {
-    "kind": "realm",
-    "realm_actor_id": {
+    "kind": "ghost",
+    "realm_ghost_id": {
       "realm_id": "ak:realm:Adoyg50aOV537gzxNy87EOdUlHiIujznqwZcMLSGFmzg",
-      "principal_id": "ak:did_core:webvh:z6MkGhostU123"
+      "ghost_id": "ak:ghost:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
     }
   },
   "kind": "ak.message.create",
@@ -753,7 +745,7 @@ manager／registration／known scope／recipient 原件／refs／CAS／pending=n
   },
   "producer_proof": {
     "kind": "detached_jws",
-    "verification_method": "did:webvh:z6MkGhostU123:slack-bridge.example:ghost:u123#key-1",
+    "verification_method": "did:webvh:z6Mkw8qTnL4rP2vXkBqM9wTyHfJgRdN3sV6cKuYi5oXtAeB1Z:slack-bridge.example#server-key-1",
     "event_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     "created_at": "2026-04-26T00:00:01.000Z",
     "jws": "a..b"
@@ -766,7 +758,7 @@ manager／registration／known scope／recipient 原件／refs／CAS／pending=n
 
 Ghost Actor MUST 与原生人类 Actor 在协议层可区分。
 
-Ghost Actor profile SHOULD 包含（以下为 schema 合法形态；字段与约束**以 artifacts 的 [`actor-profile.schema.json`](../../artifacts/schemas/actor-profile.schema.json) 为准**）：
+Realm Actor profile SHOULD 包含（以下为 schema 合法形态；字段与约束**以 artifacts 的 [`actor-profile.schema.json`](../../artifacts/schemas/actor-profile.schema.json) 为准**）：
 
 ```json schema=schemas/actor-profile.schema.json
 {
@@ -776,7 +768,7 @@ Ghost Actor profile SHOULD 包含（以下为 schema 合法形态；字段与约
     "kind": "realm",
     "realm_actor_id": {
       "realm_id": "ak:realm:Adl4wx7u7qRtt-nOIWpCQylq6hgCVDdC0fiPNOKCLOvv",
-      "principal_id": "ak:did_core:webvh:z6MkGhostU123"
+      "principal_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey"
     }
   },
   "actor_kind": "integration",

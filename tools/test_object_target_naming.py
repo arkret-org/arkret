@@ -117,7 +117,7 @@ class ObjectTargetNamingTest(unittest.TestCase):
             'strand_patch_payload': ['tracks', 'tracks.synthesis.enabled', 'tracks.discussion.content'],
             'strand_tracks_update_payload': ['tracks', 'tracks.synthesis.content', 'tracks.synthesis.encrypted_content'],
             'actor_profile_update_payload': ['resolution', 'resolution.did', 'principal_id', 'actor_kind', 'actor_id'],
-            'profile_realm_override_payload': ['resolution', 'resolution.did', 'principal_id', 'actor_kind', 'actor_id', 'encrypted_private_fields'],
+            'profile_realm_override_payload': ['resolution', 'resolution.did', 'principal_id', 'actor_kind', 'actor_id'],
         }
         for _, definition, name, _ in TARGETS:
             for path in paths[definition]:

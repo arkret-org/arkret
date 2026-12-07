@@ -91,7 +91,7 @@ Transport binding MUST 映射到 `artifacts/registry/contract-registry.json#oper
 | `ak.peer.committed_event.read.scan.v1` | federation peer 按获准的单个 authority stream 与 `stream_position` 拉取或回填 Event；不使用 cursor。 |
 | `ak.peer.contacts.command.submit.v1` | federation peer以closed XOR投递原签名`ak.contact.*` fact、对应source-signed acceptance receipt与可刷新current proof；不得承载`ak.direct_conversation.bound`、共享Realm Event或unsigned service row。 |
 | `ak.self.contact.command.scope_update.v1` | Contact issuer-local signed full-set scope replacement，固定`phase=prepare\|commit`。 |
-| `ak.self.agent.participation.resource.replace.v1` | controller 携带 `Authorization: DPoP <session_grant_jws>` 与 `DPoP: <dpop_proof_jws>` 在自己的 Account Authority 原子替换一个 versioned per-scope selection；不产生 Realm Event、不走 peer relay。 |
+| `ak.self.actor_private_events.command.submit.v1` | controller 携带 `Authorization: DPoP <session_grant_jws>` 与 `DPoP: <dpop_proof_jws>` 在自己的 Account Authority 提交 `ak.agent.participation.set` 等私有事件；不产生 Realm Event、不走 peer relay。 |
 | `ak.self.account.read.viewer.v1` | 当前 holder 的账号主体自读；响应使用 signed handle claim / ref / digest。 |
 | `ak.self.account.stream.subscribe.v1` | 客户端账号视角聚合同步入口；HTTP binding 使用 `AccountSubscribeFrame` NDJSON account-aggregate frame stream。 |
 | `ak.gate.account.exchange.create_handoff.v1` | OIDC code 换 DPoP-bound account handoff，并返回 binding / identity-creation lease 状态；不是 session grant。 |

@@ -99,7 +99,6 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
                 if kind in {'human_pcr', 'user_managed_agent_pcr'}:
                     entry['effective_scope'] = self.inventory['pcr_cut']['stream_ref']
                     entry['genesis_event_ref'] = 'ak:event:' + entry['effective_scope']['realm_id'].split(':', 2)[2]
-                    entry['base_group_state_ref'] = entry['genesis_event_ref']
                 f = m.fixture(self.inventory['replacement'], entry, self.inventory['pcr_cut'], scope_kind=kind)
                 after = f['handoff']
                 self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body', after['self_deliveries']['removed'])
@@ -161,7 +160,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
                   'current_governance_qualified': True, 'handoff_import_complete': True,
                   'terminal_at_completion_cut': False,
                   'accepted_commit_refs': [winning],
-                  'replacement': self.authorization['replacement'], 'epoch': int(self.entry['epoch']) + 1}
+                  'replacement': self.authorization['replacement'], 'epoch': int(self.entry.get('epoch', '12')) + 1}
         before = copy.deepcopy((terminals, blockers))
         with self.assertRaises(ValueError):
             m.complete_scope_rekey(terminals, blockers, self.authorization, result,
@@ -363,7 +362,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         m.qualify_source(after['authorization'], self.inventory, self.entry, self.reader, after['current_delivery'],
                          '2026-11-09T00:06:02.000Z')
         self.assertEqual(m.settle_intent(imported, after['authorization'], False, None), {'state': 'pending'})
-        changed = {**after['authorization'], 'inventory_entry': {**self.entry, 'epoch': int(self.entry['epoch']) + 1}}
+        changed = {**after['authorization'], 'inventory_entry': {**self.entry, 'epoch': int(self.entry.get('epoch', '12')) + 1}}
         before = copy.deepcopy(imported)
         with self.assertRaisesRegex(ValueError, 'duplicate_conflict'):
             m.settle_intent(imported, changed, False, None)
@@ -496,7 +495,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         f = self.f['combination_boundaries']['continuous_recovery']
         for change in [{'accepted_rfc_complete': False}, {'current_eligible': False},
                        {'all_old_endpoints_removed': False}, {'roots_and_backups_durable': False},
-                       {'epoch': int(self.entry['epoch'])}, {'replacement': self.authorization['replacement']}]:
+                       {'epoch': int(self.entry.get('epoch', '12'))}, {'replacement': self.authorization['replacement']}]:
             with self.subTest(change=change):
                 terminals, blockers = {}, {m.scope_episode_identity(f['authorization'])}
                 before = copy.deepcopy((terminals, blockers))

@@ -48,13 +48,13 @@ Schema id: `ak.schema.relation.v1`
 
 **生命周期（normative）**：Relation 的 `state` 只取 `active` / `tombstoned` 两值，**没有 `archived` 态**——这是有意取舍，区别于含 `archived` 的 Strand 等对象（[`common-fields.md` §5.2](./common-fields.md) 模板）：Relation 是一等边，要么有效（`active`）要么作废（`tombstoned`，不可逆，由 `ak.relation.tombstone` / `ak.redaction` 写入），不存在"暂时收起、可恢复"的中间态。需要"软隐藏"某条关系时，由查询 / projection 层过滤，不引入额外 canonical 生命周期态。生命周期仅 `active → tombstoned` 单向迁移。
 
-**Relation 写入 payload（normative）**：`ak.relation.create`、`ak.relation.update` 与 `ak.relation.tombstone` 都携必填 `primary_conflict_domain`，它是 `relation` current state 的唯一 subject（Realm 取自 Event envelope）。Reducer MUST 按 `relation-kind-registry.json` 复算并验证该 domain：`tuple` 精确绑定 `(relation_kind, from_ref, to_ref)`，`from` 精确绑定 `(relation_kind, from_ref)`；派生 `truth_source` shape 不能直接写 Relation。调用方自报的 domain 与 payload／当前 Relation 不一致时 MUST `schema_violation` 且零写入。
+**Relation 写入 payload（normative）**：`ak.relation.create`、`ak.relation.update`、`ak.relation.tombstone` 与同域单边改派 `ak.relation.replace` 均以 `primary_conflict_domain`（`replace` 分别携 `old_primary_conflict_domain` 与 `new_primary_conflict_domain`）作为 `relation` current state 的唯一 subject（Realm 取自 Event envelope）。Reducer MUST 按 `relation-kind-registry.json` 复算并验证该 domain：`tuple` 精确绑定 `(relation_kind, from_ref, to_ref)`，`from` 精确绑定 `(relation_kind, from_ref)`；派生 `truth_source` shape 不能直接写 Relation。调用方自报的 domain 与 payload／当前 Relation 不一致时 MUST `schema_violation` 且零写入。
 
 `create.relation` MUST 是 closed `relation_definition`，且只可包含 `relation_kind`、`from_ref`、`to_ref`、`rank`、`fields`；其中后三个 identity 字段必填，`rank`、`fields` 可选。create-time rank 的唯一签名路径和唯一投影 consumer 是 `payload.relation.rank`；`payload.rank` 不存在并 MUST 以 `schema_violation` 拒绝。完整物化 Relation 的 `schema`、`realm_id`、`id`、`effective_scope`、`state`、`state_changed_at`、`created_by`、`created_at`、`updated_by`、`updated_at` 均由 Reducer 派生或维护，不得作为 authoring input 回流。
 
 `create.expected_commit_id` 是 `RealmCommitId | null`：domain 从未写入时必须为 `null`；当前值为 `tombstoned` 时可携其 exact revision 创建一个新的 event-derived RelationId；当前值仍为 `active` 时即使 revision 匹配也 MUST `failed_precondition`。`update` 与 `tombstone` 同时携 `relation_id` 和 exact `expected_commit_id`，Reducer MUST 验证 domain 当前值的 `id` 与 `relation_id` 相同且为 `active`。stale revision、错误 id、目标不存在／跨 Realm／已 tombstone 都 MUST `failed_precondition` 且零写入；exact replay 返回原 RealmCommit。
 
-`relation_kind`、`from_ref`、`to_ref` 共同决定主冲突域，create 后 MUST 锁定；`ak.relation.update` 只可 patch `rank`、`fields`，触及身份三字段或 `effective_scope` MUST `schema_violation`。改变 kind／端点不是 update 或 move：调用方先以旧 domain 的 exact revision tombstone，再以新 domain 的 current revision（从未写入则 `null`）create 新 RelationId。这是两个独立、可重试、用户可见的操作；协议不提供跨 domain 双 CAS、隐式搬迁或原子 move。
+`relation_kind`、`from_ref`、`to_ref` 共同决定主冲突域，create 后 MUST 锁定；`ak.relation.update` 只可 patch `rank`、`fields`，触及身份三字段或 `effective_scope` MUST `schema_violation`。同 Realm、同起点 `from_ref`、同 `relation_kind` 且旧新端点均属当前 Realm 本地对象或完整 `ActorId` 的直接可写边改派（如改派 `assigned_to` 负责人或重挂 `belongs_to` 父节点），使用单持久事件 `ak.relation.replace`（单 Event、单 `RealmCommit`、零读侧双槽缓冲，在 Reducer 单事务内同时校验 `old_expected_commit_id` 与 `new_expected_commit_id` 并将旧边置为 `tombstoned`、以 `retype("ak:relation:", event.event_id)` 派生新活跃 RelationId）。跨 `relation_kind`、跨 `from_ref` 或涉及跨 Realm 对象引用的改动仍须拆为先 `ak.relation.tombstone`、再 `ak.relation.create` 两次独立提交。
 
 `ak.relation.tombstone` 的可选 `reason` 只保留在 Event 上；接受后执行 `active → tombstoned`。
 物化 `state_changed_at` 与 `updated_at` 必须在同一原子写入内分别由
@@ -215,11 +215,21 @@ Realm 来自已验证 Event envelope。不同 Actor 的 `assigned_to` 因完整 
 
 revision 不匹配、current id 不匹配、非法 lifecycle 或 active domain 上再次 create 都 MUST 以 `failed_precondition` 零写入拒绝。只有成功写入才取得 RealmCommit；字节完全相同的 Event exact replay 返回原 Commit，不再次推进 revision。失败 intent 可由客户端或部署本地拒绝审计保留，但不得伪装成 committed Relation、共享候选或 RealmCommit。
 
-### 6.3 身份字段锁定与跨 domain 改动
+### 6.3 身份字段锁定、同域单边原子改派（`ak.relation.replace`）与跨 domain 改动
 
-`relation_kind`、`from_ref`、`to_ref` 是 primary domain 身份，create 后锁定。改变任一字段必须是两个显式操作：先对旧 domain tombstone，再对新 domain create；两步分别携各自 current revision、分别授权、分别产生可见结果。协议故意不提供跨 domain 双 CAS、隐式搬迁或原子 move；第一步成功而第二步失败是这两次用户操作的正常中间态，调用方重读新 domain 后重签第二步。
+`relation_kind`、`from_ref`、`to_ref` 是 primary domain 身份，create 后锁定。
 
-这一限制是 D1 简化的逆向门禁：若允许普通 update 改 domain，就必须同时删除旧 subject、写入新 subject并冻结两个前态，一条 `expected_commit_id` 无法闭合该事务，最终会重新引入被删除的多对象裁决机。实现 MUST NOT 用私有数据库锁、header 或未登记 payload 字段补出该语义。
+- **跨 `relation_kind`、跨 `from_ref` 或涉及跨 Realm 对象引用的改动**：保持两次显式独立提交——先对旧 domain `tombstone`，再对新 domain `create`，两步分别携各自 current revision、分别授权、分别产生可见结果。
+- **同 Realm、同起点、同 `relation_kind` 单边原子改派（`ak.relation.replace`）**：为消除负责人改派（`assigned_to`）等场景先删后建中途失败造成的“零负责人”真空且不引入读侧双槽缓冲，登记单持久事件 `ak.relation.replace`（单 Event、单 `RealmCommit`、单 `stream_position`，不修改 `CommittedEventView`）。治理站接纳 `ak.relation.replace` 时 MUST 在同一把 Realm stream 接受锁与同一数据库事务内依次校验并物化，任一失败整单零写入拒绝：
+  1. **双动作细粒度授权**：提交者在当前 `realm_id` 接受切点 MUST 同时具备对旧边的 `ak.relation.tombstone` 能力与对新边的 `ak.relation.create` 能力（或 `ak.relation.*`）。
+  2. **仅限直接可写非派生 `relation_kind`**：按 `relation-kind-registry.json` 解析最具体 `(relation_kind, from, to)` 形状；`truth_source_class == "derived_projection"` 或 `writability == "derived_only"` 一律 `schema_violation` 拒绝。
+  3. **同起点、同 `relation_kind`、非自替换与主冲突域自洽**：`old_primary_conflict_domain` 当前物化值 MUST 存在、处于 `state == "active"`、`id == payload.old_relation_id` 且 `current_commit_id == payload.old_expected_commit_id`（不匹配返回 `failed_precondition`）；记旧边为 `(old_kind, old_from_ref, old_to_ref)`，MUST 满足 `payload.relation.relation_kind == old_kind`、`payload.relation.from_ref == old_from_ref` 且 `payload.relation.to_ref != old_to_ref`（同目标自替换返回 `schema_violation / relation_replace_same_target`）；Reducer 独立复算的主冲突域 MUST 分别精确等于 `old_primary_conflict_domain` 与 `new_primary_conflict_domain`（不一致返回 `schema_violation`）。
+  4. **禁止跨 Realm 对象端点（零 `withheld` 分裂保证）**：`old_from_ref` MUST 为归属当前 `realm_id` 的本地对象；`old_to_ref` 与 `payload.relation.to_ref` MUST 为归属当前 `realm_id` 的本地对象 ID 或完整 `ActorId`，任一端点指向外部 Realm MUST 以 `failed_precondition / relation_replace_cross_realm_forbidden` 拒绝。
+  5. **`tuple` 与 `from` 双主冲突域精确 CAS 与单 `RealmCommit` 物化**（记本次唯一提交为 `C_accept`，迁移时间 $T = \max(\text{Event.created\_at}, C_{\text{accept}}.\text{committed\_at})$）：
+     - 若主冲突域为 `"tuple"`（`old_primary_conflict_domain != new_primary_conflict_domain`）：未写入时 `new_expected_commit_id` MUST 为 `null`、已 `tombstoned` 时 MUST 精确等于该墓碑 `current_commit_id`、已 `active` 时无条件 `failed_precondition` 拒绝；通过后在同一事务内将 `old_primary_conflict_domain` 推进为 `state = "tombstoned"`（`state_changed_at = updated_at = T`，`current_commit_id = C_accept.commit_id`），并将 `new_primary_conflict_domain` 物化为新活跃 Relation（`id = retype("ak:relation:", event.event_id)`，`state = "active"`，`created_at = T`，`current_commit_id = C_accept.commit_id`）；
+     - 若主冲突域为 `"from"`（`old_primary_conflict_domain == new_primary_conflict_domain`）：`new_expected_commit_id` MUST 精确等于 `old_expected_commit_id`（否则 `schema_violation`）；通过目标活性校验后在同一事务内将原 `old_relation_id` 记录归入 `tombstoned`（`state_changed_at = updated_at = T`），并将该 `from` 主冲突域当前值原子替换为新活跃 Relation（`id = retype("ak:relation:", event.event_id)`，`to_ref = payload.relation.to_ref`，`state = "active"`，`created_at = T`，`current_commit_id = C_accept.commit_id`）。
+
+这一限制与单事件设计共同维护 D1 简化边界：既不引入多头冲突裁决机或读侧双槽缓冲，也不允许跨 `relation_kind` 或跨 Realm 隐式搬迁；实现 MUST NOT 用私有数据库锁或未登记 payload 字段扩展出其它跨 domain 语义。
 
 ### 6.4 历史、私密 scope 与 derived edge 保留边界
 
@@ -243,6 +253,6 @@ D1 只删除冗余冲突修复面，不删除 Relation 领域本身：
 - Space 位置语义：[realm-and-space.md §3.6](./realm-and-space.md#36-strand-位置)。
 - authority-commit projection：[`../authz/event-auth-state-resolution.md`](../authz/event-auth-state-resolution.md)。
 - Relation schema：`artifacts/schemas/relation.schema.json`。
-- Relation 写入 payload：`artifacts/schemas/event-payload.schema.json#/$defs/relation_{create,update,tombstone}_payload`。
+- Relation 写入 payload：`artifacts/schemas/event-payload.schema.json#/$defs/relation_{create,replace,update,tombstone}_payload`。
 - Relation 主冲突域：`artifacts/schemas/relation.schema.json#/$defs/relation_primary_conflict_domain`。
 - 服务器已验证结果的客户端消费边界：[`../sync/server-trusted-results.md`](../sync/server-trusted-results.md)。

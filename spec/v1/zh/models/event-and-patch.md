@@ -162,7 +162,7 @@ MUST 同批更新，reducer、SDK 与 conformance MUST 从 registry 取值，MUS
 唯一目标载体，其词法空间同时覆盖对象 typed id 与 `ak:event:` 目标；对 `id_source=event_derived` 的对象，
 同一个 33-octet token 有 `ak:event:<T>` 与 `ak:<对象种类>:<T>` 两种合法拼写。两者是**两件不同的断言**：
 
-- `target_ref` 为 `ak:event:` 形态时，语义仅是按 `preserve[]` 对该 Event 自身做字段级裁剪。它 MUST NOT
+- `target_ref` 为 `ak:event:` 形态时，语义仅是按 `preserve[]` 对该 Event 自身做字段级裁剪。治理站接纳时 MUST 检查目标原 Event 的 `kind`；若目标 `kind == "ak.poll.close"`，MUST 以 `failed_precondition / poll_close_redaction_forbidden` 整笔零写入拒绝，禁止通过 `preserve[]` 擦除明文 `poll_ref` 或 E2EE `encrypted_content`。它 MUST NOT
   改变任何对象的 `state`，**包括由被指向的 create Event 铸出的 event-derived 对象**。
 - 对象进入 `state=redacted` 只能由 `ak:<对象种类>:` 形态的 `target_ref` 驱动。Message 仍然只走专属
   `ak.message.redact`，cross-object `ak.redaction` 的 schema 已机械排除 `ak:message:` 目标。

@@ -121,7 +121,6 @@
       },
       "stream_position": 1
     },
-    "coverage_head_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
     "restored_event_count": "1",
     "cleanup_completed": true,
     "replacement": {
@@ -754,10 +753,7 @@
             "kind": "realm",
             "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
           },
-          "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
-          "base_group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
-          "epoch": "12",
-          "old_leaves": []
+          "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
         }
       ]
     },
@@ -777,16 +773,13 @@
         "authorization_event_ref": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
         "signature_key_base64url": "tHQLpOD34FdvEegUnbuyUpwhIhPbZ5gx-10bIh6EVS0"
       },
-      "inventory_digest": "sha256:e10d1d6e1c02bfa191463cad95faa79c1f9dc72a2e8b3d0d17e9c2fffa32635e",
+      "inventory_digest": "sha256:69e373d3a01abd36eebe4811e8f226e3d8ca1f3b81f11e580738f56876989d6a",
       "inventory_entry": {
         "effective_scope": {
           "kind": "realm",
           "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
         },
-        "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
-        "base_group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
-        "epoch": "12",
-        "old_leaves": []
+        "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
       },
       "destination_service_id": "ak:did_core:web:governor.example",
       "predecessor_authorization_event_refs": [],
@@ -798,7 +791,7 @@
       "signature": {
         "kid": "did:web:origin.example#retirement",
         "signature_algorithm": "Ed25519",
-        "signature": "Uq3xLkPTOpUt4JjQC0X7wyZtw5HXSY15xFXaFpErcdpHPf_iNrurR-I-ImjLkrA41FFVQ5ypVpeE6vmtjVRNDQ"
+        "signature": "6BJYwmqtvlJ46E8qbnQLEfrgNyOVZKHOoP_ci6RLe2CRSSHNfRXAXJsprkL5qBuugw2UAexOXsaOr206Tis3DQ"
       }
     },
     "results": {
@@ -826,9 +819,9 @@
             "authorization_event_ref": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
             "signature_key_base64url": "tHQLpOD34FdvEegUnbuyUpwhIhPbZ5gx-10bIh6EVS0"
           },
-          "inventory_digest": "sha256:e10d1d6e1c02bfa191463cad95faa79c1f9dc72a2e8b3d0d17e9c2fffa32635e",
-          "inventory_entry_digest": "sha256:bec1f58b06213b27704d39d9dc8a14ceb4300b69da709badfbd7e33bd7bac76e",
-          "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
+          "inventory_digest": "sha256:69e373d3a01abd36eebe4811e8f226e3d8ca1f3b81f11e580738f56876989d6a",
+          "inventory_entry_digest": "sha256:26fb386bd877e47216ad640630e735d1079f0805463ac3fe441892e2f9bef92c",
+          "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
           "effective_scope": {
             "kind": "realm",
             "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
@@ -837,7 +830,7 @@
           "governance_station_id": "ak:did_core:web:governor.example",
           "governance_generation": 0,
           "scope_cut": {
-            "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+            "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
             "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
             "stream_ref": {
               "kind": "realm",
@@ -845,7 +838,7 @@
             },
             "stream_position": 17
           },
-          "group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+          "group_state_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
           "epoch": "12",
           "nonce_base64url": "XV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0",
           "attested_at": "2026-11-09T00:00:01.000Z",
@@ -854,7 +847,7 @@
           "signature": {
             "kid": "did:web:governor.example#retirement",
             "signature_algorithm": "Ed25519",
-            "signature": "ODqtmTqXNfEqi1xBDKRo0ofBIZpdkWa5IR_6nMq8n2-045wUFXIVshueh0XjibkrhFNfanlDtzQM-l3buc8LBA"
+            "signature": "A-e0IBB2cczCPaVEYL6BRuAE5urPfTlq2Vavnb-zD2O3YPql7TtcKajVHrU_ZFCV83NfTez8ErFNQgAlTyZoAg"
           }
         }
       },
@@ -882,9 +875,9 @@
             "authorization_event_ref": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
             "signature_key_base64url": "tHQLpOD34FdvEegUnbuyUpwhIhPbZ5gx-10bIh6EVS0"
           },
-          "inventory_digest": "sha256:e10d1d6e1c02bfa191463cad95faa79c1f9dc72a2e8b3d0d17e9c2fffa32635e",
-          "inventory_entry_digest": "sha256:bec1f58b06213b27704d39d9dc8a14ceb4300b69da709badfbd7e33bd7bac76e",
-          "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
+          "inventory_digest": "sha256:69e373d3a01abd36eebe4811e8f226e3d8ca1f3b81f11e580738f56876989d6a",
+          "inventory_entry_digest": "sha256:26fb386bd877e47216ad640630e735d1079f0805463ac3fe441892e2f9bef92c",
+          "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
           "effective_scope": {
             "kind": "realm",
             "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
@@ -893,7 +886,7 @@
           "governance_station_id": "ak:did_core:web:governor.example",
           "governance_generation": 0,
           "scope_cut": {
-            "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+            "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
             "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
             "stream_ref": {
               "kind": "realm",
@@ -901,16 +894,16 @@
             },
             "stream_position": 17
           },
-          "group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+          "group_state_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
           "epoch": "12",
           "nonce_base64url": "XV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0",
           "attested_at": "2026-11-09T00:00:01.000Z",
           "verification_method": "did:web:governor.example#retirement",
-          "terminal_source_digest": "sha256:93f8f33168f3afd1ca9bba1ed6784df4b5023acc26f47b553665317122e56341",
+          "terminal_source_digest": "sha256:52c250f59229be723339ffd1e429e1abce8fb9db43005d6bd0bba670d2439864",
           "signature": {
             "kid": "did:web:governor.example#retirement",
             "signature_algorithm": "Ed25519",
-            "signature": "8JUENJAg4Q_tSY2cqQCUDFCa1LpinItd9TpEBqtycbfLCaSVee3hCgMFGjSpcncLFqJpUlqeOqg5b8jON1QTDw"
+            "signature": "WyIz5q0CzJ3O0L57mB5SrqzeBh9V_Sv5npgIytpUMVaq4TjCc7Pa5vt-QGepru9sNFNryzZ_jV8TmTd8Nm4oDw"
           }
         }
       }
@@ -947,16 +940,13 @@
           "authorization_event_ref": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
           "signature_key_base64url": "tHQLpOD34FdvEegUnbuyUpwhIhPbZ5gx-10bIh6EVS0"
         },
-        "inventory_digest": "sha256:e10d1d6e1c02bfa191463cad95faa79c1f9dc72a2e8b3d0d17e9c2fffa32635e",
+        "inventory_digest": "sha256:69e373d3a01abd36eebe4811e8f226e3d8ca1f3b81f11e580738f56876989d6a",
         "inventory_entry": {
           "effective_scope": {
             "kind": "realm",
             "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
           },
-          "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
-          "base_group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
-          "epoch": "12",
-          "old_leaves": []
+          "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
         },
         "destination_service_id": "ak:did_core:web:governor.example",
         "predecessor_authorization_event_refs": [],
@@ -968,7 +958,7 @@
         "signature": {
           "kid": "did:web:origin.example#retirement",
           "signature_algorithm": "Ed25519",
-          "signature": "Uq3xLkPTOpUt4JjQC0X7wyZtw5HXSY15xFXaFpErcdpHPf_iNrurR-I-ImjLkrA41FFVQ5ypVpeE6vmtjVRNDQ"
+          "signature": "6BJYwmqtvlJ46E8qbnQLEfrgNyOVZKHOoP_ci6RLe2CRSSHNfRXAXJsprkL5qBuugw2UAexOXsaOr206Tis3DQ"
         }
       },
       "origin_public_key": "76_EL0sZLltGYy_Lj4IWX1tYG5k73KbRAA-Zj5iNOeo",
@@ -994,7 +984,7 @@
       },
       "handoff_native_qualified": false,
       "scope_cut": {
-        "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+        "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
         "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
         "stream_ref": {
           "kind": "realm",
@@ -1002,12 +992,12 @@
         },
         "stream_position": 17
       },
-      "group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+      "group_state_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
       "epoch": "12",
       "terminal_irreversible": true,
       "terminal_all_writes_blocked": true,
       "terminal_source_ref": {
-        "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+        "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
         "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
         "stream_ref": {
           "kind": "realm",
@@ -1016,7 +1006,7 @@
         "stream_position": 17
       },
       "terminal_source_native_qualified": true,
-      "terminal_source_digest": "sha256:93f8f33168f3afd1ca9bba1ed6784df4b5023acc26f47b553665317122e56341"
+      "terminal_source_digest": "sha256:52c250f59229be723339ffd1e429e1abce8fb9db43005d6bd0bba670d2439864"
     },
     "current_delivery": {
       "origin_service_id": "ak:did_core:web:origin.example",
@@ -1042,8 +1032,8 @@
       "governor_public_key": "eGaud6Fe01mM54CsqhPbwygPFxalIKnzOEqk9wHJnm4",
       "proof_and_fence_retained": true,
       "retained_proof_digests": [
-        "sha256:2714a830905626b369f312e865547222ee6ff6efcaeb402a9221b774e91b28ff",
-        "sha256:daad214c336bdeec57efcaf81e89553e9733890bef70a736e4e41facf779cfe2"
+        "sha256:b7cfb76b673bc99231192b3772c5838e9f883831f5c7425fe335b87f068e82d2",
+        "sha256:0a3967376abf54e4d080214d1e4602b3479834402988b3c8b17975d74273d778"
       ]
     },
     "deliveries": {
@@ -1072,9 +1062,9 @@
               "authorization_event_ref": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
               "signature_key_base64url": "tHQLpOD34FdvEegUnbuyUpwhIhPbZ5gx-10bIh6EVS0"
             },
-            "inventory_digest": "sha256:e10d1d6e1c02bfa191463cad95faa79c1f9dc72a2e8b3d0d17e9c2fffa32635e",
-            "inventory_entry_digest": "sha256:bec1f58b06213b27704d39d9dc8a14ceb4300b69da709badfbd7e33bd7bac76e",
-            "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
+            "inventory_digest": "sha256:69e373d3a01abd36eebe4811e8f226e3d8ca1f3b81f11e580738f56876989d6a",
+            "inventory_entry_digest": "sha256:26fb386bd877e47216ad640630e735d1079f0805463ac3fe441892e2f9bef92c",
+            "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
@@ -1083,7 +1073,7 @@
             "governance_station_id": "ak:did_core:web:governor.example",
             "governance_generation": 0,
             "scope_cut": {
-              "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+              "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
               "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
               "stream_ref": {
                 "kind": "realm",
@@ -1091,7 +1081,7 @@
               },
               "stream_position": 17
             },
-            "group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+            "group_state_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
             "epoch": "12",
             "nonce_base64url": "XV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0",
             "attested_at": "2026-11-09T00:00:01.000Z",
@@ -1100,14 +1090,14 @@
             "signature": {
               "kid": "did:web:governor.example#retirement",
               "signature_algorithm": "Ed25519",
-              "signature": "ODqtmTqXNfEqi1xBDKRo0ofBIZpdkWa5IR_6nMq8n2-045wUFXIVshueh0XjibkrhFNfanlDtzQM-l3buc8LBA"
+              "signature": "A-e0IBB2cczCPaVEYL6BRuAE5urPfTlq2Vavnb-zD2O3YPql7TtcKajVHrU_ZFCV83NfTez8ErFNQgAlTyZoAg"
             }
           }
         },
         "delivery_attestation": {
-          "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
-          "authorization_digest": "sha256:0e98b17818a4151550cc86e76d27f758a47d3e8cdea60824b6f0abc258296e9b",
-          "proof_digest": "sha256:2714a830905626b369f312e865547222ee6ff6efcaeb402a9221b774e91b28ff",
+          "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
+          "authorization_digest": "sha256:8a1d8fc1c414720f9363a10b6ed24a2e068d94ec310f7c1af95f299daabe25b9",
+          "proof_digest": "sha256:b7cfb76b673bc99231192b3772c5838e9f883831f5c7425fe335b87f068e82d2",
           "recipient_service_id": "ak:did_core:web:origin.example",
           "governance_station_id": "ak:did_core:web:governor.example",
           "governance_generation": 0,
@@ -1119,7 +1109,7 @@
           "signature": {
             "kid": "did:web:governor.example#retirement",
             "signature_algorithm": "Ed25519",
-            "signature": "g-9mpLw9-FLjfqmHaYVlely9_qTNNRqR7Zr_T23iYbmpH-fmOw6oP1Xs5A_uNYPKEbeROhSzW2r19hQoc3UsAA"
+            "signature": "VvuYjIEYiivVJplLrboPy8srY0ew1epC9yEeuarMmfmMcWpZikTiVmKsZHtQnVD80pF6Kev6LBBSlodBCB0XDQ"
           }
         }
       },
@@ -1148,9 +1138,9 @@
               "authorization_event_ref": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
               "signature_key_base64url": "tHQLpOD34FdvEegUnbuyUpwhIhPbZ5gx-10bIh6EVS0"
             },
-            "inventory_digest": "sha256:e10d1d6e1c02bfa191463cad95faa79c1f9dc72a2e8b3d0d17e9c2fffa32635e",
-            "inventory_entry_digest": "sha256:bec1f58b06213b27704d39d9dc8a14ceb4300b69da709badfbd7e33bd7bac76e",
-            "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
+            "inventory_digest": "sha256:69e373d3a01abd36eebe4811e8f226e3d8ca1f3b81f11e580738f56876989d6a",
+            "inventory_entry_digest": "sha256:26fb386bd877e47216ad640630e735d1079f0805463ac3fe441892e2f9bef92c",
+            "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
@@ -1159,7 +1149,7 @@
             "governance_station_id": "ak:did_core:web:governor.example",
             "governance_generation": 0,
             "scope_cut": {
-              "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+              "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
               "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
               "stream_ref": {
                 "kind": "realm",
@@ -1167,23 +1157,23 @@
               },
               "stream_position": 17
             },
-            "group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+            "group_state_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
             "epoch": "12",
             "nonce_base64url": "XV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0",
             "attested_at": "2026-11-09T00:00:01.000Z",
             "verification_method": "did:web:governor.example#retirement",
-            "terminal_source_digest": "sha256:93f8f33168f3afd1ca9bba1ed6784df4b5023acc26f47b553665317122e56341",
+            "terminal_source_digest": "sha256:52c250f59229be723339ffd1e429e1abce8fb9db43005d6bd0bba670d2439864",
             "signature": {
               "kid": "did:web:governor.example#retirement",
               "signature_algorithm": "Ed25519",
-              "signature": "8JUENJAg4Q_tSY2cqQCUDFCa1LpinItd9TpEBqtycbfLCaSVee3hCgMFGjSpcncLFqJpUlqeOqg5b8jON1QTDw"
+              "signature": "WyIz5q0CzJ3O0L57mB5SrqzeBh9V_Sv5npgIytpUMVaq4TjCc7Pa5vt-QGepru9sNFNryzZ_jV8TmTd8Nm4oDw"
             }
           }
         },
         "delivery_attestation": {
-          "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
-          "authorization_digest": "sha256:0e98b17818a4151550cc86e76d27f758a47d3e8cdea60824b6f0abc258296e9b",
-          "proof_digest": "sha256:daad214c336bdeec57efcaf81e89553e9733890bef70a736e4e41facf779cfe2",
+          "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
+          "authorization_digest": "sha256:8a1d8fc1c414720f9363a10b6ed24a2e068d94ec310f7c1af95f299daabe25b9",
+          "proof_digest": "sha256:0a3967376abf54e4d080214d1e4602b3479834402988b3c8b17975d74273d778",
           "recipient_service_id": "ak:did_core:web:origin.example",
           "governance_station_id": "ak:did_core:web:governor.example",
           "governance_generation": 0,
@@ -1195,7 +1185,7 @@
           "signature": {
             "kid": "did:web:governor.example#retirement",
             "signature_algorithm": "Ed25519",
-            "signature": "KS6zOzfTLK8k8xSYXo10aTAKgq4G4P6Z_KgynJH45GWHg-vzNzDg2h98rmfoA3Wp-QMKIqbWrm0gkhtHOphHBQ"
+            "signature": "YzppDdsNhCZfpThwYt5nH1yRx1sbuNEsdIjLECK2CUzc7_UWK8cr7ox1qOWFcjxdK7b-I2El9wwa4u-uUYLcCQ"
           }
         }
       }
@@ -1227,9 +1217,9 @@
                 "authorization_event_ref": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
                 "signature_key_base64url": "tHQLpOD34FdvEegUnbuyUpwhIhPbZ5gx-10bIh6EVS0"
               },
-              "inventory_digest": "sha256:e10d1d6e1c02bfa191463cad95faa79c1f9dc72a2e8b3d0d17e9c2fffa32635e",
-              "inventory_entry_digest": "sha256:bec1f58b06213b27704d39d9dc8a14ceb4300b69da709badfbd7e33bd7bac76e",
-              "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
+              "inventory_digest": "sha256:69e373d3a01abd36eebe4811e8f226e3d8ca1f3b81f11e580738f56876989d6a",
+              "inventory_entry_digest": "sha256:26fb386bd877e47216ad640630e735d1079f0805463ac3fe441892e2f9bef92c",
+              "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
               "effective_scope": {
                 "kind": "realm",
                 "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
@@ -1238,7 +1228,7 @@
               "governance_station_id": "ak:did_core:web:governor.example",
               "governance_generation": 0,
               "scope_cut": {
-                "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+                "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
                 "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
                 "stream_ref": {
                   "kind": "realm",
@@ -1246,7 +1236,7 @@
                 },
                 "stream_position": 17
               },
-              "group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+              "group_state_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
               "epoch": "12",
               "nonce_base64url": "XV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0",
               "attested_at": "2026-11-09T00:00:01.000Z",
@@ -1255,14 +1245,14 @@
               "signature": {
                 "kid": "did:web:governor.example#retirement",
                 "signature_algorithm": "Ed25519",
-                "signature": "ODqtmTqXNfEqi1xBDKRo0ofBIZpdkWa5IR_6nMq8n2-045wUFXIVshueh0XjibkrhFNfanlDtzQM-l3buc8LBA"
+                "signature": "A-e0IBB2cczCPaVEYL6BRuAE5urPfTlq2Vavnb-zD2O3YPql7TtcKajVHrU_ZFCV83NfTez8ErFNQgAlTyZoAg"
               }
             }
           },
           "delivery_attestation": {
-            "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
-            "authorization_digest": "sha256:0e98b17818a4151550cc86e76d27f758a47d3e8cdea60824b6f0abc258296e9b",
-            "proof_digest": "sha256:2714a830905626b369f312e865547222ee6ff6efcaeb402a9221b774e91b28ff",
+            "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
+            "authorization_digest": "sha256:8a1d8fc1c414720f9363a10b6ed24a2e068d94ec310f7c1af95f299daabe25b9",
+            "proof_digest": "sha256:b7cfb76b673bc99231192b3772c5838e9f883831f5c7425fe335b87f068e82d2",
             "recipient_service_id": "ak:did_core:web:origin.example",
             "governance_station_id": "ak:did_core:web:governor.example",
             "governance_generation": 0,
@@ -1274,17 +1264,17 @@
             "signature": {
               "kid": "did:web:governor.example#retirement",
               "signature_algorithm": "Ed25519",
-              "signature": "g-9mpLw9-FLjfqmHaYVlely9_qTNNRqR7Zr_T23iYbmpH-fmOw6oP1Xs5A_uNYPKEbeROhSzW2r19hQoc3UsAA"
+              "signature": "VvuYjIEYiivVJplLrboPy8srY0ew1epC9yEeuarMmfmMcWpZikTiVmKsZHtQnVD80pF6Kev6LBBSlodBCB0XDQ"
             }
           }
         },
         "attestor_signing_key": {
-          "proof_digest": "sha256:2714a830905626b369f312e865547222ee6ff6efcaeb402a9221b774e91b28ff",
+          "proof_digest": "sha256:b7cfb76b673bc99231192b3772c5838e9f883831f5c7425fe335b87f068e82d2",
           "verification_method": "did:web:governor.example#retirement",
           "public_key_base64url": "eGaud6Fe01mM54CsqhPbwygPFxalIKnzOEqk9wHJnm4"
         },
         "delivery_signing_key": {
-          "delivery_digest": "sha256:0b9b4681a44fede630bf151233381f78763e0383a2bcf74b91888ddbe6056a98",
+          "delivery_digest": "sha256:5644c541b88dc682df02db93d3b251ebead957a52b247b9f496184d54973a6bf",
           "verification_method": "did:web:governor.example#retirement",
           "public_key_base64url": "eGaud6Fe01mM54CsqhPbwygPFxalIKnzOEqk9wHJnm4"
         }
@@ -1315,9 +1305,9 @@
                 "authorization_event_ref": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
                 "signature_key_base64url": "tHQLpOD34FdvEegUnbuyUpwhIhPbZ5gx-10bIh6EVS0"
               },
-              "inventory_digest": "sha256:e10d1d6e1c02bfa191463cad95faa79c1f9dc72a2e8b3d0d17e9c2fffa32635e",
-              "inventory_entry_digest": "sha256:bec1f58b06213b27704d39d9dc8a14ceb4300b69da709badfbd7e33bd7bac76e",
-              "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
+              "inventory_digest": "sha256:69e373d3a01abd36eebe4811e8f226e3d8ca1f3b81f11e580738f56876989d6a",
+              "inventory_entry_digest": "sha256:26fb386bd877e47216ad640630e735d1079f0805463ac3fe441892e2f9bef92c",
+              "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
               "effective_scope": {
                 "kind": "realm",
                 "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
@@ -1326,7 +1316,7 @@
               "governance_station_id": "ak:did_core:web:governor.example",
               "governance_generation": 0,
               "scope_cut": {
-                "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+                "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
                 "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
                 "stream_ref": {
                   "kind": "realm",
@@ -1334,23 +1324,23 @@
                 },
                 "stream_position": 17
               },
-              "group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+              "group_state_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
               "epoch": "12",
               "nonce_base64url": "XV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0",
               "attested_at": "2026-11-09T00:00:01.000Z",
               "verification_method": "did:web:governor.example#retirement",
-              "terminal_source_digest": "sha256:93f8f33168f3afd1ca9bba1ed6784df4b5023acc26f47b553665317122e56341",
+              "terminal_source_digest": "sha256:52c250f59229be723339ffd1e429e1abce8fb9db43005d6bd0bba670d2439864",
               "signature": {
                 "kid": "did:web:governor.example#retirement",
                 "signature_algorithm": "Ed25519",
-                "signature": "8JUENJAg4Q_tSY2cqQCUDFCa1LpinItd9TpEBqtycbfLCaSVee3hCgMFGjSpcncLFqJpUlqeOqg5b8jON1QTDw"
+                "signature": "WyIz5q0CzJ3O0L57mB5SrqzeBh9V_Sv5npgIytpUMVaq4TjCc7Pa5vt-QGepru9sNFNryzZ_jV8TmTd8Nm4oDw"
               }
             }
           },
           "delivery_attestation": {
-            "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
-            "authorization_digest": "sha256:0e98b17818a4151550cc86e76d27f758a47d3e8cdea60824b6f0abc258296e9b",
-            "proof_digest": "sha256:daad214c336bdeec57efcaf81e89553e9733890bef70a736e4e41facf779cfe2",
+            "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
+            "authorization_digest": "sha256:8a1d8fc1c414720f9363a10b6ed24a2e068d94ec310f7c1af95f299daabe25b9",
+            "proof_digest": "sha256:0a3967376abf54e4d080214d1e4602b3479834402988b3c8b17975d74273d778",
             "recipient_service_id": "ak:did_core:web:origin.example",
             "governance_station_id": "ak:did_core:web:governor.example",
             "governance_generation": 0,
@@ -1362,17 +1352,17 @@
             "signature": {
               "kid": "did:web:governor.example#retirement",
               "signature_algorithm": "Ed25519",
-              "signature": "KS6zOzfTLK8k8xSYXo10aTAKgq4G4P6Z_KgynJH45GWHg-vzNzDg2h98rmfoA3Wp-QMKIqbWrm0gkhtHOphHBQ"
+              "signature": "YzppDdsNhCZfpThwYt5nH1yRx1sbuNEsdIjLECK2CUzc7_UWK8cr7ox1qOWFcjxdK7b-I2El9wwa4u-uUYLcCQ"
             }
           }
         },
         "attestor_signing_key": {
-          "proof_digest": "sha256:daad214c336bdeec57efcaf81e89553e9733890bef70a736e4e41facf779cfe2",
+          "proof_digest": "sha256:0a3967376abf54e4d080214d1e4602b3479834402988b3c8b17975d74273d778",
           "verification_method": "did:web:governor.example#retirement",
           "public_key_base64url": "eGaud6Fe01mM54CsqhPbwygPFxalIKnzOEqk9wHJnm4"
         },
         "delivery_signing_key": {
-          "delivery_digest": "sha256:77c76d3815b3827c285e93c1665580b6fc9b8f1c71ebfa279e907ad3a7f9f7bc",
+          "delivery_digest": "sha256:2274b4e1248189efd425c7f8006d72a3325a348d712e6d200213b8cd958e996a",
           "verification_method": "did:web:governor.example#retirement",
           "public_key_base64url": "eGaud6Fe01mM54CsqhPbwygPFxalIKnzOEqk9wHJnm4"
         }
@@ -1395,16 +1385,13 @@
           "authorization_event_ref": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
           "signature_key_base64url": "tHQLpOD34FdvEegUnbuyUpwhIhPbZ5gx-10bIh6EVS0"
         },
-        "inventory_digest": "sha256:e10d1d6e1c02bfa191463cad95faa79c1f9dc72a2e8b3d0d17e9c2fffa32635e",
+        "inventory_digest": "sha256:69e373d3a01abd36eebe4811e8f226e3d8ca1f3b81f11e580738f56876989d6a",
         "inventory_entry": {
           "effective_scope": {
             "kind": "realm",
             "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
           },
-          "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
-          "base_group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
-          "epoch": "12",
-          "old_leaves": []
+          "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
         },
         "destination_service_id": "ak:did_core:web:successor.example",
         "predecessor_authorization_event_refs": [],
@@ -1416,7 +1403,7 @@
         "signature": {
           "kid": "did:web:origin.example#retirement",
           "signature_algorithm": "Ed25519",
-          "signature": "f6qQUtMbziRXHpC7zON-xNaFr99wguJdlQZ1YrkbBk2jZxexQVmpGaTHlNe-hjEMZYD1rwRsI2EE-lTgUMAaCQ"
+          "signature": "0XRYlpL92PNrHLAMCRCFURsNB10MIDZLZas531NO6sdeD4cS4aJMFSu74vYGG-qrPMPAsThjihQ6JmRO9RO7Dw"
         }
       },
       "current_delivery": {
@@ -1443,8 +1430,8 @@
         "governor_public_key": "edJ5zO8sw7FSS1bKlsOPtu10VmDMGozFzADjKssUKaQ",
         "proof_and_fence_retained": true,
         "retained_proof_digests": [
-          "sha256:2714a830905626b369f312e865547222ee6ff6efcaeb402a9221b774e91b28ff",
-          "sha256:daad214c336bdeec57efcaf81e89553e9733890bef70a736e4e41facf779cfe2"
+          "sha256:b7cfb76b673bc99231192b3772c5838e9f883831f5c7425fe335b87f068e82d2",
+          "sha256:0a3967376abf54e4d080214d1e4602b3479834402988b3c8b17975d74273d778"
         ]
       },
       "deliveries": {
@@ -1473,9 +1460,9 @@
                 "authorization_event_ref": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
                 "signature_key_base64url": "tHQLpOD34FdvEegUnbuyUpwhIhPbZ5gx-10bIh6EVS0"
               },
-              "inventory_digest": "sha256:e10d1d6e1c02bfa191463cad95faa79c1f9dc72a2e8b3d0d17e9c2fffa32635e",
-              "inventory_entry_digest": "sha256:bec1f58b06213b27704d39d9dc8a14ceb4300b69da709badfbd7e33bd7bac76e",
-              "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
+              "inventory_digest": "sha256:69e373d3a01abd36eebe4811e8f226e3d8ca1f3b81f11e580738f56876989d6a",
+              "inventory_entry_digest": "sha256:26fb386bd877e47216ad640630e735d1079f0805463ac3fe441892e2f9bef92c",
+              "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
               "effective_scope": {
                 "kind": "realm",
                 "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
@@ -1484,7 +1471,7 @@
               "governance_station_id": "ak:did_core:web:governor.example",
               "governance_generation": 0,
               "scope_cut": {
-                "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+                "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
                 "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
                 "stream_ref": {
                   "kind": "realm",
@@ -1492,7 +1479,7 @@
                 },
                 "stream_position": 17
               },
-              "group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+              "group_state_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
               "epoch": "12",
               "nonce_base64url": "XV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0",
               "attested_at": "2026-11-09T00:00:01.000Z",
@@ -1501,14 +1488,14 @@
               "signature": {
                 "kid": "did:web:governor.example#retirement",
                 "signature_algorithm": "Ed25519",
-                "signature": "ODqtmTqXNfEqi1xBDKRo0ofBIZpdkWa5IR_6nMq8n2-045wUFXIVshueh0XjibkrhFNfanlDtzQM-l3buc8LBA"
+                "signature": "A-e0IBB2cczCPaVEYL6BRuAE5urPfTlq2Vavnb-zD2O3YPql7TtcKajVHrU_ZFCV83NfTez8ErFNQgAlTyZoAg"
               }
             }
           },
           "delivery_attestation": {
-            "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
-            "authorization_digest": "sha256:61c3c1ae3b22a948974339b4b31f2cbd04415aacd6ef40d4be1ca463fb9d1cc1",
-            "proof_digest": "sha256:2714a830905626b369f312e865547222ee6ff6efcaeb402a9221b774e91b28ff",
+            "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
+            "authorization_digest": "sha256:2dee1790d9e794ca738f6d2fde95616af6f5221c045c36262448947db5752d37",
+            "proof_digest": "sha256:b7cfb76b673bc99231192b3772c5838e9f883831f5c7425fe335b87f068e82d2",
             "recipient_service_id": "ak:did_core:web:origin.example",
             "governance_station_id": "ak:did_core:web:successor.example",
             "governance_generation": 1,
@@ -1520,7 +1507,7 @@
             "signature": {
               "kid": "did:web:successor.example#retirement",
               "signature_algorithm": "Ed25519",
-              "signature": "t41fZqgOKRw3-zyDIh8FZGL9-CFsmxMC5S4HoxwOxX9BeV3hETs4qY-Dk2SZhdfuRXaLHJfxsdly9QMsWZhwCQ"
+              "signature": "gLEQIiPxRDhxCP24tovoitqyEHn-6IpX6FFMsSz0xgdyxnCciuWv_DyWMiYwAeAI0dBtCjeKHsewDz_A0z2oAw"
             }
           }
         },
@@ -1549,9 +1536,9 @@
                 "authorization_event_ref": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
                 "signature_key_base64url": "tHQLpOD34FdvEegUnbuyUpwhIhPbZ5gx-10bIh6EVS0"
               },
-              "inventory_digest": "sha256:e10d1d6e1c02bfa191463cad95faa79c1f9dc72a2e8b3d0d17e9c2fffa32635e",
-              "inventory_entry_digest": "sha256:bec1f58b06213b27704d39d9dc8a14ceb4300b69da709badfbd7e33bd7bac76e",
-              "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
+              "inventory_digest": "sha256:69e373d3a01abd36eebe4811e8f226e3d8ca1f3b81f11e580738f56876989d6a",
+              "inventory_entry_digest": "sha256:26fb386bd877e47216ad640630e735d1079f0805463ac3fe441892e2f9bef92c",
+              "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
               "effective_scope": {
                 "kind": "realm",
                 "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
@@ -1560,7 +1547,7 @@
               "governance_station_id": "ak:did_core:web:governor.example",
               "governance_generation": 0,
               "scope_cut": {
-                "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+                "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
                 "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
                 "stream_ref": {
                   "kind": "realm",
@@ -1568,23 +1555,23 @@
                 },
                 "stream_position": 17
               },
-              "group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+              "group_state_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
               "epoch": "12",
               "nonce_base64url": "XV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0",
               "attested_at": "2026-11-09T00:00:01.000Z",
               "verification_method": "did:web:governor.example#retirement",
-              "terminal_source_digest": "sha256:93f8f33168f3afd1ca9bba1ed6784df4b5023acc26f47b553665317122e56341",
+              "terminal_source_digest": "sha256:52c250f59229be723339ffd1e429e1abce8fb9db43005d6bd0bba670d2439864",
               "signature": {
                 "kid": "did:web:governor.example#retirement",
                 "signature_algorithm": "Ed25519",
-                "signature": "8JUENJAg4Q_tSY2cqQCUDFCa1LpinItd9TpEBqtycbfLCaSVee3hCgMFGjSpcncLFqJpUlqeOqg5b8jON1QTDw"
+                "signature": "WyIz5q0CzJ3O0L57mB5SrqzeBh9V_Sv5npgIytpUMVaq4TjCc7Pa5vt-QGepru9sNFNryzZ_jV8TmTd8Nm4oDw"
               }
             }
           },
           "delivery_attestation": {
-            "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
-            "authorization_digest": "sha256:61c3c1ae3b22a948974339b4b31f2cbd04415aacd6ef40d4be1ca463fb9d1cc1",
-            "proof_digest": "sha256:daad214c336bdeec57efcaf81e89553e9733890bef70a736e4e41facf779cfe2",
+            "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
+            "authorization_digest": "sha256:2dee1790d9e794ca738f6d2fde95616af6f5221c045c36262448947db5752d37",
+            "proof_digest": "sha256:0a3967376abf54e4d080214d1e4602b3479834402988b3c8b17975d74273d778",
             "recipient_service_id": "ak:did_core:web:origin.example",
             "governance_station_id": "ak:did_core:web:successor.example",
             "governance_generation": 1,
@@ -1596,7 +1583,7 @@
             "signature": {
               "kid": "did:web:successor.example#retirement",
               "signature_algorithm": "Ed25519",
-              "signature": "lp9oriznmWkh5KswVfZiRu-07X99hK8mpw8Bg4dzc-KIehrywkkdOdJ0LMsE4sdMeD2IKgtS3HBWG3SJk_Z-Bw"
+              "signature": "PWtKyjUNkDg3tyhHy5YSJb3wj44_7Md6L7uH2BCjuc699D10tVg69JGGa7bWXrq4B64CpuoezOMaKVeuHXnxAA"
             }
           }
         }
@@ -1628,9 +1615,9 @@
                   "authorization_event_ref": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
                   "signature_key_base64url": "tHQLpOD34FdvEegUnbuyUpwhIhPbZ5gx-10bIh6EVS0"
                 },
-                "inventory_digest": "sha256:e10d1d6e1c02bfa191463cad95faa79c1f9dc72a2e8b3d0d17e9c2fffa32635e",
-                "inventory_entry_digest": "sha256:bec1f58b06213b27704d39d9dc8a14ceb4300b69da709badfbd7e33bd7bac76e",
-                "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
+                "inventory_digest": "sha256:69e373d3a01abd36eebe4811e8f226e3d8ca1f3b81f11e580738f56876989d6a",
+                "inventory_entry_digest": "sha256:26fb386bd877e47216ad640630e735d1079f0805463ac3fe441892e2f9bef92c",
+                "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
                 "effective_scope": {
                   "kind": "realm",
                   "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
@@ -1639,7 +1626,7 @@
                 "governance_station_id": "ak:did_core:web:governor.example",
                 "governance_generation": 0,
                 "scope_cut": {
-                  "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+                  "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
                   "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
                   "stream_ref": {
                     "kind": "realm",
@@ -1647,7 +1634,7 @@
                   },
                   "stream_position": 17
                 },
-                "group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+                "group_state_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
                 "epoch": "12",
                 "nonce_base64url": "XV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0",
                 "attested_at": "2026-11-09T00:00:01.000Z",
@@ -1656,14 +1643,14 @@
                 "signature": {
                   "kid": "did:web:governor.example#retirement",
                   "signature_algorithm": "Ed25519",
-                  "signature": "ODqtmTqXNfEqi1xBDKRo0ofBIZpdkWa5IR_6nMq8n2-045wUFXIVshueh0XjibkrhFNfanlDtzQM-l3buc8LBA"
+                  "signature": "A-e0IBB2cczCPaVEYL6BRuAE5urPfTlq2Vavnb-zD2O3YPql7TtcKajVHrU_ZFCV83NfTez8ErFNQgAlTyZoAg"
                 }
               }
             },
             "delivery_attestation": {
-              "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
-              "authorization_digest": "sha256:61c3c1ae3b22a948974339b4b31f2cbd04415aacd6ef40d4be1ca463fb9d1cc1",
-              "proof_digest": "sha256:2714a830905626b369f312e865547222ee6ff6efcaeb402a9221b774e91b28ff",
+              "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
+              "authorization_digest": "sha256:2dee1790d9e794ca738f6d2fde95616af6f5221c045c36262448947db5752d37",
+              "proof_digest": "sha256:b7cfb76b673bc99231192b3772c5838e9f883831f5c7425fe335b87f068e82d2",
               "recipient_service_id": "ak:did_core:web:origin.example",
               "governance_station_id": "ak:did_core:web:successor.example",
               "governance_generation": 1,
@@ -1675,17 +1662,17 @@
               "signature": {
                 "kid": "did:web:successor.example#retirement",
                 "signature_algorithm": "Ed25519",
-                "signature": "t41fZqgOKRw3-zyDIh8FZGL9-CFsmxMC5S4HoxwOxX9BeV3hETs4qY-Dk2SZhdfuRXaLHJfxsdly9QMsWZhwCQ"
+                "signature": "gLEQIiPxRDhxCP24tovoitqyEHn-6IpX6FFMsSz0xgdyxnCciuWv_DyWMiYwAeAI0dBtCjeKHsewDz_A0z2oAw"
               }
             }
           },
           "attestor_signing_key": {
-            "proof_digest": "sha256:2714a830905626b369f312e865547222ee6ff6efcaeb402a9221b774e91b28ff",
+            "proof_digest": "sha256:b7cfb76b673bc99231192b3772c5838e9f883831f5c7425fe335b87f068e82d2",
             "verification_method": "did:web:governor.example#retirement",
             "public_key_base64url": "eGaud6Fe01mM54CsqhPbwygPFxalIKnzOEqk9wHJnm4"
           },
           "delivery_signing_key": {
-            "delivery_digest": "sha256:877870ee008d68a69b80808d24514b3c57a59759a535df96542be26bcf6717a2",
+            "delivery_digest": "sha256:96b663ff9f8f647daaaa53c5eb3c094e6f0f275dbd711b68c4a92da677b36fdb",
             "verification_method": "did:web:successor.example#retirement",
             "public_key_base64url": "edJ5zO8sw7FSS1bKlsOPtu10VmDMGozFzADjKssUKaQ"
           }
@@ -1716,9 +1703,9 @@
                   "authorization_event_ref": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
                   "signature_key_base64url": "tHQLpOD34FdvEegUnbuyUpwhIhPbZ5gx-10bIh6EVS0"
                 },
-                "inventory_digest": "sha256:e10d1d6e1c02bfa191463cad95faa79c1f9dc72a2e8b3d0d17e9c2fffa32635e",
-                "inventory_entry_digest": "sha256:bec1f58b06213b27704d39d9dc8a14ceb4300b69da709badfbd7e33bd7bac76e",
-                "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
+                "inventory_digest": "sha256:69e373d3a01abd36eebe4811e8f226e3d8ca1f3b81f11e580738f56876989d6a",
+                "inventory_entry_digest": "sha256:26fb386bd877e47216ad640630e735d1079f0805463ac3fe441892e2f9bef92c",
+                "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
                 "effective_scope": {
                   "kind": "realm",
                   "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
@@ -1727,7 +1714,7 @@
                 "governance_station_id": "ak:did_core:web:governor.example",
                 "governance_generation": 0,
                 "scope_cut": {
-                  "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+                  "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
                   "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
                   "stream_ref": {
                     "kind": "realm",
@@ -1735,23 +1722,23 @@
                   },
                   "stream_position": 17
                 },
-                "group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+                "group_state_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
                 "epoch": "12",
                 "nonce_base64url": "XV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0",
                 "attested_at": "2026-11-09T00:00:01.000Z",
                 "verification_method": "did:web:governor.example#retirement",
-                "terminal_source_digest": "sha256:93f8f33168f3afd1ca9bba1ed6784df4b5023acc26f47b553665317122e56341",
+                "terminal_source_digest": "sha256:52c250f59229be723339ffd1e429e1abce8fb9db43005d6bd0bba670d2439864",
                 "signature": {
                   "kid": "did:web:governor.example#retirement",
                   "signature_algorithm": "Ed25519",
-                  "signature": "8JUENJAg4Q_tSY2cqQCUDFCa1LpinItd9TpEBqtycbfLCaSVee3hCgMFGjSpcncLFqJpUlqeOqg5b8jON1QTDw"
+                  "signature": "WyIz5q0CzJ3O0L57mB5SrqzeBh9V_Sv5npgIytpUMVaq4TjCc7Pa5vt-QGepru9sNFNryzZ_jV8TmTd8Nm4oDw"
                 }
               }
             },
             "delivery_attestation": {
-              "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
-              "authorization_digest": "sha256:61c3c1ae3b22a948974339b4b31f2cbd04415aacd6ef40d4be1ca463fb9d1cc1",
-              "proof_digest": "sha256:daad214c336bdeec57efcaf81e89553e9733890bef70a736e4e41facf779cfe2",
+              "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
+              "authorization_digest": "sha256:2dee1790d9e794ca738f6d2fde95616af6f5221c045c36262448947db5752d37",
+              "proof_digest": "sha256:0a3967376abf54e4d080214d1e4602b3479834402988b3c8b17975d74273d778",
               "recipient_service_id": "ak:did_core:web:origin.example",
               "governance_station_id": "ak:did_core:web:successor.example",
               "governance_generation": 1,
@@ -1763,17 +1750,17 @@
               "signature": {
                 "kid": "did:web:successor.example#retirement",
                 "signature_algorithm": "Ed25519",
-                "signature": "lp9oriznmWkh5KswVfZiRu-07X99hK8mpw8Bg4dzc-KIehrywkkdOdJ0LMsE4sdMeD2IKgtS3HBWG3SJk_Z-Bw"
+                "signature": "PWtKyjUNkDg3tyhHy5YSJb3wj44_7Md6L7uH2BCjuc699D10tVg69JGGa7bWXrq4B64CpuoezOMaKVeuHXnxAA"
               }
             }
           },
           "attestor_signing_key": {
-            "proof_digest": "sha256:daad214c336bdeec57efcaf81e89553e9733890bef70a736e4e41facf779cfe2",
+            "proof_digest": "sha256:0a3967376abf54e4d080214d1e4602b3479834402988b3c8b17975d74273d778",
             "verification_method": "did:web:governor.example#retirement",
             "public_key_base64url": "eGaud6Fe01mM54CsqhPbwygPFxalIKnzOEqk9wHJnm4"
           },
           "delivery_signing_key": {
-            "delivery_digest": "sha256:009933382d93a47ce6a3b07d79a1c4cfd03ac28bba59e1ef54c90cbf0b6d2979",
+            "delivery_digest": "sha256:7907a643f5ebecee43435df34559d422eb901e90b55e1a65f4c50e8bf17a1a12",
             "verification_method": "did:web:successor.example#retirement",
             "public_key_base64url": "edJ5zO8sw7FSS1bKlsOPtu10VmDMGozFzADjKssUKaQ"
           }
@@ -1783,11 +1770,11 @@
     "origin_signing_seed_hex": "eaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaea",
     "governor_signing_seed_hex": "ebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebeb",
     "successor_signing_seed_hex": "ecececececececececececececececececececececececececececececececec",
-    "authorization_signing_hex": "616b2e6d6c732e7265636f766572795f73636f70655f636c65616e75705f617574686f72697a6174696f6e2e76310a7b2261747465737465645f6174223a22323032362d31312d30395430303a30303a30302e3030305a222c2264656c69766572795f6368616c6c656e67655f62617365363475726c223a22586c3565586c3565586c3565586c3565586c3565586c3565586c3565586c3565586c3565586c3565586c34222c2264657374696e6174696f6e5f736572766963655f6964223a22616b3a6469645f636f72653a7765623a676f7665726e6f722e6578616d706c65222c22657870697265735f6174223a22323032362d31312d30395430303a30353a30302e3030305a222c22696e76656e746f72795f646967657374223a227368613235363a65313064316436653163303262666131393134363363616439356661613739633166396463373261326538623364306431376539633266666661333236333565222c22696e76656e746f72795f656e747279223a7b22626173655f67726f75705f73746174655f726566223a22616b3a6576656e743a41644c5330744c5330744c5330744c5330744c5330744c5330744c5330744c5330744c5330744c5330744c53222c226566666563746976655f73636f7065223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852227d2c2265706f6368223a223132222c2267656e657369735f6576656e745f726566223a22616b3a6576656e743a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852222c226f6c645f6c6561766573223a5b5d7d2c226e6f6e63655f62617365363475726c223a2258563164585631645856316458563164585631645856316458563164585631645856316458563164585630222c227072656465636573736f725f617574686f72697a6174696f6e5f6576656e745f72656673223a5b5d2c227265706c6163656d656e74223a7b226163746f725f6964223a7b226163636f756e745f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a7765623a6f726967696e2e6578616d706c65227d2c226b696e64223a226163636f756e74227d2c22617574686f72697a6174696f6e5f6576656e745f726566223a22616b3a6576656e743a41554a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43222c22656e64706f696e74223a7b226465766963655f6964223a22616b3a6465766963653a30313961303030302d303030302d373030302d383030302d303030303030303030303032222c226b696e64223a22646576696365227d2c227369676e61747572655f6b65795f62617365363475726c223a227448514c704f443334466476456567556e62757955707768496850625a3567782d31306249683645565330227d2c22766572696669636174696f6e5f6d6574686f64223a226469643a7765623a6f726967696e2e6578616d706c65237265746972656d656e74227d",
-    "removed_signing_hex": "616b2e6d6c732e73636f70655f7265746972656d656e742e76310a7b2261747465737465645f6174223a22323032362d31312d30395430303a30303a30312e3030305a222c226566666563746976655f73636f7065223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852227d2c2265706f6368223a223132222c2267656e657369735f6576656e745f726566223a22616b3a6576656e743a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852222c22676f7665726e616e63655f67656e65726174696f6e223a302c22676f7665726e616e63655f73746174696f6e5f6964223a22616b3a6469645f636f72653a7765623a676f7665726e6f722e6578616d706c65222c2267726f75705f73746174655f726566223a22616b3a6576656e743a41644c5330744c5330744c5330744c5330744c5330744c5330744c5330744c5330744c5330744c5330744c53222c22696e76656e746f72795f646967657374223a227368613235363a65313064316436653163303262666131393134363363616439356661613739633166396463373261326538623364306431376539633266666661333236333565222c22696e76656e746f72795f656e7472795f646967657374223a227368613235363a62656331663538623036323133623237373034643339643964633861313463656234333030623639646137303962616466626437653333626437626163373665222c226e6f6e63655f62617365363475726c223a2258563164585631645856316458563164585631645856316458563164585631645856316458563164585630222c2272656d61696e696e675f6f6c645f6c6561665f636f756e74223a302c227265706c6163656d656e74223a7b226163746f725f6964223a7b226163636f756e745f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a7765623a6f726967696e2e6578616d706c65227d2c226b696e64223a226163636f756e74227d2c22617574686f72697a6174696f6e5f6576656e745f726566223a22616b3a6576656e743a41554a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43222c22656e64706f696e74223a7b226465766963655f6964223a22616b3a6465766963653a30313961303030302d303030302d373030302d383030302d303030303030303030303032222c226b696e64223a22646576696365227d2c227369676e61747572655f6b65795f62617365363475726c223a227448514c704f443334466476456567556e62757955707768496850625a3567782d31306249683645565330227d2c22726571756573745f646967657374223a227368613235363a39363062623264653163313635353136356230353433303938346432353065663936613338623031303838613431666335363437613832356238336132376433222c2273636f70655f637574223a7b22636f6d6d69745f6964223a22616b3a7265616c6d5f636f6d6d69743a4164505430395054303950543039505430395054303950543039505430395054303950543039505430395054222c226576656e745f6964223a22616b3a6576656e743a41644c5330744c5330744c5330744c5330744c5330744c5330744c5330744c5330744c5330744c5330744c53222c2273747265616d5f706f736974696f6e223a31372c2273747265616d5f726566223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852227d7d2c227374617465223a2272656d6f766564222c22766572696669636174696f6e5f6d6574686f64223a226469643a7765623a676f7665726e6f722e6578616d706c65237265746972656d656e74227d",
-    "terminated_signing_hex": "616b2e6d6c732e73636f70655f7265746972656d656e742e76310a7b2261747465737465645f6174223a22323032362d31312d30395430303a30303a30312e3030305a222c226566666563746976655f73636f7065223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852227d2c2265706f6368223a223132222c2267656e657369735f6576656e745f726566223a22616b3a6576656e743a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852222c22676f7665726e616e63655f67656e65726174696f6e223a302c22676f7665726e616e63655f73746174696f6e5f6964223a22616b3a6469645f636f72653a7765623a676f7665726e6f722e6578616d706c65222c2267726f75705f73746174655f726566223a22616b3a6576656e743a41644c5330744c5330744c5330744c5330744c5330744c5330744c5330744c5330744c5330744c5330744c53222c22696e76656e746f72795f646967657374223a227368613235363a65313064316436653163303262666131393134363363616439356661613739633166396463373261326538623364306431376539633266666661333236333565222c22696e76656e746f72795f656e7472795f646967657374223a227368613235363a62656331663538623036323133623237373034643339643964633861313463656234333030623639646137303962616466626437653333626437626163373665222c226e6f6e63655f62617365363475726c223a2258563164585631645856316458563164585631645856316458563164585631645856316458563164585630222c227265706c6163656d656e74223a7b226163746f725f6964223a7b226163636f756e745f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a7765623a6f726967696e2e6578616d706c65227d2c226b696e64223a226163636f756e74227d2c22617574686f72697a6174696f6e5f6576656e745f726566223a22616b3a6576656e743a41554a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43222c22656e64706f696e74223a7b226465766963655f6964223a22616b3a6465766963653a30313961303030302d303030302d373030302d383030302d303030303030303030303032222c226b696e64223a22646576696365227d2c227369676e61747572655f6b65795f62617365363475726c223a227448514c704f443334466476456567556e62757955707768496850625a3567782d31306249683645565330227d2c22726571756573745f646967657374223a227368613235363a39363062623264653163313635353136356230353433303938346432353065663936613338623031303838613431666335363437613832356238336132376433222c2273636f70655f637574223a7b22636f6d6d69745f6964223a22616b3a7265616c6d5f636f6d6d69743a4164505430395054303950543039505430395054303950543039505430395054303950543039505430395054222c226576656e745f6964223a22616b3a6576656e743a41644c5330744c5330744c5330744c5330744c5330744c5330744c5330744c5330744c5330744c5330744c53222c2273747265616d5f706f736974696f6e223a31372c2273747265616d5f726566223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852227d7d2c227374617465223a227465726d696e61746564222c227465726d696e616c5f736f757263655f646967657374223a227368613235363a39336638663333313638663361666431636139626261316564363738346466346235303233616363323666343762353533363635333137313232653536333431222c22766572696669636174696f6e5f6d6574686f64223a226469643a7765623a676f7665726e6f722e6578616d706c65237265746972656d656e74227d",
-    "delivery_signing_hex": "616b2e6d6c732e73636f70655f7265746972656d656e745f64656c69766572792e76310a7b2261747465737465645f6174223a22323032362d31312d30395430303a30303a30322e3030305a222c22617574686f72697a6174696f6e5f646967657374223a227368613235363a30653938623137383138613431353135353063633836653736643237663735386134376433653863646561363038323462366630616263323538323936653962222c2264656c69766572795f6368616c6c656e67655f62617365363475726c223a22586c3565586c3565586c3565586c3565586c3565586c3565586c3565586c3565586c3565586c3565586c34222c22657870697265735f6174223a22323032362d31312d30395430303a30353a30302e3030305a222c22676f7665726e616e63655f67656e65726174696f6e223a302c22676f7665726e616e63655f73746174696f6e5f6964223a22616b3a6469645f636f72653a7765623a676f7665726e6f722e6578616d706c65222c226e6f6e63655f62617365363475726c223a2258563164585631645856316458563164585631645856316458563164585631645856316458563164585630222c2270726f6f665f646967657374223a227368613235363a32373134613833303930353632366233363966333132653836353534373232326565366666366566636165623430326139323231623737346539316232386666222c22726563697069656e745f736572766963655f6964223a22616b3a6469645f636f72653a7765623a6f726967696e2e6578616d706c65222c22726571756573745f646967657374223a227368613235363a39363062623264653163313635353136356230353433303938346432353065663936613338623031303838613431666335363437613832356238336132376433222c22766572696669636174696f6e5f6d6574686f64223a226469643a7765623a676f7665726e6f722e6578616d706c65237265746972656d656e74227d",
-    "handoff_delivery_signing_hex": "616b2e6d6c732e73636f70655f7265746972656d656e745f64656c69766572792e76310a7b2261747465737465645f6174223a22323032362d31312d30395430303a30363a30312e3030305a222c22617574686f72697a6174696f6e5f646967657374223a227368613235363a36316333633161653362323261393438393734333339623462333166326362643034343135616163643665663430643462653163613436336662396431636331222c2264656c69766572795f6368616c6c656e67655f62617365363475726c223a2258313966583139665831396658313966583139665831396658313966583139665831396658313966583138222c22657870697265735f6174223a22323032362d31312d30395430303a31313a30302e3030305a222c22676f7665726e616e63655f67656e65726174696f6e223a312c22676f7665726e616e63655f73746174696f6e5f6964223a22616b3a6469645f636f72653a7765623a737563636573736f722e6578616d706c65222c226e6f6e63655f62617365363475726c223a2258563164585631645856316458563164585631645856316458563164585631645856316458563164585630222c2270726f6f665f646967657374223a227368613235363a32373134613833303930353632366233363966333132653836353534373232326565366666366566636165623430326139323231623737346539316232386666222c22726563697069656e745f736572766963655f6964223a22616b3a6469645f636f72653a7765623a6f726967696e2e6578616d706c65222c22726571756573745f646967657374223a227368613235363a39363062623264653163313635353136356230353433303938346432353065663936613338623031303838613431666335363437613832356238336132376433222c22766572696669636174696f6e5f6d6574686f64223a226469643a7765623a737563636573736f722e6578616d706c65237265746972656d656e74227d",
+    "authorization_signing_hex": "616b2e6d6c732e7265636f766572795f73636f70655f636c65616e75705f617574686f72697a6174696f6e2e76310a7b2261747465737465645f6174223a22323032362d31312d30395430303a30303a30302e3030305a222c2264656c69766572795f6368616c6c656e67655f62617365363475726c223a22586c3565586c3565586c3565586c3565586c3565586c3565586c3565586c3565586c3565586c3565586c34222c2264657374696e6174696f6e5f736572766963655f6964223a22616b3a6469645f636f72653a7765623a676f7665726e6f722e6578616d706c65222c22657870697265735f6174223a22323032362d31312d30395430303a30353a30302e3030305a222c22696e76656e746f72795f646967657374223a227368613235363a36396533373364336130316162643336656562653438313165386632323665336438636131663362383166313165353830373338663536383736393839643661222c22696e76656e746f72795f656e747279223a7b226566666563746976655f73636f7065223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852227d2c2267656e657369735f6576656e745f726566223a22616b3a6576656e743a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852227d2c226e6f6e63655f62617365363475726c223a2258563164585631645856316458563164585631645856316458563164585631645856316458563164585630222c227072656465636573736f725f617574686f72697a6174696f6e5f6576656e745f72656673223a5b5d2c227265706c6163656d656e74223a7b226163746f725f6964223a7b226163636f756e745f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a7765623a6f726967696e2e6578616d706c65227d2c226b696e64223a226163636f756e74227d2c22617574686f72697a6174696f6e5f6576656e745f726566223a22616b3a6576656e743a41554a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43222c22656e64706f696e74223a7b226465766963655f6964223a22616b3a6465766963653a30313961303030302d303030302d373030302d383030302d303030303030303030303032222c226b696e64223a22646576696365227d2c227369676e61747572655f6b65795f62617365363475726c223a227448514c704f443334466476456567556e62757955707768496850625a3567782d31306249683645565330227d2c22766572696669636174696f6e5f6d6574686f64223a226469643a7765623a6f726967696e2e6578616d706c65237265746972656d656e74227d",
+    "removed_signing_hex": "616b2e6d6c732e73636f70655f7265746972656d656e742e76310a7b2261747465737465645f6174223a22323032362d31312d30395430303a30303a30312e3030305a222c226566666563746976655f73636f7065223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852227d2c2265706f6368223a223132222c2267656e657369735f6576656e745f726566223a22616b3a6576656e743a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852222c22676f7665726e616e63655f67656e65726174696f6e223a302c22676f7665726e616e63655f73746174696f6e5f6964223a22616b3a6469645f636f72653a7765623a676f7665726e6f722e6578616d706c65222c2267726f75705f73746174655f726566223a22616b3a6576656e743a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852222c22696e76656e746f72795f646967657374223a227368613235363a36396533373364336130316162643336656562653438313165386632323665336438636131663362383166313165353830373338663536383736393839643661222c22696e76656e746f72795f656e7472795f646967657374223a227368613235363a32366662333836626438373765343732313661643634303633306537333564313037396630383035343633616333666534343138393265326639626566393263222c226e6f6e63655f62617365363475726c223a2258563164585631645856316458563164585631645856316458563164585631645856316458563164585630222c2272656d61696e696e675f6f6c645f6c6561665f636f756e74223a302c227265706c6163656d656e74223a7b226163746f725f6964223a7b226163636f756e745f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a7765623a6f726967696e2e6578616d706c65227d2c226b696e64223a226163636f756e74227d2c22617574686f72697a6174696f6e5f6576656e745f726566223a22616b3a6576656e743a41554a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43222c22656e64706f696e74223a7b226465766963655f6964223a22616b3a6465766963653a30313961303030302d303030302d373030302d383030302d303030303030303030303032222c226b696e64223a22646576696365227d2c227369676e61747572655f6b65795f62617365363475726c223a227448514c704f443334466476456567556e62757955707768496850625a3567782d31306249683645565330227d2c22726571756573745f646967657374223a227368613235363a33663865656630313366366130643039633066306631316638303837373432333739613338366337313138373965333265663837326433353837613466316339222c2273636f70655f637574223a7b22636f6d6d69745f6964223a22616b3a7265616c6d5f636f6d6d69743a4164505430395054303950543039505430395054303950543039505430395054303950543039505430395054222c226576656e745f6964223a22616b3a6576656e743a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852222c2273747265616d5f706f736974696f6e223a31372c2273747265616d5f726566223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852227d7d2c227374617465223a2272656d6f766564222c22766572696669636174696f6e5f6d6574686f64223a226469643a7765623a676f7665726e6f722e6578616d706c65237265746972656d656e74227d",
+    "terminated_signing_hex": "616b2e6d6c732e73636f70655f7265746972656d656e742e76310a7b2261747465737465645f6174223a22323032362d31312d30395430303a30303a30312e3030305a222c226566666563746976655f73636f7065223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852227d2c2265706f6368223a223132222c2267656e657369735f6576656e745f726566223a22616b3a6576656e743a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852222c22676f7665726e616e63655f67656e65726174696f6e223a302c22676f7665726e616e63655f73746174696f6e5f6964223a22616b3a6469645f636f72653a7765623a676f7665726e6f722e6578616d706c65222c2267726f75705f73746174655f726566223a22616b3a6576656e743a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852222c22696e76656e746f72795f646967657374223a227368613235363a36396533373364336130316162643336656562653438313165386632323665336438636131663362383166313165353830373338663536383736393839643661222c22696e76656e746f72795f656e7472795f646967657374223a227368613235363a32366662333836626438373765343732313661643634303633306537333564313037396630383035343633616333666534343138393265326639626566393263222c226e6f6e63655f62617365363475726c223a2258563164585631645856316458563164585631645856316458563164585631645856316458563164585630222c227265706c6163656d656e74223a7b226163746f725f6964223a7b226163636f756e745f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a7765623a6f726967696e2e6578616d706c65227d2c226b696e64223a226163636f756e74227d2c22617574686f72697a6174696f6e5f6576656e745f726566223a22616b3a6576656e743a41554a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43222c22656e64706f696e74223a7b226465766963655f6964223a22616b3a6465766963653a30313961303030302d303030302d373030302d383030302d303030303030303030303032222c226b696e64223a22646576696365227d2c227369676e61747572655f6b65795f62617365363475726c223a227448514c704f443334466476456567556e62757955707768496850625a3567782d31306249683645565330227d2c22726571756573745f646967657374223a227368613235363a33663865656630313366366130643039633066306631316638303837373432333739613338366337313138373965333265663837326433353837613466316339222c2273636f70655f637574223a7b22636f6d6d69745f6964223a22616b3a7265616c6d5f636f6d6d69743a4164505430395054303950543039505430395054303950543039505430395054303950543039505430395054222c226576656e745f6964223a22616b3a6576656e743a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852222c2273747265616d5f706f736974696f6e223a31372c2273747265616d5f726566223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852227d7d2c227374617465223a227465726d696e61746564222c227465726d696e616c5f736f757263655f646967657374223a227368613235363a35326332353066353932323962653732333333396666643165343239653161626365386662396462343330303564366264306262613637306432343339383634222c22766572696669636174696f6e5f6d6574686f64223a226469643a7765623a676f7665726e6f722e6578616d706c65237265746972656d656e74227d",
+    "delivery_signing_hex": "616b2e6d6c732e73636f70655f7265746972656d656e745f64656c69766572792e76310a7b2261747465737465645f6174223a22323032362d31312d30395430303a30303a30322e3030305a222c22617574686f72697a6174696f6e5f646967657374223a227368613235363a38613164386663316334313437323066393336336131306236656432346132653036386439346563333130663763316166393566323939646161626532356239222c2264656c69766572795f6368616c6c656e67655f62617365363475726c223a22586c3565586c3565586c3565586c3565586c3565586c3565586c3565586c3565586c3565586c3565586c34222c22657870697265735f6174223a22323032362d31312d30395430303a30353a30302e3030305a222c22676f7665726e616e63655f67656e65726174696f6e223a302c22676f7665726e616e63655f73746174696f6e5f6964223a22616b3a6469645f636f72653a7765623a676f7665726e6f722e6578616d706c65222c226e6f6e63655f62617365363475726c223a2258563164585631645856316458563164585631645856316458563164585631645856316458563164585630222c2270726f6f665f646967657374223a227368613235363a62376366623736623637336263393932333131393262333737326335383338653966383833383331663563373432356665333335623837663036386538326432222c22726563697069656e745f736572766963655f6964223a22616b3a6469645f636f72653a7765623a6f726967696e2e6578616d706c65222c22726571756573745f646967657374223a227368613235363a33663865656630313366366130643039633066306631316638303837373432333739613338366337313138373965333265663837326433353837613466316339222c22766572696669636174696f6e5f6d6574686f64223a226469643a7765623a676f7665726e6f722e6578616d706c65237265746972656d656e74227d",
+    "handoff_delivery_signing_hex": "616b2e6d6c732e73636f70655f7265746972656d656e745f64656c69766572792e76310a7b2261747465737465645f6174223a22323032362d31312d30395430303a30363a30312e3030305a222c22617574686f72697a6174696f6e5f646967657374223a227368613235363a32646565313739306439653739346361373338663664326664653935363136616636663532323163303435633336323632343438393437646235373532643337222c2264656c69766572795f6368616c6c656e67655f62617365363475726c223a2258313966583139665831396658313966583139665831396658313966583139665831396658313966583138222c22657870697265735f6174223a22323032362d31312d30395430303a31313a30302e3030305a222c22676f7665726e616e63655f67656e65726174696f6e223a312c22676f7665726e616e63655f73746174696f6e5f6964223a22616b3a6469645f636f72653a7765623a737563636573736f722e6578616d706c65222c226e6f6e63655f62617365363475726c223a2258563164585631645856316458563164585631645856316458563164585631645856316458563164585630222c2270726f6f665f646967657374223a227368613235363a62376366623736623637336263393932333131393262333737326335383338653966383833383331663563373432356665333335623837663036386538326432222c22726563697069656e745f736572766963655f6964223a22616b3a6469645f636f72653a7765623a6f726967696e2e6578616d706c65222c22726571756573745f646967657374223a227368613235363a33663865656630313366366130643039633066306631316638303837373432333739613338366337313138373965333265663837326433353837613466316339222c22766572696669636174696f6e5f6d6574686f64223a226469643a7765623a737563636573736f722e6578616d706c65237265746972656d656e74227d",
     "qualification": "Primitive signatures and separated native-model assumptions only; no real Station history, RFC admission, durable transaction, physical import or production recovery is claimed.",
     "combination_boundaries": {
       "qualification": "Real primitive source/proof signatures and explicit native-model premises only; no real RFC, causal authority, native transaction or production recovery.",
@@ -1831,20 +1818,14 @@
                 "kind": "realm",
                 "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
               },
-              "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
-              "base_group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
-              "epoch": "12",
-              "old_leaves": []
+              "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
             },
             {
               "effective_scope": {
                 "kind": "realm",
                 "realm_id": "ak:realm:Aebm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm"
               },
-              "genesis_event_ref": "ak:event:Aefn5-fn5-fn5-fn5-fn5-fn5-fn5-fn5-fn5-fn5-fn",
-              "base_group_state_ref": "ak:event:Aejo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo",
-              "epoch": "12",
-              "old_leaves": []
+              "genesis_event_ref": "ak:event:Aefn5-fn5-fn5-fn5-fn5-fn5-fn5-fn5-fn5-fn5-fn"
             }
           ]
         },
@@ -1864,16 +1845,13 @@
             "authorization_event_ref": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
             "signature_key_base64url": "tHQLpOD34FdvEegUnbuyUpwhIhPbZ5gx-10bIh6EVS0"
           },
-          "inventory_digest": "sha256:56369fa899113592185c087dc1455aa88a05b75599568df3478c52f2240d0528",
+          "inventory_digest": "sha256:34d3497ed950235e4f4fe415db2c5c0e0ea08b6b48a053ca6dd0a1417e8a1a72",
           "inventory_entry": {
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
             },
-            "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
-            "base_group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
-            "epoch": "12",
-            "old_leaves": []
+            "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
           },
           "destination_service_id": "ak:did_core:web:governor.example",
           "predecessor_authorization_event_refs": [],
@@ -1885,7 +1863,7 @@
           "signature": {
             "kid": "did:web:origin.example#retirement",
             "signature_algorithm": "Ed25519",
-            "signature": "HVqITYQxx8H_Y-POclcSYeD2ZLZ6f0rWJg9jfs0qkD3GAyB7MKoDo_yk7oPjTbxF8coTDj_IW0-QnJSQno27DQ"
+            "signature": "MYUi4a5mt_Kfa7HFfi1NB13K2VCVTVgUvknz_xNLAxPP7xpaqyz3h34au4Sk3c_z_CULxY-Pt478UAsWnFr4Cw"
           }
         },
         "other_source": {
@@ -1904,16 +1882,13 @@
             "authorization_event_ref": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
             "signature_key_base64url": "tHQLpOD34FdvEegUnbuyUpwhIhPbZ5gx-10bIh6EVS0"
           },
-          "inventory_digest": "sha256:56369fa899113592185c087dc1455aa88a05b75599568df3478c52f2240d0528",
+          "inventory_digest": "sha256:34d3497ed950235e4f4fe415db2c5c0e0ea08b6b48a053ca6dd0a1417e8a1a72",
           "inventory_entry": {
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:Aebm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm"
             },
-            "genesis_event_ref": "ak:event:Aefn5-fn5-fn5-fn5-fn5-fn5-fn5-fn5-fn5-fn5-fn",
-            "base_group_state_ref": "ak:event:Aejo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo",
-            "epoch": "12",
-            "old_leaves": []
+            "genesis_event_ref": "ak:event:Aefn5-fn5-fn5-fn5-fn5-fn5-fn5-fn5-fn5-fn5-fn"
           },
           "destination_service_id": "ak:did_core:web:governor.example",
           "predecessor_authorization_event_refs": [],
@@ -1925,7 +1900,7 @@
           "signature": {
             "kid": "did:web:origin.example#retirement",
             "signature_algorithm": "Ed25519",
-            "signature": "JbbsmfxgTRIl4pqBrJXzgLtISDEF5sy8OnMJqQNPHbQk0lx4r2PnnAZnM9h3dlQQRZVdP9fJHeGjas3gVx2RDg"
+            "signature": "Ofj-S_hKoZzfbJxCh7N_Vlmr1aRcfkVbLhIslGzclRLsaSbtiqHEg13eLhx6EU49TP9SzBV4vtR4_PSUMVUGBQ"
           }
         },
         "other_route": {
@@ -1952,8 +1927,8 @@
           "governor_public_key": "eGaud6Fe01mM54CsqhPbwygPFxalIKnzOEqk9wHJnm4",
           "proof_and_fence_retained": true,
           "retained_proof_digests": [
-            "sha256:fec97483943ea1acb5c057175354688ce70256cba5d2a7c683b2a01345ca710f",
-            "sha256:7b10a3dee06493deb6a1def3d260da5226b8585d58c83bfdef6f1431e1c534d6"
+            "sha256:d819b89887feca5f81297ec87969972902829e3778a30c9c6379769a637874d1",
+            "sha256:13048f74af3158746f4ee174e26ad9eb1f34662882b872c00d8dd60b6de2195a"
           ]
         },
         "expected_other_same_nonce": "duplicate_conflict"
@@ -1975,16 +1950,13 @@
             "authorization_event_ref": "ak:event:Aenp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp",
             "signature_key_base64url": "X2cTKUw88agU6NjKCInbI-aCO3UkuvE0n7x9n1FSlFs"
           },
-          "inventory_digest": "sha256:d29da9cacd8b47e5c51443a613284db31a76b2ae3dc4a1751dc3b53b435999c5",
+          "inventory_digest": "sha256:fa3fb1b727c2174dea608e78f441f6b6c3ea64412f98353dae5d03619238d217",
           "inventory_entry": {
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
             },
-            "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
-            "base_group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
-            "epoch": "12",
-            "old_leaves": []
+            "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
           },
           "destination_service_id": "ak:did_core:web:governor.example",
           "predecessor_authorization_event_refs": [
@@ -1998,7 +1970,7 @@
           "signature": {
             "kid": "did:web:origin.example#retirement",
             "signature_algorithm": "Ed25519",
-            "signature": "unbFi8RkOI1XEOd0RpSfJHjLWuk5q6LxGmjitj88esd1lIYY0fXkea9d8nQaKY3qJVXjm5mPdc0_E15nY__HAg"
+            "signature": "NgcZD2ZH5_WuVG6bNBb_NGpwtTyrCCbwBorv4nwqJlEP3dBeTMOjHXrntdDqeAFGv07x4jVDNBjUj6BEm9x4CA"
           }
         },
         "inventory": {
@@ -2040,10 +2012,7 @@
                 "kind": "realm",
                 "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
               },
-              "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
-              "base_group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
-              "epoch": "12",
-              "old_leaves": []
+              "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
             }
           ]
         },
@@ -2088,8 +2057,8 @@
           "governor_public_key": "eGaud6Fe01mM54CsqhPbwygPFxalIKnzOEqk9wHJnm4",
           "proof_and_fence_retained": true,
           "retained_proof_digests": [
-            "sha256:e19ad4fb20438b848574728d56980886976ab1c684e2c20c75a2aca0f44c26c4",
-            "sha256:c1c69e025cb45f6c5291764b266bbbaaadb0387ad86e0b538d3aba53ea987a29"
+            "sha256:ce1fc8e59d5789da9de9d610fe60ae9b1282bd430713cf9a2c3888802e8c3343",
+            "sha256:12e6b1671c73ece9e84db22647d97bdf5c1472785efccb636177b4e4d819fecf"
           ]
         },
         "historical": {
@@ -2109,16 +2078,13 @@
               "authorization_event_ref": "ak:event:Aenp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp",
               "signature_key_base64url": "X2cTKUw88agU6NjKCInbI-aCO3UkuvE0n7x9n1FSlFs"
             },
-            "inventory_digest": "sha256:d29da9cacd8b47e5c51443a613284db31a76b2ae3dc4a1751dc3b53b435999c5",
+            "inventory_digest": "sha256:fa3fb1b727c2174dea608e78f441f6b6c3ea64412f98353dae5d03619238d217",
             "inventory_entry": {
               "effective_scope": {
                 "kind": "realm",
                 "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
               },
-              "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
-              "base_group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
-              "epoch": "12",
-              "old_leaves": []
+              "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
             },
             "destination_service_id": "ak:did_core:web:governor.example",
             "predecessor_authorization_event_refs": [
@@ -2132,7 +2098,7 @@
             "signature": {
               "kid": "did:web:origin.example#retirement",
               "signature_algorithm": "Ed25519",
-              "signature": "unbFi8RkOI1XEOd0RpSfJHjLWuk5q6LxGmjitj88esd1lIYY0fXkea9d8nQaKY3qJVXjm5mPdc0_E15nY__HAg"
+              "signature": "NgcZD2ZH5_WuVG6bNBb_NGpwtTyrCCbwBorv4nwqJlEP3dBeTMOjHXrntdDqeAFGv07x4jVDNBjUj6BEm9x4CA"
             }
           },
           "origin_public_key": "76_EL0sZLltGYy_Lj4IWX1tYG5k73KbRAA-Zj5iNOeo",
@@ -2158,7 +2124,7 @@
           },
           "handoff_native_qualified": false,
           "scope_cut": {
-            "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+            "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
             "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
             "stream_ref": {
               "kind": "realm",
@@ -2166,12 +2132,12 @@
             },
             "stream_position": 17
           },
-          "group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+          "group_state_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
           "epoch": "12",
           "terminal_irreversible": true,
           "terminal_all_writes_blocked": true,
           "terminal_source_ref": {
-            "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+            "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
             "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
             "stream_ref": {
               "kind": "realm",
@@ -2180,7 +2146,7 @@
             "stream_position": 17
           },
           "terminal_source_native_qualified": true,
-          "terminal_source_digest": "sha256:93f8f33168f3afd1ca9bba1ed6784df4b5023acc26f47b553665317122e56341"
+          "terminal_source_digest": "sha256:52c250f59229be723339ffd1e429e1abce8fb9db43005d6bd0bba670d2439864"
         },
         "retirement_results": {
           "removed": {
@@ -2207,9 +2173,9 @@
                 "authorization_event_ref": "ak:event:Aenp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp",
                 "signature_key_base64url": "X2cTKUw88agU6NjKCInbI-aCO3UkuvE0n7x9n1FSlFs"
               },
-              "inventory_digest": "sha256:d29da9cacd8b47e5c51443a613284db31a76b2ae3dc4a1751dc3b53b435999c5",
-              "inventory_entry_digest": "sha256:bec1f58b06213b27704d39d9dc8a14ceb4300b69da709badfbd7e33bd7bac76e",
-              "request_digest": "sha256:07907436e152c969bc9dd755a0e75238d6aebcb20b6240e3dd5e53ba211eb759",
+              "inventory_digest": "sha256:fa3fb1b727c2174dea608e78f441f6b6c3ea64412f98353dae5d03619238d217",
+              "inventory_entry_digest": "sha256:26fb386bd877e47216ad640630e735d1079f0805463ac3fe441892e2f9bef92c",
+              "request_digest": "sha256:0edee76b3e6a347703a772e6cbe86d7376d779fc6731ed8d31b48cbdfa3cac1f",
               "effective_scope": {
                 "kind": "realm",
                 "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
@@ -2218,7 +2184,7 @@
               "governance_station_id": "ak:did_core:web:governor.example",
               "governance_generation": 0,
               "scope_cut": {
-                "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+                "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
                 "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
                 "stream_ref": {
                   "kind": "realm",
@@ -2226,7 +2192,7 @@
                 },
                 "stream_position": 17
               },
-              "group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+              "group_state_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
               "epoch": "12",
               "nonce_base64url": "XV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0",
               "attested_at": "2026-11-09T00:10:01.000Z",
@@ -2235,7 +2201,7 @@
               "signature": {
                 "kid": "did:web:governor.example#retirement",
                 "signature_algorithm": "Ed25519",
-                "signature": "3XGwIaYYEQlkUxFH84kTXFwx0ilFCYEdBCBxvdGMYi7ySCYi0mLk1O3nzmoL27rAJvpwEMXsgFPgiPz9iQupBw"
+                "signature": "UjnD7I_cotuNdUS1D72IB7c54Tprrd8M9GDo19kCHANYqlOiuwpAnpiVPAwBY96PGdVpWzHJfhKI0eEeV6fhAg"
               }
             }
           },
@@ -2263,9 +2229,9 @@
                 "authorization_event_ref": "ak:event:Aenp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp",
                 "signature_key_base64url": "X2cTKUw88agU6NjKCInbI-aCO3UkuvE0n7x9n1FSlFs"
               },
-              "inventory_digest": "sha256:d29da9cacd8b47e5c51443a613284db31a76b2ae3dc4a1751dc3b53b435999c5",
-              "inventory_entry_digest": "sha256:bec1f58b06213b27704d39d9dc8a14ceb4300b69da709badfbd7e33bd7bac76e",
-              "request_digest": "sha256:07907436e152c969bc9dd755a0e75238d6aebcb20b6240e3dd5e53ba211eb759",
+              "inventory_digest": "sha256:fa3fb1b727c2174dea608e78f441f6b6c3ea64412f98353dae5d03619238d217",
+              "inventory_entry_digest": "sha256:26fb386bd877e47216ad640630e735d1079f0805463ac3fe441892e2f9bef92c",
+              "request_digest": "sha256:0edee76b3e6a347703a772e6cbe86d7376d779fc6731ed8d31b48cbdfa3cac1f",
               "effective_scope": {
                 "kind": "realm",
                 "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
@@ -2274,7 +2240,7 @@
               "governance_station_id": "ak:did_core:web:governor.example",
               "governance_generation": 0,
               "scope_cut": {
-                "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+                "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
                 "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
                 "stream_ref": {
                   "kind": "realm",
@@ -2282,16 +2248,16 @@
                 },
                 "stream_position": 17
               },
-              "group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+              "group_state_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
               "epoch": "12",
               "nonce_base64url": "XV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0",
               "attested_at": "2026-11-09T00:10:01.000Z",
               "verification_method": "did:web:governor.example#retirement",
-              "terminal_source_digest": "sha256:93f8f33168f3afd1ca9bba1ed6784df4b5023acc26f47b553665317122e56341",
+              "terminal_source_digest": "sha256:52c250f59229be723339ffd1e429e1abce8fb9db43005d6bd0bba670d2439864",
               "signature": {
                 "kid": "did:web:governor.example#retirement",
                 "signature_algorithm": "Ed25519",
-                "signature": "IIuVB6pCmKgNPf482DkGXW1f7r9ABqMPFpY09kfjbsnJpSjzmnyHpwqdaM1ck_BE5m9XAgfgZ9BD1K6Oid0FAA"
+                "signature": "emxwT3KaRUUxwd6cMljbN9S8kRPBDbXEyVDpunThKn_wCeO0WpDEMNI-LDTVMxA5sZ0d1j5S0gF7ObWPy0p6DA"
               }
             }
           }
@@ -2339,7 +2305,7 @@
           "terminal_at_completion_cut": false,
           "accepted_commit_refs": [
             {
-              "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+              "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
               "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
               "stream_ref": {
                 "kind": "realm",
@@ -2375,8 +2341,8 @@
           "epoch": 13
         },
         "predecessor_obligation": {
-          "request_digest": "sha256:960bb2de1c1655165b05430984d250ef96a38b01088a41fc5647a825b83a27d3",
-          "intent_bytes_hex": "7b22696e76656e746f72795f646967657374223a227368613235363a65313064316436653163303262666131393134363363616439356661613739633166396463373261326538623364306431376539633266666661333236333565222c22696e76656e746f72795f656e747279223a7b22626173655f67726f75705f73746174655f726566223a22616b3a6576656e743a41644c5330744c5330744c5330744c5330744c5330744c5330744c5330744c5330744c5330744c5330744c53222c226566666563746976655f73636f7065223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852227d2c2265706f6368223a223132222c2267656e657369735f6576656e745f726566223a22616b3a6576656e743a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852222c226f6c645f6c6561766573223a5b5d7d2c226e6f6e63655f62617365363475726c223a2258563164585631645856316458563164585631645856316458563164585631645856316458563164585630222c227265706c6163656d656e74223a7b226163746f725f6964223a7b226163636f756e745f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a7765623a6f726967696e2e6578616d706c65227d2c226b696e64223a226163636f756e74227d2c22617574686f72697a6174696f6e5f6576656e745f726566223a22616b3a6576656e743a41554a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43222c22656e64706f696e74223a7b226465766963655f6964223a22616b3a6465766963653a30313961303030302d303030302d373030302d383030302d303030303030303030303032222c226b696e64223a22646576696365227d2c227369676e61747572655f6b65795f62617365363475726c223a227448514c704f443334466476456567556e62757955707768496850625a3567782d31306249683645565330227d7d",
+          "request_digest": "sha256:3f8eef013f6a0d09c0f0f11f8087742379a386c711879e32ef872d3587a4f1c9",
+          "intent_bytes_hex": "7b22696e76656e746f72795f646967657374223a227368613235363a36396533373364336130316162643336656562653438313165386632323665336438636131663362383166313165353830373338663536383736393839643661222c22696e76656e746f72795f656e747279223a7b226566666563746976655f73636f7065223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852227d2c2267656e657369735f6576656e745f726566223a22616b3a6576656e743a4164485230644852306448523064485230644852306448523064485230644852306448523064485230644852227d2c226e6f6e63655f62617365363475726c223a2258563164585631645856316458563164585631645856316458563164585631645856316458563164585630222c227265706c6163656d656e74223a7b226163746f725f6964223a7b226163636f756e745f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a7765623a6f726967696e2e6578616d706c65227d2c226b696e64223a226163636f756e74227d2c22617574686f72697a6174696f6e5f6576656e745f726566223a22616b3a6576656e743a41554a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43516b4a43222c22656e64706f696e74223a7b226465766963655f6964223a22616b3a6465766963653a30313961303030302d303030302d373030302d383030302d303030303030303030303032222c226b696e64223a22646576696365227d2c227369676e61747572655f6b65795f62617365363475726c223a227448514c704f443334466476456567556e62757955707768496850625a3567782d31306249683645565330227d7d",
           "endpoint_ids": [
             "old-native-endpoint",
             "other-displaced-native-endpoint"
@@ -2417,7 +2383,7 @@
           "scope_terminal": false,
           "accepted_commit_refs": [
             {
-              "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+              "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
               "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
               "stream_ref": {
                 "kind": "realm",
@@ -2484,16 +2450,13 @@
             "authorization_event_ref": "ak:event:AfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx",
             "signature_key_base64url": "cAgq6fmIYbUU1IRrxeAvsJb7NsqVPJKDCQmBbc84oKE"
           },
-          "inventory_digest": "sha256:1a20811094247e0da86f1bb73f817f14c21246812006d2efebba66dbcf488757",
+          "inventory_digest": "sha256:62c5e5acc38037ef8742707b20979c20283ba1de160aeee608db19084d889dbb",
           "inventory_entry": {
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
             },
-            "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
-            "base_group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
-            "epoch": "12",
-            "old_leaves": []
+            "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
           },
           "destination_service_id": "ak:did_core:web:governor.example",
           "predecessor_authorization_event_refs": [
@@ -2507,7 +2470,7 @@
           "signature": {
             "kid": "did:web:origin.example#retirement",
             "signature_algorithm": "Ed25519",
-            "signature": "V_weocyU73olo7-T_Tro0xqHxy4vew0UlXmBWANJqUIj_hdzlwLsbReqM_b9NBfPVUjPDCzkSpjusMMMMK6GAA"
+            "signature": "uJ_x3ZRabhigEE7QGYI1rV53lsfPqheGFhvcLEPH-_VTyJG8Y7yUu_Z7VwKWvyrxZR1DPwfR82gY-Tn9DLeIAg"
           }
         },
         "inventory": {
@@ -2549,10 +2512,7 @@
                 "kind": "realm",
                 "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
               },
-              "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
-              "base_group_state_ref": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
-              "epoch": "12",
-              "old_leaves": []
+              "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
             }
           ]
         },
@@ -2597,8 +2557,8 @@
           "governor_public_key": "eGaud6Fe01mM54CsqhPbwygPFxalIKnzOEqk9wHJnm4",
           "proof_and_fence_retained": true,
           "retained_proof_digests": [
-            "sha256:c8764a9742597b8143b8b4a39e45ba2a64dc6f375e7fe154ef4f0fa2b2de0821",
-            "sha256:3643fb13ba6ca5cdc80f325ec31557057fbc0602820288bc221c2c6e481741f3"
+            "sha256:1c211269e3c2624e43e66758fffa5efc1c8cea00fdecead708f73118f77e52c0",
+            "sha256:da27d7d117d9564a609e1b16ed0ac59f1d7b16ce26b1b2dcb69ee25f5426e7f6"
           ]
         },
         "rekeyed": {
@@ -2644,7 +2604,7 @@
           "terminal_at_completion_cut": false,
           "accepted_commit_refs": [
             {
-              "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+              "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
               "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
               "stream_ref": {
                 "kind": "realm",
@@ -2718,7 +2678,7 @@
           "scope_terminal": false,
           "accepted_commit_refs": [
             {
-              "event_id": "ak:event:AdLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS",
+              "event_id": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
               "commit_id": "ak:realm_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
               "stream_ref": {
                 "kind": "realm",

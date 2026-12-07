@@ -56,6 +56,7 @@ _ACTOR_PRIVATE_OWNER_SOURCES = {
     "ak.account_data.set": "envelope.actor_id",
     "ak.agent.action_reject": "envelope.actor_id",
     "ak.agent.action_request": "payload.controller_account_id",
+    "ak.agent.participation.set": "envelope.actor_id",
     "ak.device.push_route": "payload.account_id",
     "ak.read_cursor.advance": "payload.actor_id.account_id",
 }

@@ -152,7 +152,10 @@
       "$ref": "#/$defs/SessionGrantRequestBody"
     },
     {
-      "$ref": "#/$defs/SignalSubmitResponseBody"
+      "$ref": "#/$defs/SignalBatchSubmitRequestBody"
+    },
+    {
+      "$ref": "#/$defs/SignalBatchSubmitResponseBody"
     },
     {
       "$ref": "#/$defs/SessionGrantMetadata"
@@ -1222,6 +1225,35 @@
             },
             "marker": {
               "$ref": "./read-cursor-operations.schema.json#/$defs/read_marker_response_body"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "event_kind",
+            "accepted_event_id",
+            "revision"
+          ],
+          "properties": {
+            "event_kind": {
+              "const": "ak.agent.participation.set",
+              "x-arkret-value-ownership": {
+                "class": "namespaced_symbol",
+                "authority": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody/oneOf/4/properties/event_kind",
+                "owner": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody/oneOf/4/properties/event_kind",
+                "values": [
+                  "ak.agent.participation.set"
+                ]
+              }
+            },
+            "accepted_event_id": {
+              "$ref": "#/$defs/EventId"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
             }
           },
           "additionalProperties": false
@@ -3796,31 +3828,121 @@
         }
       ]
     },
-    "SignalSubmitResponseBody": {
+    "SignalBatchSubmitRequestBody": {
       "type": "object",
-      "description": "Result of transient Signal admission. accepted=true means the service placed the encrypted envelope on the short-lived rail; it creates no Event, RealmCommit, authority-stream position or durable delivery receipt.",
+      "description": "Closed batch request body for POST /_arkret/self/signal (1..64 SignalEnvelope items, total canonical body <= 1 MiB, per-envelope <= 64 KiB).",
       "required": [
-        "accepted",
-        "realm_id",
-        "envelope_digest"
+        "signals"
       ],
       "properties": {
-        "accepted": {
-          "type": "boolean"
+        "signals": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "./signal-envelope.schema.json"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
+    },
+    "SignalBatchItemOutcome": {
+      "x-arkret-name-role": "attempt_outcome",
+      "x-arkret-outcome-scope": "signal_batch_item",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "accepted",
+            "realm_id",
+            "envelope_digest"
+          ],
+          "properties": {
+            "accepted": {
+              "const": true,
+              "x-arkret-value-ownership": {
+                "class": "numeric",
+                "authority": "service-operation-dtos.schema.json#/$defs/SignalBatchItemOutcome/oneOf/0/properties/accepted",
+                "owner": "service-operation-dtos.schema.json#/$defs/SignalBatchItemOutcome/oneOf/0/properties/accepted",
+                "values": [
+                  true
+                ]
+              }
+            },
+            "realm_id": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_id"
+            },
+            "envelope_digest": {
+              "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+            },
+            "dispatched_recipient_count": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Optional implementation hint for fanout recipients queued locally.",
+              "x-arkret-member-role": "count"
+            }
+          },
+          "additionalProperties": false
         },
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "envelope_digest": {
-          "type": "string",
-          "pattern": "^(sha256|blake3):[0-9a-f]{64}$",
-          "description": "Digest of the admitted complete encrypted envelope, used only for short-lived replay suppression and local correlation."
-        },
-        "dispatched_recipient_count": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Optional implementation hint for fanout recipients queued locally.",
-          "x-arkret-member-role": "count"
+        {
+          "type": "object",
+          "required": [
+            "accepted",
+            "realm_id",
+            "envelope_digest",
+            "error_code"
+          ],
+          "properties": {
+            "accepted": {
+              "const": false,
+              "x-arkret-value-ownership": {
+                "class": "numeric",
+                "authority": "service-operation-dtos.schema.json#/$defs/SignalBatchItemOutcome/oneOf/1/properties/accepted",
+                "owner": "service-operation-dtos.schema.json#/$defs/SignalBatchItemOutcome/oneOf/1/properties/accepted",
+                "values": [
+                  false
+                ]
+              }
+            },
+            "realm_id": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_id"
+            },
+            "envelope_digest": {
+              "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+            },
+            "error_code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "reason_code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9_]*$"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "SignalBatchSubmitResponseBody": {
+      "type": "object",
+      "description": "Per-item runtime admission outcome for POST /_arkret/self/signal. outcomes[] aligns 1:1 with request signals[].",
+      "required": [
+        "outcomes",
+        "server_received_at"
+      ],
+      "properties": {
+        "outcomes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/SignalBatchItemOutcome"
+          }
         },
         "server_received_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
@@ -4012,11 +4134,7 @@
         "ak.identity.accountability_grant",
         "ak.identity.resolution.update",
         "ak.key_backup.active_series",
-        "ak.mls.commit",
-        "ak.mls.genesis",
-        "ak.mls.history_grant",
         "ak.mls.history_recovery",
-        "ak.mls.history_request",
         "ak.policy.set",
         "ak.profile.create",
         "ak.profile.update",

@@ -486,6 +486,8 @@ CELL_WRITE_DERIVATIONS = {
     "accepted_current_revision",
     "calendar_metadata_context",
     "realm_controller_epoch_successor",
+    "object_create_id",
+    "canonical_even_ranks",
     # zh/models/common-fields.md section 3.3 registers the three reusable public
     # metadata rules. They are not three View-specific strings: every canonical
     # object carries `updated_by` / `updated_at`, every one of them is in

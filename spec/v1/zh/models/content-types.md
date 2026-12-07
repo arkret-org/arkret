@@ -443,6 +443,11 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 | `poll.max_selection_count` | `integer`（≥ 1） | MUST | 单次响应最多可选 answer 数。 |
 | `poll.question` | content block | MAY | 题干富文本；省略时以 `body` 为题。 |
 | `poll.answers[]` | `array` | MUST | 候选项数组，每项 `{ id: string, text: content block }`；`id` 在同一 poll 内 MUST 唯一。 |
+| `poll.closes_at` | `string` | MAY | 可选自动截止时间（UTC 毫秒时间戳 `YYYY-MM-DDTHH:MM:SS.sssZ`）。存在时明文分支创建校验器及客户端 builder MUST 要求 `closes_at` 晚于发起时刻；省略表示无预设自动截止时刻。 |
+
+**创建位点 $p_0$ 完整 `ak.content.poll` 内容块不可变冻结规则（normative）**：承载投票的完整 `ak.content.poll` 内容块（含顶层 fallback `body` 以及完整 `poll` 对象：`kind`、`max_selection_count`、`question`、全部 `answers[]` 的 `id` 与 `text` 展示文案、以及 `closes_at` 是否存在与精确值）永久冻结在承载 $M_{\text{poll}}$ 的原始创建事件（位点 $p_0$）上。明文分支治理站 MUST 以 `failed_precondition / poll_immutable_field_modified` 零写入拒绝任何修改 $M_{\text{poll}}$ 中 `ak.content.poll` 内容块任意字节的 `ak.message.revise`；明文与 E2EE 的计票归约器及结果展示 UI 统一仅从位点 $p_0$ 的原始创建内容读取题干、候选项 `(id, text)`、`max_selection_count` 与 `closes_at`，完全忽略后续任何对 $M_{\text{poll}}$ 的 `ak.message.revise`。
+
+**显式手工封票独立持久事件 `ak.poll.close`（normative）**：显式手工封票采用同一讨论流上的独立持久事件 `ak.poll.close`（顶层 ID 为 `ak:event:...`，不生成 `ak:message:` 行，故 `ak.message.redact` 与 `ak.message.revise` 在 Schema 层无法指向它；同时 `ak.redaction` 准入门禁禁止对 `kind == "ak.poll.close"` 执行通用裁剪）。明文 scope 分支 payload 为 `{ "strand_id": id:strand, "poll_ref": id:message }`；E2EE scope 分支 payload 为 `{ "strand_id": id:strand, "encrypted_content": EpochContentAeadEnvelope }`（解密明文为 `{ "kind": "ak.poll.close", "poll_ref": id:message }`，外层 `kind` 与 `strand_id` 可见，内部 `poll_ref` 受群 Epoch 根加密保护）。非发起者（`Event.actor_id != M_poll.created_by`）发出的 `ak.poll.close` 在明文准入直接以 `forbidden / poll_close_not_creator` 零写入拒绝，在 E2EE 归约中一律忽略。
 
 `ak.content.poll.response` block 字段：
 
@@ -480,6 +485,12 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 同一有效性基线下，副本合并是 response 集合的并集，再在每个分区取 `stream_position` 最大者。该 join 天然满足交换律、结合律与幂等律，因为它就是同一条 stream 上一个全序的 max。`poll_response_heads[]` 的每一项 MUST 由该 Event 自身的已签 payload 验出，不能信任对端单独声称的覆盖关系。全量重放、迟到 position、重复输入及任意分片合并 MUST 得出相同的当前票、`selections` 与 tally。
 
 追溯 quarantine、fork resolution 等改变 accepted 输入集合时，按既有有效性规则撤除失效输入，再重建 projection；跨有效性基线不能假设输入永远只增不减，当前票 MAY 因此回退到 position 更小的 response。snapshot／压缩 MUST 至少保存每个分区当前票的完整 response 与其 position，并 MUST 与上述集合语义等价，不得只保存展示 winner 或 tally 计数。
+
+**单基线不可重开截止位点 $p_{\text{cutoff}}$ 与治理隔离重算（normative）**：设承载 $M_{\text{poll}}$ 的原始创建位点为 $p_0$、发起者完整身份为 $A_0 = M_{\text{poll}}.\text{created\_by}$。同一 Realm、同一有效 scope 流内，满足 `stream_position > p_0`、`Event.actor_id == A_0`、内部 `poll_ref == M_poll.id` 且在当前有效性基线下未被 `ak.moderation.decision{quarantine}` 隔离的已接受 `ak.poll.close` 事件构成有效显式封票集 $C$，记 $p_{\text{manual}} = \min_{c \in C} c.\text{stream\_position}$（$C=\varnothing$ 时为 $+\infty$）。若位点 $p_0$ 原始创建版本中 `poll.closes_at` 存在，令 $p_{\text{auto}}$ 为该流上满足 `stream_position > p_0` 且 `RealmCommit.committed_at > p_0_poll.closes_at` 的最小 `stream_position`（流头 `committed_at <= p_0_poll.closes_at` 时为 $+\infty$）；综合截止位点 $p_{\text{cutoff}} = \min(p_{\text{manual}}, p_{\text{auto}})$。
+
+- **治理站明文准入进程单调门禁**：当治理站 `G` 在目标流接受锁内处理针对明文投票 $M_{\text{poll}}$ 的新选票 `ak.message.create`、选票修订 `ak.message.revise` 或投票人自助撤票 `ak.message.redact.own` 时，`G` 使用仅作用于单个存活工作进程内部的进程单调候选时间 `process_monotonic_utc_ms = max(last_process_monotonic_utc_ms, server_now_utc_ms, current_stream_head.committed_at)`；只要当前已存在有效 `ak.poll.close`，或者 `p_0_poll.closes_at` 存在且 `process_monotonic_utc_ms > p_0_poll.closes_at`，`G` MUST 当场以 `failed_precondition / poll_already_closed` 零写入拒绝该请求（不为被拒绝请求持久化或跨实例同步拒绝时间戳）。
+- **流归约过滤与撤回边界**：在当前 $p_{\text{cutoff}}$ 下，E2EE 分支归约器 MUST 忽略所有位点 $\ge p_{\text{cutoff}}$ 的新建 response 与 `ak.message.revise`（每条创建于 $p_0 < p_r < p_{\text{cutoff}}$ 的选票仅采用其在 `< p_{\text{cutoff}}$ 窗口内最后一次满足 $p_0$ 冻结选项规则的 `selections`）；若某条选票消息确被已接纳的 `ak.message.redact`（管理员 `ak.message.redact.any` 或 E2EE 外层撤回）物理擦除，统一将该已擦除消息移出 $S$。
+- **治理 `quarantine` / `lift` 全集重算与客户端状态区分**：当 `ak.moderation.decision{quarantine}`（或 `lift`）改变有效性基线时，归约器从更新后的非隔离事件全集重新计算 $C$、$p_{\text{cutoff}}$ 与 $S$（若唯一 `ak.poll.close` 本身被隔离，则 $C=\varnothing$ 且投票随之恢复开放）。客户端尚未同步到流最新头或存在缺口且未见截止证据时标为 `provisional`；流连续无缺口但安静无新消息（$p_{\text{cutoff}} = +\infty$）而本地墙钟已超过 `p_0_poll.closes_at` 时，UI 展示为 `time_expired_awaiting_commit`（禁用投票按钮但区分于权威 `closed`）；唯有在当前有效性基线下已观测到权威 $p_{\text{cutoff}} < +\infty$ 且 `[p_0, p_{\text{cutoff}}]` 连续无缺口时，计票权威状态标为 `closed`。
 
 ### 4.10 复合消息 `ak.content.composite`
 
@@ -547,6 +558,14 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 - `reply_context` 是**渲染提示 (Rendering Hint)**，不是真相源。真正的回复关系由 `replies_to` Relation 决定。
 - 若客户端在本地缓存/搜索索引中已有原消息，SHOULD 优先使用本地数据渲染引用块，忽略 `reply_context.excerpt`。
 - 若客户端无法获取原消息（例如跨 Realm 引用或权限限制），则使用 `reply_context.excerpt` 做降级展示。
+
+### 6.3 跨作用域转发内容块 `ak.content.forwarded`
+
+将单条或多条消息合并转发到另一个讨论串、私聊或 Realm 时，使用闭合单层扁平内容块 `ak.content.forwarded`（canonical schema 见 `artifacts/schemas/content-block-forwarded.schema.json`，一致性向量为 `ak.vector.message.forwarded_content_block.v1`）：
+
+- **单层扁平无递归结构（无 `mode` 字段）**：包含必填 `kind = "ak.content.forwarded"`、必填 `body`（fallback 文本）、可选 `comment`（附加文本说明，非转发块）以及必填 `forwarded` 对象（可选 `origin_label`、必填 `items` 数组 `minItems: 1, maxItems: 100`，`additionalProperties: false`）。`items.length == 1` 为单条转发，`items.length >= 2` 为合并转发，不设冗余 `mode` 字段。每项 `items[i]` 包含：`claimed_sender_label`（可选）、`claimed_sender_actor_id`（可选 `ActorId`）、`claimed_sent_at`（可选 UTC 毫秒时间戳）、必填 `snapshot_content`（闭合叶子 Content Block，**MUST NOT** 为 `"ak.content.forwarded"`，出现嵌套立即 `schema_violation` 拒绝）以及可选 `source_hint: {realm_id, strand_id, message_id, event_id}`。二次转发已有转发卡片时，客户端 MUST 将所选条目展平为单层 `items`（超出 100 条由发送端截断或分条发送）。
+- **零附加读取授权与跨 Scope 附件重发布**：服务端 Reducer、Blob 读取面与事件扫描面 MUST NOT 因已接受消息的 `ak.content.forwarded` 包含 `source_hint` 而授予接收者对源 Realm、源 Strand、源 Event 或源 Blob 的任何读取、探测或同步权限；跨私密群转发时客户端默认 SHOULD 省略 `source_hint` 与 `claimed_sender_actor_id`。`snapshot_content` 内若含携带 `blob_ref` 的媒体块，该 `blob_ref` MUST 是已按当前目标消息所属 Realm/MLS scope 重新加密上传并受目标 scope 授权保护的对象，严禁跨私密群直接复用源群密文 `blob_ref`。
+- **客户端强制渲染区分与同域五要件全量验真**：默认情况下客户端 UI MUST 将转发卡片标示为“由 `<Event.actor_id>` 转发的快照（标注来源：`claimed_sender_label`）”，不得展示“原作者已验证”徽标。仅当接收方本地已有权读取并获取到 `source_hint` 原件，且同时核对通过以下全部五项条件时，UI 才 MAY 显示“源消息已验证”并支持跳转原消息：① `source_hint` 的 `(realm_id, strand_id, message_id, event_id)` 与本地已验证原件及所属容器精确相等；② 原 Event 签名与治理站 `RealmCommit` 验证通过；③ `claimed_sender_actor_id` 存在且与原 `Event.actor_id` 精确相等；④ `claimed_sent_at` 存在且与原消息权威发送/提交时间一致；⑤ 原消息在对应版本的有效内容块与 `snapshot_content` 逐字段一致。进入“已验证”展示态时，UI MUST 从已核实的原 `Event.actor_id`（及其本地已验证 Profile 投影 / Handle）渲染作者身份，MUST NOT 在已验证徽标旁直接渲染转发者自填的 `claimed_sender_label`（若与原 Actor 当前显示名不同，只能显式标为“转发者备注”）。
 
 ## 7. 自定义与扩展类型
 

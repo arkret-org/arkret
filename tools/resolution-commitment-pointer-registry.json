@@ -57,11 +57,6 @@
       "evidence_id": "human_pcr"
     },
     {
-      "fixture": "content-bound-event-id-fixture.json",
-      "pointer": "/cases/5/digest_preimage_canonical_bytes_utf8::/payload/object/initial_resolution",
-      "evidence_id": "agent_inception"
-    },
-    {
       "fixture": "published-did-registration-fixture.json",
       "pointer": "/request/published_identity/pcr_genesis_unit/events/0/payload/object/initial_resolution",
       "evidence_id": "human_pcr"

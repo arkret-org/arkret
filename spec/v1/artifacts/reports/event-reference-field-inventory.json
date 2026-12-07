@@ -210,12 +210,6 @@
       "classification": "complete_event_id"
     },
     {
-      "schema": "applet-install-authoring.schema.json",
-      "json_pointer": "/$defs/ghost_authoring_request_basis/properties/registration_event_ref",
-      "field": "registration_event_ref",
-      "classification": "complete_event_id"
-    },
-    {
       "schema": "applet-install-operations.schema.json",
       "json_pointer": "/$defs/applet_install_response_body/properties/registration_event_ref",
       "field": "registration_event_ref",
@@ -528,9 +522,9 @@
       "classification": "complete_event_id"
     },
     {
-      "schema": "content-encryption.schema.json",
-      "json_pointer": "/$defs/coverage/properties/genesis_event_ref",
-      "field": "genesis_event_ref",
+      "schema": "content-block-forwarded.schema.json",
+      "json_pointer": "/$defs/forwarded_source_hint/properties/event_id",
+      "field": "event_id",
       "classification": "complete_event_id"
     },
     {
@@ -1310,6 +1304,12 @@
     {
       "schema": "service-operation-dtos.schema.json",
       "json_pointer": "/$defs/ActorPrivateEventSubmitResponseBody/oneOf/3/properties/accepted_event_id",
+      "field": "accepted_event_id",
+      "classification": "complete_event_id"
+    },
+    {
+      "schema": "service-operation-dtos.schema.json",
+      "json_pointer": "/$defs/ActorPrivateEventSubmitResponseBody/oneOf/4/properties/accepted_event_id",
       "field": "accepted_event_id",
       "classification": "complete_event_id"
     },

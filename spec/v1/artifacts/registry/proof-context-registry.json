@@ -785,6 +785,43 @@
       ]
     },
     {
+      "domain": "ak.agent.birth_anchor_binding.v1",
+      "object_family": "owned_agent_birth_anchor_assertion",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "signature_algorithm",
+        "agent_id",
+        "controller_account_id",
+        "station_id",
+        "genesis_salt",
+        "requested_scope_digest"
+      ],
+      "defined_in": "zh/identity/key-management.md",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/birth_anchor_assertion",
+      "injected_fields": [
+        {
+          "field": "agent_id",
+          "source": "outer ak.realm.create envelope.actor_id.account_id.principal_id"
+        },
+        {
+          "field": "controller_account_id",
+          "source": "outer ak.realm.create envelope.executed_by.account_id"
+        },
+        {
+          "field": "station_id",
+          "source": "outer ak.realm.create envelope.actor_id.account_id.station_id"
+        },
+        {
+          "field": "genesis_salt",
+          "source": "payload.object.genesis_salt"
+        },
+        {
+          "field": "requested_scope_digest",
+          "source": "controller ak.agent.provision.payload.requested_scope_digest"
+        }
+      ]
+    },
+    {
       "domain": "ak.agent_authority_state_evidence.v1",
       "object_family": "agent_authority_state_evidence",
       "primitive": "detached_signature",

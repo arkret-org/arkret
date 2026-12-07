@@ -223,6 +223,7 @@ _DID_REF_TARGETS = {
 }
 
 _INLINE_DID_KEY_ENCODING_POINTERS = {
+    "common-ids.schema.json#/$defs/agent_did/pattern",
     "common-ids.schema.json#/$defs/did_key_did/pattern",
     "device-pairing.schema.json#/$defs/device_pairing_target_proof/properties/device_public_key_did/pattern",
     "keys-operations.schema.json#/$defs/did_key/pattern",

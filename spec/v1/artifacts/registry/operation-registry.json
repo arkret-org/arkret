@@ -262,7 +262,6 @@
         "ak.self.keys.backups.command.issue_delete_challenge.v1",
         "ak.self.keys.backups.command.issue_unlock_challenge.v1",
         "ak.self.keys.backups.command.delete.v1",
-        "ak.self.mls.content_recovery.command.stage_manifest.v1",
         "ak.self.mls.content_recovery.resource.get.v1",
         "ak.self.keys.keypackages.read.disposal.v1",
         "ak.self.mls.command.issue_join_receipt.v1"
@@ -321,7 +320,6 @@
     {
       "surface": "applet_ghost",
       "operations": [
-        "ak.self.applet.ghost.command.prepare.v1",
         "ak.self.applet.bot.command.prepare.v1"
       ],
       "surface_class": "interop_bridge"
@@ -408,7 +406,6 @@
         "ak.self.agent.sidecar.command.ensure.v1",
         "ak.self.agent.sidecar.resource.get.v1",
         "ak.self.agent.sidecar.read.list.v1",
-        "ak.self.agent.participation.resource.replace.v1",
         "ak.self.agent.participation.resource.get.v1"
       ],
       "surface_class": "extension"
@@ -6858,6 +6855,13 @@
             }
           },
           {
+            "equals": "ak.agent.participation.set",
+            "effect": {
+              "kind": "actor_private_event",
+              "event_kind": "ak.agent.participation.set"
+            }
+          },
+          {
             "equals": "ak.read_cursor.advance",
             "effect": {
               "kind": "actor_private_event",
@@ -6975,7 +6979,7 @@
       "notes": "",
       "http_binding": {
         "parameters": [],
-        "description": "Agent provisioning. The controller first publishes a signed PCR-independent did:webvh entry 0. phase=prepare requires the authenticated controller account's controller_station_id, validates the pair against the current session, then verifies caller-supplied did and returns its exact accepted initial_resolution, controller PCR, delegation ref, scope digest and allocation without generating a DID/private key or choosing a PCR id. The controller freezes the PCR create with that commitment, derives principal_control_realm_id from its event_id and commits one controller-signed ak.agent.provision Event. Ordinary admission atomically projects provision/accountability/selector/realm-id-claim and returns awaiting_pcr_genesis. Separate PCR acceptance returns awaiting_did_binding; only the controller-signed continuous DID entry 1 carrying the exact create-locked binding exposes Agent/pairing/list/get and returns complete. requested_scope is an immutable birth commitment, not a lifetime key ceiling or a grant; the service creates no Agent DID/PCR/MLS private state.",
+        "description": "Agent provisioning using did:key self-certifying birth anchor. phase=prepare validates controller session and caller-supplied did:key, returning initial_resolution, controller PCR, scope digest and allocation without generating keys or choosing a PCR id. Controller freezes ak.realm.create(purpose=agent_control, authorization_ref=ak.authority.owned_agent_birth_anchor.v1, birth_anchor_assertion) locally, commits ak.agent.provision (awaiting_pcr_genesis), then commits Agent PCR ak.realm.create to reach status=complete with the pairing handle.",
         "security": [
           {
             "SessionGrantAuth": [],
@@ -6984,7 +6988,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Prepare returns awaiting_controller_event; commit returns awaiting_pcr_genesis; PCR acceptance returns awaiting_did_binding; accepting the exact controller-signed DID binding entry 1 makes replay return complete with pending PCR recovery and the runtime pairing handle.",
+            "description": "Prepare returns awaiting_controller_event; commit returns awaiting_pcr_genesis; Agent PCR acceptance completes directly to complete with the runtime pairing handle.",
             "content": {
               "application/json": {
                 "operation_schema": "response"
@@ -7102,58 +7106,6 @@
               "application/json": {
                 "operation_schema": "response"
               }
-            }
-          }
-        }
-      }
-    },
-    {
-      "operation_id": "ak.self.agent.participation.resource.replace.v1",
-      "http": "PUT /_arkret/self/agents/{agent_id}/participation",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "idempotency_mechanism": "object_id",
-      "retry_safe": true,
-      "notes": "Controller-only full replacement of one Account-Authority-owned per-scope selection. The authenticated bearer+DPoP session is the authority proof. First write uses expected_version=0; each accepted write increments the exact agent/scope slot by one. Governance ceilings and ordinary Agent capabilities are evaluated at action time and are not copied into this record. Controller-only bearer+DPoP; Agent runtime is forbidden. Runtime consumes authenticated session participation overlay only, never as action-time current.",
-      "request_schema_ref": "schemas/principal-operations.schema.json#/$defs/agent_participation_replace_request_body",
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_participation_response_body",
-      "durable_effect": {
-        "kind": "none",
-        "rationale": "controller_private_versioned_account_state"
-      },
-      "http_binding": {
-        "description": "Replace one controller-private per-scope participation selection at its Account Authority. First write uses expected_version=0; successful writes increment by one. Selection grants no capability and is intersected with current target policy at action time.",
-        "security": [
-          {
-            "SessionGrantAuth": [],
-            "DpopProof": []
-          }
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "agent_id",
-            "required": true,
-            "schema": {
-              "openapi_reference": "../schemas/common-ids.schema.json#/$defs/did_core_id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Participation selection stored",
-            "content": {
-              "application/json": {
-                "operation_schema": "response"
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "operation_schema": "request"
             }
           }
         }
@@ -7673,69 +7625,6 @@
         "responses": {
           "200": {
             "description": "Exact registered outcome",
-            "content": {
-              "application/json": {
-                "operation_schema": "response"
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "operation_schema": "request"
-            }
-          }
-        }
-      }
-    },
-    {
-      "operation_id": "ak.self.applet.ghost.command.prepare.v1",
-      "http": "POST /_arkret/self/applets/{applet_id}/ghosts/provision/prepare",
-      "notes": "Installed Service provides exact effective_scope and external tuple; Station selects that one active installation and current creation grant. Mapping uniqueness is Applet, hosting Station and exact external tuple, not scope.",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "idempotency_mechanism": "canonical_hash",
-      "canonical_hash_input": "full_body",
-      "retry_safe": true,
-      "request_schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/ghost_preview_request_body",
-      "response_schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/ghost_preview_response_body",
-      "durable_effect": {
-        "kind": "none",
-        "rationale": "No Event is admitted, but the Station durably records the current subject generation and exact signed request before returning"
-      },
-      "auth_requirements": {
-        "service_signature": {
-          "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
-          "standard": "RFC 9421 HTTP Message Signature",
-          "bearer_only_allowed": false
-        }
-      },
-      "http_binding": {
-        "summary": "Issue the current signed Ghost managed-actor authoring request.",
-        "description": "The active Applet service supplies only the Realm, exact external tuple, and optional display name. The Station derives all current installation and hosting coordinates and durably supersedes any prior uncommitted generation for the same subject before returning exact bytes.",
-        "security": [
-          {
-            "HttpMessageSignature": [],
-            "SourceServiceId": [],
-            "DestinationServiceId": [],
-            "ContentDigest": []
-          }
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "applet_id",
-            "required": true,
-            "schema": {
-              "openapi_reference": "../schemas/common-ids.schema.json#/$defs/applet_id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Exact persisted Station-signed authoring request",
             "content": {
               "application/json": {
                 "operation_schema": "response"
@@ -11207,79 +11096,6 @@
       }
     },
     {
-      "operation_id": "ak.self.mls.content_recovery.command.stage_manifest.v1",
-      "http": "PUT /_arkret/self/mls/content-recoveries/{authorization_event_ref}/manifest",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/content-encryption.schema.json#/$defs/sealed_manifest_write",
-      "response_schema_ref": "schemas/content-encryption.schema.json#/$defs/sealed_manifest_address",
-      "idempotency_mechanism": "canonical_hash",
-      "canonical_hash_input": "full_body",
-      "retry_safe": true,
-      "durable_effect": {
-        "kind": "none",
-        "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
-      },
-      "notes": "Stage the exact recipient-sealed bytes under the already prepared Agent replacement authorization. Only the current original Human custodian device qualifies through the same native episode as the preparation read. The response identifies the actual stored bytes by content address. Repeating the same write is idempotent. A write alone does not publish a locator or attest recovery. Once admitted, the custodian commit fixes the immutable recipient delivery. Other readers, including an ordinary Agent runtime, cannot stage material.",
-      "http_binding": {
-        "parameters": [
-          {
-            "name": "authorization_event_ref",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "openapi_reference": "#/components/schemas/EventId"
-            }
-          }
-        ],
-        "security": [
-          {
-            "SessionGrantAuth": [],
-            "DpopProof": []
-          }
-        ],
-        "summary": "Stage recipient-sealed material for the current owner's Agent replacement.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "operation_schema": "request"
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Content address of the exact privately staged bytes.",
-            "content": {
-              "application/json": {
-                "operation_schema": "response"
-              }
-            }
-          },
-          "404": {
-            "description": "Unknown, unauthorized, fenced or old-episode selector (not_found).",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "openapi_reference": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Accepted source or required durable material is unavailable (revision_unavailable).",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "openapi_reference": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    {
       "operation_id": "ak.self.mls.content_recovery.resource.get.v1",
       "http": "GET /_arkret/self/mls/content-recoveries/{authorization_event_ref}",
       "body_class": "non_streaming_json",
@@ -12161,17 +11977,17 @@
     {
       "operation_id": "ak.self.signal.command.send.v1",
       "http": "POST /_arkret/self/signal",
-      "notes": "Transient encrypted Signal rail. It creates no durable Event or RealmCommit, does not advance any authority stream, and grants no delivery or authorization proof.",
+      "notes": "Transient encrypted Signal batch rail (1..64 SignalEnvelope items, 1 MiB total canonical body, 64 KiB per envelope). It creates no durable Event or RealmCommit, does not advance any authority stream, and grants no delivery or authorization proof.",
       "body_class": "non_streaming_json",
-      "max_canonical_body_bytes": 65536,
+      "max_canonical_body_bytes": 1048576,
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "none",
       "retry_safe": false,
       "uncertain_outcome": {
         "strategy": "drop_unconfirmed"
       },
-      "request_schema_ref": "schemas/signal-envelope.schema.json",
-      "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/SignalSubmitResponseBody",
+      "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/SignalBatchSubmitRequestBody",
+      "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/SignalBatchSubmitResponseBody",
       "durable_effect": {
         "kind": "none",
         "rationale": "ephemeral_signal_must_not_be_durable_event"
@@ -13176,10 +12992,6 @@
           "binding_kind": "http_json"
         },
         {
-          "operation_id": "ak.self.agent.participation.resource.replace.v1",
-          "binding_kind": "http_json"
-        },
-        {
           "operation_id": "ak.self.agent.read.list.v1",
           "binding_kind": "http_json"
         },
@@ -13252,10 +13064,6 @@
       "members": [
         {
           "operation_id": "ak.self.applet.bot.command.prepare.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.applet.ghost.command.prepare.v1",
           "binding_kind": "http_json"
         }
       ]
@@ -13662,10 +13470,6 @@
         },
         {
           "operation_id": "ak.self.mls.command.reconcile_recovery_scope.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.mls.content_recovery.command.stage_manifest.v1",
           "binding_kind": "http_json"
         },
         {

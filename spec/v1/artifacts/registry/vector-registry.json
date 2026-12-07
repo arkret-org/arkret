@@ -42,6 +42,18 @@
       ]
     },
     {
+      "vector_id": "ak.vector.blob.ttl_describe_and_tus_quota_gate.v1",
+      "status": "active",
+      "domain": "blob",
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1"
+      ],
+      "description": "Verifies ServiceDescribe.limits strong typing and >= 3600s floor for unreferenced_blob_ttl_seconds and resumable_upload_incomplete_ttl_seconds, home-station pending_outbound_reference GC lock for queued/forwarding events, and first-hop tus POST Upload-Length quota rejection (blob_quota_exceeded).",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/blob-ttl-quota-fixture.json"
+      ]
+    },
+    {
       "vector_id": "ak.vector.account_data.notification_inbox_binding.v1",
       "status": "active",
       "domain": "account_data",
@@ -289,7 +301,7 @@
       "applies_to_fixtures": [
         "agent-vectors-fixture.json"
       ],
-      "description": "Agent bootstrap is constructed in one acyclic order: controller-signed PCR-independent DID entry 0 -> exact initial_resolution -> frozen genesis create -> realm_id=retype(event_id) -> accepted provision -> separately accepted PCR -> controller-signed create-locked DID entry 1. Covers awaiting_pcr_genesis and awaiting_did_binding invisibility, genesis as the unique active lifecycle writer and entry 1 as visibility publication, exact durable commitments, unsupported generic Agent batch carrier schema rejection, undeclared genesis, duplicate claim, service-chosen realm id, cross-server split and wrong DID update key/tuple. Unsupported carrier rejection is not a business batch or event digest failure.",
+      "description": "Agent bootstrap using did:key self-certifying birth anchor: offline did:key -> frozen genesis create(authorization_ref=ak.authority.owned_agent_birth_anchor.v1, birth_anchor_assertion) -> realm_id=retype(event_id) -> accepted provision (awaiting_pcr_genesis) -> accepted Agent PCR (complete) -> subsequent ak.agent.key.authorize(authorization_ref=pcr_genesis_event.event_id). Covers birth_anchor_assertion tamper rejection, undeclared genesis, duplicate claim, service-chosen realm id, and portable foreign-station offline verification without reading Human PCR.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/agent-vectors-fixture.json"
       ]
@@ -875,6 +887,18 @@
       "description": "Streaming AEAD truncation: a dropped final segment, a last segment whose flag stays 0x00, or segment_count exhausted without last_segment_flag=0x01 MUST be rejected with segment_stream_truncated and buffered plaintext discarded.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/blob-stream-aead-fixture.json"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.bridge.lightweight_ghost_attribution_and_ban.v1",
+      "status": "active",
+      "domain": "bridge",
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1"
+      ],
+      "description": "Lightweight external bridge Ghost Actor contract (ActorId kind=ghost, single Bridge installation-level MLS leaf): covers zero-MLS-rekey first encrypted message, immediate zero-write rejection after ak.realm.ghost.status.set(paused), sibling active Ghost continuity, irreversible retired terminal state, and cross-bridge migration inheriting ghost_id and ban status.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/bridge-lightweight-ghost-fixture.json"
       ]
     },
     {
@@ -1862,7 +1886,7 @@
       "applies_to_profiles": [
         "ak.profile.direct_conversation_realm.v1"
       ],
-      "description": "One accepted founding unit per (founder_id, trust_domain_id, pair_key) slot across same-Station, dual-Station and founder multi-device concurrency: first valid unit wins, the loser gets direct_conversation_slot_already_committed with zero writes, exact replay returns the same four byte-identical source RealmCommits without changing the fourth committed_at, the same idempotency key with a different unit is duplicate_conflict, every crash point converges to the same coordinates, and the federation branch reports a missing bounded dependency as a top-level retryable dependency_missing rather than a partial.",
+      "description": "One accepted founding unit per (trust_domain_id, pair_key) slot at the unique immutable founding station G_0 across same-Station, dual-Station (direct_conversation_founding_forward from H_other != G_0), and dual-participant concurrency: either participant in {p0, p1} may resolve creation_required, submit 4-Event founding with governance_station_id == G_0, and as winning_founder complete ak.mls.genesis + peer KeyPackage claim + Add/Welcome + first encrypted message even while the static designated anchor is offline; first valid unit wins, the loser gets direct_conversation_slot_already_committed with zero writes, tampered governance_station_id != G_0 rejects with zero writes, exact replay returns the same four byte-identical source RealmCommits without changing the fourth committed_at, and the same idempotency key with a different unit is duplicate_conflict.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/peer-event-submit-semantic-union-fixture.json",
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
@@ -3427,14 +3451,28 @@
       ]
     },
     {
-      "vector_id": "ak.vector.message.poll_reducer.v1",
-      "status": "reserved",
+      "vector_id": "ak.vector.message.forwarded_content_block.v1",
+      "status": "active",
       "domain": "message",
       "applies_to_profiles": [
         "ak.profile.chat_mvp.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet. Only accepted plaintext Message ContentBlocks are formal v1 Poll inputs; encrypted messages with poll_response_heads reject with zero writes and decrypted poll-shaped content is not tallied. A Realm, poll and full ActorId partition lies inside one authority stream, so the greatest RealmCommit position selects the whole current vote. Wrong poll/actor/scope heads reject with zero writes; arrival permutations, prefix gaps, invalidation and replica union converge. Activation requires an executable fixture covering these points.",
+      "description": "Closed single-layer flat ak.content.forwarded contract: covers single-item items[1], bundle items[2..100], sanitized forwarding omitting source_hint, rejection of nested ak.content.forwarded with schema_violation, and zero cross-realm read privilege escalation from source_hint.",
       "source_refs": [
+        "spec/v1/artifacts/fixtures/message-forwarded-content-fixture.json",
+        "spec/v1/zh/models/content-types.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.message.poll_reducer.v1",
+      "status": "active",
+      "domain": "message",
+      "applies_to_profiles": [
+        "ak.profile.chat_mvp.v1"
+      ],
+      "description": "Canonical Poll reducer and deadline contract: covers authority stream ordering, closes_at zero-write plaintext rejection (poll_already_closed) and E2EE cutoff filtering, p_0 immutable ak.content.poll block enforcement (poll_immutable_field_modified), explicit ak.poll.close (poll_close_not_creator), ak.redaction protection (poll_close_redaction_forbidden), and governance quarantine/lift recomputation.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/message-poll-reducer-fixture.json",
         "spec/v1/zh/models/content-types.md"
       ]
     },
@@ -4146,6 +4184,18 @@
       ]
     },
     {
+      "vector_id": "ak.vector.relation.atomic_replace.v1",
+      "status": "active",
+      "domain": "relation",
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1"
+      ],
+      "description": "Single-event single-RealmCommit atomic Relation reassignment via ak.relation.replace for both tuple-domain (e.g. assigned_to) and from-domain (e.g. belongs_to) relations. Verifies single-commit atomicity under limit=1 stream scans, rollback with zero writes on new-target CAS conflict, and rejection of cross-realm endpoints (relation_replace_cross_realm_forbidden) or same-target replacement (relation_replace_same_target).",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/relation-structural-realm-fixture.json"
+      ]
+    },
+    {
       "vector_id": "ak.vector.relation.primary_domain_cas.v1",
       "status": "active",
       "domain": "relation",
@@ -4182,6 +4232,18 @@
       "description": "The current governance Station reducer resolves both endpoints: same-Realm structural Relations proceed, cross-Realm contains/belongs_to fail with failed_precondition/cross_realm_structural_relation and zero commit/projection effect, while weak-semantic cross-Realm edges continue to the independent two-sided authorization path. Producer/SDK prechecks never authorize admission.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/relation-structural-realm-fixture.json"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.space.order_preserving_rank_rebalance.v1",
+      "status": "active",
+      "domain": "space",
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1"
+      ],
+      "description": "Deterministic order-preserving list rank rebalance via ak.space.rebalance_ranks: covers head-'0' exhaustion rebalance and canonical_even_ranks(N) KAT outputs, >10,000-card large list O(1) snapshot digest rebalance within the 1 MiB Event limit, concurrent mutation CAS rejection (rank_rebalance_stale_snapshot), and healthy list rejection (rank_rebalance_not_needed).",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/space-rank-rebalance-fixture.json"
       ]
     },
     {
@@ -5152,6 +5214,21 @@
       "source_refs": [
         "spec/v1/artifacts/fixtures/registered-atomic-units-fixture.json",
         "spec/v1/zh/sync/authority-commit-log.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.agent.participation_set_private_event.v1",
+      "status": "active",
+      "domain": "agent",
+      "event_kinds": [
+        "ak.agent.participation.set"
+      ],
+      "applies_to_fixtures": [
+        "agent-participation-fixture.json"
+      ],
+      "description": "Controller-authored ak.agent.participation.set via POST /_arkret/self/actor-private-events using standard expected_server_revision CAS and unified actor_private_events submission.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/agent-participation-fixture.json"
       ]
     }
   ]

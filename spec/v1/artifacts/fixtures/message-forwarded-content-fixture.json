@@ -1,0 +1,50 @@
+{
+  "profile": "ak.profile.chat_mvp.v1",
+  "runner": {
+    "kind": "named_suite",
+    "entrypoint": "ak.suite.message.forwarded_content_block.v1"
+  },
+  "covers_vectors": [
+    "ak.vector.message.forwarded_content_block.v1"
+  ],
+  "cases": [
+    {
+      "case": "single_item_forwarded_block_accepted",
+      "items_count": 1,
+      "expected": {
+        "schema_valid": true
+      }
+    },
+    {
+      "case": "bundle_items_2_to_100_accepted",
+      "items_count": 5,
+      "expected": {
+        "schema_valid": true
+      }
+    },
+    {
+      "case": "sanitized_forward_omits_source_hint_and_sender_actor_id",
+      "source_hint_present": false,
+      "claimed_sender_actor_id_present": false,
+      "expected": {
+        "schema_valid": true,
+        "verified_badge_allowed": false
+      }
+    },
+    {
+      "case": "nested_forwarded_block_rejected_with_schema_violation",
+      "snapshot_content_kind": "ak.content.forwarded",
+      "expected": {
+        "schema_valid": false,
+        "error_code": "schema_violation"
+      }
+    },
+    {
+      "case": "source_hint_grants_zero_cross_realm_read_access",
+      "source_hint_present": true,
+      "expected": {
+        "cross_realm_read_granted": false
+      }
+    }
+  ]
+}

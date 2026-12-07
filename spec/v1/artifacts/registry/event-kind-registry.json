@@ -525,7 +525,7 @@
     "Event carries no chain predecessor or authority-commit proof. Only RealmCommit carries previous_commit_ref, and only within the same stream.",
     "Reducers derive typed current state by replaying committed Events in stream position order. Account-private material is outside shared authority-commit streams.",
     "wire_scope=durable_event does NOT imply reducer_input=true. A durable Event is one whose exact bytes a RealmCommit can cover; reducer_input=true additionally asserts that replaying this Realm's committed Events suffices to derive the typed current state the kind writes. A kind whose real durable effect is holder-Station private service state -- keyed on material that never enters the Event stream, or on a counterpart mirror that zh/identity/contact-and-direct-conversation.md section 3 forbids from advancing a reducer -- MUST carry reducer_input=false and MUST name the canonical service_contracts row that spells out its branches, durable effect, unique key, prior-state CAS, exact retry and zero-side-effect rejection. Withdrawing Realm typed-result dispatch never withdraws the kind's admission, signature, commit evidence or private transactional effect: the five ak.contact.* kinds are the worked example (ak.contact.admission.v1). Setting reducer_input=false without registering where the effect actually lands is the defect this rule exists to prevent.",
-    "state_writes[] is the machine contract for which typed current state one Event kind writes, in what order, and under which closed condition; zh/models/realm-and-space.md section 2.5.1 and zh/authz/capabilities.md section 10 read it as the source of truth, and tools/artifact_lint:result_write_contracts validates every declared row: a declared value_projection member MUST be declared by that row's value_schema_ref, and a whole-value set MUST write every member that schema requires. COVERAGE IS PARTIAL AND THIS IS A KNOWN GAP: 107 of the 111 reducer_input kinds declare it; the remaining 4 have an explicit durable-fact or authority-commit effect classification and intentionally no current-state row. The declaring kinds are deliberately not enumerated here: event_kinds[] already is that list, and tools/artifact_lint:result_write_coverage_note recomputes both counts from the rows. Normative prose MUST NOT cite state_writes[] for a kind that does not declare it. The converse obligation binds a declaring kind: its rows MUST enumerate EVERY current state its accepted admission writes on the shared face; atomic multi-family writes land all rows in one batch or none.",
+    "state_writes[] is the machine contract for which typed current state one Event kind writes, in what order, and under which closed condition; zh/models/realm-and-space.md section 2.5.1 and zh/authz/capabilities.md section 10 read it as the source of truth, and tools/artifact_lint:result_write_contracts validates every declared row: a declared value_projection member MUST be declared by that row's value_schema_ref, and a whole-value set MUST write every member that schema requires. COVERAGE IS PARTIAL AND THIS IS A KNOWN GAP: 112 of the 117 reducer_input kinds declare it; the remaining 5 have an explicit durable-fact or authority-commit effect classification and intentionally no current-state row. The declaring kinds are deliberately not enumerated here: event_kinds[] already is that list, and tools/artifact_lint:result_write_coverage_note recomputes both counts from the rows. Normative prose MUST NOT cite state_writes[] for a kind that does not declare it. The converse obligation binds a declaring kind: its rows MUST enumerate EVERY current state its accepted admission writes on the shared face; atomic multi-family writes land all rows in one batch or none.",
     "Every active persistent kind (durable_event or actor_private_event) MUST carry one closed effect_ownership object. A typed_state_writer owns non-empty state_writes[] and no second owner; a private_service_effect names an active service_contracts row whose branches cover that exact actor-private Event kind; a durable_fact_no_current_projection names its normative definition and carries no current-state write; an authority_commit_effect names the structured authority-commit service contract and MUST NOT introduce a second governance counter; an owned_gap is temporary only while it names a live owner_report and exact closure condition. Unknown classifications, unresolved definitions, orphan service branches, shared/private mixing, malformed authority contracts or any classification that contradicts reducer_input/state_writes[] fail tools/artifact_lint:effect_ownership.",
     "transition_contracts declares the lifecycle axis of a current state family: its closed state set, its entry idiom (exactly one of initial_state / initial_states / template), its terminal states and its allowed (from, to) edges. tools/artifact_lint:fsm_reachability reads it together with every transition state_projection and requires that each declared state be reachable from the entry set, that each allowed edge have a write that can perform it, that no const edge leave the table and that no terminal state carry an outgoing edge. A family that declares a machine MUST NOT be written by any non-transition projection: a set installs a state without passing the table, which would make allowed_transitions documentation rather than a rule. Between the authority-commit clean break and 2026-09-18 this block did not exist while the gate still read it under the removed cell_* names, so check reported success over two normative chapters (zh/models/realm-and-space.md, zh/models/strand-and-message.md) that name transition_contracts as the source of truth for object lifecycle transitions; an absent or empty block is now a failure. Those object families are themselves still unregistered, so their archive / restore lifecycle has no machine contract yet -- that is a coverage gap, not a licence to read the prose as satisfied.",
     "Dot-bearing keyed sets serialize by the tuple (complete event_id in unsigned UTF-8 byte order, numeric write_index). write_index is canonical decimal without leading zeros. Duplicate dots or one dot with conflicting values are rejected, never silently folded. This ordering is not authority or causal ordering."
@@ -931,6 +931,21 @@
       "id_source": "not_an_object_id",
       "effect_ownership": {
         "kind": "typed_state_writer"
+      }
+    },
+    {
+      "event_kind": "ak.agent.participation.set",
+      "category": "agent",
+      "status": "active",
+      "verb_form": "not_applicable",
+      "wire_scope": "actor_private_event",
+      "reducer_input": false,
+      "payload": "Controller-signed actor_private_event replacing one per-scope participation selection (agent_id, target_scope, selection, expected_server_revision) at the controller's own Account Station H.",
+      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/agent_participation_set_payload",
+      "id_source": "not_an_object_id",
+      "effect_ownership": {
+        "kind": "private_service_effect",
+        "service_contract_id": "ak.actor_private.effects.v1"
       }
     },
     {
@@ -3378,6 +3393,25 @@
       }
     },
     {
+      "event_kind": "ak.poll.close",
+      "category": "message",
+      "status": "active",
+      "verb_form": "base",
+      "wire_scope": "durable_event",
+      "reducer_input": true,
+      "admission": "capability_gated",
+      "payload": "Explicit poll closure event ak.poll.close (plaintext {strand_id, poll_ref} or E2EE {strand_id, encrypted_content}). Protected from ak.redaction; creator-only in plaintext admission and E2EE reduction; recomputed under governance quarantine/lift.",
+      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/poll_close_payload",
+      "conformance_vectors": [
+        "ak.vector.message.poll_reducer.v1"
+      ],
+      "id_source": "not_an_object_id",
+      "effect_ownership": {
+        "kind": "durable_fact_no_current_projection",
+        "defined_in": "zh/models/content-types.md"
+      }
+    },
+    {
       "event_kind": "ak.pin.add",
       "category": "discussion",
       "status": "active",
@@ -3807,8 +3841,7 @@
               "agent_slug",
               "avatar_blob_ref",
               "accountable_principal_ids",
-              "profile_fields",
-              "encrypted_private_fields"
+              "profile_fields"
             ]
           },
           "derived_members": [
@@ -3829,7 +3862,7 @@
             "created_at"
           ],
           "value_schema_ref": "schemas/actor-profile.schema.json",
-          "notes": "zh/discovery/profiles-presence.md section 2.3: the same family the create writes, selected by a payload.actor_profile_id that MUST equal the derived id byte for byte. The six allowed paths are the display members; every other member actor-profile.schema.json declares is either in universal_forbidden_patch_paths or in this object's own ban set, and the payload's propertyNames guard rejects all three object-specific ones before the reducer sees them. encrypted_private_fields is the independent optional PCR-only private Profile slot: whole-envelope set only, no descendant/unset/Realm override; native original Account PCR and content-root admission are required.",
+          "notes": "zh/discovery/profiles-presence.md section 2.3: the same family the create writes, selected by a payload.actor_profile_id that MUST equal the derived id byte for byte. The six allowed paths are the display members; every other member actor-profile.schema.json declares is either in universal_forbidden_patch_paths or in this object's own ban set, and the payload's propertyNames guard rejects all three object-specific ones before the reducer sees them.",
           "condition": {
             "kind": "field_equals",
             "field": "envelope.actor_id.kind",
@@ -3853,8 +3886,7 @@
               "agent_slug",
               "avatar_blob_ref",
               "accountable_principal_ids",
-              "profile_fields",
-              "encrypted_private_fields"
+              "profile_fields"
             ]
           },
           "derived_members": [
@@ -3875,7 +3907,7 @@
             "created_at"
           ],
           "value_schema_ref": "schemas/actor-profile.schema.json",
-          "notes": "zh/discovery/profiles-presence.md section 2.3: the same family the create writes, selected by a payload.actor_profile_id that MUST equal the derived id byte for byte. The six allowed paths are the display members; every other member actor-profile.schema.json declares is either in universal_forbidden_patch_paths or in this object's own ban set, and the payload's propertyNames guard rejects all three object-specific ones before the reducer sees them. encrypted_private_fields is the independent optional PCR-only private Profile slot: whole-envelope set only, no descendant/unset/Realm override; native original Account PCR and content-root admission are required.",
+          "notes": "zh/discovery/profiles-presence.md section 2.3: the same family the create writes, selected by a payload.actor_profile_id that MUST equal the derived id byte for byte. The six allowed paths are the display members; every other member actor-profile.schema.json declares is either in universal_forbidden_patch_paths or in this object's own ban set, and the payload's propertyNames guard rejects all three object-specific ones before the reducer sees them.",
           "condition": {
             "kind": "field_equals",
             "field": "envelope.actor_id.kind",
@@ -5336,6 +5368,159 @@
       }
     },
     {
+      "event_kind": "ak.realm.ghost.create",
+      "category": "realm",
+      "status": "active",
+      "verb_form": "base",
+      "wire_scope": "durable_event",
+      "reducer_input": true,
+      "admission": "capability_gated",
+      "payload": "Create a lightweight external bridge Ghost Actor (ActorId kind=ghost, zero did:webvh hosting, zero MLS leaf) in realm_control.",
+      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_ghost_create_payload",
+      "id_source": "event_derived",
+      "id_kind": "ghost",
+      "state_writes": [
+        {
+          "state_family": "realm_ghost_status",
+          "state_selector": {
+            "kind": "id:ghost"
+          },
+          "state_projection": {
+            "kind": "set",
+            "value_projection": {
+              "kind": "object",
+              "members": [
+                {
+                  "name": "external_ref",
+                  "field": "payload.external_ref"
+                },
+                {
+                  "name": "display_name",
+                  "field": "payload.display_name"
+                },
+                {
+                  "name": "avatar_blob_ref",
+                  "field": "payload.avatar_blob_ref"
+                }
+              ]
+            }
+          },
+          "derived_members": [
+            {
+              "name": "realm_ghost_id",
+              "derivation": "object_create_id"
+            },
+            {
+              "name": "status",
+              "derivation": "object_initial_state"
+            },
+            {
+              "name": "updated_at",
+              "derivation": "object_update_time"
+            }
+          ],
+          "value_schema_ref": "schemas/realm-ghost.schema.json#/$defs/realm_ghost_status_value",
+          "notes": "zh/extensions/realm-actors.md. Maps (realm_id, protocol, instance_id, external_user_id) -> ghost_id = retype('ak:ghost:', event.event_id) and initializes realm_ghost_status.status = active."
+        }
+      ],
+      "effect_ownership": {
+        "kind": "typed_state_writer"
+      }
+    },
+    {
+      "event_kind": "ak.realm.ghost.profile.update",
+      "category": "realm",
+      "status": "active",
+      "verb_form": "base",
+      "wire_scope": "durable_event",
+      "reducer_input": true,
+      "admission": "capability_gated",
+      "payload": "Update display_name or avatar_blob_ref of an existing external bridge Ghost Actor.",
+      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_ghost_profile_update_payload",
+      "id_source": "reference",
+      "state_writes": [
+        {
+          "state_family": "realm_ghost_status",
+          "state_selector": {
+            "kind": "id:ghost",
+            "field": "payload.realm_ghost_id.ghost_id"
+          },
+          "state_projection": {
+            "kind": "apply_patch",
+            "patch": {
+              "field": "payload"
+            },
+            "allowed_paths": [
+              "display_name",
+              "avatar_blob_ref"
+            ]
+          },
+          "retained_members": [
+            "realm_ghost_id",
+            "status",
+            "external_ref"
+          ],
+          "derived_members": [
+            {
+              "name": "updated_at",
+              "derivation": "object_update_time"
+            }
+          ],
+          "value_schema_ref": "schemas/realm-ghost.schema.json#/$defs/realm_ghost_status_value",
+          "notes": "zh/extensions/realm-actors.md. Updates display_name/avatar_blob_ref in realm_ghost_status."
+        }
+      ],
+      "effect_ownership": {
+        "kind": "typed_state_writer"
+      }
+    },
+    {
+      "event_kind": "ak.realm.ghost.status.set",
+      "category": "realm",
+      "status": "active",
+      "verb_form": "base",
+      "wire_scope": "durable_event",
+      "reducer_input": true,
+      "admission": "capability_gated",
+      "payload": "Set single-value realm_ghost_status.status in {active, paused, retired} for an external bridge Ghost Actor. retired is irreversible.",
+      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_ghost_status_set_payload",
+      "id_source": "reference",
+      "state_writes": [
+        {
+          "state_family": "realm_ghost_status",
+          "state_selector": {
+            "kind": "id:ghost",
+            "field": "payload.realm_ghost_id.ghost_id"
+          },
+          "state_projection": {
+            "kind": "apply_patch",
+            "patch": {
+              "field": "payload"
+            },
+            "allowed_paths": [
+              "status"
+            ]
+          },
+          "retained_members": [
+            "realm_ghost_id",
+            "external_ref",
+            "display_name"
+          ],
+          "derived_members": [
+            {
+              "name": "updated_at",
+              "derivation": "object_update_time"
+            }
+          ],
+          "value_schema_ref": "schemas/realm-ghost.schema.json#/$defs/realm_ghost_status_value",
+          "notes": "zh/extensions/realm-actors.md. Single-value lifecycle status for Ghost Actor; retired is irreversible."
+        }
+      ],
+      "effect_ownership": {
+        "kind": "typed_state_writer"
+      }
+    },
+    {
       "event_kind": "ak.realm.freeze",
       "category": "realm",
       "status": "active",
@@ -6128,6 +6313,80 @@
           },
           "value_schema_ref": "schemas/relation.schema.json",
           "notes": "zh/models/relation.md section 6. payload.primary_conflict_domain is the single domain subject and MUST match payload.relation's registered immutable identity fields. relation_id remains event-derived inside the value; the selector no longer uses it. expected_commit_id is an admission-only CAS guard and is not projected. A null revision is valid only for an unwritten domain; a tombstoned value may be replaced at its exact revision with a new event-derived RelationId, while an active value cannot be overwritten by create. payload.relation is relation_definition, so reducer-owned object members are derived here.",
+          "derived_members": [
+            {
+              "name": "schema",
+              "derivation": "object_schema_identifier"
+            },
+            {
+              "name": "realm_id",
+              "derivation": "object_realm_binding"
+            },
+            {
+              "name": "created_by",
+              "derivation": "object_create_actor"
+            },
+            {
+              "name": "created_at",
+              "derivation": "object_create_time"
+            },
+            {
+              "name": "state",
+              "derivation": "object_initial_state"
+            },
+            {
+              "name": "updated_by",
+              "derivation": "object_update_actor"
+            },
+            {
+              "name": "updated_at",
+              "derivation": "object_update_time"
+            }
+          ]
+        }
+      ],
+      "effect_ownership": {
+        "kind": "typed_state_writer"
+      }
+    },
+    {
+      "event_kind": "ak.relation.replace",
+      "category": "relation",
+      "status": "active",
+      "verb_form": "base",
+      "wire_scope": "durable_event",
+      "reducer_input": true,
+      "admission": "capability_gated",
+      "payload": "Atomic same-realm same-origin same-kind Relation reassignment. Single Event, single RealmCommit, zero dual-slot read buffering.",
+      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/relation_replace_payload",
+      "admission_checks": [
+        "submitter MUST hold both ak.relation.tombstone on the old Relation and ak.relation.create on the new Relation (or ak.relation.*) at the acceptance cut",
+        "resolved (relation_kind, from, to) shape MUST be directly writable (truth_source_class != derived_projection and writability != derived_only)",
+        "old_primary_conflict_domain MUST be active with id == payload.old_relation_id and current_commit_id == payload.old_expected_commit_id; payload.relation.relation_kind and from_ref MUST match old, to_ref MUST differ, and endpoints MUST belong to the current realm_id or be full ActorIds",
+        "for tuple domain, new_expected_commit_id MUST be null (unwritten) or equal tombstoned current_commit_id (active rejects); for from domain, new_expected_commit_id MUST equal old_expected_commit_id"
+      ],
+      "id_source": "event_derived",
+      "id_kind": "relation",
+      "state_writes": [
+        {
+          "state_family": "relation",
+          "state_selector": {
+            "kind": "composite",
+            "components": [
+              {
+                "kind": "canonical_json",
+                "field": "payload.new_primary_conflict_domain"
+              }
+            ]
+          },
+          "state_projection": {
+            "kind": "set",
+            "value": {
+              "field": "payload.relation"
+            }
+          },
+          "value_schema_ref": "schemas/relation.schema.json",
+          "notes": "zh/models/relation.md section 6.3. In the same Realm stream lock and transaction, tombstones old_primary_conflict_domain (recording old_relation_id as tombstoned) and materializes new_primary_conflict_domain as an active Relation with id = retype('ak:relation:', event.event_id).",
           "derived_members": [
             {
               "name": "schema",
@@ -7063,6 +7322,55 @@
           ],
           "value_schema_ref": "schemas/space.schema.json",
           "notes": "zh/models/common-fields.md section 5.2 maps the kind to its target state, so the payload names only the target object and an optional reason. allowed_paths is empty and there is no patch field: this write moves the value only through derived_members[], which is what the state axis has always required -- `state` is in universal_forbidden_patch_paths with basis dedicated_event_owned, so no author may reach it and object_initial_state only ever produces the value a create installs. Before object_lifecycle_state existed this kind had nothing it could legally declare and sat at state_writes: []. Pre-state guards are normative in section 5.2 and in this object's own model section: a same-state transition, a restore of a tombstoned object and any lifecycle write onto a terminal object MUST fail with failed_precondition and write nothing. Every member other than the four named here is retained verbatim."
+        }
+      ],
+      "effect_ownership": {
+        "kind": "typed_state_writer"
+      }
+    },
+    {
+      "event_kind": "ak.space.rebalance_ranks",
+      "category": "space",
+      "status": "active",
+      "verb_form": "base",
+      "wire_scope": "durable_event",
+      "reducer_input": true,
+      "payload": "Order-preserving deterministic LexoRank rebalance for all active strand_position entries in one Board List Space using canonical_even_ranks(N).",
+      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/space_rebalance_ranks_payload",
+      "admission_checks": [
+        "board_space_id (kind=board) and list_space_id (kind=list, parented under board_space_id) MUST belong to realm_id and be active; 1 <= expected_card_count <= 1000000",
+        "ordered snapshot O_before sorted by (rank, strand_id) MUST match expected_card_count and sha256(JCS(O_before)) == expected_list_snapshot_digest",
+        "necessity gate MUST hold: r_0 == '0', rank_between(r_{N-1}, '') == rank_exhausted, some len(r_i) >= 64, some r_i == r_{i+1}, or some r_i < r_{i+1} with rank_between(r_i, r_{i+1}) == rank_exhausted",
+        "caller MUST be an active Realm member with ak.strand.read on list_space_id and either ak.space.rebalance_ranks on list_space_id or ak.strand.move / ak.strand.reorder on any active Strand in the Realm"
+      ],
+      "id_source": "not_an_object_id",
+      "state_writes": [
+        {
+          "state_family": "strand_position",
+          "state_selector": {
+            "kind": "id:space",
+            "field": "payload.list_space_id"
+          },
+          "state_projection": {
+            "kind": "set",
+            "value_projection": {
+              "kind": "object",
+              "members": [
+                {
+                  "name": "list_space_id",
+                  "field": "payload.list_space_id"
+                }
+              ]
+            }
+          },
+          "derived_members": [
+            {
+              "name": "rank",
+              "derivation": "canonical_even_ranks"
+            }
+          ],
+          "value_schema_ref": "schemas/current-state.schema.json#/$defs/strand_position_value",
+          "notes": "zh/models/realm-and-space.md section 3.6.1. Updates rank for each active strand_position in list_space_id in one RealmCommit transaction without modifying WIP counts or emitting notifications."
         }
       ],
       "effect_ownership": {
@@ -8192,6 +8500,10 @@
         "merge": "target_state_cas",
         "tombstone": "terminal_rejection_record"
       },
+      "ak.private.agent.participation.v1": {
+        "merge": "server_revision_cas",
+        "tombstone": "none"
+      },
       "ak.private.device.push_route.v1": {
         "merge": "server_revision_cas",
         "tombstone": "versioned_tombstone"
@@ -8398,6 +8710,66 @@
             "signer is not the target controller",
             "request target or controller/agent binding fails",
             "target is missing, terminal or otherwise not rejectable"
+          ],
+          "side_effects": "zero"
+        },
+        "shared_realm_effect": "none"
+      },
+      "ak.agent.participation.set": {
+        "state_family": "ak.private.agent.participation.v1",
+        "durable_effect": "Replace one controller-private per-scope Agent participation selection under expected_server_revision CAS.",
+        "storage_owner": {
+          "kind": "account_station_private_store",
+          "account_id_source": "envelope.actor_id",
+          "station_id_source": "selected_account_id.station_id"
+        },
+        "unique_key": {
+          "components": [
+            "canonical_json(envelope.actor_id.account_id)",
+            "payload.agent_id",
+            "canonical_json(payload.target_scope)"
+          ]
+        },
+        "value_projection": {
+          "kind": "whole_value_replace",
+          "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_participation_set_payload",
+          "members": [
+            {
+              "target": "selection",
+              "source": "payload.selection"
+            },
+            {
+              "target": "revision",
+              "source": "checked_add(payload.expected_server_revision,1)"
+            },
+            {
+              "target": "accepted_event_id",
+              "source": "Event.event_id"
+            }
+          ]
+        },
+        "field_maintenance": [
+          {
+            "target": "revision",
+            "source": "payload.expected_server_revision",
+            "rule": "increment exactly once from 0 on initial write"
+          }
+        ],
+        "concurrency": {
+          "kind": "server_revision_cas",
+          "precondition": "payload.expected_server_revision equals current revision (0 if unwritten)",
+          "accepted_write": "atomically replace selection and increment revision",
+          "conflict": "stale or skipped revision returns cas_conflict with current_revision and current selection"
+        },
+        "exact_retry": {
+          "identity": "canonical Event bytes and their verified Event.event_id",
+          "same_bytes": "return the first stored revision and outcome without advancing revision",
+          "different_bytes": "the same Event identity or occupied revision with different bytes returns duplicate_conflict or cas_conflict"
+        },
+        "rejection": {
+          "conditions": [
+            "caller is not the controller AccountId or uses an Agent runtime session/key",
+            "expected_server_revision mismatch"
           ],
           "side_effects": "zero"
         },

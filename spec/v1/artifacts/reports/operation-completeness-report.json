@@ -15,10 +15,10 @@
     "schema_missing": "OpenAPI declares a typed request/response component not yet mirrored to an artifact schema ref."
   },
   "summary": {
-    "total_operations": 201,
+    "total_operations": 198,
     "by_completeness_class": {
       "binary_or_redirect": 2,
-      "typed_schema": 199
+      "typed_schema": 196
     },
     "by_surface_class_and_completeness_class": {
       "core": {
@@ -29,10 +29,10 @@
       },
       "extension": {
         "binary_or_redirect": 2,
-        "typed_schema": 123
+        "typed_schema": 121
       },
       "interop_bridge": {
-        "typed_schema": 21
+        "typed_schema": 20
       }
     }
   },
@@ -1494,20 +1494,6 @@
       "reason": "registry declares artifact schema ref(s) for response."
     },
     {
-      "operation_id": "ak.self.agent.participation.resource.replace.v1",
-      "surface_class": "extension",
-      "http": "PUT /_arkret/self/agents/{agent_id}/participation",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/principal-operations.schema.json#/$defs/agent_participation_replace_request_body",
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_participation_response_body",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/AgentParticipationReplaceRequestBody",
-        "response": "#/components/schemas/AgentParticipationResponseBody"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
-    },
-    {
       "operation_id": "ak.self.agent.read.list.v1",
       "surface_class": "extension",
       "http": "GET /_arkret/self/agents",
@@ -1639,20 +1625,6 @@
       "openapi_component_refs": {
         "request": "../schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_request_body",
         "response": "../schemas/applet-configuration-operations.schema.json#/$defs/response_body"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
-    },
-    {
-      "operation_id": "ak.self.applet.ghost.command.prepare.v1",
-      "surface_class": "interop_bridge",
-      "http": "POST /_arkret/self/applets/{applet_id}/ghosts/provision/prepare",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/ghost_preview_request_body",
-      "response_schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/ghost_preview_response_body",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/GhostPreviewRequestBody",
-        "response": "#/components/schemas/GhostPreviewResponseBody"
       },
       "completeness_class": "typed_schema",
       "reason": "registry declares artifact schema ref(s) for request, response."
@@ -2424,20 +2396,6 @@
       "reason": "registry declares artifact schema ref(s) for request, response."
     },
     {
-      "operation_id": "ak.self.mls.content_recovery.command.stage_manifest.v1",
-      "surface_class": "extension",
-      "http": "PUT /_arkret/self/mls/content-recoveries/{authorization_event_ref}/manifest",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/content-encryption.schema.json#/$defs/sealed_manifest_write",
-      "response_schema_ref": "schemas/content-encryption.schema.json#/$defs/sealed_manifest_address",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/SealedManifestWrite",
-        "response": "#/components/schemas/SealedManifestAddress"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
-    },
-    {
       "operation_id": "ak.self.mls.content_recovery.resource.get.v1",
       "surface_class": "extension",
       "http": "GET /_arkret/self/mls/content-recoveries/{authorization_event_ref}",
@@ -2698,11 +2656,11 @@
       "surface_class": "extension",
       "http": "POST /_arkret/self/signal",
       "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/signal-envelope.schema.json",
-      "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/SignalSubmitResponseBody",
+      "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/SignalBatchSubmitRequestBody",
+      "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/SignalBatchSubmitResponseBody",
       "openapi_component_refs": {
-        "request": "../schemas/signal-envelope.schema.json",
-        "response": "#/components/schemas/SignalSubmitResponseBody"
+        "request": "#/components/schemas/SignalBatchSubmitRequestBody",
+        "response": "#/components/schemas/SignalBatchSubmitResponseBody"
       },
       "completeness_class": "typed_schema",
       "reason": "registry declares artifact schema ref(s) for request, response."

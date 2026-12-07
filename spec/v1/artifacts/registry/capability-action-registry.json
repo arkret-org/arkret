@@ -913,6 +913,17 @@
       "event_mapping_kind": "same_name"
     },
     {
+      "action": "ak.poll.close",
+      "category": "discussion",
+      "risk_tier": "low",
+      "required_constraints": [],
+      "target_event_kinds": [
+        "ak.poll.close"
+      ],
+      "profile": null,
+      "event_mapping_kind": "same_name"
+    },
+    {
       "action": "ak.policy.action",
       "category": "management",
       "risk_tier": "high",
@@ -1217,6 +1228,7 @@
         "ak.moderation.decision.lift",
         "ak.policy.action",
         "ak.policy.set",
+        "ak.poll.close",
         "ak.profile.create",
         "ak.profile.update",
         "ak.reaction.add",
@@ -1229,6 +1241,9 @@
         "ak.realm.asset_privacy_policy",
         "ak.realm.discovery",
         "ak.realm.freeze",
+        "ak.realm.ghost.create",
+        "ak.realm.ghost.profile.update",
+        "ak.realm.ghost.status.set",
         "ak.realm.history_access",
         "ak.realm.join_rule",
         "ak.realm.link",
@@ -1247,6 +1262,7 @@
         "ak.realm_invite_link.revoke",
         "ak.redaction",
         "ak.relation.create",
+        "ak.relation.replace",
         "ak.relation.tombstone",
         "ak.relation.update",
         "ak.schema.define",
@@ -1254,6 +1270,7 @@
         "ak.space.archive",
         "ak.space.create",
         "ak.space.parent",
+        "ak.space.rebalance_ranks",
         "ak.space.restore",
         "ak.space.tombstone",
         "ak.space.update",
@@ -1314,6 +1331,7 @@
         "ak.policy.action",
         "ak.policy.manage",
         "ak.policy.set",
+        "ak.poll.close",
         "ak.reaction.add",
         "ak.reaction.remove",
         "ak.reaction.remove.others",
@@ -1325,6 +1343,9 @@
         "ak.realm.archive",
         "ak.realm.discover",
         "ak.realm.freeze",
+        "ak.realm.ghost.create",
+        "ak.realm.ghost.profile.update",
+        "ak.realm.ghost.status.set",
         "ak.realm.link",
         "ak.realm.media_service",
         "ak.realm.notification.audit",
@@ -1337,6 +1358,7 @@
         "ak.realm_invite_link.revoke",
         "ak.receipt.broadcast",
         "ak.relation.create",
+        "ak.relation.replace",
         "ak.relation.tombstone",
         "ak.relation.update",
         "ak.rsvp.set",
@@ -1344,6 +1366,7 @@
         "ak.space.archive",
         "ak.space.create",
         "ak.space.parent",
+        "ak.space.rebalance_ranks",
         "ak.space.restore",
         "ak.space.tombstone",
         "ak.space.update",
@@ -1494,6 +1517,39 @@
       "event_mapping_kind": "same_name"
     },
     {
+      "action": "ak.realm.ghost.create",
+      "category": "management",
+      "risk_tier": "high",
+      "required_constraints": [],
+      "target_event_kinds": [
+        "ak.realm.ghost.create"
+      ],
+      "profile": null,
+      "event_mapping_kind": "same_name"
+    },
+    {
+      "action": "ak.realm.ghost.profile.update",
+      "category": "management",
+      "risk_tier": "medium",
+      "required_constraints": [],
+      "target_event_kinds": [
+        "ak.realm.ghost.profile.update"
+      ],
+      "profile": null,
+      "event_mapping_kind": "same_name"
+    },
+    {
+      "action": "ak.realm.ghost.status.set",
+      "category": "management",
+      "risk_tier": "high",
+      "required_constraints": [],
+      "target_event_kinds": [
+        "ak.realm.ghost.status.set"
+      ],
+      "profile": null,
+      "event_mapping_kind": "same_name"
+    },
+    {
       "action": "ak.realm_invite_link.accept",
       "category": "personal",
       "risk_tier": "low",
@@ -1546,6 +1602,17 @@
       "required_constraints": [],
       "target_event_kinds": [
         "ak.relation.create"
+      ],
+      "profile": null,
+      "event_mapping_kind": "same_name"
+    },
+    {
+      "action": "ak.relation.replace",
+      "category": "strand",
+      "risk_tier": "medium",
+      "required_constraints": [],
+      "target_event_kinds": [
+        "ak.relation.replace"
       ],
       "profile": null,
       "event_mapping_kind": "same_name"
@@ -1863,6 +1930,17 @@
       "event_mapping_kind": "same_name"
     },
     {
+      "action": "ak.space.rebalance_ranks",
+      "category": "strand",
+      "risk_tier": "medium",
+      "required_constraints": [],
+      "target_event_kinds": [
+        "ak.space.rebalance_ranks"
+      ],
+      "profile": null,
+      "event_mapping_kind": "same_name"
+    },
+    {
       "action": "ak.space.update",
       "category": "strand",
       "risk_tier": "medium",
@@ -1903,10 +1981,11 @@
       "risk_tier": "medium",
       "required_constraints": [],
       "target_event_kinds": [
-        "ak.strand.move"
+        "ak.strand.move",
+        "ak.space.rebalance_ranks"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "operation_verb"
     },
     {
       "action": "ak.strand.read",
@@ -1923,10 +2002,11 @@
       "risk_tier": "medium",
       "required_constraints": [],
       "target_event_kinds": [
-        "ak.strand.reorder"
+        "ak.strand.reorder",
+        "ak.space.rebalance_ranks"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "operation_verb"
     },
     {
       "action": "ak.strand.restore",

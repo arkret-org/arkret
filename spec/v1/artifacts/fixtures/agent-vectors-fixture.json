@@ -105,7 +105,7 @@
       "instance": {
         "status": "awaiting_controller_event",
         "agent_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
-        "did": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example",
+        "did": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "initial_resolution": {
           "did": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example",
           "method_history_head": "sha256:49a25bc42670cf632b8ce25992626afb8604a9fb36c449b9e982f826af668c0f",
@@ -143,7 +143,7 @@
       "instance": {
         "status": "awaiting_pcr_genesis",
         "agent_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
-        "did": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example",
+        "did": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "initial_resolution": {
           "did": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example",
           "method_history_head": "sha256:49a25bc42670cf632b8ce25992626afb8604a9fb36c449b9e982f826af668c0f",
@@ -159,16 +159,17 @@
       "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_provision_response_body",
       "expect_valid": true,
       "instance": {
-        "status": "awaiting_did_binding",
+        "status": "complete",
         "agent_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
-        "did": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example",
+        "did": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "initial_resolution": {
           "did": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example",
           "method_history_head": "sha256:49a25bc42670cf632b8ce25992626afb8604a9fb36c449b9e982f826af668c0f",
           "version_id": "1-QmXwxauG2VKw57Bbr7PmQPxKCfxw2TqdHeamzCu8jzXjbf"
         },
         "principal_control_realm_id": "ak:realm:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-",
-        "allocation_handle": "allocation_handle_01",
+        "pairing_request_id": "pair_req_01",
+        "expires_at": "2026-08-03T00:00:00.000Z",
         "controller_authorization_ref": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#managed-controller"
       }
     },
@@ -186,21 +187,7 @@
         "accountability_scope": "agent_operator",
         "selector_visibility": "private",
         "created_at": "2026-08-02T00:00:00.000Z",
-        "requested_scope_digest": "sha256:fcdc0d9a579d073a680854d396140edf510ff90eff74f52124baca4cc2313e83",
-        "history_custody": {
-          "custodian_actor_id": {
-            "kind": "account",
-            "account_id": {
-              "principal_id": "ak:did_core:webvh:z6mkcontroller",
-              "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-            }
-          },
-          "recovery_policy_ref": {
-            "policy_id": "ak:policy:019a0000-0000-7000-8000-000000000001",
-            "policy_version": 1
-          },
-          "recipient_key_ref": "did:key:z6LSnf9Cz9K2i2cRdxkLLBzBJDgSeuctdvHYYLCWS7JuX8uL#z6LSnf9Cz9K2i2cRdxkLLBzBJDgSeuctdvHYYLCWS7JuX8uL"
-        }
+        "requested_scope_digest": "sha256:fcdc0d9a579d073a680854d396140edf510ff90eff74f52124baca4cc2313e83"
       }
     },
     {
@@ -219,21 +206,7 @@
         "selector_visibility": "private",
         "created_at": "2026-08-02T00:00:00.000Z",
         "proofs": [],
-        "requested_scope_digest": "sha256:fcdc0d9a579d073a680854d396140edf510ff90eff74f52124baca4cc2313e83",
-        "history_custody": {
-          "custodian_actor_id": {
-            "kind": "account",
-            "account_id": {
-              "principal_id": "ak:did_core:webvh:z6mkcontroller",
-              "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-            }
-          },
-          "recovery_policy_ref": {
-            "policy_id": "ak:policy:019a0000-0000-7000-8000-000000000001",
-            "policy_version": 1
-          },
-          "recipient_key_ref": "did:key:z6LSnf9Cz9K2i2cRdxkLLBzBJDgSeuctdvHYYLCWS7JuX8uL#z6LSnf9Cz9K2i2cRdxkLLBzBJDgSeuctdvHYYLCWS7JuX8uL"
-        }
+        "requested_scope_digest": "sha256:fcdc0d9a579d073a680854d396140edf510ff90eff74f52124baca4cc2313e83"
       }
     },
     {
@@ -403,7 +376,7 @@
         "genesis admission reverse-looks-up an accepted ak.agent.provision whose payload.principal_control_realm_id equals retype of this create event_id",
         "retype of the accepted genesis event_id equals the declared principal_control_realm_id byte for byte",
         "the whole sequence derives without event_id_digest_mismatch, which is the constructibility proof for the named encoding.md §3.1 class C exemption",
-        "accepting the genesis uniquely writes the uninitialized-to-active agent_status transition under its position-zero RealmCommit and returns awaiting_did_binding while the Agent stays invisible; only accepting controller-signed continuous DID entry 1 publishes the existing lifecycle projection and pairing handle and returns status=complete, without rewriting agent_status or creating another lifecycle Event or RealmCommit",
+        "accepting the Agent PCR genesis with valid did:key birth_anchor_assertion uniquely writes the uninitialized-to-active agent_status transition under its position-zero RealmCommit and returns status=complete with the pairing handle, without any did:webvh entry 1 ceremony",
         "an ak.realm.create whose purpose is not agent_control triggers neither the agent-status write nor the reverse look-up"
       ]
     },

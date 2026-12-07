@@ -154,7 +154,7 @@ MUST NOT 按字段名手工解析。新增 profile 只能新增登记行，不�
 对应可执行向量为 `ak.vector.signal.sequence_high_water.v1`。
 
 - `expires_at` 必须晚于 `sent_at`，差值硬上限 120 seconds；
-- `setup` 最大 120 seconds，`moderation` 最大 60 seconds，`session` 最大 30 seconds；
+- `setup` 最大 120 seconds，`moderation` 最大 60 seconds，`session` 协议最大外层窗口为 **120 seconds**；部署若在 `ServiceDescribe.limits` 广告 `signal_session_max_ttl_seconds` 收紧**本机客户端 `POST /_arkret/self/signal` 发送入口**上限，该收紧值 MUST `>= 20`（未收紧时本账号站有效上限 `own_station_session_outer_ttl = 120s`）。合规客户端提交任何 `signal_class == "session"` 信封（`ak.typing` 或 `ak.presence`）时外层 `expires_at` MUST 统一对齐自身账号归属站 `H` 的 `sent_at + own_station_session_outer_ttl`（严禁要求客户端发现远端成员站或逐站分别签包），`H` 在 `self/signal` 本地准入时校验 `0 < expires_at - sent_at <= H.own_station_session_outer_ttl` 且严禁在转发时改写 `expires_at`；而跨站联邦入口 `POST /_arkret/peer/signal`（`ak.peer.signal.command.relay.v1`）对 `signal_class == "session"` 的外层 TTL 准入 MUST 统一按协议标准硬上限 `0 < expires_at - sent_at <= 120s` 接纳，MUST NOT 用本机面向 `self/signal` 的收紧值去拒绝来自 `120s` 远端账号站的合法已签信封；
 - canonical envelope ≤ 64 KiB（65,536 bytes），AEAD plaintext ≤ 46 KiB（47,104 bytes）。AEAD tag 计入
   `ciphertext`（v1 全部 active ciphersuite 的 tag 均为 16 字节），因此 `ciphertext` 的 unpadded base64url
   最大长度为 62,827 characters，与 envelope 上限之间留 2,709 bytes 承载其余 envelope 字段。
@@ -200,7 +200,7 @@ account sender MAY 在该 namespace 内仅存 device/scope 子键，但 MUST 校
 ActorId 一致。同 principal/device 在不同 Station 下的账号具有独立序列域；设备标识碰撞或复用
 不得使一个已验证账号压制另一个账号的合法序列。
 
-部署 MAY 收紧 TTL/byte/rate 上限，但能力广告必须给出实际值。
+部署 MAY 在允许范围内收紧 TTL/byte/rate 上限（`signal_session_max_ttl_seconds` 下限 `20`；`self/signal` 整批字节上限收紧值 MUST `>= 66,048` bytes 以保证至少容纳 1 个最大 `64 KiB` 信封），能力广告必须给出实际值。客户端入口 `POST /_arkret/self/signal`（`ak.self.signal.command.send.v1`）统一采用闭合批量请求 `{ "signals": [1..64] }`（整批 canonical body 上限 `1 MiB` / `1,048,576` bytes，单信封上限仍 `64 KiB` / `65,536` bytes；条数或整批字节超限前客户端 MUST 在信封边界拆批）与闭合响应 `{ "results": [ SignalBatchItemOutcome, ... ], "server_received_at": Timestamp }`（`results` 与 `signals` 索引 1:1 对应）：缺失或无效认证／DPoP 返回既有 `401 unauthenticated`、会话过期返回既有 `401 auth_expired`；整批超 `1 MiB` 或批内任一信封超 `64 KiB` 统一整批返回 `413 payload_too_large`；非法 JSON 返回 `400 json_invalid`；`signals` 条数越界或结构错误整批返回 `422 schema_violation`；通过前两层后逐项独立执行运行时准入并在 `results[i]` 返回 `{accepted: true|false, realm_id, envelope_digest, ...}`（按 `(destination_station, realm_id)` 分组复用单 Realm `POST /_arkret/peer/signal` 转发）。
 
 ## 3. Admission 与能力广告
 

@@ -2079,7 +2079,7 @@
         "Stable participants may author only the closed Chat/flat Topic structural actions of participant_authority.structural_contract; all other Space kinds, non-root Topic topologies, plaintext metadata and bootstrap extensions fail closed.",
         "The canonical main Strand MUST be active, belong to the Realm, and expose an active primary discussion track.",
         "First creation MUST be the founder's caller-authored four-Event unit submitted through the direct_conversation_founding branch of ak.self.events.command.submit.v1. realm_id and main_strand_id are retyped from the first and fourth Event IDs, so the service MUST NOT allocate an identifier, issue a reserved or materializing draft, or elect a coordinator; it only verifies the unit, CAS-closes its local (founder_id, trust_domain_id, pair_key) slot and accepts zero or four Events atomically.",
-        "The founding slot admits the first valid unit only. A second unit for the same pair MUST be refused with direct_conversation_slot_already_committed and zero writes; a byte-identical replay MUST return the same four byte-identical source RealmCommits without changing the fourth committed_at; the same idempotency key with a different unit MUST be duplicate_conflict. The slot MUST NOT reopen into creation_required after a committed unit, and no founding receipt exists.",
+        "The founding slot admits the first valid unit from either participant {p0, p1} (for human<->human and Agent<->third-party; controller-only for controller<->owned-Agent) at the unique founding station G_0 (trust_domain_id, pair_key) with governance_station_id == G_0. A second unit for the same pair MUST be refused with direct_conversation_slot_already_committed and zero writes; a byte-identical replay MUST return the same four byte-identical source RealmCommits without changing the fourth committed_at; the same idempotency key with a different unit MUST be duplicate_conflict. The slot MUST NOT reopen into creation_required after a committed unit, and no founding receipt exists.",
         "Cross-Station founding MUST NOT depend on the peer service: the founder creates the Realm and its one scope-derived MLS group and sends real ciphertext alone. Peer KeyPackage claim is participant-authorized, binds the accepted pair, Realm, main Strand and MLS group, and MUST NOT use a last-resort KeyPackage.",
         "The four founding Events MUST be accepted in order and each MUST receive its own consecutive RealmCommit in the same Realm stream. The projected baseline is join_rule=closed together with the initial current history_access=since_join facet. A Station MUST reject a missing prefix, an interleaved unrelated Event, or a same-transaction facet Event that repeats or overrides a baseline value.",
         "Between the accepted founding unit and the unique legal binding confirmation, pre-binding writes MUST cite authorization_ref=ak.authority.direct_conversation_bootstrap_participant.v1 with exactly one critical semantic_refs[] role=direct_conversation_founding_unit reference to the accepted ak.realm.create. The verifier recomputes the mutually exclusive phase from accepted facts; the producer MUST NOT declare it. Both phases retire permanently once the unique legal confirmation is accepted.",
@@ -2289,7 +2289,11 @@
         "ak.reaction.remove",
         "ak.space.create",
         "ak.relation.create",
-        "ak.call.state"
+        "ak.call.state",
+        "ak.mls.genesis",
+        "ak.mls.commit",
+        "ak.mls.history_request",
+        "ak.mls.history_grant"
       ],
       "required_schemas": [
         "ak.schema.realm.v1",
@@ -2335,11 +2339,7 @@
           "ak.identity.accountability_grant",
           "ak.identity.resolution.update",
           "ak.key_backup.active_series",
-          "ak.mls.commit",
-          "ak.mls.genesis",
-          "ak.mls.history_grant",
           "ak.mls.history_recovery",
-          "ak.mls.history_request",
           "ak.policy.set",
           "ak.profile.create",
           "ak.profile.update",
@@ -2397,8 +2397,6 @@
         "realm_id MUST equal the principal_control_realm_id resolved for the principal DID.",
         "fields.purpose MUST be principal_control for human/organization PCRs, agent_control for Agent PCRs; schema_refs MUST contain ak.profile.principal_control_realm.v1 in both cases.",
         "Within a Principal Control Realm, ak.policy.set is admitted only for ak.self.events.command.submit.v1 with a one-time Account Authority approval with canonical payload {policy_id,value}, value.schema=ak.schema.recovery_policy.v1, equal policy ids, and no state/reason; admitting another policy family or bypassing Event, lease, reducer, allowlist, or RealmCommit processing is non-conformant.",
-        "A PCR MUST accept its ak.mls.genesis before any control content write; that accepted RealmCommit irreversibly activates standard RFC 9420 for the PCR scope and no plaintext PCR content write is admissible afterwards.",
-        "history_access MUST equal since_join. A new same-principal endpoint starts at its own initial Add/Welcome admission; durable device-list and normalized principal views provide the control baseline, and decryption uses only MLS state held locally by that endpoint.",
         "Control events MUST bind principal_id / device_id / session grant audience to the same principal DID or an explicitly trusted recovery/session issuer.",
         "An Agent principal_control_realm_id and immutable requested_scope commitment MUST be verified from the unique ArkretPrincipalControlRealm DID service entry at accepted-at; the public entry fixes only realm_id, controller_did, authorization_ref and the domain-separated requested_scope_digest. The complete scope MUST come from a controller-signed verifier/audience/challenge-bound private disclosure whose digest matches that commitment. Implementation-private deterministic derivation or a service-local Agent row is not protocol evidence.",
         "Agent PCR genesis created_by MUST equal the Agent DID and governance_station_id MUST name the generation-0 governance Station; a controller authoring under delegation MUST be recorded as executed_by and MUST NOT synthesize an Agent signature.",
@@ -4209,7 +4207,7 @@
       "required_schemas": [
         "ak.schema.event.v1",
         "ak.schema.event_payload.v1",
-        "ak.schema.applet_ghost_operations.v1"
+        "ak.schema.realm_ghost.v1"
       ],
       "required_capability_actions": [
         "ak.applet.ghost.provision"
@@ -4694,11 +4692,6 @@
       "operation_requirements": [
         {
           "direction": "provide",
-          "operation_id": "ak.self.agent.participation.resource.replace.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
           "operation_id": "ak.self.agent.participation.resource.get.v1",
           "binding_kind": "http_json"
         }
@@ -4714,7 +4707,7 @@
         "ak.schema.principal_operations.v1"
       ],
       "wire_contract_refs": [
-        "schemas/principal-operations.schema.json#/$defs/agent_participation_replace_request_body",
+        "schemas/event-payload.schema.json#/$defs/agent_participation_set_payload",
         "schemas/event-payload.schema.json#/$defs/agent_interaction_set_payload",
         "schemas/current-state.schema.json#/$defs/current_agent_interaction"
       ],

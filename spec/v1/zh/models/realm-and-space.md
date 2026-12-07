@@ -504,7 +504,7 @@ Realm（ak.schema.realm.v1，schema 层统一）
 - Genesis discriminator 与 effective projection MUST：
   - human / organization PCR create genesis `purpose = "principal_control"`；Agent PCR create genesis `purpose = "agent_control"`。两者是该 discriminator 的完整取值集合，`realm.schema.json` 与 `realm-genesis.schema.json` 的 enum 与本表逐字相等
   - 该 discriminator 的唯一权威是已验证 genesis 自身；`schema_refs` 与 materialized `fields.purpose` 都不是判定依据（[§2.3.A](#23a-字段-carrier-inventorynormative)）
-  - PCR 的私有应用内容写入 MUST 先接受自己的 `ak.mls.genesis`；该 accepted RealmCommit 不可逆激活其 MLS scope，私有内容使用 content-history.md 的可恢复 AEAD。原生身份／设备／policy／握手事实以及明确用于公开展示的 Profile 字段仍是其闭合 schema 规定的控制 metadata，不能加密整个 Event 或用此句阻止创世、首个 policy／备份与 MLS 引导。PCR 私有 Profile 使用 profiles-presence.md §2.3.1 的 typed encrypted_private_fields，禁止激活后把其明文写入展示字段或另开 plaintext 私有内容分支。
+  - PCR **不启用** MLS 群组加密：`ak.mls.genesis`、`ak.mls.commit`、`ak.mls.history_request` 与 `ak.mls.history_grant` 均在 PCR allowlist 中禁止写入。原生身份／设备／policy／握手事实以及公开展示的 Profile 字段均以闭合 schema 规定的明文控制 metadata 提交，不得加密整个控制 Event。私有 Profile 字段已迁至账号私密 `encrypted_account_data`（`ak.profile.private_fields`，见 `profiles-presence.md` §2.3.1），不再通过 PCR Event 承载。
   - `created_by` 从 create envelope 的完整 `actor_id` 派生；`governance_station_id` 明确指定 generation-0 治理 Station。RealmCommit 必须由该 generation 的治理 Station service identity 签署，并通过 service DID 的 historical method evidence 验证。
   - genesis `security_class = "high_assurance"`；effective `federation_policy ∈ {closed, restricted, quarantine}` 来自 profile/policy projection。
   - effective `history_access = "since_join"`。同Actor新endpoint保留原Actor的genesis join floor；历史按content-history.md的获权根／DEK恢复，不以新Add时间截断。控制baseline不得冒充全部原历史。
@@ -517,7 +517,7 @@ Realm（ak.schema.realm.v1，schema 层统一）
 - **外露方向同样闭合（normative）**：`realm_event_kind_policy.allowed_event_kinds` 只锁"能写什么"。允许写入的 kind 中，有一部分必须离开该 Realm 才能让协议成立——远端做设备信任重放、RealmCommit 归属判定、Contact 验证闭环与 KeyPackage claim 都需要它们。**这些外露路径 MUST 逐条登记在 [`pcr-exposure-registry.json`](../../artifacts/registry/pcr-exposure-registry.json)**，其 `event_kinds[]` 集合 MUST 与本 allowlist 逐字相等。每条 `exposures[]` 声明 carrier 形态（`exact_event` / `derived_field` / `receipt` / `authority commit` / `did_service_entry`）、surface、`operation_id` 与方向、exact `schema_ref` 与 JSON Pointer、`authorization_policy_id`，以及适用时的 `anti_enumeration_policy_id`。`exposures[]` 为空即 **PCR-private**：该 kind MUST NOT 经任何 `ak.open.*` / `ak.peer.*` / 跨 principal `ak.self.*` 面或公开 DID Document entry 到达域外。conformance vector `ak.vector.identity.pcr_outward_exposure_registry.v1` 覆盖 registry 正反向闭合与各授权分支的反枚举等价性。
 - **`public` 是显式策略值，不是缺省**：缺少 `authorization_policy_id` MUST NOT 被解释为公开。新增任何承载 PCR 派生字段的对外面而未在该注册表登记，release gate MUST 红；把某个 carrier 悄悄扩大到第二个仍标记 private 的 kind 同样 MUST 红。
 - 个人 Sidecar 的创建记录由主人的 Human PCR 接纳，原签只对主人在 H 的授权设备开放。其成员、握手和问答使用独立的私有 Sidecar 流，按 [Sidecar §3](./sidecar.md#3-创建与原生-scope) 核验。
-- **PCR 历史读取（normative）**：PCR 固定 `history_access=since_join`。同Actor换端不重置历史floor；按content-history.md §5从genesis恢复全部PCR原件，控制基线不替代历史。
+- **PCR 历史读取（normative）**：PCR 固定 `history_access=since_join`，且不激活 PCR MLS scope。同 Actor 换端从 genesis 按明文控制流与归一化当前状态恢复控制基线；业务内容加密与历史恢复仅适用于协作 Realm 与私人 Sidecar（见 content-history.md）。
 - **PCR 不得有 alias（normative）**：`ak.realm.alias` 同样不在 allowlist 内，PCR 只能按 `realm_id` 寻址；给身份基础设施控制流挂一个人类可读、可猜测的短地址会把 principal 的控制 Realm 公开暴露。写入 MUST `principal_control_event_kind_forbidden`。
 
 #### 2.8.2 Collaboration Realm
@@ -710,6 +710,16 @@ Strand / Space 的 create payload 均不定义 `initial_relations`。Strand 创�
 Board、List 与 Strand 的实际 `realm_id` MUST 相同；创建、首次 move、后续 move 和 reorder 均无 profile 例外。已可验证的跨 Realm placement MUST `failed_precondition / space_realm_mismatch`；普通 move / reparent MUST NOT 修改 Realm。 跨 Realm 展示可以通过已授权 Relation 和查询聚合完成，但不得把目标 Realm 的读权隐式带入源 Realm。
 
 Board 或目标 List 的 lifecycle 在写入签名 basis 下已是 `tombstoned` 时，首次 move、后续 move 与 reorder MUST 以既有 `failed_precondition / space_not_active` 拒绝。合流后得知目标已 tombstoned 时，按 §3.4 的 joined-view gate 保留 position current state 但不派生有效 placement/contains 边，直到显式 move；不得静默改到 root、清除 current state 或用到达顺序选择 tombstone 与 placement 的赢家。
+
+#### 3.6.1 列表 `rank_exhausted` 的严格保序重排（`ak.space.rebalance_ranks`）
+
+当看板 List Space 内因高频前插或同秩碰撞触发 `rank_exhausted` 时，使用专门的容器局部保序重排事件 `ak.space.rebalance_ranks`（payload schema `space_rebalance_ranks_payload`，closed object：`{board_space_id, list_space_id, expected_card_count, expected_list_snapshot_digest}`，体积恒定 $O(1)$ 以确保万卡大列永不超 1 MiB Event 上限）。治理站在单事务内校验以下全部条件，任一不满足即零写入拒绝：
+
+1. **容器活性与同 Realm 校验**：`board_space_id`（`kind == "board"`）与 `list_space_id`（`kind == "list"`，且当前有效父容器为该 Board）均归属当前 `realm_id` 且处于 `active` 态；`1 <= expected_card_count <= 1000000`。
+2. **全列有序快照摘要精确 CAS 锁定**：读取当前 `realm_id` 内 `strand_position:<board_space_id>:*` 中所有 `value.list_space_id == payload.list_space_id` 的活跃定位项，按 [`../conformance/encoding.md` §9.1](../conformance/encoding.md) 唯一规范序 `(rank, strand_id)` 严格升序排列得到有序快照数组 $O_{\text{before}} = [\{\text{"strand\_id"}: s_0, \text{"rank"}: r_0\}, \dots, \{\text{"strand\_id"}: s_{N-1}, \text{"rank"}: r_{N-1}\}]$；核验 $N == \text{payload.expected\_card\_count}$ 且 `"sha256:" + lowercase_hex(SHA256(JCS(O_before))) == payload.expected_list_snapshot_digest`（不匹配返回 `failed_precondition / rank_rebalance_stale_snapshot`）。
+3. **构造上 100% 严格保序同构与唯一确定性 6 字符定长重编码 `canonical_even_ranks(N)`**：在 62 进制字母表 `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz` 的 6 字符定长整数空间内，取 $L = 62^5 = 916{,}132{,}832$、$U = 61 \times 62^5 = 55{,}884{,}102{,}752$、跨度 $S = U - L = 60 \times 62^5 = 54{,}967{,}969{,}920$，第 $i$ 项（$0 \le i < N$）整数值唯一取 $v_i = L + \lfloor (i + 1) \cdot S / (N + 1) \rfloor$ 并编码为**严格固定 6 个字符宽度的 62 进制字符串（左侧补 `'0'`，严禁剥离末尾 `'0'`）**。Reducer 与所有重放副本直接将 $O_{\text{before}}[i]$ 的新 `rank` 确定性赋值为 `canonical_even_ranks(N)[i]`（客户端零输入 `new_rank` 通道，从结构上根除越权改序）。
+4. **必要性门槛**：仅当 $O_{\text{before}}$ 满足以下任一条件时才准许执行：① $r_0 == \text{"0"}$；② `rank_between(r_{N-1}, "") == rank_exhausted`；③ 存在某项 $\text{len}(r_i) \ge 64$；④ 存在相邻两项同秩碰撞 $r_i == r_{i+1}$；⑤ 存在相邻严格递增两项 $r_i < r_{i+1}$ 且 `rank_between(r_i, r_{i+1}) == rank_exhausted`。均不满足时返回 `failed_precondition / rank_rebalance_not_needed`。
+5. **唯一确定性授权判定与纯位置更新**：调用方为当前有效 Realm 成员，对该 `list_space_id` 具备有效 `ak.strand.read` 可见性，且在当前授权切面持有覆盖该 `list_space_id`（含 `board_space_id` / `realm_wide`）的 `ak.space.rebalance_ranks`，**或者**持有本 Realm 内覆盖任一活跃 `Strand` 的有效 `ak.strand.move` / `ak.strand.reorder` 授权。接纳后在同一 `RealmCommit` 事务内批量更新这批 `strand_position` 的 `rank` 字段，不改变 WIP 计数，不派生通知提醒。
 
 ### 3.7 示例
 

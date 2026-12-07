@@ -227,22 +227,10 @@
       "description": "Closed request/response DTO bundle for Applet edge and bridge operations."
     },
     {
-      "schema_id": "ak.schema.applet_ghost_authoring_request_basis.v1",
-      "file": "schemas/applet-install-authoring.schema.json",
-      "fragment": "#/$defs/ghost_authoring_request_basis",
+      "schema_id": "ak.schema.realm_ghost.v1",
+      "file": "schemas/realm-ghost.schema.json",
       "status": "active",
-      "description": "Station-derived Ghost basis binding the exact target server, active installation coordinates, Realm and external tuple.",
-      "consumer_binding": {
-        "kind": "standalone_schema_alias",
-        "selector": "Ghost preview authoring_request.basis",
-        "normative_ref": "zh/extensions/applet-integration.md"
-      }
-    },
-    {
-      "schema_id": "ak.schema.applet_ghost_operations.v1",
-      "file": "schemas/applet-ghost-operations.schema.json",
-      "status": "active",
-      "description": "Closed request/response DTO bundle for ak.self.events.command.submit.v1 (Applet-managed Ghost Actor provisioning by an installed bridge Applet)."
+      "description": "Closed schemas for lightweight external bridge Ghost Actors (ActorId kind=ghost, realm_ghost_status, and ak.realm.ghost.{create,profile.update,status.set})."
     },
     {
       "schema_id": "ak.schema.applet_install_authoring.v1",
@@ -608,6 +596,23 @@
       "file": "schemas/directory-operations.schema.json",
       "status": "active",
       "description": "Closed request/response DTO bundle for registered Directory discovery search, resolve, and private contact discovery operations; no Agent selector lookup operation is registered."
+    },
+    {
+      "schema_id": "ak.schema.content_block_forwarded.v1",
+      "file": "schemas/content-block-forwarded.schema.json",
+      "status": "active",
+      "description": "Closed single-layer flat snapshot content-block schema for ak.content.forwarded."
+    },
+    {
+      "schema_id": "ak.schema.private_profile_fields.v1",
+      "file": "schemas/private-profile-fields.schema.json",
+      "status": "active",
+      "description": "Closed decrypted plaintext shape for ak.profile.private_fields.",
+      "consumer_binding": {
+        "kind": "account_data_plaintext",
+        "selector": "ak.profile.private_fields",
+        "normative_ref": "zh/discovery/profiles-presence.md#231-私有-profile-字段"
+      }
     },
     {
       "schema_id": "ak.schema.dnd_schedule.v1",

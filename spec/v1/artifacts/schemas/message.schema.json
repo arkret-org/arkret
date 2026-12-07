@@ -454,6 +454,29 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ak.content.forwarded",
+                "x-arkret-value-ownership": {
+                  "class": "namespaced_symbol",
+                  "authority": "message.schema.json#/$defs/content_block/allOf/3/if/properties/kind",
+                  "owner": "message.schema.json#/$defs/content_block/allOf/3/if/properties/kind",
+                  "values": [
+                    "ak.content.forwarded"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "./content-block-forwarded.schema.json"
+          }
         }
       ]
     },

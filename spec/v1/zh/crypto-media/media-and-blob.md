@@ -77,7 +77,7 @@ TUS 创建请求的 `POST` MUST 携带
 **协议绑定（normative）**
 
 - 该 binding MUST 采用 tus resumable upload 协议，当前 baseline 为 `tus 1.0.0`。服务端 MUST 支持 `creation` 扩展；SHOULD 支持 `creation-with-upload`、`checksum`、`expiration` 与 `termination`。
-- 创建续传资源（tus `POST`）所需的认证、capability（`ak.self.blob.upload.create.v1`）与 quota（`blob_max_bytes`）与 canonical 上传完全一致。后续 `PATCH`（写入 segment）、`HEAD`（查询 `Upload-Offset` 续传点）、`DELETE`（终止）作用于服务端返回的 upload URL，是 tus 原生 verb，不注册为独立 arkret operation。
+- 创建续传资源（tus `POST`、`ak.self.blob.upload.create.v1`，强制携带精确 `Upload-Length`，不接受 `Upload-Defer-Length`）时，服务端 MUST 在创建续传会话的第一跳（客户端开始流式分块加密与 `PATCH` 传输包体之前）同时校验 `Upload-Length <= effective_max_blob_bytes` 及调用方账户／目标作用域当前剩余存储配额；配额不足时立即在 `tus POST` 返回 `blob_quota_exceeded`，并在最终完成落库事务中再次原子复核配额以防并发超支。后续 `PATCH`（写入 segment）、`HEAD`（查询 `Upload-Offset` 续传点）、`DELETE`（终止）作用于服务端返回的 upload URL，是 tus 原生 verb，不注册为独立 arkret operation。
 
 **内容寻址不变式（normative）**
 
@@ -104,7 +104,9 @@ TUS 创建请求的 `POST` MUST 携带
 
 **`limits` 键**
 
-- `resumable_upload_incomplete_ttl_seconds`：未完成续传 part 的最长保留秒数。
+- `blob_max_bytes`（支持基础 Blob 上传 bundle 时必填）：`integer >= 1`，单对象最大允许密文字节数。
+- `unreferenced_blob_ttl_seconds`（支持基础 Blob 上传 bundle 时必填）：`integer >= 3600`（协议硬下限 1 小时，推荐生产缺省 `86400`），未引用草稿 Blob 的最短保留秒数。
+- `resumable_upload_incomplete_ttl_seconds`（支持 `ak.operation_bundle.station.tus_upload.v1` 时必填）：`integer >= 3600`，未完成续传 part 的最短保留秒数。
 - `resumable_upload_max_bytes`（optional）：单次续传上传上限；省略时回退到 canonical `blob_max_bytes` / `max_body_bytes` 语义。
 - `resumable_upload_min_chunk_bytes`（optional）：服务端要求的最小非末段 `PATCH` chunk 字节数。
 
@@ -763,7 +765,7 @@ tus 上传能力由 Describe 的 `supported_operation_bundles` 声明 `ak.operat
 
 ## 8. Lifecycle
 
-部署 MUST 公开或配置显式的未引用 Blob 保留策略，覆盖成功上传至合法引用接纳之间的窗口及精确重试；不得默认为上传即丢弃。v1 不强制统一 24 小时。对象尚未引用且按策略合法回收后，读取返回既有 not_found；客户端保留原材料并按目标 scope 的当前权限重新上传，再提交引用，不能把回收失败当作原 Event 已接纳。legal hold 与已引用内容的保管义务继续生效。
+部署 MUST 同时在服务端执行并在 `ServiceDescribe.limits.unreferenced_blob_ttl_seconds`（`>= 3600`，推荐缺省 `86400`）中机器可读披露未引用 Blob 的最短保留秒数，覆盖成功上传至合法引用接纳之间的窗口及精确重试；严禁配置低于 `3600` 秒的短命孤儿回收。一旦客户端已向归属站 `H` 提交引用某本地已上传 Blob 的共享 Event 且处于 `queued` / `forwarding` 待跨站投递状态，`H` MUST 将该待投递队列项视为对该 Blob 的本地活跃出站引用（`pending_outbound_reference`），在该队列项终结（远端返回权威 `committed` 并转入正常对象引用保护，或远端返回确定性不可重试 `rejected`）前，严禁按孤儿 TTL 回收该 Blob。客户端挂起本地草稿接近或超过 `unreferenced_blob_ttl_seconds` 时，MUST 在签名提交前先调用既有 `HEAD /_arkret/self/blob/get`（`ak.self.blob.resource.head.v1`）探活；对象尚未引用且按策略合法回收后，读取返回既有 `not_found`，客户端保留原材料并按目标 scope 的当前权限重新上传再提交引用，不能把回收失败当作原 Event 已接纳。legal hold 与已引用内容的保管义务继续生效。
 
 Blob MAY be GC'ed if:
 

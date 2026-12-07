@@ -319,7 +319,7 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 | `stream` | 长连接订阅 | `ak.self.committed_event.stream.subscribe.v1`、`ak.self.account.stream.subscribe.v1` |
 | `upload` | 分片上传会话 | `ak.self.blob.upload.create.v1` |
 
-`<sub_entity>` 只能出现在 `<entity>` 与 `<surface_class>` 之间（`ak.self.agent.participation.resource.replace.v1`），MUST NOT 占据 `<surface_class>` 槽。末段 MUST 是动词：`ak.self.realm_state_snapshot.read.manifest_head.v1` 的末段是名词，属**已登记的历史例外**，新增 action MUST NOT 沿用该形态。
+`<sub_entity>` 只能出现在 `<entity>` 与 `<surface_class>` 之间（例如 `ak.self.agent.sidecar.resource.get.v1`），MUST NOT 占据 `<surface_class>` 槽。末段 MUST 是动词：`ak.self.realm_state_snapshot.read.manifest_head.v1` 的末段是名词，属**已登记的历史例外**，新增 action MUST NOT 沿用该形态。
 
 **C. 限定词位置**：作用域限定词 MUST 作为**后缀**出现（`.own` / `.others`，见 §5.0 的 action 后缀约定）。`ak.member.compensate.leave` / `ak.member.compensate.remove` 把限定词放在动词之前，属**已登记的历史例外**——`compensate` 在此是补偿事务的语义前缀而非作用域限定词；新增作用域限定 MUST 用后缀形态。
 
@@ -388,6 +388,7 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 - `ak.relation.tombstone`
 - `ak.space.create`
 - `ak.space.update`
+- `ak.space.rebalance_ranks`（列表 `rank_exhausted` 保序重排，target=`ak.space.rebalance_ranks`，`event_mapping_kind=same_name`；此外 `ak.strand.move` 与 `ak.strand.reorder` 亦列入 `ak.space.rebalance_ranks` 为 `target_event_kinds`，使持单卡移动权的协作者在列首槽位耗尽时可直接触发纯编码整理，见 [`../models/realm-and-space.md` §3.6.1](../models/realm-and-space.md)）
 - `ak.space.parent`
 - `ak.space.archive`
 - `ak.space.restore`
@@ -440,7 +441,7 @@ Strand 权限只覆盖 Strand 自身字段、track entry 和 position / relation
 - `ak.agent.sidecar.write`（profile action；`target_event_kinds=[ak.message.create]`，resource 必须限定 controller 自己的原生 Sidecar scope，授权 MUST 省略 `allowed_strand_ids`，H 须验证主人在该 Sidecar 显式授予私人回复、actor 仍为该主人自有且实际端点已完成 MLS consume）
 - `ak.agent.sidecar.exchange.control`（controller-only profile action；target 为同名 Event，resource 必须限定自己的原生 Sidecar scope；Agent capability 即使包含普通 Sidecar write 也不得 author control）
 - `ak.agent.sidecar.publish`（profile action；target event kinds 由最终发布目标决定，至少包括 `ak.message.create`，受 reply-as-agent / act-on-behalf attribution 规则约束）
-- `ak.agent.replace_participation`（controller-only private Account Data replace；profile=`ak.profile.agent_participation_policy.v1`）。请求为 closed `{target_scope,selection,expected_version}`，selection 是 required 五位 `{message_creation_allowed,reaction_addition_allowed,reaction_removal_allowed,third_party_mention_delivery_allowed,acting_on_behalf_allowed}`。该操作只保存 controller 偏好并推进 CAS version，不创建或撤销 capability。实际动作把当前 selection 与 target-local deployment safety、Realm/Strand policy 逐位求交，再独立校验普通 capability、session scope、membership 与 lifecycle；任一 required 输入 unknown/stale/fork 均 fail closed（reason `agent_participation_ceiling_unresolved`：该 gate 把未决 policy 视为全 false，controller 的私有 selection 保持不变）。`message_creation_allowed`只治理`ak.message.create`；reactions 分别治理其 action；mention 只治理 fanout；act-on-behalf 必须保留 controller/Agent attribution 与 approval/accountability。 HTTP 操作标识为 `ak.self.agent.participation.resource.replace.v1`。
+- `ak.agent.replace_participation`（controller-only 签名私有事件 `ak.agent.participation.set`，经 `POST /_arkret/self/actor-private-events` 提交；profile=`ak.profile.agent_participation_policy.v1`）。payload 为 closed `{agent_id,target_scope,selection,expected_server_revision}`，selection 是 required 五位 `{message_creation_allowed,reaction_addition_allowed,reaction_removal_allowed,third_party_mention_delivery_allowed,acting_on_behalf_allowed}`。该操作只保存 controller 偏好并推进 CAS revision，不创建或撤销 capability。实际动作把当前 selection 与 target-local deployment safety、Realm/Strand policy 逐位求交，再独立校验普通 capability、session scope、membership 与 lifecycle；任一 required 输入 unknown/stale/fork 均 fail closed（reason `agent_participation_ceiling_unresolved`：该 gate 把未决 policy 视为全 false，controller 的私有 selection 保持不变）。`message_creation_allowed` 只治理 `ak.message.create`；reactions 分别治理其 action；mention 只治理 fanout；act-on-behalf 必须保留 controller/Agent attribution 与 approval/accountability。提交入口为 `ak.self.actor_private_events.command.submit.v1`。
 - `ak.policy.manage`
 - `ak.policy.set`
 - `ak.policy.action`（登记 policy 动作的**审批配置**，target=`ak.policy.action`；配置不是执行回执也不是审批授权，见 [`models/governance-objects.md` §3.4](../models/governance-objects.md)）

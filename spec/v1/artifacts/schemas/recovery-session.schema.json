@@ -155,6 +155,38 @@
     "account_id": {
       "$ref": "./common-ids.schema.json#/$defs/account_id"
     },
+    "frozen_core_backup_summary": {
+      "type": "object",
+      "required": [
+        "backup_id",
+        "series_id",
+        "series_sequence",
+        "recipient_method",
+        "ciphertext_digest"
+      ],
+      "properties": {
+        "backup_id": {
+          "$ref": "./key-backup.schema.json#/properties/backup_id"
+        },
+        "series_id": {
+          "$ref": "./key-backup.schema.json#/properties/series_id"
+        },
+        "series_sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recipient_method": {
+          "$ref": "./key-backup.schema.json#/properties/encryption/properties/recipient_method"
+        },
+        "recipient_key_ref": {
+          "$ref": "./key-backup.schema.json#/properties/encryption/properties/recipient_key_ref"
+        },
+        "ciphertext_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+        }
+      },
+      "additionalProperties": false
+    },
     "recovery_session_state": {
       "type": "object",
       "required": [
@@ -288,6 +320,15 @@
         },
         "updated_at": {
           "$ref": "#/$defs/timestamp"
+        },
+        "frozen_core_backups": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/frozen_core_backup_summary"
+          },
+          "description": "Read-only snapshot of up to 5 valid core key-backup summaries frozen when the recovery session was created."
         }
       },
       "allOf": [

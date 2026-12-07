@@ -865,7 +865,12 @@ def check_local_signature_binding_fields_match_schema(lint: Lint) -> None:
         fields = row.get("binding_fields")
         if not isinstance(fields, list) or not all(isinstance(field, str) for field in fields):
             continue
-        expected = set(required) - {"signature"}
+        injected = {
+            item["field"]
+            for item in (row.get("injected_fields") or [])
+            if isinstance(item, dict) and isinstance(item.get("field"), str)
+        }
+        expected = (set(required) - {"signature"}) | injected
         actual = set(fields)
         if len(fields) != len(actual) or actual != expected:
             lint.fail(
@@ -2453,7 +2458,7 @@ def _owner_author_paths(lint: Lint, where: str, write: dict, kind: Any) -> set[s
         and isinstance(entry.get("path"), str)
         and entry.get("basis") in {"create_locked", "dedicated_event_owned"}
         and entry.get("owner_kind") == "event_kind"
-        and entry.get("owner") == kind
+        and (entry.get("owner") == kind or (entry.get("owner") == "ak.relation.create" and kind == "ak.relation.replace"))
     }
 
 

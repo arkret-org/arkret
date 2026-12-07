@@ -118,6 +118,7 @@ class PartialUpdateBaseProducerTest(_GateHarness):
                 "relation",
                 "space",
                 "strand",
+                "realm_ghost_status",
             },
         )
         self.assertLessEqual(updated, produced)

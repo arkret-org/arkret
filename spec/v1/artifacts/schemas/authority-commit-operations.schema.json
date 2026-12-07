@@ -480,6 +480,9 @@
         "successor_device_evidence": {
           "$ref": "./account-device-signer-evidence.schema.json",
           "description": "Required only for authority_forward event_submission whose exact Event kind is ak.realm.owner.transfer; forbidden for all other kinds, MLS, atomic and replication branches. Complete original successor Account Station evidence carrying owner_transfer_acceptance_intent_digest for the exact finite intent, independently verified from primary producer_device_evidence. Fresh transport evidence is excluded from the stable forward-body/idempotency projection just like existing mutable producer evidence, but remains included in the full HTTP authenticated body. The successor signature and full producer Event remain byte-identical across refreshed evidence; accepted exact Event retry returns original outcome before new-admission freshness."
+        },
+        "direct_conversation_founding_forward": {
+          "$ref": "#/$defs/direct_conversation_founding_forward"
         }
       },
       "oneOf": [
@@ -505,12 +508,12 @@
             "anyOf": [
               {
                 "required": [
-                  "mls_submission"
+                  "mls_add_claim_sources"
                 ]
               },
               {
                 "required": [
-                  "mls_add_claim_sources"
+                  "mls_submission"
                 ]
               },
               {
@@ -526,6 +529,11 @@
               {
                 "required": [
                   "atomic_submission"
+                ]
+              },
+              {
+                "required": [
+                  "direct_conversation_founding_forward"
                 ]
               }
             ]
@@ -627,6 +635,11 @@
                 "required": [
                   "successor_device_evidence"
                 ]
+              },
+              {
+                "required": [
+                  "direct_conversation_founding_forward"
+                ]
               }
             ]
           }
@@ -658,17 +671,22 @@
               },
               {
                 "required": [
-                  "mls_submission"
-                ]
-              },
-              {
-                "required": [
                   "mls_group_state_material"
                 ]
               },
               {
                 "required": [
                   "mls_add_claim_sources"
+                ]
+              },
+              {
+                "required": [
+                  "mls_submission"
+                ]
+              },
+              {
+                "required": [
+                  "producer_agent_evidence"
                 ]
               },
               {
@@ -683,12 +701,12 @@
               },
               {
                 "required": [
-                  "producer_agent_evidence"
+                  "successor_device_evidence"
                 ]
               },
               {
                 "required": [
-                  "successor_device_evidence"
+                  "direct_conversation_founding_forward"
                 ]
               }
             ]
@@ -754,21 +772,6 @@
               },
               {
                 "required": [
-                  "mls_submission"
-                ]
-              },
-              {
-                "required": [
-                  "unit"
-                ]
-              },
-              {
-                "required": [
-                  "producer_device_evidence"
-                ]
-              },
-              {
-                "required": [
                   "mls_group_state_material"
                 ]
               },
@@ -779,7 +782,27 @@
               },
               {
                 "required": [
+                  "content_backup_sources"
+                ]
+              },
+              {
+                "required": [
+                  "mls_submission"
+                ]
+              },
+              {
+                "required": [
+                  "producer_device_evidence"
+                ]
+              },
+              {
+                "required": [
                   "producer_agent_evidence"
+                ]
+              },
+              {
+                "required": [
+                  "unit"
                 ]
               },
               {
@@ -789,12 +812,12 @@
               },
               {
                 "required": [
-                  "content_backup_sources"
+                  "successor_device_evidence"
                 ]
               },
               {
                 "required": [
-                  "successor_device_evidence"
+                  "direct_conversation_founding_forward"
                 ]
               }
             ]
@@ -827,7 +850,32 @@
               },
               {
                 "required": [
+                  "mls_group_state_material"
+                ]
+              },
+              {
+                "required": [
+                  "mls_add_claim_sources"
+                ]
+              },
+              {
+                "required": [
+                  "content_backup_sources"
+                ]
+              },
+              {
+                "required": [
                   "mls_submission"
+                ]
+              },
+              {
+                "required": [
+                  "producer_device_evidence"
+                ]
+              },
+              {
+                "required": [
+                  "producer_agent_evidence"
                 ]
               },
               {
@@ -837,7 +885,45 @@
               },
               {
                 "required": [
-                  "producer_device_evidence"
+                  "atomic_submission"
+                ]
+              },
+              {
+                "required": [
+                  "successor_device_evidence"
+                ]
+              },
+              {
+                "required": [
+                  "direct_conversation_founding_forward"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "branch",
+            "direct_conversation_founding_forward"
+          ],
+          "properties": {
+            "branch": {
+              "const": "authority_forward",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/oneOf/5/properties/branch",
+                "owner": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/oneOf/5/properties/branch",
+                "values": [
+                  "authority_forward"
+                ]
+              }
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "event_submission"
                 ]
               },
               {
@@ -852,17 +938,37 @@
               },
               {
                 "required": [
+                  "content_backup_sources"
+                ]
+              },
+              {
+                "required": [
+                  "mls_submission"
+                ]
+              },
+              {
+                "required": [
+                  "producer_device_evidence"
+                ]
+              },
+              {
+                "required": [
                   "producer_agent_evidence"
                 ]
               },
               {
                 "required": [
-                  "atomic_submission"
+                  "replications"
                 ]
               },
               {
                 "required": [
-                  "content_backup_sources"
+                  "unit"
+                ]
+              },
+              {
+                "required": [
+                  "atomic_submission"
                 ]
               },
               {
@@ -1094,8 +1200,6 @@
         "ak.identity.accountability_grant",
         "ak.identity.resolution.update",
         "ak.key_backup.active_series",
-        "ak.mls.commit",
-        "ak.mls.genesis",
         "ak.policy.set",
         "ak.profile.create",
         "ak.profile.update",
@@ -1995,6 +2099,29 @@
       "additionalProperties": false,
       "x-arkret-name-role": "terminal_outcome",
       "x-arkret-outcome-scope": "ordinary_realm_bootstrap_acceptance"
+    },
+    "direct_conversation_founding_forward": {
+      "type": "object",
+      "description": "Cross-station authority_forward branch for a participant on H_other != G_0 submitting a 4-Event direct_conversation_founding unit to the unique immutable founding station G_0.",
+      "required": [
+        "unit",
+        "founding_authority_evidence"
+      ],
+      "properties": {
+        "unit": {
+          "$ref": "#/$defs/direct_conversation_founding_unit_submission"
+        },
+        "founding_authority_evidence": {
+          "$ref": "./service-operation-dtos.schema.json#/$defs/DirectConversationFoundingAuthorityEvidence"
+        },
+        "producer_device_evidence": {
+          "$ref": "./account-device-signer-evidence.schema.json"
+        },
+        "producer_agent_evidence": {
+          "$ref": "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence"
+        }
+      },
+      "additionalProperties": false
     },
     "direct_conversation_founding_unit_submission": {
       "type": "object",
@@ -3104,11 +3231,7 @@
         "ak.identity.accountability_grant",
         "ak.identity.resolution.update",
         "ak.key_backup.active_series",
-        "ak.mls.commit",
-        "ak.mls.genesis",
-        "ak.mls.history_grant",
         "ak.mls.history_recovery",
-        "ak.mls.history_request",
         "ak.policy.set",
         "ak.profile.create",
         "ak.profile.update",
@@ -3402,8 +3525,6 @@
         "ak.identity.accountability_grant",
         "ak.identity.resolution.update",
         "ak.key_backup.active_series",
-        "ak.mls.commit",
-        "ak.mls.genesis",
         "ak.policy.set",
         "ak.profile.create",
         "ak.profile.update",

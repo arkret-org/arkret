@@ -66,6 +66,29 @@
       "type": "string",
       "pattern": "^ak:grant:[A-Za-z0-9_-]{44}$"
     },
+    "ghost_id": {
+      "type": "string",
+      "pattern": "^ak:ghost:[A-Za-z0-9_-]{44}$",
+      "description": "Event-derived external bridge Ghost Actor ID (retype('ak:ghost:', ak.realm.ghost.create.event_id))."
+    },
+    "realm_ghost_id": {
+      "type": "object",
+      "x-arkret-composite-identifier": true,
+      "description": "Composite identifier for an external bridge Ghost Actor scoped to one Realm.",
+      "required": [
+        "realm_id",
+        "ghost_id"
+      ],
+      "properties": {
+        "realm_id": {
+          "$ref": "#/$defs/realm_id"
+        },
+        "ghost_id": {
+          "$ref": "#/$defs/ghost_id"
+        }
+      },
+      "additionalProperties": false
+    },
     "session_grant_id": {
       "type": "string",
       "pattern": "^ak:session_grant:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
@@ -169,6 +192,30 @@
             }
           },
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "realm_ghost_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "ghost",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "common-ids.schema.json#/$defs/actor_id/oneOf/3/properties/kind",
+                "owner": "common-ids.schema.json#/$defs/actor_id/oneOf/3/properties/kind",
+                "values": [
+                  "ghost"
+                ]
+              }
+            },
+            "realm_ghost_id": {
+              "$ref": "#/$defs/realm_ghost_id"
+            }
+          },
+          "additionalProperties": false
         }
       ]
     },
@@ -218,9 +265,9 @@
     },
     "agent_did": {
       "type": "string",
-      "pattern": "^did:webvh:[^\\s:/?#]+:[^\\s/?#]+$",
+      "pattern": "^did:key:z[1-9A-HJ-NP-Za-km-z]+$",
       "maxLength": 2048,
-      "description": "Canonical bare did:webvh identity of a durable Agent. Its accepted bootstrap history is controller-authored and must contain a continuous inception followed by the create-locked PCR binding update."
+      "description": "Canonical bare self-certifying did:key birth anchor of an owned Agent principal (zh/identity/key-management.md §3.6.3). Offline self-verifying without did:webvh hosting or witness logs."
     },
     "applet_id": {
       "type": "string",

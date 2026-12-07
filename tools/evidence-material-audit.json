@@ -186,7 +186,7 @@
     {
       "file": "applet-install-authoring.schema.json",
       "key": "registration_epoch_evidence",
-      "occurrences": 4,
+      "occurrences": 3,
       "disposition": "polymorphic_container",
       "material_families": [
         "proof",
@@ -252,7 +252,7 @@
     {
       "file": "authority-commit-operations.schema.json",
       "key": "founding_authority_evidence",
-      "occurrences": 1,
+      "occurrences": 2,
       "disposition": "polymorphic_container",
       "material_families": [
         "proof",
@@ -288,7 +288,7 @@
     {
       "file": "authority-commit-operations.schema.json",
       "key": "producer_agent_evidence",
-      "occurrences": 1,
+      "occurrences": 2,
       "disposition": "polymorphic_container",
       "reason": "Agent producer closure uses only actual signer dependencies; authority evidence never grants participation current. References address exact canonical roots and do not themselves carry material.",
       "material_families": [
@@ -300,7 +300,7 @@
     {
       "file": "authority-commit-operations.schema.json",
       "key": "producer_device_evidence",
-      "occurrences": 1,
+      "occurrences": 2,
       "disposition": "polymorphic_container",
       "material_families": [
         "proof",

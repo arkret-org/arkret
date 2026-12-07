@@ -189,95 +189,6 @@
       },
       "additionalProperties": false
     },
-    "coverage_entry": {
-      "type": "object",
-      "required": [
-        "source",
-        "root_refs",
-        "blob_refs"
-      ],
-      "properties": {
-        "source": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        },
-        "root_refs": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "pattern": "^sha256:[0-9a-f]{64}$"
-          },
-          "uniqueItems": true,
-          "maxItems": 256
-        },
-        "blob_refs": {
-          "type": "array",
-          "items": {
-            "$ref": "./common-ids.schema.json#/$defs/blob_ref"
-          },
-          "uniqueItems": true,
-          "maxItems": 256
-        }
-      },
-      "additionalProperties": false
-    },
-    "coverage": {
-      "type": "object",
-      "required": [
-        "effective_scope",
-        "genesis_event_ref",
-        "cut",
-        "entries",
-        "backup_refs",
-        "previous_page_digest",
-        "page_digest"
-      ],
-      "properties": {
-        "effective_scope": {
-          "$ref": "./event-payload.schema.json#/$defs/effective_scope"
-        },
-        "genesis_event_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "x-arkret-preimage-commitment": "fixed_event"
-        },
-        "cut": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        },
-        "entries": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/coverage_entry"
-          },
-          "minItems": 1,
-          "maxItems": 256,
-          "uniqueItems": true
-        },
-        "backup_refs": {
-          "type": "array",
-          "items": {
-            "$ref": "./key-backup.schema.json#/properties/backup_id"
-          },
-          "minItems": 0,
-          "maxItems": 65536,
-          "uniqueItems": true
-        },
-        "previous_page_digest": {
-          "oneOf": [
-            {
-              "type": "string",
-              "pattern": "^sha256:[0-9a-f]{64}$"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "page_digest": {
-          "type": "string",
-          "pattern": "^sha256:[0-9a-f]{64}$"
-        }
-      },
-      "additionalProperties": false
-    },
     "key_selector": {
       "oneOf": [
         {
@@ -508,26 +419,6 @@
       },
       "additionalProperties": false
     },
-    "custody": {
-      "type": "object",
-      "required": [
-        "custodian_actor_id",
-        "recovery_policy_ref",
-        "recipient_key_ref"
-      ],
-      "properties": {
-        "custodian_actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/actor_id"
-        },
-        "recovery_policy_ref": {
-          "$ref": "./key-backup.schema.json#/properties/recovery_policy_ref"
-        },
-        "recipient_key_ref": {
-          "$ref": "./key-backup.schema.json#/properties/encryption/properties/recipient_key_ref"
-        }
-      },
-      "additionalProperties": false
-    },
     "recovery_preparation": {
       "type": "object",
       "required": [
@@ -559,9 +450,6 @@
         },
         "inventory_blob_ref": {
           "$ref": "./common-ids.schema.json#/$defs/blob_ref"
-        },
-        "agent_delivery": {
-          "$ref": "#/$defs/agent_recovery_delivery"
         }
       },
       "additionalProperties": false,
@@ -621,23 +509,6 @@
               }
             }
           }
-        },
-        {
-          "if": {
-            "required": [
-              "agent_delivery"
-            ]
-          },
-          "then": {
-            "properties": {
-              "state": {
-                "$ref": "#/$defs/recovery_preparation/allOf/0/if/properties/state"
-              },
-              "replacement": {
-                "$ref": "#/$defs/agent_custodian_recovery/properties/replacement"
-              }
-            }
-          }
         }
       ],
       "description": "Private unit-derived content-recovery preparation resource. The path authorization Event equals replacement.authorization_event_ref. Replacement is projected from the exact accepted Human recovery Device key or activated Agent pairing runtime key; no caller-selected key or second episode ID. pending has no inventory ref; prepared fixes the complete canonical inventory Blob and does not attest plaintext restoration or client history-ready. Current native subject holders and accepted current Agent history custodians only; no peer, anonymous or candidate disclosure."
@@ -647,7 +518,6 @@
       "required": [
         "state",
         "pcr_cut",
-        "coverage_head_digest",
         "restored_event_count",
         "cleanup_completed",
         "inventory_blob_ref",
@@ -671,10 +541,6 @@
         },
         "pcr_cut": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        },
-        "coverage_head_digest": {
-          "type": "string",
-          "pattern": "^sha256:[0-9a-f]{64}$"
         },
         "restored_event_count": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -870,10 +736,7 @@
       "type": "object",
       "required": [
         "effective_scope",
-        "genesis_event_ref",
-        "base_group_state_ref",
-        "epoch",
-        "old_leaves"
+        "genesis_event_ref"
       ],
       "properties": {
         "effective_scope": {
@@ -882,36 +745,6 @@
         "genesis_event_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
-        },
-        "base_group_state_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "x-arkret-preimage-commitment": "fixed_event"
-        },
-        "epoch": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-        },
-        "old_leaves": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": [
-              "leaf_index",
-              "endpoint"
-            ],
-            "properties": {
-              "leaf_index": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 4294967295
-              },
-              "endpoint": {
-                "$ref": "#/$defs/endpoint"
-              }
-            },
-            "additionalProperties": false
-          },
-          "minItems": 0,
-          "uniqueItems": true
         }
       },
       "additionalProperties": false
@@ -1731,156 +1564,6 @@
       },
       "additionalProperties": false,
       "description": "Current-governor signed delivery of one immutable historical proof. It certifies native proof and monotone fence retention/import at delivery, binds the exact fresh origin authorization, challenge, stable intent and recipient Station, and never rewrites the original proof. Signature domain: ak.mls.scope_retirement_delivery.v1 plus LF and JCS(attestation without signature). Freshness applies at receipt, not as a global completion lease."
-    },
-    "agent_custodian_recovery": {
-      "type": "object",
-      "required": [
-        "replacement",
-        "pcr_cut",
-        "coverage_head_digest",
-        "verified_event_count",
-        "sealed_manifest_ref"
-      ],
-      "properties": {
-        "replacement": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/endpoint"
-            },
-            {
-              "properties": {
-                "endpoint": {
-                  "$ref": "./mls-welcome-delivery.schema.json#/properties/recipient_endpoint/oneOf/1"
-                }
-              }
-            }
-          ]
-        },
-        "pcr_cut": {
-          "$ref": "#/$defs/history_recovery/properties/pcr_cut"
-        },
-        "coverage_head_digest": {
-          "$ref": "#/$defs/history_recovery/properties/coverage_head_digest"
-        },
-        "verified_event_count": {
-          "$ref": "#/$defs/history_recovery/properties/restored_event_count"
-        },
-        "sealed_manifest_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
-        }
-      },
-      "additionalProperties": false
-    },
-    "agent_runtime_recovery": {
-      "type": "object",
-      "required": [
-        "state",
-        "pcr_cut",
-        "restored_event_count",
-        "cleanup_completed",
-        "inventory_blob_ref",
-        "replacement",
-        "custodian_commit"
-      ],
-      "properties": {
-        "state": {
-          "$ref": "#/$defs/history_recovery/properties/state"
-        },
-        "pcr_cut": {
-          "$ref": "#/$defs/history_recovery/properties/pcr_cut"
-        },
-        "restored_event_count": {
-          "$ref": "#/$defs/history_recovery/properties/restored_event_count"
-        },
-        "cleanup_inventory_digest": {
-          "$ref": "#/$defs/history_recovery/properties/cleanup_inventory_digest"
-        },
-        "cleanup_completed": {
-          "$ref": "#/$defs/history_recovery/properties/cleanup_completed"
-        },
-        "inventory_blob_ref": {
-          "$ref": "#/$defs/history_recovery/properties/inventory_blob_ref"
-        },
-        "cleanup_blob_ref": {
-          "$ref": "#/$defs/history_recovery/properties/cleanup_blob_ref"
-        },
-        "replacement": {
-          "$ref": "#/$defs/agent_custodian_recovery/properties/replacement"
-        },
-        "custodian_commit": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        }
-      },
-      "additionalProperties": false,
-      "allOf": [
-        {
-          "$ref": "#/$defs/history_recovery/allOf/0"
-        }
-      ]
-    },
-    "agent_recovery_delivery": {
-      "type": "object",
-      "required": [
-        "custodian_commit",
-        "sealed_manifest_ref"
-      ],
-      "properties": {
-        "custodian_commit": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        },
-        "sealed_manifest_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
-        }
-      },
-      "additionalProperties": false
-    },
-    "sealed_manifest_write": {
-      "type": "object",
-      "required": [
-        "sealed_bytes_base64url"
-      ],
-      "properties": {
-        "sealed_bytes_base64url": {
-          "$ref": "./public-key.schema.json#/$defs/base64url"
-        }
-      },
-      "additionalProperties": false
-    },
-    "sealed_manifest_address": {
-      "type": "object",
-      "required": [
-        "sealed_manifest_ref"
-      ],
-      "properties": {
-        "sealed_manifest_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
-        }
-      },
-      "additionalProperties": false
-    },
-    "agent_recovery_manifest": {
-      "description": "JCS plaintext sealed by the Agent history custodian. One authorized original field and its authorized epoch root per entry. See content-history section 11.2.",
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "source",
-          "content_path",
-          "root"
-        ],
-        "properties": {
-          "source": {
-            "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-          },
-          "content_path": {
-            "$ref": "#/$defs/key_selector/oneOf/0/properties/content_path"
-          },
-          "root": {
-            "$ref": "#/$defs/content_epoch_root"
-          }
-        },
-        "additionalProperties": false
-      }
     }
   }
 }

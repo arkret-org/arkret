@@ -283,12 +283,6 @@ def inventory_digest(inventory):
     keys = [jcs({"effective_scope": row["effective_scope"], "genesis_event_ref": row["genesis_event_ref"]}) for row in entries]
     if keys != sorted(set(keys)):
         raise ValueError("inventory must be unique and canonically ordered")
-    for entry in entries:
-        indices = [leaf["leaf_index"] for leaf in entry["old_leaves"]]
-        if indices != sorted(set(indices)):
-            raise ValueError("old leaves must be unique and ordered")
-        if any(leaf["endpoint"]["signature_key_base64url"] == inventory["replacement"]["signature_key_base64url"] for leaf in entry["old_leaves"]):
-            raise ValueError("replacement reused an old endpoint signer")
     return "sha256:" + hashlib.sha256(b"ak.content.recovery_inventory.v1\n" + jcs(inventory)).hexdigest()
 
 

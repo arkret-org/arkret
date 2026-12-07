@@ -12,13 +12,12 @@ updated: 2026-11-15
 
 ## 1. 范围与身份
 
-本合同只适用于 Applet 在普通协作 Realm（含原生 Portal）中创建的 Bot／Ghost。
+本合同适用于 Applet 在普通协作 Realm（含原生 Portal）中创建的自治 **Managed Bot（`actor_role = "bot"`）**与外部桥接镜像主体 **Ghost Actor（`ActorId(kind="ghost")`）**。
 普通 Account、Organization 与个人 Agent 的 AccountId、独立 DID、PCR、恢复和授权合同保持各自定义。
 Applet **MUST NOT** 为本合同主体创建 Account 或独立 PCR；Applet 无须兼任 Station。
 本合同不定义兼容解码、旧身份映射或账号迁站。
 
-`RealmActorId` 是仅含 `realm_id, principal_id` 的 closed object；`ActorId` 新分支是
-`{kind:"realm",realm_actor_id:RealmActorId}`。其字段定义见
+`RealmActorId` 是仅含 `realm_id, principal_id` 的 closed object；`ActorId` 分支 `{kind:"realm",realm_actor_id:RealmActorId}` 专用于持独立 `did:webvh` 的自治 **Managed Bot（`actor_role = "bot"`）**。其字段定义见
 [common-ids](../../artifacts/schemas/common-ids.schema.json)。比较、去重、授权、成员资格、索引和
 MLS credential **MUST** 使用完整带 kind 的 ActorId，不得降为裸 DID core、显示名或 DeviceId。
 AccountId 仍永久绑定 `principal_id, station_id`；RealmActorId 永久绑定 RealmId 与独立主体 DID core。
@@ -45,6 +44,14 @@ Bot／Ghost 的 AppletId、初始角色和创建来源不可改；当前管理 S
 不生成普通 Account Notification、不借 Account subscribe、不拼造账号或增加操作／权限。
 mention 不授予实际执行权；未知外部执行结果不得重做，详细边界见
 [`strand-and-message.md` §9.4.2](../models/strand-and-message.md#942-普通-mention-的通知派生)。
+
+### 1.1 Ghost Actor 与共享安装级单 MLS 叶子
+
+外部聊天平台（微信、Slack、Telegram、Discord 等）的无密钥桥接发言者（**Ghost**）不铸造 `did:webvh`、不注册独立 Device、不占用独立 MLS 叶子，统一采用轻量事件派生模型：
+
+1. **事件派生身份与 `ActorId(kind="ghost")`**：获准安装的 Bridge Applet Service 在 `realm_control` 流提交 `ak.realm.ghost.create`（携带 `applet_id`、`authorization_ref`、闭合 `external_ref: {protocol, instance_id, external_user_id}` 及 `display_name` / `avatar_blob_ref`），由治理站派生 `ghost_id = retype("ak:ghost:", event.event_id)` 与 `realm_ghost_id: {realm_id, ghost_id}`；`ActorId` 第四闭合分支为 `{kind: "ghost", realm_ghost_id: {realm_id, ghost_id}}`。
+2. **用户级唯一映射与跨桥接器无缝封禁继承**：治理站在创建事务内建立以 `(realm_id, protocol, instance_id, external_user_id) -> ghost_id` 为唯一键的映射（不含 `applet_id`），并初始化单值当前状态家族 `realm_ghost_status`（selector 为完整 `realm_ghost_id`，`status ∈ {"active", "paused", "retired"}`，`"retired"` 不可逆）。资料更新走 `ak.realm.ghost.profile.update`，群管理员独立暂停或封禁走 `ak.realm.ghost.status.set`。更换或迁移 Bridge 服务时自动继承原 `ghost_id` 与封禁黑名单；频道级代发授权精确绑定五元组 `(realm_id, effective_scope, protocol, instance_id, external_channel_id)`。
+3. **E2EE 单安装级 MLS 叶子与 `epoch_content_aead.v1` 绑定**：每个获准 Bridge 安装实例在目标加密 scope 内仅注册 1 个受管网关主体/设备（`BridgeGatewayRealmActor` + 唯一 1 个 MLS Ratchet Tree 叶子）；持久消息走 `ak.encryption.epoch_content_aead.v1` 逐条抽取 32 字节随机 `content_key_salt`。外层 Event 携 `actor_id = GhostActorId`、`executed_by = BridgeGatewayActorId`、`applet_id` 与 `authorization_ref`；接收端从 `mls_roster_authority` 网关叶子确定性重建 `C_item.producer`，并校验覆盖完整外层 `outer_event`（含 `actor_id = GhostActorId`）的 AAD、`producer_proof` 与治理站冻结进 `producer_signer_fact_digest` 的 `represented_ghost_id` / `authorization_ref`。卸载或切断桥接器时仅需 `Remove` 该唯一网关叶子即可瞬间断流。
 
 ## 2. 私有控制流
 

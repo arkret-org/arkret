@@ -7,7 +7,8 @@
   "covers_vectors": [
     "ak.vector.relation.structural_realm.v1",
     "ak.vector.relation.effective_scope_reducer_managed.v1",
-    "ak.vector.relation.primary_domain_cas.v1"
+    "ak.vector.relation.primary_domain_cas.v1",
+    "ak.vector.relation.atomic_replace.v1"
   ],
   "authority": "current_governance_station_reducer",
   "cases": [
@@ -45,6 +46,56 @@
       "expected": {
         "decision": "continue_two_sided_authorization",
         "structural_realm_rejection": false
+      }
+    },
+    {
+      "case": "atomic_replace_tuple_domain_single_commit",
+      "event_kind": "ak.relation.replace",
+      "relation_kind": "assigned_to",
+      "domain_kind": "tuple",
+      "expected": {
+        "decision": "accept",
+        "commits": 1,
+        "old_state": "tombstoned",
+        "new_state": "active",
+        "limit_1_scan_intermediate_unassigned": false
+      }
+    },
+    {
+      "case": "atomic_replace_from_domain_single_commit",
+      "event_kind": "ak.relation.replace",
+      "relation_kind": "belongs_to",
+      "domain_kind": "from",
+      "expected": {
+        "decision": "accept",
+        "commits": 1,
+        "old_state": "tombstoned",
+        "new_state": "active"
+      }
+    },
+    {
+      "case": "atomic_replace_new_target_cas_conflict_zero_writes",
+      "event_kind": "ak.relation.replace",
+      "relation_kind": "assigned_to",
+      "new_expected_commit_id": null,
+      "new_target_currently_active": true,
+      "expected": {
+        "decision": "reject",
+        "error_code": "failed_precondition",
+        "commits": 0,
+        "old_state": "active"
+      }
+    },
+    {
+      "case": "atomic_replace_cross_realm_endpoint_rejected",
+      "event_kind": "ak.relation.replace",
+      "relation_realm": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+      "resolved_to_realm": "ak:realm:AQpwDm7ZXVTjUWCnaqcmxxZ49Y8CpzFJ-vLzmvCjBXfw",
+      "expected": {
+        "decision": "reject",
+        "error_code": "failed_precondition",
+        "reason_code": "relation_replace_cross_realm_forbidden",
+        "commits": 0
       }
     }
   ],

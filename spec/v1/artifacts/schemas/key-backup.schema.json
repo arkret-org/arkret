@@ -700,6 +700,11 @@
           "root_ref": {
             "type": "string",
             "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "key_ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "64-hex key identifier required only when item_kind is mls_account_secret; forbidden on all other item kinds."
           }
         },
         "additionalProperties": false,
@@ -727,11 +732,90 @@
               "required": [
                 "root_context",
                 "root_ref"
+              ],
+              "not": {
+                "required": [
+                  "key_ref"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "item_kind": {
+                  "const": "mls_account_secret",
+                  "x-arkret-value-ownership": {
+                    "class": "owned_symbol",
+                    "authority": "key-backup.schema.json#/properties/contents/items/allOf/1/if/properties/item_kind",
+                    "owner": "key-backup.schema.json#/properties/contents/items/allOf/1/if/properties/item_kind",
+                    "values": [
+                      "mls_account_secret"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "item_kind"
               ]
             },
-            "else": {
+            "then": {
+              "required": [
+                "key_ref"
+              ],
               "not": {
                 "anyOf": [
+                  {
+                    "required": [
+                      "root_context"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "root_ref"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "item_kind": {
+                  "enum": [
+                    "recovery_key_share",
+                    "account_data_namespace_key",
+                    "mls_private_plaintext",
+                    "mls_group_secrets_backup_key",
+                    "private_account_state"
+                  ],
+                  "x-arkret-value-ownership": {
+                    "class": "owned_symbol",
+                    "authority": "key-backup.schema.json#/properties/contents/items/allOf/2/if/properties/item_kind",
+                    "owner": "key-backup.schema.json#/properties/contents/items/allOf/2/if/properties/item_kind",
+                    "values": [
+                      "recovery_key_share",
+                      "account_data_namespace_key",
+                      "mls_private_plaintext",
+                      "mls_group_secrets_backup_key",
+                      "private_account_state"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "item_kind"
+              ]
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "key_ref"
+                    ]
+                  },
                   {
                     "required": [
                       "root_context"
@@ -1029,10 +1113,6 @@
         }
       },
       "then": {
-        "required": [
-          "custodian_actor_id",
-          "custody_authorization_ref"
-        ],
         "not": {
           "anyOf": [
             {
@@ -1454,6 +1534,169 @@
           ]
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "contents": {
+            "contains": {
+              "properties": {
+                "item_kind": {
+                  "const": "content_epoch_root",
+                  "x-arkret-value-ownership": {
+                    "class": "owned_symbol",
+                    "authority": "key-backup.schema.json#/allOf/8/if/properties/contents/contains/properties/item_kind",
+                    "owner": "key-backup.schema.json#/allOf/8/if/properties/contents/contains/properties/item_kind",
+                    "values": [
+                      "content_epoch_root"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "item_kind"
+              ]
+            }
+          }
+        },
+        "required": [
+          "contents"
+        ]
+      },
+      "then": {
+        "properties": {
+          "contents": {
+            "items": {
+              "properties": {
+                "item_kind": {
+                  "const": "content_epoch_root",
+                  "x-arkret-value-ownership": {
+                    "class": "owned_symbol",
+                    "authority": "key-backup.schema.json#/allOf/8/then/properties/contents/items/properties/item_kind",
+                    "owner": "key-backup.schema.json#/allOf/8/then/properties/contents/items/properties/item_kind",
+                    "values": [
+                      "content_epoch_root"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "contents": {
+            "contains": {
+              "properties": {
+                "item_kind": {
+                  "enum": [
+                    "recovery_key_share",
+                    "account_data_namespace_key",
+                    "mls_account_secret",
+                    "mls_private_plaintext",
+                    "mls_group_secrets_backup_key",
+                    "private_account_state"
+                  ],
+                  "x-arkret-value-ownership": {
+                    "class": "owned_symbol",
+                    "authority": "key-backup.schema.json#/allOf/9/if/properties/contents/contains/properties/item_kind",
+                    "owner": "key-backup.schema.json#/allOf/9/if/properties/contents/contains/properties/item_kind",
+                    "values": [
+                      "recovery_key_share",
+                      "account_data_namespace_key",
+                      "mls_account_secret",
+                      "mls_private_plaintext",
+                      "mls_group_secrets_backup_key",
+                      "private_account_state"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "item_kind"
+              ]
+            }
+          }
+        },
+        "required": [
+          "contents"
+        ]
+      },
+      "then": {
+        "properties": {
+          "contents": {
+            "maxItems": 64
+          }
+        },
+        "not": {
+          "required": [
+            "expires_at"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signature_proof": {
+            "required": [
+              "agent_authorization_event_ref"
+            ]
+          }
+        },
+        "required": [
+          "signature_proof"
+        ]
+      },
+      "then": {
+        "properties": {
+          "contents": {
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "required": [
+                "root_context",
+                "root_ref"
+              ],
+              "properties": {
+                "item_kind": {
+                  "const": "content_epoch_root",
+                  "x-arkret-value-ownership": {
+                    "class": "owned_symbol",
+                    "authority": "key-backup.schema.json#/allOf/10/then/properties/contents/items/properties/item_kind",
+                    "owner": "key-backup.schema.json#/allOf/10/then/properties/contents/items/properties/item_kind",
+                    "values": [
+                      "content_epoch_root"
+                    ]
+                  }
+                },
+                "root_context": {
+                  "properties": {
+                    "effective_scope": {
+                      "properties": {
+                        "kind": {
+                          "const": "sidecar",
+                          "x-arkret-value-ownership": {
+                            "class": "owned_symbol",
+                            "authority": "key-backup.schema.json#/allOf/10/then/properties/contents/items/properties/root_context/properties/effective_scope/properties/kind",
+                            "owner": "key-backup.schema.json#/allOf/10/then/properties/contents/items/properties/root_context/properties/effective_scope/properties/kind",
+                            "values": [
+                              "sidecar"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "patternProperties": {
@@ -1512,5 +1755,5 @@
       "custodian_actor_id"
     ]
   },
-  "description": " Realm-native root packets contain exactly one current accepted-epoch root of an exact authorized Realm scope. Their native-only AAD appends authorization_binding to the existing canonical base before the existing x_* merge; Account/Agent AAD is unchanged. Local seal/freeze is not PUT acknowledgement; physical first PUT starts last-root custody before any business Event."
+  "description": "Realm-native root packets contain exactly one current accepted-epoch root of an exact authorized Realm scope. Their native-only AAD appends authorization_binding to the existing canonical base before the existing x_* merge; Account/Agent AAD is unchanged. Local seal/freeze is not PUT acknowledgement; physical first PUT starts last-root custody before any business Event. Core keybag backups (1..=64 items, steady_state_max_core_items=32) enforce Gates A/B/C and reject with account_data_key_not_backed_up, backup_omits_in_use_secret, backup_delete_breaks_live_key_coverage, secret_id_reused_for_different_key, or backup_superseded_by_replacement."
 }

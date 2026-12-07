@@ -570,6 +570,12 @@
         "retention": {
           "type": "object",
           "additionalProperties": true
+        },
+        "contents": {
+          "$ref": "./key-backup.schema.json#/properties/contents"
+        },
+        "replaced_by_backup_id": {
+          "$ref": "#/$defs/backup_id"
         }
       },
       "additionalProperties": false
@@ -2907,6 +2913,9 @@
         },
         {
           "$ref": "#/$defs/realm_actor_archive_unlock_response_body"
+        },
+        {
+          "$ref": "#/$defs/sidecar_deposit_backup_unlock_response_body"
         }
       ],
       "x-arkret-name-role": "response_body"
@@ -3422,15 +3431,11 @@
     },
     "sidecar_backup_series_context_response_body": {
       "type": "object",
-      "x-arkret-pcr-outward-event-kinds": [
-        "ak.agent.provision"
-      ],
       "required": [
         "sidecar_id",
         "root_context",
         "series_id",
         "series_sequence",
-        "custody_authorization_ref",
         "recovery_policy_ref",
         "backup_hpke"
       ],
@@ -3454,15 +3459,14 @@
         "supersedes_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
-        "custody_authorization_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "description": "Exact accepted provision Event of the authenticated Agent. The owning Station supplies only this reference after checking current Sidecar writing and backup authority."
-        },
         "recovery_policy_ref": {
           "$ref": "./recovery-policy.schema.json#/$defs/recovery_policy_ref"
         },
         "backup_hpke": {
           "$ref": "./recovery-policy.schema.json#/$defs/recovery_key_agreement_entry"
+        },
+        "current_epoch_covered_backup": {
+          "$ref": "#/$defs/backup_metadata"
         }
       },
       "additionalProperties": false,
@@ -3495,6 +3499,20 @@
           "supersedes_digest"
         ]
       }
+    },
+    "sidecar_deposit_backup_unlock_response_body": {
+      "type": "object",
+      "required": [
+        "backup"
+      ],
+      "properties": {
+        "backup": {
+          "$ref": "./key-backup.schema.json"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "response_body",
+      "description": "Sidecar single-root deposit backup unlock response carrying the exact KeyBackup envelope."
     },
     "mls_join_device_check": {
       "type": "object",

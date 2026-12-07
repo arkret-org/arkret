@@ -3022,6 +3022,18 @@
               "branch"
             ],
             "closed": false
+          },
+          {
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "schema_kind": null,
+            "required": [
+              "branch",
+              "direct_conversation_founding_forward"
+            ],
+            "properties": [
+              "branch"
+            ],
+            "closed": false
           }
         ]
       },
@@ -4181,7 +4193,8 @@
           "rejection_reason_code",
           "expires_at",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "frozen_core_backups"
         ],
         "closed": true
       }
@@ -4266,7 +4279,8 @@
           "rejection_reason_code",
           "expires_at",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "frozen_core_backups"
         ],
         "closed": true
       }
@@ -4660,6 +4674,21 @@
               "marker"
             ],
             "closed": true
+          },
+          {
+            "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody",
+            "schema_kind": "object",
+            "required": [
+              "event_kind",
+              "accepted_event_id",
+              "revision"
+            ],
+            "properties": [
+              "event_kind",
+              "accepted_event_id",
+              "revision"
+            ],
+            "closed": true
           }
         ]
       }
@@ -4771,18 +4800,6 @@
             "schema_kind": null,
             "required": [
               "principal_control_realm_id",
-              "allocation_handle"
-            ],
-            "properties": [
-              "status"
-            ],
-            "closed": false
-          },
-          {
-            "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_provision_response_body",
-            "schema_kind": null,
-            "required": [
-              "principal_control_realm_id",
               "pairing_request_id",
               "expires_at"
             ],
@@ -4833,38 +4850,6 @@
     {
       "operation_id": "ak.self.agent.participation.resource.get.v1",
       "success_shape_kind": "typed_response",
-      "response": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_participation_response_body",
-        "schema_kind": "object",
-        "required": [
-          "agent_id",
-          "participation_entries"
-        ],
-        "properties": [
-          "agent_id",
-          "participation_entries"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.self.agent.participation.resource.replace.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/principal-operations.schema.json#/$defs/agent_participation_replace_request_body",
-        "schema_kind": "object",
-        "required": [
-          "target_scope",
-          "selection",
-          "expected_version"
-        ],
-        "properties": [
-          "target_scope",
-          "selection",
-          "expected_version"
-        ],
-        "closed": true
-      },
       "response": {
         "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_participation_response_body",
         "schema_kind": "object",
@@ -5335,36 +5320,6 @@
           "source_response_body",
           "admission_status",
           "review_request_id"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.self.applet.ghost.command.prepare.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/ghost_preview_request_body",
-        "schema_kind": "object",
-        "required": [
-          "external_ref",
-          "effective_scope"
-        ],
-        "properties": [
-          "external_ref",
-          "display_name",
-          "effective_scope"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/ghost_preview_response_body",
-        "schema_kind": "object",
-        "required": [
-          "authoring_request"
-        ],
-        "properties": [
-          "authoring_request",
-          "existing_managed_actor"
         ],
         "closed": true
       }
@@ -7403,6 +7358,17 @@
               "native_source"
             ],
             "closed": true
+          },
+          {
+            "schema_ref": "schemas/keys-operations.schema.json#/$defs/sidecar_deposit_backup_unlock_response_body",
+            "schema_kind": "object",
+            "required": [
+              "backup"
+            ],
+            "properties": [
+              "backup"
+            ],
+            "closed": true
           }
         ]
       }
@@ -7433,9 +7399,9 @@
           "series_sequence",
           "supersedes_id",
           "supersedes_digest",
-          "custody_authorization_ref",
           "recovery_policy_ref",
-          "backup_hpke"
+          "backup_hpke",
+          "current_epoch_covered_backup"
         ],
         "closed": true,
         "variants": [
@@ -7506,7 +7472,6 @@
               "root_context",
               "series_id",
               "series_sequence",
-              "custody_authorization_ref",
               "recovery_policy_ref",
               "backup_hpke"
             ],
@@ -7517,9 +7482,9 @@
               "series_sequence",
               "supersedes_id",
               "supersedes_digest",
-              "custody_authorization_ref",
               "recovery_policy_ref",
-              "backup_hpke"
+              "backup_hpke",
+              "current_epoch_covered_backup"
             ],
             "closed": true
           }
@@ -8252,32 +8217,6 @@
       }
     },
     {
-      "operation_id": "ak.self.mls.content_recovery.command.stage_manifest.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/content-encryption.schema.json#/$defs/sealed_manifest_write",
-        "schema_kind": "object",
-        "required": [
-          "sealed_bytes_base64url"
-        ],
-        "properties": [
-          "sealed_bytes_base64url"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/content-encryption.schema.json#/$defs/sealed_manifest_address",
-        "schema_kind": "object",
-        "required": [
-          "sealed_manifest_ref"
-        ],
-        "properties": [
-          "sealed_manifest_ref"
-        ],
-        "closed": true
-      }
-    },
-    {
       "operation_id": "ak.self.mls.content_recovery.resource.get.v1",
       "success_shape_kind": "typed_response",
       "response": {
@@ -8292,8 +8231,7 @@
           "state",
           "replacement",
           "pcr_cut",
-          "inventory_blob_ref",
-          "agent_delivery"
+          "inventory_blob_ref"
         ],
         "closed": true
       }
@@ -9059,43 +8997,25 @@
       "operation_id": "ak.self.signal.command.send.v1",
       "success_shape_kind": "typed_response",
       "request": {
-        "schema_ref": "schemas/signal-envelope.schema.json",
-        "schema_kind": "oneOf",
-        "required": [],
-        "properties": [],
-        "closed": false,
-        "variants": [
-          {
-            "schema_ref": "schemas/signal-envelope.schema.json",
-            "schema_kind": null,
-            "required": [
-              "sender_device_id"
-            ],
-            "properties": [],
-            "closed": false
-          },
-          {
-            "schema_ref": "schemas/signal-envelope.schema.json",
-            "schema_kind": null,
-            "required": [],
-            "properties": [],
-            "closed": false
-          }
-        ]
-      },
-      "response": {
-        "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/SignalSubmitResponseBody",
+        "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/SignalBatchSubmitRequestBody",
         "schema_kind": "object",
         "required": [
-          "accepted",
-          "realm_id",
-          "envelope_digest"
+          "signals"
         ],
         "properties": [
-          "accepted",
-          "realm_id",
-          "envelope_digest",
-          "dispatched_recipient_count",
+          "signals"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/SignalBatchSubmitResponseBody",
+        "schema_kind": "object",
+        "required": [
+          "outcomes",
+          "server_received_at"
+        ],
+        "properties": [
+          "outcomes",
           "server_received_at"
         ],
         "closed": true

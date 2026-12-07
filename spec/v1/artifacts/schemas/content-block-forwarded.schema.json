@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arkret.org/v1/schemas/content-block-forwarded.schema.json",
+  "title": "Arkret Forwarded Content Block",
+  "description": "Canonical closed single-layer flat snapshot content-block schema for ak.content.forwarded. Recursive nesting (items[].snapshot_content.kind == ak.content.forwarded) and redundant mode fields are forbidden. See zh/models/content-types.md section 6.3.",
+  "type": "object",
+  "required": [
+    "kind",
+    "body",
+    "forwarded"
+  ],
+  "properties": {
+    "kind": {
+      "const": "ak.content.forwarded",
+      "x-arkret-value-ownership": {
+        "class": "namespaced_symbol",
+        "authority": "content-block-forwarded.schema.json#/properties/kind",
+        "owner": "content-block-forwarded.schema.json#/properties/kind",
+        "values": [
+          "ak.content.forwarded"
+        ]
+      }
+    },
+    "body": {
+      "type": "string",
+      "description": "Fallback plain-text summary for clients that do not render forwarded cards."
+    },
+    "comment": {
+      "type": "object",
+      "description": "Optional forwarding comment block (MUST NOT be ak.content.forwarded).",
+      "allOf": [
+        {
+          "$ref": "./message.schema.json#/$defs/content_block"
+        },
+        {
+          "not": {
+            "properties": {
+              "kind": {
+                "const": "ak.content.forwarded",
+                "x-arkret-value-ownership": {
+                  "class": "namespaced_symbol",
+                  "authority": "content-block-forwarded.schema.json#/properties/kind",
+                  "owner": "content-block-forwarded.schema.json#/properties/comment/allOf/1/not/properties/kind",
+                  "values": [
+                    "ak.content.forwarded"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        }
+      ]
+    },
+    "forwarded": {
+      "$ref": "#/$defs/forwarded_bundle"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "forwarded_bundle": {
+      "type": "object",
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "origin_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/forwarded_entry"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "forwarded_entry": {
+      "type": "object",
+      "required": [
+        "snapshot_content"
+      ],
+      "properties": {
+        "claimed_sender_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "claimed_sender_actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/actor_id"
+        },
+        "claimed_sent_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "snapshot_content": {
+          "allOf": [
+            {
+              "$ref": "./message.schema.json#/$defs/content_block"
+            },
+            {
+              "not": {
+                "properties": {
+                  "kind": {
+                    "const": "ak.content.forwarded",
+                    "x-arkret-value-ownership": {
+                      "class": "namespaced_symbol",
+                      "authority": "content-block-forwarded.schema.json#/properties/kind",
+                      "owner": "content-block-forwarded.schema.json#/$defs/forwarded_entry/properties/snapshot_content/allOf/1/not/properties/kind",
+                      "values": [
+                        "ak.content.forwarded"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            }
+          ]
+        },
+        "source_hint": {
+          "$ref": "#/$defs/forwarded_source_hint"
+        }
+      },
+      "additionalProperties": false
+    },
+    "forwarded_source_hint": {
+      "type": "object",
+      "description": "Optional non-authoritative source coordinates. Never grants read/sync/probe access; UI MAY show verified only when all five local verification criteria pass.",
+      "required": [
+        "realm_id",
+        "strand_id",
+        "message_id",
+        "event_id"
+      ],
+      "properties": {
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "strand_id": {
+          "$ref": "./agent-operations.schema.json#/$defs/strand_id"
+        },
+        "message_id": {
+          "$ref": "./agent-operations.schema.json#/$defs/message_id"
+        },
+        "event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

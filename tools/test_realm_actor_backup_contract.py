@@ -172,7 +172,7 @@ class RealmActorBackupContractTest(unittest.TestCase):
         public=Ed25519PrivateKey.from_private_bytes(signer).public_key()
         recipient_private=bytes.fromhex(golden["hpke_grant"]["recipient_private_hex"])
         recipient_public=X25519PrivateKey.from_private_bytes(recipient_private).public_key().public_bytes_raw()
-        for author in ["account","agent"]:
+        for author in ["account"]:
             template=copy.deepcopy(original)
             if author=="agent":
                 template.pop("source_commit_ref")

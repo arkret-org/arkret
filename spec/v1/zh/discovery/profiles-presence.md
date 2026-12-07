@@ -48,7 +48,7 @@ updated: 2026-07-03
   "updated_at": "2026-04-26T00:01:00Z"
 }
 ```
-字段顺序与 §2.2 表 / canonical schema property ordering 一致（…`schema`、`realm_id`、`principal_id`、`actor_kind`、`display_name`、`handle`、`agent_slug`、`avatar_blob_ref`、`accountable_principal_ids`、`profile_fields`、`encrypted_private_fields`、`created_at`、`updated_by`、`updated_at`）；`realm_id`、`updated_by` / `updated_at` 为可选字段，初始 `ak.profile.create` 后尚未发生更新时 MAY 省略。
+字段顺序与 §2.2 表 / canonical schema property ordering 一致（…`schema`、`realm_id`、`principal_id`、`actor_kind`、`display_name`、`handle`、`agent_slug`、`avatar_blob_ref`、`accountable_principal_ids`、`profile_fields`、`created_at`、`updated_by`、`updated_at`）；`realm_id`、`updated_by` / `updated_at` 为可选字段，初始 `ak.profile.create` 后尚未发生更新时 MAY 省略。
 
 
 ### 2.2 标准 Profile 字段
@@ -67,7 +67,6 @@ updated: 2026-07-03
 | `avatar_blob_ref` | id:blob | 可选 | 头像图片的 Blob 引用。 |
 | `accountable_principal_ids` | did[] | 可选 | agent / service / 托管账号的责任主体。 |
 | `profile_fields` | object | 可选 | 个人简介的 canonical 落点是 `profile_fields.bio`；此外可承载代词、时区、locale、状态消息与组织自定义展示字段。`bio` 与 `status_message` 各 MUST ≤ 256 字符（Unicode code point 计），并受 §3.3 相同的 NFC / 控制字符约束。`avatar_url` 不是协议字段；头像必须先保存为 Blob，再写入顶层 `avatar_blob_ref`。 |
-| `encrypted_private_fields` | EncryptedEnvelope | 可选 | PCR 私有 Profile 数据；完整密文，公开展示字段职责独立，规范见 §2.3.1。 |
 | `created_at` | timestamp | MUST | 创建时间。 |
 | `updated_by` | ActorId | 可选 | 最近更新者；由 profile update Event actor 派生。 |
 | `updated_at` | timestamp | 可选 | 最近更新时间。 |
@@ -139,29 +138,11 @@ Profile 后续变更通过 `ak.profile.update` Event / compatible Event 提交�
 
 `ak.profile.create` 与 `ak.profile.update` 是 principal-scoped profile state。顶层 `realm_id` MUST 是该 actor 的 `principal_control_realm_id`；不得把全局 profile 更新写入任意 Collaboration Realm history（Principal Control Realm 与 Collaboration Realm 的分类见 [`models/realm-and-space.md` §2.8](../models/realm-and-space.md)）。两 kind 共写入同一 current state，登记名为 **`actor_profile`**（`current-value projection`；当前值是该 stream 上最后一个被接受的写入，次序由 `stream_position` 给出），`state_selector` 由 schema registry 派生：create 把 `envelope.event_id` retype 为 `ak:actor_profile:*`，update 使用必须逐字等于该派生 ID 的 `payload.actor_profile_id`。本段曾把它写成 `profile_create:<target_actor_profile_id>`——那是一个 create-only 的拼法，而 update 写的是同一个值；登记名只有一个，不登记别名、也不另造 create-only family。`ak.profile.update` 的可选 `payload.expected_state_digest` 按 [`../sync/current-state.md` §2](../sync/current-state.md) 的统一算法对冻结的完整 `actor_profile` value 求摘要，失配以 `failed_precondition` 零写入拒绝。
 
-### 2.3.1 PCR 私有 Profile 字段
+### 2.3.1 私有 Profile 字段
 
-账号自身 PCR 的 `ak.profile.create` 与 `ak.profile.update` 经 `POST /_arkret/self/events` 提交，返回原签 `RealmCommit`。外层 `event.preconditions` 为空，`executed_by`、`authorization_ref`、`applet_id` 与 `external_ref` 不得出现。create 在谱系内只接纳一次，ID 由 Event 派生。update 使用签名负载的 `expected_state_digest` 和可选 `expected_commit_id`。允许字段为 `display_name`、`avatar_blob_ref`、`profile_fields.*` 与 `encrypted_private_fields`。头像继续按公开未加密图片验收，账号读模型提供完整物化结果。
+账号自身 PCR 的 `ak.profile.create` 与 `ak.profile.update` 经 `POST /_arkret/self/events` 提交，返回原签 `RealmCommit`。外层 `event.preconditions` 为空，`executed_by`、`authorization_ref`、`applet_id` 与 `external_ref` 不得出现。create 在谱系内只接纳一次，ID 由 Event 派生。update 使用签名负载的 `expected_state_digest` 和可选 `expected_commit_id`。允许字段仅限公开展示字段（`display_name`、`handle`、`agent_slug`、`avatar_blob_ref`、`accountable_principal_ids`、`profile_fields.*`）。头像继续按公开未加密图片验收，账号读模型提供完整物化结果。
 
-`encrypted_private_fields` 是既有 `ak.profile.create/update` 的独立、typed 可选槽，位于 create 的
-`/payload/object/encrypted_private_fields`，或 update 的 `payload.patch.encrypted_private_fields`
-（直接值或唯一 `$op=set` 的完整 value）。只允许整槽 set，禁止子路径、unset、显式 null、
-Realm override 和 Realm Bot／Ghost Profile。提交者 MUST 独立证明这是该完整 Account 的原 PCR，
-并具备其当前原生 Profile 写权限；公开 Profile、exposure policy 或 MLS leaf 本身不授该写权限。
-
-该槽 MUST 使用已激活 PCR 自己的 MLS scope，以现行 C_item.purpose=`event_body` 和 content-history.md 的
-可恢复内容格式加密。解密后的 JSON MUST 符合 actor-profile.schema.json#/$defs/private_profile_fields：
-闭合外层仅有 `profile_fields`，内部复用既有 Profile 用户字段约束。它不是通用业务日志、设备授权、
-恢复私钥或可安装的 active MLS 私态。公开 display_name／handle／avatar／profile_fields 的原职责保持，
-作者 MUST NOT 把私有明文镜像写入这些展示字段。没有私有数据时可省略该槽；清空私有数据须写一个
-新加密的空 profile_fields 对象，不抹除已接受历史。更新其它展示字段时保留原槽，不构造新保护引用。
-
-每次写入前 MUST 先耐久保存 fresh salt／exact intent、当前充分 recipient 的根包及必要 Blob；
-原件与原签 protection、根上下文、coverage 依 content-history.md 原子接纳，缺根零效果。
-服务端 current／snapshot 原样保存密文；客户端只有经当前读取授权、原件及 AEAD 验证后才解密。
-现有已登记 exact Profile Event 对外披露仍保留原密文字节和签名，不能删字段后冒称原件；
-看见密文及公开保护 metadata 不授 root／DEK，不能据此扩大历史 grant 或备份读取资格。
-新槽不开放 Message／Strand 等被 PCR allowlist 禁止的业务 kind。
+私有 Profile 数据不再作为 PCR Event 上的 `encrypted_private_fields` 写入，而是存储在账号私密 `encrypted_account_data` 注册键 **`ak.profile.private_fields`**（`writer_authorities=["holder_event"]`、`holder_self_operations=["put","delete"]`、`deletion_mode="physical_delete"`）。解密后的明文 JSON MUST 符合 `schemas/private-profile-fields.schema.json`（`ak.schema.private_profile_fields.v1`）：闭合外层仅有 `profile_fields`，内部复用既有 Profile 用户字段约束。作者 MUST NOT 把私有明文镜像写入公开展示字段；读写前须确保所用的 `account_data_namespace_key` 已由核心 `KeyBackup` 覆盖（`account_data_key_not_backed_up`）。
 
 ### 2.4 Per-Realm Profile 覆写
 
@@ -237,7 +218,7 @@ timestamp 或对齐 Unix epoch UTC、duration 不小于 PT60S 的 ISO 8601 inter
 
 Station sync surface 不得解密、聚合或投影 presence 内容。
 
-**持续在线刷新（normative）。** 发送端 MAY 按前台实际需求选择在哪些已授权 scope 广播 presence；后台不发送不构成在线承诺。不设百人门槛，也不延长 30 秒有效期；千人扇出估算仅适用于全员都选择持续广播的情形。 声明自己当前可达并选择广播 presence 的发送端（包括前台客户端、后台常驻客户端与 Agent runtime）MUST 在上一条 `ak.presence` 的 effective expiry 之前发送同一 scope 的后继信号；每个后继信号 MUST 使用 [`signal.md` §2](../sync/signal.md) 对相应 verified endpoint 规定的严格递增 `payload_sequence`、新的 Signal nonce，并重新绑定发送时的 accepted `commit_ref` / MLS epoch。对 v1 `session` class 的 30 秒上限，实现 SHOULD 使用 20–25 秒的刷新周期，并 MUST 为调度、网络抖动与 session refresh 预留至少 5 秒余量；不得把进程健康检查、WebSocket / account stream keepalive 或最后一次 durable Message 当作 presence 刷新。运行时一旦不能取得当前授权、accepted RealmCommit、可持久化的 MLS Signal nonce state，或不能在 expiry 前完成加密提交，MUST 停止宣称 online；接收端继续按上面的 TTL 规则自然聚合为 `offline`，不得延长旧信号。
+**持续在线刷新（normative）。** 发送端 MAY 按前台实际需求选择在哪些已授权 scope 广播 presence；后台不发送不构成在线承诺。不设百人门槛；千人扇出估算仅适用于全员都选择持续广播的情形。`ak.presence` 明文必填 `ttl_ms`（`20000..120000`），发送时取 `<= own_station_session_outer_ttl_ms`（未收紧站点推荐缺省 `120000`）；接收端 MUST 按 `effective_expiry = min(outer_expires_at, sent_at + ttl_ms)` 判定单条 `ak.presence` 过期。声明自己当前可达并选择广播 presence 的发送端（包括前台客户端、后台常驻客户端与 Agent runtime）MUST 在上一条 `ak.presence` 的 `effective_expiry` 之前发送同一 scope 的后继信号（主动切换状态或修改 `status_message` 时立即发送）；每个后继信号 MUST 使用 [`signal.md` §2](../sync/signal.md) 对相应 verified endpoint 规定的严格递增 `payload_sequence`、新的 Signal nonce，并重新绑定发送时的 accepted `commit_ref` / MLS epoch。实现 SHOULD 按实际生效期限 `effective_ttl = effective_expiry - sent_at` 的约 `75%–87.5%` 安排稳态刷新并预留约 5 秒网络与调度余量（例如 `120s` 有效期限下约 `90–105s` 刷新，`60s` 下约 `45–52s`，`30s` 下约 `20–25s`；更早刷新合法，不构成协议违约）；不得把进程健康检查、WebSocket / account stream keepalive 或最后一次 durable Message 当作 presence 刷新。运行时一旦不能取得当前授权、accepted RealmCommit、可持久化的 MLS Signal nonce state，或不能在 expiry 前完成加密提交，MUST 停止宣称 online；接收端继续按上面的 TTL 规则自然聚合为 `offline`，不得延长旧信号。
 
 刷新生命周期 MUST 与该 runtime 的可达生命周期一致：启动并完成 session、scope 与 MLS readiness 后 SHOULD 立即首发；正常运行期间按上述周期刷新；pause / deactivate / unbind、授权或 session 无法恢复、网络断开且不能提交、进程关闭时停止刷新。发送端 MAY 在可用且不会拖延关闭时发送显式 `state="offline"`，但接收端不得依赖该 best-effort 信号，TTL expiry 始终是权威离线边界。对同时接入 durable Event 流的 Agent，presence 发送失败不得阻塞或伪造 Message 接收/回复成功；两条链路必须分别暴露可诊断状态。
 
@@ -283,7 +264,7 @@ Typing 使用 [`SignalEnvelope`](../sync/signal.md)，外层 `signal_class=sessi
 plaintext MUST 通过闭合 schema `ak.schema.signal_typing.v1`
 （[`signal-typing.schema.json`](../../artifacts/schemas/signal-typing.schema.json)，
 `additionalProperties: false`）：required 字段为 `kind="ak.typing"`、`payload_sequence`、
-`strand_id` 与 `typing`，可选字段只有 `ttl_ms`。全部字段位于 ciphertext
+`strand_id`、`typing` 与 `ttl_ms`（`1..15000`，发送时取 `<= min(15000, own_station_session_outer_ttl_ms)`）。全部字段位于 ciphertext
 plaintext 内；不得把目标 Strand 或精确 kind 暴露给 Station sync surface。
 
 - `ak.schema.signal_typing.v1` identity 固定 discussion family，plaintext 不携 `track_name`；

@@ -698,7 +698,7 @@ def check_resolution_commitment_coverage(lint: Lint) -> None:
 
             def embedded_scan(value: Any, inner: str) -> None:
                 if isinstance(value, dict):
-                    if set(value) == {"did", "method_history_head", "version_id"}:
+                    if set(value) == {"did", "method_history_head", "version_id"} and not str(value.get("did", "")).startswith("did:key:"):
                         observed.add((name, f"{pointer}::{inner}"))
                     for key, child in value.items():
                         token = str(key).replace("~", "~0").replace("/", "~1")

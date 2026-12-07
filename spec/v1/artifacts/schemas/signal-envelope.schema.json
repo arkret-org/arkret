@@ -55,7 +55,7 @@
     },
     "expires_at": {
       "$ref": "./time.schema.json#/$defs/timestamp",
-      "description": "Semantic validation requires sent_at < expires_at and a class-specific TTL no greater than 120s for setup, 60s for moderation, and 30s for session."
+      "description": "Semantic validation requires sent_at < expires_at and a class-specific TTL no greater than 120s for setup, 60s for moderation, and 120s for session (self/signal may tighten session down to >=20s via ServiceDescribe.limits.signal_session_max_ttl_seconds, while peer/signal always admits up to 120s)."
     },
     "encrypted_payload": {
       "type": "object",

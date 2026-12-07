@@ -29,7 +29,7 @@ integer 范围（-9007199254740991..9007199254740991）。逻辑 uint64 与非�
 中按其原 uint64 合同保持原生整数，不把 JSON 表示误套入 CBOR。签名、JCS、摘要与 KAT MUST
 使用实际 JSON 字符串原值，禁止先转浮点数。递增必须 checked_add，耗尽拒绝写入，不回绕、饱和或
 重置。Agent participation 处于最大 int64 version 时 MUST 省略 next_replace_input，不能发布不可能
-执行的下一次写入；替换请求的 expected_version 最大为 9223372036854775806。绝对时刻固定为 UTC 毫秒形式 `YYYY-MM-DDTHH:MM:SS.sssZ`，验证方不得先宽松解析再正规化。
+执行的下一次写入；替换请求的 `expected_server_revision` 最大为 9223372036854775806。绝对时刻固定为 UTC 毫秒形式 `YYYY-MM-DDTHH:MM:SS.sssZ`，验证方不得先宽松解析再正规化。
 
 Schema 中的 `additionalProperties: false`、closed union discriminator 和 required 字段均在 canonicalize
 之前验证。未知 critical 字段必须拒绝；`x_` extension 只在所属 schema 明确允许时存在。
@@ -361,7 +361,7 @@ rank_between(left, right):
 ```
 
 `rank_between("", "0")` MUST 返回 `rank_exhausted`：start sentinel 与最小 rank `"0"` 之间不存在合法 rank。
-遇到 `rank_exhausted` 时 MUST NOT 生成非法 rank；只有区间内没有合法键时才返回耗尽。左界为 A 后接 127 个 z、右界为 B0 时，B 是合法中间键。分配函数不修改相邻项；写入方按容器合同处理失败。共享 Board／Chat 拖动拒绝本次移动，调整相邻项另核写权限。
+遇到 `rank_exhausted` 时 MUST NOT 生成非法 rank；只有区间内没有合法键时才返回耗尽。左界为 A 后接 127 个 z、右界为 B0 时，B 是合法中间键。分配函数不修改相邻项；写入方按容器合同处理失败。共享 Board／List 遇 `rank_exhausted`（或同秩碰撞无法插入）时拒绝本次 `ak.strand.move` / `ak.strand.reorder`，客户端应先提交容器级确定性保序重排事件 `ak.space.rebalance_ranks`（见 [`../models/realm-and-space.md` §3.6](../models/realm-and-space.md#36-strand-位置)）再重试移动；非 Board/List 容器仍按容器合同另核写权限。
 
 - **同 rank 的展示 tie-break（normative）**：同一容器内 rank 完全相同的条目 MUST 按**该条目所标识对象的
   typed id** 的 canonical bytewise 升序继续排序。每个承载 rank 的 payload 由其自身合同指明这个 typed id，
@@ -376,6 +376,7 @@ rank_between(left, right):
   | `ak.strand.move` / `ak.strand.reorder` | 被移动的 Strand | `payload.strand_id` |
   | `ak.strand.update`（整体 set `topic`） | 该 Topic 内的 Chat | `payload.strand_id` |
   | `ak.space.create` / `ak.space.update`（Board 或 Topic 自身的 rank） | Board 或 Topic Space | 创建时的 Space ID 或更新的 `payload.space_id` |
+  | `ak.space.rebalance_ranks`（List 内批量重排的 `strand_position`） | 该 List 内的 Strand | 各自 `strand_id`（`O_before` 按 `(rank, strand_id)` 升序，重排后赋唯一 6 字符定长 `canonical_even_ranks(N)`） |
 
   该 tie-break **只用于展示序**，MUST NOT 进入 canonical state，也 MUST NOT 参与授权判断。相同 rank 不构成
   互斥冲突，也不需要人工修复。新增承载 rank 的 payload 时 MUST 同批在上表登记它的 tie-break typed id，

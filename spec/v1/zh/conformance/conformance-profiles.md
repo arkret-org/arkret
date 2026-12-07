@@ -774,7 +774,7 @@ unknown 区分及共享 Agent producer／executor 门；它不公开 participati
 `ak.vector.agent.interaction_mode.v1` 与载体正反例 MUST 执行；产品／服务能力须完成真实实施后才可宣称支持。
 
 MUST 支持:
-- `ak.self.agent.participation.resource.replace.v1` 与 `ak.self.agent.participation.resource.get.v1`。selection 是 controller
+- `ak.self.actor_private_events.command.submit.v1`（`ak.agent.participation.set`）与 `ak.self.agent.participation.resource.get.v1`。selection 是 controller
   的私有偏好，唯一 authority 是 controller 所属 Account Authority；它不是 Realm 事实，也不经 peer relay。
   两个 operation 都只允许 controller 访问，并必须同时提供 `Authorization: DPoP <session_grant_jws>` 与 `DPoP: <dpop_proof_jws>`。Agent runtime 不直接读写该私有状态；
   Account Authority 可在已认证的部署内签发元数据中附带 selection/version 与对应的下一次 replace echo。公开签发响应中的凭据对普通运行时保持不透明。
@@ -782,12 +782,12 @@ MUST 支持:
 - session overlay MUST 来自 Account Authority 已认证的权威 selection/version，不能来自 runtime 自报；绑定本次完整 Agent/controller AccountId、session 与 target_scope。runtime 保存/refresh 时 MUST 拒绝错绑定、版本回退和较旧会话的迟到响应。replace echo 不授予 runtime 写权限。
 - 同 Station AA/AS/target 通过 [service-http-binding §2.2.3](../sync/service-http-binding.md#223-deployment-internal-channel) 的已认证内部 owner-current 通道取材，在动作准入时与当前 deployment/Realm/Strand ceiling、interaction mode 和其它独立权限求交；签发时 overlay、token 未到期或旧 allow 缓存不能覆盖已生效的 selection 收紧。内部 current 不能确定时 MUST fail closed，不新增公开 wire 或 receipt。
 - own Station 的 notification/inbox/push/subscribe 在本地派生时检查 current selection 和所需有效治理事实；投递成功不授予外站自治写权限。跨独立治理 Station 的 target MUST 同时取得动作时可验证的 controller current selection 与目标 scope 完整治理 cut；内部 owner-current 通道不得跨该边界，closed introspection 的 active/status 也不能替代 selection current。v1 不登记跨站 selection carrier/取回 operation；缺 current 输入时 MUST 拒绝该自治动作且零写入，使用适用入口已登记的 `failed_precondition` / `agent_participation_ceiling_unresolved`。不得以 session overlay、短 TTL、Agent portable authority evidence 或 own Station 投递结果放行，不能声称支持跨站自治成功。selection 不得塞入 PCR 闭包、peer replica 或 unknown introspection 字段。
-- replace 的 closed body 固定为 `{target_scope,selection,expected_version}`。`target_scope` 是
+- `ak.agent.participation.set` 的 closed payload 固定为 `{agent_id,target_scope,selection,expected_server_revision}`。`target_scope` 是
   `realm{realm_id}|strand{realm_id,strand_id}` closed XOR；selection 是 required 五位
   `{message_creation_allowed,reaction_addition_allowed,reaction_removal_allowed,third_party_mention_delivery_allowed,acting_on_behalf_allowed}`。首次写
-  `expected_version=0`，每次成功严格加一；版本不匹配返回 `cas_conflict` 且零写入。GET 与 replace outcome 的每项
-  固定为 `{target_scope,selection,version,next_replace_input:{expected_version}}`，其中
-  `next_replace_input.expected_version=version`
+  `expected_server_revision=0`，每次成功严格加一；版本不匹配返回 `cas_conflict` 且零写入，精确重试返回首次 outcome。GET outcome 的每项
+  固定为 `{target_scope,selection,revision,next_replace_input:{expected_server_revision}}`，其中
+  `next_replace_input.expected_server_revision=revision`
 - selection 本身不授予 capability，也不物化 `ak.capability.grant/revoke`。实际动作必须同时通过普通 Agent
   capability、Agent/controller lifecycle 与 `current_selection ∩ current_deployment_ceiling ∩ current Realm/
   Strand ceiling`。任一输入 unknown/stale 时 fail closed。Account Authority 可在 session grant 中签发当前

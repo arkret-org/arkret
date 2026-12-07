@@ -239,7 +239,7 @@ def build(include_sources=False):
                                                "pending_jcs_hex": jcs(pending).hex(), "prepared_jcs_hex": jcs(prepared).hex(),
                                                "empty_inventory": empty_inventory, "inventory_jcs_hex": jcs(empty_inventory).hex(),
                                                "qualification": "Serialization-only coordinates; no native unit, empty-census completeness, Blob durability or current-holder authority is claimed."},
-            "recovery_checkpoint": {"state": "ready", "pcr_cut": grant["history_cut"], "coverage_head_digest": "sha256:" + "1" * 64,
+            "recovery_checkpoint": {"state": "ready", "pcr_cut": grant["history_cut"],
                                     "restored_event_count": "1", "cleanup_completed": True, "replacement": grant["recipient"],
                                     "inventory_blob_ref": "ak:blob:sha256:" + "2" * 64, "cleanup_blob_ref": "ak:blob:sha256:" + "3" * 64,
                                     "cleanup_inventory_digest": "sha256:" + "4" * 64},
@@ -277,9 +277,7 @@ def build(include_sources=False):
     retirement_genesis = 'ak:event:' + b64(b'\x01' + bytes([209]) * 32)
     result['scope_retirement'] = retirement_fixture(replacement, {
         'effective_scope': {'kind': 'realm', 'realm_id': 'ak:realm:' + retirement_genesis.split(':', 2)[2]},
-        'genesis_event_ref': retirement_genesis,
-        'base_group_state_ref': 'ak:event:' + b64(b'\x01' + bytes([210]) * 32),
-        'epoch': coordinate['epoch'], 'old_leaves': []}, preparation_cut)
+        'genesis_event_ref': retirement_genesis}, preparation_cut)
     from tools.recovery_scope_cleanup import combination_fixture
     result['scope_retirement']['combination_boundaries'] = combination_fixture(result['scope_retirement'])
     result['attachment_key_receive'] = attachment_receive_vector(coordinate, root, context, outer, signer, grant, recipient_public)

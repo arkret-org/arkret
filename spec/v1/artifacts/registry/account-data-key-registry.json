@@ -461,6 +461,29 @@
       ]
     },
     {
+      "key_pattern": "ak.profile.private_fields",
+      "status": "active",
+      "scope": "principal_private_profile",
+      "storage": "encrypted_account_data",
+      "writer_authorities": [
+        "holder_event"
+      ],
+      "holder_self_operations": [
+        "put",
+        "delete"
+      ],
+      "write_event_kinds": [
+        "ak.account_data.set"
+      ],
+      "encrypted_value_schema": "schemas/private-profile-fields.schema.json",
+      "deletion_mode": "physical_delete",
+      "description": "Principal-private profile fields stored in account-private encrypted_account_data rather than in the PCR Event log or public Actor Profile. Decrypted plaintext validates as ak.schema.private_profile_fields.v1.",
+      "source_refs": [
+        "spec/v1/zh/discovery/profiles-presence.md",
+        "spec/v1/zh/models/account-data.md"
+      ]
+    },
+    {
       "status": "active",
       "scope": "actor_private",
       "key_pattern": "ak.account.invite_delivery",

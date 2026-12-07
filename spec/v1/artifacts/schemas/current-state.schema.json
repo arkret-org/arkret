@@ -35,6 +35,9 @@
       "$ref": "#/$defs/current_agent_key"
     },
     {
+      "$ref": "#/$defs/current_realm_ghost_status"
+    },
+    {
       "$ref": "#/$defs/current_agent_status"
     },
     {
@@ -6383,6 +6386,9 @@
           "failed"
         ]
       }
+    },
+    "current_realm_ghost_status": {
+      "$ref": "./realm-ghost.schema.json#/$defs/realm_ghost_status_value"
     }
   }
 }

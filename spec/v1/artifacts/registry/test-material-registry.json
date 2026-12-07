@@ -309,7 +309,6 @@
       "role": "derived_positive",
       "sources": [
         "spec/v1/artifacts/fixtures/agent-vectors-fixture.json",
-        "spec/v1/artifacts/fixtures/content-bound-event-id-fixture.json",
         "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
       ],
       "derivation_ref": "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json#/vectors/1/commitment/did"
@@ -556,20 +555,6 @@
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/zh/sync/transport-bindings.md"
-      ]
-    },
-    {
-      "value": "did:webvh:z6MkGhostU123:slack-bridge.example:ghost:u123",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/zh/extensions/applet-integration.md"
-      ]
-    },
-    {
-      "value": "did:webvh:z6MkGhostU123:slack-bridge.example:ghost:u123#key-1",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/zh/extensions/applet-integration.md"
       ]
     },
     {

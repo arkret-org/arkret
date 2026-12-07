@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arkret.org/v1/schemas/realm-ghost.schema.json",
+  "title": "Arkret Lightweight Realm Ghost Schema",
+  "description": "Closed schemas for lightweight external bridge Ghost Actors (ActorId kind=ghost, zero did:webvh hosting, single Bridge installation-level MLS leaf). See zh/extensions/realm-actors.md.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/realm_ghost_status_value"
+    },
+    {
+      "$ref": "#/$defs/realm_ghost_create_payload"
+    },
+    {
+      "$ref": "#/$defs/realm_ghost_profile_update_payload"
+    },
+    {
+      "$ref": "#/$defs/realm_ghost_status_set_payload"
+    }
+  ],
+  "$defs": {
+    "ghost_external_ref": {
+      "type": "object",
+      "description": "Closed user-level external bridge identity tuple. Unique mapping key within a Realm is (realm_id, protocol, instance_id, external_user_id), independent of applet_id.",
+      "required": [
+        "protocol",
+        "instance_id",
+        "external_user_id"
+      ],
+      "properties": {
+        "protocol": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+        },
+        "instance_id": {
+          "allOf": [
+            {
+              "$ref": "./string-profiles.schema.json#/$defs/non_typed_identifier_floor"
+            },
+            {
+              "minLength": 1,
+              "maxLength": 256
+            }
+          ]
+        },
+        "external_user_id": {
+          "allOf": [
+            {
+              "$ref": "./string-profiles.schema.json#/$defs/non_typed_identifier_floor"
+            },
+            {
+              "minLength": 1,
+              "maxLength": 256
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "realm_ghost_status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "paused",
+        "retired"
+      ],
+      "x-arkret-value-ownership": {
+        "class": "owned_symbol",
+        "authority": "realm-ghost.schema.json#/$defs/realm_ghost_status",
+        "owner": "realm-ghost.schema.json#/$defs/realm_ghost_status",
+        "values": [
+          "active",
+          "paused",
+          "retired"
+        ]
+      }
+    },
+    "realm_ghost_status_value": {
+      "type": "object",
+      "description": "Single-value current state family realm_ghost_status keyed by full realm_ghost_id. retired is irreversible.",
+      "required": [
+        "realm_ghost_id",
+        "status",
+        "external_ref",
+        "display_name",
+        "updated_at"
+      ],
+      "properties": {
+        "realm_ghost_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
+        },
+        "status": {
+          "$ref": "#/$defs/realm_ghost_status"
+        },
+        "external_ref": {
+          "$ref": "#/$defs/ghost_external_ref"
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "avatar_blob_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+        },
+        "updated_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "realm_ghost_create_payload": {
+      "type": "object",
+      "required": [
+        "applet_id",
+        "authorization_ref",
+        "external_ref",
+        "display_name"
+      ],
+      "properties": {
+        "applet_id": {
+          "$ref": "./common-ids.schema.json#/$defs/applet_id"
+        },
+        "authorization_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/grant_id"
+        },
+        "external_ref": {
+          "$ref": "#/$defs/ghost_external_ref"
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "avatar_blob_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+        }
+      },
+      "additionalProperties": false
+    },
+    "realm_ghost_profile_update_payload": {
+      "type": "object",
+      "required": [
+        "realm_ghost_id",
+        "display_name"
+      ],
+      "properties": {
+        "realm_ghost_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "avatar_blob_ref": {
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "realm_ghost_status_set_payload": {
+      "type": "object",
+      "required": [
+        "realm_ghost_id",
+        "status"
+      ],
+      "properties": {
+        "realm_ghost_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
+        },
+        "status": {
+          "$ref": "#/$defs/realm_ghost_status"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

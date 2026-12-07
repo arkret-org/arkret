@@ -947,6 +947,17 @@
       }
     },
     {
+      "state_kind": "realm_ghost_status",
+      "schema_ref": "schemas/current-state.schema.json#/$defs/current_realm_ghost_status",
+      "consumption": {
+        "class": "admission_input",
+        "consumed_by": [
+          "extensions/realm-actors.md §11"
+        ],
+        "note": "Lightweight external bridge Ghost Actor status and profile; zero did:webvh hosting, zero MLS leaf."
+      }
+    },
+    {
       "state_kind": "realm_invite_link_definition",
       "schema_ref": "schemas/current-state.schema.json#/$defs/current_realm_invite_link_definition",
       "consumption": {

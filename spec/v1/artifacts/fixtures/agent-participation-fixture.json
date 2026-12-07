@@ -11,7 +11,8 @@
     "ak.vector.agent.participation.selection_cas.v1",
     "ak.vector.agent.participation.session_overlay.v1",
     "ak.vector.agent.participation.third_party_mention_gate.v1",
-    "ak.vector.agent.interaction_mode.v1"
+    "ak.vector.agent.interaction_mode.v1",
+    "ak.vector.agent.participation_set_private_event.v1"
   ],
   "cases": [
     {
@@ -380,7 +381,7 @@
         "kind": "realm",
         "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
       },
-      "initial_expected_version": 0,
+      "initial_expected_server_revision": 0,
       "governance_ceiling": {
         "message_creation_allowed": true,
         "reaction_addition_allowed": true,
@@ -429,9 +430,9 @@
         "third_party_mention_delivery_allowed": false,
         "acting_on_behalf_allowed": false
       },
-      "version": "7",
+      "revision": "7",
       "next_replace_input": {
-        "expected_version": "7"
+        "expected_server_revision": "7"
       },
       "expected": {
         "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_participation_view",

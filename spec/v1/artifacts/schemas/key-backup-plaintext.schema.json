@@ -111,6 +111,47 @@
       "patternProperties": {
         "^x_[a-z][a-z0-9_]{0,63}$": true
       },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "item_kind": {
+                "const": "mls_account_secret",
+                "x-arkret-value-ownership": {
+                  "class": "owned_symbol",
+                  "authority": "key-backup-plaintext.schema.json#/$defs/secret_storage_item/allOf/0/if/properties/item_kind",
+                  "owner": "key-backup-plaintext.schema.json#/$defs/secret_storage_item/allOf/0/if/properties/item_kind",
+                  "values": [
+                    "mls_account_secret"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "item_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "secret_base64url": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{43}$",
+                "x-arkret-member-role": "binary_encoding"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "secret_base64url": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]+$",
+                "maxLength": 5464,
+                "x-arkret-member-role": "binary_encoding"
+              }
+            }
+          }
+        }
+      ],
       "additionalProperties": false
     },
     "backup_item_kind": {
@@ -142,5 +183,64 @@
   "patternProperties": {
     "^x_[a-z][a-z0-9_]{0,63}$": true
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "items": {
+            "contains": {
+              "properties": {
+                "item_kind": {
+                  "const": "content_epoch_root",
+                  "x-arkret-value-ownership": {
+                    "class": "owned_symbol",
+                    "authority": "key-backup-plaintext.schema.json#/allOf/0/if/properties/items/contains/properties/item_kind",
+                    "owner": "key-backup-plaintext.schema.json#/allOf/0/if/properties/items/contains/properties/item_kind",
+                    "values": [
+                      "content_epoch_root"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "item_kind"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "then": {
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "item_kind": {
+                  "const": "content_epoch_root",
+                  "x-arkret-value-ownership": {
+                    "class": "owned_symbol",
+                    "authority": "key-backup-plaintext.schema.json#/allOf/0/then/properties/items/items/properties/item_kind",
+                    "owner": "key-backup-plaintext.schema.json#/allOf/0/then/properties/items/items/properties/item_kind",
+                    "values": [
+                      "content_epoch_root"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "items": {
+            "maxItems": 64
+          }
+        }
+      }
+    }
+  ],
   "additionalProperties": false
 }

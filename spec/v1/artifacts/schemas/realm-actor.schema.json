@@ -103,17 +103,13 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "actor_role": {
-          "enum": [
-            "bot",
-            "ghost"
-          ],
+          "const": "bot",
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
             "authority": "realm-actor.schema.json#/$defs/create_payload/properties/actor_role",
             "owner": "realm-actor.schema.json#/$defs/create_payload/properties/actor_role",
             "values": [
-              "bot",
-              "ghost"
+              "bot"
             ]
           }
         },
@@ -185,40 +181,6 @@
         }
       },
       "additionalProperties": false,
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "actor_role": {
-                "const": "ghost",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "realm-actor.schema.json#/$defs/create_payload/allOf/0/if/properties/actor_role",
-                  "owner": "realm-actor.schema.json#/$defs/create_payload/allOf/0/if/properties/actor_role",
-                  "values": [
-                    "ghost"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "actor_role"
-            ]
-          },
-          "then": {
-            "required": [
-              "external_ref"
-            ]
-          },
-          "else": {
-            "not": {
-              "required": [
-                "external_ref"
-              ]
-            }
-          }
-        }
-      ],
       "x-arkret-signature-domain": "ak.realm_actor_creation_signature.v1"
     },
     "creation_transcript": {
@@ -261,17 +223,13 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "actor_role": {
-          "enum": [
-            "bot",
-            "ghost"
-          ],
+          "const": "bot",
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
             "authority": "realm-actor.schema.json#/$defs/creation_transcript/properties/actor_role",
             "owner": "realm-actor.schema.json#/$defs/creation_transcript/properties/actor_role",
             "values": [
-              "bot",
-              "ghost"
+              "bot"
             ]
           }
         },
@@ -339,41 +297,7 @@
           "additionalProperties": false
         }
       },
-      "additionalProperties": false,
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "actor_role": {
-                "const": "ghost",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "realm-actor.schema.json#/$defs/creation_transcript/allOf/0/if/properties/actor_role",
-                  "owner": "realm-actor.schema.json#/$defs/creation_transcript/allOf/0/if/properties/actor_role",
-                  "values": [
-                    "ghost"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "actor_role"
-            ]
-          },
-          "then": {
-            "required": [
-              "external_ref"
-            ]
-          },
-          "else": {
-            "not": {
-              "required": [
-                "external_ref"
-              ]
-            }
-          }
-        }
-      ]
+      "additionalProperties": false
     },
     "control_update_payload": {
       "type": "object",

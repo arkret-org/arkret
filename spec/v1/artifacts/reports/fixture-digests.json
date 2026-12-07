@@ -30,11 +30,11 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/agent-participation-fixture.json",
-      "sha256": "f8736e1637ecce39831d24ff51bba0f8f159c80bc449fa786a5d22911d42cfce"
+      "sha256": "8e57c90b7d71d8a4115dfd4cfe41737c438e04ad37f02859612f72455d7a3bc3"
     },
     {
       "path": "spec/v1/artifacts/fixtures/agent-vectors-fixture.json",
-      "sha256": "ebd3af4beb1f9c183ce0a2ccd70e828b59754a0d7603822d5a9c93654380b5d6"
+      "sha256": "6aca25cf0c78f48c8cb705719c33f152aa715b28e224d1592d095f981f5d7a00"
     },
     {
       "path": "spec/v1/artifacts/fixtures/applet-device-scope-fixture.json",
@@ -79,6 +79,14 @@
     {
       "path": "spec/v1/artifacts/fixtures/blob-stream-aead-fixture.json",
       "sha256": "bc77aaf43e305664e7abca64e09e62c9a09d55fa907faf219ae9b64189681ecb"
+    },
+    {
+      "path": "spec/v1/artifacts/fixtures/blob-ttl-quota-fixture.json",
+      "sha256": "7926e9ac40047d743353dc974b5fd578e6a6faaaabd28c34c41170145e9a7d5f"
+    },
+    {
+      "path": "spec/v1/artifacts/fixtures/bridge-lightweight-ghost-fixture.json",
+      "sha256": "79a8f8b820b610dbcb87cfacbdd6c4102f50febef0a77d10dc0ac9cae0d12551"
     },
     {
       "path": "spec/v1/artifacts/fixtures/calendar-notification-fixture.json",
@@ -142,11 +150,11 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/content-bound-event-id-fixture.json",
-      "sha256": "f15894db728bd4dc4371ae1aff6bdfc093dd1f707b1e931b6633cafce14a5f1d"
+      "sha256": "5d445cd993e2177440765e836e65adee9bf1f8bb7ad63e8b7f613d038885c1c4"
     },
     {
       "path": "spec/v1/artifacts/fixtures/content-history-fixture.json",
-      "sha256": "62f0a243d177b86957f8b512192321d3323adada5ea5b51873241f51fadeeb17"
+      "sha256": "b1cf961b1a76f708450a10cb0b1753152e22c21e71489a1b9cc8f6b1b2bbc826"
     },
     {
       "path": "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
@@ -313,6 +321,14 @@
       "sha256": "e0578610979a384382a25c40ce4502d5d5ec65d43524d4f87f08fb08f876e9cf"
     },
     {
+      "path": "spec/v1/artifacts/fixtures/message-forwarded-content-fixture.json",
+      "sha256": "6caabfe8ca7935d17320fa82ffa298a474f4b96657da6d32b5b646dec8c1a2e8"
+    },
+    {
+      "path": "spec/v1/artifacts/fixtures/message-poll-reducer-fixture.json",
+      "sha256": "a215db4f8543058d4487e5d82a567154cac6410112f790d5379d33ee6756cea6"
+    },
+    {
       "path": "spec/v1/artifacts/fixtures/mimi-admission-guards-fixture.json",
       "sha256": "dbb448b30156255492e7a5cb0518047fb78ccfbab555fa50126d68d145ee10aa"
     },
@@ -430,7 +446,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json",
-      "sha256": "53831e9125eeda9cb81609a6065ef5870f831f897327143cd23599b2217ff203"
+      "sha256": "64eb35931c9eb1f49b17f5c4bb9090790f7a2130dc9d945dab8ab34d049be449"
     },
     {
       "path": "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json",
@@ -462,7 +478,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/relation-structural-realm-fixture.json",
-      "sha256": "8f9039884f12baef8746d1653cc3c3588bac1925993aad64d5a551c9215b1642"
+      "sha256": "c71a61f7cf169d88b5ef2ee83fa61d948fddd95c1de13eea56621fb9db0ea56c"
     },
     {
       "path": "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json",
@@ -522,11 +538,15 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/signal-sequence-high-water-fixture.json",
-      "sha256": "321780b277e253198d0eac5ebff7fd2a7f003ad0ca2f31ced6c0dc4d459ed99f"
+      "sha256": "86c32289ff10814f8c1a9f5a626bb91f53500d6c6918932501776aa07cef0e05"
     },
     {
       "path": "spec/v1/artifacts/fixtures/signer-key-historical-coordinate-fixture.json",
       "sha256": "59a8526a0e4839c7b445a7d593ca8d077a88e318e7afd629950e17263dc6e3b5"
+    },
+    {
+      "path": "spec/v1/artifacts/fixtures/space-rank-rebalance-fixture.json",
+      "sha256": "283c256e9d3e3ba02f306820b8199c5567e4928eda8ddf497b6d584eb933462f"
     },
     {
       "path": "spec/v1/artifacts/fixtures/strand-watch-current-read-fixture.json",

@@ -1516,26 +1516,6 @@
       ]
     },
     {
-      "schema_path": "applet-install-authoring.schema.json#/$defs/ghost_authoring_request_basis/properties/service_id",
-      "property_name": "service_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "did_core_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:did_core_id"
-      ]
-    },
-    {
-      "schema_path": "applet-install-authoring.schema.json#/$defs/ghost_authoring_request_basis/properties/target_station_id",
-      "property_name": "target_station_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "did_core_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:did_core_id"
-      ]
-    },
-    {
       "schema_path": "applet-install-authoring.schema.json#/$defs/install_authoring_request_basis/properties/install_actor_id",
       "property_name": "install_actor_id",
       "semantic_category": "responsibility_identity_material",
@@ -2636,6 +2616,16 @@
       ]
     },
     {
+      "schema_path": "content-block-forwarded.schema.json#/$defs/forwarded_entry/properties/claimed_sender_actor_id",
+      "property_name": "claimed_sender_actor_id",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "actor_id",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "ref:actor_id"
+      ]
+    },
+    {
       "schema_path": "content-block-poll.schema.json#/$defs/reply_context/properties/sender_actor_id",
       "property_name": "sender_actor_id",
       "semantic_category": "responsibility_identity_material",
@@ -2663,16 +2653,6 @@
       "external_literal_owner": false,
       "terminal_signature": [
         "ref:did_url"
-      ]
-    },
-    {
-      "schema_path": "content-encryption.schema.json#/$defs/custody/properties/custodian_actor_id",
-      "property_name": "custodian_actor_id",
-      "semantic_category": "responsibility_identity_material",
-      "representation_profile": "actor_id",
-      "external_literal_owner": false,
-      "terminal_signature": [
-        "ref:actor_id"
       ]
     },
     {
@@ -3828,6 +3808,16 @@
     {
       "schema_path": "event-payload.schema.json#/$defs/agent_key_scope/properties/resources/items/properties/service_id",
       "property_name": "service_id",
+      "semantic_category": "responsibility_identity_material",
+      "representation_profile": "did_core_id",
+      "external_literal_owner": false,
+      "terminal_signature": [
+        "ref:did_core_id"
+      ]
+    },
+    {
+      "schema_path": "event-payload.schema.json#/$defs/agent_participation_set_payload/properties/agent_id",
+      "property_name": "agent_id",
       "semantic_category": "responsibility_identity_material",
       "representation_profile": "did_core_id",
       "external_literal_owner": false,
@@ -8833,7 +8823,7 @@
     },
     {
       "source": "event_kind_registry.value_projection.members",
-      "schema_path": "event-kind-registry.json#/event_kinds/106/state_writes/0/state_projection/value_projection/members/4/name",
+      "schema_path": "event-kind-registry.json#/event_kinds/112/state_writes/0/state_projection/value_projection/members/4/name",
       "property_name": "controller_account_id",
       "resolved_carrier": "ambiguous",
       "required_subject_class": "account",
@@ -8861,21 +8851,7 @@
     },
     {
       "source": "event_kind_registry.value_projection.members",
-      "schema_path": "event-kind-registry.json#/event_kinds/7/state_writes/0/state_projection/value_projection/members/0/name",
-      "property_name": "controller_principal_id",
-      "resolved_carrier": "ambiguous",
-      "required_subject_class": "principal",
-      "resolved_subject_class": null,
-      "contract_carrier": "did_core_id",
-      "account_scoped": false,
-      "required_evidence": [
-        "accepted_controller_principal_binding"
-      ],
-      "projection_source": "payload.controller_principal_id"
-    },
-    {
-      "source": "event_kind_registry.value_projection.members",
-      "schema_path": "event-kind-registry.json#/event_kinds/71/state_writes/1/state_projection/value_projection/members/0/name",
+      "schema_path": "event-kind-registry.json#/event_kinds/73/state_writes/1/state_projection/value_projection/members/0/name",
       "property_name": "controller_actor_id",
       "resolved_carrier": "ambiguous",
       "required_subject_class": "actor",
@@ -8886,6 +8862,20 @@
         "accepted_realm_authority_root"
       ],
       "projection_source": "actor_id"
+    },
+    {
+      "source": "event_kind_registry.value_projection.members",
+      "schema_path": "event-kind-registry.json#/event_kinds/8/state_writes/0/state_projection/value_projection/members/0/name",
+      "property_name": "controller_principal_id",
+      "resolved_carrier": "ambiguous",
+      "required_subject_class": "principal",
+      "resolved_subject_class": null,
+      "contract_carrier": "did_core_id",
+      "account_scoped": false,
+      "required_evidence": [
+        "accepted_controller_principal_binding"
+      ],
+      "projection_source": "payload.controller_principal_id"
     },
     {
       "source": "json_schema",

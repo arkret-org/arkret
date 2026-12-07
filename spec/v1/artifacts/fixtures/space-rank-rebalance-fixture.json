@@ -1,0 +1,83 @@
+{
+  "profile": "ak.profile.core_event_store.v1",
+  "runner": {
+    "kind": "named_suite",
+    "entrypoint": "ak.suite.space.rank_rebalance.v1"
+  },
+  "covers_vectors": [
+    "ak.vector.space.order_preserving_rank_rebalance.v1"
+  ],
+  "authority": "current_governance_station_reducer",
+  "canonical_even_ranks_kat": {
+    "n_1": [
+      "V00000"
+    ],
+    "n_2": [
+      "L00000",
+      "f00000"
+    ],
+    "n_3": [
+      "G00000",
+      "V00000",
+      "k00000"
+    ]
+  },
+  "cases": [
+    {
+      "case": "head_zero_exhausted_rebalance_accepted",
+      "event_kind": "ak.space.rebalance_ranks",
+      "ordered_ranks_before": [
+        "0",
+        "U",
+        "z"
+      ],
+      "expected": {
+        "decision": "accept",
+        "commits": 1,
+        "ordered_ranks_after": [
+          "G00000",
+          "V00000",
+          "k00000"
+        ],
+        "order_preserved": true
+      }
+    },
+    {
+      "case": "large_list_10000_cards_o1_digest_within_1mib_limit",
+      "event_kind": "ak.space.rebalance_ranks",
+      "expected_card_count": 10000,
+      "payload_bytes_approx": 220,
+      "expected": {
+        "decision": "accept",
+        "commits": 1,
+        "order_preserved": true
+      }
+    },
+    {
+      "case": "stale_snapshot_digest_rejected_zero_writes",
+      "event_kind": "ak.space.rebalance_ranks",
+      "snapshot_digest_matches": false,
+      "expected": {
+        "decision": "reject",
+        "error_code": "failed_precondition",
+        "reason_code": "rank_rebalance_stale_snapshot",
+        "commits": 0
+      }
+    },
+    {
+      "case": "healthy_short_ranks_rebalance_rejected",
+      "event_kind": "ak.space.rebalance_ranks",
+      "ordered_ranks_before": [
+        "G00000",
+        "V00000",
+        "k00000"
+      ],
+      "expected": {
+        "decision": "reject",
+        "error_code": "failed_precondition",
+        "reason_code": "rank_rebalance_not_needed",
+        "commits": 0
+      }
+    }
+  ]
+}

@@ -3934,6 +3934,42 @@
       "status": "active"
     },
     {
+      "code": "poll_already_closed",
+      "applies_to": [
+        "event_envelope",
+        "auth_decision"
+      ],
+      "description": "Sub-reason for failed_precondition when a plaintext poll vote (create, revise, or own redact) is submitted after an active ak.poll.close or after process_monotonic_utc_ms > p_0_poll.closes_at. See zh/models/content-types.md §4.9.",
+      "status": "active"
+    },
+    {
+      "code": "poll_close_not_creator",
+      "applies_to": [
+        "event_envelope",
+        "auth_decision"
+      ],
+      "description": "Sub-reason for forbidden when a plaintext ak.poll.close is submitted by an actor_id other than the original poll message's created_by. See zh/models/content-types.md §4.9.",
+      "status": "active"
+    },
+    {
+      "code": "poll_close_redaction_forbidden",
+      "applies_to": [
+        "event_envelope",
+        "auth_decision"
+      ],
+      "description": "Sub-reason for failed_precondition when ak.redaction targets an ak:event:<id> whose kind is ak.poll.close. See zh/models/event-and-patch.md §4.2.4 and zh/models/content-types.md §4.9.",
+      "status": "active"
+    },
+    {
+      "code": "poll_immutable_field_modified",
+      "applies_to": [
+        "event_envelope",
+        "auth_decision"
+      ],
+      "description": "Sub-reason for failed_precondition when a plaintext ak.message.revise attempts to modify any byte of the original ak.content.poll block frozen at p_0. See zh/models/content-types.md §4.9.",
+      "status": "active"
+    },
+    {
       "code": "presign_expired",
       "applies_to": [
         "service_call",
@@ -4142,6 +4178,65 @@
       "description": "A threshold-governed control proposal can no longer collect the required independent acknowledgements before its deadline. The receiver MUST fail closed with reason_code=quorum_unreachable rather than guessing authority.",
       "status": "reserved",
       "activation_condition": "Promote quorum_unreachable to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+    },
+    {
+      "code": "rank_rebalance_not_needed",
+      "applies_to": [
+        "event_envelope",
+        "auth_decision"
+      ],
+      "description": "Sub-reason for failed_precondition when ak.space.rebalance_ranks is submitted for a list whose ordered snapshot O_before does not satisfy any exhaustion, collision, or >= 64-char length necessity condition. See zh/models/realm-and-space.md §3.6.1.",
+      "status": "active"
+    },
+    {
+      "code": "rank_rebalance_stale_snapshot",
+      "applies_to": [
+        "event_envelope",
+        "auth_decision"
+      ],
+      "description": "Sub-reason for failed_precondition when ak.space.rebalance_ranks fails exact CAS against the ordered list snapshot (expected_card_count or expected_list_snapshot_digest mismatch). See zh/models/realm-and-space.md §3.6.1.",
+      "status": "active"
+    },
+    {
+      "code": "account_data_key_not_backed_up",
+      "applies_to": [
+        "event_envelope",
+        "auth_decision"
+      ],
+      "description": "Sub-reason for failed_precondition when encrypted_account_data write references a namespace key not covered by the account's active core key backup. See zh/identity/key-management.md §7.2.",
+      "status": "active"
+    },
+    {
+      "code": "backup_delete_breaks_live_key_coverage",
+      "applies_to": [
+        "auth_decision"
+      ],
+      "description": "Sub-reason for failed_precondition when deleting a key backup would drop live key coverage required by Gates A/B/C. See zh/identity/key-management.md §7.8.",
+      "status": "active"
+    },
+    {
+      "code": "backup_omits_in_use_secret",
+      "applies_to": [
+        "auth_decision"
+      ],
+      "description": "Sub-reason for failed_precondition when replacing a core key backup omits an in-use secret still required by live account state. See zh/identity/key-management.md §7.2.",
+      "status": "active"
+    },
+    {
+      "code": "backup_superseded_by_replacement",
+      "applies_to": [
+        "auth_decision"
+      ],
+      "description": "Sub-reason for conflict when attempting to mutate or delete a key backup that has already been superseded by a replacement backup. See zh/identity/key-management.md §7.6.",
+      "status": "active"
+    },
+    {
+      "code": "secret_id_reused_for_different_key",
+      "applies_to": [
+        "auth_decision"
+      ],
+      "description": "Sub-reason for failed_precondition when a core key backup reuses an existing secret_id for a different key_ref or key material. See zh/identity/key-management.md §7.2.",
+      "status": "active"
     },
     {
       "code": "rate_limited",
@@ -4552,6 +4647,24 @@
         "schema_validation"
       ],
       "description": "Sub-reason for schema_violation when a direct ak.relation.create / update / delete targets relation_kind=watches. The watches Relation is a derived projection only: its truth source is the strand_watch current state written via the ak.strand.watch.set durable event, never a direct Relation write. See zh/models/relation.md §3.2 and zh/models/strand-and-message.md §8.",
+      "status": "active"
+    },
+    {
+      "code": "relation_replace_cross_realm_forbidden",
+      "applies_to": [
+        "event_envelope",
+        "auth_decision"
+      ],
+      "description": "Sub-reason for failed_precondition when ak.relation.replace references an endpoint outside the current realm_id (except full ActorId endpoints). Cross-realm references MUST use separate ak.relation.tombstone and ak.relation.create submissions. See zh/models/relation.md §6.3.",
+      "status": "active"
+    },
+    {
+      "code": "relation_replace_same_target",
+      "applies_to": [
+        "event_envelope",
+        "schema_validation"
+      ],
+      "description": "Sub-reason for schema_violation when ak.relation.replace specifies payload.relation.to_ref equal to the old active relation's to_ref. See zh/models/relation.md §6.3.",
       "status": "active"
     },
     {

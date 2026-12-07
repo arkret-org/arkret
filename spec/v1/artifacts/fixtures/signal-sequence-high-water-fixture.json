@@ -149,5 +149,49 @@
     "ak:signal:",
     "uuidv7_emission_id",
     "durable_envelope_digest_reference"
+  ],
+  "batch_and_ttl_cases": [
+    {
+      "case": "self_signal_batch_single_max_64kib_envelope_wrapped_in_1mib_batch_accepted",
+      "operation_id": "ak.self.signal.command.send.v1",
+      "batch_count": 1,
+      "envelope_canonical_bytes": 65536,
+      "expected": {
+        "http_status": 200
+      }
+    },
+    {
+      "case": "self_signal_batch_over_1mib_or_envelope_over_64kib_returns_413",
+      "operation_id": "ak.self.signal.command.send.v1",
+      "expected": {
+        "http_status": 413,
+        "error_code": "payload_too_large"
+      }
+    },
+    {
+      "case": "self_signal_batch_missing_auth_returns_401_unauthenticated",
+      "operation_id": "ak.self.signal.command.send.v1",
+      "expected": {
+        "http_status": 401,
+        "error_code": "unauthenticated"
+      }
+    },
+    {
+      "case": "self_signal_batch_missing_realm_id_returns_422_schema_violation",
+      "operation_id": "ak.self.signal.command.send.v1",
+      "expected": {
+        "http_status": 422,
+        "error_code": "schema_violation"
+      }
+    },
+    {
+      "case": "peer_signal_60s_station_admits_120s_session_envelope_from_remote_station",
+      "operation_id": "ak.peer.signal.command.relay.v1",
+      "own_station_session_max_ttl_seconds": 60,
+      "remote_envelope_ttl_seconds": 120,
+      "expected": {
+        "decision": "accept"
+      }
+    }
   ]
 }

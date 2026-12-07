@@ -243,7 +243,8 @@
             "path": "state",
             "derivation": "object_initial_state",
             "producer_kinds": [
-              "ak.relation.create"
+              "ak.relation.create",
+              "ak.relation.replace"
             ],
             "condition": "Every accepted ak.relation.create installs the registered initial state. A Relation has a dedicated terminal kind and no patch may reach the member."
           },
@@ -269,7 +270,8 @@
             "path": "schema",
             "derivation": "object_schema_identifier",
             "producer_kinds": [
-              "ak.relation.create"
+              "ak.relation.create",
+              "ak.relation.replace"
             ],
             "justification": "The schema identifier is a constant of the object kind, fixed by the schema-registry row for ak.schema.relation.v1. An author region that declares it lets a signed create claim a different contract for the value it is writing."
           },
@@ -277,7 +279,8 @@
             "path": "realm_id",
             "derivation": "object_realm_binding",
             "producer_kinds": [
-              "ak.relation.create"
+              "ak.relation.create",
+              "ak.relation.replace"
             ],
             "justification": "The Realm binding comes from the stream that accepted the Event. A payload-supplied realm_id is a cross-Realm claim made by the author about where the edge lives."
           },
@@ -285,7 +288,8 @@
             "path": "created_by",
             "derivation": "object_create_actor",
             "producer_kinds": [
-              "ak.relation.create"
+              "ak.relation.create",
+              "ak.relation.replace"
             ],
             "justification": "The creator is the accepted Event actor_id. relation_create_object used to declare this member and a prose sentence asked semantic validation to cross-check it against the envelope; a prose cross-check is not a gate."
           },
@@ -293,7 +297,8 @@
             "path": "created_at",
             "derivation": "object_create_time",
             "producer_kinds": [
-              "ak.relation.create"
+              "ak.relation.create",
+              "ak.relation.replace"
             ],
             "justification": "Creation time is the canonical lifecycle timestamp of the create Event, not a client wall clock the author sends."
           }
@@ -556,6 +561,17 @@
       ],
       "value_member_maintenance": {
         "owner": "zh/authz/capabilities.md section on authority-root successor counters",
+        "always_maintained": [],
+        "conditional_producers": []
+      }
+    },
+    {
+      "state_family": "realm_ghost_status",
+      "value_schema_ref": "schemas/realm-ghost.schema.json#/$defs/realm_ghost_status_value",
+      "description": "Lightweight external bridge Ghost Actor single-value status and profile projection, updated via dedicated ak.realm.ghost.{create,profile.update,status.set} events.",
+      "forbidden_patch_paths": [],
+      "value_member_maintenance": {
+        "owner": "zh/extensions/realm-actors.md section 11",
         "always_maintained": [],
         "conditional_producers": []
       }

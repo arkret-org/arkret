@@ -168,15 +168,13 @@ plaintext 的封闭 shape（不含 `display_mode`，拒绝两个旧模式字段�
 主人实时阅读。固定合并展示与具名生产验收遵循 [`sidecar.md` §8.2](./sidecar.md)。
 
 **Agent participation selection 不是 Account Data（normative）**：逐 scope 的 Agent participation
-selection 由 Account Authority 持有，寻址键是 `(agent_id, target_scope)`，读写入口只有
-`ak.self.agent.participation.resource.get.v1` / `.replace`（见
+selection 由 Account Authority（原账号站 `H`）持有，寻址键是 `(controller_account_id, agent_id, target_scope)`，写入入口为签名私有事件 `ak.agent.participation.set`（提交至 `ak.self.actor_private_events.command.submit.v1`，`POST /_arkret/self/actor-private-events`），只读查询入口为 `ak.self.agent.participation.resource.get.v1`（见
 [`../sync/service-http-binding.md` §5](../sync/service-http-binding.md) 与
-[`../authz/capabilities.md` §11](../authz/capabilities.md)）。它 **MUST NOT** 登记 account-data key，也
-**MUST NOT** 经 `ak.account_data.set` 写入：那会给同一记录造出第二套 CAS 计数器
-（account-data 的 `expected_server_revision` 与本记录的 `expected_version`），两者无法互相推导。记录内容是
-closed `{target_scope, selection, version}`，`selection` 五位恰为
+[`../authz/capabilities.md` §5.4](../authz/capabilities.md)）。它 **MUST NOT** 登记加密 `account-data` key，也
+**MUST NOT** 经 `ak.account_data.set` 写入（`H` 需读取明文五位布尔值用于第三方 `@mention` 过滤与动作求交）。记录内容是
+closed `{target_scope, selection, revision}`，`selection` 五位恰为
 `{message_creation_allowed, reaction_addition_allowed, reaction_removal_allowed, third_party_mention_delivery_allowed, acting_on_behalf_allowed}`，
-`target_scope` 只允许 realm / strand 的 closed XOR。首次写 `expected_version=0`，每次接受严格 +1。
+`target_scope` 只允许 realm / strand 的 closed XOR。首次写 `expected_server_revision=0`，每次接受严格 +1，精确重试按 `actor-private-effects.md` §2 返回首次 outcome；外层 `Event.actor_id` MUST 为完整 controller `AccountId` 且由主人当前受控设备 Ed25519 签名（严禁 Agent runtime 调用）。
 它不授予 capability、不写 Realm Event、不复制 ceiling/effective；target 在实际动作时将当前 selection 与
 本地 current ceiling、普通 capability 和 lifecycle 求交。
 

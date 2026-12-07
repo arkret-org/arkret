@@ -11,9 +11,6 @@
       "$ref": "#/$defs/session_grant_holder_binding"
     },
     {
-      "$ref": "#/$defs/agent_participation_replace_request_body"
-    },
-    {
       "$ref": "#/$defs/history_share_contract"
     },
     {
@@ -204,39 +201,6 @@
         }
       },
       "additionalProperties": false
-    },
-    "agent_participation_replace_request_body": {
-      "type": "object",
-      "description": "Controller-owned full replacement of one per-scope participation selection. The authenticated Account Authority is the sole selection authority; first write uses expected_version=0 and each accepted write increments by one.",
-      "required": [
-        "target_scope",
-        "selection",
-        "expected_version"
-      ],
-      "properties": {
-        "target_scope": {
-          "$ref": "#/$defs/participation_scope"
-        },
-        "selection": {
-          "$ref": "#/$defs/participation_bits"
-        },
-        "expected_version": {
-          "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal",
-          "not": {
-            "const": "9223372036854775807",
-            "x-arkret-value-ownership": {
-              "class": "decimal_text",
-              "authority": "principal-operations.schema.json#/$defs/agent_participation_replace_request_body/properties/expected_version/not",
-              "owner": "principal-operations.schema.json#/$defs/agent_participation_replace_request_body/properties/expected_version/not",
-              "values": [
-                "9223372036854775807"
-              ]
-            }
-          }
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "request_body"
     },
     "participation_scope": {
       "oneOf": [

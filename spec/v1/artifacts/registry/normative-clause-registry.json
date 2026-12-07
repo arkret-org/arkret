@@ -33,7 +33,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/conformance/encoding.md#2-canonical-json",
-      "section_digest": "sha256:10539b7f541d49da7fef8f38a8d1890b8b874d0e94f3c56d00ede14a986b6b0d",
+      "section_digest": "sha256:1050055677ea2a365d08fb4db7d4f1c8cf99cc83415954024c8080c6d5bffb06",
       "requirement": "Canonical JSON serialization (key order, number form, NFC strings, duplicate-key rejection) is the single encoding used for every digest, signature and canonical comparison.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -116,7 +116,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md#23-应用载荷加密",
-      "section_digest": "sha256:03c3e37214d8be76804e5ba5923b66fbef41b4ec08ffcc9137b5235af26d6fe8",
+      "section_digest": "sha256:6f699a0bdee34c4f4e726f9ae0fc57f00d60a69f9c521004a1af9c205e2d4740",
       "requirement": "Application envelopes are closed {version,content_type,encryption_scheme,encryption_context,ciphertext}; current registered epoch-content AEAD authenticates the reconstructed original outer Event and historical accepted scope/producer context, salt/root/key commitments and durable protection dependencies. Unknown schemes, altered metadata, incomplete dependencies and plaintext downgrade fail closed with no partial effects. MLS activation remains irreversible. Exact KDF/AAD and retained-content history use content-history.md.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -129,7 +129,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#2-http-传输与编码",
-      "section_digest": "sha256:a3aeb3466c713d082f3233305598fb0a92a634d94785c34fb5fcfaa51c1b868e",
+      "section_digest": "sha256:0ec8dc833ab642b0553ca320aba542aab41575795f8a5e728cf52dae002d59f6",
       "requirement": "Transport encoding bounds: Content-Encoding is forbidden on non-streaming JSON operations and every size limit MUST be enforced before the body is fully buffered or parsed.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -184,7 +184,7 @@
       "status": "active",
       "category": "security",
       "source_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md#23-应用载荷加密",
-      "section_digest": "sha256:03c3e37214d8be76804e5ba5923b66fbef41b4ec08ffcc9137b5235af26d6fe8",
+      "section_digest": "sha256:6f699a0bdee34c4f4e726f9ae0fc57f00d60a69f9c521004a1af9c205e2d4740",
       "requirement": "Application envelopes are closed {version,content_type,encryption_scheme,encryption_context,ciphertext}; current registered epoch-content AEAD authenticates the reconstructed original outer Event and historical accepted scope/producer context, salt/root/key commitments and durable protection dependencies. Unknown schemes, altered metadata, incomplete dependencies and plaintext downgrade fail closed with no partial effects. MLS activation remains irreversible. Exact KDF/AAD and retained-content history use content-history.md.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -308,7 +308,7 @@
       "status": "active",
       "category": "state_machine",
       "source_anchor": "spec/v1/zh/models/event-and-patch.md#424-redactable-content-slots-normative",
-      "section_digest": "sha256:5451784623eaf977d8843eac1dc8986b938dd3b1ffe2176930bf162bafef4c2f",
+      "section_digest": "sha256:221334c4617281a1a931192120f78735ad0a54af9dd1516dca30473ce52128a9",
       "requirement": "A cross-object ak.redaction whose target_ref uses the ak:event: form only trims that Event's fields per preserve[] and MUST NOT change any object's state, including the event-derived object minted from a targeted create Event; an object enters state=redacted only through the object typed-id form of target_ref (Message still goes exclusively through ak.message.redact). The two spellings of one 33-octet token land in two distinct object_redaction typed results that are independent and never merge; a reducer MUST NOT canonicalize the ak:event: spelling into the derived object typed id.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -350,7 +350,7 @@
       "status": "active",
       "category": "state_machine",
       "source_anchor": "spec/v1/zh/identity/contact-and-direct-conversation.md#72-bootstrap-participant-authority",
-      "section_digest": "sha256:e27dcab1d813c4c51c35664cd4272b4cf0b6f84761e275f242a7fc620aa20b33",
+      "section_digest": "sha256:128211f41ea723d8b02440e1be66c274ac4e4885ed6930661a1647382dd0a7b4",
       "requirement": "Only the exact founder uses registered provisional message authority before peer durable Welcome, with accepted Genesis and current gates. First accepted Bound permanently exits bootstrap; all different later confirmation Events reject and cannot reactivate it. Completion requires the currently occupied peer leaf creation Add and its own durable consume; Remove/re-add cannot inherit an obsolete receipt. Terminal first claims repair in the same group while preserving the immutable initial exact-pair ref.",
       "testability_grade": "audit",
       "test_plan": "Run registered provisional-source policy tests; block exact private Realm claim at epoch 0 and consume after Add, then verify real submitted message epoch, peer since_join boundary and eventual convergence. Test post-Bound rejection of bootstrap authority and zero-write rejection of different equivalent confirmations. Run terminal_founding_claim_repairs_the_same_group_and_keeps_the_first_binding_ref with terminal/pending/durable read cuts, fresh Remove/Add, rejected current-ref substitution and old consumed leaf receipt isolation; verify the four closed resolver admission states and original aa-runtime live repair. The same-Commit Remove is ordered after Add on the wire, and must retire only the before-state leaf. Contact peer endpoint source/reload/glare is additionally checked in Cotest direct_conversation_founding_live and the closed schema fixture."
