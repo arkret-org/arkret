@@ -385,7 +385,7 @@ class ManagedGovernanceTests(unittest.TestCase):
         self.assertFalse(validator.is_valid(candidate))
         for override in eligibility["action_overrides"]:
             carrier = carriers[override["carrier_id"]]
-            if override["action"] in {"ak.applet.bot.provision", "ak.applet.ghost.provision"}:
+            if override["action"] in {"ak.applet.bot.provision", "ak.realm.ghost.create"}:
                 self.assertEqual(override["eligibility_kind"], "event_submission_carrier")
                 self.assertEqual(carrier["carrier_id"], "event_admission_submission.approval_signatures")
                 self.assertIn("event", carrier["allowed_target_kinds"])

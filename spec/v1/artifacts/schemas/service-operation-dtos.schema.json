@@ -3930,13 +3930,13 @@
     },
     "SignalBatchSubmitResponseBody": {
       "type": "object",
-      "description": "Per-item runtime admission outcome for POST /_arkret/self/signal. outcomes[] aligns 1:1 with request signals[].",
+      "description": "Per-item runtime admission outcome for POST /_arkret/self/signal. results[] aligns 1:1 with request signals[].",
       "required": [
-        "outcomes",
+        "results",
         "server_received_at"
       ],
       "properties": {
-        "outcomes": {
+        "results": {
           "type": "array",
           "minItems": 1,
           "maxItems": 64,

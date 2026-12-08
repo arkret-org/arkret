@@ -6388,7 +6388,53 @@
       }
     },
     "current_realm_ghost_status": {
-      "$ref": "./realm-ghost.schema.json#/$defs/realm_ghost_status_value"
+      "type": "object",
+      "required": [
+        "selector",
+        "source_stream_ref",
+        "revision",
+        "value"
+      ],
+      "properties": {
+        "selector": {
+          "$ref": "#/$defs/realm_ghost_status_selector"
+        },
+        "source_stream_ref": {
+          "$ref": "./realm-actor.schema.json#/$defs/control_scope"
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "value": {
+          "$ref": "./realm-ghost.schema.json#/$defs/realm_ghost_status_value"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "current_state"
+    },
+    "realm_ghost_status_selector": {
+      "type": "object",
+      "required": [
+        "kind",
+        "realm_ghost_id"
+      ],
+      "properties": {
+        "kind": {
+          "const": "realm_ghost_status",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "current-state.schema.json#/$defs/realm_ghost_status_selector/properties/kind",
+            "owner": "current-state.schema.json#/$defs/realm_ghost_status_selector/properties/kind",
+            "values": [
+              "realm_ghost_status"
+            ]
+          }
+        },
+        "realm_ghost_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

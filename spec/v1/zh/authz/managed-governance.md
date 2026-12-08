@@ -76,7 +76,7 @@ private 或未写入不开放公开服务；private 切换不要求 publish 审�
 Bot／Ghost 创建动作自身的 grant／Realm-governance 批准资格按 [constraint-schema §9.1](./constraint-schema.md)
 登记的 exact `approver_capability_action=ak.realm.admin`，要求实际 scope 的显式 grant，不给予批准人
 Service 创建许可；该资格与本节管理审批及各自 roster/quorum 独立判定。
-Bot／Ghost 创建批准完整 Service 原签 ak.realm.actor.create Event，签名放在 EventAdmissionSubmission 的外层 approval_signatures；候选与控制签名均不得改写。
+Bot 和轻量 Ghost 分别批准完整 Service 原签 `ak.realm.actor.create` 与 `ak.realm.ghost.create`。签名放在 EventAdmissionSubmission 的外层 approval_signatures；原件不得改写。
 
 申请通过 `ak.self.management_review.command.request.v1`；查询通过 `ak.self.management_review.read.status.v1`；
 批准／拒绝／取消通过 `ak.self.management_review.command.decide.v1`。请求人 **MUST** 是当前合法 controller
@@ -85,8 +85,8 @@ Bot／Ghost 创建批准完整 Service 原签 ak.realm.actor.create Event，签�
 
 Station **MUST** 在返回 pending 前耐久固定 request id、候选 canonical digest、请求人、scope、management operation、
 ownership/provision、controller join、候选 Agent join意图、installation/epoch、当前 Policy revisions、原 interaction／Profile revision、原签范围及 expires_at。
-申请 TTL **MUST** 不超过 24 hours 且受命中规则 `max_age_seconds` 上界约束。对受管 Bot／Ghost 创建候选，时窗分三个时点严格判定：① **首次登记审批（`management_review.command.request`）** MUST 在 `now < authoring_request.expires_at` 且 `now < create_event.payload.expires_at`（≤ 5 minutes）均成立时完成，任一已过期则拒绝登记且零写入；② **登记后存续与决定（`decide`）** 由本审批记录自身的 `expires_at`／`max_age_seconds` 及冻结治理依据未 `superseded` 决定，初始 5 分钟 `authoring_request`／候选窗口不再截断已登记待决审批；③ **最终业务接纳（`ak.realm.actor.create`）** 在核实精确命中仍有效（`approved`、未过期、未 `superseded`、未消费）的审批记录后放行初始 `payload.expires_at` 门，但仍按本节末段在同一接纳事务重验全部当前权限与 quota。Policy 变化或任一绑定变化使未消费批准 superseded，
-不能靠新 Policy 更宽松就复活旧批准。一个请求 id 的 exact retry 返回同一 outcome；同 id 异 canonical candidate 拒绝 `duplicate_conflict`。
+申请 TTL **MUST** 不超过 24 hours 且受命中规则 `max_age_seconds` 上界约束。对受管 Bot 创建候选，时窗分三个时点严格判定：① **首次登记审批（`management_review.command.request`）** MUST 在 `now < authoring_request.expires_at` 且 `now < create_event.payload.expires_at`（≤ 5 minutes）均成立时完成，任一已过期则拒绝登记且零写入；② **登记后存续与决定（`decide`）** 由本审批记录自身的 `expires_at`／`max_age_seconds` 及冻结治理依据未 `superseded` 决定，初始 5 分钟 `authoring_request`／候选窗口不再截断已登记待决审批；③ **最终业务接纳（`ak.realm.actor.create`）** 在核实精确命中仍有效（`approved`、未过期、未 `superseded`、未消费）的审批记录后放行初始 `payload.expires_at` 门，但仍按本节末段在同一接纳事务重验全部当前权限与 quota。Policy 变化或任一绑定变化使未消费批准 superseded，
+不能靠新 Policy 更宽松就复活旧批准。轻量 Ghost 申请登记时验证当前 Grant 与安装，并固定原签 Event 摘要、外部元组及当前 Policy。登记与最终接纳均执行 Grant、原件、有效审批及安装检查；审批记录按本节 TTL 和 superseded 规则处理。一个请求 id 的 exact retry 返回同一 outcome；同 id 异 canonical candidate 拒绝 `duplicate_conflict`。
 同一请求人、scope、operation、候选摘要只允许一个非 terminal 申请；不同候选是不同请求，批准不得换主体、公钥、external tuple 或 scope。
 
 审批者 **MUST** 持有实际 scope 当前 `ak.realm.admin`，并满足命中规则／治理审批的指定审批人及 threshold。
@@ -180,11 +180,11 @@ Serviceparent→terminalchild、siblings／多scope／quota、错误Account／De
 
 `ak.vector.applet.managed_governance.v1` 由managed-governance-fixture.json与正式pipeline的managed_governance_contract gate执行；包含真实RFC9421 Ed25519签名原像和反变异，仍不声明生产E2E通过。
 
-Ghost preview 对本 Realm 同 Applet、同 external tuple 的已接受主体返回完整 realm ActorId 和原 creation_ref。重用不再 create；业务启用仍逐实际 scope 核当前安装、管理门、Device 和能力，不重复扣创建配额。
+轻量 Ghost 的映射及重试以 [Realm 主体 §3.1](../extensions/realm-actors.md#31-轻量-ghost-创建接纳normative) 为准。业务启用仍按实际 scope 核验当前安装、管理门及代发能力。
 
 Realm 主体只有一个私有 Profile。reserved applet_interaction 的 effective_scope 必须属于该主体 Realm；公开意图的管理／publish／review 在这个业务 scope 核验，而 Event 始终进入 realm_control。单个 reserved 意图指向一个 scope，改写目标不会让旧 scope 继续公开；serve 每次必须匹配当前意图。Profile 创建不自动公开任何 scope。
 
-管理申请 target 与 operation 必须唯一匹配：join→本人 join Event，publish→开启 public 的真实 interaction／Profile Event，create_bot/map_ghost→原签 ak.realm.actor.create Event；必须核 Event kind、目标完整主体、actual scope及 public transition。创建审批的目标摘要按完整已签 create Event重算；private pending 请求外包装摘要不得代替 ApprovalSignature 的原业务摘要。
+管理申请 target 与 operation 必须唯一匹配：join→本人 join Event，publish→开启 public 的真实 interaction／Profile Event，create_bot→原签 ak.realm.actor.create，map_ghost→原签 ak.realm.ghost.create；必须核 Event kind、目标完整主体、actual scope及 public transition。创建审批的目标摘要按完整已签 create Event重算；private pending 请求外包装摘要不得代替 ApprovalSignature 的原业务摘要。
 
 management ApprovalSignature 的 context.request_id 必须命中同一可见 pending ledger，签署时刻不得早于该 request 建立；不同 request 的批准不能转借。decision 与消费都验证这个签名绑定；已 superseded 的申请即使相同候选也不能用新 ledger 回收旧批准。
 

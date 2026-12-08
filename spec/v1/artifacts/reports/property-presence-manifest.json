@@ -13,19 +13,19 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10414,
+    "total_properties": 10457,
     "total_schema_documents": 171,
     "by_presence_class": {
-      "optional": 2309,
+      "optional": 2329,
       "optional_defaulted": 42,
-      "required": 7391,
-      "required_nullable": 387,
+      "required": 7413,
+      "required_nullable": 388,
       "tristate": 285
     },
     "tristate_occurrences": 285,
-    "tristate_audit_targets": 208,
+    "tristate_audit_targets": 209,
     "tristate_sdk_dispositions": {
-      "absent_null_equivalent": 197,
+      "absent_null_equivalent": 198,
       "condition_guarded": 11
     }
   },
@@ -226,7 +226,6 @@
     "management-review-operations.schema.json/$defs/management_review_request_body/allOf/2/then/properties/target/properties/event/properties/payload",
     "management-review-operations.schema.json/$defs/management_review_request_body/allOf/3/then/properties/target",
     "management-review-operations.schema.json/$defs/management_review_request_body/allOf/3/then/properties/target/properties/event",
-    "management-review-operations.schema.json/$defs/management_review_request_body/allOf/3/then/properties/target/properties/event/properties/payload",
     "message.schema.json/$defs/content_block/allOf/2/then/properties/body",
     "mimi-operations.schema.json/$defs/mimi_submit_message_request_body/properties/event_submission/allOf/1/properties/event",
     "mimi-operations.schema.json/$defs/mimi_update_consent_request_body/allOf/0/properties/consent_event",
@@ -252,6 +251,7 @@
     "read-receipt.schema.json/properties/read_scope/allOf/2/then/properties/object_ref",
     "read-receipt.schema.json/properties/read_scope/allOf/3/then/properties/object_ref",
     "realm-actor-material.schema.json/$defs/device_revocation_status_view/allOf/0/then/properties/decided_at",
+    "realm-actor-material.schema.json/$defs/ghost_event_material/allOf/1/properties/event",
     "realm-actor-material.schema.json/$defs/request_status_view/properties/request_status/oneOf/3/allOf/0/then/properties/terminal_ref",
     "realm-authority-bundle.schema.json/allOf/0/then/properties/authority_transitions",
     "realm-authority-bundle.schema.json/allOf/0/then/properties/current_assertion",
@@ -1669,8 +1669,7 @@
       "shape": "/$defs/management_review_request_body",
       "instance_path": "/target/event/payload",
       "occurrences": [
-        "/$defs/management_review_request_body/allOf/2/then/properties/target/properties/event/properties/payload",
-        "/$defs/management_review_request_body/allOf/3/then/properties/target/properties/event/properties/payload"
+        "/$defs/management_review_request_body/allOf/2/then/properties/target/properties/event/properties/payload"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -1885,6 +1884,16 @@
       "instance_path": "/decided_at",
       "occurrences": [
         "/$defs/device_revocation_status_view/allOf/0/then/properties/decided_at"
+      ],
+      "sdk_disposition": "absent_null_equivalent",
+      "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
+    },
+    {
+      "schema_file": "realm-actor-material.schema.json",
+      "shape": "/$defs/ghost_event_material",
+      "instance_path": "/event",
+      "occurrences": [
+        "/$defs/ghost_event_material/allOf/1/properties/event"
       ],
       "sdk_disposition": "absent_null_equivalent",
       "rationale": "encoding.md §2.1.1 applies the v1 default: absent and explicit null are the same empty value, and canonical producers omit the property."
@@ -6489,6 +6498,10 @@
         "/$defs/current_realm_genesis/properties/selector/properties/kind": "required",
         "/$defs/current_realm_genesis/properties/source_stream_ref": "required",
         "/$defs/current_realm_genesis/properties/value": "required",
+        "/$defs/current_realm_ghost_status/properties/revision": "required",
+        "/$defs/current_realm_ghost_status/properties/selector": "required",
+        "/$defs/current_realm_ghost_status/properties/source_stream_ref": "required",
+        "/$defs/current_realm_ghost_status/properties/value": "required",
         "/$defs/current_realm_history_access/properties/revision": "required",
         "/$defs/current_realm_history_access/properties/selector": "required",
         "/$defs/current_realm_history_access/properties/selector/properties/kind": "required",
@@ -6763,6 +6776,8 @@
         "/$defs/realm_authority_root_value/properties/controller_actor_id": "required",
         "/$defs/realm_authority_root_value/properties/controller_epoch": "required",
         "/$defs/realm_freeze_value/properties/frozen": "required",
+        "/$defs/realm_ghost_status_selector/properties/kind": "required",
+        "/$defs/realm_ghost_status_selector/properties/realm_ghost_id": "required",
         "/$defs/realm_set_default_strand_value/properties/default_strand_id": "required_nullable",
         "/$defs/revision/properties/commit_id": "required",
         "/$defs/revision/properties/stream_position": "required",
@@ -7686,6 +7701,7 @@
         "/allOf/122/then/allOf/0/then/properties/payload": "required",
         "/allOf/122/then/allOf/0/then/properties/payload/properties/actor_id": "required",
         "/allOf/122/then/allOf/0/then/properties/scope_ref": "required",
+        "/allOf/122/then/allOf/1/if/not/properties/kind": "required",
         "/allOf/122/then/properties/kind": "optional",
         "/allOf/123/if/properties/kind": "required",
         "/allOf/123/then/properties/actor_id": "optional",
@@ -7753,11 +7769,16 @@
         "/allOf/144/if/properties/kind": "required",
         "/allOf/144/then/properties/payload": "optional",
         "/allOf/145/if/properties/kind": "required",
+        "/allOf/145/then/properties/actor_id": "optional",
+        "/allOf/145/then/properties/authorization_ref": "required",
         "/allOf/145/then/properties/payload": "optional",
+        "/allOf/145/then/properties/scope_ref": "optional",
         "/allOf/146/if/properties/kind": "required",
         "/allOf/146/then/properties/payload": "optional",
+        "/allOf/146/then/properties/scope_ref": "optional",
         "/allOf/147/if/properties/kind": "required",
         "/allOf/147/then/properties/payload": "optional",
+        "/allOf/147/then/properties/scope_ref": "optional",
         "/allOf/15/if/properties/kind": "required",
         "/allOf/15/then/properties/payload": "optional",
         "/allOf/16/if/properties/kind": "required",
@@ -9266,6 +9287,7 @@
         "/properties/executed_by": "optional",
         "/properties/expires_after": "optional",
         "/properties/expires_at": "optional",
+        "/properties/ghost_external_namespace": "optional",
         "/properties/guardian_approval_required": "optional",
         "/properties/key_backup_required": "optional",
         "/properties/key_rotation_period": "optional",
@@ -10956,8 +10978,6 @@
         "/$defs/management_review_request_body/allOf/3/then/properties/target": "tristate",
         "/$defs/management_review_request_body/allOf/3/then/properties/target/properties/event": "tristate",
         "/$defs/management_review_request_body/allOf/3/then/properties/target/properties/event/properties/kind": "optional",
-        "/$defs/management_review_request_body/allOf/3/then/properties/target/properties/event/properties/payload": "tristate",
-        "/$defs/management_review_request_body/allOf/3/then/properties/target/properties/event/properties/payload/properties/actor_role": "optional",
         "/$defs/management_review_request_body/properties/configuration_ref": "optional",
         "/$defs/management_review_request_body/properties/configuration_ref/properties/intent_digest": "required",
         "/$defs/management_review_request_body/properties/configuration_ref/properties/request_id": "required",
@@ -12157,6 +12177,12 @@
         "/$defs/event_material/properties/commit": "required",
         "/$defs/event_material/properties/event": "required",
         "/$defs/event_material/properties/producer_signer_fact": "required",
+        "/$defs/ghost_current_material/properties/entries": "required",
+        "/$defs/ghost_current_material/properties/entries/items/properties/current_state": "required",
+        "/$defs/ghost_current_material/properties/entries/items/properties/source_ref": "required",
+        "/$defs/ghost_current_material/properties/entries/items/properties/status": "required",
+        "/$defs/ghost_event_material/allOf/1/properties/event": "tristate",
+        "/$defs/ghost_event_material/allOf/1/properties/event/properties/kind": "optional",
         "/$defs/peer_realm_actor_material_request_body/properties/request": "required",
         "/$defs/peer_realm_actor_material_request_body/properties/requester_account_id": "required",
         "/$defs/realm_actor_material_request_body/oneOf/0/properties/actor_id": "required",
@@ -12171,15 +12197,28 @@
         "/$defs/realm_actor_material_request_body/oneOf/2/properties/purpose": "required",
         "/$defs/realm_actor_material_request_body/oneOf/2/properties/request_nonce": "required",
         "/$defs/realm_actor_material_request_body/oneOf/2/properties/target_request_digest": "required",
+        "/$defs/realm_actor_material_request_body/oneOf/3/properties/purpose": "required",
+        "/$defs/realm_actor_material_request_body/oneOf/3/properties/realm_ghost_id": "required",
+        "/$defs/realm_actor_material_request_body/oneOf/3/properties/request_nonce": "required",
+        "/$defs/realm_actor_material_request_body/oneOf/3/properties/selectors": "required",
+        "/$defs/realm_actor_material_request_body/oneOf/4/properties/purpose": "required",
+        "/$defs/realm_actor_material_request_body/oneOf/4/properties/realm_ghost_id": "required",
+        "/$defs/realm_actor_material_request_body/oneOf/4/properties/request_nonce": "required",
+        "/$defs/realm_actor_material_request_body/oneOf/4/properties/target": "required",
         "/$defs/realm_actor_material_response_body/allOf/0/if/properties/purpose": "required",
+        "/$defs/realm_actor_material_response_body/allOf/0/then/else/properties/material": "optional",
         "/$defs/realm_actor_material_response_body/allOf/0/then/properties/control_stream_head": "optional",
-        "/$defs/realm_actor_material_response_body/allOf/0/then/properties/material": "optional",
+        "/$defs/realm_actor_material_response_body/allOf/0/then/then/properties/material": "optional",
+        "/$defs/realm_actor_material_response_body/allOf/0/then/then/properties/requester_actor_id": "optional",
         "/$defs/realm_actor_material_response_body/allOf/1/if/properties/purpose": "required",
+        "/$defs/realm_actor_material_response_body/allOf/1/then/else/properties/material": "optional",
         "/$defs/realm_actor_material_response_body/allOf/1/then/properties/control_stream_head": "optional",
-        "/$defs/realm_actor_material_response_body/allOf/1/then/properties/material": "optional",
+        "/$defs/realm_actor_material_response_body/allOf/1/then/then/properties/material": "optional",
+        "/$defs/realm_actor_material_response_body/allOf/1/then/then/properties/requester_actor_id": "optional",
         "/$defs/realm_actor_material_response_body/allOf/2/if/properties/purpose": "required",
+        "/$defs/realm_actor_material_response_body/allOf/2/then/properties/actor_id": "optional",
         "/$defs/realm_actor_material_response_body/allOf/2/then/properties/material": "optional",
-        "/$defs/realm_actor_material_response_body/properties/actor_id": "required",
+        "/$defs/realm_actor_material_response_body/properties/actor_id": "optional",
         "/$defs/realm_actor_material_response_body/properties/authority_ref": "required",
         "/$defs/realm_actor_material_response_body/properties/control_stream_head": "required_nullable",
         "/$defs/realm_actor_material_response_body/properties/expires_at": "required",
@@ -12187,20 +12226,26 @@
         "/$defs/realm_actor_material_response_body/properties/issued_at": "required",
         "/$defs/realm_actor_material_response_body/properties/material": "required",
         "/$defs/realm_actor_material_response_body/properties/purpose": "required",
+        "/$defs/realm_actor_material_response_body/properties/realm_ghost_id": "optional",
         "/$defs/realm_actor_material_response_body/properties/realm_id": "required",
         "/$defs/realm_actor_material_response_body/properties/request_digest": "required",
         "/$defs/realm_actor_material_response_body/properties/request_nonce": "required",
         "/$defs/realm_actor_material_response_body/properties/requester_actor_id": "required",
         "/$defs/realm_actor_material_response_body/properties/signature": "required",
         "/$defs/realm_actor_material_signature_input/allOf/0/if/properties/purpose": "required",
+        "/$defs/realm_actor_material_signature_input/allOf/0/then/else/properties/material": "optional",
         "/$defs/realm_actor_material_signature_input/allOf/0/then/properties/control_stream_head": "optional",
-        "/$defs/realm_actor_material_signature_input/allOf/0/then/properties/material": "optional",
+        "/$defs/realm_actor_material_signature_input/allOf/0/then/then/properties/material": "optional",
+        "/$defs/realm_actor_material_signature_input/allOf/0/then/then/properties/requester_actor_id": "optional",
         "/$defs/realm_actor_material_signature_input/allOf/1/if/properties/purpose": "required",
+        "/$defs/realm_actor_material_signature_input/allOf/1/then/else/properties/material": "optional",
         "/$defs/realm_actor_material_signature_input/allOf/1/then/properties/control_stream_head": "optional",
-        "/$defs/realm_actor_material_signature_input/allOf/1/then/properties/material": "optional",
+        "/$defs/realm_actor_material_signature_input/allOf/1/then/then/properties/material": "optional",
+        "/$defs/realm_actor_material_signature_input/allOf/1/then/then/properties/requester_actor_id": "optional",
         "/$defs/realm_actor_material_signature_input/allOf/2/if/properties/purpose": "required",
+        "/$defs/realm_actor_material_signature_input/allOf/2/then/properties/actor_id": "optional",
         "/$defs/realm_actor_material_signature_input/allOf/2/then/properties/material": "optional",
-        "/$defs/realm_actor_material_signature_input/properties/actor_id": "required",
+        "/$defs/realm_actor_material_signature_input/properties/actor_id": "optional",
         "/$defs/realm_actor_material_signature_input/properties/authority_ref": "required",
         "/$defs/realm_actor_material_signature_input/properties/control_stream_head": "required_nullable",
         "/$defs/realm_actor_material_signature_input/properties/expires_at": "required",
@@ -12208,6 +12253,7 @@
         "/$defs/realm_actor_material_signature_input/properties/issued_at": "required",
         "/$defs/realm_actor_material_signature_input/properties/material": "required",
         "/$defs/realm_actor_material_signature_input/properties/purpose": "required",
+        "/$defs/realm_actor_material_signature_input/properties/realm_ghost_id": "optional",
         "/$defs/realm_actor_material_signature_input/properties/realm_id": "required",
         "/$defs/realm_actor_material_signature_input/properties/request_digest": "required",
         "/$defs/realm_actor_material_signature_input/properties/request_nonce": "required",
@@ -12222,7 +12268,13 @@
         "/$defs/request_status_view/properties/request_status/oneOf/3/properties/status": "required",
         "/$defs/request_status_view/properties/request_status/oneOf/3/properties/terminal_ref": "required_nullable",
         "/$defs/request_status_view/properties/target_request_digest": "required"
-      }
+      },
+      "conditionally_required": [
+        "/$defs/realm_actor_material_response_body/properties/actor_id",
+        "/$defs/realm_actor_material_response_body/properties/realm_ghost_id",
+        "/$defs/realm_actor_material_signature_input/properties/actor_id",
+        "/$defs/realm_actor_material_signature_input/properties/realm_ghost_id"
+      ]
     },
     "realm-actor.schema.json": {
       "schema_ids": [
@@ -12526,6 +12578,8 @@
         "ak.schema.realm_ghost.v1"
       ],
       "properties": {
+        "/$defs/ghost_external_namespace/properties/instance_id": "required_nullable",
+        "/$defs/ghost_external_namespace/properties/protocol": "required",
         "/$defs/ghost_external_ref/properties/external_user_id": "required_nullable",
         "/$defs/ghost_external_ref/properties/instance_id": "required_nullable",
         "/$defs/ghost_external_ref/properties/protocol": "required",
@@ -12545,7 +12599,9 @@
         "/$defs/realm_ghost_status_value/properties/external_ref": "required",
         "/$defs/realm_ghost_status_value/properties/realm_ghost_id": "required",
         "/$defs/realm_ghost_status_value/properties/status": "required",
-        "/$defs/realm_ghost_status_value/properties/updated_at": "required"
+        "/$defs/realm_ghost_status_value/properties/updated_at": "required",
+        "/$defs/resource/properties/kind": "required",
+        "/$defs/resource/properties/realm_ghost_id": "required"
       }
     },
     "realm-invite-link-token.schema.json": {
@@ -13262,6 +13318,7 @@
         "/allOf/2/if/properties/kind": "required",
         "/allOf/3/if/properties/kind": "required",
         "/allOf/4/if/properties/kind": "required",
+        "/allOf/5/if/properties/kind": "required",
         "/properties/actor_id": "optional",
         "/properties/blob_ref": "optional",
         "/properties/event_id": "optional",
@@ -13272,6 +13329,7 @@
         "/properties/object_kind": "optional",
         "/properties/object_ref": "optional",
         "/properties/policy_id": "optional",
+        "/properties/realm_ghost_id": "optional",
         "/properties/realm_id": "optional",
         "/properties/relation_id": "optional",
         "/properties/relation_kind": "optional",
@@ -13281,6 +13339,7 @@
       },
       "conditionally_required": [
         "/properties/actor_id",
+        "/properties/realm_ghost_id",
         "/properties/realm_id"
       ]
     },
@@ -14062,7 +14121,7 @@
         "/$defs/SignalBatchItemOutcome/oneOf/1/properties/realm_id": "required",
         "/$defs/SignalBatchItemOutcome/oneOf/1/properties/reason_code": "optional",
         "/$defs/SignalBatchSubmitRequestBody/properties/signals": "required",
-        "/$defs/SignalBatchSubmitResponseBody/properties/outcomes": "required",
+        "/$defs/SignalBatchSubmitResponseBody/properties/results": "required",
         "/$defs/SignalBatchSubmitResponseBody/properties/server_received_at": "required",
         "/$defs/SpacePage/properties/has_more": "required",
         "/$defs/SpacePage/properties/next_cursor": "optional",

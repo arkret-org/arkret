@@ -10,7 +10,7 @@
   },
   "creation_actions": {
     "bot": "ak.applet.bot.provision",
-    "ghost": "ak.applet.ghost.provision"
+    "ghost": "ak.realm.ghost.create"
   },
   "authority_chain": {
     "parent_subject_kind": "service",
@@ -364,6 +364,50 @@
     "present_entry_source_ref": "same_cut_exact_committed_event_ref",
     "source_ref_missing_or_inconsistent": "unavailable",
     "child_requires_preexisting_device": false,
-    "automatic_ghost_permission_is_candidate_vote": false
+    "automatic_ghost_permission_is_candidate_vote": false,
+    "ghost_audit": {
+      "action": "ak.realm.ghost.audit",
+      "resource_kind": "realm_ghost",
+      "target": "realm_ghost_id",
+      "requester_kind": "account",
+      "purposes": [
+        "current",
+        "event"
+      ],
+      "peer_operation_id": "ak.peer.realm_actor.read.material.v1",
+      "current_selector": "realm_ghost_status",
+      "current_selector_count": 1,
+      "allowed_event_kinds": [
+        "ak.realm.ghost.create",
+        "ak.realm.ghost.profile.update",
+        "ak.realm.ghost.status.set"
+      ],
+      "enumeration_allowed": false
+    }
+  },
+  "lightweight_ghost_creation": {
+    "event_kind": "ak.realm.ghost.create",
+    "grant_action": "ak.realm.ghost.create",
+    "installation_resource_kind": "realm",
+    "control_stream_kind": "realm_control",
+    "producer_actor_kind": "service",
+    "required_binding": "authority_control.applet_authority",
+    "required_namespace_field": "ghost_external_namespace",
+    "review_carrier": "event_admission_submission.approval_signatures",
+    "edge_transaction_policy": "effective_grant_without_event_approval_requirement",
+    "unique_mapping_key": [
+      "realm_id",
+      "protocol",
+      "instance_id",
+      "external_user_id"
+    ],
+    "atomic_effects": [
+      "commit",
+      "mapping",
+      "realm_ghost_status",
+      "applicable_quota",
+      "approval_consumption"
+    ],
+    "receipt_field": "committed_event_refs"
   }
 }

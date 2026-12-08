@@ -61,14 +61,14 @@ mention 不授予实际执行权；未知外部执行结果不得重做，详细
 Device 业务授权、Sidecar 创建或通用 capability 的 effective scope。
 管理权限在所属 Realm 核验，不给此流通用 read／write grant。
 
-首个成功 `ak.realm.actor.create` 原子初始化此流，position=0、previous=null；没有另一个 stream.create
+首个成功的 `ak.realm.actor.create` 或 `ak.realm.ghost.create` 原子初始化此流，position=0、previous=null；没有另一个 stream.create
 或 Realm genesis。并发首建在当前治理方锁内排序，只能有一个 position=0。
 未初始化流不出现在 handoff heads；初始化后 **MUST** 永久保留流身份、head 与历史，最后一个主体退役也不删除。
 治理换任继续原 position／predecessor；各流独立连续，不制造全 Realm 总序。
 
 本流 Event 是 `durable_event` 与 reducer input，接受必须有真实 RealmCommit；不是 actor-private 无 Commit Event。
 普通成员的 snapshot、scan、subscribe 和复制权不含此流。不得用成员资格、公开 Profile 或业务 Event
-反推读取控制流的权利。本合同只新增 §8 的 exact 材料操作，不新增公共全流 scan。
+反推读取控制流的权利。本合同只提供 §8 的 exact 材料操作，不新增公共全流 scan。
 向获准主体提供 exact 原件会暴露该原件的 position；不得宣称这种披露隐藏了所有活动量，或把过滤结果当无遗漏证明。
 
 ## 3. 接纳、权限与审批
@@ -97,10 +97,8 @@ create 与业务 Event 的 `applet_id`、真实 `authorization_ref` 仍必填且
 `authorization_ref`；这是精确的 realm actor＋允许 kind＋控制方法例外，不是全局取消 Applet 授权。
 governance status 与 recovery.set 不命中例外。recovery.begin／control.reset 是仅限当前 manager Service 的另一封闭例外，按§10核 accepted 恢复权且不带业务 authorization_ref。manager.change 在 payload 中另持真实 `management_authorization_ref`。原生 ak.key_backup.active_series 另按§10.9只允许真实 current manager Service 维护 exact scope pointer，不授业务例外。
 
-创建保留 `ak.applet.bot.provision`／`ak.applet.ghost.provision`，按 candidate.creation_scope 验权。
+Bot 创建使用 `ak.applet.bot.provision`，按 candidate.creation_scope 验权。轻量 Ghost 使用 §3.1。
 创建许可与安装是不同事实；安装不会自动创建主体、Device、成员、Profile、grant child 或 MLS 成员。
-持续自动 Ghost 许可可在明确 external protocol／instance、scope、配额、过期与当前 Service 安装约束下多次创建，
-每次仍核真实许可但不重复要求管理员交互；Policy 要求逐候选审批时才进入对应审批。
 管理员主动创建 Bot 已通过真实管理授权与适用审批时，不再伪造一轮 Applet 向管理员的同意申请。
 批准必须绑定精确 candidate／Service Event，不批准一个未确定主体身份的占位请求。
 
@@ -114,6 +112,37 @@ governance 与 owner 各有 active／paused／retired 独立 gate，独立 CAS�
 两个 active 仍需当前 manager、安装、grant、Device、成员与 Policy 全部有效。
 卸载或 paused 后允许合法控制更新、撤销和安全收尾；不因此恢复业务、新设备权限或 grant。
 retired 禁止控制更新、manager 转交、重新授权或恢复，仅保留获准审计与收权。
+
+### 3.1 轻量 Ghost 创建接纳（normative）
+
+`ak.realm.ghost.create` 是安装批准、安装 Grant、Policy 和创建 Event 的唯一动作。旧 provision 动作退役。
+`ak.profile.applet_bridge.v1` 的初始签发规则要求持显式、当前有效 `ak.realm.admin` 的 issuer，
+向已接纳且明确请求该动作的 Bridge Service 签发具体 Grant。Grant subject 是完整 Service ActorId，
+资源是该安装的精确 `{kind:"realm",realm_id}`。同一 `authority_control.applet_authority` 约束
+MUST 绑定 `applet_id`、`executed_by`（该 Service）、`registration_epoch` 和
+`ghost_external_namespace:{protocol,instance_id}`。禁止通配或跨安装复用。单纯 owner/admin 聚合、
+注册声明、业务代发权限或 Bot 创建许可均不替代此 Grant。持续许可在其有效期及适用配额内逐次求值。
+
+治理站 MUST 验证原签 Event 的 producer 是该 Service，验签方法来自当前 accepted registration。
+payload 的 applet_id 和 authorization_ref MUST 分别等于 envelope 对应值，Grant 必须精确是
+该 Event 引用的 Grant；不存在其他 Grant 搜索或 fallback。目标 Realm、Event 的
+`{kind:"realm_control",realm_id}` 与 Grant 安装的 Realm 一致，外部身份的 protocol 和
+instance_id 必须分别与 namespace 精确相等。Event 由 Service 自身签发，MUST NOT 携
+`executed_by`；Grant 约束内仍必须携该字段。账号、Bot、Ghost、网关 Device 原签均不能代替 Service。
+不要求旧 RealmActor 候选、DID 控制者证明或独立设备。此创建动作不授代发、资料更新或状态管理。
+
+接纳时重核当前安装、registration 实例、Grant／依赖、期限、适用 Policy 和配额。无有效安装按
+Applet 入口的 `applet_registration_unauthorized`／`applet_revoked` 区分；Grant、命名空间或执行主体
+不匹配用 `capability_denied`，结构不符用 `schema_violation`，配额失败沿约束规范。
+Policy 要求逐条审批时，使用现有 self Event submit 的 `EventAdmissionSubmission.approval_signatures`，
+由具备显式 `ak.realm.admin` 资格的批准人签准精确已签 Event。消费时再核资格、目标、时窗和当前
+Policy。缺少或无效的材料按既有审批失败规则拒绝。原 Applet transaction 不承载逐条审批签名；
+在该入口命中逐条审批要求时拒绝该项，不得当作持续许可。两入口都执行同一创建 reducer。
+
+治理站 MUST 在同一事务中写入真实 Event／Commit、唯一映射、初始 active 行及适用配额扣减、
+审批消费。验证失败零业务写入。精确且可披露的原请求重试复用原 Commit 且不重复扣额；
+另一 Event 争占同一外部元组返回 `duplicate_conflict`，不附其他安装的原件或状态。
+`realm_control` 的使用仅限本事件的持久位置；Grant 的安装资源仍是 Realm。
 
 ## 4. Current、CAS 与派生
 
@@ -204,11 +233,11 @@ RFC9420 BasicCredential 使用完整 ActorId 的 canonical bytes；Device 与 ke
 
 ## 6. 创建与控制更新签名
 
-唯一创建 payload 是 `ak.schema.realm_actor_create.v1` 的 RealmActorCreateCandidate，包含完整 actor、
+本节的候选签名合同适用于 Managed Bot。Bot 创建 payload 是 `ak.schema.realm_actor_create.v1` 的 RealmActorCreateCandidate，包含完整 actor、
 Applet、Service、角色、标准 Typed ID `request_id`（`ak:request:<uuidv7>`）、creation_scope、registration_ref、
 creation_authorization_ref、initial_resolution、完整 method_history_evidence、control_method_kid、expires_at、
-仅 Ghost 必填的 external_ref、control_signature、recovery={kind:"manager_native",enabled:true,content_backup_recipient}；content_backup_recipient 的原签与密钥职责见§10.9。所有精确成员以 closed schema 为准。
-`provision_bot` 路径的候选与 transcript `request_id` **MUST** 逐字等于治理站签发的 `bot_authoring_request_basis.request_id`（禁止派生或换号）；`provision_ghost` 路径由 Applet runtime 在首次构造候选时分配并持久化固定的独立 `ak:request:<uuidv7>`。
+control_signature、recovery={kind:"manager_native",enabled:true,content_backup_recipient}；content_backup_recipient 的原签与密钥职责见§10.9。所有精确成员以 closed schema 为准。
+`provision_bot` 路径的候选与 transcript `request_id` **MUST** 逐字等于治理站签发的 `bot_authoring_request_basis.request_id`（禁止派生或换号）。
 WebVH 证据遵守既有 1 MiB／4096 log entries 等限制。主体控制方法必须由这些原生证据授权。
 
 candidate.control_signature 使用 `ak.realm_actor_creation_signature.v1`，签完整 candidate 仅删除此签名。
@@ -216,8 +245,7 @@ Service 再签包含 candidate 的 Event；Event actor 是 candidate.service_id 
 envelope.applet_id 与 authorization_ref 逐字对应 candidate。candidate 不含最终 EventId 或 CommitId，依赖无环。
 审批签名由提交外层保存，绑定精确 Event／登记摘要，不能回填到被批准 Event 内。
 
-去重键为 RealmId＋AppletId＋request_id，固定完整 candidate bytes；Ghost 另锁 Realm／Applet／外部 tuple，
-身份唯一性锁完整 actor；同去重键携带不同候选字节一律返回 `duplicate_conflict` 且零写入。无待决审批的首次提交要求 `accepted_at < payload.expires_at`；若在 `payload.expires_at` 与 `authoring_request.expires_at` 有效期内已合法登记 `management_review`，后续携仍有效 `approved` 批准接纳该精确候选时按 [managed-governance §3](../authz/managed-governance.md#3-可执行审批与申请生命周期) 放行初始 `payload.expires_at` 门并重验全部当前权限与 quota。若候选已在 Applet 签名落盘但在 `payload.expires_at` 前既未被接纳也未登记审批，Applet 冷重启仍返回原冻结候选，治理站首次接纳／首次登记审批 **MUST** 返回确定性的不可重试过期拒绝（不得作暂态 503 重放）；对 Ghost 仅在向当前治理站权威确认原 `request_id` 既未接纳亦无有效审批（已证明无任何生效效果）后，才允许将该死候选终态作废并为同一 `external_ref` 领新预览与新 `request_id`。已接受精确重试先验认证／披露权，再恢复原结果，不再扣配额或重建。
+去重键为 RealmId＋AppletId＋request_id，固定完整 candidate bytes；身份唯一性锁完整 actor；同去重键携带不同候选字节一律返回 `duplicate_conflict` 且零写入。无待决审批的首次提交要求 `accepted_at < payload.expires_at`；若在 `payload.expires_at` 与 `authoring_request.expires_at` 有效期内已合法登记 `management_review`，后续携仍有效 `approved` 批准接纳该精确候选时按 [managed-governance §3](../authz/managed-governance.md#3-可执行审批与申请生命周期) 放行初始 `payload.expires_at` 门并重验全部当前权限与 quota。若候选已在 Applet 签名落盘但在 `payload.expires_at` 前既未被接纳也未登记审批，Applet 冷重启仍返回原冻结候选，治理站首次接纳／首次登记审批 **MUST** 返回确定性的不可重试过期拒绝（不得作暂态 503 重放）。已接受精确重试先验认证／披露权，再恢复原结果，不再扣配额或重建。
 未知结果只可恢复／重试原请求，不能换 nonce 延长意图、取消尚未证明不存在的效果或重造主体。
 
 control.update 保留旧有效方法签完整 Event；新方法用
@@ -346,7 +374,7 @@ SessionGrant 或 DPoP，不能把服务器身份当作 Account，不能补造读
 治理未决等不能签成功或 never_written，返回 unavailable。Account 同站读取执行相同审计检查。
 
 成功响应复用本节原 outcome 与签名上下文。request_digest **MUST** 绑定内层 request，request_nonce 原样返回，
-requester_actor_id 为来源站认证的完整 Account Actor；外层 requester 绑定由 S2S 请求签名负责。当前治理任期、
+requester_actor_id 为来源站认证的完整 Account Actor；外层 requester 绑定由 S2S 请求签名负责。轻量 Ghost 请求使用 §8.2 的具名权限和披露门。当前治理任期、
 控制流 head、结果原件与签名规则均不变。内层、外层请求及响应各最多 4 MiB；1～16 个同主体 selectors 和最多
 60 秒且不超过相关授权窗口的原预算继续适用。不得截断签名材料。
 
@@ -357,6 +385,32 @@ requester_actor_id 为来源站认证的完整 Account Actor；外层 requester 
 
 本分支只承运真实 Account 已有的精确审计权限；Service、控制方法及受限 Device 仍走原直接治理站认证路径。
 不新增列表、私钥读取或主体迁移，不改变普通 Account／组织／个人 Agent 的 DID、PCR 与设备规则。
+
+### 8.2 轻量 Ghost 的具名审计（normative）
+
+复用 §8 的 self／peer material 操作与签名上下文。Ghost 分支在请求和签名响应中携完整
+`realm_ghost_id:{realm_id,ghost_id}`；只接受 `purpose=current` 或
+`purpose=event`。current 请求恰含一个同 ID 的 `realm_ghost_status` selector。
+event 请求携完整 `CommittedEventRef`，仅接受该 ID 对应的实际 Ghost 创建、资料更新或状态设置
+原件。创建原件可独立于 current 读取；其目标按原接纳 EventId 派生，其余原件核 payload 的完整 ID。
+禁止跨主体混读、查询全部及通过外部身份或裸 GhostId 搜索。
+
+治理站在同一 cut 对已认证完整 Account 核具名 `ak.realm.ghost.audit` Grant，资源只接受
+`{kind:"realm_ghost",realm_ghost_id}`，逐字段比较整个 ID 与当前治理 Realm，同时核授权生命周期
+和适用 Policy。Bot audit、管理权、成员资格、Applet 安装或 transaction 回执不产生此权限。
+同站执行相同门禁；跨站沿 §8.1 绑定实际 Account 并由当前治理站签发。账号站在交付前核响应和
+真实会话／Device。已观察到相关撤权或新任期则丢弃结果，无法确认则关闭。
+
+current 必有同 cut 的唯一 `present` 条目，带真实 `source_ref`，逐字匹配状态行 revision、所属
+Realm 的 `realm_control` 和控制流 head 上界。创建后的 Ghost 缺当前行或缺来源原件时返回
+`unavailable`，不得签 `never_written`。event 返回原 Event、原 Commit 与接纳时 producer fact。
+外层签名继续绑定请求摘要、nonce、真实请求人、目标、任期、head 和时间窗口，最长 60 秒且受授权
+窗口限制，使用 no-store。无权限、无目标或目标引用不属于该主体时统一呈现 `not_found`；
+权威材料缺失或未完整导入时 `unavailable`。材料只证明具名返回的事实，不证明整段历史的完整性。
+
+Applet transaction 成功或部分成功回执以 `committed_event_refs` 指向本次实际接纳的
+`realm_control` 原件。该回执归受认证的提交方，只证明本次交易的接纳结果。
+当前状态、创建原文和历史签名事实须通过上述 Station 授权读取。保留 §8–8.1 的 Bot 分支和撤权边界。
 
 ## 9. 治理交接与验收
 

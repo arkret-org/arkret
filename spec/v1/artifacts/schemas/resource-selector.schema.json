@@ -24,7 +24,8 @@
         "read_cursor",
         "blob",
         "*",
-        "realm_actor"
+        "realm_actor",
+        "realm_ghost"
       ],
       "x-arkret-value-ownership": {
         "class": "selector_grammar",
@@ -45,7 +46,8 @@
           "read_cursor",
           "blob",
           "*",
-          "realm_actor"
+          "realm_actor",
+          "realm_ghost"
         ]
       }
     },
@@ -119,6 +121,9 @@
           "realm_wide"
         ]
       }
+    },
+    "realm_ghost_id": {
+      "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
     }
   },
   "allOf": [
@@ -265,6 +270,36 @@
       },
       "then": {
         "$ref": "./realm-actor.schema.json#/$defs/resource"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "realm_ghost",
+            "x-arkret-value-ownership": {
+              "class": "selector_grammar",
+              "authority": "resource-selector.schema.json#/allOf/5/if/properties/kind",
+              "owner": "resource-selector.schema.json#/allOf/5/if/properties/kind",
+              "values": [
+                "realm_ghost"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "$ref": "./realm-ghost.schema.json#/$defs/resource"
+      },
+      "else": {
+        "not": {
+          "required": [
+            "realm_ghost_id"
+          ]
+        }
       }
     }
   ],

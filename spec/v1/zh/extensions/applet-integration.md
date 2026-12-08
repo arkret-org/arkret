@@ -240,8 +240,7 @@ Station不得代签或重写。各grant的concrete subject **MUST** 是本Servic
 跨Station安装不是一个分布式原子事务。重申同一registration epoch仍按registration实例/current规则，替换关闭旧实例；
 旧失效Event不得因业务值相同而复活。
 
-Bot/Ghost 分别经过其 preview、Applet author 和 self Event submit 接纳（见 §9.1）。创建许可为
-ak.applet.bot.provision／ak.applet.ghost.provision，由实际scope当前合法Realm issuer授予Service。
+Bot 使用原 preview、Applet author 和 self Event submit。轻量 Ghost 创建使用 `ak.realm.ghost.create`，由实际安装范围的合法 issuer 授给 Bridge Service，按 [Realm 主体 §3.1](./realm-actors.md#31-轻量-ghost-创建接纳normative) 验证。
 Realm admin可通过profile明确登记的创建action初始签发规则批准这两项；只拥有creation grant不能下放业务权限。
 每项创建grant和业务parent均带applet_authority，exact applet/service/epoch，遵循[精细治理](../authz/managed-governance.md)。
 
@@ -254,9 +253,9 @@ registration current 在 Realm 内按 `(applet_id, service_id)` 独立定位。r
 
 同 Applet 新 Service **MUST** 验 package proof 的 controller_principal_id 与原已验证 Applet 发布者相同及其当前合法签名权；仅相同 AppletId、名称或取得数据库副本不能通过。新增 Service 不修改旧登记／epoch，也不继承旧安装或 grants。同 Service 更新若使其它 scope 的旧 epoch 业务失效，preview warnings **MUST** 明示该 Service 实际受影响的 scope；scope 独立重新授权，不得影响另一 Service。
 
-InstallPlan、revoke 请求／计划、Bot preview 和配置 intent **MUST** 明确 service_id，且与 basis、package、原签 Event、plan digest、原意图及目标 endpoint 一致。Ghost preview、authority material 与入站 transaction 的 Service 唯一取自已认证 HTTP 来源；material outcome 回显该 Service，current_binding 只判断它自己的 scope。配置已有主体另核其 accepted manager；new_bot 的选择由 intent.service_id 固定，执行／重试不得改投“最新”Service。portal、widget 与非主体 transaction 亦按实际安装与来源选择，不向多个 Service 广播私有内容。配置意图的 Service 一旦固定，不能通过重试改写。非主体 alias／namespace 命中多个 Service 时，调用者必须先选定已有的精确 Service 安装；未能消歧则拒绝，不取首条、不以最新登记裁决归属。目标 Service 仍由实际 endpoint 和已签 Destination-Service-ID 绑定。
+InstallPlan、revoke 请求／计划、Bot preview 和配置 intent **MUST** 明确 service_id，且与 basis、package、原签 Event、plan digest、原意图及目标 endpoint 一致。authority material 与入站 transaction 的 Service 唯一取自已认证 HTTP 来源；material outcome 回显该 Service，current_binding 只判断它自己的 scope。配置已有主体另核其 accepted manager；new_bot 的选择由 intent.service_id 固定，执行／重试不得改投“最新”Service。portal、widget 与非主体 transaction 亦按实际安装与来源选择，不向多个 Service 广播私有内容。配置意图的 Service 一旦固定，不能通过重试改写。非主体 alias／namespace 命中多个 Service 时，调用者必须先选定已有的精确 Service 安装；未能消歧则拒绝，不取首条、不以最新登记裁决归属。目标 Service 仍由实际 endpoint 和已签 Destination-Service-ID 绑定。
 
-精确 installation Policy target **MUST** 包含 Service；明确的全 Applet／Realm Policy 和聚合 quota 继续覆盖所有 Service，不因多登记重置额度或规避 deny。省略 Service 的精确撤销请求不合法，不解释为撤销全部。Ghost tuple 唯一键继续为 Realm＋Applet＋protocol／instance／external_id，Bot 创建幂等继续为 Realm＋Applet＋request_id（preview basis 与 `ak.realm.actor.create` 候选共享逐字相等的 `ak:request:<uuidv7>`），不增加 Service 维度；并发只能创建一个身份。其它 Service 查询同 tuple 不取得私有原件或管理资格，只有当前 caller／原意图有权的结果可交付，不能借 duplicate 恢复泄漏另一 Service 的结果。
+精确 installation Policy target **MUST** 包含 Service；明确的全 Applet／Realm Policy 和聚合 quota 继续覆盖所有 Service，不因多登记重置额度或规避 deny。省略 Service 的精确撤销请求不合法，不解释为撤销全部。Ghost tuple 唯一键为 Realm＋protocol／instance／external_user_id，Bot 创建幂等继续为 Realm＋Applet＋request_id（preview basis 与 `ak.realm.actor.create` 候选共享逐字相等的 `ak:request:<uuidv7>`），不增加 Service 维度；并发只能创建一个身份。其它 Service 查询同 tuple 不取得私有原件或管理资格，只有当前 caller／原意图有权的结果可交付，不能借 duplicate 恢复泄漏另一 Service 的结果。
 
 ## 5. Namespace
 
@@ -354,7 +353,7 @@ Base URL 来自 registration 的 `base_url`。
 
 字段级接口索引：
 
-本表 **surface / 调用方向** 列区分 Applet `edge` 管理端点与 Station `self` aggregate。安装／撤销由管理员原签发起；Bot／Ghost preview 与 provision 由已安装 Applet Service 原签 RFC 9421 发起，不能用管理员 session 代替。transaction 的 Applet→Station 与 Station→Applet 方向也必须分别核验来源。各 operation 的认证合同以 operation registry 为准，实现不得套用同一鉴权模型。
+本表 **surface / 调用方向** 列区分 Applet `edge` 管理端点与 Station `self` aggregate。安装／撤销由管理员原签发起；Bot preview 与 Bot 创建由已安装 Applet Service 原签 RFC 9421 发起，不能用管理员 session 代替。transaction 的 Applet→Station 与 Station→Applet 方向也必须分别核验来源。各 operation 的认证合同以 operation registry 为准，实现不得套用同一鉴权模型。
 
 | operation_id | surface / 调用方向 | 必填字段 | 可选字段 | 响应字段 | 约束 |
 | --- | --- | --- | --- | --- | --- |
@@ -404,7 +403,7 @@ POST /_arkret/edge/applet/transactions
 Idempotency-Key: <opaque-string>
 ```
 
-Arkret Station 向 Applet 的 base_url 仅交付管理材料，包括按 §7.3.2 交付已确认 managed Actor 的 authoring 初始化结果；群组 Event／Signal 内容必须通过实际 Bot／Ghost Device 的原生接口接收，不得发送到 base_url。反向 Applet Service → Station 的 Event／Signal 批次沿既有独立 producer proof、authorization 与 scope 准入。
+Arkret Station 向 Applet 的 base_url 仅交付管理材料，包括按 §7.3.2 交付已确认 managed Actor 的 authoring 初始化结果；群组 Event／Signal 内容必须通过实际 Bot／Ghost Device 的原生接口接收，不得发送到 base_url。反向 Applet Service → Station 的 Event／Signal 批次沿既有独立 producer proof、authorization 与 scope 准入。轻量 Ghost 创建按照 [Realm 主体 §3.1](./realm-actors.md#31-轻量-ghost-创建接纳normative) 从具名 Grant 确定安装范围；成功回执的引用指向实际接纳的 realm_control 原件。命中逐条审批的创建使用带审批证据的 self Event submit。
 
 以下是 Applet → Station 仅含 Signal 的请求及成功响应形状。proof 和密文为示例值。
 
@@ -568,7 +567,7 @@ transaction push 的逐次签名是传输层来源认证，**不替代** §8 每
 runtime 通过 [Realm actor exact 材料](./realm-actors.md#8-exact-控制材料与历史验签)核实原创建或控制更新。
 authoring_context 只携当前治理方签名的 material；逐项验证完整 actor、原 Event／Commit、
 request digest、audience、nonce、当前治理链和所持 key。不得把 Service 收到 HTTP 成功当作 Device 已授权。
-**历史创建结果确认边界（normative）**：仅当 authoring_context 的 material 是原 Bot／Ghost 创建 Event 的精确结果时，接收、验证、耐久保存与重试确认 MUST NOT 要求当前业务安装或原业务 grant 仍有效。该分支不得混入 Event／Signal 业务批次，也不得自动创建 Device 授权、membership、child grant，取得 Welcome／KeyPackage／群内容或启动业务。仍须验证当前治理链及本次 HTTP 签名、material 的 audience／nonce／freshness、原 Event／Commit／私有 signer fact、Applet／Service／完整 Actor 与本地原候选及所持 key 的一致性，并遵守 Realm actors §8 的当前私有材料读取资格。卸载不抹掉原创建事实；管理关系转交不因这条例外被撤销，也不向无读取资格的旧管理者或同名新 Service 披露材料。
+**历史创建结果确认边界（normative）**：仅当 authoring_context 的 material 是原 Bot 创建 Event 的精确结果时，接收、验证、耐久保存与重试确认 MUST NOT 要求当前业务安装或原业务 grant 仍有效。该分支不得混入 Event／Signal 业务批次，也不得自动创建 Device 授权、membership、child grant，取得 Welcome／KeyPackage／群内容或启动业务。仍须验证当前治理链及本次 HTTP 签名、material 的 audience／nonce／freshness、原 Event／Commit／私有 signer fact、Applet／Service／完整 Actor 与本地原候选及所持 key 的一致性，并遵守 Realm actors §8 的当前私有材料读取资格。卸载不抹掉原创建事实；管理关系转交不因这条例外被撤销，也不向无读取资格的旧管理者或同名新 Service 披露材料。
 
 本分支认证记录的 registration_epoch 绑定原 accepted creation signer fact，不以 current_binding 替换历史来源。纯 HTTP 签名时间刷新仍使用原稳定幂等绑定；material 刷新或治理换任改变 source／body 时使用新投递幂等键，并按原创建 Event／Commit 精确去重，不重复生成身份、密钥或副作用。原接受事务 MUST 原子保存可恢复 completion；治理交接保留该待办与原结果。新治理方刷新自己签发的短期材料，不改签原 Event／Commit／fact。
 
@@ -790,15 +789,7 @@ Ghost Actor MUST NOT 被静默合并到 native DID，除非 native holder 显式
 
 ### 9.1 Ghost Actor Provisioning（normative）
 
-Bot／Ghost 统一使用 [Realm actor 创建候选](./realm-actors.md#6-创建与控制更新签名)（`request_id` 统一为 `ak:request:<uuidv7>`，Bot 候选逐字等于 `provision_bot` basis 的 `request_id`，Ghost 候选由 Applet 首次构造时分配并固定）。
-preview 固定创建意图；Applet author 操作只生成独立控制方法签名的 candidate 和 Service 原签
-`ak.realm.actor.create`，治理方通过 `ak.self.events.command.submit.v1` 接纳这一 Event。
-创建只初始化身份／控制／manager／双 status／generation，不再提交四 Event 账号聚合。
-Profile、Device、child、成员与 MLS 都在各自真实权限与 producer 下另行建立。
-
-持续 Ghost 许可允许在明确 external protocol／instance、scope、quota 与当前 Service 安装上界下自动创建，
-只有 Policy 要求逐候选 review 才再次请求管理员。外部 tuple 按固定 Realm／Applet 唯一锁定；
-跨 Realm 不复用完整主体身份。unknown 恢复原请求，不重新扣配额。
+轻量 Ghost 由 Bridge Service 原签 `ak.realm.ghost.create`，按 [Realm 主体 §3.1](./realm-actors.md#31-轻量-ghost-创建接纳normative) 接纳并原子建立映射。持续授权可走 Applet transaction；逐条审批通过现有管理申请固定完整已签 Event，并从 self Event submit 提交批准。未知结果重试原提交。Bot 的 preview、独立控制方法签名和候选格式见 [Realm 主体 §6](./realm-actors.md#6-创建与控制更新签名)。
 
 ## 10. Portal Realm
 
@@ -1087,6 +1078,6 @@ accepted 配置结果必须带真实创建 Commit；candidate、pending、unknow
 - `content-digest`（有 body 时）、`idempotency-key`（操作使用时）
 <!-- END ak-http-signature-covered-set -->
 
-`ak.vector.capability.applet_bridge_non_event_grant_authority.v1` 约束 Service 业务 parent 和 Realm 主体 terminal child 的真实能力链，不以安装或创建许可替代业务能力。
+`ak.vector.capability.applet_bridge_ghost_creation_authority.v1` 验证轻量 Ghost 创建权限。Service 业务 parent 和 terminal child 仍须各自通过真实能力链校验。
 
 Applet 受管 Bot／Ghost 的持续同身份恢复由当前管理 Service、accepted recovery policy 与 DID 原生后继共同授权，见 [Realm 主体§10](../extensions/realm-actors.md)。普通创建许可不授予任意映射接管；恢复不重复申请创建，不产生新身份，恢复 current／pending／终态和安全收尾随原 Realm 交接。

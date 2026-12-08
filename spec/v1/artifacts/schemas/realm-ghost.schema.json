@@ -185,6 +185,46 @@
         }
       },
       "additionalProperties": false
+    },
+    "resource": {
+      "type": "object",
+      "required": [
+        "kind",
+        "realm_ghost_id"
+      ],
+      "properties": {
+        "kind": {
+          "const": "realm_ghost",
+          "x-arkret-value-ownership": {
+            "class": "selector_grammar",
+            "authority": "realm-ghost.schema.json#/$defs/resource/properties/kind",
+            "owner": "realm-ghost.schema.json#/$defs/resource/properties/kind",
+            "values": [
+              "realm_ghost"
+            ]
+          }
+        },
+        "realm_ghost_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ghost_external_namespace": {
+      "type": "object",
+      "required": [
+        "protocol",
+        "instance_id"
+      ],
+      "properties": {
+        "protocol": {
+          "$ref": "#/$defs/ghost_external_ref/properties/protocol"
+        },
+        "instance_id": {
+          "$ref": "#/$defs/ghost_external_ref/properties/instance_id"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

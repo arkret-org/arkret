@@ -204,8 +204,8 @@ capability action registry 中真实可达的 carrier operation；v1 固定为 `
 reason code；allow cache 与 policy decision cache 中依赖 G 或 C 的条目 MUST 在同一 reducer 事务内失效；
 历史 E 保留审计事实，MUST NOT 被重算成另一个结论；后续 snapshot 与导出不得把 G 当作当前有效授权。已 revoked 的 `grant_id` 是终态：同 id 的 re-add 或 re-grant MUST NOT 使它复活，新授权只能是新的 `grant_id`。
 
-`ak.vector.capability.applet_bridge_non_event_grant_authority.v1` MUST 证明：profile 声明的 non-event grant
-authority 只允许 Realm admin 对 active bridge registration 签发的 exact `ak.applet.ghost.provision` grant；
+`ak.vector.capability.applet_bridge_ghost_creation_authority.v1` MUST 证明：profile 声明的 Ghost 创建 grant
+authority 只允许 Realm admin 对 active bridge registration 签发的 exact `ak.realm.ghost.create` grant；
 owner 捷径与任何绑定漂移 MUST 拒绝。
 
 `ak.vector.capability.direct_conversation_participant_authority.v1` MUST 证明：Direct Conversation 参与者权限是

@@ -276,7 +276,7 @@ def check_approval_requirement_eligibility(lint: Lint) -> None:
             continue
         action = override.get("action")
         required_qualification = "ak.realm.admin" if action in {
-            "ak.applet.bot.provision", "ak.applet.ghost.provision", "ak.applet.configure"
+            "ak.applet.bot.provision", "ak.realm.ghost.create", "ak.applet.configure"
         } else None
         if override.get("approver_capability_action") != required_qualification:
             lint.fail(ACTION_REGISTRY, f"approval action override {action!r} has incorrect approver capability action")
@@ -287,7 +287,7 @@ def check_approval_requirement_eligibility(lint: Lint) -> None:
         if row is None:
             lint.fail(ACTION_REGISTRY, f"approval action override names unknown action {action!r}")
             continue
-        event_creation = action in {"ak.applet.bot.provision", "ak.applet.ghost.provision"}
+        event_creation = action in {"ak.applet.bot.provision", "ak.realm.ghost.create"}
         expected_kind = "event_submission_carrier" if event_creation else "registered_operation_carrier"
         expected_class = "event_submission" if event_creation else "non_event_operation"
         if override.get("eligibility_kind") != expected_kind:
@@ -298,9 +298,11 @@ def check_approval_requirement_eligibility(lint: Lint) -> None:
         elif carrier.get("carrier_class") != expected_class:
             lint.fail(ACTION_REGISTRY, f"approval action override {action!r} must name a {expected_class} carrier covering every target Event kind")
         if event_creation and (override.get("carrier_id") != "event_admission_submission.approval_signatures"
-                               or row.get("target_event_kinds") != ["ak.realm.actor.create"]):
-            lint.fail(ACTION_REGISTRY, f"approval action override {action!r} requires its exact Realm actor creation Event carrier")
-    for action in ("ak.applet.bot.provision", "ak.applet.ghost.provision", "ak.applet.configure"):
+                               or row.get("target_event_kinds") != [
+                                   "ak.realm.actor.create" if action == "ak.applet.bot.provision" else action
+                               ]):
+            lint.fail(ACTION_REGISTRY, f"approval action override {action!r} requires its exact creation Event carrier")
+    for action in ("ak.applet.bot.provision", "ak.realm.ghost.create", "ak.applet.configure"):
         if action not in override_by_action:
             lint.fail(ACTION_REGISTRY, f"required approval qualification override missing for {action}")
 

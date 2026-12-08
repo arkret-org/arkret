@@ -206,7 +206,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
                 self.assertIn("source_stream_ref", branch["required"])
                 expected_stream = (
                     {"$ref": "./realm-actor.schema.json#/$defs/control_scope"}
-                    if name.startswith("current_realm_actor_")
+                    if name.startswith("current_realm_actor_") or name == "current_realm_ghost_status"
                     else {"$ref": "./realm-commit.schema.json#/$defs/stream_ref"}
                 )
                 if name == "current_scope_read_receipt_policy":

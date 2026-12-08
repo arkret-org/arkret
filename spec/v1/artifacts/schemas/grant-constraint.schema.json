@@ -624,6 +624,10 @@
       "pattern": "^sha256:[0-9a-f]{64}$",
       "description": "authority_control(constraint_subkind=applet_authority) binding to the canonical Applet registration epoch."
     },
+    "ghost_external_namespace": {
+      "$ref": "./realm-ghost.schema.json#/$defs/ghost_external_namespace",
+      "description": "Exact external protocol and instance for a lightweight Ghost creation grant."
+    },
     "blob_max_bytes": {
       "type": "integer",
       "minimum": 0
@@ -1061,6 +1065,11 @@
           {
             "required": [
               "registration_epoch"
+            ]
+          },
+          {
+            "required": [
+              "ghost_external_namespace"
             ]
           }
         ]

@@ -454,6 +454,14 @@ def check_semantic_naming(lint: Lint) -> None:
                     lint.fail(path, f"{pointer}/properties: property names must be strings")
                     continue
                 member_pointer = pointer + "/properties/" + name.replace("~", "~0").replace("/", "~1")
+                if (
+                    path.name == "service-operation-dtos.schema.json"
+                    and member_pointer == "/$defs/SignalBatchSubmitResponseBody/properties/results"
+                    and isinstance(shape, dict)
+                    and shape.get("type") == "array"
+                    and shape.get("items") == {"$ref": "#/$defs/SignalBatchItemOutcome"}
+                ):
+                    continue  # The Signal batch contract owns this ordered wire member.
                 for error in member_role_errors(name, role_shape(shape)):
                     lint.fail(path, f"{member_pointer}: {error}")
 

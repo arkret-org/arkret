@@ -310,29 +310,14 @@
                   "event": {
                     "properties": {
                       "kind": {
-                        "const": "ak.realm.actor.create",
+                        "const": "ak.realm.ghost.create",
                         "x-arkret-value-ownership": {
                           "class": "namespaced_symbol",
                           "authority": "management-review-operations.schema.json#/$defs/management_review_request_body/allOf/3/then/properties/target/properties/event/properties/kind",
                           "owner": "management-review-operations.schema.json#/$defs/management_review_request_body/allOf/3/then/properties/target/properties/event/properties/kind",
                           "values": [
-                            "ak.realm.actor.create"
+                            "ak.realm.ghost.create"
                           ]
-                        }
-                      },
-                      "payload": {
-                        "properties": {
-                          "actor_role": {
-                            "const": "ghost",
-                            "x-arkret-value-ownership": {
-                              "class": "owned_symbol",
-                              "authority": "management-review-operations.schema.json#/$defs/management_review_request_body/allOf/3/then/properties/target/properties/event/properties/payload/properties/actor_role",
-                              "owner": "management-review-operations.schema.json#/$defs/management_review_request_body/allOf/3/then/properties/target/properties/event/properties/payload/properties/actor_role",
-                              "values": [
-                                "ghost"
-                              ]
-                            }
-                          }
                         }
                       }
                     }

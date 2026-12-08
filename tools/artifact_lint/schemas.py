@@ -1287,47 +1287,55 @@ def check_profile_requirements(lint: Lint, known: dict[str, set[str]]) -> None:
             "epoch_binding",
             "requested_action_binding",
         }
-        for index, rule in enumerate(requirement.get("non_event_grant_authority_rules", [])):
-            label = f"{profile_id}.non_event_grant_authority_rules[{index}]"
-            if not isinstance(rule, dict) or set(rule.keys()) != authority_rule_keys:
-                lint.fail(path, f"{label} must use the closed non-event authority rule shape")
-                continue
-            if rule.get("issuer_action") not in known["capability_actions"]:
-                lint.fail(path, f"{label} issuer_action is not registered")
-            if not isinstance(rule.get("issuer_owner_authority_allowed"), bool):
-                lint.fail(path, f"{label}.issuer_owner_authority_allowed must be a boolean")
-            if rule.get("grantable_action") not in known["capability_actions"]:
-                lint.fail(path, f"{label} grantable_action is not registered")
-            if rule.get("required_registration_event_kind") not in known["event_kinds"]:
-                lint.fail(path, f"{label} required_registration_event_kind is not registered")
-            if rule.get("required_claimed_profile") not in known["profiles"]:
-                lint.fail(path, f"{label} required_claimed_profile is not registered")
-            if rule.get("required_constraint_kind") not in known["constraint_types"]:
-                lint.fail(path, f"{label} required_constraint_kind is not registered")
-            if rule.get("required_constraint_subkind") != "applet_authority":
-                lint.fail(path, f"{label} uses an unsupported constraint subkind")
-            expected_bindings = {
-                "subject_binding": "registration.service_id",
-                "scope_binding": "grant.resource_exact_installation_effective_scope",
-                "epoch_binding": "constraint.registration_epoch_exact_registration",
-                "requested_action_binding": "grant.action_in_registration.requested_scopes",
-            }
-            for field, expected in expected_bindings.items():
-                if rule.get(field) != expected:
-                    lint.fail(path, f"{label}.{field} must equal {expected}")
-            if rule.get("required_registration_event_kind") == "ak.applet.registration":
-                registration_required = applet_registration_payload.get("required", [])
-                registration_properties = applet_registration_payload.get("properties", {})
-                if "claimed_profiles" not in registration_required:
-                    lint.fail(
-                        event_payload_schema_path,
-                        f"{label} requires durable claimed_profiles but applet registration does not require it",
-                    )
-                if "claimed_profiles" not in registration_properties:
-                    lint.fail(
-                        event_payload_schema_path,
-                        f"{label} requires durable claimed_profiles but applet registration does not define it",
-                    )
+        for rule_family in ("non_event_grant_authority_rules", "event_grant_authority_rules"):
+            for index, rule in enumerate(requirement.get(rule_family, [])):
+                label = f"{profile_id}.{rule_family}[{index}]"
+                if not isinstance(rule, dict) or set(rule.keys()) != authority_rule_keys:
+                    lint.fail(path, f"{label} must use the closed non-event authority rule shape")
+                    continue
+                if rule.get("issuer_action") not in known["capability_actions"]:
+                    lint.fail(path, f"{label} issuer_action is not registered")
+                if not isinstance(rule.get("issuer_owner_authority_allowed"), bool):
+                    lint.fail(path, f"{label}.issuer_owner_authority_allowed must be a boolean")
+                if rule_family == "event_grant_authority_rules" and (
+                    profile_id != "ak.profile.applet_bridge.v1"
+                    or rule.get("grantable_action") != "ak.realm.ghost.create"
+                    or rule.get("issuer_action") != "ak.realm.admin"
+                    or rule.get("issuer_owner_authority_allowed") is not False
+                ):
+                    lint.fail(path, f"{label} must bind exact Bridge Ghost issuance to an explicit Realm admin")
+                if rule.get("grantable_action") not in known["capability_actions"]:
+                    lint.fail(path, f"{label} grantable_action is not registered")
+                if rule.get("required_registration_event_kind") not in known["event_kinds"]:
+                    lint.fail(path, f"{label} required_registration_event_kind is not registered")
+                if rule.get("required_claimed_profile") not in known["profiles"]:
+                    lint.fail(path, f"{label} required_claimed_profile is not registered")
+                if rule.get("required_constraint_kind") not in known["constraint_types"]:
+                    lint.fail(path, f"{label} required_constraint_kind is not registered")
+                if rule.get("required_constraint_subkind") != "applet_authority":
+                    lint.fail(path, f"{label} uses an unsupported constraint subkind")
+                expected_bindings = {
+                    "subject_binding": "registration.service_id",
+                    "scope_binding": "grant.resource_exact_installation_effective_scope",
+                    "epoch_binding": "constraint.registration_epoch_exact_registration",
+                    "requested_action_binding": "grant.action_in_registration.requested_scopes",
+                }
+                for field, expected in expected_bindings.items():
+                    if rule.get(field) != expected:
+                        lint.fail(path, f"{label}.{field} must equal {expected}")
+                if rule.get("required_registration_event_kind") == "ak.applet.registration":
+                    registration_required = applet_registration_payload.get("required", [])
+                    registration_properties = applet_registration_payload.get("properties", {})
+                    if "claimed_profiles" not in registration_required:
+                        lint.fail(
+                            event_payload_schema_path,
+                            f"{label} requires durable claimed_profiles but applet registration does not require it",
+                        )
+                    if "claimed_profiles" not in registration_properties:
+                        lint.fail(
+                            event_payload_schema_path,
+                            f"{label} requires durable claimed_profiles but applet registration does not define it",
+                        )
 
         for fixture in requirement.get("required_fixtures", []):
             if fixture not in fixture_files:

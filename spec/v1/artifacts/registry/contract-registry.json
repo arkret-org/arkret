@@ -469,7 +469,7 @@
       "service_attested": "Written by a protocol service component (Auth/Gate server, Events node, applet host, agent runtime) under its service-ID attestation as part of operating the protocol. Reducer MUST verify the issuing service's authority and its binding to the subject/scope; not a user capability. Fail-closed.",
       "agent_controller_self_authored_proof": "Only a current active controller account may sign a Realm-scoped ak.agent.interaction.set or ak.agent.action_approve for its exact active member Agent. Author and authenticated account must match the current full controller AccountId in both components; current provision/accountability, Agent and controller membership generation, device authorization and Realm stream binding are checked before any effects. interaction.set additionally checks its payload controller AccountId and expected_commit_id CAS. action_approve additionally binds the accepted immutable request or draft, exact Agent, target Realm, proposed action, target descriptor and complete approved_event_id, checks covering committed_at <= expires_at, and allocates its controller nonce atomically. Service authors, Agent self-writes, administrators and executed_by delegation cannot substitute. No capability grants authority for this class; the target Event independently retains all capability and grant/governance approval requirements. See models/agent-interaction.md section 1 and authz/constraint-schema.md section 9.2.6.",
       "capability_or_owned_agent": "Ordinary capability admission remains required except for ak.capability.grant with the sole closed owned_agent source, or ak.capability.revoke of that source by its original issuer/controller. The source grants only explicitly registered terminal actions; exact account ownership/membership, current controller ceiling, global/key bounds and Agent policy are mandatory. Revoke needs no action authority, active join or runtime, but requires original issuer proof, signing eligibility and exact target CAS. Administrators and other targets use ordinary capability admission. See zh/authz/owned-agent-authority.md.",
-      "realm_actor_creation": "Service-signed Realm actor creation, independent candidate DID controller proof, exact creation_scope installation and bot/ghost provision capability, applicable approval, immutable Applet provenance and atomic identity/request/tuple quota fence. Scope is realm_control, never a new PCR. Invalid method-native evidence fails identity_method_evidence_invalid with zero effects.",
+      "realm_actor_creation": "Service-signed Realm actor creation, independent candidate DID controller proof, exact creation_scope installation and Bot provision capability, applicable approval, immutable Applet provenance and atomic identity/request quota fence. Scope is realm_control, never a new PCR. Invalid method-native evidence fails identity_method_evidence_invalid with zero effects.",
       "realm_actor_control": "Current complete Realm actor controller method, exact private stream and immutable Applet binding. No Device or Service substitution, executed_by or envelope authorization_ref. Kind-specific CAS, status, installation and management permission checks remain required. Governance status uses its separate capability branch.",
       "realm_actor_recovery": "Current manager Service, complete target Realm actor, enabled accepted recovery policy, exact manager/policy/control/status/generation CAS, native pre-rotation and independent new control PoP. Only recovery.begin/control.reset in realm_control; no business grant, Device, Account or generic Service substitution. Prepare fences old devices; finish checks published exact native evidence. No per-reset human approval.",
       "realm_actor_backup": "Only actual current manager Service for ak.key_backup.active_series with payload.actor_id.kind=realm, exact applet_id and realm_control. Require accepted registration/current manager, original manager/recovery/recipient refs, known exact same-Realm business scope, pending=null, both status gates not retired, Realm nonterminal and scoped pointer CAS under the same actor namespace lock. Owner/governance paused and identity recovery disabled remain allowed. No active business installation, business grant, authorization_ref or executed_by. This standing maintenance role grants no Device PUT, ordinary business or other Service authority."
@@ -5825,7 +5825,7 @@
         "wire_scope": "durable_event",
         "reducer_input": true,
         "admission": "capability_gated",
-        "payload": "Create a lightweight external bridge Ghost Actor (ActorId kind=ghost, zero did:webvh hosting, zero MLS leaf) in realm_control.",
+        "payload": "Service-signed lightweight Ghost creation in realm_control; evaluate the exact ak.realm.ghost.create Bridge installation grant, applicable exact Event approval, and atomic tuple/quota admission.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_ghost_create_payload",
         "id_source": "event_derived",
         "id_kind": "ghost",
@@ -9903,7 +9903,7 @@
         "file": "schemas/applet-install-authoring.schema.json",
         "fragment": "#/$defs/authoring_request",
         "status": "active",
-        "description": "Station-signed, expiry-bounded provision_bot or provision_ghost authoring request.",
+        "description": "Station-signed, expiry-bounded provision_bot authoring request.",
         "consumer_binding": {
           "kind": "standalone_schema_alias",
           "selector": "Applet install or Ghost preview and unified managed-actor author request",
@@ -26841,7 +26841,7 @@
           "approver_capability_action": "ak.realm.admin"
         },
         {
-          "action": "ak.applet.ghost.provision",
+          "action": "ak.realm.ghost.create",
           "eligibility_kind": "event_submission_carrier",
           "carrier_id": "event_admission_submission.approval_signatures",
           "approver_capability_action": "ak.realm.admin"
@@ -27018,7 +27018,7 @@
         ],
         "profile": "ak.profile.applet_service.v1",
         "event_mapping_kind": "operation_verb",
-        "notes": "Creates one Realm actor at candidate.creation_scope under current installation and applicable approval. No PCR, Device, Profile, membership or capability child is created implicitly. Persistent auto-Ghost permission is evaluated per create without another administrator interaction."
+        "notes": "Creates one Realm actor at candidate.creation_scope under current installation and applicable approval. No PCR, Device, Profile, membership or capability child is created implicitly."
       },
       {
         "action": "ak.applet.bridge_error",
@@ -27050,28 +27050,6 @@
         "profile": null,
         "event_mapping_kind": "non_event_surface",
         "notes": "Only bounded configuration intent at B; requires actual scope current explicit ak.realm.admin. Does not grant source create_bot/map_ghost or business join/publish. Original administrator constraints and exact operation approvals remain applicable."
-      },
-      {
-        "action": "ak.applet.ghost.provision",
-        "category": "management",
-        "risk_tier": "high",
-        "required_constraints": [
-          "applet_id",
-          "executed_by",
-          "registration_epoch"
-        ],
-        "required_evaluator_checks": [
-          "active_applet_registration_exact",
-          "realm_actor_creation_scope",
-          "realm_actor_candidate_and_controller_proof",
-          "realm_actor_creation_atomic"
-        ],
-        "target_event_kinds": [
-          "ak.realm.actor.create"
-        ],
-        "profile": "ak.profile.applet_bridge.v1",
-        "event_mapping_kind": "operation_verb",
-        "notes": "Creates one Realm actor at candidate.creation_scope under current installation and applicable approval. No PCR, Device, Profile, membership or capability child is created implicitly. Persistent auto-Ghost permission is evaluated per create without another administrator interaction."
       },
       {
         "action": "ak.applet.join",
@@ -27995,7 +27973,6 @@
           "ak.realm.asset_privacy_policy",
           "ak.realm.discovery",
           "ak.realm.freeze",
-          "ak.realm.ghost.create",
           "ak.realm.ghost.profile.update",
           "ak.realm.ghost.status.set",
           "ak.realm.history_access",
@@ -28097,7 +28074,7 @@
           "ak.realm.archive",
           "ak.realm.discover",
           "ak.realm.freeze",
-          "ak.realm.ghost.create",
+          "ak.realm.ghost.audit",
           "ak.realm.ghost.profile.update",
           "ak.realm.ghost.status.set",
           "ak.realm.link",
@@ -28274,12 +28251,39 @@
         "action": "ak.realm.ghost.create",
         "category": "management",
         "risk_tier": "high",
-        "required_constraints": [],
+        "required_constraints": [
+          "applet_id",
+          "executed_by",
+          "registration_epoch",
+          "ghost_external_namespace"
+        ],
         "target_event_kinds": [
           "ak.realm.ghost.create"
         ],
-        "profile": null,
-        "event_mapping_kind": "same_name"
+        "profile": "ak.profile.applet_bridge.v1",
+        "event_mapping_kind": "same_name",
+        "required_evaluator_checks": [
+          "active_applet_registration_exact",
+          "lightweight_ghost_create_exact_installation",
+          "lightweight_ghost_create_exact_namespace",
+          "lightweight_ghost_create_policy_approval_and_quota",
+          "lightweight_ghost_create_atomic"
+        ],
+        "notes": "Exact Realm installation grant to the authenticated Bridge Service Actor. Verify current applet/service/epoch, external protocol and instance, Policy, time and quota. Only this action authorizes lightweight Ghost creation; owner/admin Event coverage does not substitute for the grant."
+      },
+      {
+        "action": "ak.realm.ghost.audit",
+        "category": "management",
+        "risk_tier": "high",
+        "required_constraints": [],
+        "required_evaluator_checks": [
+          "realm_ghost_exact_target",
+          "realm_actor_current_governor",
+          "realm_actor_management_policy"
+        ],
+        "target_event_kinds": [],
+        "event_mapping_kind": "non_event_surface",
+        "notes": "Real Account only, exact realm_ghost resource, current governor and applicable audit policy. No list, wildcard, stream scan or write authority."
       },
       {
         "action": "ak.realm.ghost.profile.update",

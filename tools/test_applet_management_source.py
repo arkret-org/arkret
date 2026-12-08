@@ -96,8 +96,7 @@ class AppletManagementSourceTests(unittest.TestCase):
         operation_schema = self.schema('schemas/approval-signature.schema.json#/$defs/approval_signature_input/allOf/0/then/properties/operation')
         for operation in operations:
             operation_schema.validate(operation)
-        for actor in ('bot', 'ghost'):
-            action = f'ak.applet.{actor}.provision'
+        for actor, action in (('bot', 'ak.applet.bot.provision'), ('ghost', 'ak.realm.ghost.create')):
             row, = [row for row in eligibility['action_overrides'] if row['action'] == action]
             self.assertEqual(row['carrier_id'], 'event_admission_submission.approval_signatures')
             self.assertEqual(row['eligibility_kind'], 'event_submission_carrier')

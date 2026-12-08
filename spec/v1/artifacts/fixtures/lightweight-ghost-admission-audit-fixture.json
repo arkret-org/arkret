@@ -1,0 +1,576 @@
+{
+  "description": "Synthetic authorization facts and a deterministic signed exact Ghost current. Execute schema and reference-model cases; no live implementation claim.",
+  "runner": {
+    "kind": "json_schema_and_semantic_cases",
+    "command": "python -B -m unittest tools.test_ghost_admission_and_signal_receipts"
+  },
+  "covers_vectors": [
+    "ak.vector.capability.applet_bridge_ghost_creation_authority.v1",
+    "ak.vector.bridge.lightweight_ghost_exact_audit.v1"
+  ],
+  "create_input": {
+    "issuer_action": "ak.realm.admin",
+    "registration": {
+      "service": {
+        "kind": "service",
+        "service_id": "ak:did_core:webvh:z6mkfixtureapplet"
+      },
+      "applet_id": "ak:applet:0195be74-0000-7000-8000-000000000001",
+      "epoch": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "profile": "ak.profile.applet_bridge.v1",
+      "requested_actions": [
+        "ak.realm.ghost.create"
+      ],
+      "active": true
+    },
+    "installation_matches": true,
+    "scope": {
+      "kind": "realm_control",
+      "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
+    },
+    "grant": {
+      "action": "ak.realm.ghost.create",
+      "subject": {
+        "kind": "service",
+        "service_id": "ak:did_core:webvh:z6mkfixtureapplet"
+      },
+      "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+      "constraint": {
+        "constraint_kind": "authority_control",
+        "effect": "allow",
+        "constraint_subkind": "applet_authority",
+        "applet_id": "ak:applet:0195be74-0000-7000-8000-000000000001",
+        "executed_by": {
+          "kind": "service",
+          "service_id": "ak:did_core:webvh:z6mkfixtureapplet"
+        },
+        "registration_epoch": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "ghost_external_namespace": {
+          "protocol": "slack",
+          "instance_id": "T123"
+        }
+      },
+      "grant_id": "ak:grant:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
+    },
+    "producer": {
+      "kind": "service",
+      "service_id": "ak:did_core:webvh:z6mkfixtureapplet"
+    },
+    "producer_proof_valid": true,
+    "grant_current": true,
+    "payload": {
+      "applet_id": "ak:applet:0195be74-0000-7000-8000-000000000001",
+      "authorization_ref": "ak:grant:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+      "external_ref": {
+        "protocol": "slack",
+        "instance_id": "T123",
+        "external_user_id": "U123"
+      },
+      "display_name": "Ada"
+    },
+    "ingress": "edge",
+    "approval_required": false,
+    "approved_event_id": null,
+    "event_id": "ak:event:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
+    "existing_event_id": null,
+    "quota_available": true
+  },
+  "create_cases": [
+    {
+      "name": "bridge_standing_create",
+      "changes": {},
+      "decision": "accept"
+    },
+    {
+      "name": "exact_approved_self_event",
+      "changes": {
+        "approval_required": true,
+        "ingress": "self",
+        "approved_event_id": "ak:event:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+      },
+      "decision": "accept"
+    },
+    {
+      "name": "edge_has_no_approval_carrier",
+      "changes": {
+        "approval_required": true,
+        "approved_event_id": "ak:event:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+      },
+      "decision": "approval_required"
+    },
+    {
+      "name": "different_approved_event",
+      "changes": {
+        "approval_required": true,
+        "ingress": "self",
+        "approved_event_id": "ak:event:AQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE"
+      },
+      "decision": "approval_required"
+    },
+    {
+      "name": "owner_shortcut",
+      "changes": {
+        "issuer_action": "ak.realm.owner"
+      },
+      "decision": "grant_exceeds_issuer_authority"
+    },
+    {
+      "name": "wrong_profile",
+      "changes": {
+        "registration.profile": "ak.profile.applet_service.v1"
+      },
+      "decision": "grant_exceeds_issuer_authority"
+    },
+    {
+      "name": "revoked_registration",
+      "changes": {
+        "registration.active": false
+      },
+      "decision": "applet_revoked"
+    },
+    {
+      "name": "different_installation",
+      "changes": {
+        "installation_matches": false
+      },
+      "decision": "applet_registration_unauthorized"
+    },
+    {
+      "name": "unrequested_action",
+      "changes": {
+        "registration.requested_actions": []
+      },
+      "decision": "capability_denied"
+    },
+    {
+      "name": "retired_action",
+      "changes": {
+        "grant.action": "ak.applet.ghost.provision"
+      },
+      "decision": "capability_denied"
+    },
+    {
+      "name": "wrong_epoch",
+      "changes": {
+        "grant.constraint.registration_epoch": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "decision": "capability_denied"
+    },
+    {
+      "name": "revoked_grant",
+      "changes": {
+        "grant_current": false
+      },
+      "decision": "capability_denied"
+    },
+    {
+      "name": "wrong_instance",
+      "changes": {
+        "payload.external_ref.instance_id": "T999"
+      },
+      "decision": "capability_denied"
+    },
+    {
+      "name": "wrong_protocol",
+      "changes": {
+        "payload.external_ref.protocol": "discord"
+      },
+      "decision": "capability_denied"
+    },
+    {
+      "name": "wrong_realm",
+      "changes": {
+        "scope.realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+      },
+      "decision": "capability_denied"
+    },
+    {
+      "name": "wrong_actor",
+      "changes": {
+        "producer": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:webvh:zAuditPrincipal",
+            "station_id": "ak:did_core:webvh:zAuditStation"
+          }
+        }
+      },
+      "decision": "capability_denied"
+    },
+    {
+      "name": "wrong_grant_subject",
+      "changes": {
+        "grant.subject": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:webvh:zAuditPrincipal",
+            "station_id": "ak:did_core:webvh:zAuditStation"
+          }
+        }
+      },
+      "decision": "capability_denied"
+    },
+    {
+      "name": "wrong_grant_ref",
+      "changes": {
+        "payload.authorization_ref": "ak:grant:AQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE"
+      },
+      "decision": "capability_denied"
+    },
+    {
+      "name": "bad_producer_proof",
+      "changes": {
+        "producer_proof_valid": false
+      },
+      "decision": "capability_denied"
+    },
+    {
+      "name": "quota_exhausted",
+      "changes": {
+        "quota_available": false
+      },
+      "decision": "quota_exceeded"
+    },
+    {
+      "name": "exact_replay_preserves_quota",
+      "changes": {
+        "existing_event_id": "ak:event:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
+        "quota_available": false
+      },
+      "decision": "replay"
+    },
+    {
+      "name": "different_event_same_external_user",
+      "changes": {
+        "existing_event_id": "ak:event:AQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE"
+      },
+      "decision": "duplicate_conflict"
+    }
+  ],
+  "transaction_response": {
+    "status": "accepted",
+    "committed_event_refs": [
+      {
+        "event_id": "ak:event:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
+        "commit_id": "ak:realm_commit:AQMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD",
+        "stream_ref": {
+          "kind": "realm_control",
+          "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
+        },
+        "stream_position": 0
+      }
+    ]
+  },
+  "audit_context": {
+    "requester": {
+      "kind": "account",
+      "account_id": {
+        "principal_id": "ak:did_core:webvh:zAuditPrincipal",
+        "station_id": "ak:did_core:webvh:zAuditStation"
+      }
+    },
+    "authenticated_source": "ak:did_core:webvh:zAuditStation",
+    "grant_action": "ak.realm.ghost.audit",
+    "grant_resource": {
+      "kind": "realm_ghost",
+      "realm_ghost_id": {
+        "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+        "ghost_id": "ak:ghost:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+      }
+    },
+    "observed_revoke": false,
+    "session_current": true,
+    "governor_current": true,
+    "source_complete": true,
+    "event_ghost_id": {
+      "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+      "ghost_id": "ak:ghost:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+    }
+  },
+  "audit_requests": {
+    "current": {
+      "realm_ghost_id": {
+        "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+        "ghost_id": "ak:ghost:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+      },
+      "purpose": "current",
+      "request_nonce": "BBBBBBBBBBBBBBBBBBBBBB",
+      "selectors": [
+        {
+          "kind": "realm_ghost_status",
+          "realm_ghost_id": {
+            "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+            "ghost_id": "ak:ghost:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+          }
+        }
+      ]
+    },
+    "event": {
+      "realm_ghost_id": {
+        "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+        "ghost_id": "ak:ghost:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+      },
+      "purpose": "event",
+      "request_nonce": "AAAAAAAAAAAAAAAAAAAAAA",
+      "target": {
+        "event_id": "ak:event:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
+        "commit_id": "ak:realm_commit:AQMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD",
+        "stream_ref": {
+          "kind": "realm_control",
+          "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
+        },
+        "stream_position": 0
+      }
+    }
+  },
+  "audit_cases": [
+    {
+      "name": "local_current",
+      "purpose": "current",
+      "transport": "self",
+      "changes": {},
+      "decision": "accept"
+    },
+    {
+      "name": "remote_creation_original",
+      "purpose": "event",
+      "transport": "peer",
+      "changes": {},
+      "decision": "accept"
+    },
+    {
+      "name": "observed_revocation_before_delivery",
+      "purpose": "current",
+      "transport": "peer",
+      "changes": {
+        "observed_revoke": true
+      },
+      "decision": "not_found"
+    },
+    {
+      "name": "closed_account_session_before_delivery",
+      "purpose": "current",
+      "transport": "peer",
+      "changes": {
+        "session_current": false
+      },
+      "decision": "not_found"
+    },
+    {
+      "name": "known_new_governor",
+      "purpose": "current",
+      "transport": "peer",
+      "changes": {
+        "governor_current": false
+      },
+      "decision": "not_found"
+    },
+    {
+      "name": "spoofed_account_station",
+      "purpose": "current",
+      "transport": "peer",
+      "changes": {
+        "authenticated_source": "ak:did_core:webvh:zWrongStation"
+      },
+      "decision": "not_found"
+    },
+    {
+      "name": "bot_audit_does_not_cover_ghost",
+      "purpose": "current",
+      "transport": "self",
+      "changes": {
+        "grant_action": "ak.realm.actor.audit"
+      },
+      "decision": "not_found"
+    },
+    {
+      "name": "status_management_does_not_cover_audit",
+      "purpose": "current",
+      "transport": "self",
+      "changes": {
+        "grant_action": "ak.realm.ghost.status.set"
+      },
+      "decision": "not_found"
+    },
+    {
+      "name": "wildcard_not_exact",
+      "purpose": "current",
+      "transport": "self",
+      "changes": {
+        "grant_resource": {
+          "kind": "*"
+        }
+      },
+      "decision": "not_found"
+    },
+    {
+      "name": "same_ghost_id_wrong_realm",
+      "purpose": "current",
+      "transport": "peer",
+      "changes": {
+        "grant_resource.realm_ghost_id.realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+      },
+      "decision": "not_found"
+    },
+    {
+      "name": "other_ghost_event",
+      "purpose": "event",
+      "transport": "peer",
+      "changes": {
+        "event_ghost_id.ghost_id": "ak:ghost:AQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE"
+      },
+      "decision": "not_found"
+    },
+    {
+      "name": "missing_current_source",
+      "purpose": "current",
+      "transport": "peer",
+      "changes": {
+        "source_complete": false
+      },
+      "decision": "unavailable"
+    },
+    {
+      "name": "missing_event_original",
+      "purpose": "event",
+      "transport": "peer",
+      "changes": {
+        "source_complete": false
+      },
+      "decision": "unavailable"
+    }
+  ],
+  "governor_public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+  "signed_current": {
+    "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+    "realm_ghost_id": {
+      "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+      "ghost_id": "ak:ghost:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+    },
+    "purpose": "current",
+    "request_digest": "sha256:5d27dedd51d61142de8456f2bb18d1212cc34f94712ffebfd814e9f94e999242",
+    "request_nonce": "BBBBBBBBBBBBBBBBBBBBBB",
+    "requester_actor_id": {
+      "kind": "account",
+      "account_id": {
+        "principal_id": "ak:did_core:webvh:zAuditPrincipal",
+        "station_id": "ak:did_core:webvh:zAuditStation"
+      }
+    },
+    "governance_generation": "0",
+    "authority_ref": "ak:event:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+    "control_stream_head": {
+      "commit_id": "ak:realm_commit:AQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUF",
+      "stream_ref": {
+        "kind": "realm_control",
+        "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
+      },
+      "stream_position": 1
+    },
+    "issued_at": "2026-11-08T00:00:00.000Z",
+    "expires_at": "2026-11-08T00:01:00.000Z",
+    "material": {
+      "entries": [
+        {
+          "status": "present",
+          "current_state": {
+            "selector": {
+              "kind": "realm_ghost_status",
+              "realm_ghost_id": {
+                "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+                "ghost_id": "ak:ghost:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+              }
+            },
+            "source_stream_ref": {
+              "kind": "realm_control",
+              "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
+            },
+            "revision": {
+              "commit_id": "ak:realm_commit:AQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUF",
+              "stream_position": 1
+            },
+            "value": {
+              "realm_ghost_id": {
+                "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+                "ghost_id": "ak:ghost:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+              },
+              "status": "paused",
+              "external_ref": {
+                "protocol": "slack",
+                "instance_id": "T123",
+                "external_user_id": "U123"
+              },
+              "display_name": "Ada",
+              "updated_at": "2026-11-08T00:00:00.000Z"
+            }
+          },
+          "source_ref": {
+            "event_id": "ak:event:AQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+            "commit_id": "ak:realm_commit:AQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUF",
+            "stream_ref": {
+              "kind": "realm_control",
+              "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
+            },
+            "stream_position": 1
+          }
+        }
+      ]
+    },
+    "signature": {
+      "context": "ak.realm_actor_material_signature.v1",
+      "signature_algorithm": "Ed25519",
+      "verification_method": "did:webvh:z6mkfixturegovernor:governor.example#fixture",
+      "signed_digest": "sha256:beef5df78b18215d3c42afd7b33bbea62a040a363366572fff64c1909babdb27",
+      "created_at": "2026-11-08T00:00:00.000Z",
+      "signature": "-7OHaCYTzeYWZHZeMOWUlZe2Q1efezDls5fsxGoqmFtDPR-BvvQJhhpFKC25aMMTVv_RMJaYEK42cFv4yJq3DQ"
+    }
+  },
+  "management_review": {
+    "request_id": "ak:request:0195be74-0000-7000-8000-000000000001",
+    "effective_scope": {
+      "kind": "realm",
+      "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
+    },
+    "management_operation": "map_ghost",
+    "requester_actor_id": {
+      "kind": "service",
+      "service_id": "ak:did_core:webvh:z6mkfixtureapplet"
+    },
+    "target": {
+      "kind": "event",
+      "event": {
+        "event_id": "ak:event:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
+        "kind": "ak.realm.ghost.create",
+        "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+        "scope_ref": {
+          "kind": "realm_control",
+          "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
+        },
+        "actor_id": {
+          "kind": "service",
+          "service_id": "ak:did_core:webvh:z6mkfixtureapplet"
+        },
+        "authorization_ref": "ak:grant:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+        "applet_id": "ak:applet:0195be74-0000-7000-8000-000000000001",
+        "created_at": "2026-11-08T00:00:00.000Z",
+        "payload": {
+          "applet_id": "ak:applet:0195be74-0000-7000-8000-000000000001",
+          "authorization_ref": "ak:grant:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+          "external_ref": {
+            "protocol": "slack",
+            "instance_id": "T123",
+            "external_user_id": "U123"
+          },
+          "display_name": "Ada"
+        },
+        "producer_proof": {
+          "kind": "detached_jws",
+          "verification_method": "did:webvh:z6mkfixtureapplet:applet.example#service-current",
+          "event_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "created_at": "2026-11-08T00:00:00.000Z",
+          "jws": "eyJhbGciOiJFZDI1NTE5In0..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      }
+    }
+  }
+}

@@ -3512,7 +3512,6 @@
         "schema_kind": "object",
         "required": [
           "realm_id",
-          "actor_id",
           "purpose",
           "request_digest",
           "request_nonce",
@@ -3538,7 +3537,8 @@
           "issued_at",
           "expires_at",
           "material",
-          "signature"
+          "signature",
+          "realm_ghost_id"
         ],
         "closed": true
       }
@@ -8384,7 +8384,6 @@
         "schema_ref": "schemas/realm-actor-material.schema.json#/$defs/realm_actor_material_request_body",
         "schema_kind": "oneOf",
         "required": [
-          "actor_id",
           "purpose",
           "request_nonce"
         ],
@@ -8394,7 +8393,8 @@
           "request_nonce",
           "selectors",
           "target",
-          "target_request_digest"
+          "target_request_digest",
+          "realm_ghost_id"
         ],
         "closed": true,
         "variants": [
@@ -8448,6 +8448,40 @@
               "target_request_digest"
             ],
             "closed": true
+          },
+          {
+            "schema_ref": "schemas/realm-actor-material.schema.json#/$defs/realm_actor_material_request_body",
+            "schema_kind": "object",
+            "required": [
+              "realm_ghost_id",
+              "purpose",
+              "request_nonce",
+              "selectors"
+            ],
+            "properties": [
+              "realm_ghost_id",
+              "purpose",
+              "request_nonce",
+              "selectors"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/realm-actor-material.schema.json#/$defs/realm_actor_material_request_body",
+            "schema_kind": "object",
+            "required": [
+              "realm_ghost_id",
+              "purpose",
+              "request_nonce",
+              "target"
+            ],
+            "properties": [
+              "realm_ghost_id",
+              "purpose",
+              "request_nonce",
+              "target"
+            ],
+            "closed": true
           }
         ]
       },
@@ -8456,7 +8490,6 @@
         "schema_kind": "object",
         "required": [
           "realm_id",
-          "actor_id",
           "purpose",
           "request_digest",
           "request_nonce",
@@ -8482,7 +8515,8 @@
           "issued_at",
           "expires_at",
           "material",
-          "signature"
+          "signature",
+          "realm_ghost_id"
         ],
         "closed": true
       }
@@ -9011,11 +9045,11 @@
         "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/SignalBatchSubmitResponseBody",
         "schema_kind": "object",
         "required": [
-          "outcomes",
+          "results",
           "server_received_at"
         ],
         "properties": [
-          "outcomes",
+          "results",
           "server_received_at"
         ],
         "closed": true

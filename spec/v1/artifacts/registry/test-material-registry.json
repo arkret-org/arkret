@@ -655,6 +655,7 @@
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json",
+        "spec/v1/artifacts/fixtures/signal-batch-results-fixture.json",
         "spec/v1/zh/crypto-media/media-service-binding.md"
       ]
     },
@@ -872,7 +873,8 @@
       "value": "did:webvh:z6mkfixtureapplet:applet.example#service-current",
       "role": "deployment_like_example",
       "sources": [
-        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json"
+        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json",
+        "spec/v1/artifacts/fixtures/lightweight-ghost-admission-audit-fixture.json"
       ]
     },
     {
@@ -965,6 +967,7 @@
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/applet-management-source-fixture.json",
+        "spec/v1/artifacts/fixtures/lightweight-ghost-admission-audit-fixture.json",
         "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json"
       ]
     },

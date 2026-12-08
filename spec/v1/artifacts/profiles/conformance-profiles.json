@@ -4201,7 +4201,8 @@
         "ak.profile.applet_service.v1"
       ],
       "required_event_kinds": [
-        "ak.applet.bridge_error"
+        "ak.applet.bridge_error",
+        "ak.realm.ghost.create"
       ],
       "rejected_event_kinds": [],
       "required_schemas": [
@@ -4210,25 +4211,14 @@
         "ak.schema.realm_ghost.v1"
       ],
       "required_capability_actions": [
-        "ak.applet.ghost.provision"
+        "ak.realm.ghost.create"
       ],
-      "non_event_grant_authority_rules": [
-        {
-          "issuer_action": "ak.realm.admin",
-          "issuer_owner_authority_allowed": true,
-          "grantable_action": "ak.applet.ghost.provision",
-          "required_registration_event_kind": "ak.applet.registration",
-          "required_claimed_profile": "ak.profile.applet_bridge.v1",
-          "required_constraint_kind": "authority_control",
-          "required_constraint_subkind": "applet_authority",
-          "subject_binding": "registration.service_id",
-          "scope_binding": "grant.resource_exact_installation_effective_scope",
-          "epoch_binding": "constraint.registration_epoch_exact_registration",
-          "requested_action_binding": "grant.action_in_registration.requested_scopes"
-        }
+      "required_fixtures": [
+        "lightweight-ghost-admission-audit-fixture.json"
       ],
-      "required_fixtures": [],
-      "required_vectors": [],
+      "required_vectors": [
+        "ak.vector.capability.applet_bridge_ghost_creation_authority.v1"
+      ],
       "optional_extensions": [
         "third_party_locations",
         "third_party_users"
@@ -4241,7 +4231,22 @@
         ],
         "unsupported_optional": "return unsupported_feature"
       },
-      "management_source_contract_must": "Apply zh/extensions/applet-management-source.md and ak.vector.applet.management_source.v1: S creates/B admits, bounded configuration, exact subject/review source, finite Device scope confirmation, no identity pre-registration, private atomic recovery and current-state gates. Required operations belong to the existing Applet installation/edge bundles; no production claim follows from schema or fixture validation."
+      "management_source_contract_must": "Apply zh/extensions/applet-management-source.md and ak.vector.applet.management_source.v1: S creates/B admits, bounded configuration, exact subject/review source, finite Device scope confirmation, no identity pre-registration, private atomic recovery and current-state gates. Required operations belong to the existing Applet installation/edge bundles; no production claim follows from schema or fixture validation.",
+      "event_grant_authority_rules": [
+        {
+          "issuer_action": "ak.realm.admin",
+          "issuer_owner_authority_allowed": false,
+          "grantable_action": "ak.realm.ghost.create",
+          "required_registration_event_kind": "ak.applet.registration",
+          "required_claimed_profile": "ak.profile.applet_bridge.v1",
+          "required_constraint_kind": "authority_control",
+          "required_constraint_subkind": "applet_authority",
+          "subject_binding": "registration.service_id",
+          "scope_binding": "grant.resource_exact_installation_effective_scope",
+          "epoch_binding": "constraint.registration_epoch_exact_registration",
+          "requested_action_binding": "grant.action_in_registration.requested_scopes"
+        }
+      ]
     },
     "ak.profile.applet_delegated.v1": {
       "enforcement_phases": [

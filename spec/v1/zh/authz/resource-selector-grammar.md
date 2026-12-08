@@ -287,6 +287,7 @@ Shorthand 中位于对象-id 位置的 `*` 只表示“省略对应 canonical id
 - `event:<realm>:<event_id>` 匹配特定 Event；`event:<realm>:*` 匹配 Realm 内 Event metadata。读取 Event payload 仍受对象、track、history、redaction 和 E2EE 约束。
 - `kind="actor"` 的 `actor_id` MUST 是[完整 ActorId](../../artifacts/schemas/common-ids.schema.json#/$defs/actor_id)。接收方 MUST 比较目标主体的完整 tagged 对象：Account 包含 principal 和 Station，Service 包含 service_id，Realm Actor 包含所属 Realm 和 principal。§3 的简写不表示这两种主体选择器；不能从裸 DID 推断身份类别、Station 或 Realm。`actor:*` MUST 以 `schema_violation` + `selector_actor_wildcard_forbidden` 拒绝。
 - `ak.realm.actor.manage`、`ak.realm.actor.manager.change` 和 `ak.realm.actor.audit` 的目标是 [Realm Actor §3](../extensions/realm-actors.md#3-接纳权限与审批) 定义的专用资源。`kind="realm_actor"` 选择器只携带 `kind` 和 Realm 型完整 `actor_id`。资源匹配 MUST 核对完整主体及其实际所属 Realm。
+- `ak.realm.ghost.audit` 使用专用闭合 `{kind:"realm_ghost",realm_ghost_id}`，只匹配完整具名 Ghost 及其治理 Realm。通用、父级或通配 selector 不匹配此审计目标。
 - `policy:<realm>:<policy_id>` 与 `schema:<schema_ref>` 用于 policy / schema 管理授权。canonical JSON 字段名为 `schema_ref`。
 - `invite:<realm>:<invite_id>` 用于邀请创建、查看、撤销或接受。
 
@@ -325,7 +326,12 @@ function matches(target, selector):
         return (target.type == "realm_actor"
                 and selector.actor_id == target.actor_id
                 and selector.actor_id.realm_actor_id.realm_id == target.realm_id)
-    if target.type == "realm_actor":
+    if selector.kind == "realm_ghost":
+        return (target.type == "realm_ghost"
+                and selector.realm_ghost_id == target.realm_ghost_id
+                and selector.realm_ghost_id.realm_id == target.realm_id)
+
+    if target.type in {"realm_actor", "realm_ghost"}:
         return false
 
     if selector.kind == "*":

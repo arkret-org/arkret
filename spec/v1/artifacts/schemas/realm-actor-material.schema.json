@@ -154,6 +154,77 @@
             }
           },
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "realm_ghost_id",
+            "purpose",
+            "request_nonce",
+            "selectors"
+          ],
+          "properties": {
+            "realm_ghost_id": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
+            },
+            "purpose": {
+              "const": "current",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "realm-actor-material.schema.json#/$defs/realm_actor_material_request_body/oneOf/3/properties/purpose",
+                "owner": "realm-actor-material.schema.json#/$defs/realm_actor_material_request_body/oneOf/3/properties/purpose",
+                "values": [
+                  "current"
+                ]
+              }
+            },
+            "request_nonce": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{22,128}$"
+            },
+            "selectors": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "items": {
+                "$ref": "./current-state.schema.json#/$defs/realm_ghost_status_selector"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "realm_ghost_id",
+            "purpose",
+            "request_nonce",
+            "target"
+          ],
+          "properties": {
+            "realm_ghost_id": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
+            },
+            "purpose": {
+              "const": "event",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "realm-actor-material.schema.json#/$defs/realm_actor_material_request_body/oneOf/4/properties/purpose",
+                "owner": "realm-actor-material.schema.json#/$defs/realm_actor_material_request_body/oneOf/4/properties/purpose",
+                "values": [
+                  "event"
+                ]
+              }
+            },
+            "request_nonce": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{22,128}$"
+            },
+            "target": {
+              "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+            }
+          },
+          "additionalProperties": false
         }
       ],
       "x-arkret-max-canonical-bytes": 4194304,
@@ -548,7 +619,6 @@
       "type": "object",
       "required": [
         "realm_id",
-        "actor_id",
         "purpose",
         "request_digest",
         "request_nonce",
@@ -625,7 +695,7 @@
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "material": {
-          "oneOf": [
+          "anyOf": [
             {
               "$ref": "#/$defs/current_material"
             },
@@ -634,11 +704,17 @@
             },
             {
               "$ref": "#/$defs/request_status_view"
+            },
+            {
+              "$ref": "#/$defs/ghost_current_material"
             }
           ]
         },
         "signature": {
           "$ref": "./detached-object-signature.schema.json#/$defs/realm_actor_material_signature"
+        },
+        "realm_ghost_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
         }
       },
       "additionalProperties": false,
@@ -666,11 +742,33 @@
           },
           "then": {
             "properties": {
-              "material": {
-                "$ref": "#/$defs/current_material"
-              },
               "control_stream_head": {
                 "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+              }
+            },
+            "if": {
+              "required": [
+                "realm_ghost_id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "material": {
+                  "$ref": "#/$defs/ghost_current_material"
+                },
+                "requester_actor_id": {
+                  "$ref": "./common-ids.schema.json#/$defs/actor_id",
+                  "required": [
+                    "account_id"
+                  ]
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "material": {
+                  "$ref": "#/$defs/current_material"
+                }
               }
             }
           }
@@ -696,11 +794,33 @@
           },
           "then": {
             "properties": {
-              "material": {
-                "$ref": "#/$defs/event_material"
-              },
               "control_stream_head": {
                 "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+              }
+            },
+            "if": {
+              "required": [
+                "realm_ghost_id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "material": {
+                  "$ref": "#/$defs/ghost_event_material"
+                },
+                "requester_actor_id": {
+                  "$ref": "./common-ids.schema.json#/$defs/actor_id",
+                  "required": [
+                    "account_id"
+                  ]
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "material": {
+                  "$ref": "#/$defs/event_material"
+                }
               }
             }
           }
@@ -728,9 +848,41 @@
             "properties": {
               "material": {
                 "$ref": "#/$defs/request_status_view"
+              },
+              "actor_id": {
+                "$ref": "./common-ids.schema.json#/$defs/realm_actor"
               }
+            },
+            "not": {
+              "required": [
+                "realm_ghost_id"
+              ]
             }
           }
+        },
+        {
+          "oneOf": [
+            {
+              "required": [
+                "actor_id"
+              ],
+              "not": {
+                "required": [
+                  "realm_ghost_id"
+                ]
+              }
+            },
+            {
+              "required": [
+                "realm_ghost_id"
+              ],
+              "not": {
+                "required": [
+                  "actor_id"
+                ]
+              }
+            }
+          ]
         }
       ],
       "x-arkret-name-role": "response_body"
@@ -739,7 +891,6 @@
       "type": "object",
       "required": [
         "realm_id",
-        "actor_id",
         "purpose",
         "request_digest",
         "request_nonce",
@@ -815,7 +966,7 @@
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "material": {
-          "oneOf": [
+          "anyOf": [
             {
               "$ref": "#/$defs/current_material"
             },
@@ -824,8 +975,14 @@
             },
             {
               "$ref": "#/$defs/request_status_view"
+            },
+            {
+              "$ref": "#/$defs/ghost_current_material"
             }
           ]
+        },
+        "realm_ghost_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
         }
       },
       "additionalProperties": false,
@@ -852,11 +1009,33 @@
           },
           "then": {
             "properties": {
-              "material": {
-                "$ref": "#/$defs/current_material"
-              },
               "control_stream_head": {
                 "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+              }
+            },
+            "if": {
+              "required": [
+                "realm_ghost_id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "material": {
+                  "$ref": "#/$defs/ghost_current_material"
+                },
+                "requester_actor_id": {
+                  "$ref": "./common-ids.schema.json#/$defs/actor_id",
+                  "required": [
+                    "account_id"
+                  ]
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "material": {
+                  "$ref": "#/$defs/current_material"
+                }
               }
             }
           }
@@ -882,11 +1061,33 @@
           },
           "then": {
             "properties": {
-              "material": {
-                "$ref": "#/$defs/event_material"
-              },
               "control_stream_head": {
                 "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+              }
+            },
+            "if": {
+              "required": [
+                "realm_ghost_id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "material": {
+                  "$ref": "#/$defs/ghost_event_material"
+                },
+                "requester_actor_id": {
+                  "$ref": "./common-ids.schema.json#/$defs/actor_id",
+                  "required": [
+                    "account_id"
+                  ]
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "material": {
+                  "$ref": "#/$defs/event_material"
+                }
               }
             }
           }
@@ -914,9 +1115,41 @@
             "properties": {
               "material": {
                 "$ref": "#/$defs/request_status_view"
+              },
+              "actor_id": {
+                "$ref": "./common-ids.schema.json#/$defs/realm_actor"
               }
+            },
+            "not": {
+              "required": [
+                "realm_ghost_id"
+              ]
             }
           }
+        },
+        {
+          "oneOf": [
+            {
+              "required": [
+                "actor_id"
+              ],
+              "not": {
+                "required": [
+                  "realm_ghost_id"
+                ]
+              }
+            },
+            {
+              "required": [
+                "realm_ghost_id"
+              ],
+              "not": {
+                "required": [
+                  "actor_id"
+                ]
+              }
+            }
+          ]
         }
       ],
       "x-arkret-name-role": "signature_input"
@@ -958,6 +1191,80 @@
       },
       "additionalProperties": false,
       "description": "Optional authenticated public input supplied only for this request exactly selecting own Recovery and scoped native active series at one qualified current cut. pending must be null and Device/original authorization/generation, manager, recipient and series must all match. The Device echoes this object byte-for-byte; it cannot derive coordinates from nested current values. No private key or other control material is disclosed. Station alone independently validates full original recipient declaration, creation scope/external-ref privacy, exact Reset-to-Begin closure, native DID keyAgreement and series original. Device does not fetch these Events, replay DID/governance, or derive refs; event permission remains only its own exact Device authorization. authorization_binding.recovery_ref is the current Recovery source, while accepted series.recovery_ref remains its independently verified selection-time source. Same-cut qualification does not require equality between these references; current manager and recipient must match and all other gates remain unchanged."
+    },
+    "ghost_current_material": {
+      "type": "object",
+      "required": [
+        "entries"
+      ],
+      "properties": {
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "status",
+              "current_state",
+              "source_ref"
+            ],
+            "properties": {
+              "status": {
+                "const": "present",
+                "x-arkret-value-ownership": {
+                  "class": "owned_symbol",
+                  "authority": "realm-actor-material.schema.json#/$defs/ghost_current_material/properties/entries/items/properties/status",
+                  "owner": "realm-actor-material.schema.json#/$defs/ghost_current_material/properties/entries/items/properties/status",
+                  "values": [
+                    "present"
+                  ]
+                }
+              },
+              "current_state": {
+                "$ref": "./current-state.schema.json#/$defs/current_realm_ghost_status"
+              },
+              "source_ref": {
+                "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ghost_event_material": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/event_material"
+        },
+        {
+          "properties": {
+            "event": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "ak.realm.ghost.create",
+                    "ak.realm.ghost.profile.update",
+                    "ak.realm.ghost.status.set"
+                  ],
+                  "x-arkret-value-ownership": {
+                    "class": "namespaced_symbol",
+                    "authority": "realm-actor-material.schema.json#/$defs/ghost_event_material/allOf/1/properties/event/properties/kind",
+                    "owner": "realm-actor-material.schema.json#/$defs/ghost_event_material/allOf/1/properties/event/properties/kind",
+                    "values": [
+                      "ak.realm.ghost.create",
+                      "ak.realm.ghost.profile.update",
+                      "ak.realm.ghost.status.set"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

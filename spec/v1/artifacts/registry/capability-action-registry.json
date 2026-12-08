@@ -87,7 +87,7 @@
         "approver_capability_action": "ak.realm.admin"
       },
       {
-        "action": "ak.applet.ghost.provision",
+        "action": "ak.realm.ghost.create",
         "eligibility_kind": "event_submission_carrier",
         "carrier_id": "event_admission_submission.approval_signatures",
         "approver_capability_action": "ak.realm.admin"
@@ -264,7 +264,7 @@
       ],
       "profile": "ak.profile.applet_service.v1",
       "event_mapping_kind": "operation_verb",
-      "notes": "Creates one Realm actor at candidate.creation_scope under current installation and applicable approval. No PCR, Device, Profile, membership or capability child is created implicitly. Persistent auto-Ghost permission is evaluated per create without another administrator interaction."
+      "notes": "Creates one Realm actor at candidate.creation_scope under current installation and applicable approval. No PCR, Device, Profile, membership or capability child is created implicitly."
     },
     {
       "action": "ak.applet.bridge_error",
@@ -296,28 +296,6 @@
       "profile": null,
       "event_mapping_kind": "non_event_surface",
       "notes": "Only bounded configuration intent at B; requires actual scope current explicit ak.realm.admin. Does not grant source create_bot/map_ghost or business join/publish. Original administrator constraints and exact operation approvals remain applicable."
-    },
-    {
-      "action": "ak.applet.ghost.provision",
-      "category": "management",
-      "risk_tier": "high",
-      "required_constraints": [
-        "applet_id",
-        "executed_by",
-        "registration_epoch"
-      ],
-      "required_evaluator_checks": [
-        "active_applet_registration_exact",
-        "realm_actor_creation_scope",
-        "realm_actor_candidate_and_controller_proof",
-        "realm_actor_creation_atomic"
-      ],
-      "target_event_kinds": [
-        "ak.realm.actor.create"
-      ],
-      "profile": "ak.profile.applet_bridge.v1",
-      "event_mapping_kind": "operation_verb",
-      "notes": "Creates one Realm actor at candidate.creation_scope under current installation and applicable approval. No PCR, Device, Profile, membership or capability child is created implicitly. Persistent auto-Ghost permission is evaluated per create without another administrator interaction."
     },
     {
       "action": "ak.applet.join",
@@ -1241,7 +1219,6 @@
         "ak.realm.asset_privacy_policy",
         "ak.realm.discovery",
         "ak.realm.freeze",
-        "ak.realm.ghost.create",
         "ak.realm.ghost.profile.update",
         "ak.realm.ghost.status.set",
         "ak.realm.history_access",
@@ -1343,7 +1320,7 @@
         "ak.realm.archive",
         "ak.realm.discover",
         "ak.realm.freeze",
-        "ak.realm.ghost.create",
+        "ak.realm.ghost.audit",
         "ak.realm.ghost.profile.update",
         "ak.realm.ghost.status.set",
         "ak.realm.link",
@@ -1520,12 +1497,39 @@
       "action": "ak.realm.ghost.create",
       "category": "management",
       "risk_tier": "high",
-      "required_constraints": [],
+      "required_constraints": [
+        "applet_id",
+        "executed_by",
+        "registration_epoch",
+        "ghost_external_namespace"
+      ],
       "target_event_kinds": [
         "ak.realm.ghost.create"
       ],
-      "profile": null,
-      "event_mapping_kind": "same_name"
+      "profile": "ak.profile.applet_bridge.v1",
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": [
+        "active_applet_registration_exact",
+        "lightweight_ghost_create_exact_installation",
+        "lightweight_ghost_create_exact_namespace",
+        "lightweight_ghost_create_policy_approval_and_quota",
+        "lightweight_ghost_create_atomic"
+      ],
+      "notes": "Exact Realm installation grant to the authenticated Bridge Service Actor. Verify current applet/service/epoch, external protocol and instance, Policy, time and quota. Only this action authorizes lightweight Ghost creation; owner/admin Event coverage does not substitute for the grant."
+    },
+    {
+      "action": "ak.realm.ghost.audit",
+      "category": "management",
+      "risk_tier": "high",
+      "required_constraints": [],
+      "required_evaluator_checks": [
+        "realm_ghost_exact_target",
+        "realm_actor_current_governor",
+        "realm_actor_management_policy"
+      ],
+      "target_event_kinds": [],
+      "event_mapping_kind": "non_event_surface",
+      "notes": "Real Account only, exact realm_ghost resource, current governor and applicable audit policy. No list, wildcard, stream scan or write authority."
     },
     {
       "action": "ak.realm.ghost.profile.update",

@@ -100,7 +100,7 @@ class RealmActorContractTests(unittest.TestCase):
         self.assertNotIn("actor_namespace_pattern", schema["$defs"])
         self.assertNotIn("actor_namespace_entry", schema["$defs"])
         catalog = json.loads((ART / "registry/contract-registry.json").read_text(encoding="utf-8"))
-        ghost = next(r for r in catalog["capability_action_registry"]["actions"] if r["action"] == "ak.applet.ghost.provision")
+        ghost = next(r for r in catalog["capability_action_registry"]["actions"] if r["action"] == "ak.realm.ghost.create")
         self.assertNotIn("ghost_actor_namespace_match", ghost["required_evaluator_checks"])
         self.assertIn("active_applet_registration_exact", ghost["required_evaluator_checks"])
 

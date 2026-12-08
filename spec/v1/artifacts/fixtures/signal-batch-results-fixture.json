@@ -1,0 +1,318 @@
+{
+  "description": "Closed wire response and index/cardinality binding; structurally valid envelopes use synthetic proof bytes.",
+  "runner": {
+    "kind": "json_schema_and_semantic_cases",
+    "command": "python -B -m unittest tools.test_ghost_admission_and_signal_receipts"
+  },
+  "covers_vectors": [
+    "ak.vector.signal.batch_results.v1"
+  ],
+  "request": {
+    "signals": [
+      {
+        "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+        "scope_ref": {
+          "kind": "realm",
+          "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+        },
+        "sender_actor_id": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:webvh:z6mkfixture",
+            "station_id": "ak:did_core:webvh:z6mkfixturestation"
+          }
+        },
+        "sender_device_id": "ak:device:01964137-1000-7000-8000-000000000011",
+        "authority_commit_id": "ak:realm_commit:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+        "signal_class": "session",
+        "sent_at": "2026-08-31T00:00:00.000Z",
+        "expires_at": "2026-08-31T00:00:30.000Z",
+        "encrypted_payload": {
+          "scheme": "ak.signal_exporter_aead.v1",
+          "key_ref": {
+            "group_state_ref": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "purpose": "ak.signal.v1",
+          "aead_profile": "ak.aead.aes128_gcm.v1",
+          "epoch": "1",
+          "nonce": "AAAAAAAAAAAAAAAA",
+          "ciphertext": "AAAAAAAAAAAAAAAAAAAAAA"
+        },
+        "proof": {
+          "kind": "detached_jws",
+          "verification_method": "did:webvh:z6mkfixture:alice.example#device-1",
+          "envelope_digest": "sha256:b83be78ad58f4983c054cdaac0af54f5a2a87a2350c87a9d8ca75b02895d14c3",
+          "jws": "eyJhbGciOiJFZDI1NTE5In0..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      },
+      {
+        "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+        "scope_ref": {
+          "kind": "realm",
+          "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+        },
+        "sender_actor_id": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:webvh:z6mkfixture",
+            "station_id": "ak:did_core:webvh:z6mkfixturestation"
+          }
+        },
+        "sender_device_id": "ak:device:01964137-1000-7000-8000-000000000011",
+        "authority_commit_id": "ak:realm_commit:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
+        "signal_class": "session",
+        "sent_at": "2026-08-31T00:00:00.000Z",
+        "expires_at": "2026-08-31T00:00:05.000Z",
+        "encrypted_payload": {
+          "scheme": "ak.signal_exporter_aead.v1",
+          "key_ref": {
+            "group_state_ref": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "purpose": "ak.signal.v1",
+          "aead_profile": "ak.aead.aes128_gcm.v1",
+          "epoch": "1",
+          "nonce": "AAAAAAAAAAAAAAAA",
+          "ciphertext": "AAAAAAAAAAAAAAAAAAAAAA"
+        },
+        "proof": {
+          "kind": "detached_jws",
+          "verification_method": "did:webvh:z6mkfixture:alice.example#device-1",
+          "envelope_digest": "sha256:f58a2aa508ece052541a0414558e4752bb2e97cf1a91654e3acccd8fde220efd",
+          "jws": "eyJhbGciOiJFZDI1NTE5In0..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      },
+      {
+        "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
+        "scope_ref": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+        },
+        "sender_actor_id": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:webvh:z6mkfixture",
+            "station_id": "ak:did_core:webvh:z6mkfixturestation"
+          }
+        },
+        "sender_device_id": "ak:device:01964137-1000-7000-8000-000000000011",
+        "authority_commit_id": "ak:realm_commit:AQMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD",
+        "signal_class": "session",
+        "sent_at": "2026-08-31T00:00:00.000Z",
+        "expires_at": "2026-08-31T00:00:31.000Z",
+        "encrypted_payload": {
+          "scheme": "ak.signal_exporter_aead.v1",
+          "key_ref": {
+            "group_state_ref": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "purpose": "ak.signal.v1",
+          "aead_profile": "ak.aead.aes128_gcm.v1",
+          "epoch": "1",
+          "nonce": "AAAAAAAAAAAAAAAA",
+          "ciphertext": "AAAAAAAAAAAAAAAAAAAAAA"
+        },
+        "proof": {
+          "kind": "detached_jws",
+          "verification_method": "did:webvh:z6mkfixture:alice.example#device-1",
+          "envelope_digest": "sha256:f6689f89b7e13506a3ce73484ca86f736cc7fafe2c03de85c2dbe12a9c474799",
+          "jws": "eyJhbGciOiJFZDI1NTE5In0..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "mixed_runtime_results_in_order",
+      "schema_valid": true,
+      "binding_valid": true,
+      "response": {
+        "results": [
+          {
+            "accepted": true,
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "envelope_digest": "sha256:b83be78ad58f4983c054cdaac0af54f5a2a87a2350c87a9d8ca75b02895d14c3"
+          },
+          {
+            "accepted": false,
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "envelope_digest": "sha256:f58a2aa508ece052541a0414558e4752bb2e97cf1a91654e3acccd8fde220efd",
+            "error_code": "param_invalid"
+          },
+          {
+            "accepted": true,
+            "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
+            "envelope_digest": "sha256:f6689f89b7e13506a3ce73484ca86f736cc7fafe2c03de85c2dbe12a9c474799"
+          }
+        ],
+        "server_received_at": "2026-08-31T00:00:10.000Z"
+      }
+    },
+    {
+      "name": "old_field_rejected",
+      "schema_valid": false,
+      "binding_valid": false,
+      "response": {
+        "outcomes": [
+          {
+            "accepted": true,
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "envelope_digest": "sha256:b83be78ad58f4983c054cdaac0af54f5a2a87a2350c87a9d8ca75b02895d14c3"
+          },
+          {
+            "accepted": false,
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "envelope_digest": "sha256:f58a2aa508ece052541a0414558e4752bb2e97cf1a91654e3acccd8fde220efd",
+            "error_code": "param_invalid"
+          },
+          {
+            "accepted": true,
+            "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
+            "envelope_digest": "sha256:f6689f89b7e13506a3ce73484ca86f736cc7fafe2c03de85c2dbe12a9c474799"
+          }
+        ],
+        "server_received_at": "2026-08-31T00:00:10.000Z"
+      }
+    },
+    {
+      "name": "dual_fields_rejected",
+      "schema_valid": false,
+      "binding_valid": false,
+      "response": {
+        "results": [
+          {
+            "accepted": true,
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "envelope_digest": "sha256:b83be78ad58f4983c054cdaac0af54f5a2a87a2350c87a9d8ca75b02895d14c3"
+          },
+          {
+            "accepted": false,
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "envelope_digest": "sha256:f58a2aa508ece052541a0414558e4752bb2e97cf1a91654e3acccd8fde220efd",
+            "error_code": "param_invalid"
+          },
+          {
+            "accepted": true,
+            "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
+            "envelope_digest": "sha256:f6689f89b7e13506a3ce73484ca86f736cc7fafe2c03de85c2dbe12a9c474799"
+          }
+        ],
+        "outcomes": [
+          {
+            "accepted": true,
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "envelope_digest": "sha256:b83be78ad58f4983c054cdaac0af54f5a2a87a2350c87a9d8ca75b02895d14c3"
+          },
+          {
+            "accepted": false,
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "envelope_digest": "sha256:f58a2aa508ece052541a0414558e4752bb2e97cf1a91654e3acccd8fde220efd",
+            "error_code": "param_invalid"
+          },
+          {
+            "accepted": true,
+            "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
+            "envelope_digest": "sha256:f6689f89b7e13506a3ce73484ca86f736cc7fafe2c03de85c2dbe12a9c474799"
+          }
+        ],
+        "server_received_at": "2026-08-31T00:00:10.000Z"
+      }
+    },
+    {
+      "name": "reorder_rejected_by_binding",
+      "schema_valid": true,
+      "binding_valid": false,
+      "response": {
+        "results": [
+          {
+            "accepted": false,
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "envelope_digest": "sha256:f58a2aa508ece052541a0414558e4752bb2e97cf1a91654e3acccd8fde220efd",
+            "error_code": "param_invalid"
+          },
+          {
+            "accepted": true,
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "envelope_digest": "sha256:b83be78ad58f4983c054cdaac0af54f5a2a87a2350c87a9d8ca75b02895d14c3"
+          },
+          {
+            "accepted": true,
+            "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
+            "envelope_digest": "sha256:f6689f89b7e13506a3ce73484ca86f736cc7fafe2c03de85c2dbe12a9c474799"
+          }
+        ],
+        "server_received_at": "2026-08-31T00:00:10.000Z"
+      }
+    },
+    {
+      "name": "missing_item_rejected_by_binding",
+      "schema_valid": true,
+      "binding_valid": false,
+      "response": {
+        "results": [
+          {
+            "accepted": true,
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "envelope_digest": "sha256:b83be78ad58f4983c054cdaac0af54f5a2a87a2350c87a9d8ca75b02895d14c3"
+          },
+          {
+            "accepted": true,
+            "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
+            "envelope_digest": "sha256:f6689f89b7e13506a3ce73484ca86f736cc7fafe2c03de85c2dbe12a9c474799"
+          }
+        ],
+        "server_received_at": "2026-08-31T00:00:10.000Z"
+      }
+    },
+    {
+      "name": "wrong_realm_rejected_by_binding",
+      "schema_valid": true,
+      "binding_valid": false,
+      "response": {
+        "results": [
+          {
+            "accepted": true,
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "envelope_digest": "sha256:b83be78ad58f4983c054cdaac0af54f5a2a87a2350c87a9d8ca75b02895d14c3"
+          },
+          {
+            "accepted": false,
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "envelope_digest": "sha256:f58a2aa508ece052541a0414558e4752bb2e97cf1a91654e3acccd8fde220efd",
+            "error_code": "param_invalid"
+          },
+          {
+            "accepted": true,
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "envelope_digest": "sha256:f6689f89b7e13506a3ce73484ca86f736cc7fafe2c03de85c2dbe12a9c474799"
+          }
+        ],
+        "server_received_at": "2026-08-31T00:00:10.000Z"
+      }
+    },
+    {
+      "name": "wrong_digest_rejected_by_binding",
+      "schema_valid": true,
+      "binding_valid": false,
+      "response": {
+        "results": [
+          {
+            "accepted": true,
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "envelope_digest": "sha256:b83be78ad58f4983c054cdaac0af54f5a2a87a2350c87a9d8ca75b02895d14c3"
+          },
+          {
+            "accepted": false,
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "envelope_digest": "sha256:b83be78ad58f4983c054cdaac0af54f5a2a87a2350c87a9d8ca75b02895d14c3",
+            "error_code": "param_invalid"
+          },
+          {
+            "accepted": true,
+            "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
+            "envelope_digest": "sha256:f6689f89b7e13506a3ce73484ca86f736cc7fafe2c03de85c2dbe12a9c474799"
+          }
+        ],
+        "server_received_at": "2026-08-31T00:00:10.000Z"
+      }
+    }
+  ]
+}

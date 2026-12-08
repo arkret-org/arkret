@@ -4124,7 +4124,10 @@
               "ak.realm.actor.recovery.begin",
               "ak.realm.actor.control.reset",
               "ak.realm.actor.recovery.set",
-              "ak.key_backup.active_series"
+              "ak.key_backup.active_series",
+              "ak.realm.ghost.create",
+              "ak.realm.ghost.profile.update",
+              "ak.realm.ghost.status.set"
             ],
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
@@ -4143,14 +4146,14 @@
                 "ak.realm.actor.recovery.begin",
                 "ak.realm.actor.control.reset",
                 "ak.realm.actor.recovery.set",
-                "ak.key_backup.active_series"
+                "ak.key_backup.active_series",
+                "ak.realm.ghost.create",
+                "ak.realm.ghost.profile.update",
+                "ak.realm.ghost.status.set"
               ]
             }
           }
         },
-        "required": [
-          "applet_id"
-        ],
         "allOf": [
           {
             "if": {
@@ -4233,6 +4236,39 @@
                   }
                 ]
               }
+            }
+          },
+          {
+            "if": {
+              "not": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "ak.realm.ghost.create",
+                      "ak.realm.ghost.profile.update",
+                      "ak.realm.ghost.status.set"
+                    ],
+                    "x-arkret-value-ownership": {
+                      "class": "namespaced_symbol",
+                      "authority": "event-envelope.schema.json#/allOf/122/then/allOf/1/if/not/properties/kind",
+                      "owner": "event-envelope.schema.json#/allOf/122/then/allOf/1/if/not/properties/kind",
+                      "values": [
+                        "ak.realm.ghost.create",
+                        "ak.realm.ghost.profile.update",
+                        "ak.realm.ghost.status.set"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            },
+            "then": {
+              "required": [
+                "applet_id"
+              ]
             }
           }
         ]
@@ -5165,7 +5201,28 @@
         "properties": {
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/realm_ghost_create_payload"
+          },
+          "scope_ref": {
+            "$ref": "./realm-actor.schema.json#/$defs/control_scope"
+          },
+          "actor_id": {
+            "$ref": "./common-ids.schema.json#/$defs/actor_id",
+            "required": [
+              "service_id"
+            ]
+          },
+          "authorization_ref": {
+            "$ref": "./common-ids.schema.json#/$defs/grant_id"
           }
+        },
+        "required": [
+          "applet_id",
+          "authorization_ref"
+        ],
+        "not": {
+          "required": [
+            "executed_by"
+          ]
         }
       }
     },
@@ -5192,6 +5249,9 @@
         "properties": {
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/realm_ghost_profile_update_payload"
+          },
+          "scope_ref": {
+            "$ref": "./realm-actor.schema.json#/$defs/control_scope"
           }
         }
       }
@@ -5219,6 +5279,9 @@
         "properties": {
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/realm_ghost_status_set_payload"
+          },
+          "scope_ref": {
+            "$ref": "./realm-actor.schema.json#/$defs/control_scope"
           }
         }
       }

@@ -1240,19 +1240,6 @@
       ]
     },
     {
-      "vector_id": "ak.vector.capability.applet_bridge_non_event_grant_authority.v1",
-      "status": "reserved",
-      "domain": "capability",
-      "applies_to_profiles": [
-        "ak.profile.applet_bridge.v1"
-      ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Profile-declared non-event grant authority permits only exact Realm-admin-to-active-bridge-registration ak.applet.ghost.provision grants and rejects owner shortcuts or binding drift. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
-      "source_refs": [
-        "spec/v1/zh/authz/capabilities.md",
-        "spec/v1/zh/extensions/applet-integration.md"
-      ]
-    },
-    {
       "vector_id": "ak.vector.capability.approval_constraint.v1",
       "status": "reserved",
       "domain": "capability",
@@ -5229,6 +5216,42 @@
       "description": "Controller-authored ak.agent.participation.set via POST /_arkret/self/actor-private-events using standard expected_server_revision CAS and unified actor_private_events submission.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/agent-participation-fixture.json"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.capability.applet_bridge_ghost_creation_authority.v1",
+      "status": "active",
+      "domain": "capability",
+      "applies_to_fixtures": [
+        "lightweight-ghost-admission-audit-fixture.json"
+      ],
+      "description": "Exact Bridge Ghost Grant issuance and creation admission, including standing and reviewed paths, replay, quota and real control-stream receipt.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/lightweight-ghost-admission-audit-fixture.json"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.bridge.lightweight_ghost_exact_audit.v1",
+      "status": "active",
+      "domain": "bridge",
+      "applies_to_fixtures": [
+        "lightweight-ghost-admission-audit-fixture.json"
+      ],
+      "description": "Exact Ghost audit, signed current source, separate original, Account-only cross-station authorization and revocation.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/lightweight-ghost-admission-audit-fixture.json"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.signal.batch_results.v1",
+      "status": "active",
+      "domain": "signal",
+      "applies_to_fixtures": [
+        "signal-batch-results-fixture.json"
+      ],
+      "description": "Closed Signal batch results field and index, Realm, digest and cardinality binding with mixed runtime outcomes.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/signal-batch-results-fixture.json"
       ]
     }
   ]

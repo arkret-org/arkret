@@ -399,6 +399,8 @@ Applet install 签发的每个 `ak.capability.grant` MUST 携带以下规范约�
 ```
 `applet_id`、`executed_by`、`registration_epoch` 三个字段 MUST 同时出现；缺少任一字段或把字段放入其他 family / subkind 均为 `schema_violation`。grant 的 `resources[]` MUST 精确覆盖单次 install 的 `effective_scope`，并作为 `(applet_id, service_id, effective_scope, registration_epoch)` 中 scope 的唯一 wire 表达；constraint 不重复存储 `effective_scope`。 该资源 scope 是安装效果坐标，不是治理 Event／Commit 的位置：安装的 Grant／Revoke 原件仍属于 Realm stream。Service terminal child 的来源只按 [managed-governance §4](./managed-governance.md#4-applet-授权来源与持续上界) 从实际贡献的 accepted parent、唯一 Applet／Service／epoch 绑定及冻结 registration 实例导出；不能从本次 child.resources、单例安装或最新登记猜测来源。`executed_by` MUST 是完整的 `ActorId`：registration 接受的 `ActorId.service`，或已按 Applet profile 独立 provision 的具体 Bot／Ghost `ActorId.realm`（完整 Realm／Principal pair）。registration 不声明 `bot_actor_id`，不得从安装推定 Bot 身份。控制证明中的 DID URL 必须经 adapter 投影到该 ActorId 的 principal component，并用 accepted authorization evidence 验证完整 ActorId；不得仅凭 namespace wildcard 签发代表 native principal 的 grant。
 
+轻量 Ghost 创建 Grant 的 `authority_control.applet_authority` 还必须携闭合 `ghost_external_namespace`，逐字绑定 `protocol` 和 `instance_id`；子授权不得放宽该绑定。创建 Event 自身以 Service `actor_id` 执行，Grant 的 `executed_by` 约束与该 Service 比较。
+
 该约束只表达 grant-local 绑定，所以 canonical `evaluation_class=grant_local`。授权 verifier 仍 MUST 解析 `applet_id` 指向的 accepted registration，展开 `registration_epoch` evidence，并验证 grant resource selector、Event `scope_ref`、Event `executed_by` 与 registration 的当前有效 key/material 一致；这一步不得因 grant-local 分类而跳过或缓存为永远有效。未登记的 `constraint_kind` MUST fail closed。
 
 Service parent 下放到其 accepted Bot／Ghost terminal child 时，唯一允许的 executor 重绑定按 [managed-governance §4](./managed-governance.md) 执行：parent 绑定 Service，child 绑定自己的完整 realm ActorId subject，Applet／epoch 保持相同，逐条证明管理归属／role／所属 Realm／scope。不能复制 Service executor 给 Realm actor child，也不能把两条 binding 叠加当作继承；除此特定转换，所有约束继续普通收窄。业务授权引用的 grant subject 与 binding executor **MUST** 都等于实际 producer（有 `Event.executed_by` 时取它，否则取 `Event.actor_id`）。
@@ -570,7 +572,7 @@ roster 的有效票，不免除独立 Agent confirmation 等已登记的实际 c
 
 **创建动作批准资格（normative）**：只有 canonical registry
 `approval_requirement_eligibility.action_overrides[].approver_capability_action` 逐字登记的
-`ak.applet.bot.provision` 与 `ak.applet.ghost.provision` 使用 `ak.realm.admin` 作为批准资格 action；
+`ak.applet.bot.provision` 与 `ak.realm.ghost.create` 使用 `ak.realm.admin` 作为批准资格 action；
 其余 action 仍使用被批准 action 自身。两项创建的批准人 MUST 在同一 authority cut 对原候选的
 实际 effective scope 持有当前有效的显式 `ak.realm.admin` grant，且其全部适用约束可满足；
 待审批、deny、quarantine 或无法证明当前资格均不能计票。root/owner 身份本身、membership、
@@ -714,7 +716,7 @@ v1 的 `non_event_surface` 默认值是 `ineligible_no_registered_carrier`；没
 override 的 action MUST NOT 被 grant approval constraint 或 `ak.policy.action` 要求审批。
 只有先登记真实 carrier 并为 exact action 指定 `registered_operation_carrier`，才可表达该要求；
 不得为了凑闭合而虚构 action→operation 映射，也不得从内部生成的 Event 反推外层 operation 载体。
-Bot／Ghost 的创建许可分别绑定精确的创建 action。逐候选审批按 Event target 签署完整的 ak.realm.actor.create，通过 self Event submit 的 EventAdmissionSubmission.approval_signatures 提交。
+Bot 与轻量 Ghost 的逐条审批分别按 Event target 签署完整原签 `ak.realm.actor.create` 和 `ak.realm.ghost.create`，通过 self Event submit 的 `EventAdmissionSubmission.approval_signatures` 提交。
 operation target 的合法操作集合由审批签名 schema 从上述 registry 中允许 operation target 的载体投影并去重。管理 context 与 creation request 的绑定另见 `managed-governance.md` §3。
 
 **接纳审计**：治理 Station MUST 在接纳／执行的**同一原子事务**内持久化 evidence、验证依据、

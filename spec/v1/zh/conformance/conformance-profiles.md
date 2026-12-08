@@ -850,9 +850,9 @@ MUST NOT：
 - portal Realm metadata
 - external event deduplication
 - bridge error event
-- 执行 `non_event_grant_authority_rules[]`：只有 active `ak.realm.admin` issuer 向同 scope
+- 执行 `event_grant_authority_rules[]`：只有 active `ak.realm.admin` issuer 向同 scope
   已 accepted bridge registration 的 service、按 exact `applet_authority`
-  applet/service/epoch binding 签发其已请求的 `ak.applet.ghost.provision` 时允许；owner
+  applet/service/epoch binding 与明确外部 namespace 签发其已请求的 `ak.realm.ghost.create` 时允许；owner
   shortcut、缺 profile、错 epoch/subject/scope/constraint 与其它 non-event action 必须
   `grant_exceeds_issuer_authority`
 

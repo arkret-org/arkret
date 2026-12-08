@@ -267,7 +267,7 @@
       "file": "schemas/applet-install-authoring.schema.json",
       "fragment": "#/$defs/authoring_request",
       "status": "active",
-      "description": "Station-signed, expiry-bounded provision_bot or provision_ghost authoring request.",
+      "description": "Station-signed, expiry-bounded provision_bot authoring request.",
       "consumer_binding": {
         "kind": "standalone_schema_alias",
         "selector": "Applet install or Ghost preview and unified managed-actor author request",
