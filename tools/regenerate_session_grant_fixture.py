@@ -56,7 +56,21 @@ def build_fixture(previous: dict) -> dict:
     recovery["holder_binding"] = {"kind": "recovery_candidate_device", "device_id": DEVICE}
     recovery["device_id"] = DEVICE
     recovery.pop("device_binding")
-    recovery["scopes"] = ["ak.self.recovery_session.command.create.v1"]
+    declared_scopes = [
+        "ak.root.identity.log.read.list.v1",
+        "ak.self.recovery_policy.resource.get.v1",
+        "ak.self.recovery_session.command.create.v1",
+        "ak.self.recovery_session.command.submit_proof.v1",
+        "ak.self.recovery_session.resource.get.v1",
+        "ak.self.committed_event.read.scan.v1",
+        "ak.self.keys.backups.command.unlock.v1",
+        "ak.self.keys.backups.read.list.v1",
+        "ak.self.keys.read.lookup.v1",
+        "ak.self.security_transaction.command.continue.v1",
+        "ak.self.security_transaction.command.create.v1",
+        "ak.self.security_transaction.resource.get.v1",
+    ]
+    recovery["scopes"] = sorted(declared_scopes)
     recovery["expires_at"] = "2026-08-08T12:15:00.000Z"
     agent = copy.deepcopy(base)
     agent["id"] = RECORD[:-2] + "13"
@@ -77,11 +91,15 @@ def build_fixture(previous: dict) -> dict:
     optional_absent = copy.deepcopy(base)
     optional_absent["id"] = RECORD[:-2] + "15"
     optional_absent.pop("proof_kind")
+    narrowed_successor = copy.deepcopy(successor)
+    narrowed_successor["id"] = RECORD[:-2] + "16"
+    narrowed_successor["scopes"] = base["scopes"][:1]
     vectors = []
     for index, (name, metadata) in enumerate([
         ("issuer_a_standard", base), ("issuer_b_same_record_id", issuer_b),
         ("recovery_candidate", recovery), ("agent_runtime", agent),
         ("refresh_successor", successor), ("absent_optional_is_omitted", optional_absent),
+        ("refresh_narrowed_successor", narrowed_successor),
     ]):
         random_bytes = bytes((value + index * 17) % 256 for value in range(32))
         secret = secret_from_random(random_bytes)
@@ -115,9 +133,11 @@ def build_fixture(previous: dict) -> dict:
     def issue_step(vector="issuer_a_standard", request="request-1", **extra):
         return {"op": "issue", "vector": vector, "request_id": request, "intent": {"request_id": request, "audience_id": AUDIENCE}, "now": NOW, "holder_current": True, **extra}
 
-    def refresh_step(**extra):
-        return {"op": "refresh", "vector": "refresh_successor", "predecessor": "issuer_a_standard", "intent": {"predecessor_session_grant_ref": grant_ref(ISSUER_A, RECORD), "purpose": "refresh"}, "now": NOW, "holder_current": True, **extra}
+    def refresh_step(vector="refresh_successor", **extra):
+        return {"op": "refresh", "vector": vector, "predecessor": "issuer_a_standard", "intent": {"predecessor_session_grant_ref": grant_ref(ISSUER_A, RECORD), "purpose": "refresh"}, "now": NOW, "holder_current": True, **extra}
 
+    recovery_issue = issue_step("recovery_candidate", source_scopes=[*declared_scopes, declared_scopes[0]], expect="success", expect_records=1, expect_draws=1)
+    narrowed_refresh = refresh_step("refresh_narrowed_successor", expect="success", expect_records=2, expect_draws=2)
     cases = [
         {"name": "issue_response_loss_restart_exact_replay", "steps": [issue_step(expect="success", expect_records=1, expect_draws=1), {"op": "restart"}, issue_step(expect="success", same_outcome_as=0, expect_records=1, expect_draws=1)]},
         {"name": "same_identity_different_intent", "steps": [issue_step(expect="success"), issue_step(intent={"request_id": "request-1", "audience_id": "ak:did_core:webvh:z6mkother"}, expect="duplicate_conflict", expect_records=1)]},
@@ -125,6 +145,8 @@ def build_fixture(previous: dict) -> dict:
         {"name": "replay_after_expiry", "steps": [issue_step(expect="success"), issue_step(now="2026-08-08T13:00:00.000Z", expect="session_grant_replay_expired", expect_draws=1)]},
         {"name": "replay_after_revoke", "steps": [issue_step(expect="success"), {"op": "revoke", "vector": "issuer_a_standard", "expect": "success"}, issue_step(expect="session_grant_replay_terminal", expect_draws=1)]},
         {"name": "refresh_response_loss_restart_exact_replay", "steps": [issue_step(expect="success"), refresh_step(expect="success", expect_records=2, expect_draws=2), {"op": "restart"}, refresh_step(expect="success", same_outcome_as=1, expect_records=2, expect_draws=2)]},
+        {"name": "recovery_scope_projection_and_replay", "steps": [recovery_issue, {"op": "restart"}, {**recovery_issue, "same_outcome_as": 0}]},
+        {"name": "refresh_uses_narrowed_successor_scope_and_replays_it", "steps": [issue_step(expect="success"), narrowed_refresh, {"op": "restart"}, {**narrowed_refresh, "same_outcome_as": 1}]},
         {"name": "refresh_changed_intent_cannot_fork", "steps": [issue_step(expect="success"), refresh_step(expect="success"), refresh_step(intent={"purpose": "changed-refresh"}, expect="predecessor_terminal", expect_records=2)]},
         {"name": "recovery_cannot_refresh", "steps": [issue_step("recovery_candidate", expect="success"), refresh_step(predecessor="recovery_candidate", expect="recovery_refresh_forbidden", expect_records=1)]},
         {"name": "cross_issuer_same_id_isolated", "steps": [issue_step(expect="success"), issue_step("issuer_b_same_record_id", expect="success", expect_records=2), {"op": "introspect", "vector": "issuer_a_standard", "issuer_id": ISSUER_B, "expect": "not_found"}]},
@@ -152,6 +174,12 @@ def build_fixture(previous: dict) -> dict:
             {"name": "optional_null_forbidden", "base_vector": "issuer_a_standard", "set": {"proof_kind": None}},
         ],
         "ledger_cases": cases,
+        "scope_response_negative_cases": [
+            {"name": "reversed", "granted_scope": list(reversed(recovery["scopes"])), "schema_valid": True},
+            {"name": "duplicate", "granted_scope": [recovery["scopes"][0], *recovery["scopes"]], "schema_valid": False},
+            {"name": "missing", "granted_scope": recovery["scopes"][:-1], "schema_valid": True},
+            {"name": "extra", "granted_scope": sorted([base["scopes"][0], *recovery["scopes"]]), "schema_valid": True},
+        ],
         "dpop_kat": {"public_test_seed_hex": SEED.hex(), "session_grant": secret, "method": "GET", "uri": "https://station.example/_arkret/self/account", "iat": 1786190400, "jti": "opaque-kat-dpop-1", "nonce": "server-dpop-nonce", "proof_jwt": dpop, "expected_ath": ath(secret)},
         "accepted_device_possession": {"public_test_seed_hex": DEVICE_SEED.hex(), "public_key_b64u": device_public, "intent": possession_intent, "proof": proof, "signing_input_utf8": proof_input.decode()},
         "agent_initial_proof": copy.deepcopy(previous["agent_initial_proof"]),

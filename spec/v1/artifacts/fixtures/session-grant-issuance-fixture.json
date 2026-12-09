@@ -113,7 +113,18 @@
         },
         "audience_id": "ak:did_core:webvh:z6mkfixtureserviceexample",
         "scopes": [
-          "ak.self.recovery_session.command.create.v1"
+          "ak.root.identity.log.read.list.v1",
+          "ak.self.committed_event.read.scan.v1",
+          "ak.self.keys.backups.command.unlock.v1",
+          "ak.self.keys.backups.read.list.v1",
+          "ak.self.keys.read.lookup.v1",
+          "ak.self.recovery_policy.resource.get.v1",
+          "ak.self.recovery_session.command.create.v1",
+          "ak.self.recovery_session.command.submit_proof.v1",
+          "ak.self.recovery_session.resource.get.v1",
+          "ak.self.security_transaction.command.continue.v1",
+          "ak.self.security_transaction.command.create.v1",
+          "ak.self.security_transaction.resource.get.v1"
         ],
         "not_before": "2026-08-08T12:00:00.000Z",
         "expires_at": "2026-08-08T12:15:00.000Z",
@@ -127,7 +138,7 @@
         },
         "proof_kind": "account_handoff"
       },
-      "canonical_metadata_utf8": "{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\"},\"audience_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\",\"cnf_jkt\":\"AkXIZFzonb59ZmGwyKgi3H3BwMi6amevqdKQiLZhdtc\",\"credential_class\":\"recovery_session\",\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"expires_at\":\"2026-08-08T12:15:00.000Z\",\"holder_binding\":{\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"kind\":\"recovery_candidate_device\"},\"id\":\"ak:session_grant:019a0000-0000-7000-8000-000000000012\",\"issuer_id\":\"ak:did_core:webvh:z6mkfixtureauthaexample\",\"not_before\":\"2026-08-08T12:00:00.000Z\",\"proof_kind\":\"account_handoff\",\"scopes\":[\"ak.self.recovery_session.command.create.v1\"],\"session_id\":\"session-chain-fixture-001\",\"session_public_key\":\"{\\\"crv\\\":\\\"Ed25519\\\",\\\"kty\\\":\\\"OKP\\\",\\\"x\\\":\\\"Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc\\\"}\"}",
+      "canonical_metadata_utf8": "{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\"},\"audience_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\",\"cnf_jkt\":\"AkXIZFzonb59ZmGwyKgi3H3BwMi6amevqdKQiLZhdtc\",\"credential_class\":\"recovery_session\",\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"expires_at\":\"2026-08-08T12:15:00.000Z\",\"holder_binding\":{\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"kind\":\"recovery_candidate_device\"},\"id\":\"ak:session_grant:019a0000-0000-7000-8000-000000000012\",\"issuer_id\":\"ak:did_core:webvh:z6mkfixtureauthaexample\",\"not_before\":\"2026-08-08T12:00:00.000Z\",\"proof_kind\":\"account_handoff\",\"scopes\":[\"ak.root.identity.log.read.list.v1\",\"ak.self.committed_event.read.scan.v1\",\"ak.self.keys.backups.command.unlock.v1\",\"ak.self.keys.backups.read.list.v1\",\"ak.self.keys.read.lookup.v1\",\"ak.self.recovery_policy.resource.get.v1\",\"ak.self.recovery_session.command.create.v1\",\"ak.self.recovery_session.command.submit_proof.v1\",\"ak.self.recovery_session.resource.get.v1\",\"ak.self.security_transaction.command.continue.v1\",\"ak.self.security_transaction.command.create.v1\",\"ak.self.security_transaction.resource.get.v1\"],\"session_id\":\"session-chain-fixture-001\",\"session_public_key\":\"{\\\"crv\\\":\\\"Ed25519\\\",\\\"kty\\\":\\\"OKP\\\",\\\"x\\\":\\\"Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc\\\"}\"}",
       "session_grant": "IiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4_QEE",
       "session_grant_ref": {
         "issuer_id": "ak:did_core:webvh:z6mkfixtureauthaexample",
@@ -275,6 +286,47 @@
       },
       "credential_digest": "sha256:47483c1b97ee682beeb8600e197f2b0a9567d6177aa213d9113d3aa20c691c2c",
       "dpop_ath": "R0g8G5fuaCvuuGAOGX8rCpVn1hd6ohPZET06ogxpHCw"
+    },
+    {
+      "name": "refresh_narrowed_successor",
+      "random_bytes_hex": "666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485",
+      "metadata": {
+        "id": "ak:session_grant:019a0000-0000-7000-8000-000000000016",
+        "issuer_id": "ak:did_core:webvh:z6mkfixtureauthaexample",
+        "device_id": "ak:device:019a0000-0000-7000-8000-000000000001",
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixtureserviceexample"
+        },
+        "audience_id": "ak:did_core:webvh:z6mkfixtureserviceexample",
+        "scopes": [
+          "ak.self.account.read.viewer.v1"
+        ],
+        "not_before": "2026-08-08T12:00:00.000Z",
+        "expires_at": "2026-08-08T14:00:00.000Z",
+        "session_id": "session-chain-fixture-001",
+        "session_public_key": "{\"crv\":\"Ed25519\",\"kty\":\"OKP\",\"x\":\"Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc\"}",
+        "cnf_jkt": "AkXIZFzonb59ZmGwyKgi3H3BwMi6amevqdKQiLZhdtc",
+        "credential_class": "standard",
+        "holder_binding": {
+          "kind": "human_device",
+          "device_binding": "ak:device:019a0000-0000-7000-8000-000000000001"
+        },
+        "device_binding": {
+          "device_id": "ak:device:019a0000-0000-7000-8000-000000000001",
+          "authorization_event_id": "ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g",
+          "model_generation_ref": 1
+        },
+        "proof_kind": "account_handoff"
+      },
+      "canonical_metadata_utf8": "{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\"},\"audience_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\",\"cnf_jkt\":\"AkXIZFzonb59ZmGwyKgi3H3BwMi6amevqdKQiLZhdtc\",\"credential_class\":\"standard\",\"device_binding\":{\"authorization_event_id\":\"ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g\",\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"model_generation_ref\":1},\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"expires_at\":\"2026-08-08T14:00:00.000Z\",\"holder_binding\":{\"device_binding\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"kind\":\"human_device\"},\"id\":\"ak:session_grant:019a0000-0000-7000-8000-000000000016\",\"issuer_id\":\"ak:did_core:webvh:z6mkfixtureauthaexample\",\"not_before\":\"2026-08-08T12:00:00.000Z\",\"proof_kind\":\"account_handoff\",\"scopes\":[\"ak.self.account.read.viewer.v1\"],\"session_id\":\"session-chain-fixture-001\",\"session_public_key\":\"{\\\"crv\\\":\\\"Ed25519\\\",\\\"kty\\\":\\\"OKP\\\",\\\"x\\\":\\\"Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc\\\"}\"}",
+      "session_grant": "ZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn-AgYKDhIU",
+      "session_grant_ref": {
+        "issuer_id": "ak:did_core:webvh:z6mkfixtureauthaexample",
+        "id": "ak:session_grant:019a0000-0000-7000-8000-000000000016"
+      },
+      "credential_digest": "sha256:30338c0ebbb533616c135dc1edbe837422b0ac9a3df9812eb8b0c9a3615de65b",
+      "dpop_ath": "MDOMDru1M2FsE13B7b6DdCKwrJo9-YEuuLDJo2Fd5ls"
     }
   ],
   "credential_binding_negative_cases": [
@@ -558,6 +610,128 @@
       ]
     },
     {
+      "name": "recovery_scope_projection_and_replay",
+      "steps": [
+        {
+          "op": "issue",
+          "vector": "recovery_candidate",
+          "request_id": "request-1",
+          "intent": {
+            "request_id": "request-1",
+            "audience_id": "ak:did_core:webvh:z6mkfixtureserviceexample"
+          },
+          "now": "2026-08-08T12:00:00.000Z",
+          "holder_current": true,
+          "source_scopes": [
+            "ak.root.identity.log.read.list.v1",
+            "ak.self.recovery_policy.resource.get.v1",
+            "ak.self.recovery_session.command.create.v1",
+            "ak.self.recovery_session.command.submit_proof.v1",
+            "ak.self.recovery_session.resource.get.v1",
+            "ak.self.committed_event.read.scan.v1",
+            "ak.self.keys.backups.command.unlock.v1",
+            "ak.self.keys.backups.read.list.v1",
+            "ak.self.keys.read.lookup.v1",
+            "ak.self.security_transaction.command.continue.v1",
+            "ak.self.security_transaction.command.create.v1",
+            "ak.self.security_transaction.resource.get.v1",
+            "ak.root.identity.log.read.list.v1"
+          ],
+          "expect": "success",
+          "expect_records": 1,
+          "expect_draws": 1
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "issue",
+          "vector": "recovery_candidate",
+          "request_id": "request-1",
+          "intent": {
+            "request_id": "request-1",
+            "audience_id": "ak:did_core:webvh:z6mkfixtureserviceexample"
+          },
+          "now": "2026-08-08T12:00:00.000Z",
+          "holder_current": true,
+          "source_scopes": [
+            "ak.root.identity.log.read.list.v1",
+            "ak.self.recovery_policy.resource.get.v1",
+            "ak.self.recovery_session.command.create.v1",
+            "ak.self.recovery_session.command.submit_proof.v1",
+            "ak.self.recovery_session.resource.get.v1",
+            "ak.self.committed_event.read.scan.v1",
+            "ak.self.keys.backups.command.unlock.v1",
+            "ak.self.keys.backups.read.list.v1",
+            "ak.self.keys.read.lookup.v1",
+            "ak.self.security_transaction.command.continue.v1",
+            "ak.self.security_transaction.command.create.v1",
+            "ak.self.security_transaction.resource.get.v1",
+            "ak.root.identity.log.read.list.v1"
+          ],
+          "expect": "success",
+          "expect_records": 1,
+          "expect_draws": 1,
+          "same_outcome_as": 0
+        }
+      ]
+    },
+    {
+      "name": "refresh_uses_narrowed_successor_scope_and_replays_it",
+      "steps": [
+        {
+          "op": "issue",
+          "vector": "issuer_a_standard",
+          "request_id": "request-1",
+          "intent": {
+            "request_id": "request-1",
+            "audience_id": "ak:did_core:webvh:z6mkfixtureserviceexample"
+          },
+          "now": "2026-08-08T12:00:00.000Z",
+          "holder_current": true,
+          "expect": "success"
+        },
+        {
+          "op": "refresh",
+          "vector": "refresh_narrowed_successor",
+          "predecessor": "issuer_a_standard",
+          "intent": {
+            "predecessor_session_grant_ref": {
+              "issuer_id": "ak:did_core:webvh:z6mkfixtureauthaexample",
+              "id": "ak:session_grant:019a0000-0000-7000-8000-000000000011"
+            },
+            "purpose": "refresh"
+          },
+          "now": "2026-08-08T12:00:00.000Z",
+          "holder_current": true,
+          "expect": "success",
+          "expect_records": 2,
+          "expect_draws": 2
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "refresh",
+          "vector": "refresh_narrowed_successor",
+          "predecessor": "issuer_a_standard",
+          "intent": {
+            "predecessor_session_grant_ref": {
+              "issuer_id": "ak:did_core:webvh:z6mkfixtureauthaexample",
+              "id": "ak:session_grant:019a0000-0000-7000-8000-000000000011"
+            },
+            "purpose": "refresh"
+          },
+          "now": "2026-08-08T12:00:00.000Z",
+          "holder_current": true,
+          "expect": "success",
+          "expect_records": 2,
+          "expect_draws": 2,
+          "same_outcome_as": 1
+        }
+      ]
+    },
+    {
       "name": "refresh_changed_intent_cannot_fork",
       "steps": [
         {
@@ -764,6 +938,81 @@
           "expect": "superseded"
         }
       ]
+    }
+  ],
+  "scope_response_negative_cases": [
+    {
+      "name": "reversed",
+      "granted_scope": [
+        "ak.self.security_transaction.resource.get.v1",
+        "ak.self.security_transaction.command.create.v1",
+        "ak.self.security_transaction.command.continue.v1",
+        "ak.self.recovery_session.resource.get.v1",
+        "ak.self.recovery_session.command.submit_proof.v1",
+        "ak.self.recovery_session.command.create.v1",
+        "ak.self.recovery_policy.resource.get.v1",
+        "ak.self.keys.read.lookup.v1",
+        "ak.self.keys.backups.read.list.v1",
+        "ak.self.keys.backups.command.unlock.v1",
+        "ak.self.committed_event.read.scan.v1",
+        "ak.root.identity.log.read.list.v1"
+      ],
+      "schema_valid": true
+    },
+    {
+      "name": "duplicate",
+      "granted_scope": [
+        "ak.root.identity.log.read.list.v1",
+        "ak.root.identity.log.read.list.v1",
+        "ak.self.committed_event.read.scan.v1",
+        "ak.self.keys.backups.command.unlock.v1",
+        "ak.self.keys.backups.read.list.v1",
+        "ak.self.keys.read.lookup.v1",
+        "ak.self.recovery_policy.resource.get.v1",
+        "ak.self.recovery_session.command.create.v1",
+        "ak.self.recovery_session.command.submit_proof.v1",
+        "ak.self.recovery_session.resource.get.v1",
+        "ak.self.security_transaction.command.continue.v1",
+        "ak.self.security_transaction.command.create.v1",
+        "ak.self.security_transaction.resource.get.v1"
+      ],
+      "schema_valid": false
+    },
+    {
+      "name": "missing",
+      "granted_scope": [
+        "ak.root.identity.log.read.list.v1",
+        "ak.self.committed_event.read.scan.v1",
+        "ak.self.keys.backups.command.unlock.v1",
+        "ak.self.keys.backups.read.list.v1",
+        "ak.self.keys.read.lookup.v1",
+        "ak.self.recovery_policy.resource.get.v1",
+        "ak.self.recovery_session.command.create.v1",
+        "ak.self.recovery_session.command.submit_proof.v1",
+        "ak.self.recovery_session.resource.get.v1",
+        "ak.self.security_transaction.command.continue.v1",
+        "ak.self.security_transaction.command.create.v1"
+      ],
+      "schema_valid": true
+    },
+    {
+      "name": "extra",
+      "granted_scope": [
+        "ak.root.identity.log.read.list.v1",
+        "ak.self.account.read.viewer.v1",
+        "ak.self.committed_event.read.scan.v1",
+        "ak.self.keys.backups.command.unlock.v1",
+        "ak.self.keys.backups.read.list.v1",
+        "ak.self.keys.read.lookup.v1",
+        "ak.self.recovery_policy.resource.get.v1",
+        "ak.self.recovery_session.command.create.v1",
+        "ak.self.recovery_session.command.submit_proof.v1",
+        "ak.self.recovery_session.resource.get.v1",
+        "ak.self.security_transaction.command.continue.v1",
+        "ak.self.security_transaction.command.create.v1",
+        "ak.self.security_transaction.resource.get.v1"
+      ],
+      "schema_valid": true
     }
   ],
   "dpop_kat": {

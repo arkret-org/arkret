@@ -3319,7 +3319,10 @@
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "uniqueItems": true,
+          "x-arkret-canonical-order": "Ascending UTF-8 bytes of each scope string.",
+          "description": "Exact ordered copy of SessionGrantMetadata.scopes from the issuer ledger for the grant returned in this response. A refresh uses the successor record. Exact replay preserves the original response bytes."
         },
         "previous_session_grant_id": {
           "$ref": "./common-ids.schema.json#/$defs/session_grant_id",
@@ -4315,7 +4318,10 @@
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "uniqueItems": true,
+          "x-arkret-canonical-order": "Ascending UTF-8 bytes of each scope string.",
+          "description": "Effective authorized scope strings after intersection, sorted and deduplicated before the issuer freezes the record."
         },
         "not_before": {
           "$ref": "./time.schema.json#/$defs/timestamp"

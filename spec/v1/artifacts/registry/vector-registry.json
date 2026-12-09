@@ -563,7 +563,7 @@
       "applies_to_fixtures": [
         "session-grant-issuance-fixture.json"
       ],
-      "description": "Closed SessionGrant issuance preimage, typed ID/JWT jti derivation, holder/recovery binding, canonical public-JWK normalization, durable exact replay, conflict and terminal outcomes.",
+      "description": "Opaque SessionGrant issuer record and holder binding, canonical public-JWK and UTF-8 scope normalization, exact ordered scope projection for issuance and refresh, durable replay, conflict and terminal outcomes.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/session-grant-issuance-fixture.json",
         "spec/v1/zh/conformance/conformance-profiles.md"

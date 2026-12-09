@@ -14,9 +14,9 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from referencing import Registry, Resource
 
 from tools.session_grant_reference import (
-    GrantError, IssuerLedger, ath, canonical_public_jwk, credential_digest,
+    GrantError, IssuerLedger, ath, canonical_public_jwk, canonical_scopes, credential_digest,
     grant_ref, jcs_text, secret_from_random, sign_dpop, strict_base64url,
-    validate_metadata, verify_dpop,
+    validate_metadata, validate_response_scopes, verify_dpop,
 )
 
 
@@ -32,6 +32,7 @@ REQUIRED_CASES = {
     "refresh_response_loss_restart_exact_replay", "refresh_changed_intent_cannot_fork",
     "recovery_cannot_refresh", "cross_issuer_same_id_isolated", "cross_audience_rejected",
     "known_request_result_gc_fails_closed", "superseded_credential_not_normal_authority",
+    "recovery_scope_projection_and_replay", "refresh_uses_narrowed_successor_scope_and_replays_it",
 }
 REQUIRED_METADATA = {
     "id", "issuer_id", "account_id", "audience_id", "scopes", "not_before", "expires_at",
@@ -95,7 +96,7 @@ def _contract_errors(registry: dict[str, Any], schema: dict[str, Any], common: d
     return errors
 
 
-def run_ledger_cases(fixture: dict[str, Any]) -> list[str]:
+def run_ledger_cases(fixture: dict[str, Any], response_schema: jsonschema.Draft202012Validator | None = None) -> list[str]:
     errors = []
     vectors = {row["name"]: row for row in fixture["accepted_vectors"]}
     cases = fixture.get("ledger_cases")
@@ -129,6 +130,11 @@ def run_ledger_cases(fixture: dict[str, Any]) -> list[str]:
                 metadata = copy.deepcopy(row["metadata"])
                 random_source = lambda size, row=row: bytes.fromhex(row["random_bytes_hex"])
                 if step["op"] == "issue":
+                    if "source_scopes" in step:
+                        source = step["source_scopes"]
+                        if source == metadata["scopes"]:
+                            errors.append(f"{label}: source scopes must exercise canonicalization")
+                        metadata["scopes"] = canonical_scopes(source)
                     result = ledger.issue(metadata, step["request_id"], step["intent"], step["now"], holder_current=step["holder_current"], random_source=random_source)
                 elif step["op"] == "refresh":
                     predecessor = vectors[step["predecessor"]]
@@ -149,12 +155,49 @@ def run_ledger_cases(fixture: dict[str, Any]) -> list[str]:
                 errors.append(f"{label}: expected {expected}, got {actual}")
             if isinstance(result, dict):
                 outcomes[index] = result
+                if step["op"] in {"issue", "refresh"}:
+                    response = result["response"]
+                    try:
+                        validate_response_scopes(response, row["metadata"])
+                    except GrantError as exc:
+                        errors.append(f"{label}: {exc}")
+                    if response_schema is not None:
+                        errors.extend(f"{label} response schema: {error.message}" for error in response_schema.iter_errors(response))
             if "same_outcome_as" in step and result != outcomes.get(step["same_outcome_as"]):
                 errors.append(f"{label}: replay changed the exact persisted outcome")
             if "expect_records" in step and len(ledger.records) != step["expect_records"]:
                 errors.append(f"{label}: unexpected durable record count")
             if "expect_draws" in step and ledger.draws != step["expect_draws"]:
                 errors.append(f"{label}: replay consumed fresh randomness")
+    if response_schema is not None:
+        recovery = vectors["recovery_candidate"]
+        metadata = recovery["metadata"]
+        response = IssuerLedger().issue(
+            metadata, "scope-response", {}, metadata["not_before"], holder_current=True,
+            random_source=lambda size: bytes.fromhex(recovery["random_bytes_hex"]),
+        )["response"]
+        negatives = fixture.get("scope_response_negative_cases", [])
+        if {case["name"] for case in negatives} != {"reversed", "duplicate", "missing", "extra"} or len(negatives) != 4:
+            errors.append("scope response negatives must cover reverse order, duplicate, missing and extra")
+        for case in negatives:
+            changed = {**response, "granted_scope": case["granted_scope"]}
+            if response_schema.is_valid(changed) != case["schema_valid"]:
+                errors.append(f"{case['name']}: mismatched response schema result")
+            try:
+                validate_response_scopes(changed, metadata)
+            except GrantError as exc:
+                if str(exc) != "response_scope_mismatch":
+                    errors.append(f"{case['name']}: incorrect response rejection: {exc}")
+            else:
+                errors.append(f"{case['name']}: mismatched scope response was accepted")
+            if case["name"] in {"reversed", "duplicate"}:
+                try:
+                    validate_metadata({**metadata, "scopes": changed["granted_scope"]})
+                except GrantError as exc:
+                    if str(exc) != "noncanonical_scopes":
+                        errors.append(f"{case['name']}: incorrect metadata rejection: {exc}")
+                else:
+                    errors.append(f"{case['name']}: metadata accepted a noncanonical scope list")
     return errors
 
 
@@ -259,6 +302,7 @@ def check_documents(fixture: dict[str, Any], contract_registry: dict[str, Any],
                     errors.append(f"{case['name']}: invalid credential binding passed actual schema")
             except (KeyError, TypeError) as exc:
                 errors.append(f"malformed binding negative: {exc}")
-    errors.extend(run_ledger_cases(fixture))
+    response_schema = validator("schemas/service-operation-dtos.schema.json#/$defs/SessionGrantResponseBody", metadata_schema, common_ids)
+    errors.extend(run_ledger_cases(fixture, response_schema))
     errors.extend(check_proofs(fixture, metadata_schema, common_ids))
     return errors

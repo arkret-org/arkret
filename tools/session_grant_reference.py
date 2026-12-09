@@ -123,6 +123,15 @@ def timestamp(value: object) -> datetime:
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
+def canonical_scopes(scopes: list[str]) -> list[str]:
+    return sorted(set(scopes), key=lambda scope: scope.encode("utf-8"))
+
+
+def validate_response_scopes(response: dict[str, Any], metadata: dict[str, Any]) -> None:
+    if response.get("granted_scope") != metadata["scopes"]:
+        raise GrantError("response_scope_mismatch")
+
+
 def validate_metadata(metadata: dict[str, Any]) -> None:
     validate_id(metadata.get("id"))
     grant_ref(metadata.get("issuer_id"), metadata["id"])
@@ -134,7 +143,7 @@ def validate_metadata(metadata: dict[str, Any]) -> None:
     scopes = metadata.get("scopes")
     if not isinstance(scopes, list) or not scopes or any(not isinstance(scope, str) or not scope for scope in scopes):
         raise GrantError("invalid_scopes")
-    if scopes != sorted(set(scopes), key=lambda scope: scope.encode("utf-8")):
+    if scopes != canonical_scopes(scopes):
         raise GrantError("noncanonical_scopes")
     _, canonical = canonical_public_jwk(metadata.get("session_public_key"))
     if canonical != metadata["session_public_key"]:
@@ -270,7 +279,8 @@ class IssuerLedger:
             raise GrantError("session_grant_replay_terminal")
         return copy.deepcopy(operation["outcome"])
 
-    def _insert(self, metadata: dict[str, Any], random_source: Callable[[int], bytes]) -> dict[str, Any]:
+    def _insert(self, metadata: dict[str, Any], random_source: Callable[[int], bytes],
+                *, previous_id: str | None = None) -> dict[str, Any]:
         validate_metadata(metadata)
         key = (metadata["issuer_id"], metadata["id"])
         if key in self.records:
@@ -281,7 +291,21 @@ class IssuerLedger:
             raise GrantError("secret_collision")
         record = {"metadata": copy.deepcopy(metadata), "secret": secret, "state": "active", "successor_id": None}
         self.records[key] = record
-        return {"session_grant": secret, "session_grant_ref": grant_ref(*key), "metadata": copy.deepcopy(metadata)}
+        response = {
+            field: copy.deepcopy(metadata[field])
+            for field in ("account_id", "issuer_id", "expires_at", "session_public_key", "audience_id", "device_id")
+            if field in metadata
+        }
+        response.update(
+            session_grant=secret, session_grant_id=metadata["id"],
+            granted_scope=list(metadata["scopes"]),
+        )
+        if previous_id is not None:
+            response["previous_session_grant_id"] = previous_id
+        return {
+            "session_grant": secret, "session_grant_ref": grant_ref(*key),
+            "metadata": copy.deepcopy(metadata), "response": response,
+        }
 
     def issue(self, metadata: dict[str, Any], request_id: str, intent: dict[str, Any], now: str,
               *, holder_current: bool, random_source: Callable[[int], bytes] = secrets.token_bytes) -> dict[str, Any]:
@@ -354,7 +378,7 @@ class IssuerLedger:
                 raise GrantError("refresh_holder_changed")
             if not timestamp(successor["not_before"]) <= timestamp(now) < timestamp(successor["expires_at"]):
                 raise GrantError("credential_time_invalid")
-            outcome = self._insert(successor, random_source)
+            outcome = self._insert(successor, random_source, previous_id=predecessor_key[1])
             predecessor["state"] = "superseded"
             predecessor["successor_id"] = successor["id"]
             self.operations[key] = {"intent": canonical, "record_key": [issuer, successor["id"]], "outcome": copy.deepcopy(outcome)}

@@ -802,6 +802,12 @@ Account Authority 的 issuer ledger 是 SessionGrant 身份、immutable metadata
 
 唯一 closed metadata 为 `service-operation-dtos.schema.json#/$defs/SessionGrantMetadata`：`id,issuer_id,account_id,audience_id,scopes,not_before,expires_at,session_id,session_public_key,cnf_jkt,credential_class,holder_binding` required；原 `device_id/device_binding/proof_kind/scope_details` 按分支约束。metadata 由 issuer 从真实来源物化且不得原地改 binding，变更 MUST 创建独立 ID/secret。scopes MUST 在授权求交后按协议 bytewise 排序去重。时间使用 canonical UTC millisecond，optional 缺席省略而非 null。
 
+排序比较原字符串的 UTF-8 字节序，升序且无重复。首次签发以及刷新成功时，
+`SessionGrantResponseBody.granted_scope` MUST 逐项复制本次返回凭据在 issuer ledger 中的
+`SessionGrantMetadata.scopes`，长度、字符串和索引完全相同。刷新使用 successor 的记录。
+客户端按该顺序校验收到的数组。对 Recovery SessionGrant，客户端按同一规则构造登记的完整恢复操作清单，
+逐项与原样响应比较，拒绝逆序、重复、缺项和多项。
+
 `session_public_key` 仍是受支持且不含私有成员的 public JWK 的 exact RFC 8785 JCS 字符串；接收方 MUST 解析、重编码并逐字比较，并核 `cnf_jkt=RFC7638-thumbprint(key)`。该 key 为 DPoP/RFC9421 会话 holder，必须独立于长期 Device/Event/MLS key。Agent 的 `scope_details` 独立为 closed `SessionGrantScope`，不是客户端可解析或自报的 claims，也不替代当前内容权。
 
 class/holder 是闭合组合：
@@ -819,6 +825,8 @@ class/holder 是闭合组合：
 issuer MUST 在同一自身事务中固定 `(issuer_id,operation_or_proof_kind,request_identity)`、完整 canonical intent、独立 ID、随机 secret、全部 immutable metadata、生命周期与首次 outcome，再对外响应。secret 和可精确重放的 outcome MUST 按现有静态加密/secret-store 规则保护；只存不可恢复 hash 而重试再生 secret 不合规。
 
 同 identity 同 intent MUST 返回 byte-identical 原 ID、secret 与 outcome；同 identity 异 intent 为 duplicate_conflict 且零新记录。每次重试仍验证当前 holder/DPoP、method/target、issuer/audience 和请求摘要。GC 后无法确认首次结果时 MUST session_grant_replay_indeterminate，不得当第一次签发。
+
+签发与刷新 MUST 将包含规范顺序 `granted_scope` 的首次响应固定在原 outcome；精确重放只交付已固定的响应，保持原数组和原字节。
 
 Human issue MUST 核完整 AccountHandoff、AcceptedDevicePossessionProof、origin current-device allow 与真实 device_binding；Agent issue MUST 保留 §3.6 的原签 key/provision/主人、当前 action/resource、管理与 scope_details 上界，不得因 token 不透明而增加或省略权限。绑定变化总是独立签发，不修改已发 metadata。
 
