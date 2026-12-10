@@ -260,13 +260,14 @@ effective_receive_policy =
 - `allowed_handle_domains`、`trusted_handle_issuer_ids`、`trusted_directory_ids`、`trusted_source_ids`、`accepted_subject_did_methods` 是部署级 allowlist；字段省略表示该维度不设部署级上限，字段存在且为空数组表示不接受该维度的任何候选。非空时必须命中。未命中 MUST 视为策略拒绝，不得通过响应区分“存在但被策略拒绝”和“不存在”。
 - `denied_source_ids` 命中时 MUST `drop` 且强制 `opaque`。
 - `applies_to` 是本对象**筛选面**的封闭列举，取值 `invite_delivery | contact_request`，省略等于两条全选。它只筛选 introduction-evidence 与分级披露类成员——`deployment_allowed_introduction_kinds`、`deployment_denied_introduction_kinds`、三个 `*_max_behavior`、`disclosure_max`，以及 handle domain / handle issuer / directory / source / DID method 各表。**`new_source_quota` 不受 `applies_to` 筛选**，见下一条。[`../identity/consent-model.md` §6.1.1](../identity/consent-model.md) 的 first-contact admission 面不携带 introduction evidence、也不参与 §5.1 分级披露，上述成员在该面上没有可筛选的对象，因此本枚举**不**为它新增取值。
+- `policy_tag` 是发布者作用域内的不透明策略标记字符串，只做精确字符串相等比较；日期形与数字形字符串均保持不透明，MUST NOT 按日期或数值排序。
 - `new_source_quota` 是 [`../identity/consent-model.md` §6.1.1](../identity/consent-model.md) per-holder 新来源限速的**唯一**部署 carrier。字段与缺省：`window_seconds`（86400）、`default_source_count_per_window`（3）、`max_source_count_per_window`（10）、`retention_seconds`（2592000）、`default_source_count_per_retention`（30）、`max_source_count_per_retention`（200）。**省略该对象或任一字段不等于关闭 quota**，缺省即上表值；MUST 不变式 `max_* ≥ default_*` 与 `retention_seconds ≥ window_seconds` 由 validator 强制，违反者整个 constraints 对象以 `schema_violation` 拒绝。该 quota 与本节其它上限的交集独立计算：先按行为上限定 drop / quarantine / notify，命中 quarantine 后才在 admission chokepoint 执行 quota 判定。**该对象 MUST NOT 被 `applies_to` 筛选（normative）**：它是 [`../identity/consent-model.md` §6.1.1.3](../identity/consent-model.md) holder admission chokepoint 的阈值，invite delivery、contact delivery 与 consent request 三条面共用同一份 ledger 与同一组阈值，因此 `applies_to` 取何值都不改变它对三条面无条件生效。
 
 示例：
 
 ```json fragment
 {
-  "policy_version": "2026-06-21",
+  "policy_tag": "2026-06-21",
   "applies_to": ["invite_delivery", "contact_request"],
   "deployment_allowed_introduction_kinds": [
     "locator_ref",
@@ -449,7 +450,7 @@ current governance Station MUST：
     "explicit_address_max_behavior": "drop"
   },
   "receive_policy_constraints": {
-    "policy_version": "2026-06-21",
+    "policy_tag": "2026-06-21",
     "applies_to": ["invite_delivery", "contact_request"],
     "deployment_allowed_introduction_kinds": [
       "locator_ref",

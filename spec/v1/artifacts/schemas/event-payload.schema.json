@@ -4147,7 +4147,7 @@
         "account_id",
         "recovery_authority_kind",
         "recovery_policy_id",
-        "recovery_policy_version",
+        "recovery_policy_revision",
         "recovery_session_id",
         "previous_device_generation",
         "new_device_generation",
@@ -4177,7 +4177,7 @@
           "type": "string",
           "pattern": "^ak:policy:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
         },
-        "recovery_policy_version": {
+        "recovery_policy_revision": {
           "type": "integer",
           "minimum": 1
         },

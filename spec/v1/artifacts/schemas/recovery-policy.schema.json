@@ -8,7 +8,7 @@
     "schema",
     "policy_id",
     "account_id",
-    "version",
+    "policy_revision",
     "supersedes_id",
     "trust_domain",
     "issued_at",
@@ -34,10 +34,10 @@
     "account_id": {
       "$ref": "./common-ids.schema.json#/$defs/account_id"
     },
-    "version": {
+    "policy_revision": {
       "type": "integer",
       "minimum": 1,
-      "description": "Monotonically increasing counter scoped by the exact account_id. Receivers MUST reject a publish whose version is not strictly greater than the currently accepted policy."
+      "description": "Monotonically increasing integer revision scoped by the exact account_id's accepted recovery policy history. Continues incrementing even when a new policy_id supersedes a previous policy; receivers MUST reject a publish whose policy_revision is not strictly greater than the currently accepted policy."
     },
     "supersedes_id": {
       "oneOf": [
@@ -304,13 +304,13 @@
       "type": "object",
       "required": [
         "policy_id",
-        "policy_version"
+        "policy_revision"
       ],
       "properties": {
         "policy_id": {
           "$ref": "#/$defs/policy_id_ref"
         },
-        "policy_version": {
+        "policy_revision": {
           "type": "integer",
           "minimum": 1
         }
@@ -323,7 +323,7 @@
       "required": [
         "policy_id",
         "account_id",
-        "version",
+        "policy_revision",
         "acceptance_basis_ref",
         "trust_domain",
         "issued_at",
@@ -336,17 +336,17 @@
         "account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id"
         },
-        "version": {
+        "policy_revision": {
           "type": "integer",
           "minimum": 1
         },
         "acceptance_basis_ref": {
           "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
-          "description": "RealmCommit that accepted this exact recovery policy version."
+          "description": "RealmCommit that accepted this exact recovery policy revision."
         },
         "recovery_policy_ref": {
           "$ref": "#/$defs/recovery_policy_ref",
-          "description": "Convenience tuple equivalent to `{policy_id, policy_version: version}`. When present, it MUST match policy_id/version."
+          "description": "Convenience tuple equivalent to `{policy_id, policy_revision}`. When present, it MUST match policy_id/policy_revision."
         },
         "trust_domain": {
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
@@ -436,7 +436,7 @@
         },
         "recovery_policy_ref": {
           "$ref": "#/$defs/recovery_policy_ref",
-          "description": "Convenience tuple for the active policy. MUST be absent or null-equivalent when active_policy is null, and MUST match active_policy.policy_id/version when active_policy is present."
+          "description": "Convenience tuple for the active policy. MUST be absent or null-equivalent when active_policy is null, and MUST match active_policy.policy_id/policy_revision when active_policy is present."
         },
         "evaluated_at": {
           "$ref": "#/$defs/timestamp",

@@ -295,9 +295,10 @@
       "type": "object",
       "description": "Inline rate-limit policy. If the service can return rate_limited, entries[] MUST expose at least endpoint or operation_id, rate_limit_scope, a window/limit tuple or a retry hint; an empty entries[] explicitly means no predictable endpoint-level rate limit beyond generic abuse protection.",
       "properties": {
-        "policy_version": {
+        "policy_tag": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Opaque publisher-scoped tag identifying this rate-limit policy. Compared by exact string equality only; date-like or numeric-looking values remain opaque and are never ordered."
         },
         "entries": {
           "type": "array",

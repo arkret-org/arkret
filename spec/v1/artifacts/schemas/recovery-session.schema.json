@@ -200,7 +200,7 @@
         "requesting_device_public_key_did",
         "trust_domain",
         "policy_id",
-        "policy_version",
+        "policy_revision",
         "identity_model",
         "current_device_generation_ref",
         "realm_stream_head",
@@ -255,7 +255,7 @@
         "policy_id": {
           "$ref": "#/$defs/policy_id"
         },
-        "policy_version": {
+        "policy_revision": {
           "type": "integer",
           "minimum": 1
         },
@@ -712,7 +712,7 @@
         "requesting_device_public_key_did",
         "trust_domain",
         "policy_id",
-        "policy_version",
+        "policy_revision",
         "recovery_session_id",
         "identity_model",
         "model_generation_ref",
@@ -769,7 +769,7 @@
         "policy_id": {
           "$ref": "#/$defs/policy_id"
         },
-        "policy_version": {
+        "policy_revision": {
           "type": "integer",
           "minimum": 1
         },
@@ -978,7 +978,7 @@
         "requesting_device_public_key_did",
         "trust_domain",
         "policy_id",
-        "policy_version",
+        "policy_revision",
         "recovery_session_id",
         "identity_model",
         "model_generation_ref",
@@ -1043,7 +1043,7 @@
         "policy_id": {
           "$ref": "#/$defs/policy_id"
         },
-        "policy_version": {
+        "policy_revision": {
           "type": "integer",
           "minimum": 1
         },

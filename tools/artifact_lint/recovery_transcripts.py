@@ -43,7 +43,7 @@ COMMON_FIELDS = [
     "requesting_device_public_key_did",
     "trust_domain",
     "policy_id",
-    "policy_version",
+    "policy_revision",
     "recovery_session_id",
     "identity_model",
     "model_generation_ref",

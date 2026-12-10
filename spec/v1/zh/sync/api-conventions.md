@@ -631,7 +631,7 @@ X-Arkret-Wait-For: <cursor>
 
 限流配置 MUST 使用 `rate_limit_policy` 内联对象，或使用 `rate_limit_policy_id` 指向可缓存、可验证的同等策略对象。策略至少包含：
 
-- `policy_version` 或等价版本/hash。
+- `policy_tag`（发布者作用域内的不透明策略标记，只做精确字符串相等比较；日期形与数字形字符串均保持不透明，不做大小排序）。
 - `entries[]`，每项绑定 `endpoint` 或 `operation_id`。
 - 适用范围：`rate_limit_scope`，例如 actor DID、service DID、device id、source IP、Realm id 或 blob quota。
 - 窗口与额度：`window_seconds`、`max_request_count`、`burst_request_count`；若是字节或批量限制，使用 `max_bytes`、`max_event_count_per_batch`、`max_body_bytes`。

@@ -1411,7 +1411,7 @@ recovery policy 授权，并由唯一的 RecoveryTransaction terminal commit
 （[`../identity/security-transactions.md` §2](../identity/security-transactions.md)）在同一事务内提交两条 Event
 与承载它们的、position 连续的首批新 generation RealmCommit（每条 Event 各一笔）：
 
-1. replacement device 签署的、policy-authorized `ak.device.reanchor` 绑定 policy/version/session、exact `account_id`、replacement
+1. replacement device 签署的、policy-authorized `ak.device.reanchor` 绑定 `recovery_policy_id` / `recovery_policy_revision` / `recovery_session_id`、exact `account_id`、replacement
    authorize payload digest 与 monotonic PCR generation CAS；
 2. 同一 replacement device identity key 自签 `ak.device.authorize`，`authorization_binding_kind="pcr_recovery"`。
    它不携带任何指向 re-anchor Event 的信封字段：两条的唯一绑定是 re-anchor payload 中
@@ -1420,7 +1420,7 @@ recovery policy 授权，并由唯一的 RecoveryTransaction terminal commit
 
 构造方必须先冻结该 recovery unit 唯一的 canonical 毫秒 authoring checkpoint `T`，再构造、求摘要并签署两条 Event；re-anchor、replacement authorize 及各自唯一 producer proof 的 `created_at` 必须全部逐字等于 `T`。`T` 是该 unit 在已签历史窗口比较中的唯一 Event-time / signer-window / policy-session 时间坐标，proof 不另建签名时间轴；接收方按 [`event-and-patch.md` §3.2](../models/event-and-patch.md) 在验签与任何 recovery 状态写入前 fail closed 比较，并继续以可信 `now` 独立执行现有 current session/lease expiry 等 live admission 检查。
 
-两条 Event 与各自对应、位于同一 PCR stream 连续 position 的两笔新 generation RealmCommit 必须在同一原子提交中接受；两笔 RealmCommit 仅由当前治理 Station 签发，replacement device 只签两条 Event 与 receipt。接纳方逐一比对 receipt 的 `account_id`、`policy_id`、`policy_version`、`recovery_session_id` 和新旧 generation 与 `ak.device.reanchor` payload，并将两条 Event 的 Realm scope 绑定到同一已验证会话的 PCR。任一绑定不一致时 MUST 以 `device_reanchor_authority_mismatch` 拒绝 `ak.self.security_transaction.command.create.v1`。re-anchor 与 replacement-authorize 摘要来自 `recovery_unit.events[]` 的 typed `event_id`。receipt 不另携 scope、DID version 或 DID publication 字段。接受后
+两条 Event 与各自对应、位于同一 PCR stream 连续 position 的两笔新 generation RealmCommit 必须在同一原子提交中接受；两笔 RealmCommit 仅由当前治理 Station 签发，replacement device 只签两条 Event 与 receipt。接纳方逐一比对 receipt 的 `account_id`、`policy_id`、`policy_revision`、`recovery_session_id` 和新旧 generation 与 `ak.device.reanchor` payload，并将两条 Event 的 Realm scope 绑定到同一已验证会话的 PCR。任一绑定不一致时 MUST 以 `device_reanchor_authority_mismatch` 拒绝 `ak.self.security_transaction.command.create.v1`。re-anchor 与 replacement-authorize 摘要来自 `recovery_unit.events[]` 的 typed `event_id`。receipt 不另携 scope、DID version 或 DID publication 字段。接受后
 generation fence 使旧 generation 全部失效。`current_device_generation_ref` 是 PCR-local monotonic ref，
 MUST NOT 使用或等于 DID `versionId`；resolution current state 不随基础恢复推进。
 

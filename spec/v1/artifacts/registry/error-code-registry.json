@@ -1808,17 +1808,17 @@
       "activation_condition": "Promote recovery_policy_trust_domain_mismatch to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
     },
     {
-      "code": "recovery_policy_version_mismatch",
+      "code": "recovery_policy_revision_mismatch",
       "http_status": 409,
       "scope": "endpoint",
-      "description": "The recovery policy version does not match.",
-      "type_uri": "https://arkret.org/problems/recovery_policy_version_mismatch",
-      "title": "Recovery policy version mismatch",
+      "description": "The recovery policy revision does not match.",
+      "type_uri": "https://arkret.org/problems/recovery_policy_revision_mismatch",
+      "title": "Recovery policy revision mismatch",
       "status": "reserved",
       "applies_to": [
         "endpoint"
       ],
-      "activation_condition": "Promote recovery_policy_version_mismatch to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+      "activation_condition": "Promote recovery_policy_revision_mismatch to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
     },
     {
       "code": "recovery_proof_authority_invalid",
@@ -4511,7 +4511,7 @@
         "schema_validation",
         "state_resolution"
       ],
-      "description": "A recovery policy publish is the first accepted policy for the principal but does not use `version=1`. Genesis recovery policies MUST start at version 1.",
+      "description": "A recovery policy publish is the first accepted policy for the exact account_id but does not use `policy_revision=1`. Genesis recovery policies MUST start at policy_revision 1.",
       "status": "active"
     },
     {
@@ -4520,7 +4520,7 @@
         "device_recovery",
         "state_resolution"
       ],
-      "description": "A key-backup envelope or recovery proof references a `recovery_policy.policy_id` / `policy_version` that is not the currently accepted policy for the principal. Recovery strands MUST surface this to the user as 'update recovery policy' rather than silently continuing. Dual-registered as a reason_code and a top-level service code (see codes[]). See zh/identity/key-management.md §7.5.4 / §7.7 / §8 and zh/identity/security-transactions.md §2.",
+      "description": "A key-backup envelope or recovery proof references a `recovery_policy.policy_id` / `policy_revision` that is not the currently accepted policy for the exact account_id. Recovery strands MUST surface this to the user as 'update recovery policy' rather than silently continuing. Dual-registered as a reason_code and a top-level service code (see codes[]). See zh/identity/key-management.md §7.5.4 / §7.7 / §8 and zh/identity/security-transactions.md §2.",
       "status": "active"
     },
     {
@@ -4529,16 +4529,16 @@
         "schema_validation",
         "state_resolution"
       ],
-      "description": "A non-genesis recovery policy rotation omits `supersedes` or names a predecessor other than the currently accepted policy_id for the principal. Servers MUST reject with 409 Conflict.",
+      "description": "A non-genesis recovery policy rotation omits `supersedes_id` or names a predecessor other than the currently accepted policy_id for the exact account_id. Servers MUST reject with 409 Conflict.",
       "status": "active"
     },
     {
-      "code": "recovery_policy_version_not_monotonic",
+      "code": "recovery_policy_revision_not_monotonic",
       "applies_to": [
         "schema_validation",
         "state_resolution"
       ],
-      "description": "A recovery policy publish or rotation uses a `version` that is not strictly greater than the currently accepted policy version for the principal. Servers MUST reject with 409 Conflict.",
+      "description": "A recovery policy publish or rotation uses a `policy_revision` that is not strictly greater than the currently accepted policy_revision in the exact account_id's accepted recovery policy history (even when superseding with a new policy_id). Servers MUST reject with 409 Conflict.",
       "status": "active"
     },
     {

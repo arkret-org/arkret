@@ -134,12 +134,57 @@
       "schema_ref": "schemas/invite-receive-policy.schema.json#/$defs/receive_policy_constraints",
       "expect_valid": true,
       "instance": {
-        "policy_version": "policy-7",
+        "policy_tag": "policy-7",
         "disclosure_max": {
           "high_trust_max": "outcome",
           "discovery_trust_max": "opaque",
           "low_trust_max": "opaque"
         }
+      }
+    },
+    {
+      "name": "invite_receive_constraints_accept_opaque_leading_zero_and_date_policy_tag",
+      "schema_ref": "schemas/invite-receive-policy.schema.json#/$defs/receive_policy_constraints",
+      "expect_valid": true,
+      "instance": {
+        "policy_tag": "01"
+      }
+    },
+    {
+      "name": "invite_receive_constraints_reject_legacy_policy_version",
+      "schema_ref": "schemas/invite-receive-policy.schema.json#/$defs/receive_policy_constraints",
+      "expect_valid": false,
+      "first_expected_error": "contains:policy_version",
+      "instance": {
+        "policy_version": "2026-06-21"
+      }
+    },
+    {
+      "name": "invite_receive_constraints_reject_integer_policy_tag",
+      "schema_ref": "schemas/invite-receive-policy.schema.json#/$defs/receive_policy_constraints",
+      "expect_valid": false,
+      "first_expected_error": "contains:is not of type 'string'",
+      "instance": {
+        "policy_tag": 1
+      }
+    },
+    {
+      "name": "rate_limit_policy_accept_opaque_policy_tag",
+      "schema_ref": "schemas/service-describe.schema.json#/properties/rate_limit_policy",
+      "expect_valid": true,
+      "instance": {
+        "policy_tag": "2026-06-21",
+        "entries": []
+      }
+    },
+    {
+      "name": "rate_limit_policy_reject_integer_policy_tag",
+      "schema_ref": "schemas/service-describe.schema.json#/properties/rate_limit_policy",
+      "expect_valid": false,
+      "first_expected_error": "contains:is not of type 'string'",
+      "instance": {
+        "policy_tag": 1,
+        "entries": []
       }
     },
     {

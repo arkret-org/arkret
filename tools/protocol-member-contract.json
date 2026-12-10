@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:ad220a445af9b0f491e323032363953ff2c1006c3e03a03bb7e9093f3b0ad469",
+  "contract_digest": "sha256:34cc6725925d4201c52c1df12e121f9e6c3d375c68fe76a9607f41719d7564aa",
   "encoding_profile_digest": "sha256:715f6cdbb27108bba4a2286fe2f834317eab79ab85f0cbb0710c52f300701594",
   "schemas": [
     {
@@ -299,7 +299,7 @@
     },
     {
       "file": "event-payload.schema.json",
-      "digest": "sha256:89c4d6a8a120341d926125c9674d9728131c0ffffae43426c41f63bfa895c3dd"
+      "digest": "sha256:f72976dd437bb90c203e4526191062d0ab85f7881a4bfbd5e2e1b3ff1eb4380c"
     },
     {
       "file": "exact-current-state-read.schema.json",
@@ -315,7 +315,7 @@
     },
     {
       "file": "grant-constraint.schema.json",
-      "digest": "sha256:2f531a2766527474a99effa246612c057286f8750fb27d993008c0ec3cb9a2a8"
+      "digest": "sha256:2d0dff9685bb6460443441d4637bffd6347c87dffa6fc28435c449dc000c8359"
     },
     {
       "file": "handle-claim.schema.json",
@@ -355,7 +355,7 @@
     },
     {
       "file": "invite-receive-policy.schema.json",
-      "digest": "sha256:45c3c88ea834d4ef45da3ca31a22bb84faac45fd1d48390516ed2798fae4b2ff"
+      "digest": "sha256:13ed7069fc63fd75934083b285396093d24bd89ea1b98fcc994346e917dbae9f"
     },
     {
       "file": "invite.schema.json",
@@ -375,7 +375,7 @@
     },
     {
       "file": "key-backup.schema.json",
-      "digest": "sha256:b4bc0ba22f86e7406968b5edd8444c3a3ec3f779f5ca11890349d4a6f2905d69"
+      "digest": "sha256:1ad1d50d88c3cc9241650f95d2f42001a672227d72037a61309454ca54070f86"
     },
     {
       "file": "key-transparency.schema.json",
@@ -587,15 +587,15 @@
     },
     {
       "file": "recovery-policy.schema.json",
-      "digest": "sha256:d7ff387e2fd2810ca3dde8e38bc3264bbad3180dd927dbb8771737ba623336f5"
+      "digest": "sha256:fa5e66838272be222505d1bc0d111474435802361941a8f6ea4699cbf64ab4e7"
     },
     {
       "file": "recovery-receipt.schema.json",
-      "digest": "sha256:dbc5c5518cc4db7a869d325a819253bef49ca867bdc4a0923bbc8de78857faa4"
+      "digest": "sha256:ccdbc4762b0939d78415eb1154e7c93529519d8a15882794b320a20d3fb9a67e"
     },
     {
       "file": "recovery-session.schema.json",
-      "digest": "sha256:8bd9876f39c2de706349bbb267b82154925dfe3888179ab50a2d99ebcacfa69b"
+      "digest": "sha256:e9b9ec170a8fa39a580d793a358b91864336b0390db9a0cfbeb0d999dd709511"
     },
     {
       "file": "registration-did-evidence.schema.json",
@@ -627,7 +627,7 @@
     },
     {
       "file": "service-describe.schema.json",
-      "digest": "sha256:da5241f4c0ca78e197ab89d8685854dff860d15f2754a8095ebba6c56eec3044"
+      "digest": "sha256:9ee7563ac448be8851f96ed1e9d0d9988b7a183f400834d92fecd3adb97479bd"
     },
     {
       "file": "service-identity-bundle.schema.json",
@@ -717,7 +717,7 @@
     },
     {
       "file": "authority-set-policy-registry.json",
-      "digest": "sha256:9be5f5aa093eb27b5cd79358a0bb9abab44f4fb8de4162f949cdd7194d0b0250"
+      "digest": "sha256:0a39217c48e9e32d8302cfc570c349fe09f328e09e0d1b797d5539b475bd3c69"
     },
     {
       "file": "canonical-lexeme-registry.json",
@@ -753,7 +753,7 @@
     },
     {
       "file": "error-code-registry.json",
-      "digest": "sha256:630065772434631eab91af94b5f7e16ae52ce295c73c80ac9b03d53cb6be371e"
+      "digest": "sha256:c206b19dd6984714c9e89dfead9815f8eec18141c49ac925d4c017c435ff8609"
     },
     {
       "file": "event-kind-vector-gap-registry.json",
@@ -801,7 +801,7 @@
     },
     {
       "file": "operations-error-mapping.json",
-      "digest": "sha256:6ea89a17661dc2788cf504e1e0a4484142b8edf3d20f684019c0d29f883ba29c"
+      "digest": "sha256:f80d5548d1d374da2d8b6ed345a6769fd4229c40ae09c0ff33dcd5a5b37d9f47"
     },
     {
       "file": "outward-disclosure-policy-registry.json",
@@ -825,7 +825,7 @@
     },
     {
       "file": "proof-context-registry.json",
-      "digest": "sha256:5e83f5eeb36f3fac8609667382c66c13251aeaecafc80323defe9b39dded05ae"
+      "digest": "sha256:b959dfa10b93d87350456a84e7d462a9c05e459a662514ae3b519a4f3752f045"
     },
     {
       "file": "protocol-layer-registry.json",

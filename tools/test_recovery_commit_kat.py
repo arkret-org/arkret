@@ -103,7 +103,7 @@ class RecoveryCommitKatTests(unittest.TestCase):
         self.reject(lambda r: r.update(recovery_session_id='ak:recovery_session:019ba000-0000-7000-8000-000000000099'))
 
     def test_wrong_policy(self):
-        self.reject(lambda r: r.update(policy_version=2))
+        self.reject(lambda r: r.update(policy_revision=2))
 
     def test_revoked_policy(self):
         self.reject(change_qualified=lambda q: q.update(policy_active=False))
@@ -231,6 +231,113 @@ class RecoveryCompletionIssuerTests(unittest.TestCase):
         self.fresh['now'] = '2026-11-14T13:00:00.000Z'
         with self.assertRaisesRegex(ValueError, 'session_grant_replay_expired'):
             issue_completion(self.request, None, self.fresh, ledger)
+
+
+class PolicyRevisionAndTagContractTests(unittest.TestCase):
+    def setUp(self):
+        self.receipt, self.qualified = specimen()
+
+    def test_recovery_policy_revision_exact_match_and_cross_object_mismatch(self):
+        # Exact match succeeds.
+        outcome = admit(copy.deepcopy(self.receipt), copy.deepcopy(self.qualified), {})
+        self.assertEqual(outcome['recovery_receipt']['policy_revision'], 1)
+
+        # Rollback / revision mismatch on receipt fails closed.
+        changed = copy.deepcopy(self.receipt)
+        changed['policy_revision'] = 2
+        resign_receipt(changed)
+        with self.assertRaisesRegex(ValueError, 'recovery_evidence_unbound:policy_revision'):
+            admit(changed, copy.deepcopy(self.qualified), {})
+
+        # Cross-object same revision number (different policy_id, same policy_revision=1) fails closed.
+        cross_obj = copy.deepcopy(self.receipt)
+        cross_obj['policy_id'] = 'ak:policy:019ba000-0000-7000-8000-000000000099'
+        resign_receipt(cross_obj)
+        with self.assertRaisesRegex(ValueError, 'recovery_evidence_unbound:policy_id'):
+            admit(cross_obj, copy.deepcopy(self.qualified), {})
+
+        # Mismatch between receipt.policy_revision and reanchor.recovery_policy_revision fails closed.
+        reanchor_mismatch = copy.deepcopy(self.receipt)
+        reanchor_ev = reanchor_mismatch['recovery_unit']['events'][0]['event']
+        reanchor_ev['payload']['recovery_policy_revision'] = 2
+        reanchor_mismatch['recovery_unit']['events'][0]['event'] = recovery_commit_kat.signed_event(
+            'ak.device.reanchor', reanchor_ev['payload']
+        )
+        resign_receipt(reanchor_mismatch)
+        with self.assertRaisesRegex(ValueError, 'reanchor_binding'):
+            admit(reanchor_mismatch, copy.deepcopy(self.qualified), {})
+
+    def test_monotonic_revision_across_new_policy_id_replacement(self):
+        def accept_publish(history, account_key, policy_id, policy_revision, supersedes_id):
+            prev = history.get(account_key)
+            if prev is None:
+                if policy_revision != 1 or supersedes_id is not None:
+                    raise ValueError('recovery_policy_genesis_not_v1')
+            else:
+                prev_id, prev_rev = prev
+                if supersedes_id != prev_id:
+                    raise ValueError('recovery_policy_supersedes_invalid')
+                if not isinstance(policy_revision, int) or isinstance(policy_revision, bool) or policy_revision <= prev_rev:
+                    raise ValueError('recovery_policy_revision_not_monotonic')
+            history[account_key] = (policy_id, policy_revision)
+
+        history = {}
+        acct = ('ak:did_core:webvh:alice', 'ak:did_core:web:station.example')
+        p1 = 'ak:policy:019ba000-0000-7000-8000-000000000010'
+        p2 = 'ak:policy:019ba000-0000-7000-8000-000000000011'
+        p3 = 'ak:policy:019ba000-0000-7000-8000-000000000012'
+
+        accept_publish(history, acct, p1, 1, None)
+        # Replacing with a new policy_id cannot reset revision to 1 or roll back.
+        with self.assertRaisesRegex(ValueError, 'recovery_policy_revision_not_monotonic'):
+            accept_publish(history, acct, p2, 1, p1)
+        accept_publish(history, acct, p2, 2, p1)
+        with self.assertRaisesRegex(ValueError, 'recovery_policy_revision_not_monotonic'):
+            accept_publish(history, acct, p3, 2, p2)
+        accept_publish(history, acct, p3, 3, p2)
+
+    def test_schema_rejects_legacy_field_names_and_wrong_types(self):
+        from tools.artifact_lint.core import ARTIFACTS, schema_validator
+
+        # Recovery policy ref rejects legacy policy_version and non-integer types.
+        ref_val = schema_validator(ARTIFACTS / 'schemas/recovery-policy.schema.json', '#/$defs/recovery_policy_ref')
+        pid = 'ak:policy:019ba000-0000-7000-8000-000000000003'
+        self.assertTrue(ref_val.is_valid({'policy_id': pid, 'policy_revision': 1}))
+        self.assertFalse(ref_val.is_valid({'policy_id': pid, 'policy_version': 1}))
+        self.assertFalse(ref_val.is_valid({'policy_id': pid, 'policy_revision': '1'}))
+        self.assertFalse(ref_val.is_valid({'policy_id': pid, 'policy_revision': 0}))
+        self.assertFalse(ref_val.is_valid({'policy_id': pid, 'policy_revision': True}))
+
+        # Device reanchor payload rejects legacy recovery_policy_version and string revision.
+        reanchor_val = schema_validator(ARTIFACTS / 'schemas/event-payload.schema.json', '#/$defs/device_reanchor_payload')
+        base_reanchor = copy.deepcopy(self.receipt['recovery_unit']['events'][0]['event']['payload'])
+        self.assertTrue(reanchor_val.is_valid(base_reanchor))
+        legacy_reanchor = copy.deepcopy(base_reanchor)
+        legacy_reanchor['recovery_policy_version'] = legacy_reanchor.pop('recovery_policy_revision')
+        self.assertFalse(reanchor_val.is_valid(legacy_reanchor))
+        wrong_type_reanchor = copy.deepcopy(base_reanchor)
+        wrong_type_reanchor['recovery_policy_revision'] = '1'
+        self.assertFalse(reanchor_val.is_valid(wrong_type_reanchor))
+
+        # Opaque policy_tag for invite receive constraints and describe rate_limit_policy.
+        invite_val = schema_validator(
+            ARTIFACTS / 'schemas/invite-receive-policy.schema.json', '#/$defs/receive_policy_constraints'
+        )
+        rate_val = schema_validator(
+            ARTIFACTS / 'schemas/service-describe.schema.json', '#/properties/rate_limit_policy'
+        )
+        for tag in ('01', '1', '2', '10', '2026-06-21', '2026-6-21'):
+            self.assertTrue(invite_val.is_valid({'policy_tag': tag}))
+            self.assertTrue(rate_val.is_valid({'policy_tag': tag, 'entries': []}))
+        for bad_tag in (1, True, '', None):
+            self.assertFalse(invite_val.is_valid({'policy_tag': bad_tag}))
+            self.assertFalse(rate_val.is_valid({'policy_tag': bad_tag, 'entries': []}))
+        self.assertFalse(invite_val.is_valid({'policy_version': '2026-06-21'}))
+
+        # Exact string equality only: numeric/date equivalence does not hold.
+        self.assertNotEqual('01', '1')
+        self.assertNotEqual('2026-06-21', '2026-6-21')
+        self.assertEqual('01', '01')
 
 
 if __name__ == '__main__':

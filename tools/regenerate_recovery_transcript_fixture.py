@@ -55,7 +55,7 @@ def common(kind: str) -> dict[str, object]:
         "requesting_device_public_key_did": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBVLLqxYgNwxGEhiP",
         "trust_domain": "ak:trust_domain:recovery-fixture",
         "policy_id": "ak:policy:019b6a40-0000-7000-8000-000000000002",
-        "policy_version": 7,
+        "policy_revision": 7,
         "recovery_session_id": "ak:recovery_session:019b6a40-0000-7000-8000-000000000003",
         "identity_model": "pcr_policy",
         "model_generation_ref": 19,

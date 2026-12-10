@@ -209,7 +209,7 @@ def build(include_sources=False):
               "backup_kind": "secret_storage", "backup_version": "kb_content_roots", "series_id": "ak:backup_series:019a0000-0000-7000-8000-000000000001",
               "series_sequence": 0, "created_at": outer["created_at"],
               "source_commit_ref": {"realm_commit_id": cut["commit_id"], "device_generation_ref": 1},
-              "recovery_policy_ref": {"policy_id": "ak:policy:019a0000-0000-7000-8000-000000000001", "policy_version": 1},
+              "recovery_policy_ref": {"policy_id": "ak:policy:019a0000-0000-7000-8000-000000000001", "policy_revision": 1},
               "encryption": {"recipient_method": "recovery_public_key", "recipient_key_ref": did_key(recipient_public, b"\xec\x01"), "hpke_suite": "ak.hpke_x25519_aead_chacha20poly1305.v1", "aead": {"name": "chacha20_poly1305"}},
               "domain_separation": {"subdomain": "key_backup"},
               "contents": [{k: v for k, v in root_item.items() if k != "root_base64url"}],

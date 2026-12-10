@@ -14,7 +14,7 @@
     "session_grant_ref",
     "session_grant_cnf_jkt",
     "policy_id",
-    "policy_version",
+    "policy_revision",
     "trust_domain",
     "new_device_id",
     "identity_model",
@@ -74,7 +74,7 @@
       "type": "string",
       "pattern": "^ak:policy:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
-    "policy_version": {
+    "policy_revision": {
       "type": "integer",
       "minimum": 1
     },
