@@ -530,9 +530,9 @@ def http_naming_errors(document: Any, operation_rows: Any) -> list[str]:
                 continue
             operation_where = where + "/" + method
             endpoint = operation.get("operationId")
-            exact = endpoint + ".v1" if isinstance(endpoint, str) else None
+            exact = endpoint if isinstance(endpoint, str) else None
             if not isinstance(endpoint, str) or operation_id_errors(exact):
-                errors.append(f"{operation_where}: operationId must be the strict unversioned endpoint identity")
+                errors.append(f"{operation_where}: operationId must be the exact registered v1 operation ID")
             if isinstance(endpoint, str):
                 if endpoint in endpoint_ids:
                     errors.append(f"{operation_where}: duplicate operationId {endpoint!r}")
@@ -570,6 +570,8 @@ def http_naming_errors(document: Any, operation_rows: Any) -> list[str]:
                     ):
                         errors.append(f"{parameter_where}: query allow/deny collections must use allowed_/denied_ prefixes, including comma-separated wire collections")
                     if location == "header":
+                        if isinstance(name, str) and name.lower() == "arkret-operation":
+                            errors.append(f"{parameter_where}: retired Arkret-Operation request header")
                         _header_errors(name, parameter_where, errors)
                     _compound_parameter_identifier_errors(document, parameter, parameter_where, errors)
                     _scalar_parameter_identifier_errors(document, parameter, parameter_where, errors)
@@ -607,6 +609,8 @@ def http_naming_errors(document: Any, operation_rows: Any) -> list[str]:
                     _header_errors(name, response_where, errors)
                     if not isinstance(name, str):
                         continue
+                    if name.lower() == "arkret-operation":
+                        errors.append(f"{response_where}: retired Arkret-Operation response header")
                     if name.lower() in normalized:
                         errors.append(f"{response_where}: duplicate case-insensitive response header {name!r}")
                     normalized.add(name.lower())

@@ -138,7 +138,6 @@ current-v1 有两条且仅有两条注册状态交付路径：同一受信部署
 
 ```
 POST /_arkret/edge/push/registrations/apply
-Arkret-Operation: ak.edge.push.command.apply_registration.v1
 ```
 
 请求必须使用 [`../sync/service-http-binding.md`](../sync/service-http-binding.md) §8 的 HTTP Message Signature；签名覆盖 exact `Source-Service-ID`、`Destination-Service-ID` 与 `Content-Digest`。来源必须是完成 §3.1 exact AccountId 认证并预先与 Gateway 建立 tenant trust 的 Station；目标必须是该 Station 选择并验证的 exact Gateway service DID。用户 session grant、AccountId、principal、Realm、Strand、Message、Event、handle 与设备 DID URL 均不得进入请求或收据。
@@ -418,7 +417,7 @@ POST /_arkret/edge/push/notify
 
 `blind_wakeup` 下上述最小化义务覆盖 `counts` 内的所有绝对活动计数，包括未读数与未接来电数；`badge` 与 `missed_call` 均只能使用布尔存在标志或 policy 声明的封闭 bucket 字符串，MUST NOT 发送明文绝对计数。`unread_increment_count` 是唯一允许的有界增量形态，不得被解释为累计总数。
 
-> **传输层 header（非 body 字段）**：notify MUST 携带 exact selector `Arkret-Operation: ak.edge.push.command.notify.v1`；即使 endpoint family 当前只有该候选也不得省略。`idempotency_key`→`Idempotency-Key` header；来源服务 DID→`Source-Service-ID` header；目标 Push Gateway service DID→`Destination-Service-ID` header（均为 `HttpMessageSignature` 伴随项，见 [`../sync/service-http-binding.md` §3](../sync/service-http-binding.md) 与 OpenAPI securitySchemes）。service header 不承载、复用或替代 recipient AccountId；账号绑定只来自服务端已验证的 `push_target_id` registration。公共 Gateway handoff 安装只授权其 authenticated source Station；Gateway 必须要求 notify 的 `Source-Service-ID` 与 receipt 的 `source_station_id` 逐字相等。上述字段都不在 body 重复承载，且 **MUST NOT** 出现在请求体内。
+> **传输层 header（非 body 字段）**：接收方由 notify 的 HTTP 方法与路径确定 `ak.edge.push.command.notify.v1`。`idempotency_key`→`Idempotency-Key` header；来源服务 DID→`Source-Service-ID` header；目标 Push Gateway service DID→`Destination-Service-ID` header（均为 `HttpMessageSignature` 伴随项，见 [`../sync/service-http-binding.md` §3](../sync/service-http-binding.md) 与 OpenAPI securitySchemes）。service header 不承载、复用或替代 recipient AccountId；账号绑定只来自服务端已验证的 `push_target_id` registration。公共 Gateway handoff 安装只授权其 authenticated source Station；Gateway 必须要求 notify 的 `Source-Service-ID` 与 receipt 的 `source_station_id` 逐字相等。上述字段都不在 body 重复承载，且 **MUST NOT** 出现在请求体内。
 
 **Notify body / product-private body / provider payload 三层边界（normative）**：
 

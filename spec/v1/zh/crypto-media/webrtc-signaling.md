@@ -129,7 +129,6 @@ sender 向自身 Station 提交 exact `{invitation,envelope}`；认证主体 **M
 
 <!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.call_invitation.v1 -->
 - `@method`、`@target-uri`、`@authority`
-- `arkret-operation`
 - `content-digest`（relay request 总是带 body）
 - `source-service-id`、`destination-service-id`
 - `source-trust-domain`、`destination-trust-domain`

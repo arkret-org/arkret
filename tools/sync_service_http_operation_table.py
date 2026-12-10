@@ -30,12 +30,11 @@ def render(catalog: dict, document: str) -> str:
     for operation in sorted(operations, key=lambda row: row["operation_id"]):
         operation_id = operation["operation_id"]
         _, _, path = operation["http"].partition(" ")
-        endpoint = operation_id.rsplit(".v", 1)[0]
         parameters = [
             *bindings["path_items"].get(path, {}).get("parameters", []),
             *operation["http_binding"].get("parameters", []),
         ]
-        required = ["`Arkret-Operation` (header)"]
+        required = []
         optional = []
         for parameter in parameters:
             if reference := parameter.get("openapi_reference"):
@@ -53,7 +52,7 @@ def render(catalog: dict, document: str) -> str:
         if response_ref:
             refs.append(f"response_schema_ref={response_ref}")
         constraints = "; ".join(refs) if refs else "registry-declared non-JSON or shared binding"
-        required_display = ", ".join(required)
+        required_display = ", ".join(required) or "-"
         optional_display = ", ".join(optional) or "-"
         rows.append(f"| `{escape(operation_id)}` | `{escape(operation['http'])}` | "
                     f"{required_display} | {optional_display} | {escape(constraints)} |")

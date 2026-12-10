@@ -197,18 +197,18 @@ class AppletDeliveryAuthenticationKatTests(unittest.TestCase):
             self._check(fixture=fixture), "does not match the verified request"
         )
 
-    def test_dropping_the_operation_selector_from_coverage_turns_the_kat_red(self) -> None:
-        """api-conventions.md §2.4.1 puts `arkret-operation` in the signature base."""
+    def test_dropping_the_target_uri_from_coverage_turns_the_kat_red(self) -> None:
+        """api-conventions.md §2.4.1 puts `@target-uri` in the signature base."""
         fixture = copy.deepcopy(self.fixture)
         transaction = self._transaction(fixture, "valid_inbound")
         holder = self._record_holder(fixture, "valid_inbound")
         record = holder[kat.RECORD_KEY]
-        # A receiver that never covered the selector would report exactly that,
+        # A receiver that never covered the target would report exactly that,
         # so the request and the record are dropped together: what must still
         # fail is the contract's required set, not the cross-check.
         for covered in (transaction["covered_components"], record["covered_components"]):
-            self.assertIn("arkret-operation", covered)
-            covered.remove("arkret-operation")
+            self.assertIn("@target-uri", covered)
+            covered.remove("@target-uri")
         preimage, digest = kat.record_digest(
             "ak.applet.delivery_authentication_record.v1", record
         )
@@ -217,7 +217,7 @@ class AppletDeliveryAuthenticationKatTests(unittest.TestCase):
         self._transaction(fixture, "exact_replay")[kat.DIGEST_KEY] = digest
         self.assertEqual(
             ["valid_inbound: covered_components omits required component(s) "
-             "['arkret-operation']"],
+             "['@target-uri']"],
             self._check(fixture=fixture),
         )
 

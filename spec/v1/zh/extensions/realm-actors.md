@@ -435,7 +435,7 @@ material 值与 nonce／requester_actor_id／cut 绑定、双 gate／撤权竞�
 schema 验证只证明结构；真实签名 KAT、跨字段接纳、事务效果和生产联合验收分别报告，不相互替代。
 
 <!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.realm_actor_control.v1 -->
-- `@method`、`@target-uri`、`@authority`、`arkret-operation`
+- `@method`、`@target-uri`、`@authority`
 - `arkret-realm-actor-control`、`destination-service-id`
 - `content-digest`（有 body 时）、`idempotency-key`（操作使用时）
 <!-- END ak-http-signature-covered-set -->

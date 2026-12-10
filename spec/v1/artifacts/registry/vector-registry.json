@@ -502,7 +502,7 @@
       "applies_to_fixtures": [
         "final-conformance-closure-fixture.json"
       ],
-      "description": "Applet transaction push delivery authentication record: per-delivery RFC 9421 HTTP Message Signature covering method/target/authority/content-digest/arkret-operation/source-service-id/destination-service-id/idempotency-key, receiver-derived delivery_authentication_record and its domain-separated digest are persisted into the idempotency/replay record, duplicate body/record conflicts fail closed, and source service authentication does not replace Event actor/applet/capability checks.",
+      "description": "Applet transaction push delivery authentication record: per-delivery RFC 9421 HTTP Message Signature covering method/target/authority/content-digest/source-service-id/destination-service-id/idempotency-key, receiver-derived delivery_authentication_record and its domain-separated digest are persisted into the idempotency/replay record, duplicate body/record conflicts fail closed, and source service authentication does not replace Event actor/applet/capability checks.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/final-conformance-closure-fixture.json"
       ]
@@ -3458,7 +3458,7 @@
       "applies_to_profiles": [
         "ak.profile.mimi_interop.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Every identifiers query carries a per-request RFC 9421 provider-source signature. Missing or invalid signatures fail before response construction; valid requests return matched=false for every commitment without invoking private discovery or PSI; a present but unsigned Arkret-Operation header fails the coverage check, and a selector replaced after signing fails signature verification. mimi-room-uri is required whenever the endpoint addresses one MIMI room. The provider-directory read does not inherit this profile. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Every identifiers query carries a per-request RFC 9421 provider-source signature. Missing or invalid signatures fail before response construction; valid requests return matched=false for every commitment without invoking private discovery or PSI; a missing @target-uri fails the coverage check, and a target URI replaced after signing fails signature verification. mimi-room-uri is required whenever the endpoint addresses one MIMI room. The provider-directory read does not inherit this profile. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
         "spec/v1/zh/extensions/mimi-interop.md"
       ]
@@ -4598,13 +4598,13 @@
       ]
     },
     {
-      "vector_id": "ak.vector.session.http_signature_operation_selector_binding.v1",
+      "vector_id": "ak.vector.session.http_signature_operation_route_binding.v1",
       "status": "active",
       "domain": "session",
       "applies_to_profiles": [
         "ak.profile.high_security_organization.v1"
       ],
-      "description": "Client RFC 9421 session PoP binds the operation selector. A request whose Arkret-Operation header is present and valid but absent from Signature-Input fails the coverage check with http_signature_invalid; a request whose covered selector is replaced after signing fails signature verification. The conditional components fail the same way when their trigger holds: content-digest on a request with a body, idempotency-key when the request is idempotency-keyed, x-arkret-wait-for when the header is present.",
+      "description": "Client RFC 9421 session PoP binds the route-derived operation through the signed method and target URI. An uncovered target fails the coverage check with http_signature_invalid; replacing the covered target after signing fails signature verification. The conditional components fail the same way when their trigger holds: content-digest on a request with a body, idempotency-key when the request is idempotency-keyed, x-arkret-wait-for when the header is present.",
       "source_refs": [
         "spec/v1/zh/sync/api-conventions.md",
         "spec/v1/artifacts/fixtures/auth-session-proof-fixture.json"

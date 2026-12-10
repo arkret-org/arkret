@@ -321,7 +321,7 @@ class ManagedGovernanceTests(unittest.TestCase):
         key = Ed25519PublicKey.from_public_bytes(decode(case["public_key_base64url"]))
         signature = decode(case["signature_b64u"])
         key.verify(signature, signing.encode())
-        for field in ["@method", "@target-uri", "arkret-operation", "arkret-managed-device", "destination-service-id"]:
+        for field in ["@method", "@target-uri", "arkret-managed-device", "destination-service-id"]:
             tampered = copy.deepcopy(case["components"])
             tampered[field] += "other"
             base = "\n".join('"' + k + '": ' + v for k, v in tampered.items()) + '\n"@signature-params": ' + case["signature_params"]

@@ -8,13 +8,6 @@
       "kind": "negative_token",
       "case": "reject_unregistered_operation_token",
       "reason": "The case exists to show that a token satisfying the member's syntactic pattern is still refused because the registry does not list it. Registering this id would destroy the case."
-    },
-    {
-      "token": "ak.server.read.describe.v9",
-      "artifact": "spec/v1/artifacts/fixtures/service-protocol-version-bootstrap-fixture.json",
-      "kind": "negative_token",
-      "case": "describe_operation_selector_unknown_version",
-      "reason": "An unknown operation version selector must yield unsupported_operation_version with zero route-cache writes and zero body parse attempts. The v9 suffix is the unknown version."
     }
   ]
 }

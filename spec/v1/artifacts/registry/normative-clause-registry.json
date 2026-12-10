@@ -129,7 +129,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#2-http-传输与编码",
-      "section_digest": "sha256:69b9f39d7ff91141a9d1d029de83bf12b7d7138f049a40796b467a30b9403856",
+      "section_digest": "sha256:98539c79582aae072b09b8c53775905727ccf99c95a639d0d2e10259f5150618",
       "requirement": "Transport encoding bounds: Content-Encoding is forbidden on non-streaming JSON operations and every size limit MUST be enforced before the body is fully buffered or parsed.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -144,7 +144,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#24-operation-id-kindaction-taxonomy",
-      "section_digest": "sha256:25ccfa7077a4d69de76ba57a49a5a537c64f610292b069a1009cb54d2ed9c829",
+      "section_digest": "sha256:f39a995cb2d64de602e4c93a67ad8f57ebdb0577464e7e053378b8c6ecc3fe08",
       "requirement": "Every operation_id ends with <kind>.<action> drawn from the closed kind set, and the action MUST describe a protocol effect rather than an HTTP method name.",
       "testability_grade": "api_shape",
       "test_plan": "Enforced mechanically by tools/artifact_lint: every operation_id in operation-registry.json is checked against the closed kind set and against forbidden HTTP-method action names. There is no runtime vector because the obligation is on the published contract, not on request handling."
@@ -168,7 +168,7 @@
       "status": "active",
       "category": "security",
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#3-认证",
-      "section_digest": "sha256:d467082efec124a842aa48e24a44b98352a71e3e29ead9ce0dc9e371790eb69e",
+      "section_digest": "sha256:46a72ce057520c6cf26b0e1d5e05818ca54a30b8442b9f7b8dca298faf5b8c72",
       "requirement": "All current-v1 self endpoints require sender-constrained proof of possession. Bare bearer session grants MUST NOT authenticate a protected request.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -176,7 +176,7 @@
         "ak.vector.session.bare_bearer_rejected_protected.v1",
         "ak.vector.session.dpop_target_uri_binding.v1",
         "ak.vector.session.device_identity_key_separation.v1",
-        "ak.vector.session.http_signature_operation_selector_binding.v1"
+        "ak.vector.session.http_signature_operation_route_binding.v1"
       ]
     },
     {
@@ -512,7 +512,7 @@
       "status": "active",
       "category": "security",
       "source_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#921-双重授权与签名-transcript",
-      "section_digest": "sha256:9806752f3dec545bb0f682d9cc2ae2dc2eb270866aa1e2ae1a4eb2e9c06cb437",
+      "section_digest": "sha256:4f4341835a7b6e917b19eac08db3259e9f681e68b646bfe5dea319782dcf47e3",
       "requirement": "Every peer KeyPackage claim binds the accepted authorization Event id of its closed branch and a destination-signed claim_receipt over the exact claim bytes. On the device branch the requester Station verifies the target device's signed peer directory attestation obtained through ak.peer.keys.read.lookup.v1 with purpose mls_group_admission, requiring its device_authorize_event_id to equal the claim record's and its device_signing_key_did to verify the KeyPackage and LeafNode signatures; the Agent branch keeps its Agent signer evidence rule. The requester completes that check, the claim receipt, the KeyPackage signature and every selector before installing a KeyPackage or authoring a Welcome. The wire carries no PCR, control-history, device or Agent signer-evidence sidecar, and an external verifier never replays PCR genesis, RealmCommits or complete control history. The requester is the original authorized Account/RealmActor role, not a permission granted to every governor or every Agent; governance and scope fences do not expand lookup ACLs. Remote recipient claim freshness remains the recipient Station replica-delivery responsibility, not an all-recipient native-current prerequisite for governance admission. Both the selected record and its signed per-claim authorization refer to the target endpoint. The source persists the verified claim and issuer history before authoring the Welcome.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -612,7 +612,7 @@
       "status": "active",
       "category": "security",
       "source_anchor": "spec/v1/zh/conformance/conformance-vectors.md#39-federation-与-mimi",
-      "section_digest": "sha256:69124cd523b051b1280988b1bdb190dc4c35d2191444f261bfe82471f0fe8113",
+      "section_digest": "sha256:fdfb058e54be4ec3445b263ef937c96f53f832209a18b07627069e6233fee543",
       "requirement": "Current peer service authentication precedes idempotency lookup: a revoked origin key yields signature_invalid with zero writes, an active key with a removed origin binding yields capability_denied, and any changed authorization basis requires fresh authorization before an exact cached outcome may replay.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -837,7 +837,7 @@
       "status": "active",
       "category": "privacy",
       "source_anchor": "spec/v1/zh/crypto-media/webrtc-signaling.md#3b-通话邀请的三层-consent-准入normative",
-      "section_digest": "sha256:0e78d2611cc29db772eded06d7c831ee5cc64334eb0a32e25828c2695a27fab5",
+      "section_digest": "sha256:27df972c59f457c7f09b2eb42ca991cf08de6f11c95bf8dc33619eb0ddb2f010",
       "requirement": "Producer-signed exact encrypted invitation and per-holder current product/ring/token cuts, unique exact-peer concrete permissions with no OR fallback, revoke races, explicit token lifecycle branches, opaque responses and lawful recovery. Human and user-managed Agent PCRs reject independent handoff; only independently authorized Organization PCRs with existing Consent capability may switch governor.",
       "testability_grade": "vector",
       "evidence_refs": [

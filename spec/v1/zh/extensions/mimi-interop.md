@@ -342,7 +342,6 @@ HTTP Message Signature profile（仅适用于上述逐条登记的 provider-to-p
 
   <!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.mimi_provider.v1 -->
   - `@method`、`@target-uri`、`@authority`
-  - `arkret-operation`
   - `content-digest`
   - `source-service-id`、`destination-service-id`、`provider-id`
   - `mimi-room-uri`（条件项：room-scoped endpoint 必需）

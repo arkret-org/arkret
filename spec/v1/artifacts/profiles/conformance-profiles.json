@@ -4137,7 +4137,6 @@
             "@authority",
             "@method",
             "@target-uri",
-            "arkret-operation",
             "content-digest",
             "destination-service-id",
             "idempotency-key",
@@ -5570,7 +5569,6 @@
             "@authority",
             "@method",
             "@target-uri",
-            "arkret-operation",
             "content-digest",
             "idempotency-key",
             "x-arkret-wait-for"
@@ -5590,7 +5588,7 @@
             }
           ],
           "freshness_profile_id": "ak.http_signature.freshness.v1",
-          "statement": "For every protected ak.self.* operation the RFC 9421 presentation MUST cover each listed component that applies to the request, including arkret-operation. The list is a projection of http_signature_contract_registry and is compared to it by gate. created/expires MUST satisfy the shared window in zh/sync/service-http-binding.md section 8.3; the RFC 9449 DPoP iat/jti window is a separate contract (ak.dpop.freshness.v1) and MUST NOT be substituted."
+          "statement": "For every protected ak.self.* operation the RFC 9421 presentation MUST cover each listed component that applies to the request, including the method and target URI that determine the registered operation. The list is a projection of http_signature_contract_registry and is compared to it by gate. created/expires MUST satisfy the shared window in zh/sync/service-http-binding.md section 8.3; the RFC 9449 DPoP iat/jti window is a separate contract (ak.dpop.freshness.v1) and MUST NOT be substituted."
         }
       },
       "identity": {

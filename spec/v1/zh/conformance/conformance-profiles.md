@@ -555,7 +555,6 @@ SHOULD 支持：
 
 <!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.client_session_pop.v1 -->
 - `@method`、`@target-uri`、`@authority`
-- `arkret-operation`
 - `content-digest`（条件项：带 body 时必需）
 - `idempotency-key`（条件项：参与幂等 / replay key 时必需）
 - `x-arkret-wait-for`（条件项：该 header 出现时必需）

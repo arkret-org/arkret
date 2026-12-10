@@ -115,7 +115,6 @@ peer 签名继续唯一引用 `ak.http_signature.scenario.consent_current_read.v
 
 <!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.consent_current_read.v1 -->
 - `@method`、`@target-uri`、`@authority`
-- `arkret-operation`
 - `content-digest`（relay request 总是带 body）
 - `source-service-id`、`destination-service-id`
 - `source-trust-domain`、`destination-trust-domain`

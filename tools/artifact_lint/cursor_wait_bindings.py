@@ -39,8 +39,6 @@ def catalog_errors(registry: dict, openapi: dict) -> list[str]:
             if method.upper() not in {"GET", "HEAD", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"}:
                 continue
             operation_id = operation.get("operationId", "")
-            if not operation_id.endswith(".v1"):
-                operation_id += ".v1"
             parameters = operation.get("parameters", [])
             waits = [p for p in parameters if p.get("name", "").lower() == "x-arkret-wait-for"]
             if bool(waits) != (operation_id in http_waits) or len(waits) > 1:

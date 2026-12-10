@@ -383,6 +383,13 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
                 if code not in known_codes:
                     unresolved.add(code)
 
+    websocket_open_codes = mapping.get("websocket_open_errors")
+    if websocket_open_codes != ["operation_selector_required", "unsupported_operation_version"]:
+        lint.fail(mapping_path, "websocket_open_errors must match the WebSocket open frame contract")
+    else:
+        mapped.update(websocket_open_codes)
+        unresolved.update(set(websocket_open_codes) - known_codes)
+
     for code in sorted(unresolved):
         lint.fail(mapping_path, f"error code referenced but not in error-code-registry.json: {code!r}")
     for code in sorted(active_codes.keys() - mapped):

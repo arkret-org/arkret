@@ -1141,7 +1141,6 @@ peer claim MUST 同时满足两层授权，任一层缺失或失效都 MUST fail
 
    <!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.service_to_service.v1 -->
    - `@method`、`@target-uri`、`@authority`
-   - `arkret-operation`
    - `source-service-id`、`destination-service-id`
    - `content-digest`（本 operation 总是带 body）
    - `source-trust-domain`、`destination-trust-domain`（本 operation 跨 trust domain）
@@ -1510,7 +1509,7 @@ Bot/Ghost设备请求认证 **MUST** 按 [Applet integration §18](../extensions
 
 <!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.applet_managed_device.v1 -->
 
-`@method`, `@target-uri`, `@authority`, `arkret-operation`, `arkret-managed-device`, `destination-service-id`, `content-digest`, `idempotency-key`。body有则content-digest，有幂等键则idempotency-key；签名参数与时窗沿canonical common contract。
+`@method`, `@target-uri`, `@authority`, `arkret-managed-device`, `destination-service-id`, `content-digest`, `idempotency-key`。body有则content-digest，有幂等键则idempotency-key；签名参数与时窗沿canonical common contract。
 
 <!-- END ak-http-signature-covered-set -->
 

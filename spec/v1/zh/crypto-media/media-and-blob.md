@@ -68,11 +68,9 @@ Blob service 提供内容寻址存储。Media profile 在 Blob 之上定义 MIME
 
 可续传上传是 `ak.self.blob.upload.create.v1` 操作的**可选替代传输 binding**，面向大文件与弱网下的断点续传。它不是新的 operation_id，也不改变 Blob 的内容寻址与 receipt 语义；§2 的上传规则（声明 metadata 不可信、文件名清理、receipt 签名）对该 binding 同样适用。普通实现 MAY 暴露该 binding；当服务端未在 `/_arkret/describe` 声明该能力时，客户端 MUST 回退到 §2 的 canonical `multipart/form-data` 上传，不得对猜测的 endpoint 直接发起续传。
 
-TUS 创建请求的 `POST` MUST 携带
-`Arkret-Operation: ak.self.blob.upload.create.v1`；即使当前 advertised candidate 只有该版本也不得省略。
-服务端 MUST 在读取 upload metadata/body 之前验证 selector。缺失返回 `operation_selector_required`；未知、
-未广告或与 route family 不匹配时返回 `unsupported_operation_version`。后续 `PATCH` / `HEAD` / `DELETE`
-同样 MUST 携带创建资源时绑定的 exact `Arkret-Operation`，不得另行选择或从 payload 推导其他 schema 版本。
+TUS 创建的 `POST` 及上传资源的 `PATCH`、`HEAD`、`DELETE` 通过其登记的 HTTP 方法与路径
+唯一绑定 `ak.self.blob.upload.create.v1`。服务端 MUST 在读取 upload metadata/body 前核对
+该操作已按 TUS binding 广告，并对上传资源继续验证创建时持久化的绑定与授权。
 
 **协议绑定（normative）**
 

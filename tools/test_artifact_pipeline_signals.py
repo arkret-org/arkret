@@ -82,7 +82,6 @@ class CheckVerdictTest(unittest.TestCase):
         clean_steps = {
             name: Mock(return_value=0)
             for name in (
-                "run_openapi_operation_selector",
                 "run_operation_closure_locks",
                 "run_operation_completeness_report",
                 "run_event_reference_inventory",

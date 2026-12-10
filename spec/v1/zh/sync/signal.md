@@ -416,7 +416,6 @@ request 是闭合对象：
 
 <!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.signal_relay.v1 -->
 - `@method`、`@target-uri`、`@authority`
-- `arkret-operation`
 - `content-digest`（relay request 总是带 body）
 - `source-service-id`、`destination-service-id`
 - `source-trust-domain`、`destination-trust-domain`

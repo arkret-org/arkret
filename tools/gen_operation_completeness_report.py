@@ -165,20 +165,6 @@ def collect_openapi_facts(openapi: dict[str, Any]) -> dict[str, dict[str, Any]]:
                 "response_media": response_media,
             }
             facts[operation_id] = operation_facts
-            for parameter in operation.get("parameters", []) or []:
-                if not isinstance(parameter, dict) or parameter.get("name") != "Arkret-Operation":
-                    continue
-                schema = parameter.get("schema")
-                if not isinstance(schema, dict):
-                    continue
-                selector_ids = []
-                if isinstance(schema.get("const"), str):
-                    selector_ids.append(schema["const"])
-                if isinstance(schema.get("enum"), list):
-                    selector_ids.extend(schema["enum"])
-                for selector_id in selector_ids:
-                    if isinstance(selector_id, str):
-                        facts[selector_id] = operation_facts
     return facts
 
 

@@ -10,7 +10,7 @@ updated: 2026-12-06
 
 ## 1. 发现操作与请求形状
 
-先读 [服务 API](../sync/service-api-schema.mdx)，在 Describe 中核对实现声明的操作与 Profile，再使用完整 `Arkret-Operation` 选择器。以 [actor-private 提交](../models/actor-private-effects.md) 为例，操作为 `ak.self.actor_private_events.command.submit.v1`；请求、响应、HTTP path 与错误映射均从 [操作目录](../../artifacts/registry/operation-registry.json) 读取。不要从操作名称猜 URL，也不要将 Realm Event 交给这个私有入口。
+先读 [服务 API](../sync/service-api-schema.mdx)，在 Describe 中核对实现声明的操作与 Profile，再调用该操作登记的 HTTP 方法与路径。以 [actor-private 提交](../models/actor-private-effects.md) 为例，操作为 `ak.self.actor_private_events.command.submit.v1`；请求、响应、HTTP path 与错误映射均从 [操作目录](../../artifacts/registry/operation-registry.json) 读取。不要从操作名称猜 URL，也不要将 Realm Event 交给这个私有入口。
 
 在仓库根目录运行：
 

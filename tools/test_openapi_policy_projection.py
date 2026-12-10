@@ -36,6 +36,19 @@ class OpenApiPolicyProjectionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'canonical operation rows'):
             project(stale, '1.0.0-candidate')
 
+        for duplicate_path in ('/example/{item_id}', '/example/{other_id}'):
+            with self.subTest(duplicate_path=duplicate_path):
+                ambiguous = copy.deepcopy(catalog)
+                operations = ambiguous['operation_registry']['operations']
+                operations[0]['http'] = 'POST /example/{item_id}'
+                operations.append({
+                    **operations[0],
+                    'operation_id': 'ak.self.example.command.replace.v1',
+                    'http': 'POST ' + duplicate_path,
+                })
+                with self.assertRaisesRegex(ValueError, 'ambiguous HTTP binding'):
+                    project(ambiguous, '1.0.0-candidate')
+
     def test_projection_uses_canonical_binding_and_policy(self) -> None:
         catalog = {
             "operation_registry": {
@@ -75,9 +88,8 @@ class OpenApiPolicyProjectionTests(unittest.TestCase):
             "new_operations_fail_closed": True,
         })
         operation = result["paths"]["/_arkret/self/examples"]["get"]
-        self.assertEqual(operation["operationId"], "ak.self.example.read.list")
-        self.assertEqual(operation["parameters"][0]["schema"]["const"], "ak.self.example.read.list.v1")
-        self.assertEqual(operation["parameters"][1]["name"], "limit")
+        self.assertEqual(operation["operationId"], "ak.self.example.read.list.v1")
+        self.assertEqual([p["name"] for p in operation["parameters"]], ["limit"])
         self.assertEqual(operation["responses"]["200"]["$ref"], "#/components/responses/Result")
         self.assertEqual(set(operation["responses"]), {"200", "400", "404"})
         self.assertIn("application/problem+json", operation["responses"]["404"]["content"])

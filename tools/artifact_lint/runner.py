@@ -146,7 +146,6 @@ from .fixtures import (
     check_mls_creator_bootstrap_transaction,
     check_normative_clause_registry,
     check_one_of_branch_discriminability,
-    check_operation_selector_fixture,
     check_producer_allocated_identity_vectors,
     check_stated_event_preimage_is_a_valid_event,
     check_stated_preimage_matches_stated_digest,
@@ -778,10 +777,6 @@ def main(argv: list[str] | None = None) -> int:
             (
                 "fixture_schema_instance_bindings",
                 lambda: check_fixture_schema_instance_bindings(lint),
-            ),
-            (
-                "operation_selector_fixture",
-                lambda: check_operation_selector_fixture(lint),
             ),
             ("erasure_verification", lambda: check_erasure_verification_contract(lint)),
             ("producer_id_vectors", lambda: check_producer_allocated_identity_vectors(lint)),

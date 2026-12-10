@@ -174,7 +174,7 @@ def http_base(method, uri, headers, parameters):
     """RFC 9421 covered lines for the existing native Device body operation."""
     from urllib.parse import urlsplit
     authority = urlsplit(uri).netloc
-    components = ["@method", "@target-uri", "@authority", "arkret-operation", "arkret-managed-device", "destination-service-id", "content-digest", "idempotency-key"]
+    components = ["@method", "@target-uri", "@authority", "arkret-managed-device", "destination-service-id", "content-digest", "idempotency-key"]
     values = {"@method": method, "@target-uri": uri, "@authority": authority, **headers}
     lines = ['"' + component + '": ' + values[component] for component in components]
     lines.append('"@signature-params": ' + parameters)
@@ -328,11 +328,11 @@ def fixture():
         "applet_id": "ak:applet:019a0000-0000-7000-8000-000000000011", "effective_scope": scope,
         "nonce": b64(bytes([201]) * 16)}
     import base64
-    headers = {"arkret-operation": PUT, "arkret-managed-device": b64(canonical(metadata)),
+    headers = {"arkret-managed-device": b64(canonical(metadata)),
         "destination-service-id": governance["history"]["genesis_resolution"]["service_id"],
         "content-digest": "sha-256=:" + base64.b64encode(hashlib.sha256(canonical(packet)).digest()).decode() + ":",
         "idempotency-key": "arkret-key-backup-" + hashlib.sha256(canonical(packet)).hexdigest()}
-    components = ["@method", "@target-uri", "@authority", "arkret-operation", "arkret-managed-device", "destination-service-id", "content-digest", "idempotency-key"]
+    components = ["@method", "@target-uri", "@authority", "arkret-managed-device", "destination-service-id", "content-digest", "idempotency-key"]
     device_public = Ed25519PrivateKey.from_private_bytes(device_seed).public_key().public_bytes_raw()
     kid = "did:key:z" + base58(b"\xed\x01" + device_public)
     kid += "#" + kid.removeprefix("did:key:")

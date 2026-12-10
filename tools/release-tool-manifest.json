@@ -11,7 +11,6 @@
       "authority_commit_protocol",
       "state_family_writer_gate",
       "current_principal_schema",
-      "openapi_operation_selector",
       "operation_closure_locks",
       "operation_completeness_report",
       "event_reference_inventory",
@@ -205,11 +204,6 @@
       "check_id": "mls_join_finality_contract",
       "label": "MLS signed join admission, winning claim finality and endpoint disposal",
       "owner_script": "tools/test_mls_join_finality_contract.py"
-    },
-    {
-      "check_id": "openapi_operation_selector",
-      "label": "openapi operation selector",
-      "owner_script": "tools/check_openapi_operation_selectors.py"
     },
     {
       "check_id": "operation_closure_locks",

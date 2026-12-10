@@ -169,7 +169,8 @@ def _derived_expectations(transaction: dict[str, Any], case: dict[str, Any]) -> 
     """
     install = case.get("active_install", {})
     expected = {
-        "operation_id": transaction.get("arkret_operation"),
+        "operation_id": OPERATION_ID if (transaction.get("method"), transaction.get("path"))
+        == ("POST", "/_arkret/edge/applet/transactions") else None,
         "source_id": transaction.get("source_id_header"),
         "destination_id": transaction.get("destination_id_header"),
         "verification_method": transaction.get("keyid"),
@@ -324,6 +325,16 @@ def check_fixture(
         for transaction in case.get("transactions", [])
         if isinstance(transaction, dict)
     }
+    valid = transactions.get("valid_inbound", {})
+    if _derived_expectations(valid, case).get("operation_id") != OPERATION_ID:
+        errors.append("valid_inbound: method and path must identify the registered Applet operation")
+    unsigned_target = transactions.get("target_uri_not_covered", {})
+    if (
+        _derived_expectations(unsigned_target, case).get("operation_id") != OPERATION_ID
+        or "@target-uri" in unsigned_target.get("covered_components", [])
+        or unsigned_target.get("expected", {}).get("reason") != "http_signature_invalid"
+    ):
+        errors.append("target_uri_not_covered: the registered route must require target URI coverage")
 
     digests: dict[str, Any] = {}
     carriers = 0

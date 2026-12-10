@@ -103,28 +103,24 @@ ak.<surface>.<domain-or-subject...>.<kind>.<action>.v1
 - `command.publish` 表示发布调用方签名的 policy / identity state / 权威文档，由服务端按签名、版本和 `supersedes` 链验证后接受；除非目标 URI 本身就是可完整替换的 slot，否则 MUST 使用 `POST`。
 - `command.send` / `command.notify` 表示投递、入队或 fanout；即使有幂等键，也不是 `resource.replace`。
 - `command.ack` 表示对已投递数据做显式确认；天然幂等，但不得被 cursor 推进隐式替代。
-HTTP method 不是 operation action 的来源。以 `ak.self.committed_event.read.scan.v1` 为例，其 HTTP binding 唯一为 `POST /_arkret/self/streams/scan`（`/_arkret/self/events` 是 `ak.self.events.command.submit.v1` 的 binding，不是 scan 的），OpenAPI Operation Object 使用稳定、无版本的 endpoint identity `ak.self.committed_event.read.scan` 作为 `operationId`。实现不得为同一 operation 暴露未登记的 GET / POST 别名。
+HTTP method 不是 operation action 的来源。以 `ak.self.committed_event.read.scan.v1` 为例，其 HTTP binding 唯一为 `POST /_arkret/self/streams/scan`（`/_arkret/self/events` 是 `ak.self.events.command.submit.v1` 的 binding，不是 scan 的），OpenAPI Operation Object 使用精确操作 ID `ak.self.committed_event.read.scan.v1` 作为 `operationId`。实现不得为同一 operation 暴露未登记的 GET / POST 别名。
 
-### 2.4.1 HTTP operation selector（normative）
+### 2.4.1 HTTP 操作标识（normative）
 
-OpenAPI `operationId` 标识稳定的 HTTP endpoint family，不是带版本的 `operation_id`：其值 MUST 等于 canonical
-`operation_id` 去掉末尾 `.vN` 后的 endpoint identity。同一 method/path 的多个 `operation_id` 版本共享同一个
-OpenAPI Operation Object 和同一个无版本 `operationId`。
+接收方 MUST 在读取或解析请求体前，按 HTTP 方法和请求路径匹配已登记的 canonical 路由，
+取得唯一的 exact versioned `operation_id`。当前 v1 对每个方法和路径模板只登记一个操作；
+工件生成和校验 MUST 拒绝重复或无法唯一匹配的绑定。OpenAPI `operationId` MUST 与
+注册表的 `operation_id` 逐字相同，包括 `.v1` 后缀。
 
-每个 canonical Arkret HTTP 请求 MUST 在接收方读取或解析 body 之前携带**恰好一个**
-`Arkret-Operation` header，值为 exact versioned `operation_id`。接收方 MUST 从当前 method/path route
-family、已验证的服务能力交集与 binding kind 计算可接受候选集，并验证 selector 属于该候选集。
+业务操作仍受本服务已广告的 operation bundle 和 binding kind 约束。注册但未广告的业务
+操作 MUST 在请求体解析和业务处理前拒绝。根 Describe 的发现绑定固定，调用 Describe
+无需事先获得能力广告。接收方 MUST NOT 从请求头、请求体、SDK 版本或默认值推断操作。
+未知路径和错误方法按本页路由错误合同处理。
 
-1. header 缺失时返回 HTTP 400 / `operation_selector_required`；endpoint 当前只有一个版本也不得隐式补全；
-2. header 重复、值未注册、服务未支持该 exact 版本，或该 id 不属于当前 method/path route family，返回
-   HTTP 422 / `unsupported_operation_version`；
-3. 候选集为空时返回 `unsupported_operation_version`，不得回退到相邻版本或未广告 `operation_id`；
-4. 不得按 endpoint 唯一性、body shape、字段相似度、无版本别名、客户端 SDK 版本或失败回退猜测版本。
-
-强制 selector 保证同一 endpoint family 新增版本时，旧客户端仍继续明确选择原版本，不会因服务端候选集
-变化而突然失败或被静默切换。成功响应 MUST 以 `Arkret-Operation` response header 回显最终选中的 exact
-versioned id。需要 RFC 9421 HTTP Message Signature 时，签名基串 MUST 覆盖该 header；授权、幂等和审计
-MUST 使用 exact `operation_id`，不能把无版本 OpenAPI `operationId` 当作带版本的协议 operation。
+canonical HTTP 请求不携带 `Arkret-Operation`，响应不回显该字段。授权、幂等和审计
+MUST 使用由接收方确定的 exact `operation_id`。要求 RFC 9421 签名时，`@method` 与
+`@target-uri` 通过唯一的路由绑定约束同一个操作。WebSocket open frame 仍使用其登记的
+`operation_id` 字段。
 
 ### 2.4.2 写操作的 durable Event authorship 闭包（normative）
 
@@ -190,7 +186,7 @@ ledger、缓存或补偿实现。上述内部实现只有在其可观察的 retr
 - **公共类型镜像**：OpenAPI schema component 直接引用 canonical 公共 DTO 时，component 名 MUST 与该 DTO 的 canonical 类型名逐字相同；不得为同一领域合同另造镜像别名。
 - **component 本地引用名**：Arkret 自有 `components` 下的 schema、parameter、response、header、request body、example、security scheme、link、callback、path item 与 media type 引用名 MUST 为 PascalCase，并遵循 R4 的缩写折叠规则。它们是 OpenAPI 文档内各自独立的引用 namespace，引用名与 wire header / 参数名是不同角色，不能因本地引用名变更而改写 HTTP 字节拼写。
 - **HTTP header**：header 名 MUST 使用 HTTP ASCII token 语法，identity 按 HTTP 的不区分大小写规则比较；同一参数集合或响应中 MUST NOT 以不同大小写重复声明同一个 header。已有 `DPoP`、`MIMI-Room-URI`、`Source-Service-ID` 等名称保留其所属 HTTP 合同拼写，MUST NOT 按 JSON snake_case 或概念类型 PascalCase 改写。operation 层覆盖 path 层的 header 声明时 MUST 保留其 canonical 拼写。请求参数、响应 header 与 security scheme 的 header 声明遵守同一规则。
-- **HTTP operation identity**：每个 registry operation MUST 具有唯一登记的 method/path，OpenAPI `operationId` MUST 严格等于其去掉末尾 `.v1` 后的部分，并以该 exact method/path 绑定；不得通过参数占位符改名、宽松 namespace segment 或 HTTP method 别名生成第二个入口。OpenAPI Operation Object MUST 使用其规定的小写 method key 声明；current-v1 只使用 `get`、`head`、`post`、`put`、`patch`、`delete`、`options`、`trace`、`query` 这组 key，不使用 `additionalOperations` 绕过登记或引入未定义的 method。
+- **HTTP operation identity**：每个 registry operation MUST 具有唯一登记的 method/path，OpenAPI `operationId` MUST 严格等于该带版本的操作 ID，并以该 exact method/path 绑定；不得通过参数占位符改名、宽松 namespace segment 或 HTTP method 别名生成第二个入口。OpenAPI Operation Object MUST 使用其规定的小写 method key 声明；current-v1 只使用 `get`、`head`、`post`、`put`、`patch`、`delete`、`options`、`trace`、`query` 这组 key，不使用 `additionalOperations` 绕过登记或引入未定义的 method。
 
 以上路径规则只约束 Arkret 自有 canonical HTTP operation binding。独立 transport profile 登记的连接 locator（例如 WebSocket binding 的 wss 连接地址）按该 profile 解释，不是另一个 HTTP operation route。OIDC discovery URL、W3C / IETF 文档 URL、raw 外部标准对象与外部协议自己拥有的 endpoint，继续遵守其所有者的词法；引用这些值不会把 Arkret 的 `/_arkret/*` 路径变成外部逐字例外。`device-messages`、`account-data` 与 `third-party` 均为 Arkret-owned resource segment，其对应 operation / JSON 词仍分别使用 `device_messages`、`account_data` 与 `third_party`。
 
@@ -301,10 +297,6 @@ introspection/status。这两个签名域 MUST 分离：DPoP 证明当前 holder
 
 <!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.client_session_pop.v1 -->
 - `@method`、`@target-uri`、`@authority`（绑定动词、目标 URI 与 host，防止跨 endpoint / 跨 host 复用）
-- `arkret-operation`（header `Arkret-Operation`；按 §2.4.1，凡要求 RFC 9421 签名的 canonical 请求
-  都 MUST 覆盖 operation selector。客户端面不例外：selector 参与业务解释、授权、幂等与审计，
-  MUST 由发起签名的一方绑定。header 合法但未签入的请求 MUST 按 `http_signature_invalid` 拒绝；
-  签入后被替换的请求 MUST 验签失败）
 - `content-digest`（条件项：**带 body 的请求**必需；exact HTTP content bytes、canonical JSON 要求、
   RFC 9530 唯一 `sha-256` token 与验签前校验顺序遵循 [`service-http-binding.md` §8.2](./service-http-binding.md)）
 - `idempotency-key`（条件项：**该请求参与幂等 / replay key 时**必需）
@@ -312,7 +304,7 @@ introspection/status。这两个签名域 MUST 分离：DPoP 证明当前 holder
 <!-- END ak-http-signature-covered-set -->
 
 签名 parameters MUST 包含 `created` 与 `expires`（不得用 `Date` 替代）。覆盖集是下界不是闭集，
-实现 MAY 额外覆盖其它组件。上述判定由 `ak.vector.session.http_signature_operation_selector_binding.v1`
+实现 MAY 额外覆盖其它组件。上述判定由 `ak.vector.session.http_signature_operation_route_binding.v1`
 钉死。
 
 与 session key 的绑定：签名 `kid` MUST 指向当前 `ak.session.grant` 委托的 `session_public_key`，且该 grant 的 principal / device / audience / origin 约束 MUST 与请求一致；grant 已撤销、过期或 audience / origin 不匹配时，服务端 MUST 拒绝（`unauthenticated`）。

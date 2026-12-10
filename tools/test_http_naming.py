@@ -14,18 +14,17 @@ from .artifact_lint.core import ARTIFACTS, Lint, load_json, load_yaml
 
 def specimen():
     path = "/_arkret/self/strands/{strand_id}/messages"
-    endpoint = "ak.self.strand.messages.read.list"
+    endpoint = "ak.self.strand.messages.read.list.v1"
     operation = {
         "operationId": endpoint,
         "parameters": [
             {"in": "path", "name": "strand_id", "required": True,
              "schema": {"$ref": "../schemas/strand.schema.json#/properties/id"}},
             {"in": "query", "name": "include_payload"},
-            {"in": "header", "name": "Arkret-Operation"},
         ],
         "responses": {"200": {"headers": {"X-Arkret-Request-Id": {}}}},
     }
-    return {"paths": {path: {"get": operation}}}, [{"operation_id": endpoint + ".v1", "http": "GET " + path}]
+    return {"paths": {path: {"get": operation}}}, [{"operation_id": endpoint, "http": "GET " + path}]
 
 
 class HttpNamingTests(unittest.TestCase):
@@ -349,7 +348,7 @@ class HttpNamingTests(unittest.TestCase):
             self.assertEqual(path_name_errors(value), [], value)
 
     def test_root_metadata_is_an_exact_exception(self):
-        document = {"paths": {"/_arkret/describe": {"get": {"operationId": "ak.server.read.describe"}}}}
+        document = {"paths": {"/_arkret/describe": {"get": {"operationId": "ak.server.read.describe.v1"}}}}
         rows = [{"operation_id": "ak.server.read.describe.v1", "http": "GET /_arkret/describe"}]
         self.assertEqual(http_naming_errors(document, rows), [])
         rows[0]["http"] = "GET /_arkret/self/describe"
@@ -358,13 +357,13 @@ class HttpNamingTests(unittest.TestCase):
     def test_slash_command_segment_accepted_and_colon_action_rejected(self):
         slash_path = "/_arkret/edge/push/registrations/apply"
         colon_path = "/_arkret/edge/push/registrations:apply"
-        endpoint = "ak.edge.push.command.apply_registration"
+        endpoint = "ak.edge.push.command.apply_registration.v1"
         document = {"paths": {slash_path: {"post": {"operationId": endpoint}}}}
-        rows = [{"operation_id": endpoint + ".v1", "http": "POST " + slash_path}]
+        rows = [{"operation_id": endpoint, "http": "POST " + slash_path}]
         self.assertEqual(http_naming_errors(document, rows), [])
 
         colon_doc = {"paths": {colon_path: {"post": {"operationId": endpoint}}}}
-        colon_rows = [{"operation_id": endpoint + ".v1", "http": "POST " + colon_path}]
+        colon_rows = [{"operation_id": endpoint, "http": "POST " + colon_path}]
         errors = http_naming_errors(colon_doc, colon_rows)
         self.assertTrue(any("must not contain ':'" in error for error in errors), errors)
 
@@ -382,7 +381,7 @@ class HttpNamingTests(unittest.TestCase):
             if mutate == "query":
                 operation["parameters"][1]["name"] = "includePayload"
             elif mutate == "version":
-                operation["operationId"] += ".v1"
+                operation["operationId"] = operation["operationId"].removesuffix(".v1")
             elif mutate == "missing":
                 rows = []
             else:
@@ -443,10 +442,10 @@ class HttpNamingTests(unittest.TestCase):
         original = document["paths"][path]
         document["components"] = {"pathItems": {"Base": copy.deepcopy(original)}}
         added = copy.deepcopy(original["get"])
-        added["operationId"] = "ak.self.strand.messages.command.submit"
+        added["operationId"] = "ak.self.strand.messages.command.submit.v1"
         document["paths"][path] = {"$ref": "#/components/pathItems/Base", "post": added}
         self.assertTrue(http_naming_errors(document, rows))
-        rows.append({"operation_id": added["operationId"] + ".v1", "http": "POST " + path})
+        rows.append({"operation_id": added["operationId"], "http": "POST " + path})
         self.assertEqual(http_naming_errors(document, rows), [])
         added["parameters"][1]["name"] = "includePayload"
         self.assertTrue(http_naming_errors(document, rows))
@@ -477,7 +476,7 @@ class HttpNamingTests(unittest.TestCase):
 
     def test_same_method_path_uniqueness_rejects_duplicate_and_aliased_bindings(self):
         path = "/_arkret/self/items/apply"
-        doc = {"paths": {path: {"post": {"operationId": "ak.self.items.command.apply"}}}}
+        doc = {"paths": {path: {"post": {"operationId": "ak.self.items.command.apply.v1"}}}}
         rows = [
             {"operation_id": "ak.self.items.command.apply.v1", "http": "POST " + path},
             {"operation_id": "ak.self.items.command.apply_alt.v1", "http": "POST " + path},
@@ -489,13 +488,13 @@ class HttpNamingTests(unittest.TestCase):
             "paths": {
                 "/_arkret/self/items/{item_a}": {
                     "post": {
-                        "operationId": "ak.self.items.command.first",
+                        "operationId": "ak.self.items.command.first.v1",
                         "parameters": [{"in": "path", "name": "item_a", "required": True, "schema": {"type": "string"}}],
                     }
                 },
                 "/_arkret/self/items/{item_b}": {
                     "post": {
-                        "operationId": "ak.self.items.command.second",
+                        "operationId": "ak.self.items.command.second.v1",
                         "parameters": [{"in": "path", "name": "item_b", "required": True, "schema": {"type": "string"}}],
                     }
                 },
@@ -514,10 +513,10 @@ class HttpNamingTests(unittest.TestCase):
             param_path = f"/_arkret/self/items/{{{param_name}}}"
             doc = {
                 "paths": {
-                    literal_path: {literal_method: {"operationId": "ak.self.items.command.apply"}},
+                    literal_path: {literal_method: {"operationId": "ak.self.items.command.apply.v1"}},
                     param_path: {
                         param_method: {
-                            "operationId": "ak.self.items.command.update",
+                            "operationId": "ak.self.items.command.update.v1",
                             "parameters": [
                                 {"in": "path", "name": param_name, "required": True, "schema": param_schema}
                             ],
@@ -590,7 +589,7 @@ class HttpNamingTests(unittest.TestCase):
                 self.assertEqual(by_op.get(op_id), "POST " + new_path)
                 self.assertIn(new_path, document["paths"])
                 self.assertNotIn(old_path, document["paths"])
-                self.assertEqual(document["paths"][new_path]["post"]["operationId"], op_id[:-3])
+                self.assertEqual(document["paths"][new_path]["post"]["operationId"], op_id)
                 canonical_target_uri = "https://service.example" + new_path
                 stale_target_uri = "https://service.example" + old_path
                 self.assertEqual(canonical_target_uri, "https://service.example" + by_op[op_id].split(" ", 1)[1])

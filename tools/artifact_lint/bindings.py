@@ -31,12 +31,8 @@ from .core import (
 )
 
 
-VERSIONED_OPERATION_ID_RE = re.compile(r"^(?P<endpoint>ak\.[a-z0-9_.]+)\.v[1-9][0-9]*$")
-
-
 def endpoint_id_for_operation(operation_id: str) -> str:
-    match = VERSIONED_OPERATION_ID_RE.fullmatch(operation_id)
-    return match.group("endpoint") if match else operation_id
+    return operation_id
 
 
 
@@ -597,19 +593,7 @@ def openapi_operations_by_id(openapi: dict[str, Any]) -> dict[str, dict[str, Any
                 continue
             operation_id = operation.get("operationId")
             if isinstance(operation_id, str) and operation_id:
-                selector_schema = openapi_parameter_schema(operation, "Arkret-Operation")
-                selector_ids: list[Any] = []
-                if isinstance(selector_schema, dict):
-                    if isinstance(selector_schema.get("const"), str):
-                        selector_ids.append(selector_schema["const"])
-                    if isinstance(selector_schema.get("enum"), list):
-                        selector_ids.extend(selector_schema["enum"])
-                if selector_ids:
-                    for selector_id in selector_ids:
-                        if isinstance(selector_id, str):
-                            operations[selector_id] = operation
-                else:
-                    operations[operation_id] = operation
+                operations[operation_id] = operation
     return operations
 
 
@@ -1059,31 +1043,6 @@ def check_openapi_error_enum_alignment(lint: Lint) -> None:
     if not isinstance(registry, dict) or not isinstance(openapi, dict):
         return
 
-    selector_rows = [
-        row
-        for row in registry.get("codes", [])
-        if isinstance(row, dict) and row.get("code") == "operation_selector_required"
-    ]
-    expected_selector_description = (
-        "Every canonical Arkret HTTP or TUS request MUST carry exactly one "
-        "Arkret-Operation selector naming the exact locally advertised operation_id "
-        "before body parsing, including endpoint families with one candidate. A missing "
-        "selector fails with operation_selector_required. Endpoint uniqueness, payload "
-        "shape, SDK version, defaults, and fallback MUST NOT replace the selector. "
-        "WebSocket open frames carry the operation_id required by their frame schema."
-    )
-    if len(selector_rows) != 1:
-        lint.fail(
-            registry_path,
-            "error registry must contain exactly one operation_selector_required row",
-        )
-    elif selector_rows[0].get("description") != expected_selector_description:
-        lint.fail(
-            registry_path,
-            "operation_selector_required must describe the unconditional single-candidate "
-            "HTTP/TUS selector rule and pre-body-parse failure",
-        )
-
     for index, row in enumerate(registry.get("codes", [])):
         if not isinstance(row, dict):
             continue
@@ -1311,16 +1270,6 @@ def collect_openapi_operation_facts(lint: Lint, openapi_path: Path) -> dict[str,
                 "success_shape_kind": infer_openapi_success_shape(method, response_content),
             }
             facts[operation_id] = operation_facts
-            selector_schema = openapi_parameter_schema(operation, "Arkret-Operation")
-            if isinstance(selector_schema, dict):
-                selector_ids: list[Any] = []
-                if isinstance(selector_schema.get("const"), str):
-                    selector_ids.append(selector_schema["const"])
-                if isinstance(selector_schema.get("enum"), list):
-                    selector_ids.extend(selector_schema["enum"])
-                for selector_id in selector_ids:
-                    if isinstance(selector_id, str):
-                        facts[selector_id] = operation_facts
     return facts
 
 

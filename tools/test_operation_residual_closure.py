@@ -52,11 +52,8 @@ class OperationResidualClosureTest(unittest.TestCase):
         )
         endpoint = openapi["paths"]["/_arkret/self/committed-events/{event_id}/delivery-status"]["get"]
         self.assertNotIn("/_arkret/self/events/delivery-status", openapi["paths"])
-        self.assertEqual("ak.self.events.read.delivery_status", endpoint["operationId"])
-        selector = next(
-            row for row in endpoint["parameters"] if row.get("name") == "Arkret-Operation"
-        )
-        self.assertEqual(operation_id, selector["schema"]["const"])
+        self.assertEqual(operation_id, endpoint["operationId"])
+        self.assertNotIn("Arkret-Operation", [row.get("name") for row in endpoint["parameters"]])
         self.assertNotIn("requestBody", endpoint)
         path_param = next(row for row in endpoint["parameters"] if row.get("in") == "path")
         self.assertEqual("event_id", path_param["name"])

@@ -80,11 +80,11 @@ def governance_delivery_kats():
     revoke=event('ak.capability.revoke',{'grant_id':child_id,'expected_commit_id':child_commit['commit_id']},service,parent_id)
     body={'applet_id':applet,'source_id':service['service_id'],'events':[revoke]}
     content=canonical(body)
-    covered=['@method','@target-uri','@authority','content-digest','arkret-operation','source-service-id','destination-service-id','idempotency-key']
+    covered=['@method','@target-uri','@authority','content-digest','source-service-id','destination-service-id','idempotency-key']
     def delivery(name,seed,vm,epoch,created,key,body_override=None):
         exact_content=canonical(body if body_override is None else body_override)
         exact_content_digest='sha-256=:'+base64.b64encode(hashlib.sha256(exact_content).digest()).decode()+':'
-        components={'@method':'POST','@target-uri':'https://governor.example/_arkret/edge/applet/transactions','@authority':'governor.example','content-digest':exact_content_digest,'arkret-operation':'ak.edge.applet.command.transaction.v1','source-service-id':service['service_id'],'destination-service-id':'ak:did_core:webvh:z6mkfixturegovernor','idempotency-key':key}
+        components={'@method':'POST','@target-uri':'https://governor.example/_arkret/edge/applet/transactions','@authority':'governor.example','content-digest':exact_content_digest,'source-service-id':service['service_id'],'destination-service-id':'ak:did_core:webvh:z6mkfixturegovernor','idempotency-key':key}
         expires=created+60
         params='('+' '.join('"'+x+'"' for x in covered)+');created='+str(created)+';expires='+str(expires)+';keyid="'+vm+'";alg="ed25519"'
         base='\n'.join('"'+k+'": '+components[k] for k in covered)+'\n"@signature-params": '+params

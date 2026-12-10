@@ -499,7 +499,6 @@ RFC 9421 derived components 与 header：
 <!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.applet_transaction.v1 -->
 - `@method`、`@target-uri`、`@authority`
 - `content-digest`（按 [`../sync/service-http-binding.md` §8.2](../sync/service-http-binding.md) 覆盖 exact canonical HTTP content bytes；transaction push 总是带 body，故 MUST 携带唯一 `sha-256` member 的 `Content-Digest`）
-- `arkret-operation`（header `Arkret-Operation`，值为 exact versioned `ak.edge.applet.command.transaction.v1`；按 [`../sync/api-conventions.md` §2.4.1](../sync/api-conventions.md)，凡要求 RFC 9421 签名的 canonical 请求，签名基串 MUST 覆盖该 operation selector，未覆盖 selector 的签名 MUST 按 `http_signature_invalid` 拒绝）
 - `source-service-id`（header `Source-Service-ID`，等于 body `source_id`）
 - `destination-service-id`（header `Destination-Service-ID`，等于接收方 service `did_core_id`）
 - `idempotency-key`（header `Idempotency-Key`；参与幂等 / replay key，MUST 进入 transcript）
@@ -1073,7 +1072,7 @@ accepted 配置结果必须带真实创建 Commit；candidate、pending、unknow
 
 
 <!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.applet_managed_device.v1 -->
-- `@method`、`@target-uri`、`@authority`、`arkret-operation`
+- `@method`、`@target-uri`、`@authority`
 - `arkret-managed-device`、`destination-service-id`
 - `content-digest`（有 body 时）、`idempotency-key`（操作使用时）
 <!-- END ak-http-signature-covered-set -->

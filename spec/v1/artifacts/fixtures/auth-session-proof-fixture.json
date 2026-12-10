@@ -10,7 +10,7 @@
     "ak.vector.session.bare_bearer_rejected_protected.v1",
     "ak.vector.session.dpop_target_uri_binding.v1",
     "ak.vector.session.device_identity_key_separation.v1",
-    "ak.vector.session.http_signature_operation_selector_binding.v1",
+    "ak.vector.session.http_signature_operation_route_binding.v1",
     "ak.vector.service.http_signature_freshness_window_boundaries.v1"
   ],
   "security_evidence": [
@@ -95,19 +95,19 @@
       ]
     },
     {
-      "vector_id": "ak.vector.session.http_signature_operation_selector_binding.v1",
+      "vector_id": "ak.vector.session.http_signature_operation_route_binding.v1",
       "clause_id": "AK-NC-010",
       "decision_points": [
         {
-          "id": "operation_selector_must_be_inside_the_signature_base",
-          "requirement": "A request whose Arkret-Operation header is present and valid but absent from Signature-Input fails the coverage check, so the selector that chooses the operation is inside what the proof constrains.",
+          "id": "request_target_must_be_inside_the_signature_base",
+          "requirement": "A request whose target URI is absent from Signature-Input fails the coverage check. The signed method and request target determine the exact operation.",
           "evidence": [
             "/cases/5"
           ]
         },
         {
-          "id": "selector_substitution_fails_verification_not_coverage",
-          "requirement": "A covered selector replaced after signing fails signature verification rather than the coverage check, so the two failure modes stay distinguishable and neither can mask the other.",
+          "id": "target_substitution_fails_verification_not_coverage",
+          "requirement": "Replacing the target URI after signing fails signature verification rather than the coverage check.",
           "evidence": [
             "/cases/5"
           ]
@@ -339,8 +339,8 @@
       ]
     },
     {
-      "name": "http_signature_operation_selector_binding",
-      "vector_id": "ak.vector.session.http_signature_operation_selector_binding.v1",
+      "name": "http_signature_operation_route_binding",
+      "vector_id": "ak.vector.session.http_signature_operation_route_binding.v1",
       "kind": "http_message_signature_pop",
       "method": "POST",
       "target_uri": "https://service.example.com/_arkret/self/events",
@@ -353,8 +353,7 @@
       "content_digest_algorithm_key": "sha-256",
       "content_digest_member_count": 1,
       "exact_http_content_is_arkret_canonical_json": true,
-      "arkret_operation": "ak.self.events.command.submit.v1",
-      "idempotency_key": "idem-selector-0001",
+      "idempotency_key": "idem-route-0001",
       "x_arkret_wait_for": "committed",
       "key_id": "did:webvh:z6mkfixture:alice.example#session-key-1",
       "created": 1716000000,
@@ -365,24 +364,23 @@
         "@authority",
         "@method",
         "@target-uri",
-        "arkret-operation",
         "content-digest",
         "idempotency-key",
         "x-arkret-wait-for"
       ],
       "expected": {
         "valid_write": "accepted",
-        "arkret_operation_header_present_but_unsigned": "rejected",
-        "arkret_operation_replaced_after_signing": "rejected",
         "idempotency_key_present_but_unsigned": "rejected",
         "wait_for_header_present_but_unsigned": "rejected",
-        "content_digest_absent_with_body": "rejected"
+        "content_digest_absent_with_body": "rejected",
+        "target_uri_not_covered": "rejected",
+        "target_uri_replaced_after_signing": "rejected"
       },
       "expected_error_code": "http_signature_invalid",
       "assertions": [
         "this case triggers every conditional component of ak.http_signature.scenario.client_session_pop.v1, so required_components is the scenario's full applicable set and is compared to the canonical contract by gate",
-        "a request whose Arkret-Operation header is present and valid but absent from Signature-Input fails the coverage check",
-        "a covered selector replaced after signing fails signature verification, not the coverage check",
+        "a request whose @target-uri is absent from Signature-Input fails the coverage check",
+        "replacing the signed request target fails signature verification, not the coverage check",
         "max_window_seconds projects ak.http_signature.freshness.v1 and carries no independent numeral"
       ]
     },

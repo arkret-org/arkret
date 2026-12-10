@@ -59,7 +59,6 @@
         "@target-uri",
         "@authority",
         "content-digest",
-        "arkret-operation",
         "source-service-id",
         "destination-service-id",
         "idempotency-key"
@@ -87,7 +86,6 @@
             "@target-uri",
             "@authority",
             "content-digest",
-            "arkret-operation",
             "source-service-id",
             "destination-service-id",
             "idempotency-key"
@@ -100,7 +98,6 @@
           "source_id_body": "ak:did_core:webvh:z6mkfixturebridgeexample",
           "destination_id_header": "ak:did_core:webvh:z6mkfixtureprincipalexample",
           "content_digest_matches_body": true,
-          "arkret_operation": "ak.edge.applet.command.transaction.v1",
           "content_digest": "sha-256=:u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7s=:",
           "idempotency_key": "tx-001",
           "body_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -128,7 +125,6 @@
                 "@target-uri",
                 "@authority",
                 "content-digest",
-                "arkret-operation",
                 "source-service-id",
                 "destination-service-id",
                 "idempotency-key"
@@ -136,8 +132,8 @@
               "created": 1786550400,
               "expires": 1786550700
             },
-            "delivery_authentication_record_canonical_bytes_utf8": "{\"content_digest\":\"sha-256=:u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7s=:\",\"covered_components\":[\"@method\",\"@target-uri\",\"@authority\",\"content-digest\",\"arkret-operation\",\"source-service-id\",\"destination-service-id\",\"idempotency-key\"],\"destination_id\":\"ak:did_core:webvh:z6mkfixtureprincipalexample\",\"direction\":\"applet_to_arkret_inbound\",\"idempotency_key\":\"tx-001\",\"operation_id\":\"ak.edge.applet.command.transaction.v1\",\"registration_epoch\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"signature_algorithm\":\"ed25519\",\"signature_label\":\"sig1\",\"source_id\":\"ak:did_core:webvh:z6mkfixturebridgeexample\",\"verification_key_digest\":\"sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"verification_method\":\"did:webvh:z6mkfixturebridgeexample:bridge.example#tx-1\"}",
-            "delivery_authentication_record_digest": "sha256:4112577c8d9c417d2559eb52f78cb98d2fa621fb2093ebddd06bdc1d5bb004c2",
+            "delivery_authentication_record_canonical_bytes_utf8": "{\"content_digest\":\"sha-256=:u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7s=:\",\"covered_components\":[\"@method\",\"@target-uri\",\"@authority\",\"content-digest\",\"source-service-id\",\"destination-service-id\",\"idempotency-key\"],\"destination_id\":\"ak:did_core:webvh:z6mkfixtureprincipalexample\",\"direction\":\"applet_to_arkret_inbound\",\"idempotency_key\":\"tx-001\",\"operation_id\":\"ak.edge.applet.command.transaction.v1\",\"registration_epoch\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"signature_algorithm\":\"ed25519\",\"signature_label\":\"sig1\",\"source_id\":\"ak:did_core:webvh:z6mkfixturebridgeexample\",\"verification_key_digest\":\"sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"verification_method\":\"did:webvh:z6mkfixturebridgeexample:bridge.example#tx-1\"}",
+            "delivery_authentication_record_digest": "sha256:dddf446aa897aa16100baa41c6015667f519edc130d137e1e2ba8f06633b0be5",
             "side_effects_applied": true
           },
           "actor_id": {
@@ -147,7 +143,9 @@
               "principal_id": "ak:did_core:webvh:zManagedClosure"
             }
           },
-          "manager_service_id": "ak:did_core:webvh:z6mkfixturebridgeexample"
+          "manager_service_id": "ak:did_core:webvh:z6mkfixturebridgeexample",
+          "method": "POST",
+          "path": "/_arkret/edge/applet/transactions"
         },
         {
           "name": "missing_signature",
@@ -165,7 +163,6 @@
             "@target-uri",
             "@authority",
             "content-digest",
-            "arkret-operation",
             "source-service-id",
             "destination-service-id",
             "idempotency-key"
@@ -175,36 +172,37 @@
           "source_id_body": "ak:did_core:webvh:z6mkfixturemalloryexample",
           "destination_id_header": "ak:did_core:webvh:z6mkfixtureprincipalexample",
           "content_digest_matches_body": true,
-          "arkret_operation": "ak.edge.applet.command.transaction.v1",
           "expected": {
             "decision": "reject",
             "reason": "http_signature_invalid"
-          }
+          },
+          "method": "POST",
+          "path": "/_arkret/edge/applet/transactions"
         },
         {
-          "name": "operation_selector_not_covered",
+          "name": "target_uri_not_covered",
           "signature_present": true,
           "covered_components": [
             "@method",
-            "@target-uri",
             "@authority",
             "content-digest",
             "source-service-id",
             "destination-service-id",
             "idempotency-key"
           ],
-          "arkret_operation": "ak.edge.applet.command.transaction.v1",
           "expected": {
             "decision": "reject",
             "reason": "http_signature_invalid"
-          }
+          },
+          "method": "POST",
+          "path": "/_arkret/edge/applet/transactions"
         },
         {
           "name": "exact_replay",
           "replay_of": "valid_inbound",
           "idempotency_key": "tx-001",
           "body_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "delivery_authentication_record_digest": "sha256:4112577c8d9c417d2559eb52f78cb98d2fa621fb2093ebddd06bdc1d5bb004c2",
+          "delivery_authentication_record_digest": "sha256:dddf446aa897aa16100baa41c6015667f519edc130d137e1e2ba8f06633b0be5",
           "expected": {
             "decision": "accept_cached",
             "side_effects_applied": false
@@ -233,7 +231,6 @@
               "@target-uri",
               "@authority",
               "content-digest",
-              "arkret-operation",
               "source-service-id",
               "destination-service-id",
               "idempotency-key"
@@ -241,8 +238,8 @@
             "created": 1786550400,
             "expires": 1786550700
           },
-          "delivery_authentication_record_canonical_bytes_utf8": "{\"content_digest\":\"sha-256=:3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d0=:\",\"covered_components\":[\"@method\",\"@target-uri\",\"@authority\",\"content-digest\",\"arkret-operation\",\"source-service-id\",\"destination-service-id\",\"idempotency-key\"],\"destination_id\":\"ak:did_core:webvh:z6mkfixtureprincipalexample\",\"direction\":\"applet_to_arkret_inbound\",\"idempotency_key\":\"tx-001\",\"operation_id\":\"ak.edge.applet.command.transaction.v1\",\"registration_epoch\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"signature_algorithm\":\"ed25519\",\"signature_label\":\"sig1\",\"source_id\":\"ak:did_core:webvh:z6mkfixturebridgeexample\",\"verification_key_digest\":\"sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"verification_method\":\"did:webvh:z6mkfixturebridgeexample:bridge.example#tx-1\"}",
-          "delivery_authentication_record_digest": "sha256:87652d78fb3ed11df7282310a3b6853249ec0464288f333821bc8e90723a5d34",
+          "delivery_authentication_record_canonical_bytes_utf8": "{\"content_digest\":\"sha-256=:3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d0=:\",\"covered_components\":[\"@method\",\"@target-uri\",\"@authority\",\"content-digest\",\"source-service-id\",\"destination-service-id\",\"idempotency-key\"],\"destination_id\":\"ak:did_core:webvh:z6mkfixtureprincipalexample\",\"direction\":\"applet_to_arkret_inbound\",\"idempotency_key\":\"tx-001\",\"operation_id\":\"ak.edge.applet.command.transaction.v1\",\"registration_epoch\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"signature_algorithm\":\"ed25519\",\"signature_label\":\"sig1\",\"source_id\":\"ak:did_core:webvh:z6mkfixturebridgeexample\",\"verification_key_digest\":\"sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"verification_method\":\"did:webvh:z6mkfixturebridgeexample:bridge.example#tx-1\"}",
+          "delivery_authentication_record_digest": "sha256:9f13caa3db88191fa1c748a56b9213faec19d3383c9806c02feec4fbdb6715d5",
           "expected": {
             "decision": "reject",
             "reason": "duplicate_conflict"
@@ -268,7 +265,6 @@
             "@target-uri",
             "@authority",
             "content-digest",
-            "arkret-operation",
             "source-service-id",
             "destination-service-id",
             "idempotency-key"
@@ -278,7 +274,6 @@
           "source_id_body": "ak:did_core:webvh:z6mkfixturebridgeexample",
           "destination_id_header": "ak:did_core:webvh:z6mkfixtureprincipalexample",
           "content_digest_matches_body": true,
-          "arkret_operation": "ak.edge.applet.command.transaction.v1",
           "authorization_ref_owner": "ak:did_core:webvh:z6mkfixturebridgeexample",
           "expected": {
             "decision": "reject",
@@ -291,7 +286,9 @@
               "principal_id": "ak:did_core:webvh:zManagedClosure"
             }
           },
-          "manager_service_id": "ak:did_core:webvh:zDifferentManager"
+          "manager_service_id": "ak:did_core:webvh:zDifferentManager",
+          "method": "POST",
+          "path": "/_arkret/edge/applet/transactions"
         }
       ]
     },

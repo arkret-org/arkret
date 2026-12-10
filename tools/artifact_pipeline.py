@@ -101,9 +101,6 @@ OPERATION_STRING_CLASSIFICATION_SCRIPT = Path(__file__).with_name(
 OPERATION_STRING_CLASSIFICATION_TEST = Path(__file__).with_name(
     "test_operation_string_field_classification.py"
 )
-OPENAPI_OPERATION_SELECTOR_SCRIPT = Path(__file__).with_name(
-    "check_openapi_operation_selectors.py"
-)
 OPERATION_CLOSURE_LOCK_SCRIPT = Path(__file__).with_name(
     "check_operation_closure_locks.py"
 )
@@ -1183,13 +1180,6 @@ def run_mls_creator_bootstrap_transaction_test() -> int:
     return result.returncode
 
 
-def run_openapi_operation_selector(mode: str) -> int:
-    result = subprocess.run(
-        [sys.executable, str(OPENAPI_OPERATION_SELECTOR_SCRIPT), mode], cwd=ROOT
-    )
-    return result.returncode
-
-
 def run_operation_closure_locks(mode: str) -> int:
     result = subprocess.run(
         [sys.executable, str(OPERATION_CLOSURE_LOCK_SCRIPT), mode], cwd=ROOT
@@ -1216,7 +1206,6 @@ def cmd_generate(_: argparse.Namespace) -> int:
     write_capability_action_derivations()
     write_id_wire_form_derivations()
     write_openapi_projection()
-    selector_status = run_openapi_operation_selector("check")
     closure_status = run_operation_closure_locks("generate")
     write_derived_registry_views()
     synchronize_http_operation_table(ROOT, check=False)
@@ -1232,7 +1221,6 @@ def cmd_generate(_: argparse.Namespace) -> int:
         [
             name
             for name, status in (
-                ("openapi operation selector", selector_status),
                 ("operation closure locks", closure_status),
                 ("operation completeness report", completeness_status),
                 ("event reference inventory", event_reference_status),
@@ -1297,7 +1285,6 @@ def cmd_check(args: argparse.Namespace) -> int:
         "authority_commit_protocol": lambda: subprocess.run([sys.executable, "-m", "tools.test_authority_commit_protocol"], cwd=ROOT).returncode,
         "state_family_writer_gate": lambda: subprocess.run([sys.executable, "-m", "unittest", "tools.test_state_family_writer_gate"], cwd=ROOT).returncode,
         "current_principal_schema": lambda: subprocess.run([sys.executable, str(ROOT / "tools/test_current_principal_schema.py")], cwd=ROOT).returncode,
-        "openapi_operation_selector": lambda: run_openapi_operation_selector("check"),
         "operation_closure_locks": lambda: run_operation_closure_locks("check"),
         "operation_completeness_report": lambda: run_operation_completeness_report("check"),
         "event_reference_inventory": lambda: run_event_reference_inventory("check"),

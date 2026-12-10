@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import re
 from typing import Any
 
 import yaml
@@ -46,8 +47,8 @@ def project(catalog: dict[str, Any], version: str, *, schema_documents=None,
     }
     document["info"]["version"] = version
     path_items: dict[str, dict[str, Any]] = {}
-    endpoint_versions: dict[tuple[str, str, str], list[str]] = {}
-    methods = {}
+    methods: dict[tuple[str, str], tuple[str, dict[str, Any]]] = {}
+    route_shapes: dict[tuple[str, str], str] = {}
     components = source["document"].get("components", {}).get("schemas", {})
     aliases = {value["$ref"]: name for name, value in components.items()
                if isinstance(value, dict) and set(value) == {"$ref"}}
@@ -72,14 +73,19 @@ def project(catalog: dict[str, Any], version: str, *, schema_documents=None,
 
     for row in registry["operations"]:
         operation_id = row["operation_id"]
-        endpoint, separator, revision = operation_id.rpartition(".v")
-        if not separator or not revision.isdecimal() or revision.startswith("0"):
+        if not operation_id.endswith(".v1"):
             raise ValueError(f"invalid versioned HTTP operation ID {operation_id}")
         method, _, path = row["http"].partition(" ")
         method = method.lower()
         if method not in METHODS or not path.startswith("/"):
             raise ValueError(f"invalid HTTP binding for {operation_id}")
-        endpoint_versions.setdefault((path, method, endpoint), []).append(operation_id)
+        route_shape = (method, re.sub(r"\{[^{}]+\}", "{}", path))
+        if route_shape in route_shapes:
+            raise ValueError(
+                f"ambiguous HTTP binding {method.upper()} {path} for "
+                f"{route_shapes[route_shape]} and {operation_id}"
+            )
+        route_shapes[route_shape] = operation_id
         binding = bind_schema(decode_openapi(row["http_binding"]), row)
         shared = source["path_items"].get(path, {})
         if schema_documents is not None:
@@ -91,32 +97,19 @@ def project(catalog: dict[str, Any], version: str, *, schema_documents=None,
             effective["responses"] = binding.setdefault("responses", {})
             error_responses(row, effective, document.get("security", []), error_mapping["http_projection"],
                             error_operations[operation_id], codes)
-        if endpoint in methods and methods[endpoint] != binding:
-            raise ValueError(f"conflicting HTTP versions for {endpoint}")
-        methods[endpoint] = binding
+        methods[path, method] = (operation_id, binding)
 
     shared_items = copy.deepcopy(source["path_items"])
-    for (path, method, endpoint), versions in sorted(endpoint_versions.items()):
+    for (path, method), (operation_id, operation) in sorted(methods.items()):
         if path not in path_items:
             path_items[path] = shared_items.pop(path, {})
             if not path_items[path].keys() <= {"parameters", "servers", "summary", "description"}:
                 raise ValueError(f"unsupported shared OpenAPI path metadata for {path}")
         path_item = path_items[path]
-        if method in path_item or endpoint not in methods:
-            raise ValueError(f"missing or ambiguous HTTP method contract for {endpoint}")
-        operation = methods.pop(endpoint)
-        parameters = operation.setdefault("parameters", [])
-        if "operationId" in operation or any(p.get("name") == "Arkret-Operation" for p in parameters):
-            raise ValueError(f"derived selector must be omitted from the source for {endpoint}")
-        parameters.insert(0, {
-            "name": "Arkret-Operation",
-            "in": "header",
-            "required": True,
-            "description": "Required exact versioned operation_id selector for every canonical Arkret HTTP request.",
-            "schema": {"type": "string", **({"const": versions[0]} if len(versions) == 1 else {"enum": sorted(versions)})},
-        })
-        path_item[method] = {"operationId": endpoint, **operation}
-    if methods or shared_items:
-        raise ValueError(f"unregistered HTTP source entries: {sorted(methods)} {sorted(shared_items)}")
+        if "operationId" in operation:
+            raise ValueError(f"operationId is derived from the registry for {operation_id}")
+        path_item[method] = {"operationId": operation_id, **operation}
+    if shared_items:
+        raise ValueError(f"unregistered HTTP source entries: {sorted(shared_items)}")
     document["paths"] = path_items
     return yaml.safe_dump(owned_projection(document, DOCUMENT_NAME, ""), allow_unicode=True, sort_keys=False, width=110)
