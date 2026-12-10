@@ -173,7 +173,7 @@
     {
       "operation_id": "ak.edge.push.command.apply_registration.v1",
       "surface_class": "extension",
-      "http": "POST /_arkret/edge/push/registrations:apply",
+      "http": "POST /_arkret/edge/push/registrations/apply",
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/push-operations.schema.json#/$defs/push_registration_handoff_request_body",
       "response_schema_ref": "schemas/push-operations.schema.json#/$defs/push_registration_handoff_response_body",
@@ -1171,7 +1171,7 @@
     {
       "operation_id": "ak.root.identity.organization_registration.command.ensure.v1",
       "surface_class": "core",
-      "http": "POST /_arkret/root/identity/organization-registrations:ensure",
+      "http": "POST /_arkret/root/identity/organization-registrations/ensure",
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationEnsureRequestBody",
       "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationResponseBody",
@@ -1185,7 +1185,7 @@
     {
       "operation_id": "ak.root.identity.organization_registration.command.prepare.v1",
       "surface_class": "core",
-      "http": "POST /_arkret/root/identity/organization-registrations:prepare",
+      "http": "POST /_arkret/root/identity/organization-registrations/prepare",
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationChallengeRequestBody",
       "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationChallenge",
@@ -1199,7 +1199,7 @@
     {
       "operation_id": "ak.root.identity.organization_registration.command.refresh.v1",
       "surface_class": "core",
-      "http": "POST /_arkret/root/identity/organization-registrations:refresh",
+      "http": "POST /_arkret/root/identity/organization-registrations/refresh",
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationRefreshRequestBody",
       "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationResponseBody",
@@ -1213,7 +1213,7 @@
     {
       "operation_id": "ak.root.identity.organization_registration.command.revoke.v1",
       "surface_class": "core",
-      "http": "POST /_arkret/root/identity/organization-registrations:revoke",
+      "http": "POST /_arkret/root/identity/organization-registrations/revoke",
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationRevokeRequestBody",
       "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationResponseBody",
@@ -1280,7 +1280,7 @@
     {
       "operation_id": "ak.root.identity.service_registration.command.ensure.v1",
       "surface_class": "core",
-      "http": "POST /_arkret/root/identity/service-registrations:ensure",
+      "http": "POST /_arkret/root/identity/service-registrations/ensure",
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ServiceRegistrationEnsureRequestBody",
       "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ServiceRegistrationResponseBody",
@@ -1452,7 +1452,7 @@
     {
       "operation_id": "ak.self.agent.sidecar.command.ensure.v1",
       "surface_class": "extension",
-      "http": "POST /_arkret/self/agent-sidecars:ensure",
+      "http": "POST /_arkret/self/agent-sidecars/ensure",
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/principal-operations.schema.json#/$defs/agent_sidecar_ensure_request_body",
       "response_schema_ref": "schemas/principal-operations.schema.json#/$defs/sidecar_ensure_response_body",

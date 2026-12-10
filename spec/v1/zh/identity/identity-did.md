@@ -483,7 +483,7 @@ verification 侧反向执行——「把 log entry 当作字符串，把从 DID 
 
 Service Identity Provider 的标准操作是：
 
-- `ak.root.identity.service_registration.command.ensure.v1` → `POST /_arkret/root/identity/service-registrations:ensure`；
+- `ak.root.identity.service_registration.command.ensure.v1` → `POST /_arkret/root/identity/service-registrations/ensure`；
 - `ak.root.identity.service_registration.resource.get.v1` → `GET /_arkret/root/identity/service-registrations?service_kind=...&public_base_url=...`。
 
 注册键由 registry 限定的 `service_kind` 与 canonical `public_base_url` 组成。同一个注册键 MUST 永远映射到同一个 DID；普通 ensure、重启、数据库重连和 key rotation 都不得改变它。Provider MUST 验证 client-signed `did:webvh` inception 内声明的 service type / endpoint 与注册键完全相等，MUST 以 `UNIQUE(service_kind, public_base_url)` 和单事务先查后建保证并发幂等，并且在 mapping 行缺失时扫描现存托管 DID Document：任何 document 已声明同一注册键都必须返回 `service_identity_conflict`，不得创建第二 DID。`idempotency_key` 只用于审计关联，不是并发正确性的来源。

@@ -8,6 +8,7 @@ case-insensitive identity instead of inheriting JSON member naming predicates.
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 
@@ -75,14 +76,11 @@ def path_name_errors(value: Any) -> list[str]:
     if len(parts) < 2 or parts[0] not in SURFACES:
         return ["path must name a registered trust surface and a resource"]
     errors = []
-    for index, part in enumerate(parts[1:], 1):
+    for part in parts[1:]:
         if part.startswith("{") and part.endswith("}") and SNAKE.fullmatch(part[1:-1]):
             continue
         if ":" in part:
-            tokens = part.split(":")
-            if index == len(parts) - 1 and len(tokens) == 2 and all(KEBAB.fullmatch(token) for token in tokens):
-                continue
-            errors.append(f"invalid terminal resource:action segment {part!r}")
+            errors.append(f"literal route segment must not contain ':' (use independent slash segments): {part!r}")
         elif not KEBAB.fullmatch(part):
             errors.append(f"literal route segment must be lowercase kebab-case: {part!r}")
         elif re.fullmatch(r"v[0-9]+", part):
@@ -334,6 +332,130 @@ def _compound_parameter_identifier_errors(document: dict[str, Any], parameter: d
         errors.append(f"{where}: {name} must reuse the complete canonical {carrier} schema")
 
 
+def _resolve_pointer(root_doc: Any, pointer: str) -> Any:
+    if not pointer.startswith("#/"):
+        return None
+    target = root_doc
+    try:
+        for part in pointer[2:].split("/"):
+            decoded = part.replace("~1", "/").replace("~0", "~")
+            target = target[int(decoded)] if isinstance(target, list) else target[decoded]
+    except (KeyError, TypeError, IndexError, ValueError):
+        return None
+    return target
+
+
+def _resolve_parameter_schema(
+    document: dict[str, Any],
+    schema: Any,
+    external_cache: dict[str, Any],
+) -> dict[str, Any] | None:
+    """Resolve local and canonical schema references for path parameter boundary checks."""
+    current_doc: Any = document
+    seen: set[tuple[int, str]] = set()
+    while isinstance(schema, dict) and isinstance(schema.get("$ref"), str):
+        reference = schema["$ref"]
+        key = (id(current_doc), reference)
+        if key in seen:
+            return None
+        seen.add(key)
+        if reference.startswith("#/"):
+            schema = _resolve_pointer(current_doc, reference)
+            continue
+        prefix = None
+        for candidate in ("../schemas/", "https://arkret.org/v1/schemas/"):
+            if reference.startswith(candidate):
+                prefix = candidate
+                break
+        if prefix is None:
+            return None
+        rel = reference[len(prefix):]
+        filename, _, fragment = rel.partition("#")
+        if filename not in external_cache:
+            schema_path = ARTIFACTS / "schemas" / filename
+            try:
+                external_cache[filename] = json.loads(schema_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                external_cache[filename] = None
+        loaded = external_cache[filename]
+        if loaded is None:
+            return None
+        current_doc = loaded
+        schema = _resolve_pointer(current_doc, "#" + fragment) if fragment else current_doc
+    return schema if isinstance(schema, dict) else None
+
+
+def _schema_rejects_literal(
+    document: dict[str, Any],
+    schema: Any,
+    literal: str,
+    external_cache: dict[str, Any],
+) -> bool:
+    """Return True when the parameter schema provably excludes a literal path segment."""
+    resolved = _resolve_parameter_schema(document, schema, external_cache)
+    if not isinstance(resolved, dict):
+        return False
+    if "const" in resolved and resolved["const"] != literal:
+        return True
+    if isinstance(resolved.get("enum"), list) and literal not in resolved["enum"]:
+        return True
+    pattern = resolved.get("pattern")
+    if isinstance(pattern, str):
+        try:
+            if re.search(pattern, literal) is None:
+                return True
+        except re.error:
+            pass
+    min_length = resolved.get("minLength")
+    if isinstance(min_length, int) and len(literal) < min_length:
+        return True
+    max_length = resolved.get("maxLength")
+    if isinstance(max_length, int) and len(literal) > max_length:
+        return True
+    all_of = resolved.get("allOf")
+    if isinstance(all_of, list) and any(
+        _schema_rejects_literal(document, branch, literal, external_cache) for branch in all_of
+    ):
+        return True
+    for combinator in ("anyOf", "oneOf"):
+        branches = resolved.get(combinator)
+        if isinstance(branches, list) and branches and all(
+            _schema_rejects_literal(document, branch, literal, external_cache) for branch in branches
+        ):
+            return True
+    return False
+
+
+def _is_placeholder(segment: str) -> bool:
+    return segment.startswith("{") and segment.endswith("}") and len(segment) > 2
+
+
+def _routes_are_disjoint(
+    document: dict[str, Any],
+    segments_a: list[str],
+    schemas_a: dict[str, Any],
+    segments_b: list[str],
+    schemas_b: dict[str, Any],
+    external_cache: dict[str, Any],
+) -> bool:
+    """Two same-method routes are disjoint if at least one position cannot match the same value."""
+    if len(segments_a) != len(segments_b):
+        return True
+    for seg_a, seg_b in zip(segments_a, segments_b):
+        param_a = _is_placeholder(seg_a)
+        param_b = _is_placeholder(seg_b)
+        if not param_a and not param_b:
+            if seg_a != seg_b:
+                return True
+        elif not param_a and param_b:
+            if _schema_rejects_literal(document, schemas_b.get(seg_b[1:-1]), seg_a, external_cache):
+                return True
+        elif param_a and not param_b:
+            if _schema_rejects_literal(document, schemas_a.get(seg_a[1:-1]), seg_b, external_cache):
+                return True
+    return False
+
+
 def http_naming_errors(document: Any, operation_rows: Any) -> list[str]:
     """Check every registry operation and all name-bearing HTTP binding objects."""
     if not isinstance(document, dict) or not isinstance(document.get("paths"), dict):
@@ -348,6 +470,7 @@ def http_naming_errors(document: Any, operation_rows: Any) -> list[str]:
             if name != canonical_name:
                 errors.append(f"#/components/schemas/{name}: a canonical public DTO mirror must retain its name {canonical_name!r}")
     registered: dict[str, dict[str, Any]] = {}
+    registered_shapes: dict[tuple[str, str], str] = {}
     for index, row in enumerate(operation_rows):
         where = f"operation_registry/operations/{index}"
         if not isinstance(row, dict):
@@ -368,6 +491,10 @@ def http_naming_errors(document: Any, operation_rows: Any) -> list[str]:
         if method.lower() not in HTTP_METHODS or method != method.upper():
             errors.append(f"{where}: HTTP method must use its canonical uppercase token")
         errors.extend(f"{where}: {error}" for error in path_name_errors(path))
+        reg_shape = (method, re.sub(r"\{[^{}]+\}", "{}", path))
+        existing_op = registered_shapes.setdefault(reg_shape, value)
+        if existing_op != value:
+            errors.append(f"{where}: duplicate per-method canonical path binding conflicts with {existing_op!r}")
         if value == META_OPERATION and http != "GET " + META_PATH:
             errors.append(f"{where}: root metadata operation must bind exactly to GET {META_PATH}")
         elif path == META_PATH and value != META_OPERATION:
@@ -376,6 +503,8 @@ def http_naming_errors(document: Any, operation_rows: Any) -> list[str]:
     covered = set()
     endpoint_ids = set()
     route_shapes: dict[tuple[str, str], str] = {}
+    method_routes: dict[str, list[tuple[str, str, list[str], dict[str, Any]]]] = {}
+    external_schema_cache: dict[str, Any] = {}
     for path, raw_item in document["paths"].items():
         if not isinstance(path, str):
             errors.append("#/paths: route template keys must be strings")
@@ -415,15 +544,12 @@ def http_naming_errors(document: Any, operation_rows: Any) -> list[str]:
                 errors.append(f"{operation_where}: operationId method/path differs from its registered operation")
             else:
                 covered.add(exact)
-            operation_parts = exact.split(".") if exact else []
-            operation_kind = operation_parts[-3] if len(operation_parts) >= 3 else None
-            if ":" in path.rsplit("/", 1)[-1] and (method != "post" or operation_kind not in {"command", "exchange", "upload"}):
-                errors.append(f"{operation_where}: terminal :action denotes an explicitly registered POST command, upload or exchange")
             shape = (method, re.sub(r"\{[^{}]+\}", "{}", path))
             previous = route_shapes.setdefault(shape, path)
             if previous != path:
                 errors.append(f"{operation_where}: path parameter spelling aliases the route {previous!r}")
             parameter_names: dict[tuple[str, str], str] = {}
+            path_param_schemas: dict[str, Any] = {}
             for source, parameter_list in ((where, item.get("parameters", [])), (operation_where, operation.get("parameters", []))):
                 if not isinstance(parameter_list, list):
                     errors.append(f"{source}/parameters: parameters must be an array")
@@ -454,11 +580,15 @@ def http_naming_errors(document: Any, operation_rows: Any) -> list[str]:
                     if key in parameter_names and location == "header" and parameter_names[key] != name:
                         errors.append(f"{parameter_where}: header override must retain its declared canonical spelling")
                     parameter_names[key] = name
-                    if location == "path" and parameter.get("required") is not True:
-                        errors.append(f"{parameter_where}: path parameters must be required")
+                    if location == "path":
+                        if parameter.get("required") is not True:
+                            errors.append(f"{parameter_where}: path parameters must be required")
+                        if isinstance(name, str):
+                            path_param_schemas[name] = parameter.get("schema")
             declared_paths = {name for (location, name) in parameter_names if location == "path"}
             if declared_paths != set(placeholders):
                 errors.append(f"{operation_where}: path parameter declarations must exactly match route placeholders")
+            method_routes.setdefault(method, []).append((path, shape[1], path.split("/"), path_param_schemas))
             responses = operation.get("responses", {})
             if not isinstance(responses, dict):
                 errors.append(f"{operation_where}: responses must be an object")
@@ -480,6 +610,17 @@ def http_naming_errors(document: Any, operation_rows: Any) -> list[str]:
                     if name.lower() in normalized:
                         errors.append(f"{response_where}: duplicate case-insensitive response header {name!r}")
                     normalized.add(name.lower())
+    for method, entries in method_routes.items():
+        for i in range(len(entries)):
+            path_a, shape_a, segs_a, schemas_a = entries[i]
+            for j in range(i + 1, len(entries)):
+                path_b, shape_b, segs_b, schemas_b = entries[j]
+                if shape_a == shape_b:
+                    continue
+                if not _routes_are_disjoint(document, segs_a, schemas_a, segs_b, schemas_b, external_schema_cache):
+                    errors.append(
+                        f"#/paths/{_pointer(path_b)}/{method}: route has ambiguous literal/parameter matching boundary with {path_a!r}"
+                    )
     for operation_id in sorted(set(registered) - covered):
         errors.append(f"operation_registry: registered operation lacks its exact OpenAPI binding: {operation_id}")
     for key, raw_scheme in document.get("components", {}).get("securitySchemes", {}).items():

@@ -738,7 +738,7 @@ controller-owned private AI workspace 行为。它依赖 Agent provisioning、au
 MUST 支持：
 
 - `ak.sidecar.create` 唯一创世身份：`sidecar_id=retype(event_id,"sidecar")`；payload 仅携来源项目的 `source_realm_id`。
-- `POST /_arkret/self/agent-sidecars:ensure` 的 closed prepare/commit/attach 三阶段；prepare 固定 exact Event
+- `POST /_arkret/self/agent-sidecars/ensure` 的 closed prepare/commit/attach 三阶段；prepare 固定 exact Event
   drafts，new 分支返回 create + context attach，existing 分支只返回 attach；同 operation/key/exact bytes 幂等。
 - singleton key `(controller_account_id,source_realm_id)` 原子保留；不同 genesis Event 争用同一 key 必须 fail closed。
 - native `{kind:"sidecar",realm_id,sidecar_id}` scope 进入 Event digest、AAD、query/delivery 与 RealmCommit 验证。

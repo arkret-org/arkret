@@ -120,7 +120,7 @@
     },
     {
       "operation_id": "ak.edge.push.command.apply_registration.v1",
-      "http_alias": "POST /_arkret/edge/push/registrations:apply",
+      "http_alias": "POST /_arkret/edge/push/registrations/apply",
       "operation_specific": [
         "duplicate_conflict",
         "push_token_invalid"
@@ -861,7 +861,7 @@
     },
     {
       "operation_id": "ak.root.identity.organization_registration.command.ensure.v1",
-      "http_alias": "POST /_arkret/root/identity/organization-registrations:ensure",
+      "http_alias": "POST /_arkret/root/identity/organization-registrations/ensure",
       "operation_specific": [
         "organization_registration_challenge_invalid",
         "organization_registration_control_proof_invalid",
@@ -875,7 +875,7 @@
     },
     {
       "operation_id": "ak.root.identity.organization_registration.command.prepare.v1",
-      "http_alias": "POST /_arkret/root/identity/organization-registrations:prepare",
+      "http_alias": "POST /_arkret/root/identity/organization-registrations/prepare",
       "operation_specific": [
         "did_not_found",
         "unsupported_organization_registration_scope"
@@ -885,7 +885,7 @@
     },
     {
       "operation_id": "ak.root.identity.organization_registration.command.refresh.v1",
-      "http_alias": "POST /_arkret/root/identity/organization-registrations:refresh",
+      "http_alias": "POST /_arkret/root/identity/organization-registrations/refresh",
       "operation_specific": [
         "did_not_found",
         "organization_registration_challenge_invalid",
@@ -899,7 +899,7 @@
     },
     {
       "operation_id": "ak.root.identity.organization_registration.command.revoke.v1",
-      "http_alias": "POST /_arkret/root/identity/organization-registrations:revoke",
+      "http_alias": "POST /_arkret/root/identity/organization-registrations/revoke",
       "operation_specific": [
         "did_not_found"
       ],
@@ -989,7 +989,7 @@
     },
     {
       "operation_id": "ak.root.identity.service_registration.command.ensure.v1",
-      "http_alias": "POST /_arkret/root/identity/service-registrations:ensure",
+      "http_alias": "POST /_arkret/root/identity/service-registrations/ensure",
       "operation_specific": [
         "service_identity_provider_unavailable",
         "service_registration_denied",
@@ -1126,7 +1126,7 @@
     },
     {
       "operation_id": "ak.self.agent.sidecar.command.ensure.v1",
-      "http_alias": "POST /_arkret/self/agent-sidecars:ensure",
+      "http_alias": "POST /_arkret/self/agent-sidecars/ensure",
       "operation_specific": [
         "sidecar_create_denied",
         "agent_paused",

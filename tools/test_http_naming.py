@@ -334,9 +334,18 @@ class HttpNamingTests(unittest.TestCase):
             "/_arkret/self/strands/", "/_arkret/self//strands", "/_arkret/self/strands?limit=1",
             "/_arkret/self/strands#fragment", "/_arkret/self/%73trands", "/_arkret/self/{strandId}",
             "/_arkret/self/resources:ensure/next", "/_matrix/client/v3/account_data",
+            "/_arkret/edge/push/registrations:apply",
+            "/_arkret/root/identity/service-registrations:ensure",
+            "/_arkret/self/agent-sidecars:ensure",
         ):
             self.assertTrue(path_name_errors(value), value)
-        for value in ("/_arkret/describe", "/_arkret/self/account-data/{account_data_key}", "/_arkret/root/identity/service-registrations:ensure"):
+        for value in (
+            "/_arkret/describe",
+            "/_arkret/self/account-data/{account_data_key}",
+            "/_arkret/edge/push/registrations/apply",
+            "/_arkret/root/identity/service-registrations/ensure",
+            "/_arkret/self/agent-sidecars/ensure",
+        ):
             self.assertEqual(path_name_errors(value), [], value)
 
     def test_root_metadata_is_an_exact_exception(self):
@@ -346,15 +355,18 @@ class HttpNamingTests(unittest.TestCase):
         rows[0]["http"] = "GET /_arkret/self/describe"
         self.assertTrue(http_naming_errors(document, rows))
 
-    def test_terminal_action_is_not_an_operation_string_derivation(self):
-        path = "/_arkret/edge/push/registrations:apply"
+    def test_slash_command_segment_accepted_and_colon_action_rejected(self):
+        slash_path = "/_arkret/edge/push/registrations/apply"
+        colon_path = "/_arkret/edge/push/registrations:apply"
         endpoint = "ak.edge.push.command.apply_registration"
-        document = {"paths": {path: {"post": {"operationId": endpoint}}}}
-        rows = [{"operation_id": endpoint + ".v1", "http": "POST " + path}]
+        document = {"paths": {slash_path: {"post": {"operationId": endpoint}}}}
+        rows = [{"operation_id": endpoint + ".v1", "http": "POST " + slash_path}]
         self.assertEqual(http_naming_errors(document, rows), [])
-        document["paths"][path]["get"] = document["paths"][path].pop("post")
-        rows[0]["http"] = "GET " + path
-        self.assertTrue(http_naming_errors(document, rows))
+
+        colon_doc = {"paths": {colon_path: {"post": {"operationId": endpoint}}}}
+        colon_rows = [{"operation_id": endpoint + ".v1", "http": "POST " + colon_path}]
+        errors = http_naming_errors(colon_doc, colon_rows)
+        self.assertTrue(any("must not contain ':'" in error for error in errors), errors)
 
     def test_path_parameters_are_required_and_match_the_template(self):
         for field, value in (("name", "strandId"), ("name", "event_id"), ("required", False)):
@@ -459,9 +471,130 @@ class HttpNamingTests(unittest.TestCase):
         self.assertEqual(http_naming_errors(document, rows), [])
 
     def test_malformed_short_endpoint_on_action_path_returns_diagnostics(self):
-        path = "/_arkret/self/resources:send"
-        document = {"paths": {path: {"post": {"operationId": "x"}}}}
-        self.assertTrue(http_naming_errors(document, [{"operation_id": "x.v1", "http": "POST " + path}]))
+        for path in ("/_arkret/self/resources:send", "/_arkret/self/resources/send"):
+            document = {"paths": {path: {"post": {"operationId": "x"}}}}
+            self.assertTrue(http_naming_errors(document, [{"operation_id": "x.v1", "http": "POST " + path}]), path)
+
+    def test_same_method_path_uniqueness_rejects_duplicate_and_aliased_bindings(self):
+        path = "/_arkret/self/items/apply"
+        doc = {"paths": {path: {"post": {"operationId": "ak.self.items.command.apply"}}}}
+        rows = [
+            {"operation_id": "ak.self.items.command.apply.v1", "http": "POST " + path},
+            {"operation_id": "ak.self.items.command.apply_alt.v1", "http": "POST " + path},
+        ]
+        errors = http_naming_errors(doc, rows)
+        self.assertTrue(any("duplicate per-method canonical path binding" in error for error in errors), errors)
+
+        aliased_doc = {
+            "paths": {
+                "/_arkret/self/items/{item_a}": {
+                    "post": {
+                        "operationId": "ak.self.items.command.first",
+                        "parameters": [{"in": "path", "name": "item_a", "required": True, "schema": {"type": "string"}}],
+                    }
+                },
+                "/_arkret/self/items/{item_b}": {
+                    "post": {
+                        "operationId": "ak.self.items.command.second",
+                        "parameters": [{"in": "path", "name": "item_b", "required": True, "schema": {"type": "string"}}],
+                    }
+                },
+            }
+        }
+        aliased_rows = [
+            {"operation_id": "ak.self.items.command.first.v1", "http": "POST /_arkret/self/items/{item_a}"},
+            {"operation_id": "ak.self.items.command.second.v1", "http": "POST /_arkret/self/items/{item_b}"},
+        ]
+        aliased_errors = http_naming_errors(aliased_doc, aliased_rows)
+        self.assertTrue(any("aliases the route" in error for error in aliased_errors), aliased_errors)
+
+    def test_literal_and_parameter_route_boundary_requires_disjoint_schema(self):
+        def build(param_schema, *, literal_method="post", param_method="post", param_name="item_key"):
+            literal_path = "/_arkret/self/items/apply"
+            param_path = f"/_arkret/self/items/{{{param_name}}}"
+            doc = {
+                "paths": {
+                    literal_path: {literal_method: {"operationId": "ak.self.items.command.apply"}},
+                    param_path: {
+                        param_method: {
+                            "operationId": "ak.self.items.command.update",
+                            "parameters": [
+                                {"in": "path", "name": param_name, "required": True, "schema": param_schema}
+                            ],
+                        }
+                    },
+                }
+            }
+            rows = [
+                {"operation_id": "ak.self.items.command.apply.v1", "http": f"{literal_method.upper()} {literal_path}"},
+                {"operation_id": "ak.self.items.command.update.v1", "http": f"{param_method.upper()} {param_path}"},
+            ]
+            return doc, rows
+
+        for ambiguous_schema in ({"type": "string"}, {"type": "string", "pattern": "^[a-z-]+$"}):
+            doc, rows = build(ambiguous_schema)
+            errors = http_naming_errors(doc, rows)
+            self.assertTrue(
+                any("ambiguous literal/parameter matching boundary" in error for error in errors),
+                (ambiguous_schema, errors),
+            )
+
+        disjoint_doc, disjoint_rows = build(
+            {"$ref": "../schemas/common-ids.schema.json#/$defs/event_id"},
+            param_name="event_id",
+        )
+        self.assertEqual(http_naming_errors(disjoint_doc, disjoint_rows), [])
+
+        diff_method_doc, diff_method_rows = build({"type": "string"}, literal_method="post", param_method="get")
+        self.assertEqual(http_naming_errors(diff_method_doc, diff_method_rows), [])
+
+    def test_ruling_1416_slash_command_paths_and_target_uri_matching(self):
+        expected_bindings = {
+            "ak.edge.push.command.apply_registration.v1": (
+                "/_arkret/edge/push/registrations/apply",
+                "/_arkret/edge/push/registrations:apply",
+            ),
+            "ak.root.identity.organization_registration.command.ensure.v1": (
+                "/_arkret/root/identity/organization-registrations/ensure",
+                "/_arkret/root/identity/organization-registrations:ensure",
+            ),
+            "ak.root.identity.organization_registration.command.prepare.v1": (
+                "/_arkret/root/identity/organization-registrations/prepare",
+                "/_arkret/root/identity/organization-registrations:prepare",
+            ),
+            "ak.root.identity.organization_registration.command.refresh.v1": (
+                "/_arkret/root/identity/organization-registrations/refresh",
+                "/_arkret/root/identity/organization-registrations:refresh",
+            ),
+            "ak.root.identity.organization_registration.command.revoke.v1": (
+                "/_arkret/root/identity/organization-registrations/revoke",
+                "/_arkret/root/identity/organization-registrations:revoke",
+            ),
+            "ak.root.identity.service_registration.command.ensure.v1": (
+                "/_arkret/root/identity/service-registrations/ensure",
+                "/_arkret/root/identity/service-registrations:ensure",
+            ),
+            "ak.self.agent.sidecar.command.ensure.v1": (
+                "/_arkret/self/agent-sidecars/ensure",
+                "/_arkret/self/agent-sidecars:ensure",
+            ),
+        }
+        lint = Lint()
+        document = load_yaml(lint, ARTIFACTS / "openapi/arkret-service-api.openapi.yaml")
+        registry = load_json(lint, ARTIFACTS / "registry/operation-registry.json")
+        self.assertEqual(lint.errors, [])
+        by_op = {row["operation_id"]: row["http"] for row in registry["operations"]}
+
+        for op_id, (new_path, old_path) in expected_bindings.items():
+            with self.subTest(operation_id=op_id):
+                self.assertEqual(by_op.get(op_id), "POST " + new_path)
+                self.assertIn(new_path, document["paths"])
+                self.assertNotIn(old_path, document["paths"])
+                self.assertEqual(document["paths"][new_path]["post"]["operationId"], op_id[:-3])
+                canonical_target_uri = "https://service.example" + new_path
+                stale_target_uri = "https://service.example" + old_path
+                self.assertEqual(canonical_target_uri, "https://service.example" + by_op[op_id].split(" ", 1)[1])
+                self.assertNotEqual(stale_target_uri, canonical_target_uri)
 
 
 if __name__ == "__main__":

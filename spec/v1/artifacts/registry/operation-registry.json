@@ -1021,7 +1021,7 @@
     {
       "operation_id": "ak.edge.push.command.apply_registration.v1",
       "http_only_variant": true,
-      "http": "POST /_arkret/edge/push/registrations:apply",
+      "http": "POST /_arkret/edge/push/registrations/apply",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "canonical_hash",
@@ -5579,7 +5579,7 @@
         "evidence_class": "ongoing_governance",
         "freshness_profile_id": "ak.did_freshness.ongoing_governance.v1"
       },
-      "http": "POST /_arkret/root/identity/organization-registrations:ensure",
+      "http": "POST /_arkret/root/identity/organization-registrations/ensure",
       "notes": "Establish the local binding for an external, already-published Organization DID. The request MUST carry stable organization_id as did_core_id plus the current published did; the receiver independently resolves and validates did with the registered method adapter and requires project(did)=organization_id. The referenced challenge MUST bind both identifiers, local_admin_subject and the requested scope set, and the method-native control transcript MUST bind organization_id, did, the pinned version_id/log_head_digest and that challenge context. The outcome and signed receipt echo both identifiers; the receipt also binds version_id and control_key_digest so the accepted control state remains auditable. Creating a new Organization DID is a separate inception ceremony and has no member here. Idempotency is per generation: replaying the current generation's byte-identical request returns created=false, while a request after revoke, or one that changes local_admin_subject or the scope set, opens registration_generation+1 with created=true. This operation registers a reference and local administrative delegation only: it does not host the DID's method history, make this deployment the controller, or create Realm, membership, governance-Station authority, capability or service delegation.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
@@ -5666,7 +5666,7 @@
         "evidence_class": "ongoing_governance",
         "freshness_profile_id": "ak.did_freshness.ongoing_governance.v1"
       },
-      "http": "POST /_arkret/root/identity/organization-registrations:prepare",
+      "http": "POST /_arkret/root/identity/organization-registrations/prepare",
       "notes": "Issue a single-use control challenge for an external, already-published Organization DID. The request MUST carry stable organization_id as did_core_id and the current published did; before issuing the challenge the registry independently resolves and validates did with the registered method adapter and requires project(did)=organization_id. The response challenge echoes and binds both identifiers together with purpose, audience, origin, trust domain, nonce, requested scopes, beneficiary local_admin_subject and a window of at most 300 seconds. Two phases are mandatory: the registry remembers this challenge, then ensure supplies a method-native proof over the same control transcript. Folding the challenge into ensure would let the caller supply its own, defeating freshness and single use. The challenge MUST be consumed on first successful use. Deliberately not idempotent: every call mints a fresh nonce, and the caller MUST prove against the newest challenge.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
@@ -5738,7 +5738,7 @@
         "evidence_class": "ongoing_governance",
         "freshness_profile_id": "ak.did_freshness.ongoing_governance.v1"
       },
-      "http": "POST /_arkret/root/identity/organization-registrations:refresh",
+      "http": "POST /_arkret/root/identity/organization-registrations/refresh",
       "notes": "Re-prove control at a newer resolved version and re-issue the receipt, returning created=false. The request MUST carry stable organization_id as did_core_id and the current published did; the receiver independently resolves and validates did with the registered method adapter and requires project(did)=organization_id. The fresh challenge and method-native control transcript bind both identifiers plus the refreshed version_id/log_head_digest. The refreshed outcome and signed receipt echo organization_id and did and bind version_id and control_key_digest. A same-core did refresh updates resolution/control state, not identity. Scopes are not renegotiated here; a scope change is a new ensure. Refresh exists because a binding pinned to one version stops proving current control after controller rotation and a first-time proof must not authorise the relationship indefinitely.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
@@ -5815,7 +5815,7 @@
         "evidence_class": "ongoing_governance",
         "freshness_profile_id": "ak.did_freshness.ongoing_governance.v1"
       },
-      "http": "POST /_arkret/root/identity/organization-registrations:revoke",
+      "http": "POST /_arkret/root/identity/organization-registrations/revoke",
       "notes": "Withdraw the local binding by stable organization_id did_core_id only, returning the current binding outcome with a receipt whose status=revoked and created=false. No did is required because revoke addresses the already-bound local identity rather than resolving or proving fresh external control. This local act does not modify, deactivate or annotate the external DID's method history. revoked is terminal for the generation; re-establishing the relationship requires a fresh ensure with did, a new challenge and a new control proof.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
@@ -6252,7 +6252,7 @@
         "evidence_class": "ongoing_governance",
         "freshness_profile_id": "ak.did_freshness.ongoing_governance.v1"
       },
-      "http": "POST /_arkret/root/identity/service-registrations:ensure",
+      "http": "POST /_arkret/root/identity/service-registrations/ensure",
       "notes": "Idempotently return or create the service identity bound to the canonical (service_kind, public_base_url) registration key. The client supplies did plus the client-controlled signed did:webvh inception operation; the Provider verifies the proof, requires state.id=did, projects did to the returned service_id did_core_id, and never receives private key material. Provider persistence MUST enforce UNIQUE(service_kind, public_base_url) and MUST reject an existing hosted document that declares the same key even when the mapping row is absent.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
@@ -6977,7 +6977,7 @@
     },
     {
       "operation_id": "ak.self.agent.sidecar.command.ensure.v1",
-      "http": "POST /_arkret/self/agent-sidecars:ensure",
+      "http": "POST /_arkret/self/agent-sidecars/ensure",
       "notes": "Prepare fixes the new|existing branch, every reducer-derived coordinate, Event ID, canonical unsigned Event bytes and digest. It returns two controller-signing drafts for a new Sidecar and only an attach draft for an existing Sidecar. Commit accepts only proofs appended to those exact drafts. First ensure atomically admits exactly [ak.sidecar.create, ak.sidecar.context.attach]; attach must reference the reserved create Event with role after. The parent-Realm bootstrap exception is scoped only to create.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",

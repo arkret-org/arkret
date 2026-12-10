@@ -137,7 +137,7 @@ current-v1 有两条且仅有两条注册状态交付路径：同一受信部署
 独立存储的公共 Gateway 通过以下 HTTP-only operation 接收 Station 的注册 desired state：
 
 ```
-POST /_arkret/edge/push/registrations:apply
+POST /_arkret/edge/push/registrations/apply
 Arkret-Operation: ak.edge.push.command.apply_registration.v1
 ```
 

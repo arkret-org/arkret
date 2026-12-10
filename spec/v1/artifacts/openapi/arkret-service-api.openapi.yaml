@@ -2007,7 +2007,7 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/PushRegisterDeviceRequestBody'
-  /_arkret/edge/push/registrations:apply:
+  /_arkret/edge/push/registrations/apply:
     post:
       operationId: ak.edge.push.command.apply_registration
       security:
@@ -2025,8 +2025,8 @@ paths:
           const: ak.edge.push.command.apply_registration.v1
           x-arkret-value-ownership:
             class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1edge~1push~1registrations:apply/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1edge~1push~1registrations:apply/post/parameters/0/schema
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1edge~1push~1registrations~1apply/post/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1edge~1push~1registrations~1apply/post/parameters/0/schema
             values:
             - ak.edge.push.command.apply_registration.v1
       responses:
@@ -10206,7 +10206,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /_arkret/root/identity/organization-registrations:ensure:
+  /_arkret/root/identity/organization-registrations/ensure:
     post:
       operationId: ak.root.identity.organization_registration.command.ensure
       parameters:
@@ -10219,8 +10219,8 @@ paths:
           const: ak.root.identity.organization_registration.command.ensure.v1
           x-arkret-value-ownership:
             class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1organization-registrations:ensure/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1organization-registrations:ensure/post/parameters/0/schema
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1organization-registrations~1ensure/post/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1organization-registrations~1ensure/post/parameters/0/schema
             values:
             - ak.root.identity.organization_registration.command.ensure.v1
       security:
@@ -10304,7 +10304,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /_arkret/root/identity/organization-registrations:prepare:
+  /_arkret/root/identity/organization-registrations/prepare:
     post:
       operationId: ak.root.identity.organization_registration.command.prepare
       parameters:
@@ -10317,8 +10317,8 @@ paths:
           const: ak.root.identity.organization_registration.command.prepare.v1
           x-arkret-value-ownership:
             class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1organization-registrations:prepare/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1organization-registrations:prepare/post/parameters/0/schema
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1organization-registrations~1prepare/post/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1organization-registrations~1prepare/post/parameters/0/schema
             values:
             - ak.root.identity.organization_registration.command.prepare.v1
       security:
@@ -10396,7 +10396,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /_arkret/root/identity/organization-registrations:refresh:
+  /_arkret/root/identity/organization-registrations/refresh:
     post:
       operationId: ak.root.identity.organization_registration.command.refresh
       parameters:
@@ -10409,8 +10409,8 @@ paths:
           const: ak.root.identity.organization_registration.command.refresh.v1
           x-arkret-value-ownership:
             class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1organization-registrations:refresh/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1organization-registrations:refresh/post/parameters/0/schema
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1organization-registrations~1refresh/post/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1organization-registrations~1refresh/post/parameters/0/schema
             values:
             - ak.root.identity.organization_registration.command.refresh.v1
       security:
@@ -10494,7 +10494,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /_arkret/root/identity/organization-registrations:revoke:
+  /_arkret/root/identity/organization-registrations/revoke:
     post:
       operationId: ak.root.identity.organization_registration.command.revoke
       parameters:
@@ -10507,8 +10507,8 @@ paths:
           const: ak.root.identity.organization_registration.command.revoke.v1
           x-arkret-value-ownership:
             class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1organization-registrations:revoke/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1organization-registrations:revoke/post/parameters/0/schema
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1organization-registrations~1revoke/post/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1organization-registrations~1revoke/post/parameters/0/schema
             values:
             - ak.root.identity.organization_registration.command.revoke.v1
       security:
@@ -10891,7 +10891,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /_arkret/root/identity/service-registrations:ensure:
+  /_arkret/root/identity/service-registrations/ensure:
     post:
       operationId: ak.root.identity.service_registration.command.ensure
       parameters:
@@ -10904,8 +10904,8 @@ paths:
           const: ak.root.identity.service_registration.command.ensure.v1
           x-arkret-value-ownership:
             class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1service-registrations:ensure/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1service-registrations:ensure/post/parameters/0/schema
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1service-registrations~1ensure/post/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1service-registrations~1ensure/post/parameters/0/schema
             values:
             - ak.root.identity.service_registration.command.ensure.v1
       security:
@@ -12041,94 +12041,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /_arkret/self/agent-sidecars/{sidecar_id}:
-    get:
-      operationId: ak.self.agent.sidecar.resource.get
-      description: Return one Agent Sidecar owned by the authenticated controller, including desired/effective Agent
-        access and readiness. Foreign, unauthorized, and nonexistent IDs are indistinguishable.
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.agent.sidecar.resource.get.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agent-sidecars~1{sidecar_id}/get/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agent-sidecars~1{sidecar_id}/get/parameters/0/schema
-            values:
-            - ak.self.agent.sidecar.resource.get.v1
-      - in: path
-        name: sidecar_id
-        required: true
-        schema:
-          $ref: ../schemas/common-ids.schema.json#/$defs/sidecar_id
-      responses:
-        '200':
-          description: Agent Sidecar view
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AgentSidecarView'
-        '400':
-          description: Possible registered errors include operation_selector_required.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '401':
-          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
-            signature_invalid, soft_logged_out, unauthenticated.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '403':
-          description: Possible registered errors include account_suspended, capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '404':
-          description: Possible registered errors include not_found.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          description: Possible registered errors include unsupported_operation_version.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '429':
-          description: Possible registered errors include rate_limited.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-          headers:
-            Retry-After:
-              schema:
-                type: string
-        '500':
-          description: Possible registered errors include internal_error.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Possible registered errors include service_unavailable, temporarily_unavailable.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-  /_arkret/self/agent-sidecars:ensure:
+  /_arkret/self/agent-sidecars/ensure:
     post:
       operationId: ak.self.agent.sidecar.command.ensure
       parameters:
@@ -12141,8 +12054,8 @@ paths:
           const: ak.self.agent.sidecar.command.ensure.v1
           x-arkret-value-ownership:
             class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agent-sidecars:ensure/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agent-sidecars:ensure/post/parameters/0/schema
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agent-sidecars~1ensure/post/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agent-sidecars~1ensure/post/parameters/0/schema
             values:
             - ak.self.agent.sidecar.command.ensure.v1
       description: 'Prepare persists only a private reservation. First commit accepts exactly
@@ -12247,6 +12160,93 @@ paths:
       x-arkret-idempotency-carrier:
         kind: body
         json_pointer: /idempotency_key
+  /_arkret/self/agent-sidecars/{sidecar_id}:
+    get:
+      operationId: ak.self.agent.sidecar.resource.get
+      description: Return one Agent Sidecar owned by the authenticated controller, including desired/effective Agent
+        access and readiness. Foreign, unauthorized, and nonexistent IDs are indistinguishable.
+      security:
+      - SessionGrantAuth: []
+        DpopProof: []
+      parameters:
+      - name: Arkret-Operation
+        in: header
+        required: true
+        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
+        schema:
+          type: string
+          const: ak.self.agent.sidecar.resource.get.v1
+          x-arkret-value-ownership:
+            class: namespaced_symbol
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agent-sidecars~1{sidecar_id}/get/parameters/0/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agent-sidecars~1{sidecar_id}/get/parameters/0/schema
+            values:
+            - ak.self.agent.sidecar.resource.get.v1
+      - in: path
+        name: sidecar_id
+        required: true
+        schema:
+          $ref: ../schemas/common-ids.schema.json#/$defs/sidecar_id
+      responses:
+        '200':
+          description: Agent Sidecar view
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentSidecarView'
+        '400':
+          description: Possible registered errors include operation_selector_required.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
+            signature_invalid, soft_logged_out, unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Possible registered errors include account_suspended, capability_denied.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Possible registered errors include not_found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Possible registered errors include unsupported_operation_version.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Possible registered errors include rate_limited.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              schema:
+                type: string
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Possible registered errors include service_unavailable, temporarily_unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /_arkret/self/agents:
     get:
       operationId: ak.self.agent.read.list
