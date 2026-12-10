@@ -1088,8 +1088,7 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
         "ak.self.agent.command.provision.v1": {
             "agent_key_scope_reauthorization_required",
         },
-        "ak.gate.account.command.pair_agent_key.v1": {
-            "agent_key_scope_reauthorization_required",
+        "ak.self.events.command.submit.v1": {
             "agent_key_scope_reauthorization_required",
         },
         "ak.gate.account.command.issue_session_grant.v1": layer_reasons,

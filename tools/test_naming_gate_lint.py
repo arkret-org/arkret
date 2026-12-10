@@ -824,43 +824,16 @@ class IdentifierRoleSuffixTest(MutationHarness):
 
     def test_registered_byline_rejects_representation_suffix(self) -> None:
         def mutate(document):
-            shape = document["$defs"]["agent_key_approval_evidence"]
-            shape["required"] = [
-                "approved_by_did" if item == "approved_by" else item
-                for item in shape["required"]
-            ]
-            shape["properties"]["approved_by_did"] = shape["properties"].pop("approved_by")
+            document["properties"]["created_by_did"] = {
+                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+            }
 
         errors = self.lint_with_file(
-            SCHEMA_DIR / "event-payload.schema.json",
+            SCHEMA_DIR / "realm-commit.schema.json",
             mutate,
             check=check_identifier_role_suffix_contracts,
         )
-        self.assertTrue(any("must retain the complete bare role `approved_by`" in error for error in errors), errors)
-
-    def test_registered_byline_terminal_profile_can_be_did(self) -> None:
-        schema_path = SCHEMA_DIR / "event-payload.schema.json"
-        registry_path = ROOT / "tools" / "identifier-role-suffix-registry.json"
-        schema_original = schema_path.read_bytes()
-        registry_original = registry_path.read_bytes()
-        schema = json.loads(schema_original.decode("utf-8"))
-        registry = json.loads(registry_original.decode("utf-8"))
-        schema["$defs"]["agent_key_approval_evidence"]["properties"]["approved_by"] = {
-            "$ref": "./common-ids.schema.json#/$defs/did"
-        }
-        for row in registry["registered_provenance_byline_fields"]:
-            if row["field"] == "approved_by":
-                row["terminal_categories"] = ["did"]
-                break
-        try:
-            schema_path.write_text(json.dumps(schema, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-            registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-            errors = run_check(check_identifier_role_suffix_contracts).errors
-            self.assertFalse(any("approved_by" in error for error in errors), errors)
-        finally:
-            schema_path.write_bytes(schema_original)
-            registry_path.write_bytes(registry_original)
-            drop_reader_caches()
+        self.assertTrue(any("must retain the complete bare role `created_by`" in error for error in errors), errors)
 
     def test_unregistered_role_stem_is_still_terminal_driven(self) -> None:
         """A new role cannot bypass the gate merely by avoiding the historical stem list."""

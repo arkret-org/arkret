@@ -823,7 +823,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Agent key authorization is a commit-ordered projection security command with complete explicit revocation set representation. Same-key replacement removes all authorization dots visible at the signed basis and adds one replacement dot, after exact revision and authority checks at execution. Competing replacements cannot survive as concurrent permission heads. Runtime replacement pairs a new raw key and revokes prior active keys in the same confirmed transaction.",
+      "payload": "Controller-signed Agent key authorization. The signed control Commit and exact active dots are compared atomically; a new raw key requires a target-bound claim at first admission.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_authorize_payload",
       "state_writes": [
         {
@@ -6680,7 +6680,7 @@
           "admission": "deny"
         }
       ],
-      "payload": "Agent lifecycle terminal state. One accepted controller-authorized Event is the unavoidable parent AND gate for every runtime key, session, pairing handle, capability grant, KeyPackage, presence and future submission. Cleanup is asynchronous and MUST NOT synthesize or require child revocation Events. Terminal — no transition out.",
+      "payload": "Agent lifecycle terminal state. One accepted controller-authorized Event is the unavoidable parent AND gate for every runtime key, session, capability grant, KeyPackage, presence and future submission. Cleanup is asynchronous and MUST NOT synthesize or require child revocation Events. Terminal — no transition out.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/agent_deactivate_payload",
       "state_writes": [
         {

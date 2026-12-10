@@ -351,34 +351,14 @@ components:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody
     AgentHumanApprovalProblemExtensions:
       $ref: ../schemas/agent-operations.schema.json#/$defs/agent_human_approval_problem_extensions
-    AgentKeyPairRequestBody:
-      $ref: ../schemas/agent-operations.schema.json#/$defs/agent_key_pair_request_body
-    AgentKeyPairResponseBody:
-      $ref: ../schemas/agent-operations.schema.json#/$defs/agent_key_pair_response_body
     AgentPage:
       $ref: ../schemas/agent-operations.schema.json#/$defs/agent_page
-    AgentPairingBootstrap:
-      $ref: ../schemas/agent-operations.schema.json#/$defs/agent_pairing_bootstrap
-    AgentPairingResolveRequestBody:
-      $ref: ../schemas/agent-operations.schema.json#/$defs/agent_pairing_resolve_request_body
     AgentParticipationResponseBody:
       $ref: ../schemas/agent-operations.schema.json#/$defs/agent_participation_response_body
     AgentProvisionRequestBody:
       $ref: ../schemas/agent-operations.schema.json#/$defs/agent_provision_request_body
     AgentProvisionResponseBody:
       $ref: ../schemas/agent-operations.schema.json#/$defs/agent_provision_response_body
-    AgentRenewPairingRequestBody:
-      $ref: ../schemas/agent-operations.schema.json#/$defs/agent_renew_pairing_request_body
-    AgentRenewPairingResponseBody:
-      $ref: ../schemas/agent-operations.schema.json#/$defs/agent_renew_pairing_response_body
-    AgentRuntimeApprovalRequestBody:
-      $ref: ../schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_request_body
-    AgentRuntimeApprovalResponseBody:
-      $ref: ../schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_response_body
-    AgentRuntimeApprovalStatusRequestBody:
-      $ref: ../schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_status_request_body
-    AgentRuntimeApprovalStatusResponseBody:
-      $ref: ../schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_status_response_body
     AgentSidecarEnsureRequestBody:
       $ref: ../schemas/principal-operations.schema.json#/$defs/agent_sidecar_ensure_request_body
     AgentSidecarEnsureResponseBody:
@@ -1568,65 +1548,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DirectorySearchRealmsRequestBody'
-  /_arkret/gate/account/agent-key-pair:
-    servers:
-    - url: https://{host}
-      variables:
-        host:
-          default: localhost
-    post:
-      operationId: ak.gate.account.command.pair_agent_key
-      description: Agent runtime key pairing. Admission validates current controller/Agent authority, the fresh
-        pairing handle, the verifier/audience/challenge-bound private requested_scope disclosure, proof-of-possession
-        and the accepted control checkpoint. Backup availability and history-only MLS material are neither inputs
-        nor readiness gates. The operation validates verification_method ↔ agent_id consistency and writes one ak.agent.key.authorize
-        on approval. Agent runtime private keys are locally generated and never uploaded or restored.
-      security:
-      - BearerAuth: []
-      - HttpMessageSignature: []
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.gate.account.command.pair_agent_key.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1agent-key-pair/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1agent-key-pair/post/parameters/0/schema
-            values:
-            - ak.gate.account.command.pair_agent_key.v1
-      - name: Idempotency-Key
-        in: header
-        required: true
-        description: MUST equal authorize_event.event.event_id.
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 128
-          pattern: ^[A-Za-z0-9._~:-]+$
-      responses:
-        '200':
-          description: Agent key pairing accepted; ak.agent.key.authorize event written.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AgentKeyPairResponseBody'
-        '409':
-          description: Pairing failed (verification_method_principal_mismatch, pairing_request_expired, proof_invalid,
-            etc.)
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AgentKeyPairRequestBody'
   /_arkret/gate/account/authentication-handoffs:
     servers:
     - url: https://{host}
@@ -3223,152 +3144,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SessionRevokeRequestBody'
-  /_arkret/open/agent-pairing/resolve:
-    post:
-      operationId: ak.open.agent_pairing.read.resolve
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.open.agent_pairing.read.resolve.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1open~1agent-pairing~1resolve/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1open~1agent-pairing~1resolve/post/parameters/0/schema
-            values:
-            - ak.open.agent_pairing.read.resolve.v1
-      security: []
-      x-arkret-auth:
-        public_metadata: false
-        proof_in_body: true
-      summary: Resolve a short-lived agent pairing token.
-      description: 'Resolves an out-of-band agent pairing token into the six-field
-
-        agent_pairing_bootstrap. The token is sent in the JSON body; QR/link
-
-        handoff SHOULD carry it in the URL fragment so HTTP servers, proxies,
-
-        and Referer logs do not receive the token in path or query string.
-
-        '
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AgentPairingResolveRequestBody'
-      responses:
-        '200':
-          description: Agent pairing bootstrap.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AgentPairingBootstrap'
-  /_arkret/open/agent-pairing/runtime-key-requests:
-    post:
-      operationId: ak.open.agent_pairing.command.submit_runtime_key_request
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.open.agent_pairing.command.submit_runtime_key_request.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1open~1agent-pairing~1runtime-key-requests/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1open~1agent-pairing~1runtime-key-requests/post/parameters/0/schema
-            values:
-            - ak.open.agent_pairing.command.submit_runtime_key_request.v1
-      security: []
-      x-arkret-auth:
-        public_metadata: false
-        proof_in_body: true
-      summary: Submit an agent runtime key request for controller approval.
-      description: 'Runtime-to-controller pending approval request for Agent-agent
-
-        key pairing. The runtime proves possession of the local key and the
-
-        short pairing code; the controller still must approve by signing
-
-        ak.agent.key.authorize and submitting agent_key_pair_request_body. The
-
-        pairing code and proof-of-possession are sent in the JSON body, never in
-
-        the URL path or query string.
-
-        '
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AgentRuntimeApprovalRequestBody'
-      responses:
-        '200':
-          description: Agent runtime key request accepted for controller approval.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AgentRuntimeApprovalResponseBody'
-  /_arkret/open/agent-pairing/runtime-key-requests/status:
-    post:
-      operationId: ak.open.agent_pairing.read.runtime_key_request_status
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.open.agent_pairing.read.runtime_key_request_status.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1open~1agent-pairing~1runtime-key-requests~1status/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1open~1agent-pairing~1runtime-key-requests~1status/post/parameters/0/schema
-            values:
-            - ak.open.agent_pairing.read.runtime_key_request_status.v1
-      security: []
-      x-arkret-auth:
-        public_metadata: false
-        proof_in_body: true
-      summary: Poll the controller decision for a submitted runtime key request.
-      description: 'Runtime-side poll for the controller decision on a previously submitted
-
-        runtime key request. The pairing_request_id + pairing_code +
-
-        agent_id triple is the query credential and is sent in the
-
-        JSON body, never in the URL path or query string; a record miss and a
-
-        pairing_code or agent_id mismatch are indistinguishable (both
-
-        not_found). Once approved, the outcome carries authorized_event_ref
-
-        plus the authorized key binding; the runtime compares
-
-        authorized_public_key_digest against its own key and treats a mismatch
-
-        as paired-by-another-runtime.
-
-        '
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AgentRuntimeApprovalStatusRequestBody'
-      responses:
-        '200':
-          description: Current controller-decision status for the pairing request.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AgentRuntimeApprovalStatusResponseBody'
   /_arkret/open/device-pairing/requests:
     post:
       operationId: ak.open.device_pairing.command.stage
@@ -6403,9 +6178,8 @@ paths:
         account baseline. An authorized Agent holder can discover its own currently joined Realms through realm_list
         and realm_list_changes without a Realm selector. Enforce the holder and disclosure rules of client-sync
         section 2.3 on each page and delta. Realm details require an explicit bounded filter. The notifications
-        channel carries one closed union - Agent runtime approval rows and ordinary source-Event current rows -
-        on a single position, baseline channel and budget; there is no separate notification list operation. See
-        client-sync sections 2.3, 3.1 and 13.
+        channel carries source-Event current rows on a single position, baseline channel and budget; there is no
+        separate notification list operation. See client-sync sections 2.3, 3.1 and 13.
       parameters:
       - name: Arkret-Operation
         in: header
@@ -6836,19 +6610,15 @@ paths:
             owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agents/post/parameters/0/schema
             values:
             - ak.self.agent.command.provision.v1
-      description: Agent provisioning using did:key self-certifying birth anchor. phase=prepare validates controller
-        session and caller-supplied did:key, returning initial_resolution, controller PCR, scope digest and allocation
-        without generating keys or choosing a PCR id. Controller freezes ak.realm.create(purpose=agent_control,
-        authorization_ref=ak.authority.owned_agent_birth_anchor.v1, birth_anchor_assertion) locally, commits ak.agent.provision
-        (awaiting_pcr_genesis), then commits Agent PCR ak.realm.create to reach status=complete with the pairing
-        handle.
+      description: Complete is the accepted Agent PCR genesis. The owning Station validates and retains the private
+        birth scope.
       security:
       - SessionGrantAuth: []
         DpopProof: []
       responses:
         '200':
           description: Prepare returns awaiting_controller_event; commit returns awaiting_pcr_genesis; Agent PCR
-            acceptance completes directly to complete with the runtime pairing handle.
+            acceptance completes directly to complete with the verified target configuration.
           content:
             application/json:
               schema:
@@ -6862,10 +6632,15 @@ paths:
   /_arkret/self/agents/{agent_id}:
     get:
       operationId: ak.self.agent.resource.get
-      description: Read one Agent projection.
+      description: Controller, owning Account Authority, and holder-bound Agent runtime receive distinct, closed
+        projections selected by authenticated caller identity. Service signatures authorize the issuer view only
+        for the enrolled owning Account Authority; runtime sessions always receive the exact self projection.
       security:
       - SessionGrantAuth: []
         DpopProof: []
+      - HttpMessageSignature: []
+        SourceServiceId: []
+        DestinationServiceId: []
       parameters:
       - name: Arkret-Operation
         in: header
@@ -6891,7 +6666,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AgentView'
+                $ref: ../schemas/agent-operations.schema.json#/$defs/agent_get_response_body
   /_arkret/self/agents/{agent_id}/participation:
     get:
       operationId: ak.self.agent.participation.resource.get
@@ -6926,61 +6701,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AgentParticipationResponseBody'
-  /_arkret/self/agents/{agent_id}/renew-pairing:
-    post:
-      operationId: ak.self.agent.command.renew_pairing
-      description: Re-open pairing on any non-terminal agent with a fresh single-use pairing handle and the unchanged
-        requested_scope_digest DID commitment. All previously issued handles stay permanently unresolvable. An Agent
-        without an active accepted runtime-key authorization uses bootstrap; an Agent holding an active authorized
-        key (lifecycle active or paused) uses replacement while lifecycle intent, existing keys and grants stay
-        untouched until one controller-signed authorization atomically supersedes the prior keys. Generic views
-        expose the handle and active authorization set with independent readiness blockers and never expose runtime_state
-        or backup readiness; that diagnostic is pairing-poll-local. Neither branch creates, revokes, or re-issues
-        Realm grants. Pair commit does not depend on history-only backup availability; deactivated rejects.
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      parameters:
-      - name: Arkret-Operation
-        in: header
-        required: true
-        description: Required exact versioned operation_id selector for every canonical Arkret HTTP request.
-        schema:
-          type: string
-          const: ak.self.agent.command.renew_pairing.v1
-          x-arkret-value-ownership:
-            class: namespaced_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agents~1{agent_id}~1renew-pairing/post/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1agents~1{agent_id}~1renew-pairing/post/parameters/0/schema
-            values:
-            - ak.self.agent.command.renew_pairing.v1
-      - in: path
-        name: agent_id
-        required: true
-        schema:
-          $ref: ../schemas/common-ids.schema.json#/$defs/did_core_id
-      - in: header
-        name: Idempotency-Key
-        required: true
-        description: Stable identity for the exact renewal of this Agent by the authenticated Account. Reuse it
-          with the same canonical request after a timeout.
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 128
-      responses:
-        '200':
-          description: Pairing renewed; fresh pending runtime key pairing returned.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AgentRenewPairingResponseBody'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AgentRenewPairingRequestBody'
   /_arkret/self/applets/install:
     post:
       operationId: ak.self.applet.command.install

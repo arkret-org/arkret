@@ -79,13 +79,7 @@
     },
     {
       "schema": "agent-operations.schema.json",
-      "json_pointer": "/$defs/agent_key_pair_response_body/properties/authorize_event_ref",
-      "field": "authorize_event_ref",
-      "classification": "complete_event_id"
-    },
-    {
-      "schema": "agent-operations.schema.json",
-      "json_pointer": "/$defs/agent_runtime_approval_status_response_body/properties/authorized_event_ref",
+      "json_pointer": "/$defs/agent_runtime_self_view/properties/authorized_event_ref",
       "field": "authorized_event_ref",
       "classification": "complete_event_id"
     },
@@ -93,6 +87,18 @@
       "schema": "agent-operations.schema.json",
       "json_pointer": "/$defs/agent_sidecar_mls_context/properties/genesis_event_ref",
       "field": "genesis_event_ref",
+      "classification": "complete_event_id"
+    },
+    {
+      "schema": "agent-operations.schema.json",
+      "json_pointer": "/$defs/agent_verified_birth/properties/genesis_event_ref",
+      "field": "genesis_event_ref",
+      "classification": "complete_event_id"
+    },
+    {
+      "schema": "agent-operations.schema.json",
+      "json_pointer": "/$defs/agent_verified_birth/properties/provision_event_ref",
+      "field": "provision_event_ref",
       "classification": "complete_event_id"
     },
     {

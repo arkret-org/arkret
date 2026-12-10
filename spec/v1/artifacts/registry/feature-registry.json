@@ -8,19 +8,6 @@
   ],
   "features": [
     {
-      "feature_id": "ak.feature.agent_runtime_approval_notifications.v1",
-      "status": "active",
-      "defined_in": "zh/sync/client-sync.md",
-      "service_kinds": [],
-      "required_operation_pairs": [],
-      "required_profiles": [],
-      "required_limits": [],
-      "semantic_guarantees": [
-        "Agent runtime approval transitions emit the normative user-visible notification surface."
-      ],
-      "conflicts": []
-    },
-    {
       "feature_id": "ak.feature.blob.resumable_upload.tus.v1",
       "status": "active",
       "defined_in": "zh/crypto-media/media-and-blob.md#21-可续传上传resumable-upload-bindingoptional-extension",

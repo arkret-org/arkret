@@ -2177,18 +2177,9 @@ def check_account_notification_prose_schema_alignment(lint: Lint) -> None:
             schema_path,
             "notification_delta must not retain a redundant notification discriminator",
         )
-    for definition_name in (
-        "agent_runtime_approval_notification_data",
-        "agent_runtime_approval_notification_removal_data",
-    ):
-        definition = schema.get("$defs", {}).get(definition_name, {})
-        if "kind" in definition.get("required", []) or "kind" in definition.get(
-            "properties", {}
-        ):
-            lint.fail(
-                schema_path,
-                f"{definition_name} must not retain a redundant kind discriminator",
-            )
+    id_pattern = properties.get("id", {}).get("pattern", "")
+    if not id_pattern.startswith("^ak:notification_projection:"):
+        lint.fail(schema_path, "notification_delta must use the source Event projection identity")
     canonical_shape = "{id, action, data?}"
     if canonical_shape not in prose:
         lint.fail(

@@ -71,12 +71,11 @@ Schema id: `ak.schema.notification.v1`
 
 | 字段 | 必填 | 类型 | 约束 | 说明 |
 | --- | --- | --- | --- | --- |
-| `id` | yes | `id:notification_projection \| id:notification` | 普通源 Event 分支使用 `ak:notification_projection:<44-char-suite-tagged-full-digest-token>`；仅 Agent approval 专用分支使用 `ak:notification:<uuidv7>`。 | 通知 ID；两个分支的身份权威与校验规则不得混用。 |
+| `id` | yes | `id:notification_projection` | 从接收者和确切 source Event 派生并重算。 | 通知投影身份。 |
 | `schema` | yes | `ak.schema.notification.v1` |  | Schema ID。 |
-| `actor_id` | yes | `ActorId` | 普通源 Event 分支必须是接收者的完整 account ActorId；Agent approval 分支按其专用 controller 绑定。 | 通知主体；不得只保留 principal 分量或从当前 Station 补齐 AccountId。 |
-| `realm_id` | no | `id:realm` |  | 来源 Realm。 |
-| `source_event_id` | conditional | `id:event` | 与 `source_account_artifact` 恰好一个出现。 | durable Realm Event 来源。 |
-| `source_account_artifact` | conditional | `{kind, id}` | 与 `source_event_id` 恰好一个出现；v1 闭合分支仅 `{kind="agent_runtime_approval", id=<approval_request_id>}`。 | 非 Event 的 account-private 短期 artifact 来源。不得伪造 Event id。 |
+| `actor_id` | yes | `ActorId` | 接收者的完整 account ActorId。 | 通知主体；不得只保留 principal 分量或从当前 Station 补齐 AccountId。 |
+| `realm_id` | yes | `id:realm` |  | 来源 Realm。 |
+| `source_event_id` | yes | `id:event` | 绑定确切来源 Event。 | durable Realm Event 来源。 |
 | `source_ref` | no | `id:(message\|strand\\|relation\|blob)` | 只允许在 `source_event_id` 分支出现。取值形如 `ak:(message\|strand\\|relation\|blob):…`，union 枚举即此 5 类。render-only hint;reducer MUST 以 `source_event_id` 为权威。**子集差异（informative）**：本字段允许的 kind 子集与 Relation 端点（[`relation.md` §1](./relation.md)，端点另允许 `realm` / `space` / `actor_profile` / `event` / DID）、Read Cursor `read_scope`（§2.2，scope 限 `realm` / `space` / `strand` / `thread`）各自不同；差异由各自语义决定（Notification 渲染目标 = 可被通知指向的内容对象；Relation 端点 = 可连边的图节点；Read Cursor scope = 可定位已读位置的时间线容器）。三处实现 MUST 按各自 schema 校验字段形状，同时以 [`id-kind-registry.json`](../../artifacts/registry/id-kind-registry.json) 的 `referenceability` 作为 kind 子集的机读真相源；本字段对应 `notification_source` 类别。 | 可选 canonical 对象引用，供客户端直接渲染通知目标。 |
 | `strand_id` | no | `id:strand` |  | 可选 Strand 上下文，用于路由通知。 |
 | `track_name` | no | `string` | `^[a-z][a-z0-9_]{0,63}$`。 | 可选，来源 Strand 上的 track key。 |
@@ -91,7 +90,6 @@ Schema id: `ak.schema.notification.v1`
 
 - 本人通知 MUST 在已认证的 `account/subscribe` 上读取，来源对象仍受当前可见性约束。客户端以本人 `ak.read_cursor.advance` 确认已读，以本人 `ak.account_data.set` 提交忽略与归档标记，两类原签 Event 都提交至 `POST /_arkret/self/actor-private-events`。跨主体特权审计 MUST 按 [`capabilities.md` §13](../authz/capabilities.md) 授权。
 - Notification 是派生 projection，不是 canonical truth，MUST NOT 被持久化为 durable canonical event。普通源 Event 分支的当前行由接收者自己的 Station 物化，并且只经 account subscribe 的 `notifications.items` 普通分支交付（[`../sync/client-sync.md` §3.1.2](../sync/client-sync.md)）；客户端信任自己 Station 的当前判定，但仍 MUST 用完整 recipient `AccountId` 重算 `ak:notification_projection:*` 身份（[`../discovery/read-receipts.md` §6.3](../discovery/read-receipts.md)），按当前访问权与 actor-private preferences 决定是否展示，并在该通道不可用时从已验证的原始 source Event 与适用 accepted evidence 本地重建。服务端 MAY 从同一事实计算粗粒度 push wakeup，但 MUST NOT 改写 source Event、伪造 recipient-authored Event，MUST NOT 把 Notification 放入 `account_data.events[]`，也 MUST NOT 另建第二套通知列表 operation。
-- 每条 Notification 必须恰好选择 `source_event_id` 或 `source_account_artifact`；Agent runtime approval 使用后者、`notification_kind="agent"`，且不得携带 `realm_id`、`source_ref`、`strand_id` 或 `track_name`。`source_account_artifact.id` 是 profile-local 短期 id，不是 durable protocol object ref；Notification 终止后 durable 真相只有 accepted `ak.agent.key.authorize` / lifecycle state。
 - E2EE Realm 中 `preview` 必须由发送者客户端脱敏后置入推送 envelope；服务端不得用明文重新生成 preview。
 - `notification_kind=message` 表示普通 `ak.message.create` 在接收者 effective watch / push rule 允许普通消息提醒时产生的 inbox / push 提醒；默认 `mentions_only` 不得为非定向普通消息产生该类型。当同一 source event 对同一 actor 同时命中 `mention`、`reply`、`assignment` 等更具体原因时，dispatcher MUST NOT 额外产生重复的 `message` notification。
 - `notification_kind=assignment` 表示当前 actor 被新增为某 Strand 的 `assigned_to` target；它不是普通 message 的别名。

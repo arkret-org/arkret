@@ -2410,14 +2410,6 @@
       "status": "active"
     },
     {
-      "code": "agent_runtime_request_conflict",
-      "applies_to": [
-        "service_call"
-      ],
-      "description": "A different stable runtime key binding was submitted while the same open pairing_request_id already has a pending runtime request. The service MUST return HTTP 409 and MUST NOT replace the current pending request, approval_request_id, or notification id. A retry with the same ak.agent.runtime_key_binding.v1 digest is idempotent and does not use this error. See zh/identity/key-management.md §3.6.2.",
-      "status": "active"
-    },
-    {
       "code": "agent_session_scope_refresh_required",
       "applies_to": [
         "auth_decision",
@@ -3788,15 +3780,6 @@
       "status": "active"
     },
     {
-      "code": "pairing_request_expired",
-      "applies_to": [
-        "auth_decision",
-        "service_call"
-      ],
-      "description": "A `ak.gate.account.command.pair_agent_key.v1` pairing request was presented after its `pairing_expires_at` (or the runtime key-pairing session id has been closed). The endpoint MUST fail closed; the controller MUST initiate a fresh pairing strand. See zh/identity/key-management.md §3.6.2.",
-      "status": "active"
-    },
-    {
       "code": "partial_auth_state",
       "applies_to": [
         "state_resolution"
@@ -5060,15 +5043,6 @@
       "status": "active"
     },
     {
-      "code": "superseded_by_repairing",
-      "applies_to": [
-        "event_envelope",
-        "auth_decision"
-      ],
-      "description": "Reducer audit reason stamped when one controller-signed ak.agent.key.authorize runtime-replacement Event atomically observe-removes every prior active authorization dot named by its exact supersedes[] set and adds the new authorization. No synthetic ak.agent.key.revoke Event is authored. Sessions issued from superseded keys MUST fail closed within the revocation freshness window. See zh/identity/key-management.md §3.6.1.",
-      "status": "active"
-    },
-    {
       "code": "test_signing_material_denied",
       "applies_to": [
         "auth_decision",
@@ -5266,7 +5240,7 @@
         "auth_decision",
         "service_call"
       ],
-      "description": "A request supplied a `verification_method` whose DID component does not bit-identically match the target principal id after stripping fragment/query. Surfaces in two places. (1) `ak.gate.account.command.pair_agent_key.v1`: `verification_method` vs `agent_id`. (2) `ak.gate.account.command.issue_session_grant.v1` agent branch (`proof.proof_kind=\"agent_key_proof\"`): `proof.verification_method` vs request `principal_id`. Endpoints MUST fail closed before invoking the proof validator so that mismatch is reported as this code rather than as a generic signature failure. See zh/identity/key-management.md §3.6.1.",
+      "description": "The verification method does not belong to the exact target principal. Agent authorize admission verifies the method and the same target-bound runtime key; the agent SessionGrant proof binds its method to the requested principal. See zh/identity/key-management.md §3.6.",
       "status": "active"
     },
     {

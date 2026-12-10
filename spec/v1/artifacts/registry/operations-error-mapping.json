@@ -285,20 +285,6 @@
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.command.pair_agent_key.v1",
-      "http_alias": "POST /_arkret/gate/account/agent-key-pair",
-      "operation_specific": [
-        "verification_method_principal_mismatch",
-        "pairing_request_expired",
-        "proof_invalid",
-        "agent_deactivated",
-        "agent_requested_scope_commitment_invalid",
-        "agent_key_scope_reauthorization_required"
-      ],
-      "description": "Agent runtime key pairing. Admission verifies current controller/Agent authority, the pairing handle, requested-scope disclosure, proof-of-possession and accepted authority-committed current state; backup availability is neither an input nor a gate. Pairing into an already-deactivated agent principal is terminal. Runtime replacement uses one controller-signed ak.agent.key.authorize with an exact supersedes[] set to atomically replace every prior active authorization dot and record reason=superseded_by_repairing; the service does not synthesize ak.agent.key.revoke Events.",
-      "codes": []
-    },
-    {
       "operation_id": "ak.gate.account.command.pair_device.v1",
       "http_alias": "POST /_arkret/gate/account/device-pair",
       "operation_specific": [
@@ -410,34 +396,6 @@
       "http_alias": "GET /_arkret/gate/account/onboarding",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface. The live DPoP-bound handoff selects the account and holder; the response is a read-only projection of durable lease or binding state.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.open.agent_pairing.command.submit_runtime_key_request.v1",
-      "http_alias": "POST /_arkret/open/agent-pairing/runtime-key-requests",
-      "operation_specific": [
-        "agent_runtime_request_conflict",
-        "not_found"
-      ],
-      "description": "A same-binding retry is idempotent and retains the approval_request_id and notification id. A different stable ak.agent.runtime_key_binding.v1 digest on the same open pairing_request_id returns HTTP 409 agent_runtime_request_conflict and MUST NOT replace the pending request. Unknown, expired, invalidated or mismatched pairing credentials use uniform not_found; no candidate is created.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.open.agent_pairing.read.resolve.v1",
-      "http_alias": "POST /_arkret/open/agent-pairing/resolve",
-      "operation_specific": [
-        "not_found"
-      ],
-      "description": "Operation-specific errors include the non-enumerating not_found required by the canonical operation contract. Unknown, expired, invalidated or mismatched body-only token uses uniform not_found.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.open.agent_pairing.read.runtime_key_request_status.v1",
-      "http_alias": "POST /_arkret/open/agent-pairing/runtime-key-requests/status",
-      "operation_specific": [
-        "not_found"
-      ],
-      "description": "Operation-specific errors include the non-enumerating not_found required by the canonical operation contract.",
       "codes": []
     },
     {
@@ -1139,19 +1097,6 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.agent.command.renew_pairing.v1",
-      "http_alias": "POST /_arkret/self/agents/{agent_id}/renew-pairing",
-      "operation_specific": [
-        "failed_precondition",
-        "agent_deactivated",
-        "accountability_grant_missing",
-        "agent_requested_scope_commitment_invalid",
-        "duplicate_conflict"
-      ],
-      "description": "Re-open bootstrap pairing or replace an Agent runtime. A renewed pairing MUST issue a fresh single-use `pairing_request_id` + `pairing_code` and MUST leave every previously issued handle permanently unresolvable. An Agent without an active accepted runtime-key authorization uses bootstrap; an Agent holding an active authorized key (lifecycle `active` or `paused`) uses replacement, whose single controller-signed authorize Event atomically supersedes prior authorization dots while preserving lifecycle intent. Generic views expose open-handle fields and readiness blockers, never runtime_state. `deactivated` returns `agent_deactivated`. Neither branch creates, revokes, or re-issues Realm grants; handle expiry has no side effects beyond clearing open-handle fields and recomputing readiness. An exact Idempotency-Key replay returns the original response. Changed intent returns duplicate_conflict.",
-      "codes": []
-    },
-    {
       "operation_id": "ak.self.agent.participation.resource.get.v1",
       "http_alias": "GET /_arkret/self/agents/{agent_id}/participation",
       "operation_specific": [],
@@ -1175,7 +1120,7 @@
       "operation_specific": [
         "not_found"
       ],
-      "description": "not_found is returned both for nonexistent agent principals and for agents not visible to the caller (uniform failure surface, matches ak.self.committed_event.resource.get.v1 pattern).",
+      "description": "Read the distinct authenticated controller, owning issuer, or exact current holder-bound Runtime projection. Unrelated callers see not_found.",
       "codes": []
     },
     {
@@ -1605,7 +1550,8 @@
         "realm_already_exists",
         "realm_authority_controller_mismatch",
         "realm_authority_root_missing",
-        "watch_must_be_self"
+        "watch_must_be_self",
+        "agent_key_scope_reauthorization_required"
       ],
       "description": "Endpoint-specific self authority-commit union. Ordinary and MLS branches keep single-submit semantics; Direct Conversation founding atomically commits exactly four ordered Events into four consecutive RealmCommits and returns no second receipt; membership compensation verifies transport-only evidence and claims its single-use CAS in the same Event transaction. A human device producer is resolved from the local PCR when this Station governs the target; otherwise the account Station refuses to forward an unusable device with device_unauthorized, device_revoked, device_revocation_pending or device_generation_fenced. Realm actor recovery uses standing current manager/recovery authority, exact pending CAS and native evidence; lifecycle outcome is separate from immutable Event acceptance. Ordinary MLS admission returns claim_required with approval_required for insufficient quorum. A confirmed exact refusal permits a fresh retry key on unchanged static originals with supplemented ballots. Reuse of an already consumed nonce for a different target returns failed_precondition with approval_nonce_reused. Only the exact local Human PCR recovery-policy branch requires a fresh Account Authority approval. It binds the owning Station, complete Account, exact active standard Human Device SessionGrant reference and DPoP key, producer Device, PCR, Event id and SHA256 of the complete canonical signed Event. The Station atomically consumes the approval in the same locked transaction as the policy Event and returns the original signed RealmCommit on exact replay.",
       "codes": []

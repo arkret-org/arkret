@@ -150,7 +150,7 @@ class ApprovalRequirementEligibilityTest(unittest.TestCase):
         def mutate(documents: dict[Path, dict]) -> None:
             self._block(documents)["action_overrides"].append(
                 {
-                    "action": "ak.agent.renew_pairing",
+                    "action": "ak.self.blob.command.presign.v1",
                     "eligibility_kind": "registered_operation_carrier",
                     "carrier_id": "event_admission_submission.approval_signatures",
                 }

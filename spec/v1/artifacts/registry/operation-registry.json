@@ -340,15 +340,6 @@
       "surface_class": "interop_bridge"
     },
     {
-      "surface": "agent_pairing_handoff",
-      "operations": [
-        "ak.open.agent_pairing.read.resolve.v1",
-        "ak.open.agent_pairing.command.submit_runtime_key_request.v1",
-        "ak.open.agent_pairing.read.runtime_key_request_status.v1"
-      ],
-      "surface_class": "extension"
-    },
-    {
       "surface": "device_pairing_handoff",
       "operations": [
         "ak.open.device_pairing.command.stage.v1",
@@ -398,9 +389,7 @@
     {
       "surface": "agent_runtime",
       "operations": [
-        "ak.gate.account.command.pair_agent_key.v1",
         "ak.self.agent.command.provision.v1",
-        "ak.self.agent.command.renew_pairing.v1",
         "ak.self.agent.read.list.v1",
         "ak.self.agent.resource.get.v1",
         "ak.self.agent.sidecar.command.ensure.v1",
@@ -1979,74 +1968,6 @@
       }
     },
     {
-      "operation_id": "ak.gate.account.command.pair_agent_key.v1",
-      "http": "POST /_arkret/gate/account/agent-key-pair",
-      "notes": "One controller-signed authorize Event with inline Ed25519 public_key, exact supersedes and private scope disclosure binds a frozen candidate by pairing_request_id and approval_request_id. The verifier reads its authoritative frozen record (or authenticated verifier-only agent view), independently verifies PoP and candidate, and persists the exact command. Same-candidate PoP refresh does not invalidate approval. Accepted RealmCommit processing automatically activates after rechecking current handle, expiry, candidate, parent authority and activation fence; cancellation or changed authority is terminal. Exact retry returns/reconciles the durable outcome and never revives authority.",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "idempotency_mechanism": "idempotency_key",
-      "retry_safe": true,
-      "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_key_pair_request_body",
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_key_pair_response_body",
-      "durable_effect": {
-        "kind": "none",
-        "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
-      },
-      "http_binding": {
-        "description": "Agent runtime key pairing. Admission validates current controller/Agent authority, the fresh pairing handle, the verifier/audience/challenge-bound private requested_scope disclosure, proof-of-possession and the accepted control checkpoint. Backup availability and history-only MLS material are neither inputs nor readiness gates. The operation validates verification_method ↔ agent_id consistency and writes one ak.agent.key.authorize on approval. Agent runtime private keys are locally generated and never uploaded or restored.",
-        "security": [
-          {
-            "BearerAuth": []
-          },
-          {
-            "HttpMessageSignature": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "description": "MUST equal authorize_event.event.event_id.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128,
-              "pattern": "^[A-Za-z0-9._~:-]+$"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Agent key pairing accepted; ak.agent.key.authorize event written.",
-            "content": {
-              "application/json": {
-                "operation_schema": "response"
-              }
-            }
-          },
-          "409": {
-            "description": "Pairing failed (verification_method_principal_mismatch, pairing_request_expired, proof_invalid, etc.)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "openapi_reference": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "operation_schema": "request"
-            }
-          }
-        }
-      }
-    },
-    {
       "operation_id": "ak.gate.account.command.pair_device.v1",
       "http": "POST /_arkret/gate/account/device-pair",
       "notes": "The Station TCB owns one pairing ledger. Durable terminal exact replay is keyed by pairing request id, approving AccountId/device and canonical request digest and returns the same Event, unique RealmCommit and accepted outcome without a second Event or stage consumption; same identity with changed intent conflicts. On first valid intent the TCB validates current device authority, admits the byte-exact authorize_event once, consumes pending/code once and stores the byte-identical client outcome. A retained request consumes one unit of its service-private ten-failure budget when code, approving AccountId/device, transcript, signature, proof/staged material or ready_for_claim state is invalid; the tenth failure atomically expires an otherwise pending record. Incomplete admission is exempt from ordinary TTL cleanup, failure counting and later finalize supersession, and only the same pair_device intent may resume. Exact terminal replay never counts, and authorized or durable terminal state is never rewritten. Internal transactions, journals, outboxes, RPCs and recovery states are implementation details rather than canonical operations or wire members.",
@@ -2863,123 +2784,6 @@
         "responses": {
           "200": {
             "description": "Fresh server-authored onboarding projection.",
-            "content": {
-              "application/json": {
-                "operation_schema": "response"
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "operation_id": "ak.open.agent_pairing.command.submit_runtime_key_request.v1",
-      "http": "POST /_arkret/open/agent-pairing/runtime-key-requests",
-      "notes": "Runtime submits one candidate with an Ed25519 PoP over the authoritative handle, eight-digit decimal pairing code, service DID, stable raw-key binding and at-most-five-minute window. Same-binding retries refresh the verified PoP while preserving candidate/approval/notification identity; different candidate on one handle conflicts. Controller signs the inline-key authorize Event once; approval is independent of PoP refresh. Secret and proof occur only in request body and confidential verifier material.",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "idempotency_mechanism": "object_id",
-      "retry_safe": true,
-      "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_request_body",
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_response_body",
-      "durable_effect": {
-        "kind": "none",
-        "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
-      },
-      "http_binding": {
-        "parameters": [],
-        "security": [],
-        "x-arkret-auth": {
-          "public_metadata": false,
-          "proof_in_body": true
-        },
-        "summary": "Submit an agent runtime key request for controller approval.",
-        "description": "Runtime-to-controller pending approval request for Agent-agent\nkey pairing. The runtime proves possession of the local key and the\nshort pairing code; the controller still must approve by signing\nak.agent.key.authorize and submitting agent_key_pair_request_body. The\npairing code and proof-of-possession are sent in the JSON body, never in\nthe URL path or query string.\n",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "operation_schema": "request"
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Agent runtime key request accepted for controller approval.",
-            "content": {
-              "application/json": {
-                "operation_schema": "response"
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "operation_id": "ak.open.agent_pairing.read.resolve.v1",
-      "http": "POST /_arkret/open/agent-pairing/resolve",
-      "notes": "Resolves a short-lived agent pairing token carried out-of-band, usually as a URL fragment in a QR/link. The pairing token MUST be sent in the JSON body, never in URL path or query string; the response is the six-field agent_pairing_bootstrap.",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_pairing_resolve_request_body",
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_pairing_bootstrap",
-      "http_binding": {
-        "parameters": [],
-        "security": [],
-        "x-arkret-auth": {
-          "public_metadata": false,
-          "proof_in_body": true
-        },
-        "summary": "Resolve a short-lived agent pairing token.",
-        "description": "Resolves an out-of-band agent pairing token into the six-field\nagent_pairing_bootstrap. The token is sent in the JSON body; QR/link\nhandoff SHOULD carry it in the URL fragment so HTTP servers, proxies,\nand Referer logs do not receive the token in path or query string.\n",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "operation_schema": "request"
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Agent pairing bootstrap.",
-            "content": {
-              "application/json": {
-                "operation_schema": "response"
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "operation_id": "ak.open.agent_pairing.read.runtime_key_request_status.v1",
-      "http": "POST /_arkret/open/agent-pairing/runtime-key-requests/status",
-      "notes": "Runtime-side poll for the controller decision on a previously submitted runtime key request. The pairing_request_id + pairing_code + agent_id triple is the query credential and MUST be sent in the JSON body, never in URL path or query string; a record miss and a pairing_code or agent_id mismatch MUST be indistinguishable (both not_found). Once approved, the outcome carries the authorized key binding plus current_signer_evidence and signer_resolution_evidence_ref. The runtime compares authorized_public_key_digest against its own key, independently verifies and rebuilds the signer evidence/ref, persists that closure, and then authors Events offline; authorized_event_ref never substitutes for signer_resolution_evidence_ref. HTTP responses MUST carry Retry-After; clients wait at least that interval and use 1s/2s/5s/10s then at most 30s backoff, stopping after pairing expiry.",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_status_request_body",
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_status_response_body",
-      "http_binding": {
-        "parameters": [],
-        "security": [],
-        "x-arkret-auth": {
-          "public_metadata": false,
-          "proof_in_body": true
-        },
-        "summary": "Poll the controller decision for a submitted runtime key request.",
-        "description": "Runtime-side poll for the controller decision on a previously submitted\nruntime key request. The pairing_request_id + pairing_code +\nagent_id triple is the query credential and is sent in the\nJSON body, never in the URL path or query string; a record miss and a\npairing_code or agent_id mismatch are indistinguishable (both\nnot_found). Once approved, the outcome carries authorized_event_ref\nplus the authorized key binding; the runtime compares\nauthorized_public_key_digest against its own key and treats a mismatch\nas paired-by-another-runtime.\n",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "operation_schema": "request"
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Current controller-decision status for the pairing request.",
             "content": {
               "application/json": {
                 "operation_schema": "response"
@@ -6624,7 +6428,7 @@
     {
       "operation_id": "ak.self.account.stream.subscribe.v1",
       "http": "GET /_arkret/self/account/subscribe",
-      "notes": "Bounded account long polling with independently paged Realm summaries, at most 16 selected Realm details, five segmented global baselines, explicit filter replacement and durable cursor recovery. Empty Realm selection returns no detail. Current authorization and invalidation channels are never window-filtered. Canonical frame <=8 MiB; a round <=16 MiB and <=16 frames; see client-sync section 2.3. HTTP filter and realm_list each use one percent-encoded RFC 8785 JSON query value, preserving empty objects/arrays; dotted/deepObject aliases are not accepted. notifications.items is one closed union discriminated by id form: ak:notification:<uuidv7> is the Agent runtime approval branch and ak:notification_projection:<token> is the ordinary source-Event current row, sharing one projection position, one notifications baseline channel and the same per-frame budget. Ordinary rows carry no inbox state and are re-authorized on every frame, frozen baseline pages included; there is no second notification list operation. See client-sync sections 2.3 and 3.1.",
+      "notes": "Bounded account long polling with independently paged Realm summaries, at most 16 selected Realm details, five segmented global baselines, explicit filter replacement and durable cursor recovery. Empty Realm selection returns no detail. Current authorization and invalidation channels are never window-filtered. Canonical frame <=8 MiB; a round <=16 MiB and <=16 frames; see client-sync section 2.3. HTTP filter and realm_list each use one percent-encoded RFC 8785 JSON query value, preserving empty objects/arrays; dotted/deepObject aliases are not accepted. notifications.items carries the source-Event current-row projection with one notification channel position, one baseline channel and a shared per-frame budget. Ordinary rows carry no inbox state and are re-authorized on every frame, frozen baseline pages included; there is no second notification list operation. See client-sync sections 2.3 and 3.1.",
       "body_class": "streaming_ndjson",
       "success_shape_kind": "event_stream",
       "response_schema_ref": "schemas/account-subscribe-frame.schema.json",
@@ -6636,7 +6440,7 @@
           }
         ],
         "summary": "Streaming push of account-aggregate deltas (NDJSON frames).",
-        "description": "Bounded account long polling. Initial sync returns the first Realm summary page and segmented account baseline. An authorized Agent holder can discover its own currently joined Realms through realm_list and realm_list_changes without a Realm selector. Enforce the holder and disclosure rules of client-sync section 2.3 on each page and delta. Realm details require an explicit bounded filter. The notifications channel carries one closed union - Agent runtime approval rows and ordinary source-Event current rows - on a single position, baseline channel and budget; there is no separate notification list operation. See client-sync sections 2.3, 3.1 and 13.",
+        "description": "Bounded account long polling. Initial sync returns the first Realm summary page and segmented account baseline. An authorized Agent holder can discover its own currently joined Realms through realm_list and realm_list_changes without a Realm selector. Enforce the holder and disclosure rules of client-sync section 2.3 on each page and delta. Realm details require an explicit bounded filter. The notifications channel carries source-Event current rows on a single position, baseline channel and budget; there is no separate notification list operation. See client-sync sections 2.3, 3.1 and 13.",
         "parameters": [
           {
             "name": "after",
@@ -6976,10 +6780,10 @@
           "ak.agent.provision"
         ]
       },
-      "notes": "",
+      "notes": "Complete is the accepted Agent PCR genesis. The owning Station validates and retains the private birth scope.",
       "http_binding": {
         "parameters": [],
-        "description": "Agent provisioning using did:key self-certifying birth anchor. phase=prepare validates controller session and caller-supplied did:key, returning initial_resolution, controller PCR, scope digest and allocation without generating keys or choosing a PCR id. Controller freezes ak.realm.create(purpose=agent_control, authorization_ref=ak.authority.owned_agent_birth_anchor.v1, birth_anchor_assertion) locally, commits ak.agent.provision (awaiting_pcr_genesis), then commits Agent PCR ak.realm.create to reach status=complete with the pairing handle.",
+        "description": "Complete is the accepted Agent PCR genesis. The owning Station validates and retains the private birth scope.",
         "security": [
           {
             "SessionGrantAuth": [],
@@ -6988,75 +6792,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Prepare returns awaiting_controller_event; commit returns awaiting_pcr_genesis; Agent PCR acceptance completes directly to complete with the runtime pairing handle.",
-            "content": {
-              "application/json": {
-                "operation_schema": "response"
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "operation_schema": "request"
-            }
-          }
-        }
-      }
-    },
-    {
-      "operation_id": "ak.self.agent.command.renew_pairing.v1",
-      "http": "POST /_arkret/self/agents/{agent_id}/renew-pairing",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "idempotency_mechanism": "idempotency_key",
-      "retry_safe": true,
-      "uncertain_outcome": {
-        "strategy": "replay_same_operation",
-        "operation_id": "ak.self.agent.command.renew_pairing.v1",
-        "requires_same_request_identity_and_canonical_intent": true
-      },
-      "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_renew_pairing_request_body",
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_renew_pairing_response_body",
-      "durable_effect": {
-        "kind": "none",
-        "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
-      },
-      "notes": "Exact replay uses the same Idempotency-Key and canonical request identity within the retained window, after current owner/device disclosure checks. Return the original pairing code and expiry; never rotate, extend or revive it on replay. Same key with a different complete request is duplicate_conflict.",
-      "http_binding": {
-        "description": "Re-open pairing on any non-terminal agent with a fresh single-use pairing handle and the unchanged requested_scope_digest DID commitment. All previously issued handles stay permanently unresolvable. An Agent without an active accepted runtime-key authorization uses bootstrap; an Agent holding an active authorized key (lifecycle active or paused) uses replacement while lifecycle intent, existing keys and grants stay untouched until one controller-signed authorization atomically supersedes the prior keys. Generic views expose the handle and active authorization set with independent readiness blockers and never expose runtime_state or backup readiness; that diagnostic is pairing-poll-local. Neither branch creates, revokes, or re-issues Realm grants. Pair commit does not depend on history-only backup availability; deactivated rejects.",
-        "security": [
-          {
-            "SessionGrantAuth": [],
-            "DpopProof": []
-          }
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "agent_id",
-            "required": true,
-            "schema": {
-              "openapi_reference": "../schemas/common-ids.schema.json#/$defs/did_core_id"
-            }
-          },
-          {
-            "in": "header",
-            "name": "Idempotency-Key",
-            "required": true,
-            "description": "Stable identity for the exact renewal of this Agent by the authenticated Account. Reuse it with the same canonical request after a timeout.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Pairing renewed; fresh pending runtime key pairing returned.",
+            "description": "Prepare returns awaiting_controller_event; commit returns awaiting_pcr_genesis; Agent PCR acceptance completes directly to complete with the verified target configuration.",
             "content": {
               "application/json": {
                 "operation_schema": "response"
@@ -7164,15 +6900,20 @@
       "operation_id": "ak.self.agent.resource.get.v1",
       "http": "GET /_arkret/self/agents/{agent_id}",
       "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_view",
-      "notes": "Authenticated controller view. The Station that owns the pairing candidate is the single owner of the raw PoP material and verifies it there; the Account Authority consumes the authenticated exact outcome and does not read verifier-only raw material through this operation. No generic account impersonation or caller-selected candidate is allowed.",
+      "success_shape_kind": "schema_resource",
+      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_get_response_body",
+      "notes": "Controller, owning Account Authority, and holder-bound Agent runtime receive distinct, closed projections selected by authenticated caller identity.",
       "http_binding": {
-        "description": "Read one Agent projection.",
+        "description": "Controller, owning Account Authority, and holder-bound Agent runtime receive distinct, closed projections selected by authenticated caller identity. Service signatures authorize the issuer view only for the enrolled owning Account Authority; runtime sessions always receive the exact self projection.",
         "security": [
           {
             "SessionGrantAuth": [],
             "DpopProof": []
+          },
+          {
+            "HttpMessageSignature": [],
+            "SourceServiceId": [],
+            "DestinationServiceId": []
           }
         ],
         "parameters": [
@@ -11101,7 +10842,7 @@
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "response_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_preparation",
-      "notes": "Read the current private content-recovery preparation by the original accepted replacement authorization Event. Human recovery terminal admission atomically records the episode/fence intent and fixes its PCR cut; Agent preparation uses the actual native supersedes pairing/activation result, reconciled through registered interfaces. Background preparation freezes the complete native admission/claim/consume/outgoing-intent census. This GET neither creates an episode nor selects a replacement key. pending never returns an inventory ref; prepared returns the immutable private canonical inventory Blob, not client plaintext/history-ready evidence. Verify the current native endpoint-bound subject SessionGrant or current explicit Agent history custodian, accepted original identity/pairing source, same episode and private ACL on resource and every Blob read. Unknown, foreign, old endpoint or old episode selectors are indistinguishable not_found. No identity receipt mutation, recovery-session lifetime dependency, peer/open access or new signing/prepare command. Complete preparation includes all unresolved predecessor scopes and their private obligation associations across successive recoveries, even with no current leaf or membership; already prepared bytes remain immutable and no old reader authority is restored.",
+      "notes": "Read the current private content-recovery preparation by the original accepted replacement authorization Event. Human recovery terminal admission atomically records the episode/fence intent and fixes its PCR cut; Agent preparation uses the current accepted Agent key replacement covering Commit. Background preparation freezes the complete native admission/claim/consume/outgoing-intent census. This GET neither creates an episode nor selects a replacement key. pending never returns an inventory ref; prepared returns the immutable private canonical inventory Blob, not client plaintext/history-ready evidence. Verify the current native endpoint-bound subject SessionGrant or current explicit Agent history custodian, accepted original identity and endpoint source, same episode and private ACL on resource and every Blob read. Unknown, foreign, old endpoint or old episode selectors are indistinguishable not_found. No identity receipt mutation, recovery-session lifetime dependency, peer/open access or new signing/prepare command. Complete preparation includes all unresolved predecessor scopes and their private obligation associations across successive recoveries, even with no current leaf or membership; already prepared bytes remain immutable and no old reader authority is restored.",
       "http_binding": {
         "parameters": [
           {
@@ -12948,27 +12689,6 @@
       ]
     },
     {
-      "operation_bundle_id": "ak.operation_bundle.station.agent_pairing_handoff.v1",
-      "service_kind": "station",
-      "deployment_evidence": [
-        "ak.deployment_prototype.coland_station.v1#agent_pairing_handoff"
-      ],
-      "members": [
-        {
-          "operation_id": "ak.open.agent_pairing.command.submit_runtime_key_request.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.open.agent_pairing.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.open.agent_pairing.read.runtime_key_request_status.v1",
-          "binding_kind": "http_json"
-        }
-      ]
-    },
-    {
       "operation_bundle_id": "ak.operation_bundle.station.agent_runtime.v1",
       "service_kind": "station",
       "deployment_evidence": [
@@ -12976,15 +12696,7 @@
       ],
       "members": [
         {
-          "operation_id": "ak.gate.account.command.pair_agent_key.v1",
-          "binding_kind": "http_json"
-        },
-        {
           "operation_id": "ak.self.agent.command.provision.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.agent.command.renew_pairing.v1",
           "binding_kind": "http_json"
         },
         {

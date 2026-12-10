@@ -85,9 +85,9 @@
       "name": "approval_request_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)[A-Za-z0-9._:-]{1,128}$\"]]",
       "category": "opaque_correlation",
-      "occurrences": 7,
-      "example_path": "account-subscribe-frame.schema.json#/$defs/agent_runtime_approval_notification_data/properties/approval_request_id",
-      "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
+      "occurrences": 1,
+      "example_path": "agent-operations.schema.json#/$defs/agent_human_approval_problem_extensions/properties/approval_request_id",
+      "reason": "Issuer-local opaque request correlation for the Agent human-approval Problem branch."
     },
     {
       "name": "challenge_id",
@@ -291,14 +291,6 @@
     },
     {
       "name": "id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)[A-Za-z0-9._:-]{1,128}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "notification.schema.json#/properties/source_account_artifact/properties/id",
-      "reason": "Bounded opaque handle used to select a stored record; the record, not the handle, carries authority."
-    },
-    {
-      "name": "id",
       "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9._~-]+$\"]]",
       "category": "document_local_symbol",
       "occurrences": 1,
@@ -416,14 +408,6 @@
       "occurrences": 1,
       "example_path": "applet-package.schema.json#/properties/package_id",
       "reason": "Bounded opaque handle used to select a stored record; the record, not the handle, carries authority."
-    },
-    {
-      "name": "pairing_request_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)[A-Za-z0-9._:-]{1,128}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 9,
-      "example_path": "agent-operations.schema.json#/$defs/key_state/properties/pairing_request_id",
-      "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },
     {
       "name": "ping_id",

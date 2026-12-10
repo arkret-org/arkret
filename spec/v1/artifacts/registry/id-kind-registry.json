@@ -519,7 +519,7 @@
       "category": "derived_projection",
       "status": "active",
       "wire_form": "ak:notification:<uuidv7>",
-      "description": "Agent runtime approval notification ID; ordinary source Event projections use notification_projection. This branch retains the producer_signature identity contract.",
+      "description": "Opaque notification identity available to account-data keys. Source Event projection rows use notification_projection.",
       "id_form": "producer_allocated",
       "identity_authority": "producer_signature"
     },

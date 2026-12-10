@@ -297,7 +297,7 @@ class AppletManagementSourceTests(unittest.TestCase):
         self.assertEqual(set(d['properties']), {
             'event', 'approval_signatures', 'mls_join_admission_receipt',
             'membership_compensation_delegation', 'mls_group_state_material',
-            'recovery_policy_approval',
+            'recovery_policy_approval', 'agent_runtime_key_claim',
         })
         self.assertEqual(
             d['properties']['recovery_policy_approval']['$ref'],

@@ -87,19 +87,19 @@ class ExpandedProjectionMutationTest(unittest.TestCase):
 
     def test_missing_injected_source_fails(self) -> None:
         def mutate(registry) -> None:
-            row = next(row for row in registry["contexts"] if row["context"] == "ak.agent_runtime_key_possession_proof.v1")
+            row = next(row for row in registry["contexts"] if row["context"] == "ak.agent_runtime_key_claim_proof.v1")
             row.pop("injected_fields")
 
         errors = self._mutated_registry(mutate)
-        self.assertTrue(any("pairing_code" in error and "declare each" in error for error in errors), errors)
+        self.assertTrue(any("public_key_digest" in error and "declare each" in error for error in errors), errors)
 
     def test_stale_injected_source_fails(self) -> None:
         def mutate(registry) -> None:
-            row = next(row for row in registry["contexts"] if row["context"] == "ak.agent_runtime_key_possession_proof.v1")
-            row["injected_fields"].append({"field": "challenge", "source": "proof.challenge"})
+            row = next(row for row in registry["contexts"] if row["context"] == "ak.agent_runtime_key_claim_proof.v1")
+            row["injected_fields"].append({"field": "agent_account_id", "source": "claim.agent_account_id"})
 
         errors = self._mutated_registry(mutate)
-        self.assertTrue(any("challenge" in error and "already carries" in error for error in errors), errors)
+        self.assertTrue(any("agent_account_id" in error and "already carries" in error for error in errors), errors)
 
 
 class DerivedWireRemovalMutationTest(unittest.TestCase):

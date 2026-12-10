@@ -2377,13 +2377,12 @@
           "ak.identity.accountability_grant"
         ],
         "non_event_account_artifacts": [
-          "agent_pairing_request",
-          "agent_runtime_approval_notification"
+          "agent_runtime_key_claim"
         ],
         "rules": [
           "Agent PCR events MUST target the Agent DID bound to the Realm; controller execution uses actor_id=Agent DID, executed_by=controller DID, and a verified authorization_ref.",
           "Initial provisioning MUST use one controller-owned ak.agent.provision Event in the controller PCR and atomically project provision, accountability and selector facts; later standalone accountability/selector changes remain controller-owned and MUST NOT move into the Agent PCR.",
-          "Pairing requests and account approval notifications MUST NOT be written to any PCR or Collaboration Realm.",
+          "Runtime key claims are private Event admission material and MUST NOT be written to any PCR or Collaboration Realm.",
           "Agent-subject active-series selection is an Agent PCR control Event: actor_id is the complete Agent Account, executed_by the current immutable-provision custodian Account, authorization_ref the verified native Agent control delegation. The signed payload carries the same custodian pair and a real current custodian Device/source anchor; it is not a runtime permission or a Human generation on the Agent."
         ]
       },
@@ -4421,16 +4420,6 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.agent.command.renew_pairing.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.gate.account.command.pair_agent_key.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
           "operation_id": "ak.self.keys.backups.resource.replace.v1",
           "binding_kind": "http_json"
         },
@@ -4497,9 +4486,7 @@
         "agent-vectors-fixture.json"
       ],
       "optional_extensions": [],
-      "required_features": [
-        "ak.feature.agent_runtime_approval_notifications.v1"
-      ],
+      "required_features": [],
       "feature_discovery": {
         "required": [
           "pending_runtime_key_status",

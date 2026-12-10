@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/agent-operations.schema.json",
-  "title": "Arkret Account Pairing and Agent Operation DTOs",
+  "title": "Arkret Device Enrollment and Agent Operation DTOs",
   "description": "Closed request and response DTOs for account pairing and Agent management operations.",
   "oneOf": [
     {
@@ -11,37 +11,10 @@
       "$ref": "#/$defs/account_device_pair_response_body"
     },
     {
-      "$ref": "#/$defs/agent_key_pair_request_body"
-    },
-    {
-      "$ref": "#/$defs/agent_key_pair_response_body"
-    },
-    {
-      "$ref": "#/$defs/agent_runtime_approval_request_body"
-    },
-    {
-      "$ref": "#/$defs/agent_runtime_approval_response_body"
-    },
-    {
-      "$ref": "#/$defs/agent_runtime_approval_status_request_body"
-    },
-    {
-      "$ref": "#/$defs/agent_runtime_approval_status_response_body"
-    },
-    {
       "$ref": "#/$defs/agent_provision_request_body"
     },
     {
       "$ref": "#/$defs/agent_provision_response_body"
-    },
-    {
-      "$ref": "#/$defs/agent_renew_pairing_response_body"
-    },
-    {
-      "$ref": "#/$defs/agent_pairing_bootstrap"
-    },
-    {
-      "$ref": "#/$defs/agent_pairing_resolve_request_body"
     },
     {
       "$ref": "#/$defs/agent_page"
@@ -60,6 +33,12 @@
     },
     {
       "$ref": "#/$defs/agent_sidecar_page"
+    },
+    {
+      "$ref": "#/$defs/agent_get_response_body"
+    },
+    {
+      "$ref": "#/$defs/agent_runtime_key_claim"
     }
   ],
   "$defs": {
@@ -121,11 +100,6 @@
       "pattern": "^(?!ak:)[A-Za-z0-9._:-]{1,128}$",
       "description": "Deployment-local short-lived account/auth artifact id. It is an opaque_correlation value, so its lexical space is disjoint from the ak: typed-ID namespace: a value MUST NOT begin with ak:."
     },
-    "pairing_secret": {
-      "type": "string",
-      "pattern": "^[0-9]{8}$",
-      "description": "One-time eight-digit decimal pairing code generated uniformly by a CSPRNG, including leading zeroes. It is accepted only with the matching opaque pairing_request_id; the code alone is never a lookup credential. It is transmitted only in JSON bodies, never in URLs or logs."
-    },
     "device_pairing_code": {
       "type": "string",
       "pattern": "^[A-HJ-NP-Z2-9]{8}$",
@@ -134,77 +108,6 @@
     "device_pairing_request_id": {
       "type": "string",
       "pattern": "^device_pairing_request:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
-    },
-    "agent_runtime_key_possession_proof": {
-      "type": "object",
-      "description": "Closed Ed25519 proof that the submitter controls the proposed Agent runtime key and possesses the authoritative pairing secret. Canonical transcript, equality, freshness, and final-commit re-verification rules are defined in key-management.md section 3.6.2.",
-      "required": [
-        "kind",
-        "verification_method",
-        "signature_algorithm",
-        "challenge",
-        "audience_id",
-        "expires_at",
-        "created_at",
-        "runtime_key_binding_digest",
-        "transcript_digest",
-        "signature"
-      ],
-      "properties": {
-        "kind": {
-          "type": "string",
-          "const": "agent_runtime_key_possession",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "agent-operations.schema.json#/$defs/agent_runtime_key_possession_proof/properties/kind",
-            "owner": "agent-operations.schema.json#/$defs/agent_runtime_key_possession_proof/properties/kind",
-            "values": [
-              "agent_runtime_key_possession"
-            ]
-          }
-        },
-        "verification_method": {
-          "$ref": "#/$defs/did_url"
-        },
-        "signature_algorithm": {
-          "type": "string",
-          "const": "Ed25519",
-          "x-arkret-value-ownership": {
-            "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "agent-operations.schema.json#/$defs/agent_runtime_key_possession_proof/properties/signature_algorithm",
-            "values": [
-              "Ed25519"
-            ]
-          }
-        },
-        "challenge": {
-          "$ref": "#/$defs/opaque_local_id"
-        },
-        "audience_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id",
-          "description": "Stable target-service authorization identity; any verification_method remains a DID URL whose bare DID MUST project to this did_core_id."
-        },
-        "expires_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "created_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "runtime_key_binding_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
-        },
-        "transcript_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
-        },
-        "signature": {
-          "$ref": "#/$defs/base64url",
-          "minLength": 86,
-          "maxLength": 86,
-          "description": "Unpadded base64url encoding of the 64-byte raw Ed25519 signature over the canonical transcript."
-        }
-      },
-      "additionalProperties": false
     },
     "public_key": {
       "$ref": "./public-key.schema.json#/$defs/public_key",
@@ -296,27 +199,6 @@
         ]
       }
     },
-    "agent_runtime_state": {
-      "type": "string",
-      "description": "Operation-local diagnostic enum used only by agent_runtime_approval_status_response_body on the unauthenticated pairing poll. It is mechanically derived from the polled handle and key facts, is never writable, and MUST NOT appear in generic Agent list/get/key_state projections: no active accepted key authorization with an unexpired bootstrap handle is pending_runtime_key; no active key with the bootstrap handle expired is pairing_expired; an active key with no unconsumed replacement handle is ready; an active key with an unexpired replacement handle is replacing.",
-      "enum": [
-        "pending_runtime_key",
-        "ready",
-        "replacing",
-        "pairing_expired"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "agent-operations.schema.json#/$defs/agent_runtime_state",
-        "owner": "agent-operations.schema.json#/$defs/agent_runtime_state",
-        "values": [
-          "pending_runtime_key",
-          "ready",
-          "replacing",
-          "pairing_expired"
-        ]
-      }
-    },
     "agent_readiness": {
       "type": "object",
       "required": [
@@ -346,16 +228,14 @@
           "items": {
             "type": "string",
             "enum": [
-              "runtime_key_missing",
-              "pairing_open"
+              "runtime_key_missing"
             ],
             "x-arkret-value-ownership": {
               "class": "owned_symbol",
               "authority": "agent-operations.schema.json#/$defs/agent_readiness/properties/blockers/items",
               "owner": "agent-operations.schema.json#/$defs/agent_readiness/properties/blockers/items",
               "values": [
-                "runtime_key_missing",
-                "pairing_open"
+                "runtime_key_missing"
               ]
             }
           }
@@ -523,13 +403,14 @@
     },
     "key_state": {
       "type": "object",
-      "description": "Controller-private key, pairing-handle and authorization material for a generic Agent view. Active authorization delivers the exact accepted current authorize Event and covering RealmCommit in current_key_authorization, separately from the compact current_signer_evidence; original pairing custody is immutable and is not a substitute for replacement authorization scope, audience or expiry. No lifecycle, readiness, presence, runtime_state or backup-readiness field is carried here.",
+      "description": "Controller-private current key and authorization state. The control Commit and active authorization dots share one accepted cut.",
       "required": [
         "agent_id",
         "controller_account_id",
         "principal_control_realm_id",
         "controller_authorization_ref",
-        "requested_scope"
+        "requested_scope",
+        "control_commit_id"
       ],
       "properties": {
         "agent_id": {
@@ -547,26 +428,6 @@
         "requested_scope": {
           "$ref": "#/$defs/agent_key_scope",
           "description": "Required immutable initial requested scope, committed by the original provision and accepted DID binding. It does not grant content authority or constrain later independently controller-signed key authorizations. New keys may explicitly widen on the same Agent DID/PCR; existing keys and sessions keep their exact original ceilings. Current controller, resource policy, membership and participation gates remain independent."
-        },
-        "pairing_request_id": {
-          "$ref": "#/$defs/opaque_local_id",
-          "description": "Current unconsumed, unexpired pairing handle. Omit it and pairing_code/pairing_expires_at after consumption or expiry. Attach versus replace is derived from current active authorization dots, never historical rows."
-        },
-        "pairing_code": {
-          "$ref": "#/$defs/pairing_secret"
-        },
-        "pairing_expires_at": {
-          "$ref": "#/$defs/timestamp",
-          "description": "Authoritative pairing expiry instant in the shared byte-canonical UTC millisecond profile. The projection and ak.agent.key_pairing_request_binding.v1.expires_at use the same exact string; offset or sub-millisecond wire spellings are schema violations and MUST NOT be normalized by a verifier."
-        },
-        "approval_request_id": {
-          "$ref": "#/$defs/opaque_local_id"
-        },
-        "pending_runtime_key_request": {
-          "$ref": "#/$defs/agent_runtime_approval_controller_projection"
-        },
-        "approval_requested_at": {
-          "$ref": "#/$defs/timestamp"
         },
         "authorized_event_ref": {
           "$ref": "#/$defs/event_id"
@@ -593,6 +454,9 @@
         "current_key_authorization": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/CommittedEventView",
           "description": "Complete accepted current ak.agent.key.authorize Event and its covering RealmCommit; the full Event branch is required, never withheld. Required when an active authorization exists and omitted otherwise. Event id, actor Account, controller execution/delegation, PCR, method, raw key digest, expiry and covering Commit must match the active dot and sibling compact signer evidence. The source grants no authority and cannot replace current lifecycle, accountability or current signed key ceiling checks. It carries neither private requested_scope disclosure nor raw pairing PoP."
+        },
+        "control_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
         }
       },
       "dependentRequired": {
@@ -602,16 +466,6 @@
         "current_signer_evidence": [
           "signer_resolution_evidence_ref",
           "current_key_authorization"
-        ],
-        "pairing_request_id": [
-          "pairing_expires_at"
-        ],
-        "pairing_code": [
-          "pairing_request_id",
-          "pairing_expires_at"
-        ],
-        "pairing_expires_at": [
-          "pairing_request_id"
         ],
         "current_key_authorization": [
           "authorized_event_ref",
@@ -727,140 +581,6 @@
       "additionalProperties": false,
       "x-arkret-name-role": "response_body"
     },
-    "agent_key_pair_request_body": {
-      "type": "object",
-      "required": [
-        "pairing_request_id",
-        "approval_request_id",
-        "requested_scope_disclosure",
-        "authorize_event"
-      ],
-      "properties": {
-        "pairing_request_id": {
-          "$ref": "#/$defs/opaque_local_id",
-          "description": "Single-use pairing artifact id returned by agent_provision_response_body. Profile-local, short-lived and not a durable protocol object ref."
-        },
-        "approval_request_id": {
-          "$ref": "#/$defs/opaque_local_id"
-        },
-        "requested_scope_disclosure": {
-          "$ref": "./agent-requested-scope-disclosure.schema.json",
-          "description": "Controller-signed private disclosure addressed to the authoritative pairing verifier. The endpoint MUST consume its presentation challenge once, match agent/controller/audience, recompute the public DID commitment digest, and use the disclosed scope for the subset check. It MUST NOT copy the disclosure into authorize_event or any durable/public history."
-        },
-        "authorize_event": {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
-          "description": "Fully-signed ak.agent.key.authorize initial submission approved by the controller or policy engine. Its Event MUST target the Agent Principal Control Realm, carry actor_id equal to agent_id, executed_by equal to the controller DID, authorization_ref equal to the controller delegation DID URL bound by the Agent DID Document, and a proof verification method belonging to the controller or one of its currently authorized devices. The submission MUST carry ordinary publication authority evidence without rewriting the Event. Its payload.agent_key_scope MAY be narrower than, but MUST be an actions/resources/constraints subset of, the immutable provision requested_scope; every provision constraint remains mandatory. Required so key activation never depends on an unaudited pairing side effect. authorize_event.event.event_id is the pair operation idempotency identity."
-        }
-      },
-      "additionalProperties": false,
-      "description": "One controller approval command bound to the frozen candidate and handle. The signed authorization Event supplies Agent, key, method, scope, expiry and exact supersedes. Verifiers load possession proof and candidate from the authoritative confidential record, never caller echoes. Accepted RealmCommit processing automatically advances the durable command; exact retries only observe or recover it."
-    },
-    "agent_key_pair_response_body": {
-      "type": "object",
-      "required": [
-        "activation_state",
-        "authorize_event_ref"
-      ],
-      "properties": {
-        "activation_state": {
-          "type": "string",
-          "enum": [
-            "awaiting_source_commit",
-            "active",
-            "cancelled"
-          ],
-          "description": "Durable command state. awaiting_source_commit waits for the exact authorization Event covering RealmCommit; accepted RealmCommit processing activates automatically without another pair command. active preserves lifecycle intent and does not itself issue a session. cancelled is terminal after handle invalidation, expiry, changed authority or failed activation fence. Replays never revive a cancelled command.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "agent-operations.schema.json#/$defs/agent_key_pair_response_body/properties/activation_state",
-            "owner": "agent-operations.schema.json#/$defs/agent_key_pair_response_body/properties/activation_state",
-            "values": [
-              "awaiting_source_commit",
-              "active",
-              "cancelled"
-            ]
-          }
-        },
-        "authorize_event_ref": {
-          "$ref": "#/$defs/event_id"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
-    },
-    "agent_runtime_approval_request_body": {
-      "type": "object",
-      "description": "Runtime-to-controller pending approval request for Agent-agent key pairing. The runtime proves possession of the local key and the short pairing code; the controller still must approve by signing ak.agent.key.authorize and submitting agent_key_pair_request_body. The service computes ak.agent.runtime_key_binding.v1 from agent_id, pairing_request_id, verification_method, public-key digest and attestation digest. One open pairing_request_id has at most one pending stable binding: same-binding retry is idempotent and refreshes the full request while retaining approval/notification ids; a different binding fails with HTTP 409 agent_runtime_request_conflict without replacement.",
-      "required": [
-        "pairing_code",
-        "pairing_request_id",
-        "agent_id",
-        "verification_method",
-        "public_key",
-        "proof_of_possession"
-      ],
-      "properties": {
-        "pairing_code": {
-          "$ref": "#/$defs/pairing_secret"
-        },
-        "pairing_request_id": {
-          "$ref": "#/$defs/opaque_local_id",
-          "description": "Single-use pairing artifact id returned by agent_provision_response_body. Profile-local, short-lived and not a durable protocol object ref."
-        },
-        "agent_id": {
-          "$ref": "#/$defs/did_core_id"
-        },
-        "verification_method": {
-          "$ref": "#/$defs/did_url"
-        },
-        "public_key": {
-          "$ref": "#/$defs/agent_runtime_public_key"
-        },
-        "proof_of_possession": {
-          "$ref": "#/$defs/agent_runtime_key_possession_proof"
-        },
-        "runtime_attestation": {
-          "$ref": "#/$defs/runtime_attestation"
-        }
-      },
-      "additionalProperties": false
-    },
-    "agent_runtime_approval_controller_projection": {
-      "type": "object",
-      "description": "Authenticated minimal frozen candidate projection. Raw key/method and optional attestation are public approval inputs; approval_request_id and stable digest do not change when a fresh PoP is accepted for the same candidate. Full possession proof and pairing secret are not included. Controller must inspect exact Agent, key fingerprint, scope/expiry and supersedes in the Event before signing.",
-      "required": [
-        "pairing_request_id",
-        "agent_id",
-        "verification_method",
-        "public_key",
-        "approval_request_id",
-        "runtime_key_binding_digest"
-      ],
-      "properties": {
-        "pairing_request_id": {
-          "$ref": "#/$defs/opaque_local_id"
-        },
-        "agent_id": {
-          "$ref": "#/$defs/did_core_id"
-        },
-        "verification_method": {
-          "$ref": "#/$defs/did_url"
-        },
-        "public_key": {
-          "$ref": "#/$defs/agent_runtime_public_key"
-        },
-        "runtime_attestation": {
-          "$ref": "#/$defs/runtime_attestation"
-        },
-        "approval_request_id": {
-          "$ref": "#/$defs/opaque_local_id"
-        },
-        "runtime_key_binding_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
-        }
-      },
-      "additionalProperties": false
-    },
     "agent_human_approval_problem_extensions": {
       "type": "object",
       "description": "Closed RFC 9457 extension set returned by ak.gate.account.command.issue_session_grant.v1 when an agent_key_proof request needs out-of-band controller approval. The enclosing Problem type MUST be https://arkret.org/problems/claim_required. The agent runtime MUST NOT be given CAPTCHA, OTP, browser-login, or other interactive human challenge material.",
@@ -887,126 +607,9 @@
       "additionalProperties": false,
       "x-arkret-name-role": "problem_extensions"
     },
-    "agent_runtime_approval_response_body": {
-      "type": "object",
-      "required": [
-        "approval_request_id",
-        "status"
-      ],
-      "properties": {
-        "approval_request_id": {
-          "$ref": "#/$defs/opaque_local_id"
-        },
-        "status": {
-          "$ref": "#/$defs/agent_status"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
-    },
-    "agent_runtime_approval_status_request_body": {
-      "type": "object",
-      "description": "Runtime-side poll for the controller decision on a previously submitted runtime key request. The pairing_request_id, pairing_code, and agent_id triple is the query credential and MUST be sent in the JSON body, never in URL path or query string. A record miss and a pairing_code or agent_id mismatch MUST be indistinguishable (both not_found). HTTP responses MUST carry Retry-After; clients wait at least that interval and stop polling after pairing expiry.",
-      "required": [
-        "pairing_request_id",
-        "pairing_code",
-        "agent_id"
-      ],
-      "properties": {
-        "pairing_request_id": {
-          "$ref": "#/$defs/opaque_local_id",
-          "description": "Single-use pairing artifact id returned by agent_provision_response_body. Profile-local, short-lived and not a durable protocol object ref."
-        },
-        "pairing_code": {
-          "$ref": "#/$defs/pairing_secret"
-        },
-        "agent_id": {
-          "$ref": "#/$defs/did_core_id"
-        }
-      },
-      "additionalProperties": false
-    },
-    "agent_runtime_approval_status_response_body": {
-      "type": "object",
-      "description": "Operation-local status for the exact handle/candidate. Authorization and signer-evidence fields are present only after durable RealmCommit activation. The runtime checks its own method/raw-key digest, validates the complete current_signer_evidence closure, independently rebuilds its authenticated root and signer_resolution_evidence_ref with the SDK canonical helper, then persists both for offline Event authoring; authorized_event_ref is provenance and MUST NOT be used as the signer evidence ref. Expired, unknown or invalidated handles use uniform anti-enumeration behavior. Status never authorizes a key by itself.",
-      "required": [
-        "lifecycle",
-        "runtime_state",
-        "readiness",
-        "presence"
-      ],
-      "properties": {
-        "lifecycle": {
-          "$ref": "#/$defs/agent_status"
-        },
-        "runtime_state": {
-          "$ref": "#/$defs/agent_runtime_state"
-        },
-        "readiness": {
-          "$ref": "#/$defs/agent_readiness"
-        },
-        "presence": {
-          "$ref": "#/$defs/agent_presence"
-        },
-        "approval_request_id": {
-          "$ref": "#/$defs/opaque_local_id"
-        },
-        "authorized_event_ref": {
-          "$ref": "#/$defs/event_id"
-        },
-        "authorized_verification_method": {
-          "$ref": "#/$defs/did_url"
-        },
-        "authorized_public_key_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
-          "description": "SHA-256 of the decoded 32-byte Ed25519 public key using the unique agent_signing_public_key_digest helper; the runtime compares it to its own key."
-        },
-        "signer_resolution_evidence_ref": {
-          "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref",
-          "description": "Content address of current_signer_evidence.authenticated_signer_evidence. The runtime MUST recompute it from the complete canonical root and reject a mismatch."
-        },
-        "current_signer_evidence": {
-          "$ref": "#/$defs/agent_current_signer_evidence"
-        }
-      },
-      "additionalProperties": false,
-      "dependentRequired": {
-        "authorized_event_ref": [
-          "authorized_verification_method",
-          "authorized_public_key_digest",
-          "signer_resolution_evidence_ref",
-          "current_signer_evidence"
-        ],
-        "authorized_verification_method": [
-          "authorized_event_ref",
-          "authorized_public_key_digest",
-          "signer_resolution_evidence_ref",
-          "current_signer_evidence"
-        ],
-        "authorized_public_key_digest": [
-          "authorized_event_ref",
-          "authorized_verification_method",
-          "signer_resolution_evidence_ref",
-          "current_signer_evidence"
-        ],
-        "signer_resolution_evidence_ref": [
-          "authorized_event_ref",
-          "authorized_verification_method",
-          "authorized_public_key_digest",
-          "current_signer_evidence"
-        ],
-        "current_signer_evidence": [
-          "authorized_event_ref",
-          "authorized_verification_method",
-          "authorized_public_key_digest",
-          "signer_resolution_evidence_ref"
-        ]
-      },
-      "x-arkret-name-role": "response_body"
-    },
     "agent_provision_request_body": {
       "type": "object",
-      "description": "Controller-authored Agent bootstrap. Before prepare, the controller publishes a signed, PCR-independent did:webvh inception whose document contains the managed-controller delegation but no ArkretPrincipalControlRealm service. prepare receives that did, verifies the accepted inception and returns its exact initial_resolution plus an opaque allocation. The controller freezes the Agent PCR genesis with that commitment, derives principal_control_realm_id, and commits one ak.agent.provision Event. After PCR acceptance, the controller publishes the pre-rotation-authorized DID update containing the create-locked Realm binding. The service exposes the Agent and pairing handle only after that update is accepted.",
+      "description": "Controller-authored did:key birth anchor and two accepted provisioning Events. The initial scope is private to the owning Station.",
       "required": [
         "phase",
         "operation_id",
@@ -1042,7 +645,7 @@
         },
         "did": {
           "$ref": "./common-ids.schema.json#/$defs/agent_did",
-          "description": "Controller-authored Agent did:webvh whose accepted inception is independent of the future PCR Realm id."
+          "description": "Controller-generated did:key birth anchor for this Agent PCR."
         },
         "principal_control_realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id",
@@ -1147,7 +750,7 @@
     },
     "agent_provision_response_body": {
       "type": "object",
-      "description": "Three-stage idempotent outcome for did:key owned-agent provisioning. prepare returns awaiting_controller_event; ak.agent.provision returns awaiting_pcr_genesis; Agent PCR ak.realm.create(purpose=agent_control) completes immediately to status=complete with the pairing handle.",
+      "description": "Idempotent did:key owned-Agent provisioning. Complete means the declared Agent PCR genesis is accepted.",
       "required": [
         "status",
         "agent_id",
@@ -1185,8 +788,7 @@
           "description": "Exact verified accepted inception position. It is immutable across all provisioning outcomes and is copied byte-for-byte into Agent PCR genesis."
         },
         "principal_control_realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id",
-          "description": "Agent PCR realm id the controller derived locally as retype(event_id) of the Agent PCR genesis it froze, and declared in the provision payload. Until that genesis is accepted this is a claim, not a live Realm."
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
         "controller_realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id",
@@ -1199,14 +801,21 @@
         "controller_authorization_ref": {
           "$ref": "#/$defs/did_url"
         },
-        "pairing_request_id": {
-          "$ref": "#/$defs/opaque_local_id"
+        "agent_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
         },
-        "pairing_code": {
-          "$ref": "#/$defs/pairing_secret"
+        "controller_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
         },
-        "expires_at": {
-          "$ref": "#/$defs/timestamp"
+        "station_base_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^?#]+$"
+        },
+        "auth_base_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^?#]+$"
         }
       },
       "oneOf": [
@@ -1233,21 +842,6 @@
               {
                 "required": [
                   "principal_control_realm_id"
-                ]
-              },
-              {
-                "required": [
-                  "pairing_request_id"
-                ]
-              },
-              {
-                "required": [
-                  "pairing_code"
-                ]
-              },
-              {
-                "required": [
-                  "expires_at"
                 ]
               }
             ]
@@ -1277,21 +871,6 @@
                 "required": [
                   "controller_realm_id"
                 ]
-              },
-              {
-                "required": [
-                  "pairing_request_id"
-                ]
-              },
-              {
-                "required": [
-                  "pairing_code"
-                ]
-              },
-              {
-                "required": [
-                  "expires_at"
-                ]
               }
             ]
           }
@@ -1299,8 +878,10 @@
         {
           "required": [
             "principal_control_realm_id",
-            "pairing_request_id",
-            "expires_at"
+            "agent_account_id",
+            "controller_account_id",
+            "station_base_url",
+            "auth_base_url"
           ],
           "properties": {
             "status": {
@@ -1333,128 +914,6 @@
       ],
       "additionalProperties": false,
       "x-arkret-name-role": "response_body"
-    },
-    "agent_renew_pairing_request_body": {
-      "type": "object",
-      "description": "Re-open bootstrap pairing or replace an agent runtime. The service issues a fresh one-time pairing_request_id + pairing_code; every previously issued pairing handle for the agent becomes permanently unresolvable. An Agent with no active accepted runtime-key authorization re-opens bootstrap pairing; an Agent holding an active authorized key (lifecycle active or paused) performs runtime replacement re-pairing with a different raw Ed25519 signing key. Reusing the replaced key is rejected; same-key reauthorization is not pairing. Lifecycle intent, existing keys and grants stay untouched until the new controller-signed authorization with an exact supersedes set is accepted atomically, and completion preserves lifecycle intent. deactivated rejects.",
-      "properties": {
-        "pairing_ttl_ms": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 43200000
-        }
-      },
-      "additionalProperties": false
-    },
-    "agent_renew_pairing_response_body": {
-      "type": "object",
-      "description": "Fresh single-use opaque pairing handle and uniformly generated eight-digit decimal CSPRNG code. Attach or replacement is derived at approval from the complete current authorization set. Renew does not change principal, slug, lifecycle, keys, grants or history and never gates on sibling slug availability.",
-      "required": [
-        "agent_id",
-        "principal_control_realm_id",
-        "controller_authorization_ref",
-        "requested_scope_digest",
-        "pairing_request_id",
-        "pairing_code",
-        "expires_at"
-      ],
-      "properties": {
-        "agent_id": {
-          "$ref": "#/$defs/did_core_id"
-        },
-        "principal_control_realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "controller_authorization_ref": {
-          "$ref": "#/$defs/did_url"
-        },
-        "requested_scope_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
-          "description": "Unchanged digest of the immutable requested_scope commitment in the Agent DID binding; the complete scope remains controller-private."
-        },
-        "pairing_request_id": {
-          "$ref": "#/$defs/opaque_local_id"
-        },
-        "pairing_code": {
-          "$ref": "#/$defs/pairing_secret"
-        },
-        "expires_at": {
-          "$ref": "#/$defs/timestamp"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
-    },
-    "agent_pairing_bootstrap": {
-      "type": "object",
-      "description": "One-time bootstrap material handed to an Agent runtime after provisioning. New resolver responses MUST include runtime_identity; its omission is only for reading older stored bootstrap material. This is not a session grant, capability grant or long-term secret.",
-      "required": [
-        "arkret_base_url",
-        "service_id",
-        "agent_id",
-        "pairing_request_id",
-        "pairing_code",
-        "pairing_expires_at"
-      ],
-      "properties": {
-        "arkret_base_url": {
-          "type": "string",
-          "format": "uri",
-          "pattern": "^https?://"
-        },
-        "service_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "agent_id": {
-          "$ref": "#/$defs/did_core_id"
-        },
-        "pairing_request_id": {
-          "$ref": "#/$defs/opaque_local_id"
-        },
-        "pairing_code": {
-          "$ref": "#/$defs/pairing_secret"
-        },
-        "pairing_expires_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "runtime_identity": {
-          "$ref": "#/$defs/agent_pairing_runtime_identity"
-        }
-      },
-      "additionalProperties": false
-    },
-    "agent_pairing_runtime_identity": {
-      "type": "object",
-      "description": "Identity context obtained from the accepted Agent/controller binding. It does not authorize the runtime key. The verification method controller MUST project to bootstrap.agent_id; its fragment is a key label, not a human device identity.",
-      "required": [
-        "controller_account_id",
-        "verification_method"
-      ],
-      "properties": {
-        "controller_account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id"
-        },
-        "verification_method": {
-          "$ref": "#/$defs/did_url"
-        }
-      },
-      "additionalProperties": false
-    },
-    "agent_pairing_resolve_request_body": {
-      "type": "object",
-      "description": "Body-only resolver input for short agent pairing handoff links. The token is obtained from a URL fragment or equivalent out-of-band channel and MUST NOT be sent in URL path or query.",
-      "required": [
-        "pairing_token"
-      ],
-      "properties": {
-        "pairing_token": {
-          "type": "string",
-          "minLength": 22,
-          "maxLength": 512,
-          "pattern": "^[A-Za-z0-9_-]+$"
-        }
-      },
-      "additionalProperties": false
     },
     "agent_page": {
       "type": "object",
@@ -1873,6 +1332,281 @@
             },
             "additionalProperties": false
           }
+        }
+      },
+      "additionalProperties": false
+    },
+    "agent_runtime_claim_public_key": {
+      "description": "Raw runtime claim public key. The controller assigns the verification method during authorization.",
+      "type": "object",
+      "required": [
+        "kty",
+        "algorithm",
+        "key"
+      ],
+      "properties": {
+        "kty": {
+          "const": "OKP",
+          "x-arkret-value-ownership": {
+            "class": "external_literal",
+            "authority": "https://www.rfc-editor.org/rfc/rfc8037.html#section-2",
+            "owner": "agent-operations.schema.json#/$defs/agent_runtime_claim_public_key/properties/kty",
+            "values": [
+              "OKP"
+            ]
+          }
+        },
+        "algorithm": {
+          "const": "Ed25519",
+          "x-arkret-value-ownership": {
+            "class": "external_literal",
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
+            "owner": "agent-operations.schema.json#/$defs/agent_runtime_claim_public_key/properties/algorithm",
+            "values": [
+              "Ed25519"
+            ]
+          }
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "agent_runtime_key_claim_proof": {
+      "type": "object",
+      "required": [
+        "signature_algorithm",
+        "expires_at",
+        "created_at",
+        "signature"
+      ],
+      "properties": {
+        "signature_algorithm": {
+          "type": "string",
+          "const": "Ed25519",
+          "x-arkret-value-ownership": {
+            "class": "external_literal",
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
+            "owner": "agent-operations.schema.json#/$defs/agent_runtime_key_claim_proof/properties/signature_algorithm",
+            "values": [
+              "Ed25519"
+            ]
+          }
+        },
+        "expires_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "created_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "signature": {
+          "$ref": "#/$defs/base64url",
+          "minLength": 86,
+          "maxLength": 86,
+          "description": "Unpadded base64url encoding of the 64-byte raw Ed25519 signature over the canonical transcript."
+        }
+      },
+      "additionalProperties": false
+    },
+    "agent_runtime_key_claim": {
+      "type": "object",
+      "required": [
+        "agent_account_id",
+        "controller_account_id",
+        "principal_control_realm_id",
+        "public_key",
+        "proof_of_possession"
+      ],
+      "properties": {
+        "agent_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "controller_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "principal_control_realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "public_key": {
+          "$ref": "#/$defs/agent_runtime_claim_public_key"
+        },
+        "runtime_attestation": {
+          "$ref": "#/$defs/runtime_attestation"
+        },
+        "proof_of_possession": {
+          "$ref": "#/$defs/agent_runtime_key_claim_proof"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Ephemeral target-bound possession claim for one controller-signed Agent runtime key admission."
+    },
+    "agent_controller_view": {
+      "type": "object",
+      "required": [
+        "projection_kind",
+        "agent",
+        "key_state"
+      ],
+      "properties": {
+        "projection_kind": {
+          "const": "controller",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "agent-operations.schema.json#/$defs/agent_controller_view/properties/projection_kind",
+            "owner": "agent-operations.schema.json#/$defs/agent_controller_view/properties/projection_kind",
+            "values": [
+              "controller"
+            ]
+          }
+        },
+        "agent": {
+          "$ref": "#/$defs/agent_projection"
+        },
+        "grants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/agent_grant_view"
+          }
+        },
+        "key_state": {
+          "$ref": "#/$defs/key_state"
+        }
+      },
+      "additionalProperties": false
+    },
+    "agent_issuer_view": {
+      "type": "object",
+      "required": [
+        "projection_kind",
+        "agent_account_id",
+        "controller_account_id",
+        "principal_control_realm_id",
+        "control_commit_id",
+        "lifecycle",
+        "current_key_authorization",
+        "current_signer_evidence",
+        "signer_resolution_evidence_ref",
+        "verified_birth"
+      ],
+      "properties": {
+        "projection_kind": {
+          "const": "issuer",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "agent-operations.schema.json#/$defs/agent_issuer_view/properties/projection_kind",
+            "owner": "agent-operations.schema.json#/$defs/agent_issuer_view/properties/projection_kind",
+            "values": [
+              "issuer"
+            ]
+          }
+        },
+        "agent_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "controller_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "principal_control_realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "control_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+        },
+        "lifecycle": {
+          "$ref": "#/$defs/agent_status"
+        },
+        "current_key_authorization": {
+          "$ref": "./service-operation-dtos.schema.json#/$defs/CommittedEventView",
+          "description": "Complete accepted current ak.agent.key.authorize Event and its covering RealmCommit; the full Event branch is required, never withheld. Required when an active authorization exists and omitted otherwise. Event id, actor Account, controller execution/delegation, PCR, method, raw key digest, expiry and covering Commit must match the active dot and sibling compact signer evidence. The source grants no authority and cannot replace current lifecycle, accountability or current signed key ceiling checks. It carries neither private requested_scope disclosure nor raw pairing PoP."
+        },
+        "current_signer_evidence": {
+          "$ref": "#/$defs/agent_current_signer_evidence"
+        },
+        "signer_resolution_evidence_ref": {
+          "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref"
+        },
+        "verified_birth": {
+          "$ref": "#/$defs/agent_verified_birth"
+        }
+      },
+      "additionalProperties": false
+    },
+    "agent_runtime_self_view": {
+      "type": "object",
+      "required": [
+        "projection_kind",
+        "agent_account_id",
+        "principal_control_realm_id",
+        "verification_method",
+        "authorized_event_ref",
+        "current_signer_evidence",
+        "signer_resolution_evidence_ref"
+      ],
+      "properties": {
+        "projection_kind": {
+          "const": "runtime_self",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "agent-operations.schema.json#/$defs/agent_runtime_self_view/properties/projection_kind",
+            "owner": "agent-operations.schema.json#/$defs/agent_runtime_self_view/properties/projection_kind",
+            "values": [
+              "runtime_self"
+            ]
+          }
+        },
+        "agent_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "principal_control_realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "verification_method": {
+          "$ref": "#/$defs/did_url"
+        },
+        "authorized_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "current_signer_evidence": {
+          "$ref": "#/$defs/agent_current_signer_evidence"
+        },
+        "signer_resolution_evidence_ref": {
+          "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref"
+        }
+      },
+      "additionalProperties": false
+    },
+    "agent_get_response_body": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/agent_controller_view"
+        },
+        {
+          "$ref": "#/$defs/agent_issuer_view"
+        },
+        {
+          "$ref": "#/$defs/agent_runtime_self_view"
+        }
+      ],
+      "x-arkret-name-role": "response_body"
+    },
+    "agent_verified_birth": {
+      "type": "object",
+      "required": [
+        "provision_event_ref",
+        "genesis_event_ref",
+        "requested_scope_digest"
+      ],
+      "properties": {
+        "provision_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "genesis_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "requested_scope_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
       },
       "additionalProperties": false

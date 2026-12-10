@@ -3,7 +3,7 @@
     "A schema row with omitted status defaults to active. New or edited rows MUST spell status explicitly.",
     "The only allowed schema status is active. Unknown or any non-active status fails closed; the registry defines no historical compatibility rows.",
     "consumer_binding, when present, is the machine-readable disposition for a logical schema that is not directly named by an operation, Event kind, or another schema. Runtime and dynamic wire bindings MUST declare kind, selector, and normative_ref. A prose_only binding MUST instead declare a non-empty rationale and MUST NOT be counted as wire coverage.",
-    "The effective schema reference of a row is the literal concatenation (file + optional fragment): fragment already includes its leading '#', so consumers MUST NOT insert another separator. For example file='schemas/agent-operations.schema.json' plus fragment='#/$defs/agent_pairing_bootstrap' resolves to exactly 'schemas/agent-operations.schema.json#/$defs/agent_pairing_bootstrap'. Consumers MUST resolve that URI-fragment JSON Pointer and MUST NOT bind schema_id to the top-level document of file. When fragment is absent, the effective reference is the top-level document of file. Two schema_id rows mapping to the same file MUST be distinguished by fragment (or one MUST omit fragment to denote the whole document); a consumer that ignores fragment and loads the top-level document for a fragment-bearing row is non-conforming.",
+    "The effective schema reference of a row is the literal concatenation (file + optional fragment): fragment already includes its leading '#', so consumers MUST NOT insert another separator. For example file='schemas/agent-operations.schema.json' plus fragment='#/$defs/agent_runtime_key_claim' resolves to exactly 'schemas/agent-operations.schema.json#/$defs/agent_runtime_key_claim'. Consumers MUST resolve that URI-fragment JSON Pointer and MUST NOT bind schema_id to the top-level document of file. When fragment is absent, the effective reference is the top-level document of file. Two schema_id rows mapping to the same file MUST be distinguished by fragment (or one MUST omit fragment to denote the whole document); a consumer that ignores fragment and loads the top-level document for a fragment-bearing row is non-conforming.",
     "fragment, when present, MUST be a non-empty RFC 6901 JSON Pointer in URI-fragment representation starting with '#/'. If the pointer does not resolve within file, or a row that shares a file with another row omits fragment while that other row also omits fragment (ambiguous whole-document mapping), consumers MUST fail closed rather than silently pick a schema.",
     "This registry lists WIRE schemas: objects that are signed, transmitted, or referenced by id through payload.schema or a DTO $ref. The VALUE shape of a current state is out of scope and MUST NOT get an ak.schema.* id of its own: it is a reducer output whose only registered read path is the value_schema_ref JSON Pointer on that family's state_writes[] rows, and an id would make one value look like a wire schema and invite binding by id instead of by the write contract. A whole-document id over current-state.schema.json is fine -- ak.schema.current_state.v1 is exactly that -- but a row whose fragment points at one value $defs member is not registrable, and the lint rejects one. See zh/sync/current-state.md section 1 and zh/conformance/schema-registry.md section 1.1."
   ],
@@ -115,13 +115,6 @@
       "description": "Closed request/response DTO bundle for account pairing and Agent management operations."
     },
     {
-      "schema_id": "ak.schema.agent_pairing_bootstrap.v1",
-      "file": "schemas/agent-operations.schema.json",
-      "fragment": "#/$defs/agent_pairing_bootstrap",
-      "status": "active",
-      "description": "One-time bootstrap DTO for Agent runtime pairing. Resolves to the sub-schema at file + fragment (agent-operations.schema.json#/$defs/agent_pairing_bootstrap), not the top-level oneOf DTO bundle that ak.schema.agent_operations.v1 maps to."
-    },
-    {
       "schema_id": "ak.schema.agent_producer_evidence.v1",
       "file": "schemas/agent-authority-evidence.schema.json",
       "fragment": "#/$defs/agent_producer_evidence",
@@ -138,7 +131,12 @@
       "schema_id": "ak.schema.agent_requested_scope_disclosure.v1",
       "file": "schemas/agent-requested-scope-disclosure.schema.json",
       "status": "active",
-      "description": "Controller-signed, verifier-bound private disclosure of an Agent's immutable requested_scope; the public Agent DID carries only its commitment digest."
+      "description": "Controller-wallet response for an authorized verifier's confidential requested-scope challenge. A distinct consumer from Agent SessionGrant issuance.",
+      "consumer_binding": {
+        "kind": "dynamic_schema_ref",
+        "selector": "schema=ak.schema.agent_requested_scope_disclosure.v1 in the authenticated confidential controller-wallet response to the exact verifier challenge",
+        "normative_ref": "zh/identity/identity-handles.md#162-响应面"
+      }
     },
     {
       "schema_id": "ak.schema.agent_sidecar.v1",

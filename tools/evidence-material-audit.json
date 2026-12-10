@@ -413,7 +413,7 @@
     {
       "file": "contract-registry.json",
       "key": "deployment_evidence",
-      "occurrences": 27,
+      "occurrences": 26,
       "disposition": "registry_contract",
       "reason": "References the registered implementation prototype or normative role requirement that proves one frozen operation bundle support vector."
     },
@@ -642,28 +642,6 @@
     },
     {
       "file": "event-payload.schema.json",
-      "key": "agent_key_approval_evidence",
-      "occurrences": 1,
-      "disposition": "polymorphic_container",
-      "material_families": [
-        "proof",
-        "receipt"
-      ],
-      "reason": "Discriminates durable grant, approval, proposal, or policy proof from a short-lived pairing approval receipt."
-    },
-    {
-      "file": "event-payload.schema.json",
-      "key": "approval_evidence",
-      "occurrences": 1,
-      "disposition": "polymorphic_container",
-      "material_families": [
-        "proof",
-        "receipt"
-      ],
-      "reason": "Carries the registered heterogeneous Agent-key approval material."
-    },
-    {
-      "file": "event-payload.schema.json",
       "key": "did_root_evidence_digest",
       "occurrences": 1,
       "disposition": "qualifier",
@@ -672,7 +650,7 @@
     {
       "file": "event-payload.schema.json",
       "key": "evidence_ref",
-      "occurrences": 2,
+      "occurrences": 1,
       "disposition": "polymorphic_container",
       "material_families": [
         "proof",
@@ -939,7 +917,7 @@
     {
       "file": "operation-registry.json",
       "key": "deployment_evidence",
-      "occurrences": 27,
+      "occurrences": 26,
       "disposition": "registry_contract",
       "reason": "Generated operation-bundle projection of the canonical deployment evidence references."
     },

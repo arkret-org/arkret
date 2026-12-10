@@ -142,29 +142,6 @@
       "schema_ref": "schemas/agent-requested-scope-disclosure.schema.json"
     },
     {
-      "context": "ak.agent_runtime_key_possession_proof.v1",
-      "object_family": "agent_runtime_key_possession",
-      "binding_fields": [
-        "kind",
-        "verification_method",
-        "signature_algorithm",
-        "challenge",
-        "audience_id",
-        "created_at",
-        "expires_at",
-        "pairing_code",
-        "runtime_key_binding_digest"
-      ],
-      "defined_in": "zh/identity/key-management.md#362-runtime-request-binding审批竞态与账号通知normative",
-      "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_key_possession_proof",
-      "injected_fields": [
-        {
-          "field": "pairing_code",
-          "source": "authenticated pairing record pairing_code, byte-identical to the runtime request pairing_code"
-        }
-      ]
-    },
-    {
       "context": "ak.agent_session_refresh_proof.v1",
       "object_family": "agent_session_refresh_proof",
       "binding_fields": [
@@ -755,6 +732,32 @@
         }
       ],
       "known_answer_ref": "fixtures/realm-invite-link-proof-kat-fixture.json#/accepted_proof_cases/1"
+    },
+    {
+      "context": "ak.agent_runtime_key_claim_proof.v1",
+      "object_family": "agent_runtime_key_claim",
+      "binding_fields": [
+        "agent_account_id",
+        "controller_account_id",
+        "principal_control_realm_id",
+        "public_key_digest",
+        "attestation_digest",
+        "signature_algorithm",
+        "created_at",
+        "expires_at"
+      ],
+      "defined_in": "zh/identity/key-management.md#362-runtime-key-claim-与直签接纳normative",
+      "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_key_claim",
+      "injected_fields": [
+        {
+          "field": "public_key_digest",
+          "source": "SHA-256 of the decoded 32-byte Ed25519 public_key.key"
+        },
+        {
+          "field": "attestation_digest",
+          "source": "SHA-256 of JCS(runtime_attestation), omitted when the optional attestation is absent"
+        }
+      ]
     }
   ],
   "domain_separations": [

@@ -15,10 +15,10 @@
     "schema_missing": "OpenAPI declares a typed request/response component not yet mirrored to an artifact schema ref."
   },
   "summary": {
-    "total_operations": 198,
+    "total_operations": 193,
     "by_completeness_class": {
       "binary_or_redirect": 2,
-      "typed_schema": 196
+      "typed_schema": 191
     },
     "by_surface_class_and_completeness_class": {
       "core": {
@@ -29,7 +29,7 @@
       },
       "extension": {
         "binary_or_redirect": 2,
-        "typed_schema": 121
+        "typed_schema": 116
       },
       "interop_bridge": {
         "typed_schema": 20
@@ -379,20 +379,6 @@
       "reason": "registry declares artifact schema ref(s) for request, response."
     },
     {
-      "operation_id": "ak.gate.account.command.pair_agent_key.v1",
-      "surface_class": "extension",
-      "http": "POST /_arkret/gate/account/agent-key-pair",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_key_pair_request_body",
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_key_pair_response_body",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/AgentKeyPairRequestBody",
-        "response": "#/components/schemas/AgentKeyPairResponseBody"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
-    },
-    {
       "operation_id": "ak.gate.account.command.pair_device.v1",
       "surface_class": "deployment_local",
       "http": "POST /_arkret/gate/account/device-pair",
@@ -502,48 +488,6 @@
       },
       "completeness_class": "typed_schema",
       "reason": "registry declares artifact schema ref(s) for response."
-    },
-    {
-      "operation_id": "ak.open.agent_pairing.command.submit_runtime_key_request.v1",
-      "surface_class": "extension",
-      "http": "POST /_arkret/open/agent-pairing/runtime-key-requests",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_request_body",
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_response_body",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/AgentRuntimeApprovalRequestBody",
-        "response": "#/components/schemas/AgentRuntimeApprovalResponseBody"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
-    },
-    {
-      "operation_id": "ak.open.agent_pairing.read.resolve.v1",
-      "surface_class": "extension",
-      "http": "POST /_arkret/open/agent-pairing/resolve",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_pairing_resolve_request_body",
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_pairing_bootstrap",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/AgentPairingResolveRequestBody",
-        "response": "#/components/schemas/AgentPairingBootstrap"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
-    },
-    {
-      "operation_id": "ak.open.agent_pairing.read.runtime_key_request_status.v1",
-      "surface_class": "extension",
-      "http": "POST /_arkret/open/agent-pairing/runtime-key-requests/status",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_status_request_body",
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_status_response_body",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/AgentRuntimeApprovalStatusRequestBody",
-        "response": "#/components/schemas/AgentRuntimeApprovalStatusResponseBody"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
     },
     {
       "operation_id": "ak.open.device_pairing.command.stage.v1",
@@ -1467,20 +1411,6 @@
       "reason": "registry declares artifact schema ref(s) for request, response."
     },
     {
-      "operation_id": "ak.self.agent.command.renew_pairing.v1",
-      "surface_class": "extension",
-      "http": "POST /_arkret/self/agents/{agent_id}/renew-pairing",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_renew_pairing_request_body",
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_renew_pairing_response_body",
-      "openapi_component_refs": {
-        "request": "#/components/schemas/AgentRenewPairingRequestBody",
-        "response": "#/components/schemas/AgentRenewPairingResponseBody"
-      },
-      "completeness_class": "typed_schema",
-      "reason": "registry declares artifact schema ref(s) for request, response."
-    },
-    {
       "operation_id": "ak.self.agent.participation.resource.get.v1",
       "surface_class": "extension",
       "http": "GET /_arkret/self/agents/{agent_id}/participation",
@@ -1510,11 +1440,11 @@
       "operation_id": "ak.self.agent.resource.get.v1",
       "surface_class": "extension",
       "http": "GET /_arkret/self/agents/{agent_id}",
-      "success_shape_kind": "typed_response",
+      "success_shape_kind": "schema_resource",
       "request_schema_ref": null,
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_view",
+      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_get_response_body",
       "openapi_component_refs": {
-        "response": "#/components/schemas/AgentView"
+        "response": "../schemas/agent-operations.schema.json#/$defs/agent_get_response_body"
       },
       "completeness_class": "typed_schema",
       "reason": "registry declares artifact schema ref(s) for response."

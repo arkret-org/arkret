@@ -408,6 +408,11 @@
         "signal_kind"
       ],
       "note": "signal_class is the closed authorization/delivery rail category (setup / moderation / session) gated by signal_class_denied. signal_kind is the WebRTC signaling message dispatcher. The shared literal `moderation` is a coincidence of wording, not a shared value space: neither axis may be derived from or substituted for the other."
+    },
+    {
+      "semantic_axis": "agent_get_projection_dispatch",
+      "field": "projection_kind",
+      "distinct_from": []
     }
   ]
 }

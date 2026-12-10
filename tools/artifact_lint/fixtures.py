@@ -6799,118 +6799,46 @@ def websocket_canonical_wss_errors(value: object) -> list[str]:
     return errors
 
 
-def check_agent_runtime_key_binding_digest_chain(
-    lint: Lint,
-    path: Path,
-    case: dict[str, Any],
-    possession: dict[str, Any],
-) -> None:
-    """Recompute the runtime key binding -> possession transcript digest chain.
+def check_agent_runtime_key_claim(lint: Lint, path: Path, case: dict) -> None:
+    """Verify the portable known-answer claim and its target-bound signature."""
+    from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-    key-management.md §4 defines the stable binding as the JCS SHA-256 of
-    `{kind, agent_id, pairing_request_id, verification_method,
-    public_key_digest, attestation_digest}` and the possession transcript as the
-    JCS SHA-256 of the closed signing input that embeds that binding digest. An
-    identity rewrite that edits the canonical JSON without recomputing the
-    downstream digests leaves a vector no conforming verifier can reproduce, so
-    every stated digest is recomputed from its own preimage here.
-    """
-    binding_json = case.get("canonical_binding_json")
-    if not isinstance(binding_json, str):
-        lint.fail(path, "agent_runtime_key_binding omits canonical_binding_json")
-        return
+    claim = case["claim"]
+    proof = claim["proof_of_possession"]
     try:
-        binding = json.loads(binding_json)
-    except json.JSONDecodeError as exc:
-        lint.fail(path, f"canonical_binding_json is invalid JSON: {exc}")
-        return
-    if not isinstance(binding, dict) or canonical_json(binding) != binding_json:
-        lint.fail(path, "canonical_binding_json is not an RFC 8785 JCS object")
-        return
-    if sorted(binding) != [
-        "agent_id",
-        "attestation_digest",
-        "kind",
-        "pairing_request_id",
-        "public_key_digest",
-        "verification_method",
-    ] or binding.get("kind") != "ak.agent.runtime_key_binding.v1":
-        lint.fail(path, "canonical_binding_json must be the closed ak.agent.runtime_key_binding.v1 object")
-
-    public_key = case.get("source_public_key")
-    raw_key = None
-    if isinstance(public_key, dict) and isinstance(public_key.get("key"), str):
-        try:
-            raw_key = base64.urlsafe_b64decode(public_key["key"] + "=" * (-len(public_key["key"]) % 4))
-        except (ValueError, binascii.Error):
-            raw_key = None
-    if raw_key is None or len(raw_key) != 32:
-        lint.fail(path, "agent_runtime_key_binding.source_public_key.key must decode to 32 raw Ed25519 bytes")
-    else:
-        public_key_digest = "sha256:" + hashlib.sha256(raw_key).hexdigest()
-        for label, stated in (
-            ("expected_public_key_digest", case.get("expected_public_key_digest")),
-            ("canonical_binding_json.public_key_digest", binding.get("public_key_digest")),
-        ):
-            if stated != public_key_digest:
-                lint.fail(path, f"agent_runtime_key_binding.{label} drifted from the raw public key: {stated!r} != {public_key_digest!r}")
-    attestation_digest = sha256_text(canonical_json(case.get("source_runtime_attestation")))
-    for label, stated in (
-        ("expected_attestation_digest", case.get("expected_attestation_digest")),
-        ("canonical_binding_json.attestation_digest", binding.get("attestation_digest")),
-    ):
-        if stated != attestation_digest:
-            lint.fail(path, f"agent_runtime_key_binding.{label} drifted from source_runtime_attestation: {stated!r} != {attestation_digest!r}")
-    for field in ("agent_id", "pairing_request_id", "verification_method"):
-        request_input = case.get("pairing_request_binding_input")
-        if isinstance(request_input, dict) and binding.get(field) != request_input.get(field):
-            lint.fail(path, f"canonical_binding_json.{field} differs from pairing_request_binding_input.{field}")
-
-    binding_digest = sha256_text(binding_json)
-    for label, stated in (
-        ("expected_binding_digest", case.get("expected_binding_digest")),
-        ("proof_of_possession.runtime_key_binding_digest", possession.get("runtime_key_binding_digest")),
-    ):
-        if stated != binding_digest:
-            lint.fail(path, f"agent_runtime_key_binding.{label} drifted from canonical_binding_json: {stated!r} != {binding_digest!r}")
-
-    transcript_json = case.get("canonical_possession_transcript_json")
-    if not isinstance(transcript_json, str):
-        lint.fail(path, "agent_runtime_key_binding omits canonical_possession_transcript_json")
-        return
-    request_input = case.get("pairing_request_binding_input")
-    pairing_code = request_input.get("pairing_code") if isinstance(request_input, dict) else None
-    expected_transcript = {
-        "context": "ak.agent_runtime_key_possession_proof.v1",
-        "kind": possession.get("kind"),
-        "verification_method": possession.get("verification_method"),
-        "challenge": possession.get("challenge"),
-        "audience_id": possession.get("audience_id"),
-        "created_at": possession.get("created_at"),
-        "expires_at": possession.get("expires_at"),
-        "pairing_code": pairing_code,
-        "runtime_key_binding_digest": binding_digest,
-        "signature_algorithm": possession.get("signature_algorithm"),
-    }
-    if canonical_json(expected_transcript) != transcript_json:
-        lint.fail(
-            path,
-            "canonical_possession_transcript_json is not the JCS signing input rebuilt from "
-            "proof_of_possession, the pairing secret and the recomputed binding digest",
-        )
-    transcript_digest = sha256_text(transcript_json)
-    for label, stated in (
-        ("expected_possession_transcript_digest", case.get("expected_possession_transcript_digest")),
-        ("proof_of_possession.transcript_digest", possession.get("transcript_digest")),
-    ):
-        if stated != transcript_digest:
-            lint.fail(path, f"agent_runtime_key_binding.{label} drifted from its transcript bytes: {stated!r} != {transcript_digest!r}")
+        key = base64.urlsafe_b64decode(claim["public_key"]["key"] + "=")
+        signature = base64.urlsafe_b64decode(proof["signature"] + "==")
+        if len(key) != 32 or len(signature) != 64:
+            raise ValueError("invalid Ed25519 key or signature length")
+        if any(base64.urlsafe_b64encode(raw).decode().rstrip("=") != encoded
+               for raw, encoded in ((key, claim["public_key"]["key"]), (signature, proof["signature"]))):
+            raise ValueError("non-canonical Ed25519 key or signature")
+        public_key_digest = "sha256:" + hashlib.sha256(key).hexdigest()
+        transcript = {
+            "context": "ak.agent_runtime_key_claim_proof.v1",
+            **{key: claim[key] for key in (
+                "agent_account_id", "controller_account_id", "principal_control_realm_id"
+            )},
+            "public_key_digest": public_key_digest,
+            **{key: proof[key] for key in ("signature_algorithm", "created_at", "expires_at")},
+        }
+        if "runtime_attestation" in claim:
+            transcript["attestation_digest"] = "sha256:" + hashlib.sha256(
+                canonical_json(claim["runtime_attestation"]).encode("utf-8")
+            ).hexdigest()
+        expected = canonical_json(transcript)
+        if case.get("canonical_transcript_json") != expected or case.get("public_key_digest") != public_key_digest:
+            lint.fail(path, "Agent runtime claim transcript or raw-key digest drifted")
+        Ed25519PublicKey.from_public_bytes(key).verify(signature, expected.encode("utf-8"))
+    except (InvalidSignature, ValueError, KeyError) as exc:
+        lint.fail(path, f"Agent runtime claim has invalid target-bound signature: {exc}")
 
 
 def check_agent_requested_scope_commitment_digest(lint: Lint) -> None:
     """Recompute the Agent requested-scope commitment digest from its preimage.
 
-    The digest is a create-locked commitment in public Agent DID history, so a
+    The digest is a create-locked commitment in the accepted provision, so a
     frozen fixture value that drifts from the normative preimage would let a
     conforming controller and a fixture verifier derive different identities.
     Every occurrence in the fixture is recomputed here rather than trusted.
@@ -6957,11 +6885,11 @@ def check_agent_requested_scope_commitment_digest(lint: Lint) -> None:
             "requested_scope_commitment.expected_digest drifted from its preimage: "
             f"{commitment.get('expected_digest')!r} != {expected!r}",
         )
-    endpoint = provision.get("public_did_service_endpoint")
-    if isinstance(endpoint, dict) and endpoint.get("requested_scope_digest") != expected:
+    birth = provision.get("verified_birth_commitment")
+    if not isinstance(birth, dict) or birth.get("requested_scope_digest") != expected:
         lint.fail(
             path,
-            "public_did_service_endpoint.requested_scope_digest must equal the recomputed commitment",
+            "verified_birth_commitment.requested_scope_digest must equal the recomputed commitment",
         )
 
     for case in data.get("schema_validation_cases", []):
@@ -6999,44 +6927,11 @@ def check_agent_requested_scope_commitment_digest(lint: Lint) -> None:
                 f"requested_scope: {stated!r} != {case_expected!r}",
             )
 
-    runtime_pairing = next(
-        (
-            case
-            for case in cases
-            if isinstance(case, dict) and case.get("name") == "agent_runtime_key_binding"
-        ),
-        None,
-    )
-    if not isinstance(runtime_pairing, dict):
-        lint.fail(path, "agent fixture omits the agent_runtime_key_binding case")
+    runtime = next((case for case in cases if case.get("name") == "agent_runtime_key_authorization"), None)
+    if runtime is None:
+        lint.fail(path, "agent fixture omits the runtime key authorization case")
         return
-    possession = runtime_pairing.get("proof_of_possession")
-    if not isinstance(possession, dict):
-        lint.fail(path, "agent_runtime_key_binding omits proof_of_possession")
-        return
-    check_agent_runtime_key_binding_digest_chain(lint, path, runtime_pairing, possession)
-    binding_json = runtime_pairing.get("canonical_pairing_request_binding_json")
-    if not isinstance(binding_json, str):
-        lint.fail(path, "agent_runtime_key_binding omits canonical_pairing_request_binding_json")
-        return
-    try:
-        binding = json.loads(binding_json)
-    except json.JSONDecodeError as exc:
-        lint.fail(path, f"canonical_pairing_request_binding_json is invalid JSON: {exc}")
-        return
-    if canonical_json(binding) != binding_json:
-        lint.fail(path, "canonical_pairing_request_binding_json is not RFC 8785 JCS")
-    if binding.get("runtime_key_binding_digest") != possession.get("runtime_key_binding_digest"):
-        lint.fail(path, "canonical approval must bind the frozen candidate digest")
-    if "proof_of_possession_digest" in binding or "pairing_code" in binding:
-        lint.fail(path, "canonical approval must exclude replaceable PoP and private secret")
-    binding_digest = sha256_text(binding_json)
-    if runtime_pairing.get("expected_pairing_request_binding_digest") != binding_digest:
-        lint.fail(
-            path,
-            "agent_runtime_key_binding.expected_pairing_request_binding_digest drifted "
-            "from its canonical binding bytes",
-        )
+    check_agent_runtime_key_claim(lint, path, runtime)
 
 
 def check_websocket_bundle_closure_cases(lint: Lint, path: Path, data: dict[str, Any]) -> None:

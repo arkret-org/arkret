@@ -116,6 +116,8 @@
     "id",
     "schema",
     "actor_id",
+    "realm_id",
+    "source_event_id",
     "notification_kind",
     "priority",
     "state",
@@ -129,17 +131,9 @@
   },
   "properties": {
     "id": {
-      "oneOf": [
-        {
-          "type": "string",
-          "pattern": "^ak:notification_projection:[A-Za-z0-9_-]{44}$",
-          "description": "SHA-256 suite byte 0x01 followed by the complete digest of the registered notification projection preimage. Recompute against recipient AccountId, RealmId, source EventId and notification_kind."
-        },
-        {
-          "type": "string",
-          "pattern": "^ak:notification:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
-        }
-      ]
+      "type": "string",
+      "pattern": "^ak:notification_projection:[A-Za-z0-9_-]{44}$",
+      "description": "SHA-256 suite byte 0x01 followed by the complete digest of the registered notification projection preimage. Recompute against recipient AccountId, RealmId, source EventId and notification_kind."
     },
     "schema": {
       "const": "ak.schema.notification.v1",
@@ -153,7 +147,12 @@
       }
     },
     "actor_id": {
-      "$ref": "./common-ids.schema.json#/$defs/actor_id"
+      "$ref": "./common-ids.schema.json#/$defs/actor_id",
+      "not": {
+        "required": [
+          "service_id"
+        ]
+      }
     },
     "realm_id": {
       "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -161,33 +160,6 @@
     "source_event_id": {
       "type": "string",
       "pattern": "^ak:event:[A-Za-z0-9_-]{44}$"
-    },
-    "source_account_artifact": {
-      "type": "object",
-      "required": [
-        "kind",
-        "id"
-      ],
-      "properties": {
-        "kind": {
-          "const": "agent_runtime_approval",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "notification.schema.json#/properties/source_account_artifact/properties/kind",
-            "owner": "notification.schema.json#/properties/source_account_artifact/properties/kind",
-            "values": [
-              "agent_runtime_approval"
-            ]
-          }
-        },
-        "id": {
-          "type": "string",
-          "pattern": "^(?!ak:)[A-Za-z0-9._:-]{1,128}$",
-          "description": "Profile-local approval_request_id. It is an opaque_correlation value, so its lexical space is disjoint from the ak: typed-ID namespace: a value MUST NOT begin with ak:."
-        }
-      },
-      "additionalProperties": false,
-      "description": "Closed account-private artifact source for notifications that are not derived from a durable Realm Event."
     },
     "source_ref": {
       "type": "string",
@@ -205,42 +177,7 @@
       "description": "Optional Strand track key on the source Strand."
     },
     "notification_kind": {
-      "type": "string",
-      "enum": [
-        "message",
-        "mention",
-        "reply",
-        "assignment",
-        "schedule",
-        "invite",
-        "reaction",
-        "policy",
-        "call",
-        "applet",
-        "agent",
-        "moderation",
-        "system"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "notification.schema.json#/properties/notification_kind",
-        "owner": "notification.schema.json#/properties/notification_kind",
-        "values": [
-          "message",
-          "mention",
-          "reply",
-          "assignment",
-          "schedule",
-          "invite",
-          "reaction",
-          "policy",
-          "call",
-          "applet",
-          "agent",
-          "moderation",
-          "system"
-        ]
-      }
+      "$ref": "#/$defs/ordinary_notification_kind"
     },
     "priority": {
       "type": "string",
@@ -293,87 +230,5 @@
       "$ref": "#/$defs/timestamp"
     }
   },
-  "oneOf": [
-    {
-      "required": [
-        "source_event_id",
-        "realm_id"
-      ],
-      "not": {
-        "required": [
-          "source_account_artifact"
-        ]
-      },
-      "properties": {
-        "id": {
-          "type": "string",
-          "pattern": "^ak:notification_projection:[A-Za-z0-9_-]{44}$",
-          "description": "SHA-256 suite byte 0x01 followed by the complete digest of the registered notification projection preimage. Recompute against recipient AccountId, RealmId, source EventId and notification_kind."
-        },
-        "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/actor_id",
-          "not": {
-            "required": [
-              "service_id"
-            ]
-          }
-        },
-        "notification_kind": {
-          "$ref": "#/$defs/ordinary_notification_kind"
-        }
-      }
-    },
-    {
-      "required": [
-        "source_account_artifact"
-      ],
-      "properties": {
-        "notification_kind": {
-          "const": "agent",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "notification.schema.json#/oneOf/1/properties/notification_kind",
-            "owner": "notification.schema.json#/oneOf/1/properties/notification_kind",
-            "values": [
-              "agent"
-            ]
-          }
-        },
-        "id": {
-          "type": "string",
-          "pattern": "^ak:notification:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
-        }
-      },
-      "not": {
-        "anyOf": [
-          {
-            "required": [
-              "source_event_id"
-            ]
-          },
-          {
-            "required": [
-              "realm_id"
-            ]
-          },
-          {
-            "required": [
-              "source_ref"
-            ]
-          },
-          {
-            "required": [
-              "strand_id"
-            ]
-          },
-          {
-            "required": [
-              "track_name"
-            ]
-          }
-        ]
-      }
-    }
-  ],
   "additionalProperties": false
 }

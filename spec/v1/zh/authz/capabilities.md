@@ -314,7 +314,7 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 
 | surface_class | 含义 | 实例 |
 | --- | --- | --- |
-| `command` | 改变状态的 POST | `ak.self.agent.command.renew_pairing.v1`、`ak.self.blob.command.presign.v1` |
+| `command` | 改变状态的 POST | `ak.self.agent.command.provision.v1`、`ak.self.blob.command.presign.v1` |
 | `resource` | 只读 GET / HEAD | `ak.self.blob.resource.get.v1`、`ak.self.blob.resource.head.v1` |
 | `read` | 查询 / 扫描 | `ak.self.committed_event.read.scan.v1`、`ak.server.read.describe.v1` |
 | `stream` | 长连接订阅 | `ak.self.committed_event.stream.subscribe.v1`、`ak.self.account.stream.subscribe.v1` |
@@ -431,8 +431,7 @@ Strand 权限只覆盖 Strand 自身字段、track entry 和 position / relation
 - `ak.capability.revoke`
 - `ak.agent.key.authorize`（high risk；授权 agent key，target=`ak.agent.key.authorize`。key 替换不设独立 rotate action：runtime replacement 的 controller-signed authorize Event 必须用精确 `supersedes[]` 列出全部既有 active authorization；reducer 接受该单一 Event 时原子 observe-remove，见 [`../identity/key-management.md` §3.6.1](../identity/key-management.md)）
 - `ak.agent.key.revoke`（high risk；撤销 agent key，target=`ak.agent.key.revoke`）
-- `ak.agent.provision_identity`(aggregate admin action,`target_event_kinds=[ak.agent.provision]`,profile=`ak.profile.agent_provisioning.v1`；controller 先生成并发布不含 PCR binding 的 Agent DID inception，服务端 prepare 只验证并返回 exact `initial_resolution`/delegation/allocation，**不**生成 Agent DID/私钥或分配 PCR id。controller 把该承诺写入本地冻结的 PCR genesis，取 `retype(event_id)` 作为 `principal_control_realm_id`，再提交唯一 closed controller-signed `ak.agent.provision` Event。Station MUST NOT 代签、重建 proof transcript、自选 realm id 或用 service/dev proof 替代。provision accepted 后为 `awaiting_pcr_genesis`；genesis accepted 后为 `awaiting_did_binding`；controller 使用 inception 预承诺 key 发布 exact PCR service update，accepted 后才 complete 并暴露 pairing/list/get。Agent Profile 与首次 `ak.agent.key.authorize` 都是后续独立提交。Provisioning MUST NOT 物化任何 `ak.capability.grant`；完整时序见 [`../identity/key-management.md` §3.6.3](../identity/key-management.md)) HTTP 操作标识为 `ak.self.agent.command.provision.v1`。
-- `ak.agent.renew_pairing`(controller-only,high risk;重开一次性 pairing handle；bootstrap 状态或已持有 active authorized key 且 lifecycle 为 `active | paused` 的 agent 均可调用，`active` 无需先 pause；怀疑旧 key 失陷时 SHOULD 先 pause；`target_event_kinds=[]`,`event_mapping_kind=non_event_surface`，不产生 durable Event，也不创建、撤销或重发 Realm grant；语义见 [`../identity/key-management.md` §3.6.1](../identity/key-management.md)) HTTP 操作标识为 `ak.self.agent.command.renew_pairing.v1`。
+- `ak.agent.provision_identity`（aggregate admin action，target=`ak.agent.provision`，经 `ak.self.agent.command.provision.v1` 发起）。主人设备按 [key-management §3.6.3](../identity/key-management.md#363-agent-pcr-genesis-的构造顺序normative) 提供 did:key 出生锚。已接受的 provision 声明后续独立接纳的 genesis；完成以 genesis 接纳为准。Provisioning 不创建 Realm grants 或 runtime key 授权。
 - `ak.self.agent.pause`(controller-only;target=`ak.self.agent.pause`，经原账号站 `ak.self.events.command.submit.v1` 提交至 Agent PCR，按 `agent_status` 当前状态前置执行 `active -> paused`)
 - `ak.self.agent.resume`(controller-only;target=`ak.self.agent.resume`，经原账号站 `ak.self.events.command.submit.v1` 提交至 Agent PCR，按 `agent_status` 当前状态前置执行 `paused -> active`)
 - `ak.self.agent.deactivate`(controller-only,terminal;target=`ak.self.agent.deactivate`；经原账号站 `ak.self.events.command.submit.v1` 单 Event 分支提交恰好一个 lifecycle Event，accepted parent lifecycle AND gate 使全部 child authority ineffective，cleanup 非成功前置；见 [`../identity/account-lifecycle.md` §9.1](../identity/account-lifecycle.md))
@@ -663,7 +662,7 @@ canonical 展开表:
 
 当主人以唯一 `owned_agent` ref 给同归属站的本人 Agent 签署外站普通群的独立 grant 时，归属站作为私密出示的 verifier，逐项验证此次 grant 的创建上限。治理站按[自有 Agent 权威 §5.1](./owned-agent-authority.md)验证该次转发、当前群权及原签，私密出示保留在归属站。其它 grant 的核验方与出示规则保持本节要求。
 
-因此最终服务面授权为 `agent_key_scope ∩ requested_session_scope ∩ endpoint/resource policy`；内容授权为 `agent_key_scope ∩ 当前合法资源授权来源 ∩ participation ∩ session_scope ∩ membership/history/E2EE/policy ∩ 主人当前行动权`。出生 scope 不再参与后续 key 的终身交集。未知来源或越界继续 fail closed；provision、pairing 与 renew-pairing 不能制造 Realm grant。
+因此最终服务面授权为 `agent_key_scope ∩ requested_session_scope ∩ endpoint/resource policy`；内容授权为 `agent_key_scope ∩ 当前合法资源授权来源 ∩ participation ∩ session_scope ∩ membership/history/E2EE/policy ∩ 主人当前行动权`。出生 scope 不再参与后续 key 的终身交集。未知来源或越界继续 fail closed；provision、pairing 与 runtime key 授权替换 不能制造 Realm grant。
 
 **Membership 派生读取与受托读取(normative)。** Realm 成员的常规事件读取由 membership + history visibility + E2EE epoch policy 判定(见 [`../governance/history-visibility.md`](../governance/history-visibility.md) 与 [`../sync/service-http-binding.md`](../sync/service-http-binding.md) 中 events 读取面的授权规则),实现 **MUST NOT** 把持有显式 `ak.event.read` grant 作为成员读取的前置条件；本表 `read` 预设的 grant 形态服务于**受托主体**(Agent 等非成员 principal)的显式窄化授权。在 E2EE Realm 中,`ak.event.read` grant 只界定读取 surface 可向该受托 session 返回的 event envelope 范围；内容可解密性由 MLS membership 决定——agent 的 E2EE access MUST 作为独立 MLS member 表达(Agent 见 [`conformance-profiles.md` §18.1](../conformance/conformance-profiles.md)),本 grant **MUST NOT** 被解释为 MLS admission 或任何 key share。低于 Realm 粒度的 resource selector 收窄由读取 surface 的投递过滤执行——实现 **MUST** 在读取 surface enforce 该过滤，且 **MUST NOT** 把该过滤宣称为密码学隔离(同 Realm 内不承诺对已入组成员的强读隔离，强读隔离必须切分 Realm,见 [`../models/realm-and-space.md` §1](../models/realm-and-space.md))。
 

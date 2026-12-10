@@ -847,7 +847,6 @@
           "agent_key_authorization_ref",
           "agent_scope_request",
           "approval_evidence_refs",
-          "requested_scope_disclosure",
           "dpop_binding_proof",
           "proof",
           "credential_class"
@@ -890,7 +889,6 @@
               "agent_key_authorization_ref",
               "agent_scope_request",
               "approval_evidence_refs",
-              "requested_scope_disclosure",
               "dpop_binding_proof",
               "proof"
             ],
@@ -963,40 +961,6 @@
         ],
         "properties": [
           "revoked"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.gate.account.command.pair_agent_key.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_key_pair_request_body",
-        "schema_kind": "object",
-        "required": [
-          "pairing_request_id",
-          "approval_request_id",
-          "requested_scope_disclosure",
-          "authorize_event"
-        ],
-        "properties": [
-          "pairing_request_id",
-          "approval_request_id",
-          "requested_scope_disclosure",
-          "authorize_event"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_key_pair_response_body",
-        "schema_kind": "object",
-        "required": [
-          "activation_state",
-          "authorize_event_ref"
-        ],
-        "properties": [
-          "activation_state",
-          "authorize_event_ref"
         ],
         "closed": true
       }
@@ -1362,124 +1326,6 @@
           "observed_at",
           "binding",
           "goal"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.open.agent_pairing.command.submit_runtime_key_request.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_request_body",
-        "schema_kind": "object",
-        "required": [
-          "pairing_code",
-          "pairing_request_id",
-          "agent_id",
-          "verification_method",
-          "public_key",
-          "proof_of_possession"
-        ],
-        "properties": [
-          "pairing_code",
-          "pairing_request_id",
-          "agent_id",
-          "verification_method",
-          "public_key",
-          "proof_of_possession",
-          "runtime_attestation"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_response_body",
-        "schema_kind": "object",
-        "required": [
-          "approval_request_id",
-          "status"
-        ],
-        "properties": [
-          "approval_request_id",
-          "status"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.open.agent_pairing.read.resolve.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_pairing_resolve_request_body",
-        "schema_kind": "object",
-        "required": [
-          "pairing_token"
-        ],
-        "properties": [
-          "pairing_token"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_pairing_bootstrap",
-        "schema_kind": "object",
-        "required": [
-          "arkret_base_url",
-          "service_id",
-          "agent_id",
-          "pairing_request_id",
-          "pairing_code",
-          "pairing_expires_at"
-        ],
-        "properties": [
-          "arkret_base_url",
-          "service_id",
-          "agent_id",
-          "pairing_request_id",
-          "pairing_code",
-          "pairing_expires_at",
-          "runtime_identity"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.open.agent_pairing.read.runtime_key_request_status.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_status_request_body",
-        "schema_kind": "object",
-        "required": [
-          "pairing_request_id",
-          "pairing_code",
-          "agent_id"
-        ],
-        "properties": [
-          "pairing_request_id",
-          "pairing_code",
-          "agent_id"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_status_response_body",
-        "schema_kind": "object",
-        "required": [
-          "lifecycle",
-          "runtime_state",
-          "readiness",
-          "presence"
-        ],
-        "properties": [
-          "lifecycle",
-          "runtime_state",
-          "readiness",
-          "presence",
-          "approval_request_id",
-          "authorized_event_ref",
-          "authorized_verification_method",
-          "authorized_public_key_digest",
-          "signer_resolution_evidence_ref",
-          "current_signer_evidence"
         ],
         "closed": true
       }
@@ -4800,8 +4646,10 @@
             "schema_kind": null,
             "required": [
               "principal_control_realm_id",
-              "pairing_request_id",
-              "expires_at"
+              "agent_account_id",
+              "controller_account_id",
+              "station_base_url",
+              "auth_base_url"
             ],
             "properties": [
               "status"
@@ -4809,42 +4657,6 @@
             "closed": false
           }
         ]
-      }
-    },
-    {
-      "operation_id": "ak.self.agent.command.renew_pairing.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_renew_pairing_request_body",
-        "schema_kind": "object",
-        "required": [],
-        "properties": [
-          "pairing_ttl_ms"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_renew_pairing_response_body",
-        "schema_kind": "object",
-        "required": [
-          "agent_id",
-          "principal_control_realm_id",
-          "controller_authorization_ref",
-          "requested_scope_digest",
-          "pairing_request_id",
-          "pairing_code",
-          "expires_at"
-        ],
-        "properties": [
-          "agent_id",
-          "principal_control_realm_id",
-          "controller_authorization_ref",
-          "requested_scope_digest",
-          "pairing_request_id",
-          "pairing_code",
-          "expires_at"
-        ],
-        "closed": true
       }
     },
     {
@@ -4884,19 +4696,101 @@
     },
     {
       "operation_id": "ak.self.agent.resource.get.v1",
-      "success_shape_kind": "typed_response",
+      "success_shape_kind": "schema_resource",
       "response": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_view",
-        "schema_kind": "object",
+        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_get_response_body",
+        "schema_kind": "oneOf",
         "required": [
-          "agent"
+          "projection_kind"
         ],
         "properties": [
+          "projection_kind",
           "agent",
           "grants",
-          "key_state"
+          "key_state",
+          "agent_account_id",
+          "controller_account_id",
+          "principal_control_realm_id",
+          "control_commit_id",
+          "lifecycle",
+          "current_key_authorization",
+          "current_signer_evidence",
+          "signer_resolution_evidence_ref",
+          "verified_birth",
+          "verification_method",
+          "authorized_event_ref"
         ],
-        "closed": true
+        "closed": true,
+        "variants": [
+          {
+            "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_controller_view",
+            "schema_kind": "object",
+            "required": [
+              "projection_kind",
+              "agent",
+              "key_state"
+            ],
+            "properties": [
+              "projection_kind",
+              "agent",
+              "grants",
+              "key_state"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_issuer_view",
+            "schema_kind": "object",
+            "required": [
+              "projection_kind",
+              "agent_account_id",
+              "controller_account_id",
+              "principal_control_realm_id",
+              "control_commit_id",
+              "lifecycle",
+              "current_key_authorization",
+              "current_signer_evidence",
+              "signer_resolution_evidence_ref",
+              "verified_birth"
+            ],
+            "properties": [
+              "projection_kind",
+              "agent_account_id",
+              "controller_account_id",
+              "principal_control_realm_id",
+              "control_commit_id",
+              "lifecycle",
+              "current_key_authorization",
+              "current_signer_evidence",
+              "signer_resolution_evidence_ref",
+              "verified_birth"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_self_view",
+            "schema_kind": "object",
+            "required": [
+              "projection_kind",
+              "agent_account_id",
+              "principal_control_realm_id",
+              "verification_method",
+              "authorized_event_ref",
+              "current_signer_evidence",
+              "signer_resolution_evidence_ref"
+            ],
+            "properties": [
+              "projection_kind",
+              "agent_account_id",
+              "principal_control_realm_id",
+              "verification_method",
+              "authorized_event_ref",
+              "current_signer_evidence",
+              "signer_resolution_evidence_ref"
+            ],
+            "closed": true
+          }
+        ]
       }
     },
     {

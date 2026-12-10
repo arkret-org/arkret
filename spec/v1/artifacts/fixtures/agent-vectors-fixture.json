@@ -8,96 +8,16 @@
     "ak.vector.agent.provision.v1",
     "ak.vector.agent.pcr_genesis_declaration.v1",
     "ak.vector.agent.requested_scope_privacy.v1",
-    "ak.vector.agent.pairing_expiry.v1",
-    "ak.vector.agent.runtime_key_binding.v1",
     "ak.vector.agent.pcr_separation.v1",
-    "ak.vector.agent.repairing_supersede.v1",
     "ak.vector.agent.longevity_no_expiry.v1",
     "ak.vector.agent.controller_lifecycle.v1",
     "ak.vector.agent.acting_on_behalf_allowed.v1",
     "ak.vector.agent.session_grant.replay.v1",
     "ak.vector.agent_auth.human_approval_required.v1",
-    "ak.vector.agent.session_content_authority.v1"
+    "ak.vector.agent.session_content_authority.v1",
+    "ak.vector.agent.runtime_key_authorization.v1"
   ],
   "schema_validation_cases": [
-    {
-      "name": "agent_runtime_approval_controller_projection_valid",
-      "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_controller_projection",
-      "expect_valid": true,
-      "instance": {
-        "pairing_request_id": "agent_pairing_request:01964137-0000-7000-8000-000000000000",
-        "agent_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
-        "verification_method": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#runtime-1",
-        "public_key": {
-          "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-          "kid": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#runtime-1",
-          "kty": "OKP",
-          "algorithm": "Ed25519"
-        },
-        "approval_request_id": "approval_request:01964137-0000-7000-8000-000000000000",
-        "runtime_key_binding_digest": "sha256:1e06d0f56c0e3d78fe94833228c370693c793fdc679f977212b0f039360acedd"
-      }
-    },
-    {
-      "name": "agent_runtime_approval_controller_projection_rejects_pairing_code",
-      "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_controller_projection",
-      "expect_valid": false,
-      "first_expected_error": "contains:pairing_code",
-      "instance": {
-        "pairing_request_id": "agent_pairing_request:01964137-0000-7000-8000-000000000000",
-        "agent_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
-        "verification_method": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#runtime-1",
-        "public_key": {
-          "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-          "kid": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#runtime-1",
-          "kty": "OKP",
-          "algorithm": "Ed25519"
-        },
-        "pairing_code": "forbidden-controller-projection-secret",
-        "approval_request_id": "approval_request:01964137-0000-7000-8000-000000000000",
-        "runtime_key_binding_digest": "sha256:a2d4f27ec366e970e2f4f7853414c2ce3ec266d720bc77c0fcb0a513e86bd3f7"
-      }
-    },
-    {
-      "name": "agent_runtime_approval_controller_projection_rejects_controller_material",
-      "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_controller_projection",
-      "expect_valid": false,
-      "first_expected_error": "contains:requested_scope_disclosure",
-      "instance": {
-        "pairing_request_id": "agent_pairing_request:01964137-0000-7000-8000-000000000000",
-        "agent_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
-        "verification_method": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#runtime-1",
-        "public_key": {
-          "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-          "kid": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#runtime-1",
-          "kty": "OKP",
-          "algorithm": "Ed25519"
-        },
-        "requested_scope_disclosure": {},
-        "approval_request_id": "approval_request:01964137-0000-7000-8000-000000000000",
-        "runtime_key_binding_digest": "sha256:a2d4f27ec366e970e2f4f7853414c2ce3ec266d720bc77c0fcb0a513e86bd3f7"
-      }
-    },
-    {
-      "name": "agent_runtime_approval_controller_projection_rejects_open_pop",
-      "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_controller_projection",
-      "expect_valid": false,
-      "first_expected_error": "contains:proof_of_possession",
-      "instance": {
-        "pairing_request_id": "agent_pairing_request:01964137-0000-7000-8000-000000000000",
-        "agent_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
-        "verification_method": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#runtime-1",
-        "public_key": {
-          "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-          "kid": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#runtime-1",
-          "kty": "OKP",
-          "algorithm": "Ed25519"
-        },
-        "approval_request_id": "approval_request:01964137-0000-7000-8000-000000000000",
-        "runtime_key_binding_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-        "proof_of_possession": {}
-      }
-    },
     {
       "name": "agent_provision_prepare_outcome_omits_unavailable_pcr_id",
       "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_provision_response_body",
@@ -155,7 +75,7 @@
       }
     },
     {
-      "name": "agent_provision_pcr_acceptance_waits_for_did_binding",
+      "name": "agent_provision_accepted_genesis_completes_without_pairing",
       "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_provision_response_body",
       "expect_valid": true,
       "instance": {
@@ -168,9 +88,17 @@
           "version_id": "1-QmXwxauG2VKw57Bbr7PmQPxKCfxw2TqdHeamzCu8jzXjbf"
         },
         "principal_control_realm_id": "ak:realm:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-",
-        "pairing_request_id": "pair_req_01",
-        "expires_at": "2026-08-03T00:00:00.000Z",
-        "controller_authorization_ref": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#managed-controller"
+        "controller_authorization_ref": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#managed-controller",
+        "agent_account_id": {
+          "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "station_id": "ak:did_core:webvh:z6mkfixturestation"
+        },
+        "controller_account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkcontroller",
+          "station_id": "ak:did_core:webvh:z6mkfixturestation"
+        },
+        "station_base_url": "https://station.example",
+        "auth_base_url": "https://auth.example"
       }
     },
     {
@@ -277,27 +205,87 @@
               "operation": "ak.self.committed_event.read.scan.v1"
             }
           ]
+        },
+        "control_commit_id": "ak:realm_commit:ATH75ame6bMfYpXtcoLOVb7FKmgpWVniZZqVBz1dUdQa"
+      }
+    },
+    {
+      "name": "target_bound_runtime_key_claim",
+      "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_key_claim",
+      "expect_valid": true,
+      "instance": {
+        "agent_account_id": {
+          "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "station_id": "ak:did_core:webvh:z6mkfixturestation"
+        },
+        "controller_account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkcontroller",
+          "station_id": "ak:did_core:webvh:z6mkfixturestation"
+        },
+        "principal_control_realm_id": "ak:realm:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-",
+        "public_key": {
+          "kty": "OKP",
+          "algorithm": "Ed25519",
+          "key": "ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ"
+        },
+        "proof_of_possession": {
+          "signature_algorithm": "Ed25519",
+          "created_at": "2026-12-10T01:00:00.000Z",
+          "expires_at": "2026-12-10T01:15:00.000Z",
+          "signature": "AMGBo05Our9vsGAz44C8zxhN58cIUuNgBMmE9m3YRhDbHk4Uug3fli6yDEltL0nZWexty6imdGb1cyTp2GHMDg"
         }
       }
     },
     {
-      "name": "pairing_poll_keeps_operation_local_runtime_state",
-      "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_approval_status_response_body",
-      "expect_valid": true,
+      "name": "runtime_claim_rejects_key_id",
+      "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_key_claim",
+      "expect_valid": false,
+      "first_expected_error": "contains:kid",
       "instance": {
-        "lifecycle": "active",
-        "runtime_state": "pending_runtime_key",
-        "readiness": {
-          "state": "not_ready",
-          "blockers": [
-            "runtime_key_missing",
-            "pairing_open"
-          ]
+        "agent_account_id": {
+          "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "station_id": "ak:did_core:webvh:z6mkfixturestation"
         },
-        "presence": {
-          "state": "offline",
-          "expires_at": "2026-08-02T00:01:00.000Z",
-          "refresh_at": "2026-08-02T00:00:20.000Z"
+        "controller_account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkcontroller",
+          "station_id": "ak:did_core:webvh:z6mkfixturestation"
+        },
+        "principal_control_realm_id": "ak:realm:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-",
+        "public_key": {
+          "kty": "OKP",
+          "algorithm": "Ed25519",
+          "key": "ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+          "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+        },
+        "proof_of_possession": {
+          "signature_algorithm": "Ed25519",
+          "created_at": "2026-12-10T01:00:00.000Z",
+          "expires_at": "2026-12-10T01:15:00.000Z",
+          "signature": "AMGBo05Our9vsGAz44C8zxhN58cIUuNgBMmE9m3YRhDbHk4Uug3fli6yDEltL0nZWexty6imdGb1cyTp2GHMDg"
+        }
+      }
+    },
+    {
+      "name": "runtime_claim_requires_target_account",
+      "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_key_claim",
+      "expect_valid": false,
+      "first_expected_error": "contains:agent_account_id",
+      "instance": {
+        "controller_account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkcontroller",
+          "station_id": "ak:did_core:webvh:z6mkfixturestation"
+        },
+        "principal_control_realm_id": "ak:realm:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-",
+        "public_key": {
+          "kty": "OKP",
+          "algorithm": "Ed25519",
+          "key": "ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ"
+        },
+        "proof_of_possession": {
+          "signature_algorithm": "Ed25519",
+          "created_at": "2026-12-10T01:00:00.000Z",
+          "expires_at": "2026-12-10T01:15:00.000Z",
+          "signature": "AMGBo05Our9vsGAz44C8zxhN58cIUuNgBMmE9m3YRhDbHk4Uug3fli6yDEltL0nZWexty6imdGb1cyTp2GHMDg"
         }
       }
     }
@@ -324,34 +312,32 @@
         },
         "expected_digest": "sha256:fcdc0d9a579d073a680854d396140edf510ff90eff74f52124baca4cc2313e83"
       },
-      "public_did_service_endpoint": {
-        "realm_id": "ak:realm:ATH75ame6bMfYpXtcoLOVb7FKmgpWVniZZqVBz1dUdQa",
-        "controller_did": "did:webvh:z6mkcontroller:controller.example",
-        "authorization_ref": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#managed-controller",
-        "requested_scope_digest": "sha256:fcdc0d9a579d073a680854d396140edf510ff90eff74f52124baca4cc2313e83"
-      },
       "assertions": [
         "agent provision operation id remains ak.self.agent.command.provision.v1",
         "agent provision capability action matches the operation id",
         "provision fails without a controller recovery policy before creating any Agent DID, PCR, or grant side effect",
-        "controller publishes PCR-independent DID entry 0; prepare validates an exact accepted controller_station_id, verifies did and returns exact initial_resolution plus allocation without generating DID/private keys or durable Agent/PCR/accountability/selector/pairing/grant side effects, and MUST NOT allocate principal_control_realm_id",
+        "controller generates the PCR-independent did:key birth anchor; prepare validates an exact accepted controller_station_id, verifies did and returns exact initial_resolution plus allocation without generating DID/private keys or durable Agent/PCR/accountability/selector or grant side effects, and MUST NOT allocate principal_control_realm_id",
         "the controller recomputes requested_scope_digest and uses the Arkret SDK canonical authoring API for one ak.agent.provision Event",
         "the provision payload carries no nested proof; the Event envelope proof is the only signature",
         "the provision Event passes the Event proof verifier and admission pipeline; a service-authored or dev-proof substitute is rejected in every mode",
         "one reducer transaction atomically projects provision, accountability and selector typed results; partial projection is impossible",
         "an exact commit retry identified by the allocation and one Event id returns the original outcome, while an Event-id byte mismatch conflicts",
         "a crash is recovered by replaying the same Event and never by minting replacement Event ids or proofs",
-        "complete returns the Agent PCR binding and runtime pairing material without any backup-readiness projection, and does not pre-write an Agent profile or runtime key authorization",
+        "complete returns the verified Agent PCR binding and copyable bootstrap target without any backup-readiness projection, and does not pre-write an Agent profile or runtime key authorization",
         "requested_scope is required and immutable as a birth commitment; subsequent controller-signed key authorizations may explicitly widen on the same identity without changing it",
-        "the accepted Agent DID service entry is a closed four-field binding that fixes only the domain-separated requested_scope digest and contains no complete scope",
-        "pairing and grant admission require a controller-signed verifier-bound private requested_scope disclosure whose digest matches the accepted-at DID commitment",
+        "the accepted birth commitment fixes the PCR and domain-separated requested_scope digest; issuer view carries the commitment without the private scope",
+        "the original Station verifies and retains the scope at provision; runtime key admission and session issuance consume the accepted birth and current key facts",
         "provisioning writes one durable fact whose projections include accountability and selector and never materializes Realm grants",
         "a new controller-signed key authorization may explicitly widen actions, resources and constraints on the same Agent DID/PCR; old keys and sessions retain their own ceilings",
         "grant attach accepts a complete controller-authored ak.capability.grant EventAdmissionSubmission and submits its exact bytes through authority Event submission",
         "the ordinary CapabilityGrantBody has no inner proof or signature; the Event envelope proof is the sole durable issuer signature and service signing or proof fallback is rejected",
         "a narrower Realm grant is accepted while an omitted action or out-of-ceiling content resource is rejected with agent_grant_exceeds_key_scope",
         "missing accountability grants fail with accountability_grant_missing"
-      ]
+      ],
+      "verified_birth_commitment": {
+        "principal_control_realm_id": "ak:realm:ATH75ame6bMfYpXtcoLOVb7FKmgpWVniZZqVBz1dUdQa",
+        "requested_scope_digest": "sha256:fcdc0d9a579d073a680854d396140edf510ff90eff74f52124baca4cc2313e83"
+      }
     },
     {
       "name": "agent_pcr_genesis_forward_declaration",
@@ -370,13 +356,13 @@
       },
       "assertions": [
         "prepare returns no principal_control_realm_id; the controller derives it from the locally frozen genesis create",
-        "the accepted provision returns status=awaiting_pcr_genesis and publishes no DID service entry, pairing handle or list/get visibility",
+        "the accepted provision returns status=awaiting_pcr_genesis and publishes no Agent list/get visibility",
         "a crash between the two submissions is recovered by replaying the same frozen create bytes; replaying commit returns the same awaiting_pcr_genesis outcome and never authors a second provision",
         "the genesis create is submitted separately and carries no refs entry naming the provision",
         "genesis admission reverse-looks-up an accepted ak.agent.provision whose payload.principal_control_realm_id equals retype of this create event_id",
         "retype of the accepted genesis event_id equals the declared principal_control_realm_id byte for byte",
         "the whole sequence derives without event_id_digest_mismatch, which is the constructibility proof for the named encoding.md §3.1 class C exemption",
-        "accepting the Agent PCR genesis with valid did:key birth_anchor_assertion uniquely writes the uninitialized-to-active agent_status transition under its position-zero RealmCommit and returns status=complete with the pairing handle, without any did:webvh entry 1 ceremony",
+        "accepting the Agent PCR genesis with valid did:key birth_anchor_assertion uniquely writes the uninitialized-to-active agent_status transition under its position-zero RealmCommit and returns status=complete with the accepted account and PCR targets",
         "an ak.realm.create whose purpose is not agent_control triggers neither the agent-status write nor the reverse look-up"
       ]
     },
@@ -445,7 +431,7 @@
           ]
         },
         "verifier_id": "ak:did_core:webvh:z6mkverifier",
-        "audience": "https://pair.example/_arkret/gate/account/agent-key-pair",
+        "audience": "https://scope-verifier.example/agent-disclosure",
         "challenge": "ak.challenge.01964137000070008000000000000000",
         "issued_at": "2026-04-26T00:00:00.000Z",
         "expires_at": "2026-04-26T00:04:00.000Z",
@@ -455,7 +441,7 @@
             "verification_method": "did:webvh:z6mkcontroller:controller.example#device-1",
             "payload_digest": "sha256:b47419a362a8fec4d908e2c505a9363165b987c85d981da597fd2814fe42f1fb",
             "created_at": "2026-04-26T00:00:00.000Z",
-            "audience": "https://pair.example/_arkret/gate/account/agent-key-pair",
+            "audience": "https://scope-verifier.example/agent-disclosure",
             "jws": "eyJhbGciOiJFZDI1NTE5In0..c2ln"
           }
         ]
@@ -476,107 +462,18 @@
       ]
     },
     {
-      "name": "agent_pairing_expiry",
-      "vector_id": "ak.vector.agent.pairing_expiry.v1",
-      "runner": "cotest::conformance::agent_vectors::run_agent_pairing_expiry_vector",
-      "assertions": [
-        "agent key-pair operation id remains ak.gate.account.command.pair_agent_key.v1",
-        "expired pairing requests fail with pairing_request_expired",
-        "DID mismatch, invalid proof, expired pairing, and deactivated agent errors are all pinned"
-      ]
-    },
-    {
-      "name": "agent_runtime_key_binding",
-      "vector_id": "ak.vector.agent.runtime_key_binding.v1",
-      "runner": "cotest::conformance::agent_vectors::run_agent_runtime_key_binding_vector",
-      "canonical_binding_json": "{\"agent_id\":\"ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey\",\"attestation_digest\":\"sha256:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b\",\"kind\":\"ak.agent.runtime_key_binding.v1\",\"pairing_request_id\":\"pairing_request:01964137-0000-7000-8000-000000000000\",\"public_key_digest\":\"sha256:66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925\",\"verification_method\":\"did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#runtime-1\"}",
-      "source_public_key": {
-        "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-        "kid": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#runtime-1",
-        "kty": "OKP",
-        "algorithm": "Ed25519"
-      },
-      "source_runtime_attestation": null,
-      "expected_public_key_digest": "sha256:66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
-      "expected_attestation_digest": "sha256:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "expected_binding_digest": "sha256:decd9c3f255fc94de28715c7c3b1bbc1f3dc5b3be5ffaa8ef1f5d362222b45f3",
-      "pairing_request_binding_input": {
-        "controller_principal_id": "ak:did_core:webvh:z6mkcontroller",
-        "agent_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
-        "verification_method": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#runtime-1",
-        "pairing_request_id": "pairing_request:01964137-0000-7000-8000-000000000000",
-        "pairing_code": "01234567",
-        "pairing_expires_at_inputs": [
-          "2026-07-17T13:50:07.734Z"
-        ],
-        "rejected_noncanonical_pairing_expires_at_inputs": [
-          "2026-07-17T13:50:07.734997Z",
-          "2026-07-17T21:50:07.734+08:00"
-        ],
-        "audience_id": "ak:did_core:webvh:z6mkfixturepairexample",
-        "approval_request_id": "approval_request:01964137-0000-7000-8000-000000000000"
-      },
-      "canonical_pairing_expires_at": "2026-07-17T13:50:07.734Z",
-      "proof_of_possession": {
-        "kind": "agent_runtime_key_possession",
-        "verification_method": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#runtime-1",
-        "challenge": "pairing_request:01964137-0000-7000-8000-000000000000",
-        "audience_id": "ak:did_core:webvh:z6mkfixturepairexample",
-        "created_at": "2026-07-17T13:45:07.734Z",
-        "expires_at": "2026-07-17T13:50:07.734Z",
-        "runtime_key_binding_digest": "sha256:decd9c3f255fc94de28715c7c3b1bbc1f3dc5b3be5ffaa8ef1f5d362222b45f3",
-        "transcript_digest": "sha256:ea1cd637cfa929a6adf905fa36d3f50b877a26a22f4ed541b491963f010ee3e2",
-        "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-        "signature_algorithm": "Ed25519"
-      },
-      "canonical_possession_transcript_json": "{\"audience_id\":\"ak:did_core:webvh:z6mkfixturepairexample\",\"challenge\":\"pairing_request:01964137-0000-7000-8000-000000000000\",\"context\":\"ak.agent_runtime_key_possession_proof.v1\",\"created_at\":\"2026-07-17T13:45:07.734Z\",\"expires_at\":\"2026-07-17T13:50:07.734Z\",\"kind\":\"agent_runtime_key_possession\",\"pairing_code\":\"01234567\",\"runtime_key_binding_digest\":\"sha256:decd9c3f255fc94de28715c7c3b1bbc1f3dc5b3be5ffaa8ef1f5d362222b45f3\",\"signature_algorithm\":\"Ed25519\",\"verification_method\":\"did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#runtime-1\"}",
-      "expected_possession_transcript_digest": "sha256:ea1cd637cfa929a6adf905fa36d3f50b877a26a22f4ed541b491963f010ee3e2",
-      "canonical_pairing_request_binding_json": "{\"agent_id\":\"ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey\",\"approval_request_id\":\"approval_request:01964137-0000-7000-8000-000000000000\",\"audience_id\":\"ak:did_core:webvh:z6mkfixturepairexample\",\"controller_principal_id\":\"ak:did_core:webvh:z6mkcontroller\",\"expires_at\":\"2026-07-17T13:50:07.734Z\",\"kind\":\"ak.agent.key_pairing_request_binding.v1\",\"operation_id\":\"ak.gate.account.command.pair_agent_key.v1\",\"pairing_request_id\":\"pairing_request:01964137-0000-7000-8000-000000000000\",\"runtime_key_binding_digest\":\"sha256:decd9c3f255fc94de28715c7c3b1bbc1f3dc5b3be5ffaa8ef1f5d362222b45f3\"}",
-      "expected_pairing_request_binding_digest": "sha256:3431d2babe511100e320582fff9b4b01b2eeb23fda4c6bc36c4e02242c086ea5",
-      "assertions": [
-        "same stable binding retry retains approval_request_id and notification id and emits action upsert",
-        "a runtime persists and reuses one local key binding for an open pairing_request_id across process restart and channel delete/recreate",
-        "a runtime that loses the bound key stops and renews pairing instead of overwriting the pending request with a different key",
-        "different stable binding on one open pairing_request_id fails with HTTP 409 agent_runtime_request_conflict without replacement",
-        "the possession proof is a closed Ed25519 shape and binds the authoritative pairing handle, pairing secret, service DID, stable runtime binding and no-more-than-five-minute window",
-        "public_key.kid, request verification_method and proof verification_method are byte-identical DID URLs controlled by the Agent",
-        "final approval recomputes the current stable binding and full ak.agent.key_pairing_request_binding.v1 digest from persistence",
-        "the controller approval binds the frozen candidate and approval_request_id; same-binding proof refresh preserves approval",
-        "a producer floors typed instants to UTC milliseconds before serializing pairing expiry, and the binding hashes that exact canonical wire string",
-        "microsecond and offset wire spellings are schema violations and are rejected before pairing request digest verification",
-        "a stale controller approval fails closed",
-        "pairing code, proof of possession and attestation bytes never appear in the account notification delta",
-        "the authenticated pending_runtime_key_request controller projection is closed and omits pairing_code, requested_scope_disclosure and authorize_event"
-      ]
-    },
-    {
       "name": "agent_pcr_separation",
       "vector_id": "ak.vector.agent.pcr_separation.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_pcr_separation_vector",
       "assertions": [
-        "agent DID document has one ArkretPrincipalControlRealm service entry binding a non-controller PCR id",
+        "the accepted provision and genesis bind a distinct same-Station Agent PCR",
         "agent PCR genesis created_by equals the agent DID, governance_station_id names the generation-0 governance Station, and the Realm carries no encryption profile, content scheme or encryption floor until its first accepted ak.mls.genesis",
         "controller-authored agent PCR events use actor_id equal to agent DID, executed_by equal to controller DID, and a verified authorization_ref",
         "delegated admission fails when the accepted-at delegation purpose or resource scope does not cover the target Event kind and Agent PCR",
         "agent profile, key authorization and lifecycle events land in the agent PCR",
         "one agent provision Event and its accountability and selector projections land in the controller PCR",
-        "pairing requests and approval notifications land in neither PCR",
+        "runtime key claims are first-admission material and appear in neither PCR history",
         "a non-PCR Realm at either principal_control_realm_id fails closed"
-      ]
-    },
-    {
-      "name": "agent_repairing_supersede",
-      "vector_id": "ak.vector.agent.repairing_supersede.v1",
-      "runner": "cotest::conformance::agent_vectors::run_agent_repairing_supersede_vector",
-      "assertions": [
-        "renew_pairing accepts an active or paused agent without changing lifecycle intent, existing keys, or grants before pairing completes",
-        "renew_pairing returns one fresh opaque pairing_request_id and exactly eight uniformly CSPRNG-generated ASCII digits; the code alone cannot resolve a request and attach/replace derives from current exact authorization dots",
-        "issuing a new pairing handle makes every previous handle permanently unresolvable",
-        "one controller-signed authorize event carries an exact supersedes set and atomically replaces every prior active authorization dot with reason superseded_by_repairing",
-        "stale, partial, extra, or wrong authorized_event_ref supersedes sets fail closed without changing any key",
-        "sessions issued from superseded keys fail closed within the revocation freshness window",
-        "replacement handle expiry has no side effects and never yields pairing_expired on a previously keyed agent",
-        "renew_pairing on a deactivated agent fails with agent_deactivated"
       ]
     },
     {
@@ -663,6 +560,191 @@
         "controller approval completes out of band",
         "agent retry references accepted approval evidence",
         "no interactive human challenge is returned to the agent runtime"
+      ]
+    },
+    {
+      "name": "agent_runtime_key_authorization",
+      "vector_id": "ak.vector.agent.runtime_key_authorization.v1",
+      "runner": "cotest::conformance::agent_vectors::run_agent_runtime_key_authorization_vector",
+      "claim": {
+        "agent_account_id": {
+          "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "station_id": "ak:did_core:webvh:z6mkfixturestation"
+        },
+        "controller_account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkcontroller",
+          "station_id": "ak:did_core:webvh:z6mkfixturestation"
+        },
+        "principal_control_realm_id": "ak:realm:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-",
+        "public_key": {
+          "kty": "OKP",
+          "algorithm": "Ed25519",
+          "key": "ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ"
+        },
+        "proof_of_possession": {
+          "signature_algorithm": "Ed25519",
+          "created_at": "2026-12-10T01:00:00.000Z",
+          "expires_at": "2026-12-10T01:15:00.000Z",
+          "signature": "AMGBo05Our9vsGAz44C8zxhN58cIUuNgBMmE9m3YRhDbHk4Uug3fli6yDEltL0nZWexty6imdGb1cyTp2GHMDg"
+        }
+      },
+      "canonical_transcript_json": "{\"agent_account_id\":{\"principal_id\":\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"},\"context\":\"ak.agent_runtime_key_claim_proof.v1\",\"controller_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkcontroller\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"},\"created_at\":\"2026-12-10T01:00:00.000Z\",\"expires_at\":\"2026-12-10T01:15:00.000Z\",\"principal_control_realm_id\":\"ak:realm:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-\",\"public_key_digest\":\"sha256:65b60673d6ed884bf01c2c222d82ada0740f29ac3355d6a925c81f17f47a27b8\",\"signature_algorithm\":\"Ed25519\"}",
+      "public_key_digest": "sha256:65b60673d6ed884bf01c2c222d82ada0740f29ac3355d6a925c81f17f47a27b8",
+      "acceptance_cases": [
+        {
+          "name": "first_binding",
+          "lifecycle": "active",
+          "signed_basis": "genesis",
+          "current_basis": "genesis",
+          "expected": "committed"
+        },
+        {
+          "name": "empty_set_after_revoke",
+          "lifecycle": "active",
+          "signed_basis": "genesis",
+          "current_basis": "revoke",
+          "expected": "cas_conflict"
+        },
+        {
+          "name": "paused_replacement",
+          "lifecycle": "paused",
+          "signed_basis": "pause",
+          "current_basis": "pause",
+          "expected": "committed"
+        },
+        {
+          "name": "pause_resume_invalidates_old_approval",
+          "lifecycle": "active",
+          "signed_basis": "before_pause",
+          "current_basis": "resume",
+          "expected": "cas_conflict"
+        },
+        {
+          "name": "terminal_replacement",
+          "lifecycle": "deactivated",
+          "signed_basis": "terminal",
+          "current_basis": "terminal",
+          "expected": "failed_precondition"
+        }
+      ],
+      "assertions": [
+        "The Station rejects the original signature after substitution of any complete target coordinate or raw public key.",
+        "Exact committed retry recovers the original Commit after expiry without a second reducer effect.",
+        "A new claim changes the request digest without changing EventId. Historical raw key reuse and stale active dots fail closed.",
+        "The issuer needs the qualified birth/current projection and fresh holder proof. Runtime-self gives only the current bound signer evidence. Revocation invalidates an in-flight stale credential at use."
+      ],
+      "admission_replay_cases": [
+        {
+          "name": "expired_unaccepted_claim",
+          "already_committed": false,
+          "claim_fresh": false,
+          "expected": "reject_zero_effect"
+        },
+        {
+          "name": "expired_claim_exact_replay",
+          "already_committed": true,
+          "claim_fresh": false,
+          "exact_full_body": true,
+          "expected": "original_commit"
+        },
+        {
+          "name": "changed_claim_is_different_request",
+          "already_committed": true,
+          "exact_full_body": false,
+          "same_producer_event": true,
+          "expected": "no_second_effect"
+        },
+        {
+          "name": "unrelated_profile_write",
+          "current_control_changed": false,
+          "active_set_matches": true,
+          "expected": "committed"
+        },
+        {
+          "name": "historical_raw_key_is_not_new",
+          "raw_key_previously_used": true,
+          "same_active_key_renewal": false,
+          "expected": "reject_zero_effect"
+        }
+      ],
+      "issuer_cases": [
+        {
+          "name": "verified_current_birth_and_holder",
+          "verified_birth": true,
+          "current_authorization": true,
+          "holder_proof": true,
+          "expected": "grant_exact_authorization"
+        },
+        {
+          "name": "missing_birth",
+          "verified_birth": false,
+          "current_authorization": true,
+          "holder_proof": true,
+          "expected": "reject"
+        },
+        {
+          "name": "wrong_service_role",
+          "owning_issuer": false,
+          "current_authorization": true,
+          "expected": "reject"
+        },
+        {
+          "name": "request_has_no_holder_binding",
+          "verified_birth": true,
+          "current_authorization": true,
+          "holder_proof": false,
+          "expected": "reject"
+        },
+        {
+          "name": "explicit_reauthorization_can_expand_birth_scope",
+          "signed_key_ceiling_covers_requested_scope": true,
+          "birth_scope_covers_requested_scope": false,
+          "other_current_gates": true,
+          "expected": "grant_exact_authorization"
+        },
+        {
+          "name": "revoked_between_lookup_and_use",
+          "verified_birth": true,
+          "current_at_lookup": true,
+          "current_at_use": false,
+          "expected": "resource_gate_rejects"
+        }
+      ],
+      "projection_cases": [
+        {
+          "name": "owner_view",
+          "caller_role": "controller",
+          "exact_account": true,
+          "expected_projection_kind": "controller"
+        },
+        {
+          "name": "owning_issuer_view",
+          "caller_role": "issuer",
+          "exact_account": true,
+          "expected_projection_kind": "issuer"
+        },
+        {
+          "name": "runtime_bootstrap_without_business_grant",
+          "caller_role": "runtime_self",
+          "exact_account": true,
+          "current_session_authorization": true,
+          "business_scope": false,
+          "mls_membership": false,
+          "expected_projection_kind": "runtime_self"
+        },
+        {
+          "name": "stale_runtime_session",
+          "caller_role": "runtime_self",
+          "exact_account": true,
+          "current_session_authorization": false,
+          "expected": "reject"
+        },
+        {
+          "name": "different_station_same_agent_principal",
+          "caller_role": "runtime_self",
+          "exact_account": false,
+          "expected": "not_found"
+        }
       ]
     }
   ],

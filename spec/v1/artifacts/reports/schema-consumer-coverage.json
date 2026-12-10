@@ -39,22 +39,22 @@
     "unresolved": "no direct vector or reviewed higher-level coverage owner has been identified; this is a release blocker."
   },
   "summary": {
-    "total_schemas": 226,
+    "total_schemas": 225,
     "by_consumer": {
-      "declared_wire": 58,
+      "declared_wire": 59,
       "event_kind": 5,
       "inbound": 51,
-      "outbound": 64,
-      "prose": 100,
+      "outbound": 63,
+      "prose": 98,
       "prose_only": 3,
-      "schema_reference": 163,
-      "startup_compile": 226,
+      "schema_reference": 161,
+      "startup_compile": 225,
       "vectors": 105
     },
     "without_wire_consumer": 2,
     "explicit_prose_only": 3,
     "unresolved_consumer_coverage": 0,
-    "without_vector_coverage": 121,
+    "without_vector_coverage": 120,
     "unresolved_vector_disposition": 0
   },
   "without_wire_consumer": [
@@ -79,7 +79,6 @@
     "ak.schema.agent_authority_state_evidence.v1",
     "ak.schema.agent_membership_cascade.v1",
     "ak.schema.agent_operations.v1",
-    "ak.schema.agent_pairing_bootstrap.v1",
     "ak.schema.agent_producer_evidence.v1",
     "ak.schema.applet_authority_material.v1",
     "ak.schema.applet_bot_authoring_request_basis.v1",
@@ -467,7 +466,6 @@
       "consumers": {
         "inbound": "fragment",
         "outbound": "fragment",
-        "prose": "normative_text",
         "schema_reference": "fragment",
         "startup_compile": "exact"
       },
@@ -475,13 +473,8 @@
       "vector_coverage": {
         "disposition": "operation_e2e_owned",
         "owners": [
-          "ak.gate.account.command.pair_agent_key.v1",
           "ak.gate.account.command.pair_device.v1",
-          "ak.open.agent_pairing.command.submit_runtime_key_request.v1",
-          "ak.open.agent_pairing.read.resolve.v1",
-          "ak.open.agent_pairing.read.runtime_key_request_status.v1",
           "ak.self.agent.command.provision.v1",
-          "ak.self.agent.command.renew_pairing.v1",
           "ak.self.agent.participation.resource.get.v1",
           "ak.self.agent.read.list.v1",
           "ak.self.agent.resource.get.v1",
@@ -490,25 +483,6 @@
         ],
         "rationale": "This logical schema is a whole operation catalog or operation-bound DTO. Instance coverage belongs to the listed request/response E2E owners; a second whole-document vector would only exercise the catalog union rather than an independently admitted wire object."
       }
-    },
-    {
-      "schema_id": "ak.schema.agent_pairing_bootstrap.v1",
-      "file": "schemas/agent-operations.schema.json",
-      "consumers": {
-        "outbound": "exact",
-        "prose": "normative_text",
-        "schema_reference": "exact",
-        "startup_compile": "exact"
-      },
-      "wire_covered": true,
-      "vector_coverage": {
-        "disposition": "operation_e2e_owned",
-        "owners": [
-          "ak.open.agent_pairing.read.resolve.v1"
-        ],
-        "rationale": "This logical schema is a whole operation catalog or operation-bound DTO. Instance coverage belongs to the listed request/response E2E owners; a second whole-document vector would only exercise the catalog union rather than an independently admitted wire object."
-      },
-      "fragment": "#/$defs/agent_pairing_bootstrap"
     },
     {
       "schema_id": "ak.schema.agent_producer_evidence.v1",
@@ -551,8 +525,8 @@
       "schema_id": "ak.schema.agent_requested_scope_disclosure.v1",
       "file": "schemas/agent-requested-scope-disclosure.schema.json",
       "consumers": {
+        "declared_wire": "dynamic_schema_ref",
         "prose": "normative_text",
-        "schema_reference": "exact",
         "startup_compile": "exact",
         "vectors": "fixture"
       },
@@ -560,6 +534,11 @@
       "vector_coverage": {
         "disposition": "direct",
         "evidence": "fixture"
+      },
+      "consumer_binding": {
+        "kind": "dynamic_schema_ref",
+        "selector": "schema=ak.schema.agent_requested_scope_disclosure.v1 in the authenticated confidential controller-wallet response to the exact verifier challenge",
+        "normative_ref": "zh/identity/identity-handles.md#162-响应面"
       }
     },
     {
@@ -999,7 +978,6 @@
           "ak.schema.agent_authority_state_attestation.v1",
           "ak.schema.agent_authority_state_evidence.v1",
           "ak.schema.agent_operations.v1",
-          "ak.schema.agent_pairing_bootstrap.v1",
           "ak.schema.agent_producer_evidence.v1",
           "ak.schema.backup_series_erase_confirmation.v1",
           "ak.schema.controller_account_gate_attestation.v1",
@@ -1232,7 +1210,6 @@
           "ak.schema.agent_authority_state_evidence.v1",
           "ak.schema.agent_membership_cascade.v1",
           "ak.schema.agent_operations.v1",
-          "ak.schema.agent_pairing_bootstrap.v1",
           "ak.schema.agent_producer_evidence.v1",
           "ak.schema.agent_provision.v1",
           "ak.schema.agent_requested_scope_disclosure.v1",
@@ -1770,7 +1747,6 @@
           "ak.schema.account_state_view.v1",
           "ak.schema.account_subscribe_frame.v1",
           "ak.schema.agent_operations.v1",
-          "ak.schema.agent_pairing_bootstrap.v1",
           "ak.schema.applet_configuration_operations.v1",
           "ak.schema.authority_commit_operations.v1",
           "ak.schema.backup_series_erase_confirmation.v1",
@@ -3181,7 +3157,6 @@
         "disposition": "composed_schema_owned",
         "owners": [
           "ak.schema.agent_operations.v1",
-          "ak.schema.agent_pairing_bootstrap.v1",
           "ak.schema.device_pairing_bootstrap.v1",
           "ak.schema.device_pairing_operations.v1"
         ],
@@ -4303,7 +4278,6 @@
           "ak.schema.agent_authority_state_evidence.v1",
           "ak.schema.agent_membership_cascade.v1",
           "ak.schema.agent_operations.v1",
-          "ak.schema.agent_pairing_bootstrap.v1",
           "ak.schema.agent_producer_evidence.v1",
           "ak.schema.agent_provision.v1",
           "ak.schema.agent_sidecar_exchange_projection.v1",
@@ -4420,7 +4394,6 @@
           "ak.schema.agent_authority_state_evidence.v1",
           "ak.schema.agent_membership_cascade.v1",
           "ak.schema.agent_operations.v1",
-          "ak.schema.agent_pairing_bootstrap.v1",
           "ak.schema.agent_producer_evidence.v1",
           "ak.schema.agent_provision.v1",
           "ak.schema.agent_requested_scope_disclosure.v1",

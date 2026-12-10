@@ -77,7 +77,9 @@ class ResolutionCommitmentCoverageTest(unittest.TestCase):
     def test_fixture_value_must_equal_vector(self) -> None:
         path = ARTIFACTS / "fixtures/agent-vectors-fixture.json"
         document = load(path)
-        document["schema_validation_cases"][4]["instance"]["initial_resolution"]["version_id"] = "1-Qmfixtureagentinception"
+        case = next(case for case in document["schema_validation_cases"]
+                    if case["name"] == "agent_provision_prepare_outcome_omits_unavailable_pcr_id")
+        case["instance"]["initial_resolution"]["version_id"] = "1-Qmfixtureagentinception"
         self.overrides[path.resolve()] = document
         self.assertTrue(any("differs from evidence agent_inception" in error for error in self.run_gate()))
 

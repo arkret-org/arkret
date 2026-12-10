@@ -89,15 +89,11 @@ Agent 凭据另获目标 Sidecar 历史读取权限、且端点在 H 已完成�
 
 notification delta 的闭合形态是 `{id, action, data?}`；它只表示“可能有新 committed/current/delivery 状态”。客户端响应通知后从 own Station读取，不使用通知 payload 授权动作。
 
-#### 3.1.1 Agent runtime approval 分支（`ak:notification:<uuidv7>`）
-
-审批通知绑定 exact request/actor/account；批准行为仍生成 producer-signed Event并等待 current authority Commit。
-
 #### 3.1.2 普通源 Event 当前行分支（`ak:notification_projection:*`）
 
 投影行必须携带来源 committed ref；同一来源重复通知不得产生第二次业务 effect。
 
-#### 3.1.3 通道位置、baseline 与增量（两分支共用）
+#### 3.1.3 通道位置、baseline 与增量
 
 notification channel 使用自己的 Station-local revision。它不与任何 Realm stream position比较。
 
@@ -364,7 +360,7 @@ v1 没有内联签名或 MAC，句柄查表本身就是完整性检查。每个 
 
 独立生产验收必须由正常服务解析真实签发的 `after`，在确实可恢复的服务前沿落后时产生409及 exact continuation，验证拒绝零业务效果；解除落后后，普通 Account driver 自动补拉并耐久安装正常签名数据，随后新OS进程读回。脚本错误注入、仅等待成功、仅检查 cursor 字符串或空私态不能替代 `revision_stale_keeps_the_cursor_and_continues_backfill`；23项canonical义务不减。
 
-#### 12.3.3 历史完整性边界（两分支共用）
+#### 12.3.3 历史完整性边界
 
 客户端逐流核对已保存的 Commit、收到的连续区间与目标 snapshot head。成员资格和历史可见性策略决定可读下界。扫描响应的 `readable_floor.oldest_position` 与同一 cut 的 Snapshot 中该流的 floor 一致，`readable_floor.floor_commit_id` 将下界绑定到已接纳的 Commit。下界可以大于 0，调用方无需取得更早的 Commit。Event 正文保留期届满时，该位置仍返回原 Commit 和 `event_disclosure.status="withheld"`，可读下界保持不变。可读区间内出现无法解释的跳号或前驱不符时，客户端必须停止该流的安装，按既有恢复流程重新取得可信锚点。见[历史可见性 §3.1–3.2](../governance/history-visibility.md)。
 

@@ -403,88 +403,6 @@
       },
       "additionalProperties": false
     },
-    "agent_key_approval_evidence": {
-      "type": "object",
-      "description": "Evidence that authorized this agent key: a tagged, resolvable reference to authorization provenance, not a detached signature. Durable grant/approval/policy evidence carries evidence_ref so it can be replayed at the event checkpoint; approval_event MUST resolve to a registered, accepted Agent confirmation Event (ak.agent.action_approve) and MUST NOT be read as an ak.schema.approval_signature.v1 evidence object (zh/authz/constraint-schema.md section 9.2.6). The short-lived pairing_request branch instead binds pairing_request_id, request_canonical_digest, and approved_by and MUST omit ref.",
-      "required": [
-        "kind"
-      ],
-      "properties": {
-        "kind": {
-          "type": "string",
-          "enum": [
-            "capability_grant",
-            "approval_event",
-            "policy_event",
-            "pairing_request"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "event-payload.schema.json#/$defs/agent_key_approval_evidence/properties/kind",
-            "owner": "event-payload.schema.json#/$defs/agent_key_approval_evidence/properties/kind",
-            "values": [
-              "capability_grant",
-              "approval_event",
-              "policy_event",
-              "pairing_request"
-            ]
-          }
-        },
-        "evidence_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
-        },
-        "request_canonical_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
-        },
-        "pairing_request_id": {
-          "$ref": "./agent-operations.schema.json#/$defs/opaque_local_id",
-          "description": "Optional profile-local, short-lived pairing artifact id. Required by the agent-key pairing acceptance flow and MUST equal the pairing_request_id in the accepted request; it is not a durable protocol object ref."
-        },
-        "approved_by": {
-          "$ref": "#/$defs/did_core_id"
-        }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "kind": {
-                "const": "pairing_request",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "event-payload.schema.json#/$defs/agent_key_approval_evidence/allOf/0/if/properties/kind",
-                  "owner": "event-payload.schema.json#/$defs/agent_key_approval_evidence/allOf/0/if/properties/kind",
-                  "values": [
-                    "pairing_request"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "kind"
-            ]
-          },
-          "then": {
-            "required": [
-              "request_canonical_digest",
-              "pairing_request_id",
-              "approved_by"
-            ],
-            "not": {
-              "required": [
-                "evidence_ref"
-              ]
-            }
-          },
-          "else": {
-            "required": [
-              "evidence_ref"
-            ]
-          }
-        }
-      ],
-      "additionalProperties": false
-    },
     "agent_key_authorize_payload": {
       "type": "object",
       "description": "Payload for ak.agent.key.authorize. Binds one concrete agent signing key to an accountable principal, explicit agent_key_scope, audience, validity window, approval evidence, and both the service-surface and content-capability ceilings that later agent_key_proof sessions must narrow from.",
@@ -497,7 +415,7 @@
         "agent_key_scope",
         "audience",
         "issued_at",
-        "approval_evidence"
+        "expected_control_commit_id"
       ],
       "properties": {
         "agent_id": {
@@ -528,9 +446,6 @@
         "expires_at": {
           "$ref": "#/$defs/timestamp",
           "description": "Optional: absent means the key authorization is non-expiring and governed solely by revocation (ak.agent.key.revoke / lifecycle cascade)."
-        },
-        "approval_evidence": {
-          "$ref": "#/$defs/agent_key_approval_evidence"
         },
         "supersedes": {
           "type": "array",
@@ -600,6 +515,9 @@
             }
           },
           "additionalProperties": false
+        },
+        "expected_control_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
         }
       },
       "additionalProperties": false

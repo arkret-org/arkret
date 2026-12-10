@@ -899,6 +899,8 @@ Authorizing verifier MUST 经认证机密通道发出一次性私有 challenge �
 
 Controller wallet 的响应 MUST 是 `ak.schema.agent_requested_scope_disclosure.v1` 闭合对象，并携带 controller 当前 proof。Controller proof、disclosure digest 与 accepted-at DID commitment 的重算与验证规则见 [`key-management.md` §4.1](./key-management.md) 与 [`../authz/capabilities.md` §9.1](../authz/capabilities.md)。
 
+只有本节的已认证私有披露响应使用该 schema selector。Agent SessionGrant 签发使用 [`key-management.md` §3.6.1](./key-management.md#361-agent-runtime-授权与-sessionnormative) 的原账号站验证结果，签发请求不携带此 wallet 响应。
+
 Wallet MUST 采用最小披露，MUST NOT 在该响应中附带无关 handle、credential identifier、其他组织身份或全局 subject identifier。
 
 ### 16.3 传输

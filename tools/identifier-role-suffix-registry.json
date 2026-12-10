@@ -221,13 +221,6 @@
   ],
   "registered_provenance_byline_fields": [
     {
-      "field": "approved_by",
-      "terminal_categories": [
-        "did_core_id"
-      ],
-      "reason": "complete approval provenance role"
-    },
-    {
       "field": "created_by",
       "terminal_categories": [
         "did_core_id",
@@ -392,6 +385,20 @@
         "https"
       ],
       "reason": "complete presigned blob download locator"
+    },
+    {
+      "field": "station_base_url",
+      "schemes": [
+        "https"
+      ],
+      "reason": "Verified owning Station base URL for Agent runtime bootstrap."
+    },
+    {
+      "field": "auth_base_url",
+      "schemes": [
+        "https"
+      ],
+      "reason": "Verified owning Account Authority base URL for Agent runtime bootstrap."
     }
   ],
   "registered_uri_reference_fields": [

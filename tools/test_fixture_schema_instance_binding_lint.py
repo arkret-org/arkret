@@ -100,12 +100,15 @@ class FixtureSchemaInstanceBindingLintTest(unittest.TestCase):
     def test_instance_that_names_its_own_schema_is_rejected(self) -> None:
         # Already owned by check_declared_schema_fixture_instances; a second
         # owner lets the two disagree.
+        fixture = json.loads((FIXTURES / "agent-vectors-fixture.json").read_text(encoding="utf-8"))
+        index = next(i for i, case in enumerate(fixture["schema_validation_cases"])
+                     if case["name"] == "agent_provision_payload_single_event_valid")
         registry = {
             **REGISTRY,
             "bindings": [
                 {
                     "fixture": "agent-vectors-fixture.json",
-                    "pointer": "/schema_validation_cases/8/instance",
+                    "pointer": f"/schema_validation_cases/{index}/instance",
                     "schema_ref": "schemas/agent-operations.schema.json",
                     "why": "synthetic row used only to prove the double-ownership guard fires",
                 }
