@@ -3,7 +3,7 @@ title: WebSocket Binding Extension
 status: candidate
 normative: true
 stability: v1
-updated: 2026-11-15
+updated: 2026-12-11
 ---
 
 ## 0. 规范语言
@@ -26,6 +26,10 @@ HTTP/JSON、NDJSON binding。
 它不覆盖 Event submit、Signal send、Blob、媒体、federation peer 或其它 command/resource/query
 operation。普通写操作继续使用 canonical HTTPS binding。LiveKit/SFU 等媒体 WebSocket 不属于
 本 profile，不得放进 `ServiceDescribe.transport_bindings` 的 Arkret `websocket` 条目。
+
+[Transport Bindings §3](./transport-bindings.md#3-binding-requirements) 的逐 operation 义务仅适用
+于这三个订阅。它们通过 HTTPS Describe 发现，按本章执行认证、授权、错误、限额与流控；各订阅只保留
+自己登记的游标与补读语义。HTTP 的写入、资源读取及媒体合同由其本身的 binding 提供。
 
 一个 authenticated Station session **SHOULD** 只建立一个 Arkret WebSocket；上述
 operation 作为逻辑 channel 在该物理连接内多路复用。operation 的授权、cursor、filter、
@@ -69,7 +73,8 @@ authentication，descriptor 不回显这三项固定参数；任一参数变化�
 公告 `ak.operation_bundle.station.websocket.v1`；该 bundle 在
 [`operation-registry.json`](../../artifacts/registry/operation-registry.json) 中的成员恰好是
 §1 三个 operation 与 `binding_kind=websocket` 的配对，因此"部分覆盖"没有可广告形态。
-服务不得只公告 transport descriptor 而不公告该 bundle，也不得用其它 bundle 组合等价替代。
+这三个配对的唯一登记位置是该 bundle。服务不得只公告 transport descriptor 而不公告该 bundle，
+也不得用其它 bundle 组合等价替代。
 
 客户端遇到未知 kind/profile、缺字段、非 `wss` URL、超出自身 limit，或该 `ServiceDescribe` 的
 bundle 展开缺少上述任一 `(operation_id, websocket)` 配对时，**MUST** 忽略该条 binding 并回退
@@ -234,8 +239,9 @@ frame，不依赖 WebSocket reason string 传递完整诊断。
 已认证而跳过 operation authorization。
 
 `open.operation_id` 是 WebSocket 的强制 operation selector：缺失时 channel-scoped
-`error.code` MUST 为 `operation_selector_required`；值未注册、不是服务端已公告的 exact
-版本，或与该 channel 的 frame/parameter family 不匹配时 MUST 为
+`error.code` MUST 为 `operation_selector_required`；值未注册、未公告为 exact
+`(operation_id, websocket)` 对（包括只经 HTTP 或 tus 可达的 operation），或与该 channel 的
+frame/parameter family 不匹配时 MUST 为
 `unsupported_operation_version`。这两项检查 MUST 先于 `parameters` 解码和业务授权；服务端
 不得从参数 shape、无版本别名或相邻版本推导。连接级 challenge/welcome 不选择业务
 operation，不适用该字段。
@@ -384,6 +390,9 @@ fixture 的 runner suite 固定为 `ak.suite.binding.websocket.v1`，必须执�
 fixture 的 `discovery_cases[]` 只覆盖 transport descriptor 自身的封闭性；operation 可达性由
 `bundle_closure_cases[]` 在完整 `ServiceDescribe` 上执行：公告 bundle 与 websocket transport
 时选中 websocket，缺 bundle 或缺 websocket transport 时都必须回退 mandatory HTTP binding。
+[`schema-validation-fixture.json`](../../artifacts/fixtures/schema-validation-fixture.json) 验证同形
+`open` 接受 Signal 订阅，拒绝 Event submit、Signal send 和 Blob GET。运行时仍执行 §5 的
+channel-scoped 拒绝合同。
 runner **MUST** 真正 materialize 每个 case 的 mutation，mutation 指向的 carrier 不存在时
 **MUST** 判为 fixture 失败，而不是跳过该 case。
 

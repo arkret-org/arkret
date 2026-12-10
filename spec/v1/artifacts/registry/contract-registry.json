@@ -29687,7 +29687,7 @@
         "extension_profile_required": "ak.profile.binding.websocket.v1",
         "schema_ref": "schemas/transport-binding.schema.json#/$defs/websocket",
         "profile_document": "zh/sync/websocket-binding.md",
-        "description": "Optional authenticated multiplexed WebSocket binding; operation coverage comes only from advertised operation bundles."
+        "description": "Optional authenticated multiplexed WebSocket binding for the three subscriptions in ak.operation_bundle.station.websocket.v1. Reachability requires the advertised bundle and transport; an HTTP or tus operation advertisement does not grant WebSocket reachability."
       }
     ]
   },

@@ -13,7 +13,9 @@ from tools.artifact_lint.core import Lint
 from tools.regenerate_named_primitive_fixtures import build
 
 
-FIXTURE = Path(__file__).resolve().parents[1] / "spec/v1/artifacts/fixtures/websocket-binding-fixture.json"
+ARTIFACTS = Path(__file__).resolve().parents[1] / "spec/v1/artifacts"
+FIXTURE = ARTIFACTS / "fixtures/websocket-binding-fixture.json"
+OPERATION_REGISTRY = ARTIFACTS / "registry/operation-registry.json"
 
 
 def signal_case(data):
@@ -24,10 +26,12 @@ class WebSocketSignalFixtureDigestTest(unittest.TestCase):
     def setUp(self):
         self.fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
 
-    def lint_fixture(self, data):
+    def lint_fixture(self, data, operation_registry=None):
         original = fixtures.load_json
 
         def load(lint, path):
+            if path == OPERATION_REGISTRY and operation_registry is not None:
+                return operation_registry
             return data if path == FIXTURE else original(lint, path)
 
         with patch.object(fixtures, "load_json", side_effect=load):
@@ -37,6 +41,19 @@ class WebSocketSignalFixtureDigestTest(unittest.TestCase):
 
     def test_shipped_vector_passes_the_integrated_gate(self):
         self.assertEqual(self.lint_fixture(self.fixture), [])
+
+    def test_http_bundle_cannot_add_websocket_reachability(self):
+        registry = json.loads(OPERATION_REGISTRY.read_text(encoding="utf-8"))
+        http = next(
+            bundle for bundle in registry["operation_bundles"]
+            if bundle["operation_bundle_id"] == "ak.operation_bundle.station.http_core_current.v1"
+        )
+        http["members"].append({
+            "operation_id": "ak.self.signal.command.send.v1",
+            "binding_kind": "websocket",
+        })
+        errors = self.lint_fixture(self.fixture, operation_registry=registry)
+        self.assertTrue(any("only the registered station WebSocket bundle" in error for error in errors))
 
     def test_integer_migration_cannot_retain_the_old_digest(self):
         stale = copy.deepcopy(self.fixture)

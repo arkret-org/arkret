@@ -3,7 +3,7 @@ title: Service HTTP Binding
 status: candidate
 normative: true
 stability: v1
-updated: 2026-11-15
+updated: 2026-12-11
 see_also:
   - authority-commit-log.md
   - service-api-schema.mdx
@@ -470,8 +470,9 @@ MLS private bytes 保持端到端加密；Station 只处理公开 transition 和
 
 ## 7. 非 HTTP 绑定
 
-gRPC、WebSocket 和 MQ 可以复用同一 operation 和 schema，但不得创造 HTTP 不具有的 accepted 状态、
-跨 stream 总序或更弱的 proof 验证。所有 transport 的幂等、字节上限、错误语义和权限必须等价。
+已登记到多个绑定的同一 operation MUST 保留等价的适用幂等机制、业务载荷上限、错误语义和权限。
+各绑定仍执行各自登记的帧和传输限额。扩展绑定不得创造 HTTP 不具有的 accepted 状态、跨 stream
+总序或更弱的 proof 验证。适用范围见 [Transport Bindings §3](./transport-bindings.md#3-binding-requirements)。
 
 扩展 transport profile 负责定义其 method 或 topic 与已登记 `operation_id` 的映射。HTTP 专属操作仅通过 HTTP 提供。生成器和 lint 内部的 operation 集合必须是 canonical operation 集的子集。
 

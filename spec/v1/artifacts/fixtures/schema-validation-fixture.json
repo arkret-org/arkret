@@ -619,6 +619,53 @@
         "accessed_at": "2026-12-06T00:00:00.000Z"
       },
       "first_expected_error": "contains:'late_recovery_original_event_id' is a required property"
+    },
+    {
+      "name": "signal_subscribe_is_a_websocket_open",
+      "schema_ref": "schemas/websocket-frame.schema.json#/$defs/client_frame",
+      "instance": {
+        "channel_id": "signal-1",
+        "kind": "open",
+        "operation_id": "ak.self.signal.stream.subscribe.v1",
+        "parameters": {}
+      },
+      "expect_valid": true
+    },
+    {
+      "name": "event_submit_is_not_a_websocket_open",
+      "schema_ref": "schemas/websocket-frame.schema.json#/$defs/client_frame",
+      "instance": {
+        "channel_id": "signal-1",
+        "kind": "open",
+        "operation_id": "ak.self.events.command.submit.v1",
+        "parameters": {}
+      },
+      "expect_valid": false,
+      "first_expected_error": "contains:is not valid under any of the given schemas"
+    },
+    {
+      "name": "signal_send_is_not_a_websocket_open",
+      "schema_ref": "schemas/websocket-frame.schema.json#/$defs/client_frame",
+      "instance": {
+        "channel_id": "signal-1",
+        "kind": "open",
+        "operation_id": "ak.self.signal.command.send.v1",
+        "parameters": {}
+      },
+      "expect_valid": false,
+      "first_expected_error": "contains:is not valid under any of the given schemas"
+    },
+    {
+      "name": "blob_get_is_not_a_websocket_open",
+      "schema_ref": "schemas/websocket-frame.schema.json#/$defs/client_frame",
+      "instance": {
+        "channel_id": "signal-1",
+        "kind": "open",
+        "operation_id": "ak.self.blob.resource.get.v1",
+        "parameters": {}
+      },
+      "expect_valid": false,
+      "first_expected_error": "contains:is not valid under any of the given schemas"
     }
   ]
 }

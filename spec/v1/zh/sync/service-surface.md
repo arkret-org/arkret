@@ -3,7 +3,7 @@ title: Service Surface And Bootstrap
 status: candidate
 normative: true
 stability: v1
-updated: 2026-11-15
+updated: 2026-12-11
 see_also:
   - service-http-binding.md
   - authority-commit-log.md
@@ -98,7 +98,7 @@ Account Authority 是 pending、abuse、admission fence 与 terminal outcome 的
 
 ## 3. 通用服务描述接口
 
-所有可发现服务提供 `GET /_arkret/describe`。根 Describe 是固定的 HTTP/JSON 发现操作，其可达性由本节和 operation registry 直接登记。响应只广告本部署真实实现的业务 bundle，集合可以为空。独立挂载的身份注册、目录和 Applet 子端点继续使用各自的子服务 Describe。HTTP/JSON 是 v1 core binding；其它 transport 必须逐 operation 等价映射认证、授权、幂等、分页、错误和流控。
+所有可发现服务提供 `GET /_arkret/describe`。根 Describe 是固定的 HTTP/JSON 发现操作，其可达性由本节和 operation registry 直接登记。响应只广告本部署真实实现的业务 bundle，集合可以为空。独立挂载的身份注册、目录和 Applet 子端点继续使用各自的子服务 Describe。HTTP/JSON 是 v1 core binding。其它 transport 对其已登记的 operation 保留相应的认证、授权、幂等、分页、错误和流控语义，适用范围见 [Transport Bindings §3](./transport-bindings.md#3-binding-requirements)。
 
 ### 3.0 Describe response claim levels
 

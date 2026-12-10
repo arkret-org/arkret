@@ -6879,8 +6879,13 @@ def check_websocket_bundle_closure_cases(lint: Lint, path: Path, data: dict[str,
 
     required_bundle = base_case.get("required_bundle")
     required_operations = base_case.get("required_operations")
-    if not isinstance(required_bundle, str) or not isinstance(required_operations, list):
-        lint.fail(path, "bundle closure base case requires required_bundle and required_operations")
+    if required_bundle != "ak.operation_bundle.station.websocket.v1":
+        lint.fail(path, "bundle closure must exercise ak.operation_bundle.station.websocket.v1")
+        return
+    if not isinstance(required_operations, list) or not all(
+        isinstance(operation, str) for operation in required_operations
+    ):
+        lint.fail(path, "bundle closure base case requires an array of operation IDs")
         return
     if required_bundle not in base.get("supported_operation_bundles", []):
         lint.fail(path, "bundle closure base case does not advertise its own required_bundle")
@@ -6902,17 +6907,30 @@ def check_websocket_bundle_closure_cases(lint: Lint, path: Path, data: dict[str,
     if not isinstance(bundle, dict):
         lint.fail(path, f"bundle closure references unregistered bundle: {required_bundle!r}")
         return
-    websocket_members = sorted(
-        member.get("operation_id")
-        for member in bundle.get("members", [])
-        if isinstance(member, dict) and member.get("binding_kind") == "websocket"
-    )
-    if websocket_members != sorted(required_operations):
+    expected_members = [
+        {"operation_id": operation, "binding_kind": "websocket"}
+        for operation in sorted(required_operations)
+    ]
+    if bundle.get("members") != expected_members:
         lint.fail(
             path,
-            "bundle closure required_operations drift from the registered bundle: "
-            f"{websocket_members} != {sorted(required_operations)}",
+            "the WebSocket bundle must contain exactly the required WebSocket operation pairs",
         )
+    if any(
+        bundle_id != required_bundle
+        and any(
+            isinstance(member, dict) and member.get("binding_kind") == "websocket"
+            for member in row.get("members", [])
+        )
+        for bundle_id, row in bundles.items()
+    ):
+        lint.fail(path, "only the registered station WebSocket bundle may advertise WebSocket operations")
+
+    frame_path = ARTIFACTS / "schemas" / "websocket-frame.schema.json"
+    frame_schema = load_json(lint, frame_path) or {}
+    frame_operations = frame_schema.get("$defs", {}).get("operation_id", {}).get("enum")
+    if frame_operations != sorted(required_operations):
+        lint.fail(path, "the WebSocket frame operation enum must match the bundle closure")
 
     removed_bundle = by_name["missing_websocket_bundle_falls_back"].get("remove_bundle")
     if removed_bundle not in base.get("supported_operation_bundles", []):

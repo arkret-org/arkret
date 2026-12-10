@@ -3,7 +3,7 @@ title: Transport Bindings
 status: candidate
 normative: true
 stability: v1
-updated: 2026-11-12
+updated: 2026-12-11
 ---
 
 ## 0. 规范语言
@@ -59,17 +59,22 @@ libp2p）属于 **binding extension profile**，core 实现 **不要求** 提供
 
 ## 3. Binding Requirements
 
-任何 transport binding MUST 支持：
+除固定的 HTTP/JSON 根 Describe 外，实现 MUST 仅通过
+[`ServiceDescribe.supported_operation_bundles`](./service-surface.md#301-bundle-展开与-transport-求交)
+与实际广告的 transport 求得可达的 `(operation_id, binding_kind)`。绑定描述符声明连接坐标与其合同
+规定的参数。绑定描述符、profile 声明及其它绑定的 operation 均不得扩大该集合。
 
-- 服务发现：声明 service type、service DID、supported features、supported transports。
-- 认证：能携带 session token、request signature、mTLS identity 或 DID-based service signature。
-- 授权上下文：能传递 actor DID、device id、capability refs、Realm id、resource/action。
-- 幂等：写操作能携带 idempotency key，并返回重复提交的一致结果。
-- 分页：列表和历史读取能携带 opaque cursor。
-- 流式：订阅、sync、agent status、applet transaction ack 可表达多帧结果。
-- 错误：能表达稳定 `code`、message、retry hint 和 details。
-- 内容协商：能声明 JSON、binary blob、encrypted envelope、event stream 格式。
-- 背压与限流：能表达 retry-after、quota、max frame/body size。
+每个绑定 MUST 按其正式合同提供发现、认证、授权、错误和传输限额。发现可通过固定 HTTPS Describe
+完成。受保护的 operation 必须传达或验证该 operation 所需的调用者与授权上下文。错误、流控与重试
+提示采用该绑定登记的表示。应用到具体 operation 的要求按其 canonical 合同确定：
+
+- 写入和重试 MUST 保留已登记幂等机制、载体、作用域与终态。只有合同登记为幂等键的机制才使用该载体。
+- 列表和历史读取 MUST 保留已登记的 cursor 或位置分页语义。流式订阅 MUST 保留其游标、补读和背压规则。
+- 请求与成功响应 MUST 保留已登记的内容类型或等效编码、形状及大小约束；多帧、媒体和 Blob 交付
+  义务只适用于登记相应行为的 operation。
+
+v1 core profile 的 mandatory HTTP/JSON 覆盖由 [HTTP binding](./service-http-binding.md)
+及各 profile 独立约束。可选绑定的广告不替代该覆盖。WebSocket v1 仅覆盖其专章 §1 登记的三个订阅。
 
 账号自服务 Profile 与完整 Consent 替换的签名 Event 均走 `POST /_arkret/self/events`，返回原签 `RealmCommit`。Profile 正文从账号读取模型物化。
 
@@ -135,11 +140,11 @@ gRPC、WebSocket / SSE、WebTransport over HTTP/3、Message Queue (Kafka / NATS 
 profile 见 [`websocket-binding.md`](./websocket-binding.md)；其它 transport 当前只保留
 extension profile slot，不具有可互操作的 wire format、operation mapping 或 stream framing。
 
-任何声明此类 binding 的部署 MUST 自行发布独立 binding profile 文档（profile id 形如
-`ak.profile.binding.<transport>.v1`），并在该文档中至少明确：
+部署 MUST 使用已登记的独立 binding profile（profile id 形如
+`ak.profile.binding.<transport>.v1`）。该 profile 的正式文档 MUST 至少明确：
 
 - canonical `operation_id` → transport-specific 调用形态的映射；
-- envelope / frame schema、签名绑定、idempotency key 与 cursor 处理；
+- envelope / frame schema，以及所覆盖 operation 适用的签名、幂等与 cursor 处理；
 - 错误码到 transport native status 的映射；
 - 服务发现如何在 `transport_bindings` 中声明该 binding 与其能力。
 
