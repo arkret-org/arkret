@@ -35,7 +35,8 @@
     "Only registered ak.operation_bundle.*.v1 ids may appear in current-v1 ServiceDescribe. Current-v1 defines no vendor bundle wire namespace; vendor-private collections may only appear as ignorable x_* metadata and never affect capability decisions. Unknown bundle ids fail closed and are never expanded by name.",
     "Request wire/canonical byte budget violations MUST return payload_too_large (HTTP 413); count-only schema violations with valid request bytes MUST return schema_violation (HTTP 422), except explicit operation count semantics. An otherwise valid request whose complete response or evaluation exceeds its semantic budget returns limit_exceeded (HTTP 413) or its defined typed unavailable result. Request byte errors take precedence over coincident schema errors. Error classification MUST NOT depend on diagnostic text substring matching.",
     "wait_for_bindings is the closed catalog of unique (operation_id, binding_kind) wait carriers. Reject unregistered or duplicate carriers with param_invalid; no priority selection or connection-level WebSocket wait header exists. Target type and validation follow cursor.schema.json and client-sync sections 12.2 and 12.2.1.",
-    "The HTTP/JSON root Describe operation is implicit for every service_kind valid in Service Describe. It is reachable before any bundles are known and is never advertised in a Describe-only bundle."
+    "The HTTP/JSON root Describe operation is implicit for every service_kind valid in Service Describe. It is reachable before any bundles are known and is never advertised in a Describe-only bundle.",
+    "The generated operation registry and OpenAPI project the same Idempotency-Key carrier from each operation using idempotency_key. The canonical operation declares the binding and request schema only; the derived carrier declares a header name or a JSON Pointer."
   ],
   "surface_classes": {
     "core": "Base interoperable surfaces used for documentation and lint; v1 support does not imply wire reachability without explicit supported_operation_bundles advertisement.",
@@ -668,6 +669,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
       }
     },
     {
@@ -1116,6 +1121,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
       }
     },
     {
@@ -3465,6 +3474,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
       }
     },
     {
@@ -3704,6 +3717,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
       }
     },
     {
@@ -4177,6 +4194,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
       }
     },
     {
@@ -4349,6 +4370,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "body",
+        "json_pointer": "/idempotency_key"
       }
     },
     {
@@ -4418,6 +4443,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
       }
     },
     {
@@ -4604,6 +4633,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "body",
+        "json_pointer": "/idempotency_key"
       }
     },
     {
@@ -4670,6 +4703,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
       }
     },
     {
@@ -6982,6 +7019,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "body",
+        "json_pointer": "/idempotency_key"
       }
     },
     {
@@ -7250,6 +7291,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
       }
     },
     {
@@ -7330,6 +7375,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
       }
     },
     {
@@ -7704,6 +7753,28 @@
                 }
               }
             }
+          },
+          "307": {
+            "description": "Authorized redirect to the registered download location.",
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "308": {
+            "description": "Authorized redirect to the registered download location.",
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }
@@ -7754,7 +7825,46 @@
         ],
         "responses": {
           "200": {
-            "description": "Blob metadata"
+            "description": "Visible Blob metadata without a response body. Absent or hidden Blobs return the same not-found response.",
+            "headers": {
+              "Content-Type": {
+                "schema": {
+                  "type": "string"
+                },
+                "required": true
+              },
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                },
+                "required": true
+              },
+              "Content-Length": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "Accept-Ranges": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Digest": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or invisible Blob, without any Blob metadata headers or response body."
           }
         }
       }
@@ -8237,6 +8347,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
       }
     },
     {
@@ -8395,6 +8509,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "body",
+        "json_pointer": "/idempotency_key"
       }
     },
     {
@@ -8460,6 +8578,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "body",
+        "json_pointer": "/idempotency_key"
       }
     },
     {
@@ -8525,6 +8647,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "body",
+        "json_pointer": "/idempotency_key"
       }
     },
     {
@@ -8590,6 +8716,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "body",
+        "json_pointer": "/idempotency_key"
       }
     },
     {
@@ -8655,6 +8785,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "body",
+        "json_pointer": "/idempotency_key"
       }
     },
     {
@@ -8941,6 +9075,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
       }
     },
     {
@@ -9529,6 +9667,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "body",
+        "json_pointer": "/idempotency_key"
       }
     },
     {
@@ -10023,6 +10165,10 @@
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
       }
     },
     {

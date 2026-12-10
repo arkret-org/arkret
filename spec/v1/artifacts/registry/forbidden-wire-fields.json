@@ -863,6 +863,16 @@
           "match_scope": "descendants"
         }
       ]
+    },
+    "mls_join_reservation": {
+      "selectors": [
+        {
+          "document_kind": "schema_instance",
+          "schema_ref": "keypackage-operations.schema.json#/$defs/mls_join_reservation",
+          "instance_pointer": "",
+          "match_scope": "root"
+        }
+      ]
     }
   },
   "entries": [
@@ -4903,6 +4913,24 @@
         "kind": "field",
         "values": [
           "approval_actor_ids"
+        ]
+      }
+    },
+    {
+      "id": "post_join_claim_limit",
+      "context": "mls_join_reservation",
+      "since_revision": "2026-12-10",
+      "rejection_level": "hard_reject",
+      "replacement": "post_join_claim_max_count",
+      "allowed_contexts": [
+        "changelog",
+        "negative_test"
+      ],
+      "notes": "The signed first-join reservation uses a direct count and has one canonical spelling. Validate the dedicated reservation shape wherever nested.",
+      "match": {
+        "kind": "field",
+        "values": [
+          "post_join_claim_limit"
         ]
       }
     }

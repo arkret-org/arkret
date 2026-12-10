@@ -452,13 +452,15 @@ Range: bytes=<start>-<end>
 - `X-Arkret-Wait-For` 接受 [`cursor.schema.json`](../../artifacts/schemas/cursor.schema.json) 的 `purpose=barrier` cursor，用于避免客户端刚收到引用但 Blob 服务尚未完成授权物化。Blob 服务 SHOULD 等待本地授权 checkpoint 覆盖该 cursor 描述的 target event，超时返回 `revision_stale` 或 `temporarily_unavailable`。
 - 下载授权 MUST 绑定 actor DID、device/session、Realm id、blob ref、purpose 和过期时间。服务端不得只凭 URL 随机串放行私有媒体。
 - 受保护下载 MUST NOT 接受 query string 中的 session credential 或长期 capability。浏览器客户端应通过 `Authorization` header、service worker 代理或 device-bound proof 获取媒体。
-- Blob 服务 MAY 返回短期 signed download URL 或 `307/308` redirect 到对象存储，但 redirect token MUST 短时效、单 blob、单 purpose、可撤销，并不得扩大可见性。
+- Blob 服务 MAY 返回短期 signed download URL，或通过 GET 的 `307`／`308` 与 `Location` 重定向到对象存储，但 redirect token MUST 短时效、单 blob、单 purpose、可撤销，并不得扩大可见性。
 - `Location` 值不得被服务端或客户端长期缓存；未立即下载时 SHOULD 重新请求 `/_arkret/self/blob/get` 获取新的授权上下文。
 - 客户端跟随 redirect 后仍 MUST 重新计算内容 digest，并与 content-addressed `blob_ref` 内嵌值比对；若同时读取独立 Blob metadata，其 `content_digest` 也必须相等。
 - 如果内容 hash、`Digest` header 或 `blob_ref` 不匹配，客户端 MUST 拒绝该响应、丢弃已下载字节、不得渲染、不得写入持久缓存，并 SHOULD 记录安全审计事件。服务端在上传、镜像或代理时发现 digest mismatch MUST 返回 `digest_mismatch`，并不得生成可用 blob metadata。
 - Range / HEAD download MUST 绑定同一授权上下文；服务端不得让 Range probe 或 HEAD response 泄露不可见 blob 的大小、MIME、文件名或存在性。
 - 对采用 `ak.blob.stream_aead.v1`（§3.3）的加密附件，Range 下载的语义从"密文任意字节分片"升级为"可独立验证的明文分段"：客户端 SHOULD 按 segment 边界（`segment_bytes` 的整数倍偏移）请求 Range，使每个取回的 segment 能立即用 per-segment AEAD tag 增量校验并安全释放对应明文，无需先下完整文件。客户端仍 MUST 按 §3.3.6 完成按序、末段与 `blob_ref` 内嵌整体 digest 校验后才认为附件完整；服务端对密文字节本身的 Range 语义不变（仍以 `Content-Range` 描述密文字节区间）。
 - 对不可见 blob，服务端 SHOULD 返回与不存在资源一致的 `not_found`，并避免返回 `Content-Length`、`Content-Type`、`Content-Disposition`、`Accept-Ranges` 等可枚举 header。
+
+`HEAD /_arkret/self/blob/get` 使用 `ak.self.blob.resource.head.v1`。成功与失败都不得发送响应正文。向获准读取的调用方可披露同一资源的响应元数据；不可见 Blob 沿缺失 Blob 的 `404` 与同一响应头边界处理，不披露对象元数据。
 
 ### 5.1 Content-Type 与 Content-Disposition
 

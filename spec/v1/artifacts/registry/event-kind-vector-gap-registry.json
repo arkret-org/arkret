@@ -15,39 +15,9 @@
   },
   "uncovered_event_kinds": [
     {
-      "event_kind": "ak.audit.erasure_receipt",
-      "priority": "high",
-      "rationale": "Erasure receipt authority-commit coverage is pending."
-    },
-    {
-      "event_kind": "ak.moderation.decision",
-      "priority": "high",
-      "rationale": "Moderation decision lacks a directly searchable vector."
-    },
-    {
-      "event_kind": "ak.moderation.decision.lift",
-      "priority": "high",
-      "rationale": "Moderation decision lift lacks a directly searchable vector."
-    },
-    {
-      "event_kind": "ak.realm.plaintext_visible_services",
-      "priority": "critical",
-      "rationale": "Plaintext service visibility and bootstrap gating lack a directly searchable vector."
-    },
-    {
-      "event_kind": "ak.realm.preview_policy",
-      "priority": "high",
-      "rationale": "Realm preview policy lacks a directly searchable vector."
-    },
-    {
       "event_kind": "ak.realm.set_default_strand",
       "priority": "normal",
       "rationale": "Default Strand selection lacks a directly searchable vector."
-    },
-    {
-      "event_kind": "ak.schema.define",
-      "priority": "high",
-      "rationale": "Open schema-definition value selection lacks a directly searchable vector."
     },
     {
       "event_kind": "ak.strand.stage.set",

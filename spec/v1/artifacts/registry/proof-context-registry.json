@@ -2081,7 +2081,7 @@
         "issuer_station_id",
         "issued_at",
         "expires_at",
-        "post_join_claim_limit"
+        "post_join_claim_max_count"
       ],
       "defined_in": "zh/crypto-media/device-lifecycle.md",
       "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_reservation",

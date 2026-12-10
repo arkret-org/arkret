@@ -129,7 +129,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#2-http-传输与编码",
-      "section_digest": "sha256:0ec8dc833ab642b0553ca320aba542aab41575795f8a5e728cf52dae002d59f6",
+      "section_digest": "sha256:c670a9ffcedb7e1e59536e17aaea6621083fb3961cb5cb3a93d25f8d9e26ada7",
       "requirement": "Transport encoding bounds: Content-Encoding is forbidden on non-streaming JSON operations and every size limit MUST be enforced before the body is fully buffered or parsed.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -144,7 +144,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#24-operation-id-kindaction-taxonomy",
-      "section_digest": "sha256:bbff45a6733a8f7afce2401a56c3c734b0d509c8d9a4c3cf2c7cfa41d7cb7fb3",
+      "section_digest": "sha256:25ccfa7077a4d69de76ba57a49a5a537c64f610292b069a1009cb54d2ed9c829",
       "requirement": "Every operation_id ends with <kind>.<action> drawn from the closed kind set, and the action MUST describe a protocol effect rather than an HTTP method name.",
       "testability_grade": "api_shape",
       "test_plan": "Enforced mechanically by tools/artifact_lint: every operation_id in operation-registry.json is checked against the closed kind set and against forbidden HTTP-method action names. There is no runtime vector because the obligation is on the published contract, not on request handling."
@@ -154,7 +154,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#6-幂等",
-      "section_digest": "sha256:59d440563b91aaf649773d4233a1155598200c8486a796f9049e5a64783369a0",
+      "section_digest": "sha256:b541e30479d9ae8718e782615843bec451d522c91c4e056ef742324f5fb5cf7c",
       "requirement": "Every write operation declares a machine-readable idempotency mechanism and retry safety; clients MUST NOT be left to guess the recovery path of an uncertain outcome. Committed-replication dependency_missing is an unfinished position: retry the original complete canonical body after verified repair without rewriting successful positions or bypassing current transport, origin binding or recipient authority; existing terminal idempotency retention remains at least 24 hours. Recovery scope reconciliation uses canonical_hash/full_body at the outer principal/operation layer, independently of the durable subject/episode/nonce intent. Stable I excludes current route and delivery challenge. Source renewal or polling uses a fresh challenge and outer body; the original pending observation stays immutable, and the inner intent may reach its original terminal without duplicate effects.",
       "testability_grade": "vector",
       "evidence_refs": [

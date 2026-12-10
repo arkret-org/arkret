@@ -56,7 +56,18 @@ class OpenApiPolicyProjectionTests(unittest.TestCase):
                 "path_items": {},
             },
         }
-        result = yaml.safe_load(artifact_pipeline.projected_openapi_text(catalog))
+        error_mapping = {
+            "http_projection": {"all_bindings": [], "issuance_operations": []},
+            "operations": [{"operation_id": "ak.self.example.read.list.v1",
+                            "operation_specific": ["not_found", "audit_reason", "service_failure"]}],
+        }
+        error_registry = {"codes": [
+            {"code": "query_invalid", "http_status": 400, "status": "active", "scope": "both"},
+            {"code": "not_found", "http_status": 404, "status": "active", "scope": "both"},
+            {"code": "service_failure", "http_status": 502, "status": "active", "scope": "service_call"},
+        ]}
+        result = yaml.safe_load(project(catalog, artifact_pipeline.current_release_tag()[1:],
+                                        error_mapping=error_mapping, error_registry=error_registry))
         self.assertEqual(result["info"]["version"], artifact_pipeline.current_release_tag()[1:])
         self.assertEqual(result["x-arkret-high-security-session-authentication-policy"], {
             "applies_to_operation_id_prefix": "ak.self.",
@@ -68,6 +79,8 @@ class OpenApiPolicyProjectionTests(unittest.TestCase):
         self.assertEqual(operation["parameters"][0]["schema"]["const"], "ak.self.example.read.list.v1")
         self.assertEqual(operation["parameters"][1]["name"], "limit")
         self.assertEqual(operation["responses"]["200"]["$ref"], "#/components/responses/Result")
+        self.assertEqual(set(operation["responses"]), {"200", "400", "404"})
+        self.assertIn("application/problem+json", operation["responses"]["404"]["content"])
 
 
 if __name__ == "__main__":

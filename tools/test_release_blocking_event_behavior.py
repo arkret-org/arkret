@@ -1,0 +1,158 @@
+"""Run state-transition and disclosure vectors from verified admission pre-state."""
+
+import json
+import unittest
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
+
+from .check_payload_validator_profiles import validate_schema_definition
+from .content_history import unb64
+from .generate_mimi_key_material_fixture import digest, jcs
+from .test_mls_join_finality_contract import ART, fixture
+
+
+def accepted(**observed):
+    return dict(decision='accept', commits=1, **observed)
+
+
+def rejected(stage, error_code=None, **observed):
+    result = dict(decision='reject', stage=stage, commits=0, **observed)
+    if error_code:
+        result['error_code'] = error_code
+    return result
+
+
+def plaintext_services(pre, payload, checks):
+    before = dict(current=dict(services=pre['services']), search_forwarded=False, media_key_published=False)
+    if pre['admitting_station_id'] != pre['authority_id'] or pre['signer_id'] not in pre['authorized_signers']:
+        return rejected('authority', 'capability_denied', **before)
+    if checks.get('expected_commit_id', pre['head_commit_id']) != pre['head_commit_id']:
+        return rejected('precondition', 'cas_conflict', **before)
+
+    def declared(service_id, data_class):
+        return any(entry['service_id'] == service_id and data_class in entry['data_classes']
+                   for entry in payload['services'])
+
+    authorized = pre['exact_scope_authorized'] and pre['registered_delivery']
+    return accepted(current=payload,
+                    search_forwarded=authorized and declared(checks['search_service_id'], 'message_content'),
+                    media_key_published=(authorized and pre['realm_media_decryption_allowed'] and pre['warning_shown']
+                                         and declared(checks['media_service_id'], 'media_plaintext')))
+
+
+def erasure_receipt(pre, payload, checks):
+    observed = dict(current_writes=0)
+    if checks['stream_ref'] != dict(kind='realm', realm_id=pre['realm_id']):
+        return rejected('stream_binding', **observed)
+    stub = payload['retained_stub']
+    if digest(stub) != payload['retained_stub_digest']:
+        return rejected('receipt_verification', 'erasure_receipt_stub_digest_mismatch', **observed)
+    if (payload['issuer_id'] != pre['issuer_id'] or payload['trigger'] != pre['trigger']
+            or payload['scope']['storage_boundary'] != pre['storage_boundary']
+            or payload['scope']['realm_id'] != pre['realm_id']
+            or any(payload[key] != stub[key] for key in ('receipt_id', 'subject', 'trigger', 'completed_at'))
+            or any(payload['scope'][key] != stub['scope'][key] for key in ('storage_boundary', 'realm_id'))):
+        return rejected('receipt_binding', **observed)
+    unsigned = {key: value for key, value in payload.items() if key != 'proofs'}
+    public_key = Ed25519PublicKey.from_public_bytes(unb64(pre['public_key_base64url']))
+    for proof in payload['proofs']:
+        if proof['verification_method'] != pre['verification_method'] or proof['payload_digest'] != digest(unsigned):
+            continue
+        try:
+            public_key.verify(unb64(proof['signature']), jcs(unsigned))
+        except InvalidSignature:
+            continue
+        return accepted(stream_ref=checks['stream_ref'], **observed)
+    return rejected('receipt_proof', 'signature_invalid', **observed)
+
+
+def moderation(kind, pre, payload, checks):
+    decisions = pre['active_decisions'].copy()
+    precedence = ('hard_deny', 'quarantine', 'require_review')
+
+    def state():
+        return dict(active_decisions=decisions,
+                    effective=next((verb for verb in precedence if verb in decisions.values()), 'none'))
+
+    if pre['signer_id'] not in pre['authorized_signers']:
+        return rejected('authority', 'capability_denied', **state())
+    if kind == 'ak.moderation.decision':
+        decisions[checks['event_ref']] = payload['decision']
+    else:
+        if payload['target_ref'] != pre['target_ref'] or payload['decision_ref'] not in decisions:
+            return rejected('decision_binding', **state())
+        if payload['expected_commit_id'] != pre['head_commit_id']:
+            return rejected('precondition', 'cas_conflict', **state())
+        del decisions[payload['decision_ref']]
+    return accepted(**state())
+
+
+def preview_policy(payload, checks):
+    policy = payload['value']
+    fields = checks['available_fields']
+    disclosed = {field: fields[field] for field in policy['fields'] if field in fields}
+    return accepted(current=policy, preview_fields=disclosed if checks['audience'] in policy['audiences'] else {})
+
+
+def schema_definition(pre, payload, checks):
+    unavailable = dict(selected_schema_id=None, instance_valid=None)
+    if not validate_schema_definition(payload):
+        return rejected('definition_validator', 'schema_violation', **unavailable)
+    definitions = pre.get('accepted_definitions', {}).copy()
+    document = payload['value']
+    if document['$id'] in definitions:
+        return rejected('definition_binding', 'schema_violation', **unavailable)
+    definitions[document['$id']] = document
+    selector = checks['requested_schema_id']
+    if selector not in definitions:
+        return accepted(**unavailable)
+    return accepted(selected_schema_id=selector,
+                    instance_valid=Draft202012Validator(definitions[selector]).is_valid(checks['instance']))
+
+
+class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
+    def test_event_behavior(self):
+        vectors = fixture('release-blocking-event-behavior')['cases']
+        defs = {row['event_kind']: row['payload_schema_ref'] for row in
+                json.loads((ART / 'registry/event-kind-registry.json').read_text())['event_kinds']}
+        documents = [json.loads(path.read_text(encoding='utf-8')) for path in (ART / 'schemas').glob('*.json')]
+        registry = Registry().with_resources((doc['$id'], Resource.from_contents(doc)) for doc in documents)
+        schema_kat = json.loads((ART / 'fixtures/schema-definition-validator-kat.json').read_text())
+        definitions = {case['name']: case['payload'] for case in schema_kat['cases']}
+        vectors['ak.schema.define'] = schema_kat['admission_cases']
+
+        def read_source(name, case_name):
+            return next(row for row in fixture(name)['cases'] if row.get('name') == case_name)
+
+        for kind, cases in vectors.items():
+            self.assertEqual({case['expected']['decision'] for case in cases}, {'accept', 'reject'})
+            validator = Draft202012Validator({'$ref': 'https://arkret.org/v1/' + defs[kind]}, registry=registry)
+            for index, case in enumerate(cases):
+                with self.subTest(kind=kind, index=index):
+                    pre, payload, checks = case['pre_state'], case['payload'], case['input']
+                    if kind == 'ak.schema.define':
+                        payload = definitions[checks['definition_case']]
+                    if not validator.is_valid(payload):
+                        result = rejected('payload_schema', 'schema_violation', current=None, preview_fields={})
+                    elif kind == 'ak.realm.plaintext_visible_services':
+                        result = plaintext_services(pre, payload, checks)
+                        if checks.get('media_rejection_case'):
+                            media = read_source('webrtc-media-plaintext', checks['media_rejection_case'])
+                            self.assertEqual(result['media_key_published'], media['expected']['media_key_published'])
+                        if checks.get('private_rejection'):
+                            private = read_source('privacy-security',
+                                                  'plaintext_visible_service_required_for_private_body_processing')
+                            self.assertEqual(result['search_forwarded'], not private['expected']['must_not_forward_plaintext'])
+                    elif kind == 'ak.audit.erasure_receipt':
+                        result = erasure_receipt(pre, payload, checks)
+                    elif kind in ('ak.moderation.decision', 'ak.moderation.decision.lift'):
+                        result = moderation(kind, pre, payload, checks)
+                    elif kind == 'ak.realm.preview_policy':
+                        result = preview_policy(payload, checks)
+                    else:
+                        self.assertEqual(kind, 'ak.schema.define')
+                        result = schema_definition(pre, payload, checks)
+                    self.assertEqual(result, case['expected'])

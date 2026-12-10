@@ -1,0 +1,1185 @@
+{
+  "runner": {
+    "kind": "named_suite",
+    "entrypoint": "ak.suite.event.release_blocking_behavior.v1"
+  },
+  "covers_vectors": [
+    "ak.vector.realm.plaintext_visible_services_behavior.v1",
+    "ak.vector.audit.erasure_receipt_behavior.v1",
+    "ak.vector.moderation.decision_behavior.v1",
+    "ak.vector.moderation.decision.lift_behavior.v1",
+    "ak.vector.realm.preview_policy_behavior.v1"
+  ],
+  "cases": {
+    "ak.realm.plaintext_visible_services": [
+      {
+        "payload": {
+          "services": [
+            {
+              "service_id": "ak:did_core:webvh:z6mkfixturesearchexample",
+              "service_kind": "search",
+              "data_classes": [
+                "message_content"
+              ],
+              "purposes": [
+                "search"
+              ],
+              "visibility": "private_plaintext"
+            },
+            {
+              "service_id": "ak:did_core:webvh:z6mkmediaserviceexample",
+              "service_kind": "sfu",
+              "data_classes": [
+                "media_plaintext"
+              ],
+              "purposes": [
+                "conference"
+              ],
+              "visibility": "private_plaintext"
+            }
+          ]
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "services": [
+            {
+              "service_id": "ak:did_core:webvh:z6mkfixtureprincipalexample",
+              "service_kind": "station",
+              "data_classes": [
+                "message_content"
+              ],
+              "purposes": [
+                "events",
+                "sync"
+              ],
+              "visibility": "private_plaintext"
+            }
+          ],
+          "exact_scope_authorized": true,
+          "registered_delivery": true,
+          "realm_media_decryption_allowed": true,
+          "warning_shown": true,
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "search_service_id": "ak:did_core:webvh:z6mkfixturesearchexample",
+          "media_service_id": "ak:did_core:webvh:z6mkmediaserviceexample"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "current": {
+            "services": [
+              {
+                "service_id": "ak:did_core:webvh:z6mkfixturesearchexample",
+                "service_kind": "search",
+                "data_classes": [
+                  "message_content"
+                ],
+                "purposes": [
+                  "search"
+                ],
+                "visibility": "private_plaintext"
+              },
+              {
+                "service_id": "ak:did_core:webvh:z6mkmediaserviceexample",
+                "service_kind": "sfu",
+                "data_classes": [
+                  "media_plaintext"
+                ],
+                "purposes": [
+                  "conference"
+                ],
+                "visibility": "private_plaintext"
+              }
+            ]
+          },
+          "search_forwarded": true,
+          "media_key_published": true
+        }
+      },
+      {
+        "payload": {
+          "services": [
+            {
+              "service_id": "ak:did_core:webvh:z6mkfixturesearchexample",
+              "service_kind": "search",
+              "data_classes": [
+                "message_content"
+              ],
+              "purposes": [
+                "search"
+              ],
+              "visibility": "private_plaintext"
+            }
+          ]
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "services": [
+            {
+              "service_id": "ak:did_core:webvh:z6mkfixtureprincipalexample",
+              "service_kind": "station",
+              "data_classes": [
+                "message_content"
+              ],
+              "purposes": [
+                "events",
+                "sync"
+              ],
+              "visibility": "private_plaintext"
+            }
+          ],
+          "exact_scope_authorized": true,
+          "registered_delivery": true,
+          "realm_media_decryption_allowed": true,
+          "warning_shown": true,
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "search_service_id": "ak:did_core:webvh:z6mkfixturesearchexample",
+          "media_service_id": "ak:did_core:webvh:z6mkmediaserviceexample",
+          "media_rejection_case": "sfu_service_did_absent_from_plaintext_visible_services"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "current": {
+            "services": [
+              {
+                "service_id": "ak:did_core:webvh:z6mkfixturesearchexample",
+                "service_kind": "search",
+                "data_classes": [
+                  "message_content"
+                ],
+                "purposes": [
+                  "search"
+                ],
+                "visibility": "private_plaintext"
+              }
+            ]
+          },
+          "search_forwarded": true,
+          "media_key_published": false
+        }
+      },
+      {
+        "payload": {
+          "services": [
+            {
+              "service_id": "ak:did_core:webvh:z6mkfixturesearchexample",
+              "service_kind": "search",
+              "data_classes": [
+                "message_content"
+              ],
+              "purposes": [
+                "search"
+              ],
+              "visibility": "private_plaintext"
+            },
+            {
+              "service_id": "ak:did_core:webvh:z6mkmediaserviceexample",
+              "service_kind": "sfu",
+              "data_classes": [
+                "media_plaintext"
+              ],
+              "purposes": [
+                "conference"
+              ],
+              "visibility": "private_plaintext"
+            }
+          ]
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "services": [
+            {
+              "service_id": "ak:did_core:webvh:z6mkfixtureprincipalexample",
+              "service_kind": "station",
+              "data_classes": [
+                "message_content"
+              ],
+              "purposes": [
+                "events",
+                "sync"
+              ],
+              "visibility": "private_plaintext"
+            }
+          ],
+          "exact_scope_authorized": false,
+          "registered_delivery": true,
+          "realm_media_decryption_allowed": true,
+          "warning_shown": true,
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "search_service_id": "ak:did_core:webvh:z6mkfixturesearchexample",
+          "media_service_id": "ak:did_core:webvh:z6mkmediaserviceexample"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "current": {
+            "services": [
+              {
+                "service_id": "ak:did_core:webvh:z6mkfixturesearchexample",
+                "service_kind": "search",
+                "data_classes": [
+                  "message_content"
+                ],
+                "purposes": [
+                  "search"
+                ],
+                "visibility": "private_plaintext"
+              },
+              {
+                "service_id": "ak:did_core:webvh:z6mkmediaserviceexample",
+                "service_kind": "sfu",
+                "data_classes": [
+                  "media_plaintext"
+                ],
+                "purposes": [
+                  "conference"
+                ],
+                "visibility": "private_plaintext"
+              }
+            ]
+          },
+          "search_forwarded": false,
+          "media_key_published": false
+        }
+      },
+      {
+        "payload": {
+          "services": [
+            {
+              "service_id": "ak:did_core:webvh:z6mkfixturesearchexample",
+              "service_kind": "search",
+              "data_classes": [
+                "message_content"
+              ],
+              "purposes": [
+                "search"
+              ],
+              "visibility": "private_plaintext"
+            },
+            {
+              "service_id": "ak:did_core:webvh:z6mkmediaserviceexample",
+              "service_kind": "sfu",
+              "data_classes": [
+                "media_plaintext"
+              ],
+              "purposes": [
+                "conference"
+              ],
+              "visibility": "private_plaintext"
+            }
+          ]
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkunrelatedstation",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "services": [
+            {
+              "service_id": "ak:did_core:webvh:z6mkfixtureprincipalexample",
+              "service_kind": "station",
+              "data_classes": [
+                "message_content"
+              ],
+              "purposes": [
+                "events",
+                "sync"
+              ],
+              "visibility": "private_plaintext"
+            }
+          ],
+          "exact_scope_authorized": true,
+          "registered_delivery": true,
+          "realm_media_decryption_allowed": true,
+          "warning_shown": true,
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "search_service_id": "ak:did_core:webvh:z6mkfixturesearchexample",
+          "media_service_id": "ak:did_core:webvh:z6mkmediaserviceexample",
+          "private_rejection": true
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "authority",
+          "error_code": "capability_denied",
+          "commits": 0,
+          "current": {
+            "services": [
+              {
+                "service_id": "ak:did_core:webvh:z6mkfixtureprincipalexample",
+                "service_kind": "station",
+                "data_classes": [
+                  "message_content"
+                ],
+                "purposes": [
+                  "events",
+                  "sync"
+                ],
+                "visibility": "private_plaintext"
+              }
+            ]
+          },
+          "search_forwarded": false,
+          "media_key_published": false
+        }
+      },
+      {
+        "payload": {
+          "services": [
+            {
+              "service_id": "ak:did_core:webvh:z6mkfixturesearchexample",
+              "service_kind": "search",
+              "data_classes": [
+                "message_content"
+              ],
+              "purposes": [
+                "search"
+              ],
+              "visibility": "private_plaintext"
+            },
+            {
+              "service_id": "ak:did_core:webvh:z6mkmediaserviceexample",
+              "service_kind": "sfu",
+              "data_classes": [
+                "media_plaintext"
+              ],
+              "purposes": [
+                "conference"
+              ],
+              "visibility": "private_plaintext"
+            }
+          ]
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "services": [
+            {
+              "service_id": "ak:did_core:webvh:z6mkfixtureprincipalexample",
+              "service_kind": "station",
+              "data_classes": [
+                "message_content"
+              ],
+              "purposes": [
+                "events",
+                "sync"
+              ],
+              "visibility": "private_plaintext"
+            }
+          ],
+          "exact_scope_authorized": true,
+          "registered_delivery": true,
+          "realm_media_decryption_allowed": true,
+          "warning_shown": true,
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "search_service_id": "ak:did_core:webvh:z6mkfixturesearchexample",
+          "media_service_id": "ak:did_core:webvh:z6mkmediaserviceexample",
+          "expected_commit_id": "ak:realm_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm"
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "precondition",
+          "error_code": "cas_conflict",
+          "commits": 0,
+          "current": {
+            "services": [
+              {
+                "service_id": "ak:did_core:webvh:z6mkfixtureprincipalexample",
+                "service_kind": "station",
+                "data_classes": [
+                  "message_content"
+                ],
+                "purposes": [
+                  "events",
+                  "sync"
+                ],
+                "visibility": "private_plaintext"
+              }
+            ]
+          },
+          "search_forwarded": false,
+          "media_key_published": false
+        }
+      }
+    ],
+    "ak.audit.erasure_receipt": [
+      {
+        "payload": {
+          "schema": "ak.schema.erasure_receipt.v1",
+          "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
+          "trigger": {
+            "kind": "event",
+            "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
+          },
+          "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "subject": {
+            "kind": "event",
+            "subject_ref": "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
+          },
+          "scope": {
+            "storage_boundary": "canonical_log_minimization",
+            "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
+            "target_refs": [
+              "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
+            ]
+          },
+          "outcome": "completed",
+          "erased_classes": [
+            "canonical_payload_bytes",
+            "derived_plaintext"
+          ],
+          "retained_stub_digest": "sha256:141a21c93a000395eaf3bf84cc41b86f9a2a252cf2c880c1d65029ac0b51e0a9",
+          "retained_stub": {
+            "stub_schema": "ak.schema.erasure_verification_stub.v1",
+            "trigger": {
+              "kind": "event",
+              "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
+            },
+            "subject": {
+              "kind": "event",
+              "subject_ref": "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
+            },
+            "scope": {
+              "storage_boundary": "canonical_log_minimization",
+              "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v"
+            },
+            "event_digest": "sha256:55e1b55dbbe657751ac5c17203918579058c6bfddf391356b5a55b5d0c484a91",
+            "redaction_authorization_ref": "ak:event:AcVVEibvnVimp5bR79tEvSHK7IVPLHvRdRcmGTQMHEIl",
+            "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
+            "completed_at": "2026-04-26T00:05:00.000Z"
+          },
+          "legal_hold_ref": null,
+          "completed_at": "2026-04-26T00:05:00.000Z",
+          "issued_at": "2026-04-26T00:05:00.000Z",
+          "proofs": [
+            {
+              "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
+              "payload_digest": "sha256:4af5ece31347746b6736131b637fb4f8a130e16a7b2819b5122b55a836fe274d",
+              "signature": "zupC0peScSAmuFw3fDbKzittcJltdN7ouEswJODUas9ejixS-mRTKhVRZpFml1cP-JqbAkoXAqHAWZoDGZx5Ag"
+            }
+          ]
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "trigger": {
+            "kind": "event",
+            "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
+          },
+          "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
+          "public_key_base64url": "gUZkDwJJOvT7xU_jM4jnXcLJN64LdyfMKyr7G3UZmj4",
+          "storage_boundary": "canonical_log_minimization"
+        },
+        "input": {
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v"
+          }
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v"
+          },
+          "current_writes": 0
+        }
+      },
+      {
+        "payload": {
+          "schema": "ak.schema.erasure_receipt.v1",
+          "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
+          "trigger": {
+            "kind": "event",
+            "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
+          },
+          "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "subject": {
+            "kind": "event",
+            "subject_ref": "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
+          },
+          "scope": {
+            "storage_boundary": "canonical_log_minimization",
+            "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
+            "target_refs": [
+              "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
+            ]
+          },
+          "outcome": "completed",
+          "erased_classes": [
+            "canonical_payload_bytes",
+            "derived_plaintext"
+          ],
+          "retained_stub_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "retained_stub": {
+            "stub_schema": "ak.schema.erasure_verification_stub.v1",
+            "trigger": {
+              "kind": "event",
+              "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
+            },
+            "subject": {
+              "kind": "event",
+              "subject_ref": "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
+            },
+            "scope": {
+              "storage_boundary": "canonical_log_minimization",
+              "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v"
+            },
+            "event_digest": "sha256:55e1b55dbbe657751ac5c17203918579058c6bfddf391356b5a55b5d0c484a91",
+            "redaction_authorization_ref": "ak:event:AcVVEibvnVimp5bR79tEvSHK7IVPLHvRdRcmGTQMHEIl",
+            "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
+            "completed_at": "2026-04-26T00:05:00.000Z"
+          },
+          "legal_hold_ref": null,
+          "completed_at": "2026-04-26T00:05:00.000Z",
+          "issued_at": "2026-04-26T00:05:00.000Z",
+          "proofs": [
+            {
+              "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
+              "payload_digest": "sha256:4af5ece31347746b6736131b637fb4f8a130e16a7b2819b5122b55a836fe274d",
+              "signature": "zupC0peScSAmuFw3fDbKzittcJltdN7ouEswJODUas9ejixS-mRTKhVRZpFml1cP-JqbAkoXAqHAWZoDGZx5Ag"
+            }
+          ]
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "trigger": {
+            "kind": "event",
+            "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
+          },
+          "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
+          "public_key_base64url": "gUZkDwJJOvT7xU_jM4jnXcLJN64LdyfMKyr7G3UZmj4",
+          "storage_boundary": "canonical_log_minimization"
+        },
+        "input": {
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v"
+          }
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "receipt_verification",
+          "error_code": "erasure_receipt_stub_digest_mismatch",
+          "commits": 0,
+          "current_writes": 0
+        }
+      },
+      {
+        "payload": {
+          "schema": "ak.schema.erasure_receipt.v1",
+          "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
+          "trigger": {
+            "kind": "event",
+            "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
+          },
+          "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "subject": {
+            "kind": "event",
+            "subject_ref": "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
+          },
+          "scope": {
+            "storage_boundary": "canonical_log_minimization",
+            "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
+            "target_refs": [
+              "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
+            ]
+          },
+          "outcome": "completed",
+          "erased_classes": [
+            "canonical_payload_bytes",
+            "derived_plaintext"
+          ],
+          "retained_stub_digest": "sha256:141a21c93a000395eaf3bf84cc41b86f9a2a252cf2c880c1d65029ac0b51e0a9",
+          "retained_stub": {
+            "stub_schema": "ak.schema.erasure_verification_stub.v1",
+            "trigger": {
+              "kind": "event",
+              "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
+            },
+            "subject": {
+              "kind": "event",
+              "subject_ref": "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
+            },
+            "scope": {
+              "storage_boundary": "canonical_log_minimization",
+              "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v"
+            },
+            "event_digest": "sha256:55e1b55dbbe657751ac5c17203918579058c6bfddf391356b5a55b5d0c484a91",
+            "redaction_authorization_ref": "ak:event:AcVVEibvnVimp5bR79tEvSHK7IVPLHvRdRcmGTQMHEIl",
+            "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
+            "completed_at": "2026-04-26T00:05:00.000Z"
+          },
+          "legal_hold_ref": null,
+          "completed_at": "2026-04-26T00:05:00.000Z",
+          "issued_at": "2026-04-26T00:05:00.000Z",
+          "proofs": [
+            {
+              "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
+              "payload_digest": "sha256:4af5ece31347746b6736131b637fb4f8a130e16a7b2819b5122b55a836fe274d",
+              "signature": "zupC0peScSAmuFw3fDbKzittcJltdN7ouEswJODUas9ejixS-mRTKhVRZpFml1cP-JqbAkoXAqHAWZoDGZx5Ag"
+            }
+          ]
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "trigger": {
+            "kind": "event",
+            "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
+          },
+          "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
+          "public_key_base64url": "gUZkDwJJOvT7xU_jM4jnXcLJN64LdyfMKyr7G3UZmj4",
+          "storage_boundary": "blob_store"
+        },
+        "input": {
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v"
+          }
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "receipt_binding",
+          "commits": 0,
+          "current_writes": 0
+        }
+      },
+      {
+        "payload": {
+          "schema": "ak.schema.erasure_receipt.v1",
+          "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
+          "trigger": {
+            "kind": "event",
+            "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
+          },
+          "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "subject": {
+            "kind": "event",
+            "subject_ref": "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
+          },
+          "scope": {
+            "storage_boundary": "canonical_log_minimization",
+            "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
+            "target_refs": [
+              "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
+            ]
+          },
+          "outcome": "completed",
+          "erased_classes": [
+            "canonical_payload_bytes",
+            "derived_plaintext"
+          ],
+          "retained_stub_digest": "sha256:141a21c93a000395eaf3bf84cc41b86f9a2a252cf2c880c1d65029ac0b51e0a9",
+          "retained_stub": {
+            "stub_schema": "ak.schema.erasure_verification_stub.v1",
+            "trigger": {
+              "kind": "event",
+              "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
+            },
+            "subject": {
+              "kind": "event",
+              "subject_ref": "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
+            },
+            "scope": {
+              "storage_boundary": "canonical_log_minimization",
+              "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v"
+            },
+            "event_digest": "sha256:55e1b55dbbe657751ac5c17203918579058c6bfddf391356b5a55b5d0c484a91",
+            "redaction_authorization_ref": "ak:event:AcVVEibvnVimp5bR79tEvSHK7IVPLHvRdRcmGTQMHEIl",
+            "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
+            "completed_at": "2026-04-26T00:05:00.000Z"
+          },
+          "legal_hold_ref": null,
+          "completed_at": "2026-04-26T00:05:00.000Z",
+          "issued_at": "2026-04-26T00:05:00.000Z",
+          "proofs": [
+            {
+              "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
+              "payload_digest": "sha256:4af5ece31347746b6736131b637fb4f8a130e16a7b2819b5122b55a836fe274d",
+              "signature": "zupC0peScSAmuFw3fDbKzittcJltdN7ouEswJODUas9ejixS-mRTKhVRZpFml1cP-JqbAkoXAqHAWZoDGZx5Ag"
+            }
+          ]
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "trigger": {
+            "kind": "event",
+            "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
+          },
+          "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "verification_method": null,
+          "public_key_base64url": "gUZkDwJJOvT7xU_jM4jnXcLJN64LdyfMKyr7G3UZmj4",
+          "storage_boundary": "canonical_log_minimization"
+        },
+        "input": {
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v"
+          }
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "receipt_proof",
+          "error_code": "signature_invalid",
+          "commits": 0,
+          "current_writes": 0
+        }
+      },
+      {
+        "payload": {
+          "schema": "ak.schema.erasure_receipt.v1",
+          "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
+          "trigger": {
+            "kind": "event",
+            "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
+          },
+          "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "subject": {
+            "kind": "event",
+            "subject_ref": "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
+          },
+          "scope": {
+            "storage_boundary": "canonical_log_minimization",
+            "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
+            "target_refs": [
+              "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
+            ]
+          },
+          "outcome": "completed",
+          "erased_classes": [
+            "canonical_payload_bytes",
+            "derived_plaintext"
+          ],
+          "retained_stub_digest": "sha256:141a21c93a000395eaf3bf84cc41b86f9a2a252cf2c880c1d65029ac0b51e0a9",
+          "retained_stub": {
+            "stub_schema": "ak.schema.erasure_verification_stub.v1",
+            "trigger": {
+              "kind": "event",
+              "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
+            },
+            "subject": {
+              "kind": "event",
+              "subject_ref": "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
+            },
+            "scope": {
+              "storage_boundary": "canonical_log_minimization",
+              "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v"
+            },
+            "event_digest": "sha256:55e1b55dbbe657751ac5c17203918579058c6bfddf391356b5a55b5d0c484a91",
+            "redaction_authorization_ref": "ak:event:AcVVEibvnVimp5bR79tEvSHK7IVPLHvRdRcmGTQMHEIl",
+            "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
+            "completed_at": "2026-04-26T00:05:00.000Z"
+          },
+          "legal_hold_ref": null,
+          "completed_at": "2026-04-26T00:05:00.000Z",
+          "issued_at": "2026-04-26T00:05:00.000Z",
+          "proofs": [
+            {
+              "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
+              "payload_digest": "sha256:4af5ece31347746b6736131b637fb4f8a130e16a7b2819b5122b55a836fe274d",
+              "signature": "zupC0peScSAmuFw3fDbKzittcJltdN7ouEswJODUas9ejixS-mRTKhVRZpFml1cP-JqbAkoXAqHAWZoDGZx5Ag"
+            }
+          ]
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "trigger": {
+            "kind": "event",
+            "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
+          },
+          "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
+          "public_key_base64url": "gUZkDwJJOvT7xU_jM4jnXcLJN64LdyfMKyr7G3UZmj4",
+          "storage_boundary": "canonical_log_minimization"
+        },
+        "input": {
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P"
+          }
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "stream_binding",
+          "commits": 0,
+          "current_writes": 0
+        }
+      }
+    ],
+    "ak.moderation.decision": [
+      {
+        "payload": {
+          "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
+          "decision": "quarantine",
+          "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "request_canonical_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
+          "active_decisions": {
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "event_ref": "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "active_decisions": {
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review",
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N": "quarantine"
+          },
+          "effective": "quarantine"
+        }
+      },
+      {
+        "payload": {
+          "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
+          "decision": "quarantine",
+          "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "request_canonical_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkunrelatedstation",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
+          "active_decisions": {
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "event_ref": "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N"
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "authority",
+          "error_code": "capability_denied",
+          "commits": 0,
+          "active_decisions": {
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review"
+          },
+          "effective": "require_review"
+        }
+      }
+    ],
+    "ak.moderation.decision.lift": [
+      {
+        "payload": {
+          "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
+          "decision_ref": "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N",
+          "expected_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
+          "active_decisions": {
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review",
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N": "quarantine"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {},
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "active_decisions": {
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review"
+          },
+          "effective": "require_review"
+        }
+      },
+      {
+        "payload": {
+          "target_ref": "ak:event:AUxMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExM",
+          "decision_ref": "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N",
+          "expected_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
+          "active_decisions": {
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review",
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N": "quarantine"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {},
+        "expected": {
+          "decision": "reject",
+          "stage": "decision_binding",
+          "commits": 0,
+          "active_decisions": {
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review",
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N": "quarantine"
+          },
+          "effective": "quarantine"
+        }
+      },
+      {
+        "payload": {
+          "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
+          "decision_ref": "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N",
+          "expected_commit_id": "ak:realm_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
+          "active_decisions": {
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review",
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N": "quarantine"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {},
+        "expected": {
+          "decision": "reject",
+          "stage": "precondition",
+          "error_code": "cas_conflict",
+          "commits": 0,
+          "active_decisions": {
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review",
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N": "quarantine"
+          },
+          "effective": "quarantine"
+        }
+      }
+    ],
+    "ak.realm.preview_policy": [
+      {
+        "payload": {
+          "value": {
+            "mode": "directory_card",
+            "audiences": [
+              "invited"
+            ],
+            "fields": [
+              "title"
+            ]
+          },
+          "reason": "audit only"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "audience": "invited",
+          "available_fields": {
+            "title": "Project",
+            "summary": "Private summary",
+            "member_ids": [
+              "private"
+            ],
+            "history": [
+              "private"
+            ]
+          }
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "current": {
+            "mode": "directory_card",
+            "audiences": [
+              "invited"
+            ],
+            "fields": [
+              "title"
+            ]
+          },
+          "preview_fields": {
+            "title": "Project"
+          }
+        }
+      },
+      {
+        "payload": {
+          "value": {
+            "mode": "directory_card",
+            "audiences": [
+              "invited"
+            ],
+            "fields": [
+              "title"
+            ]
+          }
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "audience": "authenticated",
+          "available_fields": {
+            "title": "Project",
+            "summary": "Private summary",
+            "member_ids": [
+              "private"
+            ],
+            "history": [
+              "private"
+            ]
+          }
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "current": {
+            "mode": "directory_card",
+            "audiences": [
+              "invited"
+            ],
+            "fields": [
+              "title"
+            ]
+          },
+          "preview_fields": {}
+        }
+      },
+      {
+        "payload": {
+          "value": {
+            "mode": "directory_card",
+            "audiences": [
+              "invited"
+            ],
+            "fields": [
+              "title",
+              "member_ids"
+            ]
+          }
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "audience": "invited",
+          "available_fields": {
+            "title": "Project",
+            "summary": "Private summary",
+            "member_ids": [
+              "private"
+            ],
+            "history": [
+              "private"
+            ]
+          }
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "payload_schema",
+          "error_code": "schema_violation",
+          "commits": 0,
+          "current": null,
+          "preview_fields": {}
+        }
+      }
+    ]
+  }
+}

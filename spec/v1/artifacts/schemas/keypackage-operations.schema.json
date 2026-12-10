@@ -1455,7 +1455,7 @@
               "properties": {
                 "reservation": {
                   "required": [
-                    "post_join_claim_limit"
+                    "post_join_claim_max_count"
                   ]
                 }
               }
@@ -3192,13 +3192,15 @@
         "expires_at": {
           "$ref": "#/$defs/timestamp"
         },
-        "post_join_claim_limit": {
+        "post_join_claim_max_count": {
+          "type": "integer",
           "const": 1,
+          "x-arkret-member-role": "count",
           "description": "Target authorizes one single-use allocation for this signed reservation after its winning membership Commit, for ordinary Human admission only.",
           "x-arkret-value-ownership": {
             "class": "numeric",
-            "authority": "keypackage-operations.schema.json#/$defs/mls_join_reservation/properties/post_join_claim_limit",
-            "owner": "keypackage-operations.schema.json#/$defs/mls_join_reservation/properties/post_join_claim_limit",
+            "authority": "keypackage-operations.schema.json#/$defs/mls_join_reservation/properties/post_join_claim_max_count",
+            "owner": "keypackage-operations.schema.json#/$defs/mls_join_reservation/properties/post_join_claim_max_count",
             "values": [
               1
             ]
@@ -3214,7 +3216,7 @@
         {
           "if": {
             "required": [
-              "post_join_claim_limit"
+              "post_join_claim_max_count"
             ]
           },
           "then": {
@@ -3254,7 +3256,7 @@
             "properties": {
               "reservation": {
                 "required": [
-                  "post_join_claim_limit"
+                  "post_join_claim_max_count"
                 ]
               }
             }

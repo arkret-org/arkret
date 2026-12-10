@@ -35,7 +35,8 @@
     "ak.vector.sync.committed_event_view_integrity.v1",
     "ak.vector.sync.zero_window_and_empty_stream.v1",
     "ak.vector.agent.action_approve_expiry.v1",
-    "ak.vector.sync.device_message_send_admission.v1"
+    "ak.vector.sync.device_message_send_admission.v1",
+    "ak.vector.api.http_error_projection.v1"
   ],
   "cases": [
     {
@@ -1275,6 +1276,94 @@
         "unknown_devices rows carry only device_message_id and status=unknown; unknown, revoked, fenced or non-local recipients are indistinguishable",
         "no reserved error code is activated and no unknown-row reason is produced"
       ]
+    }
+  ],
+  "http_error_projection": [
+    {
+      "operation_id": "ak.self.events.command.submit.v1",
+      "expected_problem_statuses": [
+        "400",
+        "401",
+        "403",
+        "413",
+        "415",
+        "422",
+        "500",
+        "503"
+      ],
+      "excluded_statuses": [
+        "405"
+      ]
+    },
+    {
+      "operation_id": "ak.self.blob.resource.get.v1",
+      "expected_problem_statuses": [
+        "401",
+        "404",
+        "429",
+        "503"
+      ],
+      "expected_redirect_statuses": [
+        "307",
+        "308"
+      ],
+      "success_media_type": "application/octet-stream",
+      "excluded_statuses": [
+        "405",
+        "415"
+      ]
+    },
+    {
+      "operation_id": "ak.self.blob.resource.head.v1",
+      "expected_bodyless_statuses": [
+        "200",
+        "401",
+        "404",
+        "429",
+        "503"
+      ],
+      "expected_metadata_headers": [
+        "Cache-Control",
+        "Content-Type",
+        "Content-Disposition"
+      ],
+      "excluded_statuses": [
+        "307",
+        "308",
+        "405",
+        "415"
+      ]
+    }
+  ],
+  "idempotency_carrier_projection": [
+    {
+      "operation_id": "ak.peer.erasure_receipt.command.submit.v1",
+      "expected_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
+      }
+    },
+    {
+      "operation_id": "ak.self.contact.command.request.v1",
+      "expected_carrier": {
+        "kind": "body",
+        "json_pointer": "/idempotency_key"
+      }
+    },
+    {
+      "operation_id": "ak.self.events.command.submit.v1",
+      "expected_carrier": null,
+      "contains_business_key": true
+    },
+    {
+      "operation_id": "ak.self.contact.command.request.v1",
+      "binding_mutation": "add_header",
+      "expected_error": "missing or ambiguous idempotency key carrier"
+    },
+    {
+      "operation_id": "ak.peer.erasure_receipt.command.submit.v1",
+      "binding_mutation": "remove_header",
+      "expected_error": "missing or ambiguous idempotency key carrier"
     }
   ]
 }

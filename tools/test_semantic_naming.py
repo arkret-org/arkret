@@ -263,6 +263,9 @@ class SemanticNamingTests(unittest.TestCase):
             self.assertEqual(member_role_errors(name, {'type': 'array'}), [])
             self.assertEqual(member_role_errors(name, {'type': ['string', 'null']}), [])
         self.assertEqual(member_role_errors('removed_entry_count', {'type': 'integer', 'x-arkret-member-role': 'count'}), [])
+        self.assertEqual(member_role_errors('limit', {'type': 'integer'}), [])
+        self.assertEqual(member_role_errors('post_join_claim_max_count', {'type': 'integer', 'x-arkret-member-role': 'count'}), [])
+        self.assertIn('NC-COUNT-001', member_role_errors('post_join_claim_limit', {'type': 'integer', 'x-arkret-member-role': 'count'})[0])
 
     def test_plural_role_names_cannot_restore_generic_rows_or_results(self):
         for name in ('Rows', 'Results', 'RealmRows', 'realm_rows', 'realm_results'):

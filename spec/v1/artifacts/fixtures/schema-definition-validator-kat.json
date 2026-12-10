@@ -91,5 +91,129 @@
       "expected_valid": false,
       "expected_failure_code": "schema_violation"
     }
+  ],
+  "admission_cases": [
+    {
+      "payload": null,
+      "pre_state": {
+        "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+        "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+        "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+        "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+      },
+      "input": {
+        "definition_case": "valid_closed_object_schema",
+        "requested_schema_id": "ak.schema.example.v1",
+        "instance": {
+          "name": "Ada"
+        }
+      },
+      "expected": {
+        "decision": "accept",
+        "commits": 1,
+        "selected_schema_id": "ak.schema.example.v1",
+        "instance_valid": true
+      }
+    },
+    {
+      "payload": null,
+      "pre_state": {
+        "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+        "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+        "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+        "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+      },
+      "input": {
+        "definition_case": "valid_closed_object_schema",
+        "requested_schema_id": "ak.schema.example.v1",
+        "instance": {
+          "name": 1
+        }
+      },
+      "expected": {
+        "decision": "accept",
+        "commits": 1,
+        "selected_schema_id": "ak.schema.example.v1",
+        "instance_valid": false
+      }
+    },
+    {
+      "payload": null,
+      "pre_state": {
+        "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+        "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+        "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+        "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+      },
+      "input": {
+        "definition_case": "valid_closed_object_schema",
+        "requested_schema_id": "ak.schema.example.v2",
+        "instance": {
+          "name": "Ada"
+        }
+      },
+      "expected": {
+        "decision": "accept",
+        "commits": 1,
+        "selected_schema_id": null,
+        "instance_valid": null
+      }
+    },
+    {
+      "payload": null,
+      "pre_state": {
+        "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+        "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+        "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+        "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+      },
+      "input": {
+        "definition_case": "invalid_json_schema_keyword_value",
+        "requested_schema_id": "ak.schema.example.v1",
+        "instance": {
+          "name": "Ada"
+        }
+      },
+      "expected": {
+        "decision": "reject",
+        "stage": "definition_validator",
+        "error_code": "schema_violation",
+        "commits": 0,
+        "selected_schema_id": null,
+        "instance_valid": null
+      }
+    },
+    {
+      "payload": null,
+      "pre_state": {
+        "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+        "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+        "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+        "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+        "accepted_definitions": {
+          "ak.schema.vendor_extension.v1": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "ak.schema.vendor_extension.v1",
+            "type": "integer"
+          }
+        }
+      },
+      "input": {
+        "definition_case": "previously_unknown_schema_id_is_a_definition_not_a_dispatch_error",
+        "requested_schema_id": "ak.schema.vendor_extension.v1",
+        "instance": "Ada"
+      },
+      "expected": {
+        "decision": "reject",
+        "stage": "definition_binding",
+        "error_code": "schema_violation",
+        "commits": 0,
+        "selected_schema_id": null,
+        "instance_valid": null
+      }
+    }
+  ],
+  "covers_vectors": [
+    "ak.vector.schema.define_behavior.v1"
   ]
 }

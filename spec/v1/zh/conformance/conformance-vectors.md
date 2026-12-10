@@ -803,3 +803,13 @@ fixture签名／schema及显式native模型输入不冒称真实RFC、原生事�
 显式不同候选记录仍冲突。terminated原来源继续永久写禁，不能支持终止后的新rekeyed；合法的更早历史与相同目标cut的派生终态不被回溯否定，不能跨stream比position。
 前序自身先完成正例使用两个独立winning Commit与一致的native basis；反例覆盖同Commit ID改Event／scope／position、
 重复ID指向矛盾原件，以及候选和局部native镜像同时篡改但与独立已验证引用索引不一致。该索引是native模型输入，不宣称真实content-ID、RFC或authority验证已执行。
+
+### 规范事件接纳、归约与投影
+
+[事件行为向量](../../artifacts/fixtures/release-blocking-event-behavior-fixture.json)从已验证前态执行正反例，覆盖明文服务名单的替换与独立披露门、擦除回执的证据与目标流绑定、处置决定的折叠与精确解除、预览受众和字段边界、Schema 定义接纳与按完整 ID 选择校验器。每个拒绝用例固定失败阶段和零 Commit，已登记的错误码或 verifier 原因随用例给出。
+
+- 明文服务名单与独立披露门使用 `ak.vector.realm.plaintext_visible_services_behavior.v1`。
+- 擦除回执证明与目标流绑定使用 `ak.vector.audit.erasure_receipt_behavior.v1`。
+- 处置决定折叠和精确解除分别使用 `ak.vector.moderation.decision_behavior.v1` 与 `ak.vector.moderation.decision.lift_behavior.v1`。
+- 预览受众与字段投影使用 `ak.vector.realm.preview_policy_behavior.v1`。
+- 定义接纳、占用保护与精确选择使用 `ak.vector.schema.define_behavior.v1`。

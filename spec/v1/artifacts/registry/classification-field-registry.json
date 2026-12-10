@@ -312,6 +312,15 @@
       "round_trip_requirement": "Preserve the registered media type token without Arkret taxonomy remapping.",
       "dispatch_authority": "external_standard",
       "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "schemas/event-payload.schema.json",
+      "json_pointer": "/$defs/poll_close_encrypted_content/allOf/1/properties/content_type",
+      "external_standard": "HTTP Semantics",
+      "external_field_path": "Content-Type field value",
+      "round_trip_requirement": "Preserve the authenticated media type application/vnd.arkret.poll-close+json and route the plaintext to the closed PollClosePlaintext shape.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
     }
   ],
   "closed_class_fields": [

@@ -42,12 +42,14 @@ from typing import Any
 try:
     from .event_admission_contract import synchronize as synchronize_event_admission
     from .openapi_projection import project as project_openapi
+    from .operation_http_contract import idempotency_carrier, schema_documents
     from .sync_service_http_operation_table import synchronize as synchronize_http_operation_table
     from .release_metadata import current_release_tag as read_current_release_tag
     from .release_tool_manifest import registered_runners
 except ImportError:  # Direct script execution: python tools/artifact_pipeline.py
     from event_admission_contract import synchronize as synchronize_event_admission
     from openapi_projection import project as project_openapi
+    from operation_http_contract import idempotency_carrier, schema_documents
     from sync_service_http_operation_table import synchronize as synchronize_http_operation_table
     from release_metadata import current_release_tag as read_current_release_tag
     from release_tool_manifest import registered_runners
@@ -398,6 +400,14 @@ def generated_registry_payloads(catalog: dict[str, Any]) -> dict[Path, dict[str,
         if not isinstance(section_payload, dict):
             raise SystemExit(f"contract registry missing section {section}")
         section_payload = copy.deepcopy(section_payload)
+        if section == "operation_registry":
+            shared = catalog["http_openapi"]["path_items"]
+            schemas = schema_documents(ARTIFACTS / "schemas")
+            for operation in section_payload["operations"]:
+                path = operation["http"].partition(" ")[2]
+                carrier = idempotency_carrier(operation, shared.get(path, {}), schemas)
+                if carrier is not None:
+                    operation["idempotency_carrier"] = carrier
         if section == "event_kind_registry":
             event_rows = section_payload.get("event_kinds")
             if not isinstance(event_rows, list):
@@ -418,13 +428,17 @@ def generated_registry_payloads(catalog: dict[str, Any]) -> dict[Path, dict[str,
                 id_row["wire_form"] = template.replace("<kind>", kind)
         path = ARTIFACTS / file_ref
         payload = section_payload
-        # A view is the exact canonical section, with no local metadata overlay.
+        # Derivable fields are computed from the same canonical source as OpenAPI.
         payloads[path] = payload
     return payloads
 
 
 def projected_openapi_text(catalog: dict[str, Any]) -> str:
-    return project_openapi(catalog, current_release_tag()[1:])
+    return project_openapi(
+        catalog, current_release_tag()[1:], schema_documents=schema_documents(ARTIFACTS / "schemas"),
+        error_mapping=json.loads((REGISTRY / "operations-error-mapping.json").read_text(encoding="utf-8")),
+        error_registry=json.loads((REGISTRY / "error-code-registry.json").read_text(encoding="utf-8")),
+    )
 
 
 def write_openapi_projection() -> None:
@@ -1316,8 +1330,11 @@ def cmd_check(args: argparse.Namespace) -> int:
             [sys.executable, "-B", "-m", "unittest",
              "tools.test_collection_verb_grammar",
              "tools.test_identifier_classification_examples",
+             "tools.test_http_contract_projection",
              "tools.test_message_authoring_content_binding",
              "tools.test_mls_first_join_claim",
+             "tools.test_poll_close_contract",
+             "tools.test_release_blocking_event_behavior",
              "tools.test_object_member_source_gates",
              "tools.test_scoped_identifier_handles"], cwd=ROOT,
         ).returncode,

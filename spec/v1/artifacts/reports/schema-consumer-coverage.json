@@ -39,22 +39,22 @@
     "unresolved": "no direct vector or reviewed higher-level coverage owner has been identified; this is a release blocker."
   },
   "summary": {
-    "total_schemas": 225,
+    "total_schemas": 226,
     "by_consumer": {
-      "declared_wire": 59,
+      "declared_wire": 60,
       "event_kind": 5,
       "inbound": 51,
       "outbound": 63,
-      "prose": 98,
+      "prose": 99,
       "prose_only": 3,
       "schema_reference": 161,
-      "startup_compile": 225,
+      "startup_compile": 226,
       "vectors": 105
     },
     "without_wire_consumer": 2,
     "explicit_prose_only": 3,
     "unresolved_consumer_coverage": 0,
-    "without_vector_coverage": 120,
+    "without_vector_coverage": 121,
     "unresolved_vector_disposition": 0
   },
   "without_wire_consumer": [
@@ -146,6 +146,7 @@
     "ak.schema.mls_welcome_delivery.v1",
     "ak.schema.object_addressing.v1",
     "ak.schema.patch.v1",
+    "ak.schema.poll_close_plaintext.v1",
     "ak.schema.presence_preference.v1",
     "ak.schema.presence_visibility.v1",
     "ak.schema.principal_locator.v1",
@@ -455,7 +456,8 @@
       "vector_coverage": {
         "disposition": "composed_schema_owned",
         "owners": [
-          "ak.schema.event_payload.v1"
+          "ak.schema.event_payload.v1",
+          "ak.schema.poll_close_plaintext.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
       }
@@ -843,6 +845,7 @@
           "ak.schema.management_review_operations.v1",
           "ak.schema.message.v1",
           "ak.schema.policy.v1",
+          "ak.schema.poll_close_plaintext.v1",
           "ak.schema.realm_actor_create.v1",
           "ak.schema.relation.v1"
         ],
@@ -905,7 +908,8 @@
           "ak.schema.applet_install_authoring.v1",
           "ak.schema.applet_install_authoring_request_basis.v1",
           "ak.schema.applet_managed_actor_authoring_request.v1",
-          "ak.schema.event_payload.v1"
+          "ak.schema.event_payload.v1",
+          "ak.schema.poll_close_plaintext.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
       }
@@ -1312,6 +1316,7 @@
           "ak.schema.notification.v1",
           "ak.schema.personal_productivity.v1",
           "ak.schema.policy.v1",
+          "ak.schema.poll_close_plaintext.v1",
           "ak.schema.principal_locator.v1",
           "ak.schema.principal_operations.v1",
           "ak.schema.push_operations.v1",
@@ -1487,7 +1492,8 @@
       "vector_coverage": {
         "disposition": "composed_schema_owned",
         "owners": [
-          "ak.schema.event_payload.v1"
+          "ak.schema.event_payload.v1",
+          "ak.schema.poll_close_plaintext.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
       },
@@ -1510,7 +1516,8 @@
         "disposition": "composed_schema_owned",
         "owners": [
           "ak.schema.event_payload.v1",
-          "ak.schema.message.v1"
+          "ak.schema.message.v1",
+          "ak.schema.poll_close_plaintext.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
       }
@@ -1767,6 +1774,7 @@
           "ak.schema.keys_operations.v1",
           "ak.schema.mimi_operations.v1",
           "ak.schema.mls_roster_authority.v1",
+          "ak.schema.poll_close_plaintext.v1",
           "ak.schema.read_receipt.v1",
           "ak.schema.realm_actor_material.v1",
           "ak.schema.realm_authority_bundle.v1",
@@ -1814,6 +1822,7 @@
           "ak.schema.event_payload.v1",
           "ak.schema.keys_operations.v1",
           "ak.schema.mls_welcome_delivery.v1",
+          "ak.schema.poll_close_plaintext.v1",
           "ak.schema.realm_actor_create.v1",
           "ak.schema.realm_actor_material.v1",
           "ak.schema.realm_authority_bundle.v1",
@@ -2899,6 +2908,7 @@
           "ak.schema.mimi_operations.v1",
           "ak.schema.mls_commit_submission.v1",
           "ak.schema.mls_roster_authority.v1",
+          "ak.schema.poll_close_plaintext.v1",
           "ak.schema.recovery_scope_cleanup_request_body.v1",
           "ak.schema.recovery_scope_cleanup_response_body.v1",
           "ak.schema.recovery_scope_cleanup_self_response_body.v1",
@@ -2961,7 +2971,8 @@
       "vector_coverage": {
         "disposition": "composed_schema_owned",
         "owners": [
-          "ak.schema.event_payload.v1"
+          "ak.schema.event_payload.v1",
+          "ak.schema.poll_close_plaintext.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
       }
@@ -3025,6 +3036,27 @@
         "selector": "schema-selected Realm policy object",
         "normative_ref": "zh/models/governance-objects.md"
       }
+    },
+    {
+      "schema_id": "ak.schema.poll_close_plaintext.v1",
+      "file": "schemas/event-payload.schema.json",
+      "consumers": {
+        "declared_wire": "mls_encrypted_payload",
+        "prose": "normative_text",
+        "startup_compile": "exact"
+      },
+      "wire_covered": true,
+      "vector_coverage": {
+        "disposition": "runtime_dispatch_owned",
+        "owner": "mls_encrypted_payload",
+        "rationale": "This schema is selected inside a registered dynamic/runtime dispatch surface. Coverage belongs to that enclosing dispatch vector because the object is never admitted independently."
+      },
+      "consumer_binding": {
+        "kind": "mls_encrypted_payload",
+        "selector": "ak.poll.close envelope content_type=application/vnd.arkret.poll-close+json",
+        "normative_ref": "zh/models/content-types.md"
+      },
+      "fragment": "#/$defs/poll_close_plaintext"
     },
     {
       "schema_id": "ak.schema.presence_preference.v1",
@@ -3660,7 +3692,8 @@
         "disposition": "composed_schema_owned",
         "owners": [
           "ak.schema.current_state.v1",
-          "ak.schema.event_payload.v1"
+          "ak.schema.event_payload.v1",
+          "ak.schema.poll_close_plaintext.v1"
         ],
         "rationale": "This schema is admitted only as a typed component of the listed logical schemas. Its instance cases belong in those composed vectors so reference resolution and surrounding invariants are tested together."
       }
@@ -4334,6 +4367,7 @@
           "ak.schema.mimi_interop.v1",
           "ak.schema.mimi_operations.v1",
           "ak.schema.mls_roster_authority.v1",
+          "ak.schema.poll_close_plaintext.v1",
           "ak.schema.principal_locator.v1",
           "ak.schema.principal_operations.v1",
           "ak.schema.public_key.v1",
@@ -4475,6 +4509,7 @@
           "ak.schema.notification.v1",
           "ak.schema.personal_productivity.v1",
           "ak.schema.policy.v1",
+          "ak.schema.poll_close_plaintext.v1",
           "ak.schema.presence_preference.v1",
           "ak.schema.principal_locator.v1",
           "ak.schema.principal_operations.v1",

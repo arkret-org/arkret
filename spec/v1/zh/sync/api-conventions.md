@@ -92,7 +92,7 @@ ak.<surface>.<domain-or-subject...>.<kind>.<action>.v1
 | --- | --- | --- |
 | `read` | 安全、幂等的只读计算：扫描、批量解析、checkpoint/head 投影、proof materialization。不得产生 server-side mutation。 | 简单 selector 使用 `GET`；需要隐藏 selector 或承载 typed request body 时使用 `POST`；唯一 binding 由 operation registry 固定。 |
 | `stream` | 长连接、live tail、增量同步或 bounded catch-up stream。 | 核心 HTTP 流使用 `GET` 与登记的 NDJSON framing；可选实时 WebSocket 按信号绑定。 |
-| `resource` | URI 明确标识一个资源、binding 或 slot；请求语义围绕该 URI 的当前表示。 | `resource.get` 使用 `GET`/`HEAD`；`resource.replace` 使用 `PUT`；`resource.delete` 使用 `DELETE`。 |
+| `resource` | URI 明确标识一个资源、binding 或 slot；请求语义围绕该 URI 的当前表示。 | `resource.get` 使用 `GET`；`resource.head` 使用 `HEAD`，返回同一资源表示的元数据且无正文；`resource.replace` 使用 `PUT`；`resource.delete` 使用 `DELETE`。 |
 | `command` | 触发协议动作、状态推进、发布、入队、fanout、ack、领取、消费、授权、撤销、注册或流程推进。 | 通常 `POST`。命令可通过 idempotency key、对象 id、序列号或签名 transcript 实现幂等，但不因此变成 `PUT`。 |
 | `upload` | 上传 blob、KeyPackage、密钥材料或可续传 artifact。 | 通常 `POST`；若某 binding 定义客户端指定对象 URI 的完整内容替换，才可单独使用 `PUT`。 |
 | `exchange` | token、OIDC callback、媒体凭证、MIMI key material 等握手或跨系统交换。 | 通常 `POST`，并由请求体或 HTTP Message Signature 绑定 proof / audience / digest。 |
@@ -403,7 +403,7 @@ HTTP 成功响应没有跨 operation 的通用 envelope 或 `ok` discriminator�
 
 ## 5. RFC 9457 HTTP 错误响应
 
-Arkret v1 HTTP endpoint 的所有非 2xx 响应 MUST 只使用 [RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457)，并设置 `Content-Type: application/problem+json`；该行为不依赖请求的 `Accept`，也不存在旧私有错误 envelope 的 content-negotiation 双轨。
+Arkret v1 HTTP endpoint 的 4xx／5xx 错误响应有正文时 MUST 只使用 [RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457)，并设置 `Content-Type: application/problem+json`；该行为不依赖请求的 `Accept`，也不存在旧私有错误 envelope 的 content-negotiation 双轨。
 
 ```json illustrative
 {
@@ -423,6 +423,8 @@ Arkret v1 HTTP endpoint 的所有非 2xx 响应 MUST 只使用 [RFC 9457 Problem
 - consumer 必须容忍未知扩展成员，但必须校验核心成员类型，并以完整 `type` URI 进行分派；未知 `type` 仍按其 HTTP status 类别作为失败处理。
 
 `Retry-After` header 是 HTTP 重试时序的权威来源；若同时存在注册的 `retry_after_ms` 扩展，两者必须语义一致。WebSocket、gRPC 与 MQ 的错误 frame/status 合同保持各自 transport 形态，不伪装为 `application/problem+json`。
+
+HTTP 错误状态按各 binding 与 canonical 错误映射投影到 OpenAPI。仅声明可在该 operation 的认证、请求体和处理阶段产生的 active 顶层错误；批量逐项结果、审计原因和未匹配路由的错误按各自载体处理。保留已登记的专用错误 schema 和响应头。具有响应正文的错误使用 `application/problem+json`；`HEAD` 的成功与错误响应都只有状态和适用响应头。已登记的 3xx 按其重定向合同处理，不作为 Problem。一致性向量为 `ak.vector.api.http_error_projection.v1`。
 
 ### 5.1 标准错误码
 
@@ -451,6 +453,8 @@ CI（`tools/artifact_pipeline.py check`）MUST 校验仓库内所有出现的字
 - 客户端和联邦对端 MUST 使用 `describe.supported_operation_bundles` 的精确 carrier/schema 交集、OpenAPI 文档和 feature discovery 判断 endpoint 是否可用，不得根据非标准 404 body 做能力推断。
 
 ## 6. 幂等
+
+以 `idempotency_key` 为操作级机制时，生成 operation registry 的 `idempotency_carrier` 与 OpenAPI 的 `x-arkret-idempotency-carrier` 必须逐项一致。两者只由 canonical HTTP 头声明及对应 JSON request schema 推导。载体用 `kind=header` 与原 `header_name`，或 `kind=body` 与原请求的 `json_pointer` 表示。零载体或多载体阻断生成。其他幂等机制没有这个元数据，包含业务键的嵌套请求仍按实际登记的外层机制处理。既有必选性、签名、去重与精确重试规则仍适用。
 
 请求级幂等行为的 active 认证入口是 `ak.vector.api.request_idempotency.v1`（`protocol-edge-cases-fixture.json`）；runner MUST 覆盖同键同 body、同键异 body、跨 principal/operation 复用、`canonical_hash_input` 指针和 24 小时保留临界点。
 

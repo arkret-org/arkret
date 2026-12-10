@@ -626,6 +626,7 @@
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/content-backup-source-fixture.json",
+        "spec/v1/artifacts/fixtures/message-poll-reducer-fixture.json",
         "spec/v1/artifacts/fixtures/pcr-genesis-fixture.json"
       ]
     },
@@ -923,7 +924,8 @@
       "value": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
       "role": "deployment_like_example",
       "sources": [
-        "spec/v1/artifacts/fixtures/redaction-fixture.json"
+        "spec/v1/artifacts/fixtures/redaction-fixture.json",
+        "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json"
       ]
     },
     {

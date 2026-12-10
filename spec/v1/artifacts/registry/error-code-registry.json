@@ -3931,7 +3931,7 @@
         "event_envelope",
         "auth_decision"
       ],
-      "description": "Sub-reason for forbidden when a plaintext ak.poll.close is submitted by an actor_id other than the original poll message's created_by. See zh/models/content-types.md §4.9.",
+      "description": "Sub-reason for capability_denied when the full actor identity of a plaintext ak.poll.close differs from the original poll creator. See zh/models/content-types.md §4.9.",
       "status": "active"
     },
     {

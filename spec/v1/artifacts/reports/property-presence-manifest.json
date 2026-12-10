@@ -13,12 +13,12 @@
     "optional": "optional and never null."
   },
   "summary": {
-    "total_properties": 10404,
+    "total_properties": 10407,
     "total_schema_documents": 171,
     "by_presence_class": {
-      "optional": 2303,
+      "optional": 2304,
       "optional_defaulted": 42,
-      "required": 7385,
+      "required": 7387,
       "required_nullable": 389,
       "tristate": 285
     },
@@ -7966,7 +7966,8 @@
     },
     "event-payload.schema.json": {
       "schema_ids": [
-        "ak.schema.event_payload.v1"
+        "ak.schema.event_payload.v1",
+        "ak.schema.poll_close_plaintext.v1 -> #/$defs/poll_close_plaintext"
       ],
       "properties": {
         "/$defs/account_data_set_payload/properties/body": "tristate",
@@ -8695,10 +8696,13 @@
         "/$defs/policy_set_state_payload/properties/expected_commit_id": "tristate",
         "/$defs/policy_set_state_payload/properties/policy_id": "required",
         "/$defs/policy_set_state_payload/properties/value": "required",
+        "/$defs/poll_close_encrypted_content/allOf/1/properties/content_type": "optional",
         "/$defs/poll_close_payload/oneOf/0/properties/poll_ref": "required",
         "/$defs/poll_close_payload/oneOf/0/properties/strand_id": "required",
         "/$defs/poll_close_payload/oneOf/1/properties/encrypted_content": "required",
         "/$defs/poll_close_payload/oneOf/1/properties/strand_id": "required",
+        "/$defs/poll_close_plaintext/properties/kind": "required",
+        "/$defs/poll_close_plaintext/properties/poll_ref": "required",
         "/$defs/poll_response_head/properties/poll_event_ref": "required",
         "/$defs/poll_response_head/properties/response_event_ref": "required",
         "/$defs/preview_policy_payload/properties/reason": "optional",
@@ -10266,7 +10270,7 @@
         "/$defs/mls_join_reservation/properties/join_event_ref": "required",
         "/$defs/mls_join_reservation/properties/key_access_revision": "required",
         "/$defs/mls_join_reservation/properties/mls_group_id": "required",
-        "/$defs/mls_join_reservation/properties/post_join_claim_limit": "optional",
+        "/$defs/mls_join_reservation/properties/post_join_claim_max_count": "optional",
         "/$defs/mls_join_reservation/properties/previous_epoch": "required",
         "/$defs/mls_join_reservation/properties/realm_id": "required",
         "/$defs/mls_join_reservation/properties/signature": "required",

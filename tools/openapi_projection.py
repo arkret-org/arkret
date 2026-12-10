@@ -9,8 +9,10 @@ import yaml
 
 try:
     from .naming_metadata import owned_projection
+    from .operation_http_contract import error_responses, idempotency_carrier
 except ImportError:
     from naming_metadata import owned_projection
+    from operation_http_contract import error_responses, idempotency_carrier
 
 
 DOCUMENT_NAME = "arkret-service-api.openapi.yaml"
@@ -29,7 +31,8 @@ def decode_openapi(value: Any) -> Any:
     return value
 
 
-def project(catalog: dict[str, Any], version: str) -> str:
+def project(catalog: dict[str, Any], version: str, *, schema_documents=None,
+            error_mapping=None, error_registry=None) -> str:
     registry = catalog["operation_registry"]
     source = decode_openapi(catalog["http_openapi"])
     if "operations" in source:
@@ -48,6 +51,9 @@ def project(catalog: dict[str, Any], version: str) -> str:
     components = source["document"].get("components", {}).get("schemas", {})
     aliases = {value["$ref"]: name for name, value in components.items()
                if isinstance(value, dict) and set(value) == {"$ref"}}
+    if error_mapping is not None:
+        error_operations = {entry["operation_id"]: entry for entry in error_mapping["operations"]}
+        codes = {entry["code"]: entry for entry in error_registry["codes"]}
 
     def bind_schema(value: Any, row: dict[str, Any]) -> Any:
         if isinstance(value, list):
@@ -75,6 +81,16 @@ def project(catalog: dict[str, Any], version: str) -> str:
             raise ValueError(f"invalid HTTP binding for {operation_id}")
         endpoint_versions.setdefault((path, method, endpoint), []).append(operation_id)
         binding = bind_schema(decode_openapi(row["http_binding"]), row)
+        shared = source["path_items"].get(path, {})
+        if schema_documents is not None:
+            carrier = idempotency_carrier(row, shared, schema_documents)
+            if carrier is not None:
+                binding["x-arkret-idempotency-carrier"] = carrier
+        if error_mapping is not None:
+            effective = dict(binding, parameters=shared.get("parameters", []) + binding.get("parameters", []))
+            effective["responses"] = binding.setdefault("responses", {})
+            error_responses(row, effective, document.get("security", []), error_mapping["http_projection"],
+                            error_operations[operation_id], codes)
         if endpoint in methods and methods[endpoint] != binding:
             raise ValueError(f"conflicting HTTP versions for {endpoint}")
         methods[endpoint] = binding

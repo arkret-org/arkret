@@ -5229,6 +5229,97 @@
       "source_refs": [
         "spec/v1/artifacts/fixtures/signal-batch-results-fixture.json"
       ]
+    },
+    {
+      "vector_id": "ak.vector.api.http_error_projection.v1",
+      "status": "active",
+      "domain": "api",
+      "applies_to_fixtures": [
+        "protocol-edge-cases-fixture.json"
+      ],
+      "description": "Reachable operation Problems, Blob redirects and the bodyless HEAD response and metadata disclosure boundary.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json",
+        "spec/v1/zh/sync/api-conventions.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.audit.erasure_receipt_behavior.v1",
+      "status": "active",
+      "domain": "audit",
+      "applies_to_fixtures": [
+        "release-blocking-event-behavior-fixture.json"
+      ],
+      "description": "Executable authority and state effects for ak.audit.erasure_receipt.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json",
+        "spec/v1/zh/conformance/conformance-vectors.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.moderation.decision.lift_behavior.v1",
+      "status": "active",
+      "domain": "moderation",
+      "applies_to_fixtures": [
+        "release-blocking-event-behavior-fixture.json"
+      ],
+      "description": "Executable authority and state effects for ak.moderation.decision.lift.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json",
+        "spec/v1/zh/conformance/conformance-vectors.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.moderation.decision_behavior.v1",
+      "status": "active",
+      "domain": "moderation",
+      "applies_to_fixtures": [
+        "release-blocking-event-behavior-fixture.json"
+      ],
+      "description": "Executable authority and state effects for ak.moderation.decision.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json",
+        "spec/v1/zh/conformance/conformance-vectors.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.realm.plaintext_visible_services_behavior.v1",
+      "status": "active",
+      "domain": "realm",
+      "applies_to_fixtures": [
+        "release-blocking-event-behavior-fixture.json"
+      ],
+      "description": "Executable authority and state effects for ak.realm.plaintext_visible_services.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json",
+        "spec/v1/zh/conformance/conformance-vectors.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.realm.preview_policy_behavior.v1",
+      "status": "active",
+      "domain": "realm",
+      "applies_to_fixtures": [
+        "release-blocking-event-behavior-fixture.json"
+      ],
+      "description": "Executable authority and state effects for ak.realm.preview_policy.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json",
+        "spec/v1/zh/conformance/conformance-vectors.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.schema.define_behavior.v1",
+      "status": "active",
+      "domain": "schema",
+      "applies_to_fixtures": [
+        "schema-definition-validator-kat.json"
+      ],
+      "description": "Executable authority and state effects for ak.schema.define.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/schema-definition-validator-kat.json",
+        "spec/v1/zh/conformance/conformance-vectors.md"
+      ]
     }
   ]
 }

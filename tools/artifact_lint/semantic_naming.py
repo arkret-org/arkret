@@ -131,6 +131,8 @@ def member_role_errors(name: str, node: dict) -> list[str]:
         return ['unknown semantic member role; role metadata cannot waive the naming contract']
     pattern = MEMBER_PATTERNS.get(role)
     if pattern and not re.fullmatch(pattern, name):
+        if role == "count":
+            return ["NC-COUNT-001: a direct element count or its bound must follow the positive name grammar"]
         return [f"{role} member violates its positive name grammar"]
     if role in ("permission", "obligation") and node.get("type") != "boolean":
         return [f"{role} member must be boolean"]

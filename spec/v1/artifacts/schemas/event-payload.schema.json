@@ -8589,7 +8589,16 @@
               "pattern": "^ak\\.schema\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*\\.v[0-9]+$"
             }
           },
-          "additionalProperties": true
+          "additionalProperties": true,
+          "x-arkret-external-literal-object": {
+            "specification": "JSON Schema 2020-12 Core",
+            "anchor": "https://json-schema.org/draft/2020-12/json-schema-core#section-8.1",
+            "reason": "Embedded JSON Schema document retains external keyword names. Arkret independently limits the accepted dialect and definition ID.",
+            "external_properties": [
+              "$schema",
+              "$id"
+            ]
+          }
         }
       },
       "additionalProperties": false
@@ -10093,7 +10102,7 @@
               "$ref": "#/$defs/strand_id"
             },
             "encrypted_content": {
-              "$ref": "#/$defs/message_encrypted_content"
+              "$ref": "#/$defs/poll_close_encrypted_content"
             }
           },
           "additionalProperties": false
@@ -10767,6 +10776,53 @@
         "expected_reaction_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
+        }
+      },
+      "additionalProperties": false
+    },
+    "poll_close_encrypted_content": {
+      "allOf": [
+        {
+          "$ref": "./encrypted-envelope.schema.json"
+        },
+        {
+          "properties": {
+            "content_type": {
+              "const": "application/vnd.arkret.poll-close+json",
+              "x-arkret-value-ownership": {
+                "class": "media_type",
+                "authority": "event-payload.schema.json#/$defs/poll_close_encrypted_content/allOf/1/properties/content_type",
+                "owner": "event-payload.schema.json#/$defs/poll_close_encrypted_content/allOf/1/properties/content_type",
+                "values": [
+                  "application/vnd.arkret.poll-close+json"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "description": "Epoch-protected poll closure with its dedicated authenticated plaintext media type."
+    },
+    "poll_close_plaintext": {
+      "type": "object",
+      "required": [
+        "kind",
+        "poll_ref"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ak.poll.close",
+          "x-arkret-value-ownership": {
+            "class": "namespaced_symbol",
+            "authority": "event-payload.schema.json#/$defs/poll_close_plaintext/properties/kind",
+            "owner": "event-payload.schema.json#/$defs/poll_close_plaintext/properties/kind",
+            "values": [
+              "ak.poll.close"
+            ]
+          }
+        },
+        "poll_ref": {
+          "$ref": "#/$defs/message_id"
         }
       },
       "additionalProperties": false
