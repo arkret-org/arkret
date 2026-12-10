@@ -282,17 +282,17 @@ policy_digest = "sha256:" + lowercase_hex(SHA-256(RFC8785_JCS(policy_snapshot)))
   皆可」的路径；registry 只固定 id 与 `risk_tier`，数值窗口仍由部署申报（见本节末）；
 - `high` tier 只覆盖登记为 current-DID-dependent 的调用点；principal registration、method successor、
   optional DID-root recovery 与 ongoing governance 的 current 检查属于此列。`high` 不得消费 stale binding，必须同步 refresh 或 fail closed，
-  `fresh_for_seconds` 与 `hard_expiry_seconds` 全部有限且
+  `fresh_for_ms` 与 `hard_expiry_ms` 全部有限且
   `0 < fresh_for <= hard_expiry`，没有 stale consumption window；
 - `low` 只允许 registry 明列的 accepted-only 只读 / replay 路径：stale 可用且不得因普通
   请求 live fallback（§3 的锚点纪律）；其 profile 可显式允许无 hard expiry；
 - `medium` 必须逐 operation 登记，不能定义成「high 与 low 之间」。它可消费 stale 的条件是
-  年龄未超过有限的 `stale_grace_seconds`；每次消费 MUST 记录 `stale_evidence_used` 审计并
+  年龄未超过有限的 `stale_grace_ms`；每次消费 MUST 记录 `stale_evidence_used` 审计并
   调度按 `(did, trust_domain, purpose, policy_digest)` 去重、有上限的后台 refresh；refresh
   失败时保持 degraded / quarantined 标记，不得把 action「降级为 low」；越过 grace 或 hard
   expiry 后 fail closed。数值满足 `0 < fresh_for < stale_grace <= hard_expiry`；
-- `fresh_for_seconds` 是唯一 freshness 阈值：`refresh_after = verified_at +
-  fresh_for_seconds`，authority 调用的 `max_age` MUST 等于同一值，不得维护两份常量；所有
+- `fresh_for_ms` 是唯一 freshness 阈值：`refresh_after = verified_at +
+  fresh_for_ms`，authority 调用的 `max_age` MUST 等于同一值，不得维护两份常量；所有
   窗口都相对 `verified_at` 计算；
 - profile 数值由部署以机器可读形式申报，申报 snapshot 进入 §5.3 的
   `profile_policy`——任何数值或行为修改都会结构性失效旧 binding。conformance 读取每个部署

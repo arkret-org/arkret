@@ -576,9 +576,9 @@
         "freshness_profile_id",
         "risk_tier",
         "did_method_selector",
-        "fresh_for_seconds",
-        "stale_grace_seconds",
-        "hard_expiry_seconds",
+        "fresh_for_ms",
+        "stale_grace_ms",
+        "hard_expiry_ms",
         "stale_behavior"
       ],
       "properties": {
@@ -614,27 +614,30 @@
           },
           "description": "did:<method>: prefixes this row applies to, or the single wildcard \"*\"."
         },
-        "fresh_for_seconds": {
+        "fresh_for_ms": {
           "type": [
             "integer",
             "null"
           ],
-          "minimum": 1,
-          "description": "The single freshness threshold: refresh_after = verified_at + fresh_for_seconds, and the authority call's max_age MUST equal the same value — two separately maintained constants are forbidden."
+          "minimum": 1000,
+          "maximum": 9007199254740991,
+          "description": "The single freshness threshold in milliseconds: refresh_after = verified_at + fresh_for_ms, and the authority call's max_age MUST equal the same value — two separately maintained constants are forbidden."
         },
-        "stale_grace_seconds": {
+        "stale_grace_ms": {
           "type": [
             "integer",
             "null"
           ],
-          "minimum": 1
+          "minimum": 1000,
+          "maximum": 9007199254740991
         },
-        "hard_expiry_seconds": {
+        "hard_expiry_ms": {
           "type": [
             "integer",
             "null"
           ],
-          "minimum": 1
+          "minimum": 1000,
+          "maximum": 9007199254740991
         },
         "stale_behavior": {
           "type": "string",

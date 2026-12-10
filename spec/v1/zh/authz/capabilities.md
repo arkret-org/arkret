@@ -404,7 +404,7 @@ Strand 权限只覆盖 Strand 自身字段、track entry 和 position / relation
 
 - `ak.event.read`
 - `ak.message.create`
-- `ak.message.mention.broadcast`（high risk；允许在 `ak.message.create` / `ak.message.revise` 中新增 audience mention，例如 `@all` / `@here`。必须同时持有普通消息写入授权，且 grant MUST 携带 rate-limit quota（`max_operation_count` + `period` + `constraint_scope`），Realm policy MUST 声明允许的 audience 与 `max_recipients`；`@here` 映射为 `audience="strand_engaged"` 且不使用 presence / online 状态；详见 [`../models/strand-and-message.md` §9.4.4](../models/strand-and-message.md)）
+- `ak.message.mention.broadcast`（high risk；允许在 `ak.message.create` / `ak.message.revise` 中新增 audience mention，例如 `@all` / `@here`。必须同时持有普通消息写入授权，且 grant MUST 携带 rate-limit quota（`max_operation_count` + `period_ms` + `constraint_scope`），Realm policy MUST 声明允许的 audience 与 `max_recipients`；`@here` 映射为 `audience="strand_engaged"` 且不使用 presence / online 状态；详见 [`../models/strand-and-message.md` §9.4.4](../models/strand-and-message.md)）
 - `ak.message.revise`
 - `ak.message.revise.own`
 - `ak.message.redact`
@@ -515,20 +515,20 @@ effective_expires_at = min(global_allow_temporal.expires_at[]?)
 | `allowed_history_access_values` | `confidentiality` | `visibility` | `allowed_history_access_values` |
 | `redacted_history_allowed` | `confidentiality` | `visibility` | `redacted_history_allowed`（仅 `true` 允许读取 redacted stub；`false` / 缺省拒绝） |
 | `blob_max_bytes` | `quota` | `resource` | `blob_max_bytes` |
-| `blob_presign_max_ttl_seconds` | `quota` | `resource` | `blob_presign_max_ttl_seconds` |
+| `blob_presign_max_ttl_ms` | `quota` | `resource` | `blob_presign_max_ttl_ms` |
 | `max_artifact_bytes` | `quota` | `resource` | `max_artifact_bytes` |
 | `blob_presign_scope` | `scope_limitation` | — | `blob_presign_scope` |
 | `allowed_data_labels` | `scope_limitation` | — | `allowed_data_labels` |
 | `allowed_endpoints` | `scope_limitation` | — | `allowed_endpoints` |
 | `encryption_required` | `confidentiality` | `encryption` | `encryption_required` |
-| `message_edit_window` | `temporal` | `edit_window` | `message_edit_window` |
-| `message_redact_window` | `temporal` | `redact_window` | `message_redact_window` |
+| `message_edit_window_ms` | `temporal` | `edit_window` | `message_edit_window_ms` |
+| `message_redact_window_ms` | `temporal` | `redact_window` | `message_redact_window_ms` |
 | `redact_after_window_allowed` | `temporal` | `edit_window` / `redact_window` | `redact_after_window_allowed`（窗口修饰符，见 [`constraint-schema.md` §14.2](./constraint-schema.md)） |
 | `max_authority_depth` | `authority_control` | — | `max_authority_depth` |
 | `authority_path_ids` | `authority_control` | — | `authority_path_ids`（授权链 DID core id 路径约束，见 [`constraint-schema.md` §7](./constraint-schema.md)） |
 | `authority_regrant_allowed` | `authority_control` | — | `authority_regrant_allowed` |
 | `authority_scope` | `authority_control` | — | `authority_scope`（`narrowing_only` / `same_scope` / `custom`） |
-| `rate_limit` | `quota` | `rate` | `max_operation_count`, `period`, `constraint_scope`, `burst_operation_count` |
+| `rate_limit` | `quota` | `rate` | `max_operation_count`, `period_ms`, `constraint_scope`, `burst_operation_count` |
 | `resource_limit` | `quota` | `resource` | `max_resource_count`, `resource_kind`, `constraint_scope`（scope 内累计资源数量上限） |
 | `max_total_blob_bytes` | `quota` | `resource` | `max_total_blob_bytes`, `constraint_scope`（scope 内累计字节上限） |
 | `approval_required` | `claim_based` | `approval` | `approval_required`（grant 层开关；与 Realm 治理面 `policy_action.value.approval_required` 是两个独立开关，取严相交的裁决见 [`../models/governance-objects.md` §3.5](../models/governance-objects.md)） |
@@ -541,7 +541,7 @@ effective_expires_at = min(global_allow_temporal.expires_at[]?)
 | `required_claims` | `claim_based` | `claim` | `required_claims` |
 | `trusted_claim_issuer_ids` | `claim_based` | `claim` | `trusted_claim_issuer_ids` |
 | `claim_refresh_required` | `claim_based` | `claim` | `claim_refresh_required` |
-| `claim_max_age` | `claim_based` | `claim` | `claim_max_age` |
+| `claim_max_age_ms` | `claim_based` | `claim` | `claim_max_age_ms` |
 
 ### 6.2 资源类型 / facet / claim 约束求值规则
 

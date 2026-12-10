@@ -1121,11 +1121,11 @@
     },
     {
       "rule_id": "NC-DURATION-001",
-      "title": "Integer durations carry an explicit unit suffix chosen by time scale",
+      "title": "Arkret-owned fixed elapsed durations use bounded JSON integer milliseconds (*_ms)",
       "normative_anchor": {
         "file": "spec/v1/zh/models/common-fields.md",
         "section": "3.0.2",
-        "quote": "表示机器处理时长的新增 wire 字段 SHOULD 使用整数加显式单位后缀"
+        "quote": "Arkret 自有的固定经过时长 wire 字段 MUST 统一使用 JSON 整数毫秒，成员名 MUST 以 `_ms` 结尾"
       },
       "applies_to": [
         "wire_property"
@@ -1144,8 +1144,8 @@
       "tests": [
         "tools/test_naming_gate_lint.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "The closed noun table of 3.0.2 (ttl / timeout / window / period / cooldown / age / staleness, plus the generic duration) decides every field whose final word is a duration noun: a noun-final integer terminal is exactly the unitless shape and fails, a string terminal must carry the single ISO 8601 duration pattern (a bare duration string and a homegrown compact mini-DSL both fail), and an enum/const label set such as on_timeout is not a duration carrier. The prose SHOULD is decided as reject-by-default; a noun-final field that is not a duration (the nth_of_period ordinal, the max_psi_queries_per_window rate count) or a reviewed refinement of the canonical pattern (the nonzero quota period) lives in the exact-path exception table inside the check, which fails closed the moment an exception stops matching a real violation. A field whose final word is not a duration noun is outside this surface."
+      "coverage_level": "full",
+      "residual_gap": ""
     },
     {
       "rule_id": "NC-SLUG-001",

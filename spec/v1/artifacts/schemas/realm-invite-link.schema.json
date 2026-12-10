@@ -46,15 +46,15 @@
     "limits": {
       "type": "object",
       "required": [
-        "max_lifetime_seconds",
+        "max_lifetime_ms",
         "max_use_count_per_link"
       ],
       "properties": {
-        "max_lifetime_seconds": {
+        "max_lifetime_ms": {
           "type": "integer",
-          "minimum": 60,
-          "maximum": 4294967295,
-          "default": 2592000
+          "minimum": 60000,
+          "maximum": 4294967295000,
+          "default": 2592000000
         },
         "max_use_count_per_link": {
           "type": "integer",

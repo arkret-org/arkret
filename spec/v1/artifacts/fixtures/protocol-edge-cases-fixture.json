@@ -220,7 +220,7 @@
       "vector_id": "ak.vector.scalability.protocol_window_limits.v1",
       "limit_cases": [
         {
-          "field": "invite_locator.ttl_seconds",
+          "field": "invite_locator.ttl_ms",
           "minimum": 60,
           "maximum": 3600,
           "test": [

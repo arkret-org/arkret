@@ -1108,6 +1108,7 @@
         "retry_after_ms": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 9007199254740991,
           "description": "Suggested retry delay; meaningful only when retriable=true."
         }
       },
@@ -2004,7 +2005,8 @@
                 },
                 "duration_ms": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 0,
+                  "maximum": 9007199254740991
                 },
                 "media_type": {
                   "$ref": "#/$defs/non_empty_string"
@@ -4706,7 +4708,7 @@
     },
     "join_gate_proof": {
       "type": "object",
-      "description": "Closed applicant-supplied proof for one automatic join gate (zh/governance/join-policy.md section 4 rule 4). The binding tuple gate_id / realm_id / applicant_actor_id / policy_digest / created_at is carried as wire members and covered by the detached proof, so a proof replayed across Realms, applicants or policy revisions fails by field comparison before any signature is checked. realm_id MUST equal the enclosing membership_payload.realm_id and applicant_actor_id MUST equal member_id; policy_digest is sha256 over the canonical JSON of the accepted join_policy component the reducer evaluates against. Freshness is judged against the enclosing Event's signed created_at, never a receiver clock: created_at + max_proof_age < event created_at is challenge_expired, created_at > event created_at is challenge_proof_invalid.",
+      "description": "Closed applicant-supplied proof for one automatic join gate (zh/governance/join-policy.md section 4 rule 4). The binding tuple gate_id / realm_id / applicant_actor_id / policy_digest / created_at is carried as wire members and covered by the detached proof, so a proof replayed across Realms, applicants or policy revisions fails by field comparison before any signature is checked. realm_id MUST equal the enclosing membership_payload.realm_id and applicant_actor_id MUST equal member_id; policy_digest is sha256 over the canonical JSON of the accepted join_policy component the reducer evaluates against. Freshness is judged against the enclosing Event's signed created_at, never a receiver clock: created_at + max_proof_age_ms < event created_at is challenge_expired, created_at > event created_at is challenge_proof_invalid.",
       "$comment": "proofs[] is the shared detached-proof leaf under the registered context ak.join_gate_proof.v1 (proof-context-registry.json); payload_digest is sha256 over this object without proofs. For kind=challenge_response the signing verification_method MUST resolve, through the registered DID method adapter, to a key controlled by the gate's provider_did; for kind=claim_required it MUST resolve to a key controlled by issuer_id, and issuer_id MUST be listed in the gate's trusted_issuer_ids. parent_membership, principal_admission and cooldown gates take no proof item; a proof whose kind differs from the referenced gate's kind, or whose gate_id names no gate in the accepted policy, fails as gate_check_failed for a non-member caller.",
       "required": [
         "gate_id",
@@ -4976,7 +4978,7 @@
                 "kind",
                 "provider_did",
                 "challenge_kinds",
-                "max_proof_age"
+                "max_proof_age_ms"
               ],
               "properties": {
                 "kind": {
@@ -5019,9 +5021,10 @@
                     }
                   }
                 },
-                "max_proof_age": {
-                  "type": "string",
-                  "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$"
+                "max_proof_age_ms": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
                 }
               }
             }
@@ -5208,7 +5211,7 @@
               "type": "object",
               "required": [
                 "kind",
-                "min_interval_since_leave"
+                "min_interval_since_leave_ms"
               ],
               "properties": {
                 "kind": {
@@ -5222,8 +5225,10 @@
                     ]
                   }
                 },
-                "min_interval_since_leave": {
-                  "$ref": "#/$defs/non_empty_string"
+                "min_interval_since_leave_ms": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
                 }
               }
             }
@@ -5439,7 +5444,7 @@
             "$ref": "#/$defs/join_gate_proof"
           },
           "description": "Closed join-policy gate proofs evaluated by governance/join-policy.md section 4 before accepting membership=join. At most one item per gate_id (a duplicate gate_id is schema_violation); only challenge_response and claim_required gates take an applicant-supplied proof, the other three kinds are replayed from accepted state. maxItems aligns with the gates 1..16 bound in join_policy_component; see zh/conformance/scalability-constraints.md.",
-          "$comment": "Gate failures are reported to a non-member caller uniformly as gate_check_failed in response.rejected[] (see governance/join-policy.md §4). The authorized audit reasons are challenge_failed (answer verification failed, or no proof item for a challenge_response gate), claim_invalid (claim presentation failed, or no proof item for a claim_required gate) and challenge_proof_invalid (proof signature, binding tuple, or issuer/provider key resolution failed; exceeding max_proof_age is challenge_expired instead). These audit reasons MUST NOT appear in response.rejected[]."
+          "$comment": "Gate failures are reported to a non-member caller uniformly as gate_check_failed in response.rejected[] (see governance/join-policy.md §4). The authorized audit reasons are challenge_failed (answer verification failed, or no proof item for a challenge_response gate), claim_invalid (claim presentation failed, or no proof item for a claim_required gate) and challenge_proof_invalid (proof signature, binding tuple, or issuer/provider key resolution failed; exceeding max_proof_age_ms is challenge_expired instead). These audit reasons MUST NOT appear in response.rejected[]."
         },
         "reason": {
           "type": "string",
@@ -7338,10 +7343,10 @@
                   "x-arkret-member-role": "obligation",
                   "default": false
                 },
-                "ttl_seconds": {
+                "ttl_ms": {
                   "type": "integer",
-                  "minimum": 1,
-                  "maximum": 604800
+                  "minimum": 1000,
+                  "maximum": 604800000
                 },
                 "target_digest_binding_required": {
                   "type": "boolean",
@@ -9297,7 +9302,8 @@
                 },
                 "member_count_min_residence_ms": {
                   "type": "integer",
-                  "minimum": 1
+                  "minimum": 1,
+                  "maximum": 9007199254740991
                 }
               },
               "additionalProperties": false

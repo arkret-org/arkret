@@ -229,8 +229,8 @@ Content-Type: application/json
 | `call_id` | `id` | required | 回显请求 call，进入签名 canonical bytes，防止跨通话重放。 |
 | `actor_id` | `ActorId` | required | 回显请求的完整 tagged `ActorId`（与请求逐字节相等），进入签名 canonical bytes。 |
 | `device_id` | `id` | required | 回显请求设备，进入签名 canonical bytes。 |
-| `ttl_seconds` | `int` | required | ICE 配置有效期（秒）。建议 ≤ 1 小时。 |
-| `refresh_lead_seconds` | `int` | required | 客户端在剩余有效期 ≤ 此值时 SHOULD 提前刷新；建议 `ttl_seconds / 4`。schema 合法范围为 `minimum=10`、`maximum=1800`。**服务端 MUST 保证 `refresh_lead_seconds` 严格小于 `ttl_seconds`**（否则客户端在签发瞬间即判定 credential 需刷新，陷入刷新风暴)。推荐 floor 60s 仅在 `60 < ttl_seconds` 时适用，否则 `refresh_lead_seconds < ttl_seconds` 优先于推荐 floor（floor 让位的完整论证与取值规则见 §4.2 服务端规则）。让所有客户端按统一节奏 refresh，server 也据此设计 secret rotation grace 窗口。 |
+| `ttl_ms` | `int` | required | ICE 配置有效期（毫秒）。建议 ≤ 1 小时（3600000 ms）。 |
+| `refresh_lead_ms` | `int` | required | 客户端在剩余有效期 ≤ 此值时 SHOULD 提前刷新；建议 `ttl_ms / 4`。schema 合法范围为 `minimum=10000`、`maximum=1800000`。**服务端 MUST 保证 `refresh_lead_ms` 严格小于 `ttl_ms`**（否则客户端在签发瞬间即判定 credential 需刷新，陷入刷新风暴)。推荐 floor 60000ms 仅在 `60000 < ttl_ms` 时适用，否则 `refresh_lead_ms < ttl_ms` 优先于推荐 floor（floor 让位的完整论证与取值规则见 §4.2 服务端规则）。让所有客户端按统一节奏 refresh，server 也据此设计 secret rotation grace 窗口。 |
 | `issued_at` | `timestamp` | required | 服务端签发时间，进入签名 canonical bytes。 |
 | `ice_servers` | `object[]` | required | STUN/TURN server 配置数组。 |
 | `ice_servers[].urls` | `string[]` | required | STUN/TURN URL。 |
@@ -256,8 +256,8 @@ Content-Type: application/json
     }
   },
   "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
-  "ttl_seconds": 600,
-  "refresh_lead_seconds": 60,
+  "ttl_ms": 600000,
+  "refresh_lead_ms": 60000,
   "issued_at": "2026-04-26T00:00:00.000Z",
   "ice_servers": [
     {
@@ -292,7 +292,7 @@ Content-Type: application/json
 
 - TURN credential MUST 短期有效，SHOULD 使用 REST-style ephemeral credential（draft-uberti-rtcweb-turn-rest-00 风格 username = `<expiry-unix>:<pairwise-pseudonym>`，password = `HMAC-SHA256(turn_shared_secret, username)`；实现不得降级为 HMAC-SHA1）。
 - TURN `username` 中的"身份段" MUST 是 **per-call pairwise pseudonym**（建议形态 `ak_pseudonym_call_<random>` 或等价 random tag）。它不得是 principal DID、handle、邮箱或可跨呼叫关联的稳定 ID；该不可关联性只针对 TURN 运营方成立，不对签发凭据的账号归属 Station 成立。
-- v1 固定 `ice_bucket(t)=UTC_timestamp(floor(unix_seconds(t)/300)*300)`。server 与 client MUST 从签名覆盖的 `issued_at` 计算该值；不得在 response wire 中另传 bucket 常量或 bucket 起点。客户端 SHOULD 在跨越下一 300 秒 bucket 前 refresh。credential expiry 同样只计算为 `issued_at + ttl_seconds`，不得另传 `expires_at`；canonical timestamp 加法溢出 MUST fail closed。
+- v1 固定 `ice_bucket(t)=UTC_timestamp(floor(unix_seconds(t)/300)*300)`。server 与 client MUST 从签名覆盖的 `issued_at` 计算该值；不得在 response wire 中另传 bucket 常量或 bucket 起点。客户端 SHOULD 在跨越下一 300 秒 bucket 前 refresh。credential expiry 同样只计算为 `issued_at + ttl_ms`，不得另传 `expires_at`；canonical timestamp 加法溢出 MUST fail closed。
 - 每次 ICE config 签发（包括同一设备、同一 Call、同一 bucket 内的续期或并发请求）MUST 生成新的 pseudonym。生成由账号归属 Station 独占，派生输入中的 media_service_id 取该 Station 的 ServiceId，使用至少 128 bit CSPRNG fresh nonce，且至少绑定 `(realm_id, call_id, actor_id, device_id, ice_bucket(issued_at), media_service_id)`；推荐：
 
   ```text
@@ -303,7 +303,7 @@ Content-Type: application/json
   ```
 
   `nonce` MUST 对每次签发 fresh，不得由主体元组、bucket 或私有密钥确定性重算；输出随机 tag 至少 128 bit。不得把 nonce 或可关联的内部输入复制到响应的其它字段、TURN 请求或 telemetry。客户端只把签名响应中的完整 username／credential 交给 ICE agent，不生成、选择、镜像或认领 pseudonym。无需建立用于跨签发复用的 pseudonym→leg 身份映射、持久化 nonce 回执或客户端匿名主体。签名覆盖的完整主体仍对 issuer 可见；该最小披露不承诺抵抗 IP、时序或流量关联。
-- ICE config response MUST 由签发该凭据的账号归属 Station 签名；current-v1 的 `signature.signature_algorithm` 固定为 `Ed25519`。未来算法只有在 [`signature-alg-registry.json`](../../artifacts/registry/signature-alg-registry.json) 激活、发布新 schema/profile 并闭合生产 signer/verifier 与 capability negotiation 后才可进入该字段；reserved `ML-DSA-65` 当前必须拒绝。签名 canonical bytes MUST 覆盖 response 去除 `signature` 后的完整权威对象，包括 `realm_id`、`call_id`、`actor_id`、`device_id`、`issued_at`、`ttl_seconds`、`ice_servers[]` 与策略字段；derived bucket 与 expiry 由这些已签输入唯一决定，不进入 wire。TLS + service DID 绑定只能认证通道，不能替代响应对象签名。
+- ICE config response MUST 由签发该凭据的账号归属 Station 签名；current-v1 的 `signature.signature_algorithm` 固定为 `Ed25519`。未来算法只有在 [`signature-alg-registry.json`](../../artifacts/registry/signature-alg-registry.json) 激活、发布新 schema/profile 并闭合生产 signer/verifier 与 capability negotiation 后才可进入该字段；reserved `ML-DSA-65` 当前必须拒绝。签名 canonical bytes MUST 覆盖 response 去除 `signature` 后的完整权威对象，包括 `realm_id`、`call_id`、`actor_id`、`device_id`、`issued_at`、`ttl_ms`、`ice_servers[]` 与策略字段；derived bucket 与 expiry 由这些已签输入唯一决定，不进入 wire。TLS + service DID 绑定只能认证通道，不能替代响应对象签名。
   - **签名 domain label（normative，跨实现互通契约）**：ICE config response `signature.signature` MUST 是 issuer 私钥（对应 `signature.kid`）按 `signature.signature_algorithm` 指定算法对下列字节串产生的 64 字节 Ed25519 签名（规范无填充 base64url 编码，固定 86 字符且末字符低 4 bit 为 0（即末字符只能为 A、Q、g 或 w），严禁 `=` padding）；current-v1 只允许 `signature.signature_algorithm="Ed25519"`。未来新 schema/profile 激活的其它 detached JWS 算法只改变验签算法和 key type，不得改变本 signing input、domain label 或 payload digest；reserved `ML-DSA-65` 在激活前必须以 `unsupported_signature_alg` 拒绝：
 
     ```text
@@ -314,16 +314,16 @@ Content-Type: application/json
 
     第一段是固定 ASCII 域分隔 label（逐字节等于 `ak.media.ice_config.v1`），随后单字节 `0x00` 分隔，再接去掉 `signature` 自身后的响应对象的 canonical JSON（RFC 8785 JCS：键按字母序、无多余空白，故字段书写顺序无关）。该 label MUST 与 [`media-service-binding.md` §3.1](./media-service-binding.md) 媒体签名 domain label 分离表登记的常量逐字节一致，且 MUST 区别于 `ak.media.participant_binding.v1`——这把 ICE config 签名与 participant binding 签名隔离，防止同一 issuer key 的签名被跨用途重解释。任何 media service MUST 按此构造，任何客户端 MUST 按此验签；实现 MUST NOT 引入私有 domain 前缀，也 MUST NOT 复用 participant_binding label。
   - 固定 label 与 payload digest 都是 verifier 的内部确定性输入，不是 `signature` 的 wire 成员。Verifier MUST 固定使用 `ak.media.ice_config.v1`，并从去除顶层 `signature` 后的权威对象重算 canonical JSON 与 SHA-256 诊断摘要；不得接受 caller 提供的 label、digest 回声或用其替代上述签名字节重算。
-- 客户端 MUST 尊重 `ttl_seconds`，过期后重新获取。
+- 客户端 MUST 尊重 `ttl_ms`，过期后重新获取。
 - 高隐私 Realm MAY 设置 `turn_required=true`，禁止 host/srflx candidate 泄露本地或公网 IP。
 
 ### 4.2 In-call Credential Refresh
 
-通话进行中 TURN credential 可能在 `ttl_seconds` 之前到期或被 server 主动撤销。客户端 MUST 实现在通话期间的 credential refresh，避免 mid-call 失联：
+通话进行中 TURN credential 可能在 `ttl_ms` 之前到期或被 server 主动撤销。客户端 MUST 实现在通话期间的 credential refresh，避免 mid-call 失联：
 
 | 触发条件 | 客户端行为 |
 | --- | --- |
-| 当前剩余有效期 ≤ `max(ttl_seconds * 0.25, refresh_lead_seconds)`（响应中携带的 `refresh_lead_seconds` 为权威阈值；由于 §4.1 规定 `refresh_lead_seconds < ttl_seconds`，该阈值始终在 TTL 窗口内，不会触发签发即刷新的风暴) | 在不中断通话的情况下重新调用 ICE config endpoint，获取新一组 `ice_servers[]` 与 credential。 |
+| 当前剩余有效期 ≤ `max(ttl_ms * 0.25, refresh_lead_ms)`（响应中携带的 `refresh_lead_ms` 为权威阈值；由于 §4.1 规定 `refresh_lead_ms < ttl_ms`，该阈值始终在 TTL 窗口内，不会触发签发即刷新的风暴) | 在不中断通话的情况下重新调用 ICE config endpoint，获取新一组 `ice_servers[]` 与 credential。 |
 | TURN 返回 `438 Stale Nonce` | ICE agent 按 TURN challenge 使用新 nonce 重试原请求；它本身不表示 Arkret credential 过期，不单独触发 ICE config 重新签发或 ICE restart。 |
 | ICE agent 报告凭据失效、`441 Wrong Credentials`、allocation 丢失（如 `437 Allocation Mismatch`）或无法恢复的 allocation refresh 失败 | 重新调用 ICE config endpoint，并对受影响 candidate 触发 ICE restart（`signaling.payload.signal_kind = renegotiate`）。 |
 | ICE config endpoint 返回 `turn_credential_expired` | 客户端按服务器返回的 `next_retry_at` / `Retry-After` 退避；超过 30 秒仍无新 credential 时通过 `ak.call.signal` 发出 `error` payload 并以 graceful hangup 收尾。 |
@@ -332,9 +332,9 @@ Content-Type: application/json
 
 - Arkret ICE config 续期与 TURN `Refresh` transaction 是两个操作。TURN 按 transport 5-tuple 定位 allocation，并要求后续请求使用创建它时的完整 username；即便伪名后缀相同，新 expiry 前缀也不能接管旧 allocation。客户端 MUST 将新配置用于新的 allocation／ICE 协商，不能把新 credential 填进旧 allocation 的 `Refresh` 请求；应通过 ICE restart 完成受影响 candidate 的迁移。
 - 在旧凭据、allocation 和当前媒体授权仍有效时，客户端 MUST 保留旧路径至新 candidate pair 被选中、现有 RTP 已迁移；迁移后由 TURN agent 使用旧 allocation 的认证上下文发送 `Refresh(LIFETIME=0)` 删除旧 allocation，或关闭对应 transport 并按其 lifetime 回收。`CREATE-PERMISSION` 只创建／刷新 peer permission，不释放 allocation。此规则不得延长旧凭据 TTL、绕过撤权或承诺已失效路径无损；新路径不能在旧路径失效前建立时，按现有错误／graceful hangup 规则处理。原生浏览器由其 ICE agent 执行底层 TURN 操作，不新增 Arkret HTTP 操作。
-- 多对多会议中，客户端 MUST 周期检查 `ttl_seconds`（默认每 30 秒），不得依赖单一 timer。
+- 多对多会议中，客户端 MUST 周期检查 `ttl_ms`（默认每 30 秒），不得依赖单一 timer。
 - Refresh 流程不重放 user-facing UI 提示；通话状态保持 `active`。
-- Refresh 继续使用 §4.1 五字段请求；issuer 每次签发 fresh pseudonym，无跨签发复用条件或 `ttl_seconds + refresh grace` 恢复窗口。
+- Refresh 继续使用 §4.1 五字段请求；issuer 每次签发 fresh pseudonym，无跨签发复用条件或 `ttl_ms + refresh grace` 恢复窗口。
 
 | 场景 | 输入与事实 owner | 凭据／leg 处理 |
 | --- | --- | --- |
@@ -347,9 +347,9 @@ Content-Type: application/json
 
 服务端规则：
 
-- ICE config endpoint MUST 在响应中携带 `refresh_lead_seconds`（推荐 60、可调），且 MUST 保证 `refresh_lead_seconds < ttl_seconds`，让客户端按统一节奏 refresh。当 `ttl_seconds` 较小(如 60s 下限)以致无法同时满足推荐 floor 60s 与 `refresh_lead_seconds < ttl_seconds` 时，`refresh_lead_seconds < ttl_seconds` 优先，服务端 MUST 选取更小的 lead 值。
+- ICE config endpoint MUST 在响应中携带 `refresh_lead_ms`（推荐 60000、可调），且 MUST 保证 `refresh_lead_ms < ttl_ms`，让客户端按统一节奏 refresh。当 `ttl_ms` 较小(如 60000ms 下限)以致无法同时满足推荐 floor 60000ms 与 `refresh_lead_ms < ttl_ms` 时，`refresh_lead_ms < ttl_ms` 优先，服务端 MUST 选取更小的 lead 值。
 - TURN shared secret MUST 周期轮换（默认 ≤ 24 小时）。轮换时 TURN server MUST 保留验证旧 secret 的能力，至少到所有由其签发且未撤销的 credential 的原 expiry；该重叠只保护原有效窗口，MUST NOT 延长 credential expiry 或允许新签发继续使用已停用 secret。新配置使用当前 secret；紧急撤销可提前终止旧凭据并走恢复／失败流程。
-- Credential expiry 固定为签名 `issued_at + ttl_seconds`；TURN allocation 与 permission／channel 各按 TURN lifetime 管理，凭据过期不等于旧 allocation 已物理删除。无 TURN 管理面强制终止能力的部署 MUST NOT 宣称单个 bearer 可即时回收；短 TTL、secret overlap 或伪名轮换均不能代替 Call 撤权后的最终媒体授权。客户端 MUST NOT 在凭据过期后继续用其申请或刷新资源；恢复一律重新认证并 fresh 签发。
+- Credential expiry 固定为签名 `issued_at + ttl_ms`；TURN allocation 与 permission／channel 各按 TURN lifetime 管理，凭据过期不等于旧 allocation 已物理删除。无 TURN 管理面强制终止能力的部署 MUST NOT 宣称单个 bearer 可即时回收；短 TTL、secret overlap 或伪名轮换均不能代替 Call 撤权后的最终媒体授权。客户端 MUST NOT 在凭据过期后继续用其申请或刷新资源；恢复一律重新认证并 fresh 签发。
 - `turn_credential_expired` 响应 MUST 包含 `next_retry_at`；不得让客户端进入 tight retry loop。
 
 底层 allocation 认证、`438` 重试与删除语义依据 [RFC 8656 §5／§8／§9](https://www.rfc-editor.org/rfc/rfc8656.html)。本节可执行合同材料见 [`ice-credential-lifecycle-fixture.json`](../../artifacts/fixtures/ice-credential-lifecycle-fixture.json)；它验证签发派生与生命周期决策，不替代真实 TURN／浏览器迁移验收。

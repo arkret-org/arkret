@@ -378,22 +378,23 @@ Arkret 自有 W3C DID 字段 MUST 使用对象中角色唯一且显然的 `did`�
 
 ### 3.0.2 Duration 字段命名
 
-表示机器处理时长的新增 wire 字段 SHOULD 使用整数加显式单位后缀，优先选择 `_ms` 或 `_seconds`，例如 `retry_after_ms`、`ttl_seconds`、`refresh_lead_seconds`。字段名不得只靠 description 表达单位。
+Arkret 自有的固定经过时长 wire 字段 MUST 统一使用 JSON 整数毫秒，成员名 MUST 以 `_ms` 结尾（例如 `retry_after_ms`、`ttl_ms`、`refresh_lead_ms`、`max_duration_ms`、`min_interval_since_leave_ms`、`timeout_ms`、`period_ms`）。策略有效期、证明年龄、超时、冷却、编辑与撤回窗口、TTL、固定轮换周期和重试间隔均按此规则表示。字段名不得只靠 description 表达单位，不得使用 `_seconds` / `_minutes` / `_hours` / `_days` 等其它整数单位后缀，也不得在 Arkret 自有固定时长字段上使用 ISO 8601 duration 字符串（例如 `P`、`PT`、`PT24H`、`P30D`、`P1M`、`P1Y`）、自造 compact duration mini-DSL（如 `^[0-9]+(ms|s|m|h|d)$`）或无 pattern 的裸字符串。
 
-需要 profile author 直接书写的人类可读策略时长 MUST 使用 ISO 8601 duration 字符串（如 `PT24H`、`P30D`、`P1Y`），并以统一 pattern `^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$` 约束。v1 内**只有这一种 duration 字符串格式**：自造的 compact duration mini-DSL（如 `^[0-9]+(ms|s|m|h|d)$`）与无 pattern 的裸 duration string MUST NOT 出现在 wire 字段中。
+**范围、零值、缺省与溢出（normative，rule ID：`NC-DURATION-001`）**：
 
-时长名词按语义区分：`ttl` 表示对象或凭据存活期；`timeout` 表示等待无响应后的放弃；`window` 表示允许动作发生的相对窗口；`period` 表示周期性轮换/复发；`cooldown` 表示拒绝或关闭后的最短重试间隔；`age` / `staleness` 表示已存在材料相对当前时间的新鲜度上限。
+1. 每个 Arkret 自有固定时长字段 MUST 在其 JSON Schema 中显式声明 `type`（`integer` 或 `["integer", "null"]`）、`minimum`（`>= 0`）与 `maximum`（`<= 9007199254740991`，即 IEEE-754 安全整数上限 `2^53 - 1`，且不得超过原领域上界）。负数、非整数（含小数、字符串、布尔值）与超上界值 MUST 按 `schema_violation` 拒绝。
+2. 零值语义与缺省行为按各字段合同逐项登记：要求正时长的字段 MUST 声明 `minimum >= 1` 并拒绝 `0`；允许 `0` 的字段（如立即到期的 `max_duration_ms` / `max_session_duration_ms`、零冷却 `cooldown_ms`、可为零的 `duration_ms` / `retry_after_ms` / `reconnect_after_ms` / `index_retention_ms` / `token_rotation_cadence_ms`）显式声明 `minimum: 0`；未显式声明 `default` 的可选字段按所在领域合同解释缺省行为。
+3. 固定时长一律按经过毫秒数（UTC 线性经过时间）比较，MUST NOT 按日历月份（如 30 天）或年份（如 365 天）折算。各领域既有时间起点、是否必填与截止比较语义（含等号或不含等号）保持不变。
+4. 基于时间戳加减固定时长（例如 `anchor + duration_ms`）时，实现 MUST 校验结果时间戳是否在协议可表示范围内（RFC 3339 合法时间范围及实现时间类型边界）；发生溢出时 MUST 按该操作的校验错误处理（授权求值中为 `unknown` / fail closed，写操作或策略校验中拒绝接纳），不得静默截断或回绕。
+5. 原生字段只保留唯一的 `_ms` 表示；旧字段名（如 `*_seconds`、`min_interval_since_leave`、`max_proof_age`、`max_duration`、`max_session_duration`、`expires_after`、`message_edit_window`、`message_redact_window`、`period`、`timeout`、`claim_max_age`、`key_rotation_period`、`max_key_age`）属于未注册成员，closed schema MUST 拒绝。
 
-**同一时长名词的单位选择（normative）**：整数时长字段的单位由**时间尺度**唯一决定，不由作者偏好决定，同一名词 MUST NOT 在同一尺度内并存两种单位。
+时长名词按语义区分：`ttl` 表示对象或凭据存活期；`timeout` 表示等待无响应后的放弃；`window` 表示允许动作发生的相对窗口；`period` 表示固定轮换或配额窗口周期；`cooldown` 表示拒绝、离开或关闭后的最短重试间隔；`age` / `staleness` 表示已存在材料相对当前时间的新鲜度上限。
 
-| 尺度 | 单位后缀 | 适用 | v1 实例 |
-| --- | --- | --- | --- |
-| 亚分钟瞬时信号（presence / typing / 交互式配对等 ephemeral rail 计时器） | `_ms` | 需要毫秒级精度或与前端定时器直接对应 | `ttl_ms`（signal-presence / signal-typing，上限 30000）、`pairing_ttl_ms` |
-| 策略、凭据、缓存与批次有效期（分钟以上） | `_seconds` | 人类可读、以秒为最小有意义粒度 | `ttl_seconds`、`max_ttl_seconds`、`cache_ttl_seconds`、`default_ttl_seconds`、`batch_completion_ttl_seconds`、`blob_presign_max_ttl_seconds`、`effective_ttl_seconds` |
+**日历重复规则与外部协议豁免（normative）**：
 
-因此 `ttl_ms` 与 `ttl_seconds` 并存不是漂移，而是尺度分工；新增 TTL 字段 MUST 先按本表定位尺度再选后缀，
-MUST NOT 在同一尺度内引入第二种单位。需要 profile author 直接书写的策略时长仍按本节上文使用 ISO 8601
-duration 字符串（例如 join policy 的 `application_ttl`），不受本表的整数单位约束。
+- 真正按日历计算的重复与免打扰规则仍由日历／排程模型定义（如 `calendar-event.schema.json` 的 `recurrence`、`grant-constraint.schema.json#/properties/recurrence`、`dnd-schedule.schema.json`、`time.schema.json`），不折算为固定毫秒。
+- 外部协议规定的字段与参数继续按其原始绑定解释，不受本节 `_ms` 改名约束，包括但不限于：HTTP `Retry-After`、JWT NumericDate（`exp` / `iat` / `nbf`）、DPoP `iat`、RFC 9421 / DPoP 新鲜度配置参数（`created_skew_seconds`、`max_signature_lifetime_seconds`、`iat_past_seconds`、`iat_future_seconds`、`jti_retention_seconds`）以及 TURN REST 临时凭据用户名中的 Unix 秒级过期时间。
+- 计数与序数字段（如 `source_count_per_window`、`nth_of_period`）表示数量或位置而非时长，不受本节约束。
 
 ### 3.0.3 Slug 字段命名
 

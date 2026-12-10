@@ -187,8 +187,8 @@
     {
       "case": "peer_signal_60s_station_admits_120s_session_envelope_from_remote_station",
       "operation_id": "ak.peer.signal.command.relay.v1",
-      "own_station_session_max_ttl_seconds": 60,
-      "remote_envelope_ttl_seconds": 120,
+      "own_station_session_max_ttl_ms": 60000,
+      "remote_envelope_ttl_ms": 120000,
       "expected": {
         "decision": "accept"
       }

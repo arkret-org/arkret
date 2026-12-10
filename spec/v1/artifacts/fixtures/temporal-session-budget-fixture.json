@@ -11,7 +11,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "PT8H"
+        "max_duration_ms": 28800000
       },
       "context": {
         "action": "ak.message.create",
@@ -91,7 +91,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "PT8H"
+        "max_duration_ms": 28800000
       },
       "context": {
         "action": "ak.message.create",
@@ -171,7 +171,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "PT8H"
+        "max_duration_ms": 28800000
       },
       "context": {
         "action": "ak.message.create",
@@ -251,7 +251,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "PT2H"
+        "max_duration_ms": 7200000
       },
       "context": {
         "action": "ak.message.create",
@@ -332,7 +332,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "PT2H"
+        "max_duration_ms": 7200000
       },
       "context": {
         "action": "ak.message.create",
@@ -413,7 +413,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "PT2H",
+        "max_duration_ms": 7200000,
         "not_before": "2026-10-19T10:00:00.000Z"
       },
       "context": {
@@ -494,7 +494,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -574,7 +574,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -654,7 +654,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -736,7 +736,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -818,7 +818,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -900,7 +900,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -980,8 +980,8 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "PT8H",
-        "max_session_duration": "PT1H"
+        "max_duration_ms": 28800000,
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -1061,8 +1061,8 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "PT2H",
-        "max_session_duration": "PT1H"
+        "max_duration_ms": 7200000,
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -1142,8 +1142,8 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "PT8H",
-        "max_session_duration": "PT30M"
+        "max_duration_ms": 28800000,
+        "max_session_duration_ms": 1800000
       },
       "context": {
         "action": "ak.message.create",
@@ -1223,7 +1223,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "PT8H"
+        "max_duration_ms": 28800000
       },
       "context": {
         "action": "ak.message.create",
@@ -1298,7 +1298,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "PT8H"
+        "max_duration_ms": 28800000
       },
       "context": {
         "action": "ak.message.create",
@@ -1378,7 +1378,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -1440,7 +1440,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H",
+        "max_session_duration_ms": 3600000,
         "evaluation_class": "stateless"
       },
       "context": {
@@ -1521,7 +1521,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -1601,7 +1601,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -1681,7 +1681,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -1761,7 +1761,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -1841,7 +1841,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -1921,7 +1921,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -2001,7 +2001,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -2081,7 +2081,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -2161,7 +2161,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -2239,7 +2239,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -2317,7 +2317,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -2379,8 +2379,8 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "PT8H",
-        "max_session_duration": "PT1H"
+        "max_duration_ms": 28800000,
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -2442,8 +2442,8 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "PT2H",
-        "max_session_duration": "PT1H"
+        "max_duration_ms": 7200000,
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -2505,7 +2505,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -2585,7 +2585,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -2665,7 +2665,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -2745,7 +2745,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -2825,7 +2825,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -2905,7 +2905,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -2985,7 +2985,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -3065,7 +3065,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "P1M"
+        "max_duration_ms": 2592000000
       },
       "context": {
         "action": "ak.message.create",
@@ -3119,24 +3119,24 @@
         "earliest": "2026-02-28T12:00:00.000Z",
         "latest": "2026-02-28T12:00:00.000Z"
       },
-      "name": "calendar_month_clamp",
-      "expected_predicate": "no_match",
+      "name": "fixed_elapsed_30_days_not_clamped",
+      "expected_predicate": "match",
       "expected_by_effect": {
         "allow": [
-          "Unsatisfied",
+          "Allowed",
           "Allowed"
         ],
         "deny": [
-          "Allowed",
-          "Allowed"
+          "Denied",
+          "Denied"
         ],
         "quarantine": [
-          "Allowed",
-          "Allowed"
+          "Quarantined",
+          "Quarantined"
         ],
         "require_review": [
-          "Allowed",
-          "Allowed"
+          "RequiresReview",
+          "RequiresReview"
         ]
       }
     },
@@ -3145,7 +3145,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "P1Y"
+        "max_duration_ms": 31536000000
       },
       "context": {
         "action": "ak.message.create",
@@ -3199,7 +3199,7 @@
         "earliest": "2025-02-28T12:00:00.000Z",
         "latest": "2025-02-28T12:00:00.000Z"
       },
-      "name": "calendar_leap_year",
+      "name": "fixed_elapsed_365_days_boundary",
       "expected_predicate": "no_match",
       "expected_by_effect": {
         "allow": [
@@ -3225,7 +3225,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "P1MT24H"
+        "max_duration_ms": 1500
       },
       "context": {
         "action": "ak.message.create",
@@ -3276,27 +3276,27 @@
       },
       "clock": {
         "trusted": true,
-        "earliest": "2026-03-01T12:00:00.000Z",
-        "latest": "2026-03-01T12:00:00.000Z"
+        "earliest": "2026-01-31T12:00:01.499Z",
+        "latest": "2026-01-31T12:00:01.499Z"
       },
-      "name": "calendar_components_order",
-      "expected_predicate": "no_match",
+      "name": "fixed_elapsed_millisecond_precision",
+      "expected_predicate": "match",
       "expected_by_effect": {
         "allow": [
-          "Unsatisfied",
+          "Allowed",
           "Allowed"
         ],
         "deny": [
-          "Allowed",
-          "Allowed"
+          "Denied",
+          "Denied"
         ],
         "quarantine": [
-          "Allowed",
-          "Allowed"
+          "Quarantined",
+          "Quarantined"
         ],
         "require_review": [
-          "Allowed",
-          "Allowed"
+          "RequiresReview",
+          "RequiresReview"
         ]
       }
     },
@@ -3305,7 +3305,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "P1D"
+        "max_duration_ms": 86400000
       },
       "context": {
         "action": "ak.message.create",
@@ -3385,7 +3385,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT0S"
+        "max_session_duration_ms": 0
       },
       "context": {
         "action": "ak.message.create",
@@ -3465,7 +3465,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "P999999999Y"
+        "max_duration_ms": 9007199254740991
       },
       "context": {
         "action": "ak.message.create",
@@ -3545,8 +3545,8 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_duration": "PT2H",
-        "max_session_duration": "PT1H"
+        "max_duration_ms": 7200000,
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -3608,7 +3608,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -3688,7 +3688,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -3768,7 +3768,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H"
+        "max_session_duration_ms": 3600000
       },
       "context": {
         "action": "ak.message.create",
@@ -3848,7 +3848,7 @@
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
         "effect": "allow",
-        "max_session_duration": "PT1H",
+        "max_session_duration_ms": 3600000,
         "applies_to_actions": [
           "ak.message.revise.own"
         ]
@@ -3949,7 +3949,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "steps": [
@@ -3995,7 +3995,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "expected_outcomes": [
@@ -4025,7 +4025,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "steps": [
@@ -4072,7 +4072,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "expected_outcomes": [
@@ -4102,7 +4102,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "steps": [
@@ -4149,7 +4149,7 @@
         "active": true,
         "verified": false,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "expected_outcomes": [
@@ -4179,7 +4179,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "steps": [
@@ -4230,7 +4230,7 @@
         "active": false,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "expected_outcomes": [
@@ -4263,7 +4263,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "steps": [
@@ -4314,7 +4314,7 @@
         "active": false,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "expected_outcomes": [
@@ -4347,7 +4347,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "steps": [
@@ -4408,7 +4408,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "expected_outcomes": [
@@ -4438,7 +4438,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "steps": [
@@ -4499,7 +4499,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "expected_outcomes": [
@@ -4529,7 +4529,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "steps": [
@@ -4590,7 +4590,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "expected_outcomes": [
@@ -4620,7 +4620,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "steps": [
@@ -4681,7 +4681,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "expected_outcomes": [
@@ -4711,7 +4711,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "steps": [
@@ -4762,7 +4762,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "expected_outcomes": [
@@ -4795,7 +4795,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "steps": [
@@ -4824,7 +4824,7 @@
         "active": false,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "expected_outcomes": [
@@ -4854,7 +4854,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "steps": [
@@ -4883,7 +4883,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "expected_outcomes": [
@@ -4913,7 +4913,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "steps": [
@@ -4942,7 +4942,7 @@
         "active": true,
         "verified": true,
         "policy": {
-          "max_session_duration": "PT1H"
+          "max_session_duration_ms": 3600000
         }
       },
       "expected_outcomes": [
@@ -4954,52 +4954,62 @@
   ],
   "schema_cases": [
     {
-      "name": "duration_seconds",
-      "duration": "PT60S",
+      "name": "duration_normal_ms",
+      "duration": 60000,
       "valid": true
     },
     {
-      "name": "duration_calendar",
-      "duration": "P1Y2M3DT4H5M6S",
+      "name": "duration_zero_ms",
+      "duration": 0,
       "valid": true
     },
     {
-      "name": "duration_zero",
-      "duration": "PT0S",
+      "name": "duration_max_safe_integer_ms",
+      "duration": 9007199254740991,
       "valid": true
     },
     {
-      "name": "duration_weeks",
-      "duration": "P2W",
-      "valid": true
+      "name": "duration_above_max_safe_integer_ms",
+      "duration": 9007199254740992,
+      "valid": false
     },
     {
-      "name": "duration_empty",
+      "name": "duration_negative_ms",
+      "duration": -1,
+      "valid": false
+    },
+    {
+      "name": "duration_fraction_ms",
+      "duration": 1.5,
+      "valid": false
+    },
+    {
+      "name": "duration_iso_empty_p",
       "duration": "P",
       "valid": false
     },
     {
-      "name": "duration_empty_time",
+      "name": "duration_iso_empty_pt",
       "duration": "PT",
       "valid": false
     },
     {
-      "name": "duration_trailing_time",
-      "duration": "P1DT",
+      "name": "duration_iso_month",
+      "duration": "P1M",
       "valid": false
     },
     {
-      "name": "duration_negative",
-      "duration": "-PT1H",
+      "name": "duration_iso_year",
+      "duration": "P1Y",
       "valid": false
     },
     {
-      "name": "duration_fraction",
-      "duration": "PT0.5S",
+      "name": "duration_iso_seconds_string",
+      "duration": "PT60S",
       "valid": false
     },
     {
-      "name": "duration_compact",
+      "name": "duration_compact_string",
       "duration": "1h",
       "valid": false
     }

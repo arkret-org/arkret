@@ -211,13 +211,14 @@ def main():
     ]:
         assert list(create_validator.iter_errors(changed)),'create accepted old, duplicate or invalid count field'
     limits_validator=Draft202012Validator({'$ref':schemas['realm-invite-link.schema.json']['$id']+'#/$defs/limits'},registry=resources)
-    limits={'max_lifetime_seconds':2592000,'max_use_count_per_link':1000}
+    limits={'max_lifetime_ms':2592000000,'max_use_count_per_link':1000}
     limits_validator.validate(limits)
     for changed in [
-        {'max_lifetime_seconds':2592000,'max_uses_per_link':1000},
+        {'max_lifetime_seconds':2592000,'max_use_count_per_link':1000},
+        {'max_lifetime_ms':2592000000,'max_uses_per_link':1000},
         {**limits,'max_uses_per_link':1000},
     ]:
-        assert list(limits_validator.iter_errors(changed)),'limits accepted old or duplicate count field'
+        assert list(limits_validator.iter_errors(changed)),'limits accepted old or duplicate field'
     view={
         'realm_invite_link_id':fixture['accepted_proof_cases'][0]['binding']['realm_invite_link_id'],
         'realm_id':fixture['accepted_proof_cases'][0]['binding']['realm_id'],

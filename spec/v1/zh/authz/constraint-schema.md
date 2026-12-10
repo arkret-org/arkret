@@ -59,16 +59,16 @@ v1 提供 **8 个 constraint family**。某些 family 内通过 `constraint_subk
 |-------------|---------------|------|------|------|
 | `temporal` | （省略 = 普通时间窗口） | core | `not_before` / `expires_at` 时间窗口。 | core |
 | `temporal` | `window` | core | 命名时间窗口（`recurrence` 等窗口字段），与普通 `not_before` / `expires_at` 同一 family。 | core |
-| `temporal` | `session` | core | `max_session_duration` 等会话时长上界；**不是** device/session binding（后者走 `claim_based.claim`）。 | core |
-| `temporal` | `edit_window` | extension | `applies_to_actions=["ak.message.revise.own"]` + `message_edit_window` 限定自助编辑窗口。 | `ak.profile.chat_mvp.v1` |
-| `temporal` | `redact_window` | extension | `applies_to_actions=["ak.message.redact.own"]` + `message_redact_window` 限定自助撤回窗口。 | `ak.profile.chat_mvp.v1` |
+| `temporal` | `session` | core | `max_session_duration_ms` 等会话时长上界；**不是** device/session binding（后者走 `claim_based.claim`）。 | core |
+| `temporal` | `edit_window` | extension | `applies_to_actions=["ak.message.revise.own"]` + `message_edit_window_ms` 限定自助编辑窗口。 | `ak.profile.chat_mvp.v1` |
+| `temporal` | `redact_window` | extension | `applies_to_actions=["ak.message.redact.own"]` + `message_redact_window_ms` 限定自助撤回窗口。 | `ak.profile.chat_mvp.v1` |
 | `field_access` | （省略 = 列表比较） | core | 写入面 `allowed_write_fields` / `denied_write_fields`（§4.1 / §4.2）与读取面 `allowed_read_fields` / `denied_read_fields` / `sensitive_fields` / `sensitive_handling`（§4.3）。 | core |
 | `kind_restriction` | — | core | 对象类型 / Realm kind / facet 限制。 | core |
 | `scope_limitation` | （省略 = 普通 scope） | core | Realm / Strand / track 范围。 | core |
 | `scope_limitation` 带 `allowed_relation_kinds` / `allowed_*_container_refs` | — | extension | 看板 / 容器移动范围。 | `ak.profile.kanban_mvp.v1` |
 | `authority_control` | — | core | 再授权深度、路径、`authority_scope` 等。 | core |
 | `authority_control` | `applet_authority` | extension | Applet grant-local 绑定：`applet_id` + `executed_by` + `registration_epoch`；effective scope 由 grant `resources[]` selector 表达。 | `ak.profile.applet_service.v1` |
-| `quota` | `rate` | core | 操作频率（`max_operation_count` + `period` + `constraint_scope` + `burst_operation_count`）。 | core |
+| `quota` | `rate` | core | 操作频率（`max_operation_count` + `period_ms` + `constraint_scope` + `burst_operation_count`）。 | core |
 | `quota` | `resource` | extension | 资源大小 / 数量（`blob_max_bytes` / `max_resource_count` / `max_total_blob_bytes`）。 | `ak.profile.constraint.resource_limit.v1` |
 | `claim_based` | `claim` | extension | `required_claims[]` 凭证 / 证明要求；responsible / guardian / controller 通过 claim 表达，device binding 通过 claim issuer = accepted PCR device 表达。 | `ak.profile.constraint.claim_based.v1` |
 | `claim_based` | `approval` | extension | 预审批 approval workflow（v1 只有 `approval_mode=before_commit`）；审批证据是 §9.2 的 approval signature。 | `ak.profile.constraint.approval_workflow.v1` |
@@ -76,7 +76,7 @@ v1 提供 **8 个 constraint family**。某些 family 内通过 `constraint_subk
 | `confidentiality` | `encryption` | extension | 强制加密、key 轮换、key issuer。 | `ak.profile.constraint.encryption_requirement.v1` |
 | `confidentiality` | `visibility` | extension | 对象 / 消息可见性裁剪、`redacted_history_allowed`。 | `ak.profile.constraint.visibility_control.v1` |
 
-> v1 共 8 个 typed family，core 与 extension 的必选归属以本表为准，narrow-scoped 子类作为可选 `constraint_subkind` 表达：`edit_window` / `redact_window` / `window` / `session` 走 `temporal` (constraint_subkind 标记)；`container_move` 走 `scope_limitation`；Applet registration grant 绑定走 `authority_control` (`constraint_subkind=applet_authority`)；`rate_limiting` / `resource_limit` 走 `quota` (`constraint_subkind=rate` / `resource`)；`approval_workflow` / `accountability` 走 `claim_based` (`constraint_subkind=approval` / `accountability`)；其中通过 claim 表达 responsible / guardian / controller 的凭证条件仍走 `constraint_subkind=claim`，不会取代独立的 grant-local `constraint_subkind=accountability`。device/session binding **不是 claim_based 的独立 constraint_subkind**，并入 `constraint_subkind=claim`，通过 claim issuer = accepted PCR device 表达；`encryption_requirement` / `visibility_control` 走 `confidentiality` (`constraint_subkind=encryption` / `visibility`)。底层字段或 constraint_subkind 值——`recurrence` / `max_session_duration` / `condition.kind` / `required_claims[]` 等都是合法字段（见 §3 / §4 / §10）。canonical 8 family：`temporal` / `field_access` / `kind_restriction` / `scope_limitation` / `authority_control` / `quota` / `claim_based` / `confidentiality`。
+> v1 共 8 个 typed family，core 与 extension 的必选归属以本表为准，narrow-scoped 子类作为可选 `constraint_subkind` 表达：`edit_window` / `redact_window` / `window` / `session` 走 `temporal` (constraint_subkind 标记)；`container_move` 走 `scope_limitation`；Applet registration grant 绑定走 `authority_control` (`constraint_subkind=applet_authority`)；`rate_limiting` / `resource_limit` 走 `quota` (`constraint_subkind=rate` / `resource`)；`approval_workflow` / `accountability` 走 `claim_based` (`constraint_subkind=approval` / `accountability`)；其中通过 claim 表达 responsible / guardian / controller 的凭证条件仍走 `constraint_subkind=claim`，不会取代独立的 grant-local `constraint_subkind=accountability`。device/session binding **不是 claim_based 的独立 constraint_subkind**，并入 `constraint_subkind=claim`，通过 claim issuer = accepted PCR device 表达；`encryption_requirement` / `visibility_control` 走 `confidentiality` (`constraint_subkind=encryption` / `visibility`)。底层字段或 constraint_subkind 值——`recurrence` / `max_session_duration_ms` / `condition.kind` / `required_claims[]` 等都是合法字段（见 §3 / §4 / §10）。canonical 8 family：`temporal` / `field_access` / `kind_restriction` / `scope_limitation` / `authority_control` / `quota` / `claim_based` / `confidentiality`。
 
 未注册的 `constraint_kind` 或未注册的 `(constraint_kind, constraint_subkind)` 组合 MUST fail closed。新增 family / constraint_subkind 必须先在本表登记，并在 grant-constraint schema 的 `constraint_kind` 与 `constraint_subkind` enum 中注册。
 
@@ -88,8 +88,8 @@ v1 提供 **8 个 constraint family**。某些 family 内通过 `constraint_subk
 | --- | --- | --- | --- |
 | `temporal`（无 constraint_subkind、无 `recurrence`、无下述预算字段） | `stateless` | 全局缓存，TTL = `expires_at - now` | `not_before` / `expires_at` 是纯时间预算 |
 | `temporal` 带 `recurrence` 或 `applies_to_actions`，但无下述预算字段 | `stateless` | TTL ≤ 下一个 recurrence 边界或 window 剩余时间 | 仍是纯函数，但 TTL 必须缩短 |
-| `temporal` 带 `max_duration`，无会话时长字段 | Realm grant 为 `realm_state`；issuer 策略为 `external` | 绑定原授权接受证据、当前授权状态与截止时间 | 按原授权的实际 owner 分类，不能用 Event 自报时间代替接受时间 |
-| `temporal` 带 `max_session_duration`（不论 subkind 是否省略） | `external` | 不跨请求缓存求值结果 | 依赖签发权威的当前会话起点与状态；单次验证结果不建立第二套会话 authority |
+| `temporal` 带 `max_duration_ms`，无会话时长字段 | Realm grant 为 `realm_state`；issuer 策略为 `external` | 绑定原授权接受证据、当前授权状态与截止时间 | 按原授权的实际 owner 分类，不能用 Event 自报时间代替接受时间 |
+| `temporal` 带 `max_session_duration_ms`（不论 subkind 是否省略） | `external` | 不跨请求缓存求值结果 | 依赖签发权威的当前会话起点与状态；单次验证结果不建立第二套会话 authority |
 | `field_access`（无 `condition`） | `stateless` | (constraint_digest, op_kind) | 仅 allow / deny 列表比较 |
 | `field_access` 带 `condition.kind` | `realm_state` | (realm_id, source_commit_ref, op_target) | 大多数 condition.kind（如 `object_is_owned_by_actor`）依赖对象当前 owner |
 | `kind_restriction` | `stateless` | (constraint_digest, op_target_kind) | |
@@ -153,11 +153,11 @@ v1 constraint object 上 approval / accountability / claim 相关字段是扁平
 {
   "constraint_kind": "temporal",
   "effect": "allow",
-  "max_duration": "PT8H",
-  "max_session_duration": "PT1H"
+  "max_duration_ms": 28800000,
+  "max_session_duration_ms": 3600000
 }
 ```
-> Duration 字段使用 ISO 8601 持续时间格式（`P[n]Y[n]M[n]DT[n]H[n]M[n]S`）。`grant-constraint.schema.json` 中相应字段的 `pattern` 即此格式；`"8h"` / `"1h"` / `"30m"` compact 形态在 v1 wire 上 MUST 被 schema validator 拒绝。
+> 固定时长字段统一使用 JSON 整数毫秒（`*_ms`，合法范围见 `grant-constraint.schema.json`，上界不超过 `9007199254740991`）。ISO 8601 duration 字符串（如 `"PT8H"` / `"P1M"` / `"P1Y"` / `"P"` / `"PT"`）、`"8h"` / `"1h"` / `"30m"` compact 形态与旧无后缀字段名在 v1 wire 上 MUST 被 schema validator 拒绝。
 
 #### 3.2.1 预算锚点与作用域（normative）
 
@@ -165,14 +165,14 @@ v1 constraint object 上 approval / accountability / claim 相关字段是扁平
 
 | 字段 | 唯一起点／截止 | 事实 owner 与重置 |
 | --- | --- | --- |
-| `max_duration` | 承载本约束的原授权被权威正式接受的时间，加 duration | Realm grant 取原接受 `RealmCommit.committed_at`；issuer 自身的 session 授权策略取其原 durable issuance acceptance。Event.created_at、not_before、首次使用与内省时间均不是起点。原授权更新／重放不得刷新；新的独立授权才有新起点。 |
-| `max_session_duration` | 当前认证会话首次成功建立的时间，加 duration | Account Authority 的 issuer ledger；不是当前短期 token 的 not_before／签发时间。同一 refresh 链、重连、进程重启沿用原起点。 |
+| `max_duration_ms` | 承载本约束的原授权被权威正式接受的时间，加固定毫秒数 | Realm grant 取原接受 `RealmCommit.committed_at`；issuer 自身的 session 授权策略取其原 durable issuance acceptance。Event.created_at、not_before、首次使用与内省时间均不是起点。原授权更新／重放不得刷新；新的独立授权才有新起点。 |
+| `max_session_duration_ms` | 当前认证会话首次成功建立的时间，加固定毫秒数 | Account Authority 的 issuer ledger；不是当前短期 token 的 not_before／签发时间。同一 refresh 链、重连、进程重启沿用原起点。 |
 
 Account Authority MUST 绑定 exact issuer、完整 AccountId（含 Station）、audience、holder 与会话 lineage。Human holder 使用真实 accepted Device／授权 generation；Agent 使用实际 runtime holder／key authorization，不伪造 Device。轮换沿用既有 `session_id`，但不能只按同名 session_id 或 device_id 跨账号、issuer、audience、holder／generation 合并。新认证会话必须经现有正式 issue 与 proof 流程；普通 refresh 或换一张 grant 不能建立新起点，Agent 重新 issue 仍须当前 controller、key 与授权上限，不得重置父授权预算。
 
 授权接受事实由原授权权威验证；会话事实只由 issuer ledger 拥有，经已有认证验证上下文供给 evaluator。Station 不另建本地 session 授权记录，客户端不提交计时锚点。此处描述逻辑事实来源，不新增内部 RPC／receipt 的协议形状或公开 operation，也不改变 SessionGrant signed claims／introspection 的 closed wire schema。缺少供给的角色 MUST 返回 unknown，不能从本地 token 解析、presence、其它 session 或签名有效性补造事实。
 
-只对本次操作实际适用的预算求值。已登记的 operation 认证分支与已验证实际请求共同证明该操作没有跨请求认证会话时，`max_session_duration` 不适用，对 allow 中立、对拒绝类不命中；`max_duration` 仍约束实际承载授权。不是因为缺少 session 事实就判 sessionless，unknown operation／未确认认证分支仍为 unknown。applies_to_actions 的排除先按§15.0处理。
+只对本次操作实际适用的预算求值。已登记的 operation 认证分支与已验证实际请求共同证明该操作没有跨请求认证会话时，`max_session_duration_ms` 不适用，对 allow 中立、对拒绝类不命中；`max_duration_ms` 仍约束实际承载授权。不是因为缺少 session 事实就判 sessionless，unknown operation／未确认认证分支仍为 unknown。applies_to_actions 的排除先按§15.0处理。
 
 #### 3.2.2 旧授权与会话终态（normative）
 
@@ -182,7 +182,7 @@ grant 内的预算失败只关闭该授权路径。issuer 自身会话策略的�
 
 #### 3.2.3 时钟、体验与验收（normative）
 
-duration 使用 schema 定义的非负整数分量（年、月、周、日、时、分、秒），至少一个分量；零时长允许但立即到期。UTC 加法先把年／月合为月份，保留 UTC 时分秒并把不存在的月末日期夹到该月末，再加周／日／时／分／秒的实际经过时间；一天为24小时，不用本地 DST，不解析分数／负数或 leap second。溢出、无法解释、未来锚点或不可信时钟为 unknown。not_before／expires_at／recurrence 不改变上述起点，仍独立 AND。
+`max_duration_ms` 与 `max_session_duration_ms` 使用非负 JSON 整数毫秒（`0 <= duration_ms <= 9007199254740991`）；零时长允许但立即到期。UTC 加法一律直接按固定经过毫秒数相加（`anchor + duration_ms`），不使用日历月份或年份折算，不用本地 DST，不解析负数、小数或字符串。时间戳加减溢出、无法解释、未来锚点或不可信时钟为 unknown。not_before／expires_at／recurrence 不改变上述起点，仍独立 AND。
 
 预算有效区间为 `[anchor, deadline)`，刚到 deadline 即不命中；同一求值固定可信 UTC verification time。这里是同一权威时间域内的持续时间预算，不借用§16.1普通时间窗口的对称 skew 宽限，也不得因内省缓存、网络重连或重启延长。若可信时钟只能给出范围，范围全部位于有效区间内才 match，全部不早于 deadline 才 no_match，跨边界或包含起点之前则 unknown。恢复时必须检测时钟回退，不能使已终结 lineage 复活。
 
@@ -465,7 +465,7 @@ fail closed。这些规则与 [`capabilities.md` §10.1](./capabilities.md) 的�
   "constraint_subkind": "rate",
   "effect": "allow",
   "max_operation_count": 100,
-  "period": "PT1H",
+  "period_ms": 3600000,
   "burst_operation_count": 10,
   "constraint_scope": "per_space"
 }
@@ -481,9 +481,9 @@ fail closed。这些规则与 [`capabilities.md` §10.1](./capabilities.md) 的�
 | `per_realm` | `(actor_id, realm_id)`；操作无法确定目标 Realm 时 MUST fail closed |
 | `global` | `(actor_id)` across the enforcing service's global quota domain；不得把它解释为不受 actor 约束的部署级总量 |
 
-`max_operation_count` MUST 携带 `constraint_scope`。`period` 用于 quota 时 MUST 是可换算为固定毫秒数的非零 ISO 8601 duration，只允许 week / day / hour / minute / second；year / month 因长度随日历变化而 MUST 被 schema / reducer 拒绝。固定窗口 id 为 `floor(quota_verification_time_unix_ms / period_ms)`，以 Unix epoch UTC 对齐；实现不得按“该节点首次看到请求的时刻”各自滚动窗口。
+`max_operation_count` MUST 携带 `constraint_scope`。`period_ms` 用于 quota 时 MUST 是正整数毫秒（`1 <= period_ms <= 9007199254740991`），不使用日历年／月折算。固定窗口 id 为 `floor(quota_verification_time_unix_ms / period_ms)`，以 Unix epoch UTC 对齐；实现不得按“该节点首次看到请求的时刻”各自滚动窗口。
 
-`constraint_subkind=rate` MUST 同时携带 `max_operation_count`、`period` 与 `constraint_scope`；任一缺失均为 `schema_violation`。`max_operation_count=0` 是合法的显式全拒绝窗口。`burst_operation_count` 不得脱离 `max_operation_count` / `period` 单独出现。
+`constraint_subkind=rate` MUST 同时携带 `max_operation_count`、`period_ms` 与 `constraint_scope`；任一缺失均为 `schema_violation`。`max_operation_count=0` 是合法的显式全拒绝窗口。`burst_operation_count` 不得脱离 `max_operation_count` / `period_ms` 单独出现。
 
 **权威 counter 与多节点原子性（normative）**：每个 `(grant_id, constraint_id-or-canonical-hash, counter key, window_id)` 只能有一个**逻辑 quota authority**。这里“一个”指可由共识 / 事务数据库复制的单一线性化写入点，不要求单进程。执行该 operation 的 service 是 quota domain 的 owner；同一 service 的所有副本、region 与 worker MUST 在产生业务副作用前，对该 authority 执行原子的 `read current → verify limit → reserve/increment`，隔离级别必须保证两个并发请求不可能都观察同一个剩余额度后同时越界提交。按节点维护互不协调的本地 counter、异步汇总后容忍 overshoot、或把 `max_operation_count` 完整复制给每个节点均不符合 v1 hard-quota 语义。
 
@@ -492,7 +492,7 @@ quota authority MUST 同时满足：
 1. `quota_verification_time` 由 authority 的共享时钟 / transaction timestamp 固定，同一次求值只取一次，并受 §16.1 `ak.time_tolerance.temporal_constraint.v1` 运维门禁约束；caller / edge node 不得自报窗口时刻。
 2. 计数单位是 operation registry 为该 operation 声明的 idempotency identity；durable Event 写入以稳定 `event_id` 为 identity。相同 identity 的成功重试返回既有 outcome 且只计一次；同 identity 不同 canonical request digest 必须按 `duplicate_conflict` 拒绝；在进入任何业务副作用前被拒绝的请求不消耗额度。
 3. authority 不可达、无法证明最新 counter、事务冲突重试耗尽或窗口时刻不可确定时，hard quota MUST fail closed（`rate_limited` / `quota_exceeded` 或 `failed_precondition`），不得降级为 advisory allow。
-4. `burst_operation_count` 若存在，表示在同一 authority 上附加 token-bucket 容量；refill rate 固定为 `max_operation_count / period`，bucket capacity 为 `min(burst_operation_count, max_operation_count)`，且 fixed-window 内 accepted 总数仍不得超过 `max_operation_count`。`burst_operation_count` 绝不增加窗口总预算。未声明 `burst_operation_count` 时只执行 fixed-window 上限。
+4. `burst_operation_count` 若存在，表示在同一 authority 上附加 token-bucket 容量；refill rate 固定为 `max_operation_count / period_ms`，bucket capacity 为 `min(burst_operation_count, max_operation_count)`，且 fixed-window 内 accepted 总数仍不得超过 `max_operation_count`。`burst_operation_count` 绝不增加窗口总预算。未声明 `burst_operation_count` 时只执行 fixed-window 上限。
 
 `constraint_scope="global"` 的“global”边界仍是该 enforcing service 的 quota domain（含其全部副本 / region），不是全联邦所有独立 service 的隐式共享计数器。若一个 quota 必须跨多个互不共享线性化存储的独立 authority 生效，v1 core 要求 policy 指定一个共同 quota authority 并让所有写入向其原子 reservation；否则 MUST fail closed。[`event-auth-state-resolution.md` §6](./event-auth-state-resolution.md) 的 issuer-local data-plane counter 不能自动充当该共同 authority，也不能把完整预算复制给各 issuer；只有注册了额度分配、回收、epoch 与总和不超发证明的独立 escrow profile 才能替代上述单 authority，v1 core 不定义这样的 multi-authority profile。
 
@@ -514,15 +514,15 @@ quota-only、未知条件或 authority/identity 不可证的准备 MUST 在任�
   "effect": "allow",
   "max_resource_count": 1000,
   "resource_kind": "object",
-  "blob_presign_max_ttl_seconds": 300,
+  "blob_presign_max_ttl_ms": 300000,
   "max_artifact_bytes": 10485760,
-  "period": "PT24H",
+  "period_ms": 86400000,
   "constraint_scope": "per_space"
 }
 ```
-`blob_presign_max_ttl_seconds` 是 `ak.self.blob.command.presign.v1` 的必需约束之一，服务端 MUST 将请求的 `max_age_seconds` 收窄到该值、deployment policy 上限和协议硬上限 3600 秒三者的最小值。`max_artifact_bytes` 限制 applet / agent / export 等操作可产生或外发的单个 artifact 大小。
+`blob_presign_max_ttl_ms` 是 `ak.self.blob.command.presign.v1` 的必需约束之一，服务端 MUST 将请求的 `max_age_ms` 收窄到该值、deployment policy 上限和协议硬上限 3600000 毫秒三者的最小值。`max_artifact_bytes` 限制 applet / agent / export 等操作可产生或外发的单个 artifact 大小。
 
-`max_resource_count` 与 `max_total_blob_bytes` 这类累计资源 quota 使用 §8.1 的同一 `constraint_scope`、window id 与逻辑 quota authority 规则，二者均 MUST 携带 `constraint_scope`。携带 `period` 时按 UTC epoch-aligned window 重置；省略 `period` 时 `window_id="lifetime"`，从该 grant 首次生效起累计到 grant revoke / expiry，绝不按节点重启或本地 cache eviction 清零。authority MUST 在创建 / 删除 / 调整资源的同一原子事务中按**实际 committed delta** reservation / refund，不能先放行业务写入再异步更新累计值；无法把资源写入与 counter 原子提交时 MUST fail closed 或先取得具有唯一 reservation id 的耐久 reservation，并在失败时幂等释放。`blob_max_bytes` / `max_artifact_bytes` 是单次操作上限，不需要历史计数，也不需要 `constraint_scope`。
+`max_resource_count` 与 `max_total_blob_bytes` 这类累计资源 quota 使用 §8.1 的同一 `constraint_scope`、window id 与逻辑 quota authority 规则，二者均 MUST 携带 `constraint_scope`。携带 `period_ms` 时按 UTC epoch-aligned window 重置；省略 `period_ms` 时 `window_id="lifetime"`，从该 grant 首次生效起累计到 grant revoke / expiry，绝不按节点重启或本地 cache eviction 清零。authority MUST 在创建 / 删除 / 调整资源的同一原子事务中按**实际 committed delta** reservation / refund，不能先放行业务写入再异步更新累计值；无法把资源写入与 counter 原子提交时 MUST fail closed 或先取得具有唯一 reservation id 的耐久 reservation，并在失败时幂等释放。`blob_max_bytes` / `max_artifact_bytes` 是单次操作上限，不需要历史计数，也不需要 `constraint_scope`。
 
 ## 9. 审批工作流（claim_based, constraint_subkind=approval）
 
@@ -543,7 +543,7 @@ v1 的 approval constraint 只有一种模式：`approval_mode="before_commit"`�
     "ak:did_core:webvh:z6mkfixturemanager"
   ],
   "approval_relation": "controller",
-  "timeout": "PT72H"
+  "timeout_ms": 259200000
 }
 ```
 审批要求的**可表达性**由
@@ -686,7 +686,7 @@ capability 资格共同界定；本层不增一个独立 TTL。已接纳记录�
 
 **Grant 支的签票下界（normative）。** 令 `a` 为该票原签且与 exact 目标匹配的 `input.action`。`approved_at` MUST ≥ `max(grant.issued_at, applicable_allow_temporal.not_before[]?)`，零容差、含等号；后者只取该 grant 中 `constraint_kind=temporal`、`effect=allow` 且 `applies_to_actions` 省略或包含 `a` 的约束。其它 action 及 `deny`／`quarantine`／`require_review` 的起点不进入本下界。grant 没有 top-level `not_before`／`expires_at`；所有约束仍须先通过正式 shape／语义支持检查，实际执行的当前约束继续按 §15／§16 求值。
 
-无单一 action 的 grant／envelope 验证 MUST NOT 跨 action 合成审批下界，须在使用该票时按其原签 action 求值；多 action 执行逐项满足授权与审批。recurrence 不生成额外签票下界，也不要求签票与接纳在同一 occurrence；只有显式适用的 `not_before` 参与本式。长期 grant 或未声明 `timeout` 不增加隐含 TTL／逐周期重签。§9.2.5 的原 timeout、目标与主体绑定、历史 key 及 nonce 规则原样适用；§9.3 同票计入治理层时仍保留原 grant 下界与 timeout，不得换层刷新或绕过。
+无单一 action 的 grant／envelope 验证 MUST NOT 跨 action 合成审批下界，须在使用该票时按其原签 action 求值；多 action 执行逐项满足授权与审批。recurrence 不生成额外签票下界，也不要求签票与接纳在同一 occurrence；只有显式适用的 `not_before` 参与本式。长期 grant 或未声明 `timeout_ms` 不增加隐含 TTL／逐周期重签。§9.2.5 的原 timeout_ms、目标与主体绑定、历史 key 及 nonce 规则原样适用；§9.3 同票计入治理层时仍保留原 grant 下界与 timeout_ms，不得换层刷新或绕过。
 
 #### 9.2.5 载体、接纳审计与 nonce 消费（normative）
 
@@ -753,9 +753,9 @@ Device PCR／H 资格原件或其它私审计。后续 change 由已信 oldG 的
    原 outcome；同 `(approval_context, approver_did, nonce)` 被用于**另一个**目标 MUST 返回
    `failed_precondition` reason=`approval_nonce_reused`。未达 quorum 或验证失败 MUST NOT 提前消费
    nonce——否则正常的补票重试永远失败。并发校验与消费 MUST 在同一事务内完成。
-5. `timeout` 是每张票从其已签 `approved_at` 起到 covering Commit 的最长年龄；只接受大于零的固定
-   ISO 8601 week/day/hour/minute/second duration，不接受 calendar year/month。缺省不增加本层年龄
-   上限。唯一截止为 `approved_at + timeout`，covering `committed_at <=` 截止才有效，零容差、含等号，
+5. `timeout_ms` 是每张票从其已签 `approved_at` 起到 covering Commit 的最长年龄；只接受正整数毫秒
+   （`1 <= timeout_ms <= 9007199254740991`），不接受日历 year/month 或字符串。缺省不增加本层年龄
+   上限。唯一截止为 `approved_at + timeout_ms`，covering `committed_at <=` 截止才有效，零容差、含等号，
    Event 与 operation target 相同；不得用 Event.created_at、第一次接收时间或当前墙钟起算。
    过期票不能计 quorum、消费 nonce或生成成功审计；以 `claim_required` reason=`approval_required`
    零写入拒绝，approver 必须新 nonce 重签。溢出或无法解释 duration 同样不能放行。
@@ -810,7 +810,7 @@ MUST NOT 互用 nonce，也 MUST NOT 把一方的满足自动换算成另一方�
 再批准该对象」的路径：审批绑定的目标只能是 §9.2.3 的两支之一。已被移除的提案模式字段与
 绑定名由 [`forbidden-wire-fields.json`](../../artifacts/registry/forbidden-wire-fields.json)
 `hard_reject`，MUST NOT 以任何 `constraint_subkind=approval` 字段 或 evidence 成员
-重新出现。`approval_threshold` / `timeout` 保留；没有独立 proposal 状态的 v1 不定义
+重新出现。`approval_threshold` / `timeout_ms` 保留；没有独立 proposal 状态的 v1 不定义
 `auto_reject_on_timeout`，该成员不在 closed constraint 中，MUST `schema_violation`。
 
 Agent 的 Sidecar 私密提案与既有 action_request／action_reject 不产生本节的审批 constraint，也不制造项目写权。
@@ -890,7 +890,7 @@ v1 还有第二个、独立的审批要求来源：Realm 治理面登记的 `pol
     "ak:did_core:webvh:zGPwcewZ4W5tpgJnGa3T8reYM"
   ],
   "claim_refresh_required": true,
-  "claim_max_age": "PT24H"
+  "claim_max_age_ms": 86400000
 }
 ```
 ### 10.2 声明验证
@@ -956,8 +956,8 @@ v1 还有第二个、独立的审批要求来源：Realm 治理面登记的 `pol
   "constraint_kind": "confidentiality",
   "constraint_subkind": "encryption",
   "effect": "allow",
-  "key_rotation_period": "P7D",
-  "max_key_age": "P30D",
+  "key_rotation_period_ms": 604800000,
+  "max_key_age_ms": 2592000000,
   "key_backup_required": true,
   "approved_key_issuer_ids": [
     "ak:did_core:webvh:zJCNANaMhJJU6AhUzXiMTaXKq"
@@ -1018,7 +1018,7 @@ redacted stub，不恢复被删正文、不绕过 history visibility 或 audit g
       "ak.message.revise.own"
     ],
     "effect": "allow",
-    "message_edit_window": "PT15M",
+    "message_edit_window_ms": 900000,
     "redact_after_window_allowed": true
   },
   {
@@ -1028,27 +1028,27 @@ redacted stub，不恢复被删正文、不绕过 history visibility 或 audit g
       "ak.message.redact.own"
     ],
     "effect": "allow",
-    "message_redact_window": "PT24H"
+    "message_redact_window_ms": 86400000
   }
 ]
 ```
 **字段语义**：
 
-- `message_edit_window`：发送后可编辑消息（`ak.message.revise.own`）的时间窗口，从被编辑 Message 的 `created_at` 起算。
-- `message_redact_window`：发送后可撤回消息（`ak.message.redact.own`）的时间窗口，从被撤回 Message 的 `created_at` 起算。
+- `message_edit_window_ms`：发送后可编辑消息（`ak.message.revise.own`）的时间窗口（正整数毫秒），从被编辑 Message 的 `created_at` 起算。
+- `message_redact_window_ms`：发送后可撤回消息（`ak.message.redact.own`）的时间窗口（正整数毫秒），从被撤回 Message 的 `created_at` 起算。
 - `applies_to_actions`：本 temporal constraint 的 action gate。数组 MUST 非空；本节两种 constraint_subkind 必须至少包含各自的 canonical action（`edit_window` 含 `ak.message.revise.own`，`redact_window` 含 `ak.message.redact.own`）。operation.action 不在该数组时，本 constraint 对该 operation 是**不适用（neutral）**：对 `effect=allow` 视作满足，对 `deny` / `quarantine` / `require_review` 视作未命中，绝不能把 action mismatch 当作 allow 失败而拒绝无关动作。
-- `redact_after_window_allowed`（默认 `false`）：控制**编辑窗口关闭后撤回是否仍被允许**。它只在约束声明了 `message_edit_window` 时有意义：
-  - `false`（默认）：当本 constraint 的 `applies_to_actions` **同时包含** `ak.message.redact.own` 且未声明 `message_redact_window` 时，撤回与编辑共享同一时窗——编辑窗口过期后 `ak.message.redact.own` 一并被拒。未列出 redact action 时，本 constraint 对 redact neutral，不能连带锁死它。
-  - `true`：编辑窗口过期后仍允许撤回（典型"消息可删但不可改"产品语义）；此时撤回判定回退到 `message_redact_window`（若声明）或无上限（若未声明）。
-  - 当 `message_redact_window` 已显式声明时，它对撤回具有权威性，`redact_after_window_allowed` 不再改变撤回判定（上例中 `PT24H` 是权威撤回窗，`redact_after_window_allowed=true` 仅显式表达"撤回不被 15 分钟编辑窗连带锁死"）。
+- `redact_after_window_allowed`（默认 `false`）：控制**编辑窗口关闭后撤回是否仍被允许**。它只在约束声明了 `message_edit_window_ms` 时有意义：
+  - `false`（默认）：当本 constraint 的 `applies_to_actions` **同时包含** `ak.message.redact.own` 且未声明 `message_redact_window_ms` 时，撤回与编辑共享同一时窗——编辑窗口过期后 `ak.message.redact.own` 一并被拒。未列出 redact action 时，本 constraint 对 redact neutral，不能连带锁死它。
+  - `true`：编辑窗口过期后仍允许撤回（典型"消息可删但不可改"产品语义）；此时撤回判定回退到 `message_redact_window_ms`（若声明）或无上限（若未声明）。
+  - 当 `message_redact_window_ms` 已显式声明时，它对撤回具有权威性，`redact_after_window_allowed` 不再改变撤回判定（上例中 `86400000` 毫秒是权威撤回窗，`redact_after_window_allowed=true` 仅显式表达"撤回不被 15 分钟编辑窗连带锁死"）。
 
-**双窗口与 constraint_subkind**：一个 `temporal` 约束 MAY 同时携带 `message_edit_window` 与 `message_redact_window`；其 `constraint_subkind` 取 `edit_window` 或 `redact_window` 之一，`applies_to_actions` MUST 列出它治理的全部 action。求值器先执行 action gate，再按字段各自对应的 action enforce（`message_edit_window` → `ak.message.revise.own`；`message_redact_window` → `ak.message.redact.own`），与 `constraint_subkind` 标签本身无关。若一条双窗口约束治理两种动作，`applies_to_actions` 必须同时列出两者；等价地，部署 MAY 把两者拆成两条独立约束（`constraint_subkind=edit_window` 一条 + `constraint_subkind=redact_window` 一条）。两种写法语义一致。
+**双窗口与 constraint_subkind**：一个 `temporal` 约束 MAY 同时携带 `message_edit_window_ms` 与 `message_redact_window_ms`；其 `constraint_subkind` 取 `edit_window` 或 `redact_window` 之一，`applies_to_actions` MUST 列出它治理的全部 action。求值器先执行 action gate，再按字段各自对应的 action enforce（`message_edit_window_ms` → `ak.message.revise.own`；`message_redact_window_ms` → `ak.message.redact.own`），与 `constraint_subkind` 标签本身无关。若一条双窗口约束治理两种动作，`applies_to_actions` 必须同时列出两者；等价地，部署 MAY 把两者拆成两条独立约束（`constraint_subkind=edit_window` 一条 + `constraint_subkind=redact_window` 一条）。两种写法语义一致。
 
 **超时行为**：窗口超时后 `ak.message.revise.own` 或 `ak.message.redact.own` MUST 被拒绝（`failed_precondition`），**除非** actor 持有更高权限的 `ak.message.revise` 或 `ak.message.redact`（不带 `.own` 后缀，典型是 moderator / admin）——后者不受 `.own` 时窗约束，使管理员可在窗口外撤回。
 
-**无时限（unbounded）**：不在任何生效 grant 上声明 `message_redact_window`（且无 `redact_after_window_allowed=false` 把撤回连带锁进编辑窗）即等价"撤回无时限"——`ak.message.redact.own` 仅受 capability 本身约束，不受时间限制。Realm 管理员据此可在"设最大撤回时限"（声明 `message_redact_window`）与"无时限"（省略）之间选择；编辑窗口同理。该约束族为 `extension` 类（profile `ak.profile.chat_mvp.v1`），未启用该 profile 的实现遇到这些字段 MUST fail closed（见 §2.2）。
+**无时限（unbounded）**：不在任何生效 grant 上声明 `message_redact_window_ms`（且无 `redact_after_window_allowed=false` 把撤回连带锁进编辑窗）即等价"撤回无时限"——`ak.message.redact.own` 仅受 capability 本身约束，不受时间限制。Realm 管理员据此可在"设最大撤回时限"（声明 `message_redact_window_ms`）与"无时限"（省略）之间选择；编辑窗口同理。该约束族为 `extension` 类（profile `ak.profile.chat_mvp.v1`），未启用该 profile 的实现遇到这些字段 MUST fail closed（见 §2.2）。
 
-求值器对这些字段的 enforce 义务由 [`registry/capability-action-registry.json`](../../artifacts/registry/capability-action-registry.json) 中对应 action 的 `required_constraints` 声明（`ak.message.revise.own` → `message_edit_window`；`ak.message.redact.own` → `message_redact_window`）。非 `.own` 的 `ak.message.revise` / `ak.message.redact` 可由 Realm policy 或 grant 自行声明更窄 temporal constraint，但 v1 core 不把自助窗口作为管理员 / moderator action 的 mandatory constraint。
+求值器对这些字段的 enforce 义务由 [`registry/capability-action-registry.json`](../../artifacts/registry/capability-action-registry.json) 中对应 action 的 `required_constraints` 声明（`ak.message.revise.own` → `message_edit_window_ms`；`ak.message.redact.own` → `message_redact_window_ms`）。非 `.own` 的 `ak.message.revise` / `ak.message.redact` 可由 Realm policy 或 grant 自行声明更窄 temporal constraint，但 v1 core 不把自助窗口作为管理员 / moderator action 的 mandatory constraint。
 
 ## 15. 约束求值
 
@@ -1171,26 +1171,26 @@ function matches_temporal(operation, constraint):
         result = and3(result, truth(now - skew <= constraint.expires_at))
     if constraint.recurrence:
         result = and3(result, predicate_recurrence(now, skew, constraint.recurrence))
-    if constraint.max_duration or constraint.max_session_duration:
+    if constraint.max_duration_ms is not None or constraint.max_session_duration_ms is not None:
         result = and3(result, predicate_verified_session_budget(operation, constraint, now))
-    if constraint.expires_after:
+    if constraint.expires_after_ms is not None:
         result = and3(result, unknown)  # approval expiry is not a temporal session anchor
 
     window = null
     if operation.action == "ak.message.revise.own":
-        window = constraint.message_edit_window
+        window = constraint.message_edit_window_ms
     if operation.action == "ak.message.redact.own":
-        window = constraint.message_redact_window
-        if not window and constraint.message_edit_window and not constraint.redact_after_window_allowed:
-            window = constraint.message_edit_window
-    if window:
+        window = constraint.message_redact_window_ms
+        if window is None and constraint.message_edit_window_ms is not None and not constraint.redact_after_window_allowed:
+            window = constraint.message_edit_window_ms
+    if window is not None:
         result = and3(result, predicate_object_window(operation.target.created_at, window, now, skew))
     return result == match if constraint.effect == "allow" else result != no_match
 
-function predicate_object_window(created_at, duration, now, skew):
+function predicate_object_window(created_at, duration_ms, now, skew):
     if not created_at or not is_verified_canonical_timestamp(created_at):
         return unknown
-    deadline = add_iso8601_duration_utc(created_at, duration)
+    deadline = add_elapsed_ms_utc(created_at, duration_ms)
     if not deadline:
         return unknown
     return truth(now - skew <= deadline)
@@ -1198,10 +1198,10 @@ function predicate_object_window(created_at, duration, now, skew):
 function predicate_verified_session_budget(operation, constraint, now):
     applicability = verified_auth_branch(operation)
     result = match
-    if constraint.max_duration:
+    if constraint.max_duration_ms is not None:
         anchor = verified_original_authorization_acceptance(operation, constraint)
-        result = and3(result, budget_interval(anchor, constraint.max_duration, now))
-    if constraint.max_session_duration:
+        result = and3(result, budget_interval(anchor, constraint.max_duration_ms, now))
+    if constraint.max_session_duration_ms is not None:
         if applicability == registered_sessionless:
             return result  # only session predicates are neutral
         if applicability != session_bound:
@@ -1209,13 +1209,13 @@ function predicate_verified_session_budget(operation, constraint, now):
         session = issuer_verified_current_session(operation)
         if not session or not exact_holder_lineage_binding(session, operation):
             return and3(result, unknown)
-        result = and3(result, budget_interval(session.started_at, constraint.max_session_duration, now))
+        result = and3(result, budget_interval(session.started_at, constraint.max_session_duration_ms, now))
     return result
 
-function budget_interval(anchor, duration, now):
+function budget_interval(anchor, duration_ms, now):
     if not verified_anchor_and_trusted_clock(anchor, now):
         return unknown
-    deadline = add_iso8601_duration_utc(anchor, duration)  # section 3.2.3
+    deadline = add_elapsed_ms_utc(anchor, duration_ms)  # section 3.2.3
     if deadline is indeterminate:
         return unknown
     if now.earliest < anchor:
@@ -1227,7 +1227,7 @@ function budget_interval(anchor, duration, now):
     return unknown
 ```
 
-预算 helper 的名字表示§3.2逻辑事实，不是新增 wire 成员；精确 verification time 是 earliest=latest 的退化范围。完整输入形状／来源先验证，伪造或不一致的事实不得靠短路跳过。`only_session_budget_predicates` 表示存在 max_session_duration，且无 max_duration、not_before、expires_at、recurrence、expires_after 或当前 action 适用的 object window；其它 temporal predicate 存在时继续独立求值，sessionless 分支中的初始 match 只是 AND 单位元。session 已被撤销／终结、账号／设备／Agent 不再有效时，独立认证与当前授权 gate 直接拒绝，不依赖本 predicate 的 effect，也不由 unrestricted grant 复活。
+预算 helper 的名字表示§3.2逻辑事实，不是新增 wire 成员；精确 verification time 是 earliest=latest 的退化范围。完整输入形状／来源先验证，伪造或不一致的事实不得靠短路跳过。`only_session_budget_predicates` 表示存在 max_session_duration_ms，且无 max_duration_ms、not_before、expires_at、recurrence、expires_after_ms 或当前 action 适用的 object window；其它 temporal predicate 存在时继续独立求值，sessionless 分支中的初始 match 只是 AND 单位元。session 已被撤销／终结、账号／设备／Agent 不再有效时，独立认证与当前授权 gate 直接拒绝，不依赖本 predicate 的 effect，也不由 unrestricted grant 复活。
 
 `operation.target.created_at` MUST 来自 reducer 已验证的 canonical target object / Event，不得信任调用方另传的同名字段。目标不存在、`created_at` 不可验证、duration 无法解析或 UTC 加法溢出时 MUST fail closed。window 是从 target `created_at` 起算的闭区间上界；在 `deadline + skew` 之后不匹配。普通 `not_before` / `expires_at` / `recurrence` 与 object window 同时存在时全部按 AND 求交，伪码不得因 recurrence 命中而提前 `return true` 跳过 edit / redact window。
 
@@ -1347,7 +1347,7 @@ cache 依赖不是一个 producer constraint。reducer MUST 按 [capabilities §
 
 core 的必选归属维持§2.2：六个 core family 包含 temporal 普通窗口、window、session 及 quota.rate；机读下限由 `conformance-profiles.json` 的对应 required kinds／subkinds 表达。family 存在、字段可反序列化、全部拒绝或只有负例测试均不等于完整支持。支持声明及 verified conformance 证据 MUST 同时覆盖该实现角色负责的合法正向行为、拒绝／unknown 边界和真实 consumer；普通客户端不因此继承 Station 接纳／外部事实 authority 的全部义务。
 
-session duration、condition、authority scope／path 等需要已验证事实或领域判据时，实现 MUST 将事实绑定本次实际主体、目标和验证上下文；缺事实按§15.0处理，不从 grant 存在推定条件满足，不信任 caller 自报起点或会话状态。`expires_after` 的 approval 期限仍属审批合同，不能未经登记当作普通 temporal session 的替代锚点。未完成正向消费的实现必须如实保留 conformance 缺口，MUST NOT 用 unknown 拒绝结果领取完整支持信用。
+session duration、condition、authority scope／path 等需要已验证事实或领域判据时，实现 MUST 将事实绑定本次实际主体、目标和验证上下文；缺事实按§15.0处理，不从 grant 存在推定条件满足，不信任 caller 自报起点或会话状态。`expires_after_ms` 的 approval 期限仍属审批合同，不能未经登记当作普通 temporal session 的替代锚点。未完成正向消费的实现必须如实保留 conformance 缺口，MUST NOT 用 unknown 拒绝结果领取完整支持信用。
 
 field_access 的 admit／deny 与§16.2.1的敏感读输出是两项独立义务。输出方必须在交付明文前完成规定的处理；无法执行指定 hash／redact 时按原规则 omit，无法确定输出责任或安全投影时拒绝相关读取。E2EE 场景的明文成员侧承担输出处理，不要求无明文的 Station 伪造敏感值转换。不得把共享 matcher 的 Allowed 直接当作“敏感投影已完成”。
 
@@ -1541,7 +1541,7 @@ Grant envelope 字段、签名规则与必填性以
     "ak:did_core:webvh:zGd8mMoLD7F4He4Kf8PpXJur1"
   ],
   "approval_threshold": 1,
-  "timeout": "PT24H"
+  "timeout_ms": 86400000
 }
 ```
 #### 20.3.4 再授权控制

@@ -357,7 +357,7 @@
         },
         "expires_at": {
           "$ref": "./time.schema.json#/$defs/timestamp",
-          "description": "Server-determined expiry; SHOULD be earlier than `now() + max_age_seconds`."
+          "description": "Server-determined expiry; SHOULD be earlier than `now() + max_age_ms`."
         },
         "purpose": {
           "type": "string",
@@ -382,11 +382,11 @@
           "$ref": "./common-ids.schema.json#/$defs/realm_id",
           "description": "Realm binding for Realm-owned blobs. Servers MUST include the same realm_id in the presign envelope and reject mismatches with blob metadata; only deployment-public/global blobs may omit this field."
         },
-        "max_age_seconds": {
+        "max_age_ms": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 3600,
-          "description": "Client-requested TTL upper bound. Server clamps to the smaller of this value, the issuing grant's `blob_presign_max_ttl_seconds` constraint, and the deployment-level cap."
+          "minimum": 1000,
+          "maximum": 3600000,
+          "description": "Client-requested TTL upper bound in milliseconds. Server clamps to the smaller of this value, the issuing grant's `blob_presign_max_ttl_ms` constraint, and the deployment-level cap."
         },
         "purpose": {
           "type": "string",

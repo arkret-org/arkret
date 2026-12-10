@@ -182,15 +182,17 @@
           "minimum": 1,
           "description": "Maximum ciphertext size in bytes for a single uploaded Blob object. Required when basic Blob upload operations are supported."
         },
-        "unreferenced_blob_ttl_seconds": {
+        "unreferenced_blob_ttl_ms": {
           "type": "integer",
-          "minimum": 3600,
-          "description": "Minimum retention in seconds for unreferenced draft Blobs before orphan GC. Protocol floor is 3600 (1 hour); recommended default is 86400. Required when basic Blob upload operations are supported."
+          "minimum": 3600000,
+          "maximum": 9007199254740991,
+          "description": "Minimum retention in milliseconds for unreferenced draft Blobs before orphan GC. Protocol floor is 3600000 (1 hour); recommended default is 86400000. Required when basic Blob upload operations are supported."
         },
-        "resumable_upload_incomplete_ttl_seconds": {
+        "resumable_upload_incomplete_ttl_ms": {
           "type": "integer",
-          "minimum": 3600,
-          "description": "Minimum retention in seconds for incomplete tus resumable upload sessions. Protocol floor is 3600. Required when ak.operation_bundle.station.tus_upload.v1 is supported."
+          "minimum": 3600000,
+          "maximum": 9007199254740991,
+          "description": "Minimum retention in milliseconds for incomplete tus resumable upload sessions. Protocol floor is 3600000. Required when ak.operation_bundle.station.tus_upload.v1 is supported."
         },
         "resumable_upload_max_bytes": {
           "type": "integer",
@@ -202,11 +204,11 @@
           "minimum": 1,
           "description": "Optional minimum non-final PATCH chunk size in bytes for tus resumable uploads."
         },
-        "signal_session_max_ttl_seconds": {
+        "signal_session_max_ttl_ms": {
           "type": "integer",
-          "minimum": 20,
-          "maximum": 120,
-          "description": "Optional station-tightened outer SignalEnvelope TTL cap (seconds) for signal_class=session on POST /_arkret/self/signal (20..120). When omitted, the effective cap is the protocol ceiling of 120s. Cross-station POST /_arkret/peer/signal always admits up to 120s."
+          "minimum": 20000,
+          "maximum": 120000,
+          "description": "Optional station-tightened outer SignalEnvelope TTL cap (milliseconds) for signal_class=session on POST /_arkret/self/signal (20000..120000). When omitted, the effective cap is the protocol ceiling of 120000ms. Cross-station POST /_arkret/peer/signal always admits up to 120000ms."
         }
       },
       "additionalProperties": true
@@ -340,9 +342,10 @@
                   }
                 ]
               },
-              "window_seconds": {
+              "window_ms": {
                 "type": "integer",
-                "minimum": 1
+                "minimum": 1000,
+                "maximum": 9007199254740991
               },
               "max_request_count": {
                 "type": "integer",
@@ -370,7 +373,8 @@
               },
               "retry_after_ms": {
                 "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 9007199254740991
               },
               "backoff_hint": {
                 "type": "string",
@@ -389,9 +393,10 @@
         "expires_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
-        "cache_ttl_seconds": {
+        "cache_ttl_ms": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1000,
+          "maximum": 9007199254740991
         }
       },
       "additionalProperties": true

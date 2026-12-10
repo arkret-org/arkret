@@ -2325,14 +2325,8 @@ DURATION_NOUNS = frozenset(
     {"ttl", "timeout", "window", "period", "cooldown", "age", "staleness", "duration"}
 )
 
-# The one ISO 8601 duration pattern 3.0.2 admits on the wire. A duration string
-# carrying any other pattern is either a homegrown compact mini-DSL or an
-# unreviewed refinement; the clause bans the first and this check cannot prove
-# the second is a refinement, so both fail unless excepted below.
-ISO_8601_DURATION_PATTERN = (
-    "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?"
-    "(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$"
-)
+FORBIDDEN_DURATION_UNIT_SUFFIXES = ("_seconds", "_minutes", "_hours", "_days")
+DURATION_MAX_SAFE_INTEGER_MS = 9007199254740991
 
 # Exact-path exceptions, keyed by (schema file, RFC 6901 pointer, name) like
 # every other naming exception surface. Each row is a noun-final field the
@@ -2346,14 +2340,6 @@ DURATION_FIELD_EXCEPTIONS = (
         "name": "nth_of_period",
         "reason": "An ordinal inside a recurrence period, not a duration; the "
         "integer counts position within the period, so no unit suffix applies.",
-    },
-    {
-        "file": "grant-constraint.schema.json",
-        "pointer": "/allOf/8/then/properties/period",
-        "name": "period",
-        "reason": "A reviewed refinement of the canonical ISO 8601 pattern that "
-        "narrows quota recurrence periods to nonzero day/week granularity; it "
-        "admits only values the canonical pattern already admits.",
     },
     {
         "file": "invite-receive-policy.schema.json",
@@ -2379,16 +2365,65 @@ DURATION_FIELD_EXCEPTIONS = (
 )
 
 
-def check_duration_field_units(lint: Lint) -> None:
-    """Close NC-DURATION-001: duration fields carry their unit or the ISO pattern.
+def _resolve_duration_bounds(
+    documents: dict[str, Any], file_name: str, shape: Any
+) -> tuple[set[str], int | None, int | None]:
+    """Resolve type set and integer minimum/maximum bounds through $ref and allOf."""
 
-    3.0.2 fixes a closed noun table and a closed two-row scale table, so the
-    clause is decidable on the resolved terminal: an integer duration must end
-    in ``_ms`` / ``_seconds`` (which places the unit word after the noun, so a
-    noun-final integer name is exactly the unitless shape), a string duration
-    must carry the single ISO 8601 pattern, and a bare duration string is
-    banned outright. An enum/const terminal is a closed label set such as
-    ``on_timeout``, not a duration value, and is not judged.
+    seen: set[tuple[str, str]] = set()
+    types: set[str] = set()
+    minimums: list[int] = []
+    maximums: list[int] = []
+
+    def visit(current_file: str, node: Any) -> None:
+        if not isinstance(node, dict):
+            return
+        ref = node.get("$ref")
+        if isinstance(ref, str):
+            resolved_ref = _registered_schema_reference(documents, current_file, ref)
+            if resolved_ref is not None:
+                target_file, fragment = resolved_ref
+                edge = (target_file, ref)
+                if edge not in seen and target_file in documents:
+                    seen.add(edge)
+                    try:
+                        resolved = resolve_json_pointer(documents[target_file], fragment)
+                    except (KeyError, TypeError, ValueError):
+                        resolved = None
+                    if resolved is not None:
+                        visit(target_file, resolved)
+        raw_type = node.get("type")
+        if isinstance(raw_type, str):
+            types.add(raw_type)
+        elif isinstance(raw_type, list):
+            for item in raw_type:
+                if isinstance(item, str):
+                    types.add(item)
+        raw_min = node.get("minimum")
+        if isinstance(raw_min, int) and not isinstance(raw_min, bool):
+            minimums.append(raw_min)
+        raw_max = node.get("maximum")
+        if isinstance(raw_max, int) and not isinstance(raw_max, bool):
+            maximums.append(raw_max)
+        for sub in node.get("allOf", []):
+            visit(current_file, sub)
+
+    visit(file_name, shape)
+    return (
+        types,
+        max(minimums) if minimums else None,
+        min(maximums) if maximums else None,
+    )
+
+
+def check_duration_field_units(lint: Lint) -> None:
+    """Close NC-DURATION-001: Arkret-owned fixed durations use bounded integer *_ms.
+
+    3.0.2 requires every Arkret-owned fixed elapsed duration wire field to be a
+    JSON integer (or nullable integer) named with the ``_ms`` suffix, declaring
+    explicit ``minimum >= 0`` and ``maximum <= 9007199254740991``. Legacy
+    ``*_seconds`` / ``*_minutes`` / ``*_hours`` / ``*_days`` fields, unitless
+    integer durations, and ISO 8601 or bare duration strings are rejected.
     """
 
     documents = _schema_documents(lint)
@@ -2398,9 +2433,8 @@ def check_duration_field_units(lint: Lint) -> None:
     used: set[tuple[str, str, str]] = set()
     for file_name, document in documents.items():
         for occurrence in enumerate_schema_properties(file_name, document):
-            words = split_name_words(occurrence.name)
-            if not words or words[-1] not in DURATION_NOUNS:
-                continue
+            name = occurrence.name
+            words = split_name_words(name)
             terminals = resolve_terminal_constraints(documents, file_name, occurrence.shape)
             patterns = [value for kind, value in terminals if kind == "pattern"]
             is_integer = any(
@@ -2411,27 +2445,52 @@ def check_duration_field_units(lint: Lint) -> None:
             )
             has_label_set = any(kind in {"enum", "const"} for kind, _value in terminals)
             violation: str | None = None
-            if is_integer:
+
+            if name.endswith(FORBIDDEN_DURATION_UNIT_SUFFIXES):
                 violation = (
-                    f"`{occurrence.name}` is an integer duration field whose name carries "
-                    f"no unit suffix; 3.0.2 admits `_ms` or `_seconds` chosen by the "
-                    f"closed scale table"
+                    f"`{name}` uses a retired duration unit suffix; 3.0.2 requires "
+                    f"Arkret-owned fixed durations to use integer milliseconds (`_ms`)"
                 )
-            elif patterns:
-                off_pattern = [p for p in patterns if p != ISO_8601_DURATION_PATTERN]
-                if off_pattern:
+            elif name.endswith("_ms"):
+                types, min_val, max_val = _resolve_duration_bounds(
+                    documents, file_name, occurrence.shape
+                )
+                if "integer" not in types or not (types <= {"integer", "null"}):
                     violation = (
-                        f"`{occurrence.name}` is a duration string whose pattern is not the "
-                        f"single ISO 8601 duration pattern of 3.0.2: {off_pattern}"
+                        f"`{name}` must be JSON integer (or nullable integer), got types={sorted(types)}"
                     )
-            elif is_string and not has_label_set:
+                elif min_val is None or min_val < 0:
+                    violation = (
+                        f"`{name}` must explicitly declare integer `minimum >= 0`"
+                    )
+                elif max_val is None or max_val > DURATION_MAX_SAFE_INTEGER_MS:
+                    violation = (
+                        f"`{name}` must explicitly declare integer `maximum <= {DURATION_MAX_SAFE_INTEGER_MS}`"
+                    )
+                elif min_val > max_val:
+                    violation = (
+                        f"`{name}` has `minimum` ({min_val}) > `maximum` ({max_val})"
+                    )
+            elif any(p.startswith("^P(") or "PT" in p for p in patterns):
                 violation = (
-                    f"`{occurrence.name}` is a bare duration string with no pattern; 3.0.2 "
-                    f"requires the ISO 8601 duration pattern on every wire duration string"
+                    f"`{name}` carries an ISO 8601 duration pattern; 3.0.2 requires "
+                    f"Arkret-owned fixed durations to use integer milliseconds (`_ms`)"
                 )
+            elif words and words[-1] in DURATION_NOUNS:
+                if is_integer:
+                    violation = (
+                        f"`{name}` is an integer duration field whose name carries "
+                        f"no `_ms` suffix; 3.0.2 requires integer milliseconds (`_ms`)"
+                    )
+                elif is_string and not has_label_set:
+                    violation = (
+                        f"`{name}` is a duration string; 3.0.2 requires Arkret-owned "
+                        f"fixed durations to use integer milliseconds (`_ms`)"
+                    )
+
             if violation is None:
                 continue
-            key = (file_name, occurrence.pointer, occurrence.name)
+            key = (file_name, occurrence.pointer, name)
             if key in exceptions:
                 used.add(key)
                 continue

@@ -48,7 +48,7 @@
       "applies_to_profiles": [
         "ak.profile.core_event_store.v1"
       ],
-      "description": "Verifies ServiceDescribe.limits strong typing and >= 3600s floor for unreferenced_blob_ttl_seconds and resumable_upload_incomplete_ttl_seconds, home-station pending_outbound_reference GC lock for queued/forwarding events, and first-hop tus POST Upload-Length quota rejection (blob_quota_exceeded).",
+      "description": "Verifies ServiceDescribe.limits strong typing and >= 3600000ms floor for unreferenced_blob_ttl_ms and resumable_upload_incomplete_ttl_ms, home-station pending_outbound_reference GC lock for queued/forwarding events, and first-hop tus POST Upload-Length quota rejection (blob_quota_exceeded).",
       "source_refs": [
         "spec/v1/artifacts/fixtures/blob-ttl-quota-fixture.json"
       ]

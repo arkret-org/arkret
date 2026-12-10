@@ -76,6 +76,7 @@
     "reconnect_after_ms": {
       "type": "integer",
       "minimum": 1,
+      "maximum": 9007199254740991,
       "description": "Optional server-directed minimum delay, in milliseconds, before opening another `ak.self.account.stream.subscribe.v1` stream for the same principal/device/filter scope. MAY appear only on `dropped` and `resync_required` frames. This is a stream reconnect hint, not a generic error retry field; it does not apply to unrelated API calls. Clients MUST wait at least this delay before reconnecting, and servers MUST reject earlier reconnect attempts with `429 rate_limited` plus `Retry-After`."
     },
     "realm_list": {

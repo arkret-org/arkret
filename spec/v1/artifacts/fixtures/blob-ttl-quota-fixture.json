@@ -9,10 +9,10 @@
   ],
   "cases": [
     {
-      "case": "service_describe_unreferenced_blob_ttl_below_3600_rejected",
+      "case": "service_describe_unreferenced_blob_ttl_below_3600000_rejected",
       "limits": {
         "blob_max_bytes": 10485760,
-        "unreferenced_blob_ttl_seconds": 1800
+        "unreferenced_blob_ttl_ms": 1800000
       },
       "expected": {
         "schema_valid": false
@@ -20,8 +20,8 @@
     },
     {
       "case": "queued_outbound_event_protects_blob_from_orphan_gc",
-      "unreferenced_blob_ttl_seconds": 3600,
-      "elapsed_seconds": 7200,
+      "unreferenced_blob_ttl_ms": 3600000,
+      "elapsed_ms": 7200000,
       "outbound_queue_state": "queued",
       "expected": {
         "orphan_gc_eligible": false,

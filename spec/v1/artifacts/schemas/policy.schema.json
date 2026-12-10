@@ -1194,7 +1194,7 @@
       "required": [
         "approver_actor_ids",
         "min_approver_count",
-        "max_age_seconds"
+        "max_age_ms"
       ],
       "properties": {
         "approver_actor_ids": {
@@ -1210,10 +1210,10 @@
           "minimum": 1,
           "x-arkret-member-role": "count"
         },
-        "max_age_seconds": {
+        "max_age_ms": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 86400
+          "minimum": 1000,
+          "maximum": 86400000
         }
       },
       "additionalProperties": false

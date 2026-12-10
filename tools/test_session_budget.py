@@ -74,22 +74,28 @@ class SessionBudgetTest(unittest.TestCase):
         self.assertTrue(self.check('contract-registry.json', lambda data: data['capability_action_registry']['constraint_evaluation_contract']['session_budget_contract'].update(activity_actions=[])))
 
     def test_external_session_state_cannot_be_cached_as_stateless(self):
-        self.assertTrue(self.check('contract-registry.json', lambda data: data['capability_action_registry']['constraint_evaluation_contract']['session_budget_contract']['evaluation_class'].update(max_session_duration='stateless')))
+        self.assertTrue(self.check('contract-registry.json', lambda data: data['capability_action_registry']['constraint_evaluation_contract']['session_budget_contract']['evaluation_class'].update(max_session_duration_ms='stateless')))
 
     def test_fixture_is_required_by_core(self):
         self.assertTrue(self.check('conformance-profiles.json', lambda data: data['profile_requirements']['ak.profile.core_event_store.v1']['required_fixtures'].remove(gate.FIXTURE.name)))
 
-    def test_utc_month_arithmetic_has_independent_known_answers(self):
+    def test_fixed_elapsed_ms_arithmetic_has_independent_known_answers(self):
         examples = [
-            ('2026-01-31T12:00:00.000Z', 'P1M', '2026-02-28T12:00:00.000Z'),
-            ('2024-02-29T12:00:00.000Z', 'P1Y', '2025-02-28T12:00:00.000Z'),
-            ('2026-01-31T12:00:00.000Z', 'P1MT24H', '2026-03-01T12:00:00.000Z'),
-            ('2026-01-31T12:00:00.000Z', 'P1Y1M', '2027-02-28T12:00:00.000Z'),
-            ('2026-03-08T00:00:00.000Z', 'P1D', '2026-03-09T00:00:00.000Z'),
+            ('2026-01-31T12:00:00.000Z', 2592000000, '2026-03-02T12:00:00.000Z'),
+            ('2024-02-29T12:00:00.000Z', 31536000000, '2025-02-28T12:00:00.000Z'),
+            ('2026-01-31T12:00:00.000Z', 1500, '2026-01-31T12:00:01.500Z'),
+            ('2026-03-08T00:00:00.000Z', 86400000, '2026-03-09T00:00:00.000Z'),
+            ('2026-10-19T10:00:00.000Z', 0, '2026-10-19T10:00:00.000Z'),
         ]
-        for start, duration, expected in examples:
-            with self.subTest(start=start, duration=duration):
-                self.assertEqual(gate.add_duration(gate.instant(start), duration), gate.instant(expected))
+        for start, duration_ms, expected in examples:
+            with self.subTest(start=start, duration_ms=duration_ms):
+                self.assertEqual(gate.add_duration(gate.instant(start), duration_ms), gate.instant(expected))
+        with self.assertRaises(OverflowError):
+            gate.add_duration(gate.instant('2026-10-19T08:00:00.000Z'), 9007199254740991)
+        for bad in (-1, 9007199254740992, 1.5, 'P', 'PT', 'P1M', 'P1Y', True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    gate.add_duration(gate.instant('2026-10-19T08:00:00.000Z'), bad)
 
 
 if __name__ == '__main__':

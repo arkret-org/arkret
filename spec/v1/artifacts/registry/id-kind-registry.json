@@ -211,7 +211,7 @@
           "canonical_request_digest"
         ],
         "replay_rule": "Only a byte-identical retry may return the recorded outcome; the same challenge_id carrying any different canonical_request_digest, or a consumed challenge_id with no matching successful ledger row, MUST be rejected with organization_registration_challenge_invalid.",
-        "validity_window_seconds_maximum": 300,
+        "validity_window_ms_maximum": 300000,
         "security_rationale": "A caller-chosen or request-derived challenge would let the caller pick freshness and defeat single-use consumption, so the registry mints the full 256-bit value itself and binds the outcome to the exact canonical request bytes."
       }
     },

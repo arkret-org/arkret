@@ -7647,7 +7647,7 @@
             }
           },
           "403": {
-            "description": "`capability_denied` — caller lacks `ak.self.blob.command.presign.v1` for this\nblob or this purpose; or the grant's TTL constraint forbids the\nrequested `max_age_seconds`; or the target is a routing-unlinkable\nRealm-owned blob for which bearer presign is forbidden by\nmedia-and-blob.md §5.4.4.1.\n",
+            "description": "`capability_denied` — caller lacks `ak.self.blob.command.presign.v1` for this\nblob or this purpose; or the grant's TTL constraint forbids the\nrequested `max_age_ms`; or the target is a routing-unlinkable\nRealm-owned blob for which bearer presign is forbidden by\nmedia-and-blob.md §5.4.4.1.\n",
             "content": {
               "application/problem+json": {
                 "schema": {

@@ -10,8 +10,8 @@
     "actor_id",
     "device_id",
     "ice_servers",
-    "ttl_seconds",
-    "refresh_lead_seconds",
+    "ttl_ms",
+    "refresh_lead_ms",
     "issued_at",
     "signature"
   ],
@@ -42,17 +42,17 @@
       },
       "description": "STUN / TURN server entries the client may use during this call."
     },
-    "ttl_seconds": {
+    "ttl_ms": {
       "type": "integer",
-      "minimum": 60,
-      "maximum": 86400,
-      "description": "Validity window for the issued credentials in seconds. Clients MUST refresh before this expires; servers SHOULD pick a value <= 1 hour for normal calls."
+      "minimum": 60000,
+      "maximum": 86400000,
+      "description": "Validity window for the issued credentials in milliseconds. Clients MUST refresh before this expires; servers SHOULD pick a value <= 1 hour for normal calls."
     },
-    "refresh_lead_seconds": {
+    "refresh_lead_ms": {
       "type": "integer",
-      "minimum": 10,
-      "maximum": 1800,
-      "description": "Minimum lead time before ttl expiry at which the client SHOULD initiate refresh. refresh_lead_seconds MUST be strictly less than ttl_seconds (servers MUST NOT issue refresh_lead_seconds >= ttl_seconds, otherwise the client would judge the credential stale at issuance and storm refresh). Defaults SHOULD be ttl_seconds / 4. The recommended floor (60s) applies only when ttl_seconds is large enough that floor < ttl_seconds still holds; for small ttl (e.g. the 60s minimum) the server MUST shrink refresh_lead_seconds below ttl_seconds (see webrtc-signaling.md §4.2). Required so all clients refresh at consistent cadence and servers can plan secret rotation grace windows."
+      "minimum": 10000,
+      "maximum": 1800000,
+      "description": "Minimum lead time before ttl expiry at which the client SHOULD initiate refresh, in milliseconds. refresh_lead_ms MUST be strictly less than ttl_ms (servers MUST NOT issue refresh_lead_ms >= ttl_ms, otherwise the client would judge the credential stale at issuance and storm refresh). Defaults SHOULD be ttl_ms / 4. The recommended floor (60000ms) applies only when ttl_ms is large enough that floor < ttl_ms still holds; for small ttl (e.g. the 60000ms minimum) the server MUST shrink refresh_lead_ms below ttl_ms (see webrtc-signaling.md §4.2). Required so all clients refresh at consistent cadence and servers can plan secret rotation grace windows."
     },
     "issued_at": {
       "$ref": "./time.schema.json#/$defs/timestamp",

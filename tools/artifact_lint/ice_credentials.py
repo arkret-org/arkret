@@ -59,7 +59,7 @@ def check_ice_credentials(lint: Lint) -> None:
             issued = case["issued_at_unix"]
             bucket = issued // 300 * 300
             tag = derive(case["request_body"], case["media_service_id"], bucket, nonce, data["test_pseudonym_secret_hex"])
-            username = str(issued + case["ttl_seconds"]) + ":" + tag
+            username = str(issued + case["ttl_ms"] // 1000) + ":" + tag
             credential = base64.b64encode(hmac.new(bytes.fromhex(data["test_turn_secret_hex"]), username.encode(), hashlib.sha256).digest()).decode()
             if tag in seen_tags or case["expected_username"] != username or case["expected_credential"] != credential:
                 raise ValueError("fresh issuance or HMAC KAT mismatch: " + case["name"])

@@ -619,7 +619,7 @@
       "required_constraints": [
         "expires_at",
         "max_operation_count",
-        "period",
+        "period_ms",
         "constraint_scope"
       ],
       "required_evaluator_checks": [
@@ -652,7 +652,7 @@
       "category": "discussion",
       "risk_tier": "low",
       "required_constraints": [
-        "message_redact_window"
+        "message_redact_window_ms"
       ],
       "required_evaluator_checks": [
         "actor_eq_target_author"
@@ -680,7 +680,7 @@
       "category": "discussion",
       "risk_tier": "low",
       "required_constraints": [
-        "message_edit_window"
+        "message_edit_window_ms"
       ],
       "required_evaluator_checks": [
         "actor_eq_target_author"
@@ -1750,7 +1750,7 @@
       "category": "service",
       "risk_tier": "medium",
       "required_constraints": [
-        "blob_presign_max_ttl_seconds",
+        "blob_presign_max_ttl_ms",
         "blob_presign_scope"
       ],
       "target_event_kinds": [],
@@ -2125,8 +2125,8 @@
     "session_budget_contract": {
       "normative_ref": "zh/authz/constraint-schema.md#321-预算锚点与作用域normative",
       "anchors": {
-        "max_duration": "original_authorization_acceptance",
-        "max_session_duration": "issuer_session_start"
+        "max_duration_ms": "original_authorization_acceptance",
+        "max_session_duration_ms": "issuer_session_start"
       },
       "session_owner": "account_authority_issuer_ledger",
       "binding": [
@@ -2138,12 +2138,12 @@
       ],
       "refresh_reconnect_restart": "preserve_anchors",
       "sessionless": "verified_operation_auth_branch_only_session_predicates_neutral",
-      "duration_arithmetic": "utc_calendar_months_clamp_then_elapsed_components",
+      "duration_arithmetic": "fixed_elapsed_integer_milliseconds",
       "valid_interval": "anchor_inclusive_deadline_exclusive",
       "clock_uncertainty": "unknown_on_boundary_overlap_no_skew_grace",
       "evaluation_class": {
-        "max_duration": "realm_state_or_external_by_authorization_owner",
-        "max_session_duration": "external"
+        "max_duration_ms": "realm_state_or_external_by_authorization_owner",
+        "max_session_duration_ms": "external"
       },
       "local_failure": "authorization_path_only_not_global_logout",
       "issuer_expiry": "terminal_lineage_no_resurrection",

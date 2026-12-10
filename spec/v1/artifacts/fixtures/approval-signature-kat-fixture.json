@@ -1502,7 +1502,7 @@
       "name": "reject_reused_votes_after_timeout",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "After the constraint's timeout expires, signatures collected under the old window are presented again. Every approval that had not reached the threshold is void: the approver MUST re-sign with a fresh nonce (reducer rule 5).",
-      "timeout": "PT72H",
+      "timeout_ms": 259200000,
       "collected_at": "2026-08-06T00:10:00.000Z",
       "presented_at": "2026-08-09T01:00:00.000Z",
       "expected": {

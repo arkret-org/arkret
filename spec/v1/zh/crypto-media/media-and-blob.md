@@ -105,8 +105,8 @@ TUS 创建请求的 `POST` MUST 携带
 **`limits` 键**
 
 - `blob_max_bytes`（支持基础 Blob 上传 bundle 时必填）：`integer >= 1`，单对象最大允许密文字节数。
-- `unreferenced_blob_ttl_seconds`（支持基础 Blob 上传 bundle 时必填）：`integer >= 3600`（协议硬下限 1 小时，推荐生产缺省 `86400`），未引用草稿 Blob 的最短保留秒数。
-- `resumable_upload_incomplete_ttl_seconds`（支持 `ak.operation_bundle.station.tus_upload.v1` 时必填）：`integer >= 3600`，未完成续传 part 的最短保留秒数。
+- `unreferenced_blob_ttl_ms`（支持基础 Blob 上传 bundle 时必填）：`integer >= 3600000`（协议硬下限 1 小时，推荐生产缺省 `86400000`），未引用草稿 Blob 的最短保留毫秒数。
+- `resumable_upload_incomplete_ttl_ms`（支持 `ak.operation_bundle.station.tus_upload.v1` 时必填）：`integer >= 3600000`，未完成续传 part 的最短保留毫秒数。
 - `resumable_upload_max_bytes`（optional）：单次续传上传上限；省略时回退到 canonical `blob_max_bytes` / `max_body_bytes` 语义。
 - `resumable_upload_min_chunk_bytes`（optional）：服务端要求的最小非末段 `PATCH` chunk 字节数。
 
@@ -553,7 +553,7 @@ Cache-Control: public, immutable, max-age=31536000
 
 ```text
 1. 客户端 → POST /_arkret/self/blob/presign
-   body: { blob_ref, max_age_seconds?, purpose? }
+   body: { blob_ref, max_age_ms?, purpose? }
    auth: Authorization (standard bearer / service signature)
 
 2. 服务端 (ak.self.blob.command.presign.v1 capability 通过后):
@@ -686,10 +686,10 @@ Cache-Control: public, immutable, max-age=31536000
 
 `ak.self.blob.command.presign.v1` capability action（risk_tier=medium）控制谁可以**为某 blob 签发 presign**。grant 上的两个 constraint 收紧使用范围：
 
-- `blob_presign_max_ttl_seconds`：grant 允许的最大 TTL 上限（硬上限不超过 3600）
+- `blob_presign_max_ttl_ms`：grant 允许的最大 TTL 上限（硬上限不超过 3600000 ms）
 - `blob_presign_scope`：grant 允许的 purpose 集合（`media_inline` / `thumbnail` / `download`）与可选 blob_ref pattern（按 Realm / purpose 细分）
 
-服务端在 `ak.self.blob.command.presign.v1` 调用时按 grant constraint 收窄请求的 `max_age_seconds` / `purpose`；超过 constraint 返回 `capability_denied`。
+服务端在 `ak.self.blob.command.presign.v1` 调用时按 grant constraint 收窄请求的 `max_age_ms` / `purpose`；超过 constraint 返回 `capability_denied`。
 
 #### 5.4.6 与 §5.2 / §5.3 的关系
 
@@ -767,7 +767,7 @@ tus 上传能力由 Describe 的 `supported_operation_bundles` 声明 `ak.operat
 
 ## 8. Lifecycle
 
-部署 MUST 同时在服务端执行并在 `ServiceDescribe.limits.unreferenced_blob_ttl_seconds`（`>= 3600`，推荐缺省 `86400`）中机器可读披露未引用 Blob 的最短保留秒数，覆盖成功上传至合法引用接纳之间的窗口及精确重试；严禁配置低于 `3600` 秒的短命孤儿回收。一旦客户端已向归属站 `H` 提交引用某本地已上传 Blob 的共享 Event 且处于 `queued` / `forwarding` 待跨站投递状态，`H` MUST 将该待投递队列项视为对该 Blob 的本地活跃出站引用（`pending_outbound_reference`），在该队列项终结（远端返回权威 `committed` 并转入正常对象引用保护，或远端返回确定性不可重试 `rejected`）前，严禁按孤儿 TTL 回收该 Blob。客户端挂起本地草稿接近或超过 `unreferenced_blob_ttl_seconds` 时，MUST 在签名提交前先调用既有 `HEAD /_arkret/self/blob/get`（`ak.self.blob.resource.head.v1`）探活；对象尚未引用且按策略合法回收后，读取返回既有 `not_found`，客户端保留原材料并按目标 scope 的当前权限重新上传再提交引用，不能把回收失败当作原 Event 已接纳。legal hold 与已引用内容的保管义务继续生效。
+部署 MUST 同时在服务端执行并在 `ServiceDescribe.limits.unreferenced_blob_ttl_ms`（`>= 3600000`，推荐缺省 `86400000`）中机器可读披露未引用 Blob 的最短保留毫秒数，覆盖成功上传至合法引用接纳之间的窗口及精确重试；严禁配置低于 `3600000` ms 的短命孤儿回收。一旦客户端已向归属站 `H` 提交引用某本地已上传 Blob 的共享 Event 且处于 `queued` / `forwarding` 待跨站投递状态，`H` MUST 将该待投递队列项视为对该 Blob 的本地活跃出站引用（`pending_outbound_reference`），在该队列项终结（远端返回权威 `committed` 并转入正常对象引用保护，或远端返回确定性不可重试 `rejected`）前，严禁按孤儿 TTL 回收该 Blob。客户端挂起本地草稿接近或超过 `unreferenced_blob_ttl_ms` 时，MUST 在签名提交前先调用既有 `HEAD /_arkret/self/blob/get`（`ak.self.blob.resource.head.v1`）探活；对象尚未引用且按策略合法回收后，读取返回既有 `not_found`，客户端保留原材料并按目标 scope 的当前权限重新上传再提交引用，不能把回收失败当作原 Event 已接纳。legal hold 与已引用内容的保管义务继续生效。
 
 Blob MAY be GC'ed if:
 

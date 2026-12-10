@@ -108,7 +108,8 @@
         },
         "retry_after_ms": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         }
       },
       "additionalProperties": false
@@ -268,7 +269,8 @@
         },
         "retry_after_ms": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "committed_event_refs": {
           "type": "array",

@@ -99,11 +99,11 @@ class OwnedFieldNamingContractTest(unittest.TestCase):
     def test_quota_burst_counts_operations_and_keeps_rate_dependencies(self):
         validator = self.validator("grant-constraint.schema.json", "")
         base = {"constraint_kind": "quota", "constraint_subkind": "rate", "effect": "allow",
-                "max_operation_count": 10, "period": "PT1M", "constraint_scope": "per_actor"}
+                "max_operation_count": 10, "period_ms": 60000, "constraint_scope": "per_actor"}
         validator.validate(base)
         validator.validate({**base, "burst_operation_count": 2})
         self.assertFalse(validator.is_valid({**base, "burst": 2}))
-        for dependency in ("max_operation_count", "period"):
+        for dependency in ("max_operation_count", "period_ms"):
             invalid = {**base, "burst_operation_count": 2}
             del invalid[dependency]
             self.assertFalse(validator.is_valid(invalid))
@@ -136,7 +136,7 @@ class OwnedFieldNamingContractTest(unittest.TestCase):
              {"approver_actor_ids": [{"kind": "account", "account_id": {
                  "principal_id": "ak:did_core:web:alice.example",
                  "station_id": "ak:did_core:web:station.example"}}],
-              "min_approver_count": 1, "max_age_seconds": 300}, "min_approver_count", "threshold"),
+              "min_approver_count": 1, "max_age_ms": 300000}, "min_approver_count", "threshold"),
             ("event-payload.schema.json", "/$defs/policy_action_document",
              {"action": "ak.realm.profile", "approval_required": True,
               "min_approver_count": 1, "policy_scope": "ak:realm:" + "A" * 44},

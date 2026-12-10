@@ -25,7 +25,7 @@
         "policy_revision": 1,
         "supersedes_id": null,
         "trust_domain": "ak:trust_domain:did.webvh.example",
-        "cooldown_seconds": 3600,
+        "cooldown_ms": 3600000,
         "issued_at": "2026-04-26T00:00:00.000Z",
         "signature_proof": {
           "verification_method": "did:webvh:QmZ7p8K3pV4cXbKqL2nMsR9tWfH:alice.example#ak_device_01964139",

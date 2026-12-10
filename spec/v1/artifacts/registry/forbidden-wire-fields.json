@@ -2234,12 +2234,12 @@
       "context": "wire_duration_string",
       "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
-      "replacement": "ISO 8601 duration (^P...)",
+      "replacement": "JSON integer milliseconds (*_ms)",
       "allowed_contexts": [
         "changelog",
         "negative_test"
       ],
-      "notes": "Human-readable policy duration wire values use ISO 8601 (PT24H, P30D, P1Y). The self-invented compact form ^[0-9]+(ms|s|m|h|d)$ (e.g. 24h, 7d, 15m) MUST NOT appear on the wire; see common-fields.md §3.0.2 and constraint-schema.md §3. Machine timing fields continue to use integer _ms / _seconds.",
+      "notes": "All Arkret-owned fixed elapsed duration wire values use JSON integer milliseconds with `_ms` suffix (0..9007199254740991 or domain-specific bounds). The self-invented compact form ^[0-9]+(ms|s|m|h|d)$ (e.g. 24h, 7d, 15m) and ISO 8601 duration strings MUST NOT appear on Arkret-owned fixed duration wire fields; see common-fields.md §3.0.2 and constraint-schema.md §3.",
       "match": {
         "kind": "pattern",
         "values": [

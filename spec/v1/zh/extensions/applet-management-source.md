@@ -86,7 +86,7 @@ peer 响应复用原 outcome，账号站交付前 MUST 再核本人的当前会�
 require_review 才创建审批；deny 零写。管理员主动 Bot 配置与 Applet 自动创建使用同一候选和接纳合同。
 
 review target 固定完整原签 Event；create 是 Service Event 内含独立候选，join／publish 是实际主体 Device
-的原签 Event。外层 approval 不回填到 Event 中。首次登记创建 review 须在 `authoring_request.expires_at` 与 `create_event.payload.expires_at` 均未过期时完成；登记后按 [managed-governance §3](../authz/managed-governance.md#3-可执行审批与申请生命周期) 由 review 自身 TTL／`max_age_seconds` 与治理依据控制有效期，最终消费仍同事务重验全部当前权限、安装／epoch、批准人资格与 quota。新批准不能解除撤权、换掉候选或让 requester 自批。
+的原签 Event。外层 approval 不回填到 Event 中。首次登记创建 review 须在 `authoring_request.expires_at` 与 `create_event.payload.expires_at` 均未过期时完成；登记后按 [managed-governance §3](../authz/managed-governance.md#3-可执行审批与申请生命周期) 由 review 自身 TTL／`max_age_ms` 与治理依据控制有效期，最终消费仍同事务重验全部当前权限、安装／epoch、批准人资格与 quota。新批准不能解除撤权、换掉候选或让 requester 自批。
 current registration、scope、权限或 Policy basis 改变时，未消费批准按既有 superseded 规则处理；
 刷新传输 nonce 不能延长原意图／review TTL。已接受 exact 重试只恢复原结果。
 

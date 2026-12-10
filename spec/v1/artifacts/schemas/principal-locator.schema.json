@@ -143,12 +143,12 @@
     "invite_locator_issue_request_body": {
       "type": "object",
       "properties": {
-        "ttl_seconds": {
+        "ttl_ms": {
           "type": "integer",
-          "minimum": 60,
-          "maximum": 3600,
-          "default": 900,
-          "description": "Requested locator lifetime. The Station MAY shorten it but MUST NOT exceed the v1 one-hour ceiling."
+          "minimum": 60000,
+          "maximum": 3600000,
+          "default": 900000,
+          "description": "Requested locator lifetime in milliseconds. The Station MAY shorten it but MUST NOT exceed the v1 one-hour ceiling."
         },
         "one_time_use": {
           "type": "boolean",
@@ -170,11 +170,11 @@
         "locator_id": {
           "$ref": "#/$defs/locator_id"
         },
-        "ttl_seconds": {
+        "ttl_ms": {
           "type": "integer",
-          "minimum": 60,
-          "maximum": 3600,
-          "description": "Requested replacement-locator lifetime. When omitted, preserve the old locator's granted lifetime (old expires_at minus old issued_at). The Station MAY shorten it but MUST NOT exceed the v1 one-hour ceiling."
+          "minimum": 60000,
+          "maximum": 3600000,
+          "description": "Requested replacement-locator lifetime in milliseconds. When omitted, preserve the old locator's granted lifetime (old expires_at minus old issued_at). The Station MAY shorten it but MUST NOT exceed the v1 one-hour ceiling."
         },
         "one_time_use": {
           "type": "boolean",

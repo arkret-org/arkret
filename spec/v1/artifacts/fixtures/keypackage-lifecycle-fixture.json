@@ -915,7 +915,7 @@
       "keypackage_min_available": 2,
       "local_usable_count": 1,
       "claim_rate_limit": {
-        "window_seconds": 60,
+        "window_ms": 60000,
         "max_claim_count": 5,
         "attempt": 6
       },

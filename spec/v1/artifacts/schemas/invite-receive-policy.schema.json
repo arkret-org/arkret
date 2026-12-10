@@ -115,13 +115,13 @@
         "source_count_per_window": {
           "type": "integer",
           "minimum": 0,
-          "description": "Holder ceiling for the short sliding window declared by receive_policy_constraints.new_source_quota.window_seconds.",
+          "description": "Holder ceiling for the short sliding window declared by receive_policy_constraints.new_source_quota.window_ms.",
           "x-arkret-member-role": "count"
         },
         "source_count_per_retention": {
           "type": "integer",
           "minimum": 0,
-          "description": "Holder ceiling for distinct new sources inside the long sliding window declared by receive_policy_constraints.new_source_quota.retention_seconds.",
+          "description": "Holder ceiling for distinct new sources inside the long sliding window declared by receive_policy_constraints.new_source_quota.retention_ms.",
           "x-arkret-member-role": "count"
         }
       },
@@ -332,10 +332,11 @@
           "description": "Deployment ceiling and defaults for the per-holder new-source quota required by identity/consent-model.md section 6.1.1. Omitting the object does NOT disable the quota: every omitted member takes the specification default below, because the quota itself is a MUST. This object MUST NOT be filtered by applies_to: it is the threshold of the single holder admission chokepoint of section 6.1.1.3, where invite delivery, contact delivery and the identity/consent-model.md section 6.1.1 consent request share one ledger and one set of thresholds, so it applies to all three surfaces whatever applies_to says. Both windows are sliding and are evaluated against one server-internal seen-source ledger; the quota never becomes observable to the requester, whose outcome stays inside the existing opaque deferred equivalence class.",
           "required": [],
           "properties": {
-            "window_seconds": {
+            "window_ms": {
               "type": "integer",
-              "minimum": 1,
-              "description": "Short sliding rate window in seconds. Specification default 86400."
+              "minimum": 1000,
+              "maximum": 9007199254740991,
+              "description": "Short sliding rate window in milliseconds. Specification default 86400000."
             },
             "default_source_count_per_window": {
               "type": "integer",
@@ -349,10 +350,11 @@
               "description": "Upper bound a subject may raise the short window to. Specification default 10. MUST be greater than or equal to default_source_count_per_window.",
               "x-arkret-member-role": "count"
             },
-            "retention_seconds": {
+            "retention_ms": {
               "type": "integer",
-              "minimum": 1,
-              "description": "Long sliding window in seconds. It is also the seen-source ledger retention period; the two are one parameter. Specification default 2592000. MUST be greater than or equal to window_seconds."
+              "minimum": 1000,
+              "maximum": 9007199254740991,
+              "description": "Long sliding window in milliseconds. It is also the seen-source ledger retention period; the two are one parameter. Specification default 2592000000. MUST be greater than or equal to window_ms."
             },
             "default_source_count_per_retention": {
               "type": "integer",

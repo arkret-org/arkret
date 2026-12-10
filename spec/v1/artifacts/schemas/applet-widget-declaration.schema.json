@@ -75,10 +75,10 @@
         "expires_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
-        "max_ttl_seconds": {
+        "max_ttl_ms": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 3600
+          "minimum": 1000,
+          "maximum": 3600000
         }
       },
       "patternProperties": {

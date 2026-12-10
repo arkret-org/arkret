@@ -46,16 +46,18 @@ class ApprovalThresholdContractTest(unittest.TestCase):
     def test_timeout_has_a_fixed_positive_duration(self):
         path = Path(__file__).resolve().parents[1] / 'spec/v1/artifacts/schemas/grant-constraint.schema.json'
         properties = json.loads(path.read_text(encoding='utf-8'))['properties']
-        validator = Draft202012Validator(properties['timeout'])
-        for value in ['PT1S', 'PT72H', 'P1W', 'P1DT2H', 'PT1M']:
+        validator = Draft202012Validator(properties['timeout_ms'])
+        for value in [1, 1000, 60000, 259200000, 9007199254740991]:
             self.assertTrue(validator.is_valid(value), value)
-        for value in ['PT-1S', 'invalid', None]:
+        for value in [0, -1, 1.5, 9007199254740992, 'P', 'PT', 'P1M', 'P1Y', 'PT72H', 'invalid', None]:
             self.assertFalse(validator.is_valid(value), value)
-        self.assertEqual(properties['timeout']['pattern'], properties['max_session_duration']['pattern'])
-        description = properties['timeout']['description']
-        self.assertIn('no calendar year/month', description)
+        self.assertEqual(properties['timeout_ms']['type'], 'integer')
+        self.assertEqual(properties['timeout_ms']['minimum'], 1)
+        self.assertEqual(properties['timeout_ms']['maximum'], 9007199254740991)
+        description = properties['timeout_ms']['description']
         self.assertIn('committed_at <=', description)
         self.assertIn('inclusive and with zero tolerance', description)
+        self.assertNotIn('timeout', properties)
         self.assertNotIn('approver_ids', properties)
         self.assertNotIn('auto_reject_on_timeout', properties)
 

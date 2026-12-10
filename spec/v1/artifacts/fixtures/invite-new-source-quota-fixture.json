@@ -13,10 +13,10 @@
     "schemas/holder-quarantine.schema.json"
   ],
   "specification_defaults": {
-    "window_seconds": 86400,
+    "window_ms": 86400000,
     "default_source_count_per_window": 3,
     "max_source_count_per_window": 10,
-    "retention_seconds": 2592000,
+    "retention_ms": 2592000000,
     "default_source_count_per_retention": 30,
     "max_source_count_per_retention": 200
   },
@@ -42,10 +42,10 @@
   },
   "deployment_constraints_profiles": {
     "narrow": {
-      "window_seconds": 3600,
+      "window_ms": 3600000,
       "default_source_count_per_window": 2,
       "max_source_count_per_window": 4,
-      "retention_seconds": 7200,
+      "retention_ms": 7200000,
       "default_source_count_per_retention": 3,
       "max_source_count_per_retention": 8
     }
@@ -58,9 +58,9 @@
       "expected": {
         "decision": "accepted",
         "effective": {
-          "window_seconds": 86400,
+          "window_ms": 86400000,
           "source_count_per_window": 3,
-          "retention_seconds": 2592000,
+          "retention_ms": 2592000000,
           "source_count_per_retention": 30
         }
       },
@@ -72,16 +72,16 @@
     {
       "name": "omitted_members_take_specification_defaults",
       "deployment_constraints": {
-        "window_seconds": 600,
-        "retention_seconds": 1200
+        "window_ms": 600000,
+        "retention_ms": 1200000
       },
       "holder_override": null,
       "expected": {
         "decision": "accepted",
         "effective": {
-          "window_seconds": 600,
+          "window_ms": 600000,
           "source_count_per_window": 3,
-          "retention_seconds": 1200,
+          "retention_ms": 1200000,
           "source_count_per_retention": 30
         }
       },
@@ -93,10 +93,10 @@
     {
       "name": "holder_override_above_deployment_max_is_clamped",
       "deployment_constraints": {
-        "window_seconds": 3600,
+        "window_ms": 3600000,
         "default_source_count_per_window": 2,
         "max_source_count_per_window": 4,
-        "retention_seconds": 7200,
+        "retention_ms": 7200000,
         "default_source_count_per_retention": 3,
         "max_source_count_per_retention": 8
       },
@@ -107,9 +107,9 @@
       "expected": {
         "decision": "accepted",
         "effective": {
-          "window_seconds": 3600,
+          "window_ms": 3600000,
           "source_count_per_window": 4,
-          "retention_seconds": 7200,
+          "retention_ms": 7200000,
           "source_count_per_retention": 8
         }
       },
@@ -121,10 +121,10 @@
     {
       "name": "holder_zero_override_is_legal_and_narrows_to_zero",
       "deployment_constraints": {
-        "window_seconds": 3600,
+        "window_ms": 3600000,
         "default_source_count_per_window": 2,
         "max_source_count_per_window": 4,
-        "retention_seconds": 7200,
+        "retention_ms": 7200000,
         "default_source_count_per_retention": 3,
         "max_source_count_per_retention": 8
       },
@@ -135,9 +135,9 @@
       "expected": {
         "decision": "accepted",
         "effective": {
-          "window_seconds": 3600,
+          "window_ms": 3600000,
           "source_count_per_window": 0,
-          "retention_seconds": 7200,
+          "retention_ms": 7200000,
           "source_count_per_retention": 0
         }
       },
@@ -149,10 +149,10 @@
     {
       "name": "holder_override_below_default_narrows",
       "deployment_constraints": {
-        "window_seconds": 3600,
+        "window_ms": 3600000,
         "default_source_count_per_window": 2,
         "max_source_count_per_window": 4,
-        "retention_seconds": 7200,
+        "retention_ms": 7200000,
         "default_source_count_per_retention": 3,
         "max_source_count_per_retention": 8
       },
@@ -163,9 +163,9 @@
       "expected": {
         "decision": "accepted",
         "effective": {
-          "window_seconds": 3600,
+          "window_ms": 3600000,
           "source_count_per_window": 1,
-          "retention_seconds": 7200,
+          "retention_ms": 7200000,
           "source_count_per_retention": 2
         }
       },
@@ -176,10 +176,10 @@
     {
       "name": "partial_holder_override_takes_the_deployment_default_for_the_omitted_member",
       "deployment_constraints": {
-        "window_seconds": 3600,
+        "window_ms": 3600000,
         "default_source_count_per_window": 2,
         "max_source_count_per_window": 4,
-        "retention_seconds": 7200,
+        "retention_ms": 7200000,
         "default_source_count_per_retention": 3,
         "max_source_count_per_retention": 8
       },
@@ -189,9 +189,9 @@
       "expected": {
         "decision": "accepted",
         "effective": {
-          "window_seconds": 3600,
+          "window_ms": 3600000,
           "source_count_per_window": 1,
-          "retention_seconds": 7200,
+          "retention_ms": 7200000,
           "source_count_per_retention": 3
         }
       },
@@ -235,8 +235,8 @@
     {
       "name": "retention_shorter_than_window_rejects_the_whole_constraints_object",
       "deployment_constraints": {
-        "window_seconds": 7200,
-        "retention_seconds": 3600
+        "window_ms": 7200000,
+        "retention_ms": 3600000
       },
       "holder_override": null,
       "expected": {
@@ -245,7 +245,7 @@
         "partial_member_evaluation": false
       },
       "invariants": [
-        "retention_seconds >= window_seconds, because retention is both the ledger lifetime and the long counting window"
+        "retention_ms >= window_ms, because retention is both the ledger lifetime and the long counting window"
       ]
     },
     {
@@ -640,8 +640,8 @@
         ]
       },
       "invariants": [
-        "a row at exactly now minus retention_seconds is pruned, because the prune test is <=",
-        "a row at exactly now minus window_seconds is outside the rate window, because the rate test is >"
+        "a row at exactly now minus retention_ms is pruned, because the prune test is <=",
+        "a row at exactly now minus window_ms is outside the rate window, because the rate test is >"
       ]
     },
     {
@@ -909,7 +909,7 @@
     "is_account_data_result": false,
     "holder_observable_surface": "ak.account.holder_quarantine",
     "source_column_storage": "server_private_keyed_digest",
-    "retention_seconds_is_both_ledger_lifetime_and_long_window": true,
+    "retention_ms_is_both_ledger_lifetime_and_long_window": true,
     "account_erasure_deletes_the_whole_ledger": true,
     "consent_revoke_touches_the_ledger": false,
     "source_allow_or_deny_list_change_touches_the_ledger": false,

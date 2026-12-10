@@ -127,7 +127,8 @@
         },
         "retry_after_ms": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         }
       },
       "additionalProperties": false
@@ -909,7 +910,8 @@
         },
         "timeout_ms": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "strand_id": {
           "$ref": "#/$defs/strand_id"
@@ -1426,7 +1428,8 @@
         },
         "timeout_ms": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "strand_id": {
           "$ref": "#/$defs/strand_id"
@@ -2286,7 +2289,8 @@
         },
         "retry_after_ms": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "error_code": {
           "const": "claim_failed",

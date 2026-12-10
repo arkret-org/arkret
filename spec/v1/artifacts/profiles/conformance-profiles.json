@@ -5106,8 +5106,8 @@
       "feature_discovery": {
         "required": [
           "ice_servers",
-          "ttl_seconds",
-          "refresh_lead_seconds",
+          "ttl_ms",
+          "refresh_lead_ms",
           "turn_secret_rotation_window"
         ],
         "unsupported_optional": "return turn_credential_expired with next_retry_at"

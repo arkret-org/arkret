@@ -213,36 +213,33 @@
       },
       "additionalProperties": true
     },
-    "max_duration": {
-      "type": "string",
-      "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$",
-      "minLength": 3,
-      "not": {
-        "pattern": "T$"
-      },
-      "description": "From original authorization acceptance, never producer Event time, first use, refresh or not_before. Realm grants use their original RealmCommit.committed_at. Local predicate failure does not log out the account. Nonnegative integer components, at least one; UTC calendar months clamp before elapsed components. Zero expires immediately. Empty components are forbidden; overflow is unknown."
+    "max_duration_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "Fixed elapsed duration in milliseconds from original authorization acceptance, never producer Event time, first use, refresh or not_before. Realm grants use their original RealmCommit.committed_at. Local predicate failure does not log out the account. Zero expires immediately; timestamp+duration overflow is unknown."
     },
-    "max_session_duration": {
-      "type": "string",
-      "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$",
-      "minLength": 3,
-      "not": {
-        "pattern": "T$"
-      },
-      "description": "From the issuer-ledger original authenticated session start. Refresh, reconnect and restart preserve the same lineage and start. Verified sessionless operations make only this predicate neutral. Nonnegative integer components, at least one; UTC calendar months clamp before elapsed components. Zero expires immediately. Empty components are forbidden; overflow is unknown."
+    "max_session_duration_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "Fixed elapsed duration in milliseconds from the issuer-ledger original authenticated session start. Refresh, reconnect and restart preserve the same lineage and start. Verified sessionless operations make only this predicate neutral. Zero expires immediately; timestamp+duration overflow is unknown."
     },
-    "expires_after": {
-      "type": "string",
-      "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$",
-      "description": "ISO 8601 duration; used by approval_workflow constraint instead of expires_after_ms."
+    "expires_after_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "Positive fixed elapsed duration in milliseconds used by approval_workflow constraint."
     },
-    "message_edit_window": {
-      "type": "string",
-      "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$"
+    "message_edit_window_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
     },
-    "message_redact_window": {
-      "type": "string",
-      "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$"
+    "message_redact_window_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
     },
     "redact_after_window_allowed": {
       "type": "boolean",
@@ -632,11 +629,11 @@
       "type": "integer",
       "minimum": 0
     },
-    "blob_presign_max_ttl_seconds": {
+    "blob_presign_max_ttl_ms": {
       "type": "integer",
-      "minimum": 1,
-      "maximum": 3600,
-      "description": "Maximum TTL, in seconds, that this grant permits for ak.blob.presign. The service must clamp requested max_age_seconds to the smaller of this value and deployment policy."
+      "minimum": 1000,
+      "maximum": 3600000,
+      "description": "Maximum TTL, in milliseconds, that this grant permits for ak.blob.presign. The service must clamp requested max_age_ms to the smaller of this value and deployment policy."
     },
     "max_total_blob_bytes": {
       "type": "integer",
@@ -653,15 +650,16 @@
       "description": "Maximum number of distinct accepted idempotency identities in one UTC epoch-aligned fixed period. Enforcement is a linearizable check-and-reserve at one logical quota authority shared by every node in the enforcing service; per-node duplicated budgets and overshoot are forbidden.",
       "x-arkret-member-role": "count"
     },
-    "period": {
-      "type": "string",
-      "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$",
-      "description": "ISO 8601 duration. For quota constraints, a stricter conditional schema permits only a non-zero fixed-length week/day/hour/minute/second duration; year/month durations are forbidden so every authority derives the same UTC epoch-aligned window id."
+    "period_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "Positive fixed elapsed duration in milliseconds. Every authority derives the same UTC epoch-aligned window id floor(quota_verification_time_unix_ms / period_ms)."
     },
     "burst_operation_count": {
       "type": "integer",
       "minimum": 0,
-      "description": "Optional token-bucket capacity at the same logical quota authority, capped by max_operation_count and refilled at max_operation_count/period. It never increases the fixed-window total budget.",
+      "description": "Optional token-bucket capacity at the same logical quota authority, capped by max_operation_count and refilled at max_operation_count/period_ms. It never increases the fixed-window total budget.",
       "x-arkret-member-role": "count"
     },
     "constraint_scope": {
@@ -742,10 +740,11 @@
         ]
       }
     },
-    "timeout": {
-      "type": "string",
-      "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$",
-      "description": "Positive fixed ISO 8601 duration (week/day/hour/minute/second, no calendar year/month). Each approval vote is valid only when the target covering committed_at <= that vote input.approved_at + timeout, inclusive and with zero tolerance. The same rule applies to Event and operation targets; receiver clocks and first-seen timestamps never anchor it. Omission adds no grant-local age limit."
+    "timeout_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "Positive fixed elapsed duration in milliseconds. Each approval vote is valid only when the target covering committed_at <= that vote input.approved_at + timeout_ms, inclusive and with zero tolerance. The same rule applies to Event and operation targets; receiver clocks and first-seen timestamps never anchor it. Omission adds no grant-local age limit."
     },
     "approval_threshold": {
       "oneOf": [
@@ -859,9 +858,10 @@
       "type": "boolean",
       "x-arkret-member-role": "obligation"
     },
-    "claim_max_age": {
-      "type": "string",
-      "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$"
+    "claim_max_age_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
     },
     "allowed_history_access_values": {
       "type": "array",
@@ -920,13 +920,15 @@
       "description": "confidentiality(constraint_subkind=encryption) static flag: whether the grant requires an audit trail (e.g. active Audit Applet Binding). See constraint-schema.md Â§12.",
       "x-arkret-member-role": "obligation"
     },
-    "key_rotation_period": {
-      "type": "string",
-      "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$"
+    "key_rotation_period_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
     },
-    "max_key_age": {
-      "type": "string",
-      "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$"
+    "max_key_age_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
     },
     "key_backup_required": {
       "type": "boolean",
@@ -1143,7 +1145,7 @@
       "then": {
         "required": [
           "max_operation_count",
-          "period",
+          "period_ms",
           "constraint_scope"
         ]
       }
@@ -1158,7 +1160,7 @@
       "then": {
         "required": [
           "max_operation_count",
-          "period"
+          "period_ms"
         ]
       }
     },
@@ -1189,7 +1191,7 @@
       }
     },
     {
-      "$comment": "Quota periods must have a fixed duration so all nodes derive the same UTC epoch-aligned window. Calendar years/months and zero/empty durations are not valid quota periods.",
+      "$comment": "Quota periods must have a positive fixed integer millisecond duration so all nodes derive the same UTC epoch-aligned window.",
       "if": {
         "properties": {
           "constraint_kind": {
@@ -1206,13 +1208,15 @@
         },
         "required": [
           "constraint_kind",
-          "period"
+          "period_ms"
         ]
       },
       "then": {
         "properties": {
-          "period": {
-            "pattern": "^P(?=[0-9A-Z]*[1-9])(?:(?:[0-9]+W)|(?:[0-9]+D(?:T(?=[0-9])(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?)|(?:T(?=[0-9])(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?))$"
+          "period_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
           }
         }
       }
@@ -1221,7 +1225,7 @@
       "$comment": "An edit window is only interoperable when its canonical action gate is explicit.",
       "if": {
         "required": [
-          "message_edit_window"
+          "message_edit_window_ms"
         ]
       },
       "then": {
@@ -1279,7 +1283,7 @@
       },
       "then": {
         "required": [
-          "message_edit_window"
+          "message_edit_window_ms"
         ]
       }
     },
@@ -1287,7 +1291,7 @@
       "$comment": "A redact window is only interoperable when its canonical action gate is explicit.",
       "if": {
         "required": [
-          "message_redact_window"
+          "message_redact_window_ms"
         ]
       },
       "then": {
@@ -1345,12 +1349,12 @@
       },
       "then": {
         "required": [
-          "message_redact_window"
+          "message_redact_window_ms"
         ]
       }
     },
     {
-      "$comment": "redact_after_window_allowed modifies message_edit_window and is invalid without it.",
+      "$comment": "redact_after_window_allowed modifies message_edit_window_ms and is invalid without it.",
       "if": {
         "required": [
           "redact_after_window_allowed"
@@ -1358,7 +1362,7 @@
       },
       "then": {
         "required": [
-          "message_edit_window"
+          "message_edit_window_ms"
         ]
       }
     },

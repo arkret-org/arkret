@@ -1166,7 +1166,7 @@ class IdentifierRoleSuffixTest(MutationHarness):
 
 
 class DurationFieldUnitsTest(MutationHarness):
-    """NC-DURATION-001: a unitless integer duration or a non-ISO duration string fails."""
+    """NC-DURATION-001: Arkret-owned fixed durations must be bounded integer *_ms."""
 
     def test_gate_is_green(self) -> None:
         lint = run_check(check_duration_field_units)
@@ -1175,7 +1175,9 @@ class DurationFieldUnitsTest(MutationHarness):
     def test_unitless_integer_duration_fails(self) -> None:
         def mutate(document):
             document["$defs"]["join_policy_component"]["properties"]["session_ttl"] = {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 60000,
             }
 
         errors = self.lint_with_file(
@@ -1186,26 +1188,70 @@ class DurationFieldUnitsTest(MutationHarness):
             errors,
         )
 
-    def test_homegrown_compact_duration_dsl_fails(self) -> None:
+    def test_seconds_suffix_fails(self) -> None:
         def mutate(document):
-            document["properties"]["timeout"]["pattern"] = "^[0-9]+(ms|s|m|h|d)$"
+            document["properties"]["retry_window_seconds"] = {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3600,
+            }
 
         errors = self.lint_with_file(
             SCHEMA_DIR / "grant-constraint.schema.json", mutate, check=check_duration_field_units
         )
         self.assertTrue(
-            any("NC-DURATION-001" in error and "ISO 8601" in error for error in errors), errors
+            any("NC-DURATION-001" in error and "retry_window_seconds" in error for error in errors),
+            errors,
+        )
+
+    def test_iso_duration_pattern_fails(self) -> None:
+        def mutate(document):
+            document["properties"]["legacy_timeout"] = {
+                "type": "string",
+                "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?$",
+            }
+
+        errors = self.lint_with_file(
+            SCHEMA_DIR / "grant-constraint.schema.json", mutate, check=check_duration_field_units
+        )
+        self.assertTrue(
+            any("NC-DURATION-001" in error and "legacy_timeout" in error for error in errors),
+            errors,
         )
 
     def test_bare_duration_string_fails(self) -> None:
         def mutate(document):
-            del document["properties"]["timeout"]["pattern"]
+            document["properties"]["timeout"] = {"type": "string"}
 
         errors = self.lint_with_file(
             SCHEMA_DIR / "grant-constraint.schema.json", mutate, check=check_duration_field_units
         )
         self.assertTrue(
-            any("NC-DURATION-001" in error and "bare duration string" in error for error in errors),
+            any("NC-DURATION-001" in error and "duration string" in error for error in errors),
+            errors,
+        )
+
+    def test_ms_missing_maximum_fails(self) -> None:
+        def mutate(document):
+            del document["properties"]["timeout_ms"]["maximum"]
+
+        errors = self.lint_with_file(
+            SCHEMA_DIR / "grant-constraint.schema.json", mutate, check=check_duration_field_units
+        )
+        self.assertTrue(
+            any("NC-DURATION-001" in error and "maximum" in error for error in errors),
+            errors,
+        )
+
+    def test_ms_above_safe_integer_fails(self) -> None:
+        def mutate(document):
+            document["properties"]["timeout_ms"]["maximum"] = 9007199254740992
+
+        errors = self.lint_with_file(
+            SCHEMA_DIR / "grant-constraint.schema.json", mutate, check=check_duration_field_units
+        )
+        self.assertTrue(
+            any("NC-DURATION-001" in error and "9007199254740991" in error for error in errors),
             errors,
         )
 

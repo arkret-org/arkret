@@ -5309,7 +5309,7 @@
         "properties": [
           "blob_ref",
           "realm_id",
-          "max_age_seconds",
+          "max_age_ms",
           "purpose"
         ],
         "closed": true
@@ -6730,7 +6730,7 @@
         "schema_kind": "object",
         "required": [],
         "properties": [
-          "ttl_seconds",
+          "ttl_ms",
           "one_time_use",
           "display_hint"
         ],
@@ -6793,7 +6793,7 @@
         ],
         "properties": [
           "locator_id",
-          "ttl_seconds",
+          "ttl_ms",
           "one_time_use",
           "display_hint"
         ],
@@ -7930,8 +7930,8 @@
           "actor_id",
           "device_id",
           "ice_servers",
-          "ttl_seconds",
-          "refresh_lead_seconds",
+          "ttl_ms",
+          "refresh_lead_ms",
           "issued_at",
           "signature"
         ],
@@ -7941,8 +7941,8 @@
           "actor_id",
           "device_id",
           "ice_servers",
-          "ttl_seconds",
-          "refresh_lead_seconds",
+          "ttl_ms",
+          "refresh_lead_ms",
           "issued_at",
           "turn_required",
           "constraints",

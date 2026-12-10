@@ -875,11 +875,11 @@ Applet bridge SHOULD 支持：
 
 MUST 支持：
 
-- ICE config endpoint，返回包含 `ttl_seconds`、`refresh_lead_seconds`、`ice_servers[]`（含 STUN / TURN）、签名的响应。
+- ICE config endpoint，返回包含 `ttl_ms`、`refresh_lead_ms`、`ice_servers[]`（含 STUN / TURN）、签名的响应。
 - per-call pairwise pseudonym 作 TURN `username` 身份段；不得使用 principal DID / handle / 跨呼叫稳定 ID。
 - TURN credential REST-style ephemeral 形态（`username = <expiry-unix>:<pseudonym>`，`password = HMAC-SHA256(turn_shared_secret, username)`）。
-- TURN shared secret 周期轮换（默认 ≤ 24 小时）；轮换时同时接受新旧 secret，grace ≥ `ttl_seconds`，避免 in-call 集体失败。
-- in-call credential refresh：客户端在剩余有效期 ≤ `ttl_seconds * 0.25` 时调用 refresh；server 必须在不中断现有 allocation 的前提下下发新 credential。
+- TURN shared secret 周期轮换（默认 ≤ 24 小时）；轮换时同时接受新旧 secret，grace ≥ `ttl_ms`，避免 in-call 集体失败。
+- in-call credential refresh：客户端在剩余有效期 ≤ `ttl_ms * 0.25` 时调用 refresh；server 必须在不中断现有 allocation 的前提下下发新 credential。
 - `turn_credential_expired` / `441 Wrong Credentials` / `438 Stale Nonce` 等错误的 `next_retry_at` 响应。
 - 高隐私 Realm 的 `turn_required=true` mode（禁止 host/srflx candidate 泄露 IP）。
 - ICE config 响应签名（service DID detached signature 或 authenticated TLS + service DID 绑定）。

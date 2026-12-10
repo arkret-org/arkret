@@ -765,6 +765,7 @@
         "retry_after_ms": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 9007199254740991,
           "description": "Caller-facing backoff. Present only when the gateway did not take the route over AND the reason is one the caller can retry; its presence is the sole wire signal that the caller — not the gateway — owns the next attempt. A durably accepted route is retried by the gateway and never carries this field."
         }
       },

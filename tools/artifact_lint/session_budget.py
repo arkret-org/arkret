@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import calendar
 import copy
 import re
 from datetime import datetime, timedelta
@@ -12,7 +11,8 @@ from .core import ARTIFACTS, SPEC_ROOT, Lint, load_json, read_text, schema_valid
 FIXTURE = ARTIFACTS / 'fixtures/temporal-session-budget-fixture.json'
 CATALOG = ARTIFACTS / 'registry/contract-registry.json'
 SCHEMA = ARTIFACTS / 'schemas/grant-constraint.schema.json'
-FIELDS = ('max_duration', 'max_session_duration')
+FIELDS = ('max_duration_ms', 'max_session_duration_ms')
+MAX_SAFE_INTEGER = 9007199254740991
 PREDICATE_CASES = {
     'grant_valid',
     'grant_boundary',
@@ -53,9 +53,9 @@ PREDICATE_CASES = {
     'clock_range_inside',
     'clock_range_after',
     'future_session_start',
-    'calendar_month_clamp',
-    'calendar_leap_year',
-    'calendar_components_order',
+    'fixed_elapsed_30_days_not_clamped',
+    'fixed_elapsed_365_days_boundary',
+    'fixed_elapsed_millisecond_precision',
     'elapsed_across_dst',
     'zero_budget',
     'duration_overflow',
@@ -81,15 +81,20 @@ LIFECYCLE_CASES = {
     'untrusted_clock',
 }
 SCHEMA_CASES = {
-    'duration_seconds', 'duration_calendar', 'duration_zero', 'duration_weeks',
-    'duration_empty', 'duration_empty_time', 'duration_trailing_time',
-    'duration_negative', 'duration_fraction', 'duration_compact',
+    'duration_normal_ms',
+    'duration_zero_ms',
+    'duration_max_safe_integer_ms',
+    'duration_above_max_safe_integer_ms',
+    'duration_negative_ms',
+    'duration_fraction_ms',
+    'duration_iso_empty_p',
+    'duration_iso_empty_pt',
+    'duration_iso_month',
+    'duration_iso_year',
+    'duration_iso_seconds_string',
+    'duration_compact_string',
 }
 EFFECTS = {'allow': None, 'deny': 'Denied', 'quarantine': 'Quarantined', 'require_review': 'RequiresReview'}
-DURATION = re.compile(
-    r'^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?'
-    r'(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$'
-)
 
 
 def instant(value):
@@ -98,16 +103,12 @@ def instant(value):
     return datetime.fromisoformat(value.replace('Z', '+00:00'))
 
 
-def add_duration(anchor, duration):
-    match = DURATION.fullmatch(duration)
-    if match is None or not any(value is not None for value in match.groups()) or duration.endswith('T'):
+def add_duration(anchor, duration_ms):
+    if isinstance(duration_ms, bool) or not isinstance(duration_ms, int):
         raise ValueError('invalid budget duration')
-    years, months, weeks, days, hours, minutes, seconds = (int(value or 0) for value in match.groups())
-    absolute_month = anchor.year * 12 + anchor.month - 1 + years * 12 + months
-    year, month_zero = divmod(absolute_month, 12)
-    month = month_zero + 1
-    anchor = anchor.replace(year=year, month=month, day=min(anchor.day, calendar.monthrange(year, month)[1]))
-    return anchor + timedelta(weeks=weeks, days=days, hours=hours, minutes=minutes, seconds=seconds)
+    if duration_ms < 0 or duration_ms > MAX_SAFE_INTEGER:
+        raise ValueError('budget duration out of bounds')
+    return anchor + timedelta(milliseconds=duration_ms)
 
 
 def and3(values):
@@ -132,18 +133,18 @@ def predicate(case):
     if constraint.get('applies_to_actions') and context['action'] not in constraint['applies_to_actions']:
         return 'not_applicable'
     declared_class = constraint.get('evaluation_class')
-    if declared_class and 'max_session_duration' in constraint and declared_class != 'external':
+    if declared_class and 'max_session_duration_ms' in constraint and declared_class != 'external':
         return 'unknown'
-    if declared_class and 'max_duration' in constraint and declared_class not in ('realm_state', 'external'):
+    if declared_class and 'max_duration_ms' in constraint and declared_class not in ('realm_state', 'external'):
         return 'unknown'
     results = []
-    if 'max_duration' in constraint:
+    if 'max_duration_ms' in constraint:
         grant = facts.get('grant', {})
         if grant.get('verified') is True and grant.get('id') == context['grant_id']:
-            results.append(interval(grant.get('accepted_at'), constraint['max_duration'], case['clock']))
+            results.append(interval(grant.get('accepted_at'), constraint['max_duration_ms'], case['clock']))
         else:
             results.append('unknown')
-    if 'max_session_duration' in constraint:
+    if 'max_session_duration_ms' in constraint:
         branch = context.get('auth_branch') if context.get('auth_branch_verified') is True else None
         if branch == 'registered_sessionless':
             return and3(results) if results else 'not_applicable'
@@ -151,7 +152,7 @@ def predicate(case):
         if branch != 'session_bound' or session.get('verified') is not True or session.get('binding') != context.get('binding'):
             results.append('unknown')
         else:
-            results.append(interval(session.get('started_at'), constraint['max_session_duration'], case['clock']))
+            results.append(interval(session.get('started_at'), constraint['max_session_duration_ms'], case['clock']))
     return and3(results)
 
 
@@ -176,7 +177,7 @@ def lifecycle(initial, steps):
         trusted = step.get('clock_trusted') is True and now >= previous and state.get('verified') is True
         if trusted and state['active']:
             policy = state.get('policy', {})
-            if 'max_session_duration' in policy and now >= add_duration(previous, policy['max_session_duration']):
+            if 'max_session_duration_ms' in policy and now >= add_duration(previous, policy['max_session_duration_ms']):
                 state['active'] = False
         transition = step['transition']
         if transition == 'revoke':
@@ -200,10 +201,10 @@ def check_session_budget(lint: Lint) -> None:
             'binding': ['issuer', 'account_with_station', 'audience', 'holder_with_generation', 'session_lineage'],
             'refresh_reconnect_restart': 'preserve_anchors',
             'sessionless': 'verified_operation_auth_branch_only_session_predicates_neutral',
-            'duration_arithmetic': 'utc_calendar_months_clamp_then_elapsed_components',
+            'duration_arithmetic': 'fixed_elapsed_integer_milliseconds',
             'valid_interval': 'anchor_inclusive_deadline_exclusive',
             'clock_uncertainty': 'unknown_on_boundary_overlap_no_skew_grace',
-            'evaluation_class': {'max_duration': 'realm_state_or_external_by_authorization_owner', 'max_session_duration': 'external'},
+            'evaluation_class': {'max_duration_ms': 'realm_state_or_external_by_authorization_owner', 'max_session_duration_ms': 'external'},
             'local_failure': 'authorization_path_only_not_global_logout',
             'issuer_expiry': 'terminal_lineage_no_resurrection',
             'fixture_ref': 'fixtures/temporal-session-budget-fixture.json',
@@ -216,9 +217,13 @@ def check_session_budget(lint: Lint) -> None:
             lint.fail(FIXTURE, 'core profile must require session budget fixture')
         validator = schema_validator(SCHEMA, '')
         for effect in EFFECTS:
-            legacy = {'constraint_kind': 'temporal', 'effect': effect, 'inactivity_timeout': 'PT30M', 'max_session_duration': 'PT1H'}
+            legacy = {'constraint_kind': 'temporal', 'effect': effect, 'inactivity_timeout': 'PT30M', 'max_session_duration_ms': 3600000}
             if validator.is_valid(legacy):
                 lint.fail(SCHEMA, 'removed idle limit must invalidate the constraint')
+            for old_field in ('max_duration', 'max_session_duration'):
+                legacy_name = {'constraint_kind': 'temporal', 'effect': effect, old_field: 'PT1H'}
+                if validator.is_valid(legacy_name):
+                    lint.fail(SCHEMA, 'retired duration field must invalidate the constraint: ' + old_field)
         cases = data['predicate_cases']
         if {row['name'] for row in cases} != PREDICATE_CASES or len(cases) != len(PREDICATE_CASES):
             lint.fail(FIXTURE, 'session predicate/effect matrix incomplete or duplicated')

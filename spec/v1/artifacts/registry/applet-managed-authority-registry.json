@@ -358,7 +358,7 @@
     "normative_source": "zh/extensions/realm-actors.md",
     "schema_ref": "schemas/realm-actor-material.schema.json",
     "operation_id": "ak.self.realm_actor.read.material.v1",
-    "current_lifetime_seconds_max": 60,
+    "current_lifetime_ms_max": 60000,
     "canonical_bytes_max": 4194304,
     "selector_count_max": 16,
     "present_entry_source_ref": "same_cut_exact_committed_event_ref",

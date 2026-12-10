@@ -622,7 +622,7 @@
         "applies_to_actions": [
           "ak.message.revise.own"
         ],
-        "message_edit_window": "PT15M",
+        "message_edit_window_ms": 900000,
         "effect": "allow"
       },
       "verification_time": "2026-09-21T01:00:00Z",
@@ -642,7 +642,7 @@
         "applies_to_actions": [
           "ak.message.revise.own"
         ],
-        "message_edit_window": "PT15M",
+        "message_edit_window_ms": 900000,
         "effect": "deny"
       },
       "verification_time": "2026-09-21T01:00:00Z",
@@ -662,7 +662,7 @@
         "applies_to_actions": [
           "ak.message.revise.own"
         ],
-        "message_edit_window": "PT15M",
+        "message_edit_window_ms": 900000,
         "effect": "quarantine"
       },
       "verification_time": "2026-09-21T01:00:00Z",
@@ -682,7 +682,7 @@
         "applies_to_actions": [
           "ak.message.revise.own"
         ],
-        "message_edit_window": "PT15M",
+        "message_edit_window_ms": 900000,
         "effect": "require_review"
       },
       "verification_time": "2026-09-21T01:00:00Z",
@@ -927,7 +927,7 @@
       "instance": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
-        "max_session_duration": "PT1H",
+        "max_session_duration_ms": 3600000,
         "effect": "allow"
       },
       "verification_time": "2026-09-21T01:00:00Z",
@@ -944,7 +944,7 @@
       "instance": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
-        "max_session_duration": "PT1H",
+        "max_session_duration_ms": 3600000,
         "effect": "deny"
       },
       "verification_time": "2026-09-21T01:00:00Z",
@@ -961,7 +961,7 @@
       "instance": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
-        "max_session_duration": "PT1H",
+        "max_session_duration_ms": 3600000,
         "effect": "quarantine"
       },
       "verification_time": "2026-09-21T01:00:00Z",
@@ -978,7 +978,7 @@
       "instance": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
-        "max_session_duration": "PT1H",
+        "max_session_duration_ms": 3600000,
         "effect": "require_review"
       },
       "verification_time": "2026-09-21T01:00:00Z",
