@@ -1,0 +1,69 @@
+"""2359: Call-only scope closure; encrypted generic Signal is unchanged."""
+import copy
+import json
+import unittest
+
+from .test_call_current_genesis_schema import SCHEMAS, validator
+from . import test_signal_envelope_schema as signal_tests
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def objects(value):
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from objects(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from objects(child)
+
+
+def other_scopes(realm_id):
+    yield {"kind": "sidecar", "realm_id": realm_id, "sidecar_id": "ak:sidecar:" + "A" * 44}
+    yield {"kind": "realm_genesis"}
+    yield {"kind": "realm_control", "realm_id": realm_id}
+    yield {"kind": "realm", "realm_id": realm_id, "sidecar_id": "ak:sidecar:" + "A" * 44}
+
+
+class CallEffectiveScopeSchemaTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        ev = read(SCHEMAS / "event-envelope.schema.json")
+        cls.events = validator(ev, ev)
+        inv = read(SCHEMAS / "call-invitation-operations.schema.json")
+        cls.invites = validator(inv, inv["$defs"]["invitation_envelope"])
+        signal = read(SCHEMAS / "signal-envelope.schema.json")
+        cls.signal = validator(signal, signal)
+        cls.fixture = read(SCHEMAS.parent / "fixtures/call-current-fixture.json")
+        kats = read(SCHEMAS.parent / "fixtures/crypto-signature-fixture.json")["domain_separation_kats"]
+        cls.invitation = next(row["signed_object"] for row in kats if row["domain"] == "ak.call.invitation.v1")
+
+    def test_all_three_durable_event_envelopes_restrict_call_scope(self):
+        for kind in ("ak.call.create", "ak.call.state", "ak.call.recording.start"):
+            event = next(row for row in objects(self.fixture)
+                         if row.get("kind") == kind and self.events.is_valid(row))
+            self.assertEqual(event["scope_ref"], {"kind": "realm", "realm_id": event["realm_id"]})
+            for rejected in other_scopes(event["realm_id"]):
+                with self.subTest(kind=kind, scope=rejected["kind"]):
+                    self.assertFalse(self.events.is_valid({**event, "scope_ref": rejected}))
+
+    def test_closed_invitation_reuses_signed_realm_fixture(self):
+        self.invites.validate(self.invitation)
+        for rejected in other_scopes(self.invitation["scope_ref"]["realm_id"]):
+            with self.subTest(scope=rejected["kind"]):
+                self.assertFalse(self.invites.is_valid({**self.invitation, "scope_ref": rejected}))
+
+    def test_generic_signal_scope_is_not_narrowed_by_hidden_call_kind(self):
+        env = signal_tests.SignalEnvelopeSchemaTest().envelope()
+        sidecar = copy.deepcopy(env)
+        sidecar["scope_ref"] = next(other_scopes(env["realm_id"]))
+        self.signal.validate(env)
+        self.signal.validate(sidecar)
+        self.assertFalse(self.signal.is_valid({**env, "kind": "ak.call.signal"}))
+
+
+if __name__ == "__main__":
+    unittest.main()

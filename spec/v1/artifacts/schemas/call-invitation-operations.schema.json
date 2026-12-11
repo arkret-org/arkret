@@ -65,7 +65,7 @@
           "$ref": "./common-ids.schema.json#/$defs/account_id"
         },
         "scope_ref": {
-          "$ref": "./event-envelope.schema.json#/$defs/scope_ref"
+          "$ref": "./event-envelope.schema.json#/$defs/scope_ref/oneOf/0"
         },
         "call_id": {
           "type": "string",
@@ -86,7 +86,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Producer-signed directional relation for one exact encrypted invitation and one holder. It is transient, not a Signal ID, Consent ledger, Call creator inference or participant authorization.",
+      "description": "Producer-signed directional relation for one exact encrypted invitation and one holder. It is transient, not a Signal ID, Consent ledger, Call creator inference or participant authorization. scope_ref must match the ordinary Realm scope of the accepted CallCreate. Realm purpose and the accepted authority stream are checked semantically.",
       "x-arkret-signature-domain": "ak.call.invitation.v1"
     },
     "send_request_body": {

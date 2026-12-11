@@ -107,7 +107,7 @@ v1 的参与管理动作包括 kick／ban／end-for-all：通过 `ak.call.signal
 
 #### 3b.1 关系、来源与签名
 
-唯一载体是 [`call-invitation-operations.schema.json`](../../artifacts/schemas/call-invitation-operations.schema.json) 的 `invitation_envelope`。全部字段必填且封闭，字段次序为 `inviter_actor_id, holder_account_id, scope_ref, call_id, media, envelope_digest, expires_at, proof`。`inviter_actor_id` 是完整 tagged ActorId，`holder_account_id` 是完整 AccountId；`scope_ref` 是 exact effective scope；`call_id` **MUST** 由同 Realm 已 accepted `ak.call.create` 派生。create 的 `initial_state`、创建者、roster 成员与 token 请求主体都 **MUST NOT** 被猜作此次 inviter／holder。
+唯一载体是 [`call-invitation-operations.schema.json`](../../artifacts/schemas/call-invitation-operations.schema.json) 的 `invitation_envelope`。全部字段必填且封闭，字段次序为 `inviter_actor_id, holder_account_id, scope_ref, call_id, media, envelope_digest, expires_at, proof`。`inviter_actor_id` 是完整 tagged ActorId，`holder_account_id` 是完整 AccountId；`scope_ref` MUST 为闭合 `{kind:"realm",realm_id}` 并精确等于已接受 `ak.call.create` 的普通 Realm scope；`call_id` **MUST** 由该条创世原件派生。create 的 `initial_state`、创建者、roster 成员与 token 请求主体都 **MUST NOT** 被猜作此次 inviter／holder。
 
 `media` 是闭合 `{audio,video,screen}`，三个布尔值必填，至少一个为 true。解密 Invite 的可选 `media.screen` 缺席仅在比较时归一化为 false。`video=true` 或 `screen=true` 对应 `video_call`，否则 `audio=true` 对应 `voice_call`；视频不是 voice 与 video 的隐含双许可。后续 media token 的 desired media **MUST** 是该关系 media 的子集；增加 video／screen 必须取得覆盖扩展媒体的新邀请关系与新准入，不能借 voice 成功扩大权限。
 
@@ -359,6 +359,8 @@ Content-Type: application/json
 `signal_class` 三值分类。`call_id`、`signal_kind`、sequence、SDP、ICE candidate 与媒体状态
 全部位于 `encrypted_payload` 内；服务端不得看见或按它们路由。`invite` 等需要唤醒的 frame
 使用 `signal_class=setup`，moderation frame 使用 `moderation`，其余使用 `session`。
+
+Call Signal 的发送端 MUST 在加密前使用 CallCreate 的精确普通 Realm scope 与流依据。接收端识别已解密的 `ak.call.signal` 后、产生任何业务效果前 MUST 用该 Call 的已接受创世核对外层 `scope_ref`、`realm_id` 和流依据。仅支持 [Call 合法作用域](./call-state.md#4-会议状态事件)，不得从 Sidecar 回退来源 Realm。通用 SignalEnvelope 不暴露 product kind；不得新增可见 discriminator 或要求转运站解密、推断通话类型或做产品级验权。
 
 接收方 MUST 在 ringing、candidate application 或任何副作用之前验证外层 device proof、
 RealmCommit basis、scope/MLS epoch 与 AAD，然后解密并检查 plaintext sequence 在

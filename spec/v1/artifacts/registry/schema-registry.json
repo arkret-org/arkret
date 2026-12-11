@@ -362,7 +362,7 @@
       "schema_id": "ak.schema.call_invitation_operations.v1",
       "file": "schemas/call-invitation-operations.schema.json",
       "status": "active",
-      "description": "Closed exact-envelope call invitation relation, opaque submission, authorized holder-current admission and explicit token join branches."
+      "description": "Closed exact-envelope call invitation relation, opaque submission, authorized holder-current admission and explicit token join branches. The invitation is restricted to the exact ordinary Realm of its accepted CallCreate."
     },
     {
       "schema_id": "ak.schema.call_recording_artifact.v1",
@@ -374,7 +374,7 @@
       "schema_id": "ak.schema.call_signal_plaintext.v1",
       "file": "schemas/call-signal-plaintext.schema.json",
       "status": "active",
-      "description": "Closed E2EE Call Signal plaintext with one closed data contract per registered signal_kind.",
+      "description": "Closed E2EE Call Signal plaintext with one closed data contract per registered signal_kind. Endpoints bind the encrypted product payload to the accepted CallCreate and its exact ordinary Realm via the outer scope_ref. This is not a visible signal kind or a relay-side decryption rule.",
       "consumer_binding": {
         "kind": "signal_plaintext_dispatch",
         "selector": "ak.call.signal",

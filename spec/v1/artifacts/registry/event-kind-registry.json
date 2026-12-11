@@ -1243,7 +1243,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Call genesis for an actual initiation in ringing or connecting. call_id is omitted and derived by retyping event_id. No schedule or Calendar occurrence is carried. This Event MUST be accepted before signaling, token issuance, or any ak.call.state Event references the call.",
+      "payload": "Call genesis for an actual initiation in ringing or connecting. call_id is omitted and derived by retyping event_id. No schedule or Calendar occurrence is carried. This Event MUST be accepted before signaling, token issuance, or any ak.call.state Event references the call. First admission is restricted to the ordinary authority stream of a Collaboration or Direct Conversation Realm, with scope_ref.realm_id equal to realm_id. Sidecar, PCR, genesis and control contexts are excluded.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/call_create_payload",
       "id_source": "event_derived",
       "id_kind": "call",
@@ -1284,7 +1284,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Call recording / transcript capture start",
+      "payload": "Call recording / transcript capture start Admission uses the exact ordinary Realm scope and stream of the accepted CallCreate; the accepted MLS group state reference must resolve in that scope.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/call_recording_start_payload",
       "state_writes": [
         {
@@ -1418,7 +1418,7 @@
       "verb_form": "not_applicable",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Call state. Only the supplied lifecycle, roster, moderation, focus and capture deltas produce current state writes.",
+      "payload": "Call state. Only the supplied lifecycle, roster, moderation, focus and capture deltas produce current state writes. Admission uses the exact ordinary Realm scope and stream of the accepted CallCreate. Native deadlines remain exclusive to the current governing Station.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/call_state_payload",
       "state_writes": [
         {

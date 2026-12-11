@@ -48,12 +48,17 @@ sidebar:
 
 ## 4. 会议状态事件
 
+**合法作用域（normative）**：v1 Call 仅存在于 Collaboration Realm 或 Direct Conversation Realm 的普通 Realm authority stream。`ak.call.create`、`ak.call.state`、`ak.call.recording.start` 的 `scope_ref` MUST 是闭合 `{kind:"realm",realm_id}`，其 `realm_id` MUST 等于 Event 外层 `realm_id`。治理 Station 首次接纳时 MUST 从已接受的 Realm 合同与流事实验证类型及作用域；仅匹配形状不够。Call 不支持 Sidecar、Human／Agent／Organization PCR 或 `realm_genesis`／`realm_control` 流。后继 Event、捕获、原生超时、邀请、Call Signal 和媒体兑换 MUST 与已接受 `ak.call.create` 的完整 scope 和对应普通 authority stream 一致。缺创世、不匹配、或非法范围时 MUST fail closed；不得建立原件或 current，不得签发凭证。此限制不授予成员、设备、Grant、历史读取或媒体资格。
+
+客户端 MUST NOT 从 Sidecar 私聊的合并视图构造 Call，也不得将私有上下文静默提升到来源 Realm。用户显式在来源 Realm 发起时只按该 Realm 自身的成员、权限及披露边界处理，不携带或披露 Sidecar 标识及活动。Calendar 本地排期及已有软引用规则不变。
+
 每个 Call 首先由一条 accepted `ak.call.create` 创建：
 
 ```json fragment
 {
   "kind": "ak.call.create",
   "realm_id": "ak:realm:...",
+  "scope_ref": {"kind":"realm","realm_id":"ak:realm:..."},
   "payload": {
     "initial_state": "ringing"
   }
@@ -183,7 +188,7 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
 
 治理 Station、媒体服务及副本站 MUST NOT 为 Call 准入、恢复、复制或定时读取日历时间或实例键，也不得请求解密、引入明文副本或按日历来源另设 Call 原件披露条件。Calendar 自身的可见性和通知合同不变。
 
-**超时推进（normative）**：自动超时仅当前治理 Station 以真实 Service 签名提交；无论同站兼任还是外站指派，媒体服务角色本身都不能首次接纳或提交超时。ring_timeout_ms 默认且最大 60,000，connecting_timeout_ms 默认且最大 120,000，二者从首次进入该状态的原 accepted RealmCommit.committed_at 起算，不使用作者的 created_at。到点分别提交 ringing → missed 或 connecting → failed（failure_reason_code 固定 media_negotiation_timeout）。原签 state_transition.timeout_basis 恰绑定 expected_commit_id 和治理 governance_generation；在接受事务逐字比较当前该 Call 状态轴与当前任期并重算截止点。普通成员转换不能携带该 basis，旧任期签名、提前提交、失去授权或 stale revision 均不得写入。计时器不直接改 reducer，exact 重送只恢复原获胜结果。
+**超时推进（normative）**：自动超时仅当前治理 Station 以真实 Service 签名提交；无论同站兼任还是外站指派，媒体服务、转运站及副本站角色都不能首次接纳或提交超时。普通 Collaboration 按既有规则交接；Direct Conversation 的治理 Station 固定为 genesis Station，任期恒为 0，禁止跨站交接。ring_timeout_ms 默认且最大 60,000，connecting_timeout_ms 默认且最大 120,000，二者从首次进入该状态的原 accepted RealmCommit.committed_at 起算，不使用作者的 created_at。到点分别提交 ringing → missed 或 connecting → failed（failure_reason_code 固定 media_negotiation_timeout）。原签 state_transition.timeout_basis 恰绑定 expected_commit_id 和治理 governance_generation；在接受事务逐字比较当前该 Call 状态轴与当前任期并重算截止点。普通成员转换不能携带该 basis，旧任期签名、提前提交、失去授权或 stale revision 均不得写入。计时器不直接改 reducer，exact 重送只恢复原获胜结果。
 
 **空 roster 终态（normative）**：对 P2P、mesh 及有 focus 的通话，自动 active → ended 的唯一依据是已接纳、曾非空的 call_roster 经授权记录变为空，并自该空 roster 原 Commit.committed_at 连续满 call_empty_timeout_ms（默认且最大 120,000）。timeout_basis 另必携该空 roster 原 expected_roster_commit_id；其它超时禁止携带该字段。新接纳 leg 取消旧窗口；同一个空切面重复读取不重启计时。事务内复核任期、当前状态、当前 roster revision 与空窗；媒体房间观测、后端 404、静默断线、令牌过期、加密 Signal 和站点转运凭证都不证明持久 roster 为空。共享 roster 继续只记录受权 join／leave，不创建保活 Event；未取得持久离场时不得据此自动结束。已注册的参与者显式终止流程不变。媒体后端自身断流与资源清理不改变 Call 状态，不把 token TTL 当成房间已经回收或连续为空的证明。
 
@@ -370,7 +375,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 
 #### 5.3.1 Start 来源与 epoch
 
-录制或转写 Start 的 `capture_metadata.key_ref` MUST 是现 closed MLS 引用 `{algorithm:"MLS",group_state_ref}`（`blob.schema.json` 的同一字段类型）。首次接纳 MUST 从真实来源核对该引用对应同一 effective ScopeRef（含 Sidecar）、immutable genesis 和当前 accepted winning MLS state；该判定与原 Start 的接纳截点一致。不得用 timestamp 跨 stream 猜顺序、用 bare epoch 或 ready 时的 latest state 补值，也不得把引用存在或持钥等同授权。Event ref／等价 Event-content hash 的解析、producer proof、治理接受、winning state、scope 和独立历史读取资格沿 `media-and-blob.md` §3；不新增 hash 查询接口。
+录制或转写 Start 的 `capture_metadata.key_ref` MUST 是现 closed MLS 引用 `{algorithm:"MLS",group_state_ref}`（`blob.schema.json` 的同一字段类型）。首次接纳 MUST 从真实来源核对该引用对应已接受 CallCreate 的同一普通 Realm scope、immutable MLS genesis 和当前 accepted winning MLS state；该判定与原 Start 的接纳截点一致。不得用 timestamp 跨 stream 猜顺序、用 bare epoch 或 ready 时的 latest state 补值，也不得把引用存在或持钥等同授权。Event ref／等价 Event-content hash 的解析、producer proof、治理接受、winning state、scope 和独立历史读取资格沿 `media-and-blob.md` §3；不新增 hash 查询接口。
 
 Start 原件与其 accepted key source 必须可从原接受来源重建；pending current details MUST 复制原 `key_ref`、retention 并按捕获种类附原完整 recording_start_event_id 或 transcript_start_event_id。后继唯一 artifact 的 `encryption.key_ref` MUST 与原 signed Start 的引用 byte-equivalent，不能换成相同 epoch 的另一 raw 表示。它是后继自足解密描述与前态选择的固定绑定，不是独立可改写镜像。
 

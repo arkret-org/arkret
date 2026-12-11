@@ -1082,6 +1082,9 @@
       },
       "then": {
         "properties": {
+          "scope_ref": {
+            "$ref": "#/$defs/scope_ref/oneOf/0"
+          },
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/call_create_payload"
           }
@@ -1109,6 +1112,9 @@
       },
       "then": {
         "properties": {
+          "scope_ref": {
+            "$ref": "#/$defs/scope_ref/oneOf/0"
+          },
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/call_recording_start_payload"
           },
@@ -1143,6 +1149,9 @@
       },
       "then": {
         "properties": {
+          "scope_ref": {
+            "$ref": "#/$defs/scope_ref/oneOf/0"
+          },
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/call_state_payload"
           }

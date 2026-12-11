@@ -240,7 +240,7 @@
       "status": "active",
       "category": "state_machine",
       "source_anchor": "spec/v1/zh/crypto-media/call-state.md#4-会议状态事件",
-      "section_digest": "sha256:bbe826bbe502361e88b21262c54c514f38949a1d8fba78f7a370aa4de0b41c97",
+      "section_digest": "sha256:680d31dd9753a5ac11529ca57072e8a311d4025ea76dc87df9c6e61fae568b84",
       "requirement": "Call transitions retain their registered matrix, terminal absorption, exact replay and whole-axis CAS. Direct answers reuse the device-signed join Event with an exact signed per-holder invitation digest and expiry. The holder Station rechecks current consent and the governance Station serializes admission, preventing new uses after expiry, duplicate consumption and competing accepted legs. Roster join/leave use complete ActorId and real DeviceId; account identity includes principal_id and station_id. Public participant_binding contains expires_at/issuer_kid/signature and signs the exact nine fields realm_id,call_id,focus_id,actor_id,device_id,participant_id,expires_at,media,issuer_kid. Refresh resolves the accepted active full actor/device/participant at a current cut and preserves historical issuer verification and independent permissions; anonymous aliases, private subject receipts and their digests are not protocol inputs. A moderator cannot force a participant to mute. Call roster/moderation current is the complete effective entries plus last_source, not accumulated history: leave/restore advance the whole-axis revision even when empty, restore preserves kick, exact full ActorId/device isolates targets, and each effective SFU binding retains its original issuer key. Ordinary reads are complete authority Snapshots with explicit context and omission trust limits. Capture start atomically creates permission and pending result; stop is one-way and source-derived. Only ready/failed result writes carry scalar expected_commit_id against the artifact axis. Complete result currents are status plus branch-specific details, and recording ready details contain only the signed artifact. Actual Service signer provenance and the exact original selected initiator grant remain independently enforced; historical approval/quota fulfillment is not repeated at publication.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -837,7 +837,7 @@
       "status": "active",
       "category": "privacy",
       "source_anchor": "spec/v1/zh/crypto-media/webrtc-signaling.md#3b-通话邀请的三层-consent-准入normative",
-      "section_digest": "sha256:27df972c59f457c7f09b2eb42ca991cf08de6f11c95bf8dc33619eb0ddb2f010",
+      "section_digest": "sha256:f9c5886ff03cbaeb680696f8a58a8c555573b8de851b82aee7b83e10cb2fdc8c",
       "requirement": "Producer-signed exact encrypted invitation and per-holder current product/ring/token cuts, unique exact-peer concrete permissions with no OR fallback, revoke races, explicit token lifecycle branches, opaque responses and lawful recovery. Human and user-managed Agent PCRs reject independent handoff; only independently authorized Organization PCRs with existing Consent capability may switch governor.",
       "testability_grade": "vector",
       "evidence_refs": [
