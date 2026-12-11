@@ -22,6 +22,15 @@ def validator(document, subschema):
     )
 
 
+CALL_COMMITTED_REF = {
+    "event_id": "ak:event:" + "A" * 44,
+    "commit_id": "ak:realm_commit:" + "A" * 44,
+    "stream_ref": {"kind": "realm", "realm_id": "ak:realm:" + "A" * 44},
+    "stream_position": 1,
+}
+CALL_CLOCK = "2026-12-11T00:02:00.000Z"
+
+
 class CallCurrentGenesisSchemaTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -40,8 +49,15 @@ class CallCurrentGenesisSchemaTest(unittest.TestCase):
             self.assertFalse(self.current.is_valid(value))
 
     def test_creation_structure_leaves_known_noninitial_states_to_the_registered_semantic_refusal(self):
-        for state in ["scheduled", "ringing", "connecting", "active", "ended", "missed", "failed", "cancelled"]:
+        for state in ["ringing", "connecting", "active", "ended", "missed", "failed", "cancelled"]:
             self.create.validate({"initial_state": state})
+        binding = {"strand_id": "ak:strand:" + "A" * 44,
+                   "schedule_source_ref": CALL_COMMITTED_REF, "occurrence": None}
+        self.create.validate({"initial_state": "scheduled", "schedule_binding": binding})
+        self.assertFalse(self.create.is_valid({"initial_state": "scheduled"}))
+        self.assertFalse(self.create.is_valid({"initial_state": "ringing", "schedule_binding": binding}))
+        self.assertFalse(self.create.is_valid({"initial_state": "scheduled",
+            "schedule_binding": {**binding, "encrypted_metadata": {}}}))
         self.assertFalse(self.create.is_valid({"initial_state": "unknown"}))
         self.assertFalse(self.create.is_valid({"initial_state": "ringing", "call_id": "extra"}))
 
@@ -49,6 +65,50 @@ class CallCurrentGenesisSchemaTest(unittest.TestCase):
         self.delta.validate({"from": "connecting", "to": "active"})
         self.current.validate({"from": "connecting", "to": "active"})
         self.assertFalse(self.delta.is_valid({"from": None, "to": "ringing"}))
+
+    def test_native_timeout_cas_has_only_the_applicable_coordinates(self):
+        revision = CALL_COMMITTED_REF["commit_id"]
+        basis = {"expected_commit_id": revision, "governance_generation": "0"}
+        self.delta.validate({"from": "ringing", "to": "missed", "timeout_basis": basis})
+        for extra in ({"expected_roster_commit_id": revision}, {"deadline_at": CALL_CLOCK}):
+            self.assertFalse(self.delta.is_valid({"from": "ringing", "to": "missed",
+                                                "timeout_basis": {**basis, **extra}}))
+        self.assertFalse(self.delta.is_valid({"from": "active", "to": "ended", "timeout_basis": basis}))
+        self.delta.validate({"from": "active", "to": "ended", "timeout_basis":
+                             {**basis, "expected_roster_commit_id": revision}})
+        self.assertFalse(self.delta.is_valid({"from": "connecting", "to": "active", "timeout_basis": basis}))
+
+    def test_transcript_reference_bytes_match_and_reject_wrong_binding(self):
+        from tools.call_recording_codec import LABEL, open_recording, unb64u
+
+        fixture = json.loads((SCHEMAS.parent / "fixtures/call-current-fixture.json").read_text(encoding="utf-8"))
+        kat = fixture["capture_transcripts"]["transcript_codec_kat"]
+        artifact, start, source = kat["artifact"], kat["start_event"], kat["qualified_source"]
+        schema = json.loads((SCHEMAS / "call-transcript-artifact.schema.json").read_text(encoding="utf-8"))
+        validator(schema, schema).validate(artifact)
+        ciphertext = unb64u(kat["expected"]["ciphertext"])
+        self.assertEqual(open_recording(ciphertext, artifact, start, source), unb64u(kat["plaintext"]))
+        for member, value in [("exporter_label", LABEL), ("key_ref",
+                                 {"algorithm": "MLS", "group_state_ref": CALL_COMMITTED_REF["event_id"]})]:
+            wrong = copy.deepcopy(artifact)
+            wrong["encryption"][member] = value
+            with self.subTest(member=member), self.assertRaises(ValueError):
+                open_recording(ciphertext, wrong, start, source)
+        with self.assertRaises(ValueError):
+            open_recording(ciphertext, {**artifact, "blob_ref": "ak:blob:sha256:" + "0" * 64}, start, source)
+
+    def test_call_service_fact_is_not_an_applet_installation_fact(self):
+        schema = json.loads((SCHEMAS / "authority-commit-operations.schema.json").read_text(encoding="utf-8"))
+        check = validator(schema, schema["$defs"]["historical_producer_signer_fact"])
+        base = {"kind": "call_service", "event_id": CALL_COMMITTED_REF["event_id"], "actor": {
+            "kind": "service", "service_id": "ak:did_core:web:media.example"},
+            "verification_method": "did:web:media.example#producer",
+            "accepted_at": CALL_CLOCK}
+        key = {"public_key_base64url": "A" * 43, "governance_generation": "0"}
+        check.validate({**base, "key": key})
+        check.validate({**base, "key": {**key, "media_assignment_ref": CALL_COMMITTED_REF}})
+        self.assertFalse(check.is_valid({**base, "key": {"public_key_base64url": "A" * 43}}))
+        self.assertFalse(check.is_valid({**base, "key": {**key, "registration_ref": CALL_COMMITTED_REF}}))
 
     def test_creation_writer_registry_points_at_the_genesis_aware_current(self):
         artifacts = SCHEMAS.parent
@@ -123,6 +183,17 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
                 "principal_id": self.actor["account_id"]["principal_id"]}}
             self.assertFalse(self.roster.is_valid(invalid))
 
+    def test_liveness_has_no_member_visible_or_private_wire_carrier(self):
+        join = {"operation": "join", "participant": {"actor_id": self.actor, "device_id": self.device}}
+        self.roster.validate(join)
+        for field, value in (("lease_expires_at", CALL_CLOCK), ("transient_left_at", CALL_CLOCK),
+                             ("last_observed_at", CALL_CLOCK)):
+            with self.subTest(field=field):
+                self.assertFalse(self.roster.is_valid({**join, "participant": {**join["participant"], field: value}}))
+        for operation in ("heartbeat", "renew", "lease_expired", "transient_leave"):
+            with self.subTest(operation=operation):
+                self.assertFalse(self.roster.is_valid({**join, "operation": operation}))
+
     def test_refresh_uses_accepted_participant_without_private_receipt(self):
         refresh = {"kind": "refresh", "participant_id": "ak:rtc_participant:01964137-0000-7000-8000-000000000001"}
         self.refresh.validate(refresh)
@@ -137,6 +208,41 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
         self.signal.validate(signal)
         signal["data"]["target_actor_id"] = self.actor["account_id"]["principal_id"]
         self.assertFalse(self.signal.is_valid(signal))
+
+    def test_all_call_signal_data_branches_are_closed(self):
+        offer = {"type": "offer", "sdp": "v=0"}
+        answer = {"type": "answer", "sdp": "v=0"}
+        media = {"audio": True, "video": False}
+        selection = {
+            "invite": {"lifetime_ms": 120000, "offer": offer, "media": media},
+            "answer": {"answer": answer, "accepted_media": media},
+            "candidate": {"candidates": [{"candidate": "candidate:example"}]},
+            "reject": {"reason": "declined"},
+            "hangup": {},
+            "renegotiate": {"reason": "add_track", "ice_restart": False, "offer": offer},
+            "mute_state": {"audio_muted": True, "video_muted": False, "by": "self"},
+            "media_state": {"screen": {"enabled": True}},
+            "speaking": {"speaking": True, "audio_level": 0.4},
+            "focus_join": {"focus_id": "fra-1"},
+            "focus_leave": {"focus_id": "fra-1"},
+            "moderation": {"action": "end_for_all"},
+            "error": {"code": "turn_credential_expired"},
+        }
+        for kind, data in selection.items():
+            with self.subTest(kind=kind):
+                signal = {"kind": "ak.call.signal", "call_id": "ak:call:" + "A" * 44,
+                          "payload_sequence": "2", "sequence": "1", "signal_kind": kind, "data": data}
+                self.signal.validate(signal)
+                self.assertFalse(self.signal.is_valid({**signal, "data": {**data, "extra": True}}))
+                self.assertFalse(self.signal.is_valid({**signal, "sequence": 1}))
+        bad_data = {"reject": {}, "ack": {"acknowledged_sequence": "1"},
+                    "renegotiate": {**selection["renegotiate"], "answer": answer},
+                    "mute_state": {**selection["mute_state"], "target_actor_id": self.actor}}
+        for kind, data in bad_data.items():
+            with self.subTest(kind=kind):
+                self.assertFalse(self.signal.is_valid({"kind": "ak.call.signal",
+                    "call_id": "ak:call:" + "A" * 44, "payload_sequence": "2",
+                    "sequence": "1", "signal_kind": kind, "data": data}))
 
     def test_public_binding_rejects_retired_private_commitment(self):
         binding = {"expires_at": "2026-10-17T00:05:00.000Z", "issuer_kid": "did:web:media.example#key", "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}

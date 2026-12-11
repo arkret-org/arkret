@@ -21,6 +21,7 @@ from tools.content_history import expand, jcs
 
 ALGORITHM = "mls_exporter_aead_xchacha20poly1305_stream"
 LABEL = "ak.rtc-recording-key/v1"
+TRANSCRIPT_LABEL = "ak.rtc-transcript-key/v1"
 MIN_SEGMENT_BYTES = 1024
 MAX_SEGMENT_BYTES = 8 * 1024 * 1024
 MAX_SEGMENTS = 1 << 20
@@ -101,25 +102,30 @@ def state_event_id(key_ref):
 
 
 def header(artifact, start, source):
+    capture = start["payload"]["capture_kind"]
+    if capture not in {"recording", "transcript"}:
+        raise ValueError("capture kind")
+    start_field = capture + "_start_event_id"
+    label = LABEL if capture == "recording" else TRANSCRIPT_LABEL
     encryption = artifact["encryption"]
     if not isinstance(encryption, dict) or set(encryption) != ENCRYPTION_FIELDS:
         raise ValueError("closed recording encryption")
-    if encryption["encryption_algorithm"] != ALGORITHM or encryption["exporter_label"] != LABEL:
+    if encryption["encryption_algorithm"] != ALGORITHM or encryption["exporter_label"] != label:
         raise ValueError("recording algorithm or label")
     context = encryption["context"]
-    if not isinstance(context, dict) or set(context) != CONTEXT_FIELDS:
+    if not isinstance(context, dict) or set(context) != (CONTEXT_FIELDS - {"recording_start_event_id"}) | {start_field}:
         raise ValueError("closed RTC Context")
-    for field in ("realm_id", "call_id", "recording_id", "recording_start_event_id"):
+    for field in ("realm_id", "call_id", "recording_id", start_field):
         if context[field] != artifact[field]:
             raise ValueError("recording parent Context")
     if context["media_service_id"] != artifact["produced_by"]:
         raise ValueError("recording producer Context")
     if context["focus_id"] != source["focus_id"]:
         raise ValueError("recording accepted focus")
-    if start["kind"] != "ak.call.recording.start" or start["payload"]["capture_kind"] != "recording":
+    if start["kind"] != "ak.call.recording.start" or artifact["schema"] != f"ak.schema.call_{capture}_artifact.v1":
         raise ValueError("recording original Start")
     payload = start["payload"]
-    if (start["event_id"] != artifact["recording_start_event_id"]
+    if (start["event_id"] != artifact[start_field]
             or start["realm_id"] != artifact["realm_id"]
             or payload["call_id"] != artifact["call_id"]
             or payload["recording_id"] != artifact["recording_id"]
@@ -142,11 +148,11 @@ def header(artifact, start, source):
     return encryption, prefix
 
 
-def recording_key(exporter_secret, context):
+def recording_key(exporter_secret, context, label=LABEL):
     """RFC 9420 MLS-Exporter: DeriveSecret then exported/Hash(Context)."""
     if len(exporter_secret) != 32:
         raise ValueError("fixture exporter secret width")
-    derived = expand(exporter_secret, LABEL, b"", 32)
+    derived = expand(exporter_secret, label, b"", 32)
     return expand(derived, "exported", hashlib.sha256(jcs(context)).digest(), 32)
 
 
@@ -174,7 +180,7 @@ def seal(plaintext, artifact, start, source):
     count = max(1, len(plaintext) // length + bool(len(plaintext) % length))
     artifact["size_bytes"] = len(plaintext) + TAG_BYTES * count
     encryption, prefix = header(artifact, start, source)
-    key = recording_key(unb64u(source["exporter_secret"], 32), encryption["context"])
+    key = recording_key(unb64u(source["exporter_secret"], 32), encryption["context"], encryption["exporter_label"])
     chunks, aads, nonces = [], [], []
     for index in range(count):
         last = index == count - 1
@@ -198,7 +204,7 @@ def open_recording(ciphertext, artifact, start, source):
     # Other active Blob suites remain owned by the general Blob implementation.
     if artifact["blob_ref"] != "ak:blob:sha256:" + hashlib.sha256(ciphertext).hexdigest():
         raise ValueError("ciphertext Blob commitment")
-    key = recording_key(unb64u(source["exporter_secret"], 32), encryption["context"])
+    key = recording_key(unb64u(source["exporter_secret"], 32), encryption["context"], encryption["exporter_label"])
     plaintext, offset = [], 0
     for index in range(count):
         last = index == count - 1

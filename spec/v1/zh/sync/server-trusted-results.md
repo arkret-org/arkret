@@ -207,6 +207,8 @@ current Agent 与两个 historical 分支继续使用封闭 `query_signing_key`�
 `governance_generation`；缺任一坐标或绑定时必须返回 `unavailable`。human current 的 key-only 结果
 MUST NOT 用于 historical、Agent、Signal 的独立 signer 或高风险 Control root。
 
+**已接纳的通话服务原件。** 仅精确 Full Event 持有者使用同一 historical_service_selector 请求原提交时的 Call 服务公钥。Own Station 先验证源 Commit、fact 摘要和 Event 原签与完整实际 producer，再回传原 selector、resolved、原 key 与 accepted_at。客户端从完整原 Event / selector 及结果带固定 kind=call_service 重建 call_service_historical_signer_fact，核对原 Commit 任期、时间与摘要，再独立验证原签。缺匹配或披露资格时返回同形 unavailable；不返回私有首次接纳材料、不以 Applet 或当前公钥替代，也不返回未获准的 Withheld 或删节原件。
+
 **已接纳的成员补偿减员。** 客户端以 §2.1 获准的完整减员 Event 和源 Commit 构造原 historical_event 的 account_device 或 service selector。仅当本次认证收件人现在有权读取该确切 Full 原件、四坐标及实际执行者逐字匹配，且自己的 Station 已按 device-lifecycle §9.3 验过源 Commit、执行者原签和完整补偿 fact 时，返回已登记的补偿历史查询结果。返回原 selector、resolved、key、accepted_at 和 compensation_basis_digest。Account Device 使用原设备授权 key 与其授权 Commit 的 accepted_at；Station 执行者的 key 只含 public_key_base64url，accepted_at 等于减员源 Commit 的 committed_at。两种结果的减员时间均取外层源 Commit。用普通 Device fact 或 Applet 安装事实作补偿结果将使原治理承诺无法验证。
 
 客户端将 selector 中的原 Event ID、实际 Actor、设备（适用时）、原方法与返回的 key 和 accepted_at 还原为 §9.3 的 executor_signer_fact。Station 的公钥逐字取自 key.public_key_base64url。再以返回的 compensation_basis_digest 重建完整 membership_compensation_signer_fact，核其 JCS SHA-256 等于所持原 Commit 的 producer_signer_fact_digest，并用原公钥独立验减权 Event 的签名、委托引用、目标及 leave 动作。缺件、错分支、异文或验签失败不得安装。当前身份、可读 floor、Full、可见性及原来源有任一项不满足，按既有查询边界返回同形 unavailable；Withheld、删节行和裸 Event ID 均不能申请该投影。原 J、私有盐、委托、终态证书和治理开封材料不进入 self。普通历史结果、未决事务及 current 查询保留原合同。

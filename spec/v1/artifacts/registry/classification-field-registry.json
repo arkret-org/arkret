@@ -116,17 +116,8 @@
       "arkret_extensions_allowed": false
     },
     {
-      "schema_ref": "schemas/event-payload.schema.json",
-      "json_pointer": "/$defs/call_state_payload/properties/recording_transition/properties/capture_metadata/properties/media_type",
-      "external_standard": "IANA Media Types and HTTP Content-Type",
-      "external_field_path": "Content-Type media type",
-      "round_trip_requirement": "Preserve the backend recording media type without Arkret taxonomy remapping.",
-      "dispatch_authority": "external_standard",
-      "arkret_extensions_allowed": false
-    },
-    {
-      "schema_ref": "schemas/event-payload.schema.json",
-      "json_pointer": "/$defs/call_state_payload/properties/transcript_transition/properties/capture_metadata/properties/media_type",
+      "schema_ref": "schemas/call-transcript-artifact.schema.json",
+      "json_pointer": "/properties/media_type",
       "external_standard": "IANA Media Types and HTTP Content-Type",
       "external_field_path": "Content-Type media type",
       "round_trip_requirement": "Preserve the transcript media type without Arkret taxonomy remapping.",
@@ -319,6 +310,24 @@
       "external_standard": "HTTP Semantics",
       "external_field_path": "Content-Type field value",
       "round_trip_requirement": "Preserve the authenticated media type application/vnd.arkret.poll-close+json and route the plaintext to the closed PollClosePlaintext shape.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "schemas/call-signal-plaintext.schema.json",
+      "json_pointer": "/$defs/call_signal_offer/properties/type",
+      "external_standard": "W3C WebRTC RTCSdpType",
+      "external_field_path": "RTCSessionDescriptionInit.type",
+      "round_trip_requirement": "Preserve the WebRTC offer codepoint in the corresponding signaling slot.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "schemas/call-signal-plaintext.schema.json",
+      "json_pointer": "/$defs/call_signal_answer/properties/type",
+      "external_standard": "W3C WebRTC RTCSdpType",
+      "external_field_path": "RTCSessionDescriptionInit.type",
+      "round_trip_requirement": "Preserve the WebRTC answer codepoint in the corresponding signaling slot.",
       "dispatch_authority": "external_standard",
       "arkret_extensions_allowed": false
     }

@@ -2029,7 +2029,7 @@
                   ]
                 }
               ],
-              "description": "Ready current contains one complete artifact only; start, stop and failure metadata keep their own closed non-artifact branch. Indexes are read-only artifact projections."
+              "description": "Ready contains one complete artifact; pending freezes original Start key and retention; failure carries only the machine reason and exact original Start/Stop. Stopped writes no result current."
             }
           },
           "additionalProperties": false,
@@ -2148,6 +2148,8 @@
                 "properties": {
                   "details": {
                     "required": [
+                      "recording_start_event_id",
+                      "failure_reason_code",
                       "recording_stop_event_id"
                     ]
                   }
@@ -2266,17 +2268,52 @@
               "$ref": "#/$defs/call_capture_result_status"
             },
             "details": {
-              "$ref": "./event-payload.schema.json#/$defs/call_state_payload/properties/transcript_transition/properties/capture_metadata"
+              "type": "object"
             }
           },
           "additionalProperties": false,
           "allOf": [
             {
-              "properties": {
-                "details": {
-                  "required": [
-                    "transcript_start_event_id"
-                  ]
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "pending",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "current-state.schema.json#/$defs/call_capture_result_status",
+                      "owner": "current-state.schema.json#/$defs/current_call_transcript_artifact/properties/value/allOf/0/if/properties/status",
+                      "values": [
+                        "pending"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "details": {
+                    "type": "object",
+                    "required": [
+                      "key_ref",
+                      "retention",
+                      "transcript_start_event_id"
+                    ],
+                    "properties": {
+                      "key_ref": {
+                        "$ref": "./event-payload.schema.json#/$defs/call_recording_start_payload/properties/capture_metadata/properties/key_ref"
+                      },
+                      "retention": {
+                        "$ref": "./event-payload.schema.json#/$defs/call_recording_start_payload/properties/capture_metadata/properties/retention"
+                      },
+                      "transcript_start_event_id": {
+                        "$ref": "./common-ids.schema.json#/$defs/event_id"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
                 }
               }
             },
@@ -2284,16 +2321,48 @@
               "if": {
                 "properties": {
                   "status": {
-                    "enum": [
-                      "ready",
-                      "failed"
-                    ],
+                    "const": "ready",
                     "x-arkret-value-ownership": {
                       "class": "owned_symbol",
-                      "authority": "current-state.schema.json#/$defs/current_call_transcript_artifact/properties/value/allOf/1/if/properties/status",
+                      "authority": "current-state.schema.json#/$defs/call_capture_result_status",
                       "owner": "current-state.schema.json#/$defs/current_call_transcript_artifact/properties/value/allOf/1/if/properties/status",
                       "values": [
-                        "ready",
+                        "ready"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "details": {
+                    "type": "object",
+                    "required": [
+                      "artifact"
+                    ],
+                    "properties": {
+                      "artifact": {
+                        "$ref": "./call-transcript-artifact.schema.json"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "failed",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "current-state.schema.json#/$defs/call_capture_result_status",
+                      "owner": "current-state.schema.json#/$defs/current_call_transcript_artifact/properties/value/allOf/2/if/properties/status",
+                      "values": [
                         "failed"
                       ]
                     }
@@ -2306,39 +2375,21 @@
               "then": {
                 "properties": {
                   "details": {
-                    "required": [
-                      "transcript_stop_event_id"
-                    ]
-                  }
-                }
-              },
-              "else": {
-                "properties": {
-                  "details": {
-                    "required": [
-                      "retention"
-                    ],
-                    "not": {
-                      "anyOf": [
-                        {
-                          "required": [
-                            "transcript_stop_event_id"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "failure_reason_code"
-                          ]
-                        }
-                      ]
-                    },
                     "type": "object",
+                    "required": [
+                      "transcript_start_event_id",
+                      "failure_reason_code",
+                      "transcript_stop_event_id"
+                    ],
                     "properties": {
-                      "retention": {
-                        "$ref": "./event-payload.schema.json#/$defs/call_state_payload/properties/transcript_transition/properties/capture_metadata/properties/retention"
-                      },
                       "transcript_start_event_id": {
-                        "$ref": "./common-ids.schema.json#/$defs/event_id"
+                        "$ref": "./event-payload.schema.json#/$defs/call_state_payload/properties/transcript_transition/properties/capture_metadata/properties/transcript_start_event_id"
+                      },
+                      "failure_reason_code": {
+                        "$ref": "./event-payload.schema.json#/$defs/call_state_payload/properties/transcript_transition/properties/capture_metadata/properties/failure_reason_code"
+                      },
+                      "transcript_stop_event_id": {
+                        "$ref": "./event-payload.schema.json#/$defs/call_state_payload/properties/transcript_transition/properties/capture_metadata/properties/transcript_stop_event_id"
                       }
                     },
                     "additionalProperties": false

@@ -610,6 +610,9 @@
                 "$ref": "#/$defs/historical_service_signer_key_resolution"
               },
               {
+                "$ref": "#/$defs/historical_call_service_signer_key_resolution"
+              },
+              {
                 "$ref": "#/$defs/historical_realm_device_signer_key_resolution"
               },
               {
@@ -738,6 +741,26 @@
       },
       "additionalProperties": false
     },
+    "call_service_historical_signing_key": {
+      "type": "object",
+      "description": "Original Call Service public key and acceptance generation. media_assignment_ref is absent only for the governing Station acting natively, and otherwise is the exact accepted ak.realm.media_service assignment.",
+      "required": [
+        "public_key_base64url",
+        "governance_generation"
+      ],
+      "properties": {
+        "public_key_base64url": {
+          "$ref": "#/$defs/query_signing_key/properties/public_key_base64url"
+        },
+        "governance_generation": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "media_assignment_ref": {
+          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+        }
+      },
+      "additionalProperties": false
+    },
     "service_historical_signing_key": {
       "type": "object",
       "required": [
@@ -769,6 +792,38 @@
         },
         "effective_scope": {
           "$ref": "./event-envelope.schema.json#/$defs/scope_ref"
+        }
+      },
+      "additionalProperties": false
+    },
+    "historical_call_service_signer_key_resolution": {
+      "type": "object",
+      "required": [
+        "selector",
+        "status",
+        "key",
+        "accepted_at"
+      ],
+      "properties": {
+        "selector": {
+          "$ref": "#/$defs/historical_service_selector"
+        },
+        "status": {
+          "const": "resolved",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "signer-key-operations.schema.json#/$defs/historical_service_signer_key_resolution/properties/status",
+            "owner": "signer-key-operations.schema.json#/$defs/historical_call_service_signer_key_resolution/properties/status",
+            "values": [
+              "resolved"
+            ]
+          }
+        },
+        "key": {
+          "$ref": "#/$defs/call_service_historical_signing_key"
+        },
+        "accepted_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
         }
       },
       "additionalProperties": false

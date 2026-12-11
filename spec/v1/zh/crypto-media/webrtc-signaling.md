@@ -80,10 +80,10 @@ v1 的参与管理动作包括 kick／ban／end-for-all：通过 `ak.call.signal
 ```json fragment
 {
   "kind": "ak.call.signal",
-  "payload_sequence": 60,
+  "payload_sequence": "60",
   "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
   "signal_kind": "moderation",
-  "sequence": 30,
+  "sequence": "30",
   "data": {
     "action": "kick",
     "target_actor_id": {"kind":"account","account_id":{"principal_id":"ak:did_core:webvh:zHuXvTbhiRsj2KEPE64TLhzG4","station_id":"ak:did_core:web:station.example"}},
@@ -99,7 +99,7 @@ v1 的参与管理动作包括 kick／ban／end-for-all：通过 `ak.call.signal
 - `end_for_all`:对全体结束通话。它由 `ak.call.moderate` 授权(v1 不注册独立的 `call.end_for_all`)，并 MUST 紧随一条携带 `ak.call.state.state_transition.to="ended"` 的 durable event；收到的客户端 MUST 全部挂断。
 - kick / ban MUST 以 `ak.call.state.moderation_delta.operation="remove_participant"` 留痕(其 `removal` 为 `{ actor_id, device_id?, action, removed_by, removed_at }`;`ban` 省略 `device_id` 表示按 actor 维度)。token issuer 与 SFU 在签发 / 接纳 participant 前 MUST 校验目标不在 `call_moderation` 完整有效 entries 的 ban 集合内，违反 `call_participant_removed`。entries 保留原 remove 与 Commit；同设备最新 kick 的来源晚于当前 join 时拒绝该旧 leg refresh，后来合法 join 不被旧 kick 永久禁止，restore 仅解 ban。确定性投影、来源与整轴 revision 见 [call-state §4.3](./call-state.md#43-完整有效-current-与接受来源normative)。
 - v1 的参与者媒体令牌只授予已验证的参与权限，不授予远程采集控制。主持人的 `stop_track` 只经已接纳的 durable CallState 路径由具备控制能力的 SFU 停止指定轨转发，不通过参与者 token 或客户端信令取得后端管理权。
-- 所有主持信令受 §5 的 `seq` 单调性防回滚；`moderation` 帧 MUST 由具备 `ak.call.moderate` 的 actor 签名。
+- 所有主持信令受 §5 的 `sequence` 单调性防回滚；`moderation` 帧 MUST 由具备 `ak.call.moderate` 的 actor 签名。
 
 ### 3b. 通话邀请的三层 Consent 准入（normative）
 
@@ -368,13 +368,13 @@ RealmCommit basis、scope/MLS epoch 与 AAD，然后解密并检查 plaintext se
 proof context 固定为 `ak.signal_proof.v1`。
 
 解密后的 plaintext 顶层必须通过 [`call-signal-plaintext.schema.json`](../../artifacts/schemas/call-signal-plaintext.schema.json)（`ak.schema.call_signal_plaintext.v1`），闭合字段为 `kind=ak.call.signal`、
-`payload_sequence`、`call_id`、`signal_kind`、`seq` 与 `data`。`payload_sequence` 是
+`payload_sequence`、`call_id`、`signal_kind`、`sequence` 与 `data`。`payload_sequence` 是
 [`../sync/signal.md` §1.1](../sync/signal.md) 对全部 plaintext profile 强制的通用字段，按
 完整 sender Actor、device 与 signed scope 单调，服务于 §2 的 `(sender_actor_id, sender_device_id, canonical scope_ref,
 payload_sequence)` 去重；它与本节按 `(realm_id, call_id, actor_id, device_id)` 防回滚的
-`seq` 相互独立，任一方 MUST NOT 替代另一方。允许的 `signal_kind` 为 `invite` / `answer` /
+`sequence` 相互独立，任一方 MUST NOT 替代另一方。允许的 `signal_kind` 为 `invite` / `answer` /
 `candidate` / `reject` / `hangup` / `renegotiate` / `mute_state` / `media_state` /
-`speaking` / `focus_join` / `focus_leave` / `moderation` / `error` / `ack`。
+`speaking` / `focus_join` / `focus_leave` / `moderation` / `error`。
 
 ## 6. 一对一通话
 
@@ -385,10 +385,10 @@ Invite payload:
 ```json fragment
 {
   "kind": "ak.call.signal",
-  "payload_sequence": 30,
+  "payload_sequence": "30",
   "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
   "signal_kind": "invite",
-  "sequence": 12,
+  "sequence": "12",
   "data": {
     "lifetime_ms": 60000,
     "offer": {
@@ -408,10 +408,10 @@ Answer payload:
 ```json fragment
 {
   "kind": "ak.call.signal",
-  "payload_sequence": 31,
+  "payload_sequence": "31",
   "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
   "signal_kind": "answer",
-  "sequence": 13,
+  "sequence": "13",
   "data": {
     "answer": {
       "type": "answer",
@@ -429,10 +429,10 @@ Candidate payload:
 ```json fragment
 {
   "kind": "ak.call.signal",
-  "payload_sequence": 32,
+  "payload_sequence": "32",
   "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
   "signal_kind": "candidate",
-  "sequence": 14,
+  "sequence": "14",
   "data": {
     "candidates": [
       {
@@ -446,19 +446,38 @@ Candidate payload:
 ```
 字段名在 Arkret envelope 中使用 snake_case；浏览器原生 `sdpMid` / `sdpMLineIndex` MUST 映射为 `sdp_mid` / `sdp_m_line_index`。
 
+下列闭合 data 合同均由 call-signal-plaintext.schema.json 固定。未列出的成员一律拒绝；Signal service 仍不解密。
+
+| signal_kind | data 成员（? 表示可省略） |
+| --- | --- |
+| invite | lifetime_ms（整数 1–120000，且不延长外层 setup 信封有效期）、offer、media |
+| answer | answer、accepted_media |
+| candidate | candidates；元素为 candidate、sdp_mid?、sdp_m_line_index? |
+| reject | reason（受控短码，如 call_already_answered、timeout、declined、busy） |
+| hangup | reason?；普通挂断可发送空对象 |
+| renegotiate | reason、ice_restart、offer 或 answer（恰一个）、media? |
+| mute_state | audio_muted、video_muted、by、target_actor_id?、target_device_id?；self 禁止两个 target，moderator 只能识别形状，语义层仍拒绝 |
+| media_state | screen?；screen 是 enabled、source_id?、with_audio? |
+| speaking | speaking、audio_level?（0 到 1） |
+| focus_join / focus_leave | focus_id，采用已登记媒体 focus handle |
+| moderation | 保持 §3a 已登记的 action、目标与 reason 条件 |
+| error | code、message?（1–256 字符，不携私有后端细节） |
+
+offer / answer 的 type 分别固定为 offer / answer，SDP 非空；media 和 accepted_media 均为 audio、video、screen?。受控短码由 1–64 个小写 ASCII 字母、数字或下划线组成，以字母开头。
+
 ### 6.1 通话内状态信令（renegotiate / mute_state / speaking）
 
-以下信令的 `payload` 外层形态同 §5；`payload.data` 形态如下。它们同时适用于一对一与多方场景；`mute_state` / `speaking` 在多方 SFU 会议中按 §5 的 `seq` 单调性逐 `(realm_id, call_id, actor_id, device_id)` 防回滚。
+以下信令的 `payload` 外层形态同 §5；`payload.data` 形态如下。它们同时适用于一对一与多方场景；`mute_state` / `speaking` 在多方 SFU 会议中按 §5 的 `sequence` 单调性逐 `(realm_id, call_id, actor_id, device_id)` 防回滚。
 
 `renegotiate` payload —— 媒体协商变更（增删轨道、编解码变更、ICE restart）。一帧 MUST 仅携带 `offer` 与 `answer` 之一：发起侧帧带 `offer`，应答侧帧带 `answer`。
 
 ```json fragment
 {
   "kind": "ak.call.signal",
-  "payload_sequence": 40,
+  "payload_sequence": "40",
   "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
   "signal_kind": "renegotiate",
-  "sequence": 20,
+  "sequence": "20",
   "data": {
     "reason": "add_track",
     "ice_restart": false,
@@ -483,10 +502,10 @@ Candidate payload:
 ```json fragment
 {
   "kind": "ak.call.signal",
-  "payload_sequence": 41,
+  "payload_sequence": "41",
   "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
   "signal_kind": "mute_state",
-  "sequence": 21,
+  "sequence": "21",
   "data": {
     "audio_muted": true,
     "video_muted": false,
@@ -500,10 +519,10 @@ Candidate payload:
 ```json fragment
 {
   "kind": "ak.call.signal",
-  "payload_sequence": 42,
+  "payload_sequence": "42",
   "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
   "signal_kind": "mute_state",
-  "sequence": 22,
+  "sequence": "22",
   "data": {
     "audio_muted": true,
     "video_muted": true,
@@ -518,10 +537,10 @@ Candidate payload:
 ```json fragment
 {
   "kind": "ak.call.signal",
-  "payload_sequence": 43,
+  "payload_sequence": "43",
   "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
   "signal_kind": "speaking",
-  "sequence": 23,
+  "sequence": "23",
   "data": {
     "speaking": true,
     "audio_level": 0.42
@@ -555,10 +574,10 @@ Candidate payload:
 ```json fragment
 {
   "kind": "ak.call.signal",
-  "payload_sequence": 50,
+  "payload_sequence": "50",
   "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
   "signal_kind": "media_state",
-  "sequence": 7,
+  "sequence": "7",
   "data": {
     "screen": {
       "enabled": true,

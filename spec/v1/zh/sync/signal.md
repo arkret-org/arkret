@@ -582,13 +582,13 @@ self advisory 的 Actor/context 不承载此授权证据，MUST NOT 以当前 ad
 ### 7.2 帧与资源常数
 
 每个 decrypted payload 都携带通用 `payload_sequence`，供 §2 的完整 Actor/verified endpoint/scope replay
-处理；它与每条 stream 自己从 0 严格递增的 `seq` 相互独立。`frame_kind` 是 closed 三值：
+处理；它与每条 stream 自己从 0 严格递增的 `sequence` 相互独立。`frame_kind` 是 closed 三值：
 
 - `keyframe`：携带截至当前的完整 `text`、固定 `format=plain|markdown` 与 `truncated`；
-- `delta`：只携带非空 `text_append`，并要求 `base_sequence` 等于 producer 上一正文帧的 `seq`；
+- `delta`：只携带非空 `text_append`，并要求 `base_sequence` 等于 producer 上一正文帧的 `sequence`；
 - `abort`：只携带低敏 `reason_code=generation_cancelled|generation_failed|superseded`。
 
-`seq=0` MUST 是 keyframe。format 在同一 stream 内不得改变；delta 只能追加有效 UTF-8，不支持
+`sequence=0` MUST 是 keyframe。format 在同一 stream 内不得改变；delta 只能追加有效 UTF-8，不支持
 删除、替换或格式切换。正文允许 LF、CR、TAB，禁止其它 C0 控制字符和 DEL。
 
 本 profile 的固定限制为：
@@ -625,20 +625,20 @@ abort 之前仍 MUST 每 15 seconds 以内重复同一正文的自足 keyframe�
 
 receiver 对同一 `(sender_actor_id, verified sender endpoint domain, message_id)`：
 
-1. 没有活动 preview，或收到更大 `attempt` 时，只有 `seq=0` keyframe 能激活/替换；更大
+1. 没有活动 preview，或收到更大 `attempt` 时，只有 `sequence=0` keyframe 能激活/替换；更大
    attempt 的 delta/abort 在该 keyframe 前忽略，已见更大 attempt 后的较小 attempt 永远忽略；
 2. 同一 attempt 只允许一个 `stream_id`；出现第二个 stream id 表示 producer 分叉，receiver
    MUST 冻结该 Message preview、记录安全诊断并等待 final，不得按到达时间选 winner；
-3. keyframe 仅在 `seq > last_content_seq` 时直接替换 preview；`highest_observed_seq` 只用于
+3. keyframe 仅在 `sequence > last_content_sequence` 时直接替换 preview；`highest_observed_sequence` 只用于
    诊断，不得阻止稍后到达但仍更新的 keyframe；
-4. delta 仅在 `seq > last_content_seq && base_sequence == last_content_seq` 时追加；否则忽略正文并
+4. delta 仅在 `sequence > last_content_sequence && base_sequence == last_content_sequence` 时追加；否则忽略正文并
    等待 keyframe，不得清空已经认证的前缀；
 5. 当前 attempt/stream 的 abort 终止该 attempt；未激活更大 attempt 的 abort 不影响当前
    preview；
 6. 30 seconds 无有效帧则标记 stalled；10 minutes 后丢弃未完成 preview。
 
 Signal rail 的丢失、重复、乱序、backpressure drop 和断线都是正常输入。consumer 不需要
-reorder buffer；service MUST NOT 保存 stream `seq`、attempt、正文、final/abort 或恢复缓存。
+reorder buffer；service MUST NOT 保存 stream `sequence`、attempt、正文、final/abort 或恢复缓存。
 
 ### 7.5 最终 Message 绑定
 

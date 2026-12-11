@@ -411,10 +411,10 @@ def validate_capture_transcripts(fixture):
                 if states[key][0] != 'stopped' or transition['expected_commit_id'] != results[key][1]['commit_id']:
                     raise ValueError('capture result guard or stop')
                 details = transition['capture_metadata']
-                if kind == 'recording' and transition['to'] == 'ready':
-                    if details['artifact']['recording_start_event_id'] != starts[key] or details['artifact']['recording_id'] != key[1]:
+                if transition['to'] == 'ready':
+                    if details['artifact'][kind + '_start_event_id'] != starts[key] or details['artifact']['recording_id'] != key[1]:
                         raise ValueError('recording artifact original start')
-                    if details['artifact']['recording_initiator_capability_ref'] != grant['event']['event_id'].replace('ak:event:', 'ak:grant:'):
+                    if details['artifact'][kind + '_initiator_capability_ref'] != grant['event']['event_id'].replace('ak:event:', 'ak:grant:'):
                         raise ValueError('recording initiator accepted grant')
                 elif details[kind + '_stop_event_id'] != stops[key]:
                     raise ValueError('capture failure stop source')

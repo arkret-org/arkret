@@ -44,6 +44,9 @@ class CallCaptureResultContract(unittest.TestCase):
             stop[capture + '_transition']['expected_commit_id'] = self.transcript['original_rows'][0]['commit']['commit_id']
             self.assertFalse(self.event_validator().is_valid(stop))
             stop[capture + '_transition'].pop('expected_commit_id')
+            stop[capture + '_transition']['capture_metadata'] = {}
+            self.assertFalse(self.event_validator().is_valid(stop))
+            stop[capture + '_transition'].pop('capture_metadata')
             stop[capture + '_transition']['from'] = 'stopped'
             self.assertFalse(self.event_validator().is_valid(stop))
 
@@ -108,6 +111,33 @@ class CallCaptureResultContract(unittest.TestCase):
         event['actor_id'] = account
         self.assertFalse(validator.is_valid(event))
 
+    def test_timeout_envelope_requires_native_service_and_cannot_bundle_results(self):
+        validator = schema_validator(SCHEMAS / 'event-envelope.schema.json', '')
+        row = self.transcript['original_rows'][3]
+        event = copy.deepcopy(row['event'])
+        capture = copy.deepcopy(event['payload']['recording_transition'])
+        event['actor_id'] = event.pop('executed_by')
+        event['payload'] = {'call_id': event['payload']['call_id'], 'state_transition': {
+            'from': 'ringing', 'to': 'missed',
+            'timeout_basis': {'expected_commit_id': row['commit']['commit_id'], 'governance_generation': '1'},
+        }}
+        self.assertTrue(validator.is_valid(event), list(validator.iter_errors(event)))
+        account = self.transcript['original_rows'][0]['event']['actor_id']
+        self.assertFalse(validator.is_valid({**event, 'actor_id': account}))
+        self.assertFalse(validator.is_valid({**event, 'actor_id': account, 'executed_by': event['actor_id']}))
+        self.assertFalse(validator.is_valid({**event, 'payload': {**event['payload'], 'recording_transition': capture}}))
+
+    def test_each_capture_result_checks_actual_service_shape(self):
+        validator = schema_validator(SCHEMAS / 'event-envelope.schema.json', '')
+        rows = self.transcript['original_rows']
+        account = rows[0]['event']['actor_id']
+        for index in (2, 3, 6, 7):
+            with self.subTest(index=index):
+                event = copy.deepcopy(rows[index]['event'])
+                self.assertTrue(validator.is_valid(event), list(validator.iter_errors(event)))
+                event['executed_by'] = account
+                self.assertFalse(validator.is_valid(event))
+
     def test_start_binds_the_actual_selected_grant_in_its_signed_envelope(self):
         validator = schema_validator(SCHEMAS / 'event-envelope.schema.json', '')
         event = copy.deepcopy(self.transcript['original_rows'][0]['event'])
@@ -117,21 +147,21 @@ class CallCaptureResultContract(unittest.TestCase):
         event.pop('authorization_ref')
         self.assertFalse(validator.is_valid(event))
 
-    def test_recording_start_and_pending_freeze_key_ref_but_transcript_does_not(self):
+    def test_both_capture_kinds_require_start_and_pending_key_ref(self):
         validator = schema_validator(SCHEMAS / 'event-payload.schema.json', '#/$defs/call_recording_start_payload')
-        start = copy.deepcopy(self.transcript['original_rows'][0]['event']['payload'])
-        self.assertTrue(validator.is_valid(start))
-        del start['capture_metadata']['key_ref']
-        self.assertFalse(validator.is_valid(start))
-        transcript = copy.deepcopy(self.transcript['original_rows'][4]['event']['payload'])
-        self.assertTrue(validator.is_valid(transcript))
-        transcript['capture_metadata']['key_ref'] = self.transcript['original_rows'][0]['event']['payload']['capture_metadata']['key_ref']
-        self.assertFalse(validator.is_valid(transcript))
         current_validator = schema_validator(SCHEMAS / 'current-state.schema.json', '')
-        pending = copy.deepcopy(next(row for row in self.transcript['checkpoints'][0]['current_state_entries'] if row['selector']['kind'] == 'call_recording_artifact'))
-        self.assertTrue(current_validator.is_valid(pending))
-        del pending['value']['details']['key_ref']
-        self.assertFalse(current_validator.is_valid(pending))
+        for index, capture in ((0, 'recording'), (4, 'transcript')):
+            with self.subTest(capture=capture):
+                start = copy.deepcopy(self.transcript['original_rows'][index]['event']['payload'])
+                self.assertTrue(validator.is_valid(start))
+                pending = copy.deepcopy(next(row for row in self.transcript['checkpoints'][index]['current_state_entries']
+                    if row['selector']['kind'] == f'call_{capture}_artifact'))
+                self.assertTrue(current_validator.is_valid(pending))
+                self.assertEqual(start['capture_metadata']['key_ref'], pending['value']['details']['key_ref'])
+                del start['capture_metadata']['key_ref']
+                self.assertFalse(validator.is_valid(start))
+                del pending['value']['details']['key_ref']
+                self.assertFalse(current_validator.is_valid(pending))
 
     def test_exporter_uses_both_rfc9420_steps_not_a_shortcut(self):
         from cryptography.hazmat.primitives import hashes

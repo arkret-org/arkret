@@ -3638,6 +3638,49 @@
       },
       "additionalProperties": false
     },
+    "call_service_historical_signer_fact": {
+      "type": "object",
+      "description": "Minimal immutable actual producer fact for a governing Station natively signing a Call timeout or an assigned non-Applet Call media service signing an authorized capture result. Frozen at target governance acceptance, bound by the original Commit digest, and not itself an admission grant.",
+      "required": [
+        "kind",
+        "event_id",
+        "actor",
+        "verification_method",
+        "key",
+        "accepted_at"
+      ],
+      "properties": {
+        "kind": {
+          "const": "call_service",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "authority-commit-operations.schema.json#/$defs/call_service_historical_signer_fact/properties/kind",
+            "owner": "authority-commit-operations.schema.json#/$defs/call_service_historical_signer_fact/properties/kind",
+            "values": [
+              "call_service"
+            ]
+          }
+        },
+        "event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "actor": {
+          "$ref": "./signer-key-operations.schema.json#/$defs/signing_service_actor_id"
+        },
+        "verification_method": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+        },
+        "key": {
+          "$ref": "./signer-key-operations.schema.json#/$defs/call_service_historical_signing_key"
+        },
+        "accepted_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
     "organization_genesis_signer_fact": {
       "type": "object",
       "description": "Original Organization PCR ak.realm.create authority certificate only. Independently establish Org method/control and exact finite approval or valid bootstrap delegation before trusting the selected generation-zero governor. A finite Device branch uses the governor-bound minimal original key only after exact Org root approval establishes that governor. Every Service branch independently verifies the original AuthenticatedServiceResolution and genuine Event signature, never a G-only Service key or Applet installation fact. Original accepted cut only; no current authority, change authorization, full Event, target Commit coordinates or accepted-time mirror. Deterministically projected from the one immutable native admission source and bound by the original Commit producer_signer_fact_digest.",
@@ -3695,6 +3738,9 @@
         },
         {
           "$ref": "#/$defs/service_historical_signer_fact"
+        },
+        {
+          "$ref": "#/$defs/call_service_historical_signer_fact"
         },
         {
           "$ref": "#/$defs/realm_device_historical_signer_fact"

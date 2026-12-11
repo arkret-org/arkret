@@ -17,17 +17,49 @@
       "vector_id": "ak.vector.media_binding.exact_track_stop.v1",
       "input": {
         "target": "audio or screen share on the accepted focus and current admission",
-        "other_media": ["another permitted track on the same connection", "another participant's track"],
+        "other_media": [
+          "another permitted track on the same connection",
+          "another participant's track"
+        ],
         "authorisation": "current call.moderate"
       },
       "scenarios": [
-        { "name": "unverified_backend", "decision": "reject", "error_code": "unsupported_feature", "accepted_effect": false },
-        { "name": "handle_matches_another_connection_or_focus", "decision": "reject", "accepted_effect": false },
-        { "name": "accepted_before_backend_confirmation", "decision": "accept", "durable_intent": true, "execution_confirmed": false },
-        { "name": "reversible_mute_or_client_ack_only", "execution_confirmed": false },
-        { "name": "confirmed_stop", "execution_confirmed": true, "old_track_forwarded": false, "other_media_forwarded": true },
-        { "name": "old_track_unmute_resubscribe_renegotiate_or_resume", "old_track_forwarded": false },
-        { "name": "retry_or_restart_after_fresh_publish", "old_track_forwarded": false, "fresh_authorised_track_forwarded": true }
+        {
+          "name": "unverified_backend",
+          "decision": "reject",
+          "error_code": "unsupported_feature",
+          "accepted_effect": false
+        },
+        {
+          "name": "handle_matches_another_connection_or_focus",
+          "decision": "reject",
+          "accepted_effect": false
+        },
+        {
+          "name": "accepted_before_backend_confirmation",
+          "decision": "accept",
+          "durable_intent": true,
+          "execution_confirmed": false
+        },
+        {
+          "name": "reversible_mute_or_client_ack_only",
+          "execution_confirmed": false
+        },
+        {
+          "name": "confirmed_stop",
+          "execution_confirmed": true,
+          "old_track_forwarded": false,
+          "other_media_forwarded": true
+        },
+        {
+          "name": "old_track_unmute_resubscribe_renegotiate_or_resume",
+          "old_track_forwarded": false
+        },
+        {
+          "name": "retry_or_restart_after_fresh_publish",
+          "old_track_forwarded": false,
+          "fresh_authorised_track_forwarded": true
+        }
       ],
       "assertions": [
         "Repeat the confirmed stop for audio and screen share on a verified backend",
@@ -44,11 +76,31 @@
         "connection": "already established with active media in both directions"
       },
       "scenarios": [
-        { "name": "active_revoked_admission", "old_connection_open": false, "old_media_sent": false, "old_media_received": false },
-        { "name": "old_credential_initial_join_and_resume", "new_join_allowed": false, "resume_allowed": false, "renewal_allowed": false },
-        { "name": "disconnect_only_then_old_credential_rejoins", "execution_confirmed": false },
-        { "name": "current_authority_unconfirmed", "affected_media_allowed": false },
-        { "name": "delayed_revocation_after_new_admission", "old_admission_allowed": false, "fresh_authorised_connection_open": true }
+        {
+          "name": "active_revoked_admission",
+          "old_connection_open": false,
+          "old_media_sent": false,
+          "old_media_received": false
+        },
+        {
+          "name": "old_credential_initial_join_and_resume",
+          "new_join_allowed": false,
+          "resume_allowed": false,
+          "renewal_allowed": false
+        },
+        {
+          "name": "disconnect_only_then_old_credential_rejoins",
+          "execution_confirmed": false
+        },
+        {
+          "name": "current_authority_unconfirmed",
+          "affected_media_allowed": false
+        },
+        {
+          "name": "delayed_revocation_after_new_admission",
+          "old_admission_allowed": false,
+          "fresh_authorised_connection_open": true
+        }
       ],
       "assertions": [
         "Check the admission gate and the live data path, including saved credentials on reconnect",
@@ -64,10 +116,23 @@
         "revoked_endpoint": "retains the old MLS and frame key material"
       },
       "scenarios": [
-        { "name": "disconnect_without_winning_exclusion", "affected_new_media_allowed": false },
-        { "name": "new_key_slot_with_old_epoch_secret", "affected_new_media_allowed": false },
-        { "name": "winning_new_epoch_and_sender_bound_keys", "remaining_endpoint_decrypts_new_frames": true, "revoked_endpoint_decrypts_new_frames": false },
-        { "name": "new_epoch_does_not_prove_backend_disconnect", "disconnect_confirmed_by_rekey": false }
+        {
+          "name": "disconnect_without_winning_exclusion",
+          "affected_new_media_allowed": false
+        },
+        {
+          "name": "new_key_slot_with_old_epoch_secret",
+          "affected_new_media_allowed": false
+        },
+        {
+          "name": "winning_new_epoch_and_sender_bound_keys",
+          "remaining_endpoint_decrypts_new_frames": true,
+          "revoked_endpoint_decrypts_new_frames": false
+        },
+        {
+          "name": "new_epoch_does_not_prove_backend_disconnect",
+          "disconnect_confirmed_by_rekey": false
+        }
       ],
       "assertions": [
         "Exercise real frame decryption with the previous key material and with the new authorised sender-bound keys",
@@ -83,17 +148,74 @@
         "restart_or_qualified_handoff_at": "2026-01-01T00:00:50Z"
       },
       "scenarios": [
-        { "name": "restart_or_qualified_handoff", "expected_deadline": "2026-01-01T00:01:00Z", "remaining_ms": 10000 },
-        { "name": "late_connect_competes_with_expiry", "accepted_transitions_from_same_basis": 1 },
-        { "name": "repeat_empty_roster_observation", "timer_restarted": false },
-        { "name": "new_leg_cancels_empty_roster_timer", "stale_timeout_ends_call": false },
-        { "name": "missing_authoritative_timer_or_roster_evidence", "automatic_transition_accepted": false },
-        { "name": "backend_empty_room_cleanup_only", "call_state_changed": false }
+        {
+          "name": "restart_or_qualified_handoff",
+          "expected_deadline": "2026-01-01T00:01:00Z",
+          "remaining_ms": 10000
+        },
+        {
+          "name": "late_connect_competes_with_expiry",
+          "accepted_transitions_from_same_basis": 1
+        },
+        {
+          "name": "repeat_empty_roster_observation",
+          "timer_restarted": false
+        },
+        {
+          "name": "new_leg_cancels_empty_roster_timer",
+          "stale_timeout_ends_call": false
+        },
+        {
+          "name": "missing_authoritative_timer_or_roster_evidence",
+          "automatic_transition_accepted": false
+        },
+        {
+          "name": "backend_empty_room_cleanup_only",
+          "call_state_changed": false
+        },
+        {
+          "name": "producer_timestamp_does_not_advance_deadline",
+          "uses_author_created_at": false
+        },
+        {
+          "name": "independent_media_service_timeout_first_admission",
+          "automatic_transition_accepted": false
+        },
+        {
+          "name": "encrypted_calendar_schedule",
+          "automatic_transition_accepted": false
+        },
+        {
+          "name": "silence_is_not_durable_leave",
+          "automatic_transition_accepted": false
+        },
+        {
+          "name": "all_endpoints_silent_without_accepted_leave",
+          "local_media_cleanup_allowed": true,
+          "roster_changed": false,
+          "empty_window_started": false
+        },
+        {
+          "name": "expired_client_intent_after_same_device_rejoins",
+          "old_leave_may_target_rejoined_leg": false
+        },
+        {
+          "name": "local_transport_closed_but_accepted_roster_nonempty",
+          "automatic_transition_accepted": false
+        },
+        {
+          "name": "recovery_after_actual_leave_clears_final_leg",
+          "anchor": "accepted_empty_roster_commit",
+          "empty_window_started": true
+        }
       ],
       "assertions": [
-        "Verify original anchors for ringing, scheduled and connecting, and a verified continuous empty roster",
-        "Require an authorised explicit transition using the current accepted head; a backend timer must not mutate call_state",
-        "Recover an already cancelled empty timer without recreating it"
+        "Use the accepted State Commit timestamp for ringing and connecting and ignore producer created_at; derive the scheduled clock only from the current authorized plaintext calendar instance.",
+        "Start the empty timer only from the accepted nonempty-to-empty roster commit, not missing observations, a backend query or expiring transport credentials.",
+        "Require the current governance Station to sign the exact state and applicable roster CAS plus the current governance generation; no external Media Service timeout admission.",
+        "Recover the original anchor after a restart or eligible handoff; a new roster leg cancels an old empty timer.",
+        "Reject scheduled CallCreate on an MLS-activated or encrypted Calendar source without decrypting it or exposing an occurrence key.",
+        "Local cleanup and a participant snapshot never certify current liveness. An old leave must not be rebased onto a different join; an actually accepted final leave starts the existing window."
       ]
     }
   ]

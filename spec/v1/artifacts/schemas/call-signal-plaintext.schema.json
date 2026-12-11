@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/call-signal-plaintext.schema.json",
   "title": "Arkret Call Signal Plaintext",
-  "description": "Closed top-level plaintext object carried inside a SignalEnvelope encrypted_payload for ak.call.signal. The signal_kind-specific data object is validated by the corresponding normative branch in zh/crypto-media/webrtc-signaling.md.",
+  "description": "Closed end-to-end Call Signal plaintext. Endpoints validate the selected signal_kind data contract; the outer Signal service does not read this plaintext.",
   "type": "object",
   "required": [
     "kind",
@@ -25,7 +25,7 @@
       }
     },
     "payload_sequence": {
-      "description": "Strictly increasing but non-contiguous u64 within (sender_actor_id, sender_device_id, canonical scope_ref); arbitrary forward gaps are accepted. The complete ActorId is part of the sequence domain. It is independent of seq, the per-call anti-rollback sequence monotonic over (realm_id, call_id, actor_id, device_id).",
+      "description": "Strictly increasing but non-contiguous u64 within (sender_actor_id, sender_device_id, canonical scope_ref); arbitrary forward gaps are accepted. The complete ActorId is part of the sequence domain. It is independent of sequence, the per-call anti-rollback sequence monotonic over (realm_id, call_id, actor_id, device_id).",
       "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
     },
     "call_id": {
@@ -47,8 +47,7 @@
         "focus_join",
         "focus_leave",
         "moderation",
-        "error",
-        "ack"
+        "error"
       ],
       "x-arkret-value-ownership": {
         "class": "owned_symbol",
@@ -67,8 +66,7 @@
           "focus_join",
           "focus_leave",
           "moderation",
-          "error",
-          "ack"
+          "error"
         ]
       }
     },
@@ -77,7 +75,7 @@
     },
     "data": {
       "type": "object",
-      "description": "Signal-kind-specific payload. Producers and consumers MUST additionally validate the closed field rules for the selected signal_kind in webrtc-signaling.md; this extension point is encrypted end-to-end and is not interpreted by the Signal service."
+      "description": "Closed payload selected by signal_kind. Semantic requirements, including admission and unsupported features, are in zh/crypto-media/webrtc-signaling.md."
     }
   },
   "additionalProperties": false,
@@ -226,6 +224,704 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal_kind": {
+            "const": "invite",
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
+              "owner": "call-signal-plaintext.schema.json#/allOf/1/if/properties/signal_kind",
+              "values": [
+                "invite"
+              ]
+            }
+          }
+        },
+        "required": [
+          "signal_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/call_signal_invite_data"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal_kind": {
+            "const": "answer",
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
+              "owner": "call-signal-plaintext.schema.json#/allOf/2/if/properties/signal_kind",
+              "values": [
+                "answer"
+              ]
+            }
+          }
+        },
+        "required": [
+          "signal_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/call_signal_answer_data"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal_kind": {
+            "const": "candidate",
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
+              "owner": "call-signal-plaintext.schema.json#/allOf/3/if/properties/signal_kind",
+              "values": [
+                "candidate"
+              ]
+            }
+          }
+        },
+        "required": [
+          "signal_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/call_signal_candidate_data"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal_kind": {
+            "const": "reject",
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
+              "owner": "call-signal-plaintext.schema.json#/allOf/4/if/properties/signal_kind",
+              "values": [
+                "reject"
+              ]
+            }
+          }
+        },
+        "required": [
+          "signal_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/call_signal_reject_data"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal_kind": {
+            "const": "hangup",
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
+              "owner": "call-signal-plaintext.schema.json#/allOf/5/if/properties/signal_kind",
+              "values": [
+                "hangup"
+              ]
+            }
+          }
+        },
+        "required": [
+          "signal_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/call_signal_hangup_data"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal_kind": {
+            "const": "renegotiate",
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
+              "owner": "call-signal-plaintext.schema.json#/allOf/6/if/properties/signal_kind",
+              "values": [
+                "renegotiate"
+              ]
+            }
+          }
+        },
+        "required": [
+          "signal_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/call_signal_renegotiate_data"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal_kind": {
+            "const": "mute_state",
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
+              "owner": "call-signal-plaintext.schema.json#/allOf/7/if/properties/signal_kind",
+              "values": [
+                "mute_state"
+              ]
+            }
+          }
+        },
+        "required": [
+          "signal_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/call_signal_mute_state_data"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal_kind": {
+            "const": "media_state",
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
+              "owner": "call-signal-plaintext.schema.json#/allOf/8/if/properties/signal_kind",
+              "values": [
+                "media_state"
+              ]
+            }
+          }
+        },
+        "required": [
+          "signal_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/call_signal_media_state_data"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal_kind": {
+            "const": "speaking",
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
+              "owner": "call-signal-plaintext.schema.json#/allOf/9/if/properties/signal_kind",
+              "values": [
+                "speaking"
+              ]
+            }
+          }
+        },
+        "required": [
+          "signal_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/call_signal_speaking_data"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal_kind": {
+            "const": "focus_join",
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
+              "owner": "call-signal-plaintext.schema.json#/allOf/10/if/properties/signal_kind",
+              "values": [
+                "focus_join"
+              ]
+            }
+          }
+        },
+        "required": [
+          "signal_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/call_signal_focus_data"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal_kind": {
+            "const": "focus_leave",
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
+              "owner": "call-signal-plaintext.schema.json#/allOf/11/if/properties/signal_kind",
+              "values": [
+                "focus_leave"
+              ]
+            }
+          }
+        },
+        "required": [
+          "signal_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/call_signal_focus_data"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal_kind": {
+            "const": "error",
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
+              "owner": "call-signal-plaintext.schema.json#/allOf/12/if/properties/signal_kind",
+              "values": [
+                "error"
+              ]
+            }
+          }
+        },
+        "required": [
+          "signal_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/call_signal_error_data"
+          }
+        }
+      }
     }
-  ]
+  ],
+  "$defs": {
+    "call_signal_offer": {
+      "type": "object",
+      "required": [
+        "type",
+        "sdp"
+      ],
+      "properties": {
+        "type": {
+          "const": "offer",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "call-signal-plaintext.schema.json#/$defs/call_signal_offer/properties/type",
+            "owner": "call-signal-plaintext.schema.json#/$defs/call_signal_offer/properties/type",
+            "values": [
+              "offer"
+            ]
+          }
+        },
+        "sdp": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "call_signal_answer": {
+      "type": "object",
+      "required": [
+        "type",
+        "sdp"
+      ],
+      "properties": {
+        "type": {
+          "const": "answer",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "call-signal-plaintext.schema.json#/$defs/call_signal_answer/properties/type",
+            "owner": "call-signal-plaintext.schema.json#/$defs/call_signal_answer/properties/type",
+            "values": [
+              "answer"
+            ]
+          }
+        },
+        "sdp": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "call_signal_media_selection": {
+      "type": "object",
+      "required": [
+        "audio",
+        "video"
+      ],
+      "properties": {
+        "audio": {
+          "type": "boolean"
+        },
+        "video": {
+          "type": "boolean"
+        },
+        "screen": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "call_signal_screen_state": {
+      "type": "object",
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1,
+          "$ref": "./string-profiles.schema.json#/$defs/non_typed_identifier_floor"
+        },
+        "with_audio": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "call_signal_focus_data": {
+      "type": "object",
+      "required": [
+        "focus_id"
+      ],
+      "properties": {
+        "focus_id": {
+          "$ref": "./string-profiles.schema.json#/$defs/media_focus_handle"
+        }
+      },
+      "additionalProperties": false
+    },
+    "call_signal_invite_data": {
+      "type": "object",
+      "required": [
+        "lifetime_ms",
+        "offer",
+        "media"
+      ],
+      "properties": {
+        "lifetime_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120000
+        },
+        "offer": {
+          "$ref": "#/$defs/call_signal_offer"
+        },
+        "media": {
+          "$ref": "#/$defs/call_signal_media_selection"
+        }
+      },
+      "additionalProperties": false
+    },
+    "call_signal_answer_data": {
+      "type": "object",
+      "required": [
+        "answer",
+        "accepted_media"
+      ],
+      "properties": {
+        "answer": {
+          "$ref": "#/$defs/call_signal_answer"
+        },
+        "accepted_media": {
+          "$ref": "#/$defs/call_signal_media_selection"
+        }
+      },
+      "additionalProperties": false
+    },
+    "call_signal_candidate_data": {
+      "type": "object",
+      "required": [
+        "candidates"
+      ],
+      "properties": {
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/call_signal_ice_attribute"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "call_signal_reject_data": {
+      "type": "object",
+      "required": [
+        "reason"
+      ],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "call_signal_hangup_data": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "call_signal_renegotiate_data": {
+      "type": "object",
+      "required": [
+        "reason",
+        "ice_restart"
+      ],
+      "properties": {
+        "reason": {
+          "enum": [
+            "add_track",
+            "remove_track",
+            "codec_change",
+            "ice_restart"
+          ],
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "call-signal-plaintext.schema.json#/$defs/call_signal_renegotiate_data/properties/reason",
+            "owner": "call-signal-plaintext.schema.json#/$defs/call_signal_renegotiate_data/properties/reason",
+            "values": [
+              "add_track",
+              "remove_track",
+              "codec_change",
+              "ice_restart"
+            ]
+          }
+        },
+        "ice_restart": {
+          "type": "boolean"
+        },
+        "offer": {
+          "$ref": "#/$defs/call_signal_offer"
+        },
+        "answer": {
+          "$ref": "#/$defs/call_signal_answer"
+        },
+        "media": {
+          "$ref": "#/$defs/call_signal_media_selection"
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "offer"
+          ]
+        },
+        {
+          "required": [
+            "answer"
+          ]
+        }
+      ]
+    },
+    "call_signal_mute_state_data": {
+      "type": "object",
+      "required": [
+        "audio_muted",
+        "video_muted",
+        "by"
+      ],
+      "properties": {
+        "audio_muted": {
+          "type": "boolean"
+        },
+        "video_muted": {
+          "type": "boolean"
+        },
+        "by": {
+          "enum": [
+            "self",
+            "moderator"
+          ],
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "call-signal-plaintext.schema.json#/$defs/call_signal_mute_state_data/properties/by",
+            "owner": "call-signal-plaintext.schema.json#/$defs/call_signal_mute_state_data/properties/by",
+            "values": [
+              "self",
+              "moderator"
+            ]
+          }
+        },
+        "target_actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/actor_id"
+        },
+        "target_device_id": {
+          "$ref": "./common-ids.schema.json#/$defs/device_id"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "by": {
+                "const": "self",
+                "x-arkret-value-ownership": {
+                  "class": "owned_symbol",
+                  "authority": "call-signal-plaintext.schema.json#/$defs/call_signal_mute_state_data/properties/by",
+                  "owner": "call-signal-plaintext.schema.json#/$defs/call_signal_mute_state_data/allOf/0/if/properties/by",
+                  "values": [
+                    "self"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "by"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "target_actor_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "target_device_id"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "call_signal_media_state_data": {
+      "type": "object",
+      "properties": {
+        "screen": {
+          "$ref": "#/$defs/call_signal_screen_state"
+        }
+      },
+      "additionalProperties": false
+    },
+    "call_signal_speaking_data": {
+      "type": "object",
+      "required": [
+        "speaking"
+      ],
+      "properties": {
+        "speaking": {
+          "type": "boolean"
+        },
+        "audio_level": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "call_signal_error_data": {
+      "type": "object",
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "additionalProperties": false
+    },
+    "call_signal_ice_attribute": {
+      "type": "object",
+      "required": [
+        "candidate"
+      ],
+      "properties": {
+        "candidate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sdp_mid": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sdp_m_line_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "additionalProperties": false
+    }
+  }
 }

@@ -374,12 +374,18 @@
       "schema_id": "ak.schema.call_signal_plaintext.v1",
       "file": "schemas/call-signal-plaintext.schema.json",
       "status": "active",
-      "description": "Closed top-level E2EE plaintext for ak.call.signal, with signal_kind-specific data validation defined by the WebRTC signaling profile.",
+      "description": "Closed E2EE Call Signal plaintext with one closed data contract per registered signal_kind.",
       "consumer_binding": {
         "kind": "signal_plaintext_dispatch",
         "selector": "ak.call.signal",
         "normative_ref": "zh/sync/signal.md#11-plaintext-payload-profile-通用最小集normative"
       }
+    },
+    {
+      "schema_id": "ak.schema.call_transcript_artifact.v1",
+      "file": "schemas/call-transcript-artifact.schema.json",
+      "status": "active",
+      "description": "Canonical encrypted call transcript Blob metadata with exact MLS Start provenance and retention audit."
     },
     {
       "schema_id": "ak.schema.capability.v1",

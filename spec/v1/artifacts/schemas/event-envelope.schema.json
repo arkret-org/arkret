@@ -1150,35 +1150,79 @@
         "allOf": [
           {
             "if": {
-              "properties": {
-                "payload": {
+              "anyOf": [
+                {
                   "properties": {
-                    "recording_transition": {
+                    "payload": {
                       "properties": {
-                        "to": {
-                          "const": "ready",
-                          "x-arkret-value-ownership": {
-                            "class": "owned_symbol",
-                            "authority": "event-envelope.schema.json#/allOf/21/then/allOf/0/if/properties/payload/properties/recording_transition/properties/to",
-                            "owner": "event-envelope.schema.json#/allOf/21/then/allOf/0/if/properties/payload/properties/recording_transition/properties/to",
-                            "values": [
-                              "ready"
-                            ]
-                          }
+                        "recording_transition": {
+                          "properties": {
+                            "to": {
+                              "enum": [
+                                "ready",
+                                "failed"
+                              ],
+                              "x-arkret-value-ownership": {
+                                "class": "owned_symbol",
+                                "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/recording_transition/properties/to",
+                                "owner": "event-envelope.schema.json#/allOf/21/then/allOf/0/if/anyOf/0/properties/payload/properties/recording_transition/properties/to",
+                                "values": [
+                                  "ready",
+                                  "failed"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "to"
+                          ]
                         }
                       },
                       "required": [
-                        "to"
+                        "recording_transition"
                       ]
                     }
                   },
                   "required": [
-                    "recording_transition"
+                    "payload"
+                  ]
+                },
+                {
+                  "properties": {
+                    "payload": {
+                      "properties": {
+                        "transcript_transition": {
+                          "properties": {
+                            "to": {
+                              "enum": [
+                                "ready",
+                                "failed"
+                              ],
+                              "x-arkret-value-ownership": {
+                                "class": "owned_symbol",
+                                "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/transcript_transition/properties/to",
+                                "owner": "event-envelope.schema.json#/allOf/21/then/allOf/0/if/anyOf/1/properties/payload/properties/transcript_transition/properties/to",
+                                "values": [
+                                  "ready",
+                                  "failed"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "to"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "transcript_transition"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "payload"
                   ]
                 }
-              },
-              "required": [
-                "payload"
               ]
             },
             "then": {
@@ -1241,6 +1285,72 @@
                   ]
                 }
               ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "payload": {
+                  "properties": {
+                    "state_transition": {
+                      "required": [
+                        "timeout_basis"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "state_transition"
+                  ]
+                }
+              },
+              "required": [
+                "payload"
+              ]
+            },
+            "then": {
+              "properties": {
+                "actor_id": {
+                  "$ref": "./common-ids.schema.json#/$defs/actor_id",
+                  "properties": {
+                    "kind": {
+                      "const": "service",
+                      "x-arkret-value-ownership": {
+                        "class": "owned_symbol",
+                        "authority": "event-envelope.schema.json#/allOf/21/then/allOf/1/then/properties/actor_id/properties/kind",
+                        "owner": "event-envelope.schema.json#/allOf/21/then/allOf/1/then/properties/actor_id/properties/kind",
+                        "values": [
+                          "service"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "payload": {
+                  "propertyNames": {
+                    "enum": [
+                      "call_id",
+                      "state_transition"
+                    ],
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "event-envelope.schema.json#/allOf/21/then/allOf/1/then/properties/payload/propertyNames",
+                      "owner": "event-envelope.schema.json#/allOf/21/then/allOf/1/then/properties/payload/propertyNames",
+                      "values": [
+                        "call_id",
+                        "state_transition"
+                      ]
+                    }
+                  }
+                }
+              },
+              "not": {
+                "required": [
+                  "executed_by"
+                ]
+              }
             }
           }
         ]

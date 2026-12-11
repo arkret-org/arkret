@@ -397,10 +397,11 @@
       "risk_tier": "high",
       "required_constraints": [],
       "target_event_kinds": [
+        "ak.call.recording.start",
         "ak.call.state"
       ],
       "profile": null,
-      "event_mapping_kind": "scope_suffix_variant"
+      "event_mapping_kind": "aggregate_admin"
     },
     {
       "action": "ak.capability.grant",

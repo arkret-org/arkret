@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arkret.org/v1/schemas/call-transcript-artifact.schema.json",
+  "title": "Arkret Call Transcript Artifact",
+  "description": "Closed Arkret encrypted transcript Blob result. References the original accepted transcript Start and the RTC transcript MLS key domain.",
+  "type": "object",
+  "required": [
+    "schema",
+    "realm_id",
+    "call_id",
+    "recording_id",
+    "transcript_start_event_id",
+    "blob_ref",
+    "size_bytes",
+    "media_type",
+    "encryption",
+    "retention",
+    "produced_by",
+    "transcript_initiator_capability_ref",
+    "created_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ak.schema.call_transcript_artifact.v1",
+      "x-arkret-value-ownership": {
+        "class": "namespaced_symbol",
+        "authority": "call-transcript-artifact.schema.json#/properties/schema",
+        "owner": "call-transcript-artifact.schema.json#/properties/schema",
+        "values": [
+          "ak.schema.call_transcript_artifact.v1"
+        ]
+      }
+    },
+    "realm_id": {
+      "$ref": "./common-ids.schema.json#/$defs/realm_id"
+    },
+    "call_id": {
+      "$ref": "./call-recording-artifact.schema.json#/$defs/call_id"
+    },
+    "recording_id": {
+      "$ref": "./call-recording-artifact.schema.json#/$defs/recording_id"
+    },
+    "transcript_start_event_id": {
+      "$ref": "./call-recording-artifact.schema.json#/$defs/event_ref",
+      "x-arkret-preimage-commitment": "fixed_event"
+    },
+    "blob_ref": {
+      "$ref": "./call-recording-artifact.schema.json#/$defs/blob_ref"
+    },
+    "size_bytes": {
+      "type": "integer",
+      "minimum": 16,
+      "maximum": 8796109799424,
+      "description": "Exact stored ciphertext octet length B, including all 16-byte segment tags. Plaintext length and segment count are uniquely derived with segment_bytes, never separate wire members; see call-state.md section 5.3."
+    },
+    "media_type": {
+      "$ref": "./call-recording-artifact.schema.json#/$defs/media_type"
+    },
+    "language": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "encryption": {
+      "$ref": "#/$defs/transcript_encryption"
+    },
+    "retention_policy_id": {
+      "$ref": "./call-recording-artifact.schema.json#/$defs/policy_id"
+    },
+    "retention": {
+      "$ref": "./call-recording-artifact.schema.json#/$defs/call_recording_retention"
+    },
+    "produced_by": {
+      "$ref": "./call-recording-artifact.schema.json#/$defs/did_core_id",
+      "description": "DID of the authorized service that produced the encrypted transcript bytes."
+    },
+    "transcript_initiator_capability_ref": {
+      "$ref": "./call-recording-artifact.schema.json#/$defs/grant_ref",
+      "description": "Exact Grant from the accepted transcript Start with ak.call.transcribe."
+    },
+    "created_at": {
+      "$ref": "./call-recording-artifact.schema.json#/$defs/timestamp"
+    },
+    "deletion_audit": {
+      "$ref": "./call-recording-artifact.schema.json#/$defs/call_recording_deletion_audit",
+      "description": "Present only after a delete attempt is scheduled, completed, or blocked. The referenced erasure receipt remains the durable audit proof."
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "retention_policy_id"
+      ]
+    },
+    {
+      "properties": {
+        "retention": {
+          "required": [
+            "retention_expires_at"
+          ]
+        }
+      },
+      "required": [
+        "retention"
+      ]
+    }
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "transcript_encryption": {
+      "type": "object",
+      "required": [
+        "encryption_algorithm",
+        "exporter_label",
+        "context",
+        "key_ref",
+        "nonce_prefix",
+        "segment_bytes"
+      ],
+      "properties": {
+        "encryption_algorithm": {
+          "$ref": "./call-recording-artifact.schema.json#/$defs/recording_encryption/properties/encryption_algorithm"
+        },
+        "exporter_label": {
+          "const": "ak.rtc-transcript-key/v1",
+          "x-arkret-value-ownership": {
+            "class": "registered_literal",
+            "authority": "../registry/exporter-label-registry.json#/labels/6/label",
+            "owner": "call-transcript-artifact.schema.json#/$defs/transcript_encryption/properties/exporter_label",
+            "values": [
+              "ak.rtc-transcript-key/v1"
+            ]
+          }
+        },
+        "context": {
+          "type": "object",
+          "required": [
+            "realm_id",
+            "call_id",
+            "focus_id",
+            "recording_id",
+            "media_service_id",
+            "transcript_start_event_id"
+          ],
+          "properties": {
+            "realm_id": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_id"
+            },
+            "call_id": {
+              "$ref": "./call-recording-artifact.schema.json#/$defs/call_id"
+            },
+            "focus_id": {
+              "$ref": "./string-profiles.schema.json#/$defs/media_focus_handle"
+            },
+            "recording_id": {
+              "$ref": "./call-recording-artifact.schema.json#/$defs/recording_id"
+            },
+            "media_service_id": {
+              "$ref": "./call-recording-artifact.schema.json#/$defs/did_core_id"
+            },
+            "transcript_start_event_id": {
+              "$ref": "./call-recording-artifact.schema.json#/$defs/event_ref",
+              "x-arkret-preimage-commitment": "fixed_event"
+            }
+          },
+          "additionalProperties": false
+        },
+        "key_ref": {
+          "$ref": "./call-recording-artifact.schema.json#/$defs/recording_encryption/properties/key_ref"
+        },
+        "nonce_prefix": {
+          "$ref": "./call-recording-artifact.schema.json#/$defs/recording_encryption/properties/nonce_prefix"
+        },
+        "segment_bytes": {
+          "$ref": "./call-recording-artifact.schema.json#/$defs/recording_encryption/properties/segment_bytes"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

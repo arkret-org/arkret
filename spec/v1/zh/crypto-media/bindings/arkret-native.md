@@ -76,7 +76,11 @@ issuer key 的签名在另一条验证路径下被重解释。SFU 在每次 SDP 
   "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
   "realm_id": "ak:realm:...",
   "focus_id": "fra-1",
-  "participant_binding": {},
+  "participant_binding": {
+    "expires_at": "2026-05-27T12:34:56.000Z",
+    "issuer_kid": "did:webvh:z6mkfixture:media.example#key-1",
+    "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
   "backend_token": "<token from §2>",
   "capability_refs": [
     "ak:grant:..."
@@ -104,7 +108,7 @@ SFU response：
   }
 }
 ```
-`sfu_signature.sig` 同样是 base64url（无 padding）Ed25519 签名，由 SFU 用 `kid` 指向的 service DID
+`sfu_signature.signature` 同样是 base64url（无 padding）Ed25519 签名，由 SFU 用 `kid` 指向的 service DID
 `assertionMethod` key 生成。**signing_input（normative）**：
 
 ```text
