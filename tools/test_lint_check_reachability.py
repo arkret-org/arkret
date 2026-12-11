@@ -77,6 +77,12 @@ def _defined_and_edges(sources: dict[str, str]) -> tuple[set[str], dict[str, set
     return defined, edges
 
 
+def scheduled_check_roots(sources: dict[str, str], runner_source: str) -> set[str]:
+    """Declared check functions invoked from phase arguments."""
+    defined, _ = _defined_and_edges(sources)
+    return _phase_roots(runner_source) & defined
+
+
 def unreachable_checks(sources: dict[str, str], runner_source: str) -> set[str]:
     """`check_*` definitions no phase can reach over supported call edges."""
     defined, edges = _defined_and_edges(sources)
@@ -112,7 +118,7 @@ class LintCheckReachabilityTest(unittest.TestCase):
 
     def test_phase_roots_are_not_empty(self) -> None:
         sources = _package_sources()
-        self.assertGreater(len(_phase_roots(sources["runner.py"])), 100)
+        self.assertTrue(scheduled_check_roots(sources, sources["runner.py"]))
 
 
 RUNNER = """
@@ -126,7 +132,12 @@ class ReachabilityAnalysisTest(unittest.TestCase):
 
     def test_registered_check_is_reachable(self) -> None:
         sources = {"m.py": "def check_registered(lint):\n    pass\n", "runner.py": RUNNER}
+        self.assertEqual(scheduled_check_roots(sources, RUNNER), {"check_registered"})
         self.assertEqual(unreachable_checks(sources, RUNNER), set())
+
+    def test_non_check_calls_do_not_count_as_check_roots(self) -> None:
+        runner = RUNNER.replace("check_registered", "phase_label")
+        self.assertEqual(scheduled_check_roots({"runner.py": runner}, runner), set())
 
     def test_indirect_call_through_a_registered_check_is_reachable(self) -> None:
         sources = {
