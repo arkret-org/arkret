@@ -42,6 +42,7 @@ libp2p）属于 **binding extension profile**，core 实现 **不要求** 提供
   2. `dropped` frame MUST 携带 `cursor`；服务端无可用补齐 cursor 时 MUST 改发 `resync_required`（不带 cursor），MUST NOT 发送无 cursor 的 `dropped`。
   3. `delta` / `checkpoint` / `catchup_complete` frame MUST 携带 `cursor`；`heartbeat` / `resync_required` / `unauthorized` MUST NOT 依赖 cursor 推进位置。
   4. 客户端用作下一次 `after=` 的位置只来自 cursor-bearing frame 的 `cursor`；不带 cursor 的控制帧不推进重连位置。
+- 对 Account Subscribe，六种控制帧均不得携带账户聚合数据：`catchup_complete`、`checkpoint`、`dropped` 必须携带 `cursor`；`heartbeat`、`resync_required`、`unauthorized` 不得携带 `cursor`。仅 `dropped` 和 `resync_required` 可选携带 `reconnect_after_ms`；该字段不改变帧序列或重连位置。
 - Stream 帧的事件驱动 schema MAY 另由 AsyncAPI 文档作 informative 补充；AsyncAPI 不改变本节 vector 的 normative 判定，也不改变 §1 的 core transport 锁定。
 
 ## 2. 分层
