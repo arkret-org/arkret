@@ -603,7 +603,7 @@ Cache-Control: public, immutable, max-age=31536000
 
 #### 5.4.3 接收方校验
 
-`GET /_arkret/self/blob/get?blob_ref=X&presign=<envelope>` 处理时：
+处理带 `presign` 的 `GET`（含 `Range`）或 `HEAD /_arkret/self/blob/get` 时：
 
 1. **互斥检查**：`Authorization` header 与 `?presign=` 同时出现 MUST 拒绝 `param_invalid`，避免混合 auth 模式
 2. **签名校验**：用 envelope 内 `issuer_id` 当前 verification method 验证签名
@@ -613,18 +613,25 @@ Cache-Control: public, immutable, max-age=31536000
 6. **method 校验**：本次请求方法在 envelope `access_scope.method` 列表内
 7. **TTL 校验**：接收方 MUST 按 [`contract-registry.json#protocol_time_tolerance_registry`](../../artifacts/registry/contract-registry.json) 的 `ak.time_tolerance.blob_presign_ttl.v1` 校验 `issued_at` 与 `expires_at`：未来 `issued_at` 和过去 `expires_at` 各自只获得该场景登记的短窗口宽限，边界包含在可接受区间内。实现 MUST NOT 换用 approval／temporal 场景的容差或方向，也 MUST NOT 自定义更宽容差使过期 presign 在无界时间内被接受。
 8. **nonce / 撤销校验**：`nonce` 未在撤销列表内；普通 `media_inline` / `thumbnail` presign 是短 TTL 多次可用 bearer URL，服务端 MUST NOT 把浏览器正常的重复 GET / HEAD / Range 请求当作 replay 拒绝。只有 profile 显式声明 single-use presign 时，才可维护 consumed set。
-9. **撤销 / 状态实时回查（normative）**：服务端在每次 presign GET / HEAD / Range 响应阶段 MUST 同步回查该 `blob_ref` 的**当前** redaction / erasure / ban / legal-hold 状态,**不得仅凭 envelope 自校验(签名 + TTL + scope)就放行**。只要当前状态命中 redaction / erasure / ban / legal hold,即便 envelope 仍在 TTL 内且签名有效，也 MUST 拒绝(`not_found`,audit `blob_redacted` / `legal_hold_active`)。该回查 MUST 在响应 bytes 之前完成，以闭合"签发后被 redact 的内容在 TTL 窗口内仍被已泄露 URL 拉取"的竞态(见 §5.4.4 撤销索引保留下界与 §5.4.4.1 fail-closed 规则)。
-
-   **一致性边界（normative）**：本回查**不要求**每次都向远端撤销权威发起网络往返。参考实现 MAY 命中 §5.4.4 保留到 `expires_at` 的**本地撤销 / 失效索引**做 O(1) 查询，因此本步骤的常态成本是本地命中而非每次远程查。允许的 staleness 上界按状态类别分级：
-
-   - 普通 redaction / erasure / ban 命中：MAY 采用**有界 staleness**——本地撤销索引相对撤销权威的滞后 MUST ≤ 部署显式声明的 `revocation_index_propagation_max_ms`；该部署参数不是协议时钟容差，不得从 `ak.time_tolerance.blob_presign_ttl.v1` 或其它场景隐式继承。在该窗口内本地索引尚未收到的撤销可短暂未命中，但 presign TTL（≤ 1h）与撤销索引保留下界共同把暴露面收敛在有界窗口内。
-   - **legal-hold / erasure（强一致 MUST）**：legal hold 与硬擦除命中 MUST 强一致——服务端 MUST NOT 用可能滞后的缓存放行：本地索引未能确认"无 legal hold / 未 erased"时 MUST fail closed（`not_found` / `legal_hold_active`），不得在 staleness 窗口内放行受 legal hold 约束的内容。
-
-   实现不得以"性能"为由把 legal-hold / erasure 降级为有界 staleness，也不得对普通 redaction 引入无界 staleness 使已 redact 内容在 presign 整个 TTL 内持续可取。
-10. **blob 状态与签发者校验**：签发时服务端 MUST 已确认请求方有权为该 `blob_ref` mint presign；响应时只能重新确认 envelope 绑定的 Realm / blob 仍一致、blob 未被 redacted / erased / banned / legal hold、issuer service DID 仍被部署信任。v1 bearer presign 无法在响应阶段证明当前请求者属于某个 audience。
+9. **撤销判定**：最终交付方 MUST 在每次请求的交付点按 [§5.4.3.1](#5431-撤销判定与交付点normative) 对照当前权威状态。步骤 8 的 nonce 撤销也 MUST 在该交付点确认。
+10. **Blob 绑定与签发者校验**：签发时服务端 MUST 已确认请求方有权为该 `blob_ref` mint presign；响应时 MUST 重新确认 envelope 绑定的 Realm 与 Blob 仍一致、issuer service DID 仍被部署信任。v1 bearer presign 无法在响应阶段证明当前请求者属于某个 audience。
 11. **Realm presign 资格实时重判（normative）**：服务端在响应阶段 MUST 重判该 `blob_ref` 所属 Realm 当前是否已收紧为 routing-unlinkable（Realm asset policy 声明 `routing_unlinkability_required=true`），并重判 `ak.realm.asset_privacy_policy`（§6）是否仍**显式**声明 `direct_download_allowed=true`。routing unlinkability 命中，或 asset policy 缺失、不可验证、未成为该 Realm 当前已确认的 `realm_asset_privacy_policy` typed current、字段缺失、字段为 false 时，MUST 拒绝（`not_found`，audit `routing_unlinkability_presign_forbidden` / `direct_download_disallowed_presign_forbidden`），不得仅凭签发时该 Realm 尚未收紧或曾允许 direct download 就放行。这闭合"签发时允许、签发后 policy 收紧/移除、已发 presign 仍在 TTL 内被拉取"的竞态，与 §5.4.4.1 签发侧的同名禁令构成两侧闭合。
 
-任何校验失败 MUST 返回 `not_found`（不区分 envelope 无效 vs blob 不可见，避免暴露存在性）；服务端 MAY 在 audit log 中记录具体 `reason_code` 如 `presign_invalid` / `presign_expired` / `presign_scope_mismatch`。
+除步骤 1 的 `param_invalid` 外，校验失败 MUST 返回 `not_found`（不区分 envelope 无效与 Blob 不可见，避免暴露存在性）；服务端 MAY 在 audit log 中记录具体原因，如 `presign_invalid` / `presign_expired` / `presign_scope_mismatch`。
+
+##### 5.4.3.1 撤销判定与交付点（normative）
+
+最终交付方 MUST 在每次 presign GET、HEAD 和 Range 请求释放首个受保护响应头或字节之前完成交付判定。判定 MUST 与适用的权威更新有可确定的先后关系。撤销先于该判定生效时，即使请求已经开始且链接仍有效，也 MUST 拒绝。每次后续请求重新判定。适用 scope、来源和实际保留副本按 [Scope Settings §4.2](../governance/scope-settings.md#42-blob派生副本与删除) 确定。
+
+| 状态 | 权威判据与生效点 | presign GET、HEAD、Range |
+| --- | --- | --- |
+| Redaction | `ak.redaction` 的适用结果已被权威接纳且对该 Blob 的当前披露生效。 | 自生效起拒绝，可审计为 `blob_redacted`。 |
+| 读取封禁 | 已接纳的 `moderation_state` 的有效决定按[内容审核 §2.6](../governance/content-moderation.md#26-moderation-决策-must-committed) 拒绝读取，且适用于该 Blob 的本次交付。 | 自封禁生效起拒绝。 |
+| Legal hold | 持有该副本的 Station 的已生效保留状态确认 hold 覆盖该副本。 | 自生效起拒绝，可审计为 `legal_hold_active`。 |
+| 硬擦除 | 权威执行记录确认该 Blob 在适用存储边界已擦除，或已发布且可验证的 `ak.audit.erasure_receipt` 的 `outcome=completed` 覆盖该 Blob 及适用边界。`partially_completed`、`blocked_by_legal_hold` 或 peer 接收确认本身不能证明完成。 | 自权威确认完成起拒绝，可审计为 `blob_redacted`。 |
+| 适用状态无法确认 | 缺少可验证的当前权威状态、来源不可达，或现有索引无法证明覆盖交付判定所需的权威状态。 | 拒绝。 |
+
+各项拒绝在外部 MUST 与缺失 Blob 的 `404` / `not_found` 同形，且 MUST NOT 返回 Blob 的长度、类型、文件名、Range 能力、摘要或其它受保护响应头；HEAD 全程无正文。仅当适用状态均已确认、没有有效撤销且其余校验通过时，才可交付。可证明与权威一致的本地事务或索引 MAY 用于判定。v1 presign MUST NOT 以有界传播窗口、仅凭索引未命中、envelope 剩余 TTL 或时钟容差放行。
 
 #### 5.4.4 安全约束
 
@@ -636,7 +643,7 @@ Cache-Control: public, immutable, max-age=31536000
 - envelope 不得包含可重用 credential（refresh token、session token、long-lived capability 等）
 - envelope 由 blob service DID 签发，**不能**由 user device key 签发——这是 server-issued capability，不是 user delegation
 - 已 revoked / redacted / erased blob 即使 envelope 仍有效 MUST 拒绝
-- presign nonce 撤销 / 失效索引 MUST 至少保留到该 envelope 的 `expires_at`。普通 `media_inline` / `thumbnail` presign 在短 TTL 内多次可用（§5.4.3 步骤 8），其撤销条目若在 `expires_at` 前被清理，§5.4.4.1 对已签发但 TTL 未到的 presign 的即时拒绝（如 redacted blob）就会失效；因此撤销索引的保留下界 MUST 覆盖 envelope 的整个有效期。
+- presign nonce 撤销 / 失效记录 MUST 保留至该 envelope 按 §5.4.3 步骤 7 仍可通过校验的最后时刻（含容差边界）。普通 `media_inline` / `thumbnail` presign 的正常重复请求继续按 §5.4.3 步骤 8 处理。
 - presign URL 不得通过普通 redirect / 反向代理透传到第三方 origin
 
 **MUST NOT**：
@@ -656,12 +663,11 @@ Cache-Control: public, immutable, max-age=31536000
 `audience_hint` 是 **诊断 hint**，**不是访问控制**。原因：浏览器原生标签（`<img>` / `<video>`）在加载 presign URL 时不会附加任何调用者凭据；服务端无法在响应阶段验证当前请求确实来自 `audience_hint` 指向的 actor。任何把 `audience_hint` 当作 audience 强制的实现都会形成假阳性安全感。本节固定如下规则：
 
 - **实现 MUST NOT** 把 `audience_hint` 当成访问控制 — 它只能进入 audit log 用于事后排查"presign 给谁发的"。
-- presign 是一个**短 TTL bearer URL**：任何持有该 URL 的人在 TTL 内都可拉取 `blob_ref` 对应字节。最大损失窗口由 (a) TTL、(b) `access_scope.method`/`access_scope.byte_range`、(c) revocation（redaction / erasure 触发即时拒绝）三者共同收敛。
+- presign 是一个**短 TTL bearer URL**：持有该 URL 的请求可在有效期内按 `access_scope.method` / `access_scope.byte_range` 读取，且每次交付都须通过当前撤销判定。
 - `nonce` 不提供普通媒体 presign 的单次消费语义。浏览器原生标签可能对同一 URL 执行 `HEAD` + `GET`、Range、retry 或解码器重复拉取；v1 `media_inline` / `thumbnail` presign MUST 允许这些重复请求。需要单次下载时必须声明独立 profile（例如 `single_use=true` 或专用 purpose），且不得用于原生媒体标签。
 - **下列 blob 类别 MUST 走 fail-closed 规则，不得发 presign**：
   - **E2EE ciphertext** — 已经在 §5.4.4 MUST NOT 列出。E2EE 附件 fetch 走 client-side `fetch()` + `Authorization` header 路径。
-  - **legal hold blob** — 处于 legal hold 状态的 blob MUST 拒绝 `ak.self.blob.command.presign.v1`（`legal_hold_active`），即便申请方持有 `ak.self.blob.command.presign.v1` capability。原因：legal hold 要求 access 留痕可追溯，bearer URL 让第三方无凭据拉取破坏审计链。
-  - **redacted blob** — `ak.redaction` 已生效 / `ak.audit.erasure_receipt` 已发布的 blob MUST 立即拒绝 presign 请求与已签发但 TTL 未到的 presign 请求（`blob_redacted`）。
+  - **已撤销或状态不明的 Blob** — 签发 MUST 按 §5.4.3.1 的同一组 Blob 状态判据检查。适用的 redaction、读取封禁、legal hold、已确认硬擦除或状态无法确认时 MUST 拒绝签发，即便申请方持有 `ak.self.blob.command.presign.v1` capability。签发后每次读取仍须独立判定。
   - **private attachment 私有附件**（`visibility=actor_private` 或附 `ak.actor_private` policy 标签）— MUST NOT 走 presign 路径（`private_attachment`）。该类 blob 只允许 issuing actor 本人通过 header auth fetch。
   - **routing-unlinkable Realm-owned blob** — blob metadata 绑定的 Realm 的 asset policy 声明 `routing_unlinkability_required=true` 时，服务端 MUST NOT 签发 bearer presign URL（`routing_unlinkability_presign_forbidden`）。该类 Realm 的下载必须走 header auth、`provider_proxy`、`ohttp_relay` 或等价的不把 `blob_ref` / bearer envelope 暴露到可转发 URL 的路径。只有 deployment-public/global blob（无 Realm 绑定，且 policy 明确允许 public direct download）可继续使用 presign。
   - **未显式允许 direct download 的 Realm-owned blob** — blob metadata 绑定的 Realm 只有在当前 effective `ak.realm.asset_privacy_policy`（§6）中显式声明 `direct_download_allowed=true` 时，服务端才 MAY 继续评估 bearer presign；policy 缺失、不可验证、未成为该 Realm 当前已确认的 `realm_asset_privacy_policy` typed current、字段缺失或字段为 false，一律按 `direct_download_allowed=false` fail closed，MUST NOT 签发 bearer presign URL（`direct_download_disallowed_presign_forbidden`），即便该 Realm 未声明 `routing_unlinkability_required`、即便申请方持有 `ak.self.blob.command.presign.v1` capability。presign 产出的就是一个可转发的 bearer download URL；缺省放行会把成员限定读取权降格为“持链接即可读取”。该类 Realm 的媒体必须走 authenticated header fetch 或 `download_mode` 声明的 `provider_proxy` / `ohttp_relay` / `client_mirror` 路径。只有 effective policy 显式 `direct_download_allowed=true` 的 Realm-owned blob，以及 deployment-public/global 白名单中的 realm-less blob，才可继续评估 presign 的其余 gate。

@@ -97,6 +97,8 @@ Event canonical bytes、operation canonical body、HTTP wire bytes 是三个独�
 
 部署参数（例如 `revocation_index_propagation_max_ms`）不是协议时钟容差，MUST 显式声明，
 不得把上述任一量值当作未声明部署参数的隐式缺省值。
+Blob presign 的撤销判定按 [Blob §5.4.3.1](../crypto-media/media-and-blob.md#5431-撤销判定与交付点normative)
+使用当前权威状态，部署传播窗口不得用于放行。
 
 ## 3. 授权与 Capability 上限
 

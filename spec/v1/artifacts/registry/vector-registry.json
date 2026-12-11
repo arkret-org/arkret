@@ -806,6 +806,19 @@
       ]
     },
     {
+      "vector_id": "ak.vector.blob.presign_revocation_at_delivery.v1",
+      "status": "active",
+      "domain": "blob",
+      "applies_to_fixtures": [
+        "privacy-security-fixture.json"
+      ],
+      "description": "Presign GET, HEAD and Range consult current revocation authority before representation disclosure; effective redaction, a scoped read ban, hold, completed applicable erasure, revoked nonce and unconfirmable state fail closed without Blob metadata. Covers pre-delivery races, stale negative indexes, receipt scope and safe retries.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/privacy-security-fixture.json",
+        "spec/v1/zh/crypto-media/media-and-blob.md"
+      ]
+    },
+    {
       "vector_id": "ak.vector.blob.stream_aead_bounds_rejected.v1",
       "status": "active",
       "domain": "blob",

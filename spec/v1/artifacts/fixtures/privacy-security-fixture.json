@@ -15,7 +15,8 @@
     "ak.vector.actor.accountability_grant_required.v1",
     "ak.vector.device.peer_directory_lookup_blinding.v1",
     "ak.vector.device.directory_unavailable_not_empty.v1",
-    "ak.vector.device.account_device_signer_evidence.v1"
+    "ak.vector.device.account_device_signer_evidence.v1",
+    "ak.vector.blob.presign_revocation_at_delivery.v1"
   ],
   "security_evidence": [
     {
@@ -126,6 +127,54 @@
         ],
         "range_request_same_error_contract": true
       }
+    },
+    {
+      "name": "blob_presign_revocation_at_delivery",
+      "covers_vectors": ["ak.vector.blob.presign_revocation_at_delivery.v1"],
+      "operation_ids": [
+        "ak.self.blob.command.presign.v1",
+        "ak.self.blob.resource.get.v1",
+        "ak.self.blob.resource.head.v1"
+      ],
+      "input": {
+        "purpose": "media_inline",
+        "access_methods": ["GET", "HEAD"],
+        "valid_requested_range": "bytes=0-3",
+        "reuse_same_valid_envelope": true,
+        "all_other_presign_checks_pass": true
+      },
+      "scenarios": [
+        {"name": "confirmed_current_clear", "status": "allow"},
+        {"name": "redaction_effective_after_issue", "status": "deny", "audit_reason": "blob_redacted"},
+        {"name": "effective_content_read_ban_after_issue", "status": "deny"},
+        {"name": "legal_hold_on_served_copy_after_issue", "status": "deny", "audit_reason": "legal_hold_active"},
+        {"name": "verified_completed_receipt_covers_copy_after_issue", "status": "deny", "audit_reason": "blob_redacted"},
+        {"name": "confirmed_no_applicable_erasure_with_non_covering_completed_receipt", "status": "allow"},
+        {"name": "confirmed_no_applicable_erasure_with_partial_receipt_only", "status": "allow"},
+        {"name": "blocked_receipt_with_current_applicable_legal_hold", "status": "deny", "audit_reason": "legal_hold_active"},
+        {"name": "authority_unavailable", "status": "deny"},
+        {"name": "index_miss_within_deployment_propagation_window_after_effective_revocation", "status": "deny"},
+        {"name": "redaction_effective_after_request_start_before_delivery_decision", "status": "deny", "audit_reason": "blob_redacted"},
+        {"name": "nonce_revoked_at_last_acceptable_ttl_instant", "status": "deny"}
+      ],
+      "expected": {
+        "allow": {"GET": 200, "HEAD": 200, "range_get": 206, "head_body_bytes": 0},
+        "deny": {
+          "GET": 404,
+          "HEAD": 404,
+          "range_get": 404,
+          "error_code": "not_found",
+          "same_response_as_missing_blob": true,
+          "protected_body_bytes": 0,
+          "protected_headers": [],
+          "head_body_bytes": 0
+        }
+      },
+      "assertions": [
+        "Run each case through GET, HEAD and a valid Range GET with an unexpired or still acceptable signed envelope.",
+        "The confirmed-current clear case allows repeated reads of the same envelope; a subsequent Range rechecks state after the preceding read.",
+        "For each applicable deny state other than nonce-only revocation, fresh issuance is denied as well."
+      ]
     },
     {
       "name": "push_blind_wakeup_payload",
