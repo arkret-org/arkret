@@ -402,7 +402,17 @@ GET /_arkret/self/blob/get?blob_ref=<ref>
 | `Range` | header | `string` | optional | Range 下载范围。 |
 | `X-Arkret-Wait-For` | header | `cursor` | optional | barrier cursor（`purpose=barrier`）；服务端在 checkpoint 覆盖该 cursor 描述的 target event 前阻塞响应。 |
 
-响应字段 / header：
+成功响应分支（normative）：
+
+| 请求 | 状态 | 交付内容 |
+| --- | --- | --- |
+| 完整 Blob GET | `200` | Station 在本次响应中交付完整 Blob 字节。 |
+| 获准且接受的 GET Range | `206` | Station 在本次响应中交付对应字节，`Content-Range` 说明所返回的区间。 |
+| `HEAD /_arkret/self/blob/get` | `200` | Station 返回已获准读取的完整表示的适用元数据。`Range` 不改变 HEAD 的状态或元数据，成功与错误均无正文。 |
+
+GET 和 HEAD 的服务端 MUST NOT 返回 3xx 状态或 `Location` 头。客户端 MUST 将 3xx 视为下载失败，且 MUST NOT 根据响应中的 `Location` 发起后续下载。Station MAY 从内部对象存储读取，并在自身响应中交付，后端地址与凭据留在服务端。§5.4 的 presign 签发命令返回的 URL 用于向签发站的 Blob 读取操作发起独立请求。合规向量为 `ak.vector.blob.direct_download.v1`。
+
+成功响应字段 / header：
 
 | 字段 | 位置 | 类型 | 必填 | 说明与约束 |
 | --- | --- | --- | --- | --- |
@@ -412,9 +422,8 @@ GET /_arkret/self/blob/get?blob_ref=<ref>
 | `Cache-Control` | header | `string` | required | 缓存策略；私有内容必须保守。 |
 | `Content-Type` | header | `string` | 可见时 required | MIME 类型；不得泄露不可见资源。 |
 | `Content-Disposition` | header | `string` | 可见时 required | `inline` 或 `attachment`，并可携带安全清理后的 `filename`。 |
-| `Content-Range` | header | `string` | Range 响应 required | 实际返回字节范围。 |
+| `Content-Range` | header | `string` | `206` required | 实际返回字节范围。 |
 | `Accept-Ranges` | header | `string` | optional | 服务支持 Range 时 MAY 返回 `bytes`。 |
-| `Location` | header | `url` | redirect 时 required | 短期下载 URL 或对象存储 URL。 |
 
 服务 MUST check:
 
@@ -450,9 +459,7 @@ Range: bytes=<start>-<end>
 - `X-Arkret-Wait-For` 接受 [`cursor.schema.json`](../../artifacts/schemas/cursor.schema.json) 的 `purpose=barrier` cursor，用于避免客户端刚收到引用但 Blob 服务尚未完成授权物化。Blob 服务 SHOULD 等待本地授权 checkpoint 覆盖该 cursor 描述的 target event，超时返回 `revision_stale` 或 `temporarily_unavailable`。
 - 下载授权 MUST 绑定 actor DID、device/session、Realm id、blob ref、purpose 和过期时间。服务端不得只凭 URL 随机串放行私有媒体。
 - 受保护下载 MUST NOT 接受 query string 中的 session credential 或长期 capability。浏览器客户端应通过 `Authorization` header、service worker 代理或 device-bound proof 获取媒体。
-- Blob 服务 MAY 返回短期 signed download URL，或通过 GET 的 `307`／`308` 与 `Location` 重定向到对象存储，但 redirect token MUST 短时效、单 blob、单 purpose、可撤销，并不得扩大可见性。
-- `Location` 值不得被服务端或客户端长期缓存；未立即下载时 SHOULD 重新请求 `/_arkret/self/blob/get` 获取新的授权上下文。
-- 客户端跟随 redirect 后仍 MUST 重新计算内容 digest，并与 content-addressed `blob_ref` 内嵌值比对；若同时读取独立 Blob metadata，其 `content_digest` 也必须相等。
+- 客户端 MUST 重新计算完整下载的内容 digest，并与 content-addressed `blob_ref` 内嵌值比对；若同时读取独立 Blob metadata，其 `content_digest` 也必须相等。
 - 如果内容 hash、`Digest` header 或 `blob_ref` 不匹配，客户端 MUST 拒绝该响应、丢弃已下载字节、不得渲染、不得写入持久缓存，并 SHOULD 记录安全审计事件。服务端在上传、镜像或代理时发现 digest mismatch MUST 返回 `digest_mismatch`，并不得生成可用 blob metadata。
 - Range / HEAD download MUST 绑定同一授权上下文；服务端不得让 Range probe 或 HEAD response 泄露不可见 blob 的大小、MIME、文件名或存在性。
 - 对采用 `ak.blob.stream_aead.v1`（§3.3）的加密附件，Range 下载的语义从"密文任意字节分片"升级为"可独立验证的明文分段"：客户端 SHOULD 按 segment 边界（`segment_bytes` 的整数倍偏移）请求 Range，使每个取回的 segment 能立即用 per-segment AEAD tag 增量校验并安全释放对应明文，无需先下完整文件。客户端仍 MUST 按 §3.3.6 完成按序、末段与 `blob_ref` 内嵌整体 digest 校验后才认为附件完整；服务端对密文字节本身的 Range 语义不变（仍以 `Content-Range` 描述密文字节区间）。
@@ -617,7 +624,7 @@ Cache-Control: public, immutable, max-age=31536000
 10. **Blob 绑定与签发者校验**：签发时服务端 MUST 已确认请求方有权为该 `blob_ref` mint presign；响应时 MUST 重新确认 envelope 绑定的 Realm 与 Blob 仍一致、issuer service DID 仍被部署信任。v1 bearer presign 无法在响应阶段证明当前请求者属于某个 audience。
 11. **Realm presign 资格实时重判（normative）**：服务端在响应阶段 MUST 重判该 `blob_ref` 所属 Realm 当前是否已收紧为 routing-unlinkable（Realm asset policy 声明 `routing_unlinkability_required=true`），并重判 `ak.realm.asset_privacy_policy`（§6）是否仍**显式**声明 `direct_download_allowed=true`。routing unlinkability 命中，或 asset policy 缺失、不可验证、未成为该 Realm 当前已确认的 `realm_asset_privacy_policy` typed current、字段缺失、字段为 false 时，MUST 拒绝（`not_found`，audit `routing_unlinkability_presign_forbidden` / `direct_download_disallowed_presign_forbidden`），不得仅凭签发时该 Realm 尚未收紧或曾允许 direct download 就放行。这闭合"签发时允许、签发后 policy 收紧/移除、已发 presign 仍在 TTL 内被拉取"的竞态，与 §5.4.4.1 签发侧的同名禁令构成两侧闭合。
 
-除步骤 1 的 `param_invalid` 外，校验失败 MUST 返回 `not_found`（不区分 envelope 无效与 Blob 不可见，避免暴露存在性）；服务端 MAY 在 audit log 中记录具体原因，如 `presign_invalid` / `presign_expired` / `presign_scope_mismatch`。
+除步骤 1 的 `param_invalid` 外，校验失败 MUST 返回 `not_found`（不区分 envelope 无效与 Blob 不可见，避免暴露存在性）。服务端 MAY 在 audit log 中记录具体原因，如 `presign_invalid` / `presign_expired` / `presign_scope_mismatch`。
 
 ##### 5.4.3.1 撤销判定与交付点（normative）
 
@@ -631,7 +638,7 @@ Cache-Control: public, immutable, max-age=31536000
 | 硬擦除 | 权威执行记录确认该 Blob 在适用存储边界已擦除，或已发布且可验证的 `ak.audit.erasure_receipt` 的 `outcome=completed` 覆盖该 Blob 及适用边界。`partially_completed`、`blocked_by_legal_hold` 或 peer 接收确认本身不能证明完成。 | 自权威确认完成起拒绝，可审计为 `blob_redacted`。 |
 | 适用状态无法确认 | 缺少可验证的当前权威状态、来源不可达，或现有索引无法证明覆盖交付判定所需的权威状态。 | 拒绝。 |
 
-各项拒绝在外部 MUST 与缺失 Blob 的 `404` / `not_found` 同形，且 MUST NOT 返回 Blob 的长度、类型、文件名、Range 能力、摘要或其它受保护响应头；HEAD 全程无正文。仅当适用状态均已确认、没有有效撤销且其余校验通过时，才可交付。可证明与权威一致的本地事务或索引 MAY 用于判定。v1 presign MUST NOT 以有界传播窗口、仅凭索引未命中、envelope 剩余 TTL 或时钟容差放行。
+各项拒绝在外部 MUST 与缺失 Blob 的 `404` / `not_found` 同形，且 MUST NOT 返回 Blob 的长度、类型、文件名、Range 能力、摘要或其它受保护响应头。HEAD 全程无正文。仅当适用状态均已确认、没有有效撤销且其余校验通过时，才可交付。可证明与权威一致的本地事务或索引 MAY 用于判定。v1 presign MUST NOT 以有界传播窗口、仅凭索引未命中、envelope 剩余 TTL 或时钟容差放行。合规向量为 `ak.vector.blob.presign_revocation_at_delivery.v1`。
 
 #### 5.4.4 安全约束
 
@@ -644,7 +651,7 @@ Cache-Control: public, immutable, max-age=31536000
 - envelope 由 blob service DID 签发，**不能**由 user device key 签发——这是 server-issued capability，不是 user delegation
 - 已 revoked / redacted / erased blob 即使 envelope 仍有效 MUST 拒绝
 - presign nonce 撤销 / 失效记录 MUST 保留至该 envelope 按 §5.4.3 步骤 7 仍可通过校验的最后时刻（含容差边界）。普通 `media_inline` / `thumbnail` presign 的正常重复请求继续按 §5.4.3 步骤 8 处理。
-- presign URL 不得通过普通 redirect / 反向代理透传到第三方 origin
+- presign URL MUST 指向签发站的 Blob 读取操作，且不得透传给第三方 origin。
 
 **MUST NOT**：
 
@@ -698,7 +705,7 @@ Cache-Control: public, immutable, max-age=31536000
 #### 5.4.6 与 §5.2 / §5.3 的关系
 
 - §5 仍是 **认证下载默认路径**；pre-signed 仅作为 §5 的 narrow 例外
-- §5.2 redirect / `Location` 头的"短期 signed download URL"语义可以由 `ak.self.blob.command.presign.v1` 实现，但 redirect URL MUST 同样满足 §5.4 全部约束
+- `ak.self.blob.command.presign.v1` 在响应正文返回 URL。随后对该 URL 发起的读取按 §5 直接交付，缓存按 §5.4.4.2 处理。
 - §5.3 缩略图通常通过 `purpose=thumbnail` presign 让 `<img>` 直接渲染；服务端 SHOULD 设更短 TTL（默认 ≤ 60s）
 
 ## 6. Asset Privacy Policy
@@ -749,7 +756,7 @@ Cache-Control: public, immutable, max-age=31536000
 
 - 私有 Realm、E2EE 附件和高隐私 Realm 默认 SHOULD 使用 `provider_proxy` 或 `ohttp_relay`，不得默认 direct download。对声明 `routing_unlinkability_required=true` 的 Realm-owned blob，§5.4.4.1 的 presign hard reject 优先于本节的 `download_mode=direct`；deployment 不得用 direct download policy 绕过该 bearer URL 禁令。
 - `direct_download_allowed` 的 presign 缺省值是 false：只有本 policy 的 `realm_asset_privacy_policy` 安全 current state 在当前已确认状态中已设置且字段逐字为 true，才允许继续评估 presign。policy 缺失、未确认、不可验证或字段省略都 MUST 按 false 处理；deployment-wide “允许 direct”不得覆盖 Realm-owned blob 的该缺省。
-- `direct_download_allowed=false` 时，客户端 MUST NOT 绕过代理直接访问 `Location` 或外部 URL；服务端也不得返回强制 direct 的 redirect。该约束同样禁止 bearer presign：服务端 MUST NOT 为 `direct_download_allowed=false` Realm-owned blob 签发 `ak.self.blob.command.presign.v1` URL（§5.4.4.1 `direct_download_disallowed_presign_forbidden`），因为 presign 就是一个可转发的 direct bearer URL。
+- `direct_download_allowed=false` 时，客户端 MUST 遵守该 Realm 的代理等交付路径，不得通过外部 URL 绕过策略。服务端 MUST NOT 为此类 Realm-owned Blob 签发 `ak.self.blob.command.presign.v1` URL（§5.4.4.1 `direct_download_disallowed_presign_forbidden`），因为 presign 是可转发的 direct bearer URL。
 - Proxy 服务不因参与下载而获得正文解密权。E2EE 附件必须保持密文，proxy 只能处理密文字节、size bucket、content hash 和授权 envelope。
 - `max_plaintext_metadata` 控制服务可见 metadata。高隐私 Realm SHOULD 使用 bucketed size、MIME family，而不是精确文件名、精确字节数或完整 MIME。
 - 无论采用哪种下载路径，客户端 MUST 校验内容 hash、ciphertext digest 和 E2EE attachment metadata；proxy 成功不等于内容可信。

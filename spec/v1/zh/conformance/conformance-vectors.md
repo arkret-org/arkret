@@ -766,9 +766,11 @@ HTTP／PG 验收须由工程执行，不以 fixture 存在或规范门禁通过�
 
 `ak.vector.state.strand_watch_current_read.v1` MUST 通过 `strand-watch-current-read-fixture.json` 的跨站具名用例证明：来源站与完整账号绑定、同 principal 不同 Station 私有隔离、无本地 tenure 的远端交付、handoff 后肯定未写入及清空行保留、他人代写不能冒充从未写入、session/device/权限撤回时迟到结果拒绝、错误 generation/head/source/revision 拒绝，以及真实写入前态与并发 whole-value CAS。规范 fixture／schema 执行不代替 SDK／Coland／客户端／真实跨站 PG 与 HTTP 验收。
 
-### 3.28 Blob 预签名交付
+### 3.28 Blob 下载与预签名交付
 
 `ak.vector.blob.presign_revocation_at_delivery.v1` MUST 测试同一有效链接在正常重复 GET／HEAD／Range、签发后适用状态变化、请求开始后到交付前撤销及权威不可确认时的结果。覆盖 redaction、读取封禁、覆盖实际副本的 legal hold、已确认硬擦除、回执范围和结果、滞后索引及链接最后可接受时刻的 nonce 撤销。拒绝必须与缺失 Blob 同形且不披露对象响应头，HEAD 始终无正文。用例定义见 [privacy-security-fixture.json](../../artifacts/fixtures/privacy-security-fixture.json)，实际交付和并发时序由实现合规测试执行。
+
+`ak.vector.blob.direct_download.v1` MUST 验证 Station 直接交付 GET `200`、Range `206` 含 `Content-Range`、HEAD 无正文、隐藏与缺失同形及内容摘要不匹配拒收。向客户端注入意外的 3xx 或 `Location` 时，须验证原生与浏览器消费者均未发起第二跳。`ak.vector.api.http_error_projection.v1` 同时检查这些响应分支在 OpenAPI 中的投影。
 
 ## Applet 配置与 Realm 主体
 

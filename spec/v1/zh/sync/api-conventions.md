@@ -418,6 +418,8 @@ Arkret v1 HTTP endpoint 的 4xx／5xx 错误响应有正文时 MUST 只使用 [R
 
 HTTP 错误状态按各 binding 与 canonical 错误映射投影到 OpenAPI。仅声明可在该 operation 的认证、请求体和处理阶段产生的 active 顶层错误；批量逐项结果、审计原因和未匹配路由的错误按各自载体处理。保留已登记的专用错误 schema 和响应头。具有响应正文的错误使用 `application/problem+json`；`HEAD` 的成功与错误响应都只有状态和适用响应头。已登记的 3xx 按其重定向合同处理，不作为 Problem。一致性向量为 `ak.vector.api.http_error_projection.v1`。
 
+Blob GET／HEAD 的成功分支按 [Blob §5](../crypto-media/media-and-blob.md#5-authenticated-download) 投影，包含 GET 的 `200`／`206` 和无正文的 HEAD `200`。两项操作均无 3xx 或 `Location` 分支。
+
 ### 5.1 标准错误码
 
 Problem `type` URI 的 `{code}` 尾段与批处理/联邦响应中的逐项 `reason_code` 共享同一字符串命名空间。**Canonical 单一来源** 是 [`artifacts/registry/error-code-registry.json`](../../artifacts/registry/error-code-registry.json)：所有标准 code、`type_uri`、`title`、HTTP 状态、scope (`response` / `endpoint` / `both`) 与简短描述均以该 registry 为准。新增、修改或删除 problem type MUST 先更新 registry；本文与 [`service-http-binding.md` §6](./service-http-binding.md) 只引用该 registry，不维护并行表格。

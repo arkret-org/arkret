@@ -1303,11 +1303,12 @@
         "429",
         "503"
       ],
-      "expected_redirect_statuses": [
-        "307",
-        "308"
+      "expected_success_statuses": [
+        "200",
+        "206"
       ],
       "success_media_type": "application/octet-stream",
+      "direct_blob_delivery": true,
       "excluded_statuses": [
         "405",
         "415"
@@ -1315,6 +1316,8 @@
     },
     {
       "operation_id": "ak.self.blob.resource.head.v1",
+      "expected_success_statuses": ["200"],
+      "direct_blob_delivery": true,
       "expected_bodyless_statuses": [
         "200",
         "401",
@@ -1328,8 +1331,6 @@
         "Content-Disposition"
       ],
       "excluded_statuses": [
-        "307",
-        "308",
         "405",
         "415"
       ]

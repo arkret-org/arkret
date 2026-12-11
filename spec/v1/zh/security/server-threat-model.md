@@ -193,7 +193,7 @@ sidebar:
 | 推送网关滥用 | 是 | push gateway 注册与签发源鉴权，推送消息按最小必要字段。**推送侧信道**:collapse/dedup key 跨 window 不可链接、presence push timing bucket 化(默认 ≥60s)、`push_target_id` pairwise 不可跨上下文关联、blind_wakeup counts 不携带明文绝对未读数(见 §2.1 #20 与 [`discovery/push-notifications.md` §2.2 / §2.4 / §5.1](../discovery/push-notifications.md))。 |
 | Directory 私有维护滥用 | 部署风险 | 本地维护授权、有效期与审计；公开协议三读、旧写零索引变化、结果不授权，以 §2.1 #25 与 [Directory §2–§5／§10–§11](../discovery/discovery-directory.md) 为准。 |
 | URL 凭证泄露 | 是 | 禁止 query string 认证。**单一登记例外**：`ak.self.blob.command.presign.v1` 签发的 pre-signed URL 通过 `?presign=` 携带 server-issued、短时效（≤1h）、单 blob、只读、可撤销的签名 envelope（见 §2.1 #21 与 [`crypto-media/media-and-blob.md` §5.4](../crypto-media/media-and-blob.md)）；E2EE 附件 ciphertext fetch MUST NOT 使用此机制。 |
-| 媒体侧信道探测 | 是 | 私有 blob 的 HEAD/Range/redirect 统一授权；不可见资源不返回大小、MIME、文件名或 Range header。 |
+| 媒体侧信道探测 | 是 | 私有 Blob 的 GET／HEAD／Range 统一授权并由 Station 直接交付；不可见资源不返回大小、MIME、文件名或 Range header。 |
 | 实时媒体 / SFU 滥用 | 是 | participant binding + membership/account/device/capability 分层 admission；`media_service_decryption_allowed` 三层 governance gate；sender-bound exporter key；TURN credential call/focus/audience 绑定；backend artifact 强制 Arkret encrypted-blob pipeline（§2.1 #27）。 |
 | 出站 URL / SSRF | 是 | [`sync/api-conventions.md`](../sync/api-conventions.md) §11.2 的出站网络目标策略；DID、联邦、媒体、snapshot、Webhook、Applet/Agent endpoint 统一做私网/metadata 地址拒绝、DNS rebind 防护和 redirect 复核。 |
 
@@ -222,8 +222,8 @@ sidebar:
 
 ### 4.4 Blob / Media
 
-- 私有 blob 下载、HEAD、Range 和 redirect 必须使用同一授权上下文。
-- 不可见 blob 应返回与不存在资源一致的失败语义，不得通过 `Content-Length`、`Content-Type`、`Content-Disposition`、`Accept-Ranges` 或 redirect URL 暴露信息。
+- 私有 Blob 的 GET、HEAD 和 Range 必须使用同一授权上下文，响应不得重定向。
+- 不可见 Blob 应返回与不存在资源一致的失败语义，不得通过 `Content-Length`、`Content-Type`、`Content-Disposition`、`Accept-Ranges` 等响应头暴露信息。
 - 上传 MIME 与 filename 均为不可信 metadata；下载时 `Content-Disposition` 必须使用安全清理后的文件名，并对危险类型默认 `attachment`。
 - SFU/MCU/token issuer 在每次 join、token refresh 与 participant notification 上必须重验 signed participant binding、membership/account/device/capability；不得只信 backend 自报 identity。
 - 默认 E2EE binding 不得把 exporter key 发送给远端媒体服务。只有 `media_service_decryption_allowed=true` 经 policy component、`plaintext_visible_services` 与 MLS governance binding 三层同时授权后才可发送，且该事实必须成员可见。

@@ -806,6 +806,19 @@
       ]
     },
     {
+      "vector_id": "ak.vector.blob.direct_download.v1",
+      "status": "active",
+      "domain": "blob",
+      "applies_to_fixtures": [
+        "privacy-security-fixture.json"
+      ],
+      "description": "Direct Blob GET 200 and Range 206, bodyless HEAD, missing/hidden parity and content digest enforcement. A client presented with an unexpected 3xx or Location does not use it to issue a second request.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/privacy-security-fixture.json",
+        "spec/v1/zh/crypto-media/media-and-blob.md"
+      ]
+    },
+    {
       "vector_id": "ak.vector.blob.presign_revocation_at_delivery.v1",
       "status": "active",
       "domain": "blob",
@@ -5250,7 +5263,7 @@
       "applies_to_fixtures": [
         "protocol-edge-cases-fixture.json"
       ],
-      "description": "Reachable operation Problems, Blob redirects and the bodyless HEAD response and metadata disclosure boundary.",
+      "description": "Reachable operation Problems, direct Blob GET 200 and Range 206, and the bodyless HEAD and metadata disclosure boundary. Blob GET and HEAD project no redirects or Location.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json",
         "spec/v1/zh/sync/api-conventions.md"

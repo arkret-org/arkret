@@ -26,18 +26,26 @@ class HttpContractProjectionTests(unittest.TestCase):
         method, path = self.canonical[operation_id]['http'].split()
         return self.paths[path][method.lower()]
 
-    def test_http_errors_redirects_and_head_metadata(self):
+    def test_http_errors_blob_download_and_head_metadata(self):
         for case in self.vectors['http_error_projection']:
             with self.subTest(operation=case['operation_id']):
                 operation = self.operation(case['operation_id'])
                 responses = operation['responses']
                 for status in case.get('expected_problem_statuses', []):
                     self.assertIn('application/problem+json', responses[status]['content'])
-                for status in case.get('expected_redirect_statuses', []):
-                    self.assertTrue(responses[status]['headers']['Location']['required'])
-                    self.assertNotIn('content', responses[status])
+                if success := case.get('expected_success_statuses'):
+                    self.assertEqual(set(success), {status for status in responses if status.startswith('2')})
                 if media_type := case.get('success_media_type'):
-                    self.assertIn(media_type, responses['200']['content'])
+                    for status in case['expected_success_statuses']:
+                        self.assertEqual(responses[status]['content'][media_type]['schema'],
+                                         {'type': 'string', 'format': 'binary'})
+                if case.get('direct_blob_delivery'):
+                    self.assertFalse(any(status.startswith('3') for status in responses))
+                    for response in responses.values():
+                        self.assertNotIn('location', {name.lower() for name in response.get('headers', {})})
+                    self.assertNotIn('Content-Range', responses['200']['headers'])
+                    if '206' in responses:
+                        self.assertTrue(responses['206']['headers']['Content-Range']['required'])
                 for status in case.get('excluded_statuses', []):
                     self.assertNotIn(status, responses)
                 if bodyless := case.get('expected_bodyless_statuses'):

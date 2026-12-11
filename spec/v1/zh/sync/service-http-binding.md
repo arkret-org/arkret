@@ -197,6 +197,8 @@ exact Event retry 必须返回同一 committed outcome；同 Event ID 但 canoni
 
 Blob 和其它 binary operation 使用各自登记的 streaming/binary body contract，不与 Event submit 共用 JSON 上限。
 
+Blob GET 的 `200` 返回完整字节，接受 Range 时以 `206` 返回区间字节及 `Content-Range`。同路径的 HEAD 成功返回 `200` 和获准披露的元数据，成功与错误均无正文。两个操作都由 Station 直接响应，禁止下载重定向和 `Location`，详见 [Blob §5](../crypto-media/media-and-blob.md#5-authenticated-download)。
+
 #### 2.4.1 Content digest
 
 > **引用别名（normative pointer）**：本节不独立新增义务；Content-Digest 的全部规范内容见

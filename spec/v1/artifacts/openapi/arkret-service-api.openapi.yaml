@@ -11760,18 +11760,28 @@ paths:
           $ref: '#/components/schemas/Cursor'
       responses:
         '200':
-          description: Blob content
+          description: Complete Blob bytes delivered directly by the Station in this response.
           headers:
+            Content-Length:
+              schema:
+                type: integer
+                minimum: 0
+            Digest:
+              schema:
+                type: string
+            Cache-Control:
+              required: true
+              schema:
+                type: string
             Content-Type:
+              required: true
               schema:
                 type: string
             Content-Disposition:
+              required: true
               schema:
                 type: string
-            Content-Range:
-              schema:
-                type: string
-            Location:
+            Accept-Ranges:
               schema:
                 type: string
           content:
@@ -11779,20 +11789,40 @@ paths:
               schema:
                 type: string
                 format: binary
-        '307':
-          description: Authorized redirect to the registered download location.
+        '206':
+          description: Authorized Blob byte range delivered directly by the Station in this response.
           headers:
-            Location:
+            Content-Length:
+              schema:
+                type: integer
+                minimum: 0
+            Digest:
+              schema:
+                type: string
+            Cache-Control:
               required: true
               schema:
                 type: string
-        '308':
-          description: Authorized redirect to the registered download location.
-          headers:
-            Location:
+            Content-Type:
               required: true
               schema:
                 type: string
+            Content-Disposition:
+              required: true
+              schema:
+                type: string
+            Content-Range:
+              required: true
+              schema:
+                type: string
+            Accept-Ranges:
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
         '400':
           description: Possible registered errors include blob_presign_invalid, cursor_integrity_invalid, query_invalid.
           content:
@@ -11875,8 +11905,8 @@ paths:
         DestinationServiceId: []
       responses:
         '200':
-          description: Visible Blob metadata without a response body. Absent or hidden Blobs return the same not-found
-            response.
+          description: Visible metadata for the complete Blob, without a response body. Range does not change this
+            result. Absent or hidden Blobs return the same not-found response.
           headers:
             Content-Type:
               schema:

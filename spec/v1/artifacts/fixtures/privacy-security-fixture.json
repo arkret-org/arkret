@@ -16,7 +16,8 @@
     "ak.vector.device.peer_directory_lookup_blinding.v1",
     "ak.vector.device.directory_unavailable_not_empty.v1",
     "ak.vector.device.account_device_signer_evidence.v1",
-    "ak.vector.blob.presign_revocation_at_delivery.v1"
+    "ak.vector.blob.presign_revocation_at_delivery.v1",
+    "ak.vector.blob.direct_download.v1"
   ],
   "security_evidence": [
     {
@@ -174,6 +175,25 @@
         "Run each case through GET, HEAD and a valid Range GET with an unexpired or still acceptable signed envelope.",
         "The confirmed-current clear case allows repeated reads of the same envelope; a subsequent Range rechecks state after the preceding read.",
         "For each applicable deny state other than nonce-only revocation, fresh issuance is denied as well."
+      ]
+    },
+    {
+      "name": "blob_direct_download",
+      "covers_vectors": ["ak.vector.blob.direct_download.v1"],
+      "operation_ids": ["ak.self.blob.resource.get.v1", "ak.self.blob.resource.head.v1"],
+      "input": {"blob_bytes_utf8": "hello", "range": "bytes=0-3"},
+      "expected": {
+        "get": {"http_status": 200, "body_utf8": "hello"},
+        "range_get": {"http_status": 206, "body_utf8": "hell", "content_range": "bytes 0-3/5"},
+        "head_with_or_without_range": {"http_status": 200, "representation_length_if_reported": 5, "body_bytes": 0},
+        "missing_or_hidden": {"http_status": 404, "error_code": "not_found", "protected_headers": [], "head_body_bytes": 0},
+        "unexpected_3xx": {"download_succeeds": false, "location_requests": 0},
+        "unexpected_location_on_200": {"location_requests": 0},
+        "digest_mismatch_on_full_download": {"consumer_accepts": false, "consumer_persists": false}
+      },
+      "assertions": [
+        "Station responses do not include Location and authorized success never redirects, including when the Station uses an object storage backend.",
+        "Exercise unexpected Location with a same-origin URL and with an independent origin; neither receives a request or Station credentials."
       ]
     },
     {
