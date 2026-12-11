@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the operation DTO string-field classification report.
+"""Check operation DTO string-field classification in memory.
 
 The operation catalog is intentionally fragment-oriented, so this audit walks
 every `$defs` object in operation schema documents. Protocol discriminators
@@ -21,14 +21,6 @@ from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = ROOT / "spec" / "v1" / "artifacts" / "schemas"
-REPORT = (
-    ROOT
-    / "spec"
-    / "v1"
-    / "artifacts"
-    / "reports"
-    / "operation-string-field-classification.json"
-)
 REASON_CODE_PATTERN = "^[a-z][a-z0-9_]{0,63}$"
 AUDITED_FIELDS = ("schema", "status", "reason_code", "reason")
 
@@ -208,33 +200,16 @@ def build_report() -> dict[str, Any]:
     }
 
 
-def expected_text() -> str:
+def check_report() -> int:
     report = build_report()
     if report["errors"]:
         for error in report["errors"]:
             print(error, file=sys.stderr)
-        raise SystemExit(1)
-    return dump_json(report)
-
-
-def main(argv: list[str]) -> int:
-    mode = argv[1] if len(argv) > 1 else "generate"
-    expected = expected_text()
-    if mode == "check":
-        if not REPORT.exists() or REPORT.read_text(encoding="utf-8") != expected:
-            print(
-                "operation string-field classification drift "
-                "(run python tools/gen_operation_string_field_classification.py)",
-                file=sys.stderr,
-            )
-            return 1
-        print("operation string-field classification: clean")
-        return 0
-    REPORT.parent.mkdir(parents=True, exist_ok=True)
-    REPORT.write_text(expected, encoding="utf-8", newline="\n")
-    print(f"updated {REPORT.relative_to(ROOT).as_posix()}")
+        return 1
+    print("operation string-field classification: clean")
     return 0
 
 
+
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv))
+    raise SystemExit(check_report())

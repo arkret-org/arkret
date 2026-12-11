@@ -33,7 +33,7 @@ candidate v1 目标基线下，机器 registry 的当前覆盖范围由下表索
 | Registry | 计数（CI 校验，与 registry 精确一致） | Canonical 文件 |
 | --- | --- | --- |
 | Event kind（active） | 132 | `artifacts/registry/event-kind-registry.json` |
-| Schema | 226 | `artifacts/registry/schema-registry.json` |
+| Schema | 227 | `artifacts/registry/schema-registry.json` |
 | Typed ID kind | 37 | `artifacts/registry/id-kind-registry.json` |
 | Service operation | 193 | `artifacts/registry/operation-registry.json` |
 | Claimable conformance profile | 56 | `artifacts/profiles/conformance-profiles.json` |
@@ -47,7 +47,7 @@ candidate v1 目标基线下，机器 registry 的当前覆盖范围由下表索
 
 > `python tools/artifact_pipeline.py check` 输出按实现 / 部署 / hardening 三类 profile 汇总可声明（claimable）profile；`vector-group`（第 16 组）只用于组织测试向量，不是可声明 profile。`tools/artifact_lint/` 同时校验 registry graph 中所有 `ak.profile.*` 引用，防止 profile requirement、继承或候选 profile 文本漂移。
 
-执行 `python tools/artifact_pipeline.py check` 时，CLI 输出与上表必须一致；任何不一致都说明 canonical catalog 或派生工件出现 drift，必须在合并前修复。每次新增或删除 registry 项，MUST 在同一变更中刷新本表。上表计数是 current-v1 canonical tree 的受检快照；其权威性以 canonical 文件与 pipeline 输出为准。有意合同修订若改变 operation closure，必须显式运行 `python tools/artifact_pipeline.py refresh-operation-closure-locks` 刷新 current candidate lock；普通 `generate` 不得静默覆盖 identity。
+执行 `python tools/artifact_pipeline.py check` 时，CLI 输出与上表必须一致；任何不一致都说明 canonical catalog 或派生工件出现 drift，必须在合并前修复。每次新增或删除 registry 项，运行同一变更的 `artifact_pipeline.py generate` 自动同步表格和 profile 计数。上表计数是 current-v1 canonical tree 的受检快照；其权威性以 canonical 文件与 pipeline 输出为准。有意合同修订若改变 operation closure，必须显式运行 `python tools/artifact_pipeline.py refresh-operation-closure-locks` 刷新 current candidate lock；普通 `generate` 不得静默覆盖 identity。
 
 规范稳定不等于任一实现已经获得完全互操作认证。当前仓库的本地工具只提供 artifact / schema / registry / fixture digest 发布门禁；reference validator、reference reducer、reference authz evaluator 与 conformance runner 尚未作为完整认证工具链发布。实现若宣称通过某个 profile，仍必须通过对应 reference validator、reference reducer、reference authz evaluator 与 conformance runner；这些工具和测试结果属于实现认证门槛，而不是降低或替代本规范的 wire contract。
 

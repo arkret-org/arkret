@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate operation-completeness-report.json.
+"""Check operation schema completeness in memory.
 
 This report covers every operation in the canonical operation registry
 (``registry/contract-registry.json`` -> ``operation_registry``) and records, per
@@ -52,7 +52,6 @@ ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / "spec" / "v1" / "artifacts"
 CATALOG = ARTIFACTS / "registry" / "contract-registry.json"
 OPENAPI = ARTIFACTS / "openapi" / "arkret-service-api.openapi.yaml"
-REPORT = ARTIFACTS / "reports" / "operation-completeness-report.json"
 
 GENERIC_REQUEST_REF = "#/components/schemas/OperationRequest"
 GENERIC_RESULT_REF = "#/components/schemas/OperationResponseBody"
@@ -345,36 +344,16 @@ def build_report() -> dict[str, Any]:
     }
 
 
-def write_report() -> None:
-    REPORT.parent.mkdir(parents=True, exist_ok=True)
-    REPORT.write_text(dump_json(build_report()), encoding="utf-8", newline="\n")
-    print(f"updated {REPORT.relative_to(ROOT).as_posix()}")
-
-
-def check_report() -> int:
-    expected = dump_json(build_report())
-    if not REPORT.exists():
-        print(f"missing {REPORT.relative_to(ROOT).as_posix()} (run python tools/gen_operation_completeness_report.py)", file=sys.stderr)
-        return 1
-    actual = REPORT.read_text(encoding="utf-8")
-    if actual != expected:
-        print(
-            f"operation completeness report drift: {REPORT.relative_to(ROOT).as_posix()} "
-            "(run python tools/gen_operation_completeness_report.py)",
-            file=sys.stderr,
-        )
-        return 1
-    print("operation completeness report: clean")
-    return 0
-
-
-def main(argv: list[str]) -> int:
-    mode = argv[1] if len(argv) > 1 else "generate"
-    if mode == "check":
-        return check_report()
-    write_report()
-    return 0
+def check() -> int:
+    report = build_report()
+    missing = [row["operation_id"] for row in report["operations"]
+               if row["completeness_class"] == "schema_missing"]
+    for operation in missing:
+        print(f"operation lacks an artifact schema: {operation}", file=sys.stderr)
+    if not missing:
+        print(f"operation completeness: checked {len(report['operations'])} operations")
+    return int(bool(missing))
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv))
+    raise SystemExit(check())

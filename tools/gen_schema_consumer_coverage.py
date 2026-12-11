@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate schema-consumer-coverage.json.
+"""Check logical-schema consumer and vector coverage in memory.
 
 A schema that compiles is not a schema that is used. This report answers, for
 every logical schema ID in the schema registry, which consumers actually bind
@@ -25,7 +25,7 @@ with no consumer at any level is a real gap and lands in ``uncovered``.
 The report is derived; the registries and schema documents stay canonical.
 
 Usage:
-  python tools/gen_schema_consumer_coverage.py [generate|check]
+  python tools/gen_schema_consumer_coverage.py
 """
 
 from __future__ import annotations
@@ -45,7 +45,6 @@ OPERATION_REGISTRY = ARTIFACTS / "registry" / "operation-registry.json"
 EVENT_KIND_REGISTRY = ARTIFACTS / "registry" / "event-kind-registry.json"
 PROFILES = ARTIFACTS / "profiles" / "conformance-profiles.json"
 PROSE_ROOT = ROOT / "spec" / "v1" / "zh"
-REPORT = ARTIFACTS / "reports" / "schema-consumer-coverage.json"
 
 REFERENCE_RE = re.compile(
     r"^(?:https://arkret\.org/v1/schemas/|schemas/|\./|\.\./schemas/)?"
@@ -425,15 +424,8 @@ def build_report() -> dict[str, Any]:
     }
 
 
-def write_report() -> None:
-    REPORT.parent.mkdir(parents=True, exist_ok=True)
-    REPORT.write_text(dump_json(build_report()), encoding="utf-8", newline="\n")
-    print(f"updated {REPORT.relative_to(ROOT).as_posix()}")
-
-
 def check_report() -> int:
     report = build_report()
-    expected = dump_json(report)
     errors: list[str] = []
     for field in (
         "unresolved_consumer_coverage",
@@ -445,16 +437,6 @@ def check_report() -> int:
                 f"schema consumer coverage release blocker {field}: "
                 + ", ".join(unresolved)
             )
-    if not REPORT.exists():
-        errors.append(
-            f"missing {REPORT.relative_to(ROOT).as_posix()} "
-            "(run python tools/gen_schema_consumer_coverage.py)",
-        )
-    elif REPORT.read_text(encoding="utf-8") != expected:
-        errors.append(
-            f"schema consumer coverage drift: {REPORT.relative_to(ROOT).as_posix()} "
-            "(run python tools/gen_schema_consumer_coverage.py)",
-        )
     if errors:
         for error in errors:
             print(error, file=sys.stderr)
@@ -463,13 +445,5 @@ def check_report() -> int:
     return 0
 
 
-def main(argv: list[str]) -> int:
-    mode = argv[1] if len(argv) > 1 else "generate"
-    if mode == "check":
-        return check_report()
-    write_report()
-    return 0
-
-
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv))
+    raise SystemExit(check_report())

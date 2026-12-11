@@ -329,15 +329,8 @@ def check_did_boundary_allowlist(lint: Lint) -> None:
 
     from tools.generate_did_representation_report import build_report
 
-    report_path = ARTIFACTS / "reports" / "did-representation-report.json"
-    actual_report = load_json(lint, report_path)
+    report_path = allowlist_path
     expected_report = build_report()
-    if actual_report != expected_report:
-        lint.fail(
-            report_path,
-            "generated DID representation report is stale; run "
-            "python tools/generate_did_representation_report.py",
-        )
     entries = expected_report.get("entries", [])
     multi_representation_contracts = {
         row.get("property_name"): set(row.get("representation_profiles", []))
@@ -465,14 +458,10 @@ def ensure_cross_file_pointer(
 
 
 def check_event_reference_inventory(lint: Lint) -> None:
-    path = ARTIFACTS / "reports" / "event-reference-field-inventory.json"
-    data = load_json(lint, path)
-    if not isinstance(data, dict):
-        return
-    rows = data.get("fields", [])
-    if not isinstance(rows, list):
-        lint.fail(path, "Event reference inventory fields must be an array")
-        return
+    from tools.gen_event_reference_inventory import build_inventory
+
+    path = ARTIFACTS / "schemas"
+    rows = build_inventory()["fields"]
     event_schema = load_json(lint, ARTIFACTS / "schemas" / "event-envelope.schema.json")
     if isinstance(event_schema, dict) and "prev_refs" in event_schema.get("properties", {}):
         lint.fail(path, "event-envelope.prev_refs is retired; predecessor linkage belongs to RealmCommit")

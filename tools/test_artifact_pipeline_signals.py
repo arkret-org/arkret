@@ -84,7 +84,6 @@ class CheckVerdictTest(unittest.TestCase):
             for name in (
                 "run_operation_closure_locks",
                 "run_operation_completeness_report",
-                "run_event_reference_inventory",
                 "run_payload_validator_profile_check",
                 "run_event_kind_vector_gap_check",
                 "run_property_presence_manifest",

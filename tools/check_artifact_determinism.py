@@ -17,7 +17,8 @@ WATCH_ROOTS = (
 
 
 def snapshot() -> dict[str, str]:
-    result: dict[str, str] = {}
+    readiness = ROOT / "spec" / "v1" / "zh" / "overview" / "release-readiness.md"
+    result = {readiness.relative_to(ROOT).as_posix(): hashlib.sha256(readiness.read_bytes()).hexdigest()}
     for root in WATCH_ROOTS:
         if not root.exists():
             continue

@@ -49,9 +49,7 @@ MLS roster 的冻结 attestor closure 也遵循上述角色合同：own Account 
 
 ## 2. DID 身份材料的正交分类与命名
 
-对象 schema 是字段必填性与精确 shape 的唯一真相源。本节不再人工穷举字段名；跨 schema 清单由
-[`did-representation-report.json`](../../artifacts/reports/did-representation-report.json) 从 resolved terminal
-constraint 确定性生成，只用于复核与漂移检测，不作为独立协议来源。
+对象 schema 是字段必填性与精确 shape 的唯一真相源。本节不再人工穷举字段名；跨 schema DID 表示从解析后的终端约束在内存生成并校验，按需可导出诊断清单，不作为独立协议来源。
 
 每个 DID-material property 必须分别回答两条正交问题：
 

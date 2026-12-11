@@ -84,9 +84,6 @@ VECTOR_REGISTRY_TRACEABILITY_SCRIPT = Path(__file__).with_name(
     "check_vector_registry_traceability.py"
 )
 COMPLETENESS_REPORT_SCRIPT = Path(__file__).with_name("gen_operation_completeness_report.py")
-EVENT_REFERENCE_INVENTORY_SCRIPT = Path(__file__).with_name(
-    "gen_event_reference_inventory.py"
-)
 PAYLOAD_VALIDATOR_PROFILE_SCRIPT = Path(__file__).with_name(
     "check_payload_validator_profiles.py"
 )
@@ -1098,16 +1095,9 @@ def run_key_backup_hardening_kat_check() -> int:
 
 
 
-def run_operation_completeness_report(mode: str) -> int:
+def run_operation_completeness_report() -> int:
     result = subprocess.run(
-        [sys.executable, str(COMPLETENESS_REPORT_SCRIPT), mode], cwd=ROOT
-    )
-    return result.returncode
-
-
-def run_event_reference_inventory(mode: str) -> int:
-    result = subprocess.run(
-        [sys.executable, str(EVENT_REFERENCE_INVENTORY_SCRIPT), mode], cwd=ROOT
+        [sys.executable, str(COMPLETENESS_REPORT_SCRIPT)], cwd=ROOT
     )
     return result.returncode
 
@@ -1124,23 +1114,23 @@ def run_event_kind_vector_gap_check() -> int:
     return result.returncode
 
 
-def run_property_presence_manifest(mode: str) -> int:
+def run_property_presence_manifest() -> int:
     result = subprocess.run(
-        [sys.executable, str(PRESENCE_MANIFEST_SCRIPT), mode], cwd=ROOT
+        [sys.executable, str(PRESENCE_MANIFEST_SCRIPT)], cwd=ROOT
     )
     return result.returncode
 
 
-def run_schema_consumer_coverage(mode: str) -> int:
+def run_schema_consumer_coverage() -> int:
     result = subprocess.run(
-        [sys.executable, str(SCHEMA_COVERAGE_SCRIPT), mode], cwd=ROOT
+        [sys.executable, str(SCHEMA_COVERAGE_SCRIPT)], cwd=ROOT
     )
     return result.returncode
 
 
-def run_operation_string_classification(mode: str) -> int:
+def run_operation_string_classification() -> int:
     result = subprocess.run(
-        [sys.executable, str(OPERATION_STRING_CLASSIFICATION_SCRIPT), mode], cwd=ROOT
+        [sys.executable, str(OPERATION_STRING_CLASSIFICATION_SCRIPT)], cwd=ROOT
     )
     return result.returncode
 
@@ -1201,6 +1191,27 @@ def run_vector_registry_traceability_check() -> int:
     return result.returncode
 
 
+def synchronize_release_readiness_counts(root: Path) -> None:
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from tools.artifact_lint.core import Lint, parse_json_file, read_text
+    from tools.artifact_lint.foundation import check_registries
+    from tools.artifact_lint.prose import release_readiness_counts, render_release_readiness_counts
+
+    # The preceding generation phase may have changed the registries read by lint.
+    parse_json_file.cache_clear()
+    read_text.cache_clear()
+    lint = Lint()
+    known = check_registries(lint)
+    if lint.errors:
+        raise ValueError("cannot derive release-readiness counts from invalid registries:\n" + "\n".join(lint.errors))
+    path = root / "spec" / "v1" / "zh" / "overview" / "release-readiness.md"
+    text = path.read_text(encoding="utf-8")
+    updated = render_release_readiness_counts(text, release_readiness_counts(known, load_json(PROFILE_REGISTRY_PATH)))
+    if text != updated:
+        path.write_text(updated, encoding="utf-8", newline="\n")
+
+
 def cmd_generate(_: argparse.Namespace) -> int:
     synchronize_event_admission(ROOT, check=False)
     write_capability_action_derivations()
@@ -1209,25 +1220,14 @@ def cmd_generate(_: argparse.Namespace) -> int:
     closure_status = run_operation_closure_locks("generate")
     write_derived_registry_views()
     synchronize_http_operation_table(ROOT, check=False)
+    synchronize_release_readiness_counts(ROOT)
     write_operation_schema_index()
-    completeness_status = run_operation_completeness_report("generate")
-    event_reference_status = run_event_reference_inventory("generate")
-    presence_status = run_property_presence_manifest("generate")
-    coverage_status = run_schema_consumer_coverage("generate")
-    string_classification_status = run_operation_string_classification("generate")
     print_contract_status()
     return verdict(
         "generate",
         [
             name
-            for name, status in (
-                ("operation closure locks", closure_status),
-                ("operation completeness report", completeness_status),
-                ("event reference inventory", event_reference_status),
-                ("property presence manifest", presence_status),
-                ("schema consumer coverage", coverage_status),
-                ("operation string classification", string_classification_status),
-            )
+            for name, status in (("operation closure locks", closure_status),)
             if status
         ],
     )
@@ -1286,13 +1286,12 @@ def cmd_check(args: argparse.Namespace) -> int:
         "state_family_writer_gate": lambda: subprocess.run([sys.executable, "-m", "unittest", "tools.test_state_family_writer_gate"], cwd=ROOT).returncode,
         "current_principal_schema": lambda: subprocess.run([sys.executable, str(ROOT / "tools/test_current_principal_schema.py")], cwd=ROOT).returncode,
         "operation_closure_locks": lambda: run_operation_closure_locks("check"),
-        "operation_completeness_report": lambda: run_operation_completeness_report("check"),
-        "event_reference_inventory": lambda: run_event_reference_inventory("check"),
+        "operation_completeness_report": lambda: run_operation_completeness_report(),
         "payload_validator_profile": run_payload_validator_profile_check,
         "event_kind_vector_gap": run_event_kind_vector_gap_check,
-        "property_presence_manifest": lambda: run_property_presence_manifest("check"),
-        "schema_consumer_coverage": lambda: run_schema_consumer_coverage("check"),
-        "operation_string_classification": lambda: run_operation_string_classification("check"),
+        "property_presence_manifest": lambda: run_property_presence_manifest(),
+        "schema_consumer_coverage": lambda: run_schema_consumer_coverage(),
+        "operation_string_classification": lambda: run_operation_string_classification(),
         "operation_string_classification_test": run_operation_string_classification_test,
         "long_text_schema_test": run_long_text_schema_test,
         "schema_constructability_test": run_schema_constructability_test,
@@ -1356,6 +1355,23 @@ def cmd_refresh_operation_closure_locks(_: argparse.Namespace) -> int:
     return verdict("refresh-operation-closure-locks", ["operation closure locks"] if status else [])
 
 
+def cmd_refresh_normative_clause_digests(args: argparse.Namespace) -> int:
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from tools.refresh_normative_clause_digests import refresh
+
+    try:
+        changes = refresh(ROOT, args.clause_id, write=args.reviewed)
+    except (OSError, ValueError) as exc:
+        print(f"normative clause digest refresh: {exc}", file=sys.stderr)
+        return 1
+    for clause, before, after in changes:
+        print(f"{clause}: {before} -> {after}")
+    if changes and not args.reviewed:
+        print("Preview only. Review affected prose and evidence before using --reviewed.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -1387,6 +1403,14 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     refresh_closure_parser.set_defaults(func=cmd_refresh_operation_closure_locks)
+
+    refresh_clauses = subparsers.add_parser(
+        "refresh-normative-clause-digests",
+        help="preview or refresh named normative clauses after prose and evidence review",
+    )
+    refresh_clauses.add_argument("clause_id", nargs="+", help="explicit AK-NC-NNN clause id")
+    refresh_clauses.add_argument("--reviewed", action="store_true", help="write reviewed changes")
+    refresh_clauses.set_defaults(func=cmd_refresh_normative_clause_digests)
 
     return parser
 

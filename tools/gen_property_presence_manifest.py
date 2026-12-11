@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate property-presence-manifest.json.
+"""Check wire property presence and resolve SDK tristate dispositions.
 
 Every schema property has a wire presence contract that a strongly typed SDK
 must reproduce exactly. ``required``, ``nullable`` and ``default`` are three
@@ -18,13 +18,10 @@ independent axes, and their combination decides whether a receiver can tell
   optional              optional and never null; absent is the only extra
                         state.
 
-The manifest is a derived artifact: the schema documents stay canonical. The
-drift check turns any change of a property's presence class into a reviewed
-change, which is what stops a tristate field from being silently degraded on
-either the schema side or the SDK side.
+The schema documents are canonical. Dispositions are validated in memory.
 
 Usage:
-  python tools/gen_property_presence_manifest.py [generate|check]
+  python tools/gen_property_presence_manifest.py
 """
 
 from __future__ import annotations
@@ -39,7 +36,6 @@ ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / "spec" / "v1" / "artifacts"
 SCHEMA_DIR = ARTIFACTS / "schemas"
 SCHEMA_REGISTRY = ARTIFACTS / "registry" / "schema-registry.json"
-MANIFEST = ARTIFACTS / "reports" / "property-presence-manifest.json"
 
 REFERENCE_RE = re.compile(
     r"^(?:https://arkret\.org/v1/schemas/|\./|\.\./schemas/)?([A-Za-z0-9._-]+\.json)(#.*)?$"
@@ -458,39 +454,11 @@ def build_manifest() -> dict[str, Any]:
     }
 
 
-def write_manifest() -> None:
-    MANIFEST.parent.mkdir(parents=True, exist_ok=True)
-    MANIFEST.write_text(dump_json(build_manifest()), encoding="utf-8", newline="\n")
-    print(f"updated {MANIFEST.relative_to(ROOT).as_posix()}")
-
-
-def check_manifest() -> int:
-    expected = dump_json(build_manifest())
-    if not MANIFEST.exists():
-        print(
-            f"missing {MANIFEST.relative_to(ROOT).as_posix()} "
-            "(run python tools/gen_property_presence_manifest.py)",
-            file=sys.stderr,
-        )
-        return 1
-    if MANIFEST.read_text(encoding="utf-8") != expected:
-        print(
-            f"property presence manifest drift: {MANIFEST.relative_to(ROOT).as_posix()} "
-            "(run python tools/gen_property_presence_manifest.py)",
-            file=sys.stderr,
-        )
-        return 1
-    print("property presence manifest: clean")
-    return 0
-
-
-def main(argv: list[str]) -> int:
-    mode = argv[1] if len(argv) > 1 else "generate"
-    if mode == "check":
-        return check_manifest()
-    write_manifest()
+def check() -> int:
+    manifest = build_manifest()
+    print(f"property presence: checked {manifest['summary']['total_properties']} properties")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv))
+    raise SystemExit(check())

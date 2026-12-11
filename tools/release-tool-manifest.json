@@ -13,7 +13,6 @@
       "current_principal_schema",
       "operation_closure_locks",
       "operation_completeness_report",
-      "event_reference_inventory",
       "payload_validator_profile",
       "event_kind_vector_gap",
       "property_presence_manifest",
@@ -154,11 +153,6 @@
       "check_id": "event_kind_vector_gap",
       "label": "event kind vector gap",
       "owner_script": "tools/check_event_kind_vector_gaps.py"
-    },
-    {
-      "check_id": "event_reference_inventory",
-      "label": "event reference inventory",
-      "owner_script": "tools/gen_event_reference_inventory.py"
     },
     {
       "check_id": "fixture_digests",

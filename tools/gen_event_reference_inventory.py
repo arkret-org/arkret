@@ -4,13 +4,11 @@
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = ROOT / "spec/v1/artifacts/schemas"
-OUTPUT = ROOT / "spec/v1/artifacts/reports/event-reference-field-inventory.json"
 
 
 def classify(name: str, schema: Any, file_name: str, path: list[str]) -> str:
@@ -56,29 +54,3 @@ def build_inventory() -> dict[str, Any]:
         "description": "Complete schema-property inventory for Event ID/ref/digest fields. EventId is itself the complete suite-tagged cryptographic identity; no companion-digest wrapper or truncated identity class exists. External protocol event identifiers are classified separately and never enter the Arkret EventId value space.",
         "fields": rows,
     }
-
-
-def main(argv: list[str]) -> int:
-    mode = argv[1] if len(argv) > 1 else "generate"
-    payload = build_inventory()
-    rendered = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
-    if mode == "check":
-        if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != rendered:
-            print(
-                f"generated report drift: {OUTPUT.relative_to(ROOT).as_posix()} "
-                "(run python tools/artifact_pipeline.py generate)",
-                file=sys.stderr,
-            )
-            return 1
-        print(f"event reference inventory clean ({len(payload['fields'])} fields)")
-        return 0
-    if mode != "generate":
-        print(f"unsupported mode: {mode}", file=sys.stderr)
-        return 2
-    OUTPUT.write_text(rendered, encoding="utf-8", newline="\n")
-    print(f"updated {OUTPUT.relative_to(ROOT).as_posix()} ({len(payload['fields'])} fields)")
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main(sys.argv))

@@ -15,7 +15,6 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = ROOT / "spec" / "v1" / "artifacts" / "schemas"
-OUTPUT = ROOT / "spec" / "v1" / "artifacts" / "reports" / "did-representation-report.json"
 EVENT_KIND_REGISTRY = ROOT / "spec" / "v1" / "artifacts" / "registry" / "event-kind-registry.json"
 ROLE_SUFFIX_REGISTRY = ROOT / "tools" / "identifier-role-suffix-registry.json"
 
@@ -223,17 +222,13 @@ def build_report() -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--output", type=Path, help="optional diagnostic export path")
     args = parser.parse_args()
     rendered = json.dumps(build_report(), ensure_ascii=False, indent=2) + "\n"
-    if args.check:
-        if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != rendered:
-            print(f"stale generated report: {OUTPUT.relative_to(ROOT).as_posix()}")
-            return 1
-        print("DID representation report is current")
-        return 0
-    OUTPUT.write_text(rendered, encoding="utf-8", newline="")
-    print(f"generated {OUTPUT.relative_to(ROOT).as_posix()}")
+    if args.output:
+        args.output.write_text(rendered, encoding="utf-8", newline="\n")
+    else:
+        print(rendered, end="")
     return 0
 
 

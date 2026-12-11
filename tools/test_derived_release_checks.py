@@ -1,0 +1,123 @@
+"""Release checks read canonical inputs rather than checked-in report mirrors."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from . import gen_event_reference_inventory as event_refs
+from . import gen_operation_completeness_report as completeness
+from . import gen_operation_string_field_classification as strings
+from . import gen_property_presence_manifest as presence
+from . import gen_schema_consumer_coverage as coverage
+from .refresh_normative_clause_digests import refresh
+from .artifact_lint import schemas
+from .artifact_lint.core import Lint
+from .artifact_lint.prose import render_release_readiness_counts
+
+
+class DerivedChecksTests(unittest.TestCase):
+    def test_operation_without_schema_still_fails(self):
+        for classification, expected in [("typed_schema", 0), ("schema_missing", 1)]:
+            with self.subTest(classification=classification), patch.object(
+                completeness,
+                "build_report",
+                return_value={"operations": [{"operation_id": "ak.example", "completeness_class": classification}]},
+            ), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(completeness.check(), expected)
+
+    def test_unresolved_schema_dispositions_still_fail(self):
+        clean = {"unresolved_consumer_coverage": [], "unresolved_vector_disposition": []}
+        for key in clean:
+            with self.subTest(key=key), patch.object(
+                coverage, "build_report", return_value={**clean, key: ["ak.schema.example.v1"]}
+            ), contextlib.redirect_stderr(io.StringIO()) as error:
+                self.assertEqual(coverage.check_report(), 1)
+                self.assertIn(key, error.getvalue())
+
+    def test_operation_strings_still_reject_a_bare_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            schema = root / "service-operation-dtos.schema.json"
+            doc = {"$defs": {"Reply": {"properties": {"status": {"type": "string"}}}}}
+            with patch.object(strings, "SCHEMAS", root), contextlib.redirect_stderr(io.StringIO()):
+                schema.write_text(json.dumps(doc), encoding="utf-8")
+                self.assertEqual(strings.check_report(), 1)
+                doc["$defs"]["Reply"]["properties"]["status"] = {"const": "accepted"}
+                schema.write_text(json.dumps(doc), encoding="utf-8")
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(strings.check_report(), 0)
+
+    def test_presence_checker_rejects_unknown_disposition(self):
+        row = {
+            "schema_file": "example.schema.json",
+            "shape": "#",
+            "instance_path": "/value",
+            "pointer": "/properties/value",
+            "presence_class": "tristate",
+            "declared_presence_semantics": "unknown",
+        }
+        with patch.object(presence, "load_documents", return_value={}), patch.object(
+            presence, "load_schema_ids", return_value={}
+        ), patch.object(presence, "collect_rows", return_value=[row]):
+            with self.assertRaisesRegex(SystemExit, "unknown x-arkret-presence-semantics"):
+                presence.check()
+
+    def test_live_event_reference_check_rejects_retired_predecessor_member(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifacts = Path(tmp)
+            schema_dir = artifacts / "schemas"
+            schema_dir.mkdir()
+            (schema_dir / "event-envelope.schema.json").write_text(
+                '{"properties":{"prev_refs":{"type":"array"}}}', encoding="utf-8"
+            )
+            (schema_dir / "realm-commit.schema.json").write_text('{"properties":{}}', encoding="utf-8")
+            lint = Lint()
+            with patch.object(schemas, "ARTIFACTS", artifacts), patch.object(event_refs, "SCHEMAS", schema_dir):
+                schemas.check_event_reference_inventory(lint)
+            self.assertTrue(any("prev_refs is retired" in error for error in lint.errors))
+            self.assertTrue(any("previous_commit_ref is required" in error for error in lint.errors))
+
+    def test_release_counts_update_idempotently_and_reject_malformed_rows(self):
+        text = "| Schema | 1 | source |\n\n" + chr(96) + "profile_sets" + chr(96) + " (3)\n"
+        expected = {"Schema": 7, "profile_sets": 4}
+        updated = render_release_readiness_counts(text, expected)
+        self.assertEqual(updated, text.replace("| 1 |", "| 7 |").replace("(3)", "(4)"))
+        self.assertEqual(render_release_readiness_counts(updated, expected), updated)
+        for broken in (text.replace("| 1 |", "| ~1 |"), text + "| Schema | 1 | duplicate |\n"):
+            with self.subTest(broken=broken), self.assertRaisesRegex(ValueError, "exactly one"):
+                render_release_readiness_counts(broken, expected)
+
+
+    def test_clause_digest_refresh_requires_named_reviewed_clauses(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "spec/v1/zh/example.md"
+            source.parent.mkdir(parents=True)
+            source.write_text("# One\n\nNormative prose.\n", encoding="utf-8")
+            path = root / "spec/v1/artifacts/registry/normative-clause-registry.json"
+            path.parent.mkdir(parents=True)
+            rows = [
+                {"clause_id": "AK-NC-001", "source_anchor": "spec/v1/zh/example.md#one",
+                 "section_digest": "old-a", "evidence_refs": ["ak.vector.example.v1"]},
+                {"clause_id": "AK-NC-002", "source_anchor": "spec/v1/zh/example.md#missing",
+                 "section_digest": "old-b"},
+            ]
+            original = json.dumps({"clauses": rows})
+            path.write_text(original, encoding="utf-8")
+            changes = refresh(root, ["AK-NC-001"])
+            self.assertEqual(path.read_text(encoding="utf-8"), original)
+            self.assertEqual(changes[0][:2], ("AK-NC-001", "old-a"))
+            self.assertTrue(changes[0][2].startswith("sha256:"))
+            with self.assertRaisesRegex(ValueError, "source anchor does not exist"):
+                refresh(root, ["AK-NC-001", "AK-NC-002"], write=True)
+            self.assertEqual(path.read_text(encoding="utf-8"), original)
+            refresh(root, ["AK-NC-001"], write=True)
+            updated = json.loads(path.read_text(encoding="utf-8"))["clauses"]
+            self.assertEqual(updated, [{**rows[0], "section_digest": changes[0][2]}, rows[1]])
+            self.assertEqual(refresh(root, ["AK-NC-001"], write=True), [])

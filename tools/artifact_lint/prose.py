@@ -1849,19 +1849,7 @@ def check_markdown_examples(lint: Lint, known: dict[str, set[str]]) -> None:
                 check_markdown_json_value(lint, path, f"json_block[{block_index}]{json_path[1:]}", value, key, known)
 
 
-def check_release_readiness_counts(lint: Lint, known: dict[str, set[str]]) -> None:
-    """T4-2: schema↔doc count guard.
-
-    Re-parses release-readiness.md's count table and verifies each number
-    matches the canonical registry. Prevents the release baseline table from
-    disagreeing with the machine-readable contract.
-    """
-    path = SPEC_ROOT / "zh" / "overview" / "release-readiness.md"
-    if not path.exists():
-        return
-    text = path.read_text(encoding="utf-8")
-
-    profile_data = load_json(lint, ARTIFACTS / "profiles" / "conformance-profiles.json") or {}
+def release_readiness_counts(known: dict[str, set[str]], profile_data: dict) -> dict[str, int]:
     profile_requirements_count = len(profile_data.get("profile_requirements", []))
     profile_sets = profile_data.get("profile_sets", {})
     profile_tiers_count = (
@@ -1870,7 +1858,7 @@ def check_release_readiness_counts(lint: Lint, known: dict[str, set[str]]) -> No
         else 0
     )
 
-    expected: dict[str, int] = {
+    return {
         "Event kind（active）": len(known["active_event_kinds"]),
         "Schema": len(known["schema_ids"]),
         "Typed ID kind": len(known["id_kinds"]),
@@ -1881,41 +1869,31 @@ def check_release_readiness_counts(lint: Lint, known: dict[str, set[str]]) -> No
         "profile_sets": profile_tiers_count,
     }
 
-    # Match table rows like "| Event kind（active） | 152 | `...` |"
-    table_re = re.compile(r"^\|\s*([^|]+?)\s*\|\s*(\d+)\s*\|", re.MULTILINE)
-    found: dict[str, int] = {}
-    for match in table_re.finditer(text):
-        label = match.group(1).strip()
-        if label in expected:
-            found[label] = int(match.group(2))
-
-    for label, want in expected.items():
+def render_release_readiness_counts(text: str, expected: dict[str, int]) -> str:
+    """Update the numeric slots without allowing missing or duplicate rows."""
+    for label, count in expected.items():
         if label in {"profile_requirements", "profile_sets"}:
-            inline_patterns = [
-                rf"(\d+)\s*(?:个|组|block|blocks)?\s*`{label}`",
-                rf"`{label}`\s*(?:block|blocks|分组)?\s*[（(](\d+)[）)]",
-            ]
-            inline_counts: list[int] = []
-            for pattern in inline_patterns:
-                inline_counts.extend(int(match.group(1)) for match in re.finditer(pattern, text))
-            if not inline_counts:
-                lint.fail(path, f"missing prose count for `{label}`")
-            for have in inline_counts:
-                if have != want:
-                    lint.fail(
-                        path,
-                        f"prose mentions {have} `{label}` but registry has {want}",
-                    )
-            continue
-        have = found.get(label)
-        if have is None:
-            lint.fail(path, f"missing count row for {label!r}")
-        elif have != want:
-            lint.fail(
-                path,
-                f"count drift for {label!r}: doc says {have}, registry has {want}",
-            )
+            pattern = rf"(`{label}`\s*(?:block|blocks|分组)?\s*[（(])\d+([）)])"
+            text, matches = re.subn(pattern, lambda m: f"{m[1]}{count}{m[2]}", text)
+        else:
+            pattern = rf"^(\|\s*{re.escape(label)}\s*\|\s*)\d+(\s*\|)"
+            text, matches = re.subn(pattern, lambda m: f"{m[1]}{count}{m[2]}", text, flags=re.MULTILINE)
+        if matches != 1:
+            raise ValueError(f"expected exactly one release-readiness count for {label!r}, found {matches}")
+    return text
 
+
+def check_release_readiness_counts(lint: Lint, known: dict[str, set[str]]) -> None:
+    path = SPEC_ROOT / "zh" / "overview" / "release-readiness.md"
+    text = read_text(path)
+    profile_data = load_json(lint, ARTIFACTS / "profiles" / "conformance-profiles.json") or {}
+    try:
+        expected = render_release_readiness_counts(text, release_readiness_counts(known, profile_data))
+    except ValueError as exc:
+        lint.fail(path, str(exc))
+    else:
+        if text != expected:
+            lint.fail(path, "release-readiness count drift; run tools/artifact_pipeline.py generate")
 
 
 def check_cross_doc_anchors(lint: Lint) -> None:

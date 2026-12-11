@@ -5,6 +5,7 @@
 以下维护入口保留为人工运行的公开 CLI，不要求每次验证重复生成：
 
 - `python tools/refresh_normative_title_inventory.py`：协议复核确认标题增删后刷新具名规范标题库存。
+- `python tools/artifact_pipeline.py refresh-normative-clause-digests AK-NC-001`：预览具名条款摘要；复核原章节与向量证据后加 `--reviewed` 保存，不随 `generate` 自动覆盖。
 - `python tools/regenerate_did_webvh_witness_fixture.py`：从固定测试种子重新生成 did:webvh witness 原始字节向量；输出由正常 fixture 检查消费。
 - `python tools/regenerate_crypto_signature_fixture.py --check`：核对原签名算法向量及六个 LF 域的确定性字节。
 
