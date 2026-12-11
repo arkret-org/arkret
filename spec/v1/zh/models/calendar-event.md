@@ -263,7 +263,7 @@ Calendar schedule 变更通过 `ak.strand.update` 修改 §2 字段。`metadata.
 3. encrypted schedule MUST NOT 为通知扩大解密权：服务端不能从密文推导 attendee diff，也 MUST NOT 把普通 opaque metadata update 谎称为已验证的 schedule notification。它只能按可见的 assigned / watch 关系发送 profile 定义的 blind wakeup，由授权客户端解密后本地派生 schedule inbox。若要让服务端识别 schedule change，MUST 另有显式、签名、最小泄露且带负向量的 routing hint。
 4. 去重键是 `(actor_id, source_event_id, notification_kind=schedule)`；同一 patch 同时改多个字段只产生一条 notification。
 5. Calendar attendees 是 receiver set 输入，不是访问权真源。RSVP 变更默认不产生 schedule notification；RSVP 自身的 UI 状态由 §9 的投影展示。
-6. `call_id` 是不扩大访问权的软引用；可解析时 MUST 同 Realm / effective scope，不可见或不存在 MUST NOT 泄露通话状态。
+6. `call_id` 是不扩大访问权的软引用；可解析时 MUST 同 Realm / effective scope，不可见或不存在 MUST NOT 泄露通话状态。 对明文和加密日历，计划与实例变更均保留在 Calendar；客户端只按有权读取的信息在本地安排。实际发起呼叫或媒体协商时才创建 [Call](../crypto-media/call-state.md#42-state-状态机normative)，之后可按既有 `call_id` 或 Relation 关联；关联不能驱动 Call 准入、计时或原件披露。产品本地提醒不是本 profile 登记的通知、定时器或互操作保证。
 
 ## 11. 一致性与非目标
 

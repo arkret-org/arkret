@@ -31,8 +31,8 @@
       "vector_id": "ak.vector.call_state.initial_state_accepts_allowed.v1",
       "runner": "cotest::conformance::call_state_core::run_initial_state_accepts_allowed_vector",
       "assertions": [
-        "scheduled, ringing, and connecting are the only accepted initial states",
-        "active and terminal initial states fail with call_state_transition_invalid"
+        "Ringing and connecting are the only valid CallCreate initial states.",
+        "A retired scheduled state, an active or terminal initial state and any Calendar binding are structurally invalid and produce no Call current."
       ]
     },
     {

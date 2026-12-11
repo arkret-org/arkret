@@ -1243,7 +1243,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Call genesis. call_id is omitted and derived by retyping event_id. This Event MUST be accepted before signaling, token issuance, or any ak.call.state Event references the call.",
+      "payload": "Call genesis for an actual initiation in ringing or connecting. call_id is omitted and derived by retyping event_id. No schedule or Calendar occurrence is carried. This Event MUST be accepted before signaling, token issuance, or any ak.call.state Event references the call.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/call_create_payload",
       "id_source": "event_derived",
       "id_kind": "call",
@@ -1273,7 +1273,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/current_call_state/properties/value",
-          "notes": "crypto-media/call-state.md section 4.2. The event-derived selector retypes this Event id as CallId. Creation installs {from:null,to:payload.initial_state}; the schema restricts the target to scheduled, ringing or connecting. Conflicting reuse fails before the write."
+          "notes": "crypto-media/call-state.md section 4.2. The event-derived selector retypes this Event id as CallId. Creation installs {from:null,to:payload.initial_state}; the schema restricts the target to ringing or connecting. Conflicting reuse fails before the write."
         }
       ]
     },

@@ -36,7 +36,6 @@ sidebar:
 
 `state`（通话生命周期，完整枚举、合法转换与终态见 §4.2）：
 
-- `scheduled`
 - `ringing`
 - `connecting`
 - `active`
@@ -165,7 +164,6 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
 
 | `state` | 语义 | 合法后继 | 终态? |
 | --- | --- | --- | --- |
-| `scheduled` | 已排期，未开始 | `ringing`、`connecting`、`cancelled`、`missed`、`failed`（排期通话自动启动失败） | 否 |
 | `ringing` | 呼叫已发起，待应答 | `connecting`、`active`、`missed`、`cancelled`、`failed` | 否 |
 | `connecting` | 应答后媒体协商中 | `active`、`failed`、`ended` | 否 |
 | `active` | 通话进行中 | `ended`、`failed` | 否 |
@@ -174,18 +172,18 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
 | `failed` | 出错失败 | —（终态） | **是** |
 | `cancelled` | 连接前取消 | —（终态） | **是** |
 
-- **初始 state 集合**：`ak.call.create.payload.initial_state` MUST ∈ `{ scheduled, ringing, connecting }`，并以 `from=null` 初始化 `call_state`。`ak.call.state.state_transition.from` 不再允许 `null`；它必须匹配已 accepted head。创世直接进入 `active` 或任一终态 MUST `failed_precondition`，`reason_code="call_state_transition_invalid"`。
+- **初始 state 集合**：`ak.call.create.payload.initial_state` 的闭合集合是 `{ ringing, connecting }`，并以 `from=null` 初始化 `call_state`。其它初值或未登记字段违反 schema，不接纳或写入任何 Call current。`ak.call.state.state_transition.from` 不允许 `null`，必须匹配已接受的当前头。
 - **终态集合**：`{ ended, missed, failed, cancelled }`。reducer MUST 拒绝从任一终态转出（单调推进），违反用 `failed_precondition` `reason="call_state_terminal"`。
 - **非法转换通用规则**：源 state 为非终态时，任何不在上表"合法后继"列内的 `state` 转换 MUST `failed_precondition`，`reason_code="call_state_transition_invalid"`（见 [`artifacts/registry/error-code-registry.json`](../../artifacts/registry/error-code-registry.json)）；源为终态时用 `call_state_terminal`，二者不混用。
 - **同状态重放**：同一 basis 上重复提交相同 `from -> to` 转换是幂等 no-op；reducer MUST 不产生新的分叉 head，也不得把同值重放当成非法转换。
 - **并发命令**：相同安全前态的竞争命令按唯一确认顺序至多一个成功。其余返回持久前置失败，不形成权限多头。
 - **终态吸收**：一旦某 accepted head 进入终态，任何后续转出都按 `call_state_terminal` 拒绝；终态不能被并发 winner 规则覆盖，因为本状态机没有 winner 规则。
 
-**排期来源（normative）**：scheduled CallCreate MUST 原签唯一 closed schedule_binding={strand_id,schedule_source_ref,occurrence}；其余初态禁止携带。只允许同一有效 scope 内已接纳、当前仍活跃、其日历数据合法明文且允许向该 Call 原件的所有读者披露的 Calendar Strand；scope MUST 未激活 MLS，来源不得使用 encrypted_metadata。核对当前 calendar_schedule_source.source 的精确已接纳引用、授权、读边界与已登记 TZDB，确认唯一、非全天、未取消的 timed 实例。非重复实例使用 null；重复必须是原 canonical occurrence key，不得绑定整串系列。先接纳 Calendar 再签 CallCreate，Calendar 的 call_id 软引用不反向约束原签。加密 Calendar／已激活 MLS scope 不接受 scheduled CallCreate；客户端持钥本地排期，到点才创建 ringing 或 connecting Call。不得为判断资格请求解密、添加明文副本或引入客户端签署时间的替代旁路。
+**排期不属于 Call 生命周期（normative）**：计划、实例标识、改期和取消只属于[Calendar Strand](../models/calendar-event.md#10-schedule-notification)。客户端只据有权读取的日历在本地安排；明文和加密日历使用同一路径。只有实际发起呼叫或进入媒体协商时才签发 CallCreate，不得预生成待机会话、共享排期标识或服务器 Call 计时。日历的 `call_id` 软引用或既有 Relation 可在 Call 实际创建后关联；该引用不改变任一对象的授权、历史下限、留存或披露，也不构成 Call 的创世或超时依据。
 
-仅受权、已接纳的同一实例改期使截止点重算，取消、失去明文披露资格、转换成 encrypted_metadata 或该 scope 激活 MLS 则解除服务器计时；不读转为私密后的日历，不从密文投影猜新时间。处理到期与 scope 激活／改期／取消竞争时，治理站在同一接纳事务按日志顺序重验获胜来源、可见性和前态。
+治理 Station、媒体服务及副本站 MUST NOT 为 Call 准入、恢复、复制或定时读取日历时间或实例键，也不得请求解密、引入明文副本或按日历来源另设 Call 原件披露条件。Calendar 自身的可见性和通知合同不变。
 
-**超时推进（normative）**：自动超时仅当前治理 Station 以真实 Service 签名提交；无论同站兼任还是外站指派，媒体服务角色本身都不能首次接纳或提交超时。ring_timeout_ms 默认且最大 60,000，connecting_timeout_ms 默认且最大 120,000，二者从首次进入该状态的原 accepted RealmCommit.committed_at 起算，不使用作者的 created_at；scheduled_start_grace_ms 默认且最大 300,000，只用上述合法排期的开始时刻。到点分别提交 ringing → missed、connecting → failed（failure_reason_code 固定 media_negotiation_timeout）、scheduled → missed。原签 state_transition.timeout_basis 恰绑定 expected_commit_id 和治理 governance_generation；在接受事务逐字比较当前该 Call 状态轴与当前任期并重算截止点。普通成员转换不能携带该 basis，旧任期签名、提前提交、失去授权或 stale revision 均不得写入。计时器不直接改 reducer，exact 重送只恢复原获胜结果。
+**超时推进（normative）**：自动超时仅当前治理 Station 以真实 Service 签名提交；无论同站兼任还是外站指派，媒体服务角色本身都不能首次接纳或提交超时。ring_timeout_ms 默认且最大 60,000，connecting_timeout_ms 默认且最大 120,000，二者从首次进入该状态的原 accepted RealmCommit.committed_at 起算，不使用作者的 created_at。到点分别提交 ringing → missed 或 connecting → failed（failure_reason_code 固定 media_negotiation_timeout）。原签 state_transition.timeout_basis 恰绑定 expected_commit_id 和治理 governance_generation；在接受事务逐字比较当前该 Call 状态轴与当前任期并重算截止点。普通成员转换不能携带该 basis，旧任期签名、提前提交、失去授权或 stale revision 均不得写入。计时器不直接改 reducer，exact 重送只恢复原获胜结果。
 
 **空 roster 终态（normative）**：对 P2P、mesh 及有 focus 的通话，自动 active → ended 的唯一依据是已接纳、曾非空的 call_roster 经授权记录变为空，并自该空 roster 原 Commit.committed_at 连续满 call_empty_timeout_ms（默认且最大 120,000）。timeout_basis 另必携该空 roster 原 expected_roster_commit_id；其它超时禁止携带该字段。新接纳 leg 取消旧窗口；同一个空切面重复读取不重启计时。事务内复核任期、当前状态、当前 roster revision 与空窗；媒体房间观测、后端 404、静默断线、令牌过期、加密 Signal 和站点转运凭证都不证明持久 roster 为空。共享 roster 继续只记录受权 join／leave，不创建保活 Event；未取得持久离场时不得据此自动结束。已注册的参与者显式终止流程不变。媒体后端自身断流与资源清理不改变 Call 状态，不把 token TTL 当成房间已经回收或连续为空的证明。
 

@@ -40,25 +40,23 @@ class CallCurrentGenesisSchemaTest(unittest.TestCase):
         cls.create = validator(events, events["$defs"]["call_create_payload"])
         cls.delta = validator(events, events["$defs"]["call_state_payload"]["properties"]["state_transition"])
 
-    def test_creation_current_allows_only_explicit_null_and_the_three_initial_states(self):
-        for state in ["scheduled", "ringing", "connecting"]:
+    def test_creation_current_allows_only_explicit_null_and_the_two_initial_states(self):
+        for state in ["ringing", "connecting"]:
             self.current.validate({"from": None, "to": state})
-        for state in ["active", "ended", "missed", "failed", "cancelled"]:
+        for state in ["scheduled", "active", "ended", "missed", "failed", "cancelled"]:
             self.assertFalse(self.current.is_valid({"from": None, "to": state}))
         for value in [{"to": "ringing"}, {"from": None, "to": "ringing", "call_id": "extra"}]:
             self.assertFalse(self.current.is_valid(value))
 
-    def test_creation_structure_leaves_known_noninitial_states_to_the_registered_semantic_refusal(self):
-        for state in ["ringing", "connecting", "active", "ended", "missed", "failed", "cancelled"]:
+    def test_creation_allows_no_calendar_dependency(self):
+        retired = {"strand_id": "ak:strand:" + "A" * 44,
+                   "schedule_source_ref": CALL_COMMITTED_REF,
+                   "occurrence": "2026-12-11T00:00:00[Etc/UTC]"}
+        for state in ["ringing", "connecting"]:
             self.create.validate({"initial_state": state})
-        binding = {"strand_id": "ak:strand:" + "A" * 44,
-                   "schedule_source_ref": CALL_COMMITTED_REF, "occurrence": None}
-        self.create.validate({"initial_state": "scheduled", "schedule_binding": binding})
-        self.assertFalse(self.create.is_valid({"initial_state": "scheduled"}))
-        self.assertFalse(self.create.is_valid({"initial_state": "ringing", "schedule_binding": binding}))
-        self.assertFalse(self.create.is_valid({"initial_state": "scheduled",
-            "schedule_binding": {**binding, "encrypted_metadata": {}}}))
-        self.assertFalse(self.create.is_valid({"initial_state": "unknown"}))
+            self.assertFalse(self.create.is_valid({"initial_state": state, "schedule_binding": retired}))
+        for state in ["scheduled", "active", "ended", "missed", "failed", "cancelled", "unknown"]:
+            self.assertFalse(self.create.is_valid({"initial_state": state}))
         self.assertFalse(self.create.is_valid({"initial_state": "ringing", "call_id": "extra"}))
 
     def test_later_event_deltas_still_require_a_nonnull_predecessor(self):
@@ -70,6 +68,9 @@ class CallCurrentGenesisSchemaTest(unittest.TestCase):
         revision = CALL_COMMITTED_REF["commit_id"]
         basis = {"expected_commit_id": revision, "governance_generation": "0"}
         self.delta.validate({"from": "ringing", "to": "missed", "timeout_basis": basis})
+        self.assertFalse(self.delta.is_valid({"from": "scheduled", "to": "missed", "timeout_basis": basis}))
+        self.assertFalse(self.delta.is_valid({"from": "ringing", "to": "scheduled"}))
+        self.assertFalse(self.current.is_valid({"from": "scheduled", "to": "missed"}))
         for extra in ({"expected_roster_commit_id": revision}, {"deadline_at": CALL_CLOCK}):
             self.assertFalse(self.delta.is_valid({"from": "ringing", "to": "missed",
                                                 "timeout_basis": {**basis, **extra}}))

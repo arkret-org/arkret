@@ -1795,21 +1795,7 @@
               "then": {
                 "properties": {
                   "to": {
-                    "enum": [
-                      "scheduled",
-                      "ringing",
-                      "connecting"
-                    ],
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "current-state.schema.json#/$defs/current_call_state/properties/value/allOf/0/then/properties/to",
-                      "owner": "current-state.schema.json#/$defs/current_call_state/properties/value/allOf/0/then/properties/to",
-                      "values": [
-                        "scheduled",
-                        "ringing",
-                        "connecting"
-                      ]
-                    }
+                    "$ref": "./event-payload.schema.json#/$defs/call_create_payload/properties/initial_state"
                   }
                 },
                 "not": {

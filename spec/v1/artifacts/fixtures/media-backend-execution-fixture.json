@@ -210,11 +210,11 @@
         }
       ],
       "assertions": [
-        "Use the accepted State Commit timestamp for ringing and connecting and ignore producer created_at; derive the scheduled clock only from the current authorized plaintext calendar instance.",
+        "Use the accepted State Commit timestamp for ringing and connecting and ignore producer created_at. No Calendar source or separate schedule clock participates.",
         "Start the empty timer only from the accepted nonempty-to-empty roster commit, not missing observations, a backend query or expiring transport credentials.",
         "Require the current governance Station to sign the exact state and applicable roster CAS plus the current governance generation; no external Media Service timeout admission.",
         "Recover the original anchor after a restart or eligible handoff; a new roster leg cancels an old empty timer.",
-        "Reject scheduled CallCreate on an MLS-activated or encrypted Calendar source without decrypting it or exposing an occurrence key.",
+        "Reject the retired scheduled genesis and timeout on both plaintext and MLS scopes, without retrieving Calendar metadata. Local schedule edits or cancellation do not create a Call or a Call deadline.",
         "Local cleanup and a participant snapshot never certify current liveness. An old leave must not be rebased onto a different join; an actually accepted final leave starts the existing window."
       ]
     }

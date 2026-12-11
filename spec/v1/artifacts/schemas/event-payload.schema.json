@@ -1691,7 +1691,7 @@
     },
     "call_create_payload": {
       "type": "object",
-      "description": "Genesis payload for ak.call.create. call_id is omitted and derived by retyping the accepted Event id. Signaling, media tokens, and state deltas MUST reference only an already accepted create.",
+      "description": "Create an actually initiated Call. Scheduling is owned by the Calendar client and is never written into the Call genesis.",
       "required": [
         "initial_state"
       ],
@@ -1700,94 +1700,21 @@
           "description": "A known lifecycle discriminator. Admission permits scheduled/ringing/connecting only; active or terminal genesis is failed_precondition with call_state_transition_invalid rather than a structural schema violation.",
           "type": "string",
           "enum": [
-            "scheduled",
             "ringing",
-            "connecting",
-            "active",
-            "ended",
-            "missed",
-            "failed",
-            "cancelled"
+            "connecting"
           ],
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
             "authority": "event-payload.schema.json#/$defs/call_create_payload/properties/initial_state",
             "owner": "event-payload.schema.json#/$defs/call_create_payload/properties/initial_state",
             "values": [
-              "scheduled",
               "ringing",
-              "connecting",
-              "active",
-              "ended",
-              "missed",
-              "failed",
-              "cancelled"
+              "connecting"
             ]
           }
-        },
-        "schedule_binding": {
-          "type": "object",
-          "required": [
-            "strand_id",
-            "schedule_source_ref",
-            "occurrence"
-          ],
-          "properties": {
-            "strand_id": {
-              "$ref": "#/$defs/strand_id"
-            },
-            "schedule_source_ref": {
-              "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-            },
-            "occurrence": {
-              "oneOf": [
-                {
-                  "type": "null"
-                },
-                {
-                  "$ref": "./calendar-event.schema.json#/$defs/occurrence_override/properties/occurrence_key"
-                }
-              ]
-            }
-          },
-          "additionalProperties": false
         }
       },
-      "additionalProperties": false,
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "initial_state": {
-                "const": "scheduled",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "event-payload.schema.json#/$defs/call_create_payload/properties/initial_state",
-                  "owner": "event-payload.schema.json#/$defs/call_create_payload/allOf/0/if/properties/initial_state",
-                  "values": [
-                    "scheduled"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "initial_state"
-            ]
-          },
-          "then": {
-            "required": [
-              "schedule_binding"
-            ]
-          },
-          "else": {
-            "not": {
-              "required": [
-                "schedule_binding"
-              ]
-            }
-          }
-        }
-      ]
+      "additionalProperties": false
     },
     "call_state_payload": {
       "type": "object",
@@ -1842,7 +1769,6 @@
             "from": {
               "type": "string",
               "enum": [
-                "scheduled",
                 "ringing",
                 "connecting",
                 "active",
@@ -1856,7 +1782,6 @@
                 "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/properties/from",
                 "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/properties/from",
                 "values": [
-                  "scheduled",
                   "ringing",
                   "connecting",
                   "active",
@@ -1870,7 +1795,6 @@
             "to": {
               "type": "string",
               "enum": [
-                "scheduled",
                 "ringing",
                 "connecting",
                 "active",
@@ -1884,7 +1808,6 @@
                 "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/properties/to",
                 "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/properties/to",
                 "values": [
-                  "scheduled",
                   "ringing",
                   "connecting",
                   "active",
@@ -1965,13 +1888,13 @@
                   {
                     "properties": {
                       "from": {
-                        "const": "scheduled",
+                        "const": "ringing",
                         "x-arkret-value-ownership": {
                           "class": "owned_symbol",
                           "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/properties/from",
                           "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/0/properties/from",
                           "values": [
-                            "scheduled"
+                            "ringing"
                           ]
                         }
                       },
@@ -1998,44 +1921,11 @@
                   {
                     "properties": {
                       "from": {
-                        "const": "ringing",
-                        "x-arkret-value-ownership": {
-                          "class": "owned_symbol",
-                          "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/properties/from",
-                          "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/1/properties/from",
-                          "values": [
-                            "ringing"
-                          ]
-                        }
-                      },
-                      "to": {
-                        "const": "missed",
-                        "x-arkret-value-ownership": {
-                          "class": "owned_symbol",
-                          "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/properties/to",
-                          "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/1/properties/to",
-                          "values": [
-                            "missed"
-                          ]
-                        }
-                      },
-                      "timeout_basis": {
-                        "not": {
-                          "required": [
-                            "expected_roster_commit_id"
-                          ]
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "properties": {
-                      "from": {
                         "const": "connecting",
                         "x-arkret-value-ownership": {
                           "class": "owned_symbol",
                           "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/properties/from",
-                          "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/2/properties/from",
+                          "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/1/properties/from",
                           "values": [
                             "connecting"
                           ]
@@ -2046,7 +1936,7 @@
                         "x-arkret-value-ownership": {
                           "class": "owned_symbol",
                           "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/properties/to",
-                          "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/2/properties/to",
+                          "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/1/properties/to",
                           "values": [
                             "failed"
                           ]
@@ -2068,7 +1958,7 @@
                         "x-arkret-value-ownership": {
                           "class": "owned_symbol",
                           "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/properties/from",
-                          "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/3/properties/from",
+                          "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/2/properties/from",
                           "values": [
                             "active"
                           ]
@@ -2079,7 +1969,7 @@
                         "x-arkret-value-ownership": {
                           "class": "owned_symbol",
                           "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/properties/to",
-                          "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/3/properties/to",
+                          "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/2/properties/to",
                           "values": [
                             "ended"
                           ]
