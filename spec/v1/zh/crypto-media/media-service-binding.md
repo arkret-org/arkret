@@ -274,6 +274,20 @@ SFU MUST verify:
 - token exchange 响应的 `participant_binding.signature` 通过；
 - backend 通知 "X 加入会议" 时携带的 `participant_id` 与 call roster 已确认活跃集合 中的 participant value 一致（见 §7 cross-check）。
 
+### 6.1 执行依据（normative）
+
+所有 SFU／MCU 后端绑定 MUST 以适用的已接纳 Realm 配置、通话、`session_focus`、参与者绑定与当前授权为执行依据。控制端 MUST 使用可信后端来源核对当前入会与实际连接，精确停轨还须核对该连接上正在发布的指定轨及其媒体种类。参与者或客户端提供的轨句柄、显示资料、连接令牌和后端通知单独不足以证明上述关系。后端绑定 MUST 定义怎样取得可信的房间、连接及发布关系，怎样识别同一入会或发布的恢复，以及怎样确认该关系属于当前 focus。入会和发布的本地标识可由绑定实现，现有 Arkret 标识、签名域及响应形态保持原合同。
+
+能够执行精确停轨是可选能力。focus 自报的 `capabilities[]` 或 `focus_kind` 只提供协商信息。接受 `stop_track` 前，当前通话权威 MUST 确认实际选中的 focus 能执行 §6.2。focus 缺少可验证的能力时按 `unsupported_feature` 拒绝，且不得写入接纳效果。入会与撤权的执行要求适用于所有提供相应媒体交付的后端。
+
+### 6.2 后端控制执行（normative）
+
+- **精确停轨**。按 [CallState §4.1](./call-state.md#41-字段语义normative) 接纳后，执行方 MUST 使用已接纳意图，复核当前执行权、选定 focus 和精确目标。`track_id` 在绑定规定的通话、focus、当前入会及发布范围内解析，MUST NOT 指向同一设备后来创建的轨。执行 MUST 幂等地阻止该旧发布后续转发，并阻止它经解除静音、重订阅、重新协商或恢复连接再次转发。其他轨的发布和订阅权限保持各自的授权。只有真实转发路径已停止该轨且旧发布不能恢复时才可确认已执行。已接纳意图、发送成功、客户端提示或可逆静音均不足以确认。重试、重启或合法治理交接 MUST 保留原目标和未完成效果，已接纳的有效控制不因原操作者后续失权而自动撤回。
+- **撤权断流与重连**。获得适用的已生效权威撤权事实后，执行方 MUST 封住受影响入会的后续收发，结束相应已建连接，并拒绝该旧入会的续期、重连和连接恢复，即使旧凭据尚未过期。后端放行与权威变更 MUST 有可确定的先后顺序。无法确认当前资格时，MUST 暂停受影响的媒体放行。仅拒发新 token、缩短有效期、断开当前连接或等待客户端退订均不足以完成撤权。迟到的撤权任务 MUST 只作用于原撤权范围，不能影响后来获准的入会。权威事实的取得仍沿用[既有联邦撤权传播边界](../sync/federation.md)和相应授权来源。
+- **加密恢复**。适用 §8.1 的 MLS 排除时，仍获准的端 MUST 在验证排除目标的获胜新 MLS 周期后，从该周期派生并安装 sender-bound frame key，再恢复受影响的新增加密媒体。缺少有权换钥端或新周期证据时，受影响的新增媒体 MUST 保持暂停。更换 frame key 槽号不能替代 MLS 排除。后端断流和客户端换钥各自验证，任一效果不证明另一效果已经完成。
+
+通用执行验收见 `ak.vector.media_binding.exact_track_stop.v1`、`ak.vector.media_binding.revocation_disconnect_rejoin.v1` 与 `ak.vector.media_binding.revocation_epoch_rotation.v1`。
+
 ## 7. Participant Identity 交叉校验（normative）
 
 backend "X 加入会议" 通知到达客户端时，客户端 MUST：

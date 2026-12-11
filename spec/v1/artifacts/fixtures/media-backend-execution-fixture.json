@@ -1,0 +1,100 @@
+{
+  "profile": "ak.profile.media_service_binding.v1",
+  "runner": {
+    "kind": "named_suite",
+    "entrypoint": "ak.suite.media.backend_execution.v1"
+  },
+  "covers_vectors": [
+    "ak.vector.call_state.deadline_recovery.v1",
+    "ak.vector.media_binding.exact_track_stop.v1",
+    "ak.vector.media_binding.revocation_disconnect_rejoin.v1",
+    "ak.vector.media_binding.revocation_epoch_rotation.v1"
+  ],
+  "description": "Backend-independent expected runtime effects. Fixture keys describe scenarios and observations, not wire members. Backend controls and ciphertext delivery require implementation evidence.",
+  "cases": [
+    {
+      "name": "exact_track_stop",
+      "vector_id": "ak.vector.media_binding.exact_track_stop.v1",
+      "input": {
+        "target": "audio or screen share on the accepted focus and current admission",
+        "other_media": ["another permitted track on the same connection", "another participant's track"],
+        "authorisation": "current call.moderate"
+      },
+      "scenarios": [
+        { "name": "unverified_backend", "decision": "reject", "error_code": "unsupported_feature", "accepted_effect": false },
+        { "name": "handle_matches_another_connection_or_focus", "decision": "reject", "accepted_effect": false },
+        { "name": "accepted_before_backend_confirmation", "decision": "accept", "durable_intent": true, "execution_confirmed": false },
+        { "name": "reversible_mute_or_client_ack_only", "execution_confirmed": false },
+        { "name": "confirmed_stop", "execution_confirmed": true, "old_track_forwarded": false, "other_media_forwarded": true },
+        { "name": "old_track_unmute_resubscribe_renegotiate_or_resume", "old_track_forwarded": false },
+        { "name": "retry_or_restart_after_fresh_publish", "old_track_forwarded": false, "fresh_authorised_track_forwarded": true }
+      ],
+      "assertions": [
+        "Repeat the confirmed stop for audio and screen share on a verified backend",
+        "Measure actual delivery of distinguishable frames for the old track and the unaffected controls",
+        "Switching only the backend binding must preserve the same expected results"
+      ]
+    },
+    {
+      "name": "revocation_disconnect_rejoin",
+      "vector_id": "ak.vector.media_binding.revocation_disconnect_rejoin.v1",
+      "input": {
+        "authority": "applicable revocation has become effective and is available at the delivery authority",
+        "credential": "previously valid and not expired",
+        "connection": "already established with active media in both directions"
+      },
+      "scenarios": [
+        { "name": "active_revoked_admission", "old_connection_open": false, "old_media_sent": false, "old_media_received": false },
+        { "name": "old_credential_initial_join_and_resume", "new_join_allowed": false, "resume_allowed": false, "renewal_allowed": false },
+        { "name": "disconnect_only_then_old_credential_rejoins", "execution_confirmed": false },
+        { "name": "current_authority_unconfirmed", "affected_media_allowed": false },
+        { "name": "delayed_revocation_after_new_admission", "old_admission_allowed": false, "fresh_authorised_connection_open": true }
+      ],
+      "assertions": [
+        "Check the admission gate and the live data path, including saved credentials on reconnect",
+        "Verify that an unaffected device or a newly authorised admission is not disconnected by a stale command",
+        "A LiveKit RemoveParticipant success with a reusable credential fails the vector"
+      ]
+    },
+    {
+      "name": "revocation_epoch_rotation",
+      "vector_id": "ak.vector.media_binding.revocation_epoch_rotation.v1",
+      "input": {
+        "policy": "media E2EE and an applicable MLS exclusion",
+        "revoked_endpoint": "retains the old MLS and frame key material"
+      },
+      "scenarios": [
+        { "name": "disconnect_without_winning_exclusion", "affected_new_media_allowed": false },
+        { "name": "new_key_slot_with_old_epoch_secret", "affected_new_media_allowed": false },
+        { "name": "winning_new_epoch_and_sender_bound_keys", "remaining_endpoint_decrypts_new_frames": true, "revoked_endpoint_decrypts_new_frames": false },
+        { "name": "new_epoch_does_not_prove_backend_disconnect", "disconnect_confirmed_by_rekey": false }
+      ],
+      "assertions": [
+        "Exercise real frame decryption with the previous key material and with the new authorised sender-bound keys",
+        "Repeat without an eligible MLS author or without proof of the winning new epoch and observe that affected new media stays paused"
+      ]
+    },
+    {
+      "name": "deadline_recovery",
+      "vector_id": "ak.vector.call_state.deadline_recovery.v1",
+      "input": {
+        "ringing_anchor": "2026-01-01T00:00:00Z",
+        "ring_timeout_ms": 60000,
+        "restart_or_qualified_handoff_at": "2026-01-01T00:00:50Z"
+      },
+      "scenarios": [
+        { "name": "restart_or_qualified_handoff", "expected_deadline": "2026-01-01T00:01:00Z", "remaining_ms": 10000 },
+        { "name": "late_connect_competes_with_expiry", "accepted_transitions_from_same_basis": 1 },
+        { "name": "repeat_empty_roster_observation", "timer_restarted": false },
+        { "name": "new_leg_cancels_empty_roster_timer", "stale_timeout_ends_call": false },
+        { "name": "missing_authoritative_timer_or_roster_evidence", "automatic_transition_accepted": false },
+        { "name": "backend_empty_room_cleanup_only", "call_state_changed": false }
+      ],
+      "assertions": [
+        "Verify original anchors for ringing, scheduled and connecting, and a verified continuous empty roster",
+        "Require an authorised explicit transition using the current accepted head; a backend timer must not mutate call_state",
+        "Recover an already cancelled empty timer without recreating it"
+      ]
+    }
+  ]
+}

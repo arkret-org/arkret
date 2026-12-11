@@ -1110,6 +1110,19 @@
       ]
     },
     {
+      "vector_id": "ak.vector.call_state.deadline_recovery.v1",
+      "status": "active",
+      "domain": "call_state",
+      "applies_to_fixtures": [
+        "media-backend-execution-fixture.json"
+      ],
+      "description": "Restart and eligible governance handoff continue the original accepted deadlines and verified empty roster basis, with explicit transitions under current head CAS.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/media-backend-execution-fixture.json",
+        "spec/v1/zh/crypto-media/call-state.md"
+      ]
+    },
+    {
       "vector_id": "ak.vector.call_state.initial_state_accepts_allowed.v1",
       "status": "active",
       "domain": "call_state",
@@ -3309,6 +3322,20 @@
       ]
     },
     {
+      "vector_id": "ak.vector.media_binding.exact_track_stop.v1",
+      "status": "active",
+      "domain": "media_binding",
+      "applies_to_fixtures": [
+        "media-backend-execution-fixture.json"
+      ],
+      "description": "A verified exact stop preserves the original publication target and prevents old track delivery or resume without affecting other or newly authorised tracks.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/media-backend-execution-fixture.json",
+        "spec/v1/zh/crypto-media/media-service-binding.md",
+        "spec/v1/zh/crypto-media/bindings/livekit.md"
+      ]
+    },
+    {
       "vector_id": "ak.vector.media_binding.focus_selection_oldest_membership.v1",
       "status": "active",
       "domain": "media_binding",
@@ -3371,6 +3398,33 @@
       "source_refs": [
         "spec/v1/artifacts/fixtures/media-binding-fixture.json",
         "spec/v1/zh/crypto-media/bindings/livekit.md",
+        "spec/v1/zh/crypto-media/media-service-binding.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.media_binding.revocation_disconnect_rejoin.v1",
+      "status": "active",
+      "domain": "media_binding",
+      "applies_to_fixtures": [
+        "media-backend-execution-fixture.json"
+      ],
+      "description": "Media revocation stops delivery on the existing connection and denies renewed access with old admission credentials across join, resume and renewal.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/media-backend-execution-fixture.json",
+        "spec/v1/zh/crypto-media/media-service-binding.md",
+        "spec/v1/zh/crypto-media/bindings/livekit.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.media_binding.revocation_epoch_rotation.v1",
+      "status": "active",
+      "domain": "media_binding",
+      "applies_to_fixtures": [
+        "media-backend-execution-fixture.json"
+      ],
+      "description": "After applicable MLS exclusion, only remaining authorised endpoints decrypt frames derived from the winning new epoch. Old epoch reuse and absent exclusion block affected new media.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/media-backend-execution-fixture.json",
         "spec/v1/zh/crypto-media/media-service-binding.md"
       ]
     },

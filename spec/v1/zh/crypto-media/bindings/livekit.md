@@ -71,7 +71,17 @@ LiveKit 通过 [SFrame](https://www.rfc-editor.org/rfc/rfc9605.html) 实现 fram
 | `video: true` | `video.canPublishSources` 含 `camera` |
 | `screen: true` + `ak.call.screen_share` | `video.canPublishSources` 含 `screen_share` |
 | `ak.call.record` | recording 走 §6 不签 LiveKit recorder claim |
-| `ak.call.moderate` | v1 不向参与者签发 `video.roomAdmin=true`：该后端权限包含超出单条已接纳控制意图的管理能力。kick／ban 的 backend disconnect 与 `stop_track` 的指定轨停止转发均由 Arkret 服务在 durable moderation 接纳后复核当前资格并执行，不借参与者的 roomAdmin claim；不提供远程开麦或永久锁麦。 |
+| `ak.call.moderate` | v1 不向参与者签发 `video.roomAdmin=true`。Arkret 服务以单条已接纳控制意图为依据，按 §5.1 复核并执行。 |
+
+### 5.1 控制执行与撤权（normative）
+
+本绑定遵循[媒体服务通用执行合同 §6](../media-service-binding.md#6-sfu-权限)。控制执行方 MUST 将 §2 的后端 room handle 与当前 `session_focus` 对齐，并用 Arkret 已确认的 `participant_id`、完整 Actor／设备及其入会事实核对 LiveKit 房间内的当前连接。精确停轨 MUST 同时核对该连接上的轨 SID、当前发布关系和媒体种类。JWT `sub` 与顶层 `participant_id` 的绑定保持 §2 的语义，后端连接和发布标识只能补充此核对。
+
+宣称支持 `stop_track` 的 LiveKit focus MUST 实际关闭该旧发布的转发和恢复路径。`MutePublishedTrack` 的静音结果、撤掉整个来源的发布权限或断开整个参与者都不足以确认只停止了指定旧轨。后端必须能验证旧轨无法重新转发，并保持其他获准媒体的权限。不能确认此能力时适用通用合同的准入拒绝规则。
+
+踢出、封禁或其它媒体资格撤销时，后端 MUST 结束受影响的连接，并在首次入会及恢复连接时拒绝已撤销入会的旧凭据。`RemoveParticipant` 用于断开当前连接。部署 MUST 在自己的实际 LiveKit 版本和配置上分别验证实际断流和旧凭据失效，接口调用成功不足以确认这两个效果。旧凭据仍可重用的部署 MUST 在准入路径提供当前撤权校验。迟到或重复的后端操作 MUST 仍绑定原被撤销的入会和连接。使用 E2EE 时客户端按 §4 与[媒体服务 §8.1](../media-service-binding.md#81-e2ee-key-injection-通用契约normative)安装获胜新周期的密钥。
+
+LiveKit 部署的控制验收复用 `ak.vector.media_binding.exact_track_stop.v1` 与 `ak.vector.media_binding.revocation_disconnect_rejoin.v1`。
 
 ## 6. Recording
 

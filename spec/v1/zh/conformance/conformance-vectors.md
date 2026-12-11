@@ -597,6 +597,13 @@ SFU service DID 不在 `plaintext_visible_services`、以及未显示必需的�
 三种情况 MUST 全部拒绝 join 与 media key 发布；前两种的稳定失败原因是已登记的
 `media_plaintext_service_not_authorised`，第三种 MUST 以等价的稳定 reason code 拒绝 join。
 
+以下后端执行向量共用 [media-backend-execution-fixture.json](../../artifacts/fixtures/media-backend-execution-fixture.json)。fixture 定义实际媒体和时序的预期效果，交付和并发通过实现合规测试观察。
+
+- `ak.vector.media_binding.exact_track_stop.v1` MUST 验证真实转发停止，重订阅、取消静音、重新协商或重连均不能恢复旧轨。其他轨和获准的新发布保持可用。覆盖未验证后端的零接纳拒绝、先接纳后执行、重复和迟到任务。
+- `ak.vector.media_binding.revocation_disconnect_rejoin.v1` MUST 同时观察已有连接停止双向交付、未过期旧凭据不能入会或恢复，以及迟到任务不误伤后来获准的入会。
+- `ak.vector.media_binding.revocation_epoch_rotation.v1` MUST 验证新获胜 MLS 周期前受影响媒体暂停，恢复后保留旧密钥的被撤销端不能解密新帧，剩余获准端可以解密。
+- `ak.vector.call_state.deadline_recovery.v1` MUST 覆盖重启、获准治理交接、空 roster 重复观察与取消，以及超时和接通竞争现行 accepted head。缺证或仅后端空房回收不得产生自动状态转换。
+
 ### 3.16 Agent Sidecar
 
 `ak.vector.sidecar.ensure_idempotent.v1` MUST 证明：同一 `(controller_account_id, source_realm_id)` 的并发 prepare 与

@@ -154,10 +154,10 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
   当 `focus.mode ∈ {sfu, mcu}` 或已 committed `session_focus` 时，上述两个字段反而都 MUST
   出现并按本节四项校验。模式分支由包含 roster delta 的同一 accepted call-state basis
   决定，producer 不得自行声明第三个判据。
-- 参与者通过 mute_state{by=self} 控制自身采集。具备已验证 SFU／MCU 控制能力时，有当前 ak.call.moderate 的主持人可提交 moderation_delta.operation=stop_track，精确绑定已入会的完整 actor_id、真实 device_id、当前已发布 track_id 与 media=audio／screen_share。接纳与耐久控制意图同事务；执行器幂等停止该轨后续转发。轨必须属于当前 admission/focus，不能仅凭猜测 handle 停止别的连接。当前表每个 actor/device/media 只保留最新停止原件；新采集须由本人显式操作并使用新的 track 身份。mesh 不声称可强制端点停麦；通用远程开麦与 lock_audio 均不提供。
+- 参与者通过 `mute_state{by=self}` 控制自身采集。具备[已验证精确停轨能力](./media-service-binding.md#62-后端控制执行normative)的 SFU／MCU focus 上，持有当前 `ak.call.moderate` 的主持人可提交 `moderation_delta.operation=stop_track`，精确绑定已入会的完整 `actor_id`、真实 `device_id`、当前已发布 `track_id` 与 `media=audio／screen_share`。接纳与耐久控制意图 MUST 在同一事务保存。已接受的 Event／Commit 表示控制获准，执行结果以实际转发路径确认。当前表每个 actor/device/media 只保留最新停止原件；新采集 MUST 由本人显式操作并使用新的 track 身份。mesh 不声称可强制端点停麦，v1 不提供通用远程开麦或 `lock_audio`。
 - `moderation_delta.operation=remove_participant`：以 `(call_id, actor_id, device_id?)` 作为稳定领域目标；`kick` MUST 含 `device_id`，`ban` MUST 省略它。`moderation_delta.operation=restore_participant` 必须携带 moderation `expected_commit_id`，且只能恢复 actor 一致的 active ban，不能恢复 kick。
 
-高频 speaking、自主 mute/video 状态 SHOULD 走 encrypted Signal Extension；主持控制仅按上述明确的 backend 转发能力执行，不能把客户端提示冒充媒体路径切断。成员／设备／scope／主持授权失效时，必须停止后续媒体交付、结束受影响连接并按原 E2EE 合同换钥，不能仅缩短 token 后保留已建连接。允许的治理交接恢复原 accepted 计时依据；进程重启不无条件续期。快照仅裁剪可证明不再影响恢复或披露的终态派生项，保留原审计 Event／Commit。
+高频 speaking、自主 mute/video 状态 SHOULD 走 encrypted Signal Extension。使用 SFU／MCU 时，主持控制及成员、设备、scope 或主持授权失效所产生的适用媒体效果，MUST 按[后端执行与撤权合同](./media-service-binding.md#62-后端控制执行normative)处理。无此类后端时，端点 MUST 停止自身可控制的受影响媒体收发和连接，并按既有 E2EE 规则执行适用的换钥。快照仅裁剪可证明不再影响恢复或披露的终态派生项，保留原审计 Event／Commit。
 
 ### 4.2 `state` 状态机（normative）
 
@@ -183,6 +183,12 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
 
 **超时推进（normative）**：`ring_timeout_ms` 默认且最大为 `60,000`；`scheduled_start_grace_ms` 默认且最大为 `300,000`；`connecting_timeout_ms` 默认且最大为 `120,000`。计时锚分别为进入 `ringing` 的 accepted event `created_at`、排期开始时间、进入 `connecting` 的 accepted event `created_at`。focus / token issuer（无 focus 时为 Station）MUST 在窗口到达后以当前 accepted head 为 CAS basis 提交显式状态事件：`ringing → missed`、未在 grace 内开始的 `scheduled → missed`、`connecting → failed`（`state_transition.failure_reason_code="media_negotiation_timeout"`；该成员在 `to="failed"` 时必填、其余转换禁止携带）。计时器本身不得直接改写 reducer state。若迟到的 `active` 与超时终态竞争，按唯一安全确认顺序及精确 revision 处理；提交方 MUST NOT 用本地到达顺序选择 winner。
 - **空 roster 终态推进**：当 focus / token issuer 观察到 active media roster 为空时，最后离开的、仍持有 `ak.call.join` 的成员 SHOULD 立即提交 `state_transition={from:"active",to:"ended"}`；focus / token issuer MUST 启动 `call_empty_timeout_ms`（默认且最大 120,000 ms），超时前 roster 仍为空时 MUST 代表该 call 提交同一显式 transition。若没有 focus（纯 P2P），承载该 Realm 的 Station MUST 以相同窗口根据 authenticated ephemeral leave / leg expiry 证据推进终态。任何新 leg 在该窗口内重新加入会取消计时；终态 accepted 后不得复活，重新加入必须创建新 `call_id`。
+
+**计时恢复与治理交接（normative）**：负责超时提交的执行方 MUST 保留或从获准的耐久来源复原原计时锚。空 roster 的计时依据 MUST 绑定当前 `call_id`、适用的 focus 或 P2P leg 范围和首份可验证的连续空 roster 观察。后端查询失败、通知缺失、过期观察或未获授权的通知 MUST NOT 充作空 roster；重复观察同一连续空 roster MUST NOT 重置计时。新 leg 加入取消当前空 roster 计时，之后再为空时按新的观察起算。在提交 `active → ended` 前，执行方 MUST 重验现行 roster 和 accepted head。
+
+进程重启或依据[治理交接资格](../sync/authority-commit-log.md#82-迁移与交接边界总表normative)完成计划交接后，当前有权的执行方 MUST 继承或复原原计时和已取消事实，按原截止时点及当前 accepted head 继续处理。无法确认计时依据或当前提交权时 MUST 暂停对应的自动转换，既有冻结与激活门继续适用。后端空房回收或计时任务记录不改变 `call_state`，只有按本节接纳的显式状态事件可以推进状态。
+
+计时恢复与竞争验收见 `ak.vector.call_state.deadline_recovery.v1`。
 
 **录制维度（与通话 state 正交，normative）**：`ak.call.recording.start` 创建一段 capturing 安全状态；唯一后继是 stopped，stopped 不可转回 capturing。新段使用新的 recording_id 并重新经过许可检查。`recording_transition` / `transcript_transition` 的 wire `from/to` 按 schema 的精确分支解释，ready/failed 的 `from=stopped` 是产物 provenance 前置，不是写安全状态。
 
