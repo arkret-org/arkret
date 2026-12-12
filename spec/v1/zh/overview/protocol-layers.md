@@ -112,6 +112,8 @@ Realm genesis Event；它不是普通 durable scope，也不得用于后续 Real
 Sidecar 的领域 Event kinds 仍归 Extension；Kernel 只认识签名 Event Envelope、authority-commit/StreamCommit、MLS/AAD、
 delivery/query 所需的原生安全 scope 形状，不解释 Sidecar 领域 reducer。
 
+Event Envelope 的流定位只取生产者原签的一个闭合引用。Realm 与控制流从该引用取 RealmId，私人流只从该引用取 SidecarId。两类创世分别按原签事件派生新流身份。所有原像、校验和投递均使用同一来源。
+
 字段名固定为 `scope_ref`。它是 signed producer fact，不是 reducer 盖章字段。reducer MUST
 从 schema-validated payload、已接受的对象引用及治理状态独立派生 Realm 或 Sidecar 安全作用域，并逐字段比较；
 无法派生、引用未补齐或不相等时 MUST fail closed。Event Envelope 不包含 reducer 盖章字段；

@@ -586,8 +586,6 @@ def signed_reference_event(kind, actor, payload, scope, seed, method, at, applet
     """Construct real wire bytes/signatures, not an accepted native transaction."""
     event = {"kind": kind, "scope_ref": scope, "actor_id": actor,
         "created_at": at, "payload": copy.deepcopy(payload)}
-    if "realm_id" in scope:
-        event["realm_id"] = scope["realm_id"]
     if applet is not None:
         event["applet_id"] = applet
     if kind == "ak.realm.actor.create":
@@ -605,7 +603,7 @@ def signed_reference_event(kind, actor, payload, scope, seed, method, at, applet
 
 
 def attach_reference_commit(event, fact, governor_seed, governor_method, authority_ref, position, previous=None):
-    realm = event.get("realm_id", "ak:realm:" + event["event_id"].removeprefix("ak:event:"))
+    realm = event["scope_ref"].get("realm_id", "ak:realm:" + event["event_id"].removeprefix("ak:event:"))
     stream_kind = "realm" if event["scope_ref"]["kind"] == "realm_genesis" else event["scope_ref"]["kind"]
     commit = {"stream_ref": {"kind": stream_kind, "realm_id": realm},
         "stream_position": position, "previous_commit_ref": previous, "event_ref": event["event_id"],
@@ -774,7 +772,7 @@ def verify_reference_original(material, issuer_resolution):
     unsigned={name:value for name,value in commit.items() if name not in {"signature","commit_id"}}
     if commit["commit_id"] != "ak:stream_commit:"+b64(b"\x01"+hashlib.sha256(canonical(unsigned)).digest()):
         raise ValueError("original Commit identity mismatch")
-    realm=event.get("realm_id","ak:realm:"+event["event_id"].removeprefix("ak:event:"))
+    realm=event["scope_ref"].get("realm_id","ak:realm:"+event["event_id"].removeprefix("ak:event:"))
     if commit["event_ref"] != event["event_id"] or commit["stream_ref"] != {"kind": "realm" if event["scope_ref"]["kind"] == "realm_genesis" else event["scope_ref"]["kind"], "realm_id": realm}:
         raise ValueError("original Event and Commit scope mismatch")
     unsigned={name:value for name,value in commit.items() if name != "signature"}
@@ -791,7 +789,7 @@ def verify_governance_history(history, admission):
     event,commit=original["event"],original["commit"]
     realm="ak:realm:"+event["event_id"].removeprefix("ak:event:")
     if (event["kind"] != "ak.realm.create" or event["scope_ref"] != {"kind":"realm_genesis"}
-            or event.get("realm_id") is not None or commit["stream_ref"] != {"kind":"realm","realm_id":realm}
+            or event["scope_ref"].get("realm_id") is not None or commit["stream_ref"] != {"kind":"realm","realm_id":realm}
             or commit["stream_position"] != 0 or commit["previous_commit_ref"] is not None
             or commit["governance_generation"] != "0" or commit["authority_ref"] != event["event_id"]
             or admission["realm_actor_id"]["realm_id"] != realm

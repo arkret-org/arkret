@@ -43,7 +43,7 @@ ANCHOR = typed_id("stream_commit", {"fixture": "verified_prefix_0"})
 def event(actor, action, position, *, realm=REALM):
     created_at = (datetime.fromisoformat(T.replace("Z", "+00:00")) + timedelta(milliseconds=position)).isoformat(
         timespec="milliseconds").replace("+00:00", "Z")
-    body = {"kind": "ak.reaction." + action, "realm_id": realm, "scope_ref": {"kind": "realm", "realm_id": realm},
+    body = {"kind": "ak.reaction." + action, "scope_ref": {"kind": "realm", "realm_id": realm},
             "actor_id": actor, "created_at": created_at, "payload": {"target_ref": TARGET, "key": "👍"}}
     digest = "sha256:" + hashlib.sha256(jcs(body)).hexdigest()
     binding = {"context": "ak.event_proof.v1", "event_digest": digest, "actor_id": actor,

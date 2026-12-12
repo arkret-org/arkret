@@ -158,7 +158,7 @@ class AppletManagementSourceTests(unittest.TestCase):
             self.assertEqual(empty,'');self.assertEqual(proof['event_digest'],event_digest)
             binding={'context':'ak.event_proof.v1','event_digest':event_digest,'actor_id':event['actor_id'],'verification_method':proof['verification_method'],'created_at':event['created_at']}
             Ed25519PublicKey.from_public_bytes(public).verify(decode(sig),(head+'.'+base64.urlsafe_b64encode(canonical(binding)).rstrip(b'=').decode()).encode())
-            self.assertEqual(event['scope_ref'],{'kind':'realm','realm_id':event['realm_id']})
+            self.assertEqual(event['scope_ref'],{'kind':'realm','realm_id':event['scope_ref']['realm_id']})
             self.assertEqual(commit['stream_ref'],event['scope_ref']);self.assertEqual(commit['event_ref'],event['event_id'])
             body={k:v for k,v in commit.items() if k not in {'commit_id','signature'}}
             self.assertEqual(commit['commit_id'],'ak:stream_commit:'+base64.urlsafe_b64encode(b'\x01'+hashlib.sha256(canonical(body)).digest()).rstrip(b'=').decode())

@@ -38,7 +38,7 @@ def verify_binding(proof, public_key, binding):
 def matches_claim_gate(policy, event, gates):
     rule, = policy['gates']
     return (len(gates) == 1 and gates[0]['gate_id'] == rule['gate_id']
-            and gates[0]['kind'] == rule['kind'] and gates[0]['realm_id'] == event['realm_id']
+            and gates[0]['kind'] == rule['kind'] and gates[0]['realm_id'] == event['scope_ref']['realm_id']
             and gates[0]['policy_digest'] == sha256(policy)
             and gates[0]['applicant_actor_id'] == event['actor_id']
             and gates[0]['issuer_id'] in rule['trusted_issuer_ids']
@@ -57,7 +57,7 @@ def check_restricted_acceptance(case, registry, link_key):
     validator.validate({k: v for k, v in payload.items() if k != 'gate_proofs'})
 
     link_binding = {k: payload[k] for k in ('realm_invite_link_id', 'request_id', 'subject_account_id')}
-    link_binding.update(realm_id=event['realm_id'], audience='arkret.realm_invite_link.accept')
+    link_binding.update(realm_id=event['scope_ref']['realm_id'], audience='arkret.realm_invite_link.accept')
     link_bytes = b'ak.realm_invite_link.accept_proof.v1\n' + jcs(link_binding)
     assert 'sha256:' + hashlib.sha256(link_bytes).hexdigest() == payload['link_proof']['transcript_digest']
     link_key.verify(decode(payload['link_proof']['signature']), link_bytes)
@@ -67,7 +67,7 @@ def check_restricted_acceptance(case, registry, link_key):
     assert gate['gate_id'] == rule['gate_id'] and gate['kind'] == rule['kind']
     assert set(rule['required_claims']) <= set(gate['claims'])
     assert gate['issuer_id'] in rule['trusted_issuer_ids']
-    assert gate['policy_digest'] == sha256(case['policy']) and gate['realm_id'] == event['realm_id']
+    assert gate['policy_digest'] == sha256(case['policy']) and gate['realm_id'] == event['scope_ref']['realm_id']
     assert gate['applicant_actor_id'] == event['actor_id'] == dict(kind='account', account_id=payload['subject_account_id'])
     variants = {
         'original': [gate], 'missing': [], 'duplicate_gate_id': [gate, gate],
@@ -132,7 +132,7 @@ def check_restricted_acceptance(case, registry, link_key):
 def check_invitation_membership(case):
     def eligible(event, rule, state):
         actor = event['actor_id']
-        realm = event['realm_id']
+        realm = event['scope_ref']['realm_id']
         row_actor = copy.deepcopy(actor)
         row_realm = realm
         if state == 'foreign_account':

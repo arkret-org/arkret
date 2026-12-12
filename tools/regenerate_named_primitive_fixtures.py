@@ -108,6 +108,7 @@ def build(name, source):
         replacements = {}
         for field, digest_field in [('event_preimage_canonical_bytes_utf8', 'proof_hash'), ('wrong_preimage_utf8', 'wrong_proof_hash')]:
             event = json.loads(alias[field])
+            event.pop('realm_id', None)
             for node in nodes(event):
                 for key in ('governance_generation', 'covers_key_access_revision', 'key_access_revision', 'previous_epoch', 'next_epoch'):
                     if isinstance(node.get(key), int):

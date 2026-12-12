@@ -300,9 +300,6 @@
         ]
       }
     },
-    "realm_id": {
-      "$ref": "./common-ids.schema.json#/$defs/realm_id"
-    },
     "scope_ref": {
       "$ref": "#/$defs/scope_ref",
       "description": "Producer-signed closed scope. Only creation may use the corresponding genesis selector. Sidecar IDs derive from the creation Event, independently of the owner PCR. Each subsequent private Event carries sidecar_id here."
@@ -963,11 +960,6 @@
           "scope_ref": {
             "$ref": "#/$defs/scope_ref/oneOf/1"
           }
-        },
-        "not": {
-          "required": [
-            "realm_id"
-          ]
         }
       }
     },
@@ -3864,11 +3856,6 @@
           "scope_ref": {
             "$ref": "#/$defs/scope_ref/oneOf/1"
           }
-        },
-        "not": {
-          "required": [
-            "realm_id"
-          ]
         }
       }
     },
@@ -3899,11 +3886,6 @@
           "scope_ref": {
             "$ref": "#/$defs/scope_ref/oneOf/4"
           }
-        },
-        "not": {
-          "required": [
-            "realm_id"
-          ]
         }
       }
     },
@@ -5450,11 +5432,6 @@
           "scope_ref": {
             "$ref": "#/$defs/scope_ref/oneOf/1"
           }
-        },
-        "not": {
-          "required": [
-            "realm_id"
-          ]
         }
       }
     },
@@ -5728,11 +5705,6 @@
           "scope_ref": {
             "$ref": "#/$defs/scope_ref/oneOf/1"
           }
-        },
-        "not": {
-          "required": [
-            "realm_id"
-          ]
         }
       }
     },
@@ -5763,11 +5735,6 @@
           "scope_ref": {
             "$ref": "#/$defs/scope_ref/oneOf/1"
           }
-        },
-        "not": {
-          "required": [
-            "realm_id"
-          ]
         }
       }
     },
@@ -5784,22 +5751,6 @@
           "kind": {
             "$ref": "#/allOf/99/if/properties/kind"
           }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "scope_ref": {
-            "$ref": "#/$defs/scope_ref/oneOf/1"
-          }
-        }
-      },
-      "then": {
-        "not": {
-          "required": [
-            "realm_id"
-          ]
         }
       }
     }

@@ -92,7 +92,7 @@ class ObjectTargetNamingTest(unittest.TestCase):
     def test_full_event_dispatch_uses_each_new_payload_shape(self):
         validator = Draft202012Validator({'$ref': 'https://arkret.org/v1/schemas/event-envelope.schema.json'},
                                         registry=self.registry)
-        base = {'event_id': token('event'), 'realm_id': token('realm'),
+        base = {'event_id': token('event'),
                 'scope_ref': {'kind': 'realm', 'realm_id': token('realm')},
                 'actor_id': {'kind': 'account', 'account_id': {
                     'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'}},

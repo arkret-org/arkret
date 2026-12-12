@@ -89,7 +89,7 @@ AUTHORITY = typed('event', {'fixture': 'accepted_pcr_governance_genesis'})
 
 
 def signed_event(kind, payload):
-    body = {'kind': kind, 'realm_id': REALM, 'scope_ref': STREAM, 'actor_id': ACTOR, 'created_at': T, 'payload': payload}
+    body = {'kind': kind, 'scope_ref': STREAM, 'actor_id': ACTOR, 'created_at': T, 'payload': payload}
     event_digest = digest(body)
     binding = {'context': 'ak.event_proof.v1', 'event_digest': event_digest, 'actor_id': ACTOR, 'verification_method': VM, 'created_at': T}
     signing = refresh_jws_input({'protected_header': {'alg': 'Ed25519'}}, jcs(binding))
@@ -165,7 +165,7 @@ def admit(receipt, qualified, ledger):
         raise ValueError('slot_order')
     for event in events:
         verify_event(event, public)
-        if event['actor_id'] != {'kind': 'account', 'account_id': receipt['account_id']} or event['scope_ref'] != STREAM or event['realm_id'] != REALM:
+        if event['actor_id'] != {'kind': 'account', 'account_id': receipt['account_id']} or event['scope_ref'] != STREAM:
             raise ValueError('event_account_or_scope')
     reanchor, authorize = [event['payload'] for event in events]
     if authorize['device_id'] != receipt['new_device_id'] or authorize['device_public_key_did'] != qualified['candidate_key_did'] or authorize['authorized_generation_ref'] != previous + 1 or authorize['recovery_session_id'] != receipt['recovery_session_id'] or authorize['authorization_binding_kind'] != 'pcr_recovery':

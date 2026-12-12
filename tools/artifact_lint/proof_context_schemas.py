@@ -1169,7 +1169,7 @@ def validate_owner_transfer_reference(sample: dict) -> dict:
             raise ValueError("owner-transfer schema: " + str(errors))
     if (event["kind"] != "ak.realm.owner.transfer" or event["scope_ref"] != {
             "kind": "realm", "realm_id": event["payload"]["realm_id"]}
-            or event["realm_id"] != event["payload"]["realm_id"]):
+            or event["scope_ref"]["realm_id"] != event["payload"]["realm_id"]):
         raise ValueError("owner-transfer scope")
     if root["controller_epoch"] >= 9007199254740991:
         raise ValueError("owner-transfer counter overflow")
@@ -1272,7 +1272,7 @@ def run_owner_transfer_case(original: dict, name: str) -> str:
     elif name == "service_root":
         source["actor_id"] = payload["patch"]["controller_actor_id"] = {"kind": "service", "service_id": "ak:did_core:web:successor.example"}
     elif name == "realm_actor_root":
-        source["actor_id"] = payload["patch"]["controller_actor_id"] = {"kind": "realm", "realm_actor_id": {"realm_id": event["realm_id"], "principal_id": "ak:did_core:webvh:z6mkfixturealice"}}
+        source["actor_id"] = payload["patch"]["controller_actor_id"] = {"kind": "realm", "realm_actor_id": {"realm_id": event["scope_ref"]["realm_id"], "principal_id": "ak:did_core:webvh:z6mkfixturealice"}}
     elif name == "stale_root": root["authority_generation"] = str(int(root["authority_generation"]) + 1)
     elif name == "returned_controller_new_epoch": root["controller_epoch"] += 2
     elif name == "counter_overflow": root["controller_epoch"] = 9007199254740991
@@ -1302,7 +1302,7 @@ def validate_owner_transfer_transport_reference(sample: dict, evidence=None, evi
         errors=jsonschema_errors(Lint(),DETACHED_OBJECT_SIGNATURE_FIXTURE,ref,value)
         if errors: raise ValueError("owner-transfer source schema: "+str(errors))
     if (query["purpose"]!="realm_owner_transfer_acceptance" or query["requester_account_id"]!=event["actor_id"]["account_id"]
-            or query["relationship_basis"]!={"kind":"realm_membership","realm_id":event["realm_id"]}
+            or query["relationship_basis"]!={"kind":"realm_membership","realm_id":event["scope_ref"]["realm_id"]}
             or query["device_keys"]!=[{"account_id":source["actor_id"]["account_id"],"device_ids":[source["device_id"]]}]
             or query["owner_transfer_acceptance"]!={"intent":intent,"acceptance":event["payload"]["successor_acceptance"]}):
         raise ValueError("owner-transfer exact finite peer query")

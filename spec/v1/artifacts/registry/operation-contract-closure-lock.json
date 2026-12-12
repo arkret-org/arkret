@@ -8,15 +8,15 @@
     },
     {
       "operation_id": "ak.edge.applet.command.transaction.v1",
-      "sha256": "sha256:f9c224a714c7cfaa3d085c1c8f42bb81ce63ffafc163b68efe42ea498360c006"
+      "sha256": "sha256:a9ccd753fe38fe5443ef7f8754351c5ff9d9438d95722e362211a2b2709cef74"
     },
     {
       "operation_id": "ak.edge.applet.configuration.command.execute.v1",
-      "sha256": "sha256:001a37a1fc2836309f4307d7140554b4a77487e0da51a7f714d9db877b69e13a"
+      "sha256": "sha256:bc2c058c973fee708b7ba1b8acbe7f50bbb2adf0ebc49c1fdcee6470588cd422"
     },
     {
       "operation_id": "ak.edge.applet.managed_actor.command.author.v1",
-      "sha256": "sha256:e0d7fb6057241cffd8eea23e219e71b3a69657c4b966a4bae2243b201b0ba32d"
+      "sha256": "sha256:a9b858cde6201995956eaf5dd834e7096ed9283a938783de9c29f838397154cc"
     },
     {
       "operation_id": "ak.edge.applet.read.describe.v1",
@@ -88,7 +88,7 @@
     },
     {
       "operation_id": "ak.gate.account.command.issue_recovery_completion_grant.v1",
-      "sha256": "sha256:685b595f055cc355556d5f82d7b4f855995abeb0a63de789f238a7ce8fc635e6"
+      "sha256": "sha256:0d03135b5928038627bebb270bc9519032b73e6cc795c0cd71a6deb66491cd81"
     },
     {
       "operation_id": "ak.gate.account.command.issue_recovery_policy_approval.v1",
@@ -104,7 +104,7 @@
     },
     {
       "operation_id": "ak.gate.account.command.pair_device.v1",
-      "sha256": "sha256:079025960bc2208c3d08809bad5666518f6a00a2c66c266bdf177cfb0e78e81a"
+      "sha256": "sha256:17ae3d492edf9f61a460ba6feccb49e2894c89d6f965508a40aca5b02a5e83a4"
     },
     {
       "operation_id": "ak.gate.account.command.refresh_session_grant.v1",
@@ -112,7 +112,7 @@
     },
     {
       "operation_id": "ak.gate.account.command.register.v1",
-      "sha256": "sha256:55a7d77b9d9be6b1c9567e2511c1d4ddf0b1847c4815d5285174427b17970525"
+      "sha256": "sha256:cf040c147079022d16f4d9ea8d6169dad186aac08b7e73089d3589bc30d93119"
     },
     {
       "operation_id": "ak.gate.account.command.request_erasure.v1",
@@ -168,15 +168,15 @@
     },
     {
       "operation_id": "ak.open.mimi.command.submit_message.v1",
-      "sha256": "sha256:69910a9dd13010baebe00194887eb6937eb13bee1fe1f636e4310c68b758f5bb"
+      "sha256": "sha256:616c8064ad43eea36b3561a879d19ed4534bb24c9c487ef3f2f0481700d01605"
     },
     {
       "operation_id": "ak.open.mimi.command.update_consent.v1",
-      "sha256": "sha256:f2250707782130d6c772021c4d4f64c929d288595b7510c4f9e944bc14cb3ab7"
+      "sha256": "sha256:fd3e6f0141133ccaec769369cb453269ddec228d378f10121eaba55315579c6a"
     },
     {
       "operation_id": "ak.open.mimi.command.update_room.v1",
-      "sha256": "sha256:94f9e21ca733862c1e6b7933baadb980d5c0ffad444a3afa42701135d3992c8e"
+      "sha256": "sha256:285a8c18cbfa622c7d9053d1275d11082e4e3e2a90858d6f4aaa34bf7d98c715"
     },
     {
       "operation_id": "ak.open.mimi.exchange.request_key_material.v1",
@@ -192,7 +192,7 @@
     },
     {
       "operation_id": "ak.open.realm_authority.read.bundle.v1",
-      "sha256": "sha256:24beac434ff301f42dff8d2b448a97d59a57444e28b8d38e1bfbba3493b9ff60"
+      "sha256": "sha256:d3b4b50cc4fa4186b283054bb2fa37910e53c24ea304b2937d30f3fee2cd8e19"
     },
     {
       "operation_id": "ak.open.service.read.resolution.v1",
@@ -208,7 +208,7 @@
     },
     {
       "operation_id": "ak.peer.applet.configuration.command.submit.v1",
-      "sha256": "sha256:e3a88edd29f1d8d8d64676e466498f443e272fbc646e6375d91dae8247d747d1"
+      "sha256": "sha256:293e9715f7b0b0bbb4e2862b23f579694e4c13d1947bb24714b0f3ce757be067"
     },
     {
       "operation_id": "ak.peer.call.invitation.command.relay.v1",
@@ -224,11 +224,11 @@
     },
     {
       "operation_id": "ak.peer.committed_event.read.scan.v1",
-      "sha256": "sha256:67522105de1ab71d20314a039d3027032088c3875dd43ee8cfbc8c162530fa42"
+      "sha256": "sha256:3d64c6bf122fc40877c95e0871489c8053361760c8d728bdcf403e10fccae15b"
     },
     {
       "operation_id": "ak.peer.consent.command.proxy.v1",
-      "sha256": "sha256:454c90a81fccc158be90afaae110b00000b7cb2d7bc32162cb302833860625d1"
+      "sha256": "sha256:290d301c16193a83b590d7b562d23da8644b1ca752598b4d772f671086183c7a"
     },
     {
       "operation_id": "ak.peer.consent.command.publish_effects.v1",
@@ -244,7 +244,7 @@
     },
     {
       "operation_id": "ak.peer.contacts.command.submit.v1",
-      "sha256": "sha256:69f87f559c4048e61880bf8b4254e17700a6add2f25f804cd865db07de101888"
+      "sha256": "sha256:988b6ae4609bac2eeeb75fc31d6753e671594e3bc76df6fa19700093774ce10c"
     },
     {
       "operation_id": "ak.peer.current_state.read.exact.v1",
@@ -260,11 +260,11 @@
     },
     {
       "operation_id": "ak.peer.events.command.submit.v1",
-      "sha256": "sha256:2352db0de692c71227fe634cd982dc6ec3223281ce997d37900f47239cffdf85"
+      "sha256": "sha256:1dc047c4c5b86305d346d9f0201175e29a6301afa21a8938325370f6b81fc3af"
     },
     {
       "operation_id": "ak.peer.invites.command.submit.v1",
-      "sha256": "sha256:ba4dad144751df8ff22db6510abe2dd8c9ea34350d70a806ba79e9e2945a3e28"
+      "sha256": "sha256:dde03b03ee75062adcd6174346997042ae831d3e887cf4f70bb71104fcf76a66"
     },
     {
       "operation_id": "ak.peer.keys.keypackages.command.claim.v1",
@@ -292,19 +292,19 @@
     },
     {
       "operation_id": "ak.peer.mls.read.roster_authority.v1",
-      "sha256": "sha256:91af3b33962fc6910a905d7176ede9d95b57c172eb17d8e028446bb3bca84e31"
+      "sha256": "sha256:7a1b8ee486286f4762e1ac025ccc0e116608c688646f93f8ebe36d5c964f2c4f"
     },
     {
       "operation_id": "ak.peer.realm_actor.read.material.v1",
-      "sha256": "sha256:650f9cecfbc7306f1053f464690ea55348a7a7d504cb3b3dd5f2207de7f1c0ae"
+      "sha256": "sha256:35d5be3cbf3cd5d4f8915a82c574bd94b8b42cd1316f2668c4f81309e61c8873"
     },
     {
       "operation_id": "ak.peer.realm_authority.command.handoff.v1",
-      "sha256": "sha256:1437e08d8e7aa3d3fa4eabd46c4d8e2bfa0608cec6eb4d54ae348213f08f5094"
+      "sha256": "sha256:b9feac3014338c37b036c882ec0d791c56320041ddd33a234b0bfc856f557272"
     },
     {
       "operation_id": "ak.peer.realm_join.read.bootstrap.v1",
-      "sha256": "sha256:29d166631c42bd2982456689d60eb0519d12edcf53c689e59d1467121caedb8b"
+      "sha256": "sha256:74cb8b25d20df8b56f175d5379a42d5a3833d568e8456dbb5c2a235272fb3a24"
     },
     {
       "operation_id": "ak.peer.realm_join.read.preview.v1",
@@ -380,7 +380,7 @@
     },
     {
       "operation_id": "ak.self.account.stream.subscribe.v1",
-      "sha256": "sha256:7f0fdff2982436b5470705a42be838ddb35ecab121da08705835c484a63d91e6"
+      "sha256": "sha256:544a90df5291d53e4ddd772943a7c1830f7326850d0cf7ff6f8cbbe6eb762490"
     },
     {
       "operation_id": "ak.self.account_data.read.list.v1",
@@ -392,15 +392,15 @@
     },
     {
       "operation_id": "ak.self.actor_private_events.command.submit.v1",
-      "sha256": "sha256:5fa31e8b3a559fe6e6ac0718a35c5389826038316f5868fe479ef3ce5f824430"
+      "sha256": "sha256:301825f56fc6bd23df25af836f3e73cb1370fa56ccf79cdaa88630cb8d736945"
     },
     {
       "operation_id": "ak.self.actor_profile.read.resolve.v1",
-      "sha256": "sha256:976ac483818a62fa349c134eb23e8dde2eaf16657aa8ddc2df717d0a59207fa7"
+      "sha256": "sha256:dbd3bcf257845e83694e172e9469d6bb90764c50385a9818aad184477adcbbc2"
     },
     {
       "operation_id": "ak.self.agent.command.provision.v1",
-      "sha256": "sha256:400f967873ac77a744354772ae660873cc26da7db5521ef97af6784af2d1c8a2"
+      "sha256": "sha256:8e2fbfb33efaf2f58d3ba689ccba4e3982d62159febe3e80caf499d455140889"
     },
     {
       "operation_id": "ak.self.agent.participation.resource.get.v1",
@@ -412,11 +412,11 @@
     },
     {
       "operation_id": "ak.self.agent.resource.get.v1",
-      "sha256": "sha256:21c637473e2fd3505aa94153062bc55e29609378c1a823bc18a11b4797c1b094"
+      "sha256": "sha256:065165a09208411ce263ba3ab5ea4c56aea3b4f411af6f26930fbd3ad08319e1"
     },
     {
       "operation_id": "ak.self.applet.authority.read.material.v1",
-      "sha256": "sha256:9a33722e21d50cd1f91a11d391b8439ccd5dec9aa294c5acd85f1d73ada6eb44"
+      "sha256": "sha256:261f6edb9a77bbdf4e9b8098dc48209b6bd8e70f427fff528f02cfe355d1743f"
     },
     {
       "operation_id": "ak.self.applet.bot.command.prepare.v1",
@@ -424,19 +424,19 @@
     },
     {
       "operation_id": "ak.self.applet.command.install.v1",
-      "sha256": "sha256:69d044bec3cae31d8fa6dfe0a3bd15a1152e7b2ea46eb25bd3d6e7a5211d6753"
+      "sha256": "sha256:5fe6fee34cf6f28c77c9788573daef09b1cf2c31904f6be87d0cfde6edc374b2"
     },
     {
       "operation_id": "ak.self.applet.command.revoke.v1",
-      "sha256": "sha256:42e888312e3c212bcc7e2a66a23ae8ee6ec2f2a391160844e3af102309154608"
+      "sha256": "sha256:2a86d0739c2d2d3ae71681f09f3a09b0ba5a2cb62d86e80f4afc6b21e0a33835"
     },
     {
       "operation_id": "ak.self.applet.configuration.command.submit.v1",
-      "sha256": "sha256:f76dcfe0c744408ea0bc682d95a8bf80bbb70f0ef75630fbdd4af17f7eb597b1"
+      "sha256": "sha256:db8f190ac737d6b3129a33d88dcb1f357b78caf4a8c465897a01f6f7f659361e"
     },
     {
       "operation_id": "ak.self.applet.install.command.prepare.v1",
-      "sha256": "sha256:6e33ec6fb939a80b8e15a0019a3b67113fc35765c6d7c5f2c0abceeb3d6b15f6"
+      "sha256": "sha256:3da845ef4f7348dd10d17c8c8c79a44cd14d6ac84d74a2127d20472283278e52"
     },
     {
       "operation_id": "ak.self.applet.revoke.command.preview.v1",
@@ -472,15 +472,15 @@
     },
     {
       "operation_id": "ak.self.committed_event.read.scan.v1",
-      "sha256": "sha256:224f1cd28aefff7c90269f3b8c62ea479258789d70ab0a74cd32cf518c85771a"
+      "sha256": "sha256:1d79b67a5359c8dc51220ba4dde21d43bac09065580e9900fed9ca35706cdb21"
     },
     {
       "operation_id": "ak.self.committed_event.resource.get.v1",
-      "sha256": "sha256:bb8bc675b142f704374b1a91147cde4cb694917463e2a34a6e4bf689cb6ebb2e"
+      "sha256": "sha256:68a1571063ade47519304bb698aef56ff84cfc1ed630727ab49585dd7b4d3abb"
     },
     {
       "operation_id": "ak.self.committed_event.stream.subscribe.v1",
-      "sha256": "sha256:42c7be70c01535a025b424d534cac6c974877162a089d7aa821b74cf81588011"
+      "sha256": "sha256:64eea4f3cb0d00b8d96c715deb58780ec3700d9a62070403ca562379a73e5705"
     },
     {
       "operation_id": "ak.self.consent.command.request.v1",
@@ -496,23 +496,23 @@
     },
     {
       "operation_id": "ak.self.contact.command.reject.v1",
-      "sha256": "sha256:f20fac931fdac0845c152ec3329b3f4cb9283fd26a27e8bafc7e141b86487163"
+      "sha256": "sha256:013a16153efa23039aa860f8a7590cb0048a8d53efe061eb26febfa4fd2f3ccc"
     },
     {
       "operation_id": "ak.self.contact.command.request.v1",
-      "sha256": "sha256:76e2ea21d84216994b36cbf92742ded276b0b5c4617fcbc0161b9db5e85036d2"
+      "sha256": "sha256:eb4b734ce82d2423d3549908b5ad912b0df86d4fef473e42f56e427437858ed1"
     },
     {
       "operation_id": "ak.self.contact.command.respond.v1",
-      "sha256": "sha256:187b865d10973a1073d36c01a486fecf5b32d393287d9b451968f9562c1b5506"
+      "sha256": "sha256:285f578213f5565ee6ab6ab202fdbe56431a9cc9513903c1ef6ea1f71c082efe"
     },
     {
       "operation_id": "ak.self.contact.command.scope_update.v1",
-      "sha256": "sha256:d6cfb817499cf219e9dd6cd03398bb1bf39d3b7adc50c55449c1336b91853ca0"
+      "sha256": "sha256:831e1e121cfea2935498a172d27c5995f67e7b2a2b109036c81dee18b5311660"
     },
     {
       "operation_id": "ak.self.contact.command.tombstone.v1",
-      "sha256": "sha256:5007fb28cbe21ff8d323e2a0acf90bccedf39a8bc13d6861ab7233554a00586c"
+      "sha256": "sha256:8c70c2bb5f338dcfc9b953b60744caaba53b1582f5784186c7107d1da3587591"
     },
     {
       "operation_id": "ak.self.contact.read.list.v1",
@@ -540,11 +540,11 @@
     },
     {
       "operation_id": "ak.self.direct_conversation.read.resolve.v1",
-      "sha256": "sha256:311cd2baa7645568d395e5474f6f3238542cf6ad7889ecf89e6dcac415fcccf5"
+      "sha256": "sha256:671f5a2991fd2c887726104383c6f212aa82e3c73a538f26a0465cb3823f2e1d"
     },
     {
       "operation_id": "ak.self.events.command.submit.v1",
-      "sha256": "sha256:6a0ebe933318b96d845b9ed0f8fffe48ea5c778c4a47a8f55a0f457df80ca10f"
+      "sha256": "sha256:884481fec4225fca1460b60ac62d7cdf6d7feef226f3e21be66b016c4b618f83"
     },
     {
       "operation_id": "ak.self.events.read.delivery_status.v1",
@@ -552,7 +552,7 @@
     },
     {
       "operation_id": "ak.self.identity.read.resolution_audit.v1",
-      "sha256": "sha256:95cc4b34dcd59ba96ed1109e6906e4eb95e436475bf513f270f3b1b6097268a0"
+      "sha256": "sha256:bd1376d59d1212a18ca2546b88611660512bc70e0da33704708976f09cffdd00"
     },
     {
       "operation_id": "ak.self.invite_locator.command.issue.v1",
@@ -592,11 +592,11 @@
     },
     {
       "operation_id": "ak.self.keys.backups.command.unlock.v1",
-      "sha256": "sha256:5b9191dd6a0bb937b376e49f6bcc9bb5feacb404f4dfe666a200586967d6f6f4"
+      "sha256": "sha256:73647541f5d479518f576d003bd3afbe3d59a86444a7c3da3ad00b33b79bbba1"
     },
     {
       "operation_id": "ak.self.keys.backups.read.list.v1",
-      "sha256": "sha256:7494fd7089eae169a8202413f5150e78abdca9500ff7b1f9120b9a71080531e0"
+      "sha256": "sha256:450d91d1d93a9a674c333eeb1a1c897cdfa9bcce810365b5f87401633566802d"
     },
     {
       "operation_id": "ak.self.keys.backups.resource.replace.v1",
@@ -636,7 +636,7 @@
     },
     {
       "operation_id": "ak.self.management_review.command.request.v1",
-      "sha256": "sha256:b319c200c916a893c9fbc53bcf6657ee780f9b92192e8d78faa3683ddd937b08"
+      "sha256": "sha256:24727dffd77abc4037c7a8d507400928a4f90d38ffb5d702eee5f4e86f32413f"
     },
     {
       "operation_id": "ak.self.management_review.read.status.v1",
@@ -652,7 +652,7 @@
     },
     {
       "operation_id": "ak.self.mls.command.issue_join_receipt.v1",
-      "sha256": "sha256:48b1031c98c6772762a9820352f0f939deecf0557a6a7cb41c9c4966a21385ff"
+      "sha256": "sha256:19c5ae593754ebc36f2d3c6068f996ce0e039d28b0663ac1b287fc864290ad68"
     },
     {
       "operation_id": "ak.self.mls.command.reconcile_recovery_scope.v1",
@@ -668,7 +668,7 @@
     },
     {
       "operation_id": "ak.self.mls.read.roster_authority.v1",
-      "sha256": "sha256:34201f6beb644cc1d4066931594e7ed29f0452992cfa251be6495c3794bd832f"
+      "sha256": "sha256:02be0f1b197608c60ba470eaceb2fb6308d6228e6efc59777a5f58b0023ec3e5"
     },
     {
       "operation_id": "ak.self.read_cursor.read.list.v1",
@@ -680,15 +680,15 @@
     },
     {
       "operation_id": "ak.self.realm_actor.read.material.v1",
-      "sha256": "sha256:6b1f59d6aafa760a82d93282cf027ea1960a4fd429b10710caba42de382f5afd"
+      "sha256": "sha256:106e835302fa21ccf89197455445242d7f35f30f81365035a6549e10c1b27bc6"
     },
     {
       "operation_id": "ak.self.realm_join.command.prepare.v1",
-      "sha256": "sha256:d817f984d9c1243883b7dc5efcdc4da3054bb64ead991d49e7f8ea1531eed039"
+      "sha256": "sha256:3bda042c62b4749988bc1f2fc1ae37c9dc26d716c86ac745b3ee5299b9652912"
     },
     {
       "operation_id": "ak.self.realm_join.read.preview.v1",
-      "sha256": "sha256:1cc1d10be2c756936a9693f86a6dbad72487641aafe8810a7b01e225016dca59"
+      "sha256": "sha256:085e1428bd86df531d60c31af8c94cec9dfb67871ed38c8502eb813e0d9d9fc3"
     },
     {
       "operation_id": "ak.self.realm_link.read.list.v1",
@@ -724,19 +724,19 @@
     },
     {
       "operation_id": "ak.self.security_transaction.command.continue.v1",
-      "sha256": "sha256:55ff32814b1c1f8a616706ee3d772260eb140bb54c5bfa0589d396a1b4d7b8c9"
+      "sha256": "sha256:81f5ad84bf579272173d1f278342964f40b9180d10cdaae7be42f18e23261032"
     },
     {
       "operation_id": "ak.self.security_transaction.command.create.v1",
-      "sha256": "sha256:116efe2f0ae42759ce79431ed89112797deffb2b074d87ad2d3f9775a8436a85"
+      "sha256": "sha256:694b974fc9c47cc9d592ddf3f74a5c4539919f94296b82166ffdf4481a22cd06"
     },
     {
       "operation_id": "ak.self.security_transaction.resource.get.v1",
-      "sha256": "sha256:b9c7bfd6ecb816d0367e43ab7d09a65784fff1d393a86007aa05877fc7a6728b"
+      "sha256": "sha256:e7a30ffd6050cd643ab31393e67e7505aba2fcd82cfc587654b08b872334e26e"
     },
     {
       "operation_id": "ak.self.sidecar.command.ensure.v1",
-      "sha256": "sha256:05287f04e6a18955c23391cacd03e6b0cda70bc312cc9b06e54a4732d858b2f6"
+      "sha256": "sha256:251c4ed23afade9ec9d0f86f28003244ad6a82da846dffdbe5df29267fc36ff0"
     },
     {
       "operation_id": "ak.self.sidecar.read.list.v1",

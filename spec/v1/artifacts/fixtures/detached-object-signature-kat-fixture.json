@@ -606,7 +606,6 @@
     "boundary": "Real independent Ed25519 signatures and schema-bound finite intent. Current Account/Device/root authority, membership and lifecycle below are explicit qualified reference inputs, not native PCR, remote directory, storage or HTTP proof.",
     "event": {
       "kind": "ak.realm.owner.transfer",
-      "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
       "scope_ref": {
         "kind": "realm",
         "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
@@ -640,13 +639,13 @@
           "signature": "fVasS9q1G8FEXFRdjAicsXmjNrP1kZAw6Des1wvRaV7pmgJ1V0bDac3E_lUmvxfvV4TBZKQsfHNbdKlhTp4jCQ"
         }
       },
-      "event_id": "ak:event:AYpXvJQcxb1TSx3SRkcZTxST4lNcbsQMmhkToX86Cc_5",
+      "event_id": "ak:event:ASN4R_kF03x_XcVGj-Qm_S_9UD4sDbYfHCu7Xiip6pG2",
       "producer_proof": {
         "kind": "detached_jws",
         "verification_method": "did:webvh:QmU4gpEX74wmnUp5pJLotgBtQ6xhXfRM2HWcZabaztjaif:alice.example.net#ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbc",
-        "event_digest": "sha256:8a57bc941cc5bd534b1dd24647194f1493e2535c6ec40c9a1913a17f3a09cff9",
+        "event_digest": "sha256:237847f905d37c7f5dc5468fe426fd2ffd503e2c0db61f1c2bbb5e28a9ea91b6",
         "created_at": "2026-09-20T00:00:00.000Z",
-        "jws": "eyJhbGciOiJFZDI1NTE5In0..6EBY9aQRcfSR7UKYPUuhqA17n2iNVEmBaPpsXLdMimyNZd1-8fbHLTWxo_9XP0bD6f5u2vLRU0_bVmvj4dJ2AQ"
+        "jws": "eyJhbGciOiJFZDI1NTE5In0..3gOfwxy7eshohG13D8BaBMVTC8nCPfKZB1Wd2gniLQ2B1nPgpJ1TqADx8YVmX6nRphKF6usWd083Mm8vfQScDg"
       }
     },
     "acceptance": {
@@ -1251,7 +1250,6 @@
         "event_submission": {
           "event": {
             "kind": "ak.realm.owner.transfer",
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
             "scope_ref": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
@@ -1285,13 +1283,13 @@
                 "signature": "fVasS9q1G8FEXFRdjAicsXmjNrP1kZAw6Des1wvRaV7pmgJ1V0bDac3E_lUmvxfvV4TBZKQsfHNbdKlhTp4jCQ"
               }
             },
-            "event_id": "ak:event:AYpXvJQcxb1TSx3SRkcZTxST4lNcbsQMmhkToX86Cc_5",
+            "event_id": "ak:event:ASN4R_kF03x_XcVGj-Qm_S_9UD4sDbYfHCu7Xiip6pG2",
             "producer_proof": {
               "kind": "detached_jws",
               "verification_method": "did:webvh:QmU4gpEX74wmnUp5pJLotgBtQ6xhXfRM2HWcZabaztjaif:alice.example.net#ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbc",
-              "event_digest": "sha256:8a57bc941cc5bd534b1dd24647194f1493e2535c6ec40c9a1913a17f3a09cff9",
+              "event_digest": "sha256:237847f905d37c7f5dc5468fe426fd2ffd503e2c0db61f1c2bbb5e28a9ea91b6",
               "created_at": "2026-09-20T00:00:00.000Z",
-              "jws": "eyJhbGciOiJFZDI1NTE5In0..6EBY9aQRcfSR7UKYPUuhqA17n2iNVEmBaPpsXLdMimyNZd1-8fbHLTWxo_9XP0bD6f5u2vLRU0_bVmvj4dJ2AQ"
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..3gOfwxy7eshohG13D8BaBMVTC8nCPfKZB1Wd2gniLQ2B1nPgpJ1TqADx8YVmX6nRphKF6usWd083Mm8vfQScDg"
             }
           }
         },
@@ -1404,7 +1402,6 @@
         "event_submission": {
           "event": {
             "kind": "ak.realm.owner.transfer",
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
             "scope_ref": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
@@ -1438,13 +1435,13 @@
                 "signature": "fVasS9q1G8FEXFRdjAicsXmjNrP1kZAw6Des1wvRaV7pmgJ1V0bDac3E_lUmvxfvV4TBZKQsfHNbdKlhTp4jCQ"
               }
             },
-            "event_id": "ak:event:AYpXvJQcxb1TSx3SRkcZTxST4lNcbsQMmhkToX86Cc_5",
+            "event_id": "ak:event:ASN4R_kF03x_XcVGj-Qm_S_9UD4sDbYfHCu7Xiip6pG2",
             "producer_proof": {
               "kind": "detached_jws",
               "verification_method": "did:webvh:QmU4gpEX74wmnUp5pJLotgBtQ6xhXfRM2HWcZabaztjaif:alice.example.net#ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbc",
-              "event_digest": "sha256:8a57bc941cc5bd534b1dd24647194f1493e2535c6ec40c9a1913a17f3a09cff9",
+              "event_digest": "sha256:237847f905d37c7f5dc5468fe426fd2ffd503e2c0db61f1c2bbb5e28a9ea91b6",
               "created_at": "2026-09-20T00:00:00.000Z",
-              "jws": "eyJhbGciOiJFZDI1NTE5In0..6EBY9aQRcfSR7UKYPUuhqA17n2iNVEmBaPpsXLdMimyNZd1-8fbHLTWxo_9XP0bD6f5u2vLRU0_bVmvj4dJ2AQ"
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..3gOfwxy7eshohG13D8BaBMVTC8nCPfKZB1Wd2gniLQ2B1nPgpJ1TqADx8YVmX6nRphKF6usWd083Mm8vfQScDg"
             }
           }
         },
@@ -1552,9 +1549,9 @@
           }
         }
       },
-      "stable_business_digest": "sha256:4ea54ffdfbf62037dc06594efda71fa38e21d476712536b986923fd514f031a1",
-      "full_http_body_digest": "sha256:f1bcc6262f835931805f45053406abd70f75db7439e98b516734b30c22f59420",
-      "fresh_full_http_body_digest": "sha256:f9b01e8ec756719f38b4cd2ae5caf93ddb3668a8f56e85b76f0e3ea46b638932",
+      "stable_business_digest": "sha256:0b3e40a6796dcec158aa8f8abea506bbd8d8f61e9b616f15253cbd8c36690daf",
+      "full_http_body_digest": "sha256:104c774c411087d9290d033783cdd5ea565b2805ddfe60739e643815c6fd750c",
+      "fresh_full_http_body_digest": "sha256:992ae3669e7f1315765ec61fc67790fa7936d4e207627c29e44bd506b7f50faa",
       "cases": [
         {
           "name": "original_source",
@@ -1611,7 +1608,7 @@
       ],
       "retention_boundary": "archive_input_coordinates are pre-acceptance reference inputs. Native admission must atomically bind the actual resulting Event/StreamCommit and original W1 full wrapper/ref, and handoff its complete opaque management-state set; this KAT does not manufacture a successful native Commit, private archive or handoff.",
       "archive_input_coordinates": {
-        "event_id": "ak:event:AYpXvJQcxb1TSx3SRkcZTxST4lNcbsQMmhkToX86Cc_5",
+        "event_id": "ak:event:ASN4R_kF03x_XcVGj-Qm_S_9UD4sDbYfHCu7Xiip6pG2",
         "intent_digest": "sha256:c6628b8050b72a1465b81fd10ac7d9a2bd8460f8a47e1d352e058e4988e331fd",
         "successor_proof_digest": "sha256:1de4ac2a3c97795e6486ae1569b9528dc6d709644dee114b7e4f6dbb9606bc3f",
         "successor_evidence_ref": "ak:signer_evidence:sha256:932f7b90ae6448329c8598d767db039b7d6d94f80ea5ce784f26f073cee315b9"

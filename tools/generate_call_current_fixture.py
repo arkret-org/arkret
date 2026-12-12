@@ -104,7 +104,7 @@ STREAM = {'kind': 'realm', 'realm_id': REALM}
 
 def event(payload, position, kind='ak.call.state', authorization_ref=None, service_producer=False, *, participant=None):
     created_at = (datetime.fromisoformat(T.replace('Z', '+00:00')) + timedelta(milliseconds=position)).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
-    body = {'kind': kind, 'realm_id': REALM, 'scope_ref': STREAM,
+    body = {'kind': kind, 'scope_ref': STREAM,
             'actor_id': ACTOR, 'created_at': created_at, 'payload': payload}
     producer_vm = PRODUCER_VM
     signer = Ed25519PrivateKey.from_private_bytes(KEY_B_SEED)

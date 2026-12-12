@@ -196,7 +196,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
             self.assertEqual(proof['jws'], detached_jws(bytes(range(32)), transcript)['jws'])
             if case['entry'] == 'link':
                 payload = event['payload']
-                binding = dict(realm_id=event['realm_id'], audience='arkret.realm_invite_link.accept',
+                binding = dict(realm_id=event['scope_ref']['realm_id'], audience='arkret.realm_invite_link.accept',
                                **{k:payload[k] for k in ('realm_invite_link_id','request_id','subject_account_id')})
                 data = b'ak.realm_invite_link.accept_proof.v1\n' + jcs(binding)
                 self.assertEqual(payload['link_proof']['transcript_digest'], 'sha256:' + hashlib.sha256(data).hexdigest())

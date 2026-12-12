@@ -722,7 +722,7 @@ def check_mls_commit_approval(case: dict[str, Any], public_key: Ed25519PublicKey
 
     if (vote["request_canonical_digest"] != digest(event)
             or vote["approval_target"] != {"target_kind": "event", "event_id": event["event_id"]}
-            or vote["initiating_actor_id"] != event["actor_id"] or vote["realm_id"] != event["realm_id"]
+            or vote["initiating_actor_id"] != event["actor_id"] or vote["realm_id"] != event["scope_ref"]["realm_id"]
             or vote["action"] != "ak.mls.commit" or vote["operation"] != "ak.self.events.command.submit.v1"):
         errors.append("MLS approval does not bind the complete original Event and action")
     header, payload, signature = split_jws(ticket["proof"]["jws"])

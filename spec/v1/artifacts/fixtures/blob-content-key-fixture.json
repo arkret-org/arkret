@@ -214,10 +214,10 @@
       "assertions": [
         "An Event ref and equivalent proof hash resolved to the same verified winning group state produce the same key; the immutable wire key_ref remains AAD-bound."
       ],
-      "event_preimage_canonical_bytes_utf8": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"created_at\":\"2026-08-06T00:00:00.000Z\",\"kind\":\"ak.mls.commit\",\"payload\":{\"base_group_state_ref\":\"ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB\",\"commit_base64url\":\"Y29tbWl0\",\"covers_key_access_revision\":\"0\",\"governance_binding\":{\"base_group_state_ref\":\"ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB\",\"effective_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"},\"key_access_revision\":\"0\",\"next_epoch\":\"1\",\"previous_epoch\":\"0\"},\"group_info_ref\":\"ak:blob:sha256:3333333333333333333333333333333333333333333333333333333333333333\",\"next_epoch\":\"1\",\"previous_epoch\":\"0\",\"ratchet_tree_ref\":\"ak:blob:sha256:4444444444444444444444444444444444444444444444444444444444444444\"},\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\",\"scope_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}}",
-      "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
-      "proof_hash": "sha256:fd626a51d4ccbe820b9c56c070e6f64320b04e4686f4d0f4e6121636ef4d1d16",
-      "wrong_preimage_utf8": "{\"base_group_state_ref\":\"ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB\",\"commit_base64url\":\"Y29tbWl0\",\"covers_key_access_revision\":\"0\",\"governance_binding\":{\"base_group_state_ref\":\"ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB\",\"effective_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"},\"key_access_revision\":\"0\",\"next_epoch\":\"1\",\"previous_epoch\":\"0\"},\"next_epoch\":\"1\",\"previous_epoch\":\"0\"}",
+      "event_preimage_canonical_bytes_utf8": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"created_at\":\"2026-08-06T00:00:00.000Z\",\"kind\":\"ak.mls.commit\",\"payload\":{\"base_group_state_ref\":\"ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON\",\"commit_base64url\":\"Y29tbWl0\",\"covers_key_access_revision\":\"0\",\"governance_binding\":{\"base_group_state_ref\":\"ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON\",\"effective_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"},\"key_access_revision\":\"0\",\"next_epoch\":\"1\",\"previous_epoch\":\"0\"},\"group_info_ref\":\"ak:blob:sha256:3333333333333333333333333333333333333333333333333333333333333333\",\"next_epoch\":\"1\",\"previous_epoch\":\"0\",\"ratchet_tree_ref\":\"ak:blob:sha256:4444444444444444444444444444444444444444444444444444444444444444\"},\"scope_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}}",
+      "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
+      "proof_hash": "sha256:637db270a4cbab00e1c1b06d15ce546112ace43dc7b57b47f31a7de5986b0fc4",
+      "wrong_preimage_utf8": "{\"base_group_state_ref\":\"ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON\",\"commit_base64url\":\"Y29tbWl0\",\"covers_key_access_revision\":\"0\",\"governance_binding\":{\"base_group_state_ref\":\"ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON\",\"effective_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"},\"key_access_revision\":\"0\",\"next_epoch\":\"1\",\"previous_epoch\":\"0\"},\"next_epoch\":\"1\",\"previous_epoch\":\"0\"}",
       "resolution_obligations": [
         "authenticated accepted producer and winning state",
         "same effective_scope and immutable genesis",
@@ -225,36 +225,36 @@
         "reject ambiguous or nonwinning state before exporter"
       ],
       "notes": "Concrete Event/hash identity KAT using the cross-station MLS Event schema input. This KAT proves reference encoding, not live governance acceptance or checkpoint authorization.",
-      "wrong_proof_hash": "sha256:7cb2cc2e2384758ac0c0aa851421cbd198e121d7603147905bbc62efb3280e13",
+      "wrong_proof_hash": "sha256:1af683ec807d2cf1a8fda8c7f75dc2ce7810d2b98fe7e6c14ac4fe8324d2a8fb",
       "resolution_cases": [
         {
           "name": "event_ref",
           "input": {
-            "group_state_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+            "group_state_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+            "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
             "authenticated_states": [
               {
-                "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+                "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
                 "effective_scope": {
                   "kind": "realm",
                   "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
                 },
-                "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+                "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
                 "epoch": 1,
                 "accepted_winner": true
               }
             ],
             "checkpoint": {
-              "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+              "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
               "effective_scope": {
                 "kind": "realm",
                 "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
               },
-              "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+              "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
               "epoch": 1,
               "authorized": true
             }
@@ -264,31 +264,31 @@
         {
           "name": "equivalent_event_content_hash",
           "input": {
-            "group_state_ref": "sha256:fd626a51d4ccbe820b9c56c070e6f64320b04e4686f4d0f4e6121636ef4d1d16",
+            "group_state_ref": "sha256:637db270a4cbab00e1c1b06d15ce546112ace43dc7b57b47f31a7de5986b0fc4",
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+            "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
             "authenticated_states": [
               {
-                "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+                "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
                 "effective_scope": {
                   "kind": "realm",
                   "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
                 },
-                "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+                "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
                 "epoch": 1,
                 "accepted_winner": true
               }
             ],
             "checkpoint": {
-              "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+              "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
               "effective_scope": {
                 "kind": "realm",
                 "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
               },
-              "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+              "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
               "epoch": 1,
               "authorized": true
             }
@@ -298,31 +298,31 @@
         {
           "name": "payload_digest_is_not_event_proof_hash",
           "input": {
-            "group_state_ref": "sha256:7cb2cc2e2384758ac0c0aa851421cbd198e121d7603147905bbc62efb3280e13",
+            "group_state_ref": "sha256:1af683ec807d2cf1a8fda8c7f75dc2ce7810d2b98fe7e6c14ac4fe8324d2a8fb",
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+            "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
             "authenticated_states": [
               {
-                "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+                "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
                 "effective_scope": {
                   "kind": "realm",
                   "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
                 },
-                "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+                "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
                 "epoch": 1,
                 "accepted_winner": true
               }
             ],
             "checkpoint": {
-              "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+              "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
               "effective_scope": {
                 "kind": "realm",
                 "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
               },
-              "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+              "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
               "epoch": 1,
               "authorized": true
             }
@@ -337,26 +337,26 @@
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+            "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
             "authenticated_states": [
               {
-                "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+                "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
                 "effective_scope": {
                   "kind": "realm",
                   "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
                 },
-                "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+                "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
                 "epoch": 1,
                 "accepted_winner": true
               }
             ],
             "checkpoint": {
-              "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+              "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
               "effective_scope": {
                 "kind": "realm",
                 "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
               },
-              "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+              "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
               "epoch": 1,
               "authorized": true
             }
@@ -366,31 +366,31 @@
         {
           "name": "wrong_scope",
           "input": {
-            "group_state_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+            "group_state_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4f"
             },
-            "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+            "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
             "authenticated_states": [
               {
-                "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+                "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
                 "effective_scope": {
                   "kind": "realm",
                   "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
                 },
-                "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+                "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
                 "epoch": 1,
                 "accepted_winner": true
               }
             ],
             "checkpoint": {
-              "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+              "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
               "effective_scope": {
                 "kind": "realm",
                 "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
               },
-              "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+              "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
               "epoch": 1,
               "authorized": true
             }
@@ -400,7 +400,7 @@
         {
           "name": "wrong_genesis",
           "input": {
-            "group_state_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+            "group_state_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
@@ -408,23 +408,23 @@
             "genesis_event_ref": "ak:event:AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4f",
             "authenticated_states": [
               {
-                "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+                "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
                 "effective_scope": {
                   "kind": "realm",
                   "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
                 },
-                "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+                "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
                 "epoch": 1,
                 "accepted_winner": true
               }
             ],
             "checkpoint": {
-              "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+              "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
               "effective_scope": {
                 "kind": "realm",
                 "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
               },
-              "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+              "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
               "epoch": 1,
               "authorized": true
             }
@@ -434,31 +434,31 @@
         {
           "name": "nonwinning_state",
           "input": {
-            "group_state_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+            "group_state_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+            "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
             "authenticated_states": [
               {
-                "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+                "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
                 "effective_scope": {
                   "kind": "realm",
                   "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
                 },
-                "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+                "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
                 "epoch": 1,
                 "accepted_winner": false
               }
             ],
             "checkpoint": {
-              "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+              "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
               "effective_scope": {
                 "kind": "realm",
                 "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
               },
-              "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+              "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
               "epoch": 1,
               "authorized": true
             }
@@ -468,41 +468,41 @@
         {
           "name": "ambiguous_witnesses",
           "input": {
-            "group_state_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+            "group_state_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+            "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
             "authenticated_states": [
               {
-                "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+                "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
                 "effective_scope": {
                   "kind": "realm",
                   "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
                 },
-                "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+                "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
                 "epoch": 1,
                 "accepted_winner": true
               },
               {
-                "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+                "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
                 "effective_scope": {
                   "kind": "realm",
                   "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
                 },
-                "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+                "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
                 "epoch": 2,
                 "accepted_winner": true
               }
             ],
             "checkpoint": {
-              "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+              "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
               "effective_scope": {
                 "kind": "realm",
                 "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
               },
-              "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+              "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
               "epoch": 1,
               "authorized": true
             }
@@ -512,31 +512,31 @@
         {
           "name": "unauthorized_history",
           "input": {
-            "group_state_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+            "group_state_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+            "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
             "authenticated_states": [
               {
-                "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+                "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
                 "effective_scope": {
                   "kind": "realm",
                   "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
                 },
-                "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+                "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
                 "epoch": 1,
                 "accepted_winner": true
               }
             ],
             "checkpoint": {
-              "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+              "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
               "effective_scope": {
                 "kind": "realm",
                 "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
               },
-              "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+              "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
               "epoch": 1,
               "authorized": false
             }
@@ -546,20 +546,20 @@
         {
           "name": "missing_checkpoint",
           "input": {
-            "group_state_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+            "group_state_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+            "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
             "authenticated_states": [
               {
-                "event_ref": "ak:event:Af1ialHUzL6CC5xWwHDm9kMgsE5GhvTQ9OYSFjbvTR0W",
+                "event_ref": "ak:event:AWN9snCky6sA4cGwbRXOVGESrOQ9x7V7R_MafeWYaw_E",
                 "effective_scope": {
                   "kind": "realm",
                   "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
                 },
-                "genesis_event_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
+                "genesis_event_ref": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
                 "epoch": 1,
                 "accepted_winner": true
               }

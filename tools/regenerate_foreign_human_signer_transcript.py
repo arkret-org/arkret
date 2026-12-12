@@ -43,7 +43,7 @@ def build_transcript():
  hu=copy.deepcopy(next(c['host_object'] for c in original_kat['cases'] if c['case_id']=='realm_authority_handoff_old'))
  for member in ['handoff_id','old_authority_signature','new_authority_acceptance_signature']:hu.pop(member,None)
  heads=[{'stream_ref':u['stream_ref'],'stream_position':u['stream_position'],'commit_id':cid}]
- hu['realm_id']=body['realm_id'];hu['from_service_id']=DEST;hu['final_stream_heads_digest']=sha(heads);hu['historical_signer_facts_digest']=sha([entry]);hu['change_event_ref']=eid;hu['change_commit_id']=cid
+ hu['realm_id']=body['scope_ref']['realm_id'];hu['from_service_id']=DEST;hu['final_stream_heads_digest']=sha(heads);hu['historical_signer_facts_digest']=sha([entry]);hu['change_event_ref']=eid;hu['change_commit_id']=cid
  hu=dict(handoff_id=typed_id('realm_authority_handoff',hu),**hu)
  old_sig,old_derived=make_signature('ak.realm_authority_handoff_old_signature.v1',hu,GOV_VM,KEY_A_SEED)
  new_sig,new_derived=make_signature('ak.realm_authority_handoff_new_acceptance_signature.v1',hu,NEW_VM,KEY_B_SEED)

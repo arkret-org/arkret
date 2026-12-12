@@ -41,7 +41,7 @@ def governance_delivery_kats():
     def event(kind,payload,actor,authorization=None,signing_seed=None,signing_method=None,created_at=None):
         vm=signing_method or (old_vm if actor['kind']=='service' else 'did:webvh:z6mkfixturealice:alice.example#ak:device:01904100-0000-7000-8000-000000000012')
         signed_at=created_at or at
-        body={'kind':kind,'realm_id':realm,'scope_ref':stream,'actor_id':actor,'created_at':signed_at,'payload':payload}
+        body={'kind':kind,'scope_ref':stream,'actor_id':actor,'created_at':signed_at,'payload':payload}
         if actor['kind']=='service':body['applet_id']=applet
         if authorization is not None:body['authorization_ref']=authorization
         binding={'context':'ak.event_proof.v1','event_digest':digest(body),'actor_id':actor,'verification_method':vm,'created_at':signed_at}

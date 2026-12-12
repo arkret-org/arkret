@@ -421,7 +421,6 @@ def main() -> int:
     authorize["realm_id"] = realm_id
     authorize["scope_ref"] = {"kind": "realm", "realm_id": realm_id}
     preimage_object = json.loads(authorize["digest_preimage_canonical_bytes_utf8"])
-    preimage_object["realm_id"] = realm_id
     preimage_object["scope_ref"] = {"kind": "realm", "realm_id": realm_id}
     authorize["digest_preimage_canonical_bytes_utf8"] = canonical(preimage_object)
     recompute_case(authorize)

@@ -199,7 +199,7 @@ def build(include_sources=False):
     key = content_key(root, context)
     envelope = {"version": "1.0", "content_type": "application/json", "encryption_scheme": SCHEME,
                 "encryption_context": {"epoch": "12", "group_state_ref": event_ref, "content_key_salt": context["content_key_salt"], "root_ref": context["root_ref"], "key_commitment": key_commitment(key, context), "protection": {"root_refs": [context["root_ref"]], "blob_refs": [], "backup_refs": ["ak:backup:019a0000-0000-7000-8000-000000000001"]}}}
-    outer = {"kind": "ak.message.create", "realm_id": realm, "scope_ref": coordinate["effective_scope"], "actor_id": actor, "created_at": "2026-11-08T00:00:00.000Z"}
+    outer = {"kind": "ak.message.create", "scope_ref": coordinate["effective_scope"], "actor_id": actor, "created_at": "2026-11-08T00:00:00.000Z"}
     plaintext = jcs({"text": "original recoverable content"})
     associated = aad(outer, envelope, context)
     envelope["ciphertext"] = b64(AESGCM(key).encrypt(bytes(12), plaintext, associated))

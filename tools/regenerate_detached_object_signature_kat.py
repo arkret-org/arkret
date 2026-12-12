@@ -226,7 +226,7 @@ def owner_transfer_transport(event, source):
     fresh={"device_projection_attestation":owner_transfer_source_attestation(source,intent,"2026-09-20T00:00:01.000Z","2026-09-20T00:00:31.000Z"),"service_resolution":owner_transfer_source_resolution(True)}
     ref=lambda value:'ak:signer_evidence:sha256:'+hashlib.sha256(jcs(value)).hexdigest()
     query={"request_id":"ak:request:0199cccc-cccc-7ccc-8ccc-cccccccccccc","requester_account_id":copy.deepcopy(event['actor_id']['account_id']),
-        "purpose":"realm_owner_transfer_acceptance","relationship_basis":{"kind":"realm_membership","realm_id":event['realm_id']},
+        "purpose":"realm_owner_transfer_acceptance","relationship_basis":{"kind":"realm_membership","realm_id":event['scope_ref']['realm_id']},
         "device_keys":[{"account_id":copy.deepcopy(source['actor_id']['account_id']),"device_ids":[source['device_id']]}],
         "owner_transfer_acceptance":{"intent":intent,"acceptance":copy.deepcopy(event['payload']['successor_acceptance'])}}
     body=lambda evidence:{"branch":"authority_forward","event_submission":{"event":copy.deepcopy(event)},"successor_device_evidence":copy.deepcopy(evidence)}
@@ -248,7 +248,7 @@ def owner_transfer_transport(event, source):
 def owner_transfer_fixture() -> dict:
     root = {"controller_actor_id": copy.deepcopy(OWNER_TRANSFER_AUTHOR), "controller_epoch": 4,
             "authority_generation": "2", "authority_event_ref": EVENT_ID}
-    event = {"kind": "ak.realm.owner.transfer", "realm_id": REALM_ID,
+    event = {"kind": "ak.realm.owner.transfer",
              "scope_ref": {"kind": "realm", "realm_id": REALM_ID},
              "actor_id": copy.deepcopy(OWNER_TRANSFER_AUTHOR), "created_at": "2026-09-20T00:00:00.000Z",
              "payload": {"realm_id": REALM_ID, "expected_state_digest": "sha256:" + hashlib.sha256(jcs(root)).hexdigest(),

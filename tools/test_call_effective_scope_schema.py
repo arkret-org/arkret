@@ -45,8 +45,8 @@ class CallEffectiveScopeSchemaTest(unittest.TestCase):
         for kind in ("ak.call.create", "ak.call.state", "ak.call.recording.start"):
             event = next(row for row in objects(self.fixture)
                          if row.get("kind") == kind and self.events.is_valid(row))
-            self.assertEqual(event["scope_ref"], {"kind": "realm", "realm_id": event["realm_id"]})
-            for rejected in other_scopes(event["realm_id"]):
+            self.assertEqual(event["scope_ref"], {"kind": "realm", "realm_id": event["scope_ref"]["realm_id"]})
+            for rejected in other_scopes(event["scope_ref"]["realm_id"]):
                 with self.subTest(kind=kind, scope=rejected["kind"]):
                     self.assertFalse(self.events.is_valid({**event, "scope_ref": rejected}))
 

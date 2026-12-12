@@ -28,8 +28,7 @@ Event Envelope 的顶层字段为：
 | --- | --- | --- |
 | `event_id` | 是 | canonical Event bytes 的 typed content address |
 | `kind` | 是 | 已登记的 Event kind |
-| `realm_id` | 通常 | 所属 Realm；`ak.realm.create` 使用既有派生例外 |
-| `scope_ref` | 是 | Realm 或 Sidecar effective scope |
+| `scope_ref` | 是 | 所属 Realm 或 Sidecar 的唯一作用域坐标，创建时按各自派生规则填写 |
 | `actor_id` | 是 | 业务事实归属主体 |
 | `executed_by` | 否 | 委托执行者；出现时同时要求 `authorization_ref` |
 | `authorization_ref` | 否 | Grant、委托 Event、DID delegation 或封闭 profile authority |

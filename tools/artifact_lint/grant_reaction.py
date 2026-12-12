@@ -31,7 +31,7 @@ def verified_row(row, keys):
     if event["scope_ref"] != STREAM:
         raise ValueError("scope_ref_mismatch")
     if (commit["event_ref"] != event["event_id"] or commit["stream_ref"] != STREAM
-            or event["realm_id"] != REALM
+            or event["scope_ref"]["realm_id"] != REALM
             or commit["stream_ref"]["realm_id"] != REALM or event["payload"]["target_ref"] != TARGET
             or event["kind"] not in {"ak.reaction.add", "ak.reaction.remove"}):
         raise ValueError("exact source and target")
