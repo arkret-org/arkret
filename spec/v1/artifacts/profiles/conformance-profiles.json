@@ -200,14 +200,14 @@
           "decision_points": [
             {
               "id": "ordinary_event_has_no_shared_effect_before_its_commit",
-              "requirement": "A non-state-changing shared Event produces no accepted result, no shared current update, no fanout and no authorization basis until a covering RealmCommit exists; only a local display distinguishable from a committed result is allowed.",
+              "requirement": "A non-state-changing shared Event produces no accepted result, no shared current update, no fanout and no authorization basis until a covering StreamCommit exists; only a local display distinguishable from a committed result is allowed.",
               "vectors": [
                 "ak.vector.authority_commit_projection.ordinary_event_requires_commit_before_shared_effect.v1"
               ]
             },
             {
               "id": "state_change_waits_locally_until_a_covering_commit",
-              "requirement": "A state-changing Event does not become committed until a valid RealmCommit on its own stream accepts it; the decision rests on that Commit, and waiting is observable only as the local queued or forwarding result.",
+              "requirement": "A state-changing Event does not become committed until a valid StreamCommit on its own stream accepts it; the decision rests on that Commit, and waiting is observable only as the local queued or forwarding result.",
               "vectors": [
                 "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1"
               ]
@@ -242,7 +242,7 @@
             },
             {
               "id": "revoked_authorization_fails_closed",
-              "requirement": "An authorization revoked between submission and RealmCommit deterministically rejects the dependent Event; queueing, local projection and request-key reuse do not revive it.",
+              "requirement": "An authorization revoked between submission and StreamCommit deterministically rejects the dependent Event; queueing, local projection and request-key reuse do not revive it.",
               "vectors": [
                 "ak.vector.authority_commit_projection.revoked_authorization_fails_closed.v1"
               ]
@@ -401,7 +401,7 @@
             },
             {
               "id": "expected_revision_and_commit_requirements_survive_retry",
-              "requirement": "A retried state-changing Event still requires a covering RealmCommit and, where its kind defines CAS, the same expected_commit_id; waiting relaxes neither constraint.",
+              "requirement": "A retried state-changing Event still requires a covering StreamCommit and, where its kind defines CAS, the same expected_commit_id; waiting relaxes neither constraint.",
               "vectors": [
                 "ak.vector.authority_commit_projection.exact_retry_preserves_authorization_and_cas.v1"
               ]
@@ -659,14 +659,14 @@
           "decision_points": [
             {
               "id": "an_earlier_events_projection_is_not_the_later_events_authority",
-              "requirement": "A projected write earlier in the same batch never becomes the authorization basis for a later Event; dependants wait for the subsequent RealmCommit.",
+              "requirement": "A projected write earlier in the same batch never becomes the authorization basis for a later Event; dependants wait for the subsequent StreamCommit.",
               "vectors": [
                 "ak.vector.authority_commit_projection.same_batch_does_not_advance_authorization_basis.v1"
               ]
             },
             {
               "id": "the_client_waits_or_fails_closed_rather_than_deciding_locally",
-              "requirement": "A light client observed only through the SDK API waits or fails closed instead of substituting its own local projection for RealmCommit admission.",
+              "requirement": "A light client observed only through the SDK API waits or fails closed instead of substituting its own local projection for StreamCommit admission.",
               "vectors": [
                 "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1"
               ]
@@ -1082,7 +1082,7 @@
           "decision_points": [
             {
               "id": "the_outer_and_payload_types_are_distinct_closed_types",
-              "requirement": "Producer Event, authority RealmCommit and the payload-protection types are distinct closed types with no implicit conversion between them.",
+              "requirement": "Producer Event, authority StreamCommit and the payload-protection types are distinct closed types with no implicit conversion between them.",
               "vectors": [
                 "ak.vector.sdk.event_type_axes.v1"
               ]
