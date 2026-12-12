@@ -75,7 +75,7 @@ def vocabulary_errors(registry: dict, schemas: Path) -> list[str]:
             errors.append(f'{name}: nonempty selectors required')
             continue
         for selector in selectors:
-            if set(selector) != {'document_kind', 'schema_ref', 'instance_pointer', 'match_scope'}:
+            if set(selector) - {'except_instance_pointer'} != {'document_kind', 'schema_ref', 'instance_pointer', 'match_scope'}:
                 errors.append(f'{name}: selector must use the closed selector shape')
             if selector.get('document_kind') not in kinds:
                 errors.append(f'{name}: unknown document kind')
@@ -100,6 +100,12 @@ def vocabulary_errors(registry: dict, schemas: Path) -> list[str]:
                     value = value[int(token)] if isinstance(value, list) else value[token]
                 if not instance_pointer_resolves(schemas, file, value, pointer):
                     errors.append(f'{name}: instance_pointer {pointer} has no declared domain in {ref}')
+                if 'except_instance_pointer' in selector:
+                    exception = selector['except_instance_pointer']
+                    if (selector.get('match_scope') != 'descendants' or not isinstance(exception, str)
+                            or not exception.startswith(pointer + '/') or '*' in exception
+                            or not instance_pointer_resolves(schemas, file, value, exception)):
+                        errors.append(f'{name}: invalid except_instance_pointer in {ref}')
                 if selector.get('match_scope') == 'patch' and not instance_pointer_resolves(schemas, file, value, pointer + '/patch'):
                     errors.append(f'{name}: patch scope requires a declared canonical patch member')
             except (OSError, ValueError, KeyError, TypeError, IndexError) as error:

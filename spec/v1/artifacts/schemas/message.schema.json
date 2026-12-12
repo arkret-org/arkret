@@ -932,6 +932,32 @@
           ]
         }
       }
+    },
+    {
+      "if": {
+        "required": [
+          "metadata"
+        ],
+        "properties": {
+          "metadata": {
+            "required": [
+              "sidecar_exchange_binding"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "effective_scope": {
+            "required": [
+              "sidecar_id"
+            ]
+          }
+        },
+        "required": [
+          "content"
+        ]
+      }
     }
   ]
 }

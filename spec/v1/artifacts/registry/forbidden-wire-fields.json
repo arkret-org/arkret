@@ -30,7 +30,7 @@
       "typed_id_value"
     ],
     "selection": "Selectors are alternatives. wire matches all wire documents, including schema_instance. schema_instance matches an exact owning schema_ref (filename plus optional JSON Pointer fragment, normalized without ./). Event payload schema_ref is resolved from event-kind-registry.json, never guessed from field names. Nested typed instances retain their own schema_ref. A consumer MUST supply the semantic document kind from its validated owning contract, never from untrusted payload claims. A definition with status=closed has no selectors and MUST NOT be selected by any active wire caller; it is an explicit empty domain, not an unspecified catch-all.",
-    "instance_pointer": "RFC 6901 tokens relative to the typed instance root; * selects each immediate object member or array element. Empty string selects the instance itself. Missing pointer selects nothing. root compares fields/paths relative to the selected root only; descendants repeats that comparison at every descendant object. Neither mode searches inside encoded ciphertext or free-text string content. patch applies the selected create-context field/path matcher to the canonical patch object at that root: exact/descendant paths and ancestor replacement values are checked. This explicit transform preserves the create domain without inventing a context mapping in consumers.",
+    "instance_pointer": "RFC 6901 tokens relative to the typed instance root; * selects each immediate object member or array element. Empty string selects the instance itself. Missing pointer selects nothing. root compares fields/paths relative to the selected root only; descendants repeats that comparison at every descendant object. Neither mode searches inside encoded ciphertext or free-text string content. patch applies the selected create-context field/path matcher to the canonical patch object at that root: exact/descendant paths and ancestor replacement values are checked. This explicit transform preserves the create domain without inventing a context mapping in consumers. For descendants selectors, an optional except_instance_pointer excludes only the field at that exact RFC 6901 pointer from this matcher. It neither skips descendants of that field nor overrides schema, signed scope or current protection requirements.",
     "entry_matching": "id remains an audit identifier. match.kind selects field (literal member name), path (dot-separated member path relative to root), patch_path (property names of the canonical patch object defined by patch.schema.json), value (exact scalar value), prefix (scalar prefix), or pattern (scalar regular expression). match.values are alternatives. No heuristic interpretation of id is permitted. patch_path rejects its exact path and descendants for every operation. For an ancestor set/add or direct-value replacement, inspect the replacement value at the remaining registered path. A patch is never an array of path/op records. Patch value objects MUST also be checked against their owning create payload contexts; replacing an ancestor does not bypass a nested forbidden path."
   },
   "context_definitions": {
@@ -578,13 +578,15 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/message_create_payload",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_scope": "descendants",
+          "except_instance_pointer": "/metadata/sidecar_exchange_binding"
         },
         {
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/message_revise_payload",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_scope": "descendants",
+          "except_instance_pointer": "/metadata/sidecar_exchange_binding"
         },
         {
           "document_kind": "schema_instance",
@@ -4200,7 +4202,7 @@
         "changelog",
         "negative_test"
       ],
-      "notes": "The Sidecar exchange binding (ak.schema.sidecar_event_exchange_binding.v1), exchange control plaintext (ak.schema.sidecar_exchange_control.v1), and exchange_id are legal only inside MLS-encrypted payload/metadata of events whose effective scope is the native Sidecar. They MUST NOT appear in plaintext metadata, account-data keys, shared Realm event payloads, publish output, push previews, notifications, telemetry, or any other shared/public surface. Shared-wire-visible occurrences are schema_violation; material decrypted from a non-Sidecar scope is invalid and never rendered or folded. See zh/models/sidecar.md §8.",
+      "notes": "A binding may occur only at the declared metadata member of a private Sidecar Message. Before MLS activation the authorized plaintext branch carries it in metadata alongside content. After activation it occurs only inside authenticated encrypted_metadata. Exchange controls use their corresponding plaintext_control or encrypted_payload branch. Never expose bindings, controls or exchange_id in shared content, account-data keys, publish output, notifications, push previews or telemetry. A shared-scope occurrence is a schema_violation, including after decryption. See zh/models/sidecar.md §8.",
       "match": {
         "kind": "field",
         "values": [

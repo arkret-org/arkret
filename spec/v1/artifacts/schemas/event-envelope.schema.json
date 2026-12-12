@@ -2419,7 +2419,39 @@
               ]
             }
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "payload": {
+                  "required": [
+                    "metadata"
+                  ],
+                  "properties": {
+                    "metadata": {
+                      "required": [
+                        "sidecar_exchange_binding"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "scope_ref": {
+                  "$ref": "#/$defs/scope_ref/oneOf/1"
+                },
+                "payload": {
+                  "required": [
+                    "content"
+                  ]
+                }
+              }
+            }
+          }
+        ]
       }
     },
     {
@@ -2473,7 +2505,39 @@
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/message_revise_payload"
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "payload": {
+                  "required": [
+                    "metadata"
+                  ],
+                  "properties": {
+                    "metadata": {
+                      "required": [
+                        "sidecar_exchange_binding"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "scope_ref": {
+                  "$ref": "#/$defs/scope_ref/oneOf/1"
+                },
+                "payload": {
+                  "required": [
+                    "content"
+                  ]
+                }
+              }
+            }
+          }
+        ]
       }
     },
     {
