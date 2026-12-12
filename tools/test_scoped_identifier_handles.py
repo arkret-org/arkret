@@ -16,7 +16,7 @@ OWNERS = [
     ('authority-commit-operations.schema.json', '/$defs/membership_compensation_terminal_certificate/properties/admission_id'),
     ('authority-commit-operations.schema.json', '/$defs/membership_compensation_single_use_binding/properties/admission_id'),
     ('call-invitation-operations.schema.json', '/$defs/admission_request_body/properties/focus_id'),
-    ('call-recording-artifact.schema.json', '/$defs/recording_encryption/properties/context/properties/focus_id'),
+    ('call-recording-artifact.schema.json', '/$defs/recording_encryption/properties/context/oneOf/0/properties/focus_id'),
     ('current-state.schema.json', '/$defs/current_agent_action_approval/properties/selector/properties/approval_id'),
     ('current-state.schema.json', '/$defs/current_policy_action/properties/selector/properties/action_id'),
     ('event-payload.schema.json', '/$defs/agent_action_approve_payload/properties/approval_id'),

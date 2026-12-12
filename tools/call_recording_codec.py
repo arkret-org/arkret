@@ -27,7 +27,7 @@ MAX_SEGMENT_BYTES = 8 * 1024 * 1024
 MAX_SEGMENTS = 1 << 20
 TAG_BYTES = 16
 CONTEXT_FIELDS = {
-    "realm_id", "call_id", "focus_id", "recording_id", "media_service_id",
+    "scope_ref", "call_id", "focus_id", "recording_id", "media_service_id",
     "recording_start_event_id",
 }
 ENCRYPTION_FIELDS = {
@@ -113,30 +113,38 @@ def header(artifact, start, source):
     if encryption["encryption_algorithm"] != ALGORITHM or encryption["exporter_label"] != label:
         raise ValueError("recording algorithm or label")
     context = encryption["context"]
-    if not isinstance(context, dict) or set(context) != (CONTEXT_FIELDS - {"recording_start_event_id"}) | {start_field}:
-        raise ValueError("closed RTC Context")
-    for field in ("realm_id", "call_id", "recording_id", start_field):
-        if context[field] != artifact[field]:
-            raise ValueError("recording parent Context")
-    if context["media_service_id"] != artifact["produced_by"]:
-        raise ValueError("recording producer Context")
-    if context["focus_id"] != source["focus_id"]:
-        raise ValueError("recording accepted focus")
+    producer = artifact["produced_by"]
+    parent = {"scope_ref", "call_id", "recording_id", start_field}
+    if producer["kind"] == "participant_endpoint":
+        if set(context) != parent | {"producer_actor_id", "producer_endpoint", "epoch_id"}:
+            raise ValueError("closed participant Context")
+        if (context["producer_actor_id"] != producer["actor_id"] or producer["actor_id"] != start["actor_id"]
+                or context["producer_endpoint"] != producer["endpoint"] or context["epoch_id"] != source["epoch"]):
+            raise ValueError("capture endpoint or epoch")
+    elif producer["kind"] == "media_service":
+        if set(context) != (CONTEXT_FIELDS - {"recording_start_event_id"}) | {start_field}:
+            raise ValueError("closed service Context")
+        if context["media_service_id"] != producer["service_id"] or context["focus_id"] != source["focus_id"]:
+            raise ValueError("recording service Context")
+    else:
+        raise ValueError("capture producer")
+    if any(context[field] != artifact[field] for field in parent):
+        raise ValueError("recording parent Context")
     if start["kind"] != "ak.call.recording.start" or artifact["schema"] != f"ak.schema.call_{capture}_artifact.v1":
         raise ValueError("recording original Start")
     payload = start["payload"]
     if (start["event_id"] != artifact[start_field]
-            or start["realm_id"] != artifact["realm_id"]
+            or start["scope_ref"] != artifact["scope_ref"]
             or payload["call_id"] != artifact["call_id"]
             or payload["recording_id"] != artifact["recording_id"]
-            or payload["recording_agent_id"] != artifact["produced_by"]):
+            or payload["capture_producer"] != artifact["produced_by"]):
         raise ValueError("recording Start binding")
     if encryption["key_ref"] != payload["capture_metadata"]["key_ref"]:
         raise ValueError("recording key reference changed after Start")
     event_id = state_event_id(encryption["key_ref"])
     if (event_id != source["group_state_event_ref"]
             or source["effective_scope"] != start["scope_ref"]
-            or source["effective_scope"]["realm_id"] != artifact["realm_id"]):
+            or source["call_id"] != artifact["call_id"]):
         raise ValueError("qualified winning group-state source")
     # Source availability/winning authority are the declared reference boundary;
     # no serialized bool here is a production authorization assertion.
@@ -195,7 +203,7 @@ def seal(plaintext, artifact, start, source):
                       "ciphertext": b64u(ciphertext)}
 
 
-def open_recording(ciphertext, artifact, start, source):
+def open_recording(ciphertext, artifact, start, source, *, segment_key=None):
     encryption, prefix = header(artifact, start, source)
     size, count = dimensions(artifact["size_bytes"], encryption["segment_bytes"])
     if len(ciphertext) != artifact["size_bytes"]:
@@ -204,7 +212,7 @@ def open_recording(ciphertext, artifact, start, source):
     # Other active Blob suites remain owned by the general Blob implementation.
     if artifact["blob_ref"] != "ak:blob:sha256:" + hashlib.sha256(ciphertext).hexdigest():
         raise ValueError("ciphertext Blob commitment")
-    key = recording_key(unb64u(source["exporter_secret"], 32), encryption["context"], encryption["exporter_label"])
+    key = segment_key if segment_key is not None else recording_key(unb64u(source["exporter_secret"], 32), encryption["context"], encryption["exporter_label"])
     plaintext, offset = [], 0
     for index in range(count):
         last = index == count - 1

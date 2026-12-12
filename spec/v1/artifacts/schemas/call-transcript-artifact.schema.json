@@ -6,7 +6,7 @@
   "type": "object",
   "required": [
     "schema",
-    "realm_id",
+    "scope_ref",
     "call_id",
     "recording_id",
     "transcript_start_event_id",
@@ -16,7 +16,6 @@
     "encryption",
     "retention",
     "produced_by",
-    "transcript_initiator_capability_ref",
     "created_at"
   ],
   "properties": {
@@ -31,8 +30,8 @@
         ]
       }
     },
-    "realm_id": {
-      "$ref": "./common-ids.schema.json#/$defs/realm_id"
+    "scope_ref": {
+      "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"
     },
     "call_id": {
       "$ref": "./call-recording-artifact.schema.json#/$defs/call_id"
@@ -71,12 +70,11 @@
       "$ref": "./call-recording-artifact.schema.json#/$defs/call_recording_retention"
     },
     "produced_by": {
-      "$ref": "./call-recording-artifact.schema.json#/$defs/did_core_id",
-      "description": "DID of the authorized service that produced the encrypted transcript bytes."
+      "$ref": "./call-recording-artifact.schema.json#/$defs/capture_producer"
     },
     "transcript_initiator_capability_ref": {
       "$ref": "./call-recording-artifact.schema.json#/$defs/grant_ref",
-      "description": "Exact Grant from the accepted transcript Start with ak.call.transcribe."
+      "description": "Required for ordinary group capture. Omitted for native Direct and Sidecar authority."
     },
     "created_at": {
       "$ref": "./call-recording-artifact.schema.json#/$defs/timestamp"
@@ -133,37 +131,78 @@
           }
         },
         "context": {
-          "type": "object",
-          "required": [
-            "realm_id",
-            "call_id",
-            "focus_id",
-            "recording_id",
-            "media_service_id",
-            "transcript_start_event_id"
-          ],
-          "properties": {
-            "realm_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_id"
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "scope_ref",
+                "call_id",
+                "focus_id",
+                "recording_id",
+                "media_service_id",
+                "transcript_start_event_id"
+              ],
+              "properties": {
+                "scope_ref": {
+                  "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"
+                },
+                "call_id": {
+                  "$ref": "./call-recording-artifact.schema.json#/$defs/call_id"
+                },
+                "focus_id": {
+                  "$ref": "./string-profiles.schema.json#/$defs/media_focus_handle"
+                },
+                "recording_id": {
+                  "$ref": "./call-recording-artifact.schema.json#/$defs/recording_id"
+                },
+                "media_service_id": {
+                  "$ref": "./call-recording-artifact.schema.json#/$defs/did_core_id"
+                },
+                "transcript_start_event_id": {
+                  "$ref": "./call-recording-artifact.schema.json#/$defs/event_ref",
+                  "x-arkret-preimage-commitment": "fixed_event"
+                }
+              },
+              "additionalProperties": false
             },
-            "call_id": {
-              "$ref": "./call-recording-artifact.schema.json#/$defs/call_id"
-            },
-            "focus_id": {
-              "$ref": "./string-profiles.schema.json#/$defs/media_focus_handle"
-            },
-            "recording_id": {
-              "$ref": "./call-recording-artifact.schema.json#/$defs/recording_id"
-            },
-            "media_service_id": {
-              "$ref": "./call-recording-artifact.schema.json#/$defs/did_core_id"
-            },
-            "transcript_start_event_id": {
-              "$ref": "./call-recording-artifact.schema.json#/$defs/event_ref",
-              "x-arkret-preimage-commitment": "fixed_event"
+            {
+              "type": "object",
+              "required": [
+                "scope_ref",
+                "call_id",
+                "epoch_id",
+                "recording_id",
+                "producer_actor_id",
+                "producer_endpoint",
+                "transcript_start_event_id"
+              ],
+              "properties": {
+                "scope_ref": {
+                  "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"
+                },
+                "call_id": {
+                  "$ref": "./call-recording-artifact.schema.json#/$defs/call_id"
+                },
+                "epoch_id": {
+                  "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+                },
+                "recording_id": {
+                  "$ref": "./call-recording-artifact.schema.json#/$defs/recording_id"
+                },
+                "producer_actor_id": {
+                  "$ref": "./common-ids.schema.json#/$defs/account_actor"
+                },
+                "producer_endpoint": {
+                  "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+                },
+                "transcript_start_event_id": {
+                  "$ref": "./call-recording-artifact.schema.json#/$defs/event_ref",
+                  "x-arkret-preimage-commitment": "fixed_event"
+                }
+              },
+              "additionalProperties": false
             }
-          },
-          "additionalProperties": false
+          ]
         },
         "key_ref": {
           "$ref": "./call-recording-artifact.schema.json#/$defs/recording_encryption/properties/key_ref"
@@ -177,5 +216,60 @@
       },
       "additionalProperties": false
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "produced_by": {
+            "$ref": "./call-recording-artifact.schema.json#/$defs/capture_producer/oneOf/0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transcript_initiator_capability_ref"
+        ],
+        "properties": {
+          "encryption": {
+            "properties": {
+              "context": {
+                "$ref": "#/$defs/transcript_encryption/properties/context/oneOf/0"
+              }
+            }
+          },
+          "scope_ref": {
+            "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref/oneOf/0"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "encryption": {
+            "properties": {
+              "context": {
+                "$ref": "#/$defs/transcript_encryption/properties/context/oneOf/1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope_ref": {
+            "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref/oneOf/1"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "transcript_initiator_capability_ref"
+          ]
+        }
+      }
+    }
+  ]
 }

@@ -1646,6 +1646,9 @@ def check_identifier_role_suffix_contracts(lint: Lint) -> None:
                 terminal_category, _ = _role_terminal_contract(
                     terminals, plural=cardinalities == {"array"}
                 )
+                capture = "./call-recording-artifact.schema.json#/$defs/capture_producer"
+                if occurrence.shape.get("$ref") in {capture, capture + "/oneOf/0", capture + "/oneOf/1"}:
+                    terminal_category = "capture_producer"
                 if cardinalities not in ({"scalar"}, set()):
                     lint.fail(
                         SCHEMA_DIR / file_name,

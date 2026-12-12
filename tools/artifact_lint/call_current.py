@@ -367,7 +367,7 @@ def validate_capture_transcripts(fixture):
             raise ValueError('recording RFC 9420 or XChaCha byte KAT drift')
         if b64u(open_recording(unb64u(expected['ciphertext']), artifact, kat['start_event'], kat['qualified_source'])) != vector['plaintext']:
             raise ValueError('recording decoded bytes')
-    if kat['vectors'][0]['artifact'] != transcript['original_rows'][3]['event']['payload']['recording_transition']['capture_metadata']['artifact']:
+    if kat['vectors'][0]['artifact'] != transcript['original_rows'][2]['event']['payload']['recording_transition']['capture_metadata']['artifact']:
         raise ValueError('recording ready must bind the actual ciphertext KAT')
     states, results, starts, stops = {}, {}, {}, {}
     grant = transcript['initiator_grant_source']

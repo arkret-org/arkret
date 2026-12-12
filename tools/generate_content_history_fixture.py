@@ -20,6 +20,69 @@ VECTOR = "ak.vector.crypto.content_history.v1"
 SOURCE_VECTOR = "ak.vector.crypto.content_backup_source.v1"
 
 
+def segment_deposits(sidecar_id, agent, signer, deposit, frozen, bag, recipient, base_info, base_aad):
+    from tools.call_recording_codec import seal
+    from tools.generate_call_current_fixture import capture_fixture, event, typed_id
+    scope = {"kind": "sidecar", "sidecar_id": sidecar_id}
+    call = typed_id("call", {"fixture": "sidecar media", "parent_scope": scope})
+    producer = {"kind": "participant_endpoint", "actor_id": agent["actor_id"], "endpoint": agent["endpoint"]}
+    participant = scope, agent["actor_id"], agent["endpoint"]["verification_method"], signer
+    group = {"kind": "call", "parent_scope": scope, "call_id": call}
+    source = {"effective_scope": scope, "call_id": call, "epoch": "7",
+              "genesis_event_ref": typed_id("event", {"group": group, "epoch": "0"}),
+              "group_state_event_ref": typed_id("event", {"group": group, "epoch": "7"})}
+    captures = capture_fixture(call, frozen["agent_authorization_commit_id"])
+    samples = []
+    for index, kind in enumerate(("recording", "transcript")):
+        kat = captures[kind + "_codec_kat"]
+        payload = copy.deepcopy(kat["start_event"]["payload"])
+        payload.update(call_id=call, capture_producer=producer)
+        payload["capture_metadata"]["key_ref"]["group_state_ref"] = source["group_state_event_ref"]
+        position = 40 + index * 3
+        start = event(payload, position, "ak.call.recording.start", participant=participant)
+        segment = payload["recording_id"]
+        axis = kind + "_transition"
+        stop = event({"call_id": call, axis: {"recording_id": segment, "to": "stopped",
+                      "from": "recording" if not index else "transcribing"}}, position + 1, participant=participant)
+        field = kind + "_start_event_id"
+        template = kat if index else kat["vectors"][0]
+        artifact = copy.deepcopy(template["artifact"])
+        del artifact[kind + "_initiator_capability_ref"]
+        artifact.update(scope_ref=scope, call_id=call, produced_by=producer, created_at=stop["created_at"])
+        artifact[field] = start["event_id"]
+        context = {"scope_ref": scope, "call_id": call, "epoch_id": source["epoch"], "recording_id": segment,
+                   "producer_actor_id": producer["actor_id"], "producer_endpoint": producer["endpoint"], field: start["event_id"]}
+        artifact["encryption"].update(context=context, key_ref=payload["capture_metadata"]["key_ref"])
+        plain = b"qualified participant " + kind.encode()
+        artifact, encrypted = seal(plain, artifact, start, dict(source, exporter_secret=b64(bytes([151]) * 32)))
+        ready = event({"call_id": call, axis: {"recording_id": segment, "from": "stopped", "to": "ready",
+                       "expected_commit_id": typed_id("stream_commit", {"start": start["event_id"]}),
+                       "capture_metadata": {"artifact": artifact}}}, position + 2, participant=participant)
+        item = {"item_kind": "call_capture_segment_key", "sidecar_id": sidecar_id, "call_id": call,
+                "recording_id": segment, "capture_kind": kind, "start_event_ref": start["event_id"],
+                "call_group_state_ref": source["group_state_event_ref"]}
+        packet = copy.deepcopy(deposit)
+        packet["backup_id"] = packet["backup_id"][:-1] + str(3 + index)
+        packet["series_id"] = packet["series_id"][:-1] + str(3 + index)
+        packet["contents"] = [item]
+        packet["created_at"] = stop["created_at"]
+        opening = dict(bag, backup_id=packet["backup_id"], series_id=packet["series_id"],
+                       items=[dict(item, sealed_dek_base64url=encrypted["key"])])
+        info = jcs({k: packet[k] for k in json.loads(base_info)})
+        aad_bytes = jcs(dict(json.loads(base_aad), created_at=packet["created_at"],
+                             item_kinds=[item["item_kind"]], capture_segment=item))
+        sealed = hpke_seal(bytes([152 + index]) * 32, recipient, info, jcs(opening), aad_bytes)
+        packet["encryption"]["aead"]["enc"] = b64(sealed[:32])
+        packet["ciphertext"] = b64(sealed[32:])
+        packet["ciphertext_digest"] = "sha256:" + hashlib.sha256(sealed[32:]).hexdigest()
+        del packet["signature_proof"]["signature"]
+        packet["signature_proof"]["signature"] = b64(signer.sign(jcs(packet)))
+        samples.append({"start": start, "stop": stop, "ready": ready, "source": source,
+                        "response": {"backup": packet, "deposit_signer_key": dict(frozen, backup_id=packet["backup_id"])},
+                        "ciphertext": encrypted["ciphertext"], "plaintext": b64(plain)})
+    return samples
+
+
 def attachment_receive_vector(coordinate, root, body_context, outer, signer, grant, recipient_public):
     """Frozen primitive bytes with native original/state authority as external premises."""
     from tools.artifact_lint.blob_content_key import exporter
@@ -270,6 +333,24 @@ def build(include_sources=False):
             "hpke_grant": {"mnemonic": mnemonic, "recipient_private_hex": recipient_secret.hex(), "grant": grant, "entries": hpke_cases},
             "public_recovery_wire": json.loads((ROOT / "tools/content-history-public-wire.json").read_text(encoding="utf-8")),
             "external_recovery_binding": external_binding,
+            "deposit_decisions": [
+                {"operation": "unlock", "packet": "root", "current_key": "rotated", "result": "original"},
+                {"operation": "unlock", "packet": "root", "evidence": "recording", "result": "wrong_backup"},
+                {"operation": "unlock", "packet": "recording", "key": "different", "result": "signature_invalid"},
+                {"operation": "unlock", "packet": "transcript", "replaced": True, "result": "device_unlock"},
+                {"operation": "prepare", "recipient": "rotated", "result": "append"},
+                {"operation": "retry_409", "recipient": "same", "result": "reuse"},
+                {"operation": "retry_409", "recipient": "same", "same_root": False, "result": "append"},
+                {"operation": "put", "permission": "revoked", "result": "denied"},
+                {"operation": "put", "permission": "recording_only", "epoch": "8", "result": "seal_original"},
+                {"operation": "put", "permission": "recording_only", "elapsed_ms": 120000, "result": "timed_out"},
+                {"operation": "put", "permission": "recording_only", "substitute": "transcript", "result": "wrong_segment"},
+                {"operation": "put", "permission": "recording_only", "substitute": "recording_id", "result": "wrong_segment"},
+                {"operation": "read", "deposited": True, "published": False, "result": "pending"},
+                {"operation": "read", "deposited": True, "published": True, "result": "open_segment"}
+            ],
+            "sidecar_capture_deposits": segment_deposits(sidecar["sidecar_id"], agent, agent_signer, deposit, frozen,
+                                                          bag, recipient_public, backup_info, backup_aad),
             "sidecar_deposit": {"response": {"backup": deposit, "deposit_signer_key": frozen},
                                 "info_hex": deposit_info.hex(), "aad_hex": backup_aad.hex(),
                                 "message_root_refs": [item["root_ref"]]},

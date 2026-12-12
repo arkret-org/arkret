@@ -234,6 +234,14 @@
       "reason": "MIMI / Matrix interop identifier retained verbatim from the external provider surface."
     },
     {
+      "name": "epoch_id",
+      "terminal_signature": "[[\"pattern\", \"^(?:0|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4]|18446744073709551615)$\"]]",
+      "category": "external_system_identifier",
+      "occurrences": 2,
+      "example_path": "call-transcript-artifact.schema.json#/$defs/transcript_encryption/properties/context/oneOf/1/properties/epoch_id",
+      "reason": "Unsigned RFC 9420 epoch number local to the selected call MLS group, encoded as canonical decimal text."
+    },
+    {
       "name": "event_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "external_system_identifier",
@@ -429,7 +437,7 @@
       "name": "recording_id",
       "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9._-]{1,128}$\"]]",
       "category": "external_system_identifier",
-      "occurrences": 11,
+      "occurrences": 15,
       "example_path": "call-recording-artifact.schema.json#/properties/recording_id",
       "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
     },

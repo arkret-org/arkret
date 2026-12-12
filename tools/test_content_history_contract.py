@@ -623,6 +623,115 @@ class ContentHistoryContractTest(unittest.TestCase):
         schema = json.loads((ART / "schemas/event-payload.schema.json").read_text(encoding="utf-8"))
         self.assertNotIn("history_custody", schema["$defs"]["agent_key_authorize_payload"]["properties"])
 
+    def test_deposit_decisions(self):
+        root = self.fixture["sidecar_deposit"]["response"]
+        recording, transcript = self.fixture["sidecar_capture_deposits"]
+        packets = {"root": root, "recording": recording["response"], "transcript": transcript["response"]}
+        other = Ed25519PrivateKey.from_private_bytes(bytes([231]) * 32).public_key()
+
+        from tools.content_history import did_key
+        rotated_target = did_key(X25519PrivateKey.from_private_bytes(bytes([174]) * 32).public_key().public_bytes(
+            Encoding.Raw, PublicFormat.Raw), bytes([236, 1]))
+
+        def decide(case):
+            operation = case["operation"]
+            if operation == "unlock":
+                if case.get("replaced"):
+                    return "device_unlock"
+                packet = copy.deepcopy(packets[case["packet"]]["backup"])
+                fact = packets[case.get("evidence", case["packet"])]["deposit_signer_key"]
+                proof = packet["signature_proof"]
+                if fact["backup_id"] != packet["backup_id"]:
+                    return "wrong_backup"
+                vm = proof["verification_method"]
+                self.assertEqual(fact["verification_method"], vm)
+                self.assertEqual(fact["agent_account_id"]["principal_id"], "ak:" + vm.split("#")[0].replace("did:", "did_core:", 1))
+                self.assertEqual(fact["agent_authorization_event_ref"], proof["agent_authorization_event_ref"])
+                key = Ed25519PublicKey.from_public_bytes(unb64(fact["public_key_base64url"]))
+                if case.get("current_key") == "rotated":
+                    self.assertNotEqual(key.public_bytes(Encoding.Raw, PublicFormat.Raw),
+                                        other.public_bytes(Encoding.Raw, PublicFormat.Raw))
+                if case.get("key") == "different":
+                    key = other
+                signature = unb64(proof.pop("signature"))
+                try:
+                    key.verify(signature, jcs(packet))
+                except InvalidSignature:
+                    return "signature_invalid"
+                return "original"
+            if operation in {"prepare", "retry_409"}:
+                packet = root["backup"]
+                target = packet["encryption"]["recipient_key_ref"]
+                selected = target if case["recipient"] == "same" else rotated_target
+                if selected != target or not case.get("same_root", True):
+                    return "append"
+                self.assertEqual(packet["contents"][0]["root_ref"], self.fixture["sidecar_deposit"]["message_root_refs"][0])
+                return "reuse"
+            if operation == "read":
+                return "open_segment" if case["published"] and case["deposited"] else "pending"
+            self.assertEqual(operation, "put")
+            if case["permission"] != "recording_only":
+                return "denied"
+            if case.get("elapsed_ms", 0) >= 120000:
+                return "timed_out"
+            start = recording["start"]
+            item = dict(packets["recording"]["backup"]["contents"][0])
+            if case.get("substitute") == "transcript":
+                item["capture_kind"] = transcript["start"]["payload"]["capture_kind"]
+            if case.get("substitute") == "recording_id":
+                item["recording_id"] = "another-segment"
+            if any(item[k] != start["payload"][k] for k in ("call_id", "capture_kind", "recording_id")):
+                return "wrong_segment"
+            self.assertEqual(item["call_group_state_ref"], start["payload"]["capture_metadata"]["key_ref"]["group_state_ref"])
+            original = recording["source"]
+            self.assertGreater(int(case["epoch"]), int(original["epoch"]))
+            self.assertEqual(item["call_group_state_ref"], original["group_state_event_ref"])
+            return "seal_original"
+
+        for case in self.fixture["deposit_decisions"]:
+            with self.subTest(case=case):
+                self.assertEqual(case["result"], decide(case))
+
+    def test_owner_opens_captured_segments_with_original_producer_key(self):
+        from tools.call_recording_codec import open_recording
+        from tools.artifact_lint.call_current import verify_producer
+
+        private, _ = mnemonic_backup_key(self.fixture["hpke_grant"]["mnemonic"])
+        for sample in self.fixture["sidecar_capture_deposits"]:
+            response = sample["response"]
+            self.validate("keys-operations.schema.json#/$defs/keys_backups_unlock_response_body", response)
+            packet = copy.deepcopy(response["backup"])
+            frozen = response["deposit_signer_key"]
+            self.assertEqual(packet["backup_id"], frozen["backup_id"])
+            proof = packet["signature_proof"]
+            key = Ed25519PublicKey.from_public_bytes(unb64(frozen["public_key_base64url"]))
+            signature = unb64(proof.pop("signature"))
+            key.verify(signature, jcs(packet))
+            item, = packet["contents"]
+            start = sample["start"]
+            self.assertEqual(item["start_event_ref"], start["event_id"])
+            self.assertEqual(item["call_group_state_ref"], start["payload"]["capture_metadata"]["key_ref"]["group_state_ref"])
+            for event in (start, sample["stop"], sample["ready"]):
+                self.validate("event-envelope.schema.json", event)
+                verify_producer(event, frozen["public_key_base64url"])
+                self.assertEqual(event["actor_id"]["account_id"], frozen["agent_account_id"])
+            info = jcs({k: packet[k] for k in ("backup_id", "series_id", "series_sequence", "actor_id",
+                                               "backup_kind", "backup_version", "created_at")})
+            aad_bytes = jcs({"schema": "ak.schema.key_backup.v1", "actor_id": packet["actor_id"], "device_id": None,
+                             **{k: packet[k] for k in ("backup_kind", "backup_version", "created_at")},
+                             "item_kinds": [item["item_kind"]], "capture_segment": item,
+                             "recipient_method": "recovery_public_key", "recipient_key_ref": packet["encryption"]["recipient_key_ref"]})
+            sealed = unb64(packet["encryption"]["aead"]["enc"]) + unb64(packet["ciphertext"])
+            opening = json.loads(hpke_open(private, sealed, info, aad_bytes))
+            self.validate("key-backup-plaintext.schema.json", opening)
+            entry, = opening["items"]
+            key = unb64(entry.pop("sealed_dek_base64url"))
+            self.assertEqual(item, entry)
+            transition = sample["ready"]["payload"][item["capture_kind"] + "_transition"]
+            artifact = transition["capture_metadata"]["artifact"]
+            plaintext = open_recording(unb64(sample["ciphertext"]), artifact, start, sample["source"], segment_key=key)
+            self.assertEqual(plaintext, unb64(sample["plaintext"]))
+
     def test_owner_opens_deposit_from_frozen_runtime_key(self):
         sample = self.fixture["sidecar_deposit"]
         response = sample["response"]

@@ -14526,25 +14526,26 @@ paths:
   /_arkret/self/keys/backups:
     get:
       operationId: ak.self.keys.backups.read.list.v1
-      description: An Agent may request only the exact Sidecar preparation context with sidecar_id alone. Return
-        the closed role-specific typed list response, with the confirmed active-series state. Account retain their
-        bounded metadata page; native Device returns a non-paginated current-head response body; current Manager
-        archive inventory remains its separately bounded page. Native mode requires both realm_actor_id components.
-        Device mode selects the Realm of the authenticated Realm actor. It forbids partial, duplicate, unknown or
-        mixed native selectors. Managed Device metadata must match the complete actor/scope. Device purpose=series_predecessor
-        returns only the current selected-series head (empty for an empty series), forbids cursor, limit, backup_kind,
-        series_id, previous-series and old-packet enumeration. Head items contain typed native metadata and minimal
-        immutable signed admission, never ciphertext/full native_source or sibling DeviceAuthorize/private scopes.
-        Only exact current-head unlock returns the full original KeyBackup plus minimal admission for append/current-root
-        recognition, not archive keys, raw roots or old Event access. Station independently verifies/retains full
-        original author authority; the Device uses the original key bound by its live own-Station response to verify
-        actual packet Ed, never today's Device key or fresh DID/governance discovery from a receipt signer. Current
-        manager Service list requires purpose=archive_inventory and enumerates the complete subject custody inventory
-        across scopes; Device/Account cannot use that alternative, which forbids circle_id, series_id and backup_kind
-        subset filters. Native active_series uses its canonical closed native shape, not a dummy Account/PCR. Native
-        head response has at most one metadata item, no cursor/has_more; metadata cannot replace full-envelope signature,
-        digest or AAD verification. Manager inventory alone returns full original encrypted packets and source;
-        its cursor binds full actor/current manager/frozen inventory cut rather than an ordinary Device scope page.
+      description: An Agent may request only the exact Sidecar preparation context with sidecar_id alone for chat
+        or sidecar_id plus start_event_ref for its own capture segment. Return the closed role-specific typed list
+        response, with the confirmed active-series state. Account retain their bounded metadata page; native Device
+        returns a non-paginated current-head response body; current Manager archive inventory remains its separately
+        bounded page. Native mode requires both realm_actor_id components. Device mode selects the Realm of the
+        authenticated Realm actor. It forbids partial, duplicate, unknown or mixed native selectors. Managed Device
+        metadata must match the complete actor/scope. Device purpose=series_predecessor returns only the current
+        selected-series head (empty for an empty series), forbids cursor, limit, backup_kind, series_id, previous-series
+        and old-packet enumeration. Head items contain typed native metadata and minimal immutable signed admission,
+        never ciphertext/full native_source or sibling DeviceAuthorize/private scopes. Only exact current-head unlock
+        returns the full original KeyBackup plus minimal admission for append/current-root recognition, not archive
+        keys, raw roots or old Event access. Station independently verifies/retains full original author authority;
+        the Device uses the original key bound by its live own-Station response to verify actual packet Ed, never
+        today's Device key or fresh DID/governance discovery from a receipt signer. Current manager Service list
+        requires purpose=archive_inventory and enumerates the complete subject custody inventory across scopes;
+        Device/Account cannot use that alternative, which forbids circle_id, series_id and backup_kind subset filters.
+        Native active_series uses its canonical closed native shape, not a dummy Account/PCR. Native head response
+        has at most one metadata item, no cursor/has_more; metadata cannot replace full-envelope signature, digest
+        or AAD verification. Manager inventory alone returns full original encrypted packets and source; its cursor
+        binds full actor/current manager/frozen inventory cut rather than an ordinary Device scope page.
       security:
       - SessionGrantAuth: []
         DpopProof: []

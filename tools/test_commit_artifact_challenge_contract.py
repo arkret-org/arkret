@@ -64,7 +64,7 @@ class CommitArtifactChallengeContract(unittest.TestCase):
 
     def test_ready_has_one_complete_artifact(self):
         fixture = json.loads((ROOT / "spec/v1/artifacts/fixtures/call-current-fixture.json").read_text(encoding="utf-8"))
-        ready = copy.deepcopy(fixture["capture_transcripts"]["original_rows"][3]["event"]["payload"]["recording_transition"])
+        ready = copy.deepcopy(fixture["capture_transcripts"]["original_rows"][2]["event"]["payload"]["recording_transition"])
         artifact = ready["capture_metadata"]["artifact"]
         schema = schema_validator(SCHEMAS / "event-payload.schema.json", "#/$defs/call_state_payload/properties/recording_transition")
         self.assertTrue(schema.is_valid(ready), list(schema.iter_errors(ready)))

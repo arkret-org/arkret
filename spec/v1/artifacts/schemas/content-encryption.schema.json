@@ -1534,6 +1534,56 @@
       },
       "additionalProperties": false,
       "description": "Exact committed Event coordinates for persistent chat recovery. Resolve only the original Realm or independent Sidecar chat stream."
+    },
+    "call_capture_segment_key": {
+      "type": "object",
+      "required": [
+        "item_kind",
+        "sidecar_id",
+        "call_id",
+        "recording_id",
+        "capture_kind",
+        "start_event_ref",
+        "call_group_state_ref",
+        "sealed_dek_base64url"
+      ],
+      "properties": {
+        "item_kind": {
+          "const": "call_capture_segment_key",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "content-encryption.schema.json#/$defs/call_capture_segment_key/properties/item_kind",
+            "owner": "content-encryption.schema.json#/$defs/call_capture_segment_key/properties/item_kind",
+            "values": [
+              "call_capture_segment_key"
+            ]
+          }
+        },
+        "sidecar_id": {
+          "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+        },
+        "call_id": {
+          "$ref": "./call-recording-artifact.schema.json#/$defs/call_id"
+        },
+        "recording_id": {
+          "$ref": "./call-recording-artifact.schema.json#/$defs/recording_id"
+        },
+        "capture_kind": {
+          "$ref": "./event-payload.schema.json#/$defs/call_recording_start_payload/properties/capture_kind"
+        },
+        "start_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "call_group_state_ref": {
+          "$ref": "./blob.schema.json#/$defs/encrypted_attachment/properties/key_ref/properties/group_state_ref"
+        },
+        "sealed_dek_base64url": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "description": "One 32-byte segment DEK inside the encrypted KeyBackup plaintext. Never serialized in the public item index."
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

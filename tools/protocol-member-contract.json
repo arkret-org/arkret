@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:69886cb1c56a8d62833586a618c4035775fe215144dd00b6d621a3118cee8e89",
+  "contract_digest": "sha256:c0fd084d93c6e76e5701f60d125d8f94633b81ee97509162dd9b97c7a7c7f0fc",
   "encoding_profile_digest": "sha256:9582c39b0b8b0b8d2450138656f2e49eb93e2dabd8251f6c5cd9b1224e7928b8",
   "schemas": [
     {
@@ -175,7 +175,7 @@
     },
     {
       "file": "call-recording-artifact.schema.json",
-      "digest": "sha256:0eb0cdabd4ff44261dfebb8a77c979cb8172b26175603bdbfddec6dd5842f589"
+      "digest": "sha256:49b67a7cad97ac751ba317fd5e53c1585ca53a04955f0a0741c50a0309873cab"
     },
     {
       "file": "call-signal-plaintext.schema.json",
@@ -183,7 +183,7 @@
     },
     {
       "file": "call-transcript-artifact.schema.json",
-      "digest": "sha256:940c30a8b2e945f60f52e7f5f9c26b031387ab691bdc2947c6f73356a4af343c"
+      "digest": "sha256:a9feaf710f7dde0046b6c8d710a49c15edeb6b6ed00812244a19f0903518f49d"
     },
     {
       "file": "capability-grant.schema.json",
@@ -223,7 +223,7 @@
     },
     {
       "file": "content-encryption.schema.json",
-      "digest": "sha256:e8a4c850617853affedfe3d6ef099993201fa3c88b8d960a5168865f776524d3"
+      "digest": "sha256:45abd166515ad7c54be5a65826178a760349a950119a2d8dc1f2704a95eacd61"
     },
     {
       "file": "current-state.schema.json",
@@ -303,11 +303,11 @@
     },
     {
       "file": "event-envelope.schema.json",
-      "digest": "sha256:25cf51ff85b9dde85741917f7c6b713bb2b8bfb1723114b202bd699dbf22b84d"
+      "digest": "sha256:b1ff70fd6efbf636bd79d442587c224e69506ecc18eadddf8f9907e643f54f8e"
     },
     {
       "file": "event-payload.schema.json",
-      "digest": "sha256:2fe8f1ab8dadedcfa07c8094da970eb86ee0600b0eb9b4da3da1cb01c4faa3bb"
+      "digest": "sha256:31da545401f09af3ac6990644e6a21e71fc192ffdd53b376e4977d3a221757bb"
     },
     {
       "file": "exact-current-state-read.schema.json",
@@ -375,7 +375,7 @@
     },
     {
       "file": "key-backup-plaintext.schema.json",
-      "digest": "sha256:fa0da2d389fe3ef2834c7404ec4a3b79c874b66d3e678610e3f45081ed23f007"
+      "digest": "sha256:0e91f661292f046eba58840e1d6d08295251c5e4757ac9a6db4b7da97f7a1aa1"
     },
     {
       "file": "key-backup-unlock-proof.schema.json",
@@ -383,7 +383,7 @@
     },
     {
       "file": "key-backup.schema.json",
-      "digest": "sha256:40bd82721f22917b36ed42727ec4e1f6756a9d93acfe4e9611bfca366c65202a"
+      "digest": "sha256:c127f1b5c744da58cf41ec4a4e35e0a9f23a8fc2d8902b603bd2245ed88067ed"
     },
     {
       "file": "key-transparency.schema.json",
@@ -395,7 +395,7 @@
     },
     {
       "file": "keys-operations.schema.json",
-      "digest": "sha256:1a4439c51f9378d43ff874e783c1bf1d72e0361ac29e710b7bd08c1cbb667631"
+      "digest": "sha256:3f587578fd9420944dde543e938d375d7f2a990702f7e8c4b4c095f391237c3d"
     },
     {
       "file": "management-review-operations.schema.json",
@@ -749,7 +749,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:bdc913de48b7e398e98b092e0fe85f11e8b13efddf33def61209ffc94d92628e"
+      "digest": "sha256:e186530f56f4f3a42ce650551259be631c682dbefae939ff9dd66fa80253e4fe"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -773,7 +773,7 @@
     },
     {
       "file": "exporter-label-registry.json",
-      "digest": "sha256:e305cca1694f4ab3e97e5154a641fa6aed516de278823f4e0e2a79d1f2963380"
+      "digest": "sha256:3983de6295f41e336a8ba34bc194f7de22fecb10cf8ece66ef46868699e61f74"
     },
     {
       "file": "forbidden-model-terms.json",
@@ -805,7 +805,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:3c8b226ea15890e25957e50b47bbd88618be417b92f12e0880caaa9fab8389c2"
+      "digest": "sha256:6cee58a83b11663add8d829dbc4823f2d3b901b9723631bdaec9357d4b040b41"
     },
     {
       "file": "operation-clause-registry.json",
@@ -889,8 +889,8 @@
     },
     {
       "file": "vector-registry.json",
-      "digest": "sha256:3a6438a57e9ff9f35296a5104752805323b1a238b88853d9987f8a8109807e8f"
+      "digest": "sha256:30a6200ae3b6da7a02eb9792903bbea4e1829ffa6ae41bb1b12eff72c9bcdc73"
     }
   ],
-  "openapi_digest": "sha256:fd1c67a08f8c3d9240d7c67d618c9c2dd994962917f1fa9882b9e69a118addbc"
+  "openapi_digest": "sha256:d4e6bb92009298fbdf12aad071821d67eeb6a2426f6afecb46c71053da530008"
 }

@@ -678,12 +678,11 @@
     "contents": {
       "type": "array",
       "minItems": 1,
-      "description": "Signed, nonempty public index of every encrypted plaintext item. Each entry is matched by item_kind and secret_id after decryption; item_kinds for the §7.2 AEAD AAD are derived only from this closed index.",
+      "description": "Signed, nonempty public index of every encrypted plaintext item. Match the complete capture segment selector for a segment deposit, otherwise match item_kind and secret_id after decryption; item_kinds for the §7.2 AEAD AAD are derived only from this closed index.",
       "items": {
         "type": "object",
         "required": [
-          "item_kind",
-          "secret_id"
+          "item_kind"
         ],
         "properties": {
           "item_kind": {
@@ -705,6 +704,24 @@
             "type": "string",
             "pattern": "^[0-9a-f]{64}$",
             "description": "64-hex key identifier required only when item_kind is mls_account_secret; forbidden on all other item kinds."
+          },
+          "sidecar_id": {
+            "$ref": "./content-encryption.schema.json#/$defs/call_capture_segment_key/properties/sidecar_id"
+          },
+          "call_id": {
+            "$ref": "./content-encryption.schema.json#/$defs/call_capture_segment_key/properties/call_id"
+          },
+          "recording_id": {
+            "$ref": "./content-encryption.schema.json#/$defs/call_capture_segment_key/properties/recording_id"
+          },
+          "capture_kind": {
+            "$ref": "./content-encryption.schema.json#/$defs/call_capture_segment_key/properties/capture_kind"
+          },
+          "start_event_ref": {
+            "$ref": "./content-encryption.schema.json#/$defs/call_capture_segment_key/properties/start_event_ref"
+          },
+          "call_group_state_ref": {
+            "$ref": "./content-encryption.schema.json#/$defs/call_capture_segment_key/properties/call_group_state_ref"
           }
         },
         "additionalProperties": false,
@@ -824,6 +841,92 @@
                   {
                     "required": [
                       "root_ref"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "item_kind": {
+                  "$ref": "./content-encryption.schema.json#/$defs/call_capture_segment_key/properties/item_kind"
+                }
+              },
+              "required": [
+                "item_kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "item_kind",
+                "sidecar_id",
+                "call_id",
+                "recording_id",
+                "capture_kind",
+                "start_event_ref",
+                "call_group_state_ref"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "secret_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "root_context"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "root_ref"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "key_ref"
+                    ]
+                  }
+                ]
+              }
+            },
+            "else": {
+              "required": [
+                "secret_id"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "sidecar_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "call_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "recording_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "capture_kind"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "start_event_ref"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "call_group_state_ref"
                     ]
                   }
                 ]
@@ -1641,47 +1744,86 @@
             "minItems": 1,
             "maxItems": 1,
             "items": {
-              "required": [
-                "root_context",
-                "root_ref"
-              ],
-              "properties": {
-                "item_kind": {
-                  "const": "content_epoch_root",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "key-backup.schema.json#/allOf/10/then/properties/contents/items/properties/item_kind",
-                    "owner": "key-backup.schema.json#/allOf/10/then/properties/contents/items/properties/item_kind",
-                    "values": [
-                      "content_epoch_root"
-                    ]
-                  }
-                },
-                "root_context": {
-                  "properties": {
-                    "effective_scope": {
-                      "properties": {
-                        "kind": {
-                          "const": "sidecar",
-                          "x-arkret-value-ownership": {
-                            "class": "owned_symbol",
-                            "authority": "key-backup.schema.json#/allOf/10/then/properties/contents/items/properties/root_context/properties/effective_scope/properties/kind",
-                            "owner": "key-backup.schema.json#/allOf/10/then/properties/contents/items/properties/root_context/properties/effective_scope/properties/kind",
-                            "values": [
-                              "sidecar"
-                            ]
-                          }
-                        }
-                      }
-                    }
+              "if": {
+                "properties": {
+                  "item_kind": {
+                    "$ref": "#/properties/contents/items/allOf/0/if/properties/item_kind"
                   }
                 }
+              },
+              "then": {
+                "required": [
+                  "root_context",
+                  "root_ref"
+                ],
+                "properties": {
+                  "item_kind": {
+                    "$ref": "#/properties/contents/items/allOf/0/if/properties/item_kind"
+                  },
+                  "root_context": {
+                    "$ref": "#/allOf/7/then/properties/contents/items/properties/root_context"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "item_kind": {
+                    "$ref": "./content-encryption.schema.json#/$defs/call_capture_segment_key/properties/item_kind"
+                  }
+                },
+                "required": [
+                  "item_kind"
+                ]
               }
             }
           },
           "actor_id": {
             "$ref": "./common-ids.schema.json#/$defs/account_actor",
             "description": "The Human owner of the exact Sidecar. The Agent runtime is the deposit signer only."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "contents": {
+            "contains": {
+              "properties": {
+                "item_kind": {
+                  "$ref": "./content-encryption.schema.json#/$defs/call_capture_segment_key/properties/item_kind"
+                }
+              },
+              "required": [
+                "item_kind"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "contents": {
+            "maxItems": 1
+          },
+          "actor_id": {
+            "$ref": "./common-ids.schema.json#/$defs/account_actor"
+          },
+          "encryption": {
+            "properties": {
+              "recipient_method": {
+                "$ref": "#/allOf/7/then/properties/encryption/properties/recipient_method"
+              },
+              "hpke_suite": {
+                "$ref": "#/allOf/4/then/properties/encryption/properties/hpke_suite"
+              },
+              "aead": {
+                "$ref": "#/allOf/4/then/properties/encryption/properties/aead"
+              }
+            }
+          },
+          "mixed_secret_storage": {
+            "$ref": "#/allOf/4/then/properties/mixed_secret_storage"
           }
         }
       }

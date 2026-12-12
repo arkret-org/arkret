@@ -246,9 +246,9 @@
     {
       "field": "produced_by",
       "terminal_categories": [
-        "did_core_id"
+        "capture_producer"
       ],
-      "reason": "complete production provenance role"
+      "reason": "Original media service or exact participating account endpoint responsible for the captured artifact."
     },
     {
       "field": "removed_by",

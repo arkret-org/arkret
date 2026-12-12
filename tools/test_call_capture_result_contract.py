@@ -28,7 +28,7 @@ class CallCaptureResultContract(unittest.TestCase):
             self.assertTrue(validator.is_valid(row['event']['payload']), list(validator.iter_errors(row['event']['payload'])))
 
     def test_results_require_one_scalar_artifact_revision(self):
-        ready = copy.deepcopy(self.transcript['original_rows'][3]['event']['payload'])
+        ready = copy.deepcopy(self.transcript['original_rows'][2]['event']['payload'])
         validator = self.event_validator()
         for replacement in (None, {'commit_id': ready['recording_transition']['expected_commit_id'], 'stream_position': 20}):
             changed = copy.deepcopy(ready)
@@ -38,7 +38,7 @@ class CallCaptureResultContract(unittest.TestCase):
         self.assertFalse(validator.is_valid(ready))
 
     def test_stop_cannot_carry_a_result_guard_or_reopen_capture(self):
-        for index, capture in ((1, 'recording'), (5, 'transcript')):
+        for index, capture in ((1, 'recording'), (4, 'transcript')):
             stop = copy.deepcopy(self.transcript['original_rows'][index]['event']['payload'])
             self.assertTrue(self.event_validator().is_valid(stop))
             stop[capture + '_transition']['expected_commit_id'] = self.transcript['original_rows'][0]['commit']['commit_id']
@@ -56,7 +56,7 @@ class CallCaptureResultContract(unittest.TestCase):
         stopped = rows[1]['current_state_entries']
         self.assertEqual(pending, next(x for x in stopped if x['selector']['kind'] == 'call_recording_artifact'))
         self.assertNotEqual(pending['revision'], next(x for x in stopped if x['selector']['kind'] == 'call_recording_state')['revision'])
-        after_ready = rows[3]['current_state_entries']
+        after_ready = rows[2]['current_state_entries']
         self.assertEqual('stopped', next(x for x in after_ready if x['selector']['kind'] == 'call_recording_state')['value'])
 
     def test_complete_currents_have_status_and_no_duplicate_write_guard(self):
@@ -75,7 +75,7 @@ class CallCaptureResultContract(unittest.TestCase):
     def test_ready_artifact_and_pending_details_cannot_be_mixed(self):
         validator = schema_validator(SCHEMAS / 'current-state.schema.json', '')
         rows = self.transcript['checkpoints']
-        ready = copy.deepcopy(next(x for x in rows[3]['current_state_entries'] if x['selector']['kind'] == 'call_recording_artifact'))
+        ready = copy.deepcopy(next(x for x in rows[2]['current_state_entries'] if x['selector']['kind'] == 'call_recording_artifact'))
         for status in ('pending', 'failed'):
             changed = copy.deepcopy(ready)
             changed['value']['status'] = status
@@ -99,7 +99,7 @@ class CallCaptureResultContract(unittest.TestCase):
 
     def test_ready_producer_shape_obeys_executor_precedence(self):
         validator = schema_validator(SCHEMAS / 'event-envelope.schema.json', '')
-        event = copy.deepcopy(self.transcript['original_rows'][3]['event'])
+        event = copy.deepcopy(self.transcript['original_rows'][2]['event'])
         self.assertTrue(validator.is_valid(event))
         service = event['executed_by']
         account = event['actor_id']
@@ -113,7 +113,7 @@ class CallCaptureResultContract(unittest.TestCase):
 
     def test_timeout_envelope_requires_native_service_and_cannot_bundle_results(self):
         validator = schema_validator(SCHEMAS / 'event-envelope.schema.json', '')
-        row = self.transcript['original_rows'][3]
+        row = self.transcript['original_rows'][2]
         event = copy.deepcopy(row['event'])
         capture = copy.deepcopy(event['payload']['recording_transition'])
         event['actor_id'] = event.pop('executed_by')
@@ -131,7 +131,7 @@ class CallCaptureResultContract(unittest.TestCase):
         validator = schema_validator(SCHEMAS / 'event-envelope.schema.json', '')
         rows = self.transcript['original_rows']
         account = rows[0]['event']['actor_id']
-        for index in (2, 3, 6, 7):
+        for index in (2, 5, 8, 11):
             with self.subTest(index=index):
                 event = copy.deepcopy(rows[index]['event'])
                 self.assertTrue(validator.is_valid(event), list(validator.iter_errors(event)))
@@ -150,7 +150,7 @@ class CallCaptureResultContract(unittest.TestCase):
     def test_both_capture_kinds_require_start_and_pending_key_ref(self):
         validator = schema_validator(SCHEMAS / 'event-payload.schema.json', '#/$defs/call_recording_start_payload')
         current_validator = schema_validator(SCHEMAS / 'current-state.schema.json', '')
-        for index, capture in ((0, 'recording'), (4, 'transcript')):
+        for index, capture in ((0, 'recording'), (3, 'transcript')):
             with self.subTest(capture=capture):
                 start = copy.deepcopy(self.transcript['original_rows'][index]['event']['payload'])
                 self.assertTrue(validator.is_valid(start))

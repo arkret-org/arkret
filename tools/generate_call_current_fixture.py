@@ -102,11 +102,15 @@ REALM = typed_id('realm', {'fixture': 'call_current_realm'})
 STREAM = {'kind': 'realm', 'realm_id': REALM}
 
 
-def event(payload, position, kind='ak.call.state', authorization_ref=None, service_producer=False):
+def event(payload, position, kind='ak.call.state', authorization_ref=None, service_producer=False, *, participant=None):
     created_at = (datetime.fromisoformat(T.replace('Z', '+00:00')) + timedelta(milliseconds=position)).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
     body = {'kind': kind, 'realm_id': REALM, 'scope_ref': STREAM,
             'actor_id': ACTOR, 'created_at': created_at, 'payload': payload}
     producer_vm = PRODUCER_VM
+    signer = Ed25519PrivateKey.from_private_bytes(KEY_B_SEED)
+    if participant:
+        scope, actor, producer_vm, signer = participant
+        body = {'kind': kind, 'scope_ref': scope, 'actor_id': actor, 'created_at': created_at, 'payload': payload}
     if service_producer:
         body['executed_by'] = {'kind': 'service', 'service_id': 'ak:did_core:web:media.example'}
         body['applet_id'] = 'ak:applet:01964137-0000-7000-8000-000000000007'
@@ -114,11 +118,11 @@ def event(payload, position, kind='ak.call.state', authorization_ref=None, servi
     if authorization_ref is not None:
         body['authorization_ref'] = authorization_ref
     digest = 'sha256:' + hashlib.sha256(jcs(body)).hexdigest()
-    binding = {'context': 'ak.event_proof.v1', 'event_digest': digest, 'actor_id': ACTOR,
+    binding = {'context': 'ak.event_proof.v1', 'event_digest': digest, 'actor_id': body['actor_id'],
                'verification_method': producer_vm, 'created_at': created_at}
     signing_input = refresh_jws_input({'protected_header': {'alg': 'Ed25519'}}, jcs(binding))
     jws = signing_input.decode().split('.')[0] + '..' + b64u(
-        Ed25519PrivateKey.from_private_bytes(KEY_B_SEED).sign(signing_input))
+        signer.sign(signing_input))
     return {**body, 'event_id': typed_id('event', body), 'producer_proof': {
         'kind': 'detached_jws', 'verification_method': producer_vm,
         'event_digest': digest, 'created_at': created_at, 'jws': jws}}
@@ -139,7 +143,7 @@ def capture_fixture(call_id, previous):
     start = None
     recording_source = {
         'boundary': 'Qualified public winning MLS state and public exporter secret for reference bytes; not native MLS, authority, storage or HTTP proof.',
-        'effective_scope': copy.deepcopy(STREAM),
+        'effective_scope': copy.deepcopy(STREAM), 'call_id': call_id,
         'genesis_event_ref': typed_id('event', {'fixture': 'recording_mls_genesis', 'scope_ref': STREAM}),
         'group_state_event_ref': typed_id('event', {'fixture': 'recording_winning_mls_state', 'scope_ref': STREAM, 'epoch': '7'}),
         'epoch': '7', 'focus_id': 'fra-1', 'exporter_secret': b64u(bytes(range(80, 112))),
@@ -202,31 +206,34 @@ def capture_fixture(call_id, previous):
                     for (family, segment), (value, c) in sorted(axes.items())]
         checkpoints.append({'current_state_entries': currents, 'source_head': {'stream_ref': STREAM, **revision(commit)}})
         return row
-    for capture in ('recording', 'transcript'):
-        segment = capture + '-segment'
+    producer = {'kind': 'media_service', 'service_id': 'ak:did_core:web:media.example'}
+    for capture, failed in [('recording', False), ('transcript', False), ('recording', True), ('transcript', True)]:
+        segment = capture + ('-failed' if failed else '-segment')
         metadata = {'retention': {'consent_confirmed': True, 'retention_expires_at': '2027-09-20T00:00:00.000Z'}}
         metadata = {'key_ref': copy.deepcopy(key_ref), **metadata}
-        opening = append({'recording_id': segment, 'recording_agent_id': 'ak:did_core:web:media.example',
+        opening = append({'recording_id': segment, 'capture_producer': producer,
                           'capture_kind': capture, 'mode': 'audio', 'visible_notice': True,
                           'capture_metadata': metadata},
                          'ak.call.recording.start')
         stopped = append({capture + '_transition': {'recording_id': segment, 'from': 'recording' if capture == 'recording' else 'transcribing', 'to': 'stopped'}})
-        details = {capture + '_start_event_id': opening['event']['event_id'], capture + '_stop_event_id': stopped['event']['event_id'],
-                   'failure_reason_code': 'storage_failed'}
-        append({capture + '_transition': {'recording_id': segment, 'from': 'stopped', 'to': 'failed',
-                'expected_commit_id': opening['commit']['commit_id'], 'capture_metadata': details}})
+        if failed:
+            details = {capture + '_start_event_id': opening['event']['event_id'], capture + '_stop_event_id': stopped['event']['event_id'],
+                       'failure_reason_code': 'storage_failed'}
+            append({capture + '_transition': {'recording_id': segment, 'from': 'stopped', 'to': 'failed',
+                    'expected_commit_id': opening['commit']['commit_id'], 'capture_metadata': details}})
+            continue
         if capture == 'recording':
-            artifact = {'schema': 'ak.schema.call_recording_artifact.v1', 'realm_id': REALM, 'call_id': call_id,
+            artifact = {'schema': 'ak.schema.call_recording_artifact.v1', 'scope_ref': STREAM, 'call_id': call_id,
                 'recording_id': segment, 'recording_start_event_id': opening['event']['event_id'],
                 'blob_ref': 'ak:blob:sha256:' + hashlib.sha256(b'encrypted capture fixture').hexdigest(),
                 'size_bytes': len(b'encrypted capture fixture'), 'duration_ms': 12, 'media_type': 'audio/ogg',
                 'encryption': {'encryption_algorithm': ALGORITHM,
-                    'exporter_label': LABEL, 'context': {'realm_id': REALM, 'call_id': call_id,
+                    'exporter_label': LABEL, 'context': {'scope_ref': STREAM, 'call_id': call_id,
                     'focus_id': 'fra-1', 'recording_id': segment, 'media_service_id': 'ak:did_core:web:media.example',
                     'recording_start_event_id': opening['event']['event_id']},
                     'key_ref': copy.deepcopy(key_ref), 'nonce_prefix': b64u(bytes(range(19))), 'segment_bytes': 1024},
                 'retention': copy.deepcopy(opening['event']['payload']['capture_metadata']['retention']),
-                'produced_by': 'ak:did_core:web:media.example', 'recording_initiator_capability_ref': grant_id,
+                'produced_by': producer, 'recording_initiator_capability_ref': grant_id,
                 'created_at': rows[-1]['event']['created_at']}
             plaintext = bytes(index % 251 for index in range(1041))
             artifact, expected = seal(plaintext, artifact, opening['event'], recording_source)
@@ -240,22 +247,22 @@ def capture_fixture(call_id, previous):
             recording_kat = {'boundary': 'Real RFC 9420 MLS-Exporter and XChaCha20-Poly1305 STREAM bytes over explicit qualified source inputs. Alternate unpublished codec vectors, not native admission or cryptographic consent.',
                 'qualified_source': recording_source, 'start_event': copy.deepcopy(opening['event']), 'vectors': vectors}
             append({'recording_transition': {'recording_id': segment, 'from': 'stopped', 'to': 'ready',
-                    'expected_commit_id': rows[-1]['commit']['commit_id'], 'capture_metadata': {'artifact': artifact}}})
+                    'expected_commit_id': opening['commit']['commit_id'], 'capture_metadata': {'artifact': artifact}}})
         else:
             start_id = opening['event']['event_id']
             artifact = {
-                'schema': 'ak.schema.call_transcript_artifact.v1', 'realm_id': REALM,
+                'schema': 'ak.schema.call_transcript_artifact.v1', 'scope_ref': STREAM,
                 'call_id': call_id, 'recording_id': segment, 'transcript_start_event_id': start_id,
                 'media_type': 'text/plain', 'language': 'en',
                 'encryption': {'encryption_algorithm': ALGORITHM, 'exporter_label': TRANSCRIPT_LABEL,
-                    'context': {'realm_id': REALM, 'call_id': call_id, 'focus_id': 'fra-1',
+                    'context': {'scope_ref': STREAM, 'call_id': call_id, 'focus_id': 'fra-1',
                            'recording_id': segment, 'media_service_id': 'ak:did_core:web:media.example',
                            'transcript_start_event_id': start_id},
                     'key_ref': copy.deepcopy(key_ref),
                     'nonce_prefix': b64u(hashlib.sha256(b'public transcript fixture prefix').digest()[:19]),
                     'segment_bytes': 1024},
                 'retention': copy.deepcopy(metadata['retention']),
-                'produced_by': 'ak:did_core:web:media.example',
+                'produced_by': producer,
                 'transcript_initiator_capability_ref': grant_id, 'created_at': rows[-1]['event']['created_at'],
             }
             plaintext = b'Transcript STREAM conformance. ' * 40
@@ -263,13 +270,13 @@ def capture_fixture(call_id, previous):
             transcript_kat = {'qualified_source': recording_source, 'start_event': copy.deepcopy(opening['event']),
                               'plaintext': b64u(plaintext), 'artifact': artifact, 'expected': expected}
             append({'transcript_transition': {'recording_id': segment, 'from': 'stopped', 'to': 'ready',
-                    'expected_commit_id': rows[-1]['commit']['commit_id'], 'capture_metadata': {'artifact': artifact}}})
+                    'expected_commit_id': opening['commit']['commit_id'], 'capture_metadata': {'artifact': artifact}}})
     return {'original_rows': rows, 'checkpoints': checkpoints,
             'initiator_grant_source': {'event': grant_event, 'commit': grant_commit, 'current': grant_current},
             'recording_codec_kat': recording_kat,
             'transcript_codec_kat': transcript_kat,
             'cases': ['start_atomic_pending', 'stop_does_not_publish_result', 'result_cas_uses_artifact_revision',
-                      'failed_then_ready_keeps_stopped', 'stale_result_guard_rejected', 'stop_guard_forbidden',
+                      'terminal_result_keeps_stopped', 'stale_result_guard_rejected', 'stop_guard_forbidden',
                       'ready_metadata_is_artifact_only', 'no_result_guard_in_current', 'transcript_kind_isolation']}
 
 

@@ -1119,7 +1119,7 @@
       "then": {
         "properties": {
           "scope_ref": {
-            "$ref": "#/$defs/scope_ref/oneOf/0"
+            "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"
           },
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/call_recording_start_payload"
@@ -1129,9 +1129,39 @@
             "description": "The exact signed positive grant selected for this capture action. It is not an existence hint or an owner fallback; native admission must actually discharge this grant path while retaining global refusals."
           }
         },
-        "required": [
-          "authorization_ref"
-        ]
+        "if": {
+          "properties": {
+            "payload": {
+              "properties": {
+                "capture_producer": {
+                  "$ref": "./call-recording-artifact.schema.json#/$defs/capture_producer/oneOf/0"
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "authorization_ref"
+          ],
+          "properties": {
+            "scope_ref": {
+              "$ref": "#/$defs/scope_ref/oneOf/0"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "actor_id": {
+              "$ref": "./common-ids.schema.json#/$defs/account_actor"
+            }
+          },
+          "not": {
+            "required": [
+              "executed_by"
+            ]
+          }
+        }
       }
     },
     {
@@ -1156,7 +1186,7 @@
       "then": {
         "properties": {
           "scope_ref": {
-            "$ref": "#/$defs/scope_ref/oneOf/0"
+            "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"
           },
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/call_state_payload"
@@ -1298,6 +1328,154 @@
                   "required": [
                     "executed_by"
                   ]
+                },
+                {
+                  "properties": {
+                    "actor_id": {
+                      "$ref": "./common-ids.schema.json#/$defs/account_actor"
+                    },
+                    "payload": {
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "recording_transition"
+                            ],
+                            "properties": {
+                              "recording_transition": {
+                                "properties": {
+                                  "capture_metadata": {
+                                    "properties": {
+                                      "artifact": {
+                                        "properties": {
+                                          "produced_by": {
+                                            "$ref": "./call-recording-artifact.schema.json#/$defs/capture_producer/oneOf/0"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "artifact"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "capture_metadata"
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "required": [
+                              "transcript_transition"
+                            ],
+                            "properties": {
+                              "transcript_transition": {
+                                "properties": {
+                                  "capture_metadata": {
+                                    "properties": {
+                                      "artifact": {
+                                        "properties": {
+                                          "produced_by": {
+                                            "$ref": "./call-recording-artifact.schema.json#/$defs/capture_producer/oneOf/0"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "artifact"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "capture_metadata"
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "not": {
+                    "required": [
+                      "executed_by"
+                    ]
+                  }
+                }
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "payload": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "recording_transition"
+                            ],
+                            "properties": {
+                              "recording_transition": {
+                                "properties": {
+                                  "capture_metadata": {
+                                    "required": [
+                                      "artifact"
+                                    ],
+                                    "properties": {
+                                      "artifact": {
+                                        "properties": {
+                                          "produced_by": {
+                                            "$ref": "./call-recording-artifact.schema.json#/$defs/capture_producer/oneOf/1"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "required": [
+                              "transcript_transition"
+                            ],
+                            "properties": {
+                              "transcript_transition": {
+                                "properties": {
+                                  "capture_metadata": {
+                                    "required": [
+                                      "artifact"
+                                    ],
+                                    "properties": {
+                                      "artifact": {
+                                        "properties": {
+                                          "produced_by": {
+                                            "$ref": "./call-recording-artifact.schema.json#/$defs/capture_producer/oneOf/1"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "actor_id": {
+                        "$ref": "./common-ids.schema.json#/$defs/account_actor"
+                      }
+                    },
+                    "not": {
+                      "required": [
+                        "executed_by"
+                      ]
+                    }
+                  }
                 }
               ]
             }
@@ -1359,6 +1537,52 @@
                       ]
                     }
                   }
+                }
+              },
+              "not": {
+                "required": [
+                  "executed_by"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "payload": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "recording_transition"
+                      ],
+                      "properties": {
+                        "recording_transition": {
+                          "required": [
+                            "timeout_basis"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "transcript_transition"
+                      ],
+                      "properties": {
+                        "transcript_transition": {
+                          "required": [
+                            "timeout_basis"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "actor_id": {
+                  "$ref": "#/allOf/21/then/allOf/1/then/properties/actor_id"
                 }
               },
               "not": {
@@ -5534,7 +5758,6 @@
           "type": "object",
           "required": [
             "kind",
-            "realm_id",
             "sidecar_id"
           ],
           "properties": {
@@ -5548,9 +5771,6 @@
                   "sidecar"
                 ]
               }
-            },
-            "realm_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_id"
             },
             "sidecar_id": {
               "$ref": "./common-ids.schema.json#/$defs/sidecar_id"

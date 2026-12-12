@@ -7314,7 +7314,8 @@
           "supersedes_digest",
           "recovery_policy_ref",
           "backup_hpke",
-          "current_epoch_covered_backup"
+          "current_epoch_covered_backup",
+          "start_event_ref"
         ],
         "closed": true,
         "variants": [
@@ -7398,6 +7399,29 @@
               "recovery_policy_ref",
               "backup_hpke",
               "current_epoch_covered_backup"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/keys-operations.schema.json#/$defs/sidecar_capture_series_context_response_body",
+            "schema_kind": "object",
+            "required": [
+              "sidecar_id",
+              "start_event_ref",
+              "series_id",
+              "series_sequence",
+              "recovery_policy_ref",
+              "backup_hpke"
+            ],
+            "properties": [
+              "sidecar_id",
+              "start_event_ref",
+              "series_id",
+              "series_sequence",
+              "supersedes_id",
+              "supersedes_digest",
+              "recovery_policy_ref",
+              "backup_hpke"
             ],
             "closed": true
           }

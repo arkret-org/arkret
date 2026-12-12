@@ -1949,6 +1949,22 @@
             }
           },
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "sidecar_id",
+            "start_event_ref"
+          ],
+          "properties": {
+            "sidecar_id": {
+              "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+            },
+            "start_event_ref": {
+              "$ref": "./common-ids.schema.json#/$defs/event_id"
+            }
+          },
+          "additionalProperties": false
         }
       ]
     },
@@ -3156,6 +3172,9 @@
         },
         {
           "$ref": "#/$defs/sidecar_backup_series_context_response_body"
+        },
+        {
+          "$ref": "#/$defs/sidecar_capture_series_context_response_body"
         }
       ],
       "x-arkret-name-role": "response_body",
@@ -3581,6 +3600,74 @@
       },
       "additionalProperties": false,
       "description": "Immutable original Agent runtime Ed25519 public key and exact authorization Event and covering Commit at first PUT. Bound to one deposit. Neither current authority nor a historical key lookup selector."
+    },
+    "sidecar_capture_series_context_response_body": {
+      "type": "object",
+      "required": [
+        "sidecar_id",
+        "start_event_ref",
+        "series_id",
+        "series_sequence",
+        "recovery_policy_ref",
+        "backup_hpke"
+      ],
+      "properties": {
+        "sidecar_id": {
+          "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+        },
+        "start_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "series_id": {
+          "$ref": "#/$defs/backup_series_id"
+        },
+        "series_sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "supersedes_id": {
+          "$ref": "#/$defs/backup_id"
+        },
+        "supersedes_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+        },
+        "recovery_policy_ref": {
+          "$ref": "./recovery-policy.schema.json#/$defs/recovery_policy_ref"
+        },
+        "backup_hpke": {
+          "$ref": "./recovery-policy.schema.json#/$defs/recovery_key_agreement_entry"
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "series_sequence": {
+            "maximum": 0
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "supersedes_id"
+              ]
+            },
+            {
+              "required": [
+                "supersedes_digest"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "supersedes_id",
+          "supersedes_digest"
+        ]
+      }
     }
   }
 }
