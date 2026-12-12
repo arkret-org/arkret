@@ -1409,7 +1409,7 @@ PCR 从 genesis 起的控制 Event、连续 Commit、原授权和历史签名依
 已退群／不可逆终止scope按可恢复内容§10.1保留库存并取得窄终态证明，不因此重入或取得新根；普通群聊不适用PCR的强制全历史保证。
 详细格式／carrier／current cut／故障重试及Agent例外统一见[可恢复内容](../crypto-media/content-history.md)。
 
-对 Sidecar scope 的 `content_epoch_root` 寄存，Agent 运行端可通过 `sidecar_agent_runtime_deposit` 提交单根 `content_epoch_root` 寄存包（使用 `sidecar_deposit_backup_unlock_response_body` 解锁），严格限定 `scope=sidecar` 且不得访问人类控制链或覆盖核心 `KeyBackup`。controller 角色本身不授解密权，runtime 不取得 controller 的 24 词或 backup 私钥。
+个人 Sidecar 聊天根已覆盖的判据和首发竞争处理见[内容历史 §3.3](../crypto-media/content-history.md)。仅能向当前获准的运行端返回匹配包 ID 和根引用，重叠策略下须核对实际主目标公钥。对 Sidecar scope 的 `content_epoch_root` 寄存，Agent 运行端可通过 `sidecar_agent_runtime_deposit` 提交单根 `content_epoch_root` 寄存包（使用 `sidecar_deposit_backup_unlock_response_body` 解锁），严格限定 `scope=sidecar` 且不得访问人类控制链或覆盖核心 `KeyBackup`。controller 角色本身不授解密权，runtime 不取得 controller 的 24 词或 backup 私钥。
 
 恢复结果按真实权威分面判断，不使用全局 ready 阻断所有操作：
 

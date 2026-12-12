@@ -3446,7 +3446,21 @@
           "$ref": "./recovery-policy.schema.json#/$defs/recovery_key_agreement_entry"
         },
         "current_epoch_covered_backup": {
-          "$ref": "#/$defs/backup_metadata"
+          "type": "object",
+          "description": "Chat content root only. Match this owner, Sidecar, full current root context, valid recovery policy and the exact selected primary recipient reference and X25519 key on the accepted deposit or accepted replacement. Omit when not covered.",
+          "required": [
+            "backup_id",
+            "root_ref"
+          ],
+          "properties": {
+            "backup_id": {
+              "$ref": "#/$defs/backup_id"
+            },
+            "root_ref": {
+              "$ref": "./key-backup.schema.json#/properties/contents/items/properties/root_ref"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false,
