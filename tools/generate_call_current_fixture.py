@@ -59,10 +59,10 @@ def source(row, axis, index):
 def target(delta, axis):
     if axis == 'roster':
         value = delta['participant'] if delta['operation'] == 'join' else delta
-        return jcs([value['actor_id'], value['device_id']])
+        return jcs([value['actor_id'], value['endpoint']])
     value = delta['removal'] if delta['operation'] == 'remove_participant' else delta
     action = value.get('action', 'ban')
-    return jcs([action, value['actor_id'], value.get('device_id')])
+    return jcs([action, value['actor_id'], value.get('endpoint')])
 
 
 def project(prior, row, axis, index, issuer_key):
@@ -86,12 +86,12 @@ def project(prior, row, axis, index, issuer_key):
 
 
 def participant(call_id, actor, serial):
-    value = {'actor_id': copy.deepcopy(actor), 'device_id': DEVICE, 'joined_at': T,
+    value = {'actor_id': copy.deepcopy(actor), 'endpoint': {'kind': 'device', 'device_id': DEVICE}, 'joined_at': T,
              'participant_id': 'ak:rtc_participant:01964137-0000-7000-8000-' + f'{serial:012d}',
              'focus_id': 'fra-1', 'media': {'audio': True, 'video': False, 'screen': False}}
     binding = {'expires_at': '2026-09-20T00:10:00.000Z', 'issuer_kid': ISSUER_VM}
-    fields = {k: value[k] for k in ('actor_id', 'device_id', 'participant_id', 'focus_id', 'media')}
-    fields.update(realm_id=REALM, call_id=call_id, **binding)
+    fields = {k: value[k] for k in ('actor_id', 'endpoint', 'participant_id', 'focus_id', 'media')}
+    fields.update(scope_ref=STREAM, call_id=call_id, **binding)
     binding['signature'] = b64u(Ed25519PrivateKey.from_private_bytes(KEY_B_SEED).sign(
         b'ak.media.participant_binding.v1\0' + jcs(fields)))
     value['participant_binding'] = binding
@@ -329,7 +329,7 @@ def build_fixture():
         removal = {'actor_id': actor, 'action': action,
                    'removed_by': ACTOR['account_id']['principal_id'], 'removed_at': T}
         if action == 'kick':
-            removal['device_id'] = DEVICE
+            removal['endpoint'] = {'kind': 'device', 'device_id': DEVICE}
         return {'operation': 'remove_participant', 'removal': removal}
     append({}, 'ak.call.create')
     append({'focus': {'mode': 'sfu', 'session_focus': 'fra-1'}})
@@ -342,7 +342,7 @@ def build_fixture():
     append({'moderation_delta': remove(ACTOR, 'kick')})
     append({'roster_delta': {'operation': 'join', 'participant': participant(call_id, ACTOR, 3)}})
     for actor in (OTHER, ACTOR):
-        append({'roster_delta': {'operation': 'leave', 'actor_id': actor, 'device_id': DEVICE,
+        append({'roster_delta': {'operation': 'leave', 'actor_id': actor, 'endpoint': {'kind': 'device', 'device_id': DEVICE},
                                 'expected_commit_id': revision(axes['roster']['last_source']['source_commit'])['commit_id']}})
     append({'moderation_delta': remove(OTHER, 'ban'),
             'roster_delta': {'operation': 'join', 'participant': participant(call_id, ACTOR, 4)}})

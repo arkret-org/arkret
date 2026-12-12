@@ -1467,16 +1467,15 @@
       "description": "A single participant value added by ak.call.state.payload.roster_delta. See crypto-media/call-state.md §4/§4.1.",
       "required": [
         "actor_id",
-        "device_id"
+        "endpoint"
       ],
       "properties": {
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id",
           "description": "Exact complete ActorId of the authenticated participant; account identity includes both principal_id and station_id. No anonymous DID or device alias."
         },
-        "device_id": {
-          "$ref": "#/$defs/device_id",
-          "description": "The real authenticated DeviceId of this participant, unchanged across the token outcome and roster join/leave."
+        "endpoint": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
         },
         "joined_at": {
           "$ref": "#/$defs/timestamp"
@@ -2594,7 +2593,7 @@
               "required": [
                 "operation",
                 "actor_id",
-                "device_id",
+                "endpoint",
                 "expected_commit_id"
               ],
               "properties": {
@@ -2612,8 +2611,8 @@
                 "actor_id": {
                   "$ref": "./common-ids.schema.json#/$defs/actor_id"
                 },
-                "device_id": {
-                  "$ref": "#/$defs/device_id"
+                "endpoint": {
+                  "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
                 },
                 "expected_commit_id": {
                   "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
@@ -2656,8 +2655,8 @@
                     "actor_id": {
                       "$ref": "./common-ids.schema.json#/$defs/actor_id"
                     },
-                    "device_id": {
-                      "$ref": "#/$defs/device_id"
+                    "endpoint": {
+                      "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
                     },
                     "action": {
                       "type": "string",
@@ -2705,13 +2704,13 @@
                       },
                       "then": {
                         "required": [
-                          "device_id"
+                          "endpoint"
                         ]
                       },
                       "else": {
                         "not": {
                           "required": [
-                            "device_id"
+                            "endpoint"
                           ]
                         }
                       }
@@ -2763,7 +2762,7 @@
               "required": [
                 "operation",
                 "actor_id",
-                "device_id",
+                "endpoint",
                 "track_id",
                 "media"
               ],
@@ -2782,8 +2781,8 @@
                 "actor_id": {
                   "$ref": "./common-ids.schema.json#/$defs/actor_id"
                 },
-                "device_id": {
-                  "$ref": "./common-ids.schema.json#/$defs/device_id"
+                "endpoint": {
+                  "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
                 },
                 "track_id": {
                   "type": "string",
@@ -7018,7 +7017,7 @@
     },
     "participant_binding": {
       "type": "object",
-      "description": "Issuer signature over realm_id, call_id, focus_id, full actor_id, real device_id, participant_id, expires_at, media and issuer_kid. Coordinates are reconstructed from the exact outcome or accepted roster entry.",
+      "description": "Issuer signature over actor_id, call_id, endpoint, expires_at, focus_id, issuer_kid, media, participant_id and scope_ref reconstructed from the exact outcome or accepted roster entry.",
       "required": [
         "expires_at",
         "issuer_kid",

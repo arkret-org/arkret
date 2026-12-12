@@ -25,7 +25,7 @@
       }
     },
     "payload_sequence": {
-      "description": "Strictly increasing but non-contiguous u64 within (sender_actor_id, sender_device_id, canonical scope_ref); arbitrary forward gaps are accepted. The complete ActorId is part of the sequence domain. It is independent of sequence, the per-call anti-rollback sequence monotonic over (realm_id, call_id, actor_id, device_id).",
+      "description": "Strictly increasing u64 within (sender_actor_id, sender_endpoint, canonical scope_ref). Independent of sequence over (parent_scope, call_id, actor_id, endpoint).",
       "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
     },
     "call_id": {
@@ -36,6 +36,7 @@
       "type": "string",
       "enum": [
         "invite",
+        "offer",
         "answer",
         "candidate",
         "reject",
@@ -55,6 +56,7 @@
         "owner": "call-signal-plaintext.schema.json#/properties/signal_kind",
         "values": [
           "invite",
+          "offer",
           "answer",
           "candidate",
           "reject",
@@ -127,8 +129,8 @@
               "target_actor_id": {
                 "$ref": "./common-ids.schema.json#/$defs/actor_id"
               },
-              "target_device_id": {
-                "$ref": "./common-ids.schema.json#/$defs/device_id"
+              "target_endpoint": {
+                "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
               },
               "reason": {
                 "type": "string",
@@ -155,7 +157,7 @@
                 "then": {
                   "required": [
                     "target_actor_id",
-                    "target_device_id"
+                    "target_endpoint"
                   ]
                 }
               },
@@ -181,7 +183,7 @@
                   ],
                   "not": {
                     "required": [
-                      "target_device_id"
+                      "target_endpoint"
                     ]
                   }
                 }
@@ -212,7 +214,7 @@
                       },
                       {
                         "required": [
-                          "target_device_id"
+                          "target_endpoint"
                         ]
                       }
                     ]
@@ -548,6 +550,33 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal_kind": {
+            "const": "offer",
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
+              "owner": "call-signal-plaintext.schema.json#/allOf/13/if/properties/signal_kind",
+              "values": [
+                "offer"
+              ]
+            }
+          }
+        },
+        "required": [
+          "signal_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/call_signal_offer_data"
+          }
+        }
+      }
     }
   ],
   "$defs": {
@@ -656,7 +685,6 @@
       "type": "object",
       "required": [
         "lifetime_ms",
-        "offer",
         "media"
       ],
       "properties": {
@@ -664,9 +692,6 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 120000
-        },
-        "offer": {
-          "$ref": "#/$defs/call_signal_offer"
         },
         "media": {
           "$ref": "#/$defs/call_signal_media_selection"
@@ -813,8 +838,8 @@
         "target_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
-        "target_device_id": {
-          "$ref": "./common-ids.schema.json#/$defs/device_id"
+        "target_endpoint": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
         }
       },
       "additionalProperties": false,
@@ -848,7 +873,7 @@
                 },
                 {
                   "required": [
-                    "target_device_id"
+                    "target_endpoint"
                   ]
                 }
               ]
@@ -919,6 +944,22 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 4294967295
+        }
+      },
+      "additionalProperties": false
+    },
+    "call_signal_offer_data": {
+      "type": "object",
+      "required": [
+        "offer",
+        "media"
+      ],
+      "properties": {
+        "offer": {
+          "$ref": "#/$defs/call_signal_offer"
+        },
+        "media": {
+          "$ref": "#/$defs/call_signal_media_selection"
         }
       },
       "additionalProperties": false

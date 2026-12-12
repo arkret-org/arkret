@@ -152,7 +152,7 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
 
     def test_direct_answer_binds_signed_invitation_and_complete_media(self):
         binding = {"invitation_digest": "sha256:" + "a" * 64, "expires_at": "2026-11-29T00:01:00.000Z"}
-        participant = {"actor_id": self.actor, "device_id": self.device, "answer_invitation": binding,
+        participant = {"actor_id": self.actor, "endpoint": {"kind": "device", "device_id": self.device}, "answer_invitation": binding,
                        "media": {"audio": True, "video": False, "screen": False}}
 
         def valid(p):
@@ -167,8 +167,8 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
         self.assertFalse(valid({**participant, "focus_id": "sfu"}))
 
     def test_join_and_leave_use_complete_actor_and_real_device(self):
-        join = {"operation": "join", "participant": {"actor_id": self.actor, "device_id": self.device}}
-        leave = {"operation": "leave", "actor_id": self.actor, "device_id": self.device,
+        join = {"operation": "join", "participant": {"actor_id": self.actor, "endpoint": {"kind": "device", "device_id": self.device}}}
+        leave = {"operation": "leave", "actor_id": self.actor, "endpoint": {"kind": "device", "device_id": self.device},
                  "expected_commit_id": "ak:stream_commit:" + "A" * 44}
         self.roster.validate(join)
         self.roster.validate(leave)
@@ -185,7 +185,7 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
             self.assertFalse(self.roster.is_valid(invalid))
 
     def test_liveness_has_no_member_visible_or_private_wire_carrier(self):
-        join = {"operation": "join", "participant": {"actor_id": self.actor, "device_id": self.device}}
+        join = {"operation": "join", "participant": {"actor_id": self.actor, "endpoint": {"kind": "device", "device_id": self.device}}}
         self.roster.validate(join)
         for field, value in (("lease_expires_at", CALL_CLOCK), ("transient_left_at", CALL_CLOCK),
                              ("last_observed_at", CALL_CLOCK)):
@@ -205,7 +205,7 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
     def test_moderation_targets_the_same_full_actor_namespace(self):
         signal = {"kind": "ak.call.signal", "payload_sequence": "1",
                   "call_id": "ak:call:" + "A" * 44, "signal_kind": "moderation", "sequence": "1",
-                  "data": {"action": "kick", "target_actor_id": self.actor, "target_device_id": self.device}}
+                  "data": {"action": "kick", "target_actor_id": self.actor, "target_endpoint": {"kind": "device", "device_id": self.device}}}
         self.signal.validate(signal)
         signal["data"]["target_actor_id"] = self.actor["account_id"]["principal_id"]
         self.assertFalse(self.signal.is_valid(signal))
@@ -215,7 +215,8 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
         answer = {"type": "answer", "sdp": "v=0"}
         media = {"audio": True, "video": False}
         selection = {
-            "invite": {"lifetime_ms": 120000, "offer": offer, "media": media},
+            "invite": {"lifetime_ms": 120000, "media": media},
+            "offer": {"offer": offer, "media": media},
             "answer": {"answer": answer, "accepted_media": media},
             "candidate": {"candidates": [{"candidate": "candidate:example"}]},
             "reject": {"reason": "declined"},
@@ -255,8 +256,8 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         from cryptography.exceptions import InvalidSignature
 
-        fields = {"actor_id": self.actor, "device_id": self.device,
-                  "realm_id": "ak:realm:" + "A" * 44, "call_id": "ak:call:" + "A" * 44,
+        fields = {"actor_id": self.actor, "endpoint": {"kind": "device", "device_id": self.device},
+                  "scope_ref": {"kind": "realm", "realm_id": "ak:realm:" + "A" * 44}, "call_id": "ak:call:" + "A" * 44,
                   "focus_id": "fra-1", "participant_id": "ak:rtc_participant:01964137-0000-7000-8000-000000000001",
                   "expires_at": "2026-10-17T00:05:00.000Z", "issuer_kid": "did:web:media.example#key",
                   "media": {"audio": True, "video": False, "screen": False}}
@@ -270,7 +271,7 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
             if mutation == "station":
                 changed["actor_id"]["account_id"]["station_id"] = "ak:did_core:web:other.example"
             elif mutation == "device":
-                changed["device_id"] = "ak:device:01964137-0000-7000-8000-000000000002"
+                changed["endpoint"]["device_id"] = "ak:device:01964137-0000-7000-8000-000000000002"
             else:
                 changed["media"]["screen"] = True
             with self.assertRaises(InvalidSignature):

@@ -1539,7 +1539,9 @@
         "call_id",
         "media",
         "envelope_digest",
-        "expires_at"
+        "expires_at",
+        "holder_admission_generation",
+        "inviter_admission_generation"
       ],
       "defined_in": "zh/crypto-media/webrtc-signaling.md#3b-通话邀请的三层-consent-准入normative",
       "construction": "UTF8(domain) || 0x0A || RFC8785_JCS(the complete typed signed object with only its proof omitted)",
@@ -1581,10 +1583,10 @@
       "primitive": "detached_signature",
       "schema_ref": "schemas/call-invitation-operations.schema.json#/$defs/voluntary_join_context",
       "binding_fields": [
-        "realm_id",
+        "scope_ref",
         "call_id",
         "actor_id",
-        "device_id",
+        "endpoint",
         "focus_id",
         "capability_refs",
         "desired_media",

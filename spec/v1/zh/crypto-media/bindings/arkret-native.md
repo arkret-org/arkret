@@ -74,7 +74,7 @@ issuer key 的签名在另一条验证路径下被重解释。SFU 在每次 SDP 
 ```json fragment
 {
   "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
-  "realm_id": "ak:realm:...",
+  "scope_ref": {"kind":"realm","realm_id":"ak:realm:..."},
   "focus_id": "fra-1",
   "participant_binding": {
     "expires_at": "2026-05-27T12:34:56.000Z",
@@ -112,7 +112,7 @@ SFU response：
 `assertionMethod` key 生成。**signing_input（normative）**：
 
 ```text
-"ak.media.sfu_answer.v1" || 0x00 || canonical_json({call_id, focus_id, participant_id, realm_id, sdp})
+"ak.media.sfu_answer.v1" || 0x00 || canonical_json({call_id, focus_id, participant_id, scope_ref, sdp})
 ```
 
 `sdp` 取该响应 `offer.sdp`（或 `answer.sdp`，取决于该轮协商方向）的逐字节原值；其余四项取该轮

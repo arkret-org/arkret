@@ -15,21 +15,18 @@
     "call_id": {
       "$ref": "./call-recording-artifact.schema.json#/$defs/call_id"
     },
-    "device_id": {
-      "$ref": "./account-operations.schema.json#/$defs/device_id"
-    },
     "media_ice_configuration_request_body": {
       "type": "object",
       "required": [
-        "realm_id",
+        "scope_ref",
         "call_id",
         "actor_id",
-        "device_id",
+        "endpoint",
         "mode"
       ],
       "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        "scope_ref": {
+          "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"
         },
         "call_id": {
           "$ref": "#/$defs/call_id"
@@ -37,8 +34,8 @@
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
-        "device_id": {
-          "$ref": "#/$defs/device_id"
+        "endpoint": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
         },
         "mode": {
           "type": "string",
@@ -66,7 +63,7 @@
       "additionalProperties": false,
       "required": [
         "nonce",
-        "device_signing_key_did",
+        "endpoint_signer",
         "request"
       ],
       "properties": {
@@ -74,8 +71,22 @@
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]{22,64}$"
         },
-        "device_signing_key_did": {
-          "$ref": "./common-ids.schema.json#/$defs/did_key_did"
+        "endpoint_signer": {
+          "type": "object",
+          "required": [
+            "verification_method",
+            "public_key_base64url"
+          ],
+          "properties": {
+            "verification_method": {
+              "$ref": "./common-ids.schema.json#/$defs/did_url"
+            },
+            "public_key_base64url": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            }
+          },
+          "additionalProperties": false
         },
         "request": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeRequestBody"

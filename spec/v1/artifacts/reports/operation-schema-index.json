@@ -2030,7 +2030,7 @@
           "admission_phase",
           "audience_actor_id",
           "subject_actor_id",
-          "subject_device_id",
+          "subject_endpoint",
           "nonce"
         ],
         "properties": [
@@ -2039,7 +2039,7 @@
           "admission_phase",
           "audience_actor_id",
           "subject_actor_id",
-          "subject_device_id",
+          "subject_endpoint",
           "nonce",
           "focus_id",
           "desired_media"
@@ -2076,12 +2076,12 @@
         "schema_kind": "object",
         "required": [
           "nonce",
-          "device_signing_key_did",
+          "endpoint_signer",
           "request"
         ],
         "properties": [
           "nonce",
-          "device_signing_key_did",
+          "endpoint_signer",
           "request"
         ],
         "closed": true
@@ -2090,10 +2090,10 @@
         "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeResponseBody",
         "schema_kind": "object",
         "required": [
-          "realm_id",
+          "scope_ref",
           "call_id",
           "actor_id",
-          "device_id",
+          "endpoint",
           "focus_id",
           "connect_url",
           "backend_token",
@@ -2104,10 +2104,10 @@
           "media"
         ],
         "properties": [
-          "realm_id",
+          "scope_ref",
           "call_id",
           "actor_id",
-          "device_id",
+          "endpoint",
           "focus_id",
           "connect_url",
           "backend_token",
@@ -5332,18 +5332,18 @@
         "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeRequestBody",
         "schema_kind": "object",
         "required": [
-          "realm_id",
+          "scope_ref",
           "call_id",
           "actor_id",
-          "device_id",
+          "endpoint",
           "focus_id",
           "join_context"
         ],
         "properties": [
-          "realm_id",
+          "scope_ref",
           "call_id",
           "actor_id",
-          "device_id",
+          "endpoint",
           "focus_id",
           "capability_refs",
           "desired_media",
@@ -5355,10 +5355,10 @@
         "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeResponseBody",
         "schema_kind": "object",
         "required": [
-          "realm_id",
+          "scope_ref",
           "call_id",
           "actor_id",
-          "device_id",
+          "endpoint",
           "focus_id",
           "connect_url",
           "backend_token",
@@ -5369,10 +5369,10 @@
           "media"
         ],
         "properties": [
-          "realm_id",
+          "scope_ref",
           "call_id",
           "actor_id",
-          "device_id",
+          "endpoint",
           "focus_id",
           "connect_url",
           "backend_token",
@@ -7866,17 +7866,17 @@
         "schema_ref": "schemas/media-operations.schema.json#/$defs/media_ice_configuration_request_body",
         "schema_kind": "object",
         "required": [
-          "realm_id",
+          "scope_ref",
           "call_id",
           "actor_id",
-          "device_id",
+          "endpoint",
           "mode"
         ],
         "properties": [
-          "realm_id",
+          "scope_ref",
           "call_id",
           "actor_id",
-          "device_id",
+          "endpoint",
           "mode"
         ],
         "closed": true
@@ -7885,10 +7885,10 @@
         "schema_ref": "schemas/media-ice-configuration-response-body.schema.json",
         "schema_kind": "object",
         "required": [
-          "realm_id",
+          "scope_ref",
           "call_id",
           "actor_id",
-          "device_id",
+          "endpoint",
           "ice_servers",
           "ttl_ms",
           "refresh_lead_ms",
@@ -7896,10 +7896,10 @@
           "signature"
         ],
         "properties": [
-          "realm_id",
+          "scope_ref",
           "call_id",
           "actor_id",
-          "device_id",
+          "endpoint",
           "ice_servers",
           "ttl_ms",
           "refresh_lead_ms",
@@ -7920,11 +7920,11 @@
         "schema_kind": "object",
         "required": [
           "request_id",
-          "realm_id"
+          "scope_ref"
         ],
         "properties": [
           "request_id",
-          "realm_id"
+          "scope_ref"
         ],
         "closed": true
       },
@@ -7933,7 +7933,7 @@
         "schema_kind": "object",
         "required": [
           "request_id",
-          "realm_id",
+          "scope_ref",
           "route",
           "signing_keys",
           "observed_at",
@@ -7941,7 +7941,7 @@
         ],
         "properties": [
           "request_id",
-          "realm_id",
+          "scope_ref",
           "route",
           "signing_keys",
           "observed_at",
@@ -8917,7 +8917,17 @@
           "envelope",
           "delivery_authority",
           "reconnect_after_ms",
-          "reason"
+          "reason",
+          "scope_ref",
+          "call_id",
+          "roster_join_commit_id",
+          "actor_id",
+          "endpoint",
+          "authorization_event_ref",
+          "call_key_access_revision",
+          "granted_media",
+          "issued_at",
+          "authority_valid_until"
         ],
         "closed": true,
         "variants": [
@@ -8969,6 +8979,37 @@
             "properties": [
               "kind",
               "reason"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/signal-stream-frame.schema.json#/$defs/call_media_lease",
+            "schema_kind": "object",
+            "required": [
+              "kind",
+              "scope_ref",
+              "call_id",
+              "roster_join_commit_id",
+              "actor_id",
+              "endpoint",
+              "authorization_event_ref",
+              "call_key_access_revision",
+              "granted_media",
+              "issued_at",
+              "authority_valid_until"
+            ],
+            "properties": [
+              "kind",
+              "scope_ref",
+              "call_id",
+              "roster_join_commit_id",
+              "actor_id",
+              "endpoint",
+              "authorization_event_ref",
+              "call_key_access_revision",
+              "granted_media",
+              "issued_at",
+              "authority_valid_until"
             ],
             "closed": true
           }

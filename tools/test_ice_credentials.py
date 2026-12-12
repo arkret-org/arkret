@@ -46,7 +46,7 @@ class IceCredentialTest(unittest.TestCase):
 
     def test_bucket_is_canonical_utc_timestamp_in_hmac_input(self):
         first = self.fixture["issuances"][0]
-        context = {key: first["request_body"][key] for key in ("realm_id", "call_id", "actor_id", "device_id")}
+        context = {key: first["request_body"][key] for key in ("scope_ref", "call_id", "actor_id", "endpoint")}
         context.update(media_service_id=first["media_service_id"], ice_bucket="2026-10-18T17:00:00.000Z", nonce=first["test_nonce_hex"])
         encoded = json.dumps(context, sort_keys=True, separators=(",", ":")).encode()
         raw = hmac.new(bytes.fromhex(self.fixture["test_pseudonym_secret_hex"]), encoded, hashlib.sha256).digest()[:16]
@@ -94,8 +94,12 @@ class IceCredentialTest(unittest.TestCase):
             with self.subTest(field=field):
                 req = copy.deepcopy(first["request_body"])
                 issuer, current_bucket = first["media_service_id"], bucket
-                if field in ("realm", "call", "device"):
-                    req[field + "_id"] += "changed"
+                if field == "realm":
+                    req["scope_ref"]["realm_id"] += "changed"
+                elif field == "device":
+                    req["endpoint"]["device_id"] += "changed"
+                elif field == "call":
+                    req["call_id"] += "changed"
                 elif field in ("principal", "station"):
                     req["actor_id"]["account_id"][field + "_id"] += "changed"
                 elif field == "issuer":

@@ -1093,7 +1093,7 @@
       "then": {
         "properties": {
           "scope_ref": {
-            "$ref": "#/$defs/scope_ref/oneOf/0"
+            "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"
           },
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/call_create_payload"

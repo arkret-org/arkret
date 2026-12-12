@@ -48,16 +48,23 @@ sidebar:
 
 ## 4. 会议状态事件
 
-**合法作用域（normative）**：v1 Call 仅存在于 Collaboration Realm 或 Direct Conversation Realm 的普通 Realm authority stream。`ak.call.create`、`ak.call.state`、`ak.call.recording.start` 的 `scope_ref` MUST 是闭合 `{kind:"realm",realm_id}`，其 `realm_id` MUST 等于 Event 外层 `realm_id`。治理 Station 首次接纳时 MUST 从已接受的 Realm 合同与流事实验证类型及作用域；仅匹配形状不够。Call 不支持 Sidecar、Human／Agent／Organization PCR 或 `realm_genesis`／`realm_control` 流。后继 Event、捕获、原生超时、邀请、Call Signal 和媒体兑换 MUST 与已接受 `ak.call.create` 的完整 scope 和对应普通 authority stream 一致。缺创世、不匹配、或非法范围时 MUST fail closed；不得建立原件或 current，不得签发凭证。此限制不授予成员、设备、Grant、历史读取或媒体资格。
+**合法作用域（normative）**。`CallScopeRef` 为 `{kind:"realm",realm_id}` 或 `{kind:"sidecar",sidecar_id}`。前者仅限普通协作群与 Direct 的业务流，后者仅限已激活 MLS 的个人私有流。治理站在接纳时由原流核实父域，排除 PCR、创世占位及控制流。`ak.call.create`、`ak.call.state`、`ak.call.recording.start` 的 `scope_ref` 必须与权威流一致。后继事件、捕获、邀请与凭证以已接受的创世为准。私有流未激活返回 `mls_activation_required`，主人单叶创世后仍须至少一个目标完成当前世代名单确认、Add、Welcome 与 consume。目标未进入 effective 时邀请以 `failed_precondition` 拒绝，不产生副作用。
 
-客户端 MUST NOT 从 Sidecar 私聊的合并视图构造 Call，也不得将私有上下文静默提升到来源 Realm。用户显式在来源 Realm 发起时只按该 Realm 自身的成员、权限及披露边界处理，不携带或披露 Sidecar 标识及活动。Calendar 本地排期及已有软引用规则不变。
+在合并视图中，呼叫私人 Agent 只用该 Sidecar，项目群呼叫只用所选项目。两者禁止隐式回退、桥接或泄露私人活动。Sidecar 由 H 在治理世代 0 独占处理，按入账时间负责 60 秒响铃、120 秒连接及 120 秒空会超时，以本站原生服务签名推进。来源项目 G 不参与该通话。Calendar 软引用不变。
+
+**通话组生命周期（normative）**。以 `{kind:"call",parent_scope,call_id}` 独立定位临时 MLS 组。通话握手复用 parent_scope 的权威流与订阅，在同一事务中复核名册、通话状态、`call_key_access_revision` 和获胜组状态。按完整加密作用域隔离聊天和每通电话，分别维护组状态。订阅父流不授予参会、信令、租约或产物权限。
+
+1. 发起端提交 ringing 创世和本腿 join，接受后建立只含本腿的 epoch 0。定向邀请只用父域 MLS 保护，响铃不分发媒体秘密。受邀端可在入组前用父域拒接。
+2. 治理站按 `(call_id, actor_id)` 串行验证邀请摘要、有效窗口和准入世代，只有首个有效端点入册，其余返回 `call_already_answered`。首次接听同一条 join 把 ringing 变为 connecting。已有 connecting 或 active 通话中途加人仅提交 join，不携状态转换。
+3. 仅当前活跃的精确名册端点可领取 `call_participation`、进入 Add 和接收 Welcome。获胜端安装后才允许在通话组内传递首次 offer 与后续会中信令。拒接者、其他设备以及未参会聊天成员不得获取媒体秘密。
+4. 修订从 0 开始。已持钥者离会、被踢、整钥撤销或替换、失去 join 或 signal.send、停用、项目失权或超出新鲜度窗口时，治理站立即推进修订、撤租并停止受控转发。仅缩减媒体种类或捕获权限不推进持钥修订。获知失权的端点立即停止旧周期的媒体、会中信令与新捕获，切断旧段。治理站在 Remove 覆盖修订前拒绝普通 Add 和新开段。一对一失去对端直接结束，多人通话须安装获胜 Remove、轮换密钥并获有效租约后才恢复。
+5. 所有留存活跃端点均可提交，按 `(joined_at, JCS(actor_id), JCS(endpoint))` 升序优先，同时间以无符号 UTF-8 字节比较。优先端超时由下一端接管。父流串行选出单一获胜提交，落败者安装后重算差集。通话终态禁止加入、开段和续租，移出活跃快照并擦除临时 MLS 私态。仅保留核验捕获所需的历史证明和已受保护的段密钥，通话私态不进入恢复库存。
 
 每个 Call 首先由一条 accepted `ak.call.create` 创建：
 
 ```json fragment
 {
   "kind": "ak.call.create",
-  "realm_id": "ak:realm:...",
   "scope_ref": {"kind":"realm","realm_id":"ak:realm:..."},
   "payload": {
     "initial_state": "ringing"
@@ -71,7 +78,7 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
 ```json fragment
 {
   "kind": "ak.call.state",
-  "realm_id": "ak:realm:...",
+  "scope_ref": {"kind":"realm","realm_id":"ak:realm:..."},
   "payload": {
     "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
     "state_transition": {
@@ -92,7 +99,7 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
             "station_id": "ak:did_core:web:station.example"
           }
         },
-        "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
+        "endpoint": {"kind":"device","device_id":"ak:device:01964137-0000-7000-8000-000000000000"},
         "joined_at": "2026-04-26T00:00:00Z",
         "foci_preferred": [
           "fra-1",
@@ -139,14 +146,14 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
 **捕获 transition 与 result 分离（normative）**：开始后安全状态为 capturing；停止命令只把安全状态推进到 stopped。ready/failed 结果必须从 stopped 发布。治理 Station MUST 从同段 stopped current 的 revision 定位其唯一原生 StreamCommit 与 `event_ref`，独立验证原 stop Event 的 scope、call、段、capture kind、精确 from/to 和唯一确认结果；ready 录制不得另传 stop 镜像，录制或转写 failed 携带的 stop metadata MUST 与该原件相同。产物 transition MUST 携带 scalar `expected_commit_id`，精确比较产物轴当前 revision；停止分支 MUST NOT 携带该字段。result 保存 `{status,details}`，status 为 pending/ready/failed，details 保留所属分支 metadata，写入 guard 不存入 value；唯一接受位置是外层 revision。治理 Station 按 stream 顺序执行并拒绝 stale revision，且结果不能重开捕获。start 的 pending result 与许可创建在同一原子提交内生效。 `call_capture_pending_details` 的唯一定义是复制已接受 Start 的 `capture_metadata`，再由接收方按 `capture_kind` 附加完整原 EventID 至 `recording_start_event_id` 或 `transcript_start_event_id`；该字段不得签回 Start。停止不改写 pending 结果。已 ready 的产物不得被 failed 覆盖而抹去其保留/删除审计义务；ready 再写必须保持同一 Blob、加密 Context、原 start 和生产/authority 绑定，retention/audit 更新仍须通过既有具名权限与 hold 门。首次发布只允许从 pending 写入 ready 或 failed。failed 是终态。已接纳结果的精确重试返回原结果，不能复活已结束的段。
 
 - `focus`：是 `call_focus` 的**完整目标值**，`mode` required、`session_focus` optional。首个 committed `session_focus` 后，任何后继 `focus` 写入都 MUST 原样携带它；省略或改写均以 `session_focus_already_committed` 拒绝。`mode` 只允许按 §6 单向升级。
-- `roster_delta`：participant 的稳定领域身份是 `(call_id, actor_id, device_id)`。`operation=join` 创建或更新该 participant；`operation=leave` 携带同一 `actor_id/device_id` 与 roster `expected_commit_id`。未知 participant、跨 call、身份不匹配或 stale revision MUST 拒绝。每 Event 只允许一个 roster delta；effective roster 上限为 1,000。
-- `roster_delta.participant` 的 `actor_id` MUST 为完整 ActorId，`account` 分支同时保留 exact `principal_id` 与 `station_id`；`device_id` MUST 为真实认证 DeviceId。join、leave、token outcome 和媒体续期 MUST 使用同一身份，不使用匿名 DID 或设备别名。`joined_at` 若写入 durable event MUST 向下取整到 5 分钟 bucket。
-- participant_binding 直接签署完整 ActorId、真实 DeviceId 与本次媒体范围。refresh 从 accepted 活跃 roster 核对认证主体，不使用私有主体映射、subject_binding 回执或其摘要；具体生命周期见 media-service-binding §3.2。
+- `roster_delta`：participant 的稳定领域身份是 `(call_id, actor_id, endpoint)`。`operation=join` 创建或更新该 participant；`operation=leave` 携带同一 `actor_id/endpoint` 与 roster `expected_commit_id`。未知 participant、跨 call、身份不匹配或 stale revision MUST 拒绝。每 Event 只允许一个 roster delta；effective roster 上限为 1,000。
+- `roster_delta.participant` 的 `actor_id` MUST 为完整 ActorId，`account` 分支同时保留 exact `principal_id` 与 `station_id`；`endpoint` MUST 为已认证 EndpointId。join、leave、token outcome 和媒体续期 MUST 使用同一身份，不使用匿名 DID 或设备别名。`joined_at` 若写入 durable event MUST 向下取整到 5 分钟 bucket。
+- participant_binding 直接签署完整 ActorId、完整 EndpointId 与本次媒体范围。refresh 从 accepted 活跃 roster 核对认证主体，不使用私有主体映射、subject_binding 回执或其摘要；具体生命周期见 media-service-binding §3.2。
 - `roster_delta.participant.foci_preferred`：客户端本地 focus 偏好列表；后加入者不得改变已 committed `session_focus`。
 - `roster_delta.participant.participant_id`：来自 token exchange 响应的 SFU-local handle，scope 限 `(call_id, focus_id, sfu_did)`。
-- `roster_delta.participant.participant_binding`：token issuer 对 `(realm_id, call_id, focus_id, actor_id, device_id, participant_id, expires_at, media, issuer_kid)` 的签名承诺。reducer **MUST** 验证：
+- `roster_delta.participant.participant_binding`：token issuer 对 `(scope_ref, call_id, focus_id, actor_id, endpoint, participant_id, expires_at, media, issuer_kid)` 的签名承诺。reducer **MUST** 验证：
   1. `issuer_kid` 解析到的 service DID 出现在当前 epoch `ak.realm.media_service.service_id`；
-  2. 从 enclosing Event/Call 取得 `realm_id` / `call_id`，从该 participant entry 取得 `focus_id` / 完整 `actor_id` / 真实 `device_id` / `participant_id` / 完整 `media`，并与 binding 的 `expires_at`、`issuer_kid` 重建唯一签名九字段；写入时 entry 的 `focus_id` 必须等于已接受的 selected focus，后续 focus 变化不得重解释旧 entry；
+  2. 从 enclosing Event/Call 取得 `scope_ref` / `call_id`，从该 participant entry 取得 `focus_id` / 完整 `actor_id` / 真实 `endpoint` / `participant_id` / 完整 `media`，并与 binding 的 `expires_at`、`issuer_kid` 重建唯一签名九字段；写入时 entry 的 `focus_id` 必须等于已接受的 selected focus，后续 focus 变化不得重解释旧 entry；
   3. `expires_at` > event `created_at`（不接受已过期 binding）；
   4. `signature` 通过签名验证。
   任一失败 → `failed_precondition` `reason="participant_binding_invalid"`。
@@ -158,8 +165,8 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
   当 `focus.mode ∈ {sfu, mcu}` 或已 committed `session_focus` 时，上述两个字段反而都 MUST
   出现并按本节四项校验。模式分支由包含 roster delta 的同一 accepted call-state basis
   决定，producer 不得自行声明第三个判据。
-- 参与者通过 `mute_state{by=self}` 控制自身采集。具备[已验证精确停轨能力](./media-service-binding.md#62-后端控制执行normative)的 SFU／MCU focus 上，持有当前 `ak.call.moderate` 的主持人可提交 `moderation_delta.operation=stop_track`，精确绑定已入会的完整 `actor_id`、真实 `device_id`、当前已发布 `track_id` 与 `media=audio／screen_share`。接纳与耐久控制意图 MUST 在同一事务保存。已接受的 Event／Commit 表示控制获准，执行结果以实际转发路径确认。当前表每个 actor/device/media 只保留最新停止原件；新采集 MUST 由本人显式操作并使用新的 track 身份。mesh 不声称可强制端点停麦，v1 不提供通用远程开麦或 `lock_audio`。
-- `moderation_delta.operation=remove_participant`：以 `(call_id, actor_id, device_id?)` 作为稳定领域目标；`kick` MUST 含 `device_id`，`ban` MUST 省略它。`moderation_delta.operation=restore_participant` 必须携带 moderation `expected_commit_id`，且只能恢复 actor 一致的 active ban，不能恢复 kick。
+- 参与者通过 `mute_state{by=self}` 控制自身采集。具备[已验证精确停轨能力](./media-service-binding.md#62-后端控制执行normative)的 SFU／MCU focus 上，持有当前 `ak.call.moderate` 的主持人可提交 `moderation_delta.operation=stop_track`，精确绑定已入会的完整 `actor_id`、真实 `endpoint`、当前已发布 `track_id` 与 `media=audio／screen_share`。接纳与耐久控制意图 MUST 在同一事务保存。已接受的 Event／Commit 表示控制获准，执行结果以实际转发路径确认。当前表每个 actor/device/media 只保留最新停止原件；新采集 MUST 由本人显式操作并使用新的 track 身份。mesh 不声称可强制端点停麦，v1 不提供通用远程开麦或 `lock_audio`。
+- `moderation_delta.operation=remove_participant`：以 `(call_id, actor_id, endpoint?)` 作为稳定领域目标；`kick` MUST 含 `endpoint`，`ban` MUST 省略它。`moderation_delta.operation=restore_participant` 必须携带 moderation `expected_commit_id`，且只能恢复 actor 一致的 active ban，不能恢复 kick。
 
 高频 speaking、自主 mute/video 状态 SHOULD 走 encrypted Signal Extension。使用 SFU／MCU 时，主持控制及成员、设备、scope 或主持授权失效所产生的适用媒体效果，MUST 按[后端执行与撤权合同](./media-service-binding.md#62-后端控制执行normative)处理。无此类后端时，端点 MUST 停止自身可控制的受影响媒体收发和连接，并按既有 E2EE 规则执行适用的换钥。快照仅裁剪可证明不再影响恢复或披露的终态派生项，保留原审计 Event／Commit。
 
@@ -217,12 +224,12 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
 **确定性投影**：治理 Station MUST 在接受原 Event/StreamCommit 的同一事务内，从锁定的完整前态
 及本次 accepted delta 计算完整后态；副本 MUST 按原 stream 顺序重建同一结果，不得重新接纳或重签来源。
 
-- `call_roster_effective_entries`：以 `(完整 ActorId,真实 DeviceId)` 为键，join 用本次原 join entry
+- `call_roster_effective_entries`：以 `(完整 ActorId,完整 EndpointId)` 为键，join 用本次原 join entry
   替换同键旧 join，leave 仅删除同键 entry；未知目标、错身份及 stale `expected_commit_id` 按 §4.1 拒绝。
   `entries` 只含尚未 leave 的最新 join，不保留被替换 join 或 leave 历史；有效 roster 上限仍为 1,000。
   moderation 不暗中改写 roster：是否允许媒体仍联合读取两个轴及其它当前门禁。
 - `call_moderation_effective_entries`：ban 以完整 ActorId 为键保留最新 remove；kick 以
-  `(完整 ActorId,真实 DeviceId)` 为独立键保留最新 remove。restore 只删除同 actor 的 active ban，
+  `(完整 ActorId,完整 EndpointId)` 为独立键保留最新 remove。restore 只删除同 actor 的 active ban，
   MUST NOT 删除 kick。ban 与该 actor 的设备 kick 可以并存。重复同目标 remove 只替换本分支旧来源；
   不同 Station 的同 principal 不合并，kick 不获隐含期限，也不因 leave、restore 或后来 join 被删除。
 - `call_axis_last_source`：恰为本轴本次 accepted delta 的 `{tag_id,source_commit,value}`，
@@ -282,7 +289,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 
 | 消费能力 | 必须取得并验证的材料 |
 | --- | --- |
-| 显示／冷恢复当前名单 | 完整 Snapshot 的获准 roster／moderation rows、entries 与 last_source；保留完整 ActorId／真实 DeviceId，不依赖过程 fold cache |
+| 显示／冷恢复当前名单 | 完整 Snapshot 的获准 roster／moderation rows、entries 与 last_source；保留完整 ActorId／完整 EndpointId，不依赖过程 fold cache |
 | SFU 身份交叉校验与续期 | 原有效 join、其 Commit 时点、原 public participant_binding 与该 entry 的 participant_signing_key；客户端独立重建九字段并验 Ed25519，issuer 同时核当前认证主体、participant_id、focus、media 与全部当前门禁 |
 | P2P／mesh | 接听设备签署的原始 join Event 是接听证明，按 §4.1 与 WebRTC 信令 §7 验证；current join 不捏造 SFU participant/key，不把 delta 当 producer envelope |
 | leave／restore 与 kick 旧 leg 拒绝 | 对应整轴 revision、有效目标及其原来源；restore 不移除 kick，空后态仍保留 last_source |
@@ -429,14 +436,14 @@ artifact.size_bytes 是包含所有 tag 的完整 stored ciphertext octet 数 B�
 
 触发与协商规则:
 
-1. **触发条件**:任一参与设备观察到当前 active 参与者(已 accepted answer 的 leg)将达到 3 人时,MUST 发起升级，不得继续以 P2P / full-mesh 承载 3 人以上(`mesh` 仅 SHOULD 用于 3–4 人且不作为默认，见 §2)。
+1. 一对一默认使用 P2P。第三人加入时有合格焦点则按本节升级。没有 SFU 时三至四人可用 mesh，超出能力不得加入。
 2. **focus 协商**:升级 MUST 复用 [`media-service-binding.md` §5](./media-service-binding.md) 的 deterministic, no-vote focus 选举——由 oldest_membership 的 `foci_preferred[0]` 选出 `session_focus` 并写入首个携带 `focus={mode:"sfu",session_focus}` 的 `ak.call.state`。升级**不**引入新的投票或 leader 选举路径。
-3. **加入信令**:各设备通过 `ak.call.signal{signal_kind=focus_join}`(见 [`webrtc-signaling.md` §5](./webrtc-signaling.md))向选定 focus 迁移媒体；原 P2P leg 在所有参与者完成 `focus_join` 后 MUST 优雅拆除，迁移期间不得丢媒体(参照 §4.2 credential refresh 的"保留旧 allocation 直到迁移完成"原则)。
+3. 确定 session_focus 后各腿兑换凭证并更新权威名册，再提交通话 MLS Commit 推进 epoch。仅在新周期用 focus 上下文派生密钥并以 `focus_join` 迁移，禁止同周期混用两种拓扑的密钥。
 4. **`mode` 写入**:升级落定后，下一条 `ak.call.state` 的 `focus.mode` MUST 写 `sfu`,且一旦 `session_focus` committed 即不可在本生命周期内回退到 `p2p`(回退 P2P 需新 call)。
 5. **单调性**:`session_focus` 一经 committed 即 write-once——由 `call_focus` 的 CAS precondition 强制，改写 MUST 以 `session_focus_already_committed` 失败(见 §4.1);升级到 SFU 后人数回落到 2 人 MUST NOT 自动降级回 P2P。
 6. **升级失败 / 迁移中断（normative）**:升级编排可能在三处失败——focus 不可达(选举出的 `session_focus` 无法建立媒体)、某设备 `focus_join` 中途失败、原 P2P leg 已拆除但 SFU leg 未建成的部分迁移态。处置规则:
    - **focus 不可达且无可选 focus**：尚未提交 `session_focus` 时，发起方 MUST 保留尚未拆除的 P2P/mesh leg，并 SHOULD 按 §5.1 在新 accepted basis 上尝试剩余候选。候选耗尽，或已提交的 focus 确认不可达时，通话 MUST 提交 `state_transition={from:"active",to:"failed",failure_reason_code:"backend_unavailable"}`；不得换写已提交的 focus、回退到 P2P 或静默遗留悬挂状态。
-   - **单设备 `focus_join` 失败**:不影响其它已迁移设备；该设备 SHOULD 重试 `focus_join`，持续失败则按本地策略以 `ak.call.signal{signal_kind=hangup}` 结束发送端 `(actor_id, device_id)` 的 leg，不结束其他 endpoint 的 leg。仅退出 focus 使用 `focus_leave`。Signal 不推进共享状态，也不是治理站空 roster 的证据；已接纳 roster entry 仅可经既有受权 `roster_delta(operation=leave)` 清除。通话 `state` 不因单设备迁移失败而回退。
+   - **单设备 `focus_join` 失败**:不影响其它已迁移设备；该设备 SHOULD 重试 `focus_join`，持续失败则按本地策略以 `ak.call.signal{signal_kind=hangup}` 结束发送端 `(actor_id, endpoint)` 的 leg，不结束其他 endpoint 的 leg。仅退出 focus 使用 `focus_leave`。Signal 不推进共享状态，也不是治理站空 roster 的证据；已接纳 roster entry 仅可经既有受权 `roster_delta(operation=leave)` 清除。通话 `state` 不因单设备迁移失败而回退。
    - **迁移期间不得丢媒体**:在所有参与者完成 `focus_join` **之前**,原 leg MUST NOT 被拆除(§6 第 3 条);若实现因故已提前拆除且 SFU 未建成,MUST 视为升级失败并按上面第一条处置(重试 focus 或转 `failed`),MUST NOT 静默丢弃通话状态。
    - `session_focus` 一旦 committed 即 write-once:升级失败重试只能在 `session_focus` 尚未 committed 时切换候选 focus;已 committed 后 focus 不可达只能转 `failed` 并由用户新建通话(§6 第 4 条回退 P2P 需新 call 同理)。
 

@@ -97,9 +97,9 @@ sidebar:
 
 通话邀请的三层 Consent、exact 关系、current cut 与 mandatory `join_context` 分支见 [`webrtc-signaling.md` §3b](./webrtc-signaling.md)。token issuer **MUST** 独立执行其适用分支；较早产品投递成功不得替代首次接触 token cut。
 
-归属站和 token issuer 各自 MUST 根据请求现有的 `realm_id` 与 `call_id` 核对已接受 CallCreate 的 [普通 Realm scope 与 authority stream](./call-state.md#4-会议状态事件)，再执行各自原有职责。缺失、不一致、不支持的 Call scope 或试图从 Sidecar 改投来源 Realm 时不签发凭证。请求不新增 scope 或 Sidecar 字段；下文用于认证 Human 设备归属站的 PCR 证据不把 PCR 变成 Call 的合法作用域。
+归属站与签发方各自按 `scope_ref` 和 `call_id` 核实已接受的 [CallCreate 及同一父流](./call-state.md#4-会议状态事件)。私有流仅可使用 H 本站的端到端加密焦点，禁止向项目 G 或外部媒体服务请求密钥、解密或混流。
 
-会议加入前，设备 MUST 在原账号、原设备的归属 Station 会话提交媒体兑换。若归属站即当前指派 issuer，本地签发；否则归属站 MUST 按 accepted Realm assignment、focus 和已验证 route 确定目的地，使用 `ak.peer.call.media.exchange.issue_token.v1` 转交完整类型化兑换请求。站间签名（RFC 9421）绑定 exact operation、请求体摘要、源和目的 Station、有效窗口及防重放 nonce，接收端仅接受完整请求账号的归属站。归属站核验设备会话后方可签发站间请求；用户登录凭据不离开归属站。签发站 MUST 独立核对本机当前 assignment、成员资格、设备、焦点、权限、moderation 和适用的 invitation／voluntary／refresh 分支，在释放前重新核验。站间 body 依次携带 nonce、当前设备受权的 device_signing_key_did 与原 request。归属站在转交前与向设备释放结果前均重新检查当前设备授权；签发方只在验证完整来源和设备证明后用该 key 核验 voluntary 的原设备签名。收到相同源站与 nonce 必须原子拒绝；网络结果不明时按既有 reissue_material 规则重取，重复取证不能创建 roster 成员。只有原 issuer 签发的响应可通过归属站交给原设备，含短期凭据的两跳响应 MUST private, no-store，日志必须脱敏。客户端仍按 §2.1／§3 核验绑定与签名。ICE 由本账号归属站单独提供，见 WebRTC 信令 §4；issuer 是 Arkret-side 授权组件。`backend_token` 是由同级 `backend_kind` 判别的 closed union：`arkret_native` 必须携带 [`bindings/arkret-native.md` §2](./bindings/arkret-native.md) 的 typed object；`livekit`、`mediasoup`、`janus`、`moq_relay` 必须携带非空 opaque string，并由对应 backend SDK 继续解析。客户端 MUST 拒绝 branch 不匹配、未知 backend 或把 object 再编码成 JSON string 的响应。Token endpoint 等价于 [MSC4195 `lk-jwt-service`](https://github.com/element-hq/lk-jwt-service)，但绑定到 Arkret 的 capability、当前 accepted Realm policy；服务实际取得媒体明文时还必须绑定当前 `key_access_revision`。
+媒体兑换经原账号及原端点的认证会话提交。归属站是当前 issuer 时本地签发，否则按已核授权及焦点路由，将完整请求、nonce 与 `endpoint_signer={verification_method,public_key_base64url}` 经 `ak.peer.call.media.exchange.issue_token.v1` 转交。本站从当前端点原授权解析实际公钥，签名覆盖请求、操作、双方 Station、时窗和 nonce。接收方核授权方法与端点一致，禁止由请求方自行声明公钥。
 
 此站间兑换适用于当前 Human 账号设备。归属站发送前 MUST 在本地 accepted Human PCR genesis 上核完整 Account、当前治理站和 generation 0，连同当前设备授权对原请求作站间签名。按 authority-commit-log §8.1，Human PCR 的治理站固定为该账号归属站。对邀请分支，SFU 签发方在最终释放前 MUST 用新 nonce 向该归属站请求现行 media_token Consent 裁决，核逐字段绑定的请求摘要、有效期、generation 0，以及归属站在裁决时点的 assertion key 签名。归属站自行验证私有 genesis 与当前 Consent；签发方使用本站独立验证的归属站 DID 方法权威，不要求复制远端私有 PCR。组织或 Agent 的 PCR 不得走这一 Human 设备分支。
 
@@ -116,7 +116,7 @@ Content-Type: application/json
 
 ```json schema=schemas/service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeRequestBody
 {
-  "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+  "scope_ref": {"kind":"realm","realm_id":"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"},
   "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
   "actor_id": {
     "kind": "account",
@@ -125,7 +125,7 @@ Content-Type: application/json
       "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
     }
   },
-  "device_id": "ak:device:0198c2f4-0000-7000-8000-000000000001",
+  "endpoint": {"kind":"device","device_id":"ak:device:0198c2f4-0000-7000-8000-000000000001"},
   "focus_id": "fra-1",
   "capability_refs": [
     "ak:grant:AUFBzmnhUmJ_VzOH2YJX1xVzwAsxVk_-5MZ_5wu41zCA"
@@ -150,7 +150,7 @@ Content-Type: application/json
     "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
   },
   "expires_at": "2026-05-27T12:34:56.000Z",
-  "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+  "scope_ref": {"kind":"realm","realm_id":"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"},
   "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
   "actor_id": {
     "kind": "account",
@@ -159,7 +159,7 @@ Content-Type: application/json
       "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
     }
   },
-  "device_id": "ak:device:0198c2f4-0000-7000-8000-000000000001",
+  "endpoint": {"kind":"device","device_id":"ak:device:0198c2f4-0000-7000-8000-000000000001"},
   "media": {
     "audio": true,
     "video": true,
@@ -175,27 +175,27 @@ Content-Type: application/json
 - **Token issuer DID 锚定**：`ak.realm.media_service` 是 `commit-ordered projection` 单值 current state；`participant_binding.issuer_kid` 的 controller bare DID MUST 逐字等于当前 epoch 唯一 settled `ak.realm.media_service.service_id`，具体 key MUST 命中 §2.1 同一 service 结果 `signing_keys` 中的某个 `verification_method`。current state 缺失、必要证明未就绪、安全确认故障或结果 service 不等时均不可用，不存在多 service 列表或“之一”分支；验签不要求逐 token 在线解析 DID。出现新 service / key epoch、binding invalidation 或该结果窗口过期时重新取得 §2.1 的结果，普通客户端不因此获得 DID 权威验证职责。客户端 MUST 拒绝来自未授权 DID 的 token，错误码 `token_issuer_unauthorised`。该规则把 token 签发权与 Realm policy 锁定，防止任意 service 凭空铸造 join token。
   - **命名与类型（normative）**：`issuer_kid` 是 issuer **key identifier**，不是 issuer service identifier，因此该字段名不得改成 `issuer_id`。其值 MUST 是带 verification-method fragment 的 DID URL（例如 `did:web:media.example#key-1`）；去掉 `#fragment` 后得到的 service DID 才与当前 epoch 的 `service_id` 做锚定。`service_id` 标识服务主体，`issuer_kid` 标识该主体用于本次签名的具体密钥，二者不可互换。
   - **轮换语义（normative）**：`participant_binding` 只承诺本节定义的九字段，**不**绑定签发时的 media_service epoch。issuer 锚定按**写入 `ak.call.state` 时的当前 epoch** `service_id` 判定（[`call-state.md` §4.1](./call-state.md)），因此一次 media_service 轮换（旧 `service_id` 被移出当前 epoch）即时作废由被移出 service 签发、尚在 TTL 内的在途 binding：reducer MUST 以 `token_issuer_unauthorised` 拒绝其落账，客户端 MUST 重新向当前 epoch service 兑换。这是已知的 ≤600s 活性窗口（与 TTL 上限一致），不引入跨 epoch binding 复用；实现 MUST NOT 为旧 epoch binding 增设 grace 接受。
-- **`participant_id` 形态**：作为 SFU-local 短期随机 handle，scope 限 `(call_id, focus_id, sfu_did)`；MUST NOT 携带可关联到长期 actor 身份的可识别信息（与 [`webrtc-signaling.md` §4.1](./webrtc-signaling.md) pairwise pseudonym 规则对齐），也不得由可公开重算的主体元组确定性派生。完整 ActorId／真实 DeviceId 与 media 范围的绑定职责由下方 `participant_binding` 的签名承诺承担。
+- **`participant_id` 形态**：作为 SFU-local 短期随机 handle，scope 限 `(call_id, focus_id, sfu_did)`；MUST NOT 携带可关联到长期 actor 身份的可识别信息（与 [`webrtc-signaling.md` §4.1](./webrtc-signaling.md) pairwise pseudonym 规则对齐），也不得由可公开重算的主体元组确定性派生。完整 ActorId／完整 EndpointId 与 media 范围的绑定职责由下方 `participant_binding` 的签名承诺承担。
 - **`participant_id` 传播边界**：因为它本身不携带 actor 链接信息，客户端 **MUST** 把它写入 `ak.call.state.roster_delta.op="join"` 的 participant value（用于 §7 cross-check）——这条安全集合 value 是 Realm-encrypted control state，不构成 actor-身份外泄。但 `participant_id` MUST NOT 进入下列三类 surface：(a) 任何 plaintext audit log / 服务方 access log（包括 backend SFU 自身的日志）；(b) 任何 unencrypted ephemeral / push / telemetry 通道；(c) backend 一侧对外的 metrics、tracing 标签或 cross-tenant 数据导出。Backend 内部允许保留它作为 SFU-local routing handle，但不应跨 call leg / 跨 tenant 复用。
-- **唯一载体与重建**：`participant_binding` 恰为 `{expires_at,issuer_kid,signature}`。outcome 的 actor_id/device_id MUST 与认证请求的完整 ActorId／真实 DeviceId 逐字一致，required `media` 为实际签发的完整 `{audio,video,screen}` bool 对象。客户端将这些字段原样写入 roster；realm_id/call_id 从 enclosing Call 取得，focus_id 使用该 entry 冻结的值。签名覆盖九字段，不允许匿名别名、私有主体回执或其摘要作为另一身份来源。p2p/mesh 不携带这组 SFU binding 字段。
-- **`participant_binding` 是 token issuer 对 `(realm_id, call_id, focus_id, actor_id, device_id, participant_id, expires_at, media, issuer_kid)` 的签名承诺**。客户端 MUST 先验证该 binding，再把它写入 / 对照 `call_roster` 已确认活跃集合（见 [`call-state.md` §4](./call-state.md)）。backend 只看到 `participant_id` 与 `backend_token`，不应获得长期 actor 身份。
+- **唯一载体与重建**：`participant_binding` 恰为 `{expires_at,issuer_kid,signature}`。outcome 的 actor_id/endpoint MUST 与认证请求的完整 ActorId／完整 EndpointId 逐字一致，required `media` 为实际签发的完整 `{audio,video,screen}` bool 对象。客户端将这些字段原样写入 roster；scope_ref/call_id 从 enclosing Call 取得，focus_id 使用该 entry 冻结的值。签名覆盖九字段，不允许匿名别名、私有主体回执或其摘要作为另一身份来源。p2p/mesh 不携带这组 SFU binding 字段。
+- **`participant_binding` 是 token issuer 对 `(scope_ref, call_id, focus_id, actor_id, endpoint, participant_id, expires_at, media, issuer_kid)` 的签名承诺**。客户端 MUST 先验证该 binding，再把它写入 / 对照 `call_roster` 已确认活跃集合（见 [`call-state.md` §4](./call-state.md)）。backend 只看到 `participant_id` 与 `backend_token`，不应获得长期 actor 身份。
 - **落账时序**：客户端在获得 token exchange response 后，MUST 先提交包含本端 `participant_id` 与 `participant_binding` 的单项 `ak.call.state.roster_delta` join，并等待该 event 被服务端接受，之后才可把该 identity 视为 durable roster 成员并向用户暴露/订阅对应 SFU media stream。`ak.call.signal` 中的 `invite` / `answer` 只表示实时协商意图，MUST NOT 作为 participant authorization 或 cross-check 真源。
   - **签名输入（normative，跨实现互通契约）**：`participant_binding.signature` MUST 是 issuer 私钥（对应 `issuer_kid`）对下列字节串的 Ed25519 签名：
 
     ```text
     signing_input =
       "ak.media.participant_binding.v1" || 0x00 ||
-      canonical_json({ actor_id, call_id, device_id, expires_at,
-                       focus_id, participant_id, realm_id, media, issuer_kid })
+      canonical_json({ actor_id, call_id, endpoint, expires_at,
+                       focus_id, participant_id, scope_ref, media, issuer_kid })
     ```
 
     固定 ASCII 域分隔 label 后接单字节 `0x00`，再接上述九字段的 RFC8785 JCS。`issuer_kid` 与完整 ActorId 均为签名承诺字段。media 为已签发的完整 `{audio,video,screen}` bool 对象；SFU／MCU roster entry MUST 显式携带相同三字段，不得省略、为 null 或扩大范围。接收方从完整身份 roster entry、compact binding 与 enclosing Call 重建全部九字段，任何字段替换均拒绝。
 
 - 调用者 device proof / bearer 有效，未 revoked。
-- Actor 在 `realm_id` 拥有 `ak.call.join` capability；`desired_media` 不超过授权（`ak.call.screen_share` 等子 capability 检查）。
+- Actor 在 `scope_ref` 拥有 `ak.call.join` capability；`desired_media` 不超过授权（`ak.call.screen_share` 等子 capability 检查）。
 - Realm policy 允许该 `focus_id`（即 focus 出现在当前 `ak.realm.media_service.foci[]` 中）。
 - 如果 `call_focus` 已存在 `session_focus`，请求的 `focus_id` 必须与其完全一致；不一致 MUST 返回 `focus_mismatch`。
-- call state 允许新 participant；且按分层 predicate 校验该 `(actor_id, device_id)`：actor 在 `realm_id` 的 Realm membership 为 `join`、account status 不为 `suspended` / `deactivated` / `erasure_pending`、`device_id` 的 device grant 未 revoked。
+- call state 允许新 participant；且按分层 predicate 校验该 `(actor_id, endpoint)`：actor 在 `scope_ref` 的 Realm membership 为 `join`、account status 不为 `suspended` / `deactivated` / `erasure_pending`、`endpoint` 的 device grant 未 revoked。
 - `ak.realm.media_service` 与 token request 使用同一 current accepted policy projection；stale endpoint 返回 `media_service_binding_uncovered`。若服务将解密媒体，另要求 current MLS group 已覆盖其 current `key_access_revision`（不处于 `epoch_update_required`）；未覆盖返回 `mls_governance_binding_stale`。
 - 如果 backend 将解密媒体（`media_service_decryption_allowed=true`），完整执行 §8.2 的三层校验。
 
@@ -207,14 +207,14 @@ v1 Ed25519 媒体签名点与其 label 常量（逐字节 ASCII）：
 
 | 签名点 | domain label 常量 | signing_input 覆盖 | 定义处 |
 | --- | --- | --- | --- |
-| `participant_binding.signature` | `ak.media.participant_binding.v1` | `label \|\| 0x00 \|\| canonical_json({actor_id, call_id, device_id, expires_at, focus_id, participant_id, realm_id, media, issuer_kid})`（九字段，见 §3） | §3（已字节锁，本节仅引用，不改） |
+| `participant_binding.signature` | `ak.media.participant_binding.v1` | `label \|\| 0x00 \|\| canonical_json({actor_id, call_id, endpoint, expires_at, focus_id, participant_id, scope_ref, media, issuer_kid})`（九字段，见 §3） | §3（已字节锁，本节仅引用，不改） |
 | ICE config response `signature` | `ak.media.ice_config.v1` | `label \|\| 0x00 \|\| canonical_json(ICE config response 去除 `signature` 字段后的完整权威对象)`；300 秒 bucket 与 expiry 由已签 `issued_at, ttl_ms` 计算，不进入 wire | [`webrtc-signaling.md` §4.1](./webrtc-signaling.md) |
 | `backend_token.signature`（`backend_kind="arkret_native"`） | `ak.media.backend_token.v1` | `label \|\| 0x00 \|\| canonical_json(backend_token.payload)` | [`bindings/arkret-native.md` §2](./bindings/arkret-native.md) |
-| `sfu_signature.signature`（`backend_kind="arkret_native"`） | `ak.media.sfu_answer.v1` | `label \|\| 0x00 \|\| canonical_json({call_id, focus_id, participant_id, realm_id, sdp})` | [`bindings/arkret-native.md` §3](./bindings/arkret-native.md) |
+| `sfu_signature.signature`（`backend_kind="arkret_native"`） | `ak.media.sfu_answer.v1` | `label \|\| 0x00 \|\| canonical_json({call_id, focus_id, participant_id, scope_ref, sdp})` | [`bindings/arkret-native.md` §3](./bindings/arkret-native.md) |
 
 约束细则：
 
-- **ICE config response 签名 MUST 用 distinct label `ak.media.ice_config.v1`（normative）**：ICE config 响应签名覆盖的完整权威对象（包括 `realm_id` / `call_id` / `actor_id` / `device_id` / `issued_at` / `ttl_ms` / `ice_servers[]` 与策略字段）与 participant_binding 的九字段**不同用途、部分字段重叠**；若两者复用同一 label，则一个 issuer key 对 ICE config 的签名可能被在 participant_binding 验证路径下重解释（反之亦然）。因此 ICE config 签名 MUST 以 `ak.media.ice_config.v1` 前缀其 signing_input。canonical 定义见 [`webrtc-signaling.md` §4.1](./webrtc-signaling.md)。
+- **ICE config response 签名 MUST 用 distinct label `ak.media.ice_config.v1`（normative）**：ICE config 响应签名覆盖的完整权威对象（包括 `scope_ref` / `call_id` / `actor_id` / `endpoint` / `issued_at` / `ttl_ms` / `ice_servers[]` 与策略字段）与 participant_binding 的九字段**不同用途、部分字段重叠**；若两者复用同一 label，则一个 issuer key 对 ICE config 的签名可能被在 participant_binding 验证路径下重解释（反之亦然）。因此 ICE config 签名 MUST 以 `ak.media.ice_config.v1` 前缀其 signing_input。canonical 定义见 [`webrtc-signaling.md` §4.1](./webrtc-signaling.md)。
 - **不在本 label 体系内的媒体凭证**（据实说明各自的域，MUST NOT 强加 Ed25519 label）：
   - `backend_token`（LiveKit 部署）是 **LiveKit JWT**，自带 `alg` / `iss` 等 JOSE header 与 issuer 标识，其签名域由 JWT 标准与 LiveKit API Key/Secret 决定（见 [`bindings/livekit.md` §2](./bindings/livekit.md)），不进入本节 Ed25519 label 体系。
   - TURN REST 凭证不是 Ed25519 签名而是 **HMAC**：`credential = HMAC-SHA256(turn_shared_secret, username)`，其中 `username = "<expiry-unix>:<per-call-pairwise-pseudonym>"`（见 [`webrtc-signaling.md` §4.1](./webrtc-signaling.md)）；pseudonym 本身亦由 HMAC 派生。HMAC 的域由其 `turn_shared_secret` 与 username 输入构造决定，不属于 Ed25519 签名 domain label 范畴。
@@ -222,11 +222,11 @@ v1 Ed25519 媒体签名点与其 label 常量（逐字节 ASCII）：
 
 ### 3.2 完整 ActorId 与已建立 leg 的续期（normative）
 
-Call roster 使用完整 ActorId 和真实 DeviceId。`account` 身份的 principal_id 与 station_id 都是身份组成部分，同 principal 在不同 Station 的账号 MUST NOT 合并。token request、outcome、accepted roster join/leave 和 refresh MUST 逐字使用同一身份。v1 不生成 call-scoped DID、device alias、roster_identity、subject_binding 或 subject_binding_digest，也不维护真实身份与 roster 化名之间的私有映射。
+Call roster 使用完整 ActorId 和完整 EndpointId。`account` 身份的 principal_id 与 station_id 都是身份组成部分，同 principal 在不同 Station 的账号 MUST NOT 合并。token request、outcome、accepted roster join/leave 和 refresh MUST 逐字使用同一身份。v1 不生成 call-scoped DID、device alias、roster_identity、subject_binding 或 subject_binding_digest，也不维护真实身份与 roster 化名之间的私有映射。
 
-issuer 签署 participant_binding 的九字段，将完整主体、真实设备、Realm、Call、focus、participant_id、media、expires_at 与 issuer_kid 直接绑定。客户端 MUST 验 issuer 锚定、签名、请求坐标与实际 media，随后提交对应 roster join；只有 accepted join 可建立该 durable leg。SFU/backend 继续只使用随机 participant_id 与 backend token，不把完整 ActorId／真实设备复制到 backend token、TURN username、push 或 telemetry。
+issuer 签署 participant_binding 的九字段，将完整主体、端点、父域、Call、focus、participant_id、media、expires_at 与 issuer_kid 直接绑定。客户端 MUST 验 issuer 锚定、签名、请求坐标与实际 media，随后提交对应 roster join；只有 accepted join 可建立该 durable leg。SFU/backend 继续只使用随机 participant_id 与 backend token，不把完整 ActorId／真实设备复制到 backend token、TURN username、push 或 telemetry。
 
-`join_context.kind=refresh` 恰含 kind 与 participant_id。issuer MUST 在稳定 accepted cut 下读取当前活跃 roster，逐字匹配认证完整 ActorId、真实 DeviceId、realm_id、call_id、focus_id 与 participant_id，并核对 public participant_binding 和原 join source。请求媒体 MUST 为当前 accepted entry 的已签发 media 子集；未知 participant、其它 Station／设备／Call／focus、已 leave／适用 kick／ban、终态 Call 或当前 membership／device／capability 不满足均拒绝。participant_id 不是 bearer 授权，不能单独证明 established。Consent 撤销不自动终止既有 leg，也不能借 refresh 绕过首次邀请或扩大媒体权限。
+`join_context.kind=refresh` 恰含 kind 与 participant_id。issuer MUST 在稳定 accepted cut 下读取当前活跃 roster，逐字匹配认证完整 ActorId、完整 EndpointId、scope_ref、call_id、focus_id 与 participant_id，并核对 public participant_binding 和原 join source。请求媒体 MUST 为当前 accepted entry 的已签发 media 子集；未知 participant、其它 Station／设备／Call／focus、已 leave／适用 kick／ban、终态 Call 或当前 membership／device／capability 不满足均拒绝。participant_id 不是 bearer 授权，不能单独证明 established。Consent 撤销不自动终止既有 leg，也不能借 refresh 绕过首次邀请或扩大媒体权限。
 
 public binding 的 expires_at 限制首次落账，不能将未 accepted 的过期 binding 当成已有成员。已在有效期内 accepted 的原 binding 可作为历史来源继续验证；历史 key MUST 锚定该 join Commit 的 committed_at，不得用当前其它 key 重解释原签名。续期由当前获准 issuer 对同一活跃 participant_id、完整主体与请求允许的媒体范围签发新 binding；客户端提交 accepted roster 更新后才能将新范围视为 durable。cold recovery 从完整获准 roster 恢复本设备 participant_id，仍须通过本次认证和全部当前门禁，不读取私有身份回执，不自动退化成 voluntary／invitation。
 
@@ -251,7 +251,7 @@ SFU 在 v1 通过 [§2](#2-realtime-media-services) 的 `foci[]` 声明，每个
 会议第一次 join 时由客户端排序 `foci_preferred[]` 写入 `ak.call.state.roster_delta.participant.foci_preferred`；之后用 **deterministic, no-vote** 规则收敛为单一 `session_focus`：
 
 1. 若 `call_focus` 已存在 `session_focus`，它就是唯一 authoritative focus；客户端和 token issuer MUST 使用它。
-2. 若 `session_focus` 尚不存在，收集所有当前 active member 的 `(joined_at, actor_id, device_id, foci_preferred)` 元组；按 `(joined_at, actor_id, device_id)` 升序，**oldest_membership 的 `foci_preferred[0]` 被写入 `session_focus`**。
+2. 首次选举只取活跃名册，按 `(joined_at,JCS(actor_id),JCS(endpoint))` 升序，后两项按无符号 UTF-8 字节比较。最早成员的 `foci_preferred[0]` 写入 `session_focus`，不投票。
 3. 后加入者 MUST 使用同一 `session_focus`，无论自己的偏好；如果该 focus 在自己的 preferred 列表中不存在，客户端 MAY 拒绝加入（fail closed），错误码 `focus_unavailable_for_client`。
 4. Token issuer MUST 拒绝任何 `focus_id != session_focus` 的 token exchange，错误码 `focus_mismatch`；该规则优先于 health check、region preference 和 load balancing。
 5. 当 oldest member 离开，focus **不自动迁移**（避免媒体路径中断）；session 持续到所有人离开后才重置。v1 不提供 in-session focus migration。
@@ -296,7 +296,7 @@ backend "X 加入会议" 通知到达客户端时，客户端 MUST：
 
 1. 从 backend 通知中提取 `participant_id`。
 2. 在当前 `call_roster` 已确认活跃集合 中查找同一 `participant_id`。
-3. 验证该 participant entry 内的 `participant_binding` 签名（[§3](#3-token-exchange-normative)），确认它覆盖与 §3 签发侧完全相同的权威元组 `(realm_id, call_id, focus_id, actor_id, device_id, participant_id, expires_at, media, issuer_kid)`（此处使用该 roster entry 冻结的 `focus_id`，不得以后来变更的 session_focus 替代；签名输入字段集合与名称以 §3 为准，不得省略 `expires_at`）。
+3. 验证该 participant entry 内的 `participant_binding` 签名（[§3](#3-token-exchange-normative)），确认它覆盖与 §3 签发侧完全相同的权威元组 `(scope_ref, call_id, focus_id, actor_id, endpoint, participant_id, expires_at, media, issuer_kid)`（此处使用该 roster entry 冻结的 `focus_id`，不得以后来变更的 session_focus 替代；签名输入字段集合与名称以 §3 为准，不得省略 `expires_at`）。
 4. 不匹配或签名无效 → 拒绝为该 participant 建立媒体流（不收音、不订阅 video），错误码 `participant_id_unrecognised`。
 
 这道闸门防止 backend 单方面 "塞入" 未经 Realm 授权的参与者——backend 运营方误配置、被入侵或恶意 inject 都无法绕过 Arkret-side `call_roster` 真源。
@@ -314,17 +314,14 @@ SFU 模式 SHOULD 使用 WebRTC Insertable Streams / SFrame 或等价机制实�
 ```text
 inject_frame_key(key_bytes: 32-byte secret,
                  epoch_id: u64,
-                 sender_binding: canonical_json{
-                   realm_id, call_id, focus_id,
-                   participant_id, device_id
-                 },
+                 sender_binding: canonical_json(selected_context),
                  rotation_trigger: enum{member_join, member_leave, manual, scheduled})
 ```
 
 约束：
 
-- `key_bytes` MUST 由 Arkret MLS exporter 派生，**label 固定为 ASCII 字符串 `"ak.rtc-frame-key/v1"`**（length=19 bytes，无 trailing newline；RFC 9420 §8 `MLS-Exporter` 的 `Label`，`KDF.Nh` 长度 32 bytes）。`Context` MUST 是 canonical JSON bytes of exactly `{realm_id, call_id, focus_id, epoch_id, participant_id, device_id}`，其中 `participant_id` / `device_id` 来自已验证的 call roster participant value 与 `participant_binding`。`Context = ""`、缺少 sender 字段或只绑定 epoch 的派生 MUST fail closed(`e2ee_key_source_unauthorised`)。`ak.rtc-frame-key/v1` / `ak.rtc-recording-key/v1` / `ak.rtc-transcript-key/v1` 是**固定的 canonical wire label**（密钥派生的安全域分离参数，canonical 登记见 [`exporter-label-registry.json`](../../artifacts/registry/exporter-label-registry.json)）；实现 MUST 逐字节使用登记的 label 字符串，MUST NOT 与其它 label 混用。该 label 的任何变更属于 wire-breaking，必须开新 profile。
-- `epoch_id` 与 Realm MLS epoch 一一对应。
+- `key_bytes` 仅从通话专属 MLS 获胜周期以 [已登记](../../artifacts/registry/exporter-label-registry.json) 的 `ak.rtc-frame-key/v1` 导出 32 字节。完整上下文以 RFC 8785 JCS 编码。p2p 或 mesh 且无 session_focus 时，直连使用经通话信令认证 DTLS 指纹的 DTLS-SRTP，启用 SFrame 时取 `{mode:"direct",scope_ref,call_id,epoch_id,actor_id,endpoint}`。sfu、mcu 或已提交 session_focus 时取 `{mode:"focus",scope_ref,call_id,focus_id,epoch_id,participant_id,endpoint}`，从原名册及 participant_binding 核对发送者。焦点强制 SFrame，仅普通协作群按 §8.2 三层策略允许解密。Sidecar 的 media_service_decryption_allowed 固定 false。缺失任何所选字段须拒绝派生。
+- `epoch_id` 只取当前通话组。同周期禁止更换上下文分支。升级必须先确认焦点、完成令牌与名册更新，再推进通话组周期。
 - `rotation_trigger` 不得被 adapter 当作不透明枚举透传:`rotation_trigger=member_leave`（成员离开 / 被踢 / 被 ban）**MUST** 对应一次 MLS commit（Remove）并推进 `epoch_id`，使新 `key_bytes` 从离开成员不掌握的新 group secret 派生；adapter **MUST NOT** 在 `member_leave` 时仅更换 SFrame KID / keyIndex 而复用旧 epoch 的 group secret，否则离开成员仍能解密后续帧（E2EE 媒体前向保密失效）。`member_join` 同样 MUST 绑定推进后的 `epoch_id`。`manual` / `scheduled` 触发亦 MUST 携带推进后的 `epoch_id`；任何 `rotation_trigger` 下若 `epoch_id` 未相对前一帧密钥推进，客户端 MUST fail closed（`e2ee_key_source_unauthorised`）。
 - backend SDK / adapter 内部如何把该 sender-bound key 映射到 SFrame / 私有帧加密格式由附录指定，但 **MUST NOT** 接受任何非该接口的 key 源（如 backend 自带 KMS、自生成 random key）。SFrame KID / key slot MUST 区分同一 epoch 内的不同 sender；若 adapter 无法为 active sender 集合提供无冲突映射，客户端 MUST 拒绝启用该 binding。除非 Realm policy 明确允许 `media_service_decryption_allowed=true` 且完成 §8.2 三层校验，`key_bytes` MUST NOT 被发送给远端 SFU / MCU。
 - Conformance negative vector `ak.vector.media_binding.e2ee_key_source.v1`：backend 用自家密钥 → 客户端 MUST 拒绝并报 `e2ee_key_source_unauthorised`。

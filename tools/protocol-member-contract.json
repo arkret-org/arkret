@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:efbef4615c41779e00c76beb68eb1c5c8d10f89e91db08f614b06ac0de31304c",
+  "contract_digest": "sha256:207e139ce2457c27f0630e7e27d29580c190313164395b2a2f50e2e4e2c18762",
   "encoding_profile_digest": "sha256:a565afec4b627863c6a7ea8fbd17f67e714447e00b8054f1fc13626964f983cf",
   "schemas": [
     {
@@ -151,7 +151,7 @@
     },
     {
       "file": "call-invitation-operations.schema.json",
-      "digest": "sha256:7c3d0e265cbf2e54de58b7c7894a5feb371c927001bef6858e4b379663197369"
+      "digest": "sha256:d7677980ddc8c5c53628fb7001ce92e7571228a5e76e05fd614e17232684b2c4"
     },
     {
       "file": "call-recording-artifact.schema.json",
@@ -159,7 +159,7 @@
     },
     {
       "file": "call-signal-plaintext.schema.json",
-      "digest": "sha256:3ee3756c7b5678b33baa7517f571e0e241fb3687e3d1f4b96b65f9b770a86fb1"
+      "digest": "sha256:a9a82120547000f88fa98cc4701d0cf4bd7f370620f2ac18c930fb7dcf816f5d"
     },
     {
       "file": "call-transcript-artifact.schema.json",
@@ -283,11 +283,11 @@
     },
     {
       "file": "event-envelope.schema.json",
-      "digest": "sha256:3a67f4f87577af31f89edb98457e9ecd30e25eb5ac062918c33fcae328ce88d2"
+      "digest": "sha256:b893037e94f6a8a0de7d1b53e1268e244ce14a66f6dcf0aba0b7163dab46d5d4"
     },
     {
       "file": "event-payload.schema.json",
-      "digest": "sha256:dc60eef8d9deb4986d76eb92ac4bb97ec925164d9b6154b00a72373370de8370"
+      "digest": "sha256:79f959e026fb59b1fdc8cec6a20f23b71237631f801327df2d0f29e386dea94d"
     },
     {
       "file": "exact-current-state-read.schema.json",
@@ -383,7 +383,7 @@
     },
     {
       "file": "media-ice-configuration-response-body.schema.json",
-      "digest": "sha256:f87f666dd4cd34faf70541c0d8f179f45b52a2c80fba0438560649755b5efd13"
+      "digest": "sha256:0d435681c5b192d2c153a4a90bfeb8e6486856fffc9b6cf9a9460a0259949e92"
     },
     {
       "file": "media-metadata.schema.json",
@@ -391,11 +391,11 @@
     },
     {
       "file": "media-operations.schema.json",
-      "digest": "sha256:7db3b719ab590f69354358dc03a0daafbc4fb0a071a5f8d31cf95626906cc1ee"
+      "digest": "sha256:1c8ae4c046aeba8e537ce6423ccf0efeb0ef2b5d4595fe32769b6a85721c7033"
     },
     {
       "file": "media-service-binding-operations.schema.json",
-      "digest": "sha256:18ba161f2de339298cc6d8b4ad7848cc301f43146fed580971a8aa9bda8f4ebf"
+      "digest": "sha256:955fa8393b04c24dac8bf289afaef170940dab37f5fb705c67f96056a8aa0eb0"
     },
     {
       "file": "member-identity.schema.json",
@@ -623,7 +623,7 @@
     },
     {
       "file": "service-operation-dtos.schema.json",
-      "digest": "sha256:335e528c613edb7b0c731eb145edc126850fa81d4fd2a167ebe67a5fa4191371"
+      "digest": "sha256:ec493fef6018aa2dd762642b017e44275eeaeaff76677b6860fbf639fa61b713"
     },
     {
       "file": "sidecar-event-exchange-binding.schema.json",
@@ -663,7 +663,7 @@
     },
     {
       "file": "signal-stream-frame.schema.json",
-      "digest": "sha256:d8805b66e23331bb01ea91332b8308a57a03dd4fc9337eafb8544bb826ce07ab"
+      "digest": "sha256:c9fda43a25593904b41ce6be03c60ca189b2826c205ecac613b0882a5f02a72a"
     },
     {
       "file": "signal-typing.schema.json",
@@ -773,7 +773,7 @@
     },
     {
       "file": "exporter-label-registry.json",
-      "digest": "sha256:3983de6295f41e336a8ba34bc194f7de22fecb10cf8ece66ef46868699e61f74"
+      "digest": "sha256:db592faddfc1fa836f2500c45c5816fa0bc3f44b714637310ee43af818fead3a"
     },
     {
       "file": "forbidden-model-terms.json",
@@ -805,7 +805,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:14737f4400298645a734693b20bfdca0746189259dc66f0c63e67e7cb28bd252"
+      "digest": "sha256:852835b564d8d99227bb5cfe992e97dd72f7c85684e18f903e2c8ad6396d4a40"
     },
     {
       "file": "operation-clause-registry.json",
@@ -837,7 +837,7 @@
     },
     {
       "file": "proof-context-registry.json",
-      "digest": "sha256:6ee87a87a7c559ec1a5c8deda170df571a4aaa24ac9b24cc628a481a052bd945"
+      "digest": "sha256:fd5252575002d4175a2bba140152862529585af4a275262335233029c305469c"
     },
     {
       "file": "protocol-layer-registry.json",

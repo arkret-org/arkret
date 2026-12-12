@@ -29,14 +29,14 @@
       "description": "Authenticated member request for one joined Realm. The media service identity is taken from that Realm current accepted current state; caller-supplied service ids, DIDs, base URLs, candidate origins and method evidence are not accepted.",
       "required": [
         "request_id",
-        "realm_id"
+        "scope_ref"
       ],
       "properties": {
         "request_id": {
           "$ref": "./account-operations.schema.json#/$defs/request_id"
         },
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        "scope_ref": {
+          "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"
         }
       },
       "additionalProperties": false,
@@ -47,7 +47,7 @@
       "description": "Complete bounded own-Station result: the accepted anchor, its verified route projection and the signing keys that verify issued media signatures. No method history evidence, witness record, normalized DID Document, describe body or third-party attestation closure is returned. expires_at bounds route and key reuse only and is never an authorization lease.",
       "required": [
         "request_id",
-        "realm_id",
+        "scope_ref",
         "route",
         "signing_keys",
         "observed_at",
@@ -57,8 +57,8 @@
         "request_id": {
           "$ref": "./account-operations.schema.json#/$defs/request_id"
         },
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        "scope_ref": {
+          "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"
         },
         "route": {
           "$ref": "./identity-resolution.schema.json#/$defs/service_route_projection",

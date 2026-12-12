@@ -80,8 +80,8 @@ def verify_binding(entry, realm_id, call_id):
             raise ValueError('P2P key')
         return
     binding = participant['participant_binding']
-    fields = {k: participant[k] for k in ('actor_id', 'device_id', 'participant_id', 'focus_id', 'media')}
-    fields.update(realm_id=realm_id, call_id=call_id,
+    fields = {k: participant[k] for k in ('actor_id', 'endpoint', 'participant_id', 'focus_id', 'media')}
+    fields.update(scope_ref={'kind': 'realm', 'realm_id': realm_id}, call_id=call_id,
                   expires_at=binding['expires_at'], issuer_kid=binding['issuer_kid'])
     key = entry['participant_signing_key']['public_key_base64url']
     Ed25519PublicKey.from_public_bytes(unb64(key)).verify(
@@ -191,7 +191,7 @@ def validate_snapshot(snapshot, request, response, keys, *, known_rows=(), histo
 
 def refresh_allowed(roster, moderation, actor, device):
     join = next((e for e in roster['entries'] if e['value']['participant']['actor_id'] == actor
-                 and e['value']['participant']['device_id'] == device), None)
+                 and e['value']['participant']['endpoint'] == device), None)
     if join is None:
         return False
     for entry in moderation['entries']:
@@ -200,7 +200,7 @@ def refresh_allowed(roster, moderation, actor, device):
             continue
         if removal['action'] == 'ban':
             return False
-        if removal['device_id'] == device:
+        if removal['endpoint'] == device:
             if entry['source_commit']['stream_ref'] != join['source_commit']['stream_ref']:
                 return False
             if entry['source_commit']['stream_position'] > join['source_commit']['stream_position']:
@@ -238,7 +238,7 @@ def run_case(fixture, name):
             return 'accept' if len(result['entries']) == 1 and result['entries'][0]['value']['removal']['action'] == 'kick' else 'reject'
         checkpoint = fixture['checkpoints'][6 if name == 'kick_old_leg' else 7]
         allowed = refresh_allowed(axis_row(checkpoint, 'roster')['value'], axis_row(checkpoint, 'moderation')['value'], ACTOR,
-                                  fixture['original_rows'][2]['event']['payload']['roster_delta']['participant']['device_id'])
+                                  fixture['original_rows'][2]['event']['payload']['roster_delta']['participant']['endpoint'])
         return 'accept' if allowed else 'reject'
     if name in ('stale_leave_revision', 'stale_restore_revision'):
         axis, pos = ('roster', 8) if name == 'stale_leave_revision' else ('moderation', 5)
@@ -266,7 +266,7 @@ def run_case(fixture, name):
         if field == 'actor_station':
             participant['actor_id'] = OTHER
         elif field == 'device':
-            participant['device_id'] = participant['device_id'][:-1] + '2'
+            participant['endpoint']['device_id'] = participant['endpoint']['device_id'][:-1] + '2'
         elif field == 'participant':
             participant['participant_id'] = participant['participant_id'][:-1] + '9'
         elif field == 'media':

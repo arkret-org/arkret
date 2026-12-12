@@ -494,10 +494,10 @@
     "CallMediaTokenExchangeResponseBody": {
       "type": "object",
       "required": [
-        "realm_id",
+        "scope_ref",
         "call_id",
         "actor_id",
-        "device_id",
+        "endpoint",
         "focus_id",
         "connect_url",
         "backend_token",
@@ -508,8 +508,8 @@
         "media"
       ],
       "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        "scope_ref": {
+          "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"
         },
         "call_id": {
           "type": "string",
@@ -518,9 +518,8 @@
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
-        "device_id": {
-          "type": "string",
-          "pattern": "^ak:device:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        "endpoint": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
         },
         "focus_id": {
           "$ref": "./string-profiles.schema.json#/$defs/media_focus_handle",
@@ -616,16 +615,16 @@
     "CallMediaTokenExchangeRequestBody": {
       "type": "object",
       "required": [
-        "realm_id",
+        "scope_ref",
         "call_id",
         "actor_id",
-        "device_id",
+        "endpoint",
         "focus_id",
         "join_context"
       ],
       "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        "scope_ref": {
+          "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"
         },
         "call_id": {
           "type": "string",
@@ -634,10 +633,8 @@
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
-        "device_id": {
-          "type": "string",
-          "pattern": "^ak:device:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
-          "description": "Exact accepted caller Device endpoint for this media-token exchange. Together with actor_id and join_context it binds the backend token to the admitted Call participant; it is not an Agent runtime key or a SessionGrant issuer record."
+        "endpoint": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
         },
         "focus_id": {
           "$ref": "./string-profiles.schema.json#/$defs/media_focus_handle",

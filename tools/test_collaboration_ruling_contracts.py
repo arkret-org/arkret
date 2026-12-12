@@ -41,7 +41,7 @@ class CollaborationRulingContractsTest(unittest.TestCase):
             'principal_id': 'ak:did_core:web:alice.example',
             'station_id': 'ak:did_core:web:station.example'}}
         delta = {'operation': 'stop_track', 'actor_id': actor,
-                 'device_id': 'ak:device:01964137-0000-7000-8000-000000000001',
+                 'endpoint': {'kind': 'device', 'device_id': 'ak:device:01964137-0000-7000-8000-000000000001'},
                  'track_id': 'sfu-audio-1', 'media': 'audio'}
         self.assertTrue(self.valid('event-payload', pointer, delta))
         for field, value in [('operation', 'unmute'), ('media', 'video'), ('track_id', 'ak:call:abc')]:

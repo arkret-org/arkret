@@ -5,10 +5,10 @@
   "description": "Result shape for the WebRTC media service ICE config endpoint. Used by ak.profile.webrtc_media.v1; see crypto-media/webrtc-signaling.md §4.",
   "type": "object",
   "required": [
-    "realm_id",
+    "scope_ref",
     "call_id",
     "actor_id",
-    "device_id",
+    "endpoint",
     "ice_servers",
     "ttl_ms",
     "refresh_lead_ms",
@@ -16,9 +16,8 @@
     "signature"
   ],
   "properties": {
-    "realm_id": {
-      "$ref": "./common-ids.schema.json#/$defs/realm_id",
-      "description": "Echo of the request Realm id. Bound into the signature to prevent cross-Realm replay."
+    "scope_ref": {
+      "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"
     },
     "call_id": {
       "type": "string",
@@ -29,10 +28,8 @@
       "$ref": "./common-ids.schema.json#/$defs/actor_id",
       "description": "Stable actor did_core_id that may use this ICE configuration. Bound into the signature."
     },
-    "device_id": {
-      "type": "string",
-      "pattern": "^ak:device:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
-      "description": "Device that may use this ICE configuration. Bound into the signature."
+    "endpoint": {
+      "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
     },
     "ice_servers": {
       "type": "array",

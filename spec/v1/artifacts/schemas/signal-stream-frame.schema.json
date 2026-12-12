@@ -15,6 +15,9 @@
     },
     {
       "$ref": "#/$defs/unauthorized"
+    },
+    {
+      "$ref": "#/$defs/call_media_lease"
     }
   ],
   "$defs": {
@@ -474,6 +477,66 @@
       },
       "additionalProperties": false,
       "description": "Home Station evidence for one encrypted Sidecar frame. Both cuts bind the same sender and active admission. The current context set is complete. Omit the entire projection if it exceeds 32768 canonical JSON bytes."
+    },
+    "call_media_lease": {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope_ref",
+        "call_id",
+        "roster_join_commit_id",
+        "actor_id",
+        "endpoint",
+        "authorization_event_ref",
+        "call_key_access_revision",
+        "granted_media",
+        "issued_at",
+        "authority_valid_until"
+      ],
+      "properties": {
+        "kind": {
+          "const": "call_media_lease",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "signal-stream-frame.schema.json#/$defs/call_media_lease/properties/kind",
+            "owner": "signal-stream-frame.schema.json#/$defs/call_media_lease/properties/kind",
+            "values": [
+              "call_media_lease"
+            ]
+          }
+        },
+        "scope_ref": {
+          "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"
+        },
+        "call_id": {
+          "$ref": "./media-operations.schema.json#/$defs/call_id"
+        },
+        "roster_join_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+        },
+        "actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/actor_id"
+        },
+        "endpoint": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+        },
+        "authorization_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "call_key_access_revision": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "granted_media": {
+          "$ref": "./call-invitation-operations.schema.json#/$defs/media"
+        },
+        "issued_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "authority_valid_until": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

@@ -63,11 +63,11 @@ WebRTC 信令会暴露设备、网络和媒体能力。所有信令 MUST：
 
 默认规则：
 
-- offer / answer / candidate / invite / focus_join 发送、push 响铃与媒体 token 签发都 MUST 在服务端解析到同 Realm 的 accepted `ak.call.create` 后才可执行；裸 `call_id` 不能创建会话占位。
+- offer / answer / candidate / invite / focus_join 发送、push 响铃与媒体 token 签发都 MUST 在服务端解析到同一父域的 accepted `ak.call.create` 后才可执行；裸 `call_id` 不能创建会话占位。
 - Realm 成员不自动拥有 `ak.call.record`。
 - `ak.call.screen_share` SHOULD 独立授权。
 - `ak.realm.media_service` 只应授予管理员或受信服务。
-- Actor 加入 call 的资格 MUST 按分层 predicate 校验，不得依赖泛化口语状态（如笼统的「被 ban / suspended」）：(a) 在目标 `realm_id` 的 Realm membership 必须为 `join`；(b) account lifecycle status MUST NOT 为 `suspended` / `deactivated` / `erasure_pending`；(c) 发起设备的 device grant MUST NOT 被 revoked，且其 `ak.call.join` capability grant 未被 revoke。任一条不满足 MUST NOT 加入。
+- 治理站按父域核对入会资格。普通 Realm 核对当前 join 和有效授权，Sidecar 核对主人或已完成当前世代握手的 Agent、join 和 signal.send 权限。两者均要求账号、端点和授权仍有效。
 - `signal_kind=invite` 的产品准入按 §3b 执行，并 MUST 通过 [`identity/consent-model.md` §6.2](../identity/consent-model.md) 的 `voice_call` / `video_call` consent gate；服务端投递、目标客户端响铃 UI 与 media token 签发都不得仅信任发起方 preflight。
 - 外部 guest 加入必须通过 invite 或 meeting-specific guest grant。
 
@@ -87,17 +87,17 @@ v1 的参与管理动作包括 kick／ban／end-for-all：通过 `ak.call.signal
   "data": {
     "action": "kick",
     "target_actor_id": {"kind":"account","account_id":{"principal_id":"ak:did_core:webvh:zHuXvTbhiRsj2KEPE64TLhzG4","station_id":"ak:did_core:web:station.example"}},
-    "target_device_id": "ak:device:01964137-0000-7000-8000-000000000000",
+    "target_endpoint": {"kind":"device","device_id":"ak:device:01964137-0000-7000-8000-000000000000"},
     "reason": "policy_violation"
   }
 }
 ```
 - `action` MUST 为 `kick` / `ban` / `end_for_all` 之一；不得把强制静音编码成第四种 `moderation` action。
-- `target_actor_id` MUST 为完整 ActorId，account 分支同时保留 principal_id 与 station_id；kick 使用真实 target_device_id，ban MUST 省略 device，end_for_all MUST 省略全部 target。不得用 principal 相等替代完整账号相等。
-- `kick`:移除某 `(target_actor_id, target_device_id)` 的当前 call leg。被点名设备收到后 MUST 立即拆除媒体并退出；SFU 部署中 backend 同时按 token issuer 通知断开该 `participant_id`。kick 不阻止该 actor 重新发起 join。
+- `target_actor_id` MUST 为完整 ActorId，account 分支同时保留 principal_id 与 station_id；kick 使用真实 target_endpoint，ban MUST 省略 device，end_for_all MUST 省略全部 target。不得用 principal 相等替代完整账号相等。
+- `kick`:移除某 `(target_actor_id, target_endpoint)` 的当前 call leg。被点名设备收到后 MUST 立即拆除媒体并退出；SFU 部署中 backend 同时按 token issuer 通知断开该 `participant_id`。kick 不阻止该 actor 重新发起 join。
 - `ban`:移除某 `target_actor_id`(其全部设备)并在本通话生命周期内禁止其重新加入。被 ban 的 actor 重新兑换 join token 时，token issuer MUST 拒绝 `call_participant_removed`。
 - `end_for_all`:对全体结束通话。它由 `ak.call.moderate` 授权(v1 不注册独立的 `call.end_for_all`)，并 MUST 紧随一条携带 `ak.call.state.state_transition.to="ended"` 的 durable event；收到的客户端 MUST 全部挂断。
-- kick / ban MUST 以 `ak.call.state.moderation_delta.operation="remove_participant"` 留痕(其 `removal` 为 `{ actor_id, device_id?, action, removed_by, removed_at }`;`ban` 省略 `device_id` 表示按 actor 维度)。token issuer 与 SFU 在签发 / 接纳 participant 前 MUST 校验目标不在 `call_moderation` 完整有效 entries 的 ban 集合内，违反 `call_participant_removed`。entries 保留原 remove 与 Commit；同设备最新 kick 的来源晚于当前 join 时拒绝该旧 leg refresh，后来合法 join 不被旧 kick 永久禁止，restore 仅解 ban。确定性投影、来源与整轴 revision 见 [call-state §4.3](./call-state.md#43-完整有效-current-与接受来源normative)。
+- kick / ban MUST 以 `ak.call.state.moderation_delta.operation="remove_participant"` 留痕(其 `removal` 为 `{ actor_id, endpoint?, action, removed_by, removed_at }`;`ban` 省略 `endpoint` 表示按 actor 维度)。token issuer 与 SFU 在签发 / 接纳 participant 前 MUST 校验目标不在 `call_moderation` 完整有效 entries 的 ban 集合内，违反 `call_participant_removed`。entries 保留原 remove 与 Commit；同设备最新 kick 的来源晚于当前 join 时拒绝该旧 leg refresh，后来合法 join 不被旧 kick 永久禁止，restore 仅解 ban。确定性投影、来源与整轴 revision 见 [call-state §4.3](./call-state.md#43-完整有效-current-与接受来源normative)。
 - v1 的参与者媒体令牌只授予已验证的参与权限，不授予远程采集控制。主持人的 `stop_track` 只经已接纳的 durable CallState 路径由具备控制能力的 SFU 停止指定轨转发，不通过参与者 token 或客户端信令取得后端管理权。
 - 所有主持信令受 §5 的 `sequence` 单调性防回滚；`moderation` 帧 MUST 由具备 `ak.call.moderate` 的 actor 签名。
 
@@ -107,7 +107,7 @@ v1 的参与管理动作包括 kick／ban／end-for-all：通过 `ak.call.signal
 
 #### 3b.1 关系、来源与签名
 
-唯一载体是 [`call-invitation-operations.schema.json`](../../artifacts/schemas/call-invitation-operations.schema.json) 的 `invitation_envelope`。全部字段必填且封闭，字段次序为 `inviter_actor_id, holder_account_id, scope_ref, call_id, media, envelope_digest, expires_at, proof`。`inviter_actor_id` 是完整 tagged ActorId，`holder_account_id` 是完整 AccountId；`scope_ref` MUST 为闭合 `{kind:"realm",realm_id}` 并精确等于已接受 `ak.call.create` 的普通 Realm scope；`call_id` **MUST** 由该条创世原件派生。create 的 `initial_state`、创建者、roster 成员与 token 请求主体都 **MUST NOT** 被猜作此次 inviter／holder。
+唯一关系载体为 [invitation_envelope](../../artifacts/schemas/call-invitation-operations.schema.json)。签名覆盖完整 inviter_actor_id、holder_account_id、scope_ref、call_id、media、envelope_digest、expires_at 和实际存在的准入世代。父域必须逐字等于已接纳 CallCreate 的 CallScopeRef，call_id 从该原件派生。Sidecar 中若发起者或目标为 Agent，分别必填 inviter_admission_generation 或 holder_admission_generation，非 Agent 一侧省略，普通 Realm 两项都省略。提交、投递与接听时逐一核对连续有效的世代，失配即终止。准入查询的 subject_endpoint 绑定实际认证端点。
 
 `media` 是闭合 `{audio,video,screen}`，三个布尔值必填，至少一个为 true。解密 Invite 的可选 `media.screen` 缺席仅在比较时归一化为 false。`video=true` 或 `screen=true` 对应 `video_call`，否则 `audio=true` 对应 `voice_call`；视频不是 voice 与 video 的隐含双许可。后续 media token 的 desired media **MUST** 是该关系 media 的子集；增加 video／screen 必须取得覆盖扩展媒体的新邀请关系与新准入，不能借 voice 成功扩大权限。
 
@@ -184,7 +184,7 @@ Content-Type: application/json
 
 请求 schema 见 [`media-operations.schema.json#/$defs/media_ice_configuration_request_body`](../../artifacts/schemas/media-operations.schema.json)。字段语义如下：
 
-首次获取、定时续期、ICE restart、冷恢复及新设备均 MUST 使用下表相同的五字段 closed body；MUST NOT 回传旧 TURN username、credential、pseudonym、participant_id 或私有恢复票据。每次调用都重新认证完整 ActorId（包括 Account 的 Station）与真实 DeviceId，验证当前设备有效性、Realm membership、适用 policy 和归属站绑定；旧响应或用户名的持有不构成上述认证。
+首次获取、定时续期、ICE restart、冷恢复及新设备均 MUST 使用下表相同的五字段 closed body；MUST NOT 回传旧 TURN username、credential、pseudonym、participant_id 或私有恢复票据。每次调用都重新认证完整 ActorId（包括 Account 的 Station）与完整 EndpointId，验证当前设备有效性、Realm membership、适用 policy 和归属站绑定；旧响应或用户名的持有不构成上述认证。
 
 本 endpoint 是传输配置发现，允许在 Call 创建／accepted roster join 之前调用。`call_id` 在此仅限定本次凭据作用域，既不证明 Call 存在，也不建立或恢复 accepted leg。入会、媒体 token、已接受 participant 的续期和最终媒体交付仍 MUST 通过 §3b 及 [`media-service-binding.md` §3／§6](./media-service-binding.md) 的独立当前授权门；同一五字段请求的重复出现 MUST NOT 被解释为已入会或恢复成功。
 
@@ -194,19 +194,19 @@ Content-Type: application/json
 
 | 字段 | 位置 | 类型 | 必填 | 说明与约束 |
 | --- | --- | --- | --- | --- |
-| `Authorization` | header | `DPoP <session_grant>` | required | 调用者出示与 `actor_id`、`device_id` 绑定的会话。 |
+| `Authorization` | header | `DPoP <session_grant>` | required | 调用者出示与 `actor_id`、`endpoint` 绑定的会话。 |
 | `DPoP` | header | `<dpop_proof_jws>` | required | 与会话及本次请求绑定的持有证明。 |
-| `realm_id` | body | `id` | required | 通话所在 Realm。 |
+| `scope_ref` | body | `CallScopeRef` | required | 通话的完整 CallScopeRef。 |
 | `call_id` | body | `id` | required | 通话 ID。 |
 | `actor_id` | body | `ActorId` | required | 请求 ICE 配置的 Actor，完整 tagged `ActorId` 对象（`common-ids.schema.json#/$defs/actor_id`）；裸 DID 字符串 MUST `schema_violation`。 |
-| `device_id` | body | `id` | required | 请求设备。 |
+| `endpoint` | body | `EndpointId` | required | 请求端点。 |
 | `mode` | body | `enum(p2p,sfu,turn)` | required | **传输模式请求**，与 [`call-state.md` §2](./call-state.md) 的会议拓扑 `call_mode`（`{p2p,mesh,sfu,mcu}`）**不是同一枚举、不是同一概念**：本字段表达"客户端希望服务端为本次 ICE 协商返回何种传输面凭证"，`call_mode` 表达"整通会议在 §2 模型下的拓扑形态"。二者同名值（`p2p` / `sfu`）只是巧合，MUST NOT 互相推导或混用。各取值语义：`p2p` = 请求直连 / srflx candidate 优先的对等传输；`sfu` = 请求接入 SFU focus 所需的 ICE/TURN 凭证；`turn` = 请求纯 TURN 中继传输（强制经 TURN server 转发，不暴露 host/srflx candidate，等价于 `force_turn=true` 的传输诉求，用于高隐私 / 受限网络）。本字段不决定也不改写 `ak.call.state.focus.mode`；会议拓扑的权威值始终是 `call-state.md` 的 `call_mode`。**call_mode → 传输 mode 映射（normative）**：`call_mode=mesh` 的各对等腿请求 `mode=p2p`（或受限网络下 `mode=turn`）；`call_mode=mcu` 与 `call_mode=sfu` 均请求 `mode=sfu`（接入 focus 的 ICE/TURN 凭证；纯中继诉求用 `mode=turn`）。即 `mesh` 映射到对等传输、`mcu`/`sfu` 映射到 focus 传输，不存在未覆盖的拓扑→传输空白。 |
 
 请求示例：
 
 ```json schema=schemas/media-operations.schema.json#/$defs/media_ice_configuration_request_body
 {
-  "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+  "scope_ref": {"kind":"realm","realm_id":"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"},
   "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
   "actor_id": {
     "kind": "account",
@@ -215,7 +215,7 @@ Content-Type: application/json
       "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
     }
   },
-  "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
+  "endpoint": {"kind":"device","device_id":"ak:device:01964137-0000-7000-8000-000000000000"},
   "mode": "p2p"
 }
 ```
@@ -224,10 +224,10 @@ Content-Type: application/json
 
 | 字段 | 类型 | 必填 | 说明与约束 |
 | --- | --- | --- | --- |
-| `realm_id` | `id` | required | 回显请求 Realm，进入签名 canonical bytes，防止跨 Realm 重放。 |
+| `scope_ref` | `CallScopeRef` | required | 回显请求父域，进入签名 canonical bytes，防止跨父域重放。 |
 | `call_id` | `id` | required | 回显请求 call，进入签名 canonical bytes，防止跨通话重放。 |
 | `actor_id` | `ActorId` | required | 回显请求的完整 tagged `ActorId`（与请求逐字节相等），进入签名 canonical bytes。 |
-| `device_id` | `id` | required | 回显请求设备，进入签名 canonical bytes。 |
+| `endpoint` | `EndpointId` | required | 回显请求设备，进入签名 canonical bytes。 |
 | `ttl_ms` | `int` | required | ICE 配置有效期（毫秒）。建议 ≤ 1 小时（3600000 ms）。 |
 | `refresh_lead_ms` | `int` | required | 客户端在剩余有效期 ≤ 此值时 SHOULD 提前刷新；建议 `ttl_ms / 4`。schema 合法范围为 `minimum=10000`、`maximum=1800000`。**服务端 MUST 保证 `refresh_lead_ms` 严格小于 `ttl_ms`**（否则客户端在签发瞬间即判定 credential 需刷新，陷入刷新风暴)。推荐 floor 60000ms 仅在 `60000 < ttl_ms` 时适用，否则 `refresh_lead_ms < ttl_ms` 优先于推荐 floor（floor 让位的完整论证与取值规则见 §4.2 服务端规则）。让所有客户端按统一节奏 refresh，server 也据此设计 secret rotation grace 窗口。 |
 | `issued_at` | `timestamp` | required | 服务端签发时间，进入签名 canonical bytes。 |
@@ -245,7 +245,7 @@ Content-Type: application/json
 
 ```json schema=schemas/media-ice-configuration-response-body.schema.json
 {
-  "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+  "scope_ref": {"kind":"realm","realm_id":"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"},
   "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
   "actor_id": {
     "kind": "account",
@@ -254,7 +254,7 @@ Content-Type: application/json
       "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
     }
   },
-  "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
+  "endpoint": {"kind":"device","device_id":"ak:device:01964137-0000-7000-8000-000000000000"},
   "ttl_ms": 600000,
   "refresh_lead_ms": 60000,
   "issued_at": "2026-04-26T00:00:00.000Z",
@@ -292,17 +292,17 @@ Content-Type: application/json
 - TURN credential MUST 短期有效，SHOULD 使用 REST-style ephemeral credential（draft-uberti-rtcweb-turn-rest-00 风格 username = `<expiry-unix>:<pairwise-pseudonym>`，password = `HMAC-SHA256(turn_shared_secret, username)`；实现不得降级为 HMAC-SHA1）。
 - TURN `username` 中的"身份段" MUST 是 **per-call pairwise pseudonym**（建议形态 `ak_pseudonym_call_<random>` 或等价 random tag）。它不得是 principal DID、handle、邮箱或可跨呼叫关联的稳定 ID；该不可关联性只针对 TURN 运营方成立，不对签发凭据的账号归属 Station 成立。
 - v1 固定 `ice_bucket(t)=UTC_timestamp(floor(unix_seconds(t)/300)*300)`。server 与 client MUST 从签名覆盖的 `issued_at` 计算该值；不得在 response wire 中另传 bucket 常量或 bucket 起点。客户端 SHOULD 在跨越下一 300 秒 bucket 前 refresh。credential expiry 同样只计算为 `issued_at + ttl_ms`，不得另传 `expires_at`；canonical timestamp 加法溢出 MUST fail closed。
-- 每次 ICE config 签发（包括同一设备、同一 Call、同一 bucket 内的续期或并发请求）MUST 生成新的 pseudonym。生成由账号归属 Station 独占，派生输入中的 media_service_id 取该 Station 的 ServiceId，使用至少 128 bit CSPRNG fresh nonce，且至少绑定 `(realm_id, call_id, actor_id, device_id, ice_bucket(issued_at), media_service_id)`；推荐：
+- 每次 ICE config 签发（包括同一设备、同一 Call、同一 bucket 内的续期或并发请求）MUST 生成新的 pseudonym。生成由账号归属 Station 独占，派生输入中的 media_service_id 取该 Station 的 ServiceId，使用至少 128 bit CSPRNG fresh nonce，且至少绑定 `(scope_ref, call_id, actor_id, endpoint, ice_bucket(issued_at), media_service_id)`；推荐：
 
   ```text
   pseudonym = "ak_pseudonym_call_" ||
     base64url(HMAC-SHA256(media_service_pseudonym_secret,
-      canonical_json({realm_id, call_id, actor_id, device_id, ice_bucket: ice_bucket(issued_at), media_service_id, nonce})
+      canonical_json({scope_ref, call_id, actor_id, endpoint, ice_bucket: ice_bucket(issued_at), media_service_id, nonce})
     )[0:16])
   ```
 
   `nonce` MUST 对每次签发 fresh，不得由主体元组、bucket 或私有密钥确定性重算；输出随机 tag 至少 128 bit。不得把 nonce 或可关联的内部输入复制到响应的其它字段、TURN 请求或 telemetry。客户端只把签名响应中的完整 username／credential 交给 ICE agent，不生成、选择、镜像或认领 pseudonym。无需建立用于跨签发复用的 pseudonym→leg 身份映射、持久化 nonce 回执或客户端匿名主体。签名覆盖的完整主体仍对 issuer 可见；该最小披露不承诺抵抗 IP、时序或流量关联。
-- ICE config response MUST 由签发该凭据的账号归属 Station 签名；current-v1 的 `signature.signature_algorithm` 固定为 `Ed25519`。未来算法只有在 [`signature-alg-registry.json`](../../artifacts/registry/signature-alg-registry.json) 激活、发布新 schema/profile 并闭合生产 signer/verifier 与 capability negotiation 后才可进入该字段；reserved `ML-DSA-65` 当前必须拒绝。签名 canonical bytes MUST 覆盖 response 去除 `signature` 后的完整权威对象，包括 `realm_id`、`call_id`、`actor_id`、`device_id`、`issued_at`、`ttl_ms`、`ice_servers[]` 与策略字段；derived bucket 与 expiry 由这些已签输入唯一决定，不进入 wire。TLS + service DID 绑定只能认证通道，不能替代响应对象签名。
+- ICE config response MUST 由签发该凭据的账号归属 Station 签名；current-v1 的 `signature.signature_algorithm` 固定为 `Ed25519`。未来算法只有在 [`signature-alg-registry.json`](../../artifacts/registry/signature-alg-registry.json) 激活、发布新 schema/profile 并闭合生产 signer/verifier 与 capability negotiation 后才可进入该字段；reserved `ML-DSA-65` 当前必须拒绝。签名 canonical bytes MUST 覆盖 response 去除 `signature` 后的完整权威对象，包括 `scope_ref`、`call_id`、`actor_id`、`endpoint`、`issued_at`、`ttl_ms`、`ice_servers[]` 与策略字段；derived bucket 与 expiry 由这些已签输入唯一决定，不进入 wire。TLS + service DID 绑定只能认证通道，不能替代响应对象签名。
   - **签名 domain label（normative，跨实现互通契约）**：ICE config response `signature.signature` MUST 是 issuer 私钥（对应 `signature.kid`）按 `signature.signature_algorithm` 指定算法对下列字节串产生的 64 字节 Ed25519 签名（规范无填充 base64url 编码，固定 86 字符且末字符低 4 bit 为 0（即末字符只能为 A、Q、g 或 w），严禁 `=` padding）；current-v1 只允许 `signature.signature_algorithm="Ed25519"`。未来新 schema/profile 激活的其它 detached JWS 算法只改变验签算法和 key type，不得改变本 signing input、domain label 或 payload digest；reserved `ML-DSA-65` 在激活前必须以 `unsupported_signature_alg` 拒绝：
 
     ```text
@@ -360,11 +360,11 @@ Content-Type: application/json
 全部位于 `encrypted_payload` 内；服务端不得看见或按它们路由。`invite` 等需要唤醒的 frame
 使用 `signal_class=setup`，moderation frame 使用 `moderation`，其余使用 `session`。
 
-Call Signal 的发送端 MUST 在加密前使用 CallCreate 的精确普通 Realm scope 与流依据。接收端识别已解密的 `ak.call.signal` 后、产生任何业务效果前 MUST 用该 Call 的已接受创世核对外层 `scope_ref`、`realm_id` 和流依据。仅支持 [Call 合法作用域](./call-state.md#4-会议状态事件)，不得从 Sidecar 回退来源 Realm。通用 SignalEnvelope 不暴露 product kind；不得新增可见 discriminator 或要求转运站解密、推断通话类型或做产品级验权。
+发送端和接收端以签名作用域、已接受的 CallCreate 与父流依据核对同一通话。`invite` 仅含 lifetime_ms 和 media，连同入组前的 reject 使用父域 MLS。父域不能验证时以 `mls_activation_required` 拒绝。其余帧限当前通话 MLS，首次直连协商在获胜腿 consume 后以 `offer` 发起，既有腿改用 renegotiate。只有 actor_id 与 endpoint 同时相等才过滤本机回声。
 
 接收方 MUST 在 ringing、candidate application 或任何副作用之前验证外层 device proof、
 StreamCommit basis、scope/MLS epoch 与 AAD，然后解密并检查 plaintext sequence 在
-`(realm_id, call_id, actor_id, device_id)` 上单调递增。失败、过期、重放、未知 signal kind
+`(scope_ref, call_id, actor_id, endpoint)` 上单调递增。失败、过期、重放、未知 signal kind
 或被吊销设备的 frame 必须 fail closed。规范外层 schema 是
 [`signal-envelope.schema.json`](../../artifacts/schemas/signal-envelope.schema.json)；
 proof context 固定为 `ak.signal_proof.v1`。
@@ -373,8 +373,8 @@ proof context 固定为 `ak.signal_proof.v1`。
 `payload_sequence`、`call_id`、`signal_kind`、`sequence` 与 `data`。`payload_sequence` 是
 [`../sync/signal.md` §1.1](../sync/signal.md) 对全部 plaintext profile 强制的通用字段，按
 完整 sender Actor、device 与 signed scope 单调，服务于 §2 的 `(sender_actor_id, sender_device_id, canonical scope_ref,
-payload_sequence)` 去重；它与本节按 `(realm_id, call_id, actor_id, device_id)` 防回滚的
-`sequence` 相互独立，任一方 MUST NOT 替代另一方。允许的 `signal_kind` 为 `invite` / `answer` /
+payload_sequence)` 去重；它与本节按 `(scope_ref, call_id, actor_id, endpoint)` 防回滚的
+`sequence` 相互独立，任一方 MUST NOT 替代另一方。允许的 `signal_kind` 为 `invite` / `offer` / `answer` /
 `candidate` / `reject` / `hangup` / `renegotiate` / `mute_state` / `media_state` /
 `speaking` / `focus_join` / `focus_leave` / `moderation` / `error`。
 
@@ -393,10 +393,6 @@ Invite payload:
   "sequence": "12",
   "data": {
     "lifetime_ms": 60000,
-    "offer": {
-      "type": "offer",
-      "sdp": "v=0\r\n..."
-    },
     "media": {
       "audio": true,
       "video": true,
@@ -452,13 +448,14 @@ Candidate payload:
 
 | signal_kind | data 成员（? 表示可省略） |
 | --- | --- |
-| invite | lifetime_ms（整数 1–120000，且不延长外层 setup 信封有效期）、offer、media |
+| invite | lifetime_ms（整数 1–120000，不延长邀请有效期）、media |
+| offer | offer、media，限通话组内首次 SDP 协商 |
 | answer | answer、accepted_media |
 | candidate | candidates；元素为 candidate、sdp_mid?、sdp_m_line_index? |
 | reject | reason（受控短码，如 call_already_answered、timeout、declined、busy） |
 | hangup | reason?；普通挂断可发送空对象 |
 | renegotiate | reason、ice_restart、offer 或 answer（恰一个）、media? |
-| mute_state | audio_muted、video_muted、by、target_actor_id?、target_device_id?；self 禁止两个 target，moderator 只能识别形状，语义层仍拒绝 |
+| mute_state | audio_muted、video_muted、by、target_actor_id?、target_endpoint?；self 禁止两个 target，moderator 只能识别形状，语义层仍拒绝 |
 | media_state | screen?；screen 是 enabled、source_id?、with_audio? |
 | speaking | speaking、audio_level?（0 到 1） |
 | focus_join / focus_leave | focus_id，采用已登记媒体 focus handle |
@@ -469,7 +466,7 @@ offer / answer 的 type 分别固定为 offer / answer，SDP 非空；media 和 
 
 ### 6.1 通话内状态信令（renegotiate / mute_state / speaking）
 
-以下信令的 `payload` 外层形态同 §5；`payload.data` 形态如下。它们同时适用于一对一与多方场景；`mute_state` / `speaking` 在多方 SFU 会议中按 §5 的 `sequence` 单调性逐 `(realm_id, call_id, actor_id, device_id)` 防回滚。
+以下信令的 `payload` 外层形态同 §5；`payload.data` 形态如下。它们同时适用于一对一与多方场景；`mute_state` / `speaking` 在多方 SFU 会议中按 §5 的 `sequence` 单调性逐 `(scope_ref, call_id, actor_id, endpoint)` 防回滚。
 
 `renegotiate` payload —— 媒体协商变更（增删轨道、编解码变更、ICE restart）。一帧 MUST 仅携带 `offer` 与 `answer` 之一：发起侧帧带 `offer`，应答侧帧带 `answer`。
 
@@ -516,7 +513,7 @@ offer / answer 的 type 分别固定为 offer / answer，SDP 非空；media 和 
 }
 ```
 - `audio_muted` / `video_muted` 为 boolean，required。
-- v1 的 `by` MUST 为 `self`。`by=moderator` 及其 `target_actor_id`／`target_device_id` 分支 MUST 以 `unsupported_feature` 拒绝，接收端不得因此执行静音。`by=self` 不得携带 `target_*` 字段。
+- v1 的 `by` MUST 为 `self`。`by=moderator` 及其 `target_actor_id`／`target_endpoint` 分支 MUST 以 `unsupported_feature` 拒绝，接收端不得因此执行静音。`by=self` 不得携带 `target_*` 字段。
 
 ```json fragment
 {
@@ -530,7 +527,7 @@ offer / answer 的 type 分别固定为 offer / answer，SDP 非空；media 和 
     "video_muted": true,
     "by": "moderator",
     "target_actor_id": {"kind":"account","account_id":{"principal_id":"ak:did_core:webvh:zHuXvTbhiRsj2KEPE64TLhzG4","station_id":"ak:did_core:web:station.example"}},
-    "target_device_id": "ak:device:01964137-0000-7000-8000-000000000000"
+    "target_endpoint": {"kind":"device","device_id":"ak:device:01964137-0000-7000-8000-000000000000"}
   }
 }
 ```
@@ -610,7 +607,7 @@ offer / answer 的 type 分别固定为 offer / answer，SDP 非空；media 和 
   }
 }
 ```
-设备本地 OS 收到唤醒后，App 拉起 P2P / Sync 通道，使用本地密钥解密 `ak.call.signal{signal_kind=invite}` envelope，从签名 envelope 中获得真实 `realm_id`、`call_id`、`sender_actor_id` 等字段并展示来电 UI。Push 上游永远看不到这些字段。
+设备本地 OS 收到唤醒后，App 拉起 P2P / Sync 通道，使用本地密钥解密 `ak.call.signal{signal_kind=invite}` envelope，从签名 envelope 中获得真实 `scope_ref`、`call_id`、`sender_actor_id` 等字段并展示来电 UI。Push 上游永远看不到这些字段。
 
 Push payload MUST NOT 包含 SDP、ICE candidate、TURN credential、principal DID、Realm id、call id 或明文会议标题；provider-facing body 的唯一权威形态是 [`discovery/push-notifications.md` §5.1](../discovery/push-notifications.md) 的 blind notification。WebRTC call invite 只允许使用 `notification.push_target_id`、`notification.wakeup_kind`、可选 `notification.push_hint="incoming_call"` 以及该节允许的本地化 / 计数字段；不得携带 `urgency`、`expires_at` 或任何未登记字段。其它一切信息必须通过本地解密获得。
 

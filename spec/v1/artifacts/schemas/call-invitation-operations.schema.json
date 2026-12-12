@@ -65,7 +65,7 @@
           "$ref": "./common-ids.schema.json#/$defs/account_id"
         },
         "scope_ref": {
-          "$ref": "./event-envelope.schema.json#/$defs/scope_ref/oneOf/0"
+          "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"
         },
         "call_id": {
           "type": "string",
@@ -83,11 +83,44 @@
         },
         "proof": {
           "$ref": "#/$defs/invitation_proof"
+        },
+        "holder_admission_generation": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "inviter_admission_generation": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         }
       },
       "additionalProperties": false,
       "description": "Producer-signed directional relation for one exact encrypted invitation and one holder. It is transient, not a Signal ID, Consent ledger, Call creator inference or participant authorization. scope_ref must match the ordinary Realm scope of the accepted CallCreate. Realm purpose and the accepted authority stream are checked semantically.",
-      "x-arkret-signature-domain": "ak.call.invitation.v1"
+      "x-arkret-signature-domain": "ak.call.invitation.v1",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scope_ref": {
+                "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/0"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "holder_admission_generation"
+                  ]
+                },
+                {
+                  "required": [
+                    "inviter_admission_generation"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "send_request_body": {
       "type": "object",
@@ -138,7 +171,7 @@
         "admission_phase",
         "audience_actor_id",
         "subject_actor_id",
-        "subject_device_id",
+        "subject_endpoint",
         "nonce"
       ],
       "properties": {
@@ -170,8 +203,8 @@
         "subject_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
-        "subject_device_id": {
-          "$ref": "./common-ids.schema.json#/$defs/device_id"
+        "subject_endpoint": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
         },
         "nonce": {
           "type": "string",

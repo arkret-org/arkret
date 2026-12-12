@@ -30,7 +30,7 @@ sidebar:
 | `nbf` / `iat` | token 签发时刻 | — |
 | `exp` | `expires_at` Unix epoch | MUST ≤ 600s after `iat`（media-service-binding §3 TTL 上限） |
 | `name` | optional display label | MUST NOT 携带可关联 actor 身份信息（与 [`../media-service-binding.md` §3](../media-service-binding.md) pairwise pseudonym 对齐）；推荐留空或使用 `participant_id` |
-| `video.room` | `backend_room_id` | MUST 是 issuer 从 `(realm_id, call_id, focus_id)` 派生的稳定后端 room handle；MUST 与请求的 `call_id` 唯一绑定，但 MUST NOT 等于 raw `call_id` 或暴露 raw Realm/call id（建议 `ak_call_<sha256(realm_id \|\| 0x00 \|\| call_id \|\| 0x00 \|\| focus_id)>` 的短截断形式） |
+| `video.room` | `backend_room_id` | MUST 是 issuer 从 `(scope_ref, call_id, focus_id)` 派生的稳定后端 room handle；MUST 与请求的 `call_id` 唯一绑定，但 MUST NOT 等于 raw `call_id` 或暴露 raw Realm/call id（建议 `ak_call_<sha256(scope_ref \|\| 0x00 \|\| call_id \|\| 0x00 \|\| focus_id)>` 的短截断形式） |
 | `video.roomJoin` | `true` | join 权限 |
 | `video.canPublish` | `desired_media.audio ∨ video ∨ screen` | issuer 按 capability 派生 |
 | `video.canPublishSources[]` | `["microphone","camera","screen_share"]` 子集 | 与 `ak.call.screen_share` 等子 capability 对齐 |
@@ -56,7 +56,7 @@ Issuer MUST NOT 注入：
 
 LiveKit 通过 [SFrame](https://www.rfc-editor.org/rfc/rfc9605.html) 实现 frame-level E2EE。Arkret-LiveKit binding 的 key 注入按 [`../media-service-binding.md` §8.1](../media-service-binding.md) 通用契约：
 
-1. 客户端 binding adapter 从 Arkret MLS exporter 为每个 sender 派生 `key_bytes`（label `"ak.rtc-frame-key/v1"`，`Context=canonical_json({realm_id, call_id, focus_id, epoch_id, participant_id, device_id})`，`KDF.Nh=32`）。
+1. 用[媒体绑定 §8.1](../media-service-binding.md#81-e2ee-key-injection-通用契约normative) 的通话专属 MLS exporter 和 focus 上下文为每腿派生 32 字节密钥。
 2. 调 LiveKit SDK 的 `Room.setE2EEEnabled(true)` 并通过 `keyProvider` 注入 `key_bytes`。
 3. MLS epoch 或 participant set 变化 → 调 `keyProvider.setKey(keyBytes, keyIndex=<sender-bound-key-index>)` 触发 LiveKit SFrame ratchet。`keyIndex` MUST 是当前 active `(epoch_id, participant_id)` 集合内无冲突的 adapter-local 映射；MUST NOT 仅用 `epoch_id % 256`。
 4. backend SDK 若试图通过 LiveKit Cloud 的 internal key distribution（如 LiveKit Cloud E2EE Token Service）注入 key，客户端 MUST 拒绝，错误码 `e2ee_key_source_unauthorised`。
@@ -104,7 +104,7 @@ LiveKit Cloud SFU mesh 是 backend-internal 概念；Arkret 通过 `foci[].casca
 | LiveKit 失败 | Arkret 错误码 |
 | --- | --- |
 | LiveKit JWT 签名无效或过期 | 签名无效时 token exchange 返回 `proof_invalid`。已过期凭据由 LiveKit 拒绝。 |
-| `video.room` mismatch | `focus_mismatch`（issuer 派生出的 `backend_room_id` 与该 `(realm_id, call_id, focus_id)` 不一致时返回；否则客户端在 connect 阶段 fail closed） |
+| `video.room` mismatch | `focus_mismatch`（issuer 派生出的 `backend_room_id` 与该 `(scope_ref, call_id, focus_id)` 不一致时返回；否则客户端在 connect 阶段 fail closed） |
 | LiveKit `ConnectionState.Disconnected` (auth) | 客户端 MUST 重新走 media-service-binding §3 token exchange，不得复用旧 token |
 | LiveKit SFU not reachable | 按 [`../media-service-binding.md` §5](../media-service-binding.md) `session_focus` 持久化规则，**不静默切 focus**；暴露为 `focus_unavailable_for_client` |
 

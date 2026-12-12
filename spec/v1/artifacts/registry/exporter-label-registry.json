@@ -87,16 +87,16 @@
       "purpose": "SFrame per-sender media frame key (E2EE media frames)",
       "defined_in": "zh/crypto-media/media-service-binding.md §8.1",
       "context_fields": [
-        "realm_id",
+        "mode",
+        "scope_ref",
         "call_id",
-        "focus_id",
         "epoch_id",
-        "participant_id",
-        "device_id"
+        "endpoint"
       ],
-      "context_encoding": "canonical JSON (RFC 8785 JCS) bytes of the context_fields object {realm_id, call_id, focus_id, epoch_id, participant_id, device_id}; empty or epoch-only Context MUST fail closed",
+      "context_encoding": "RFC 8785 JCS of the selected complete sender context in the winning call MLS epoch. For direct, add actor_id. For focus, add focus_id and participant_id. Empty Context is forbidden.",
       "output_bytes": 32,
       "applies_to_profiles": [
+        "ak.profile.webrtc_media.v1",
         "ak.profile.media_service_binding.v1"
       ],
       "grandfathered": false,

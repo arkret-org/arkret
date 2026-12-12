@@ -369,9 +369,13 @@ encrypted signal 时，才能为该 scope 广告 Signal；否则必须撤下 sco
 `send` 接受一个 `SignalEnvelope`。canonical HTTP binding 的 `subscribe` 使用独立
 `GET /_arkret/self/signal/subscribe` NDJSON response，并输出
 [`SignalStreamFrame`](../../artifacts/schemas/signal-stream-frame.schema.json)：data frame
-固定为 `{kind:"signal", envelope, delivery_authority}`，control frame 只允许 `heartbeat`、`drain` 与
+固定为 `{kind:"signal", envelope, delivery_authority}`，control frame 只允许 `call_media_lease`、`heartbeat`、`drain` 与
 `unauthorized`。Signal stream 没有 cursor、catch-up、ack 或 durable delivery receipt；
 control frame 不得推进任何 account/events position。
+
+通话治理站通过认证实时连接向当前参会端点单独下发 `call_media_lease`。这是只读、仅存内存的控制帧，禁止持久化、补拉或转授。端点验证 `scope_ref, call_id, actor_id, endpoint`，用 `roster_join_commit_id` 精确绑定本次入册，用 `authorization_event_ref` 绑定当前设备或运行端授权。`granted_media` 为请求与当前授权的交集。同钥续权也重算允许的音频、视频与屏幕，立即停掉被收回的轨道。已安装通话组须覆盖 `call_key_access_revision`，发现更高修订立即停用旧租约，等 Remove 与新租约到齐再恢复。
+
+每条腿的 `issued_at` 严格递增。等时只接受完全相同的重传，不能顺延。`authority_valid_until` 取签发后 60 秒、会话及密钥授权到期中的最早时刻。跨站 Sidecar 再受 G 原证明 `evaluated_at + 60s` 与 `expires_at` 限制，H 不能重置该窗口。接收方扣除时钟不确定度后映射到本机单调时钟，宜每 25 至 30 秒刷新。基准丢失、重启、获知失权或到期时，立即停止采集、播放和 RTP 发送。治理站停止信令、ICE、SFU 和租约续期，断开可控 SFU 并销毁可控 TURN allocation。断网超时本身不合成 leave。恢复后须重验并重协商，永久失权或逾期退出由原端提交真实离会事件。
 
 “既有 authenticated live connection”指 binding 可以复用同一 authenticated transport
 session，而不是允许把 Signal 放进其它 operation 的 payload。启用
