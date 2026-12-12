@@ -195,6 +195,17 @@ FULL_MARKDOWN_EXAMPLE_SCHEMAS = {
 }
 
 
+def is_write_operation(operation_id: str) -> bool:
+    """Classify by the v1 operation name, independently of HTTP and retry fields."""
+    parts = operation_id.rsplit(".", 3)
+    if len(parts) != 4:
+        return False
+    _, kind, action, _ = parts
+    return kind in {"command", "upload", "exchange"} or (
+        kind == "resource" and action in {"replace", "delete"}
+    )
+
+
 class Lint:
     def __init__(self, *, schema_registry: Registry | None = None) -> None:
         self.errors: list[str] = []

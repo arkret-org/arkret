@@ -16,6 +16,7 @@ from .core import (
     KIND_PAYLOAD_RENAME_EXEMPTIONS,
     SHARED_PAYLOAD_DISPATCH,
     Lint,
+    is_write_operation,
     PAYLOAD_DISPATCH_REF_RE,
     PREIMAGE_EXEMPTION_ID_RE,
     PREIMAGE_EXEMPTION_KINDS,
@@ -1517,6 +1518,45 @@ def check_sdk_conformance_contract(lint: Lint) -> None:
 
 
 
+# Clause semantics are independent of the selector assigned by the registry.
+CLAUSE_SELECTORS = {
+    "AK-OP-001": "all_operations",
+    "AK-OP-002": "openapi_protected_operations",
+    "AK-OP-003": "write_operations",
+    "AK-OP-004": "http_operations",
+    "AK-OP-005": "all_operations",
+    "AK-OP-006": "stream_operations",
+    "AK-OP-007": "partial_outcome_operations",
+    "AK-OP-008": "privacy_sensitive_operations",
+}
+
+
+def _operation_sets(rows: list, *, canonical: bool) -> dict[str, set[str]]:
+    sets = {kind: set() for kind in CLAUSE_SELECTORS.values()}
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(op := row.get("operation_id"), str):
+            continue
+        sets["all_operations"].add(op)
+        if row.get("http"):
+            sets["http_operations"].add(op)
+        binding = row.get("http_binding")
+        if isinstance(binding, dict) and binding.get("security"):
+            sets["openapi_protected_operations"].add(op)
+        if canonical:
+            write = is_write_operation(op)
+            parts = op.rsplit(".", 3)
+            stream = len(parts) == 4 and parts[1] == "stream"
+        else:
+            # retry_safe=false still declares a write. Foundation checks the values.
+            write = "idempotency_mechanism" in row
+            stream = row.get("success_shape_kind") == "event_stream"
+        if write:
+            sets["write_operations"].add(op)
+        if stream:
+            sets["stream_operations"].add(op)
+    return sets
+
+
 def check_operation_clause_registry(lint: Lint) -> None:
     clause_path = ARTIFACTS / "registry" / "operation-clause-registry.json"
     operation_path = ARTIFACTS / "registry" / "operation-registry.json"
@@ -1532,16 +1572,38 @@ def check_operation_clause_registry(lint: Lint) -> None:
     if not isinstance(operations, list):
         return
 
-    allowed_selectors = {
-        "all_operations",
-        "openapi_protected_operations",
-        "write_operations",
-        "http_operations",
-        "stream_operations",
-        "partial_outcome_operations",
-        "privacy_sensitive_operations",
+    contract_path = ARTIFACTS / "registry" / "contract-registry.json"
+    contract = load_json(lint, contract_path)
+    registry = contract.get("operation_registry") if isinstance(contract, dict) else None
+    source = registry.get("operations") if isinstance(registry, dict) else None
+    if not isinstance(source, list) or not source:
+        lint.fail(contract_path, "missing canonical operations for clause coverage")
+        return
+    required = _operation_sets(source, canonical=True)
+    selected = _operation_sets(operations, canonical=False)
+    retry_ids = {
+        row["operation_id"] for row in operations
+        if isinstance(row, dict) and isinstance(row.get("operation_id"), str) and "retry_safe" in row
     }
-    selectors_by_clause: dict[str, str] = {}
+    for op in sorted(retry_ids ^ selected["write_operations"]):
+        lint.fail(operation_path, f"AK-OP-003 {op} has incomplete idempotency and retry declarations")
+    definitions = clause_data.get("selector_definitions")
+    for clause_id in ("AK-OP-007", "AK-OP-008"):
+        kind = CLAUSE_SELECTORS[clause_id]
+        definition = definitions.get(kind) if isinstance(definitions, dict) else None
+        ids = definition.get("operation_ids") if isinstance(definition, dict) else None
+        if not isinstance(ids, list) or not ids:
+            lint.fail(clause_path, f"{clause_id} requires non-empty {kind}.operation_ids")
+            continue
+        for op in ids:
+            if not isinstance(op, str) or op not in required["all_operations"]:
+                lint.fail(clause_path, f"{clause_id} unknown operation {op!r}")
+            elif op in required[kind]:
+                lint.fail(clause_path, f"{clause_id} duplicate operation {op}")
+            else:
+                required[kind].add(op)
+        selected[kind] = required[kind] & selected["all_operations"]
+
     seen: set[str] = set()
     for index, clause in enumerate(clauses):
         label = f"clauses[{index}]"
@@ -1557,10 +1619,22 @@ def check_operation_clause_registry(lint: Lint) -> None:
         seen.add(clause_id)
         selector = clause.get("selector")
         selector_kind = selector.get("kind") if isinstance(selector, dict) else None
-        if selector_kind not in allowed_selectors:
+        if clause.get("status") != "active":
+            lint.fail(clause_path, f"{clause_id} must be active")
+        if not isinstance(selector_kind, str) or selector_kind not in selected:
             lint.fail(clause_path, f"{clause_id} has unknown selector kind {selector_kind!r}")
             continue
-        selectors_by_clause[clause_id] = selector_kind
+        expected = CLAUSE_SELECTORS.get(clause_id)
+        if expected:
+            missing = required[expected] - selected[selector_kind]
+            extra = selected[selector_kind] - required[expected]
+            # Distinct selectors may currently expand to identical operation sets.
+            if selector_kind != expected or missing or extra:
+                lint.fail(
+                    clause_path,
+                    f"{clause_id} expected {expected}, got {selector_kind}; "
+                    f"missing={sorted(missing)}, extra={sorted(extra)}",
+                )
         evidence = clause.get("required_evidence")
         if not isinstance(evidence, list) or not evidence or any(not isinstance(item, str) or not item for item in evidence):
             lint.fail(clause_path, f"{clause_id}.required_evidence must be a non-empty string list")
@@ -1576,31 +1650,8 @@ def check_operation_clause_registry(lint: Lint) -> None:
                 if not (SPEC_ROOT / relative).is_file():
                     lint.fail(clause_path, f"{clause_id} source ref does not exist: {ref}")
 
-    required_clause_ids = {f"AK-OP-{index:03d}" for index in range(1, 9)}
-    if seen != required_clause_ids:
+    if seen != CLAUSE_SELECTORS.keys():
         lint.fail(clause_path, "operation clause registry must define exactly AK-OP-001 through AK-OP-008")
-
-    for row in operations:
-        if not isinstance(row, dict):
-            continue
-        operation_id = row.get("operation_id")
-        if not isinstance(operation_id, str):
-            continue
-        segments = operation_id.split(".")
-        op_kind = segments[-3] if len(segments) >= 3 else ""
-        op_action = segments[-2] if len(segments) >= 2 else ""
-        is_write = op_kind in {"command", "upload", "exchange"} or (
-            op_kind == "resource" and op_action in {"replace", "delete"}
-        )
-        required = {"AK-OP-001", "AK-OP-004", "AK-OP-005"}
-        if is_write:
-            required.add("AK-OP-003")
-        if op_kind == "stream":
-            required.add("AK-OP-006")
-        missing = required - seen
-        if missing:
-            lint.fail(clause_path, f"{operation_id} lacks required clause coverage {sorted(missing)}")
-
 
 
 def check_vector_group_requirements(lint: Lint, known: dict[str, set[str]]) -> None:

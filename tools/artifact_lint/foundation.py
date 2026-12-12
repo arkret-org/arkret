@@ -21,6 +21,7 @@ from .core import (
     FIELD_PATH_RE,
     FORBIDDEN_OPERATION_ACTIONS,
     Lint,
+    is_write_operation,
     OPERATION_ID_RE,
     OPERATION_KINDS,
     PROFILE_ID_RE,
@@ -1354,15 +1355,6 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
             lint.fail(operation_path, f"{operation_id} missing http binding")
         else:
             operation_http_map[operation_id] = http
-        # Idempotency contract fields: every write operation (command / upload /
-        # exchange kinds, plus resource.replace / resource.delete) MUST declare
-        # idempotency_mechanism + retry_safe; read-only operations MUST NOT.
-        segments = operation_id.split(".")
-        op_kind = segments[-3] if len(segments) >= 3 else ""
-        op_action = segments[-2] if len(segments) >= 2 else ""
-        is_write_operation = op_kind in {"command", "upload", "exchange"} or (
-            op_kind == "resource" and op_action in {"replace", "delete"}
-        )
         idempotency_mechanism = row.get("idempotency_mechanism")
         retry_safe = row.get("retry_safe")
         allowed_mechanisms = {
@@ -1374,7 +1366,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
             "nonce",
             "none",
         }
-        if is_write_operation:
+        if is_write_operation(operation_id):
             if idempotency_mechanism not in allowed_mechanisms:
                 lint.fail(
                     operation_path,
