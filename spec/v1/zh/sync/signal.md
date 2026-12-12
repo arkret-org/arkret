@@ -239,7 +239,7 @@ stale 的 basis 不能靠猜测补全。该检查不要求 Station 取得 MLS se
 或 leaf-directory tracker；recipient 仍 MUST 用自己的 verified MLS state 独立完成完整绑定。
 短 TTL 和允许乱序不授予旧 epoch 或另一 fork 的接收宽限。
 
-对 Direct Conversation，Station 外层只看 closed `SignalEnvelope` 中的 `signal_class`、Realm/scope、sender、Commit、时间与 MLS basis，以及已验证的当前 participant 投影。三项密文产品动作 `ak.call.signal.send`、`ak.receipt.broadcast`、`ak.typing.broadcast` 不映射到 Event submit，也不从 ciphertext 推断为 Station 可见的 kind-specific capability。self send 的外层 participant/class 拒绝统一用 non-enumerating Problem Details `signal_class_denied`，不暴露失败的 participant 输入；peer ingress 对单项失败 opaque drop，recipient delivery 不发 data frame，均无 Event/StreamCommit 写入。recipient 解密并验证后按 plaintext profile 对 exact kind 与 target 执行产品策略；失败不得展示或产生业务副作用，也不能回填一个服务端 reason。`signal_class=setup|moderation|session` 是外层唯一 class discriminator，不能据此推断密文里是 typing、receipt 还是 call。
+对 Direct Conversation，Station 外层只看 closed `SignalEnvelope` 中的 `signal_class`、Realm/scope、sender、Commit、时间与 MLS basis，以及已验证的当前 participant 投影。四项密文产品动作 `ak.call.signal.send`、`ak.message.stream.send`、`ak.receipt.broadcast`、`ak.typing.broadcast` 不映射到 Event submit，也不从 ciphertext 推断为 Station 可见的 kind-specific capability。self send 的外层 participant/class 拒绝统一用 non-enumerating Problem Details `signal_class_denied`，不暴露失败的 participant 输入；peer ingress 对单项失败 opaque drop，recipient delivery 不发 data frame，均无 Event/StreamCommit 写入。recipient 解密并验证后按 plaintext profile 对 exact kind 与 target 执行产品策略；失败不得展示或产生业务副作用，也不能回填一个服务端 reason。`signal_class=setup|moderation|session` 是外层唯一 class discriminator，不能据此推断密文里是 typing、流式预览、receipt 还是 call。
 
 客户端只消费自己 Account Station 的已认证 Signal stream。Station 在 self ingress / peer ingress 及投递时读取同一个 current governance Station 已签发事实的验证投影，并执行各自时间边界的只读 fresh gate；客户端 MUST NOT 为每个 Signal 下载或重放 membership、capability、StreamCommit checkpoint，也不得以本地尚未取得完整治理历史阻塞解密。客户端仍核对订阅来源、Realm/scope、可信当前签名 key 与本地 MLS 的 exact leaf/group/epoch/state binding，验证 producer signature、AAD/AEAD、TTL、plaintext schema 与 replay。服务器治理结果不替代这些端到端检查。
 
@@ -293,9 +293,8 @@ action／resource 排除的规则不适用。inactive Policy 按其 not_before�
 `owner_actions` 只包含原 basis 与当前 cut 均由该完整 Actor 拥有的已登记 Realm owner 直接 action；
 不能替代非 Event MessageStream send 授权。Direct Conversation 的 `profile_actions` 只来源于
 accepted stable pair、双向当前 contact permission 与原/当前 participant gate，MUST NOT 来源于
-technical root 或普通 capability grant。现有 Direct participant allowlist 只为本投影提供
-`ak.message.create` 与已登记的 `ak.typing.broadcast`，未登记 `ak.message.stream.send`；不能据此扩大 Direct 产品权限，
-Direct MessageStream 因缺少 send action 继续 fail closed。两者不得绕过适用的拒绝条件。
+technical root 或普通 capability grant。Direct 的本帧投影可提供 `ak.message.create`、`ak.message.stream.send` 和 `ak.typing.broadcast`。
+流式预览必须同时满足 send 和 create。输入提示单独求值 broadcast。任何一项都不得绕过适用的拒绝条件。
 
 Agent 投影 MUST 额外验证 accepted provisioning/current controller binding、controller account
 active、非嵌套 controller、双方原/当前 exact join generation 与 live owned-Agent source。两组
@@ -529,7 +528,7 @@ service-level profile preflight 后报告 peer relay unavailable，但不得暴�
 
 ## 6. 最小正反例
 
-正例：typing payload 和 `strand_id` 加密，外层只暴露 Realm `scope_ref` 与 `session`。
+正例：typing payload 和 `target_ref` 加密，外层只暴露 Realm `scope_ref` 与 `session`。
 
 反例：外层携带 `signal_kind=typing` 或 `call_id`，即使内容仍加密也违反元数据最小化。
 
@@ -558,8 +557,12 @@ producer 在首帧前 MUST：
 `stream_id` 为每个 attempt 新生成的 `ak:message_stream:<uuidv7>`。producer 丢失上述状态时
 MUST 生成新的 Event/Message identity，不得猜测或复用旧 identity。
 
-解密后的 `strand_id` MUST 在 Signal 外层签名 `scope_ref` 指定的 Realm security scope
-内；`ak.schema.signal_message_stream.v1` identity 固定 discussion family，plaintext frame 不携
+`ak.typing` 与 `ak.message.stream` 的每种明文帧均携带闭合 `target_ref`，仅在端侧解密后解析。按外层签名的 `scope_ref` 选择且仅选择以下一个分支。
+
+- Realm（含 Direct）使用 `{kind:"strand", strand_id}`，该 Strand 必须属于本 Realm。
+- Sidecar 使用 `{kind:"sidecar_context", source_context_ref}`，内层的 `{kind:"strand", strand_id}` 或 `{kind:"relation", relation_id}` 必须与本流已接纳的 `ak.sidecar.context.attach` 精确相符。来源项目的可读权不能替代私人流的写入和展示资格。缺少同帧资格和关联依据时不得显示。
+
+`ak.schema.signal_message_stream.v1` identity 固定 discussion family，plaintext frame 不携
 `track_name`。sender MUST 同时持有 `ak.message.stream.send` 和目标
 Message create 所需授权；因为精确 kind 与 target 按 §1 强制加密，service 只能执行外层实时
 发送资格与 scope gate，recipient MUST 在展示前按 `authority_commit_id` basis 重验这两个产品级 action。
@@ -568,7 +571,7 @@ Message create 所需授权；因为精确 kind 与 target 按 §1 强制加密�
 `ak.realm.owner` 的 grant-authority 有 `ak.message.stream.send` 这一明确 profile 例外，
 可签发该独立 grant；owner role 不直接覆盖这个非 Event action，producer 仍须持有明确 grant。
 
-recipient MUST 消费 §3.1 的单帧 `product_authority`，以解密出的 exact Strand、外层 Realm
+recipient MUST 消费 §3.1 的单帧 `product_authority`，在 Realm 分支以解密出的 exact Strand、外层 Realm
 scope、完整 sender Actor、discussion/message facts，分别求值 send 与 create。每个 action
 均 MUST 在原 `sent_at` 和当前展示时刻通过共享 constraint 语义；同一 grant source MUST 在
 两组求值中都有效，owner/profile 独立角色仍按其登记边界处理。任一 cut 的 deny、quarantine
@@ -652,8 +655,7 @@ receiver 只有在以下条件全部成立时才把 durable final 绑定并替�
    必须得到同一个 raw-key digest。same-key re-authorization 可改变 authorize Event ref，但两侧仍须
    分别通过 current/historical authority；正式换 key 不得继承旧 preview/attempt，必须使用新
    Event/Message identity；
-4. preview/final 的 Realm、由 `scope_ref` 确定的 security scope、Strand 与 discussion track
-   全部相等。
+4. preview 与 final 的 `scope_ref` 及路由上下文逐项一致。Realm 核对同一 Strand 与 discussion track。Sidecar 核对同一私人流、已关联的完整 `source_context_ref` 及同一发送端公钥摘要。两种分支都须满足上述消息身份与签署条件。
 
 final 正文可以与最后 preview 不同；receiver 直接以 final 为准，差异不是协议错误。preview
 不增加 hash commitment，也不承诺一定出现 final。收到合格 final 后，receiver MUST 终止该

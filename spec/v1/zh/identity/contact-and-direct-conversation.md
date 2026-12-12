@@ -727,7 +727,7 @@ effect **MUST** 全部保持零写入。拒绝不是已提交 exact replay；后
   都只返回 `direct_conversation_participant_authority_denied`；不得暴露失败项，也不得回退到 consent、
   `created_by`、Realm owner aggregation 或本地 projection row。
 
-上述 `direct_conversation_participant_authority_denied` **只由 Event-mapped action 的单 Event submit 产生**。`ak.call.signal.send`、`ak.receipt.broadcast`、`ak.typing.broadcast` 是密文内产品动作，不能作为 `/event` 或 Station 外层 Signal selector；它们的解密后产品策略由接收端校验。Signal 外层按 [`sync/signal.md` §3](../sync/signal.md) 的可见字段执行 participant、membership、scope、MLS basis 与 `signal_class` gate，使用 Signal 自己的拒绝/丢弃载体。
+上述 `direct_conversation_participant_authority_denied` **只由 Event-mapped action 的单 Event submit 产生**。`ak.call.signal.send`、`ak.message.stream.send`、`ak.receipt.broadcast`、`ak.typing.broadcast` 是密文内产品动作，不能作为 `/event` 或 Station 外层 Signal selector；它们的解密后产品策略由接收端校验。Signal 外层按 [`sync/signal.md` §3](../sync/signal.md) 的可见字段执行 participant、membership、scope、MLS basis 与 `signal_class` gate，使用 Signal 自己的拒绝/丢弃载体。
 
 多条件同时命中时必须严格使用结构化表的 `precedence`。尤其 pair 外 invite 同时命中 third-party 与 invite guard 时，
 必须返回 `direct_conversation_third_party_member_forbidden`；具体 tombstone 同时依赖 root 时，必须返回

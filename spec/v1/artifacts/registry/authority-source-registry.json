@@ -48,6 +48,7 @@
         "ak.message.create",
         "ak.message.redact.own",
         "ak.message.revise.own",
+        "ak.message.stream.send",
         "ak.mls.commit",
         "ak.reaction.add",
         "ak.reaction.remove",
@@ -89,6 +90,7 @@
       ],
       "encrypted_signal_product_actions": [
         "ak.call.signal.send",
+        "ak.message.stream.send",
         "ak.receipt.broadcast",
         "ak.typing.broadcast"
       ],

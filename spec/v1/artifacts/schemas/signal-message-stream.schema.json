@@ -20,7 +20,7 @@
       "required": [
         "kind",
         "payload_sequence",
-        "strand_id",
+        "target_ref",
         "message_id",
         "attempt",
         "stream_id",
@@ -43,8 +43,8 @@
           "description": "Strictly increasing but non-contiguous sequence within (sender_actor_id, sender_device_id, canonical scope_ref), including the complete ActorId. It is independent of the per-stream sequence and participates in generic Signal replay handling.",
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
-        "strand_id": {
-          "$ref": "#/$defs/strand_id"
+        "target_ref": {
+          "$ref": "#/$defs/target_ref"
         },
         "message_id": {
           "$ref": "#/$defs/message_id",
@@ -90,9 +90,6 @@
     "message_id": {
       "$ref": "./agent-operations.schema.json#/$defs/message_id"
     },
-    "strand_id": {
-      "$ref": "./agent-operations.schema.json#/$defs/strand_id"
-    },
     "keyframe": {
       "allOf": [
         {
@@ -120,8 +117,8 @@
             "payload_sequence": {
               "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
             },
-            "strand_id": {
-              "$ref": "#/$defs/strand_id"
+            "target_ref": {
+              "$ref": "#/$defs/target_ref"
             },
             "message_id": {
               "$ref": "#/$defs/message_id"
@@ -201,8 +198,8 @@
             "payload_sequence": {
               "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
             },
-            "strand_id": {
-              "$ref": "#/$defs/strand_id"
+            "target_ref": {
+              "$ref": "#/$defs/target_ref"
             },
             "message_id": {
               "$ref": "#/$defs/message_id"
@@ -286,8 +283,8 @@
             "payload_sequence": {
               "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
             },
-            "strand_id": {
-              "$ref": "#/$defs/strand_id"
+            "target_ref": {
+              "$ref": "#/$defs/target_ref"
             },
             "message_id": {
               "$ref": "#/$defs/message_id"
@@ -344,6 +341,38 @@
                   "superseded"
                 ]
               }
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "target_ref": {
+      "description": "Encrypted target shared by typing and stream previews. Realm requires a Strand of that Realm. Sidecar requires an exact context currently attached to that private stream.",
+      "oneOf": [
+        {
+          "$ref": "./event-payload.schema.json#/$defs/sidecar_context_attach_payload/properties/source_context_ref/oneOf/0"
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "source_context_ref"
+          ],
+          "properties": {
+            "kind": {
+              "const": "sidecar_context",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "signal-message-stream.schema.json#/$defs/target_ref/oneOf/1/properties/kind",
+                "owner": "signal-message-stream.schema.json#/$defs/target_ref/oneOf/1/properties/kind",
+                "values": [
+                  "sidecar_context"
+                ]
+              }
+            },
+            "source_context_ref": {
+              "$ref": "./event-payload.schema.json#/$defs/sidecar_context_attach_payload/properties/source_context_ref"
             }
           },
           "additionalProperties": false

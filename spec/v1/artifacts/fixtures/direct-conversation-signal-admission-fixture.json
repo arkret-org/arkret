@@ -32,6 +32,7 @@
   ],
   "encrypted_product_actions": [
     "ak.call.signal.send",
+    "ak.message.stream.send",
     "ak.receipt.broadcast",
     "ak.typing.broadcast"
   ],
@@ -39,6 +40,13 @@
     {
       "case_id": "typing_outer_valid",
       "product_action": "ak.typing.broadcast",
+      "outer_class": "session",
+      "outer_participant_valid": true,
+      "expected": "eligible_for_recipient_decryption"
+    },
+    {
+      "case_id": "message_stream_outer_valid",
+      "product_action": "ak.message.stream.send",
       "outer_class": "session",
       "outer_participant_valid": true,
       "expected": "eligible_for_recipient_decryption"

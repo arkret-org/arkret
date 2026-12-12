@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/signal-typing.schema.json",
   "title": "Arkret Typing Signal Plaintext",
-  "description": "Closed decrypted Signal plaintext payload profile for ak.typing, carried only inside ak.schema.signal_envelope.v1 with signal_class=session. The target Strand and the exact kind MUST stay inside the ciphertext and MUST NOT be exposed to Station transport or sync surfaces. Realm scope and sender identity come from the enclosing signed envelope and are not duplicated here. See zh/discovery/profiles-presence.md section 3.5 and zh/sync/signal.md section 1.1.",
+  "description": "Closed decrypted Signal plaintext payload profile for ak.typing, carried only inside ak.schema.signal_envelope.v1 with signal_class=session. The exact target and the exact kind MUST stay inside the ciphertext and MUST NOT be exposed to Station transport or sync surfaces. Security scope and sender identity come from the enclosing signed envelope and are not duplicated here. See zh/discovery/profiles-presence.md section 3.5 and zh/sync/signal.md section 1.1.",
   "type": "object",
   "required": [
     "kind",
     "payload_sequence",
-    "strand_id",
+    "target_ref",
     "typing",
     "ttl_ms"
   ],
@@ -27,10 +27,8 @@
       "description": "Strictly increasing but non-contiguous u64 within (sender_actor_id, sender_device_id, canonical scope_ref), including the complete ActorId. Receivers apply the high-water rule only after proof, scope, StreamCommit/MLS basis, AAD and plaintext validation; arbitrary forward gaps are accepted and repeats or rollback are stale.",
       "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
     },
-    "strand_id": {
-      "type": "string",
-      "pattern": "^ak:strand:[A-Za-z0-9_-]{44}$",
-      "description": "Target Strand. It MUST lie inside the Realm security scope named by the signed outer scope_ref."
+    "target_ref": {
+      "$ref": "./signal-message-stream.schema.json#/$defs/target_ref"
     },
     "typing": {
       "type": "boolean",

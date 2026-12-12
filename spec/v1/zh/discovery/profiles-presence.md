@@ -264,8 +264,8 @@ Typing 使用 [`SignalEnvelope`](../sync/signal.md)，外层 `signal_class=sessi
 plaintext MUST 通过闭合 schema `ak.schema.signal_typing.v1`
 （[`signal-typing.schema.json`](../../artifacts/schemas/signal-typing.schema.json)，
 `additionalProperties: false`）：required 字段为 `kind="ak.typing"`、`payload_sequence`、
-`strand_id`、`typing` 与 `ttl_ms`（`1..15000`，发送时取 `<= min(15000, own_station_session_outer_ttl_ms)`）。全部字段位于 ciphertext
-plaintext 内；不得把目标 Strand 或精确 kind 暴露给 Station sync surface。
+`target_ref`、`typing` 与 `ttl_ms`（`1..15000`，发送时取 `<= min(15000, own_station_session_outer_ttl_ms)`）。全部字段位于 ciphertext
+plaintext 内；不得把目标或精确 kind 暴露给 Station sync surface。目标与流式预览共用 [Signal §7.1](../sync/signal.md) 的闭合分支。Sidecar 只按本流上下文和同帧私人流产品依据验证输入提示。
 
 - `ak.schema.signal_typing.v1` identity 固定 discussion family，plaintext 不携 `track_name`；
 - plaintext TTL 不得放宽外层 Signal TTL，客户端到期后自动清除指示；
@@ -278,7 +278,7 @@ plaintext 内；不得把目标 Strand 或精确 kind 暴露给 Station sync sur
   成员集合安全加密时不得发送，不能降级为服务端可读的明文筛选。
 
 recipient MUST 消费 [Signal §3.1](../sync/signal.md#31-三层准入职责) 的单帧
-`product_authority`，对解密出的 exact Strand、discussion track、外层 Realm 与完整 sender
+`product_authority`，在 Realm 分支对解密出的 exact Strand、discussion track、外层 Realm 与完整 sender
 求值 `ak.typing.broadcast`。原 `sent_at` 和当前时刻 MUST 分别通过完整 qualified grants，且同一
 授权 source 在两 cut 均有效；适用 deny、quarantine、require_review 与未知约束优先拒绝。
 同帧完整 access／moderation Policy 也须在两个时刻独立通过；grant、owner 或 participant allow

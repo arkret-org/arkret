@@ -221,6 +221,7 @@
           "items": {
             "enum": [
               "ak.message.create",
+              "ak.message.stream.send",
               "ak.typing.broadcast"
             ],
             "x-arkret-value-ownership": {
@@ -229,11 +230,12 @@
               "owner": "signal-stream-frame.schema.json#/$defs/product_authority/properties/profile_actions/items",
               "values": [
                 "ak.message.create",
+                "ak.message.stream.send",
                 "ak.typing.broadcast"
               ]
             }
           },
-          "maxItems": 2,
+          "maxItems": 3,
           "uniqueItems": true
         },
         "agent": {

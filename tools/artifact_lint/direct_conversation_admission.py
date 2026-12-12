@@ -319,7 +319,7 @@ def check_direct_conversation_signal_admission(lint: Lint) -> None:
     contract = load_json(lint, CONTRACT)
     operation_registry = contract.get("operation_registry", {}) if isinstance(contract, dict) else {}
     mapping = operation_registry.get("direct_conversation_signal_admission_mappings", {})
-    expected_actions = {"ak.call.signal.send", "ak.receipt.broadcast", "ak.typing.broadcast"}
+    expected_actions = {"ak.call.signal.send", "ak.message.stream.send", "ak.receipt.broadcast", "ak.typing.broadcast"}
     expected_stages = [
         ("source_local_ingress", "sender_account_station", "read_only_verified_governance_projection_plus_current_sender_device", "self_problem_or_eligible_enqueue"),
         ("source_outbound_recheck", "sender_account_station", "read_only_refreshed_governance_projection_plus_current_sender_device", "send_or_drop"),
