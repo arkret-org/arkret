@@ -198,7 +198,13 @@ exact Realm／scope 绑定，再在安装 bootstrap 锚点的同一事务保管�
 
 ## 8. 治理 Station 更换
 
-先按 §8.1 的 accepted 来源资格门排除 Human／用户管理的 Agent PCR 与未验证来源，再支持旧治理方在线的计划 handoff。controller 先提交 `ak.realm.governance_station.change` 到 Realm stream；旧方随后冻结所有 stream，生成包含每条 final head 的 Snapshot，并签署 `RealmAuthorityHandoff`。新方必须完成验证和导入后签署 acceptance。
+仅旧治理站 G0 在线的普通 Collaboration 和已验证独立组织来源的 Organization PCR 可按 §§8.1–8.2 交接。同一 Station DID 换机不进入本流程。准备期只有 G0 可写，可随时取消。双方 MUST 先核当前控制者授权、任期、逐流头、候选 G1 身份与角色、保密条件、容量及全部适用域的导出、验证和导入能力。只用模拟材料演练，禁止预传真实业务原件、私账或密钥。预检失败零效果。
+
+G0 按统一锁序锁定全部适用流与关联私态，重核准备条件，在同一耐久事务接纳 controller 原签的 `ak.realm.governance_station.change` 为 Realm 流最后提交并永久封写旧任期。断电恢复时两者必须同时存在或同时未发生。未提交仍由 G0 唯一写入。已提交则从冻结切面生成 Snapshot，固定唯一 handoff_id、双方、连续任期、原变更及提交、逐流最终头、快照与适用私态承诺，G0 按下述投影签名。重启只续同一交接，拒绝异体、撤回、超时解冻、替换目标和备份接管。
+
+G1 经既有私有运维通道隔离暂存，按原输入幂等续传，逐域验证原件、承诺与实际耐久导入结果。逐项核对消息去重、Watch 空值、撤权、恢复账和适用的私有管理清单，缺项或结果未知保持停写。完整后耐久保存唯一 acceptance 和激活依据。签后安装前双方仍停写。仅双签安装并耐久激活后 G1 可写，逐流承接冻结头，不变更原账号、Realm、历史、授权或 MLS 组。丢回执时精确重试返回原结果，G0 永不重开。无法证明唯一写权时停止相应写入，按披露权限明示最后已证位置与未知原因。永久缺证只能只读或显式另建独立后继 Realm，后继不继承旧身份、位置或 MLS 组。
+
+项目交接不导出个人 Sidecar 的头、通话标识、私有捕获包、Agent 本地准入资料、媒体租约或成员 MLS 私态。G0 封写起 H 保留独立私人流与本人有权只读的历史，暂停依赖该项目的私人协作。须验证 G1 激活、补齐连续项目提交并重核来源名单和加密下限后才可恢复。迟到的旧任期批次证明不能续期。项目自身通话随父流交接已接纳公开证据、名册、换钥修订与未结段原始计时依据。G1 按原时间和新任期重核，G0 封写后不得续租或签发超时结论。
 
 handoff 的旧方 `ak.realm_authority_handoff_old_signature.v1` 与新方
 `ak.realm_authority_handoff_new_acceptance_signature.v1` 共享同一个 unsigned projection：从完整 handoff 同时删除

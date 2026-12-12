@@ -3519,7 +3519,7 @@
         "ak.self.agent.pause",
         "ak.self.agent.resume"
       ],
-      "description": "Eligible Organization PCR only when this is a PCR: verified accepted genesis provenance must satisfy the PCR profile pcr_governance_policy before any freeze/export/import/acceptance/activation. Human, user-managed Agent and unresolved provenance reject without effects; no subject flag in this DTO grants eligibility.  Direct Conversation accepted genesis is permanently ineligible, even with valid signatures and complete imports; rejection has no effects.",
+      "description": "Eligible Organization PCR only when this is a PCR: verified accepted genesis provenance must satisfy the PCR profile pcr_governance_policy before any freeze/export/import/acceptance/activation. Human, user-managed Agent and unresolved provenance reject without effects; no subject flag in this DTO grants eligibility.  Direct Conversation accepted genesis is permanently ineligible, even with valid signatures and complete imports; rejection has no effects. Preflight with synthetic data only. Atomically commit the final change and permanently fence all old-generation writes including private state. Resume only the same frozen transfer through private operations. Verify durable imports domain by domain before recording the unique acceptance. This dual-signed install admits writes only at the successor after durable activation. Exact retries return the original result. Never transfer personal Sidecar state or reactivate on timeout.",
       "x-arkret-name-role": "request_body"
     },
     "account_device_historical_signer_fact": {

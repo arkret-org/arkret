@@ -437,8 +437,8 @@ locator、TLS endpoint 或 DID route 只用来找到候选服务，不作为治�
 ### 4.2 Planned handoff
 
 `POST /_arkret/peer/realm-authority/handoff` 只安装 old/new Station 对同一 transition body 的双签 handoff。
-transition body 绑定完整 typed snapshot digest 和所有 Realm/Sidecar stream heads 的私有 manifest
-digest。旧方在精确 cut 后永久拒写；新方未完整导入时不得启动任何 stream。
+transition body 绑定完整 typed snapshot digest 和全部适用项目流头（排除个人 Sidecar）的私有 manifest
+digest。首次导入按[权威日志 §8](./authority-commit-log.md#8-治理-station-更换)走私有运维交付，不提供公开下载或单签安装请求。旧方在 change 提交的同一事务永久封写。新方完成逐域导入验证、签收、双签安装及耐久激活前不得启动任何 stream。精确重试重取原结果，不重复激活。
 
 旧 authority 丢失且没有已完成 handoff 时，HTTP 层不定义 takeover、管理员自封或备份恢复写权。
 
