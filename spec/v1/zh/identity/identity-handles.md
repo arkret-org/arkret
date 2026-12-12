@@ -339,7 +339,7 @@ Arkret v1 core **不定义**用户注册、handle 申请、邀请审批、管理
 
 协议层只规定 consumption contract：
 
-1. 任何进入 Arkret roster、mention、directory resolve、exact AccountId targeting 或 UI verified display 的 handle MUST 来自可验证的 signed `ak.schema.handle_claim.v1` status view（其内含 signed core），或该 core 的 digest / reference。
+1. 任何进入 Arkret roster、mention、获权候选解析、exact AccountId targeting 或 UI verified display 的 handle MUST 来自可验证的 signed `ak.schema.handle_claim.v1` status view（其内含 signed core），或该 core 的 digest / reference。
 2. issuer / Auth Server / 部署本地 API MAY 让用户选择 handle、提交申请、触发人工审批、由管理员直接分配、续签或撤销；这些 API 的 endpoint、权限模型、通知机制和状态机不属于 v1 core。
 3. 这些外部流程一旦要把结果暴露给 Arkret 客户端或其它服务，MUST 输出完整 `ak.schema.handle_claim.v1` status view；revoked 必须内联独立 revocation carrier。仅让 Directory / roster 不再返回该 claim 不能证明撤销，未签名 issuer-side 状态不得替代 carrier。
 
@@ -387,7 +387,7 @@ AccountId 和独立 claim，不能只更换显示 handle。
 - `lookup` / `mention` 仅返回完成用途所需的 handle/display 信息；无授权时不得披露 AccountId；
 - `contact_request` / `invite` / `member_add` 在策略允许时 MAY 返回 exact `subject_account_id` 与已验证 claim；
 - 不同 intent 的结果不得提升或跨缓存复用；
-- Directory 解析失败不得触发 DID Document 或当前服务默认补全。
+- 无法从获权来源验证 Handle 时不得触发 DID Document 或当前服务默认补全。
 
 ### 3.7 Validator MUST 规则
 

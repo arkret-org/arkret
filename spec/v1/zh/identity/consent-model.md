@@ -167,7 +167,7 @@ MIMI request 的 opaque consent_id 仅绑定私有 correlation，不进入原生
 
 ## 8. 隐私与管理
 
-list/get/current 只允许原 holder 或正式获准 controller，peer 不读取许可集合、revision、expiry、empty／never_written 或历史。管理 UI 展示完整前态与目标差异；关闭全部以单份空集合原签替换，不再逐 ID 聚合撤销。原生 request 删除 any，仍禁止 invite（邀请走 invite delivery），其结果恒为 accepted_for_processing=true；quarantine、new-source quota、同事务去重及不可枚举响应保持。请求待审不自动授权。
+list 与 current 只允许原 holder 或正式获准 controller，peer 不读取许可集合、revision、expiry、empty／never_written 或历史。管理 UI 展示完整前态与目标差异；关闭全部以单份空集合原签替换，不再逐 ID 聚合撤销。原生 request 删除 any，仍禁止 invite（邀请走 invite delivery），其结果恒为 accepted_for_processing=true；quarantine、new-source quota、同事务去重及不可枚举响应保持。请求待审不自动授权。
 
 ## 9. Conformance
 

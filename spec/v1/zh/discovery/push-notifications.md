@@ -163,7 +163,7 @@ Gateway 的 role-scoped Describe 只有实际提供并通过上述持久化、�
 
 推送规则按优先级从高到低排列，由客户端在解密后对**完整有序规则链**求值，第一条匹配的规则决定推送行为。服务端内置 dispatch gate 不属于这条用户规则链，不能截断或代替客户端 first-match 求值：
 
-```json fragment
+```json schema=schemas/push-rules.schema.json
 {
   "rules": [
     {
@@ -172,7 +172,7 @@ Gateway 的 role-scoped Describe 只有实际提供并通过上述持久化、�
       "enabled": true,
       "evaluation_locus": "client",
       "conditions": [
-        { "kind": "field_match", "field": "realm_id", "pattern": "ak:realm:AUXJQDk6Ju_WYm3B2b23k1q5DEwVlFMwJ0UqCPVJz58U..." }
+        { "kind": "field_match", "field": "realm_id", "pattern": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5" }
       ],
       "actions": ["dont_notify"]
     },

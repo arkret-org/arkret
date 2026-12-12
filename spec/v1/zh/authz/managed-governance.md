@@ -12,7 +12,7 @@ updated: 2026-11-15
 管理规则使用 `ak.policy.set`、[Policy schema](../../artifacts/schemas/policy.schema.json) 及其既有 typed current。
 审批准入使用唯一 [ApprovalSignature](../../artifacts/schemas/approval-signature.schema.json)，不另造授权签名类型。
 [management review operations](../../artifacts/schemas/management-review-operations.schema.json) 只承载私有耐久申请状态；
-它不进入 Realm history，不是 grant、membership、runtime pairing 或公开模式。
+它不进入 Realm history，不是 grant、membership、运行密钥授权 或公开模式。
 
 ## 1. 身份、默认值与规则组合
 
@@ -81,7 +81,7 @@ Bot 和轻量 Ghost 分别批准完整 Service 原签 `ak.realm.actor.create` �
 申请通过 `ak.self.management_review.command.request.v1`；查询通过 `ak.self.management_review.read.status.v1`；
 批准／拒绝／取消通过 `ak.self.management_review.command.decide.v1`。请求人 **MUST** 是当前合法 controller
 （Agent join／publish），或 exact installed Applet Service（Bot／Ghost创建、本人 join／服务发布）。Service 请求沿正式 RFC 9421 Service
-认证，个人请求沿自身 SessionGrant 认证；不得由 Bot 冒充 Service或以 runtime pairing 批准替代 Realm 审批。
+认证，个人请求沿自身 SessionGrant 认证；不得由 Bot 冒充 Service或以 运行密钥授权 批准替代 Realm 审批。
 
 Station **MUST** 在返回 pending 前耐久固定 request id、候选 canonical digest、请求人、scope、management operation、
 ownership/provision、controller join、候选 Agent join意图、installation/epoch、当前 Policy revisions、原 interaction／Profile revision、原签范围及 expires_at。

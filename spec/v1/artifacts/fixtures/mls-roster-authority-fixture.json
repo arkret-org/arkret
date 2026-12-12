@@ -662,9 +662,9 @@
       ]
     },
     {
-      "given": "Several consecutive Add records carry complete WebVH histories that make eight records exceed the 2 MiB canonical response ceiling, while each full record plus signed envelope fits alone",
+      "given": "One roster contains 257 records with the first 256 fitting both page budgets. In another roster, complete WebVH histories make eight consecutive Add records exceed 2 MiB, while each full record plus signed envelope fits alone",
       "expected": {
-        "decision": "governance deterministically emits the largest contiguous 1..8-record prefix that fits each page, signs one complete-array digest and resulting page_count, and advances an opaque cursor to the exact next record without truncation, duplication or gap; both peer page and exact self-only key projection including wrapper fit the same 2 MiB bound"
+        "decision": "the first roster yields pages of 256 and 1 records. For both rosters governance deterministically emits the largest contiguous 1..256-record prefix that fits each page, signs one complete-array digest and resulting page_count, and advances an opaque cursor to the exact next record without truncation, duplication or gap; both peer page and exact self-only key projection including wrapper fit the same 2 MiB bound"
       },
       "name": "claim_issuer_resolution_byte_bounded_pages_positive",
       "covers_decision_points": [
@@ -752,9 +752,9 @@
       ]
     },
     {
-      "given": "epoch 0 roster read names Genesis as both target and authority head; later cuts enumerate Genesis then every historical Add by accepted Commit stream position and consumed Proposal wire order, with the longest complete 1..8-record prefix fitting the 2 MiB ceiling on each page",
+      "given": "epoch 0 roster read names Genesis as both target and authority head; later cuts enumerate Genesis then every historical Add by accepted Commit stream position and consumed Proposal wire order, with the longest complete 1..256-record prefix fitting the 2 MiB ceiling on each page",
       "expected": {
-        "decision": "manifest page_count and SHA-256 JCS digest match the complete ordered array; byte-bounded page reassembly is deterministic without assuming eight records on each nonfinal page"
+        "decision": "manifest page_count and SHA-256 JCS digest match the complete ordered array; byte-bounded page reassembly is deterministic without assuming a fixed number of records on nonfinal pages"
       },
       "name": "genesis_cut_and_deterministic_pages",
       "covers_decision_points": [

@@ -86,12 +86,12 @@ exact retry重发完全相同原件；改变正文、epoch、scope、endpoint或
 
 新epoch first-use前根块须耐久。原Event／Commit、密文blob、根包及coverage必须在同一接纳边界绑定；
 可先prepare对象，但任一必需对象缺失时不得提交成功，禁止best-effort窗口。
-coverage按256项以内不可变页串联，从genesis至独立验证的cut逐位置核对原Event／Commit、root及blob，
+本节 coverage 只适用于受保护的业务内容，不适用于 PCR 控制链。coverage 按256项以内不可变页串联，从genesis至独立验证的cut逐位置核对原Event／Commit、root及blob，
 页摘要为`sha256(JCS(页删除page_digest))`。不能只计条数；缺条、重复顶替、缺root、分叉、旧前缀或
 未完成页均不能宣称完整。可复算的旧清单不证明最新；current／nonce／authority资格必须独立验证。
 
 coverage是既有committed Event scan／get及其原签protection的可重建派生索引，不是第二个历史权威或
-未登记的上传／读取API。服务在原接纳事务保存该索引；由 §11.2 指定的 PCR 核对方按独立验证的 cut 扫描全部原件，重建并核对
+未登记的上传／读取API。服务在原接纳事务保存该索引；由有权恢复该加密业务 scope 的持钥端按独立验证的 cut 扫描获准范围内的全部原件，重建并核对
 相同覆盖关系。缓存页可丢弃重建，原件／blob／根及其来源证明不可缺失；不能以缓存清单代替原件验证。
 
 ### 3.1 跨Station的根保管来源（normative）
@@ -571,7 +571,7 @@ Agent DID、完整Account、PCR、Station／controller pair和group ID不变。U
 
 Agent 运行端对个人 Sidecar scope 的 `content_epoch_root` 寄存使用 `sidecar_agent_runtime_deposit` 最小单根寄存路径，严格限定只能写入 `scope=sidecar` 的单根 `content_epoch_root` 寄存包，不可访问人类控制链、不可覆盖核心 `KeyBackup`。旧 runtime 替换仅以完整 supersedes／activation fence 处理身份授权，不建立 Agent 24 词历史交接。
 
-### 6.1 Controller 的独立 PCR MLS endpoint
+### 6.1 Controller 对 Agent PCR 的控制授权
 
 Agent PCR 不启用 MLS 组加密，也不依赖 `history_custody` 或 PCR 私有 Profile。Agent PCR 的原件仍以 Agent 为资源 Actor，controller 代表其写入时维持既有 `actor_id=Agent`、`executed_by=controller` 与原生 `authorization_ref`，不增加 Human self-authored 写入 Agent PCR 的例外。仅在独立验证 accepted immutable provision、原 Agent PCR／完整 Account／同 Station、当前 controller binding／lifecycle、实际 Human 设备授权及该具体控制动作的 control delegation 后，才可使用。普通 Realm／Sidecar／Direct 不适用此例外。
 
@@ -598,7 +598,7 @@ own Station按§9.1验证原origin service的完整method-native历史、exact r
 record按原顺序给一个record_digest绑定的recovery_signing_keys公钥；没有recovery record不得返回额外key。
 客户端必须再核该key与replacement／RFC path key相等并验证原签，不以manifest或一个verified布尔替代。
 历史Actor／授权资格按原接受cut验证，当前披露资格仍按原有self／peer roster读取门；source事实不授予新membership。
-该补充不修改Add记录的收件站 `claim_attestation` 签名、method-native 冻结 `claim_issuer_resolution` 及分页2MiB／1..8记录约束，
+该补充不修改Add记录的收件站 `claim_attestation` 签名、method-native 冻结 `claim_issuer_resolution` 及分页2MiB／1..256记录约束，
 新记录与self公钥投影必须一起计入原预算；恢复之后的普通Add继续原合同。
 
 Agent恢复记录使用authority-commit-operations的agent_runtime_historical_signer_fact最小原事实，源于原接纳时已完成的native Agent authority校验，须匹配原Commit的producer_signer_fact_digest；该事实本身不证明授权，own Station必须验证§9.1原始冻结来源，缺失就失败。不得公开controller私有requested scope／PCR历史，不以当前DID key代替旧key，也不将Agent伪装成account_device或Service。
@@ -609,9 +609,9 @@ Agent恢复记录使用authority-commit-operations的agent_runtime_historical_si
 
 新增内容根envelope写入、active-series更新仍严格检查current writer／generation／policy。
 历史读取有一个窄例外：在现有逐object unlock中，新的current_device proof可携content_history，
-其source是目标主体PCR中已accepted的原CommittedEventRef，root_refs是该原件原签protection的非空子集。
+其 source 是该 Account 有权恢复的加密业务 scope 中已接纳的原 CommittedEventRef，root_refs是该原件原签protection的非空子集。
 服务按原cut核Event／RealmCommit、scope及backup_refs，核所选envelope公开root索引确实覆盖这些root，
-并确认原件／根仍属于完整PCR恢复集。原始backup ref可以定位原包，
+并确认原件及所选根属于该 Account 在该 scope 的获准历史范围，且符合 §3 的保管关系。PCR 控制原件不得用于领取内容根。原始backup ref可以定位原包，
 受保管的同root_ref／root_context经当前series原签登记的充分recipient替代包也可领取，
 不得为重封装改写原Event；原包删除前替代映射和包必须已耐久且经客户端核原root_ref。不得把调用者自报ref或任意旧series当成依据。
 
@@ -624,14 +624,14 @@ issue_unlock_challenge 请求、响应和 unlock proof 逐字段绑定同一 con
 消费与返回immutable对象结果同事务。此读取不消费或重开已完成的identity RecoverySession，
 因此identity unit完成、900秒session到期、进程崩溃后，新current device可继续用新challenge逐对象恢复。
 本分支不计普通64对象／24h桶，受正常authenticated read速率／并发／字节预算和审计约束；
-不得通过额外永久restore lease、无限batch或session TTL使合法全PCR恢复不可完成。
+不得通过额外永久restore lease、无限batch或session TTL阻断获准的逐对象历史恢复。
 
 只允许将选中的content_epoch_root导入history-only lane。envelope内其它旧items不能据此成为current
-signer、policy、设备目录或active MLS state。查询PCR原件及其保护依赖复用现有scan／get／Blob读取；
+signer、policy、设备目录或active MLS state。查询获准业务原件及其保护依赖复用现有scan／get／Blob读取；
 正常active数据读取仍适用§7.6 freshness，不泛化此例外。
 
 policy轮换不得使当前24词丢失全部旧根。若更换backup HPKE key／24词，先发布含旧新recipient的
-accepted重叠policy，再逐块重封装所有仍受保护PCR根并核完整coverage，最后才发布撤销旧recipient的后继policy。
+accepted重叠policy，再逐块重封装该账户仍须保管的业务内容根并逐项核对替代包，最后才发布撤销旧recipient的后继policy。
 最终当前24词切换与充分恢复状态只在该覆盖核对完成后生效；不能先宣称新词充分再best-effort补材。
 若只更新policy版本且backup key不变，历史包按原policy验签解封即可，无需重写旧密文。
 怀疑24词泄露的紧急撤销仍依key-management §3.3独立安全策略；未完成的重封装保持明确pending，
@@ -682,7 +682,7 @@ records_digest=sha256(JCS(完整有序records))，record_digest=sha256(JCS(该�
 self wrapper唯一字段顺序为roster、manifest_signing_key、add_signing_keys、可选recovery_signing_keys。
 Add rows按页内Add顺序一对一保留 `claim_attestation_signing_key`；recovery rows按页内recovery顺序一对一返回原producer raw key；
 没有recovery则禁止该字段，有则必带非空数组。任何额外、缺项、重复、错digest／key拒绝整个安装。
-每页仍取同时满足peer和完整self编码<=2MiB的最长1..8条连续前缀，预算包括两类key投影及全部wrapper／cursor。
+每页仍取同时满足peer和完整self编码<=2MiB的最长1..256条连续前缀，预算包括两类key投影及全部wrapper／cursor。
 客户端收齐同一manifest所有页，重算records_digest，核每条原来源、`claim_id` 全名册唯一性与RFC leaf后才能安装。
 Member PublicMessage按RFC核membership MAC；恢复NewMemberCommit没有Member MAC，不能伪造或要求不存在的MAC。
 这些规则替代仅收集Genesis／Add的旧算法，Add 原 `claim_attestation` 与 native authority 责任不减少。
@@ -979,7 +979,7 @@ own Station按既有本episode三态结果及其分支原生来源完成验收�
 须实现上述登记命令与合同；schema／签名KAT／reference模型不证明native RFC、物理import、事务耐久或生产支持。
 
 
-## 11. Coverage的确定性重建（normative）
+## 11. 控制链核验、内容根备份与恢复进度（normative）
 
 PCR 控制恢复只核同一流从 position 0 到固定可信 cut 的连续原签、Commit、历史授权及代次，不建立 coverage／coverage_entry、内容根覆盖页或 coverage head。账户加密值、本人包装根与业务 scope 历史分别按其独立合同恢复；本节后续 KeyBackup 与进度载体不授予 PCR MLS 能力。
 
@@ -1014,9 +1014,9 @@ HTTP为`GET /_arkret/self/mls/content-recoveries/{authorization_event_ref}`，�
 该GET只观察已经耐久的原生episode，不创建episode、推进generation或接受客户端自报库存。
 
 Human的已接纳RecoveryTransaction terminal unit在同一PCR权威事务内保留episode／fence意图；
-固定`pcr_cut`为该unit最后一条authorize Event的CommittedEventRef。Agent从实际supersedes pairing的
+固定`pcr_cut`为该unit最后一条authorize Event的CommittedEventRef。Agent从实际发生 supersedes 的密钥替换所对应的
 原authorize及原生activation结果保留同类意图，固定cut为该Agent PCR的原授权Commit；跨服务终局只经
-已登记网络接口耐久对账，不把两个服务数据库当作一个事务。缺实际pairing／activation来源保持不可用。
+已登记网络接口耐久对账，不把两个服务数据库当作一个事务。缺实际授权／activation来源保持不可用。
 在后台完整库存尚未准备好时，意图和并发fence已经生效；恢复后新membership／pairing及旧授权的
 来源签发不得越过该fence造成漏项。符合本恢复episode的控制metadata、对账和安全收尾沿其窄授权继续。
 

@@ -131,7 +131,9 @@ Notification projection 的 `dismissed` / `archived` 跨设备状态使用
   "language": "zh-CN"
 }
 ```
-> **字段命名（normative）**：该数组承载的是 `ak:realm:` ID，canonical 字段名为 `recent_realm_ids`。客户端 MUST 写入并读取 `recent_realm_ids`；`recent_spaces` 不是 v1 字段名。
+> **字段命名（normative）**：该数组按最近访问顺序保存不重复的 `ak:realm:` ID，canonical 字段名为 `recent_realm_ids`。客户端 MUST 写入并读取 `recent_realm_ids`；`recent_spaces` 不是 v1 字段名。
+
+四个标准字段均可省略，分别为布尔值 `sidebar_collapsed`、有序数组 `recent_realm_ids`、字符串 `language` 和 `theme`（`light`、`dark` 或 `system`）。其它顶层键 MUST 使用 Schema 规定的反向域名并取对象值。并发写冲突后，客户端 MUST 重新读取并解密最新值，在其上合并本次变更，保留未知扩展，再校验并重封。
 
 **Realm 内容个人顺序（normative）。** 客户端 MAY 在该 key 的反向域名扩展字段内，按 Realm ID 分别保存 Boards 与 Chats 的 `{对象 ID: 稳定 rank string}` 映射。该顺序只属于完整 AccountId，由账号自己的 Account Station 通过既有加密 account-data、server-revision CAS 与增量同步保存；MUST NOT 作为 Realm 共享 Event 发送给治理 Station。客户端 MUST 在最新解密值上合并相对移动，保留其它 Realm、另一内容类别与其它客户端字段，不能用旧整值覆盖并发偏好。按个人 `(rank, 对象 ID)` 排列已覆盖项，其余有权读取的项继承 Realm 共享默认序；失去读取资格的对象不参与显示、计数或分页。个人覆盖优先于 Realm 默认，按 Realm／类别清除覆盖后恢复当前默认。共享 Boards 使用 Space.rank，共享平铺 Chats 使用 [Strand §9.4.7](../models/strand-and-message.md#947-realm-平铺-chats-的共享默认顺序) 的 chat_rank；Topic 内顺序仍独立。UI 必须明确区分个人和共享调整，普通个人拖动不修改这三个共享字段。
 

@@ -398,7 +398,17 @@
       "destination_id",
       "account_status_record_id"
     ],
-    "max_destinations_per_account": 256,
+    "max_concurrently_scheduled_destinations_per_account": 256,
+    "fair_rotation": {
+      "durable_destinations": 257,
+      "initially_offline": 256,
+      "on_backoff": "release_slot_retain_obligation",
+      "next_scheduled_destination": 257,
+      "after_one_terminal_ack": "incomplete",
+      "unacknowledged_after_restart": 256,
+      "resume": "earliest_unacknowledged_sequence_per_destination",
+      "after_all_terminal_acks": "complete"
+    },
     "max_outstanding_updates_per_destination": 1,
     "transitions": [
       {
@@ -479,7 +489,7 @@
         },
         {
           "id": "bounded_fanout_outbox",
-          "requirement": "The outbox dedupe key, per-account and per-destination ceilings, transitions and barrier statuses are all bounded and enumerated.",
+          "requirement": "The outbox dedupe key, per-account scheduling window, durable obligations, fair rotation and per-destination ordering, transitions and barrier statuses are all bounded and enumerated.",
           "evidence": [
             "/fanout_outbox"
           ]

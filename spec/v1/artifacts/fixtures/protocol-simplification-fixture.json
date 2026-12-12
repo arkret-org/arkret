@@ -75,10 +75,10 @@
     {
       "name": "historical_intro_rechecks_current",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
-      "action": "Original signed introduction/green-light does not restore a removed current invite entry.",
+      "action": "At delivery, verify the original invite introduction against the current holder and peer authorization. A removed invite entry stays removed.",
       "decision": "validate",
       "assertions": [
-        "Original signed introduction/green-light does not restore a removed current invite entry."
+        "At delivery, verify the original invite introduction against the current holder and peer authorization. A removed invite entry stays removed."
       ]
     },
     {

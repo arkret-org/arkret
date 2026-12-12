@@ -307,10 +307,12 @@ state=unread, cursor=<cursor>, limit=<int>
 ```
 ### 6.5 多设备合并
 
+只合并同一完整账号、同一 Realm 与同一 read_scope 的合法游标。客户端 MUST 核对原写入账号与设备，不能由 principal 补猜 Station。Sidecar 同步位置独立，不能借挂载的 Strand 或 Relation 构造读游标或回执。查看私人消息不得推进项目已读位置或向项目发送回执，流同步确认也不表示已读。
+
 多设备 read cursor 合并规则（按下列优先级,normative）：
 
 1. **支配优先**：position Event 在单权威模型下的唯一顺序是其已提交坐标 `(CommitStreamRef, stream_position)`（[`../sync/authority-commit-log.md` §3](../sync/authority-commit-log.md)）。cursor A 支配 cursor B，当且仅当两者的 position Event 提交在**同一** `CommitStreamRef` 上且 A 的 `stream_position` 更大；此时取 A，**与 HLC / device_id 无关**。合并结果 MUST NOT 回退到任何被它支配的更早 cursor 之前（即不得造成未读计数反弹，与 §6.6 流程第 5 条一致）。
-2. **互不支配才比 HLC**：两个 position 提交在不同 stream（Realm／Sidecar 之间不存在总序），或指向同一 Event 时，二者互不支配，取 HLC 最大者。
+2. **互不支配才比 HLC**：两个 position 提交在不同 stream（仅限同一合法游标身份内），或指向同一 Event 时，二者互不支配，取 HLC 最大者。
 3. **HLC 相等才用 device_id**：仅当互不支配且 HLC 全等时，才按 device id 字典序作确定性 tie-break；MUST NOT 用它选中一个被另一方支配的更早 position。
 
 该三段式规则是唯一算法：schema description、operation notes 与 transport binding 表 MUST NOT 把它压缩成无条件 "HLC max"。可执行覆盖见 [`../conformance/conformance-vectors.md` §5.9](../conformance/conformance-vectors.md) 的 `ak.vector.read_cursor.multi_device_merge.v1`。

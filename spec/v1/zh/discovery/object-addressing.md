@@ -98,7 +98,7 @@ web+arkret:realm/<realm>/strand/<strand>?lt=invite&tok=<token>   # invite link
 - **输出（display / share）**：客户端 SHOULD 以带 `#` 形态呈现 realm alias。Handle 的普通显示、复制、可分享短文本与二维码 MUST 使用 canonical `<localpart>:<domain>`，MUST NOT 添加前导 `@`；消息 @mention 语法独立于 Handle 值（见 identity-handles §3.1/§3.8.2）。
 - **输入路由（parse）**：客户端接受带 sigil 输入时，MUST 用 sigil 选择解析命名空间（`#` → Realm alias，`@` → handle），并在解析前 strip sigil 还原 canonical `<localpart>:<domain>`。
 
-输入 sigil **不是 wire 的一部分**：strip 后的 canonical 才进 `resolve_*` 输入、`web+arkret:` path、§4.2 target descriptor、签名 transcript、Directory 缓存键、`handle` / alias 字段。`@` 只属于 mention 或显式输入路由语法，不用于普通 Handle 显示（identity-handles §3.1）。
+输入 sigil **不是 wire 的一部分**：strip 后的 canonical 才进 `resolve_*` 输入、`web+arkret:` path、§4.2 target descriptor、签名 transcript、获权来源的本地缓存键、`handle` / alias 字段。`@` 只属于 mention 或显式输入路由语法，不用于普通 Handle 显示（identity-handles §3.1）。
 
 **无 sigil 裸输入的 default（normative）**：通用输入框 / 搜索框收到无 sigil 的裸 `<localpart>:<domain>` 时，客户端 MUST NOT 静默猜测单一类型，而是：
 
@@ -108,7 +108,7 @@ web+arkret:realm/<realm>/strand/<strand>?lt=invite&tok=<token>   # invite link
 
 **命名空间不相交，无全局唯一约束（normative）**：handle 与 realm alias 占据**两个不相交的命名空间**，分别由可验 handle claim 绑定完整账号、由有效 issuer 分配及 Realm 当前声明共同绑定 `ak:realm:<44-char-token>`。协议 **MUST NOT** 要求两命名空间间全局唯一：同一 `<localpart>:<domain>` MAY 同时是一个 handle 与一个 realm alias，由明确的类型上下文与显式输入 sigil 区分，线上字段（自带类型上下文）无歧义。同一 `<domain>` 的 issuer **MAY** 选择在两命名空间间保留 / 对齐同名（本地治理策略），但这不是协议强制约束，实现 MUST NOT 因此在两命名空间间引入跨注册表唯一性检查。
 
-缺少合法来源时允许用户明确输入 RealmId；公开 Directory 的三读只接受 RealmId 精确查询，不解析别名或组织。Applet 专属解析只限其安装和调用角色，不能充当普通客户端解析接口。
+缺少合法来源时允许用户明确输入 RealmId；公开 Directory 仅提供服务描述、公开 Realm 搜索和按 RealmId 精确查询，不解析别名或组织。Applet 专属解析只限其安装和调用角色，不能充当普通客户端解析接口。
 
 **alias 的唯一 wire 承载（normative）**：realm alias 的唯一 wire 承载是专用 facet Event `ak.realm.alias`，它写入 `realm_alias`（`commit-ordered projection`，`state_selector=null`，`execution=security`）。payload 封闭为两种互斥形态：declaration `{"alias": "<localpart>:<domain>"}` 与精确 value tombstone `{"tombstone": true}`（wire schema 见 [`event-payload.schema.json`](../../artifacts/schemas/event-payload.schema.json) 的 `$defs/realm_alias_payload`）。由此推出以下 MUST：
 

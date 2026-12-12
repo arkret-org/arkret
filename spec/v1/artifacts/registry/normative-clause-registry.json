@@ -129,7 +129,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#2-http-传输与编码",
-      "section_digest": "sha256:98539c79582aae072b09b8c53775905727ccf99c95a639d0d2e10259f5150618",
+      "section_digest": "sha256:8d00fda1c9a4c76f6531d3b2529e0b8c5139f7ecdef337e21f50a1c041162ccc",
       "requirement": "Transport encoding bounds: Content-Encoding is forbidden on non-streaming JSON operations and every size limit MUST be enforced before the body is fully buffered or parsed.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -646,7 +646,7 @@
       "status": "active",
       "category": "security",
       "source_anchor": "spec/v1/zh/identity/account-lifecycle.md#31-account-authority-issuer-ledger-与复制载体normative",
-      "section_digest": "sha256:c0e4e12048d385105b4f28881658be0edeba83bd9ad7ae17cbede743c4710104",
+      "section_digest": "sha256:3b6fb6a8b86e156f6d52218c027ce791b5da279350b1a330acf6019855df6b60",
       "requirement": "The Account Authority issuer ledger chains genesis and CAS successors inside the binding commit transaction, binds each record to its issuer identity and proof, classifies every replica state through one closed table, and bounds the fanout outbox.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -861,7 +861,7 @@
       "status": "inactive",
       "category": "authorization",
       "source_anchor": "spec/v1/zh/models/strand-and-message.md#84-写入授权",
-      "section_digest": "sha256:840939a0db222ae0b41e1ed81ea753f0bb015ee681bc97e18f7c4a14d9a229f8",
+      "section_digest": "sha256:ed28d52e04910e919bad61c6d3852eecea0f497c38be4baf73c254c29c10f4ce",
       "requirement": "Exactly business then audit, complete actor/producer/target/scope binding, capability and CAS gates, indivisible source pair materialization.",
       "testability_grade": "audit",
       "test_plan": "Retired by 1834: no cross-actor watch setting, paired audit admission or dedicated private watch audit read. Surviving own writes and own exact reads retain their current authorization obligations."

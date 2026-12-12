@@ -109,7 +109,7 @@ see_also:
 | Station sync surface | Station 同步面 | 公开/订阅事件与 checkpoint 的受控能力；它是 Station surface，不是独立服务角色。 |
 | Event Store Service | 事件存储服务 | 与 Station sync surface 关联的持久化与检索服务角色。 |
 | Blob Store | 二进制对象存储 | 附件、媒体、文件对象的存储与引用服务。 |
-| Directory Service | 目录服务 | 提供可发现的 Realm、组织、actor、Applet 信息。 |
+| Directory Service | 目录服务 | 只提供公开 Realm 元数据的非权威索引，支持服务描述、公开 Realm 搜索及按 RealmId 精确查询。 |
 | Identity Resolution Infrastructure | 身份解析基础设施 | DID 文档、method resolver、密钥材料与验证链路。 |
 | Account Authority | 账号准入入口（canonical, Station surface） | Station 对客户端发布的唯一 `/_arkret/gate/account/*` 逻辑入口，承载注册、session grant、恢复、device pairing 与登出。客户端只从 Station 的 `authentication_metadata.account_authority.gate_account_base_url` 发现它。它不是独立 `service_kind`、service DID、service registration、role profile 或 federation identity；内部 Auth Server 进程对 peer 与 discovery 透明。 |
 | Authentication Method Provider | 认证方法提供方 | Passkey、OIDC、SSO 等认证方法或标准 issuer。它 MAY 是外部 IdP，但只向 Account Authority 提供认证结果，不取得账号、Station、Realm 或 Event authority，也不复用 Arkret Auth Server role。 |
@@ -160,8 +160,8 @@ see_also:
 | History Visibility | 历史可见性 | 控制加入 Realm 后能看到多少历史事件的范围规则。 |
 | Join Rule | 加入规则 | 控制 Actor 如何加入 Realm 的策略（public、invite、knock、restricted 等）。 |
 | Agent | 个人 Agent（canonical） | Controller 主动 provision、拥有独立 DID/PCR、accountability 与 Agent Runtime key 的一等 principal；Actor Profile 可分类为 `actor_kind=agent`，但安全身份来自 provisioning 与 accountability。Arkret 不再定义 Native/普通/托管等 Agent 子类；`Native Personal Agent` 与 `Personal Agent` 仅是历史称呼，新增 normative 文本 MUST 使用 **Agent**。详见 [`actor.md` §3.3](../models/actor.md)。 |
-| Bot | Applet Bot（canonical） | Applet 创建或托管的自动化 Actor；Actor Profile 分类为 `actor_kind=bot`。Bot 的 lifecycle 与授权根来自 Applet registration/install/provisioning，不得以 Profile `actor_kind=agent` 冒充 Agent，也不进入 Agent provisioning、pairing、Sidecar 或 controller membership cascade。 |
-| Agent Runtime | Agent 运行时 | 执行 Agent 业务逻辑的进程或容器；通过 `ak.self.events.command.submit.v1` pairing 持有 Agent key。Agent Runtime 是部署单元，不是 protocol principal；它代表的 principal 只能是 Agent。Applet Bot 使用 Applet runtime/registration 路径，不称 Agent Runtime。 |
+| Bot | Applet Bot（canonical） | Applet 创建或托管的自动化 Actor；Actor Profile 分类为 `actor_kind=bot`。Bot 的 lifecycle 与授权根来自 Applet registration/install/provisioning，不得以 Profile `actor_kind=agent` 冒充 Agent，也不进入 Agent provisioning、Sidecar 或 controller membership cascade。 |
+| Agent Runtime | Agent 运行时 | 执行 Agent 业务逻辑的进程或容器；持有运行私钥，依据 controller 原签并已接纳的 `ak.agent.key.authorize` 与原生激活结果使用该密钥。Agent Runtime 是部署单元，不是 protocol principal；它代表的 principal 只能是 Agent。Applet Bot 使用 Applet runtime/registration 路径，不称 Agent Runtime。 |
 | Ghost Actor | 幽灵 actor | 外部网络主体在 Arkret 中的 Applet-managed 镜像 provenance，不是独立 `actor_kind`，也不是 Agent 子类。Ghost Actor 必须使用可审计的独立 Actor DID（`actor_id` 不带 DID URL fragment）；外部账号/集成镜像的 Actor Profile 使用 `actor_kind=integration`，外部 Bot 镜像使用 `actor_kind=bot`，不得使用 `agent`。其安全来源由 Applet provisioning/registration、`accountable_principal_ids` 与 capability 证明，Profile 分类不扩权。 |
 | Member | 成员 | 已加入某 Realm 的 actor；具体由 membership current state `member_state` 中 `state=active` 的条目定义。Member 是 actor 在某个 security boundary 内的 membership 状态，不是独立主体类型。 |
 | Subject | 授权对象 | Capability grant 的授予对象；`subject` 字段值是 DID（具体 principal）或机器 registry 明确登记的 condition selector（如 role / federated trust scope）。Actor Profile `actor_kind` 不是授权 selector。具体使用约束见 [`common-fields.md` §4.1](../models/common-fields.md#41-did-适用边界)。 |

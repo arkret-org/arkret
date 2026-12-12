@@ -406,13 +406,13 @@ Agent Authority attestation 与 Account Authority gate 的签名按其 observati
   和取得 future epoch 内容；这不会影响 controller 在其它 Realm 的 Sidecar。该变化来自 accepted ownership、
   lifecycle 与 Realm member_state revisions，不依赖 UI 确认，也不存在需要调用方维护的 Sidecar roster 字段（见
   [`../models/sidecar.md` §5](../models/sidecar.md#5-参与者与有效访问)）。
-- **Lifecycle**: `ak.self.agent.pause` / `ak.self.agent.resume` / `ak.self.agent.deactivate` 均经原账号站 `ak.self.events.command.submit.v1` 单 Event 分支提交至该 Agent PCR，写入唯一 lifecycle 轴（不设独立 HTTP 包装端点）。三者都是写入 `agent_status` 的 controller-only state-changing Event：接纳事务按 `agent_status` 当前状态前置与合法迁移表校验（`payload` 与 Event 顶层均不携带 `expected_commit_id`，提交请求层的可选 `expected_commit_id` 见 `EventAdmissionSubmission`），仅凭通用 submit 调用资格不能放行。Pause 保留 durable state 但拒绝新 session；Auth Server MUST 在 ≤60 秒的独立 freshness window 内对已签 session fail closed。Deactivate 是 terminal，只提交一个 controller-authorized lifecycle Event；accepted 后 lifecycle=active 成为所有 runtime key、session、open pairing handle、capability grant、KeyPackage、presence 与未来 Event submission 的不可绕过 AND gate。历史 child Event 保留审计，显式 ak.agent.key.revoke / ak.capability.revoke 仅用于 parent 非 terminal 时的定点撤销。服务可异步 cleanup，但不得以 cleanup 成败阻塞 deactivated。所有 open pairing handle 永久不可解析；replacement pairing 与 terminal status 并发时，以 accepted status checkpoint 为写屏障，terminal 后 pair/renew 均拒绝。portable signer evidence 可用 lifecycle state witness 证明“因 parent terminal 而 ineffective”，无需伪造逐 key transition Event。
+- **Lifecycle**: `ak.self.agent.pause` / `ak.self.agent.resume` / `ak.self.agent.deactivate` 均经原账号站 `ak.self.events.command.submit.v1` 单 Event 分支提交至该 Agent PCR，写入唯一 lifecycle 轴（不设独立 HTTP 包装端点）。三者都是写入 `agent_status` 的 controller-only state-changing Event：接纳事务按 `agent_status` 当前状态前置与合法迁移表校验（`payload` 与 Event 顶层均不携带 `expected_commit_id`，提交请求层的可选 `expected_commit_id` 见 `EventAdmissionSubmission`），仅凭通用 submit 调用资格不能放行。Pause 保留 durable state 但拒绝新 session；Auth Server MUST 在 ≤60 秒的独立 freshness window 内对已签 session fail closed。Deactivate 是 terminal，只提交一个 controller-authorized lifecycle Event；accepted 后 lifecycle=active 成为所有 runtime key、session、capability grant、KeyPackage、presence 与未来 Event submission 的不可绕过 AND gate。历史 child Event 保留审计，显式 ak.agent.key.revoke / ak.capability.revoke 仅用于 parent 非 terminal 时的定点撤销。服务可异步 cleanup，但不得以 cleanup 成败阻塞 deactivated。运行密钥授权替换与 terminal status 并发时，以 accepted status checkpoint 为写屏障，终态后拒绝新的运行密钥授权、授权替换与续期。portable signer evidence 可用 lifecycle state witness 证明“因 parent terminal 而 ineffective”，无需伪造逐 key transition Event。
 
 Agent projection MUST 分离三轴：`lifecycle=active|paused|deactivated` 是durable controller intent；generic
 `readiness=ready|not_ready` 的 closed blockers 只含主体级 durable `runtime_key_missing`，
 不得含session、KeyPackage、target grant/membership/reply或MLS blocker；`presence=online|offline|unknown`只表示
 短期可达性。target-specific blockers只能出现在对应operation/SDK local plan。presence响应必须携
-`expires_at`与`refresh_after`并由客户端jitter刷新；offline不等于deactivated、unpaired或conversation不存在。
+`expires_at`与`refresh_after`并由客户端jitter刷新；offline 不表示 Agent 已停用、缺少运行密钥或会话不存在。
 #### 3.6.2 Runtime key claim 与直签接纳（normative）
 
 目标配置由已接受的 provision 回执生成，包含可信 Station 与 Account Authority 定位、完整 Agent／主人 Account 和 PCR。空白远端依次导入目标配置、交付 Claim、导入接纳后的连接配置。已配置目标的 runtime 只执行后两次交付。连接配置在确认 covering Commit 后增加 exact `verification_method` 与 `authorized_event_ref`；不携私钥或 bearer token。
@@ -1237,7 +1237,7 @@ v1 的备份枚举数量有限，但 envelope 结构需要支持未来 PQ / hybr
 
 - 客户端在 `recovery_state` 未配置（`active_policy=null`）时，发起任何 post-bootstrap E2EE Realm 创建/加入前 MUST 完成 recovery-material gate；PCR bootstrap 是唯一豁免。
 - `ak.profile.personal_node.v1` MAY 允许用户在明确告知"丢失本设备将永久丢失该 Realm 内容"后**显式跳过**，并维持 / 标记 `single_point_of_failure=true`、持续提醒；`small_team` 及以上 deployment profile SHOULD 阻断创建 / 加入，直至 recovery policy 配置完成。
-- `ak.profile.agent_provisioning.v1` 对 Agent 收紧上一条例外：即使部署同时声明 `ak.profile.personal_node.v1`，controller 没有 accepted **account recovery policy** 时 `ak.self.agent.command.provision.v1` MUST 在产生 Agent DID / PCR / grant 副作用前 fail closed。该门只确认 controller 账户恢复材料已配置，不要求 Agent PCR 的设备本地 MLS 检查点或任何 MLS 备份状态；runtime pairing 按 current controller/Agent authority 与 proof-of-possession 判定。不得以服务端托管 MLS secret 或为 Agent 生成另一套助记词绕过。
+- `ak.profile.agent_provisioning.v1` 对 Agent 收紧上一条例外：即使部署同时声明 `ak.profile.personal_node.v1`，controller 没有 accepted **account recovery policy** 时 `ak.self.agent.command.provision.v1` MUST 在产生 Agent DID / PCR / grant 副作用前 fail closed。该门只确认 controller 账户恢复材料已配置，不要求 Agent PCR 的设备本地 MLS 检查点或任何 MLS 备份状态；运行密钥授权按 current controller/Agent authority 与 proof-of-possession 判定。不得以服务端托管 MLS secret 或为 Agent 生成另一套助记词绕过。
 - **加入路径的判定输入（normative）**：invitee 在加入前读不到 membership 门控的 Realm policy 投影，因此加入侧 gate 判定 MUST 只以“该 scope 是否已有 accepted `ak.mls.genesis`”为输入：已激活时 gate MUST 生效。未激活的 Realm，join 本身不产生 Realm MLS group secret。
 - 该前置门是客户端编排义务，不替代服务端的 floor ratchet 与 PCR 校验；它针对的是"加密材料先于恢复路径产生"的时间窗，而非加密本身是否启用。
 

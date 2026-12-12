@@ -53,7 +53,7 @@ Board Space / List Space 作为容器由 `space.kind` 与 `contains` relation �
 
 建议通用查询形状：
 
-```json fragment
+```json schema=schemas/query.schema.json#/$defs/query_request_body
 {
   "realm_ids": ["ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"],
   "object_kinds": [
@@ -88,11 +88,12 @@ Board Space / List Space 作为容器由 `space.kind` 与 `contains` relation �
 ```
 ### 2.1 看板查询示例
 
-```json fragment
+```json schema=schemas/query.schema.json#/$defs/query_request_body
 {
   "realm_ids": ["ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"],
-    "object_kinds": ["strand"],
-    "filters": [
+  "object_kinds": ["strand"],
+  "projection": "collection",
+  "filters": [
     { "field": "stage", "operator": "in", "value": ["draft", "proposed", "planned", "in_progress"] },
     { "field": "state", "operator": "eq", "value": "active" }
   ],
@@ -106,10 +107,12 @@ Board Space / List Space 作为容器由 `space.kind` 与 `contains` relation �
 ```
 ### 2.2 Discussion 聊天查询示例
 
-```json fragment
+```json schema=schemas/query.schema.json#/$defs/query_request_body
 {
   "realm_ids": ["ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"],
   "object_kinds": ["message"],
+  "projection": "timeline",
+  "context_ref": "ak:strand:AbhmeQ4M4-eW5loBbZkKXaGD-nYJmCb0CFGR5f42neL-",
   "filters": [
     { "field": "state", "operator": "eq", "value": "active" },
     { "field": "strand_id", "operator": "eq", "value": "ak:strand:AbhmeQ4M4-eW5loBbZkKXaGD-nYJmCb0CFGR5f42neL-" }

@@ -20,7 +20,7 @@ updated: 2026-11-15
 
 ## 2. Query 对象
 
-```json fragment
+```json schema=schemas/query.schema.json#/$defs/query_request_body
 {
   "realm_ids": [
     "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
@@ -38,8 +38,7 @@ updated: 2026-11-15
   "order_by": [],
   "projection": "collection",
   "cursor": null,
-  "limit": 50,
-  "wait_for": "ak:cursor:..."
+  "limit": 50
 }
 ```
 字段：
@@ -54,7 +53,7 @@ updated: 2026-11-15
 - `projection`: OPTIONAL，闭合枚举 `raw | collection | timeline | graph | document | composite`，选择结果形态，不是字段选择数组。
 - `cursor`: OPTIONAL，不透明分页游标。
 - `limit`: OPTIONAL，默认 50，执行方 MAY 限制最大值。
-- `wait_for`: OPTIONAL，顶层 string，读己之所写等待条件(cursor)；以 `query.schema.json` 的顶层 `wait_for` 为准，不使用 `consistency` 包装对象。
+- `wait_for`: OPTIONAL，仅在操作明确登记等待绑定时可用的顶层 cursor，当前通用查询没有该绑定；以 `query.schema.json` 的顶层 `wait_for` 为准，不使用 `consistency` 包装对象。
 
 ## 3. Filter
 
@@ -150,16 +149,7 @@ Strand synthesis 与 discussion 的 relation 查询必须遵守有效 access 授
 
 ## 7. Projection
 
-```json fragment
-[
-  "id",
-  "schema",
-  "metadata.title",
-  "stage",
-  "metadata.fields.review_status"
-]
-```
-Projection 只减少返回字段，不提升权限。
+`projection` 选择 §2 登记的结果形态。例如看板可选 `collection`，讨论流可选 `timeline`。执行方 MUST 先按请求范围与当前权限裁剪结果，分页游标绑定原范围，切换上下文不得扩大读取。渲染方式由独立的 `renderer` 指定，`raw` 不允许同时指定 `renderer`。
 
 ## 8. Response
 

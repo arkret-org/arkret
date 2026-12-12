@@ -459,7 +459,7 @@ destination 在任何 local fanout 前 MUST：
    destination MUST NOT 查询远端 current device directory、重放远端 PCR 或维护 MLS public-tree /
    leaf tracker 来决定 relay；也不得借用本地同 principal/device、另一 Station 的账号目录验签；
 5. 只按外层 `scope_ref` 计算本地 eligible devices，并执行 成员资格、
-   本地 rate/backpressure policy；个人加密屏蔽名单仅由持钥端验签、解密并核真实作用域后过滤展示与自动响应，中继不得读取、探测或按名单改变路由、回执、错误及排队时机；
+   本地 rate/backpressure policy；个人加密屏蔽名单仅由持钥端验签、解密并核真实作用域后过滤展示与自动响应，中继不得读取、探测或按名单改变路由、回执、错误及排队时机。端侧屏蔽展示不得跳过撤权、换钥或到期停流；
 6. 把原 envelope 原样交给 recipient self 投递 gate；该 gate 与 peer ingress 是独立阶段，未通过不得输出 live data frame。精确 payload type、Strand/Message/Call/receipt
    target 与 sequence 只由 recipient 解密后校验。
 

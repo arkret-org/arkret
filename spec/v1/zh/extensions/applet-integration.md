@@ -789,7 +789,7 @@ Ghost Actor MUST NOT 被静默合并到 native DID，除非 native holder 显式
 
 ### 9.1 Ghost Actor Provisioning（normative）
 
-轻量 Ghost 由 Bridge Service 原签 `ak.realm.ghost.create`，按 [Realm 主体 §3.1](./realm-actors.md#31-轻量-ghost-创建接纳normative) 接纳并原子建立映射。持续授权可走 Applet transaction；逐条审批通过现有管理申请固定完整已签 Event，并从 self Event submit 提交批准。未知结果重试原提交。Bot 的 preview、独立控制方法签名和候选格式见 [Realm 主体 §6](./realm-actors.md#6-创建与控制更新签名)。
+轻量 Ghost 由 Bridge Service 原签 `ak.realm.ghost.create`，按 [Realm 主体 §3.1](./realm-actors.md#31-轻量-ghost-创建接纳normative) 接纳并原子建立映射。持续授权由 Bridge 消费 Station 提供的 Applet→Station transaction 分支，反向管理投递由 Applet 提供。逐条审批通过管理申请固定完整已签 Event，由有权批准者的客户端向 Station 的 self Event submit 提交该原件与批准证据，不得以普通 transaction 替代。Bridge 不持有用户 SessionGrant，共址时仍分别声明角色。未知结果重试原提交。Bot 的 preview、独立控制方法签名和候选格式见 [Realm 主体 §6](./realm-actors.md#6-创建与控制更新签名)。
 
 ## 10. Portal Realm
 

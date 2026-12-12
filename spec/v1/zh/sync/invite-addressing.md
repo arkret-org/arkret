@@ -464,17 +464,7 @@ current governance Station MUST：
   }
 }
 ```
-Directory 服务若支持 handle lookup，也 MAY 在 `ServiceDescribe` 或 `ak.find.directory.read.describe.v1` 的扩展字段中声明：
-
-```json fragment
-{
-  "x_handle_resolution": {
-    "invite_enabled": false,
-    "member_add_enabled": false
-  }
-}
-```
-base clients MUST NOT require `resolve_handle(intent="invite" | "member_add")` to create or deliver an invite.
+公开 Directory 只索引公开 Realm 元数据。邀请及成员添加 MUST NOT 向其发送 Handle、身份查询或邀请材料。客户端只能从获权候选或可独立验证的发行方声明取得完整目标账号，仍须按本章验证引入证据与当前投递资格。
 
 ## 9. Handle 与 Mention 边界
 
