@@ -168,6 +168,8 @@ agent key 的授权、轮换和撤销 MUST 进入可审计状态，而不能只�
 
 主人设备通过 Agent GET 读取同一已接纳截点的 `control_commit_id` 与全部 active authorize dots。该修订初值为 Agent PCR genesis 的 covering RealmCommit，此后取最新的 accepted key authorize、revoke 或 lifecycle transition 的 covering Commit。Profile、业务与其他 Realm 写入不推进该修订。每个 authorize payload MUST 签入该 `expected_control_commit_id` 及完整 `supersedes[]`。该数组最多 256 项，每项为不可变 `{key_id, authorized_event_ref}`，按二元组 UTF-8 字节序排序，active 集为空时省略。治理站在同一接受事务比较修订与完整集合，拒绝失配（`cas_conflict`，零效果）。空集合也有修订，旧的空前态授权不得越过已经发生的授权、撤销或 pause/resume。成功后原子移除全部 observed dots、加入新 dot、推进控制修订并冻结旧授权的使用资格。外层提交及 Event 根不得携带另一份 `expected_commit_id`。
 
+作为 [EndpointId](../models/common-fields.md) 的 Agent 运行端必须使用本地 key_id 片段，verification_method 逐字等于已验证的 Agent DID、一个 # 和该片段。一般 selector 可表示完整 DID URL 的词法不授权将其拼成双片段，也不得拆改已签 selector。H 在同一授权事务按完整 Agent 核历史首次绑定，已撤销的 key_id 不能重新指向不同原始公钥。历史绑定与当前实例分开保存，不能以当前集合为空证明从未使用。自有 Agent 的方法基址是经出生绑定核准的 did:key。运行端片段只选择该 Agent PCR 的授权密钥，禁止使用重复出生 multibase 的默认自证片段。运行端 Ed25519 公钥只取确切已接纳授权的 payload.public_key，kid 与方法逐字相等，不能从出生锚解出或用其公钥替换。历史用途固定当时原件，当前用途另验有效授权。
+
 同一 active key 的续权沿用其 `key_id`、method 和 raw key，仍由主人设备签署并替换完整 active 集合。已有 key 的 Signal durable 序号状态丢失时必须换新 raw key。历史 raw key 即使已经撤销也不得作为新 key 重用。首次绑定、撤销后重绑和换 raw key 统一按 §3.6.2 处理。旧运行端不需要在线。
 
 agent key 行使的 capability grant 无论 action 风险级别都与其它主体适用同一套规则（[`../authz/capabilities.md` §8](../authz/capabilities.md)），不附加 Agent 专属的审批、期限、resource selector 或证据约束，行使时按 revocation freshness 重验。`expires_at` 仅在 action registry `required_constraints` 列出时必需，其余情况下是可选的附加约束，授权失效控制以撤销链与 lifecycle 级联为权威。只声明 API token 或本地环境变量而没有上述事件链的 agent key 不得用于 v1 standard operation。

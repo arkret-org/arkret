@@ -402,6 +402,59 @@
       "type": "string",
       "pattern": "^((?:ak:(realm|space|actor_profile|strand|message|relation|event):[A-Za-z0-9_-]{44}|ak:(blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64})$",
       "description": "Typed canonical object reference. Allowed kinds: realm, space, actor_profile, strand, message, relation, event, blob metadata ID and content-addressed blob ref (sha256 / blake3). Actor endpoints use the structured ActorId branch of relation_endpoint, never a DID or serialized JSON string."
+    },
+    "endpoint_id": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "device_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "device",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "common-ids.schema.json#/$defs/endpoint_id/oneOf/0/properties/kind",
+                "owner": "common-ids.schema.json#/$defs/endpoint_id/oneOf/0/properties/kind",
+                "values": [
+                  "device"
+                ]
+              }
+            },
+            "device_id": {
+              "$ref": "#/$defs/device_id"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "verification_method"
+          ],
+          "properties": {
+            "kind": {
+              "const": "agent_runtime",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "common-ids.schema.json#/$defs/endpoint_id/oneOf/1/properties/kind",
+                "owner": "common-ids.schema.json#/$defs/endpoint_id/oneOf/1/properties/kind",
+                "values": [
+                  "agent_runtime"
+                ]
+              }
+            },
+            "verification_method": {
+              "$ref": "#/$defs/did_url"
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "description": "EndpointId is stable within the exact Actor. It identifies the native device or Agent runtime method only. The accepted authorization Event, its active generation, effective rights and current public key must be verified separately at the required cut."
     }
   }
 }

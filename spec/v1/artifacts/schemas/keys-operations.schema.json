@@ -725,7 +725,7 @@
                       ]
                     },
                     "endpoint": {
-                      "$ref": "./mls-welcome-delivery.schema.json#/properties/recipient_endpoint/oneOf/0"
+                      "$ref": "./common-ids.schema.json#/$defs/endpoint_id/oneOf/0"
                     }
                   }
                 },
@@ -738,7 +738,7 @@
                       ]
                     },
                     "endpoint": {
-                      "$ref": "./mls-welcome-delivery.schema.json#/properties/recipient_endpoint/oneOf/0"
+                      "$ref": "./common-ids.schema.json#/$defs/endpoint_id/oneOf/0"
                     }
                   }
                 }

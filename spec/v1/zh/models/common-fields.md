@@ -120,6 +120,10 @@ Arkret 命名空间与分隔符约定（normative）：`.` 与 `:` 表达不同�
   - **通用 `ak.object.<verb>`**（如 `ak.object.read` / `ak.object.archive` / `ak.object.restore` / `ak.object.stage.set`) 只允许在 Realm-wide admin 或跨实体审计 grant 中使用 (`match_scope` 不限定单一实体 ID); 对单一实体的常规授权 MUST 使用专属 `ak.<entity>.<verb>` (例如 `ak.strand.archive`)。这是为了让 grant author 在最小作用域内表达意图, 同时保留 admin 路径使用通用 action 的能力。
   - **后缀 `.own` / `.others`**: 不带后缀的 action 默认作用域不限定 "creator = grantee"; 加 `.own` 表示 "仅 actor 自己创建的对象" (例如 `ak.message.revise.own`, `ak.message.redact.own`); 加 `.others` 表示 "允许操作他人创建的对象", 通常 risk_tier=high。三种形态 MUST 在 capability-action-registry 中分别登记, 不得当作通配等价。
 
+**EndpointId（normative）。** 端点统一取 common-ids 的 endpoint_id 闭合联合，并与完整 ActorId 一起比较。设备是 `{kind:"device",device_id}`，自有 Agent 运行端是 `{kind:"agent_runtime",verification_method}`，不得互换、据设备名推导或给运行端合成 DeviceId。每个承载面仍限其既有主体范围。当前设备须核真实有效的 ak.device.authorize，Agent 须核[运行端授权](../identity/key-management.md)及生命周期。端点本身不携授权事件，不证明有权收件、调用或持钥。历史原签按原时点冻结的实例验证，当前动作另验当下实例。
+
+Welcome、KeyPackage、名册、加密内容及跨站提交逐字复用此联合。仅准设备的分支仍只取 device。内容的完整端点证据另含 Actor、签名公钥和授权 Event，不能缩减成 EndpointId。相同端点续权仍须重核本次允许的动作与范围，不得把旧签名或旧授权实例重写为新授权。
+
 ### 2.0 命名域、词法与判定顺序（normative）
 
 命名合同覆盖 canonical object、payload、selector、签名材料、registry 符号、OpenAPI 结构与 HTTP binding，也覆盖正文表格和示例中的同一协议名称。机器工件、派生视图与正文 MUST 使用各自权威合同中的唯一拼写；派生文件和例子不能另立命名真源。文档标题、自由人类文本、外部原文、测试 case 标题及实现局部变量不是协议名称，不能据此给 wire 名称授予例外。

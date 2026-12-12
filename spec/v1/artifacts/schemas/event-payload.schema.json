@@ -6519,7 +6519,7 @@
           "x-arkret-member-role": "binary_encoding"
         },
         "endpoint": {
-          "$ref": "./mls-welcome-delivery.schema.json#/properties/recipient_endpoint"
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
         },
         "authorization_event_ref": {
           "$ref": "#/$defs/event_ref",

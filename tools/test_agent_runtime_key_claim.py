@@ -19,6 +19,17 @@ class AgentRuntimeKeyClaimTest(unittest.TestCase):
         fixture_lint.check_agent_runtime_key_claim(lint, FIXTURE, self.case)
         return lint.errors
 
+    def test_runtime_endpoint_keeps_original_key_on_renewal(self):
+        renewal = self.case["endpoint_renewal"]
+        claim = self.case["claim"]
+        self.assertEqual(renewal["agent_account_id"], claim["agent_account_id"])
+        self.assertEqual(renewal["public_key"], claim["public_key"])
+        birth = claim["agent_account_id"]["principal_id"].removeprefix("ak:did_core:key:")
+        self.assertEqual(renewal["endpoint"], {
+            "kind": "agent_runtime",
+            "verification_method": "did:key:" + birth + "#" + renewal["key_id"],
+        })
+
     def test_valid_claim_signature(self):
         self.assertEqual(self.errors(), [])
 

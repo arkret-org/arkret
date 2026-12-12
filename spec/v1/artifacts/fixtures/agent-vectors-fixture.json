@@ -744,7 +744,28 @@
           "exact_account": false,
           "expected": "not_found"
         }
-      ]
+      ],
+      "endpoint_renewal": {
+        "agent_account_id": {
+          "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "station_id": "ak:did_core:webvh:z6mkfixturestation"
+        },
+        "key_id": "runtime-1",
+        "endpoint": {
+          "kind": "agent_runtime",
+          "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1"
+        },
+        "public_key": {
+          "kty": "OKP",
+          "algorithm": "Ed25519",
+          "key": "ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ"
+        },
+        "expected": {
+          "endpoint_unchanged": true,
+          "authorization_instance": "successor",
+          "rights": "recomputed"
+        }
+      }
     }
   ],
   "vectors": [],

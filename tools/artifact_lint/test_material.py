@@ -558,6 +558,17 @@ def check_did_key_artifact_values(lint: Lint) -> None:
         if isinstance(node, dict):
             for key, value in node.items():
                 token = str(key).replace("~", "~0").replace("/", "~1")
+                # EndpointId selects an Agent PCR key. Only its bare DID encodes
+                # a birth key. Self-certifying proof URLs keep their own rule.
+                if (key == "verification_method" and node.get("kind") == "agent_runtime"
+                        and set(node) == {"kind", "verification_method"}
+                        and isinstance(value, str) and value.startswith("did:key:")):
+                    base, _, selector = value.partition("#")
+                    codec, error = _decode_did_key(base)
+                    if (error or codec != "Ed25519" or selector == base.removeprefix("did:key:")
+                            or not re.fullmatch(r"(?!ak:)[a-zA-Z0-9._:-]{1,256}", selector)):
+                        lint.fail(path, f"{pointer}/{token}: invalid Agent birth DID or runtime key selector")
+                    continue
                 visit(path, value, f"{pointer}/{token}", allowed_invalid_prefix)
             return
         if isinstance(node, list):

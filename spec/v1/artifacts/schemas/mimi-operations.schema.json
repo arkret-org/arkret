@@ -346,7 +346,7 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "sender_endpoint": {
-          "$ref": "./mls-welcome-delivery.schema.json#/properties/recipient_endpoint"
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
         },
         "event_submission": {
           "allOf": [
@@ -524,7 +524,7 @@
                     "const": "agent_runtime",
                     "x-arkret-value-ownership": {
                       "class": "owned_symbol",
-                      "authority": "mls-welcome-delivery.schema.json#/properties/recipient_endpoint/oneOf/1/properties/kind",
+                      "authority": "common-ids.schema.json#/$defs/endpoint_id/oneOf/1/properties/kind",
                       "owner": "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/allOf/3/if/properties/sender_endpoint/properties/kind",
                       "values": [
                         "agent_runtime"

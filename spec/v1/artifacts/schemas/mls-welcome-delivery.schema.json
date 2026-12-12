@@ -33,56 +33,7 @@
       "$ref": "./common-ids.schema.json#/$defs/actor_id"
     },
     "recipient_endpoint": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "kind",
-            "device_id"
-          ],
-          "properties": {
-            "kind": {
-              "const": "device",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "mls-welcome-delivery.schema.json#/properties/recipient_endpoint/oneOf/0/properties/kind",
-                "owner": "mls-welcome-delivery.schema.json#/properties/recipient_endpoint/oneOf/0/properties/kind",
-                "values": [
-                  "device"
-                ]
-              }
-            },
-            "device_id": {
-              "$ref": "./common-ids.schema.json#/$defs/device_id"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "kind",
-            "verification_method"
-          ],
-          "properties": {
-            "kind": {
-              "const": "agent_runtime",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "mls-welcome-delivery.schema.json#/properties/recipient_endpoint/oneOf/1/properties/kind",
-                "owner": "mls-welcome-delivery.schema.json#/properties/recipient_endpoint/oneOf/1/properties/kind",
-                "values": [
-                  "agent_runtime"
-                ]
-              }
-            },
-            "verification_method": {
-              "$ref": "./common-ids.schema.json#/$defs/did_url"
-            }
-          },
-          "additionalProperties": false
-        }
-      ]
+      "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
     },
     "keypackage_claim_ref": {
       "type": "string",

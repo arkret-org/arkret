@@ -824,7 +824,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Controller-signed Agent key authorization. The signed control Commit and exact active dots are compared atomically; a new raw key requires a target-bound claim at first admission.",
+      "payload": "Controller-signed Agent key authorization. The signed control Commit and exact active dots are compared atomically; a new raw key requires a target-bound claim at first admission. For an Agent runtime EndpointId the method must equal the verified Agent DID followed by # and the local key_id. Preserve the original Agent-scoped key_id to raw-key binding across revocation. Re-evaluate current authorization on renewal.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_authorize_payload",
       "state_writes": [
         {

@@ -152,7 +152,7 @@ did:webvh:<scid>:<host-and-path>
 | 场景 | 默认 / 推荐 DID method | 说明 |
 | --- | --- | --- |
 | human principal | `did:webvh`（唯一、default/MTI） | 只有 `did:webvh:1.0` 声明 `registration_anchor_kind=webvh_registration`；`did:key` 与 `did:web` 均不进入 human 注册。额外 relocation/history/DID-root 能力按 adapter 属性分别启用。 |
-| 自有 Agent（`owned_agent_principal_anchor`） | `did:key`（唯一、离线自证出生锚点） | 固定归属主人原账号站 `H`（零跨站迁移）；采用内置 `did:key:1` 适配器投影 `ak:did_core:key:<multibase>`，在 `ak.realm.create(purpose="agent_control")` 携带 `birth_anchor_assertion` 离线自证，禁止自有 Agent 提交 `did:webvh` 或 `ak.identity.resolution.update`。 |
+| 自有 Agent（`owned_agent_principal_anchor`） | `did:key`（唯一、离线自证出生锚点） | 固定归属主人原账号站 `H`（零跨站迁移）；采用内置 `did:key:1` 适配器投影 `ak:did_core:key:<multibase>`，在 `ak.realm.create(purpose="agent_control")` 携带 `birth_anchor_assertion` 离线自证，禁止自有 Agent 提交 `did:webvh` 或 `ak.identity.resolution.update`。运行端签名方法仅以此 DID 为身份基址，片段和公钥按[运行端授权](./key-management.md)核验，不属于出生锚自证方法。 |
 | 组织 DID | `did:webvh` | v1 core MUST-support；治理 / 合规部署强制可验证 history chain。 |
 | Service DID | `did:webvh` SHOULD / default；`did:web` MAY 显式声明 no-history profile | 服务发现虽依赖域名和 HTTPS endpoint，但 service DID 同样签发协议交易、describe、HTTP Message Signature 与 delegation；默认需要可审计历史。低风险或外部互通服务 MAY 使用 `did:web`，但 MUST 在 ServiceDescribe / resolver evidence 中声明无历史信任强度。 |
 | 钱包、AT Protocol 或其它 interop identity | interop extension 自有 method | 可以作为外部 claim/bridge identity，但不进入 v1 principal 创建 allowlist；需要 Arkret principal 时必须另建 `did:webvh` principal 并走显式业务绑定。 |
