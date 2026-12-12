@@ -45,7 +45,7 @@ Realm 与每个 Sidecar 分别拥有独立 commit stream。当前结果响应携
   `realm_id` 再写进 subject），各由同名 facet Event kind 单独承载：
   `realm_schema`、`realm_join_rule`、`realm_discovery`、`realm_alias`、`realm_policy_bundle`、
   `realm_asset_privacy_policy`、`realm_plaintext_visible_services`、`realm_media_service`、
-  `realm_preview_policy`、`realm_tombstone`、`realm_destroy`、
+  `realm_preview_policy`、`realm_tombstone`、
   `realm_set_default_strand`、`realm_archive`、`realm_freeze`。
   最后两个是**可逆对**：`realm_archive` 由 `ak.realm.archive` / `ak.realm.restore` 写
   `{archived}` 的 true / false，`realm_freeze` 由 `ak.realm.freeze` / `ak.realm.unfreeze` 写

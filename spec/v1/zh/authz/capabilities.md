@@ -348,7 +348,6 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 - `ak.realm.archive`
 - `ak.realm.freeze`
 - `ak.realm.tombstone`
-- `ak.realm.destroy`
 - `ak.object.read`
 - `ak.object.read_metadata`
 - `ak.object.read_content`

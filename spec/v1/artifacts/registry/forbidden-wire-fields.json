@@ -656,12 +656,6 @@
         },
         {
           "document_kind": "schema_instance",
-          "schema_ref": "event-payload.schema.json#/$defs/realm_destroy_payload",
-          "instance_pointer": "",
-          "match_scope": "root"
-        },
-        {
-          "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/realm_tombstone_payload",
           "instance_pointer": "",
           "match_scope": "root"

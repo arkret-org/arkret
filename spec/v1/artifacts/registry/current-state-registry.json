@@ -378,17 +378,6 @@
       }
     },
     {
-      "state_kind": "realm_destroy",
-      "schema_ref": "schemas/current-state.schema.json#/$defs/current_realm_destroy",
-      "consumption": {
-        "class": "admission_input",
-        "consumed_by": [
-          "models/realm-and-space.md §2.6.1"
-        ],
-        "note": "The terminal state decides what the Realm still admits after it is reached."
-      }
-    },
-    {
       "state_kind": "realm_set_default_strand",
       "schema_ref": "schemas/current-state.schema.json#/$defs/current_realm_set_default_strand",
       "consumption": {

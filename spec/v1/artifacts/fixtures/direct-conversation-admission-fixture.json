@@ -46,11 +46,6 @@
       },
       "negative": [
         {
-          "case_id": "destroy_rejects",
-          "event_kind": "ak.realm.destroy",
-          "expected_reason_code": "direct_conversation_terminal_forbidden"
-        },
-        {
           "case_id": "tombstone_rejects",
           "event_kind": "ak.realm.tombstone",
           "expected_reason_code": "direct_conversation_terminal_forbidden"
@@ -190,7 +185,7 @@
           "case_id": "root_terminal_action_rejects",
           "action_family": "terminal",
           "expected_reason_code": "direct_conversation_root_mask_violation",
-          "precedence_note": "A concrete ak.realm.destroy or ak.realm.tombstone is classified earlier as direct_conversation_terminal_forbidden; this case covers other terminal-family root actions."
+          "precedence_note": "A concrete ak.realm.tombstone is classified earlier as direct_conversation_terminal_forbidden; this case covers other terminal-family root actions."
         }
       ]
     },

@@ -513,3 +513,91 @@ def check_effect_ownership(lint: Lint) -> None:
         for row in rows
     ) and not owner_reports:
         lint.fail(CONTRACT_REGISTRY, "owned_gap rows exist but no live owner_report resolved")
+
+
+def check_event_admission_paths(lint: Lint) -> None:
+    """Join active Event declarations to producer, ingress and durable effect."""
+    contract = load_json(lint, CONTRACT_REGISTRY)
+    registry = contract["event_kind_registry"]
+    operations = {op["operation_id"]: op for op in contract["operation_registry"]["operations"]}
+    actions = {kind for action in contract["capability_action_registry"]["actions"]
+               for kind in action.get("target_event_kinds", [])}
+    schemas = ARTIFACTS / "schemas"
+    envelope = load_json(lint, schemas / "event-envelope.schema.json")
+    dto = load_json(lint, schemas / "service-operation-dtos.schema.json")["$defs"]
+    ingress = load_json(lint, schemas / "authority-commit-operations.schema.json")["$defs"]
+    submitted = ingress["self_submit_request_body"]["oneOf"]
+    identifiers = load_json(lint, schemas / "common-ids.schema.json")
+    producers = {branch["properties"]["kind"]["const"]
+                 for branch in identifiers["$defs"]["actor_id"]["oneOf"]}
+    signed = {"actor_id", "producer_proof", "scope_ref", "payload"} <= set(envelope["required"])
+    private = dto["ActorPrivateEventSubmitRequestBody"]["properties"]["event"]
+    private_kinds = set(private["properties"]["kind"]["enum"])
+    replies = {kind for branch in dto["ActorPrivateEventSubmitResponseBody"]["oneOf"]
+               for selector in [branch["properties"]["event_kind"]]
+               for kind in selector.get("enum", [selector.get("const")])}
+    scopes = {branch["properties"]["kind"]["const"]
+              for branch in envelope["$defs"]["scope_ref"]["oneOf"]}
+    payloads = {
+        rule["if"]["properties"]["kind"]["const"]: rule["then"]["properties"]["payload"]["$ref"]
+        for rule in envelope["allOf"]
+        if "const" in rule.get("if", {}).get("properties", {}).get("kind", {})
+        and "$ref" in rule.get("then", {}).get("properties", {}).get("payload", {})
+    }
+    private_writes = registry["actor_private_contracts"]["event_writes"]
+    reserved = {row["event_kind"] for row in registry.get("reserved_event_kinds", [])}
+    units = {row["unit_kind"]: row for row in contract["atomic_unit_registry"]["units"]}
+    authority_classes = set(registry["admission_class_definitions"]) - {"deny", "conditional"}
+    for row in registry["event_kinds"]:
+        if row.get("status") != "active":
+            continue
+        kind = row["event_kind"]
+        scope = "realm"
+        producer = "account"
+        operation = "ak.self.events.command.submit.v1"
+        body = "schemas/authority-commit-operations.schema.json#/$defs/self_submit_request_body"
+        modes = {row.get("admission", "capability_gated")}
+        if "conditional" in modes:
+            modes = {variant.get("admission") for variant in row.get("admission_variants", [])}
+        if "service_attested" in modes or kind == "ak.audit.erasure_receipt":
+            producer = "service"
+        native = (modes & authority_classes) - {"capability_gated"}
+        authorized = bool(native or ("capability_gated" in modes and kind in actions))
+        carrier = (dto["EventAdmissionSubmission"]["properties"]["event"].get("$ref")
+                   == "./event-envelope.schema.json" and any(
+                       any(part.get("$ref") == "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+                           for part in branch.get("allOf", [])) for branch in submitted))
+        if row.get("wire_scope") == "actor_private_event":
+            operation = "ak.self.actor_private_events.command.submit.v1"
+            body = "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitRequestBody"
+            authorized = kind in private_writes
+            scope = None  # holder-private, outside Realm lifecycle
+            carrier = (kind in private_kinds and kind in replies
+                       and private.get("$ref") == "./event-envelope.schema.json")
+        elif kind == "ak.audit.erasure_receipt":
+            authorized = row.get("effect_ownership", {}).get("kind") == "durable_fact_no_current_projection"
+        elif kind == "ak.mls.commit":
+            carrier = any(b.get("$ref") == "#/$defs/client_mls_commit_submission" for b in submitted)
+        elif kind in {"ak.realm.create", "ak.direct_conversation.bound"}:
+            scope = "realm_genesis" if kind == "ak.realm.create" else "realm"
+            unit = units.get("ordinary_realm_bootstrap" if kind == "ak.realm.create"
+                             else "direct_conversation_founding", {})
+            carrier = (unit.get("self_submit_operation_id") == operation and
+                       any(b.get("$ref") == "#" + unit.get("request_schema_ref", "").partition("#")[2]
+                           for b in submitted))
+        elif kind == "ak.device.reanchor":
+            operation = "ak.self.security_transaction.command.create.v1"
+            body = operations.get(operation, {}).get("request_schema_ref")
+            carrier = bool(body and "pcr_recovery" in native)
+        elif kind.startswith("ak.sidecar.") and kind != "ak.sidecar.create":
+            scope = "sidecar"
+        elif kind.startswith("ak.realm.actor.") and kind != "ak.realm.actor.create":
+            scope = "realm_control"
+        op = operations.get(operation, {})
+        if not (signed and producer in producers and kind not in reserved
+                and kind in envelope["properties"]["kind"]["enum"]
+                and payloads.get(kind) == "./" + row.get("payload_schema_ref", "").removeprefix("schemas/")
+                and (scope is None or scope in scopes) and authorized and carrier
+                and op.get("http", "").startswith("POST ") and op.get("request_schema_ref") == body
+                and row.get("effect_ownership", {}).get("kind")):
+            lint.fail(CONTRACT_REGISTRY, f"{kind}: no complete active producer, scope, submission and effect path")

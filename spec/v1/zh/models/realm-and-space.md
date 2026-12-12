@@ -387,22 +387,15 @@ Server 端实现合规要点：
 
 **Backfill / federation peer 一致性（normative）**：peer 可先取得 create bytes，但在完整 bootstrap closure 与 genesis state commitment 验证前必须保持 unresolved，不得接受后续 Realm Event、RealmCommit 或发布 effective projection。creator membership 来自 unit 最后独立 `ak.member.state{join}` slot；缺失不得本地补造。
 
-### 2.6 Realm 终态 (`ak.realm.tombstone` / `ak.realm.destroy`)
+### 2.6 Realm 终态
 
-Realm 有两个终态 event，语义不同：
+仅当前 authority-root 控制者可按不可转授的 `ak.realm.tombstone` 权限在适用 Realm 签署一次墓碑，按提交顺序写入 `realm_tombstone`。必须明确指向不同的 successor。原域历史按原权限读取，后继域不继承旧域身份、写权、流位置或 MLS 组。
 
-| Event | 语义 | 是否可恢复 | successor |
-| --- | --- | --- | --- |
-| `ak.realm.tombstone` | "本 Realm 不再活跃" — 转移到 successor Realm（产品改版、组织重组等）。 | no，但 successor 接续历史可达 | 必填 `successor_realm_id` |
-| `ak.realm.destroy` | 本 Realm 永久关闭。无 successor。 | no | MUST NOT 设 successor |
-
-`ak.realm.tombstone` 写入 `realm_tombstone`，`ak.realm.destroy` 写入 `realm_destroy`；二者均为 commit-ordered projection，各自不可重复写入。capability：`ak.realm.tombstone` / `ak.realm.destroy`（action 定义见 [`../authz/capabilities.md` §5.1](../authz/capabilities.md)，high-risk 约束见 [`capabilities.md` §8](../authz/capabilities.md)）。
-
-**v1 准入限制（normative）**：`ak.realm.destroy` 所需的独立破坏性确认没有已登记、可同事务验证的提交载体，治理 Station MUST 对该 kind 的生产提交返回 `failed_precondition` 且零 Event、Commit、projection 写入；controller 签名、普通 `approval_signatures[]` 或 UI 再确认均不能代替。注册的 destroy schema、action 与结果形态只描述结构，不开放 v1 准入。`ak.realm.tombstone` 有 successor 时照常可用；archive/restore/freeze/unfreeze 不受此限制。
+**v1 准入限制（normative）**：`ak.realm.destroy` 仅保留名称。self 与 peer 入口均在准入前拒绝，零事件、提交、投影和交付效果。无后继时没有不可逆解散入口。可逆锁场、隐藏和独立物理擦除分别按下文处理。
 
 #### 2.6.0 Realm archive/restore 与 freeze/unfreeze
 
-Realm 的 lifecycle 由 archive、tombstone、destroy 等已登记事实组合；freeze 是独立普通写入 gate。四个可逆操作都沿用原 commit-ordered projection：
+Realm 的 lifecycle 由 archive、tombstone 等已登记事实组合；freeze 是独立普通写入 gate。四个可逆操作都沿用原 commit-ordered projection：
 
 | Event | current state family | effect | capability action |
 | --- | --- | --- | --- |
@@ -413,7 +406,7 @@ Realm 的 lifecycle 由 archive、tombstone、destroy 等已登记事实组合�
 
 payload 只接受已登记的可选 reason，不接受 archived/frozen boolean、effective_at 或 freeze_expires_at。Event kind 唯一决定 effect，重放和并发继续按同一 CAS contract。restore 只解除 archive，unfreeze 只解除 freeze；二者均不能解除 terminal/redaction、其它 gate 或 capability 限制。无论交付顺序如何，任一适用 gate 仍关闭就不得普通写入，缺安全确认材料 fail closed；不另存与这些 current state 竞争的 Realm 总状态。
 
-被 archived 或 frozen 关闭的非豁免普通写入返回 `realm_frozen`（HTTP 403）。封闭豁免集合为：(a) archive/restore/freeze/unfreeze；(b) tombstone/destroy 终态升级；(c) `ak.audit.*` 与 `ak.audit.erasure_receipt`；(d) `ak.member.state{membership="leave"}`、capability/delegation/device/key revoke 及其必需审计；(e) [纯排除](../crypto-media/encryption-and-audit.md#221-mls-group-admin-推导)与必要验证材料，仅按该节原生资格，不得夹带业务或增加成员。所有豁免仍验证各自授权、CAS basis、签名与 schema。policy_bundle、新增成员和授权扩张不豁免；子对象直接复用此集合。终态按 §2.6.1 的更严格规则处理，不能凭恢复豁免绕过。
+可逆期间仅为纯排除放行必要材料，不恢复依赖来源的私人新业务或媒体续租。被 archived 或 frozen 关闭的非豁免普通写入返回 `realm_frozen`（HTTP 403）。封闭豁免集合为：(a) archive/restore/freeze/unfreeze；(b) tombstone 终态升级；(c) `ak.audit.*` 与 `ak.audit.erasure_receipt`；(d) `ak.member.state{membership="leave"}`、capability/delegation/device/key revoke 及其必需审计；(e) [纯排除](../crypto-media/encryption-and-audit.md#221-mls-group-admin-推导)与必要验证材料，仅按该节原生资格，不得夹带业务或增加成员。所有豁免仍验证各自授权、CAS basis、签名与 schema。policy_bundle、新增成员和授权扩张不豁免；子对象直接复用此集合。终态按 §2.6.1 的更严格规则处理，不能凭恢复豁免绕过。
 
 生命周期只由正式 Event/RealmCommit 接受推进。时钟推进不会清除冻结；解冻必须提交 unfreeze。计划执行由产品在实际执行时 author/sign/submit，不是已接受 Event 的延迟效力，也不改变既有 revocation fence 的时点。
 
@@ -422,25 +415,24 @@ payload 只接受已登记的可选 reason，不接受 archived/frozen boolean�
 v1 产品层 MUST NOT 提供不可逆的“无 successor 永久解散”提交入口；不得将它伪装成 `ak.realm.tombstone` 或可逆 freeze。以下区分定义已登记 lifecycle 的语义：
 
 - `ak.realm.tombstone` 只用于**有 successor Realm 的迁移 / 接续**。它 MUST 携带 `successor_realm_id`，表示旧 Realm 不再活跃但由 successor 接续历史可达性。没有 successor 时，客户端 / server MUST NOT 用 tombstone 表达"解散"。
-- `ak.realm.destroy` 描述**无 successor 的永久关闭**，但 v1 生产准入按本节限制关闭；不得通过该 schema/action 的 active 注册推断可提交。
-- `ak.realm.freeze` 用于**可逆只读冻结**（incident hold、管理员临时锁场、等待治理决策等）。如果产品文案承诺"解散 / 永久关闭"，不得只写 `freeze=true`；如果产品文案承诺"临时只读 / 可恢复"，不得写 `destroy`。
+- `ak.realm.freeze` 用于**可逆只读冻结**（incident hold、管理员临时锁场、等待治理决策等）。如果产品文案承诺"解散 / 永久关闭"，不得只写 `freeze=true`；如果产品文案承诺"临时只读 / 可恢复"，不得提交墓碑。
 - `ak.realm.archive` 用于软隐藏 / 默认列表移出，不是 ownership transfer、迁移或解散的替代品。
 
 实现的 UI 可以把可逆 `freeze` 命名为“冻结 Realm”，但 MUST 明示可恢复；不得将它宣传为永久解散。ownership transfer 是成员 / capability 治理动作，不改变 Realm lifecycle；没有 successor 时 v1 只能选择可逆 freeze/archive 或保留原状，不能滥用 `tombstone`。
 
-#### 2.6.1 `ak.realm.tombstone` / `ak.realm.destroy` 终态规则（normative）
+#### 2.6.1 `ak.realm.tombstone` 终态规则（normative）
 
-任一终态 Event accepted 进入 checkpoint 之后：
+在位置 T 接纳墓碑的同一事务起：
 
-1. **拒绝后续普通写入**：reducer MUST reject 所有非 `ak.audit.*` / 非 `ak.audit.erasure_receipt` event；v1 后续 `ak.self.events.command.submit.v1` 返回 active `failed_precondition`，不得输出仍为 reserved 的 `realm_terminal_state` code 或 reason。projection 可显示同名终态标签。
+1. **拒绝后续普通写入**：仅允许独立通过各自授权门的 `ak.audit.erasure_receipt` 和 `ak.audit.accessed`，不得按前缀豁免；v1 其余后续写入经 `ak.self.events.command.submit.v1` 返回 active `failed_precondition`，不得输出仍为 reserved 的 `realm_terminal_state` code 或 reason。projection 可显示同名终态标签。
 2. **Snapshot / Backfill / GC**：
-   - Snapshot service MAY 发布最后一份 final snapshot（`ak.realm_state_snapshot.*` event）；之后 snapshot 不再更新。
+   - 治理方按真实可见切面签发派生快照，不创建 Event 或占用位置。业务快照止于 T，经 `ak.self.realm_state_snapshot.read.manifest_head.v1` 与 `ak.self.realm_state_snapshot.read.by_ref.v1` 定位和取回。后续审计从 T+1 继续推进真实流头。读最新状态须返回覆盖 T 的快照及连续审计尾部 (T, head]，按原披露门区分授权原件与受限链节点。缺口不得标为最新，也不得把 T 冒充后续流头。
    - Backfill MAY 继续提供历史 event 给已授权 reader，受 history visibility policy 控制；新读权 MUST NOT 再被授予。
-   - GC：tombstone 本身只关闭旧 Realm，不触发额外物理删除；destroy 可令 blob bytes、projection 缓存、to-device 队列、push route 按部署 retention policy 物理删除。canonical event log 仍按 retention/legal hold 保留。
-3. **Successor / Tombstone 区分**：`ak.realm.tombstone` MUST 携带不同于自身的 `successor_realm_id`；`ak.realm.destroy` MUST NOT 携带该字段。Projection 对二者统一暴露 `realm_terminal_state`，并用 `terminal_kind=tombstone|destroy` 区分迁移与永久关闭。
-4. **Erasure Receipt 与 Legal Hold**：destroy 不自动触发 erasure。若部署进入 erasure 阶段，发布 `ak.audit.erasure_receipt`（schema `ak.schema.erasure_receipt.v1`），可能 `outcome=blocked_by_legal_hold`。Legal hold 优先于 destroy 的 GC 路径。
+   - GC：墓碑不触发物理删除，原始日志按留存及 legal hold 规则保存。
+3. **终态投影**：仅已核验本域不可逆墓碑才能显示 `terminal_kind=tombstone` 或作为本域 terminated 证据。来源终止永久关闭依赖它的私人协作，H 保留本人仍获权的历史及必要验证依据，独立核销私人流恢复义务。后继项目另行建流、签认与建组，不复制旧准入、密钥或草稿。
+4. **Erasure Receipt 与 Legal Hold**：墓碑不自动触发 erasure。若部署进入 erasure 阶段，发布 `ak.audit.erasure_receipt`（schema `ak.schema.erasure_receipt.v1`），可能 `outcome=blocked_by_legal_hold`。Legal hold 优先于 物理删除的 GC 路径。
 5. **Federation Fanout**：终态 Event MUST 按 federation §4.1.1 的 accepted view 目标集、持久 intent 与发送前重验规则，推送到仍具该 Event 完整 canonical bytes 复制资格的 peer Station。历史持有、旧 route 或 endpoint 可达不构成终态专属复制权；最后一名 effective joined 托管成员退出后的站不再接收后继终态 Commit。仍具资格的 peer 必须按既有连续链／授权 snapshot 修复缺口，验证 exact Event、RealmCommit 与治理绑定后，在安装终态的同一耐久事务内持久化 live fence，标记 `realm_terminal_state` 和相同 `terminal_kind`；不得为终态跳过 predecessor 或导入未获授权历史。离站副本按 federation §4.1.1 在终止 membership Commit（含）关闭 live 资格，保留的是最后已验证的历史状态，MUST NOT 宣称获知后续 Realm lifecycle，也不得伪造 `realm_terminal_state`。历史读取继续按已有授权关闭规则处理，任何历史导入都不得触发新 live 效果。跨站 hard erasure 的独立通知义务仍按 §2.6.2 执行。
-6. **Child Space / Strand cascade**：终态 accepted 后，home Realm 内所有 non-terminal Space、Strand placement 与 structural `contains` projection MUST NOT 作为 live navigation surface 暴露。实现 MUST 在同一事务或后续 bounded cleanup job 中把这些对象标记为只读 locked projection（destroy 可用 `realm_destroyed_orphan`，tombstone 可用 `realm_tombstoned_orphan`）或自动 tombstone/archive；不得继续允许 `ak.strand.move`、`ak.space.parent`、`ak.space.update` 等普通写入复活它们。跨 Realm parent 禁止；普通外部引用不得进入 canonical placement 或 Space 删除依赖集合。
+6. **Child Space / Strand cascade**：终态 accepted 后，home Realm 内所有 non-terminal Space、Strand placement 与 structural `contains` projection MUST NOT 作为 live navigation surface 暴露。接纳事务内同步关闭导航和普通写入，后台仅可整理只读派生视图，禁止补造子对象事件；不得继续允许 `ak.strand.move`、`ak.space.parent`、`ak.space.update` 等普通写入复活它们。跨 Realm parent 禁止；普通外部引用不得进入 canonical placement 或 Space 删除依赖集合。
 
 #### 2.6.2 跨 Station Erasure Receipt Fanout（normative）
 
@@ -488,7 +480,7 @@ controller terminal transition 不再隐式改写 Agent canonical member current
 由其已接受治理状态及已定义恢复授权决定。RealmCommit signer、恢复签名者与管理员的 account 身份比较 MUST
 包含 `station_id`，历史签名验证成功不构成账号替换或当前治理授权。
 
-schema 层只有一个 `ak.schema.realm.v1`；按 **用途** 把 Realm 分成两大类，Collaboration 再按 **成员是否跨信任域** 分两类。所有 Realm 共享同一组生命周期 event（`ak.realm.create` / `ak.realm.tombstone` / `ak.realm.destroy`）与同一套 reducer 规则；下面的分类影响的是 marker 字段、policy 字段默认值与允许的 event kind 集合。
+schema 层只有一个 `ak.schema.realm.v1`；按 **用途** 把 Realm 分成两大类，Collaboration 再按 **成员是否跨信任域** 分两类。所有 Realm 共享同一组生命周期 event（`ak.realm.create` / `ak.realm.tombstone`）与同一套 reducer 规则；下面的分类影响的是 marker 字段、policy 字段默认值与允许的 event kind 集合。
 
 ```
 Realm（ak.schema.realm.v1，schema 层统一）

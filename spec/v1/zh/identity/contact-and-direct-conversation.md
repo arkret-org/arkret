@@ -610,7 +610,7 @@ Founding、peer Add 和以后 repair 都只通过该 group 的 ordinary winning 
 
 同 pair 只有一个 immutable Realm 与 main Strand。leave、block、tombstone、scope 撤回、Agent pause、erasure 或恢复 **MUST NOT** 创建替换 canonical main 的 successor Strand、successor Realm 或 binding；这不禁止在稳定 binding 后显式创建同 Realm 的额外普通 discussion Strand。
 
-canonical DM Realm **MUST** 拒绝 `ak.realm.destroy` 与任何 `ak.realm.tombstone`（`direct_conversation_terminal_forbidden`）。`ak.realm.archive` 与 `ak.realm.freeze` 是普通可逆 facet：具备合法 authority 与 CAS basis 时可设置，且 **MUST** 保留普通 unarchive/unfreeze 路径；它们只令 resolver 附带 send blocker，**MUST NOT** 产生 successor 或新坐标。
+canonical DM Realm **MUST** 拒绝任何 `ak.realm.tombstone`（`direct_conversation_terminal_forbidden`）。`ak.realm.archive` 与 `ak.realm.freeze` 是普通可逆 facet：具备合法 authority 与 CAS basis 时可设置，且 **MUST** 保留普通 unarchive/unfreeze 路径；它们只令 resolver 附带 send blocker，**MUST NOT** 产生 successor 或新坐标。
 
 若错误实现或对象冲突仍使 canonical Realm 进入 terminal 或不可判定状态，pair **MUST** 按 §5.7 `suspended` 并等待显式 recovery；本地 slot **MUST NOT** 回到可创建状态。自动重开会再次允许第二个 Realm，正好破坏 founder-only 唯一性。
 
@@ -700,7 +700,7 @@ effect **MUST** 全部保持零写入。拒绝不是已提交 exact replay；后
 
 - `binding_integrity` 只处理 `ak.direct_conversation.bound` 的 immutable cross-field／accepted-fact 比对，失败为
   `direct_conversation_binding_invalid`；
-- `terminal_guard` 在普通 Realm authority 之前拒绝 canonical DM 上的 `ak.realm.destroy` 与
+- `terminal_guard` 在普通 Realm authority 之前拒绝 canonical DM 上的
   `ak.realm.tombstone`，失败为 `direct_conversation_terminal_forbidden`；archive、freeze、restore 与 unfreeze
   不命中该规则，继续普通 authority；
 - `exact_two_projection` 在 action authority 之前验证 binding 与 authoritative membership 都解析为相同的两个
@@ -728,7 +728,7 @@ effect **MUST** 全部保持零写入。拒绝不是已提交 exact replay；后
 上述 `direct_conversation_participant_authority_denied` **只由 Event-mapped action 的单 Event submit 产生**。`ak.call.signal.send`、`ak.receipt.broadcast`、`ak.typing.broadcast` 是密文内产品动作，不能作为 `/event` 或 Station 外层 Signal selector；它们的解密后产品策略由接收端校验。Signal 外层按 [`sync/signal.md` §3](../sync/signal.md) 的可见字段执行 participant、membership、scope、MLS basis 与 `signal_class` gate，使用 Signal 自己的拒绝/丢弃载体。
 
 多条件同时命中时必须严格使用结构化表的 `precedence`。尤其 pair 外 invite 同时命中 third-party 与 invite guard 时，
-必须返回 `direct_conversation_third_party_member_forbidden`；具体 destroy/tombstone 同时依赖 root 时，必须返回
+必须返回 `direct_conversation_third_party_member_forbidden`；具体 tombstone 同时依赖 root 时，必须返回
 `direct_conversation_terminal_forbidden`。实现不得按检查代码的偶然顺序、诊断字符串或缓存可用性选择 reason。
 [`direct-conversation-admission-fixture.json`](../../artifacts/fixtures/direct-conversation-admission-fixture.json) 与七个
 `ak.vector.direct_conversation.admission.*.v1` vector 分别固定每条规则的允许对照、exact reason 负例、零写入和双重命中优先级；
@@ -865,7 +865,7 @@ Conformance **MUST** 覆盖：
 - 无 fallback：non-founder 无论等待多久、伪造标记、回填时间或携 negative query 结果，create 均拒绝；
 - pair materialization conflict：模拟受信 service 对同 pair 签出两组不同四-Commit unit 时两 Realm 全部冻结，**MUST NOT** 按 Realm token 词法顺序或到达时间选 winner，也 **MUST NOT** 发 tombstone；
 - 同对象 token 不同 Genesis 继续走 `object_identity_conflict`，**MUST NOT** 与 pair materialization conflict 合并为一个 selector；
-- 终态：`destroy` 与任意 `tombstone` 拒绝；合法 archive/freeze 及其反向操作沿普通路径生效且坐标不变；违规 terminal 后 slot 保持关闭且 resolver `suspended`；
+- 终态：任意 `tombstone` 拒绝；合法 archive/freeze 及其反向操作沿普通路径生效且坐标不变；违规 terminal 后 slot 保持关闭且 resolver `suspended`；
 - binding：一次原签／Commit、同 Event retry、不同 Event 并发零写入与 resolver 原 ref 恢复、冷启动／迟到原件保持、治理交接零效果拒绝、Contact 撤回／leaf replacement 不重绑、离线 founder 发送和当前 source gates；不再验证等价背书集合或其摘要；
 - owned Agent：controller↔own-Agent 只携 `direct_conversation_agent_provision` 时命中 DM variant；改用 `purpose="agent_control"`（那是 PCR genesis 分支，见 [`./key-management.md` §3.6.3](./key-management.md)）、同时携两个 DM roles 或 DM/PCR variants 多命中均零写入拒绝；Agent↔第三方分别覆盖 founder=Agent 与 founder=other；
 - 隐私：非 participant 对任意阶段的 pair 查询与不存在逐字相同。

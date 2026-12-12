@@ -498,7 +498,6 @@ Arkret v1 把 Realm-level policy 映射为 state-changing Event 的 registered c
 | `realm_archive` | `ak.realm.archive` | （部分等价于 MIMI lifecycle hint，目前 MIMI 草案未规范） |
 | `realm_freeze` | `ak.realm.freeze` | 同上 |
 | `realm_tombstone` | `ak.realm.tombstone` | 同上 |
-| `realm_destroy` | `ak.realm.destroy` | 同上 |
 | `member_state` | `ak.member.state` | MLS GroupContext 的 leaf node + roster；Arkret membership 不进入 MIMI policy components |
 
 #### 9.1.1 Candidate-profile-only 行（base profile MUST reject）

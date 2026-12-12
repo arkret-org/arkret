@@ -13,7 +13,7 @@ updated: 2026-09-25
 
 ## 1. 范围与 canonical 真源
 
-本章闭合七个 `wire_scope=actor_private_event` Event 的持久效果：
+本章闭合六个 `wire_scope=actor_private_event` Event 的持久效果：
 
 - `ak.account_data.set`
 - `ak.agent.action_reject`
@@ -30,7 +30,7 @@ updated: 2026-09-25
 `exact_retry`、`rejection` 与 `shared_realm_effect` 是实现必须直接消费的规范字段。正文不得以
 另一组 selector、owner 或 merge 规则覆盖它们。
 
-七种效果都由所选完整 `AccountId` 的 `station_id` 承载在 account-private store。选择
+六种效果都由所选完整 `AccountId` 的 `station_id` 承载在 account-private store。选择
 `AccountId` 的字段来源因 Event 而异，必须读取各 branch 的 `storage_owner.account_id_source`，不得
 把当前接收 Station、裸 principal DID、Realm governance Station 或调用端 origin 当作 owner。
 成功写入可以向该账号的已授权设备同步，但 **MUST NOT** 写 Realm current state、推进 Realm
@@ -49,7 +49,7 @@ CAS revision / create-once key 的不同 Event 按 branch 的 `concurrency.confl
 
 ### 2.1 提交面（normative）
 
-七种 actor-private Event 统一提交到 `ak.self.actor_private_events.command.submit.v1`（`POST /_arkret/self/actor-private-events`）。
+六种 actor-private Event 统一提交到 `ak.self.actor_private_events.command.submit.v1`（`POST /_arkret/self/actor-private-events`）。
 Station 基线操作包 `ak.operation_bundle.station.http_core_current.v1` 提供此操作。请求按 closed
 `service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitRequestBody` 只携一个原签 `event`，其 `kind`
 是 §1 的六类之一。服务 MUST 按 §2 验证已认证 caller 是 Event 的实际签名 actor，并逐字校验原签 Event。
@@ -77,7 +77,7 @@ Account Data 响应省略 key 和内容。只读恢复仍通过 `GET /_arkret/se
 high-water、tombstone、workflow state、幂等 outcome、queue/gateway effect、device fanout 或 shared
 Realm 状态。只有 exact retry 命中已经存在的相同 outcome 时可以读取并返回它；这不是新副作用。
 
-## 3. 七个 branch 的闭合语义
+## 3. 六个 branch 的闭合语义
 
 | Event | owner AccountId 来源 | 唯一键摘要 | 并发 / merge |
 | --- | --- | --- | --- |

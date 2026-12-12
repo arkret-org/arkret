@@ -11690,7 +11690,7 @@
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "response_schema_ref": "schemas/realm-state-snapshot.schema.json",
-      "notes": "Required query realm_id. Returns the exact previously issued closed signed snapshot identified by snapshot_id only to the same authenticated account while Realm and every disclosed row/head/floor remain authorized. A referenced non-preview window requires durable exact retrieval for its consumption lifetime; a missing basis before publication permits per-stream preview_only. An unavailable basis after publication rejects the frame. Personal Sidecar by-ref rechecks the issued account and native private scope, including the original enrollment for an Agent. Response IDs MUST exactly match request IDs; never regenerate, resign or substitute current head. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+      "notes": "Required query realm_id. Returns the exact previously issued closed signed snapshot identified by snapshot_id only to the same authenticated account while Realm and every disclosed row/head/floor remain authorized. A referenced non-preview window requires durable exact retrieval for its consumption lifetime; a missing basis before publication permits per-stream preview_only. An unavailable basis after publication rejects the frame. Personal Sidecar by-ref rechecks the issued account and native private scope, including the original enrollment for an Agent. Response IDs MUST exactly match request IDs; never regenerate, resign or substitute current head. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. A signed snapshot is a derived result without a stream position of its own. After tombstone at T, freeze business coverage at T and verify the continuous authorized audit tail to the actual head separately.",
       "auth_requirements": {
         "managed_device_signature": {
           "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
@@ -11753,7 +11753,7 @@
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "response_schema_ref": "schemas/realm-state-snapshot.schema.json",
-      "notes": " Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+      "notes": " Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. A signed snapshot is a derived result without a stream position of its own. After tombstone at T, freeze business coverage at T and verify the continuous authorized audit tail to the actual head separately.",
       "auth_requirements": {
         "managed_device_signature": {
           "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
@@ -12454,13 +12454,11 @@
         "reason_code": "direct_conversation_terminal_forbidden",
         "stage": "profile_terminal_guard_before_general_realm_authority",
         "event_kinds": [
-          "ak.realm.destroy",
           "ak.realm.tombstone"
         ],
-        "predicate": "The target is the canonical Direct Conversation Realm and the submitted Event requests an irreversible destroy or tombstone.",
+        "predicate": "The target is the canonical Direct Conversation Realm and the submitted Event requests an irreversible tombstone.",
         "positive_case": "archive_freeze_and_reverse_accept",
         "negative_cases": [
-          "destroy_rejects",
           "tombstone_rejects"
         ]
       },

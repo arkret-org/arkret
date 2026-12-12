@@ -778,7 +778,7 @@ scope_cleanup保持rekeyed／removed／terminated三态；仍有参与资格的�
 **终态与保密边界**：removed证明在其首次终局cut全部被替换endpoint已实际移除；terminated证明原scope依据登记生命周期
 不可逆终止。terminated允许保留旧leaf，但原group从该终态起永远不得再接纳业务密文、新epoch内容或新R，不得restore、
 重铸同group或由successor复活原group。archive／freeze／暂停／断连／无在线成员／治理站失联／缺树均不是终止证明；
-不激活禁止提交的ak.realm.destroy。Sidecar派生终态须核真实上游accepted来源，不能伪造子scope tombstone。
+个人 Sidecar 由 H 独立核验终止事实，来源项目墓碑不能代替私人流终止证明。
 既有历史根保管与充分重封装仍按§8执行；后两种终态不交付root、backup、完整roster、其它成员详情或业务原件。
 无法核实实际移除或合法不可逆终态保持pending／明确不可用，不猜测完成。
 

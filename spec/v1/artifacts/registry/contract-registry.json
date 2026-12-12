@@ -975,10 +975,11 @@
       "Event carries no chain predecessor or authority-commit proof. Only RealmCommit carries previous_commit_ref, and only within the same stream.",
       "Reducers derive typed current state by replaying committed Events in stream position order. Account-private material is outside shared authority-commit streams.",
       "wire_scope=durable_event does NOT imply reducer_input=true. A durable Event is one whose exact bytes a RealmCommit can cover; reducer_input=true additionally asserts that replaying this Realm's committed Events suffices to derive the typed current state the kind writes. A kind whose real durable effect is holder-Station private service state -- keyed on material that never enters the Event stream, or on a counterpart mirror that zh/identity/contact-and-direct-conversation.md section 3 forbids from advancing a reducer -- MUST carry reducer_input=false and MUST name the canonical service_contracts row that spells out its branches, durable effect, unique key, prior-state CAS, exact retry and zero-side-effect rejection. Withdrawing Realm typed-result dispatch never withdraws the kind's admission, signature, commit evidence or private transactional effect: the five ak.contact.* kinds are the worked example (ak.contact.admission.v1). Setting reducer_input=false without registering where the effect actually lands is the defect this rule exists to prevent.",
-      "state_writes[] is the machine contract for which typed current state one Event kind writes, in what order, and under which closed condition; zh/models/realm-and-space.md section 2.5.1 and zh/authz/capabilities.md section 10 read it as the source of truth, and tools/artifact_lint:result_write_contracts validates every declared row: a declared value_projection member MUST be declared by that row's value_schema_ref, and a whole-value set MUST write every member that schema requires. COVERAGE IS PARTIAL AND THIS IS A KNOWN GAP: 113 of the 118 reducer_input kinds declare it; the remaining 5 have an explicit durable-fact or authority-commit effect classification and intentionally no current-state row. The declaring kinds are deliberately not enumerated here: event_kinds[] already is that list, and tools/artifact_lint:result_write_coverage_note recomputes both counts from the rows. Normative prose MUST NOT cite state_writes[] for a kind that does not declare it. The converse obligation binds a declaring kind: its rows MUST enumerate EVERY current state its accepted admission writes on the shared face; atomic multi-family writes land all rows in one batch or none.",
+      "state_writes[] is the machine contract for which typed current state one Event kind writes, in what order, and under which closed condition; zh/models/realm-and-space.md section 2.5.1 and zh/authz/capabilities.md section 10 read it as the source of truth, and tools/artifact_lint:result_write_contracts validates every declared row: a declared value_projection member MUST be declared by that row's value_schema_ref, and a whole-value set MUST write every member that schema requires. COVERAGE IS PARTIAL AND THIS IS A KNOWN GAP: 112 of the 117 reducer_input kinds declare it; the remaining 5 have an explicit durable-fact or authority-commit effect classification and intentionally no current-state row. The declaring kinds are deliberately not enumerated here: event_kinds[] already is that list, and tools/artifact_lint:result_write_coverage_note recomputes both counts from the rows. Normative prose MUST NOT cite state_writes[] for a kind that does not declare it. The converse obligation binds a declaring kind: its rows MUST enumerate EVERY current state its accepted admission writes on the shared face; atomic multi-family writes land all rows in one batch or none.",
       "Every active persistent kind (durable_event or actor_private_event) MUST carry one closed effect_ownership object. A typed_state_writer owns non-empty state_writes[] and no second owner; a private_service_effect names an active service_contracts row whose branches cover that exact actor-private Event kind; a durable_fact_no_current_projection names its normative definition and carries no current-state write; an authority_commit_effect names the structured authority-commit service contract and MUST NOT introduce a second governance counter; an owned_gap is temporary only while it names a live owner_report and exact closure condition. Unknown classifications, unresolved definitions, orphan service branches, shared/private mixing, malformed authority contracts or any classification that contradicts reducer_input/state_writes[] fail tools/artifact_lint:effect_ownership.",
       "transition_contracts declares the lifecycle axis of a current state family: its closed state set, its entry idiom (exactly one of initial_state / initial_states / template), its terminal states and its allowed (from, to) edges. tools/artifact_lint:fsm_reachability reads it together with every transition state_projection and requires that each declared state be reachable from the entry set, that each allowed edge have a write that can perform it, that no const edge leave the table and that no terminal state carry an outgoing edge. A family that declares a machine MUST NOT be written by any non-transition projection: a set installs a state without passing the table, which would make allowed_transitions documentation rather than a rule. Between the authority-commit clean break and 2026-09-18 this block did not exist while the gate still read it under the removed cell_* names, so check reported success over two normative chapters (zh/models/realm-and-space.md, zh/models/strand-and-message.md) that name transition_contracts as the source of truth for object lifecycle transitions; an absent or empty block is now a failure. Those object families are themselves still unregistered, so their archive / restore lifecycle has no machine contract yet -- that is a coverage gap, not a licence to read the prose as satisfied.",
-      "Dot-bearing keyed sets serialize by the tuple (complete event_id in unsigned UTF-8 byte order, numeric write_index). write_index is canonical decimal without leading zeros. Duplicate dots or one dot with conflicting values are rejected, never silently folded. This ordering is not authority or causal ordering."
+      "Dot-bearing keyed sets serialize by the tuple (complete event_id in unsigned UTF-8 byte order, numeric write_index). write_index is canonical decimal without leading zeros. Duplicate dots or one dot with conflicting values are rejected, never silently folded. This ordering is not authority or causal ordering.",
+      "Each active Event must have a registered producer authority, eligible scope and lifecycle, writable submission carrier, signed payload and persistent effect. A derived read result cannot supply an Event carrier. Only ak.audit.erasure_receipt and independently authorized ak.audit.accessed may continue on a tombstoned Realm."
     ],
     "payload_schema_contract": {
       "event_envelope_schema": "schemas/event-envelope.schema.json",
@@ -5789,34 +5790,6 @@
         ]
       },
       {
-        "event_kind": "ak.realm.destroy",
-        "category": "realm",
-        "status": "active",
-        "verb_form": "base",
-        "wire_scope": "durable_event",
-        "reducer_input": true,
-        "payload": "Realm destroy lifecycle facet (terminal decommission marker); v1 production admission is closed pending an independent destructive-confirmation carrier",
-        "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_destroy_payload",
-        "state_writes": [
-          {
-            "state_family": "realm_destroy",
-            "state_selector": null,
-            "state_projection": {
-              "kind": "set",
-              "value": {
-                "field": "payload"
-              }
-            },
-            "value_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_destroy_payload",
-            "notes": "models/realm-and-space.md section 2.6 pairs realm_destroy with ak.realm.destroy as a commit-ordered projection that cannot be written twice and that MUST NOT carry a successor."
-          }
-        ],
-        "id_source": "not_an_object_id",
-        "effect_ownership": {
-          "kind": "typed_state_writer"
-        }
-      },
-      {
         "event_kind": "ak.realm.discovery",
         "category": "realm",
         "status": "active",
@@ -6485,7 +6458,7 @@
         "verb_form": "base",
         "wire_scope": "durable_event",
         "reducer_input": true,
-        "payload": "Realm tombstone lifecycle facet (terminal pointer to successor)",
+        "payload": "The only irreversible Realm terminal Event. Require a distinct successor_realm_id. Atomically fence writes and navigation. Only independently authorized ak.audit.erasure_receipt and ak.audit.accessed may advance the audit tail.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_tombstone_payload",
         "state_writes": [
           {
@@ -9596,6 +9569,13 @@
         "reason_code": "handle_holder_acceptance_missing",
         "result": "issuer_attested_not_verified",
         "condition": "The restricted handle core lacks a valid holder acceptance proof; no verified candidate, targeting or authorization is produced."
+      }
+    ],
+    "reserved_event_kinds": [
+      {
+        "event_kind": "ak.realm.destroy",
+        "status": "reserved",
+        "notes": "Reserved name only. Self and peer ingress reject before admission without effects."
       }
     ]
   },
@@ -24741,7 +24721,7 @@
         "body_class": "non_streaming_json",
         "success_shape_kind": "schema_resource",
         "response_schema_ref": "schemas/realm-state-snapshot.schema.json",
-        "notes": "Required query realm_id. Returns the exact previously issued closed signed snapshot identified by snapshot_id only to the same authenticated account while Realm and every disclosed row/head/floor remain authorized. A referenced non-preview window requires durable exact retrieval for its consumption lifetime; a missing basis before publication permits per-stream preview_only. An unavailable basis after publication rejects the frame. Personal Sidecar by-ref rechecks the issued account and native private scope, including the original enrollment for an Agent. Response IDs MUST exactly match request IDs; never regenerate, resign or substitute current head. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+        "notes": "Required query realm_id. Returns the exact previously issued closed signed snapshot identified by snapshot_id only to the same authenticated account while Realm and every disclosed row/head/floor remain authorized. A referenced non-preview window requires durable exact retrieval for its consumption lifetime; a missing basis before publication permits per-stream preview_only. An unavailable basis after publication rejects the frame. Personal Sidecar by-ref rechecks the issued account and native private scope, including the original enrollment for an Agent. Response IDs MUST exactly match request IDs; never regenerate, resign or substitute current head. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. A signed snapshot is a derived result without a stream position of its own. After tombstone at T, freeze business coverage at T and verify the continuous authorized audit tail to the actual head separately.",
         "auth_requirements": {
           "managed_device_signature": {
             "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
@@ -24804,7 +24784,7 @@
         "body_class": "non_streaming_json",
         "success_shape_kind": "schema_resource",
         "response_schema_ref": "schemas/realm-state-snapshot.schema.json",
-        "notes": " Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+        "notes": " Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. A signed snapshot is a derived result without a stream position of its own. After tombstone at T, freeze business coverage at T and verify the continuous authorized audit tail to the actual head separately.",
         "auth_requirements": {
           "managed_device_signature": {
             "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
@@ -25505,13 +25485,11 @@
           "reason_code": "direct_conversation_terminal_forbidden",
           "stage": "profile_terminal_guard_before_general_realm_authority",
           "event_kinds": [
-            "ak.realm.destroy",
             "ak.realm.tombstone"
           ],
-          "predicate": "The target is the canonical Direct Conversation Realm and the submitted Event requests an irreversible destroy or tombstone.",
+          "predicate": "The target is the canonical Direct Conversation Realm and the submitted Event requests an irreversible tombstone.",
           "positive_case": "archive_freeze_and_reverse_accept",
           "negative_cases": [
-            "destroy_rejects",
             "tombstone_rejects"
           ]
         },
@@ -27947,19 +27925,6 @@
         "event_mapping_kind": "same_name"
       },
       {
-        "action": "ak.realm.destroy",
-        "category": "general",
-        "risk_tier": "high",
-        "required_constraints": [],
-        "target_event_kinds": [
-          "ak.realm.destroy"
-        ],
-        "profile": null,
-        "root_control_only": true,
-        "notes": "Terminal Realm lifecycle; v1 production admission MUST reject with failed_precondition and zero writes because the independent destructive-confirmation carrier is undefined. It MUST NOT be granted to anyone.",
-        "event_mapping_kind": "same_name"
-      },
-      {
         "action": "ak.realm.discover",
         "category": "general",
         "risk_tier": "low",
@@ -28353,7 +28318,7 @@
         ],
         "profile": null,
         "root_control_only": true,
-        "notes": "Terminal Realm lifecycle with a successor pointer. Same root-control family as ak.realm.destroy: authored only by the current authority-root controller and never grantable.",
+        "notes": "Terminal migration to a different successor Realm, authored only by the current authority-root controller and never grantable.",
         "event_mapping_kind": "same_name"
       },
       {
@@ -30576,17 +30541,6 @@
       {
         "state_kind": "realm_tombstone",
         "schema_ref": "schemas/current-state.schema.json#/$defs/current_realm_tombstone",
-        "consumption": {
-          "class": "admission_input",
-          "consumed_by": [
-            "models/realm-and-space.md §2.6.1"
-          ],
-          "note": "The terminal state decides what the Realm still admits after it is reached."
-        }
-      },
-      {
-        "state_kind": "realm_destroy",
-        "schema_ref": "schemas/current-state.schema.json#/$defs/current_realm_destroy",
         "consumption": {
           "class": "admission_input",
           "consumed_by": [

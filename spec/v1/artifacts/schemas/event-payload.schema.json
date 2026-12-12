@@ -7835,26 +7835,6 @@
     "realm_profile_payload": {
       "$ref": "./realm-profile.schema.json"
     },
-    "realm_destroy_payload": {
-      "type": "object",
-      "required": [
-        "reason"
-      ],
-      "properties": {
-        "reason": {
-          "type": "string"
-        },
-        "retention_policy_id": {
-          "$ref": "./realm.schema.json#/properties/retention_policy_id"
-        },
-        "verification_stub_required": {
-          "type": "boolean",
-          "default": true,
-          "x-arkret-member-role": "obligation"
-        }
-      },
-      "additionalProperties": false
-    },
     "realm_freeze_payload": {
       "type": "object",
       "properties": {
@@ -8428,7 +8408,8 @@
           "type": "string"
         },
         "successor_realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+          "$ref": "./common-ids.schema.json#/$defs/realm_id",
+          "description": "Required distinct successor. Compare against the accepted source Realm identity before admission."
         },
         "replacement_event_id": {
           "$ref": "#/$defs/event_ref",

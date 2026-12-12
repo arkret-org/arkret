@@ -56,7 +56,7 @@ NEGATIVE_CASES = {
         "binding_wrong_pair_key_rejects",
         "binding_wrong_group_state_rejects",
     },
-    "direct_conversation_terminal_forbidden": {"destroy_rejects", "tombstone_rejects"},
+    "direct_conversation_terminal_forbidden": {"tombstone_rejects"},
     "direct_conversation_member_count_invalid": {
         "zero_participants_rejects",
         "one_participant_rejects",

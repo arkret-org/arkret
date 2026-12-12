@@ -188,7 +188,6 @@ Signal plaintext payload kind（`ak.presence` / `ak.typing` / `ak.receipt.read` 
 | `ak.realm.tombstone` | Terminal Realm tombstone or replacement marker |
 | `ak.realm.archive` | Reversible archive state |
 | `ak.realm.freeze` | Temporary freeze state |
-| `ak.realm.destroy` | Terminal decommission marker |
 | `ak.member.state` | Membership state |
 | `ak.strand.create` | Strand create |
 | `ak.strand.update` | Strand patch |

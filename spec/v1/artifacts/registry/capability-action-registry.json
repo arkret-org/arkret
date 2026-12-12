@@ -1112,19 +1112,6 @@
       "event_mapping_kind": "same_name"
     },
     {
-      "action": "ak.realm.destroy",
-      "category": "general",
-      "risk_tier": "high",
-      "required_constraints": [],
-      "target_event_kinds": [
-        "ak.realm.destroy"
-      ],
-      "profile": null,
-      "root_control_only": true,
-      "notes": "Terminal Realm lifecycle; v1 production admission MUST reject with failed_precondition and zero writes because the independent destructive-confirmation carrier is undefined. It MUST NOT be granted to anyone.",
-      "event_mapping_kind": "same_name"
-    },
-    {
       "action": "ak.realm.discover",
       "category": "general",
       "risk_tier": "low",
@@ -1518,7 +1505,7 @@
       ],
       "profile": null,
       "root_control_only": true,
-      "notes": "Terminal Realm lifecycle with a successor pointer. Same root-control family as ak.realm.destroy: authored only by the current authority-root controller and never grantable.",
+      "notes": "Terminal migration to a different successor Realm, authored only by the current authority-root controller and never grantable.",
       "event_mapping_kind": "same_name"
     },
     {

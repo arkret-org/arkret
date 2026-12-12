@@ -119,9 +119,6 @@
       "$ref": "#/$defs/current_realm_tombstone"
     },
     {
-      "$ref": "#/$defs/current_realm_destroy"
-    },
-    {
       "$ref": "#/$defs/current_realm_set_default_strand"
     },
     {
@@ -3027,49 +3024,6 @@
         },
         "value": {
           "$ref": "./event-payload.schema.json#/$defs/realm_tombstone_payload"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "current_realm_destroy": {
-      "type": "object",
-      "description": "The terminal destroy of the Realm, which MUST NOT carry a successor (models/realm-and-space.md section 2.6). Commit-ordered and written at most once.",
-      "required": [
-        "selector",
-        "source_stream_ref",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "const": "realm_destroy",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_destroy/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_destroy/properties/selector/properties/kind",
-                "values": [
-                  "realm_destroy"
-                ]
-              }
-            }
-          },
-          "additionalProperties": false
-        },
-        "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "./event-payload.schema.json#/$defs/realm_destroy_payload"
         }
       },
       "additionalProperties": false,
