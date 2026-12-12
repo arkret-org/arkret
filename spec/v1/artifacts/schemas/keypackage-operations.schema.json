@@ -2739,7 +2739,7 @@
         "claim_request_id",
         "keypackage_ref",
         "recipient_id",
-        "realm_id",
+        "effective_scope",
         "mls_group_id",
         "mls_epoch",
         "welcome_ref",
@@ -2891,8 +2891,8 @@
           "$ref": "#/$defs/did_core_id",
           "description": "For a Realm actor recipient, the original claim_receipt.destination_id (historical claim issuer), preserved across handoff and never used as the current HTTP route. Account/Agent retains its owning Station rule."
         },
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        "effective_scope": {
+          "$ref": "./event-payload.schema.json#/$defs/effective_scope"
         },
         "mls_group_id": {
           "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
