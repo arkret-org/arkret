@@ -560,6 +560,21 @@
       },
       "preimage": "The Applet registration epoch commits to the canonical Applet registration. The independent membership scope limitation refers to the Human grantee join Commit. These constraint families are mutually exclusive.",
       "spec_anchor": "spec/v1/zh/authz/constraint-schema.md"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.moderation_review_resolve_request_canonical_digest.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/event-payload.schema.json",
+        "json_path": "$.$defs.moderation_review_resolve_payload.properties",
+        "digest_field": "request_canonical_digest",
+        "content_addressed_refs": [
+          "expected_commit_id"
+        ]
+      },
+      "preimage": "Existing canonical request bytes of the original candidate under review, shared with the moderation decision. The expected_commit_id identifies the covering moderation_state revision, a separate committed object.",
+      "spec_anchor": "spec/v1/zh/governance/content-moderation.md"
     }
   ]
 }

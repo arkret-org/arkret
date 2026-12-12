@@ -79,10 +79,27 @@ def moderation(kind, pre, payload, checks):
 
     if pre['signer_id'] not in pre['authorized_signers']:
         return rejected('authority', 'capability_denied', **state())
-    if kind == 'ak.moderation.decision':
+    if kind == 'ak.moderation.review.resolve':
+        if payload['expected_commit_id'] != pre['head_commit_id']:
+            return rejected('precondition', 'cas_conflict', **state())
+        refs = sorted(ref for ref, decision in decisions.items()
+                      if decision == 'require_review'
+                      and pre['candidate_digests'][ref] == payload['request_canonical_digest'])
+        if payload['target_ref'] != pre['target_ref'] or payload['decision_refs'] != refs:
+            return rejected('decision_binding', **state())
+        replace = payload['resolution'] != 'allow'
+        if (payload['issuer_id'] != pre['signer_id']
+                or not set(refs).issubset(pre['lift_authorized_refs'])
+                or (replace and not pre['replacement_authorized'])):
+            return rejected('authority', 'capability_denied', **state())
+        for ref in refs:
+            del decisions[ref]
+        if replace:
+            decisions[checks['event_ref']] = payload['resolution']
+    elif kind == 'ak.moderation.decision':
         decisions[checks['event_ref']] = payload['decision']
     else:
-        if payload['target_ref'] != pre['target_ref'] or payload['decision_ref'] not in decisions:
+        if payload['target_ref'] != pre['target_ref'] or decisions.get(payload['decision_ref']) not in ('quarantine', 'hard_deny'):
             return rejected('decision_binding', **state())
         if payload['expected_commit_id'] != pre['head_commit_id']:
             return rejected('precondition', 'cas_conflict', **state())
@@ -148,7 +165,7 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                             self.assertEqual(result['search_forwarded'], not private['expected']['must_not_forward_plaintext'])
                     elif kind == 'ak.audit.erasure_receipt':
                         result = erasure_receipt(pre, payload, checks)
-                    elif kind in ('ak.moderation.decision', 'ak.moderation.decision.lift'):
+                    elif kind in ('ak.moderation.decision', 'ak.moderation.decision.lift', 'ak.moderation.review.resolve'):
                         result = moderation(kind, pre, payload, checks)
                     elif kind == 'ak.realm.preview_policy':
                         result = preview_policy(payload, checks)

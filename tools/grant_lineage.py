@@ -6,7 +6,7 @@ import copy
 import json
 
 MAX_TIME_MS = 253402300799999
-MODERATION_ACTIONS = {"ak.moderation.decision", "ak.moderation.decision.lift"}
+MODERATION_ACTIONS = {"ak.moderation.decision", "ak.moderation.decision.lift", "ak.moderation.review.resolve"}
 
 
 def canonical(value):

@@ -436,7 +436,8 @@ Strand 权限只覆盖 Strand 自身字段、track entry 和 position / relation
 - `ak.member.leave.own`（risk_tier=medium；profile=`ak.profile.direct_conversation_realm.v1`；scope_suffix_variant，target=`ak.member.state`；只允许 `actor_id == payload.member_id`（完整 ActorId）的 `join → leave`，不得 leave/ban 对方或执行 join）
 - `ak.member.rejoin.own`（risk_tier=medium；profile=`ak.profile.direct_conversation_repair.v1`；scope_suffix_variant，target=`ak.member.state`；Direct Conversation exact-pair self-rejoin 专用，只允许 `actor_id == payload.member_id`（完整 ActorId）的 `leave → join`，不得承载首次 join、第三 participant 或代对方 join，也不得取得 grant/policy/admin/Strand/binding 变更权）
 - `ak.moderation.decision`（写入 committed moderation state current state；详见 [`../governance/content-moderation.md`](../governance/content-moderation.md)）
-- `ak.moderation.decision.lift`（解除已 committed 的 moderation 决策）
+- `ak.moderation.decision.lift`（仅解除点名且生效的隔离或禁止，包括结案替代项）
+- `ak.moderation.review.resolve`（单笔结案，另核每项解除权和适用的替代处置权）
 
 ### 5.5 服务动作
 
@@ -925,7 +926,7 @@ Capability fast path cache MUST 绑定确定性授权状态，而不是只绑定
 规则：
 
 - 任何影响该 scope 的 accepted grant、revoke、membership、policy、claim status、device/session revoke 或 Realm lifecycle 变化，MUST 立即把对应 cache entry 标记 stale。"立即"指节点接受 Event 或确认控制面 RealmCommit 并更新相关 current state 的同一事务边界内；分布式 fanout 的传播延迟由 §18.2 freshness 检查兜底，**MUST NOT** 作为延迟标记 stale 的理由。
-- **Moderation 依赖由 reducer 派生**：cache 构造 MUST 从已验证 grant 的已登记语义计算依赖 `D(g)`，而不是接受 producer 的 cache hint。以下任一条件成立即为 true：(1) subject／condition selector 的语义引用 moderation current；(2) actions 含 `ak.moderation.decision` 或 `ak.moderation.decision.lift`；(3) typed constraint 的语义引用 moderation state/tag。条件 2 保持保守覆盖，不借本次精简收窄。
+- **Moderation 依赖由 reducer 派生**：cache 构造 MUST 从已验证 grant 的已登记语义计算依赖 `D(g)`，而不是接受 producer 的 cache hint。以下任一条件成立即为 true：(1) subject／condition selector 的语义引用 moderation current；(2) actions 含 `ak.moderation.decision` 、`ak.moderation.decision.lift` 或 `ak.moderation.review.resolve`；(3) typed constraint 的语义引用 moderation state/tag。条件 2 保持保守覆盖，不借本次精简收窄。
   - `D(g)=true` 时 moderation current 变化 MUST 在同一提交事务令相应 cache stale。未知 critical 语义 MUST fail closed，不能当成无依赖。依赖字段不进入 grant wire、constraint 或 materialized grant；closed schema MUST 拒绝未登记 hint。
   - 本地实现 MAY 额外保守失效 cache，但不能据此改变授权。其它 grant/revoke/membership/policy/claim/session 失效、evaluation_class 限制与 current 检查全部保留。
 - Cache entry 的 `auth_state_digest` 与当前 accepted auth state hash 不一致时，MUST 回退到完整授权判定；MUST NOT 继续用旧 grant 允许新写入。

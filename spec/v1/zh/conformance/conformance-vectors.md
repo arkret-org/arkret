@@ -822,6 +822,6 @@ fixture签名／schema及显式native模型输入不冒称真实RFC、原生事�
 
 - 明文服务名单与独立披露门使用 `ak.vector.realm.plaintext_visible_services_behavior.v1`。
 - 擦除回执证明与目标流绑定使用 `ak.vector.audit.erasure_receipt_behavior.v1`。
-- 处置决定折叠和精确解除分别使用 `ak.vector.moderation.decision_behavior.v1` 与 `ak.vector.moderation.decision.lift_behavior.v1`。
+- 处置决定折叠和精确解除分别使用 `ak.vector.moderation.decision_behavior.v1` 与 `ak.vector.moderation.decision.lift_behavior.v1`。单笔结案 `ak.moderation.review.resolve` 由 `ak.vector.moderation.review.resolve_behavior.v1` 覆盖同目标双候选、完整待审集合与独立禁令。
 - 预览受众与字段投影使用 `ak.vector.realm.preview_policy_behavior.v1`。
 - 定义接纳、占用保护与精确选择使用 `ak.vector.schema.define_behavior.v1`。

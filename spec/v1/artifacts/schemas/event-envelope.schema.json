@@ -74,6 +74,7 @@
         "ak.mls.history_request",
         "ak.moderation.decision",
         "ak.moderation.decision.lift",
+        "ak.moderation.review.resolve",
         "ak.pin.add",
         "ak.pin.remove",
         "ak.pin.reorder",
@@ -212,6 +213,7 @@
           "ak.mls.history_request",
           "ak.moderation.decision",
           "ak.moderation.decision.lift",
+          "ak.moderation.review.resolve",
           "ak.pin.add",
           "ak.pin.remove",
           "ak.pin.reorder",
@@ -5401,6 +5403,33 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "ak.moderation.review.resolve",
+            "x-arkret-value-ownership": {
+              "class": "namespaced_symbol",
+              "authority": "event-envelope.schema.json#/allOf/148/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/148/if/properties/kind",
+              "values": [
+                "ak.moderation.review.resolve"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "./event-payload.schema.json#/$defs/moderation_review_resolve_payload"
+          }
+        }
+      }
     }
   ],
   "$defs": {
@@ -5935,6 +5964,7 @@
                 "ak.mls.history_request",
                 "ak.moderation.decision",
                 "ak.moderation.decision.lift",
+                "ak.moderation.review.resolve",
                 "ak.pin.add",
                 "ak.pin.remove",
                 "ak.pin.reorder",
@@ -6067,6 +6097,7 @@
                   "ak.mls.history_request",
                   "ak.moderation.decision",
                   "ak.moderation.decision.lift",
+                  "ak.moderation.review.resolve",
                   "ak.pin.add",
                   "ak.pin.remove",
                   "ak.pin.reorder",
@@ -6213,6 +6244,7 @@
             "ak.mls.history_request",
             "ak.moderation.decision",
             "ak.moderation.decision.lift",
+            "ak.moderation.review.resolve",
             "ak.pin.add",
             "ak.pin.remove",
             "ak.pin.reorder",
@@ -6351,6 +6383,7 @@
               "ak.mls.history_request",
               "ak.moderation.decision",
               "ak.moderation.decision.lift",
+              "ak.moderation.review.resolve",
               "ak.pin.add",
               "ak.pin.remove",
               "ak.pin.reorder",

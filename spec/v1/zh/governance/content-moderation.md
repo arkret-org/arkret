@@ -25,7 +25,7 @@ updated: 2026-10-17
 
 去中心化环境中没有"全网管理员"。内容审核的权限由 Realm 的 Capability 体系决定：
 
-- Realm-default 内容由持有对应 `ak.moderation.decision`、`ak.moderation.decision.lift`、`ak.message.redact` 或成员治理 grant 的 Actor 处理。
+- Realm-default 内容由持有对应 `ak.moderation.decision`、`ak.moderation.decision.lift`、`ak.moderation.review.resolve`、`ak.message.redact` 或成员治理 grant 的 Actor 处理。
 
 ### 2.2 屏蔽是本地行为
 
@@ -74,15 +74,22 @@ flowchart TB
 
 **提交路径（normative）**：`ak.moderation.decision` 以 Event ID 作为稳定 decision identity；`ak.moderation.decision.lift` 的 payload 必须携带该 `decision_ref` 与目标 moderation result 的 `expected_commit_id`。裁决一律经 `POST /_arkret/self/events` 作为 self-authored Event 提交，不经实现私有运维写路径。治理 Station在同一 commit 事务中检查 decision 当前仍 active、target 一致且 revision 精确匹配；stale lift 拒绝。lift 只解除被指名 decision 的后续治理效力，不删除审计事实，也不复原已经接受的 redaction、已经密码学销毁的 content key 或其它不可逆 effect。
 
-**active decision set 与 effective decision（normative）**：moderation_state current value 是按 target 索引的 active decision records。对 read/write/distribute，reducer 先筛选适用 records，再按 `hard_deny > quarantine > require_review > none` 取最严格结果。多个 issuer 的 records 可以同时 active，顺序只来自该 stream 的 RealmCommit，不按本地到达时间选择。
+**active decision set 与 effective decision（normative）**：moderation_state current value 是按 target 索引的全部已提交断言，active 集合由断言推导。对 read/write/distribute，reducer 先筛选适用 records，再按 `hard_deny > quarantine > require_review > none` 取最严格结果。多个 issuer 的 records 可以同时 active，顺序只来自该 stream 的 RealmCommit，不按本地到达时间选择。
 
 **`require_review` 承载与解除（normative）**：active `decision="require_review"` add 本身就是 pending-review 的 canonical 承载；review queue 从这些 active adds 派生，不另造第三套中间态。候选 Event / operation 在 review 期间保持 proposal / observed-only，不得进入 effective state。reviewer 必须用以下封闭路径结束该 gate：
 
-- **allow**：在同一 ordered submit batch / control transaction 中，对本次 gate 的全部 active `require_review` decision 分别提交 `ak.moderation.decision.lift`。lift 后若不再有更严格 active decision，候选仍 MUST 以**当前** capability、policy、membership、quota 与 target state 重新求值后才可接受；不得把旧 review 结果当作绕过当前授权的 allow grant。
-- **quarantine / hard deny**：在同一 batch 中 lift 本次 gate 的全部 active `require_review` decision，并 add 一条 replacement `ak.moderation.decision`（`quarantine` 或 `hard_deny`）。lift 与 replacement 必须原子接受；缺一时保持原 pending 状态并拒绝部分提交。
-- 对同一 target 仍有其它适用 active decision 时，effective decision 继续按上述最严格 fold 计算；解除一条 review 不得隐式 lift 其它 issuer 的 decision。
+即使只有一条待审，唯一结案入口也是审核人原签的 `ak.moderation.review.resolve`，经上述 self Event 提交。闭合载荷 `moderation_review_resolve_payload` 必带完整 `target_ref`、原候选 `request_canonical_digest`、按 Event ID 的 UTF-8 字节严格递增的非空去重 `decision_refs`、该目标当前版本 `expected_commit_id`、与原签主体一致的 `issuer_id` 和 `resolution`。只有隔离或禁止才可附加匹配结论的 action、reason_code、reason、expires_at。接纳即生效，不支持延迟生效，期限必须晚于接纳时刻。
 
-**lift 与替换（normative）**：lift 只能改变 `decision_ref` 指定的一条 record；不得隐式解除同 target 的其它 issuer decision。若要替换处置，提交方可在同一 ordered batch 中 lift 旧 decision 并新增 replacement decision；两者必须原子提交，并分别通过当前 capability 与 revision 检查。
+G 在同一提交事务锁定目标和候选摘要，核当前版本及结案能力，按该流已接纳顺序重算二者共同定位的全部有效待审项。逐一核对解除权限；替代处置另核当前决定权。集合不等、版本变化或任一授权失败均零写入。不得拆为多次提交或自组批次。
+
+单 Event、单 StreamCommit 只向该目标的 moderation_state 追加一个 keyed_set_add，以本次 Event 的唯一 dot 保存完整结案载荷。精确重放返回原提交。回放、分页合并和冷恢复均保留原断言，在同一步停止被点名待审项的效力并按以下规则折叠，不暴露中间放行状态。
+
+- `allow` 仅清除此候选的审查。重新接纳前仍须核当前能力、成员资格、策略、配额和目标状态。
+- `quarantine` 或 `hard_deny` 同时以结案 Event ID 建立一项替代决定。另一候选和独立禁令保持原效力，继续取最严格适用结果。
+
+普通 lift 仅解除点名且生效的 quarantine 或 hard_deny，包括结案替代项。替代项失效或解除均不复活原审查。
+
+上传前站内拒绝仅在本地记录执行服务、策略修订、受限请求摘要、时间、原因与结果，不伪造人工审核者或共享事件。共享决定留审核者与实际执行者原签、作用域、目标、授权、策略版本、理由及提交结果。副本站核治理来源、顺序和目标，记录本地披露及执行结果，不索取私有调查材料。个人屏蔽仅在持钥端处理。项目审核不取得私人 Sidecar 读权。主人另行发布按新请求和新事件核验，不携带私人上下文、审核材料或通话标识。
 
 ## 4. 用户屏蔽 (Ignore/Block)
 
@@ -151,7 +158,7 @@ v1 不定义 `organization` 或 `realm` personal-blocklist target。
 
 ### 5.3 Realm 内审核状态边界
 
-v1 不定义可复制的 Realm 级 blocklist、server ACL 或 content-filter policy Event。Realm 内持久化治理动作由既有原语直接表达：成员封禁使用 `ak.member.state{membership=ban}`，内容撤回使用 `ak.message.redact`，隔离、复核及其解除使用 committed `ak.moderation.decision` / `ak.moderation.decision.lift`。
+v1 不定义可复制的 Realm 级 blocklist、server ACL 或 content-filter policy Event。Realm 内持久化治理动作由既有原语直接表达：成员封禁使用 `ak.member.state{membership=ban}`，内容撤回使用 `ak.message.redact`，隔离、复核及其解除使用 committed `ak.moderation.decision` / `ak.moderation.review.resolve` / `ak.moderation.decision.lift`。
 
 服务端 MAY 配置部署本地的风险信号、过滤器与 ACL，但这些配置不是 Realm 共享状态，不得伪装成标准 Event，也不得赋予 capability。
 ## 6. 服务器级访问控制

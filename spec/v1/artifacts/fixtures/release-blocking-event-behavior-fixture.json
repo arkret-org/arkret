@@ -8,7 +8,8 @@
     "ak.vector.audit.erasure_receipt_behavior.v1",
     "ak.vector.moderation.decision_behavior.v1",
     "ak.vector.moderation.decision.lift_behavior.v1",
-    "ak.vector.realm.preview_policy_behavior.v1"
+    "ak.vector.realm.preview_policy_behavior.v1",
+    "ak.vector.moderation.review.resolve_behavior.v1"
   ],
   "cases": {
     "ak.realm.plaintext_visible_services": [
@@ -1178,6 +1179,167 @@
           "commits": 0,
           "current": null,
           "preview_fields": {}
+        }
+      }
+    ],
+    "ak.moderation.review.resolve": [
+      {
+        "payload": {
+          "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
+          "expected_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "decision_refs": [
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N",
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O"
+          ],
+          "resolution": "quarantine",
+          "request_canonical_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
+          "active_decisions": {
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N": "require_review",
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review",
+            "ak:event:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P": "require_review",
+            "ak:event:AVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ": "hard_deny"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ],
+          "candidate_digests": {
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "ak:event:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+          },
+          "lift_authorized_refs": [
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N",
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O"
+          ],
+          "replacement_authorized": true
+        },
+        "input": {
+          "event_ref": "ak:event:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "active_decisions": {
+            "ak:event:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P": "require_review",
+            "ak:event:AVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ": "hard_deny",
+            "ak:event:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "quarantine"
+          },
+          "effective": "hard_deny"
+        }
+      },
+      {
+        "payload": {
+          "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
+          "expected_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "decision_refs": [
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N",
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O"
+          ],
+          "resolution": "allow",
+          "request_canonical_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
+          "active_decisions": {
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N": "require_review",
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review",
+            "ak:event:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P": "require_review",
+            "ak:event:AVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ": "hard_deny"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ],
+          "candidate_digests": {
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "ak:event:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+          },
+          "lift_authorized_refs": [
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N",
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O"
+          ],
+          "replacement_authorized": true
+        },
+        "input": {
+          "event_ref": "ak:event:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "active_decisions": {
+            "ak:event:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P": "require_review",
+            "ak:event:AVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ": "hard_deny"
+          },
+          "effective": "hard_deny"
+        }
+      },
+      {
+        "payload": {
+          "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
+          "expected_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "decision_refs": [
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N"
+          ],
+          "resolution": "quarantine",
+          "request_canonical_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
+          "active_decisions": {
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N": "require_review",
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review",
+            "ak:event:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P": "require_review",
+            "ak:event:AVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ": "hard_deny"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ],
+          "candidate_digests": {
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "ak:event:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+          },
+          "lift_authorized_refs": [
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N",
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O"
+          ],
+          "replacement_authorized": true
+        },
+        "input": {
+          "event_ref": "ak:event:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+        },
+        "expected": {
+          "decision": "reject",
+          "commits": 0,
+          "stage": "decision_binding",
+          "active_decisions": {
+            "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N": "require_review",
+            "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review",
+            "ak:event:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P": "require_review",
+            "ak:event:AVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ": "hard_deny"
+          },
+          "effective": "hard_deny"
         }
       }
     ]

@@ -65,7 +65,7 @@ Realm 与每个 Sidecar 分别拥有独立 commit stream。当前结果响应携
 
 - `moderation_state`：以被裁决对象 `payload.target_ref` 的 canonical string 选择该 target 的
   committed moderation 断言集合（见 [`../governance/content-moderation.md` §5.3](../governance/content-moderation.md)）；
-  值是 `keyed-set projection` 的 dot 集合，`ak.moderation.decision` 与 `ak.moderation.decision.lift`
+  值是 `keyed-set projection` 的 dot 集合，`ak.moderation.decision`、`ak.moderation.decision.lift` 与 `ak.moderation.review.resolve`
   **都是 `keyed_set_add`**——lift 是再加一条断言而不是删掉原 dot，因为多个 issuer 的 record 可以同时 active
   （[`../models/common-fields.md` §2](../models/common-fields.md) 的 join 是唯一真源）；
   active record 筛选与 `hard_deny > quarantine > require_review > none` 折叠都是读侧折叠，不是存储状态；
@@ -150,7 +150,7 @@ membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../g
   `agent_interaction{agent_account_id}`
   读取一个 selector，并在同一 durable cut 返回当前治理任期、effective stream head 与 selector-identical
   `present.current_state`／获授权 `never_written`。`never_written` 为 Relation create 的 null CAS 以及 Agent mode
-  首写／已确认私人默认开口；Relation update/tombstone 与 moderation lift 必须消费 `present.current_state.revision`。
+  首写／已确认私人默认开口；Relation update/tombstone 与 moderation lift、review resolve 必须消费 `present.current_state.revision`。
   Agent mode read 必须已获授权知道 exact Agent AccountId，不能用 guessed ID 探测私人参与；返回的 mode
   不授予 selector/profile 披露或第三方唤醒权。权限不足、不可见、未知或跨 Realm 统一
   `not_found`，不得通过 absence 分支枚举状态；generation/head/selector 不匹配一律 fail closed；
@@ -261,7 +261,7 @@ fold，`v` 取 **fold 的结果值**，算法不变：
 
 **keyed-set family 不在这两种之内**：它没有存储的状态轴，生命周期是读侧 fold
 （[`models/common-fields.md` §2](../models/common-fields.md)），`moderation_state` 即此形——
-`ak.moderation.decision` 与 `ak.moderation.decision.lift` 都只能 `keyed_set_add`，
+`ak.moderation.decision`、`ak.moderation.decision.lift` 与 `ak.moderation.review.resolve` 都只能 `keyed_set_add`，
 当前效力由读侧折叠得出。MUST NOT 为了形式统一再存第二份权威 status。
 
 **`expected_commit_id` 不决定 value 形状。** 它要求的只是目标 typed result 存在可比较的 exact

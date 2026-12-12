@@ -525,7 +525,7 @@
     "Event carries no chain predecessor or authority-commit proof. Only RealmCommit carries previous_commit_ref, and only within the same stream.",
     "Reducers derive typed current state by replaying committed Events in stream position order. Account-private material is outside shared authority-commit streams.",
     "wire_scope=durable_event does NOT imply reducer_input=true. A durable Event is one whose exact bytes a RealmCommit can cover; reducer_input=true additionally asserts that replaying this Realm's committed Events suffices to derive the typed current state the kind writes. A kind whose real durable effect is holder-Station private service state -- keyed on material that never enters the Event stream, or on a counterpart mirror that zh/identity/contact-and-direct-conversation.md section 3 forbids from advancing a reducer -- MUST carry reducer_input=false and MUST name the canonical service_contracts row that spells out its branches, durable effect, unique key, prior-state CAS, exact retry and zero-side-effect rejection. Withdrawing Realm typed-result dispatch never withdraws the kind's admission, signature, commit evidence or private transactional effect: the five ak.contact.* kinds are the worked example (ak.contact.admission.v1). Setting reducer_input=false without registering where the effect actually lands is the defect this rule exists to prevent.",
-    "state_writes[] is the machine contract for which typed current state one Event kind writes, in what order, and under which closed condition; zh/models/realm-and-space.md section 2.5.1 and zh/authz/capabilities.md section 10 read it as the source of truth, and tools/artifact_lint:result_write_contracts validates every declared row: a declared value_projection member MUST be declared by that row's value_schema_ref, and a whole-value set MUST write every member that schema requires. COVERAGE IS PARTIAL AND THIS IS A KNOWN GAP: 112 of the 117 reducer_input kinds declare it; the remaining 5 have an explicit durable-fact or authority-commit effect classification and intentionally no current-state row. The declaring kinds are deliberately not enumerated here: event_kinds[] already is that list, and tools/artifact_lint:result_write_coverage_note recomputes both counts from the rows. Normative prose MUST NOT cite state_writes[] for a kind that does not declare it. The converse obligation binds a declaring kind: its rows MUST enumerate EVERY current state its accepted admission writes on the shared face; atomic multi-family writes land all rows in one batch or none.",
+    "state_writes[] is the machine contract for which typed current state one Event kind writes, in what order, and under which closed condition; zh/models/realm-and-space.md section 2.5.1 and zh/authz/capabilities.md section 10 read it as the source of truth, and tools/artifact_lint:result_write_contracts validates every declared row: a declared value_projection member MUST be declared by that row's value_schema_ref, and a whole-value set MUST write every member that schema requires. COVERAGE IS PARTIAL AND THIS IS A KNOWN GAP: 113 of the 118 reducer_input kinds declare it; the remaining 5 have an explicit durable-fact or authority-commit effect classification and intentionally no current-state row. The declaring kinds are deliberately not enumerated here: event_kinds[] already is that list, and tools/artifact_lint:result_write_coverage_note recomputes both counts from the rows. Normative prose MUST NOT cite state_writes[] for a kind that does not declare it. The converse obligation binds a declaring kind: its rows MUST enumerate EVERY current state its accepted admission writes on the shared face; atomic multi-family writes land all rows in one batch or none.",
     "Every active persistent kind (durable_event or actor_private_event) MUST carry one closed effect_ownership object. A typed_state_writer owns non-empty state_writes[] and no second owner; a private_service_effect names an active service_contracts row whose branches cover that exact actor-private Event kind; a durable_fact_no_current_projection names its normative definition and carries no current-state write; an authority_commit_effect names the structured authority-commit service contract and MUST NOT introduce a second governance counter; an owned_gap is temporary only while it names a live owner_report and exact closure condition. Unknown classifications, unresolved definitions, orphan service branches, shared/private mixing, malformed authority contracts or any classification that contradicts reducer_input/state_writes[] fail tools/artifact_lint:effect_ownership.",
     "transition_contracts declares the lifecycle axis of a current state family: its closed state set, its entry idiom (exactly one of initial_state / initial_states / template), its terminal states and its allowed (from, to) edges. tools/artifact_lint:fsm_reachability reads it together with every transition state_projection and requires that each declared state be reachable from the entry set, that each allowed edge have a write that can perform it, that no const edge leave the table and that no terminal state carry an outgoing edge. A family that declares a machine MUST NOT be written by any non-transition projection: a set installs a state without passing the table, which would make allowed_transitions documentation rather than a rule. Between the authority-commit clean break and 2026-09-18 this block did not exist while the gate still read it under the removed cell_* names, so check reported success over two normative chapters (zh/models/realm-and-space.md, zh/models/strand-and-message.md) that name transition_contracts as the source of truth for object lifecycle transitions; an absent or empty block is now a failure. Those object families are themselves still unregistered, so their archive / restore lifecycle has no machine contract yet -- that is a coverage gap, not a licence to read the prose as satisfied.",
     "Dot-bearing keyed sets serialize by the tuple (complete event_id in unsigned UTF-8 byte order, numeric write_index). write_index is canonical decimal without leading zeros. Duplicate dots or one dot with conflicting values are rejected, never silently folded. This ordering is not authority or causal ordering."
@@ -3354,7 +3354,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Lift a previously committed moderation decision (explicit revocation/supersede the referenced decision in moderation_state)",
+      "payload": "Lift one active quarantine or hard_deny, including an effective replacement from review resolution.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/moderation_decision_lift_payload",
       "id_source": "not_an_object_id",
       "state_writes": [
@@ -3377,6 +3377,42 @@
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/moderation_state_value",
           "notes": "The lift is one more asserted element, not a removal. models/common-fields.md section 2 says every Event of a keyed-set family MUST keyed_set_add and that revocation MUST be expressed as another assertion, and reserves keyed_set_remove_observed / keyed_set_remove_dots for same-writer explicitly named sets that carry no concurrent assertion semantics -- which moderation_state is not, because content-moderation.md section 5.3 has several issuers' records active at once. Deleting the decision dot would drop one side of a concurrent (decision, lift) pair and leave the audit view unrebuildable. payload.decision_ref names which prior decision the fold must stop honouring; the reducer resolves it, the projection does not erase it. payload.expected_commit_id is a staleness guard on this result's revision; the registry has no spelling for an optimistic-concurrency guard, so it stays a prose rule."
+        }
+      ],
+      "effect_ownership": {
+        "kind": "typed_state_writer"
+      }
+    },
+    {
+      "event_kind": "ak.moderation.review.resolve",
+      "category": "moderation",
+      "status": "active",
+      "verb_form": "base",
+      "wire_scope": "durable_event",
+      "reducer_input": true,
+      "payload": "Resolve the complete active review set for one target and request digest under exact moderation_state revision. Match issuer to verified signer. Check lift authority for each review and separate authority for any replacement. Append one immutable assertion atomically.",
+      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/moderation_review_resolve_payload",
+      "id_source": "not_an_object_id",
+      "state_writes": [
+        {
+          "state_family": "moderation_state",
+          "state_selector": {
+            "kind": "composite",
+            "components": [
+              "payload.target_ref"
+            ]
+          },
+          "state_projection": {
+            "kind": "keyed_set_add",
+            "tag": {
+              "dot": true
+            },
+            "value": {
+              "field": "payload"
+            }
+          },
+          "value_schema_ref": "schemas/current-state.schema.json#/$defs/moderation_state_value",
+          "notes": "One dot for the whole resolution. Retain every prior assertion. Fold named reviews out and apply any replacement together. Lifting the replacement never revives reviews."
         }
       ],
       "effect_ownership": {

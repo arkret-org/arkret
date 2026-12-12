@@ -6743,7 +6743,7 @@
         },
         "decision_ref": {
           "$ref": "#/$defs/event_ref",
-          "description": "Reference to the prior ak.moderation.decision Event whose committed tag is being removed."
+          "description": "Event ID of an active quarantine or hard_deny decision or replacement, never a pending review."
         },
         "expected_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
@@ -11170,6 +11170,117 @@
         }
       ],
       "description": "One ordinary collaboration or Direct Realm, or one independent Sidecar. Verify the actual stream and current access. Excludes PCR, realm_control and call groups."
+    },
+    "moderation_review_resolve_payload": {
+      "type": "object",
+      "description": "One immediate reviewer-signed resolution, with issuer_id equal to the verified original issuer. A replacement action must agree with the resolution and expiry must be later than acceptance.",
+      "required": [
+        "target_ref",
+        "issuer_id",
+        "request_canonical_digest",
+        "expected_commit_id",
+        "decision_refs",
+        "resolution"
+      ],
+      "properties": {
+        "target_ref": {
+          "$ref": "#/$defs/moderation_decision_payload/properties/target_ref"
+        },
+        "issuer_id": {
+          "$ref": "#/$defs/moderation_decision_payload/properties/issuer_id"
+        },
+        "request_canonical_digest": {
+          "$ref": "#/$defs/moderation_decision_payload/properties/request_canonical_digest"
+        },
+        "action": {
+          "$ref": "#/$defs/moderation_decision_payload/properties/action"
+        },
+        "reason_code": {
+          "$ref": "#/$defs/moderation_decision_payload/properties/reason_code"
+        },
+        "reason": {
+          "$ref": "#/$defs/moderation_decision_payload/properties/reason"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/moderation_decision_payload/properties/expires_at"
+        },
+        "expected_commit_id": {
+          "$ref": "#/$defs/moderation_decision_lift_payload/properties/expected_commit_id"
+        },
+        "decision_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/event_ref"
+          },
+          "description": "All and only active require_review Event IDs for the exact target and candidate digest, strictly ascending by UTF-8 bytes."
+        },
+        "resolution": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "quarantine",
+            "hard_deny"
+          ],
+          "x-arkret-value-ownership": {
+            "authority": "event-payload.schema.json#/$defs/moderation_review_resolve_payload/properties/resolution",
+            "owner": "event-payload.schema.json#/$defs/moderation_review_resolve_payload/properties/resolution",
+            "values": [
+              "allow",
+              "quarantine",
+              "hard_deny"
+            ],
+            "class": "owned_symbol"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "resolution": {
+                "const": "allow",
+                "x-arkret-value-ownership": {
+                  "authority": "event-payload.schema.json#/$defs/moderation_review_resolve_payload/allOf/0/if/properties/resolution",
+                  "owner": "event-payload.schema.json#/$defs/moderation_review_resolve_payload/allOf/0/if/properties/resolution",
+                  "values": [
+                    "allow"
+                  ],
+                  "class": "owned_symbol"
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "action"
+                  ]
+                },
+                {
+                  "required": [
+                    "reason_code"
+                  ]
+                },
+                {
+                  "required": [
+                    "reason"
+                  ]
+                },
+                {
+                  "required": [
+                    "expires_at"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   },
   "x-arkret-public-handshake-contract": {

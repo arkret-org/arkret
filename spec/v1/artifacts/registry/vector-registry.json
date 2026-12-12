@@ -5446,6 +5446,19 @@
         "spec/v1/artifacts/fixtures/exact-current-state-read-fixture.json",
         "spec/v1/zh/sync/current-state.md"
       ]
+    },
+    {
+      "vector_id": "ak.vector.moderation.review.resolve_behavior.v1",
+      "status": "active",
+      "domain": "moderation",
+      "applies_to_fixtures": [
+        "release-blocking-event-behavior-fixture.json"
+      ],
+      "description": "Atomic candidate-specific review resolution with two pending decisions, a separate candidate and an independent hard deny.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json",
+        "spec/v1/zh/conformance/conformance-vectors.md"
+      ]
     }
   ]
 }

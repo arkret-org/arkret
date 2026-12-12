@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:e3555ee2e9b561540d5770a6c06a1af190e09b9c91a4b0f82a8dd03ae54e9f71",
+  "contract_digest": "sha256:71d25d6271104c787f0c6d1724cda6e1dfaba146801cc306adf1399017d16bea",
   "encoding_profile_digest": "sha256:715f6cdbb27108bba4a2286fe2f834317eab79ab85f0cbb0710c52f300701594",
   "schemas": [
     {
@@ -227,7 +227,7 @@
     },
     {
       "file": "current-state.schema.json",
-      "digest": "sha256:fc761eccce7303b231dc98c3de30f4df96391157fa531e12074019d422637221"
+      "digest": "sha256:bf1a885bf649391d3f4de00fb393ff6f2bd7d07fd59c18b2ccef9367c51ee462"
     },
     {
       "file": "cursor.schema.json",
@@ -303,11 +303,11 @@
     },
     {
       "file": "event-envelope.schema.json",
-      "digest": "sha256:7a617c383d772dbd9de8c233ee6390532e6fdc7849cb14a8cbdc4501c0621d3f"
+      "digest": "sha256:addb22f64fae8010694a858d19d8e96211f0627be1637c7e91e58b871e604c49"
     },
     {
       "file": "event-payload.schema.json",
-      "digest": "sha256:e51a0673885fd249d15f2238ef8f89020cc74ade428ffa783f01fd9c75fede9b"
+      "digest": "sha256:1062505eba7f3b6703654daf8440d7d228badee1b00915918780265d61e5bfa7"
     },
     {
       "file": "exact-current-state-read.schema.json",
@@ -741,7 +741,7 @@
     },
     {
       "file": "content-addressed-ref-digest-exemption-registry.json",
-      "digest": "sha256:8221c15949213781658c44d21d3f976e79078c54990ea8dd59028735c8ab362a"
+      "digest": "sha256:bbaa09dc57e9f6c8494b9b831926c4dd09547ceb0557ec477f7e7b2d8fd030b4"
     },
     {
       "file": "content-encryption-registry.json",
@@ -749,7 +749,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:88be2ec6bdb34bb7ed3e92dd11bfdc29578e7453c42c4b7c9acb6ee0b41a8d79"
+      "digest": "sha256:3b104f636cea039defebdafa48c33bc57973e794a159e36a4f95ef8eead88ebe"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -841,7 +841,7 @@
     },
     {
       "file": "protocol-layer-registry.json",
-      "digest": "sha256:87c8ad594cc6f07181da0795f0cb6d60de97c6658c28b9dda9a0cebf573c724b"
+      "digest": "sha256:d523a03facf7fdcb682d424f7fc0e07f4e7aa9a44a6270a0bb8b25cecef9b710"
     },
     {
       "file": "redactable-field-registry.json",
@@ -889,7 +889,7 @@
     },
     {
       "file": "vector-registry.json",
-      "digest": "sha256:b6b4e817680707fd9fde6c91d0cf30a0d1ed8e1e72c3d54c3a3e917b6a0076fc"
+      "digest": "sha256:675607d50851c4ec3971396086dfcdf01346ca95be1e262fb87e88b583a2d918"
     }
   ],
   "openapi_digest": "sha256:69fed8eef35b4fefb83eff9722df9965abaab0ed17e8ada95fa0c6dc2a4a3d99"

@@ -789,6 +789,17 @@
       "event_mapping_kind": "same_name"
     },
     {
+      "action": "ak.moderation.review.resolve",
+      "category": "management",
+      "risk_tier": "high",
+      "required_constraints": [],
+      "target_event_kinds": [
+        "ak.moderation.review.resolve"
+      ],
+      "profile": null,
+      "event_mapping_kind": "same_name"
+    },
+    {
       "action": "ak.object.archive",
       "category": "general",
       "risk_tier": "medium",
@@ -1218,6 +1229,7 @@
         "ak.mls.history_grant",
         "ak.moderation.decision",
         "ak.moderation.decision.lift",
+        "ak.moderation.review.resolve",
         "ak.policy.action",
         "ak.policy.set",
         "ak.poll.close",
@@ -1309,6 +1321,7 @@
         "ak.mls.history_grant",
         "ak.moderation.decision",
         "ak.moderation.decision.lift",
+        "ak.moderation.review.resolve",
         "ak.object.archive",
         "ak.object.read",
         "ak.object.read_content",
