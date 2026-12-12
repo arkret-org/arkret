@@ -126,7 +126,7 @@ def build_fixture():
         ("same_principal_other_station", "accept"), ("no_tombstone_or_payload_in_current", "accept"),
         ("floor_does_not_require_old_event", "accept"), ("nested_source_is_not_read_permission", "accept"),
     ]
-    return {"profile": "ak.profile.chat_mvp.v1", "runner": {"kind": "named_suite", "entrypoint": "ak.suite.reaction.authority_order.v1"},
+    return {"runner": {"kind": "named_suite", "entrypoint": "ak.suite.reaction.authority_order.v1"},
             "covers_vectors": [VECTOR], "generated_by": "tools/generate_reaction_current_fixture.py",
             "description": "Executable active-only Reaction current with actual Ed25519 producer/Commit/Snapshot signatures. Native DID authority, target existence and business authorization are independently validated inputs, not proven by fixture keys. Historical scans are read-only and no old Event is required to consume Snapshot metadata.",
             "test_keys": {"producer_public_key_b64u": public_key(KEY_B_SEED), "governance_public_key_b64u": public_key(KEY_A_SEED)},

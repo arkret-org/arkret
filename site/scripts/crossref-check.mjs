@@ -16,6 +16,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { namespaceIndex } from "./namespace-index.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "../..");
@@ -56,6 +57,7 @@ const checks = [
 ];
 
 const errors = [];
+try { namespaceIndex(loadJson); } catch (error) { errors.push(error.message); }
 for (const file of walk(specRoot)) {
   if (!/\.(md|mdx)$/i.test(file)) continue;
   const text = readFileSync(file, "utf8");

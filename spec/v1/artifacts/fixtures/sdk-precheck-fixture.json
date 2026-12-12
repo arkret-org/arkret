@@ -3,7 +3,6 @@
     "kind": "named_suite",
     "entrypoint": "ak.suite.sdk.precheck.v1"
   },
-  "profile": "ak.profile.full_client.v1",
   "covers_vectors": [
     "ak.vector.sdk.envelope_precheck_rejects_before_consumption.v1",
     "ak.vector.sdk.envelope_forbidden_top_level_fields.v1"

@@ -375,7 +375,8 @@
       "description": "Principal-private cross-device draft sync key. Raw target_ref MUST NOT appear in the account-data key.",
       "source_refs": [
         "spec/v1/zh/models/personal-productivity.md"
-      ]
+      ],
+      "encrypted_value_schema": "schemas/draft-sync.schema.json"
     },
     {
       "key_pattern": "ak.file_transfer.v1:<transfer_key>",
@@ -395,7 +396,8 @@
       "description": "Principal-private cross-device file transfer record keyed by an HMAC-derived transfer_key. Blob bytes are stored through ak.self.blob.*; raw blob_ref, filename, target device ids, and plaintext hashes MUST NOT appear in the account-data key.",
       "source_refs": [
         "spec/v1/zh/models/file-transfer.md"
-      ]
+      ],
+      "encrypted_value_schema": "schemas/file-transfer.schema.json"
     },
     {
       "key_pattern": "ak.search.index_manifest.v1:<realm_key>",
@@ -431,7 +433,7 @@
         "delete"
       ],
       "owner_principal": "controller",
-      "plaintext_schema": "ak.schema.agent_sidecar_view_state.v1",
+      "encrypted_value_schema": "schemas/agent-sidecar-view-state.schema.json",
       "write_event_kinds": [
         "ak.account_data.set"
       ],

@@ -1,0 +1,65 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { specFileUrl } from "~/lib/site-meta";
+import { readCatalogSource } from "~/lib/artifacts";
+import { namespaceIndex } from "../../../../../scripts/namespace-index.mjs";
+
+const rows = namespaceIndex(readCatalogSource);
+const roles = [...new Set(rows.map((row) => row.role))];
+---
+
+<StarlightPage frontmatter={{ title: "ak 命名与登记" }}>
+  <p>先看字段角色，再查完整值。跨表同名不表示权限等价；向量主题和测试组不等于执行入口。</p>
+  <p>本视图由规范登记表生成，不参与接纳或授权。事件同时显示领域、协议层与载体。</p>
+  <label for="namespace-filter">查找完整值、主题或登记关系</label>
+  <input id="namespace-filter" type="search" placeholder="例如 ak.realm、ak.event.read 或 contact" />
+  <p id="namespace-results" aria-live="polite">{rows.length} 条登记</p>
+  <nav aria-label="字段角色">
+    {roles.map((role, index) => <a href={`#role-${index}`}>{role} </a>)}
+  </nav>
+  {roles.map((role,index) => (
+    <section id={`role-${index}`} data-namespace-section>
+      <h2>{role}</h2>
+      <dl>
+        {rows.filter((row) => row.role === role).map((row) => (
+          <div data-namespace-row>
+            <dt>{row.href ? <a href={row.href}><code>{row.value}</code></a> : <code>{row.value}</code>}</dt>
+            <dd>
+              {[row.status, row.domain, row.layer, row.carrier].filter(Boolean).join(" · ")}
+              {row.related?.length ? <small>{row.related.join(" · ")}</small> : null}
+              <a href={specFileUrl(`artifacts/${row.file}`)}><small><code>{row.file}#{row.pointer}</code></small></a>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  ))}
+</StarlightPage>
+<script>
+  const filter = document.querySelector<HTMLInputElement>("#namespace-filter");
+  const results = document.querySelector("#namespace-results");
+  const sections = [...document.querySelectorAll<HTMLElement>("[data-namespace-section]")];
+  const rows = sections.map((section) => [...section.querySelectorAll<HTMLElement>("[data-namespace-row]")]);
+  filter?.addEventListener("input", () => {
+    const search = filter.value.trim().toLowerCase();
+    let count = 0;
+    sections.forEach((section, index) => {
+      let visible = 0;
+      for (const row of rows[index]) {
+        row.hidden = !row.textContent?.toLowerCase().includes(search);
+        if (!row.hidden) visible++;
+      }
+      section.hidden = visible === 0;
+      count += visible;
+    });
+    if (results) results.textContent = `${count} 条登记`;
+  });
+</script>
+<style>
+  nav { display: flex; flex-wrap: wrap; gap: .35rem .85rem; }
+  input { width: min(100%, 28rem); font: inherit; padding: .45em; }
+  dl > div { border-bottom: 1px solid var(--sl-color-gray-5); padding: .5rem 0; overflow-wrap: anywhere; }
+  dt { font-weight: 600; }
+  dd { margin-inline-start: 0; }
+  small { display: block; }
+</style>

@@ -1,5 +1,4 @@
 {
-  "profile": "ak.profile.full_client.v1",
   "runner": {
     "kind": "named_suite",
     "entrypoint": "ak.suite.account_data.cas_convergence.v1"
@@ -332,7 +331,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/account_data_set_payload",
       "expect_valid": true,
       "instance": {
-        "key": "ak.preferences.v1",
+        "key": "ak.account.blocklist",
         "expected_server_revision": 0,
         "body": "ciphertext:value"
       }
@@ -342,7 +341,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/account_data_set_payload",
       "expect_valid": false,
       "instance": {
-        "key": "ak.preferences.v1",
+        "key": "ak.account.blocklist",
         "expected_commit_id": 0,
         "body": "ciphertext:value"
       },
@@ -353,7 +352,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/account_data_set_payload",
       "expect_valid": false,
       "instance": {
-        "key": "ak.preferences.v1",
+        "key": "ak.account.blocklist",
         "expected_server_revision": 0,
         "expected_commit_id": 0,
         "body": "ciphertext:value"
@@ -365,7 +364,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/account_data_set_payload",
       "expect_valid": false,
       "instance": {
-        "key": "ak.preferences.v1",
+        "key": "ak.account.blocklist",
         "body": "ciphertext:value"
       },
       "first_expected_error": "$: 'expected_server_revision' is a required property"

@@ -3,7 +3,6 @@
     "kind": "named_suite",
     "entrypoint": "ak.suite.crypto.signature.v1"
   },
-  "profile": "ak.vector_group.crypto_signature.v1",
   "vectors": [
     {
       "name": "ak.vector.encoding.crypto.ed25519_detached_jws.v1",

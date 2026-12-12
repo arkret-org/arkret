@@ -149,17 +149,17 @@ Calendar 扩展在此基础上收窄两点，规则正文见 [`calendar-event.md
 
 Read marker 与个人通知偏好、列宽 / 折叠等本地状态都属于 **actor-private account data** 类别。完整 account data 模型、私有标签、个人 blocklist 见 [`../discovery/client-preferences.md`](../discovery/client-preferences.md)。
 
-### 4.1 Agent draft、Sidecar view 与 participation account data
+### 4.1 Sidecar 私密提案与控制者视图状态
 
 三个 Agent actor-private Event 的 owner、request/draft/rejection 唯一键、workflow CAS、exact retry 与
 原子拒绝合同见 [`actor-private-effects.md` §3.2](./actor-private-effects.md#32-sidecar-私密提案)。
 
-两类 controller-owned encrypted account data 类型在 `ak.agent.*` 命名空间下:
+私密提案与控制者视图状态使用不同的载体：
 
 - **Sidecar 私密提案**：复用既有个人 Sidecar 的标准 MLS Message、scope 权限与离线恢复。它保持普通消息，不创建独立草稿 AccountData 键或自动多设备导入状态机。
 - **`ak.agent.sidecar_view_state.v1`**：controller-private context view state，使用 `ak.schema.agent_sidecar_view_state.v1` plaintext。令 `controller_account_key = derive_account_data_key(RFC8785_JCS(controller_account_id))`，其中派生 primitive 严格复用 [`account-data.md` §2](./account-data.md)；Key pattern 为 `ak.agent.sidecar_view_state.v1:<controller_account_key>:<target_realm_id>:<target_strand_id>`。不得把结构化 AccountId 的 JSON 直接插入冒号分隔 key；同 principal、异 Station 必须产生不同 `controller_account_key`。该 value 只保存 pin/局部折叠与跨设备 HLC；原 Strand 与 Sidecar 固定合并展示，不保存或接受 `display_mode` 字段。它引用 `sidecar_id`，但不得产生 shared Strand durable 写入；局部折叠不得成为阅读自己的私密消息必须切换模式或执行 publish 的条件（[`sidecar.md` §8](./sidecar.md)）。
 
-上述两类 key 前缀不同、key 第二段语义不同（`draft` 为 agent_id，Sidecar view 为 controller_account_id），不会在 `ak.agent.*` 命名空间下冲突。注册时 MUST 在 `account-data-key-registry.json` 显式声明 key pattern、plaintext schema 与 holder principal，reducer/client 据此做归属、key/content binding 与 closed-schema 校验。
+仅视图状态使用专用 Account Data 键。`account-data-key-registry.json` MUST 登记完整 key pattern、加密值的解密后 schema 文件及 holder 约束；客户端据此验证归属、key/content binding 与 closed schema，Station 不读取密文内容。
 
 `ak.vector.sidecar.view_state_closed.v1` 的 `sidecar-view-state-schema-fixture.json` 只验证该 view-state
 plaintext 的封闭 shape（不含 `display_mode`，拒绝两个旧模式字段）；不证明加密传输、权限、MLS 或

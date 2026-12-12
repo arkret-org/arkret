@@ -150,7 +150,7 @@ Board projection MUST NOT 默认显示 Realm 中的全部 Strand。实现 MUST �
 Board 展示由客户端按 §3.2 从已授权对象图本地派生，不登记独立的 v1 wire response 类型，也不要求服务端提供通用投影 HTTP 入口。
 
 
-该读取面 MUST NOT 解密、聚合或投影加密 Signal；`ak.presence.v1` 的在线状态不是文档坐标。客户端只能按已经登记的 Signal payload 契约本地派生授权可见的临时状态。当前 v1 没有登记文档协作光标 payload，本读取面不提供也不宣称支持文档光标。
+该读取面 MUST NOT 解密、聚合或投影加密 Signal；`ak.presence` 的在线状态不是文档坐标。客户端只能按已经登记的 Signal payload 契约本地派生授权可见的临时状态。当前 v1 没有登记文档协作光标 payload，本读取面不提供也不宣称支持文档光标。
 
 ## 4. Timeline / Chat Projection
 

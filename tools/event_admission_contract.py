@@ -194,11 +194,52 @@ def planned_event_schema(registry: dict) -> dict:
     return owned_projection(node,'applet-install-plan.schema.json','/$defs/planned_event')
 
 
+def synchronize_root_kind(schema: dict, registry: dict, *, check: bool) -> None:
+    file = "event-envelope.schema.json"
+    rows = [row for row in registry["event_kinds"] if row["status"] == "active"]
+    expected = {row["event_kind"]: row["payload_schema_ref"].replace("schemas/", "./", 1) for row in rows}
+    if len(expected) != len(rows):
+        raise ValueError("Duplicate active Event kind in the canonical registry")
+    kind = schema["properties"]["kind"]
+    projected = owned_projection({**kind, "enum": sorted(expected)}, file, "/properties/kind")
+    if check:
+        for pointer, actual in (
+            ("/properties/kind/enum", kind.get("enum")),
+            ("/properties/kind/x-arkret-value-ownership/values",
+             kind.get("x-arkret-value-ownership", {}).get("values")),
+        ):
+            if actual != projected["enum"]:
+                actual = actual or []
+                raise ValueError(
+                    f"{file}#{pointer}: Event kind projection drift; "
+                    f"missing={sorted(set(expected) - set(actual))}; "
+                    f"extra={sorted(set(actual) - set(expected))}; "
+                    f"duplicates={sorted({k for k in actual if actual.count(k) > 1})}"
+                )
+    else:
+        schema["properties"]["kind"] = projected
+    actual_refs = {}
+    for index, branch in enumerate(schema["allOf"]):
+        ref = branch.get("then", {}).get("properties", {}).get("payload", {}).get("$ref")
+        if ref is None:
+            continue
+        guard = branch.get("if", {})
+        event_kind = guard.get("properties", {}).get("kind", {}).get("const")
+        pointer = f"/allOf/{index}"
+        if (not isinstance(event_kind, str) or guard.get("required") != ["kind"]
+                or event_kind in actual_refs or expected.get(event_kind) != ref):
+            raise ValueError(f"{file}#{pointer}: invalid Event payload dispatch {event_kind!r} -> {ref!r}")
+        actual_refs[event_kind] = ref
+    if actual_refs != expected:
+        raise ValueError(f"{file}#/allOf: missing Event payload dispatch: {sorted(set(expected) - set(actual_refs))}")
+
+
 def synchronize(root: Path, *, check: bool) -> None:
     artifacts = root / "spec/v1/artifacts"
     registry = json.loads((artifacts / "registry/contract-registry.json").read_text(encoding="utf-8"))["event_kind_registry"]
     path = artifacts / "schemas/event-envelope.schema.json"
     schema = json.loads(path.read_text(encoding="utf-8"))
+    synchronize_root_kind(schema, registry, check=check)
     definitions = schema_definitions(registry)
     overlay = admission_overlay(definitions.pop("registered_admission_shape"))
     overlay_path = path.with_name(OVERLAY_FILE)

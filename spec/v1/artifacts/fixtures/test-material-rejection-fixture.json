@@ -3,7 +3,6 @@
     "kind": "named_suite",
     "entrypoint": "ak.suite.identity.test_material_rejection.v1"
   },
-  "profile": "ak.profile.full_client.v1",
   "covers_vectors": [
     "ak.vector.identity.test_signing_material_rejected.v1",
     "ak.vector.identity.reserved_test_identifier_rejected.v1"

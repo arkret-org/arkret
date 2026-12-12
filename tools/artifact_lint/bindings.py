@@ -1482,6 +1482,13 @@ def check_capability_action_event_mapping(lint: Lint) -> None:
     allowed = set((action_registry.get("event_mapping_kind_definitions") or {}).keys())
     if not allowed:
         lint.fail(action_path, "capability action registry missing event_mapping_kind_definitions")
+    event_path = action_path.with_name("event-kind-registry.json")
+    operation_path = action_path.with_name("operation-registry.json")
+    event_rows = (load_json(lint, event_path) or {}).get("event_kinds", [])
+    operations = (load_json(lint, operation_path) or {}).get("operations", [])
+    events = {row["event_kind"] for row in event_rows if row.get("status") == "active"}
+    operation_ids = {row["operation_id"] for row in operations}
+    seen = set()
     for row in action_registry.get("actions", []) if isinstance(action_registry.get("actions"), list) else []:
         if not isinstance(row, dict):
             continue
@@ -1490,6 +1497,19 @@ def check_capability_action_event_mapping(lint: Lint) -> None:
         mapping_kind = row.get("event_mapping_kind")
         if not isinstance(action, str):
             continue
+        if action in seen:
+            lint.fail(action_path, f"duplicate capability action {action}")
+        seen.add(action)
+        if not isinstance(targets, list) or not all(isinstance(target, str) for target in targets):
+            lint.fail(action_path, f"{action}.target_event_kinds must be an array of registered Event kinds")
+            continue
+        if set(targets) - events or len(targets) != len(set(targets)):
+            lint.fail(action_path, f"{action}.target_event_kinds contains unknown or duplicate values")
+        if re.search(r"[.]v[0-9]+$", action):
+            if action not in operation_ids or mapping_kind != "non_event_surface":
+                lint.fail(action_path, f"{action} must be a non-event action with an exact registered Operation")
+        elif not re.fullmatch(r"ak[.][a-z][a-z0-9_]*(?:[.][a-z0-9_]+)+", action):
+            lint.fail(action_path, f"{action} is not a canonical unversioned Action spelling")
         if mapping_kind not in allowed:
             lint.fail(action_path, f"{action} has invalid event_mapping_kind {mapping_kind!r}")
             continue

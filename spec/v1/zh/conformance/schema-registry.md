@@ -77,15 +77,15 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 
 ### 1.2 `ak.*` 命名空间的机读登记边界（normative）
 
-并非所有 `ak.*` 标识符都要求进入机读 registry。下列命名空间类别**豁免机读登记**，其权威定义由各自的定义文档承载；豁免类别之外、被正文当作真实 wire 标识符使用的 `ak.*` id 仍 MUST 有机读归属（registry、schema const 或 profile 矩阵），缺失即为漂移缺陷：
+先确定消费字段，再查该字段的权威来源。标准 wire 值 MUST 按下表核验；同一字面值在其他表出现，不能替代本字段的登记或允许范围。未登记的负例、开放内容规则和本地 scheme 不得被采集为标准值。
 
-| 豁免类别 | 例子 | 权威定义位置 |
+| 字段或用途 | 例子 | 权威定义与校验 |
 | --- | --- | --- |
-| 算法 / 编码 profile id | `ak.rank.lexofractional.v1` | 定义文档（encoding.md §9）；它不是 conformance profile，不进 conformance-profiles.json |
-| client-local scheme id（不进 wire 互操作面） | `ak.secret_storage.v1`、secret storage 的 `ak.mls.v1` | device-lifecycle.md / key-management.md |
-| 信封 scheme 常量 | `ak.blob.presign.v1` | media-and-blob.md §5.4.2（与已进 schema const 的 scheme 并存是允许的；进 schema const 后以 schema 为准）。**例外**：HPKE 封装 suite id（`ak.hpke_*`）已进 [`hpke-suite-registry.json`](../../artifacts/registry/hpke-suite-registry.json)，按 registered 算法 agility suite 处理（与 signature / digest / mls-ciphersuite registry 并列），**不属**本豁免类别。 |
-| hash / transcript 域分隔标签 | `ak.realm_invite_link.accept_proof.v1`、`ak.realm_invite_link.preview_proof.v1` | 使用处定义文档（MLS exporter label 除外——它有专属 exporter-label-registry） |
-| feature id（`supported_features` / `supported_features` 值） | `ak.feature.identity.webvh_native_log.v1` | service-surface.md 与对应能力文档；feature id 是 describe 协商值 |
+| Event、Action、Operation、Schema、符合性 Profile | `ak.event.read` 是动作，不是 Event kind | 各自登记表或 profile 矩阵。登记、端点资格和资源授权分别检查。 |
+| Feature 协商 | `ak.feature.identity.webvh_native_log.v1` | MUST 在 [feature registry](../../artifacts/registry/feature-registry.json) 登记，并满足所需 operation 与 binding。不能扩大响应 schema。 |
+| Proof context 与独立域分隔 | `ak.realm_invite_link.accept_proof.v1`、`ak.realm_invite_link.preview_proof.v1` | 两个邀请值是已登记的 `contexts[]`，不能互换；独立签名域按 [proof-context registry](../../artifacts/registry/proof-context-registry.json) 的 `domain_separations[]` 核验，两个集合不得重叠。 |
+| 专用密码标签与算法 | 内容根摘要、HPKE info/AAD、`ak.rtc-frame-key/v1` | 专用标签按所属原语的逐字节合同，不做拼写归一化；MLS exporter 和 HPKE suite 仍查各自专表。 |
+| client-local scheme 与非互操作编码 | `ak.secret_storage.v1`、`ak.rank.lexofractional.v1` | 由各自定义文档或 schema 常量确定，不进入符合性 profile 表。 |
 | Signal plaintext payload kind | `ak.presence`、`ak.typing`、`ak.receipt.read`、`ak.call.signal`、`ak.message.stream` | [`../sync/signal.md` §1.1](../sync/signal.md) 的封闭登记表；每个 kind 的 closed plaintext schema 仍 MUST 注册（`ak.schema.signal_presence.v1` / `ak.schema.signal_typing.v1` / `ak.schema.read_receipt.v1` / `ak.schema.call_signal_plaintext.v1` / `ak.schema.signal_message_stream.v1`），kind 本身位于 ciphertext、不进 event-kind registry，也不分配 `wire_scope` |
 | 标准 account-data tag 词表 | `ak.favorite` | client-preferences.md §3.1（标准 tag 词表；tag 是加密 account data 内的私有分组标签，不进 wire registry） |
 
@@ -150,7 +150,7 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 
 ### 3.1 命名规则
 
-- 标准事件必须使用命名空间：`ak.<domain>[.<subdomain>].<verb>`。
+- 标准事件使用 `ak.<domain>.<segment>…`，域后至少一段；`ak.redaction` 为已登记特例。事件不带版本后缀，末段形态按 [通用字段的 verb_form](../models/common-fields.md) 解释。命名形态不是登记或接纳的依据。
 - 所有标准事件必须是 `ak.` 前缀。
 - 裸名事件（例如 `realm.create`）不是标准事件。
 - 自由字符串事件（如 `custom.*`）不能直接登记标准事件，需要通过自定义 schema + capability / state filter 映射。
@@ -159,13 +159,13 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 
 完整 event kind 集合以 `artifacts/registry/event-kind-registry.json` 为准。`wire_scope` 语义如下：
 
-- `durable_event`：进入共享 Event Envelope 历史，参与 reducer。
+- `durable_event`：可进入共享 Event Envelope 历史。是否参与 reducer 以及效果归属，分别查同一登记行的 `reducer_input` 与 `effect_ownership`；不是每条持久事实都写 current。
 - `actor_private_event`：进入加密 account data 或 actor-private stream。
 
 SignalEnvelope 与 DeviceMessageEnvelope 不属于 Event kind registry，因此不分配 `wire_scope`。
 Signal plaintext payload kind（`ak.presence` / `ak.typing` / `ak.receipt.read` / `ak.call.signal` /
 `ak.message.stream`）因此**不出现在** §4 的 event kind 文档视图中；其封闭登记表见
-[`../sync/signal.md` §1.1](../sync/signal.md)，豁免依据见 §1.2。
+[`../sync/signal.md` §1.1](../sync/signal.md)，权威位置见 §1.2。
 
 实现不得仅靠本文件定义；必须加载机器 registry 或等价生成产物。
 

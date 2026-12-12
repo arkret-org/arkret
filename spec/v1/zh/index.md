@@ -47,7 +47,7 @@ Realm 的延续只能依据其他参与者自身有效的授权。完整规则�
 
 > 上面“数据主语”只用于快速建立核心模型，不是完整 canonical kind 清单。canonical materialized object 的分类与文档索引以 [`models/overview.md`](./models/overview.md) 为准；所有 typed-id kind 与 wire form 的完整机器真相源是 [`artifacts/registry/id-kind-registry.json`](../artifacts/registry/id-kind-registry.json)。
 
-> **关于 “v1”（消歧）**：本规范树的 `v1/` 目录、`stability: v1` 以及 `ak.*.v1` 标识符中的 `v1`，指的是**协议代际**（对应 `protocol_version="1.0"` 与 schema id / event kind 后缀承载的 wire 级版本），**不是 URL 路径版本号**。HTTP path 不含任何版本段（不存在 `/v1/`、`/api/v1`），版本是元数据，通过 `*.describe` 协商；规则见 [`sync/api-conventions.md` §11](./sync/api-conventions.md)。current-v1 树只定义这一代协议标识符；未发布阶段的破坏性修订直接更新 canonical v1 真源，不增加 path 版本或未来 major profile。
+> **关于 “v1”（消歧）**：本规范树的 `v1/` 目录、`stability: v1` 以及 `ak.*.v1` 标识符中的 `v1`，指的是**协议代际**（对应 `protocol_version="1.0"` 与 由 schema id、operation id 等字段各自定义的标识版本；Event.kind 不带版本后缀），**不是 URL 路径版本号**。HTTP path 不含任何版本段（不存在 `/v1/`、`/api/v1`），版本是元数据，通过 `*.describe` 协商；规则见 [`sync/api-conventions.md` §11](./sync/api-conventions.md)。current-v1 树只定义这一代协议标识符；未发布阶段的破坏性修订直接更新 canonical v1 真源，不增加 path 版本或未来 major profile。
 
 从可运行的 [10 分钟报文导览](./overview/quickstart.md) 开始，逐步核对契约、签名字节、接纳结果和当前状态。
 

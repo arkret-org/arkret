@@ -3,7 +3,6 @@
     "kind": "named_suite",
     "entrypoint": "ak.suite.current.cas_failure_read_boundary.v1"
   },
-  "profile": "ak.profile.core_event_store.v1",
   "covers_vectors": [
     "ak.vector.current.cas_failure_read_boundary.v1"
   ],

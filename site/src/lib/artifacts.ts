@@ -117,6 +117,13 @@ function pickSchema<T = unknown>(name: string): T {
   return schemaFiles[key] as T;
 }
 
+export function readCatalogSource(path: string): unknown {
+  const [directory, name] = path.split("/");
+  if (directory === "registry") return pickRegistry(name);
+  if (directory === "profiles") return pickProfile(name);
+  throw new Error(`unsupported catalog source: ${path}`);
+}
+
 const eventRegistry = pickRegistry<{ event_kinds: EventKind[] }>("event-kind-registry.json");
 const errorRegistry = pickRegistry<{ codes: ErrorCode[]; reason_codes?: ErrorCode[] }>("error-code-registry.json");
 const operationRegistry = pickRegistry<{

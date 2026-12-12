@@ -20,6 +20,8 @@ def fixture_entries() -> list[dict[str, Any]]:
     for path in sorted(FIXTURE_DIR.glob("*.json")):
         data = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
         document = json.loads(data)
+        if isinstance(document, dict) and "profile" in document:
+            raise ValueError(f"{path.name}#/profile: fixture labels are not conformance scope")
         entries.append(
             {
                 "path": path.relative_to(ROOT).as_posix(),

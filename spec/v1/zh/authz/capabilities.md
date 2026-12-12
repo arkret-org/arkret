@@ -287,14 +287,14 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 
 ### 5.0 Action ↔ Event kind 偏离类别（normative reference）
 
-绝大多数 action 与其 `target_event_kinds` 单一同名映射（`ak.strand.create` action ↔ `ak.strand.create` event）。当存在偏离时，授权决策、IAM 工具与 audit 解析 MUST 以 `capability-action-registry.json` 的 `target_event_kinds` 为准，而不是用 action 字符串拆解推断 event kind。**偏离限定为以下四类**，任何其它类型的偏离 **MUST NOT 被引入**：
+动作先区分无 Event 目标的 `non_event_surface` 和有目标的动作。前者的 `target_event_kinds` 必须为空；后者由 `same_name`（唯一目标与动作同名，载体不限）或下列四种映射描述。常见情况为动作与事件单一同名映射（`ak.strand.create` action ↔ `ak.strand.create` event）。当存在偏离时，授权决策、IAM 工具与 audit 解析 MUST 以 `capability-action-registry.json` 的 `target_event_kinds` 为准，而不是用 action 字符串拆解推断 event kind。**偏离限定为以下四类**，任何其它类型的偏离 **MUST NOT 被引入**：
 
 | 类别 | 形态 | 标准示例 |
 | --- | --- | --- |
 | **聚合 admin 动作** | 一个 action 覆盖多条 Realm policy facet event kinds | `ak.realm.admin` → registry 中声明的 Realm policy facet events；`ak.policy.manage` → `ak.policy.*` 与 `ak.realm.policy_*` 系列 |
-| **polymorphic 对象动作** | 一个 action 同时覆盖 Strand / Space 等同语义 event | `ak.object.archive` → `{ak.strand.archive}`；`ak.object.restore` → `{ak.strand.restore, ak.space.restore}`；`ak.object.stage.set` → `{ak.strand.stage.set}` |
+| **polymorphic 对象动作** | 一个 action 显式映射一种或多种对象的同语义 event | `ak.object.archive` → `{ak.strand.archive}`；`ak.object.restore` → `{ak.strand.restore, ak.space.restore}`；`ak.object.stage.set` → `{ak.strand.stage.set}` |
 | **scope 后缀变体** | action 按主体、目标子集或语义相邻的 event 子集细分授权；可映射到一个异名 event，也可映射到多个紧密相关 event | `ak.message.revise.own` → `ak.message.revise`；`ak.call.join` → `{ak.call.create, ak.call.state}` |
-| **操作动词动作（`event_mapping_kind="operation_verb"`）** | action token 命名为操作 / 命令动词，与 target event kind 名形态不同；reducer admission 经 `target_event_kinds` 解析，逐字命中 `actions[]` 规则照常适用，且不带聚合 admin 语义 | `ak.message.redact` → `{ak.message.redact, ak.redaction}` |
+| **操作动词动作（`event_mapping_kind="operation_verb"`）** | action token 命名为操作 / 命令动词，目标可以包含同名字面值；事件候选经 `target_event_kinds` 解析，逐字命中 `actions[]` 规则照常适用，且不带聚合 admin 语义 | `ak.message.redact` → `{ak.message.redact, ak.redaction}` |
 
 `ak.mls.commit` action 只授权提交 `ak.mls.commit` Event。Commit 校验失败是本地 operation outcome，不产生共享诊断 Event。
 
@@ -302,39 +302,21 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 
 **聚合 admin 的覆盖语义仅作用于 event-kind 解析层，不改变授权层 `actions[]` 的逐字命中规则。** 例如 `ak.policy.manage` 在 §5.4 与具体的 `ak.policy.set` / `ak.policy.action` 并列：持有 `ak.policy.manage` 的 grant 表示该 admin action 在 registry 中聚合覆盖 `ak.policy.*` 与 `ak.realm.policy_*` 系列对应的 **event kinds**（audit / reducer 据 `target_event_kinds` 解析），但它**不在授权层自动等价于持有 `ak.policy.set` / `ak.policy.action` 这两个具体 action token**。授权判定仍 MUST 按 §5「`actions[]` MUST 逐字命中、MUST NOT wildcard / segment 通配」执行：要授予某具体 policy 子动作，grant 的 `actions[]` MUST 显式列出 `ak.policy.manage`（若 receiver 已声明并接受该 action 对相应 event kinds 的聚合覆盖）或对应的具体 action token，二者不可互相推断。
 
-新增动作 MUST 默认与 event kind 同名；只有上述四类之一的明确理由可以偏离，且必须在 `contract-registry.json` 内显式声明 `target_event_kinds` 与 `event_mapping_kind`。**新增偏离类别 MUST 在 RFC 中讨论后才能加表项；MUST NOT 通过 lint 例外或注释方式悄悄引入新桥**。
+新增有目标的动作 MUST 默认与 event kind 同名；只有上述四类之一的明确理由可以偏离，且必须在 `contract-registry.json` 内显式声明 `target_event_kinds` 与 `event_mapping_kind`。**新增偏离类别 MUST 在 RFC 中讨论后才能加表项；MUST NOT 通过 lint 例外或注释方式悄悄引入新桥**。
 
 #### 5.0.2 Action token 槽位语法（normative）
 
 偏离类别（上表）与 **action 字符串本身的槽位语法**是两套正交规则：前者管 action↔event 映射，后者管 token 怎么拼。本节定义后者。
 
-**A. 通用形态**：`ak.<entity>[.<sub_entity>].<verb>`，末段 MUST 是动词（`create` / `archive` / `set` / `advance` …）或已登记的 facet 名词槽（见 D）。
+**A. 普通动作**：不带版本的动作使用 `ak.<domain>.<segment>…`，按动作表的完整值识别。末段词义、后缀和 facet 可读性不决定权限；`ak.self.agent.pause` 等同名事件动作不继承 HTTP 调用面的规则。
 
-**B. `ak.self.*` 形态**：`ak.self.<entity>[.<sub_entity>].<surface_class>.<verb>`。`<surface_class>` 是**封闭词表**，按调用面而非按领域选择：
-
-| surface_class | 含义 | 实例 |
-| --- | --- | --- |
-| `command` | 改变状态的 POST | `ak.self.agent.command.provision.v1`、`ak.self.blob.command.presign.v1` |
-| `resource` | 只读 GET / HEAD | `ak.self.blob.resource.get.v1`、`ak.self.blob.resource.head.v1` |
-| `read` | 查询 / 扫描 | `ak.self.committed_event.read.scan.v1`、`ak.server.read.describe.v1` |
-| `stream` | 长连接订阅 | `ak.self.committed_event.stream.subscribe.v1`、`ak.self.account.stream.subscribe.v1` |
-| `upload` | 分片上传会话 | `ak.self.blob.upload.create.v1` |
-
-`<sub_entity>` 只能出现在 `<entity>` 与 `<surface_class>` 之间（例如 `ak.self.agent.sidecar.resource.get.v1`），MUST NOT 占据 `<surface_class>` 槽。末段 MUST 是动词：`ak.self.realm_state_snapshot.read.manifest_head.v1` 的末段是名词，属**已登记的历史例外**，新增 action MUST NOT 沿用该形态。
+**B. 同名 Operation 动作**：带版本的 Action MUST 在动作表登记为 `non_event_surface`，并精确引用同名 Operation。语法及 HTTP 方法按 [API 约定](../sync/api-conventions.md) 的操作合同（包括 `resource.replace.v1` 对应 PUT），例如 `ak.self.committed_event.read.scan.v1`。仅在操作表中的值不是动作，只有先确认为 Operation 才适用 `ak.self.*` 调用面保护规则。
 
 **C. 限定词位置**：作用域限定词 MUST 作为**后缀**出现（`.own` / `.others`，见 §5.0 的 action 后缀约定）。`ak.member.compensate.leave` / `ak.member.compensate.remove` 把限定词放在动词之前，属**已登记的历史例外**——`compensate` 在此是补偿事务的语义前缀而非作用域限定词；新增作用域限定 MUST 用后缀形态。
 
 **D. 动宾分隔符**：同一动作的宾语 MUST 用点分层级表达（`ak.object.stage.set`），MUST NOT 用下划线把动宾粘成一段。`ak.object.read_content` / `read_history` / `read_metadata` 是**已登记的历史例外**（三者是 read 的三个封闭投影档位，不是 `read` 动作的三个宾语）；新增 action MUST NOT 沿用下划线动宾形态。
 
-**E. 聚合权限动词层级**：`owner` > `admin` > `manage` 是**严格层级**，不是同义词：
-
-| 动词 | 语义 | 实例 |
-| --- | --- | --- |
-| `owner` | 对象最高权，含转让与销毁等 admin 不可推导的能力 | `ak.realm.owner`（112 event kinds） |
-| `admin` | 治理面全权，不含所有权转移 | `ak.realm.admin`（26）与各具体 `ak.strand.*` 治理动作 |
-| `manage` | 单一子域的聚合管理权 | `ak.policy.manage` |
-
-持有上位词 **MUST NOT** 在授权层自动等价于持有下位词（§5 的逐字命中规则照常适用）；层级只表达覆盖面的包含关系与风险排序。`ak.realm.owner` 的末段是名词而非动词，属 §5.0.2-A 的**已登记专名例外**。
+**E. 聚合动作职责**：`ak.realm.owner` 描述所有权职责，`ak.realm.admin` 描述普通 Realm 治理职责，`ak.policy.manage` 描述策略子域职责。命名不表示严格包含或风险顺序。必须分别按 grant 的完整动作、冻结语义下的 `target_event_kinds`、可转授上界 `grant_authority_actions` 与资源约束进行判断；事件候选不能作为子授权凭证。仅持有 `ak.realm.admin` 时，不能按名称推导 `ak.policy.manage`，也不能把 `ak.policy.set` 或 `ak.policy.action` 加入 admin 的事件候选集。
 
 **F. 实体命名空间边界（normative）**：以下相邻命名空间是**有意区分**，MUST NOT 因名字相似而合并：
 

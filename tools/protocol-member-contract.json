@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:418aeb156581be7a7e2ecad99ef42586afa293294f42184843a468e927141d1a",
+  "contract_digest": "sha256:d8820b68a8e3dbb2f6e518f11b3a62461cdd3482a5ae6a9212da6d232bfb3a1a",
   "encoding_profile_digest": "sha256:715f6cdbb27108bba4a2286fe2f834317eab79ab85f0cbb0710c52f300701594",
   "schemas": [
     {
@@ -299,7 +299,7 @@
     },
     {
       "file": "event-envelope.schema.json",
-      "digest": "sha256:ff5ce30c6bf6c0d6a947fa97b6bd1550e8db951cccc73b4f2d394b3b7e27e46a"
+      "digest": "sha256:8231fbadd8f5d8c1b8feb693a8aa4a84542b35507d452e1c82a7a5756fa2e3a0"
     },
     {
       "file": "event-payload.schema.json",
@@ -701,7 +701,7 @@
   "canonical_registries": [
     {
       "file": "account-data-key-registry.json",
-      "digest": "sha256:cb1f642b2a4391b8f8d4d469a551e3a5598a4f7b18db43946620070db72dd0d6"
+      "digest": "sha256:9db11e6bb084a3562c7705cc0b3d1b9ec35e699f4597d82f014e0fd5df6ff681"
     },
     {
       "file": "account-status-replica-decision-table.json",
@@ -741,7 +741,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:2aec2120f1f1e1d0b29f65f4a9b102daf5af795222e1979cbe71f48318ca7ada"
+      "digest": "sha256:0edca10caad43e2ee404a3e5a3f59aee2d89407cd63f8aac688e052b7e3699cb"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -757,7 +757,7 @@
     },
     {
       "file": "error-code-registry.json",
-      "digest": "sha256:90ba76233202282c153aa60f31d08e274464d252f42f328179c03236925ca708"
+      "digest": "sha256:1211e2ef8b5f02abedff5d4dccec54337a3356b73ee2d5b98fabbc3080be4d03"
     },
     {
       "file": "event-kind-vector-gap-registry.json",

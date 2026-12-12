@@ -17,7 +17,7 @@ from referencing import Registry, Resource
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from tools.event_admission_contract import planned_event_schema, predicate_schema, schema_definitions, selected_branches, synchronize
+from tools.event_admission_contract import planned_event_schema, predicate_schema, schema_definitions, selected_branches, synchronize, synchronize_root_kind
 
 ARTIFACTS = ROOT / "spec/v1/artifacts"
 
@@ -41,6 +41,46 @@ class EventAdmissionContractTest(unittest.TestCase):
     def test_projection_matches_canonical_and_is_reachable(self):
         synchronize(ROOT, check=True)
         Draft202012Validator.check_schema(self.envelope)
+
+    def test_root_kind_drift_is_detected_even_with_intact_dispatch(self):
+        broken = copy.deepcopy(self.envelope)
+        missing = "ak.mls.history_request"
+        broken["properties"]["kind"]["enum"].remove(missing)
+        with self.assertRaisesRegex(ValueError, r"/properties/kind/enum: .*ak[.]mls[.]history_request"):
+            synchronize_root_kind(broken, self.canonical, check=True)
+
+    def test_registered_history_payloads_reach_root_and_shared_envelopes(self):
+        history = read("fixtures/content-history-fixture.json")
+        grant = history["hpke_grant"]["grant"]
+        recovery = history["recovery_checkpoint"]
+        request = {key: grant[key] for key in ("recipient", "recipient_hpke_key_base64url", "history_cut", "expires_at")}
+        example = read("fixtures/published-did-registration-fixture.json")[
+            "request"]["published_identity"]["pcr_genesis_unit"]["events"][0]
+        payloads = {
+            "ak.mls.history_request": request,
+            "ak.mls.history_grant": grant,
+            "ak.mls.history_recovery": recovery,
+        }
+        for fragment in ("", "#/$defs/shared_event_envelope"):
+            validator = Draft202012Validator({"$ref": self.envelope["$id"] + fragment}, registry=self.resources)
+            for kind, payload in payloads.items():
+                with self.subTest(kind=kind, fragment=fragment):
+                    # Structure only: fixture proof is not a signature for this test Event.
+                    event = {key: example[key] for key in ("event_id", "created_at", "producer_proof")}
+                    event.update(kind=kind, payload=payload, actor_id=grant["recipient"]["actor_id"],
+                                 scope_ref=grant["history_cut"]["stream_ref"])
+                    validator.validate(event)
+                    submission = Draft202012Validator({
+                        "$ref": "https://arkret.org/v1/schemas/service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+                    }, registry=self.resources)
+                    submission.validate({"event": event})
+                    read_view_event = Draft202012Validator({
+                        "$ref": "https://arkret.org/v1/schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView/oneOf/0/properties/event"
+                    }, registry=self.resources)
+                    read_view_event.validate(event)
+                    other_payload = grant if kind == "ak.mls.history_request" else request
+                    self.assertFalse(validator.is_valid({**event, "payload": other_payload}))
+                    self.assertFalse(validator.is_valid({**event, "kind": "ak.mls.history_unregistered"}))
 
     def test_unsigned_plan_and_signed_submission_are_distinct(self):
         plan = read("schemas/applet-install-plan.schema.json")

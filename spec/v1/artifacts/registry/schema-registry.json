@@ -170,11 +170,11 @@
       "schema_id": "ak.schema.agent_sidecar_view_state.v1",
       "file": "schemas/agent-sidecar-view-state.schema.json",
       "status": "active",
-      "description": "Controller-private encrypted account-data plaintext for per-context Sidecar display mode and hosted-view state.",
+      "description": "Controller-private decrypted Account Data for per-context Sidecar pin and local collapse state; it does not carry a display mode.",
       "consumer_binding": {
         "kind": "account_data_plaintext",
-        "selector": "account_data key ak.account.agent_sidecar_view_state.*",
-        "normative_ref": "zh/models/sidecar.md"
+        "selector": "account_data key ak.agent.sidecar_view_state.v1:<controller_account_key>:<target_realm_id>:<target_strand_id>",
+        "normative_ref": "zh/models/private-objects.md"
       }
     },
     {
@@ -636,7 +636,7 @@
       "description": "Encrypted account-data plaintext shape for cross-device draft sync.",
       "consumer_binding": {
         "kind": "account_data_plaintext",
-        "selector": "ak.profile.draft_sync.v1",
+        "selector": "account_data key ak.draft.v1:<kind>:<target_key>:<slot_key>",
         "normative_ref": "zh/models/personal-productivity.md#7-draft-sync"
       }
     },
@@ -1436,7 +1436,7 @@
       "description": "Closed decrypted Signal payload profile for transient Message generation keyframe, delta, and abort frames.",
       "consumer_binding": {
         "kind": "signal_plaintext_dispatch",
-        "selector": "Signal plaintext kind=message_stream_*",
+        "selector": "Signal plaintext kind=ak.message.stream",
         "normative_ref": "zh/sync/signal.md"
       }
     },
