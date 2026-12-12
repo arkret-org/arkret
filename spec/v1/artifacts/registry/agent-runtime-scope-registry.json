@@ -40,6 +40,20 @@
       "mandatory_operations": [
         "ak.self.keys.keypackages.upload.create.v1"
       ]
+    },
+    "realtime_call": {
+      "selection_rule": "any_activation_operation_present_in_authorizing_key_actions",
+      "activation_operations": [
+        "ak.self.media.read.ice_config.v1",
+        "ak.self.call.invitation.command.send.v1",
+        "ak.self.call.media.exchange.issue_token.v1"
+      ],
+      "mandatory_operations": [
+        "ak.self.media.read.ice_config.v1",
+        "ak.self.call.invitation.command.send.v1",
+        "ak.self.signal.command.send.v1",
+        "ak.self.signal.stream.subscribe.v1"
+      ]
     }
   },
   "feature_additions": {

@@ -3285,7 +3285,8 @@
         "comparison": "canonical_timestamp_string_equality",
         "effective_scope_kinds": [
           "realm",
-          "sidecar"
+          "sidecar",
+          "call"
         ],
         "check_phase": "before_any_accepted_effect",
         "mismatch_error_code": "failed_precondition",

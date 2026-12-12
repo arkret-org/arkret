@@ -5753,6 +5753,67 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope_ref": {
+            "$ref": "#/$defs/scope_ref/oneOf/5"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "kind": {
+            "oneOf": [
+              {
+                "$ref": "#/allOf/49/if/properties/kind"
+              },
+              {
+                "$ref": "#/allOf/50/if/properties/kind"
+              }
+            ]
+          },
+          "payload": {
+            "properties": {
+              "governance_binding": {
+                "properties": {
+                  "effective_scope": {
+                    "$ref": "./event-payload.schema.json#/$defs/call_mls_scope"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "if": {
+          "properties": {
+            "kind": {
+              "$ref": "#/allOf/151/then/properties/kind"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "scope_ref": {
+              "$ref": "./event-payload.schema.json#/$defs/effective_scope"
+            },
+            "payload": {
+              "properties": {
+                "governance_binding": {
+                  "properties": {
+                    "effective_scope": {
+                      "$ref": "./event-payload.schema.json#/$defs/effective_scope"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "$defs": {
@@ -5929,6 +5990,35 @@
                   "sidecar_genesis"
                 ]
               }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "parent_scope",
+            "call_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "call",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "event-envelope.schema.json#/$defs/scope_ref/oneOf/5/properties/kind",
+                "owner": "event-envelope.schema.json#/$defs/scope_ref/oneOf/5/properties/kind",
+                "values": [
+                  "call"
+                ]
+              }
+            },
+            "parent_scope": {
+              "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"
+            },
+            "call_id": {
+              "type": "string",
+              "pattern": "^ak:call:[A-Za-z0-9_-]{44}$"
             }
           },
           "additionalProperties": false

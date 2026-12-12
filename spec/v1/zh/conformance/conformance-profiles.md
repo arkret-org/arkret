@@ -645,7 +645,7 @@ Deployment profile 用于发布与验收，不替代实现 profile。完整 depl
 
 ## 18. Agent Runtime
 
-`ak.profile.agent_runtime.v1` 适用于 AI agent、bot、automation。
+`ak.profile.agent_runtime.v1` 适用于 AI agent、bot、automation。提供实时通话时按 webrtc_media 声明 ICE、邀请和信令操作，签发媒体令牌时同时满足 media_service_binding。只提供基础 Agent 能力不需要开启实时通话。
 
 MUST 支持：
 

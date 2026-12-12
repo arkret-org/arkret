@@ -977,8 +977,8 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
         lint.fail(path, f"layers must equal the closed three-layer migration map: {expected_layers}")
 
     capability_sets = data.get("capability_sets") or {}
-    if set(capability_sets) != {"interactive_chat", "e2ee"}:
-        lint.fail(path, "capability_sets must contain exactly interactive_chat and e2ee")
+    if set(capability_sets) != {"interactive_chat", "e2ee", "realtime_call"}:
+        lint.fail(path, "capability_sets must contain exactly interactive_chat, e2ee and realtime_call")
     expected_selection_rule = "any_activation_operation_present_in_authorizing_key_actions"
     expected_interactive = {
         "ak.self.committed_event.stream.subscribe.v1",
@@ -988,6 +988,11 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
     expected_e2ee = {"ak.self.keys.keypackages.upload.create.v1"}
     expected_activation = {
         "interactive_chat": expected_interactive,
+        "realtime_call": {
+            "ak.self.media.read.ice_config.v1",
+            "ak.self.call.invitation.command.send.v1",
+            "ak.self.call.media.exchange.issue_token.v1",
+        },
         "e2ee": {
             "ak.self.keys.keypackages.upload.create.v1",
             "ak.self.keys.keypackages.command.consume.v1",
@@ -1011,7 +1016,13 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
         if observed_set != expected_operations:
             lint.fail(path, f"{capability_name} activation operations drift: {sorted(observed_set)}")
         mandatory = set(rule.get("mandatory_operations") or [])
-        if not mandatory <= observed_set:
+        if capability_name == "realtime_call":
+            if mandatory != {
+                "ak.self.media.read.ice_config.v1", "ak.self.call.invitation.command.send.v1",
+                "ak.self.signal.command.send.v1", "ak.self.signal.stream.subscribe.v1",
+            }:
+                lint.fail(path, f"realtime_call mandatory operations drift: {sorted(mandatory)}")
+        elif not mandatory <= observed_set:
             lint.fail(
                 path,
                 f"{capability_name} mandatory operations are not activation operations: "
@@ -1046,7 +1057,16 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
         for row in (requirements.get("ak.profile.agent_runtime.v1") or {}).get("operation_requirements", [])
         if isinstance(row, dict)
     }
-    required_runtime = activation_operations
+    media_endpoints = {
+        row.get("operation_id")
+        for profile in ("ak.profile.webrtc_media.v1", "ak.profile.media_service_binding.v1")
+        for row in requirements[profile]["operation_requirements"]
+    }
+    rtc = capability_sets.get("realtime_call") or {}
+    required_media = expected_activation["realtime_call"] | set(rtc.get("mandatory_operations") or [])
+    if not required_media <= media_endpoints:
+        lint.fail(profiles_path, f"missing RTC operations: {sorted(required_media - media_endpoints)}")
+    required_runtime = activation_operations - expected_activation["realtime_call"]
     if not required_runtime <= runtime_endpoints:
         lint.fail(profiles_path, f"agent_runtime missing activation operations: {sorted(required_runtime - runtime_endpoints)}")
 

@@ -541,7 +541,7 @@
       "name": "target_device_ids",
       "terminal_signature": "[]",
       "category": "typed_object_id",
-      "occurrences": 6,
+      "occurrences": 8,
       "example_path": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/allOf/2/then/properties/target_device_ids",
       "reason": "Constraint refinement branch of a property whose base declaration is typed elsewhere; it adds cardinality, not a value category."
     },

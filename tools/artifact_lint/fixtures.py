@@ -4021,7 +4021,7 @@ def check_mls_keypackage_actor_ciphersuite_closure(lint: Lint) -> None:
         definition = definitions.get(definition_name, {})
         if ("intended_scope" not in definition.get("required", [])
             or definition.get("properties", {}).get("intended_scope", {}).get("$ref")
-            != "./event-payload.schema.json#/$defs/effective_scope"):
+            != "./event-payload.schema.json#/$defs/mls_effective_scope"):
             lint.fail(schema_path, f"$defs.{definition_name} must bind the complete executable target scope")
     claim_inputs = [row.get("instance") for row in lifecycle.get("schema_validation_cases", []) if row.get("expect_valid")]
     claim_inputs += [row.get("unsigned_request") for row in lifecycle.get("unsigned_selector_transcripts", [])]
@@ -8052,7 +8052,7 @@ def check_mls_genesis_timestamp_cases(lint: Lint, fixture: dict) -> None:
     required = {
         "event_field": "created_at", "payload_field": "created_at",
         "comparison": "canonical_timestamp_string_equality",
-        "effective_scope_kinds": ["realm", "sidecar"],
+        "effective_scope_kinds": ["realm", "sidecar", "call"],
         "check_phase": "before_any_accepted_effect",
         "mismatch_error_code": "failed_precondition", "mismatch_reason_code": None,
         "mismatch_accepted_effects": [],

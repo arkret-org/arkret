@@ -5237,6 +5237,16 @@
           "direction": "provide",
           "operation_id": "ak.self.signal.stream.subscribe.v1",
           "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.media.read.ice_config.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.call.invitation.command.send.v1",
+          "binding_kind": "http_json"
         }
       ],
       "required_event_kinds": [

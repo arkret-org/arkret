@@ -16,15 +16,7 @@
   ],
   "properties": {
     "scope_ref": {
-      "description": "An existing Realm or private Sidecar. The signed scope alone identifies the stream used for this envelope, its AAD and its per-item outcome.",
-      "oneOf": [
-        {
-          "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/0"
-        },
-        {
-          "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/1"
-        }
-      ]
+      "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope"
     },
     "sender_actor_id": {
       "$ref": "./common-ids.schema.json#/$defs/actor_id"

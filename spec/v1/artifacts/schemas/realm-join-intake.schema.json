@@ -383,7 +383,12 @@
           "minItems": 1,
           "uniqueItems": true,
           "items": {
-            "$ref": "./stream-commit.schema.json#/$defs/stream_head"
+            "$ref": "./stream-commit.schema.json#/$defs/stream_head",
+            "properties": {
+              "stream_ref": {
+                "$ref": "./realm-read-operations.schema.json#/$defs/realm_stream_ref"
+              }
+            }
           }
         },
         "content_intent": {

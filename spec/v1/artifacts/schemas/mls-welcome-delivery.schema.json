@@ -20,7 +20,7 @@
       "$ref": "./common-ids.schema.json#/$defs/mls_welcome_delivery_id"
     },
     "effective_scope": {
-      "$ref": "./event-payload.schema.json#/$defs/effective_scope"
+      "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope"
     },
     "commit_event_ref": {
       "$ref": "./common-ids.schema.json#/$defs/event_id"

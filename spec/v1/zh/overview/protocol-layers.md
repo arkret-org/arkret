@@ -105,8 +105,10 @@ accepted governance basis 求出的 capability 引用。current state family、s
 
 `{"kind":"sidecar_genesis"}` 仅用于主人签署的 ak.sidecar.create，后续私人流使用从该签名 Event 派生的 Sidecar ID。
 
+`{"kind":"call","parent_scope":CallScopeRef,"call_id":CallId}` 仅供通话组的 ak.mls.genesis 与 ak.mls.commit 及组内加密信令使用。治理绑定中的完整作用域必须等于事件作用域，提交、定位和订阅沿用 parent_scope 所在的唯一权威流。
+
 realm_control 仅用于 Realm Bot／Ghost 的控制 Event，不是业务 effective scope。
-`{"kind":"realm_genesis","realm_genesis_nonce":"..."}` 是 create-only 封闭例外，只允许对应的
+`{"kind":"realm_genesis"}` 是 create-only 封闭例外，只允许对应的
 Realm genesis Event；它不是普通 durable scope，也不得用于后续 Realm 或 Sidecar Event。
 上述 closed union 以 `event-envelope.schema.json#/$defs/scope_ref` 为穷尽真源，正文集合必须由 lint 与其对齐。
 Sidecar 的领域 Event kinds 仍归 Extension；Kernel 只认识签名 Event Envelope、authority-commit/StreamCommit、MLS/AAD、

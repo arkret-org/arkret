@@ -18,7 +18,7 @@
       ],
       "properties": {
         "stream_ref": {
-          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
+          "$ref": "#/$defs/realm_stream_ref"
         },
         "head_commit_ref": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
@@ -68,6 +68,16 @@
       },
       "additionalProperties": false,
       "x-arkret-name-role": "page"
+    },
+    "realm_stream_ref": {
+      "oneOf": [
+        {
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/0"
+        },
+        {
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/2"
+        }
+      ]
     }
   }
 }

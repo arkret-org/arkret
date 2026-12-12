@@ -1741,7 +1741,7 @@
       ],
       "properties": {
         "effective_scope": {
-          "$ref": "./event-payload.schema.json#/$defs/effective_scope"
+          "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope"
         },
         "mls_group_id": {
           "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
@@ -1793,7 +1793,7 @@
       ],
       "properties": {
         "effective_scope": {
-          "$ref": "./event-payload.schema.json#/$defs/effective_scope"
+          "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope"
         },
         "mls_group_id": {
           "$ref": "./common-ids.schema.json#/$defs/mls_group_id"

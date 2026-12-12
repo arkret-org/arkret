@@ -6713,7 +6713,8 @@
         "comparison": "canonical_timestamp_string_equality",
         "effective_scope_kinds": [
           "realm",
-          "sidecar"
+          "sidecar",
+          "call"
         ],
         "check_phase": "before_any_accepted_effect",
         "mismatch_error_code": "failed_precondition",
@@ -6752,7 +6753,7 @@
       ],
       "properties": {
         "effective_scope": {
-          "$ref": "#/$defs/effective_scope"
+          "$ref": "#/$defs/mls_effective_scope"
         },
         "base_group_state_ref": {
           "oneOf": [
@@ -11530,6 +11531,19 @@
         }
       },
       "additionalProperties": false
+    },
+    "call_mls_scope": {
+      "$ref": "./event-envelope.schema.json#/$defs/scope_ref/oneOf/5"
+    },
+    "mls_effective_scope": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/effective_scope"
+        },
+        {
+          "$ref": "#/$defs/call_mls_scope"
+        }
+      ]
     }
   },
   "x-arkret-public-handshake-contract": {

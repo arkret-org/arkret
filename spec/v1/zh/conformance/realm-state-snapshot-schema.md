@@ -35,7 +35,9 @@ v1 保留完整内联基线及其 Realm 硬容量预算，包含按 §3 获准�
 
 ## 2. 可见 stream heads
 
-`visible_stream_heads[]` 对接收者获准读取的每条 Realm 或 Sidecar stream 分别记录 `stream_ref`、
+Realm 目录页和加入引导只列同一 Realm 的业务流与获准控制流。独立 Sidecar 的快照仅列自身，不能混入 Realm 的流头、历史下界或恢复资格。
+
+`visible_stream_heads[]` 对该快照范围内接收者获准读取的每条流分别记录 `stream_ref`、
 `stream_position` 与 `stream_commit_id`。不同 stream 的 position 不能比较，也不能由数组顺序推导总序。
 
 普通 joiner 的 snapshot 只列出其当前可见 stream；因此它只能验证这些 stream 的连续性，不能证明隐藏

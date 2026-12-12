@@ -240,7 +240,7 @@
           "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_ref"
         },
         "intended_scope": {
-          "$ref": "./event-payload.schema.json#/$defs/effective_scope",
+          "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope",
           "description": "Exact executable chat target. The signed claim and attestation bind this scope and its canonical MLS group ID. Personal claims are local to the owner home Station."
         },
         "mls_group_id": {
@@ -845,7 +845,7 @@
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
         },
         "intended_scope": {
-          "$ref": "./event-payload.schema.json#/$defs/effective_scope",
+          "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope",
           "description": "Exact executable chat target. The signed claim and attestation bind this scope and its canonical MLS group ID. Personal claims are local to the owner home Station."
         },
         "mls_group_id": {
@@ -859,7 +859,8 @@
           "type": "string",
           "enum": [
             "realm_membership",
-            "direct_conversation"
+            "direct_conversation",
+            "call_participation"
           ],
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
@@ -867,7 +868,8 @@
             "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/properties/claim_purpose",
             "values": [
               "realm_membership",
-              "direct_conversation"
+              "direct_conversation",
+              "call_participation"
             ]
           }
         },
@@ -1163,6 +1165,72 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "intended_scope": {
+                "$ref": "./event-payload.schema.json#/$defs/call_mls_scope"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "claim_purpose": {
+                "const": "call_participation",
+                "x-arkret-value-ownership": {
+                  "class": "owned_symbol",
+                  "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/allOf/5/then/properties/claim_purpose",
+                  "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/allOf/5/then/properties/claim_purpose",
+                  "values": [
+                    "call_participation"
+                  ]
+                }
+              },
+              "target_device_ids": {
+                "maxItems": 1
+              },
+              "last_resort_allowed": {
+                "$ref": "#/$defs/keypackages_claim_request_body/allOf/0/then/properties/last_resort_allowed"
+              }
+            },
+            "required": [
+              "target_membership_commit_id"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "pair_key"
+                  ]
+                },
+                {
+                  "required": [
+                    "strand_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "mls_join_admission_receipt"
+                  ]
+                },
+                {
+                  "required": [
+                    "leaf_allocation"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "properties": {
+              "claim_purpose": {
+                "not": {
+                  "$ref": "#/$defs/keypackages_claim_request_body/allOf/5/then/properties/claim_purpose"
+                }
+              }
+            }
+          }
         }
       ],
       "additionalProperties": false,
@@ -1359,7 +1427,7 @@
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
         },
         "intended_scope": {
-          "$ref": "./event-payload.schema.json#/$defs/effective_scope",
+          "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope",
           "description": "Exact executable chat target. The signed claim and attestation bind this scope and its canonical MLS group ID. Personal claims are local to the owner home Station."
         },
         "mls_group_id": {
@@ -1373,7 +1441,8 @@
           "type": "string",
           "enum": [
             "realm_membership",
-            "direct_conversation"
+            "direct_conversation",
+            "call_participation"
           ],
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
@@ -1381,7 +1450,8 @@
             "owner": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/properties/claim_purpose",
             "values": [
               "realm_membership",
-              "direct_conversation"
+              "direct_conversation",
+              "call_participation"
             ]
           }
         },
@@ -1698,6 +1768,72 @@
                   ]
                 }
               ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "intended_scope": {
+                "$ref": "./event-payload.schema.json#/$defs/call_mls_scope"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "claim_purpose": {
+                "const": "call_participation",
+                "x-arkret-value-ownership": {
+                  "class": "owned_symbol",
+                  "authority": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/allOf/5/then/properties/claim_purpose",
+                  "owner": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/allOf/5/then/properties/claim_purpose",
+                  "values": [
+                    "call_participation"
+                  ]
+                }
+              },
+              "target_device_ids": {
+                "maxItems": 1
+              },
+              "last_resort_allowed": {
+                "$ref": "#/$defs/keypackages_claim_request_body/allOf/0/then/properties/last_resort_allowed"
+              }
+            },
+            "required": [
+              "target_membership_commit_id"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "pair_key"
+                  ]
+                },
+                {
+                  "required": [
+                    "strand_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "mls_join_admission_receipt"
+                  ]
+                },
+                {
+                  "required": [
+                    "leaf_allocation"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "properties": {
+              "claim_purpose": {
+                "not": {
+                  "$ref": "#/$defs/keypackages_claim_request_body/allOf/5/then/properties/claim_purpose"
+                }
+              }
             }
           }
         }
@@ -2892,7 +3028,7 @@
           "description": "For a Realm actor recipient, the original claim_receipt.destination_id (historical claim issuer), preserved across handoff and never used as the current HTTP route. Account/Agent retains its owning Station rule."
         },
         "effective_scope": {
-          "$ref": "./event-payload.schema.json#/$defs/effective_scope"
+          "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope"
         },
         "mls_group_id": {
           "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
