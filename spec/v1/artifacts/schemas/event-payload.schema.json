@@ -3474,6 +3474,9 @@
                     },
                     {
                       "$ref": "./content-block-poll.schema.json#/$defs/poll_response_block/properties/kind"
+                    },
+                    {
+                      "$ref": "./message.schema.json#/$defs/contact_verification_block/properties/kind"
                     }
                   ]
                 }
@@ -3677,6 +3680,21 @@
           },
           "then": {
             "$ref": "./content-block-poll.schema.json#/$defs/poll_response_block"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "$ref": "./message.schema.json#/$defs/contact_verification_block/properties/kind"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "./message.schema.json#/$defs/contact_verification_block"
           }
         }
       ]
@@ -5910,7 +5928,17 @@
           "$ref": "#/$defs/track_name"
         },
         "content": {
-          "$ref": "#/$defs/content_block"
+          "$ref": "#/$defs/content_block",
+          "not": {
+            "properties": {
+              "kind": {
+                "$ref": "./message.schema.json#/$defs/contact_verification_block/properties/kind"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
         },
         "encrypted_content": {
           "$ref": "#/$defs/message_encrypted_content"
@@ -6224,7 +6252,17 @@
           "description": "Active track_name of the target Strand. Optional on revise/redact: when omitted, reducers MUST resolve from the existing message identified by message_id. When present, MUST equal that resolved track_name."
         },
         "content": {
-          "$ref": "#/$defs/content_block"
+          "$ref": "#/$defs/content_block",
+          "not": {
+            "properties": {
+              "kind": {
+                "$ref": "./message.schema.json#/$defs/contact_verification_block/properties/kind"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
         },
         "encrypted_content": {
           "$ref": "#/$defs/message_encrypted_content"

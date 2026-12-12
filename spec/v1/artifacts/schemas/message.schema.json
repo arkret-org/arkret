@@ -315,6 +315,9 @@
                     },
                     {
                       "$ref": "./content-block-poll.schema.json#/$defs/poll_response_block/properties/kind"
+                    },
+                    {
+                      "$ref": "./message.schema.json#/$defs/contact_verification_block/properties/kind"
                     }
                   ]
                 }
@@ -520,6 +523,21 @@
           "then": {
             "$ref": "./content-block-poll.schema.json#/$defs/poll_response_block"
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "$ref": "./message.schema.json#/$defs/contact_verification_block/properties/kind"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "./message.schema.json#/$defs/contact_verification_block"
+          }
         }
       ]
     },
@@ -691,6 +709,199 @@
     },
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
+    },
+    "contact_verification_device": {
+      "type": "object",
+      "required": [
+        "account_id",
+        "device_id",
+        "verification_method",
+        "public_key_base64url",
+        "device_authorize_event_id",
+        "authorized_generation_ref"
+      ],
+      "properties": {
+        "account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "device_id": {
+          "$ref": "./common-ids.schema.json#/$defs/device_id"
+        },
+        "verification_method": {
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
+        },
+        "public_key_base64url": {
+          "$ref": "./signer-key-operations.schema.json#/$defs/query_signing_key/properties/public_key_base64url"
+        },
+        "device_authorize_event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
+        },
+        "authorized_generation_ref": {
+          "$ref": "./recovery-session.schema.json#/$defs/pcr_generation_ref"
+        }
+      },
+      "additionalProperties": false
+    },
+    "contact_verification_request": {
+      "type": "object",
+      "required": [
+        "realm_id",
+        "contact_round_id",
+        "reader",
+        "peer",
+        "challenge",
+        "expires_at"
+      ],
+      "properties": {
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "contact_round_id": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "reader": {
+          "$ref": "#/$defs/contact_verification_device"
+        },
+        "peer": {
+          "$ref": "#/$defs/contact_verification_device"
+        },
+        "challenge": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "description": "Fresh cryptographically random 32 bytes in canonical unpadded base64url."
+        },
+        "expires_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "contact_comparison_core": {
+      "type": "object",
+      "required": [
+        "request",
+        "peer_challenge"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "#/$defs/contact_verification_request"
+        },
+        "peer_challenge": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "description": "Fresh cryptographically random 32 bytes in canonical unpadded base64url."
+        }
+      },
+      "additionalProperties": false
+    },
+    "contact_introduction_core": {
+      "type": "object",
+      "required": [
+        "request",
+        "candidate"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "#/$defs/contact_verification_request"
+        },
+        "candidate": {
+          "$ref": "#/$defs/contact_verification_device"
+        }
+      },
+      "additionalProperties": false
+    },
+    "contact_comparison": {
+      "type": "object",
+      "required": [
+        "core",
+        "reader_signature",
+        "peer_signature"
+      ],
+      "properties": {
+        "core": {
+          "$ref": "#/$defs/contact_comparison_core"
+        },
+        "reader_signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
+          "description": "Canonical unpadded base64url of a 64-byte Ed25519 signature."
+        },
+        "peer_signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
+          "description": "Canonical unpadded base64url of a 64-byte Ed25519 signature."
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-signature-domains": [
+        "ak.contact.comparison.reader.v1",
+        "ak.contact.comparison.peer.v1"
+      ]
+    },
+    "contact_introduction": {
+      "type": "object",
+      "required": [
+        "core",
+        "approver_signature",
+        "candidate_signature"
+      ],
+      "properties": {
+        "core": {
+          "$ref": "#/$defs/contact_introduction_core"
+        },
+        "approver_signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
+          "description": "Canonical unpadded base64url of a 64-byte Ed25519 signature."
+        },
+        "candidate_signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
+          "description": "Canonical unpadded base64url of a 64-byte Ed25519 signature."
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-signature-domains": [
+        "ak.contact.introduction.approver.v1",
+        "ak.contact.introduction.candidate.v1"
+      ]
+    },
+    "contact_verification_block": {
+      "type": "object",
+      "required": [
+        "kind",
+        "body",
+        "verification"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ak.content.contact_verification",
+          "x-arkret-value-ownership": {
+            "owner": "message.schema.json#/$defs/contact_verification_block/properties/kind",
+            "authority": "message.schema.json#/$defs/contact_verification_block/properties/kind",
+            "class": "namespaced_symbol",
+            "values": [
+              "ak.content.contact_verification"
+            ]
+          }
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 0
+        },
+        "verification": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/contact_verification_request"
+            },
+            {
+              "$ref": "#/$defs/contact_introduction"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
     }
   },
   "patternProperties": {

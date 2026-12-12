@@ -411,6 +411,8 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
   "formatted_body": "Agent completed task: **Review legal docs** [done]"
 }
 ```
+**双人 Direct 验真控制内容（normative）。** `ak.content.contact_verification` 必须是 [设备生命周期 §10.1](../crypto-media/device-lifecycle.md) 的一次性请求或直接确认，使用 message Schema 的 contact_verification_block。仅允许已建立并可安全发送的双人 Direct 中，Human Device 原签的 `ak.message.create` 加密顶层，body 为空，verification 二选一。不得明文、嵌套、转发、修订、跨会话复用或从普通文本、通知及预览触发。拒绝把它与普通内容相互修订。服务不猜测密文。创作端和解密端按此检查，未识别或不合格的材料无验真效果，不展示肯定标记。撤回或不可见后不能据此新建核对，已消费挑战不得复用。首次独立核对及配对现场交换均不走消息正文。
+
 ### 4.9 投票消息 `ak.content.poll`
 
 根据去中心化协作需求，投票也是一种标准内容块：

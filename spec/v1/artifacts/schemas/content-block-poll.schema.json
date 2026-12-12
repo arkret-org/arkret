@@ -32,6 +32,9 @@
               },
               {
                 "$ref": "./content-block-poll.schema.json#/$defs/poll_response_block/properties/kind"
+              },
+              {
+                "$ref": "./message.schema.json#/$defs/contact_verification_block/properties/kind"
               }
             ]
           }

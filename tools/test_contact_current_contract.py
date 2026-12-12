@@ -36,6 +36,30 @@ class ContactCurrentContract(unittest.TestCase):
         cls.registry=Registry().with_resources((d['$id'],Resource.from_contents(d)) for d in docs)
         cls.schema=json.loads((ARTIFACTS/'schemas/contact-operations.schema.json').read_text(encoding='utf-8'))
         cls.catalog=json.loads((ARTIFACTS/'registry/contract-registry.json').read_text(encoding='utf-8'))
+    def test_direct_comparison_and_introduction_transcripts(self):
+        fixture = json.loads((ARTIFACTS / "fixtures/final-conformance-closure-fixture.json").read_text(encoding="utf-8"))
+        case = next(row for row in fixture["cases"] if row["vector_id"] == "ak.vector.contact.device_verification.v1")
+        sample = case["samples"][0]
+        first = sample["comparison"]
+        response = sample["response"]["verification"]
+        for schema, value in [("contact_comparison", first), ("content_block", sample["request"]), ("content_block", sample["response"])]:
+            target = "https://arkret.org/v1/schemas/message.schema.json#/$defs/" + schema
+            Draft202012Validator({"$ref": target}, registry=self.registry).validate(value)
+        request = first["core"]["request"]
+        self.assertEqual(sample["request"]["verification"], response["core"]["request"])
+        for field in ("realm_id", "contact_round_id", "reader", "peer"):
+            self.assertEqual(request[field], response["core"]["request"][field])
+        signatures = [
+            (first, "comparison", "reader", request["reader"]),
+            (first, "comparison", "peer", request["peer"]),
+            (response, "introduction", "approver", request["peer"]),
+            (response, "introduction", "candidate", response["core"]["candidate"]),
+        ]
+        for packet, ceremony, role, device in signatures:
+            key = Ed25519PublicKey.from_public_bytes(unb64u(device["public_key_base64url"]))
+            prefix = f"ak.contact.{ceremony}.{role}.v1\n"
+            key.verify(unb64u(packet[role + "_signature"]), (prefix + canonical_json(packet["core"])).encode())
+
     def test_deterministic_source_inputs(self):self.assertEqual(self.fixture,build())
     def test_all_closed_schema_cases(self):
         for row in self.fixture['schema_validation_cases']:

@@ -3314,7 +3314,9 @@
           "target_commit_event_ref",
           "target_epoch",
           "caller_actor_id",
-          "cursor"
+          "cursor",
+          "installation_nonce",
+          "full_manifest_digest"
         ],
         "closed": true
       },
@@ -3332,7 +3334,8 @@
           "page_index",
           "records",
           "next_cursor",
-          "has_more"
+          "has_more",
+          "installation"
         ],
         "closed": true
       }
@@ -8226,7 +8229,9 @@
           "target_commit_event_ref",
           "target_epoch",
           "caller_actor_id",
-          "cursor"
+          "cursor",
+          "installation_nonce",
+          "full_manifest_digest"
         ],
         "closed": true
       },

@@ -1344,6 +1344,13 @@ account `device_summary` 的 `verification_source` MUST 在 evidence=`verified` 
 
 本节同账号流程不授权跨 principal 的联系人验真。v1 MUST NOT 以 device-level 验证消息、to-device transcript 或本地 trust receipt 冒充该能力。双人 Direct [本版签署设备的展示边界](../models/strand-and-message.md)不能替代独立的双方稳定身份与设备持钥核对。
 
+**双人 Direct 发言来源核对（normative，`ak.vector.contact.device_verification.v1`）。** 仅已建立的两个不同 Human Account 原生设备可使用下列独立用途。结果只在本机供[逐版展示](../models/strand-and-message.md)使用，绝不成为上文 verification checkpoint、设备授权、入群条件、Strict 收件承诺、登录、代签或新增读权。签名只用对应已授权设备的 Ed25519 签名私钥，不使用恢复、身份根、配对或 MLS 密钥。以 message Schema 中的闭合对象为准，签名为 UTF8(用途字符串和一个 LF) 后直接接 RFC 8785 JCS(core) 的 Ed25519 原签。对象必须按现有规范 JSON 严格解码并拒绝重复字段和非规范编码，禁止跨用途代用。
+
+1. **限定一次请求。** R 为读者，A 为对方。双方用各自可信本机事实核完整账号和作为稳定身份根的 principal_id、Station、当前已获准设备与签名方法、实持公钥、确切设备授权 EventId 及其 authorized_generation_ref。必须与该双人 Direct 的固定账号对、RealmId、双方有效联系轮次 contact_round_id 和当前联系资格一致。R 从安全随机源生成一次性 32 字节 challenge，保存完整 request、用途、创建时间和本机短期截止，expires_at 不晚于创建后 5 分钟。每端核尚未到期，时间或消费状态不可靠即作废。切换账号、授权、联系轮次或 Direct 失效即取消。不得从站方目录自动确认。
+2. **首次独立核对。** R 与 A 当面扫码或经独立可信渠道交换 request 与 A 新鲜生成的同长 peer_challenge。双方逐项比对同一个 contact_comparison_core，核自己的随机数、设备与授权原件，独立确认对方稳定身份及签名公钥。R 用 `ak.contact.comparison.reader.v1`、A 用 `ak.contact.comparison.peer.v1` 各签同一 core，双方交换并验完整 contact_comparison。每端只消费自己的待核挑战，保存对方为独立核对。仅依赖同一站方展示的比较值无效。
+3. **直接确认一次换机。** 仅互相独立核对的 R 和 A 仍可安全收发时，R 以[加密控制内容](../models/content-types.md)发送新 request。A 核实际 R 发言原签与核对记录，并取得用户针对该联系人的同意。B 须为 A 亲自通过 accepted_device 批准的同账号不同新端。A 必须已逐字核验已接纳批准原件与自己签出的同一申请并留存最小批准记录（原授权 EventId、A 的签署实例、B 的确切绑定及接纳依据），不能只看名单、缓存申请或另一端的批准。A、B 现场扫码交换包含原请求和 B 绑定的 contact_introduction_core；B 在本机核实获准实例及完整用途。A 以 `ak.contact.introduction.approver.v1` 签署，B 以 `ak.contact.introduction.candidate.v1` 为同一 core 回签持钥。A 核 B 签名后用原 Direct 返回完整 contact_introduction。B 无须预先入群，不能为传挑战跳过未知叶停发或跨站使用 to-device。无安全通道、原件缺失或任一步不确定时回到独立核对。
+4. **消费和展示。** R 核原待办、未到期、全部绑定、A 的控制消息原签与核对实例及 A、B 两个专用签名。接收方在同一防回滚持久事务消费挑战、保存本机证据及 §9.5.1 起点，冲突、失败、已消费或回滚不明确均不生效。B 只获直接确认标记，无继续确认权。每版按治理提交绑定的历史原签事实匹配实际账号、设备、方法、公钥和 authorization_ref.event_id。代次取与此确切授权原件绑定并由持钥端核实签入的 authorized_generation_ref，不能以治理任期或当前代次代替。身份、代次或授权冲突立即停止沿用。禁止外发 PCR 原件、设备名单、配对秘密和恢复材料。该确认无法发现未披露的撤销、分叉或私钥滥用，不能证明操作者或全部收件人可信。
+
 ### 10.2 新设备 MLS 建立（normative）
 
 新设备不得向旧设备请求或接收账户 secret、MLS epoch/exporter secret 或 active group state。完成 §10.1 verification checkpoint 与当前设备授权后，它只能发布自己的 KeyPackage，由每个目标 scope 的当前成员提交 Add，并通过该设备专属的 `MlsWelcomeDelivery` 取得 Welcome。Welcome 只建立从该次 Add 开始的成员资格，不补发加入前的解密材料。

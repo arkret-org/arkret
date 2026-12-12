@@ -23,6 +23,17 @@ class RosterClientRoleTests(unittest.TestCase):
             gate.check_mls_roster_client_roles(lint)
             return lint.errors
 
+    def test_signed_installation_and_full_manifest(self):
+        fixture = gate.load_json(Lint(), gate.ARTIFACTS / "fixtures/mls-roster-client-roles-fixture.json")
+        case = next(row for row in fixture["schema_validation_cases"] if row["name"] == "signed_installation_genesis")
+        page = case["instance"]["roster"]
+        key = case["instance"]["manifest_signing_key"]
+        self.assertTrue(gate.verify_signature(page["manifest"], key, "ak.mls_roster_authority_manifest.v1\n"))
+        excerpt = page["installation"]
+        self.assertTrue(gate.verify_signature(excerpt["manifest"], key, "ak.mls_roster_installation_manifest.v1\n"))
+        self.assertEqual(len(page["records"]), len(excerpt["sources"]))
+        self.assertEqual(excerpt["manifest"]["target_ratchet_tree_ref"], page["manifest"]["ratchet_tree_ref"])
+
     def test_committed_contract_and_signature_kat(self):
         self.assertEqual(self.run_gate(), [])
 

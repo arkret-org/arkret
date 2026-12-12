@@ -693,7 +693,7 @@ self wrapper唯一字段顺序为roster、manifest_signing_key、add_signing_key
 Add rows按页内Add顺序一对一保留 `claim_attestation_signing_key`；recovery rows按页内recovery顺序一对一返回原producer raw key；
 没有recovery则禁止该字段，有则必带非空数组。任何额外、缺项、重复、错digest／key拒绝整个安装。
 每页仍取同时满足peer和完整self编码<=2MiB的最长1..256条连续前缀，预算包括两类key投影及全部wrapper／cursor。
-客户端收齐同一manifest所有页，重算records_digest，核每条原来源、`claim_id` 全名册唯一性与RFC leaf后才能安装。
+默认路径在客户端收齐同一 manifest 所有页，重算 records_digest，核每条原来源、`claim_id` 全名册唯一性与 RFC leaf 后安装。仅[普通协作群两阶段路径](./encryption-and-audit.md)可在 H 独立核完全本、设备验完双签节选和全部当前依赖且原子登记固定终点任务后先行安装。节选的页坐标及公钥逐条对应当页原件，原记录 record_digest 不变。设备后台仍须完成本节全部核验并与并发前台跨期查重。
 Member PublicMessage按RFC核membership MAC；恢复NewMemberCommit没有Member MAC，不能伪造或要求不存在的MAC。
 这些规则替代仅收集Genesis／Add的旧算法，Add 原 `claim_attestation` 与 native authority 责任不减少。
 
@@ -946,6 +946,8 @@ G 依完整主体、effective_scope 与 genesis_event_ref 锁定原群。H 按�
 
 
 ## 11. 控制链核验、内容根备份与恢复进度（normative）
+
+本人 PCR 恢复可在本机分批续验。每批与完整账号、替换设备、恢复实例、流、固定终点、最后已验位置和提交、规则版本及续验必需的授权和策略状态原子保存并防回退。重启重核当前资格与全部绑定，仅从可信前缀的下一位置继续。进度损坏或上下文改变则回退到可核实的本机前缀，无可信前缀从零开始。终点提交标识必须完全一致。不得跨端复用、凭服务器进度跳过原签或由此恢复权限。
 
 PCR 控制恢复只核同一流从 position 0 到固定可信 cut 的连续原签、逐笔承接的 StreamCommit、历史授权及代次，不建立 coverage／coverage_entry、内容根覆盖页或 coverage head。账户加密值、本人包装根与业务 scope 历史分别按其独立合同恢复；本节后续 KeyBackup 与进度载体不授予 PCR MLS 能力。
 

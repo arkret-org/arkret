@@ -64,6 +64,8 @@ Contact 路径**仍然不读写 Consent**（本节开头条与
 [`../sync/service-http-binding.md`](../sync/service-http-binding.md) 的 `POST /_arkret/self/contacts/request`
 行）。共用 chokepoint 只共享反滥用计数，不引入任何 consent 授权语义。
 
+本机发言来源核对按[设备生命周期 §10.1](../crypto-media/device-lifecycle.md)绑定完整双方账号、当前 contact_round_id 和确切 Direct。控制内容不写联系链，不恢复已失效轮次，不能用 initial_contact_round_id 代替本轮或为其他读者端建立信任。
+
 ## 2. Contact 写链、回执与 Contact round
 
 五类 Contact 操作 **MUST** 经过同一写链：durable prepare → holder 签 exact canonical draft → 当前 authority 确认并签发 RealmCommit → 同事务安装私有 Contact effect、操作 current、终局和 outbox → 原 source receipt／lineage → peer 验证并保存 mirror。未确认 Event、HTTP 已接收或内存预折叠均不产生 authorizing receipt。`rejected` command unit 不产生 Contact 授权效果。

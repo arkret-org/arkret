@@ -529,6 +529,191 @@
       },
       "expect_valid": false,
       "first_expected_error": "contains:genesis_event_ref"
+    },
+    {
+      "name": "signed_installation_genesis",
+      "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/self_roster_read_response_body",
+      "instance": {
+        "roster": {
+          "manifest": {
+            "governance_station_id": "ak:did_core:web:governance.example",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+            "effective_scope": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+            },
+            "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
+            "genesis_event_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+            "group_info_ref": "ak:blob:sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "ratchet_tree_ref": "ak:blob:sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "target_commit_event_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+            "target_epoch": "0",
+            "authority_head_commit_event_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+            "caller_actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:web:bob.example",
+                "station_id": "ak:did_core:web:bob-station.example"
+              }
+            },
+            "total_record_count": 1,
+            "page_count": 1,
+            "records_digest": "sha256:d40546a0b9d7e63ee1ca31caa72e90b6bf5960c78fc7f654c1830c98206bad5e",
+            "issued_at": "2026-09-29T00:00:00.000Z",
+            "signature": {
+              "kid": "did:web:governance.example#key1",
+              "signature": "jQm5ZMW8KF3OgNkonqqNSi7VlZy8MP6dBm9V5-N6r5WX_8jn_TLfY17I9aPjIQmGCbeJCan_vL_s3F7vCAgNCQ"
+            }
+          },
+          "page_index": 0,
+          "has_more": false,
+          "records": [
+            {
+              "kind": "genesis",
+              "genesis_event_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+              "actor_id": {
+                "kind": "account",
+                "account_id": {
+                  "principal_id": "ak:did_core:web:bob.example",
+                  "station_id": "ak:did_core:web:bob-station.example"
+                }
+              },
+              "leaf_signature_key_base64url": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E",
+              "endpoint": {
+                "kind": "device",
+                "device_id": "ak:device:019a0000-0000-7000-8000-000000000001"
+              },
+              "authorization_event_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape"
+            }
+          ],
+          "installation": {
+            "manifest": {
+              "installation_nonce": "V1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1c",
+              "full_manifest_digest": "sha256:23eb5bb4b8fc083b9753291774434f4bd5621faac10f2673de7a36725496cf89",
+              "governance_generation": "0",
+              "target_ratchet_tree_ref": "ak:blob:sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "total_record_count": 1,
+              "page_count": 1,
+              "records_digest": "sha256:3f329a7955a993b4cbdeccc5f612814ff5f3029f449f130b64a39d4dc8b0951f",
+              "signature": {
+                "kid": "did:web:governance.example#key1",
+                "signature": "fqJFG4DLKSAcxJjawbmQBpNITc1cAJ13ks7uNw0c_lolW-4p7qYS8WC8QcC9U3b7jjN5-ZVhy73isHp-ZIPXAw"
+              }
+            },
+            "sources": [
+              {
+                "record_index": 0,
+                "purpose": "genesis"
+              }
+            ]
+          }
+        },
+        "manifest_signing_key": {
+          "verification_method": "did:web:governance.example#key1",
+          "public_key_base64url": "iN9VZBNTiwAgFelhmwG9tcxIxyFWRXklY_VGD3MHp2M"
+        },
+        "add_signing_keys": []
+      },
+      "expect_valid": true,
+      "semantic_outcome": "Verify the original and installation signatures with one key. Synthetic public RFC references only."
+    },
+    {
+      "name": "mls_member_roster_authority_read_request_body_installation_nonce",
+      "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_member_roster_authority_read_request_body",
+      "instance": {
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+        "effective_scope": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+        },
+        "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
+        "target_commit_event_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+        "target_epoch": "0",
+        "caller_actor_id": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:web:bob.example",
+            "station_id": "ak:did_core:web:bob-station.example"
+          }
+        },
+        "installation_nonce": "V1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1c"
+      },
+      "expect_valid": true,
+      "semantic_outcome": "One exact caller, view and frozen target."
+    },
+    {
+      "name": "mls_member_roster_authority_read_request_body_full_manifest_digest",
+      "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_member_roster_authority_read_request_body",
+      "instance": {
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+        "effective_scope": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+        },
+        "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
+        "target_commit_event_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+        "target_epoch": "0",
+        "caller_actor_id": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:web:bob.example",
+            "station_id": "ak:did_core:web:bob-station.example"
+          }
+        },
+        "full_manifest_digest": "sha256:23eb5bb4b8fc083b9753291774434f4bd5621faac10f2673de7a36725496cf89"
+      },
+      "expect_valid": true,
+      "semantic_outcome": "One exact caller, view and frozen target."
+    },
+    {
+      "name": "mls_roster_authority_read_request_body_installation_nonce",
+      "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_roster_authority_read_request_body",
+      "instance": {
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+        "effective_scope": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+        },
+        "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
+        "genesis_event_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+        "target_commit_event_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+        "target_epoch": "0",
+        "caller_actor_id": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:web:bob.example",
+            "station_id": "ak:did_core:web:bob-station.example"
+          }
+        },
+        "installation_nonce": "V1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1c"
+      },
+      "expect_valid": true,
+      "semantic_outcome": "One exact caller, view and frozen target."
+    },
+    {
+      "name": "mls_roster_authority_read_request_body_full_manifest_digest",
+      "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_roster_authority_read_request_body",
+      "instance": {
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+        "effective_scope": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+        },
+        "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
+        "genesis_event_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+        "target_commit_event_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+        "target_epoch": "0",
+        "caller_actor_id": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:web:bob.example",
+            "station_id": "ak:did_core:web:bob-station.example"
+          }
+        },
+        "full_manifest_digest": "sha256:23eb5bb4b8fc083b9753291774434f4bd5621faac10f2673de7a36725496cf89"
+      },
+      "expect_valid": true,
+      "semantic_outcome": "One exact caller, view and frozen target."
     }
   ],
   "signature_binding_kat": {
@@ -803,6 +988,48 @@
       "given": "Read the original roster at the authenticated historical time with an invalid KeyPackage signature.",
       "expected": {
         "decision": "reject"
+      }
+    },
+    {
+      "name": "active_source_closure",
+      "given": "Two occupied endpoints. One rejoined under the same key. Another depends on a recovery path.",
+      "expected": {
+        "effect": "Match the new Add and ordinal, original recovery and its complete dependencies before installation. Check every other record in background."
+      }
+    },
+    {
+      "name": "atomic_install_and_resume",
+      "given": "Verify the excerpt, persist the group and job together, checkpoint 128 pages of 256 records each and restart.",
+      "expected": {
+        "effect": "Resume the same full manifest at record 32768 only after revalidating the prefix, authorization and session."
+      }
+    },
+    {
+      "name": "fair_continuation",
+      "given": "The open group advances during verification while another is waiting.",
+      "expected": {
+        "effect": "Keep the original target, reserve turns for both and share the per-group claim index with foreground updates."
+      }
+    },
+    {
+      "name": "unavailable_history",
+      "given": "Only a background page is temporarily unavailable.",
+      "expected": {
+        "effect": "Keep progress pending, retry automatically, continue only while current gates hold."
+      }
+    },
+    {
+      "name": "verified_duplicate_across_epochs",
+      "given": "An old page proves the same claim was used for another proposal by the live group.",
+      "expected": {
+        "effect": "Persist a local freeze of that group until repair and full revalidation."
+      }
+    },
+    {
+      "name": "shared_account_revocation",
+      "given": "While an excerpt is pending, the common account loses authority.",
+      "expected": {
+        "effect": "Stop all dependent operations and further disclosure."
       }
     }
   ]

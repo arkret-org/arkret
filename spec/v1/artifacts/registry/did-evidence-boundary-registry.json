@@ -108,7 +108,23 @@
           "roster_claim_id_uniqueness",
           "rfc9420_credential_leaf_and_proposal_binding",
           "recovery_original_endpoint_signature_origin_binding_and_rfc_path_leaf"
-        ]
+        ],
+        "installation_before_full_verification": {
+          "scope": "ordinary_collaboration_first_install",
+          "before_install": [
+            "both_governance_signatures_and_request",
+            "complete_excerpt_order_digest_and_known_claim_conflicts",
+            "all_occupied_rfc_leaves_and_exact_original_sources",
+            "recursive_recovery_and_authorization_dependencies",
+            "atomic_local_install_and_pinned_full_verification_job"
+          ],
+          "background": [
+            "all_original_client_checks_through_fixed_target",
+            "recompute_exact_selection_and_original_positions",
+            "cross_epoch_claim_id_uniqueness"
+          ],
+          "verified_conflict": "durable_freeze_affected_group"
+        }
       },
       "account_station": {
         "method_history_verifier": true,
@@ -120,7 +136,10 @@
           "assertion_method_at_claimed_at",
           "original_recipient_claim_attestation_signature",
           "realm_claim_authority_and_manifest_same_realm_verified_succession",
-          "recovery_origin_station_exact_native_history_and_original_source_signature"
+          "recovery_origin_station_exact_native_history_and_original_source_signature",
+          "complete_ordered_records_digest",
+          "roster_claim_id_uniqueness",
+          "installation_original_positions_and_exact_target_dependency_closure"
         ],
         "output": "self_roster_read_response_body",
         "failure_code": "revision_unavailable"
@@ -131,7 +150,10 @@
         "freeze": "exact_add_commit_acceptance_transaction",
         "replay": "immutable_original_closure",
         "checks": [
-          "recovery_origin_station_exact_native_history_and_original_source_signature"
+          "recovery_origin_station_exact_native_history_and_original_source_signature",
+          "complete_ordered_records_digest",
+          "roster_claim_id_uniqueness",
+          "installation_original_positions_and_exact_target_dependency_closure"
         ]
       },
       "independent_auditor": {

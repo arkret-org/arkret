@@ -91,7 +91,7 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
         } & prop.keys():
             lint.fail(schema_path, f"{name}.{field} must use the common Cursor wire contract")
     for name, fields in (
-        ("mls_member_roster_authority_read_request_body", ["realm_id", "effective_scope", "mls_group_id", "target_commit_event_ref", "target_epoch", "caller_actor_id", "cursor"]),
+        ("mls_member_roster_authority_read_request_body", ["realm_id", "effective_scope", "mls_group_id", "target_commit_event_ref", "target_epoch", "caller_actor_id", "cursor", "installation_nonce", "full_manifest_digest"]),
         ("roster_add_record", ["kind", "commit_event_ref", "commit_stream_position", "epoch", "consumed_proposal_ordinal", "sender_actor_id", "proposal_wire_base64url", "claim_attestation", "claim_issuer_resolution"]),
         ("self_roster_read_response_body", ["roster", "manifest_signing_key", "add_signing_keys", "recovery_signing_keys"]),
         ("roster_add_signing_keys", ["record_digest", "claim_attestation_signing_key"]),
@@ -100,7 +100,7 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
         ("roster_recovery_record", ["kind", "commit_event", "covering_commit", "producer_signer_fact", "recovery_source", "base_group_info_ref", "base_ratchet_tree_ref"]),
     ):
         row = definitions.get(name, {})
-        if row.get("required") != [field for field in fields if field not in {"cursor", "recovery_signing_keys"}] or list(row.get("properties", {})) != fields or row.get("additionalProperties") is not False:
+        if row.get("required") != [field for field in fields if field not in {"cursor", "recovery_signing_keys", "installation_nonce", "full_manifest_digest"}] or list(row.get("properties", {})) != fields or row.get("additionalProperties") is not False:
             lint.fail(schema_path, f"{name} must retain its exact closed required key bindings")
     native_path = ARTIFACTS / "schemas/authority-commit-operations.schema.json"
     native = load_json(lint, native_path)["$defs"]

@@ -5487,6 +5487,19 @@
         "spec/v1/artifacts/fixtures/final-conformance-closure-fixture.json",
         "spec/v1/zh/models/strand-and-message.md"
       ]
+    },
+    {
+      "vector_id": "ak.vector.contact.device_verification.v1",
+      "status": "active",
+      "domain": "contact",
+      "applies_to_profiles": [
+        "ak.profile.full_client.v1"
+      ],
+      "description": "Independent holder comparison and original-approver introduction over an established encrypted Direct. The four signatures are primitive transcripts with synthetic accepted coordinates, not a live multi-station admission test.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/final-conformance-closure-fixture.json",
+        "spec/v1/zh/crypto-media/device-lifecycle.md"
+      ]
     }
   ]
 }

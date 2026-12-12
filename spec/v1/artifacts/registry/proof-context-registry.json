@@ -2253,6 +2253,82 @@
       ],
       "defined_in": "zh/identity/identity-did.md",
       "schema_ref": "schemas/key-transparency.schema.json"
+    },
+    {
+      "domain": "ak.contact.comparison.reader.v1",
+      "object_family": "contact_comparison_reader",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "core"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/message.schema.json#/$defs/contact_comparison",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e636f6e746163742e636f6d70617269736f6e2e7265616465722e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(core)",
+      "signature_algorithm": "Ed25519"
+    },
+    {
+      "domain": "ak.contact.comparison.peer.v1",
+      "object_family": "contact_comparison_peer",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "core"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/message.schema.json#/$defs/contact_comparison",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e636f6e746163742e636f6d70617269736f6e2e706565722e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(core)",
+      "signature_algorithm": "Ed25519"
+    },
+    {
+      "domain": "ak.contact.introduction.approver.v1",
+      "object_family": "contact_introduction_approver",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "core"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/message.schema.json#/$defs/contact_introduction",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e636f6e746163742e696e74726f64756374696f6e2e617070726f7665722e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(core)",
+      "signature_algorithm": "Ed25519"
+    },
+    {
+      "domain": "ak.contact.introduction.candidate.v1",
+      "object_family": "contact_introduction_candidate",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "core"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/message.schema.json#/$defs/contact_introduction",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e636f6e746163742e696e74726f64756374696f6e2e63616e6469646174652e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(core)",
+      "signature_algorithm": "Ed25519"
+    },
+    {
+      "domain": "ak.mls_roster_installation_manifest.v1",
+      "object_family": "roster_installation_manifest",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "installation_nonce",
+        "full_manifest_digest",
+        "governance_generation",
+        "target_ratchet_tree_ref",
+        "total_record_count",
+        "page_count",
+        "records_digest"
+      ],
+      "defined_in": "zh/crypto-media/encryption-and-audit.md",
+      "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/roster_installation_manifest",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e6d6c735f726f737465725f696e7374616c6c6174696f6e5f6d616e69666573742e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
+      "signature_algorithm": "Ed25519"
     }
   ]
 }

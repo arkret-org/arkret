@@ -12,7 +12,8 @@
     "ak.vector.moderation.review_resolution_fold.v1",
     "ak.vector.relation.reference_projection_indistinguishable.v1",
     "ak.vector.realm.member_cleanup_basis.v1",
-    "ak.vector.message.direct_revision_device.v1"
+    "ak.vector.message.direct_revision_device.v1",
+    "ak.vector.contact.device_verification.v1"
   ],
   "security_evidence": [
     {
@@ -1109,6 +1110,173 @@
           ],
           "expected": {
             "marked_positions": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "independent_comparison_and_one_introduction",
+      "vector_id": "ak.vector.contact.device_verification.v1",
+      "assertions": [
+        "independent_reader_and_peer",
+        "original_approver_only",
+        "no_transitive_endorsement",
+        "no_account_or_mls_authority"
+      ],
+      "samples": [
+        {
+          "name": "two_accounts_two_stations_three_device_signature_transcripts",
+          "comparison": {
+            "core": {
+              "request": {
+                "realm_id": "ak:realm:AQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+                "contact_round_id": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                "reader": {
+                  "account_id": {
+                    "principal_id": "ak:did_core:web:alice.example",
+                    "station_id": "ak:did_core:web:home.alice.example"
+                  },
+                  "device_id": "ak:device:019a0000-0000-7000-8000-000000000001",
+                  "verification_method": "did:web:alice.example#key-1",
+                  "public_key_base64url": "Zr5-Myx6RTMyvZ0Kf32wVfXF7xoGraZtmLOftoEMRzo",
+                  "device_authorize_event_id": "ak:event:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+                  "authorized_generation_ref": 1
+                },
+                "peer": {
+                  "account_id": {
+                    "principal_id": "ak:did_core:web:bob.example",
+                    "station_id": "ak:did_core:web:home.bob.example"
+                  },
+                  "device_id": "ak:device:019a0000-0000-7000-8000-000000000002",
+                  "verification_method": "did:web:bob.example#key-2",
+                  "public_key_base64url": "C1E62bSSQBXKCQLtB5BE06xdvsIwbwaUjBDajrbjny0",
+                  "device_authorize_event_id": "ak:event:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
+                  "authorized_generation_ref": 1
+                },
+                "challenge": "Dw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8",
+                "expires_at": "2026-12-12T02:03:00.000Z"
+              },
+              "peer_challenge": "EBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBA"
+            },
+            "reader_signature": "--OzSG2TANicn_-bMIpGo-VfTi6uyRMJEMIql_QUiAUx02AO3cqiU4GwTIKdX2d3twUp0UTAhqaPN682ng2JAQ",
+            "peer_signature": "N9Ibamefq7i3qb2BcgG_-R6M39o-2JaPVVi13j__ZVwYA5hsXcYrHhZ5EC4qHHgD4QC1Tr5M6X6Ob3J1BafTDQ"
+          },
+          "request": {
+            "kind": "ak.content.contact_verification",
+            "body": "",
+            "verification": {
+              "realm_id": "ak:realm:AQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+              "contact_round_id": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "reader": {
+                "account_id": {
+                  "principal_id": "ak:did_core:web:alice.example",
+                  "station_id": "ak:did_core:web:home.alice.example"
+                },
+                "device_id": "ak:device:019a0000-0000-7000-8000-000000000001",
+                "verification_method": "did:web:alice.example#key-1",
+                "public_key_base64url": "Zr5-Myx6RTMyvZ0Kf32wVfXF7xoGraZtmLOftoEMRzo",
+                "device_authorize_event_id": "ak:event:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+                "authorized_generation_ref": 1
+              },
+              "peer": {
+                "account_id": {
+                  "principal_id": "ak:did_core:web:bob.example",
+                  "station_id": "ak:did_core:web:home.bob.example"
+                },
+                "device_id": "ak:device:019a0000-0000-7000-8000-000000000002",
+                "verification_method": "did:web:bob.example#key-2",
+                "public_key_base64url": "C1E62bSSQBXKCQLtB5BE06xdvsIwbwaUjBDajrbjny0",
+                "device_authorize_event_id": "ak:event:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
+                "authorized_generation_ref": 1
+              },
+              "challenge": "ERERERERERERERERERERERERERERERERERERERERERE",
+              "expires_at": "2026-12-12T02:13:00.000Z"
+            }
+          },
+          "response": {
+            "kind": "ak.content.contact_verification",
+            "body": "",
+            "verification": {
+              "core": {
+                "request": {
+                  "realm_id": "ak:realm:AQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+                  "contact_round_id": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                  "reader": {
+                    "account_id": {
+                      "principal_id": "ak:did_core:web:alice.example",
+                      "station_id": "ak:did_core:web:home.alice.example"
+                    },
+                    "device_id": "ak:device:019a0000-0000-7000-8000-000000000001",
+                    "verification_method": "did:web:alice.example#key-1",
+                    "public_key_base64url": "Zr5-Myx6RTMyvZ0Kf32wVfXF7xoGraZtmLOftoEMRzo",
+                    "device_authorize_event_id": "ak:event:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+                    "authorized_generation_ref": 1
+                  },
+                  "peer": {
+                    "account_id": {
+                      "principal_id": "ak:did_core:web:bob.example",
+                      "station_id": "ak:did_core:web:home.bob.example"
+                    },
+                    "device_id": "ak:device:019a0000-0000-7000-8000-000000000002",
+                    "verification_method": "did:web:bob.example#key-2",
+                    "public_key_base64url": "C1E62bSSQBXKCQLtB5BE06xdvsIwbwaUjBDajrbjny0",
+                    "device_authorize_event_id": "ak:event:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
+                    "authorized_generation_ref": 1
+                  },
+                  "challenge": "ERERERERERERERERERERERERERERERERERERERERERE",
+                  "expires_at": "2026-12-12T02:13:00.000Z"
+                },
+                "candidate": {
+                  "account_id": {
+                    "principal_id": "ak:did_core:web:bob.example",
+                    "station_id": "ak:did_core:web:home.bob.example"
+                  },
+                  "device_id": "ak:device:019a0000-0000-7000-8000-000000000003",
+                  "verification_method": "did:web:bob.example#key-3",
+                  "public_key_base64url": "kaKKC3Q4FZOk2UaVeSCJJq_IrYLIg5t2RDWbnrqaSzo",
+                  "device_authorize_event_id": "ak:event:AQMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD",
+                  "authorized_generation_ref": 1
+                }
+              },
+              "approver_signature": "G3dsVCDHNmCv00xN3C-tFz0QcKUwu8YP2RKfy2OvD4kvX7_nwxlf25ucCgOdFS649Pjr7FdyninHGkDWuE8PAg",
+              "candidate_signature": "NtMOfR8S4GqIeU1Pjnb6OwW8Coesp4z3zsCQZe5QUcwAAI3fwPoAkFGNl0q7JhIFb58nW9jc3VrEKWwgjsvZBg"
+            }
+          },
+          "expected": {
+            "peer": "independent",
+            "candidate": "direct",
+            "can_introduce": false
+          }
+        },
+        {
+          "name": "local_challenge",
+          "steps": [
+            "verify",
+            "commit_with_cut",
+            "restart",
+            "redeliver"
+          ],
+          "expected": {
+            "accepted_confirmations": 1
+          }
+        },
+        {
+          "name": "recognition_boundary",
+          "independent_cases": [
+            "different_approver",
+            "directory_substitution",
+            "other_round",
+            "expired_request",
+            "changed_body"
+          ],
+          "expected": {
+            "recognized": false
+          }
+        },
+        {
+          "name": "undisclosed_revocation",
+          "expected": {
+            "proves_freshness": false
           }
         }
       ]

@@ -181,7 +181,7 @@
       "name": "contact_round_id",
       "terminal_signature": "[[\"pattern\", \"^sha256:[0-9a-f]{64}$\"]]",
       "category": "opaque_correlation",
-      "occurrences": 12,
+      "occurrences": 13,
       "example_path": "contact-operations.schema.json#/$defs/contact_round_evidence_bundle/properties/contact_round_id",
       "reason": "Digest-derived transcript coordinate of a bilateral round; it addresses a transcript position, not an object."
     },

@@ -575,6 +575,36 @@
       },
       "preimage": "Existing canonical request bytes of the original candidate under review, shared with the moderation decision. The expected_commit_id identifies the covering moderation_state revision, a separate committed object.",
       "spec_anchor": "spec/v1/zh/governance/content-moderation.md"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.roster_installation_manifest_full_manifest_digest.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/mls-roster-authority.schema.json",
+        "json_path": "$.$defs.roster_installation_manifest.properties",
+        "digest_field": "full_manifest_digest",
+        "content_addressed_refs": [
+          "target_ratchet_tree_ref"
+        ]
+      },
+      "preimage": "SHA-256 of RFC 8785 JCS over the complete signed original roster_manifest, including its signature. The target tree reference addresses the distinct raw public RFC 9420 tree bytes.",
+      "spec_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.roster_installation_manifest_records_digest.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/mls-roster-authority.schema.json",
+        "json_path": "$.$defs.roster_installation_manifest.properties",
+        "digest_field": "records_digest",
+        "content_addressed_refs": [
+          "target_ratchet_tree_ref"
+        ]
+      },
+      "preimage": "SHA-256 of RFC 8785 JCS over the ordered array of [page_index, record_index, purpose, record] tuples for the exact installation excerpt. The target tree reference addresses the distinct raw public RFC 9420 tree bytes.",
+      "spec_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md"
     }
   ]
 }
