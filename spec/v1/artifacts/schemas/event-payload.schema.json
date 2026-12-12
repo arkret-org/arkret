@@ -63,7 +63,7 @@
         "expected_server_revision": {
           "type": "integer",
           "minimum": 0,
-          "description": "Compare-and-set precondition against the accepted per-key revision. A mismatch MUST be rejected with cas_conflict and MUST NOT be stored; the revision counter is a high-water mark that never goes backwards, so a stale offline retry cannot resurrect a superseded value. This is the Station-maintained monotone per-key counter of the server_revision_cas merge on the account-private face. It is a different mechanism from the shared face’s scalar expected_commit_id (RealmCommitId) and carries a different name so the two can never be compared against each other."
+          "description": "Compare-and-set precondition against the accepted per-key revision. A mismatch MUST be rejected with cas_conflict and MUST NOT be stored; the revision counter is a high-water mark that never goes backwards, so a stale offline retry cannot resurrect a superseded value. This is the Station-maintained monotone per-key counter of the server_revision_cas merge on the account-private face. It is a different mechanism from the shared face’s scalar expected_commit_id (StreamCommitId) and carries a different name so the two can never be compared against each other."
         }
       },
       "additionalProperties": false
@@ -131,7 +131,7 @@
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "expected_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         }
       },
       "additionalProperties": false
@@ -142,7 +142,7 @@
     },
     "agent_action_approve_payload": {
       "type": "object",
-      "description": "Controller-signed security command binding one complete pre-authored Event by content-derived EventId. The canonical Event bytes exist before approval, avoiding any digest or RealmCommit self-reference. Confirmation atomically consumes the nonce and authorizes only that exact Event.",
+      "description": "Controller-signed security command binding one complete pre-authored Event by content-derived EventId. The canonical Event bytes exist before approval, avoiding any digest or StreamCommit self-reference. Confirmation atomically consumes the nonce and authorizes only that exact Event.",
       "required": [
         "approval_id",
         "agent_id",
@@ -187,7 +187,7 @@
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp",
-          "description": "Inclusive confirmation deadline judged only against signed RealmCommit committed_at with zero tolerance: the covering commit of this confirmation and the covering commit of the approved Event MUST each have committed_at <= expires_at. Envelope created_at is display-only and is not compared; no Station-local current time is read."
+          "description": "Inclusive confirmation deadline judged only against signed StreamCommit committed_at with zero tolerance: the covering commit of this confirmation and the covering commit of the approved Event MUST each have committed_at <= expires_at. Envelope created_at is display-only and is not compared; no Station-local current time is read."
         }
       },
       "additionalProperties": false
@@ -359,7 +359,7 @@
     },
     "agent_deactivate_payload": {
       "type": "object",
-      "description": "Payload for the single terminal ak.self.agent.deactivate Event. The lifecycle current state is addressed only by the complete account ActorId in envelope.actor_id using the registered canonical composite subject; the Agent principal is derived from envelope.actor_id and the controller from envelope.executed_by, so the payload carries no agent or controller coordinate mirror. executed_by and its paired authorization_ref are mandatory for this kind under the registered event-kind admission rule. At the accepted RealmCommit covering this Event, every verifier mechanically AND-gates all subordinate Agent runtime-key authorizations, sessions, pairing handles, capability grants, KeyPackages, presence and future submissions on lifecycle=active. Historical child Events remain auditable; explicit child revokes are not prerequisites and are reserved for targeted revocation while the Agent is non-terminal. The lifecycle state witness is sufficient transition evidence for every derived ineffective child.",
+      "description": "Payload for the single terminal ak.self.agent.deactivate Event. The lifecycle current state is addressed only by the complete account ActorId in envelope.actor_id using the registered canonical composite subject; the Agent principal is derived from envelope.actor_id and the controller from envelope.executed_by, so the payload carries no agent or controller coordinate mirror. executed_by and its paired authorization_ref are mandatory for this kind under the registered event-kind admission rule. At the accepted StreamCommit covering this Event, every verifier mechanically AND-gates all subordinate Agent runtime-key authorizations, sessions, pairing handles, capability grants, KeyPackages, presence and future submissions on lifecycle=active. Historical child Events remain auditable; explicit child revokes are not prerequisites and are reserved for targeted revocation while the Agent is non-terminal. The lifecycle state witness is sufficient transition evidence for every derived ineffective child.",
       "required": [
         "transition",
         "expected_status",
@@ -449,7 +449,7 @@
         },
         "supersedes": {
           "type": "array",
-          "description": "Exact complete signed active authorization basis at first acceptance, sorted byte-lexicographically by (key_id, authorized_event_ref). Each original accepted authorization Event identifies its immutable add dot; the verifier independently checks its covering RealmCommit, relevant typed current revision and current active set in the same confirmation transaction. No separate expected_commit_id wire member exists for this family. Omit exactly when the active set is empty; after revoke, reattach follows the registered fresh pairing and activation fence. Same-key reauthorization requires a current active key and names every old dot. Remove observed old-key typed results atomically and add one replacement; stale basis fails closed, and historical rows or prior pairing receipts never restore a revoked key.",
+          "description": "Exact complete signed active authorization basis at first acceptance, sorted byte-lexicographically by (key_id, authorized_event_ref). Each original accepted authorization Event identifies its immutable add dot; the verifier independently checks its covering StreamCommit, relevant typed current revision and current active set in the same confirmation transaction. No separate expected_commit_id wire member exists for this family. Omit exactly when the active set is empty; after revoke, reattach follows the registered fresh pairing and activation fence. Same-key reauthorization requires a current active key and names every old dot. Remove observed old-key typed results atomically and add one replacement; stale basis fails closed, and historical rows or prior pairing receipts never restore a revoked key.",
           "minItems": 1,
           "uniqueItems": true,
           "items": {
@@ -517,7 +517,7 @@
           "additionalProperties": false
         },
         "expected_control_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         }
       },
       "additionalProperties": false
@@ -531,7 +531,7 @@
     },
     "agent_key_revoke_payload": {
       "type": "object",
-      "description": "Payload for ak.agent.key.revoke. The keyed-set projection current state subject is (agent_id, key_id); future protocol proofs from this key fail closed once this event is covered by an accepted RealmCommit. The authoring checkpoints is the current authority-committed state; the payload carries no checkpoint field.",
+      "description": "Payload for ak.agent.key.revoke. The keyed-set projection current state subject is (agent_id, key_id); future protocol proofs from this key fail closed once this event is covered by an accepted StreamCommit. The authoring checkpoints is the current authority-committed state; the payload carries no checkpoint field.",
       "required": [
         "agent_id",
         "key_id",
@@ -1148,7 +1148,7 @@
         "expected_commit_id": {
           "oneOf": [
             {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             },
             {
               "type": "null"
@@ -1830,13 +1830,13 @@
               ],
               "properties": {
                 "expected_commit_id": {
-                  "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+                  "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
                 },
                 "governance_generation": {
                   "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
                 },
                 "expected_roster_commit_id": {
-                  "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+                  "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
                 }
               },
               "additionalProperties": false,
@@ -2093,7 +2093,7 @@
               "additionalProperties": false
             },
             "expected_commit_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
               "description": "Exact covering Commit ID of this current write target. Preserve the registered selector, current authority, null/never-written and acceptance-transaction checks; read-side revision retains its position."
             }
           },
@@ -2325,7 +2325,7 @@
               "additionalProperties": false
             },
             "expected_commit_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
               "description": "Exact covering Commit ID of this current write target. Preserve the registered selector, current authority, null/never-written and acceptance-transaction checks; read-side revision retains its position."
             }
           },
@@ -2542,7 +2542,7 @@
                   "$ref": "#/$defs/device_id"
                 },
                 "expected_commit_id": {
-                  "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+                  "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
                   "description": "Exact covering Commit ID of this current write target. Preserve the registered selector, current authority, null/never-written and acceptance-transaction checks; read-side revision retains its position."
                 }
               },
@@ -2678,7 +2678,7 @@
                   "$ref": "#/$defs/timestamp"
                 },
                 "expected_commit_id": {
-                  "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+                  "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
                   "description": "Exact covering Commit ID of this current write target. Preserve the registered selector, current authority, null/never-written and acceptance-transaction checks; read-side revision retains its position."
                 }
               },
@@ -2930,7 +2930,7 @@
           "$ref": "#/$defs/grant_id"
         },
         "expected_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
           "description": "Exact covering Commit ID of this current write target. Preserve the registered selector, current authority, null/never-written and acceptance-transaction checks; read-side revision retains its position."
         },
         "reason": {
@@ -2950,7 +2950,7 @@
           "$ref": "#/$defs/grant_id"
         },
         "expected_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
           "description": "Exact covering Commit ID of this current write target. Preserve the registered selector, current authority, null/never-written and acceptance-transaction checks; read-side revision retains its position."
         },
         "reason": {
@@ -2999,7 +2999,7 @@
         "expected_commit_id": {
           "oneOf": [
             {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             },
             {
               "type": "null"
@@ -4052,12 +4052,12 @@
           "description": "Required only for realm_managed_delegation and forbidden otherwise. Exact owning Applet from accepted provision provenance. Each new business use independently requires the current active installation at its actual effective_scope and its original signed scope/action pair; creation provenance is not a global installation fence."
         },
         "expected_control_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "expected_device_commit_id": {
           "oneOf": [
             {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             },
             {
               "type": "null"
@@ -4246,7 +4246,7 @@
         "expected_server_revision": {
           "type": "integer",
           "minimum": 0,
-          "description": "This is the Station-maintained monotone per-key counter of the server_revision_cas merge on the account-private face. It is a different mechanism from the shared face’s scalar expected_commit_id (RealmCommitId) and carries a different name so the two can never be compared against each other."
+          "description": "This is the Station-maintained monotone per-key counter of the server_revision_cas merge on the account-private face. It is a different mechanism from the shared face’s scalar expected_commit_id (StreamCommitId) and carries a different name so the two can never be compared against each other."
         }
       },
       "additionalProperties": false
@@ -4288,7 +4288,7 @@
         "expected_server_revision": {
           "type": "integer",
           "minimum": 0,
-          "description": "This is the Station-maintained monotone per-key counter of the server_revision_cas merge on the account-private face. It is a different mechanism from the shared face’s scalar expected_commit_id (RealmCommitId) and carries a different name so the two can never be compared against each other."
+          "description": "This is the Station-maintained monotone per-key counter of the server_revision_cas merge on the account-private face. It is a different mechanism from the shared face’s scalar expected_commit_id (StreamCommitId) and carries a different name so the two can never be compared against each other."
         }
       },
       "additionalProperties": false
@@ -4394,7 +4394,7 @@
     },
     "device_revoke_payload": {
       "type": "object",
-      "description": "Payload for ak.device.revoke. Its exact Account or Realm actor subject is derived exclusively from the Event envelope actor_id; the payload MUST NOT mirror a principal_id. The revocation's control-plane authorization basis is the current authority-committed state (covered by the canonical Event bytes and producer_proof); its permanent cutoff is the accepted RealmCommit covering this Event. First durable canonical acceptance atomically creates ak.schema.device_revocation_state.v1 revocation_pending for the exact reducer-derived current device authorization and generation. The payload carries no checkpoint or generation field, and producers cannot self-report derived pending selectors.",
+      "description": "Payload for ak.device.revoke. Its exact Account or Realm actor subject is derived exclusively from the Event envelope actor_id; the payload MUST NOT mirror a principal_id. The revocation's control-plane authorization basis is the current authority-committed state (covered by the canonical Event bytes and producer_proof); its permanent cutoff is the accepted StreamCommit covering this Event. First durable canonical acceptance atomically creates ak.schema.device_revocation_state.v1 revocation_pending for the exact reducer-derived current device authorization and generation. The payload carries no checkpoint or generation field, and producers cannot self-report derived pending selectors.",
       "required": [
         "device_id",
         "revoked_by",
@@ -5626,7 +5626,7 @@
           ],
           "properties": {
             "expected_commit_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             }
           },
           "additionalProperties": false,
@@ -6416,7 +6416,7 @@
     },
     "mimi_room_binding_migration_proof": {
       "type": "object",
-      "description": "Commit-backed lineage proof for a migrating->accepted room-binding Event. Each Event ID MUST name an accepted ak.mimi.room_binding Event and each Commit ID MUST be its covering RealmCommit in the same Realm. Admission verifies that the migrating pair is the current typed-result source and the previous_accepted pair was the immediately preceding accepted binding state; see zh/extensions/mimi-interop.md §4.2.",
+      "description": "Commit-backed lineage proof for a migrating->accepted room-binding Event. Each Event ID MUST name an accepted ak.mimi.room_binding Event and each Commit ID MUST be its covering StreamCommit in the same Realm. Admission verifies that the migrating pair is the current typed-result source and the previous_accepted pair was the immediately preceding accepted binding state; see zh/extensions/mimi-interop.md §4.2.",
       "required": [
         "previous_accepted_event_id",
         "previous_accepted_commit_id",
@@ -6429,14 +6429,14 @@
           "x-arkret-preimage-commitment": "fixed_event"
         },
         "previous_accepted_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "migrating_event_id": {
           "$ref": "#/$defs/event_ref",
           "x-arkret-preimage-commitment": "fixed_event"
         },
         "migrating_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         }
       },
       "additionalProperties": false
@@ -6545,12 +6545,12 @@
         "group_info_ref": {
           "type": "string",
           "pattern": "^ak:blob:(?:sha256|blake3):[0-9a-f]{64}$",
-          "description": "Content-addressed Blob ref. Its embedded suite prefix selects the Blob digest independently of the fixed SHA-256 Event/RealmCommit identity suite."
+          "description": "Content-addressed Blob ref. Its embedded suite prefix selects the Blob digest independently of the fixed SHA-256 Event/StreamCommit identity suite."
         },
         "ratchet_tree_ref": {
           "type": "string",
           "pattern": "^ak:blob:(?:sha256|blake3):[0-9a-f]{64}$",
-          "description": "Content-addressed Blob ref. Its embedded suite prefix selects the Blob digest independently of the fixed SHA-256 Event/RealmCommit identity suite."
+          "description": "Content-addressed Blob ref. Its embedded suite prefix selects the Blob digest independently of the fixed SHA-256 Event/StreamCommit identity suite."
         },
         "creator_leaf_authority": {
           "$ref": "#/$defs/mls_genesis_creator_leaf_authority"
@@ -6815,7 +6815,7 @@
           "description": "Event ID of an active quarantine or hard_deny decision or replacement, never a pending review."
         },
         "expected_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
           "description": "Exact covering Commit ID of this current write target. Preserve the registered selector, current authority, null/never-written and acceptance-transaction checks; read-side revision retains its position."
         },
         "reason_code": {
@@ -7327,7 +7327,7 @@
               "type": "null"
             },
             {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             }
           ],
           "description": "Exact covering Commit ID of this current write target. Preserve the registered selector, current authority, null/never-written and acceptance-transaction checks; read-side revision retains its position."
@@ -8102,9 +8102,9 @@
         "revokes_statement_id": {
           "$ref": "./string-profiles.schema.json#/$defs/organization_statement_handle"
         },
-        "realm_commit_ref": {
-          "$ref": "common-ids.schema.json#/$defs/realm_commit_id",
-          "description": "Optional RealmCommitId naming the authority commit whose current Realm state the organization evaluated when issuing this statement."
+        "stream_commit_ref": {
+          "$ref": "common-ids.schema.json#/$defs/stream_commit_id",
+          "description": "Optional StreamCommitId naming the authority commit whose current Realm state the organization evaluated when issuing this statement."
         },
         "organization_policy_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref",
@@ -8495,7 +8495,7 @@
         "expected_commit_id": {
           "oneOf": [
             {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             },
             {
               "type": "null"
@@ -8535,7 +8535,7 @@
           "$ref": "#/$defs/relation_id"
         },
         "old_expected_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "new_primary_conflict_domain": {
           "$ref": "./relation.schema.json#/$defs/relation_primary_conflict_domain"
@@ -8543,7 +8543,7 @@
         "new_expected_commit_id": {
           "oneOf": [
             {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             },
             {
               "type": "null"
@@ -8574,7 +8574,7 @@
           "$ref": "./relation.schema.json#/$defs/relation_primary_conflict_domain"
         },
         "expected_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "relation_id": {
           "$ref": "#/$defs/relation_id"
@@ -8601,7 +8601,7 @@
           "$ref": "./relation.schema.json#/$defs/relation_primary_conflict_domain"
         },
         "expected_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "patch": {
           "allOf": [
@@ -9380,7 +9380,7 @@
         "token_endpoint": {
           "type": "string",
           "pattern": "^https://[^\\s]+$",
-          "description": "Token exchange endpoint (section 3). Shared abstraction across every backend; only backend_token differs. Part of the section 2.1 trust root, so a client MUST verify the exact current state value against the current confirmed RealmCommit state before anchoring it."
+          "description": "Token exchange endpoint (section 3). Shared abstraction across every backend; only backend_token differs. Part of the section 2.1 trust root, so a client MUST verify the exact current state value against the current confirmed StreamCommit state before anchoring it."
         },
         "connect_url": {
           "type": "string",
@@ -10056,7 +10056,7 @@
         "expected_synthesis_commit_id": {
           "oneOf": [
             {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             },
             {
               "type": "null"
@@ -10431,7 +10431,7 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "expected_realm_stream_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "new_governance_station_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -10779,7 +10779,7 @@
           }
         },
         "expected_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         }
       },
       "additionalProperties": false
@@ -10910,12 +10910,12 @@
           "description": "Exact owning Applet from accepted Realm actor identity; every authorized business scope independently requires its current active installation and grant."
         },
         "expected_control_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "expected_device_commit_id": {
           "oneOf": [
             {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             },
             {
               "type": "null"

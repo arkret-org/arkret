@@ -142,7 +142,7 @@ def schema_definitions(registry: dict) -> dict:
             "allOf": guards,
         },
         "shared_event_envelope": {
-            "$comment": "A complete producer Event from an authority-committed visibility stream. Consumers verify the producer proof and the matching RealmCommit plus authority chain.",
+            "$comment": "A complete producer Event from an authority-committed visibility stream. Consumers verify the producer proof and the matching StreamCommit plus authority chain.",
             "allOf": [
                 {"$ref": "#"},
                 {"properties": {"kind": {"enum": sorted(durable)}}, "required": ["kind"]},

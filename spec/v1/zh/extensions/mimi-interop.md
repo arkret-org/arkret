@@ -43,7 +43,7 @@ updated: 2026-12-02
 | User / client | Arkret principal DID + device id，可按 Realm policy 使用 pairwise DID 或 room-scoped pseudonym。 |
 | Room | Arkret Strand discussion track 的 MIMI room 投影，可附带所在 Realm 的最小上下文。 |
 
-MIMI facade 不是新的真相源。Arkret native 侧的 canonical truth 是 producer-signed Event、state-changing Event、唯一确认的 RealmCommit 安全序列、按已登记状态模型投影的 current state state、capability refs 与 MLS key-access revision binding（`governance_binding.key_access_revision` + current confirmed group-state projection）。MIMI room state 是对这些状态的互操作投影。
+MIMI facade 不是新的真相源。Arkret native 侧的 canonical truth 是 producer-signed Event、state-changing Event、唯一确认的 StreamCommit 安全序列、按已登记状态模型投影的 current state state、capability refs 与 MLS key-access revision binding（`governance_binding.key_access_revision` + current confirmed group-state projection）。MIMI room state 是对这些状态的互操作投影。
 
 ## 3. Provider Discovery
 
@@ -150,7 +150,7 @@ controller 与 `service_id` 不同、unknown extension 试图改变路由、过�
 
 ## 4. Room Binding
 
-`CurrentMimiRoomBinding` 是 `current-state.schema.json#/$defs/current_mimi_room_binding` 的完整强类型：依次包含闭合 `selector: {kind: "mimi_room_binding", mimi_room_uri}`、`source_stream_ref`、`revision`、`value`。`source_stream_ref` MUST 来自精确覆盖该绑定 source Event 的已接受 RealmCommit，并与该 Commit 的 `realm_id`、`commit_id`、`stream_position` 一致；其 stream 的 Realm MUST 等于 `value.binding_scope.realm_id`；stream kind 沿用已接受 Commit 的真实值，不能从“控制面”术语推导为 Realm Actor 专用的 `realm_control` stream。selector URI MUST 等于 payload URI。缺失 covering Commit 或不匹配的坐标 MUST 拒绝，不能由 room URI、缓存或当前 head 猜测来源。facade 的 payload 投影不是完整 Current，也不得另保留三字段同名兼容类型。
+`CurrentMimiRoomBinding` 是 `current-state.schema.json#/$defs/current_mimi_room_binding` 的完整强类型：依次包含闭合 `selector: {kind: "mimi_room_binding", mimi_room_uri}`、`source_stream_ref`、`revision`、`value`。`source_stream_ref` MUST 来自精确覆盖该绑定 source Event 的已接受 StreamCommit，并与该 Commit 的 `realm_id`、`commit_id`、`stream_position` 一致；其 stream 的 Realm MUST 等于 `value.binding_scope.realm_id`；stream kind 沿用已接受 Commit 的真实值，不能从“控制面”术语推导为 Realm Actor 专用的 `realm_control` stream。selector URI MUST 等于 payload URI。缺失 covering Commit 或不匹配的坐标 MUST 拒绝，不能由 room URI、缓存或当前 head 猜测来源。facade 的 payload 投影不是完整 Current，也不得另保留三字段同名兼容类型。
 
 允许被导出为 MIMI room 的 Arkret 对象 MUST 有写入 `mimi_room_binding` current state 的 state-changing Event registered projection。对应 Event kind 为 `ak.mimi.room_binding`；current state subject 是 `payload.mimi_room_uri`，registry 中的 `state_selector.kind` 为 `uri`。
 
@@ -216,7 +216,7 @@ mimi://mimi.example.com/rooms/01JSMIMI
 
 **E2EE MIMI 互操作下界（normative）**：凡 MIMI room binding 携带 `mls_group_id`、groupInfo、key material 或加密 application message，并要投影到 Arkret Realm / Strand，facade MUST 把 §2.5.1 固定 GroupContext binding 当作最低 E2EE 互操作能力，而不是把 MIMI provider 的 room state 当成等价治理真相。具体要求：
 
-- `ak.mimi.room_binding.mls_group_id`、经 RFC 9420 验证的 MIMI GroupInfo／GroupContext group id，以及从同一 scope 的当前 accepted `MlsGroupValue.effective_scope` 按 [`../models/realm-and-space.md` §2.2](../models/realm-and-space.md) 唯一公式推导的 Arkret group id MUST 相等。facade MUST 先验证该 current public state 的 source RealmCommit 和固定五字段 `governance_binding`，再作比较；GroupInfo、provider room state 或请求自报值均不能单独充当 Arkret 当前治理事实。固定 binding 不含 `mls_group_id`，MUST NOT 为此增加第六字段、接受第二套推导公式或以本地缓存补缺；
+- `ak.mimi.room_binding.mls_group_id`、经 RFC 9420 验证的 MIMI GroupInfo／GroupContext group id，以及从同一 scope 的当前 accepted `MlsGroupValue.effective_scope` 按 [`../models/realm-and-space.md` §2.2](../models/realm-and-space.md) 唯一公式推导的 Arkret group id MUST 相等。facade MUST 先验证该 current public state 的 source StreamCommit 和固定五字段 `governance_binding`，再作比较；GroupInfo、provider room state 或请求自报值均不能单独充当 Arkret 当前治理事实。固定 binding 不含 `mls_group_id`，MUST NOT 为此增加第六字段、接受第二套推导公式或以本地缓存补缺；
 - 固定 binding 的 `effective_scope`、`base_group_state_ref`、`previous_epoch`、`next_epoch` 与 `key_access_revision` 必须全部存在且逐字段可验证；未知或缺失时不得用 MIMI draft 字段、provider 目录或本地配置补齐；
 - current winning MLS group state 的 `key_access_revision` 必须等于从当前 accepted key-access state 重算的值；
 - MIMI 未知字段仍按 §9.2 安全惰性处理，不得提升 provider role、放宽 `policy_revision` 或改变 MLS epoch / group state 判定。
@@ -234,7 +234,7 @@ MIMI facade 对 Arkret Realm 的入站投影失败时，MUST 使用稳定 reason
 | `temporarily_unavailable` | provider directory、key material 或 groupInfo 依赖暂时不可达。 | 有界重试，依赖恢复前不接受缺少 binding 的替代证据。 |
 | `mimi_draft_unsupported` | 对端声明的 MIMI draft version 不在本 profile 支持集合。 | reject；不得按相近草案猜测解析。 |
 | `mimi_room_binding_status_transition_invalid` | `ak.mimi.room_binding.payload.status` 初始值非法、迁移不在 §4.2 表内，或试图修改 `revoked` 终态。 | reject；不得把缺失或未知 status 当作 accepted。 |
-| `mimi_room_binding_migration_proof_invalid` | 结构合法的 `migrating -> accepted` 引用的 Event/RealmCommit 不是同一 room 的相邻 accepted→migrating 权威状态，outcome 与提交拓扑不符，目标 MLS current 状态不符，或其它转换误带成对迁移字段。 | reject；零 Event、RealmCommit 或 typed current 写入。 |
+| `mimi_room_binding_migration_proof_invalid` | 结构合法的 `migrating -> accepted` 引用的 Event/StreamCommit 不是同一 room 的相邻 accepted→migrating 权威状态，outcome 与提交拓扑不符，目标 MLS current 状态不符，或其它转换误带成对迁移字段。 | reject；零 Event、StreamCommit 或 typed current 写入。 |
 | `mimi_observer_write_forbidden` | `local_provider_role=observer` 的 binding 试图代表本地参与方向 MIMI room 提交 write。 | reject；observer 只读投影不得产生 write side effect。 |
 
 ### 4.2 `status` 生命周期状态机（normative）
@@ -256,9 +256,9 @@ MIMI facade 对 Arkret Realm 的入站投影失败时，MUST 使用稳定 reason
 - **终态**：`revoked` 是唯一终态；对 `revoked` binding 的任何 `status` 变更 MUST 被拒绝。同一对象若需重新导出为 MIMI room，MUST 以新的 `mimi_room_uri` 建立新 binding 并重新通过 §4 的 capability 校验，不得复活已撤销 binding。
 - **非法迁移**：不在上表中的迁移（含初始状态违例与 `revoked` 后写入）MUST 被 reducer 以 `mimi_room_binding_status_transition_invalid` 拒绝。
 - **`migrating` 窗口语义**：进入 `migrating` 后，facade 对该 binding MUST 停止接受新的 MIMI writes 投影，仅允许 backfill、tombstone、legal hold 与 migration 所需的 groupInfo / state 转移及 migration proof 提交；`migrating -> accepted` 的 state-changing Event MUST 引用已验证的 migration proof 并携带 `payload.migration_outcome ∈ {completed, rolled_back}`（其它转换 MUST NOT 携带该字段），使"迁移完成"与"回滚"在 binding 状态上可区分、可审计；hub / follower 拓扑变更只能随该迁移落地。
-- **迁移证据载体与校验**：`migrating -> accepted` 的 caller-signed Event payload MUST 同时携带 `migration_outcome` 和闭合 `migration_proof`；其它初始写入及状态转换 MUST 省略两者。`migration_proof` 的四项必填成员依次为 `previous_accepted_event_id`、`previous_accepted_commit_id`、`migrating_event_id`、`migrating_commit_id`，均是已经 accepted 的 Event 与其 covering RealmCommit 的精确 ID；不得用 pending Event、provider 自报状态、receipt 或未认证缓存代替。接纳方在拟提交的 RealmCommit basis 上验证四个引用均属于同一 Realm、同一 canonical `mimi_room_uri`，各 Commit 覆盖所指 Event，前一对是进入迁移前的最终 accepted binding source，后一对是当前 `migrating` current state 的 source，且两者按该 room 的权威提交顺序相邻（中间没有另一条 accepted binding Event）。本次 Event 的 `binding_scope`、`mimi_room_uri`、`profile` 必须与两项来源一致。`completed` 时本次 `hub_provider_id`、`follower_provider_ids`、`local_provider_role`、`mls_group_id` 必须逐项等于 `migrating` 候选 payload；`rolled_back` 时必须逐项等于迁移前 accepted payload；缺失的 optional 字段与存在的字段不得视为等价。本次 `mls_group_id` 还必须通过 §4 的当前 accepted `MlsGroupValue.effective_scope` 唯一推导与已验证 GroupInfo／GroupContext 三者比较；迁移候选或回滚原值与当前 MLS public state 不一致时不得接纳，直到相应 MLS 状态已获权威提交。proof 是可重放验证的 committed lineage 加本次 Event 签名断言，不声称单靠 provider transport 或 receipt 证明远端动作完成；hub 委托和其它 admission gate 仍须分别通过 §4。闭合 schema 中只带一个迁移字段或 proof 内缺字段先以 `schema_violation` 拒绝；两个迁移字段都缺失却试图从 `migrating` 转到 `accepted`，以及结构合法但状态、引用、拓扑或 MLS 当前性验证失败，MUST 以 `mimi_room_binding_migration_proof_invalid` 拒绝，且不得产生 Event、RealmCommit 或 current state 写入。
+- **迁移证据载体与校验**：`migrating -> accepted` 的 caller-signed Event payload MUST 同时携带 `migration_outcome` 和闭合 `migration_proof`；其它初始写入及状态转换 MUST 省略两者。`migration_proof` 的四项必填成员依次为 `previous_accepted_event_id`、`previous_accepted_commit_id`、`migrating_event_id`、`migrating_commit_id`，均是已经 accepted 的 Event 与其 covering StreamCommit 的精确 ID；不得用 pending Event、provider 自报状态、receipt 或未认证缓存代替。接纳方在拟提交的 StreamCommit basis 上验证四个引用均属于同一 Realm、同一 canonical `mimi_room_uri`，各 Commit 覆盖所指 Event，前一对是进入迁移前的最终 accepted binding source，后一对是当前 `migrating` current state 的 source，且两者按该 room 的权威提交顺序相邻（中间没有另一条 accepted binding Event）。本次 Event 的 `binding_scope`、`mimi_room_uri`、`profile` 必须与两项来源一致。`completed` 时本次 `hub_provider_id`、`follower_provider_ids`、`local_provider_role`、`mls_group_id` 必须逐项等于 `migrating` 候选 payload；`rolled_back` 时必须逐项等于迁移前 accepted payload；缺失的 optional 字段与存在的字段不得视为等价。本次 `mls_group_id` 还必须通过 §4 的当前 accepted `MlsGroupValue.effective_scope` 唯一推导与已验证 GroupInfo／GroupContext 三者比较；迁移候选或回滚原值与当前 MLS public state 不一致时不得接纳，直到相应 MLS 状态已获权威提交。proof 是可重放验证的 committed lineage 加本次 Event 签名断言，不声称单靠 provider transport 或 receipt 证明远端动作完成；hub 委托和其它 admission gate 仍须分别通过 §4。闭合 schema 中只带一个迁移字段或 proof 内缺字段先以 `schema_violation` 拒绝；两个迁移字段都缺失却试图从 `migrating` 转到 `accepted`，以及结构合法但状态、引用、拓扑或 MLS 当前性验证失败，MUST 以 `mimi_room_binding_migration_proof_invalid` 拒绝，且不得产生 Event、StreamCommit 或 current state 写入。
 - **可写性判定**：仅 `accepted` 状态接受新的 MIMI writes 投影。`proposed` 状态下 facade MUST NOT 把 MIMI room state 投影到 Realm（目录 / 协商类流量除外）；`revoked` 后行为见 §4 撤销规则。
-- **并发收敛**：`ak.mimi.room_binding` 是写入 `mimi_room_binding` current state 的 state-changing Event，并发更新由控制面 RealmCommit 串行化仲裁，不存在数据面并发合并；后到的冲突 Event 在其 authority commit basis 下按本状态机重新校验，非法即拒绝。
+- **并发收敛**：`ak.mimi.room_binding` 是写入 `mimi_room_binding` current state 的 state-changing Event，并发更新由控制面 StreamCommit 串行化仲裁，不存在数据面并发合并；后到的冲突 Event 在其 authority commit basis 下按本状态机重新校验，非法即拒绝。
 
 ## 5. Endpoint Surface
 
@@ -423,7 +423,7 @@ Bearer user session 只证明当前调用会话；它 MUST 与 `actor_id` 一致
 
 `ak.open.mimi.command.submit_message.v1` 与 §5 `update_room`、§6 `request_key_material`、§10 `update_consent` 采用同一原签透传模型：操作幂等策略为 `canonical_hash`（`full_body`，`retry_safe = true`），接收 MIMI 房间提交与参与者原签 `event_submission`（`EventAdmissionSubmission`，允许种类仅限 `ak.message.create`、`ak.message.revise`、`ak.message.redact`、`ak.reaction.add`、`ak.reaction.remove`、`ak.relation.create`、`ak.relation.update`、`ak.relation.tombstone`）后，facade MUST：
 
-1. 验证 provider RFC 9421 来源签名（覆盖 `MIMI-Room-URI`）、room binding、destination、body digest 和重放窗口，并校验 `Provider-ID == Source-Service-ID`。在任何提交、持久化 replay/delivery 状态或 fanout 前，MUST 从当前 accepted room binding 检查 `local_provider_role ∈ { hub, follower }`；若为 `observer`，整项 `submit_message` MUST 以 `mimi_observer_write_forbidden` 拒绝，且 Event、RealmCommit、current state、outbox、receipt、fanout 均为零。该 reason 的唯一生产路径是 `ak.open.mimi.command.submit_message.v1` 的 `mimi.submit_message.observer_role_guard`，由 operation registry 登记。
+1. 验证 provider RFC 9421 来源签名（覆盖 `MIMI-Room-URI`）、room binding、destination、body digest 和重放窗口，并校验 `Provider-ID == Source-Service-ID`。在任何提交、持久化 replay/delivery 状态或 fanout 前，MUST 从当前 accepted room binding 检查 `local_provider_role ∈ { hub, follower }`；若为 `observer`，整项 `submit_message` MUST 以 `mimi_observer_write_forbidden` 拒绝，且 Event、StreamCommit、current state、outbox、receipt、fanout 均为零。该 reason 的唯一生产路径是 `ak.open.mimi.command.submit_message.v1` 的 `mimi.submit_message.observer_role_guard`，由 operation registry 登记。
 2. 对已激活 MLS 的 E2EE room，请求 MUST 携带 `mls_group_id`；facade MUST 验证已认证 GroupInfo／GroupContext group id、`ak.mimi.room_binding.mls_group_id` 与当前 accepted `MlsGroupValue.effective_scope` 的唯一派生 group id 均逐字匹配，并核对当前 `key_access_revision`；任一不符按 §4.1 fail closed。明文 room MUST 省略 `mls_group_id`、`epoch`、`ciphertext` 与 `content_backup_source`。
 3. **闭合端点表示与跨站来源证据（normative）**：请求以 `sender_actor_id` 与闭合联合体 `sender_endpoint`（复用 `mls-welcome-delivery.schema.json#/properties/recipient_endpoint`）标识实际签名端点，禁止 `ActorId::service`：
    - **Account Device**（Human／Organization `ActorId::account`）：`sender_endpoint = {kind: "device", device_id}`，来源 provider MUST 等于 `sender_actor_id.account_id.station_id`，且 `event.producer_proof.verification_method` 的设备片段精确匹配 `device_id`；同站（`H == G`）核本地 PCR 设备同 cut 有效，跨站（`H != G`）MUST 携带 `producer_device_evidence`（禁带 `producer_agent_evidence`）。无论 `P` 是否为空，签入的 `event_authorization.forward_body_digest` 都 MUST 等于 `sha256(JCS(完整 request 仅删除顶层 producer_device_evidence))`。治理站验证该 MIMI 专用投影，并逐字核对请求中的 event、实际签名端点、来源与目的站。
@@ -435,10 +435,10 @@ Bearer user session 只证明当前调用会话；它 MUST 与 `actor_id` 一致
      - **Personal Agent 分支**：`producer_agent_evidence` 为标准四成员可移植证据（不含请求摘要成员，不另设操作摘要包装载体）；整笔 MIMI 请求的不可篡改与防代换绑定由**已验证原账号站 H（`Provider-ID == Source-Service-ID == sender_actor_id.account_id.station_id`）的 RFC 9421 HTTP 签名（覆盖 `Content-Digest`、`MIMI-Room-URI`、`Source-Service-ID` 和 `Destination-Service-ID`）**、四成员 `producer_agent_evidence` 与原签 `event.producer_proof` 共同承担。facade 独立核验三者及实际端点，任一不符零写入。无论 P 是否为空，Personal Agent MUST 省略 `content_backup_source`。
    - 当 `P` 为空时（包括 E2EE room 下的 `ak.message.redact` 与 `ak.relation.create`／`update`／`tombstone`，以及明文 room 的全部允许 Event）：请求外层 **MUST 省略 `ciphertext`、`epoch` 与 `content_backup_source`**（携带任一即零写入拒绝）；E2EE room 下的 `redact`／`relation.*` 仍须携带并核对 `mls_group_id`。
    - 对全部种类，facade MUST 核对 `event.actual_signer() == sender_actor_id`，并核对 `strand_id`、目标 `message_id`、`target_ref` 或 `relation` 精确归属路径 `{strand_id}` 及其当前绑定 Realm／Strand；任何不一致均在准入前拒绝且零写入。
-5. **原字节准入与同事务映射回执（normative）**：facade **MUST NOT** 合成、改写、代签或 co-sign 参与者 Event，不存在 `mimi_provenance` 或消息 Event 上的 `service_attested` 旁路（外部非原生网络用户进 E2EE 群由 `applet-integration.md` §12 的 Ghost `RealmActor` 负责）。HTTP provider 签名只证明来源传输，不替代原 Event `producer_proof` 或转授权。facade 将原签 `event_submission` 原字节送入标准权威接纳事务签发 covering `RealmCommit`，并在**同一数据库事务内**以自身服务密钥签署并持久化 §8.1 `content_mapping_receipt`（绑定 `mimi_room_uri`、`original_envelope_digest = sha256(JCS(request))` 与 `arkret_event_id = event.event_id`）；初次接纳与精确重放在 `delivery.status` 为 `accepted` 或 `partial` 时，MUST 在响应 JSON 的 `content_mapping_receipt` 返回字节一致的原签回执。`rejected` 响应 MUST 省略该成员。同请求哈希冲突或篡改原件零写入拒绝。
+5. **原字节准入与同事务映射回执（normative）**：facade **MUST NOT** 合成、改写、代签或 co-sign 参与者 Event，不存在 `mimi_provenance` 或消息 Event 上的 `service_attested` 旁路（外部非原生网络用户进 E2EE 群由 `applet-integration.md` §12 的 Ghost `RealmActor` 负责）。HTTP provider 签名只证明来源传输，不替代原 Event `producer_proof` 或转授权。facade 将原签 `event_submission` 原字节送入标准权威接纳事务签发 covering `StreamCommit`，并在**同一数据库事务内**以自身服务密钥签署并持久化 §8.1 `content_mapping_receipt`（绑定 `mimi_room_uri`、`original_envelope_digest = sha256(JCS(request))` 与 `arkret_event_id = event.event_id`）；初次接纳与精确重放在 `delivery.status` 为 `accepted` 或 `partial` 时，MUST 在响应 JSON 的 `content_mapping_receipt` 返回字节一致的原签回执。`rejected` 响应 MUST 省略该成员。同请求哈希冲突或篡改原件零写入拒绝。
 6. 对无法确认授权、epoch、content 或 policy 的消息返回 `temporarily_unavailable`、`dependency_missing`、`capability_denied` 或 `quarantine`。
 
-Arkret native 客户端发送到 MIMI room 时，facade MUST 将 signed Arkret Event 转换为 MIMI message，并把 MIMI provider accepted timestamp / message id 写回可验证 receipt 或 interop metadata。不得把 MIMI provider accepted timestamp 当作 Arkret Event 的 creation truth 或排序权：同一 Arkret stream 的事实顺序只由已验证 RealmCommit 的 `stream_position` 与 `previous_commit_ref` 决定；跨 stream 没有协议总序，只能使用已登记的 caller-scoped 展示排序规则。
+Arkret native 客户端发送到 MIMI room 时，facade MUST 将 signed Arkret Event 转换为 MIMI message，并把 MIMI provider accepted timestamp / message id 写回可验证 receipt 或 interop metadata。不得把 MIMI provider accepted timestamp 当作 Arkret Event 的 creation truth 或排序权：同一 Arkret stream 的事实顺序只由已验证 StreamCommit 的 `stream_position` 与 `previous_commit_ref` 决定；跨 stream 没有协议总序，只能使用已登记的 caller-scoped 展示排序规则。
 
 ## 8. Content Mapping
 
@@ -480,7 +480,7 @@ facade 在 Arkret ↔ MIMI 之间转换一条内容时，SHOULD 生成 **Content
 
 ## 9. Policy Mapping
 
-Arkret v1 把 Realm-level policy 映射为 state-changing Event 的 registered current state projections。Facade 在 MIMI room policy 与 Arkret state 之间转换时，读取 registry 中的 `state_family`、`execution`、`domain reducer` 与 `value_shape`；安全状态只消费唯一确认的 RealmCommit 顺序。
+Arkret v1 把 Realm-level policy 映射为 state-changing Event 的 registered current state projections。Facade 在 MIMI room policy 与 Arkret state 之间转换时，读取 registry 中的 `state_family`、`execution`、`domain reducer` 与 `value_shape`；安全状态只消费唯一确认的 StreamCommit 顺序。
 
 ### 9.1 current state Family 互译
 
@@ -623,5 +623,5 @@ Arkret v1 的 MIMI 支持固定为 facade profile：
 - 不用 MIMI room id 替代 `realm_id`。
 - 不用 MIMI user identifier 替代 DID。
 - 不绕过 Arkret capability state-changing Event refs 与本地授权检查。
-- 不把 MIMI provider accepted timestamp 当作 Arkret Event ID、RealmCommit 顺序、授权、接纳或 finality 的替代物。
+- 不把 MIMI provider accepted timestamp 当作 Arkret Event ID、StreamCommit 顺序、授权、接纳或 finality 的替代物。
 - 支持 MIMI 草案版本 pinning，并允许未来 profile 处理草案变化。

@@ -47,7 +47,7 @@
       "$ref": "./event-envelope.schema.json#/$defs/scope_ref"
     },
     "source_commit_id": {
-      "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+      "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
     },
     "authorization_rules": {
       "type": "array",

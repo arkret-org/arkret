@@ -25,7 +25,7 @@ KEY_B_SEED = bytes.fromhex(
 
 REALM_ID = "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
 EVENT_ID = "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD"
-COMMIT_ID = "ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
+COMMIT_ID = "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
 
 
 def fixture_content_address(kind: str) -> str:
@@ -240,7 +240,7 @@ def owner_transfer_transport(event, source):
         "full_http_body_digest":"sha256:"+hashlib.sha256(jcs(before)).hexdigest(),
         "fresh_full_http_body_digest":"sha256:"+hashlib.sha256(jcs(after)).hexdigest(),
         "cases":[{"name":name,"expected_result":result} for name,result in OWNER_TRANSFER_TRANSPORT_CASES],
-        "retention_boundary":"archive_input_coordinates are pre-acceptance reference inputs. Native admission must atomically bind the actual resulting Event/RealmCommit and original W1 full wrapper/ref, and handoff its complete opaque management-state set; this KAT does not manufacture a successful native Commit, private archive or handoff.",
+        "retention_boundary":"archive_input_coordinates are pre-acceptance reference inputs. Native admission must atomically bind the actual resulting Event/StreamCommit and original W1 full wrapper/ref, and handoff its complete opaque management-state set; this KAT does not manufacture a successful native Commit, private archive or handoff.",
         "archive_input_coordinates":{"event_id":event['event_id'],"intent_digest":"sha256:"+hashlib.sha256(jcs(intent)).hexdigest(),
             "successor_proof_digest":"sha256:"+hashlib.sha256(jcs(event['payload']['successor_acceptance'])).hexdigest(),"successor_evidence_ref":ref(wrapper)}}
 
@@ -274,9 +274,8 @@ def owner_transfer_fixture() -> dict:
 
 
 def build_fixture() -> dict:
-    realm_commit_unsigned = {
+    stream_commit_unsigned = {
         "commit_id": COMMIT_ID,
-        "realm_id": REALM_ID,
         "stream_ref": {"kind": "realm", "realm_id": REALM_ID},
         "stream_position": 0,
         "previous_commit_ref": None,
@@ -286,9 +285,9 @@ def build_fixture() -> dict:
         "committed_at": "2026-09-20T00:00:00.000Z",
     }
     commit_sig, commit_derived = make_signature(
-        "ak.realm_commit_signature.v1", realm_commit_unsigned, OLD_VM, KEY_A_SEED
+        "ak.stream_commit_signature.v1", stream_commit_unsigned, OLD_VM, KEY_A_SEED
     )
-    realm_commit_host = dict(realm_commit_unsigned, signature=commit_sig)
+    stream_commit_host = dict(stream_commit_unsigned, signature=commit_sig)
 
     handoff_unsigned = {
         "handoff_id": HANDOFF_ID,
@@ -388,12 +387,12 @@ def build_fixture() -> dict:
 
     cases = [
         {
-            "case_id": "realm_commit",
-            "context": "ak.realm_commit_signature.v1",
-            "schema_ref": "schemas/realm-commit.schema.json",
+            "case_id": "stream_commit",
+            "context": "ak.stream_commit_signature.v1",
+            "schema_ref": "schemas/stream-commit.schema.json",
             "signature_member": "signature",
             "excluded_signature_members": ["signature"],
-            "host_object": realm_commit_host,
+            "host_object": stream_commit_host,
             **commit_derived,
             "test_key_ref": "conformance_ed25519_fixture_key",
             "authority_basis": authority_basis(

@@ -13,7 +13,7 @@ organizations, and AI agents. Participants connect independently operated
 Stations and use an open object model for conversations, tasks, documents,
 calendars, and calls. Each Realm has one governance Station at a time: it
 admits shared writes, assigns order within each visibility stream, and signs
-RealmCommits. Other Stations forward submissions and replicate authorized
+StreamCommits. Other Stations forward submissions and replicate authorized
 records; federation does not imply multi-writer consensus.
 
 MLS end-to-end encryption protects content in enabled Realm and

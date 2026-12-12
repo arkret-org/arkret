@@ -427,7 +427,7 @@ Arkret Station 向 Applet 的 base_url 仅交付管理材料，包括按 §7.3.2
         }
       },
       "sender_device_id": "ak:device:019640ed-8000-7000-8000-000000000001",
-      "authority_commit_id": "ak:realm_commit:AWn8zXw0Iuqoi0snySz3P5bT_ssUZS1nwhpXchPIvk48",
+      "authority_commit_id": "ak:stream_commit:AWn8zXw0Iuqoi0snySz3P5bT_ssUZS1nwhpXchPIvk48",
       "signal_class": "session",
       "sent_at": "2026-07-30T12:00:00.000Z",
       "expires_at": "2026-07-30T12:00:30.000Z",
@@ -894,7 +894,7 @@ Event／generation、device raw signing key及 authorization_window 对 Event cr
 cut，其 proof window 在该 cut 有效；不能用 receiver current clock 或后来 current Device status
 改判原接受事实。原 attestation完整保存，所以后来撤销、rotation 或 cache deadline经过不使已接受
 历史失效。当前 install／registration／可见权限 gate 仍独立执行；证据不授予任意 PCR 读取、SessionGrant
-或新 Event 写权。HTTP／RealmCommit 签名、DID Document的普通method与裸publickey均不能代替原设备
+或新 Event 写权。HTTP／StreamCommit 签名、DID Document的普通method与裸publickey均不能代替原设备
 签名证据。站点在原接受事务内或同一原子 completion UoW保存该完整root及原件，不能发送后补写。
 
 Applet Event 必须用原始 producer 签名的 `applet_id`、`authorization_ref` 与相应来源规则解析标准 `applet_installation_authority` dependency：普通业务用 exact `scope_ref`；有限 terminal Grant／原 issuer Revoke 按 §7.3.1 从 accepted parent／child ancestry 冻结的来源 tuple 取 effect scope，治理原件仍用 Realm stream。有限原 issuer Revoke 的历史 dependency 与本次 producer signer 是两个坐标：首次新 Revoke 的 producer proof／signer fact 使用当前原 Service pair key／epoch，旧 child／parent 原 source／epoch 只作目标来源；已 accepted 原 Event 重放仍用其原历史 proof／fact。其它业务不得借此用旧 grant 授权新 key。各分支均须按各自上述职责精确匹配 registration、grant、scope 和历史授权实例；registration epoch 从 referenced grant 的 `authority_control.applet_authority` constraint 读取，再核对 accepted registration epoch evidence。这里没有额外的 `authority_refs` wire 字段。任何 receiver 都独立验证；不能以某站补签代替，也不能任取同 service 的另一安装。
@@ -1027,7 +1027,7 @@ Applet v1 conformance 按 profile 继承拆分。实现声明某 profile 时 MUS
 - **写入同样不可越权（防 confused-deputy）**：所有经 widget scoped token 发起的调用——无论 read 还是 write——node / host MUST 以该 scoped capability 授权，MUST NOT 回退到 host 用户的 full session 权限。任何经 widget scoped token 的 Event submit / 副作用写入，其授权范围 MUST 受 `token_scope` 约束并 MUST NOT 超出；若写入路径回退到 host 用户 full session，widget 即可借宿主越权写入，构成 confused-deputy，MUST 拒绝。
 - **Consent**：`consent_required=true` 时，host 客户端 MUST 在加载 widget 前向用户展示其 origin 与请求 scope，未获 consent MUST NOT 加载。
 
-普通成员对已获准读取的 Applet 代发 Event，MUST 使用原 RealmCommit 绑定的最小 Service 历史验签投影，合同见 sync/authority-commit-log.md。该只读投影只服务 exact Event 验签，不授予 runtime completion、私有创建／问责记录或整段历史读取权；current 安装状态变化不替代原 accepted fact。
+普通成员对已获准读取的 Applet 代发 Event，MUST 使用原 StreamCommit 绑定的最小 Service 历史验签投影，合同见 sync/authority-commit-log.md。该只读投影只服务 exact Event 验签，不授予 runtime completion、私有创建／问责记录或整段历史读取权；current 安装状态变化不替代原 accepted fact。
 
 
 ## 18. 受限 Device 认证、业务授权与内容供给

@@ -87,7 +87,7 @@ recipient actor 与 endpoint、`keypackage_claim_ref`、canonical ciphertext 和
 1. 验证 Commit Event、current membership/policy、base group revision 与 RFC 9420 public transition；
 2. 验证每条 delivery 的 recipient、Commit、scope、epoch、ciphertext 与 producer proof；recipient 由本 Station 托管时
    另按本地 claim ledger 验证 claim；
-3. append Commit 的 RealmCommit并更新 public group result；
+3. append Commit 的 StreamCommit并更新 public group result；
 4. 为本 Station 托管的 recipient durable enqueue Welcome 并在其 claim ledger 记录写入 Welcome 绑定（[`device-lifecycle.md` §9.2.3](./device-lifecycle.md)），建立 replication outbox；跨站 recipient 的 Welcome
    写入指向其 routing service 的那条 outbox intent（见下文「跨站 recipient」）。
 
@@ -112,7 +112,7 @@ destination 是 recipient 的 Account Station），因此由提交者站通过 `
 Station 在接纳事务内离线验证全部 `mls_add_claim_sources[]`（见下文「接纳时冻结的完整 leaf authority 取证」）、核验每条 delivery 的
 全部绑定、重入成员的 `target_membership_commit_id` 与 2 MiB 名册页预算，在同一事务原子冻结每条 Add 的历史名册原件，并把该
 delivery 原样写入指向该 routing service 的 outbox intent。该 intent 的 `committed_replication` item 除 source
-Event 与 `RealmCommit` 外携必填 `genesis_event_ref` 和 `welcomes[]`：前者是治理 Station 在原 Commit 接纳
+Event 与 `StreamCommit` 外携必填 `genesis_event_ref` 和 `welcomes[]`：前者是治理 Station 在原 Commit 接纳
 cut 从该 effective scope、`mls_group_id` 的已接受 Genesis provenance 冻结的唯一 Genesis EventId，后者恰为
 该 service 托管的 recipient 的全部 delivery，按 submission 中的顺序；
 目标集中没有该 service 时整个 submission 以不带 reason 的 `failed_precondition` 零写入。成员 Station 是这些 claim 的
@@ -186,7 +186,7 @@ body bytes、实际 Member sender 的完整 ActorId 及该 Proposal 的目标。
 Commit Event 的 `actor_id`；Add 的目标 ActorId 和 leaf signature key 必须由该 Add KeyPackage 与
 已验 post-Commit public tree 唯一对应。Remove+Add 即使目标元组相同，仍以新的 accepted Commit
 Event ref 和 ordinal 构成新 provenance。PSK 无 leaf target，不得为它伪造目标。以上冻结与
-Event／RealmCommit／public group current 在同一接纳事务完成；拒绝时四者均不写入。
+Event／StreamCommit／public group current 在同一接纳事务完成；拒绝时四者均不写入。
 
 **Realm actor 的明确分支（normative）**：本节下列 Account Station 与 `claim_attestation` 规则适用于 Account／Agent。Realm Bot／Ghost 按 [Realm actors §11](../extensions/realm-actors.md#11-mls-领取与跨治理交接续跑) 验证 `claim_issuer_resolution`、原领取 `claim_authority_ref`、Add 的实际治理权威及合法连续交接；完整原件和私有 ledger 未实际导入不得续跑。普通客户端仍验证治理 `roster_manifest` 与原签 `claim_attestation` 两份精确历史公钥和原签，不执行方法历史验证。
 
@@ -202,7 +202,7 @@ Event／RealmCommit／public group current 在同一接纳事务完成；拒绝�
    - `claim_issuer_resolution.service_id == claim_attestation.issuer_station_id`、`service_kind == "station"`，离线验证完整 method-native 历史、`claimed_at` 时刻的 `assertionMethod` 及 `claim_attestation.signature`；不得从 `kid` 或 DID 托管域发起首次网络解析，也不得将历史 closure 写入当前路由缓存；
    - Account／Agent 的 `issuer_station_id` 逐字等于 `actor_id` 的权威路由站 H；Realm actor 按 [Realm actors §11](../extensions/realm-actors.md#11-mls-领取与跨治理交接续跑) 验证 `claim_authority_ref`、同 Realm 连续交接链与已导入私有 claim ledger；外站转发时 `source_station_id` MUST 等于已认证 `Source-Service-ID`；
    - `intended_realm_id`、`effective_scope`、`mls_group_id`、`requester_actor_id`（等于 `commit_event.actor_id`）、`claim_id`（等于 `welcome.keypackage_claim_ref`）、`actor_id`、`endpoint`、`keypackage_ref`（等于 Add Proposal 中 `KeyPackage` 原始字节的 `SHA-256`）及 `leaf_signature_key_base64url` 与本次 Commit 唯一被消费的 Add Proposal 及对应 Welcome 逐字相等；
-   - 普通 Human Device 入群领取的 Add，或 `claim_attestation` 携带 `target_membership_commit_id`，或该 `actor_id` 在本 scope 的 `mls_membership_departures` 存在任何前序离群／剔除记录（重新入群），则 `target_membership_commit_id` MUST 存在且逐字等于治理 Station 锁定事务切面下该成员当前的有效 join `RealmCommitId`（且严格晚于最近一次离群）；不得用跨站时间戳比较代替该因果绑定；除明确适用专用非 Human 首加预领取合同的初次 join 外，若成员资格在 KeyPackage 领取请求与 Commit 接纳之间发生改变（例如已离群、或离群后再次重入使当前有效 join `RealmCommitId` 推进），治理 Station MUST 在该锁内事务以 `failed_precondition` 零写入拒绝整笔 Commit（Event／RealmCommit／group state／roster／Welcome 均不落盘），调用方 MUST 以新的 `claim_request_id` 重新发起绑定新 `target_membership_commit_id` 的 KeyPackage 领取，并用新的 `event_id` 与 `welcome_id` 提交新 Commit，不得复用旧 `claim_id` 或旧 `claim_attestation`；
+   - 普通 Human Device 入群领取的 Add，或 `claim_attestation` 携带 `target_membership_commit_id`，或该 `actor_id` 在本 scope 的 `mls_membership_departures` 存在任何前序离群／剔除记录（重新入群），则 `target_membership_commit_id` MUST 存在且逐字等于治理 Station 锁定事务切面下该成员当前的有效 join `StreamCommitId`（且严格晚于最近一次离群）；不得用跨站时间戳比较代替该因果绑定；除明确适用专用非 Human 首加预领取合同的初次 join 外，若成员资格在 KeyPackage 领取请求与 Commit 接纳之间发生改变（例如已离群、或离群后再次重入使当前有效 join `StreamCommitId` 推进），治理 Station MUST 在该锁内事务以 `failed_precondition` 零写入拒绝整笔 Commit（Event／StreamCommit／group state／roster／Welcome 均不落盘），调用方 MUST 以新的 `claim_request_id` 重新发起绑定新 `target_membership_commit_id` 的 KeyPackage 领取，并用新的 `event_id` 与 `welcome_id` 提交新 Commit，不得复用旧 `claim_id` 或旧 `claim_attestation`；
    - 治理 Station 在最终接纳锁内按 device-lifecycle §9.2.5 选定并签入 committed_at 的时刻严格早于 `claim_attestation.expires_at`（同站收件人另核本地 claim 尚处 live 且未绑定其它 Welcome），且 `(effective_scope, claim_id)` 未曾被本群另一笔已接纳 Commit／Welcome 消费（重复 `claim_id` 以 `duplicate_conflict` 零写入拒绝，兼容 `last_resort=true` 每次独立分配 `claim_id`）；
    - 预检完整 `roster_add_record`（含 `proposal_wire_base64url`、`claim_attestation`、`claim_issuer_resolution`）及 `roster_manifest`／`self_roster_read_response_body` 公钥投影是否可装入 2 MiB 页上限，超限直接零写入拒绝。
    - 全部通过后，治理 Station 在**同一 Commit 接纳事务**内原子持久化 consumed Proposal provenance、已用 `claim_id` 唯一槽位、`claim_attestation` 与完整冻结 `claim_issuer_resolution`。已接纳 Commit 不再因收件站事后离线、丢包或撤销竞态而缺少名册原件；缺证据、错世代或混用原件只拒绝包含该成员 Add 的那笔提交，不影响其他成员收发、首次合法加入、不含该成员的 Add 或纯 Remove 换钥。
@@ -363,7 +363,7 @@ digest 内，但普通客户端不做 method-native 重放、human PCR reducer �
 
 **取证与路由（normative）**：内联历史验证只消费受权冻结 closure，不产生网络请求。首次治理
 定位和缺失服务证据 MUST 沿用已登记 locator、独立 bootstrap `resolution_url` 或已验证 same-core
-route，由 own Station 执行相应已登记调用；客户端不能从 retained RealmCommit signer、
+route，由 own Station 执行相应已登记调用；客户端不能从 retained StreamCommit signer、
 `claim_attestation` kid、DID 托管域或裸 core 推导首次 live discovery 权限。缺少起点时失败关闭，
 不增加新的 call site。历史 closure 不得写入当前 endpoint route cache；当前路由 freshness
 与原时点签名有效性分别验证，不能以当前重新 resolve 替换 accepted-at evidence。机器职责与
@@ -427,7 +427,7 @@ encrypted Event 与 recipient delivery 可以晚于对应 Commit 被客户端观
 
 #### 2.4.1 Membership 与 Epoch 不一致窗口
 
-治理 Station 为每个 MLS scope 维护初值为 0 的单调无符号 64 位整数 `key_access_revision`。唯一写者是本 scope 自己 stream 上使成员失去当前密钥访问资格的 membership Event。成员被剔除或离开时，在同一事务封住该次成员资格的旧 Add、未决领取和迟到提交。若该成员在当前周期有已接纳的叶子（包括 Welcome 已生成但未确认），或本群尚不能证明其不能取得当前密钥，则 revision 严格加一；将触发它的 membership Commit、当时已接纳的树和旧准入处置耐久绑定。重放使用该切面；后来补到的材料不能回退计数。若已证明未获当前密钥且所有旧准入路径均被封住，则不推进。普通加入或接受邀请不推进 revision；新人须通过自身授权、KeyPackage 和获胜的 Add 才能取得新周期材料。历史边界仍逐人核验。重复接纳不重复计数，重新入群不能复活先前的领取或消除未完成的排除：凡普通 Human 首次加入或重入以及本 scope 存在前序离群记录的成员重新入群后，其新 Add 对应的 `keypackage_claim_attestation` MUST 携带 `target_membership_commit_id` 且逐字等于锁定事务切面下该成员当前的有效 join `RealmCommitId`（严格晚于最近一次离群）；不得用跨站服务器墙钟时间戳比较代替该因果绑定。若成员资格在领取请求与 Commit 接纳之间再次变更、缺 `target_membership_commit_id` 或绑定旧世代，治理 Station MUST 以 `failed_precondition` 零写入拒绝，且不产生 Event 终态拒绝、不影响其它成员收发或纯 Remove；同 `claim_id` 复用于另一 Commit／Welcome 以 `duplicate_conflict` 零写入拒绝；精确重试仍由原 `MlsCommitSubmission` 唯一标识，已接受 exact Event 重放优先返回原结果再判新鲜度。
+治理 Station 为每个 MLS scope 维护初值为 0 的单调无符号 64 位整数 `key_access_revision`。唯一写者是本 scope 自己 stream 上使成员失去当前密钥访问资格的 membership Event。成员被剔除或离开时，在同一事务封住该次成员资格的旧 Add、未决领取和迟到提交。若该成员在当前周期有已接纳的叶子（包括 Welcome 已生成但未确认），或本群尚不能证明其不能取得当前密钥，则 revision 严格加一；将触发它的 membership Commit、当时已接纳的树和旧准入处置耐久绑定。重放使用该切面；后来补到的材料不能回退计数。若已证明未获当前密钥且所有旧准入路径均被封住，则不推进。普通加入或接受邀请不推进 revision；新人须通过自身授权、KeyPackage 和获胜的 Add 才能取得新周期材料。历史边界仍逐人核验。重复接纳不重复计数，重新入群不能复活先前的领取或消除未完成的排除：凡普通 Human 首次加入或重入以及本 scope 存在前序离群记录的成员重新入群后，其新 Add 对应的 `keypackage_claim_attestation` MUST 携带 `target_membership_commit_id` 且逐字等于锁定事务切面下该成员当前的有效 join `StreamCommitId`（严格晚于最近一次离群）；不得用跨站服务器墙钟时间戳比较代替该因果绑定。若成员资格在领取请求与 Commit 接纳之间再次变更、缺 `target_membership_commit_id` 或绑定旧世代，治理 Station MUST 以 `failed_precondition` 零写入拒绝，且不产生 Event 终态拒绝、不影响其它成员收发或纯 Remove；同 `claim_id` 复用于另一 Commit／Welcome 以 `duplicate_conflict` 零写入拒绝；精确重试仍由原 `MlsCommitSubmission` 唯一标识，已接受 exact Event 重放优先返回原结果再判新鲜度。
 
 revision 未被获胜的安全 Commit 覆盖时，G MUST 拒绝该范围新的 encrypted application Event 与普通 Add submission，允许获权客户端提交清理旧叶的握手。端点授权、普通政策与个人恢复自身不推进该计数器。已撤权端点的新写按实际签名者拒绝；若 G 已取得本群适用的、经原权威验证的旧端排除依据，还要按 §2.5.2 核对当前树和永久禁入，不能只拒绝旧端自己发送。
 
@@ -562,7 +562,7 @@ Station 的 acceptance 不证明 recipient已经解密或具有正确 secret。
 #### 2.5.4 跨 Station 验证
 
 接收 Station通过 authority bundle找到 current governance Station，验证对应 Realm stream 的连续
-`previous_commit_ref`、RealmCommit signature与 committed Event。缺少同 stream commit prefix或 public transition
+`previous_commit_ref`、StreamCommit signature与 committed Event。缺少同 stream commit prefix或 public transition
 material时 fail closed；producer提交的摘要不能补足。
 
 ### 2.6 KeyPackage Claim 生命周期
@@ -712,7 +712,7 @@ Genesis 按§5.1.1验证epoch 0；Commit先沿exact accepted base完成原RFC握
 所含external_pub及同epoch tree，完整GroupContext原字节和tree必须与该winning transition的post-state一致。
 仅比较epoch、binding或leaf集合不充分；恢复External Commit按§2.5.1核AAD和继承extensions，不能要求旧extension等于新binding。
 原签有效而公开物料不能供RFC ExternalInit使用、缺external_pub、错transcript／tree／epoch均为`schema_violation`零写入。
-两份原字节及其公开 Blob 记录必须仅在治理 Station 的 winning Event／RealmCommit 同一接纳事务耐久，CAS 失利或拒绝时零孤儿 Blob，不能只保留 tracker 生成的 tree 或稍后重新导出 GroupInfo；未获治理接纳前，转发站不得将内联候选字节暴露为通用可读 Blob。
+两份原字节及其公开 Blob 记录必须仅在治理 Station 的 winning Event／StreamCommit 同一接纳事务耐久，CAS 失利或拒绝时零孤儿 Blob，不能只保留 tracker 生成的 tree 或稍后重新导出 GroupInfo；未获治理接纳前，转发站不得将内联候选字节暴露为通用可读 Blob。
 随后既有 `ak.peer.mls.read.group_state_material.v1` 按原 refs 原样提供；接受后的公开握手读取仍受 current／target cut 门，不因携 public material 就公开 PCR 业务。
 origin 与 outgoing intent 耐久冻结 exact 物料，终局未知仅重放原件；exact 重复返回原 outcome，普通 MLS 缺票（`approval_required`）换键补交须按 authority-commit-log §10 保持原静态材料与来源不变。
 
@@ -722,7 +722,7 @@ origin 与 outgoing intent 耐久冻结 exact 物料，终局未知仅重放原�
 `claim_attestation` 已过期或单条 `roster_add_record` 超过 2 MiB 名册页预算等既有前置条件不成立时，治理 Station
 以不带 `reason_code` 的 `failed_precondition` 零写入拒绝（载荷形状错误或越支携带为 `schema_violation`，`claim_attestation`
 签名或历史方法无效为 `signature_invalid`，同一 `claim_id` 复用于另一 Commit／Welcome 为 `duplicate_conflict`）。
-治理站首先核当前传输认证、披露权限及封闭形状；来源数组越支携带、超过 1,000 项或两个完整 JSON 值相等（对象成员书写次序不影响 `uniqueItems`）为 `schema_violation`。按完整提交的幂等身份与原字节查询终局，精确重放返回原结果，换原件或对同一终局 Event 换 key 为 `duplicate_conflict`。首次接纳先核来源数量／相对顺序，再核原签、签发站及历史方法。有效证明中不同 Add 或 Welcome 在同一 scope 使用相同 claim（同一提交内或与已消费记录冲突）为 `duplicate_conflict`。随后核目标绑定、成员世代、期限与页预算。这些拒绝均不新增 Event、RealmCommit、名册、消费事实或 Welcome。
+治理站首先核当前传输认证、披露权限及封闭形状；来源数组越支携带、超过 1,000 项或两个完整 JSON 值相等（对象成员书写次序不影响 `uniqueItems`）为 `schema_violation`。按完整提交的幂等身份与原字节查询终局，精确重放返回原结果，换原件或对同一终局 Event 换 key 为 `duplicate_conflict`。首次接纳先核来源数量／相对顺序，再核原签、签发站及历史方法。有效证明中不同 Add 或 Welcome 在同一 scope 使用相同 claim（同一提交内或与已消费记录冲突）为 `duplicate_conflict`。随后核目标绑定、成员世代、期限与页预算。这些拒绝均不新增 Event、StreamCommit、名册、消费事实或 Welcome。
 收件站 H 仍唯一负责其私有 claim ledger、私钥与投递队列并在复制／交付事务复核 Welcome；不能从本段推导 G 的额外远端私库查询权限，
 也不得因 H 后续拒投递或离线回滚已接纳 Commit。只有 §2.5.1 的
 `governance_binding_mismatch` 与重复 Genesis 的 `mls_activation_irreversible` 使用专用 reason，本规范不为上列情形

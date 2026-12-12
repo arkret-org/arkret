@@ -76,39 +76,39 @@ class DetachedObjectSignatureRegistrationGateTest(unittest.TestCase):
         self.assert_red(lambda d: d["signature_schema"]["properties"]["context"]["enum"].pop(), "context enum")
 
     def test_p02_seventh_or_wrong_primitive_is_rejected(self) -> None:
-        self.assert_red(lambda d: self.row(d, "ak.realm_commit_signature.v1").__setitem__("primitive", "canonical_json_sha256"), "primitive")
+        self.assert_red(lambda d: self.row(d, "ak.stream_commit_signature.v1").__setitem__("primitive", "canonical_json_sha256"), "primitive")
 
     def test_p03_context_family_and_schema_cannot_be_swapped(self) -> None:
-        self.assert_red(lambda d: self.row(d, "ak.realm_commit_signature.v1").__setitem__("schema_ref", "schemas/realm-state-snapshot.schema.json"), "schema_ref")
+        self.assert_red(lambda d: self.row(d, "ak.stream_commit_signature.v1").__setitem__("schema_ref", "schemas/realm-state-snapshot.schema.json"), "schema_ref")
 
     def test_p04_handoff_must_exclude_both_signatures(self) -> None:
         self.assert_red(lambda d: self.row(d, "ak.realm_authority_handoff_old_signature.v1")["excluded_signature_members"].pop(), "excluded_signature_members")
 
     def test_p05_projection_is_from_complete_closed_host(self) -> None:
-        self.assert_red(lambda d: self.case(d, "ak.realm_commit_signature.v1")["host_object"].__setitem__("unknown", True), "host schema validation")
+        self.assert_red(lambda d: self.case(d, "ak.stream_commit_signature.v1")["host_object"].__setitem__("unknown", True), "host schema validation")
 
     def test_p06_digest_suite_and_encoding_are_fixed(self) -> None:
-        self.assert_red(lambda d: self.row(d, "ak.realm_commit_signature.v1").__setitem__("digest_suite", "BLAKE3"), "digest_suite")
+        self.assert_red(lambda d: self.row(d, "ak.stream_commit_signature.v1").__setitem__("digest_suite", "BLAKE3"), "digest_suite")
 
     def test_p07_prefix_is_recomputed_with_one_lf(self) -> None:
-        self.assert_red(lambda d: self.case(d, "ak.realm_commit_signature.v1").__setitem__("prefix_bytes_hex", "00"), "prefix_bytes_hex")
+        self.assert_red(lambda d: self.case(d, "ak.stream_commit_signature.v1").__setitem__("prefix_bytes_hex", "00"), "prefix_bytes_hex")
 
     def test_p08_all_five_envelope_members_are_signed(self) -> None:
-        self.assert_red(lambda d: self.case(d, "ak.realm_commit_signature.v1")["signature_envelope_without_sig"].pop("created_at"), "envelope expected field")
+        self.assert_red(lambda d: self.case(d, "ak.stream_commit_signature.v1")["signature_envelope_without_sig"].pop("created_at"), "envelope expected field")
 
     def test_p09_signature_input_cannot_be_replaced_by_a_digest(self) -> None:
-        self.assert_red(lambda d: self.case(d, "ak.realm_commit_signature.v1").__setitem__("signature_input_hex", "00" * 32), "signature_input_hex")
+        self.assert_red(lambda d: self.case(d, "ak.stream_commit_signature.v1").__setitem__("signature_input_hex", "00" * 32), "signature_input_hex")
 
     def test_p10_signature_encoding_is_exact_64_byte_unpadded_base64url(self) -> None:
         def mutate(d: dict) -> None:
-            case = self.case(d, "ak.realm_commit_signature.v1")
+            case = self.case(d, "ak.stream_commit_signature.v1")
             case["host_object"]["signature"]["signature"] += "="
             case["expected_sig"] += "="
         self.assert_red(mutate, "exactly 64 bytes")
 
     def test_p11_fake_digest_and_matching_carrier_are_recomputed_from_host(self) -> None:
         def mutate(d: dict) -> None:
-            case = self.case(d, "ak.realm_commit_signature.v1")
+            case = self.case(d, "ak.stream_commit_signature.v1")
             fake = "sha256:" + "0" * 64
             case["expected_signed_digest"] = fake
             case["host_object"]["signature"]["signed_digest"] = fake
@@ -121,11 +121,11 @@ class DetachedObjectSignatureRegistrationGateTest(unittest.TestCase):
                 self.assert_red(lambda d, context=context: self.case(d, context)["authority_basis"].__setitem__("authorized_verification_method", "did:webvh:wrong:wrong.example#key"), "authority_basis")
 
     def test_p13_context_substitution_is_rejected_even_without_resigning(self) -> None:
-        self.assert_red(lambda d: self.case(d, "ak.realm_commit_signature.v1")["host_object"]["signature"].__setitem__("context", "ak.realm_snapshot_signature.v1"), "carrier context")
+        self.assert_red(lambda d: self.case(d, "ak.stream_commit_signature.v1")["host_object"]["signature"].__setitem__("context", "ak.realm_snapshot_signature.v1"), "carrier context")
 
     def test_p14_cross_family_signature_move_is_rejected(self) -> None:
         def mutate(d: dict) -> None:
-            commit = self.case(d, "ak.realm_commit_signature.v1")
+            commit = self.case(d, "ak.stream_commit_signature.v1")
             snapshot = self.case(d, "ak.realm_snapshot_signature.v1")
             snapshot["host_object"]["signature"] = copy.deepcopy(commit["host_object"]["signature"])
         self.assert_red(mutate, "carrier context")
@@ -136,7 +136,7 @@ class DetachedObjectSignatureRegistrationGateTest(unittest.TestCase):
     def test_p16_every_expected_byte_field_is_recomputed(self) -> None:
         for field in ("unsigned_jcs_utf8_hex", "expected_signed_digest", "prefix_bytes_hex", "signature_input_hex", "expected_sig"):
             with self.subTest(field=field):
-                self.assertTrue(self.errors_after(lambda d, field=field: self.case(d, "ak.realm_commit_signature.v1").__setitem__(field, "00")))
+                self.assertTrue(self.errors_after(lambda d, field=field: self.case(d, "ak.stream_commit_signature.v1").__setitem__(field, "00")))
 
     def test_p17_runner_invokes_the_gate(self) -> None:
         source = (ROOT / "tools/artifact_lint/runner.py").read_text(encoding="utf-8")

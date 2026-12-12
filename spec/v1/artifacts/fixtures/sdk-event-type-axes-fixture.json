@@ -8,13 +8,13 @@
   ],
   "description": "Tool-neutral compile-and-serialize contract for ak.vector.sdk.event_type_axes.v1. Each case declares a language-neutral program fragment, the expected compile outcome and, where it compiles, the expected canonical serialization. A language adapter binds fragment_bindings to the exact published SDK artifact, compiles each fragment against it and executes the declared assertion. The verdict is only whether the fragment compiles and what a compiling fragment serializes to; a compiler's private diagnostic code or wording is never a protocol error code and MUST NOT be asserted.",
   "axis_sources": {
-    "outer_submission_types": "spec/v1/artifacts/registry/contract-registry.json and the event-kind-registry.json it generates, plus the Event and RealmCommit schemas",
+    "outer_submission_types": "spec/v1/artifacts/registry/contract-registry.json and the event-kind-registry.json it generates, plus the Event and StreamCommit schemas",
     "payload_protection_types": "the payload schemas referenced by event_kinds[].payload_schema_ref",
     "rule": "The adapter MUST read the axis values from these canonical contracts at build time. Transcribing a second event classification or axis enumeration into this fixture is non-conformant, which is why no case below hard-codes a kind list."
   },
   "fragment_bindings": {
     "OuterEvent": "the SDK's closed producer Event submission type",
-    "OuterRealmCommit": "the SDK's closed authority RealmCommit type",
+    "OuterStreamCommit": "the SDK's closed authority StreamCommit type",
     "PlainPayload": "the SDK's plaintext payload-protection wrapper type",
     "MlsEncryptedPayload": "the SDK's MLS-encrypted payload-protection wrapper type",
     "MlsProtocolPayload": "a concrete MLS protocol payload type exposed by the SDK",
@@ -30,10 +30,10 @@
       "covers_decision_points": [
         "AK-SDK-023/the_outer_and_payload_types_are_distinct_closed_types"
       ],
-      "fragment": "let commit: OuterRealmCommit = <an OuterEvent value>;",
+      "fragment": "let commit: OuterStreamCommit = <an OuterEvent value>;",
       "expected": {
         "compiles": false,
-        "reason": "producer Event and authority RealmCommit are distinct closed types with no implicit conversion",
+        "reason": "producer Event and authority StreamCommit are distinct closed types with no implicit conversion",
         "assert_compiler_diagnostic_code": false
       }
     },
@@ -128,14 +128,14 @@
       }
     },
     {
-      "name": "a_realm_commit_value_serializes_through_its_own_canonical_contract",
+      "name": "a_stream_commit_value_serializes_through_its_own_canonical_contract",
       "covers_decision_points": [
         "AK-SDK-023/a_verified_value_serializes_through_the_canonical_contract"
       ],
-      "fragment": "let verified = verify(<wire bytes of an OuterRealmCommit>); serialize(verified);",
+      "fragment": "let verified = verify(<wire bytes of an OuterStreamCommit>); serialize(verified);",
       "expected": {
         "compiles": true,
-        "serialization_contract": "the RealmCommit canonical body with the signature removed for commit_id derivation, as the authority log defines it",
+        "serialization_contract": "the StreamCommit canonical body with the signature removed for commit_id derivation, as the authority log defines it",
         "serialized_bytes_match_the_admission_input": true
       }
     }

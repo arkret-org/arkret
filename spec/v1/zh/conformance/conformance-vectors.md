@@ -22,7 +22,7 @@ Authority-commit 基线由 `ak.vector.authority_commit.independent_streams.v1` �
 
 1. Realm 与每个 Sidecar 各自从 position 0 开始，分别维护连续
    `previous_commit_ref`；不得存在跨 stream position 或 predecessor。
-2. Event 不携带 `previous_commit_ref`，最终 predecessor 只属于治理 Station 签署的 `RealmCommit`。
+2. Event 不携带 `previous_commit_ref`，最终 predecessor 只属于治理 Station 签署的 `StreamCommit`。
 3. 私有 handoff manifest 覆盖所有 stream heads；公开 authority bundle 只公开 Realm stream head。
 4. join locator 只是提示；snapshot 与获准 stream tails 来自验证后的当前治理 Station。
 5. MLS Add Commit 与全部 Welcome deliveries 在同一 authority transaction 全成或全败。
@@ -52,7 +52,7 @@ Commit replica，经 scan 已保存 Commit 后的重放补写 Welcome 并返回 
 
 ## 2. 领域向量
 
-Typed reducer、身份、能力、媒体与扩展领域的向量必须使用本规范定义的 Event/RealmCommit 边界，并由 vector registry 登记。
+Typed reducer、身份、能力、媒体与扩展领域的向量必须使用本规范定义的 Event/StreamCommit 边界，并由 vector registry 登记。
 
 ### 2.5.7 领域加密向量
 
@@ -60,7 +60,7 @@ Typed reducer、身份、能力、媒体与扩展领域的向量必须使用本�
 
 ### 2.5.8 审计与媒体向量
 
-审计对象和媒体引用仍必须验证 producer proof、typed ID 与内容摘要；接纳性另由 RealmCommit 表达。
+审计对象和媒体引用仍必须验证 producer proof、typed ID 与内容摘要；接纳性另由 StreamCommit 表达。
 
 ### 5.9 Read receipt
 
@@ -68,7 +68,7 @@ Read receipt 的隐私与合并向量改为 typed reducer 输入，不使用 OR-
 
 ### 5.10 Account data
 
-Account-private 数据不进入 RealmCommit；当它引用 Realm 事实时必须绑定 exact committed ref。
+Account-private 数据不进入 StreamCommit；当它引用 Realm 事实时必须绑定 exact committed ref。
 
 ### 5.11 客户端偏好
 
@@ -137,8 +137,8 @@ MUST 由 `spec/v1/artifacts/fixtures/` 下的 fixture 以 `vector_id`／`negativ
 尚未闭合的 (条款, 向量) 对必须逐条登记在同一 registry 的 `executable_evidence_exemptions` 里，该清单只减不增。
 fixture 存在、suite id 已登记或向量 active 都不等于参考实现已执行：认证器 MUST 拒绝未映射的 suite，
 也 MUST 拒绝缺少逐 case 实际断言结果的运行。全部判定按本规范
-当前的 Event / RealmCommit 边界解释：Event 只承载 producer 意图，接纳由当前治理 Station 的 `RealmCommit` 表达，
-一条 `RealmCommit` 恰好接纳一条 Event，Realm 与每个 Sidecar 各有独立 commit stream。
+当前的 Event / StreamCommit 边界解释：Event 只承载 producer 意图，接纳由当前治理 Station 的 `StreamCommit` 表达，
+一条 `StreamCommit` 恰好接纳一条 Event，Realm 与每个 Sidecar 各有独立 commit stream。
 
 ### 3.1 Account 与偏好
 
@@ -146,7 +146,7 @@ fixture 存在、suite id 已登记或向量 active 都不等于参考实现已�
 target 闭包完整；共享历史先接收后按 holder 侧投影过滤；新的 holder-private 请求由服务端按既有权限转发、仅在持钥客户端过滤；解除屏蔽后投影可从既有材料重建；服务端提交响应不随 block 命中变化。持钥客户端的自动回执可能因过滤而不同，向发送方明确暴露这一隐私限制。
 
 `ak.vector.actor_private_events.submit.v1` MUST 证明六种 actor-private Event 都只经
-`ak.self.actor_private_events.command.submit.v1` 接纳，响应按 kind 判别，且不产生 RealmCommit。
+`ak.self.actor_private_events.command.submit.v1` 接纳，响应按 kind 判别，且不产生 StreamCommit。
 exact retry MUST 返回首次 outcome，包括账户数据的写入版本及时间和落后游标接纳时的胜出 marker。
 账户数据 CAS 失配 MUST 以 `cas_conflict` 返回当前版本及可用的 live entry，无需额外读取。
 同 event_id 异 bytes 为 `duplicate_conflict`，owner 不属本 Station 为 `param_invalid`，均零写入。
@@ -157,7 +157,7 @@ exact retry MUST 返回首次 outcome，包括账户数据的写入版本及时�
 `ak.vector.agent.signer_evidence_binding.v1` MUST 证明：可复用的 current Agent 状态、同 Station 与独立 receiver
 两条历史 admission 路径、独立 lifecycle gate、canonical witness、恢复后仍使用原 genesis producer proof、
 Station 已接纳的 controller 设备绑定、MLS 交叉绑定，以及每一处篡改都 fail closed。设备签名 key 只能由原授权
-evidence 解析，`RealmCommit` 签名按对应 generation 的治理 Station historical service key 验证，两者不得互换。
+evidence 解析，`StreamCommit` 签名按对应 generation 的治理 Station historical service key 验证，两者不得互换。
 
 `ak.vector.agent.historical_evidence_materialization.v1` MUST 证明：历史 Agent 物化冻结原始状态与带标签的接纳结果——
 原 producer proof 加授权 evidence，或一份独立的 receiver receipt。相同 selector 与相同接纳结果重放返回同一 root；
@@ -215,25 +215,25 @@ profile 作用域内的非 grant 来源，跨 root generation 变更仍然成立
 ### 3.4 Authority-commit 投影
 
 `ak.vector.authority_commit_projection.ordinary_event_requires_commit_before_shared_effect.v1` MUST 证明：
-非状态变更的共享 Event 与状态变更 Event 一样，只有在取得覆盖它的有效 `RealmCommit` 之后才成为共享事实。
+非状态变更的共享 Event 与状态变更 Event 一样，只有在取得覆盖它的有效 `StreamCommit` 之后才成为共享事实。
 在此之前，Account Station MUST NOT 报告 accepted、MUST NOT 更新共享 current、MUST NOT 向其它成员 fanout，
 也 MUST NOT 让它成为任何后续 Event 的授权依据；此时唯一允许的是本地排队或草稿显示，且该本地显示 MUST 与
-committed 结果可区分，不具备协议接纳效力。有效 `RealmCommit` 到达后，同一条 Event 正常进入 `committed` 并可被消费。
+committed 结果可区分，不具备协议接纳效力。有效 `StreamCommit` 到达后，同一条 Event 正常进入 `committed` 并可被消费。
 `authorization_ref` 能在已提交 typed 状态中解析只是接纳的必要条件之一，MUST NOT 被当作免除 Commit 的理由。
 
 `ak.vector.authority_commit_projection.same_batch_does_not_advance_authorization_basis.v1` MUST 证明：
-普通有序提交批次中较早 Event 的投影写入，不得成为同批次后续 Event 的授权依据；依赖方必须等待随后的 `RealmCommit`。
+普通有序提交批次中较早 Event 的投影写入，不得成为同批次后续 Event 的授权依据；依赖方必须等待随后的 `StreamCommit`。
 该义务约束的是**批内投影不得自行创造授权**，而不是禁止全部批内授权来源：
 [`../models/realm-and-space.md` §2.5.1](../models/realm-and-space.md#251-bootstrap-步骤) 登记的 genesis batch
 staged authority-root proof 是封闭例外，其 create Event MUST 是同批 slot 0、`controller_actor_id` MUST 等于 signed
 envelope `actor_id`、follow-up MUST 在登记白名单内、整个 unit 原子成败。因此本向量 MUST 同时给出三组对照：
 普通批次借前序未提交投影提权被拒、该前序 Event 取得 Commit 之后同一后续请求被接纳、
 以及合法 staged founding unit 被接纳而槽位或 actor 漂移的 unit 被整体拒绝。
-把合法 founding unit 一并拒掉的实现在此失败。每条 Event 仍各自对应一条 `RealmCommit`，
+把合法 founding unit 一并拒掉的实现在此失败。每条 Event 仍各自对应一条 `StreamCommit`，
 合法原子 unit 不需要等待下一次外部请求才能完成。
 
 `ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1` MUST 证明：
-状态变更 Event 在其自身 stream 上出现有效 `RealmCommit` 接纳之前不得进入 `committed`；判定依据是该 Commit 本身，
+状态变更 Event 在其自身 stream 上出现有效 `StreamCommit` 接纳之前不得进入 `committed`；判定依据是该 Commit 本身，
 因为 v1 不提供可重算的共享状态根可供申诉。`expected_commit_id` 的适用范围是**该 kind 的领域 payload 定义了 CAS 时**
 （见 [`../sync/authority-commit-log.md` §5](../sync/authority-commit-log.md#5-typed-reducer-与并发)），
 不是所有状态变更都必须携带通用 CAS；Event 顶层携带 `expected_commit_id` 仍 MUST `schema_violation`。
@@ -241,15 +241,15 @@ envelope `actor_id`、follow-up MUST 在登记白名单内、整个 unit 原子�
 等待期间的可观测结果只能是本地的 `queued` / `forwarding` 或明确失败，协议不新增共享 pending 返回值。
 
 `ak.vector.authority_commit_projection.causal_predecessor_unavailable_fails_closed.v1` MUST 证明：
-`semantic_refs[role=causal]` 指向的前驱在本地不可解析或尚未取得有效 `RealmCommit` 时，依赖它的 Event MUST fail closed 或保持本地等待，
+`semantic_refs[role=causal]` 指向的前驱在本地不可解析或尚未取得有效 `StreamCommit` 时，依赖它的 Event MUST fail closed 或保持本地等待，
 MUST NOT 被静默接受、补造前驱或按到达顺序自行判定成立；前驱取得 Commit 后同一 Event 才可被接纳。
 
 `ak.vector.authority_commit_projection.revoked_authorization_fails_closed.v1` MUST 证明：
-Event 提交与其 `RealmCommit` 之间授权被撤销时，该 Event MUST 以确定性失败被拒，MUST NOT 因为已经排队、
+Event 提交与其 `StreamCommit` 之间授权被撤销时，该 Event MUST 以确定性失败被拒，MUST NOT 因为已经排队、
 已经本地投影或使用同一 request key 重试而被放行；已 revoked 的授权 MUST NOT 在重试路径上复活。
 
 `ak.vector.authority_commit_projection.invalid_proof_fails_closed.v1` MUST 证明：
-producer proof 或 `RealmCommit` 签名无效、绑定错误 `governance_generation`、或 `previous_commit_ref` /
+producer proof 或 `StreamCommit` 签名无效、绑定错误 `governance_generation`、或 `previous_commit_ref` /
 `stream_position` 链接不成立时，消费 Station / 独立审计 verifier MUST 拒绝该 Commit 并保持依赖它的状态未变更，
 MUST NOT 降级为“签名可疑但内容看起来合理”的接受路径。
 
@@ -330,7 +330,7 @@ holder blocklist 状态加密给 holder 设备——因此携带它的响应判 
 七个 `ak.vector.direct_conversation.admission.{binding_invalid,invite_forbidden,member_count_invalid,
 participant_authority_denied,root_mask_violation,terminal_forbidden,third_party_member_forbidden}.v1` **MUST** 逐项执行
 `direct-conversation-admission-fixture.json`：每项至少一条允许对照、每个已登记 mutation 的 exact reason 拒绝、
-RealmCommit／Event／projection／outbox 全零写入；exact-two 项还必须区分 write rejection 与 resolver 的只读
+StreamCommit／Event／projection／outbox 全零写入；exact-two 项还必须区分 write rejection 与 resolver 的只读
 `suspended` blocker；pair 外 invite 的双重命中必须稳定选择 `direct_conversation_third_party_member_forbidden`，destroy/tombstone 与 root
 mask 的双重命中必须稳定选择 `direct_conversation_terminal_forbidden`。不得以 founding-unit aggregate 拒绝、一个泛化 failure 或诊断文本
 匹配代替任一规则。
@@ -402,7 +402,7 @@ RealmId 的可读形态不依赖签发者。
 `ak.vector.relation.primary_domain_cas.v1` MUST 证明：每个直接写 Relation shape 只有一个
 `primary_conflict_domain` current-state subject；create/update/tombstone 都携 signed domain 与领域
 `expected_commit_id`，domain 不匹配、stale revision、错误 RelationId 与 active domain 上的重复 create 都零写入拒绝。
-两个离线作者从同一 revision 竞争时至多一个取得 RealmCommit，反向提交顺序同样成立；exact replay 返回原 Commit。
+两个离线作者从同一 revision 竞争时至多一个取得 StreamCommit，反向提交顺序同样成立；exact replay 返回原 Commit。
 tombstone 后携其 revision 可创建新 event-derived RelationId。`relation_kind/from_ref/to_ref` create-lock，改变身份必须
 显式 tombstone + create，update 触及身份字段必须 `schema_violation`；派生 `contains` / `watches` 直接写入仍拒绝。
 
@@ -428,7 +428,7 @@ cipher suite、content profile 或 room policy 组件、proof controller 不等�
 `ak.vector.identity.device_reanchor.v1` MUST 证明：完整 recovery unit 冻结唯一的 canonical 毫秒级作者化检查点，
 该检查点被两条 Event 的 `created_at` 与两份 producer proof 的 `created_at` 逐字节共享；不一致、非 canonical 时间、
 缺少签名前下界，或检查点落在适用窗口之外，都在任何写入之前被拒绝。有效 unit 只能通过唯一合法 PCR
-`RealmCommit` 序列中的已提交结果推进 device generation；pending 或 rejected 的竞争候选既不推进也不隔离
+`StreamCommit` 序列中的已提交结果推进 device generation；pending 或 rejected 的竞争候选既不推进也不隔离
 已确认的 generation。
 
 `ak.vector.identity.recovery_key_role_separation.v1` MUST 证明：recovery policy 内联的角色分离——
@@ -553,7 +553,7 @@ patch path 中的 TrackName 必须先与 active registry 集合比较，未登�
 由各语言实现的 adapter 对 exact SDK 发布物编译并执行。向量 MUST NOT 把某一语言编译器的私有错误号或诊断措辞
 当作协议错误码，判定只看“该片段是否编译通过”。
 
-四个判定点 MUST 分开观测：（a）producer `Event`、authority `RealmCommit` 与
+四个判定点 MUST 分开观测：（a）producer `Event`、authority `StreamCommit` 与
 `PlainPayload<T>` / `MlsEncryptedPayload<T>` / 具体 MLS 协议 payload 是彼此不可互换的封闭类型；
 （b）非法的 outer × payload 组合在网络提交前编译失败；（c）未经验证的 wire 字节或草稿值不能直接交给只接受
 verified 值的 submit API，且 verified submission 在公开类型／API 面上不可原地修改；
@@ -561,7 +561,7 @@ verified 值的 submit API，且 verified submission 在公开类型／API 面�
 （d）同时用于排除“任何片段都编译失败”的伪通过——只有 compile-fail 用例而没有成功对照的实现在此失败。
 
 取值来源 MUST 是 canonical 合同本身：[`contract-registry.json`](../../artifacts/registry/contract-registry.json)、
-由它生成的 [`event-kind-registry.json`](../../artifacts/registry/event-kind-registry.json)，以及 Event／RealmCommit
+由它生成的 [`event-kind-registry.json`](../../artifacts/registry/event-kind-registry.json)，以及 Event／StreamCommit
 与相关 payload schema。fixture MUST NOT 手抄另一套事件分类或轴枚举。
 `ak.vector.encoding.open_registry_unknown_roundtrip.v1` 证明的是开放注册集保留未知字符串，
 MUST NOT 被当作本向量的替代证据。
@@ -788,7 +788,7 @@ HTTP／PG 验收须由工程执行，不以 fixture 存在或规范门禁通过�
 
 `ak.vector.realm_invite_link.possession_proof.v1` 固定独立 Ed25519 已知答案、完整账号、Realm、链接、request_id 与 accept／preview 目的分离，执行未知字段及原像反变异。测试 seed 仅用于密码学向量，不是已接纳邀请原件，不声明业务接纳覆盖。
 
-`ak.realm_invite_link.create`、`ak.realm_invite_link.revoke` 和 `ak.realm_invite_link.accept` 的工程验收 MUST 使用真实已签发会话、完整 producer source、已接纳原签 Event 与治理 RealmCommit；保留定义、生命周期、账号使用事实、成员与 outbox 的同事务闭包。必须覆盖同站／跨站接受、最后名额并发、撤销竞争、可信接纳时刻到期、每账号至多一次、精确 Event 重试、退群与恢复。打开／预览／prepare 不占次数；响应前拒绝与 mock 成功均不构成该合同覆盖。密码学向量通过也不能代替这些工程验收。
+`ak.realm_invite_link.create`、`ak.realm_invite_link.revoke` 和 `ak.realm_invite_link.accept` 的工程验收 MUST 使用真实已签发会话、完整 producer source、已接纳原签 Event 与治理 StreamCommit；保留定义、生命周期、账号使用事实、成员与 outbox 的同事务闭包。必须覆盖同站／跨站接受、最后名额并发、撤销竞争、可信接纳时刻到期、每账号至多一次、精确 Event 重试、退群与恢复。打开／预览／prepare 不占次数；响应前拒绝与 mock 成功均不构成该合同覆盖。密码学向量通过也不能代替这些工程验收。
 
 ## 恢复收尾的连续授权与拒绝后意图组合
 

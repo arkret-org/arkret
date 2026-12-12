@@ -66,7 +66,7 @@ Device 业务授权、Sidecar 创建或通用 capability 的 effective scope。
 未初始化流不出现在 handoff heads；初始化后 **MUST** 永久保留流身份、head 与历史，最后一个主体退役也不删除。
 治理换任继续原 position／predecessor；各流独立连续，不制造全 Realm 总序。
 
-本流 Event 是 `durable_event` 与 reducer input，接受必须有真实 RealmCommit；不是 actor-private 无 Commit Event。
+本流 Event 是 `durable_event` 与 reducer input，接受必须有真实 StreamCommit；不是 actor-private 无 Commit Event。
 普通成员的 snapshot、scan、subscribe 和复制权不含此流。不得用成员资格、公开 Profile 或业务 Event
 反推读取控制流的权利。本合同只提供 §8 的 exact 材料操作，不新增公共全流 scan。
 向获准主体提供 exact 原件会暴露该原件的 position；不得宣称这种披露隐藏了所有活动量，或把过滤结果当无遗漏证明。
@@ -262,7 +262,7 @@ context、signature_algorithm、verification_method、signed_digest、created_at
 signed_digest=`sha256:lowercase_hex(SHA256(JCS(unsigned_projection)))`；实际签
 `UTF8(context + LF) || JCS({context,signature_algorithm,verification_method,signed_digest,created_at})`。
 sig 是 64-byte Ed25519 的 canonical base64url_no_pad。只删本族指定签名，保留嵌套签名；注入 transcript
-逐成员重建，拒绝未知 context、附加字段或非 canonical 编码。Event producer_proof 与 RealmCommit 算法不改。
+逐成员重建，拒绝未知 context、附加字段或非 canonical 编码。Event producer_proof 与 StreamCommit 算法不改。
 
 ## 7. 管理 Service 转交
 
@@ -606,7 +606,7 @@ registration_ref MUST 是接纳截点有效且经方法原生验证的 Applet Se
 
 manager_ref 与 recovery_ref MUST 分别取自接纳事务锁内 manager 与 recovery current 的实际原写入 CommittedEventRef，不得用 head 或调用者声明补造。begin 的 manager_ref 与 recovery_ref MUST 逐字等于 payload.manager_ref 与 payload.recovery_ref；reset 的 recovery_ref MUST 逐字等于 payload.recovery_begin_ref，并满足其 expected_recovery_commit_id；reset 的 manager_ref MUST 满足 expected_manager_commit_id。原生 active-series 的两引用 MUST 逐字匹配其 record.manager_ref／recovery_ref，并以 record.actor_id 绑定目标。两引用 MUST 属于同一目标 Realm 的 realm_control 流且严格早于本次 Commit。身份恢复分支仍核 enabled／pending、原生恢复材料与原 gates／CAS；原生 series 分支不以 enabled 作 gate，pending 必须为空，owner／governance paused 及 identity recovery disabled 本身不阻断该维护，但任一 gate retired 或 Realm terminal 均拒绝，不授业务权限。缺失或不一致 MUST 拒绝且零副作用。
 
-原 Event、fact、绑定 fact 摘要的 RealmCommit、恢复 current、generation／fence 及请求结果 MUST 在同一事务冻结。fact 不含自身 target Commit，不能形成摘要环。治理交接 MUST 按完整私有 signer inventory 移交这些原件；缺项或篡改 MUST 阻止导入激活。历史验签沿原接受治理链验证 Commit、fact 摘要及原 Service 签名，不重新要求当前安装、当前业务 grant 或当前管理者仍有效。
+原 Event、fact、绑定 fact 摘要的 StreamCommit、恢复 current、generation／fence 及请求结果 MUST 在同一事务冻结。fact 不含自身 target Commit，不能形成摘要环。治理交接 MUST 按完整私有 signer inventory 移交这些原件；缺项或篡改 MUST 阻止导入激活。历史验签沿原接受治理链验证 Commit、fact 摘要及原 Service 签名，不重新要求当前安装、当前业务 grant 或当前管理者仍有效。
 
 该分支只经 realm-actors/material 具名 exact event、获准私有审计及治理私有移交披露；普通成员 signer query、scan、snapshot、subscribe 和普通 peer 复制不得返回该材料。记录只含原签名公钥及授权来源坐标，不含私钥、原生日志或恢复计划。卸载及业务 grant 撤销后的合法恢复 MUST 可验证；错主体、错 Service／登记、错 manager／recovery 原写入、错误签名、越权披露 MUST 拒绝。本条不修改普通 Account／组织／个人 Agent 的身份与恢复，也不新增恢复 HTTP 接口。
 
@@ -764,7 +764,7 @@ Realm requester 核验外站普通 Account Device 时，使用 device-lifecycle 
 
 Realm target 的领取 CAS 权威是该 Realm 当时的 current governor。它在领取成功事务中从已验证治理状态
 派生 `claim_authority_ref`，同时写入原 `peer_keypackage_claim_receipt` 与每条 `keypackage_claim_record.claim_attestation` 并纳入各自签名。
-该引用复用 RealmCommit.authority_ref 类型，不由 requester 自报；必须能通过原 governance genesis／change
+该引用复用 StreamCommit.authority_ref 类型，不由 requester 自报；必须能通过原 governance genesis／change
 和连续 handoff 证明在 claimed_at 确实由 `claim_attestation.issuer_station_id`（等于 `receipt.destination_id`）治理该 Realm。Account／Agent target 的
 receipt 与 `claim_attestation` 均不携该字段。首次领取必须将 exact request、receipt、claim records（含单条 `claim_attestation`）、当时的完整已验签发 Station
 方法历史与原治理来源同时耐久保存；只保存一个 authority ID 或未签名 verified 标记不够。

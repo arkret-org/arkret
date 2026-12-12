@@ -169,7 +169,7 @@
       "kind": "digest_suite_registry",
       "value_set_evolution": "schema_selector",
       "source_role": "canonical",
-      "description": "Canonical digest suite (canonicalization x hash tuple) vocabulary for typed digest wire prefixes. Event, Event-derived object, Realm and RealmCommit identities use the registry's fixed current-v1 SHA-256 suite; other typed domains explicitly declare any broader active-suite set."
+      "description": "Canonical digest suite (canonicalization x hash tuple) vocabulary for typed digest wire prefixes. Event, Event-derived object, Realm and StreamCommit identities use the registry's fixed current-v1 SHA-256 suite; other typed domains explicitly declare any broader active-suite set."
     },
     {
       "name": "error_codes",

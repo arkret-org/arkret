@@ -127,7 +127,7 @@ class RecoveryCommitKatTests(unittest.TestCase):
         self.reject(lambda r: r.update(new_model_generation_ref=3))
 
     def test_stale_head(self):
-        self.reject(lambda r: r['recovery_unit'].update(predecessor_ref='ak:realm_commit:wrong'))
+        self.reject(lambda r: r['recovery_unit'].update(predecessor_ref='ak:stream_commit:wrong'))
 
     def test_swapped_submission_slots(self):
         self.reject(lambda r: r['recovery_unit']['events'].reverse())

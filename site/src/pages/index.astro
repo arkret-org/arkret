@@ -78,8 +78,8 @@ const foundations = [
   },
   {
     plane: "Authority",
-    name: "单治理 Station / RealmCommit",
-    what: "每个 Realm 在同一任期只有一个治理 Station；它按当前授权接纳 Event，为对应事件流分配连续位置并签发 RealmCommit，确认写入生效。",
+    name: "单治理 Station / StreamCommit",
+    what: "每个 Realm 在同一任期只有一个治理 Station；它按当前授权接纳 Event，为对应事件流分配连续位置并签发 StreamCommit，确认写入生效。",
     outcome: "共享事实有明确的确认方",
   },
   {
@@ -91,7 +91,7 @@ const foundations = [
   {
     plane: "Portability",
     name: "签名记录与开放对象模型",
-    what: "producer 签名证明事件来源，RealmCommit 确认接纳与逐流顺序；客户端从获准记录派生产品视图。导出与重放仍受历史访问、保留策略和密钥可用性约束。",
+    what: "producer 签名证明事件来源，StreamCommit 确认接纳与逐流顺序；客户端从获准记录派生产品视图。导出与重放仍受历史访问、保留策略和密钥可用性约束。",
     outcome: "可追溯、可投影、可互操作",
   },
 ];

@@ -96,7 +96,7 @@ client-visible Station origin，不得替换为实现私有 origin。
    Station TCB MUST 在 pending lookup 前用 current accepted device projection 验证调用方资格。`revocation_pending`、`revoked`、authority/generation mismatch 或内部 current-device 判定不可用全部 fail closed；未知 code 仍不建计数行。只有已定位真实 retained record 后出现 account / audience / proof / staged material / usable-state mismatch，才按第 9 条计数；这些失败继续统一为 `not_found`。current-device 判定只裁决 caller eligibility，不读取 pairing record、不返回 bootstrap，也不产生授权。
 6. **原子语义与 exact replay**：`ak.gate.account.command.pair_device.v1` MUST 携带 `device_pairing_request_id`。Account Authority 首次接纳必须从该 id 的未过期 `ready_for_claim` pending 记录重建 challenge digest，并与 authorize payload 的 `pairing_challenge_transcript_digest` 比较，再重建 §5.2.2 对象验证唯一 `device_signature`，并要求重建结果与 finalize 时附着的那一份 proof **byte-equivalent**。pending 记录的 code/key 必须匹配；该记录签名绑定的 `account_id` 必须等于批准方自己的完整 `AccountId`；批准方必须仍是该 exact AccountId 的 current accepted device。仍为 `staged`、已取代或 terminal `expired` 的记录与不存在的记录统一 `not_found`。ledger 以 `(device_pairing_request_id, approving AccountId, approving device_id)` 定位；同一 holder 的相同 canonical 请求只恢复，同 key 异 canonical digest 或异 holder 以 `duplicate_conflict` 零写拒绝。
 
-   Station TCB MUST 使一次成功接纳的外部结果原子包含：逐字节未改写的 `ak.device.authorize` Event、该 Event 的唯一 RealmCommit、pending/code 单次消费、`authorized` 状态与 byte-identical `account_device_pair_response_body`。只有全部结果 durable 后才能向客户端返回成功；任一可证明零写的 terminal rejection MUST 保留 pending/budget 并返回既有错误，任何提交结果不确定性 MUST 返回 `temporarily_unavailable` 且保留足够恢复材料。相同 intent 的重试 MUST 恢复或返回同一 Event、RealmCommit 与 terminal outcome，不得产生第二个 Event 或 Commit；异 intent MUST `duplicate_conflict` 且零写。成功结果不得因 TTL cleanup、失败预算或后来 finalize 被改写。目标设备仍可经匿名 body-only status `{device_pairing_request_id,pairing_code}` 观察既有 public 状态，并执行 §5.4.1。
+   Station TCB MUST 使一次成功接纳的外部结果原子包含：逐字节未改写的 `ak.device.authorize` Event、该 Event 的唯一 StreamCommit、pending/code 单次消费、`authorized` 状态与 byte-identical `account_device_pair_response_body`。只有全部结果 durable 后才能向客户端返回成功；任一可证明零写的 terminal rejection MUST 保留 pending/budget 并返回既有错误，任何提交结果不确定性 MUST 返回 `temporarily_unavailable` 且保留足够恢复材料。相同 intent 的重试 MUST 恢复或返回同一 Event、StreamCommit 与 terminal outcome，不得产生第二个 Event 或 Commit；异 intent MUST `duplicate_conflict` 且零写。成功结果不得因 TTL cleanup、失败预算或后来 finalize 被改写。目标设备仍可经匿名 body-only status `{device_pairing_request_id,pairing_code}` 观察既有 public 状态，并执行 §5.4.1。
 
    共库、拆进程与拆库部署 MAY 分别使用事务、journal、outbox 或私有 RPC 实现上述不变量。Account Authority 与 owning Station 之间不存在 canonical self-call、canonical 中间态或 canonical coordination receipt；任何私有恢复状态都不得出现在 schema、fixture、operation registry、错误映射或 conformance requirement 中。
 
@@ -174,13 +174,13 @@ accepted 后才能按原计划永久清理；治理交接不得生成另一撤�
 
 > 吊销后的 MLS secret 与 backup series 轮换 MUST 在一个 `SecurityRotationTransaction` 内进行，
 > 且该 transaction MUST 在提交 `ak.device.revoke` **之前**创建并 durable prepare。accepted revoke
-> 只进入可由 exact RealmCommit rejected command result 恢复的 `revocation_pending`；transaction 在 pending 期间可冻结新使用、预留 id 与准备幂等远端步骤，但 MUST 保留 reject 恢复所需材料，不得执行不可逆 device-generation 擦除。只有 covering RealmCommit accepted 后才提交永久撤销、MLS secret / backup series rotation 与终局清理。固定顺序、reserved id 与崩溃续跑合同见
+> 只进入可由 exact StreamCommit rejected command result 恢复的 `revocation_pending`；transaction 在 pending 期间可冻结新使用、预留 id 与准备幂等远端步骤，但 MUST 保留 reject 恢复所需材料，不得执行不可逆 device-generation 擦除。只有 covering StreamCommit accepted 后才提交永久撤销、MLS secret / backup series rotation 与终局清理。固定顺序、reserved id 与崩溃续跑合同见
 > [`../identity/security-transactions.md` §3](../identity/security-transactions.md)。
 > 在没有该 transaction 的情况下重试轮换会重新生成 secret 与 series id，而不是续跑首次计划。
 
 当设备丢失时，用户可从任何其他已授权设备、DID 控制密钥或 recovery policy 允许的恢复服务发起吊销操作：发布 `ak.device.revoke`，停止接受该设备的新签名写入，并对受影响的 MLS 群组触发 `Remove` 与 Epoch 更新。若该设备曾被写入 DID Document，撤销流程还必须按 DID method 规则移除或失效对应 verification method。
 
-`ak.device.revoke` 是 principal control stream 的 producer-signed Event。当前治理 Station 在目标 stream head 处验证 caller、device generation、recovery/session policy 与领域 revision；成功时签发该 Event 的 RealmCommit，并在同一事务内更新 device lifecycle 与后续 MLS removal intent。失败或 retryable unavailable 不写共享状态。
+`ak.device.revoke` 是 principal control stream 的 producer-signed Event。当前治理 Station 在目标 stream head 处验证 caller、device generation、recovery/session policy 与领域 revision；成功时签发该 Event 的 StreamCommit，并在同一事务内更新 device lifecycle 与后续 MLS removal intent。失败或 retryable unavailable 不写共享状态。
 
 `SecurityRotationTransaction` 固定绑定 revoke Event、replacement secret/backup material 与清理步骤。完成结果携带该 revoke Event 的 `CommittedEventRef`；exact replay 返回同一结果，异内容使用同一 transaction id 时返回 conflict。
 
@@ -271,7 +271,7 @@ Arkret v1 只有一个 principal device model：DID 是 identity-root key log；
 首次创建 PCR 必须提交一个 closed ordered unit：
 
 1. `ak.realm.create`：由 registration-time DID control key 签名；`realm_genesis.fields.purpose` 必须是 `principal_control`，并携带 `FoundingDeviceDescriptor` 与 durable registration evidence digest。
-2. `ak.device.authorize`：由 descriptor 中 `device_public_key_did` 对 possession transcript 和 Event proof 各自签名；`authorization_binding_kind="registration_anchor"`。它不携带任何指向第一条 create 的信封字段；两条的次序由这份 closed ordered unit 的 wire 顺序给出，由同一事务内 position 连续的两笔 RealmCommit 落定，绑定则由 `FoundingDeviceDescriptor` 对本条 authorize **payload** digest 的单向承诺给出（§5.0.1）。
+2. `ak.device.authorize`：由 descriptor 中 `device_public_key_did` 对 possession transcript 和 Event proof 各自签名；`authorization_binding_kind="registration_anchor"`。它不携带任何指向第一条 create 的信封字段；两条的次序由这份 closed ordered unit 的 wire 顺序给出，由同一事务内 position 连续的两笔 StreamCommit 落定，绑定则由 `FoundingDeviceDescriptor` 对本条 authorize **payload** digest 的单向承诺给出（§5.0.1）。
 
 构造方必须按 [`event-and-patch.md` §3.2](../models/event-and-patch.md) 先冻结该 unit 唯一的 canonical 毫秒 authoring checkpoint `T`，再构造、求摘要并签署两条 Event；两条 `event.created_at` 与两个唯一 producer proof 的 `proof.created_at` 必须全部逐字等于 `T`。Station 必须在任何验签或状态写入前检查该等值关系；这不是普通 PCR Event 的全局规则。
 
@@ -397,13 +397,13 @@ control／Device CAS 和有限 scope 按 [Realm actors §5](../extensions/realm-
 
 任一项不符，目标设备 MUST fail closed：MUST NOT 使用该身份、MUST NOT 安装或请求该 principal 的任何密钥材料、MUST NOT 发布 KeyPackage，并 MUST 向用户告警（提示该配对已被篡改或指向了非预期账号）。这条校验同样阻断“批准方把 attestation 用到另一个 principal 下”的场景，而且现在是双重封闭：攻击者已经无法让自己账号下的 gate 接纳这份 attestation（§5.2.2 的签名 `account_id` 与批准方账号不等即拒绝），即使某个实现漏了那一道，目标设备在装配前也会因第 5 项拒绝。
 
-**取回路径**：`ak.open.device_pairing.read.status.v1`在 `state="authorized"` 时返回 `authorized_event_ref`，是该校验的入口；目标设备被授权后即已是该 principal 的 accepted device，**读取自己的 PCR 控制流即可取到该 Event 的完整 canonical bytes 与 proof 完成校验**，不需要新增读取面；在完成本节校验之前，该读取是它唯一允许对该 principal 发起的操作。取不到 Event、Event 尚未被 accepted RealmCommit 覆盖、或读取被拒时，MUST 停在 fail-closed 状态并重试/告警，MUST NOT 先装配再校验。
+**取回路径**：`ak.open.device_pairing.read.status.v1`在 `state="authorized"` 时返回 `authorized_event_ref`，是该校验的入口；目标设备被授权后即已是该 principal 的 accepted device，**读取自己的 PCR 控制流即可取到该 Event 的完整 canonical bytes 与 proof 完成校验**，不需要新增读取面；在完成本节校验之前，该读取是它唯一允许对该 principal 发起的操作。取不到 Event、Event 尚未被 accepted StreamCommit 覆盖、或读取被拒时，MUST 停在 fail-closed 状态并重试/告警，MUST NOT 先装配再校验。
 
 ### 5.5 Device trust projection（normative）
 
-设备 trust state 仅由 accepted PCR evidence 决定：registration-anchor genesis、accepted-device authorize、PCR-policy re-anchor、revoke/list update 与 accepted RealmCommit/checkpoint。DID resolver 不提供设备目录或 generation basis。
+设备 trust state 仅由 accepted PCR evidence 决定：registration-anchor genesis、accepted-device authorize、PCR-policy re-anchor、revoke/list update 与 accepted StreamCommit/checkpoint。DID resolver 不提供设备目录或 generation basis。
 
-负责建立 **账号内部 PCR projection** 的 origin Station 必须从自己的 durable accepted store 取得 `principal_genesis_receipt + authorization_chain + accepted_commit + current_device_projection`。`authorization_chain` 在此不是只挑成功授权 hop，而是从 genesis 到 current RealmCommit、足以重放目标 projection 的完整相关 PCR control history，包含 authorize/revoke/reanchor/list moves；origin Station 自行重放并要求 target status=`active`、`authorized_generation_ref == current_device_generation_ref`、generation status=`active`，再与 current projection 逐字段比较。外层 source 对“未撤销”的裸断言不构成 authority。
+负责建立 **账号内部 PCR projection** 的 origin Station 必须从自己的 durable accepted store 取得 `principal_genesis_receipt + authorization_chain + accepted_commit + current_device_projection`。`authorization_chain` 在此不是只挑成功授权 hop，而是从 genesis 到 current StreamCommit、足以重放目标 projection 的完整相关 PCR control history，包含 authorize/revoke/reanchor/list moves；origin Station 自行重放并要求 target status=`active`、`authorized_generation_ref == current_device_generation_ref`、generation status=`active`，再与 current projection 逐字段比较。外层 source 对“未撤销”的裸断言不构成 authority。
 
 Arkret v1 没有让远端 verifier 证明 source 已完整披露 PCR 历史的协议。因此，依赖远端全历史无遗漏才能建立安全结论的 first-device active-series recovery 分支是 unsupported，MUST fail closed；实现不得删除校验后无条件成功，也不得用 cursor、checkpoint、receipt、Snapshot、单源签名或私有 sidecar 替代。已有 accepted device 只可使用其它独立闭合、明确授权的恢复路径。Event payload、proof 与 principal/device/key/generation/checkpoint 任一缺失、gap、冲突或 stale 均保持 `unresolved`，不得 TOFU。
 
@@ -465,13 +465,13 @@ Arkret v1 没有让远端 verifier 证明 source 已完整披露 PCR 历史的�
 
 §14.1 的 lifecycle 五值是**读侧折叠**，不是任何 current state 的存储成员，也没有对应的 `transition` 投影。
 
-裁决理由：`revocation_pending → revoked` 与 `revocation_pending → 清除` 两条边由覆盖该 revoke Event 的 accepted RealmCommit 的 committed command result 决定（§2.2），`generation_fenced` 与 `expired` 是与当前 generation、当前时刻的比较。把这五值写成存储轴，就得为一台**只有入边**的状态机登记载体——那等于把「pending 永不收敛」写进协议。
+裁决理由：`revocation_pending → revoked` 与 `revocation_pending → 清除` 两条边由覆盖该 revoke Event 的 accepted StreamCommit 的 committed command result 决定（§2.2），`generation_fenced` 与 `expired` 是与当前 generation、当前时刻的比较。把这五值写成存储轴，就得为一台**只有入边**的状态机登记载体——那等于把「pending 永不收敛」写进协议。
 
 折叠输入恰为三项：该 `device_id` 的 `device_authorization` result（§5.5.1）、该 `device_id` 的 `device_revocation_proposals` keyed set（下文）与该 PCR 的 `device_generation` result（§5.5.4）。判定按下列**固定优先序**取第一个成立者，两个实现因此对同一输入得同一值：
 
-1. `revoked`——存在至少一个该设备的 revocation proposal，其覆盖 RealmCommit 的 committed command result 为终局接受。
+1. `revoked`——存在至少一个该设备的 revocation proposal，其覆盖 StreamCommit 的 committed command result 为终局接受。
 2. `generation_fenced`——`authorized_generation_ref != current_device_generation_ref`。
-3. `revocation_pending`——存在至少一个该设备的 revocation proposal，其覆盖 RealmCommit 尚未给出终局 command result。
+3. `revocation_pending`——存在至少一个该设备的 revocation proposal，其覆盖 StreamCommit 尚未给出终局 command result。
 4. `expired`——`expires_at` 非空且 `now >= expires_at`。
 5. `active`——以上皆不成立，且 `now >= not_before`。`now < not_before` 的设备尚未生效，按 §8.2 的非枚举失败形态省略 row，**MUST NOT** 报成 `active`。
 
@@ -483,7 +483,7 @@ Arkret v1 没有让远端 verifier 证明 source 已完整披露 PCR 历史的�
 
 「多个 transaction 独立计数，reject 一条不清另一条」（[`../security/server-threat-model.md`](../security/server-threat-model.md)）在该形状上是**结构性**成立的：每条 proposal 是一个独立元素，每个元素只折叠自己的覆盖 command result，一条被 reject 不改变另一条的折叠输入。
 
-**覆盖结果的封闭来源。** `SecurityRotationTransaction.revoke_proposal` 与 `revoke_command_outcome`（[`security-transaction.schema.json`](../../artifacts/schemas/security-transaction.schema.json)）是该事务内唯一的 Station-local durable proposal binding 与 command terminal。前者必须和 Event/Commit 接纳同事务写入；后者逐字绑定同一个 `prepared_plan.revoke_unit` 中唯一 `ak.device.revoke` 的 `proposal_event_id`、接纳该 Event 的 `covering_commit_id`、`outcome=accepted|rejected` 和 `decided_at`。此处 RealmCommit 的 accepted 只证明 proposal Event 已进入 PCR stream；`rejected` 是随后对**命令效果**的终局否决，不能撤销 Event/Commit、删除 proposal 或倒写 stream。必须先验证 Event ID 与完整签名 Event、Commit `event_ref`、PCR stream/position、当前治理 authority、transaction account 与计划的逐字连接，且两字段中的 ID 逐字相同，才可把该结果用于折叠。结果只能由该账号治理 Station 的 durable SecurityRotation worker 在原事务资源上写一次；同一事务、proposal、Commit 的同 bytes 重放读取第一次结果，另一结果或另一覆盖 Commit 必须冲突。`accepted` 必须与 revoke accepted step 一起原子持久化；`rejected` 必须与事务 `aborted` 或 `expired` terminal 一起原子持久化，不能存在 accepted step 或后继副作用。已有 `revoke_proposal` 的事务进入 aborted/expired 必须同时写 rejected result；尚无 proposal 的失败／超时可直接终止，不能伪造 rejected。完整事务资源及结果 ledger 在同一数据库快照可读、`revoke_proposal` 已存在而结果尚无且事务仍活动，才表示该 proposal 待决；事务/ledger 缺失或不完整不等于 pending，更不能据此判 active。SecurityRotation completed 必须有 `accepted` 结果。拒绝发生在 Event/Commit 接纳后；若 admission 在这之前失败，则没有 proposal，也没有本记录。
+**覆盖结果的封闭来源。** `SecurityRotationTransaction.revoke_proposal` 与 `revoke_command_outcome`（[`security-transaction.schema.json`](../../artifacts/schemas/security-transaction.schema.json)）是该事务内唯一的 Station-local durable proposal binding 与 command terminal。前者必须和 Event/Commit 接纳同事务写入；后者逐字绑定同一个 `prepared_plan.revoke_unit` 中唯一 `ak.device.revoke` 的 `proposal_event_id`、接纳该 Event 的 `covering_commit_id`、`outcome=accepted|rejected` 和 `decided_at`。此处 StreamCommit 的 accepted 只证明 proposal Event 已进入 PCR stream；`rejected` 是随后对**命令效果**的终局否决，不能撤销 Event/Commit、删除 proposal 或倒写 stream。必须先验证 Event ID 与完整签名 Event、Commit `event_ref`、PCR stream/position、当前治理 authority、transaction account 与计划的逐字连接，且两字段中的 ID 逐字相同，才可把该结果用于折叠。结果只能由该账号治理 Station 的 durable SecurityRotation worker 在原事务资源上写一次；同一事务、proposal、Commit 的同 bytes 重放读取第一次结果，另一结果或另一覆盖 Commit 必须冲突。`accepted` 必须与 revoke accepted step 一起原子持久化；`rejected` 必须与事务 `aborted` 或 `expired` terminal 一起原子持久化，不能存在 accepted step 或后继副作用。已有 `revoke_proposal` 的事务进入 aborted/expired 必须同时写 rejected result；尚无 proposal 的失败／超时可直接终止，不能伪造 rejected。完整事务资源及结果 ledger 在同一数据库快照可读、`revoke_proposal` 已存在而结果尚无且事务仍活动，才表示该 proposal 待决；事务/ledger 缺失或不完整不等于 pending，更不能据此判 active。SecurityRotation completed 必须有 `accepted` 结果。拒绝发生在 Event/Commit 接纳后；若 admission 在这之前失败，则没有 proposal，也没有本记录。
 
 **PCR fork 不是设备状态输入（normative）。** v1 PCR 的唯一 Commit 签署者是该账号的当前治理 Station，协议不登记任何摄入 fork 证据的操作，也不把 fork 折叠成设备或 generation 状态；lifecycle 不存在 `conflicted` 值。同一 PCR stream 同一 `(governance_generation, stream_position)` 上出现两个签名有效的不同 Commit 时，按 [`../sync/authority-commit-log.md` §3](../sync/authority-commit-log.md) 视为治理方 equivocation：消费方冻结该 stream，不自动选 winner。治理密钥轮换／恢复只能按原 Station 的 DID 方法与角色合同处置，不能凭恢复材料裁定冲突 winner 或复活旧写权；Human／用户管理 Agent PCR 不得借密钥泄露跨站交接，交接资格统一按 [迁移边界总表](../sync/authority-commit-log.md#82-迁移与交接边界总表normative) 判定。pending/rejected recovery 候选与 DID route 分叉同样不改变设备 lifecycle。
 
@@ -501,7 +501,7 @@ Realm Bot／Ghost 的代际由 ak.realm.actor.create 初始化独立 realm_actor
 
 注册初始化与重锚推进分离；`ak.device.reanchor` 仍只适用于已有合法 recovery admission，不授予 Bot／Ghost human recovery。其余 authorize 分支只写各设备的授权实例，不写 generation。受管 Principal 的 DID resolution／key rotation、Service registration epoch 变化、Device replacement／扩 scope、安装撤销或复用均 MUST NOT 隐式初始化、推进或重置 generation。
 
-精确重试 MUST 恢复原 accepted outcome，不重执行初始化或把后来 current 改回 `1`；不同 create 仍按既有 create-once／冲突规则拒绝。确定性 reducer MUST 从已接受的 Event／RealmCommit 历史按原 stream 顺序重建这两个 PCR writer 的结果，初值来源必须是注册单元的 authorize／Commit，不能由裸数据库 seed 或当前 DID／Service 坐标补造。读侧同 cut 完整性检查 MUST 识别此注册来源，并比对最近合法 generation writer 的值与 revision；初始化本身不使任何 Device 成为 active。
+精确重试 MUST 恢复原 accepted outcome，不重执行初始化或把后来 current 改回 `1`；不同 create 仍按既有 create-once／冲突规则拒绝。确定性 reducer MUST 从已接受的 Event／StreamCommit 历史按原 stream 顺序重建这两个 PCR writer 的结果，初值来源必须是注册单元的 authorize／Commit，不能由裸数据库 seed 或当前 DID／Service 坐标补造。读侧同 cut 完整性检查 MUST 识别此注册来源，并比对最近合法 generation writer 的值与 revision；初始化本身不使任何 Device 成为 active。
 
 `keys/query` 响应里的 `device_generation_state`（[`keys-operations.schema.json`](../../artifacts/schemas/keys-operations.schema.json)）只呈现该 result 的 `current_device_generation_ref`；协议没有 generation 级状态成员。
 
@@ -521,7 +521,7 @@ Arkret 推送通道通过最小唤醒信号减少向 push gateway / vendor 披�
 
 #### 5.6.2 注册与撤销
 
-- 目标 account-private effect 的 storage owner、唯一键、value projection、field maintenance、exact retry 与零副作用拒绝由 [`../models/actor-private-effects.md` §3.3](../models/actor-private-effects.md#33-push-route) 和 canonical `contract-registry.json` 共同闭合。其 composite unique key 是 `(payload.account_id, payload.device_id, payload.push_route)`，family 固定使用 `server_revision_cas`。每条 `ak.device.push_route` Event MUST 携 `expected_server_revision`：从未写入的 route 以 `0` 创建；接受方在同一原子事务比较当前 revision，相等时存储 `revision = expected_server_revision + 1`，不相等时返回 `cas_conflict` 且零写入。`expected_server_revision` 是 account-private merge 载体，不是 authority-commit precondition；该 Event MUST NOT 携共享 reducer `preconditions` / `expected_commit_id`，也不进入 shared Realm RealmCommit coverage。
+- 目标 account-private effect 的 storage owner、唯一键、value projection、field maintenance、exact retry 与零副作用拒绝由 [`../models/actor-private-effects.md` §3.3](../models/actor-private-effects.md#33-push-route) 和 canonical `contract-registry.json` 共同闭合。其 composite unique key 是 `(payload.account_id, payload.device_id, payload.push_route)`，family 固定使用 `server_revision_cas`。每条 `ak.device.push_route` Event MUST 携 `expected_server_revision`：从未写入的 route 以 `0` 创建；接受方在同一原子事务比较当前 revision，相等时存储 `revision = expected_server_revision + 1`，不相等时返回 `cas_conflict` 且零写入。`expected_server_revision` 是 account-private merge 载体，不是 authority-commit precondition；该 Event MUST NOT 携共享 reducer `preconditions` / `expected_commit_id`，也不进入 shared Realm StreamCommit coverage。
 - active 写入是闭合 whole-value：`(account_id, device_id, push_route, expected_server_revision, push_target_id, push_gateway_id, encryption_key, capabilities, expires_at?, updated_at?)`。`account_id` MUST 等于 Event `actor_id.account_id`，且 `push_target_id` MUST 等于该账号认证 session 的注册响应返回值；`push_gateway_id` MUST 是 canonical `did_core_id`，实现不得另收 `push_gateway_did`。active 形态 MUST 省略 `revoked`。
 - 撤销写入是互斥的闭合 tombstone：`(account_id, device_id, push_route, expected_server_revision, revoked=true, updated_at?)`。它 MUST 省略 `push_target_id`、`push_gateway_id`、`encryption_key`、`capabilities` 与 `expires_at`；撤销由 private effect unique key + revision 定址，不得为定位旧值而重传旧 `push_target_id` 或 provider 秘密。接受后 service / gateway MUST 立即停止接受旧伪名。
 - 轮换是对同一 current state 的下一条完整 active 写入，不是局部 patch：客户端 SHOULD 在 push token 变化、设备恢复、Out-of-band 重新登录、或自定义 rotation 周期（默认 ≤ 90 天）时以当前 revision 和新注册响应的完整 active tuple 提交。create(revision 0) → rotate(revision 1) → revoke(revision 2) 三次成功写入后，current state revision 固定为 3；缺失 revision、stale retry 与同 revision sibling 均 fail closed。
@@ -549,7 +549,7 @@ create / rotate / revoke、stale sibling、exact replay 与隐私 GC 的可执�
 
 ## 6. Device List Sync
 
-设备新增、撤销、签名或算法更新只由该 principal 的 Principal Control Realm 上已提交的 `ak.device.authorize`、`ak.device.revoke` 与 `ak.device.reanchor` 表达；权威设备列表折叠这些 Event 写入的授权／撤销事实与 §5.5.4 的 `device_generation` typed current，Human PCR generation 的初始 writer 是注册单元中的 `ak.device.authorize`。Realm 受管主体使用独立 `realm_actor_device_generation`，由 `ak.realm.actor.create` 初始化。协议不定义第二个"设备列表更新"Event。它们不进入任一共享 Realm 控制面 RealmCommit coverage；共享 Realm 只能通过 MLS Welcome / Remove、device trust proof 或 explicit membership / KeyPackage event 感知其结果。
+设备新增、撤销、签名或算法更新只由该 principal 的 Principal Control Realm 上已提交的 `ak.device.authorize`、`ak.device.revoke` 与 `ak.device.reanchor` 表达；权威设备列表折叠这些 Event 写入的授权／撤销事实与 §5.5.4 的 `device_generation` typed current，Human PCR generation 的初始 writer 是注册单元中的 `ak.device.authorize`。Realm 受管主体使用独立 `realm_actor_device_generation`，由 `ak.realm.actor.create` 初始化。协议不定义第二个"设备列表更新"Event。它们不进入任一共享 Realm 控制面 StreamCommit coverage；共享 Realm 只能通过 MLS Welcome / Remove、device trust proof 或 explicit membership / KeyPackage event 感知其结果。
 
 Account Subscribe 的聚合提示 `delta.device_lists` 固定为 `{changed: principal_did[], left: principal_did[]}`，只指出哪些 principal 的权威设备列表需要刷新或清除；具体设备行只从上述 typed current（本账号经 account subscribe device list baseline，跨账号经 `ak.self.keys.read.lookup.v1`）读取。实现 MUST NOT 把 `device_id` 写入 `delta.device_lists.changed/left`，也不得把聚合提示当作完整设备清单。
 
@@ -559,7 +559,7 @@ Account Subscribe 的聚合提示 `delta.device_lists` 固定为 `{changed: prin
 
 To-device message 是面向具体 principal/device 的非 Realm 持久消息，用于密钥交换、secret sharing 和通知。
 
-To-device wire object MUST 使用 `DeviceMessageEnvelope`，而不是持久 `EventEnvelope`。标准 to-device kind 名称（`ak.read_cursor.update`、`ak.account_data.update` 等已定义的 actor-private update）在 to-device 通道中出现在 `kind` 字段；它们不得推进任何 stream 的 `RealmCommit.stream_position`、Realm reducer checkpoint 或持久 timeline。
+To-device wire object MUST 使用 `DeviceMessageEnvelope`，而不是持久 `EventEnvelope`。标准 to-device kind 名称（`ak.read_cursor.update`、`ak.account_data.update` 等已定义的 actor-private update）在 to-device 通道中出现在 `kind` 字段；它们不得推进任何 stream 的 `StreamCommit.stream_position`、Realm reducer checkpoint 或持久 timeline。
 
 `DeviceMessageEnvelope` 基本字段：
 
@@ -720,9 +720,9 @@ Station↔Station 面的 `peer_device_key_view` MUST 恰以 `trust_algorithms`�
 
 两个 row 的 `account_id` 都由外层 entry 定位、`device_id` 都由内层 map key 定位，不是 device row 的镜像字段，MUST NOT 作为冗余字段重复出现。设备 row 不得回显 DID Document 的设备或 service authority。
 
-`device_projection_attestation` 是 **origin Station 对 exact device projection 的签名断言**，覆盖 `(account_id, device_id, device_signing_key_did, hpke_key, device_authorize_event_id, authorized_generation_ref, device_status, authorization_window, attested_at, expires_at)`。它是 §5.5.1 `device_authorization` result 与 §5.5.4 `device_generation` result 的**下游签名投影**，不是这两个 result 的定义：`device_signing_key_did` / `hpke_key` / `device_authorize_event_id` / `authorized_generation_ref` 逐字取自前者（`device_signing_key_did` 是 payload `device_public_key_did` 在本面的既有名），`device_status` 是 §5.5.3 的读侧折叠，`authorization_window` 是 `(not_before, expires_at)` 的成对呈现，`attested_at` 与证明 `expires_at` 由签发本次断言的动作产生。本面成员表 **MUST NOT** 被当作 device current state 的封闭 value 来源。该断言的 proof context 为 `ak.device_projection_attestation_proof.v1`（见 [`proof-context-registry.json`](../../artifacts/registry/proof-context-registry.json)）。origin Station MUST 继续生成并持久化它，它是 §8.2.1 peer row 与 `account_device` signer evidence 的载体；客户端面的 row 不携带它。`signer_evidence_ref` MUST 定位包含该 exact attestation 的不可变 [`account_device_signer_evidence`](../../artifacts/schemas/account-device-signer-evidence.schema.json)，它是 `AuthenticatedSignerResolutionEvidence` 之外的独立 closed sibling，恰由 `device_projection_attestation` 与 `service_resolution` 两成员组成；后者是既有 `AuthenticatedServiceResolution`，包含完整 method-native 历史与 normalized DID Document。该 ref 为完整对象的 `ak:signer_evidence:sha256:` 加 RFC 8785 JCS SHA-256 十六进制摘要，不能只散列 attestation 或裁剪投影。origin Station MUST 在返回 row 前持久化该完整对象及 ref，供普通成员历史响应按签名时刻验签；验证者 MUST 独立验证 Service 历史在 `attested_at` 时的 assertion method、Station 身份及 attestation 签名。客户端面 row 上的 `signer_evidence_ref` 与 peer row 上的是同一个引用，仍指向那份完整不可变 evidence；任何一方 MUST NOT 从删去 proof 的 `device_projection` 重新计算该 ref，也 MUST NOT 因本裁剪删除后续 Event / 历史闭包确实使用的 ref。跨站 `authority_forward` 的 `producer_device_evidence`（§8.2.2）也是这一类型的完整对象，但由 forwarding Station 在每次转发尝试前现签，不复用 keys/query 返回过的对象。该引用不引入另一份设备 authority；历史响应规则见 [`history-visibility.md`](../governance/history-visibility.md)。attestation 是本 keys/query 面唯一的设备投影验证载体；PCR genesis、device authorization chain 与 accepted RealmCommit 不得经 keys/query 披露。它们只可经 holder 自己的既有读取面或既有 resolution audit 读取；§8.2.2 的跨站 producer 解析同样只携带本节的 attestation 证据，不披露它们，也不因此开放任意 PCR 枚举。
+`device_projection_attestation` 是 **origin Station 对 exact device projection 的签名断言**，覆盖 `(account_id, device_id, device_signing_key_did, hpke_key, device_authorize_event_id, authorized_generation_ref, device_status, authorization_window, attested_at, expires_at)`。它是 §5.5.1 `device_authorization` result 与 §5.5.4 `device_generation` result 的**下游签名投影**，不是这两个 result 的定义：`device_signing_key_did` / `hpke_key` / `device_authorize_event_id` / `authorized_generation_ref` 逐字取自前者（`device_signing_key_did` 是 payload `device_public_key_did` 在本面的既有名），`device_status` 是 §5.5.3 的读侧折叠，`authorization_window` 是 `(not_before, expires_at)` 的成对呈现，`attested_at` 与证明 `expires_at` 由签发本次断言的动作产生。本面成员表 **MUST NOT** 被当作 device current state 的封闭 value 来源。该断言的 proof context 为 `ak.device_projection_attestation_proof.v1`（见 [`proof-context-registry.json`](../../artifacts/registry/proof-context-registry.json)）。origin Station MUST 继续生成并持久化它，它是 §8.2.1 peer row 与 `account_device` signer evidence 的载体；客户端面的 row 不携带它。`signer_evidence_ref` MUST 定位包含该 exact attestation 的不可变 [`account_device_signer_evidence`](../../artifacts/schemas/account-device-signer-evidence.schema.json)，它是 `AuthenticatedSignerResolutionEvidence` 之外的独立 closed sibling，恰由 `device_projection_attestation` 与 `service_resolution` 两成员组成；后者是既有 `AuthenticatedServiceResolution`，包含完整 method-native 历史与 normalized DID Document。该 ref 为完整对象的 `ak:signer_evidence:sha256:` 加 RFC 8785 JCS SHA-256 十六进制摘要，不能只散列 attestation 或裁剪投影。origin Station MUST 在返回 row 前持久化该完整对象及 ref，供普通成员历史响应按签名时刻验签；验证者 MUST 独立验证 Service 历史在 `attested_at` 时的 assertion method、Station 身份及 attestation 签名。客户端面 row 上的 `signer_evidence_ref` 与 peer row 上的是同一个引用，仍指向那份完整不可变 evidence；任何一方 MUST NOT 从删去 proof 的 `device_projection` 重新计算该 ref，也 MUST NOT 因本裁剪删除后续 Event / 历史闭包确实使用的 ref。跨站 `authority_forward` 的 `producer_device_evidence`（§8.2.2）也是这一类型的完整对象，但由 forwarding Station 在每次转发尝试前现签，不复用 keys/query 返回过的对象。该引用不引入另一份设备 authority；历史响应规则见 [`history-visibility.md`](../governance/history-visibility.md)。attestation 是本 keys/query 面唯一的设备投影验证载体；PCR genesis、device authorization chain 与 accepted StreamCommit 不得经 keys/query 披露。它们只可经 holder 自己的既有读取面或既有 resolution audit 读取；§8.2.2 的跨站 producer 解析同样只携带本节的 attestation 证据，不披露它们，也不因此开放任意 PCR 枚举。
 
-origin Station MUST 在签发时从同一耐久读取 cut 的 PCR typed `device_authorization` / `device_generation`、exact `ak.device.authorize` Event 与其 accepted RealmCommit 验证该 exact account-device 的授权实例、generation、状态及授权有效期：当前时刻 `now >= not_before`，且原授权 `expires_at` 非空时 `now < expires_at`；仅有缓存的 `active` 标记不能替代这项检查。缺少对应 accepted 授权 Event、时间材料无法验证、授权尚未生效或已经到期时，MUST NOT 签发可用 row。`authorization_window` 必须逐字表达原 device grant 的 not_before 与可空 expires_at。证明的短 expires_at 只限制当前查询缓存，普通消息缓存复用按 authorization_window 与关闭证明判断，不要求每条消息重签。证明的 `attested_at` 表示本次当前投影检查的时刻，证明 `expires_at` MUST 晚于 `attested_at`，且 MUST NOT 晚于原授权非空的 `expires_at`；实现自定的短 TTL 只能进一步收紧此上界，不能延长原设备授权。没有有效剩余窗口时，按下述非枚举失败形态省略 row，不得通过重签证明、刷新缓存或依赖后台过期扫描延续授权。
+origin Station MUST 在签发时从同一耐久读取 cut 的 PCR typed `device_authorization` / `device_generation`、exact `ak.device.authorize` Event 与其 accepted StreamCommit 验证该 exact account-device 的授权实例、generation、状态及授权有效期：当前时刻 `now >= not_before`，且原授权 `expires_at` 非空时 `now < expires_at`；仅有缓存的 `active` 标记不能替代这项检查。缺少对应 accepted 授权 Event、时间材料无法验证、授权尚未生效或已经到期时，MUST NOT 签发可用 row。`authorization_window` 必须逐字表达原 device grant 的 not_before 与可空 expires_at。证明的短 expires_at 只限制当前查询缓存，普通消息缓存复用按 authorization_window 与关闭证明判断，不要求每条消息重签。证明的 `attested_at` 表示本次当前投影检查的时刻，证明 `expires_at` MUST 晚于 `attested_at`，且 MUST NOT 晚于原授权非空的 `expires_at`；实现自定的短 TTL 只能进一步收紧此上界，不能延长原设备授权。没有有效剩余窗口时，按下述非枚举失败形态省略 row，不得通过重签证明、刷新缓存或依赖后台过期扫描延续授权。
 
 普通 Event 的历史 signer evidence 认证与当前 `keys/query` 结果验收分开。历史认证 MUST 从完整来源证据按源签名 `attested_at` 验证当时的 method、assertion 能力、签名、精确 Account/设备授权实例及原授权窗口；MUST NOT 要求接收站曾在证明短 `expires_at` 前见过该原件，也不得把本地首次观察时间增加为授权坐标。相同完整证据 K 的接收站按相同关闭集合归约，首次取得证据时短缓存已过期不制造历史 revoke 或独立 origin 重签门槛。这里使用 `attested_at` 认证源在当时作出的事实，绝不冒充本地观察时间；新的 live 操作仍核真实授权期限及已知关闭，有限期历史仍执行 authority-commit existence anchor 规则。下列新鲜度门只约束本次当前设备查询结果及明确要求它的新 key-access / Signal / E2EE 动作。
 
@@ -841,7 +841,7 @@ Realm Device／scope 的当前门及材料时限。治理交接后由已验证�
 旧治理方不因历史身份继续取得此读取权，响应 requester 代换或材料不可验证均失败关闭。
 
 本操作 MUST NOT 恢复客户端 DID resolver、远端 attestation 历史重放或任何私有服务端 API；它也不披露 PCR
-genesis、authorization chain、RealmCommit 或目标的 Realm/Contact 清单。
+genesis、authorization chain、StreamCommit 或目标的 Realm/Contact 清单。
 
 实现 MUST 通过 [`ak.vector.device.peer_directory_lookup_blinding.v1`](../../artifacts/registry/vector-registry.json)
 与 [`ak.vector.device.directory_unavailable_not_empty.v1`](../../artifacts/registry/vector-registry.json)：前者证明
@@ -875,11 +875,11 @@ origin MUST 在同一锁定 PCR cut 验完整 producer Event／本人 Device 签
 4. 原 `authorization_window` 同时覆盖 Event `created_at` 与当前时刻，且 `device_status=active`；
 5. attestation 的 `account_id`／`device_id` 逐字等于 producer 与 proof fragment，且 `device_signing_key_did` 能验过 producer proof。
 
-**幂等**：exact 重复的 Event 先返回原 outcome，再检查证据时效。过期证据不会把已提交的 Event 改判为失败；A 为同一 Event 现签新证据的新尝试同样返回原 outcome，不产生第二个 `RealmCommit`。尚未被接纳的 Event 仍按上述五步判定。
+**幂等**：exact 重复的 Event 先返回原 outcome，再检查证据时效。过期证据不会把已提交的 Event 改判为失败；A 为同一 Event 现签新证据的新尝试同样返回原 outcome，不产生第二个 `StreamCommit`。尚未被接纳的 Event 仍按上述五步判定。
 
-**留存**：B MUST 在接纳事务内持久化完整 evidence 与其 ref，仅供审计；本节不新增任何读取面。历史 replay 以 B 的 `RealmCommit` 与治理权威链为准，不重验 attestation 时效。
+**留存**：B MUST 在接纳事务内持久化完整 evidence 与其 ref，仅供审计；本节不新增任何读取面。历史 replay 以 B 的 `StreamCommit` 与治理权威链为准，不重验 attestation 时效。
 
-**非治理接收方**：`committed_replication` 成员 Station、邀请投递接收方与其它非治理的 committed Event 消费方不执行本节解析，也不为此取材；它们按 [`../sync/federation.md` §3](../sync/federation.md) 只核对 producer proof 自身一致、治理 `RealmCommit` 签名及其签发方为当时的 current governance Station、以及 ref／position 连续性。producer 为本站托管账号时仍用本地 PCR 完整验签。
+**非治理接收方**：`committed_replication` 成员 Station、邀请投递接收方与其它非治理的 committed Event 消费方不执行本节解析，也不为此取材；它们按 [`../sync/federation.md` §3](../sync/federation.md) 只核对 producer proof 自身一致、治理 `StreamCommit` 签名及其签发方为当时的 current governance Station、以及 ref／position 连续性。producer 为本站托管账号时仍用本地 PCR 完整验签。
 
 **错误码**（全部复用已激活码；同站由治理 Station 从本地 PCR 判定，跨站的撤销、撤销待定与 fence 由 A 在现签前判定，B 只从证据判定其余各项）：
 
@@ -912,7 +912,7 @@ Realm Bot／Ghost 的身份、Device 与业务治理位于同一所属 Realm，�
 
 客户端把 `keys/query` 结果落到本地 authoring 授权状态时，只 MUST 保存这份可信 self 投影及后续确实使用的 `signer_evidence_ref` 与时态；**MUST NOT** 把未签名的 `device_projection` 填进任何声明为完整签名证据的位置，特别是 `producer_device_evidence` 或任何 `account_device_signer_evidence` 位置——`signer_evidence_ref` 所指对象始终是 origin 那份含完整 attestation 的不可变 evidence。重启恢复按同一规则从 durable 状态重建，不得用缓存投影冒充证据。若某个 self 入口实际承担 portable evidence 交付，该入口保持完整；本节只裁剪不承担交付的 `keys/query` 普通结果。
 
-跨账号查询不得披露 PCR genesis / authorization chain / RealmCommit。服务间 attestation 继续是 origin 可归责的已签载体；客户端无需复制其历史证据闭包。
+跨账号查询不得披露 PCR genesis / authorization chain / StreamCommit。服务间 attestation 继续是 origin 可归责的已签载体；客户端无需复制其历史证据闭包。
 
 ## 9. MLS KeyPackage Claim API
 
@@ -1016,7 +1016,7 @@ lookup 前拒绝。不确定结果按 §9.2.3 使用相同请求号与完整原�
 | `requester_account_id` | `AccountId` | conditional | human-device requester 的完整账号；Agent requester 的身份只由 Agent authorization 分支携带。 |
 | `required_capabilities` | `string[]` | required | 需要的 content / MLS / policy profile。 |
 | `mls_group_id` / `claim_purpose` | typed | required | exact MLS group 与 closed purpose。 |
-| `target_membership_commit_id` | `id:realm_commit` | optional | 收件人在目标 Realm 当前有效 join 的已接纳 `RealmCommitId`；进入 `requester_authorization` 签名、`request_digest`、`claim_receipt.request` 与每条 `keypackage_claim_attestation`。凡成员在目标 scope 存在前序离群记录后的重新入群 Add 必带，出现时 G 在接纳事务核当前有效 join Commit，H 按 §9.2.2 的副本条件核验。 |
+| `target_membership_commit_id` | `id:stream_commit` | optional | 收件人在目标 Realm 当前有效 join 的已接纳 `StreamCommitId`；进入 `requester_authorization` 签名、`request_digest`、`claim_receipt.request` 与每条 `keypackage_claim_attestation`。凡成员在目标 scope 存在前序离群记录后的重新入群 Add 必带，出现时 G 在接纳事务核当前有效 join Commit，H 按 §9.2.2 的副本条件核验。 |
 | `expires_at` | `datetime` | required | claim 有效期。 |
 | `requester_authorization` | closed XOR | required | §9.2.1 的 device 或 agent participant signature。 |
 | `service_binding` | object | required | exact source/destination service DID；participant 不签部署态 trust domain。 |
@@ -1134,7 +1134,7 @@ peer claim MUST 同时满足两层授权，任一层缺失或失效都 MUST fail
 
    `Idempotency-Key` MUST 逐字等于 body `claim_request_id`。
 
-成功响应的反方向也必须闭合。每条 `keypackage_claim_record` MUST 携带与分支一致的 principal/device 或 Agent endpoint、authorization Event id、完整 KeyPackage bytes 与 capabilities；目标 Station 的签名 `claim_receipt` 覆盖 exact claim bytes，可验证归责。requester MUST 从完整 bytes 重算 digest，核对 claim receipt、KeyPackage 签名、signed LeafNode capabilities 与所有 selector，并核对签名方授权：普通入群及其它 device 分支下，requester Station MUST 按 §8.2.1 以既有 `purpose=mls_group_admission` 经 `ak.peer.keys.read.lookup.v1` 取得目标设备的已签 `peer_device_key_view`，按 §8.2 的四条规则验证，并要求 attestation 的 `device_authorize_event_id` 逐字等于 claim record 的 `device_authorize_event_id`、`device_signing_key_did` 正是验过 KeyPackage／LeafNode 签名的 key；Agent 分支维持现行 Agent signer evidence 规则不变。任一不匹配或取材失败都不得安装 KeyPackage 或 author Welcome。wire 不得携 PCR/control-history/device/Agent signer-evidence sidecar，外部 verifier 不重放 PCR genesis、RealmCommit 或完整控制历史。
+成功响应的反方向也必须闭合。每条 `keypackage_claim_record` MUST 携带与分支一致的 principal/device 或 Agent endpoint、authorization Event id、完整 KeyPackage bytes 与 capabilities；目标 Station 的签名 `claim_receipt` 覆盖 exact claim bytes，可验证归责。requester MUST 从完整 bytes 重算 digest，核对 claim receipt、KeyPackage 签名、signed LeafNode capabilities 与所有 selector，并核对签名方授权：普通入群及其它 device 分支下，requester Station MUST 按 §8.2.1 以既有 `purpose=mls_group_admission` 经 `ak.peer.keys.read.lookup.v1` 取得目标设备的已签 `peer_device_key_view`，按 §8.2 的四条规则验证，并要求 attestation 的 `device_authorize_event_id` 逐字等于 claim record 的 `device_authorize_event_id`、`device_signing_key_did` 正是验过 KeyPackage／LeafNode 签名的 key；Agent 分支维持现行 Agent signer evidence 规则不变。任一不匹配或取材失败都不得安装 KeyPackage 或 author Welcome。wire 不得携 PCR/control-history/device/Agent signer-evidence sidecar，外部 verifier 不重放 PCR genesis、StreamCommit 或完整控制历史。
 
 H 在领取事务内从被选中的目标 Device 或 Agent 当前授权实例取得授权事件，同时写入 claim record 与单条证明的 `authorization_event_ref`。C 从 peer 状态响应的 `claim_outcome` 核验原请求、批次回执与每条原签证明，逐项比对目标端点、原授权事件、KeyPackage 与 leaf key。C 在允许生成 Welcome 前耐久保存适用的单条证明和 H 在 `claimed_at` 的已验证签名方法材料，精确重放或结果查询恢复的是同一原件。单条证明签名正确但引用请求者而非收件端点授权时，C 拒绝采用该包。
 
@@ -1153,7 +1153,7 @@ H 在领取事务内从被选中的目标 Device 或 Agent 当前授权实例取
 
 - `Source-Service-ID` 是 requester closed 分支当前已验证的 Station locator / home authority；human target 时 `Destination-Service-ID` MUST 逐字等于 `target_account_id.station_id`，Agent target 时则等于已接受 Realm routing evidence 为该 target actor 选择的当前 KeyPackage authority。两端与请求中的 trust domain 均属于允许此次 Realm 建立的同一 trust domain；不得用同一 principal 分量下另一 Account 的 Station 替代；
 - participant authorization 的 requester、verification method、generation / device authorization、freshness 与 exact request/service binding 全部有效：目标服务独立验证 closed 分支、requester/endpoint 一致性、freshness 与完整 request/service binding；当前 participant key、generation 和撤销状态由来源 Station 按 §9.2.1 验证并以绑定完整 body 的 service attestation 负责。不得在目标端重放远端 PCR 或借用本地同 principal 目录；
-- target 当前 active device、KeyPackage expiry / revocation / capability 均有效，并满足 `required_capabilities ⊆ capabilities`；请求携带 `target_membership_commit_id` 且目标服务本地已持有该 Realm 已锚定副本时，还 MUST 核对其逐字等于目标成员在本地副本中的当前有效 join `RealmCommitId`（副本尚未覆盖请求的 join、世代不同或已离群均返回不透明 `claim_failed`，不消耗包；原失败终态保持幂等，追平后使用新请求号）；
+- target 当前 active device、KeyPackage expiry / revocation / capability 均有效，并满足 `required_capabilities ⊆ capabilities`；请求携带 `target_membership_commit_id` 且目标服务本地已持有该 Realm 已锚定副本时，还 MUST 核对其逐字等于目标成员在本地副本中的当前有效 join `StreamCommitId`（副本尚未覆盖请求的 join、世代不同或已离群均返回不透明 `claim_failed`，不消耗包；原失败终态保持幂等，追平后使用新请求号）；
 - 除下文普通 Human 入群领取外，H 全无已锚定副本时，仅在其余独立领取授权均成立时原样签入请求所带的 join 引用；证明只确认领取时收到该值。G 在获胜 Add 的锁内逐字核当前有效 join。跨站时钟只用于各自的有效期判定。
 - `claim_purpose=direct_conversation` 时，request MUST 携带 `pair_key` 与 main
   `strand_id`；目标服务按 [`../identity/contact-and-direct-conversation.md` §7](../identity/contact-and-direct-conversation.md)
@@ -1240,9 +1240,9 @@ ledger GC 后过期 command 必须拒绝，不能成为新 claim；网络发送�
 
 #### 9.2.4 Welcome、consume 与已接受的 founding unit
 
-Direct Conversation 唯一 Realm 与 main Strand **MUST** 从已接受的 caller-authored founding unit、四笔连续 source `RealmCommit`、`founding_authority_evidence` 与 pair 唯一 slot 验证，遵循 [私聊 §5–§7](../identity/contact-and-direct-conversation.md)。resolver 只读；不得创建 coordinator、reserved/materializing operation、第二张 acceptance receipt 或第二套坐标选择机制。唯一 MLS group 从 effective scope 派生；Add 与 Welcome 必须沿同一 accepted Genesis / winning Commit lineage 推进。
+Direct Conversation 唯一 Realm 与 main Strand **MUST** 从已接受的 caller-authored founding unit、四笔连续 source `StreamCommit`、`founding_authority_evidence` 与 pair 唯一 slot 验证，遵循 [私聊 §5–§7](../identity/contact-and-direct-conversation.md)。resolver 只读；不得创建 coordinator、reserved/materializing operation、第二张 acceptance receipt 或第二套坐标选择机制。唯一 MLS group 从 effective scope 派生；Add 与 Welcome 必须沿同一 accepted Genesis / winning Commit lineage 推进。
 
-Station **MUST** 在 founding self/peer admission 时验证 exact unit、四条 exact Event、四笔连续 source `RealmCommit`、peer 分支的 `founding_authority_evidence` 与本地唯一 slot；不存在 founding receipt 输入或输出。recipient runtime **MUST** 通过已登记的 accepted Event/RealmCommit/governance dependency 读取面验证 exact founding unit、pair、Realm、main Strand、current membership/endpoint gates、Welcome 对应的 accepted winning Add Commit，以及 `MlsWelcomeDelivery.keypackage_claim_ref` 所指 durable claim ledger 的 requester、recipient、KeyPackage、group 和 epoch 绑定；claim 经 `ak.self.keys.keypackages.read.claim.v1` 读取。runtime 不得被要求读取 Station 私有 slot 或未提供查询入口的 founding evidence；也不得用未验证的本地缓存替代 accepted 证明。首次 Welcome 不得以最终 `ak.direct_conversation.bound` 已 accepted 为前提：该一次确认只能在 recipient durable 接受之后完成。已有 binding 时仍必须逐字匹配既有坐标与同一 group，不得另建候选 Realm 或重置 epoch。
+Station **MUST** 在 founding self/peer admission 时验证 exact unit、四条 exact Event、四笔连续 source `StreamCommit`、peer 分支的 `founding_authority_evidence` 与本地唯一 slot；不存在 founding receipt 输入或输出。recipient runtime **MUST** 通过已登记的 accepted Event/StreamCommit/governance dependency 读取面验证 exact founding unit、pair、Realm、main Strand、current membership/endpoint gates、Welcome 对应的 accepted winning Add Commit，以及 `MlsWelcomeDelivery.keypackage_claim_ref` 所指 durable claim ledger 的 requester、recipient、KeyPackage、group 和 epoch 绑定；claim 经 `ak.self.keys.keypackages.read.claim.v1` 读取。runtime 不得被要求读取 Station 私有 slot 或未提供查询入口的 founding evidence；也不得用未验证的本地缓存替代 accepted 证明。首次 Welcome 不得以最终 `ak.direct_conversation.bound` 已 accepted 为前提：该一次确认只能在 recipient durable 接受之后完成。已有 binding 时仍必须逐字匹配既有坐标与同一 group，不得另建候选 Realm 或重置 epoch。
 
 Welcome 成功处理且 group state durable 保存后，才可生成 recipient durable receipt，并通过 own Station 的 `ak.self.keys.keypackages.command.consume.v1` 消费原 claim；peer surface 不提供 consume 代理。保存失败不得签收。consume 的 signed request 与原 outcome 按 §9.1 幂等恢复。
 
@@ -1250,7 +1250,7 @@ Welcome 成功处理且 group state durable 保存后，才可生成 recipient d
 
 #### 9.2.5 已获胜 Welcome 的履行、领取终局与单次私钥销毁
 
-普通单次包的领取期限只约束首次使用。G 在最终接纳锁内以本 Realm 已耐久的时间下界与可信当前 UTC 的较大值取时；用这个同一时刻核验每条证明的有效期，并在同一获胜事务以该值推进时间下界、写入 RealmCommit 的 `committed_at`。必须严格早于每条 `claim_attestation.expires_at`，等于或晚于均整笔零写入。成员世代仍按已接纳的 J 与治理链验证。H 收到迟到的认证复制时核治理签名、连续任期、Commit/Event、实际 Add 的包与原签 Welcome、本地领取及原端点，按获胜 Commit 的上述时刻复核准入期限。H 的收包时间不改变已证实的获胜结果。合法 Commit 的复制与不合格 Welcome 的受限审计分别处理。
+普通单次包的领取期限只约束首次使用。G 在最终接纳锁内以本 Realm 已耐久的时间下界与可信当前 UTC 的较大值取时；用这个同一时刻核验每条证明的有效期，并在同一获胜事务以该值推进时间下界、写入 StreamCommit 的 `committed_at`。必须严格早于每条 `claim_attestation.expires_at`，等于或晚于均整笔零写入。成员世代仍按已接纳的 J 与治理链验证。H 收到迟到的认证复制时核治理签名、连续任期、Commit/Event、实际 Add 的包与原签 Welcome、本地领取及原端点，按获胜 Commit 的上述时刻复核准入期限。H 的收包时间不改变已证实的获胜结果。合法 Commit 的复制与不合格 Welcome 的受限审计分别处理。
 
 获胜绑定固定为原 scope、成员世代、端点授权实例、claim、Commit 及原签 Welcome。原端点离线可以入队；复制合法而当前输出证据暂缺时持久暂缓。每次实际发送才核真实会话及当前交付门。原世代、controller 绑定或端点实例已证终止时永久失效。仍有效时，原端点只要原单次解密私钥仍在，无论离线、分区或暂缓多久，恢复资格后均可读取原签整批 outcome，持久安装后首次 consume，精确重放返回原签消费回执。ACK 只结束队列义务。已消费但尚未 ACK 的原 Welcome 继续按队列规则保留。
 
@@ -1268,11 +1268,11 @@ Welcome 成功处理且 group state durable 保存后，才可生成 recipient d
 
 普通 Realm 的 public/invite/closed/knock/admin-add 按成员先接纳、后领取的顺序办理普通 Human 设备准入。两支都核原有成员资格依据、目标设备签名的单次预约、成员 Event 草案 ID 和摘要、scope／group、治理任期、base epoch、key-access revision、提交者及接手资格、suite、签发者、期限和 reservation ID。G 在接纳成员 Event 的同一切面复核分支和预约，失效即拒绝。Direct 沿用其专用重入条款。
 
-普通加密 Realm 的成员草案须为实际产生本次成员资格的完整已签 Event：`ak.member.state` 的 join、定向 `ak.invite.accept` 或链接 `ak.realm_invite_link.accept`。预约、预登记、承诺、签发、self／peer 提交、补偿委托及 J 始终绑定该原件；J 即其获胜 RealmCommitId。三个入口各自验证原有 payload 和主体。G 将单次回执消费和成员接纳置于同一事务；定向接受还在该事务推进邀请生命周期，链接接受同时检查并占用名额、登记该账号的使用事实。任一门失败整笔零写入，精确重放恢复唯一原结果。实际入群事件的内容地址不可与另一事件或另一接受分支互换。邀请接受者本人签署的补偿委托沿 self join 的 leave 分支；补偿只作用于原 J，已接受邀请和链接已使用事实均保留。prepare／preview 只准备原草案，不消耗回执、邀请或名额。
+普通加密 Realm 的成员草案须为实际产生本次成员资格的完整已签 Event：`ak.member.state` 的 join、定向 `ak.invite.accept` 或链接 `ak.realm_invite_link.accept`。预约、预登记、承诺、签发、self／peer 提交、补偿委托及 J 始终绑定该原件；J 即其获胜 StreamCommitId。三个入口各自验证原有 payload 和主体。G 将单次回执消费和成员接纳置于同一事务；定向接受还在该事务推进邀请生命周期，链接接受同时检查并占用名额、登记该账号的使用事实。任一门失败整笔零写入，精确重放恢复唯一原结果。实际入群事件的内容地址不可与另一事件或另一接受分支互换。邀请接受者本人签署的补偿委托沿 self join 的 leave 分支；补偿只作用于原 J，已接受邀请和链接已使用事实均保留。prepare／preview 只准备原草案，不消耗回执、邀请或名额。
 
 普通 Human 首次加入和重入均由目标设备先耐久签署预约、提交者承办、C 签单次入群回执。回执承诺精确预约和原事件。获胜成员 Commit 之前不得领取。
 
-成员接纳前的签名回执与 journal genesis 仅绑定上述已知事实，不携尚未发生的 claim、KeyPackage ref 或新 join Commit。G 接纳成员 Event 后，以其实际 RealmCommitId 为 J。C 验证 J，先持久追加含 J 的准确领取意图、请求号与字节，再发出请求；将同一次领取的原结果、确切包和 committer 承诺一次性追加到同一 journal，才可生成 Add 和 Welcome。接手方认证原预约／草案、前驱及当前 epoch，以 journal CAS 继续原尝试。结果未知按 §9.2.3 恢复。G 在首次 Add 接纳锁中复核该成员仍处于 J。晚到的另一世代提交零写入；有效的新 join 使用新领取请求号、Event ID 和 Welcome ID。成员获得密钥以前的发送隔离按 encryption-and-audit §2.4.1。
+成员接纳前的签名回执与 journal genesis 仅绑定上述已知事实，不携尚未发生的 claim、KeyPackage ref 或新 join Commit。G 接纳成员 Event 后，以其实际 StreamCommitId 为 J。C 验证 J，先持久追加含 J 的准确领取意图、请求号与字节，再发出请求；将同一次领取的原结果、确切包和 committer 承诺一次性追加到同一 journal，才可生成 Add 和 Welcome。接手方认证原预约／草案、前驱及当前 epoch，以 journal CAS 继续原尝试。结果未知按 §9.2.3 恢复。G 在首次 Add 接纳锁中复核该成员仍处于 J。晚到的另一世代提交零写入；有效的新 join 使用新领取请求号、Event ID 和 Welcome ID。成员获得密钥以前的发送隔离按 encryption-and-audit §2.4.1。
 
 **签发、携带与留存。** 三份封闭对象见 keypackage-operations Schema。目标端点先持久化并签 `mls_join_reservation`，把原件与精确成员 Event 草案经双方选定的私有认证通道交给指定 committer；支持以该 Schema 的 UTF-8 JSON 私下导出、导入。目标签预约前先持久保存完整已签成员 Event，并在 `join_event_ref` 后写入必填的 `join_event_envelope_digest`。前者按通用内容寻址规则计算；后者为实际提交的封闭 Event 对象经 RFC 8785 JCS 序列化后的 UTF-8 字节的 SHA-256，使用 `sha256:` 加 64 位小写十六进制。摘要包含 `event_id` 和整个原 `producer_proof`，含签名本身。self／peer 提交包装、转发证据和本地展示元数据在 Event 对象之外。C 在预登记和签发时、G 在成员接纳事务内，均从本次收到的原件重算两个值；各方保留原有的签名、授权、邀请与资格检查。G 对三种成员入口的首次及重入均验实际作者的原签名及授权，摘要相等不替代验签。坏签名沿用 signature_invalid，合法签名与预约原件不符在成员接纳时以 failed_precondition 整笔零写入拒绝，同一已登记阶段换原件仍按 duplicate_conflict。H 的领取和 G 的领取核查保留 §9.2.2 的非枚举失败结果。
 
@@ -1280,7 +1280,7 @@ Welcome 成功处理且 group state durable 保存后，才可生成 recipient d
 
 committer 对含完整已签预约的 `mls_join_commitment` 签名，以当前原生身份调用自己的 C 的 `ak.self.mls.command.issue_join_receipt.v1`，提交原成员 Event 与签名承诺。C 按 §8.2／§9.2 原生授权读取核目标签名、签署时及当前端点实例，核 committer 的当前资格、任期、群状态与 first/rejoin 分支；实际包在成员事务之后按 §9.2.2 验证。C 在同一事务按 (issuer_station_id, admission_id) 冻结 journal genesis、验签依据、原请求、签发时刻和原签 `mls_join_admission_receipt`。预约、签发是同槽的两个有序阶段；各阶段当前认证可读的精确重试恢复该阶段原结果，同一阶段身份换原件为 duplicate_conflict（登记分支另以已登记的 claim_request_id 区分上述零分配重试），签发必须引用槽内同一份预约。三层签名分别使用对应 Schema 的签名域、一个 LF 与删顶层 signature 的 JCS，嵌套签名在内；预约和承诺的 kid 逐字等于相应端点的 verification_method，签发回执的 kid 属于预约锁定的 C。签发时刻及首次成员接纳时刻均按原预约有效期复核，回执不得展期。
 
-committer 将原回执私下交给草案作者，经 `ak.self.events.command.submit.v1` 普通 Event 分支的 `mls_join_admission_receipt` 提交。作者站完整转入 `ak.peer.events.command.submit.v1` 的 authority_forward.event_submission；同站直接以相同规则接纳。G 验 C 为该 committer 的实际权威及其历史授权服务签名，以其当时核验的两份端点签名及绑定为来源，并独立核自己权威的草案、资格、分支和当前群状态。G 以同一锁消费单次预约、接纳 Event、冻结该回执和验证依据；有权的精确重放恢复原终局。缺必需回执、错分支或失去准入资格为 failed_precondition，坏签名为 signature_invalid；越支携带为 schema_violation。批量或 facade 若允许同一普通 join，逐条保留同一私有凭据及门；Direct、bootstrap、补偿和 committed_replication 均禁带。签名输入和 forward 幂等摘要含回执，共享 Event、RealmCommit、公开名册及复制不含回执。G/C 对私有原件限制到本次接纳、接手续跑、审计及获准治理交接，保留至这些义务完结。接手续在同一 journal 上以签名绑定前驱摘要、当前 epoch、原承诺和已验证的 J；接手需仍具资格，不能变更目标或另领新包。已锁定 claim 后，接手者只能恢复原生产者已签提交，或以原 requester_actor_id 下仍有合法 MLS 叶和已核准端点身份的提交者完成原承诺；其它 Actor 不得借接手身份代签原请求者的 Add。尚未发出的原请求也按同一原签字节恢复。
+committer 将原回执私下交给草案作者，经 `ak.self.events.command.submit.v1` 普通 Event 分支的 `mls_join_admission_receipt` 提交。作者站完整转入 `ak.peer.events.command.submit.v1` 的 authority_forward.event_submission；同站直接以相同规则接纳。G 验 C 为该 committer 的实际权威及其历史授权服务签名，以其当时核验的两份端点签名及绑定为来源，并独立核自己权威的草案、资格、分支和当前群状态。G 以同一锁消费单次预约、接纳 Event、冻结该回执和验证依据；有权的精确重放恢复原终局。缺必需回执、错分支或失去准入资格为 failed_precondition，坏签名为 signature_invalid；越支携带为 schema_violation。批量或 facade 若允许同一普通 join，逐条保留同一私有凭据及门；Direct、bootstrap、补偿和 committed_replication 均禁带。签名输入和 forward 幂等摘要含回执，共享 Event、StreamCommit、公开名册及复制不含回执。G/C 对私有原件限制到本次接纳、接手续跑、审计及获准治理交接，保留至这些义务完结。接手续在同一 journal 上以签名绑定前驱摘要、当前 epoch、原承诺和已验证的 J；接手需仍具资格，不能变更目标或另领新包。已锁定 claim 后，接手者只能恢复原生产者已签提交，或以原 requester_actor_id 下仍有合法 MLS 叶和已核准端点身份的提交者完成原承诺；其它 Actor 不得借接手身份代签原请求者的 Add。尚未发出的原请求也按同一原签字节恢复。
 
 两支只有收件人已持久处理 Welcome 后才可 consume 原 claim。失败或接手不得另领第二个包来完成同一尝试。
 
@@ -1294,11 +1294,11 @@ committer 将原回执私下交给草案作者，经 `ak.self.events.command.sub
 
 **执行。** 原作者离线后，获准接手者按原 journal 续办。不能续办时，承办站 C 仅在期限已到、履行已确定终止后，为原 J 签 terminal_certificate，含原 admission_id、delegation_id 和 join_commit_ref；C 的 issuer_id、方法及签发时间由 G 独立验证。证书 proof 是 C 的 detached JWS，签名 payload 为 RFC 8785 JCS 的 {certificate,verification_method,created_at}，certificate 是删除 proof 的整份证书，created_at 等于 certified_at。C 把证书及原件经原预约的私有认证通道交指定执行者。单纯断联、恢复未明、暂缓和获胜后的交付延迟不能签发失败证书。指定执行者新签标准 `ak.member.state` 减权 Event，固定原 join actor、目标、`executed_by` 和 `authorization_ref=delegation_id`，以指定方法签署。首次接纳通过 self 的 `membership_compensation_unit_submission` 或认证 executor 站的 `authority_forward.atomic_submission` 提交同一单元。G 验 Source-Service-ID 为委托指定的 executor_service_id、原激活及签名方法和确切动作。Service 只可以自己的原指定方法在自己的服务身份下执行；对于 Account Device 执行者，外站在 authority_forward 同层必携 producer_device_evidence，覆盖完整 atomic_submission 并按 §8.2.2 核实际 executor 和本次原签。Service 执行者须等于认证来源服务，独立核在执行时获准的方法，禁带设备证据。执行者和原作者的私钥各自留在原端。普通获准治理交接传递原激活、索引和去重原件，接任 G 仍核原执行者。
 
-G 在与 Add 互斥的接受事务核原预约期限已届、terminal certificate 的签发者为原 C、当前成员头仍为 J、该次 Add 没有获胜且已永久封住；确认后消费 `(admission_id,delegation_id)`、写减权 Event 与 RealmCommit 并冻结结果。已经获胜的 Add 保留迟到履行；只能按独立合法成员变更及安全 Remove 排除。已离群、J2 已替代 J1、错执行者或终态证据不符，以 `membership_compensation_conflict` 且零写入。精确已成功重试恢复原结果。pending 不是可执行终态。没包仅清理该次成员资格；已分配的原包按 §9.2.5 的可信终局失效，不得重发。已接受邀请和链接使用事实保留。peer `registered_atomic_unit` 按下述合同复制获胜减权。
+G 在与 Add 互斥的接受事务核原预约期限已届、terminal certificate 的签发者为原 C、当前成员头仍为 J、该次 Add 没有获胜且已永久封住；确认后消费 `(admission_id,delegation_id)`、写减权 Event 与 StreamCommit 并冻结结果。已经获胜的 Add 保留迟到履行；只能按独立合法成员变更及安全 Remove 排除。已离群、J2 已替代 J1、错执行者或终态证据不符，以 `membership_compensation_conflict` 且零写入。精确已成功重试恢复原结果。pending 不是可执行终态。没包仅清理该次成员资格；已分配的原包按 §9.2.5 的可信终局失效，不得重发。已接受邀请和链接使用事实保留。peer `registered_atomic_unit` 按下述合同复制获胜减权。
 
 **补偿的治理承诺与成员站验证（normative）。** G 独立验证原成员 Event 及其实际设备原签、已激活的委托及其作者签名、原预约与获胜回执、C 的历史签名方法与终态证书、原 J、当前成员头、执行者原签及唯一动作。G 在上述互斥事务内生成 32 字节 CSPRNG 盐，以无填充 base64url 编码为 nonce。首次成功时冻结唯一私有对象 `{nonce,join_commit_ref,member_event,mls_join_admission_receipt,compensation_submission}`。join_commit_ref 是原 J，member_event 为 J 接纳的完整原签 Event；compensation_submission 为 G 验过的完整 membership_compensation_unit_submission，包含此次已签减权及全部私有证据，不含外层转发。compensation_basis_digest 等于 SHA-256(RFC 8785 JCS(该对象))，以 sha256: 加小写十六进制表示。精确重试返回已存的标准接纳结果；内部沿用原盐与承诺，响应中不携盐；同一委托复用不同原件拒绝。只有获准的治理交接私有导出可携开封材料；接任 G 验原件、重算摘要并导入单次消费事实，才可激活。盐、原 J、原成员 Event、私有回执、委托和证书均不随本次成员复制或补读披露。
 
-G 构造 `membership_compensation_signer_fact={compensation_basis_digest,executor_signer_fact}`。Account Device 执行者使用针对此次减权的原生 account_device_historical_signer_fact。指定 Station Service 用 compensation_station_signer，G 先从其经验证的原生服务历史，按原执行时点与实际指定方法核受权的 Ed25519 公钥和 Event 原签。两支的 event_id、actor、verification_method 分别等于减权 Event ID、executed_by 及实际 producer_proof 方法。Account Device 的 accepted_at 保留原设备授权 Commit 时间。Station 分支的 accepted_at 取本次减权源 Commit 的 committed_at。减员接纳时间一律从外层源 Commit 读取。G 把完整 fact 的 JCS SHA-256 写入原 RealmCommit 的 producer_signer_fact_digest 后计算 Commit ID 并签名；fact 不含本次 Commit ID。成员资格减权、私有开封原件、签名承诺和复制意图一起持久化。缺任一原件或超出已有载体预算时，本次首次接纳整笔零写入。
+G 构造 `membership_compensation_signer_fact={compensation_basis_digest,executor_signer_fact}`。Account Device 执行者使用针对此次减权的原生 account_device_historical_signer_fact。指定 Station Service 用 compensation_station_signer，G 先从其经验证的原生服务历史，按原执行时点与实际指定方法核受权的 Ed25519 公钥和 Event 原签。两支的 event_id、actor、verification_method 分别等于减权 Event ID、executed_by 及实际 producer_proof 方法。Account Device 的 accepted_at 保留原设备授权 Commit 时间。Station 分支的 accepted_at 取本次减权源 Commit 的 committed_at。减员接纳时间一律从外层源 Commit 读取。G 把完整 fact 的 JCS SHA-256 写入原 StreamCommit 的 producer_signer_fact_digest 后计算 Commit ID 并签名；fact 不含本次 Commit ID。成员资格减权、私有开封原件、签名承诺和复制意图一起持久化。缺任一原件或超出已有载体预算时，本次首次接纳整笔零写入。
 
 每个成员站 R 均按自己的成员可见性及历史下限收件。R 核原治理链、任期、Commit ID／签名、流序和 Event 引用，重算完整 fact 摘要，并以该 fact 绑定的执行者历史公钥独立验证减权 Event 的 producer_proof、executed_by、authorization_ref、目标与 leave 动作。普通本人 leave 与代签 remove 均使用该委托引用及其登记分支。只有这一类减权能使用该 fact，裸减权或缺必需 fact、换 Event／fact／签名、错任期或越权披露均不可安装。R 对同一已验源 Commit 与 Event 原件只应用一次；冲突原件零写入。R 依据 G 的签名承诺接受其私有准入判定，无需读取原作者旧设备公钥、私有证书或 J。即使 R 曾持有 J，也按相同合同验本次结果。
 
@@ -1385,33 +1385,33 @@ Client-local secret storage 的存储格式仍可使用本节的 `ak.secret_stor
 
 ## 12. Key Backup
 
-`backup_kind=secret_storage` 表示端到端加密备份。治理 Station 只保存密文、版本链和当前 Realm stream 的 `realm_commit_id` 锚点，不能解密、补发或据此取得 MLS 成员资格。重新加入 MLS group 必须由当前治理 Station 接受成员 Event 与 `mls_commit_submission`，再通过单独的 `MlsWelcomeDelivery` 私密投递 Welcome。
+`backup_kind=secret_storage` 表示端到端加密备份。治理 Station 只保存密文、版本链和当前 Realm stream 的 `stream_commit_id` 锚点，不能解密、补发或据此取得 MLS 成员资格。重新加入 MLS group 必须由当前治理 Station 接受成员 Event 与 `mls_commit_submission`，再通过单独的 `MlsWelcomeDelivery` 私密投递 Welcome。
 
 ### 12.1 Backup API
 
-备份上传、读取和删除仍使用 `ak.schema.key_backup.v1`。每个 successor 必须链接同一 series 的直接 predecessor；客户端验证密文摘要、设备签名以及可选 `source_commit_ref`（出现时其 `realm_commit_id` 与 `device_generation_ref` 都必须存在），但该锚点只证明备份产生时观察到的 Realm stream 位置，不证明任何 Sidecar stream 的位置。envelope builder 只接受等价于 `KeyBackupSourceCommitRef{realm_commit_id: RealmCommitId,device_generation_ref: u64}` 的 typed source value；该字段出现时在签名之前写入，验签后不得改名。它与 `series_sequence + supersedes_id + supersedes_digest` predecessor/CAS 链彼此独立，不能互相替代。`ak.key_backup.active_series` 的 signed payload 复用同一个闭合两字段锚：唯一顶层名是 `source_commit_ref`，`realm_commit_id` 直接使用强类型 `RealmCommitId`；`source_ref` 与内层 `commit_ref` 均无效，完整 `CommittedEventRef` 都不是 v1 wire；字符串 generation、Seal 与 frontier digest 也不是 v1 wire，MUST 在验签或状态写入前拒绝。
+备份上传、读取和删除仍使用 `ak.schema.key_backup.v1`。每个 successor 必须链接同一 series 的直接 predecessor；客户端验证密文摘要、设备签名以及可选 `source_commit_ref`（出现时其 `stream_commit_id` 与 `device_generation_ref` 都必须存在），但该锚点只证明备份产生时观察到的 Realm stream 位置，不证明任何 Sidecar stream 的位置。envelope builder 只接受等价于 `KeyBackupSourceCommitRef{stream_commit_id: StreamCommitId,device_generation_ref: u64}` 的 typed source value；该字段出现时在签名之前写入，验签后不得改名。它与 `series_sequence + supersedes_id + supersedes_digest` predecessor/CAS 链彼此独立，不能互相替代。`ak.key_backup.active_series` 的 signed payload 复用同一个闭合两字段锚：唯一顶层名是 `source_commit_ref`，`stream_commit_id` 直接使用强类型 `StreamCommitId`；`source_ref` 与内层 `commit_ref` 均无效，完整 `CommittedEventRef` 都不是 v1 wire；字符串 generation、Seal 与 frontier digest 也不是 v1 wire，MUST 在验签或状态写入前拒绝。
 
 ### 12.2 Retention and Erasure
 
-服务端按账户保留策略删除密文；删除备份不删除 RealmCommit 或 Event。客户端不得把服务端持有密文解释为服务端持有解密能力。
+服务端按账户保留策略删除密文；删除备份不删除 StreamCommit 或 Event。客户端不得把服务端持有密文解释为服务端持有解密能力。
 
 ## 14. PCR-Policy Device Recovery
 
-全设备丢失时，账号重新登录不能替代 PCR recovery proof。基础路径由丢失前已进入 accepted RealmCommit 的
+全设备丢失时，账号重新登录不能替代 PCR recovery proof。基础路径由丢失前已进入 accepted StreamCommit 的
 recovery policy 授权，并由唯一的 RecoveryTransaction terminal commit
 （[`../identity/security-transactions.md` §2](../identity/security-transactions.md)）在同一事务内提交两条 Event
-与承载它们的、position 连续的首批新 generation RealmCommit（每条 Event 各一笔）：
+与承载它们的、position 连续的首批新 generation StreamCommit（每条 Event 各一笔）：
 
 1. replacement device 签署的、policy-authorized `ak.device.reanchor` 绑定 `recovery_policy_id` / `recovery_policy_revision` / `recovery_session_id`、exact `account_id`、replacement
    authorize payload digest 与 monotonic PCR generation CAS；
 2. 同一 replacement device identity key 自签 `ak.device.authorize`，`authorization_binding_kind="pcr_recovery"`。
    它不携带任何指向 re-anchor Event 的信封字段：两条的唯一绑定是 re-anchor payload 中
    `replacement_authorize_payload_digest` 对本条 authorize payload 的**单向**承诺，次序由这份 unit 的
-   wire 顺序与同一事务内 position 连续的两笔 RealmCommit 落定。
+   wire 顺序与同一事务内 position 连续的两笔 StreamCommit 落定。
 
 构造方必须先冻结该 recovery unit 唯一的 canonical 毫秒 authoring checkpoint `T`，再构造、求摘要并签署两条 Event；re-anchor、replacement authorize 及各自唯一 producer proof 的 `created_at` 必须全部逐字等于 `T`。`T` 是该 unit 在已签历史窗口比较中的唯一 Event-time / signer-window / policy-session 时间坐标，proof 不另建签名时间轴；接收方按 [`event-and-patch.md` §3.2](../models/event-and-patch.md) 在验签与任何 recovery 状态写入前 fail closed 比较，并继续以可信 `now` 独立执行现有 current session/lease expiry 等 live admission 检查。
 
-两条 Event 与各自对应、位于同一 PCR stream 连续 position 的两笔新 generation RealmCommit 必须在同一原子提交中接受；两笔 RealmCommit 仅由当前治理 Station 签发，replacement device 只签两条 Event 与 receipt。接纳方逐一比对 receipt 的 `account_id`、`policy_id`、`policy_revision`、`recovery_session_id` 和新旧 generation 与 `ak.device.reanchor` payload，并将两条 Event 的 Realm scope 绑定到同一已验证会话的 PCR。任一绑定不一致时 MUST 以 `device_reanchor_authority_mismatch` 拒绝 `ak.self.security_transaction.command.create.v1`。re-anchor 与 replacement-authorize 摘要来自 `recovery_unit.events[]` 的 typed `event_id`。receipt 不另携 scope、DID version 或 DID publication 字段。接受后
+两条 Event 与各自对应、位于同一 PCR stream 连续 position 的两笔新 generation StreamCommit 必须在同一原子提交中接受；两笔 StreamCommit 仅由当前治理 Station 签发，replacement device 只签两条 Event 与 receipt。接纳方逐一比对 receipt 的 `account_id`、`policy_id`、`policy_revision`、`recovery_session_id` 和新旧 generation 与 `ak.device.reanchor` payload，并将两条 Event 的 Realm scope 绑定到同一已验证会话的 PCR。任一绑定不一致时 MUST 以 `device_reanchor_authority_mismatch` 拒绝 `ak.self.security_transaction.command.create.v1`。re-anchor 与 replacement-authorize 摘要来自 `recovery_unit.events[]` 的 typed `event_id`。receipt 不另携 scope、DID version 或 DID publication 字段。接受后
 generation fence 使旧 generation 全部失效。`current_device_generation_ref` 是 PCR-local monotonic ref，
 MUST NOT 使用或等于 DID `versionId`；resolution current state 不随基础恢复推进。
 
@@ -1456,7 +1456,7 @@ Event actor 或把它冒充 account DID。unit-local overlay 的 key、session �
 与 authorize payload key 必须逐字相符；authorize 的 device id 必须等于 session requesting device id。
 先验 candidate key 的签名不是授权：接收方仍必须验证 exact AccountId/Station/PCR lineage、当前有效的
 policy/version、已 verified 且未过期的 session、原 grant/JKT、challenge、generation 与完整 checkpoint CAS、
-re-anchor 的 authorize payload digest 承诺，以及该 unit 恰为两条 Event、wire 顺序固定、并在同一 PCR stream 上取得 position 连续的两笔 RealmCommit。
+re-anchor 的 authorize payload digest 承诺，以及该 unit 恰为两条 Event、wire 顺序固定、并在同一 PCR stream 上取得 position 连续的两笔 StreamCommit。
 
 RecoveryTransaction 终结时，reanchor Event 与 replacement-device authorize Event 必须分别取得同一 PCR stream 中连续的 `CommittedEventRef`。generation CAS、设备目录变更、session 消费与 transaction completion 在同一事务提交；失败为零写入。byte-identical retry 返回同一 receipt，异内容返回 conflict。
 
@@ -1467,7 +1467,7 @@ history/pre-rotation 验证仍须完成；即使它验证成功，两条 Event �
 
 ### 14.1 Device lifecycle 与 trust 正交状态
 
-设备 lifecycle 为 `active | revocation_pending | revoked | expired | generation_fenced`；pending/rejected re-anchor 候选数目不改变 lifecycle，generation 的推进唯一遵循完整 unit 的 RealmCommit committed 结果；承载两条 recovery Event 的两笔连续 RealmCommit 只能由当前治理 Station 在 RecoveryTransaction 的 单次create原子提交中签发，terminal completed 而缺少任一 RealmCommit、或任一 RealmCommit 已提交而 transaction 未 completed 都不是可观察状态。验证状态为 `verified | unresolved | stale`。**两维都是读侧折叠而非存储轴**：lifecycle 五值的封闭折叠输入与固定优先序见 §5.5.3，设备授权事实与 generation 的存储形态见 §5.5.1 / §5.5.4。两维 MUST 分开投影——此处「投影」指分别折叠、分别呈现，MUST NOT 读成分别存储——account `device_summary` 不得用 verification 值代替 lifecycle status，也不得因 evidence unresolved 省略 lifecycle。新 live 业务授权要求 lifecycle=`active`、evidence=`verified`、authorize generation 等于治理 Station 在接纳事务中验证的 current generation，并遵守本节已知撤销与 revocation-pending gate。设备 authorize/re-anchor 的权威来源必须是已确认 PCR 安全状态；普通目标 Event 不要求 producer 先取得额外的新 RealmCommit basis，也不要求 origin Station 在线，但它自身必须由目标 stream 的 current governance Station 在解析授权实例、依赖与关闭集合后签发 covering RealmCommit，才成为 accepted。安全目标继续按其 state-changing Event/unit 的附加事务规则生效。历史资格按 event-auth-state-resolution 的精确授权实例与 committed 关闭边界判断，不以当前查询 TTL 追溯抹除合法历史。任何实际必要的单一条件失败都不能由账号 session、DPoP 或 transport service signature 补足。
+设备 lifecycle 为 `active | revocation_pending | revoked | expired | generation_fenced`；pending/rejected re-anchor 候选数目不改变 lifecycle，generation 的推进唯一遵循完整 unit 的 StreamCommit committed 结果；承载两条 recovery Event 的两笔连续 StreamCommit 只能由当前治理 Station 在 RecoveryTransaction 的 单次create原子提交中签发，terminal completed 而缺少任一 StreamCommit、或任一 StreamCommit 已提交而 transaction 未 completed 都不是可观察状态。验证状态为 `verified | unresolved | stale`。**两维都是读侧折叠而非存储轴**：lifecycle 五值的封闭折叠输入与固定优先序见 §5.5.3，设备授权事实与 generation 的存储形态见 §5.5.1 / §5.5.4。两维 MUST 分开投影——此处「投影」指分别折叠、分别呈现，MUST NOT 读成分别存储——account `device_summary` 不得用 verification 值代替 lifecycle status，也不得因 evidence unresolved 省略 lifecycle。新 live 业务授权要求 lifecycle=`active`、evidence=`verified`、authorize generation 等于治理 Station 在接纳事务中验证的 current generation，并遵守本节已知撤销与 revocation-pending gate。设备 authorize/re-anchor 的权威来源必须是已确认 PCR 安全状态；普通目标 Event 不要求 producer 先取得额外的新 StreamCommit basis，也不要求 origin Station 在线，但它自身必须由目标 stream 的 current governance Station 在解析授权实例、依赖与关闭集合后签发 covering StreamCommit，才成为 accepted。安全目标继续按其 state-changing Event/unit 的附加事务规则生效。历史资格按 event-auth-state-resolution 的精确授权实例与 committed 关闭边界判断，不以当前查询 TTL 追溯抹除合法历史。任何实际必要的单一条件失败都不能由账号 session、DPoP 或 transport service signature 补足。
 
 ### 14.2 Recovery UI requirements
 

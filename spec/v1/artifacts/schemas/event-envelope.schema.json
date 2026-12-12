@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/event-envelope.schema.json",
   "title": "Arkret Event Envelope",
-  "description": "Closed producer-signed Event. Shared persistent Events become final only when the current Realm governance Station issues a RealmCommit in the derived Realm or Sidecar stream.",
+  "description": "Closed producer-signed Event. Shared persistent Events become final only when the current Realm governance Station issues a StreamCommit in the derived Realm or Sidecar stream.",
   "type": "object",
   "required": [
     "event_id",
@@ -5613,7 +5613,7 @@
     "event_ref": {
       "type": "string",
       "pattern": "^ak:event:[A-Za-z0-9_-]{44}$",
-      "description": "Complete Event reference carrying the suite wire_code and all 32 digest octets. It is suitable for authorization, equality, deduplication, RealmCommit coverage, and exact replay after normal recomputation and acceptance checks."
+      "description": "Complete Event reference carrying the suite wire_code and all 32 digest octets. It is suitable for authorization, equality, deduplication, StreamCommit coverage, and exact replay after normal recomputation and acceptance checks."
     },
     "grant_ref": {
       "$ref": "./agent-operations.schema.json#/$defs/grant_id"
@@ -5668,7 +5668,7 @@
       "description": "Content-addressed accepted-at membership compensation delegation. It is valid only for ak.member.state leave/remove submitted with the matching closed Event submission transport-only membership_compensation_evidence carrier and registered single-use evaluator. This carrier is not an ak:sidecar: Agent Sidecar object and has no participant semantics. The lowercase hex suffix is the sole wire carrier of the delegation digest (encoding.md 4.0.1)."
     },
     "semantic_ref": {
-      "description": "Closed business-reference union. authorized_by names a stable GrantId; all other roles name an immutable Event. Commit continuity is carried only by RealmCommit.previous_commit_ref.",
+      "description": "Closed business-reference union. authorized_by names a stable GrantId; all other roles name an immutable Event. Commit continuity is carried only by StreamCommit.previous_commit_ref.",
       "anyOf": [
         {
           "type": "object",
@@ -5866,7 +5866,7 @@
         "verification_method": {
           "type": "string",
           "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$",
-          "description": "DID URL of the Event-signing key. Generic verification extracts the canonical bare DID base under the active method adapter, validates that method history/key, projects the base DID to did_core_id, and compares it byte-for-byte with the principal component of executed_by when present or actor_id otherwise; a did_core_id is never concatenated into a DID URL. For principal device proofs the fragment MUST be the full device_id (`ak:device:<uuidv7>`). Only the admitting governance Station (and a receiver that hosts the producer's own account) resolves the complete actor_id plus device_id through its local device directory or authority_forward producer_device_evidence; every other committed-Event receiver checks this fragment and the projection, then relies on the governance RealmCommit instead of resolving a foreign human device key. The sole exception is an Event whose selected admission variant is registration_anchor: its closed verifier MUST instead resolve the registration-time active update key and controller-proof verification method from that unit's already verified typed principal_registration_anchor, require verification_method to equal that method, and verify the controller proof and update authority against the anchor's own frozen did:webvh history rather than any current resolution; there is no DID-inception Event reference to resolve, and a root did:key controller is not rewritten to the principal actor_id. This exception cannot apply to any other Event. PCR recovery uses the session-frozen replacement device identity key for both Events; did_root is only an optional policy factor, never an alternate Event signer."
+          "description": "DID URL of the Event-signing key. Generic verification extracts the canonical bare DID base under the active method adapter, validates that method history/key, projects the base DID to did_core_id, and compares it byte-for-byte with the principal component of executed_by when present or actor_id otherwise; a did_core_id is never concatenated into a DID URL. For principal device proofs the fragment MUST be the full device_id (`ak:device:<uuidv7>`). Only the admitting governance Station (and a receiver that hosts the producer's own account) resolves the complete actor_id plus device_id through its local device directory or authority_forward producer_device_evidence; every other committed-Event receiver checks this fragment and the projection, then relies on the governance StreamCommit instead of resolving a foreign human device key. The sole exception is an Event whose selected admission variant is registration_anchor: its closed verifier MUST instead resolve the registration-time active update key and controller-proof verification method from that unit's already verified typed principal_registration_anchor, require verification_method to equal that method, and verify the controller proof and update authority against the anchor's own frozen did:webvh history rather than any current resolution; there is no DID-inception Event reference to resolve, and a root did:key controller is not rewritten to the principal actor_id. This exception cannot apply to any other Event. PCR recovery uses the session-frozen replacement device identity key for both Events; did_root is only an optional policy factor, never an alternate Event signer."
         },
         "event_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
@@ -5913,13 +5913,13 @@
         }
       },
       "additionalProperties": false,
-      "description": "Producer signature over canonical Event bytes. The current governance Station resolves and validates the signing key at admission; its RealmCommit attests that decision, so no current state/RealmCommit signer witness is carried by the Event."
+      "description": "Producer signature over canonical Event bytes. The current governance Station resolves and validates the signing key at admission; its StreamCommit attests that decision, so no current state/StreamCommit signer witness is carried by the Event."
     },
     "event_proof": {
       "$ref": "#/$defs/producer_event_proof"
     },
     "shared_event_envelope": {
-      "$comment": "A complete producer Event from an authority-committed visibility stream. Consumers verify the producer proof and the matching RealmCommit plus authority chain.",
+      "$comment": "A complete producer Event from an authority-committed visibility stream. Consumers verify the producer proof and the matching StreamCommit plus authority chain.",
       "allOf": [
         {
           "$ref": "#"
@@ -6197,7 +6197,7 @@
       ]
     },
     "registered_execution_shape": {
-      "$comment": "Generated from the canonical event-kind registry. Shared durable Events run typed reducers at the current governance Station before RealmCommit issuance; actor-private Events remain valid producer envelopes but are not inserted into a shared stream.",
+      "$comment": "Generated from the canonical event-kind registry. Shared durable Events run typed reducers at the current governance Station before StreamCommit issuance; actor-private Events remain valid producer envelopes but are not inserted into a shared stream.",
       "properties": {
         "kind": {
           "enum": [

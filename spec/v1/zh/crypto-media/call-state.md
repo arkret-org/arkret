@@ -130,13 +130,13 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
 | `moderation_delta` | `call_moderation` | `commit-ordered projection` | set |
 | `roster_delta` | `call_roster` | `commit-ordered projection` | set |
 
-所有状态与结果按所属 stream 的 RealmCommit 顺序确认。会覆盖现有结果的 Event 必须携带该领域 current state 的 `expected_commit_id`；竞争写至多一笔成功。result 不授予采集、密钥或读取权限。
+所有状态与结果按所属 stream 的 StreamCommit 顺序确认。会覆盖现有结果的 Event 必须携带该领域 current state 的 `expected_commit_id`；竞争写至多一笔成功。result 不授予采集、密钥或读取权限。
 
 **未变更的轴 MUST NOT 产生 projected write（normative）**：`payload.call_id` 之外的每个准入 delta 字段都是可选的，单条 `ak.call.state` MUST 只携带本次实际变更的轴，并且至少携带一个准入 delta（schema `anyOf`）。上表准入轴的每条 `state_writes[]` 都是**条件性**目标；字段存在则对应 write 必需，字段缺席则对应 write MUST NOT 产生。`recording_transition.capture_metadata` / `transcript_transition.capture_metadata` 各自额外产生 result current state write。完整 op 由 registry `state_projection` 派生，producer 不得自选 `from` / `to` / `tag` / `value`。
 
 **捕获态按段切分**：录制 / 转写 current state 的 subject 是 `(call_id, recording_id)` composite，因此同一通话的多段捕获天然落在不同 current state，互不冲突。段键选用 `payload.recording_id` 而不是 start Event 的 `event_id`：`envelope.event_id` 只在 create-once 对象的 `id:<种类>` 派生形态下可用（[`../conformance/encoding.md` §9.5.1](../conformance/encoding.md)），而录制段不是这样的对象——一次通话里有多段捕获，start Event 不是任何一段的身份来源；而 `recording_id` 已经是 `ak.call.recording.start` 的 required 字段、已按 §5 要求在同一通话内逐段唯一、且已是录制 / 转写 key exporter Context 的 member，因此是两侧都能派生的同一个键。`ak.call.recording.start` 按 `payload.capture_kind` 写入 `call_recording_state` 或 `call_transcript_state`，subject 为 `[payload.call_id, payload.recording_id]`；后续 `ak.call.state` 用 `recording_transition.recording_id` / `transcript_transition.recording_id` 指向同一段，其值 MUST 与该段 start event 的 `recording_id` 逐字节相同。`capture_kind` 是 required 字段，MUST NOT 由 missing-field default 推断——它决定目标 current state family。
 
-**捕获 transition 与 result 分离（normative）**：开始后安全状态为 capturing；停止命令只把安全状态推进到 stopped。ready/failed 结果必须从 stopped 发布。治理 Station MUST 从同段 stopped current 的 revision 定位其唯一原生 RealmCommit 与 `event_ref`，独立验证原 stop Event 的 scope、call、段、capture kind、精确 from/to 和唯一确认结果；ready 录制不得另传 stop 镜像，录制或转写 failed 携带的 stop metadata MUST 与该原件相同。transition MUST 携带 scalar `expected_commit_id`，精确比较产物轴当前 revision；停止分支 MUST NOT 携带该字段。result 保存 `{status,details}`，status 为 pending/ready/failed，details 保留所属分支 metadata，写入 guard 不存入 value；唯一接受位置是外层 revision。治理 Station 按 stream 顺序执行并拒绝 stale revision，且结果不能重开捕获。start 的 pending result 与许可创建在同一原子提交内生效。 `call_capture_pending_details` 的唯一定义是复制已接受 Start 的 `capture_metadata`，再由接收方按 `capture_kind` 附加完整原 EventID 至 `recording_start_event_id` 或 `transcript_start_event_id`；该字段不得签回 Start。停止不改写 pending 结果。已 ready 的产物不得被 failed 覆盖而抹去其保留/删除审计义务；ready 再写必须保持同一 Blob、加密 Context、原 start 和生产/authority 绑定，retention/audit 更新仍须通过既有具名权限与 hold 门。failed 可在精确 CAS 下重试为 ready。
+**捕获 transition 与 result 分离（normative）**：开始后安全状态为 capturing；停止命令只把安全状态推进到 stopped。ready/failed 结果必须从 stopped 发布。治理 Station MUST 从同段 stopped current 的 revision 定位其唯一原生 StreamCommit 与 `event_ref`，独立验证原 stop Event 的 scope、call、段、capture kind、精确 from/to 和唯一确认结果；ready 录制不得另传 stop 镜像，录制或转写 failed 携带的 stop metadata MUST 与该原件相同。transition MUST 携带 scalar `expected_commit_id`，精确比较产物轴当前 revision；停止分支 MUST NOT 携带该字段。result 保存 `{status,details}`，status 为 pending/ready/failed，details 保留所属分支 metadata，写入 guard 不存入 value；唯一接受位置是外层 revision。治理 Station 按 stream 顺序执行并拒绝 stale revision，且结果不能重开捕获。start 的 pending result 与许可创建在同一原子提交内生效。 `call_capture_pending_details` 的唯一定义是复制已接受 Start 的 `capture_metadata`，再由接收方按 `capture_kind` 附加完整原 EventID 至 `recording_start_event_id` 或 `transcript_start_event_id`；该字段不得签回 Start。停止不改写 pending 结果。已 ready 的产物不得被 failed 覆盖而抹去其保留/删除审计义务；ready 再写必须保持同一 Blob、加密 Context、原 start 和生产/authority 绑定，retention/audit 更新仍须通过既有具名权限与 hold 门。failed 可在精确 CAS 下重试为 ready。
 
 - `focus`：是 `call_focus` 的**完整目标值**，`mode` required、`session_focus` optional。首个 committed `session_focus` 后，任何后继 `focus` 写入都 MUST 原样携带它；省略或改写均以 `session_focus_already_committed` 拒绝。`mode` 只允许按 §6 单向升级。
 - `roster_delta`：participant 的稳定领域身份是 `(call_id, actor_id, device_id)`。`operation=join` 创建或更新该 participant；`operation=leave` 携带同一 `actor_id/device_id` 与 roster `expected_commit_id`。未知 participant、跨 call、身份不匹配或 stale revision MUST 拒绝。每 Event 只允许一个 roster delta；effective roster 上限为 1,000。
@@ -188,13 +188,13 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
 
 治理 Station、媒体服务及副本站 MUST NOT 为 Call 准入、恢复、复制或定时读取日历时间或实例键，也不得请求解密、引入明文副本或按日历来源另设 Call 原件披露条件。Calendar 自身的可见性和通知合同不变。
 
-**超时推进（normative）**：自动超时仅当前治理 Station 以真实 Service 签名提交；无论同站兼任还是外站指派，媒体服务、转运站及副本站角色都不能首次接纳或提交超时。普通 Collaboration 按既有规则交接；Direct Conversation 的治理 Station 固定为 genesis Station，任期恒为 0，禁止跨站交接。ring_timeout_ms 默认且最大 60,000，connecting_timeout_ms 默认且最大 120,000，二者从首次进入该状态的原 accepted RealmCommit.committed_at 起算，不使用作者的 created_at。到点分别提交 ringing → missed 或 connecting → failed（failure_reason_code 固定 media_negotiation_timeout）。原签 state_transition.timeout_basis 恰绑定 expected_commit_id 和治理 governance_generation；在接受事务逐字比较当前该 Call 状态轴与当前任期并重算截止点。普通成员转换不能携带该 basis，旧任期签名、提前提交、失去授权或 stale revision 均不得写入。计时器不直接改 reducer，exact 重送只恢复原获胜结果。
+**超时推进（normative）**：自动超时仅当前治理 Station 以真实 Service 签名提交；无论同站兼任还是外站指派，媒体服务、转运站及副本站角色都不能首次接纳或提交超时。普通 Collaboration 按既有规则交接；Direct Conversation 的治理 Station 固定为 genesis Station，任期恒为 0，禁止跨站交接。ring_timeout_ms 默认且最大 60,000，connecting_timeout_ms 默认且最大 120,000，二者从首次进入该状态的原 accepted StreamCommit.committed_at 起算，不使用作者的 created_at。到点分别提交 ringing → missed 或 connecting → failed（failure_reason_code 固定 media_negotiation_timeout）。原签 state_transition.timeout_basis 恰绑定 expected_commit_id 和治理 governance_generation；在接受事务逐字比较当前该 Call 状态轴与当前任期并重算截止点。普通成员转换不能携带该 basis，旧任期签名、提前提交、失去授权或 stale revision 均不得写入。计时器不直接改 reducer，exact 重送只恢复原获胜结果。
 
 **空 roster 终态（normative）**：对 P2P、mesh 及有 focus 的通话，自动 active → ended 的唯一依据是已接纳、曾非空的 call_roster 经授权记录变为空，并自该空 roster 原 Commit.committed_at 连续满 call_empty_timeout_ms（默认且最大 120,000）。timeout_basis 另必携该空 roster 原 expected_roster_commit_id；其它超时禁止携带该字段。新接纳 leg 取消旧窗口；同一个空切面重复读取不重启计时。事务内复核任期、当前状态、当前 roster revision 与空窗；媒体房间观测、后端 404、静默断线、令牌过期、加密 Signal 和站点转运凭证都不证明持久 roster 为空。共享 roster 继续只记录受权 join／leave，不创建保活 Event；未取得持久离场时不得据此自动结束。已注册的参与者显式终止流程不变。媒体后端自身断流与资源清理不改变 Call 状态，不把 token TTL 当成房间已经回收或连续为空的证明。
 
 **静默失联与回收边界（normative）**：call_roster 记录已接纳的参加资格与沿革，不是在线状态。对 P2P、mesh、SFU 和 MCU 均适用：没有收到离场原件时，超时、断网、崩溃、进程回收、后端空房或摄取失败都不等于离场。v1 不定义腿租约、保活准入、静默失联的持久自动除名或对应私有交接记录。本站和外站皆不得以拟造的 leave、伪造空 roster、扫描外站私态或解密 MLS Signal 来补偿未知状态。不得把未验证的在线状态由 roster 推断成事实或用作进一步的权限判据。
 
-- **本地恢复不等于共享落账**：端点及媒体后端 MAY 在自己的既有权限内按本地期限停止 RTP、释放连接和回收空闲资源；不得等待持久离场才释放本地资源。该清理没有 RealmCommit、不会改写 roster 或 CallState，也不产生 peer 可采信的离场证明。已接纳的活跃 roster 行可能继续存在；产品层 MUST 区分“已参加”与“当前媒体连通未知”，不得显示为确认在线。部署不得许诺在静默失联后有界写入共享终态。
+- **本地恢复不等于共享落账**：端点及媒体后端 MAY 在自己的既有权限内按本地期限停止 RTP、释放连接和回收空闲资源；不得等待持久离场才释放本地资源。该清理没有 StreamCommit、不会改写 roster 或 CallState，也不产生 peer 可采信的离场证明。已接纳的活跃 roster 行可能继续存在；产品层 MUST 区分“已参加”与“当前媒体连通未知”，不得显示为确认在线。部署不得许诺在静默失联后有界写入共享终态。
 - **明确的离开与结束**：正常退出应提交真实获准的 roster_delta(operation=leave)。失联恢复后，同一设备可以经现行认证和授权重新确认状态后提交自己的离场；延迟的离场意图只针对原入会，不得自动套用新 roster revision 或移除重入后的腿；重试须遵守原意图和原 expected_commit_id，重签必须重新确认目标。其他获准主体仍只按已登记的显式结束、主持或撤权合同处理；未知连通性不授予新写权限。对旧连接的恢复须重新满足现行 Call、成员、设备和适用的媒体凭据校验；不得以缓存 roster 或本地资源尚在为由绕过。已终态 Call 不可恢复，重拨使用新 CallId。
 - **治理站只消费已接纳事实**：只有 §4.2 的权威 roster 真正从非空变空才启动空窗；原 Commit、任期与 CAS 仍沿既有路径。合法交接只迁移这些已登记的权威事实，没有瞬时心跳或租约库存可迁；Direct Conversation 仍不得跨站治理交接。任何未来的有界服务端腿租约必须另外定义授权期限与端点停止规则，不得把租约到期写成已观察到网络离线。
 
@@ -214,7 +214,7 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
 它们仍属于 `commit-ordered projection`；canonical registry 使用 `set` 与下列封闭 derivation，
 不再使用 Call 的累计 `keyed_set_add`。该变更不改变 Event delta、接受顺序或其它 keyed-set family。
 
-**确定性投影**：治理 Station MUST 在接受原 Event/RealmCommit 的同一事务内，从锁定的完整前态
+**确定性投影**：治理 Station MUST 在接受原 Event/StreamCommit 的同一事务内，从锁定的完整前态
 及本次 accepted delta 计算完整后态；副本 MUST 按原 stream 顺序重建同一结果，不得重新接纳或重签来源。
 
 - `call_roster_effective_entries`：以 `(完整 ActorId,真实 DeviceId)` 为键，join 用本次原 join entry
@@ -228,7 +228,7 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
 - `call_axis_last_source`：恰为本轴本次 accepted delta 的 `{tag_id,source_commit,value}`，
   其中 `value` 逐字保留完整原 delta，`tag_id` 为 canonical `<event_id>:<write_index>`，write_index
   是 canonical registry 的原 `state_writes` 下标，不能按本 Event 实际出现的轴重新编号。
-  `source_commit` 是 materializer 附加的实际原接受 RealmCommit，producer 不得提供或覆盖来源。
+  `source_commit` 是 materializer 附加的实际原接受 StreamCommit，producer 不得提供或覆盖来源。
 
 每个有效 entry 同样保留 `{tag_id,source_commit,value}` 的完整原 join/remove delta，不裁 participant、
 media、public binding、moderator 或其它原字段。roster entry 有 `participant_binding` 时还 MUST 带
@@ -287,7 +287,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 | P2P／mesh | 接听设备签署的原始 join Event 是接听证明，按 §4.1 与 WebRTC 信令 §7 验证；current join 不捏造 SFU participant/key，不把 delta 当 producer envelope |
 | leave／restore 与 kick 旧 leg 拒绝 | 对应整轴 revision、有效目标及其原来源；restore 不移除 kick，空后态仍保留 last_source |
 | Event producer／MLS／附件独立验证 | 仍用既有获准完整 committed_event_view，或本次冻结自签 Event＋对应 self accepted outcome，及 exact historical signer 材料；current 内 delta 不是完整 Event，嵌套 Commit 不自行授予 signer query 或历史读取 |
-| 授权审计／完整重建 | 原 accepted Event/RealmCommit 历史、producer proof 与原历史授权材料；按原 stream scan／exact Snapshot basis、披露权限和 history floor 读取，不从 current 猜出已移除历史 |
+| 授权审计／完整重建 | 原 accepted Event/StreamCommit 历史、producer proof 与原历史授权材料；按原 stream scan／exact Snapshot basis、披露权限和 history floor 读取，不从 current 猜出已移除历史 |
 
 所有原 accepted 历史按原保留与审计合同保存；本节只移除普通 current 的失效断言，不授权删除历史、
 扩大 floor 或回填伪来源。若某操作必须独立验证 producer 原件，而其原件／历史 key 超出当前披露范围或

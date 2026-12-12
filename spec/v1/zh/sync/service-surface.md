@@ -18,7 +18,7 @@ see_also:
 
 ## 1. 目标（Goals）
 
-Arkret v1 定义可互操作的 identity、authority commit、account sync、snapshot、Directory、Blob 与 invite surface。producer-signed Event 只有在其所属 Realm/Sidecar stream 的**当前治理 Station**签发 `RealmCommit` 后才成为共享 accepted 事实。
+Arkret v1 定义可互操作的 identity、authority commit、account sync、snapshot、Directory、Blob 与 invite surface。producer-signed Event 只有在其所属 Realm/Sidecar stream 的**当前治理 Station**签发 `StreamCommit` 后才成为共享 accepted 事实。
 
 Realm 与每个 Sidecar 各有独立 stream；不存在 Realm 总链或跨 stream position。Account-private 数据、DeviceMessage、Signal 和 Blob bytes 不进入这些 stream。
 
@@ -32,11 +32,11 @@ DID method state 用于解析稳定 `did_core_id`、service identity、verificat
 
 - producer Event 是内容与用户意图的真实性来源；
 - 当前治理 Station 是 admission、顺序、finality、复制和 current projection 的唯一权威；
-- `RealmCommit` 绑定 exact Event、stream、position 和同 stream predecessor；
-- 消费 Station验证 producer proof 自身一致、authority chain、commit signature 与逐 stream 连续性；外站 human 设备的授权以治理 Station 的 RealmCommit 为准（[`federation.md` §3](./federation.md)），本站托管账号的 producer 仍按本地 PCR 验签；
+- `StreamCommit` 绑定 exact Event、stream、position 和同 stream predecessor；
+- 消费 Station验证 producer proof 自身一致、authority chain、commit signature 与逐 stream 连续性；外站 human 设备的授权以治理 Station 的 StreamCommit 为准（[`federation.md` §3](./federation.md)），本站托管账号的 producer 仍按本地 PCR 验签；
 - Directory、invite、cache 和 mirror 只提供 locator，不能产生或替代 authority。
 
-治理 Station可能审查、扣留或停止写入，因此 v1 明确接受单权威的可用性与治理信任代价。协议不再要求客户端交叉验证 authority-commit、RealmCommit、current state root、actor chain 或 fixed reducer semantics。
+治理 Station可能审查、扣留或停止写入，因此 v1 明确接受单权威的可用性与治理信任代价。协议不再要求客户端交叉验证 authority-commit、StreamCommit、current state root、actor chain 或 fixed reducer semantics。
 
 ### 2.3 接口必须天然支持幂等重试
 
@@ -51,7 +51,7 @@ DID method state 用于解析稳定 `did_core_id`、service identity、verificat
 | 角色 | 职责 |
 | --- | --- |
 | Account Station | 认证本地账号，保存 signed draft，转发到 current authority，向自己的客户端提供 trusted current/sync。 |
-| Realm governance Station | 对 Realm 与每个 Sidecar 的独立 stream 分配 position、签 RealmCommit、执行 typed reducer、生成 snapshot 与复制 outbox。 |
+| Realm governance Station | 对 Realm 与每个 Sidecar 的独立 stream 分配 position、签 StreamCommit、执行 typed reducer、生成 snapshot 与复制 outbox。 |
 | Consumer Station | 验证 authority chain/Commit 连续性并向本地成员提供获准结果。 |
 | Directory | 返回 discovery projection 与 authority locator；不执行 join，不选择 authority。 |
 | Blob/Media/Push 等 | 仅在各自委托边界工作，不取得 Realm commit authority。 |
@@ -60,7 +60,7 @@ DID method state 用于解析稳定 `did_core_id`、service identity、verificat
 
 #### 2.5.1 Account Authority 与认证方法发现
 
-Account Authority 是 Station 的账号准入逻辑入口，不是独立 Realm authority。Passkey、OIDC、SSO 等 provider 只提供认证输入；它们不能签 RealmCommit。账号恢复、session、device 与本地 draft queue 不改变 Realm 的 current governance Station。
+Account Authority 是 Station 的账号准入逻辑入口，不是独立 Realm authority。Passkey、OIDC、SSO 等 provider 只提供认证输入；它们不能签 StreamCommit。账号恢复、session、device 与本地 draft queue 不改变 Realm 的 current governance Station。
 
 ### 2.6 Service DID 权威入口与路由解析（normative）
 
@@ -91,9 +91,9 @@ gate 路由的 Station 角色 endpoint 只能在实际挂载并代理到该 Auth
 Account Authority 是 pending、abuse、admission fence 与 terminal outcome 的唯一 durable owner；Station 不拥有 pairing
 业务状态，不得维护第二份可写 ledger、从 proxy response 推导另一份状态，或让客户端改打 internal origin。
 
-`pair_device` 的 `ak.device.authorize` 仍由 producer 签署，由 owning Station 在自己的 Event／RealmCommit 事务中接纳。
+`pair_device` 的 `ak.device.authorize` 仍由 producer 签署，由 owning Station 在自己的 Event／StreamCommit 事务中接纳。
 该事务与 Account Authority terminal 之间的连接与恢复属于实现私有机制，规范不得以共享数据库或跨库单事务作为隐含前提；
-对外只要求公开 operation 边界上的结果：成功的 Event、唯一 RealmCommit 与 terminal outcome 可 exact replay，
+对外只要求公开 operation 边界上的结果：成功的 Event、唯一 StreamCommit 与 terminal outcome 可 exact replay，
 内部状态未知或不确定时 fail closed，不扩大公开信息。
 
 ## 3. 通用服务描述接口
@@ -153,7 +153,7 @@ Identity surface 处理 method-native DID 状态，不处理 Realm Event finalit
 
 #### 3.1.4 提交 DID 更新
 
-DID operation 的 admission、receipt 和 witness 语义属于 DID method，不产生 RealmCommit。
+DID operation 的 admission、receipt 和 witness 语义属于 DID method，不产生 StreamCommit。
 
 #### 3.1.5 获取 receipt / witness 证明
 
@@ -165,7 +165,7 @@ Receipt 仅证明 identity registry/witness 对 method operation 的观察，不
 
 ## 4. Events API
 
-Events API 接收 producer-signed Event，并返回 authority commit 状态。`queued` / `forwarding` 只是本地队列状态；只有有效 `RealmCommit` 才是共享 `committed`。
+Events API 接收 producer-signed Event，并返回 authority commit 状态。`queued` / `forwarding` 只是本地队列状态；只有有效 `StreamCommit` 才是共享 `committed`。
 
 ### 4.1 描述 Events API
 
@@ -176,14 +176,14 @@ Describe 至少声明 self submit/read/subscribe 能力；承担 federation 的 
 `ak.self.events.command.submit.v1` 使用 endpoint-specific closed union：普通 `EventAdmissionSubmission` 与 MLS
 Commit 是单提交；Direct Conversation founding 是四 Event 原子 unit；membership compensation 是带 closed
 transport-only evidence 与 single-use CAS 的单 Event 原子 unit。Account Station 验证本地 session 与 producer
-proof，随后把 exact bytes 交给已验证 current authority；未取得 authority-signed `RealmCommit` 不得自行报告
+proof，随后把 exact bytes 交给已验证 current authority；未取得 authority-signed `StreamCommit` 不得自行报告
 `committed`。founding success 只返回四个连续 source Commit；第四个 Commit 的 `committed_at` 是唯一接受时间，
 不返回第二张 receipt 或虚构的逐项 partial。
 
 `ak.peer.events.command.submit.v1` 是同一路径上的三分支 closed union：`authority_forward` 只把普通 Event／MLS
 提交交给 current governance Station 首次接纳，跨站 human 设备 producer 由本分支的 `producer_device_evidence`
 承载设备证据（[`../crypto-media/device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md)），转发Genesis或Commit另必携`mls_group_state_material`，其它Event及atomic／replication禁带；`committed_replication`携完整source Event、source
-`RealmCommit`，`ak.mls.commit` 另携目标 service 托管 recipient 的 `welcomes[]`，接收方从自己的已验证 committed history 求值接收资格，并以
+`StreamCommit`，`ak.mls.commit` 另携目标 service 托管 recipient 的 `welcomes[]`，接收方从自己的已验证 committed history 求值接收资格，并以
 `stored|duplicate|rejected` 同序逐项保存副本；wire 不携 membership witness、per-item mode、destination、
 输入 index 或 source-coordinate echo；
 `registered_atomic_unit` 只接纳已登记的 DC founding 或 membership compensation，并整组 materialize 或零写。
@@ -210,7 +210,7 @@ Space、Strand、跨 Realm Link 和 Realm Organization 列表均为可读当前�
 
 ## 5. Account Aggregate / Snapshot Surface
 
-Account aggregate 是自己的 Station提供的受信投影。它可以聚合多个 Realm，但必须保留每条 Realm/Sidecar stream 的独立 cursor/position；聚合 cursor 只是 Station-local resume token，不是 RealmCommit predecessor。
+Account aggregate 是自己的 Station提供的受信投影。它可以聚合多个 Realm，但必须保留每条 Realm/Sidecar stream 的独立 cursor/position；聚合 cursor 只是 Station-local resume token，不是 StreamCommit predecessor。
 
 ### 5.1 Account 自服务与描述
 
@@ -224,7 +224,7 @@ viewer、profile、account subscribe 与 cursor revoke 只作用于已认证账�
 
 `ak.self.realm_state_snapshot.read.by_ref.v1` 按 exact `realm_id` 与 `snapshot_id` 取回先前已向同一认证账号披露的**原完整签名对象**。响应复用上述 closed schema，两个 ID 必须与请求逐字相等；读取时重新检查该账号当前对 Realm 及 snapshot 中每项 row、head、floor 的披露权限。snapshot ID 不是授权凭据，不得向另一账号转发、按当前状态重造同名对象、重签或以当前 `/head` 替换。Station 发出非 preview 窗口时，必须从承载窗口的 Account stream cursor 签发起至少保留引用至该 cursor 的 `expires_at`，并保证同一账号在仍有披露权限时可取回；现有 cursor 合同的 stream TTL 上限为 7 天，不能以 barrier cursor 的 1 小时上限代替。客户端将 cursor 视为 opaque，无需解析过期时刻。不能保证保留与披露时该流只许 `preview_only=true`。cursor 有效期后允许现有 `realm_state_snapshot_unavailable`；无权、失效或缺失时沿既有授权／unavailable 错误面失败关闭，客户端不得由本地缓存或 shape-only cursor 猜测前态。
 
-### 5.3 Event / RealmCommit 状态与确定性 current
+### 5.3 Event / StreamCommit 状态与确定性 current
 
 Event 状态只区分本地 queued/forwarding 与 authority 的 committed/rejected。领域 current state 由治理 Station 按 commit 顺序执行对应 typed reducer 产生，并带来源 `commit_id`、`stream_ref`、`stream_position` 和领域 revision。客户端不得从 timeline 最后一个同 kind Event 推测 current state。
 
@@ -326,7 +326,7 @@ Agent 继续使用自身 producer key、controller authorization 和 Account Sta
 
 ## 13. 传输安全与密文
 
-所有 service-to-service 请求验证 service identity、TLS、HTTP Message Signature、audience、nonce/expiry 和 replay。Transport protection 不替代 producer proof、RealmCommit 或 MLS。
+所有 service-to-service 请求验证 service identity、TLS、HTTP Message Signature、audience、nonce/expiry 和 replay。Transport protection 不替代 producer proof、StreamCommit 或 MLS。
 
 ## 14. 防滥用与配额机制 (Anti-Spam & Quota)
 

@@ -15,17 +15,17 @@ see_also:
 规范关键字按[规范语言](../conformance/normative-language.md)解释。
 
 用户已经信任自己的 Account Station 进行会话、账号和本地可见性处理，但 Realm 共享事实的 finality
-只能来自 current governance Station 的 RealmCommit 或绑定该 authority generation 的 typed snapshot。
+只能来自 current governance Station 的 StreamCommit 或绑定该 authority generation 的 typed snapshot。
 
 ## 1. 信任方与角色
 
 共享Event／状态finality由以下三类治理结果承载；本节后述MLS窄native证明不新增共享finality类型：
 
-- `RealmCommit`：证明 exact Event 已在某一 Realm/Sidecar stream 的唯一 position 被接纳；
+- `StreamCommit`：证明 exact Event 已在某一 Realm/Sidecar stream 的唯一 position 被接纳；
 - `RealmStateSnapshot`：由其指定 authority generation 当时的治理 Station 签名确认同 cut 的内联 typed current rows、调用者获准 stream heads 与 history floors；当前 `/head` 必须属于当前任期，exact 历史 by-ref 可属于链内旧任期；
 - `CurrentState`：返回封闭 selector 的 current value 及最后影响它的 Commit revision。
 
-服务不得返回一个既无 RealmCommit 又无 typed snapshot/current signature 绑定的 `accepted=true`。
+服务不得返回一个既无 StreamCommit 又无 typed snapshot/current signature 绑定的 `accepted=true`。
 
 ## 2. 消费方验证
 
@@ -37,7 +37,7 @@ see_also:
 4. 对 Commit 验证同 stream 的 position/predecessor 连续性。仅向原提交人确认一次提交时，§2.1 登记的本人入群前提交适用其专门规则；
 5. 对 snapshot/current 验证 selector 和可见性没有扩张到其它 Sidecar。
 
-客户端仍独立验证 Event producer proof 的自身一致性（[`federation.md` §3](./federation.md)）、MLS/attachment 密码学和用户意图。外站 human 设备的授权以治理 Station 的 RealmCommit 为准；authority signature 不能替代 producer proof 的自身一致性检查，也不能替代 MLS 认证。
+客户端仍独立验证 Event producer proof 的自身一致性（[`federation.md` §3](./federation.md)）、MLS/attachment 密码学和用户意图。外站 human 设备的授权以治理 Station 的 StreamCommit 为准；authority signature 不能替代 producer proof 的自身一致性检查，也不能替代 MLS 认证。
 
 MLS roster 也按此分工：Account Station 验原时点完整方法权威，self-only typed 结果携原治理页及
 绑定 exact manifest／record／签名用途的公钥，客户端用它们独立验逐条原签 claim 证明、manifest
@@ -76,7 +76,7 @@ authority chain 定位历史任期的原 signer 与 exact signing-time key；普
 
 **本次 self 提交原件（normative）**：成功 self submit outcome 也是本合同的既有输入。客户端
 MUST 先按本次冻结请求验证 outcome 分支及每个 aggregate slot 的逐项对应，再将该请求中完整自签 Event
-与该 slot 返回的原 accepted RealmCommit 配对；MUST 核对 Event/Commit content ID、event_ref、Realm、scope、
+与该 slot 返回的原 accepted StreamCommit 配对；MUST 核对 Event/Commit content ID、event_ref、Realm、scope、
 stream 与 position，且请求及结果仍绑定同一已接纳 Station、完整 authenticated AccountId 与本地会话/账号世代。
 Rejected 分支、任意本地 Event、外来 Commit 或错 slot 不构成此来源。消费该配对只构造本次 exact target，
 MUST NOT 推进 stream head/floor、宣称已读取 timeline，或要求下载/重放 PCR/control stream；后续 timeline
@@ -129,13 +129,13 @@ MLS current 只包含 public group state、epoch、group-state ref、`current_ke
 直到有效 MLS Commit 覆盖 current revision。
 
 Welcome 是 producer-signed recipient delivery object，与 Add Commit 原子入队。它不是 Realm Event，不产生独立
-RealmCommit。接收者按 `welcome_id` 幂等 ACK；ACK 不改变已接纳 Commit 的 finality。
+StreamCommit。接收者按 `welcome_id` 幂等 ACK；ACK 不改变已接纳 Commit 的 finality。
 
 ## 5. MLS 绑定结果
 
 单 authority 模型不证明治理 Station 没有审查、扣留或错误接纳一个真实 producer Event。它只提供统一顺序、
 即时 current authorization 判断和获准 stream 的连续性。需要 Byzantine transparency 的部署必须使用未来的独立 witness
-profile，不得恢复 authority-commit/RealmCommit/current state 双平面。
+profile，不得恢复 authority-commit/StreamCommit/current state 双平面。
 
 ## 6. 信任边界细则
 
@@ -179,11 +179,11 @@ Realm finality 的信任锚是 genesis + handoff chain 确定的 current governa
 
 ### 5.2 已知 MLS artifact 的接纳结果
 
-MLS public state 由 accepted Genesis/Commit Event 及其 RealmCommit 投影。
+MLS public state 由 accepted Genesis/Commit Event 及其 StreamCommit 投影。
 
 #### 5.2.1 认证收件人的 Welcome 引用发现
 
-调用方通过 Commit Event ref 与 typed MLS current 判断 winning transition，不通过独立 RealmCommit proof。
+调用方通过 Commit Event ref 与 typed MLS current 判断 winning transition，不通过独立 StreamCommit proof。
 
 ### 5.6 按次 current 与精确历史签名公钥
 
@@ -203,7 +203,7 @@ current Agent 与两个 historical 分支继续使用封闭 `query_signing_key`�
 `authorization_ref: committed_event_ref`、`revision{commit_id,stream_position}` 与 `governance_generation`。
 `actor` 与 `verification_method` **只从 enclosing selector 取得**，key MUST NOT 重复携带这两个字段。
 `revision` 是该 authorization stream 在解析时已验证的 current revision，MUST 与
-`authorization_ref.stream_ref` 属于同一 stream、位置不得早于 authorization Event，并由其 RealmCommit 验证
+`authorization_ref.stream_ref` 属于同一 stream、位置不得早于 authorization Event，并由其 StreamCommit 验证
 `governance_generation`；缺任一坐标或绑定时必须返回 `unavailable`。human current 的 key-only 结果
 MUST NOT 用于 historical、Agent、Signal 的独立 signer 或高风险 Control root。
 
@@ -224,7 +224,7 @@ MUST NOT 用于 historical、Agent、Signal 的独立 signer 或高风险 Contro
 在该历史点有效的 accepted authorization Event”。两者 MAY 相同但 MUST 独立验证，协议不得强制相等、互相替代
 或因 key bytes 相同而合并授权代次。构造来源封闭为普通 row、本次 self 提交、下述精确创世成员原件和个人 Sidecar 窄历史快照引用的创建原件。普通 row来自已验证
 `realm_sync_entry.committed_events[]` 或 `stream_scan_response_body.committed_events[]` 的 `committed_event_view{commit,event}`：客户端先验证
-该 row 所属认证 self 结果的原 RealmCommit generation／stream／position／predecessor，消费 Station 先验治理签名；
+该 row 所属认证 self 结果的原 StreamCommit generation／stream／position／predecessor，消费 Station 先验治理签名；
 普通客户端按 §2.1 消费该原件并核对 `commit.event_ref == event.event_id`，
 再逐字复制四坐标；或者 §2.1 本次 self 提交的冻结完整自签请求 Event 与 bound accepted outcome
 原 Commit 配对，按该节逐项核对后复制同一四坐标。后者不是新的历史传输 carrier，不需要补扫 PCR，
@@ -310,7 +310,7 @@ DID 解析证据可以作为 producer/service proof 验证输入，但不代表 
 
 ### 5.9 Media result
 
-Media 内容完整性由 blob ref 和 producer-signed 引用证明；可见性和接纳位置由 RealmCommit/current state 证明。
+Media 内容完整性由 blob ref 和 producer-signed 引用证明；可见性和接纳位置由 StreamCommit/current state 证明。
 
 `ak.self.media_service_binding.read.resolve.v1` 的请求只携 request_id／realm_id，Account 取自认证 session。Station MUST 在同一已确认 accepted basis 核当前 joined membership 与当前 realm_media_service；无可见性或无 assignment 返回 not_found，材料缺失／无法确认当前 basis 返回 temporarily_unavailable，不得以历史上曾写入代替 current。取得外部身份材料期间若 membership、authority generation 或该 Realm head 改变，MUST 拒绝本次结果或重取完整 cut。
 
@@ -331,7 +331,7 @@ Agent runtime key、Service key 与注册／恢复专用分支保持独立。
 
 现 authority-commit-operations 的 closed `account_device_historical_signer_fact` 顺序 MUST 为 event_id、actor、device_id、verification_method、key、accepted_at；actor 是实际 Account Device signer 的完整 Account ActorId（executed_by优先，否则actor_id），key复用既有 query_signing_key 的 public_key_base64url/authorization_ref/revision/governance_generation。授权四坐标独立于业务target四坐标；revision/PCR治理generation是原授权cut，accepted_at是原授权Commit.committed_at。actor/device_id/verification_method/event_id仅为原Event的逐字对应检查，MUST NOT 成为第二身份权威。事实 MUST 在原接纳事务准备，原producer proof、完整Account/device/method/key和授权实例都吻合。不得用业务Commit时间或current key/revision补齐。
 
-governor对所有新普通Realm Human Device business Event MUST 同事务冻此fact并让原RealmCommit承诺其摘要，包含local-governor Human给foreign-member的Direct四项、ordinary/registered aggregate 与实际 Human Account Device MLS Commit，不以当前foreign member/outbox非空才条件生成。Agent runtime key、Service signing key、PCR 注册／恢复等专用 native branch MUST NOT 借用本 Account Device 来源。Human 本人 PCR 的两笔 MLS 恢复握手按 content-history §9.1 从原生授权和 prepared 清单冻结同形事实，accepted_at 仍取设备授权原 Commit 时间，私有披露门保持有效。缺source时新接纳零效果failclosed；accepted exact retry先返回原durable outcome，不重取current、重签Commit或换fact。
+governor对所有新普通Realm Human Device business Event MUST 同事务冻此fact并让原StreamCommit承诺其摘要，包含local-governor Human给foreign-member的Direct四项、ordinary/registered aggregate 与实际 Human Account Device MLS Commit，不以当前foreign member/outbox非空才条件生成。Agent runtime key、Service signing key、PCR 注册／恢复等专用 native branch MUST NOT 借用本 Account Device 来源。Human 本人 PCR 的两笔 MLS 恢复握手按 content-history §9.1 从原生授权和 prepared 清单冻结同形事实，accepted_at 仍取设备授权原 Commit 时间，私有披露门保持有效。缺source时新接纳零效果failclosed；accepted exact retry先返回原durable outcome，不重取current、重签Commit或换fact。
 
 个人 Sidecar 流内由 Human Account Device 原签的普通业务 Event 也适用上述同事务冻结与 Commit 摘要承诺。H 按 Event 的 Sidecar scope 和实际 Commit 流识别此类业务；该流与主人 PCR 共用 RealmId。对来自该流的普通 Full 行，H 仅在当前认证端点按 [Sidecar §6.1](../models/sidecar.md#61-私有握手历史与排队投递normative) 仍可读取该确切行时，按 §5.6 的完整 historical selector 返回原签名材料。消费方核对原 Commit 的摘要并独立验证设备原签。位于主人 PCR 控制流的 `ak.sidecar.create` 另依 §5.6 的精确创建依据读取。
 

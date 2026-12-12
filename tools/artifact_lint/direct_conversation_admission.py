@@ -176,7 +176,7 @@ def check_direct_conversation_admission_producers(lint: Lint) -> None:
             lint.fail(CONTRACT, f"Direct Conversation single-authority mapping drift: {field}")
     if mapping.get("precedence") != list(REASONS):
         lint.fail(CONTRACT, "Direct Conversation rejection precedence must be complete and deterministic")
-    for marker in ("zero", "RealmCommit", "outbox", "durable"):
+    for marker in ("zero", "StreamCommit", "outbox", "durable"):
         if marker not in str(mapping.get("transaction_rule", "")):
             lint.fail(CONTRACT, f"Direct Conversation zero-write transaction rule is missing {marker!r}")
     for marker in ("reevaluated", "cached"):
@@ -280,7 +280,7 @@ def check_direct_conversation_admission_producers(lint: Lint) -> None:
             if not isinstance(case, dict) or case.get("expected_reason_code") != reason:
                 lint.fail(FIXTURE, f"{reason} negative cases must emit the exact reason")
     zero = fixture.get("all_rejections", {}) if isinstance(fixture, dict) else {}
-    for field in ("realm_commit_count", "event_write_count", "projection_write_count", "outbox_write_count", "durable_effect_count"):
+    for field in ("stream_commit_count", "event_write_count", "projection_write_count", "outbox_write_count", "durable_effect_count"):
         if zero.get(field) != 0:
             lint.fail(FIXTURE, f"all Direct Conversation rejections must keep {field}=0")
     _check_owned_agent_runtime_repair(lint, load_json(lint, RUNTIME_FIXTURE) or {})
@@ -374,7 +374,7 @@ def check_direct_conversation_signal_admission(lint: Lint) -> None:
     fixture = load_json(lint, SIGNAL_FIXTURE)
     cases = {row.get("case_id"): row for row in fixture.get("cases", []) if isinstance(row, dict)} if isinstance(fixture, dict) else {}
     authority_cases = {row.get("case_id"): row for row in fixture.get("event_authority_role_cases", []) if isinstance(row, dict)}
-    if fixture.get("event_semantic_owner") != "current_governance_station" or authority_cases.get("edge_forwards_without_profile_admission", {}).get("profile_admission_count") != 0 or authority_cases.get("authority_evaluates_once", {}).get("profile_admission_count") != 1 or authority_cases.get("replica_materializes_without_readmission", {}).get("profile_admission_count") != 0 or authority_cases.get("replica_materializes_without_readmission", {}).get("realm_commit_sign_count") != 0:
+    if fixture.get("event_semantic_owner") != "current_governance_station" or authority_cases.get("edge_forwards_without_profile_admission", {}).get("profile_admission_count") != 0 or authority_cases.get("authority_evaluates_once", {}).get("profile_admission_count") != 1 or authority_cases.get("replica_materializes_without_readmission", {}).get("profile_admission_count") != 0 or authority_cases.get("replica_materializes_without_readmission", {}).get("stream_commit_sign_count") != 0:
         lint.fail(SIGNAL_FIXTURE, "self edge and replica must not repeat current-governance admission")
     if fixture.get("operation_id") != mapping.get("operation_id") or set(fixture.get("encrypted_product_actions", [])) != expected_actions:
         lint.fail(SIGNAL_FIXTURE, "Signal fixture must bind the operation and all encrypted product actions")

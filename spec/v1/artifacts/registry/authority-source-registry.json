@@ -3,7 +3,7 @@
   "registry_rules": [
     "A non-grant authorization source is active only when one exact active row is selected by authority_source_id; syntax or an arbitrary Event reference never creates authority.",
     "The current governance Station rederives activation, actor, resource and lifecycle predicates from its authority-committed current state and fails closed on missing, conflicting, non-canonical or freshness-unknown dependencies.",
-    "A successful preflight or cached current state is advisory to the caller and never replaces atomic authorization at RealmCommit issuance."
+    "A successful preflight or cached current state is advisory to the caller and never replaces atomic authorization at StreamCommit issuance."
   ],
   "sources": [
     {

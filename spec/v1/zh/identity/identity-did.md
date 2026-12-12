@@ -243,8 +243,8 @@ Arkret v1 core conformance 要求如下：
   - Allowed: 已缓存 DID Document 的本地展示(handle 解析、display name 渲染)
   - Allowed: 已缓存对象的本地展示(已存在的 Strand / Message / Space 渲染)
   - Allowed: 已缓存对象的本地搜索 / 本地索引查询
-  - Allowed: 已收到 snapshot 的签名校验与 `current_state_entries` 比对，或 RealmCommit 的 `commit_id` 重算（分别按各自承诺规则用于本地一致性自检；重算成功本身不授予权限）
-  - Out of scope: Event/RealmCommit ingress、联邦 transaction、client sync、capability freshness、session、Snapshot witness 与账号操作继续验证各自 accepted authority；它们不得仅因 resolver degraded 被拒绝
+  - Allowed: 已收到 snapshot 的签名校验与 `current_state_entries` 比对，或 StreamCommit 的 `commit_id` 重算（分别按各自承诺规则用于本地一致性自检；重算成功本身不授予权限）
+  - Out of scope: Event/StreamCommit ingress、联邦 transaction、client sync、capability freshness、session、Snapshot witness 与账号操作继续验证各自 accepted authority；它们不得仅因 resolver degraded 被拒绝
   - Forbidden: 解析任何新出现的 `did:webvh` DID(本地无 cache)——MUST 拒绝并返回 `not_found`,不允许 fallback 到 `did:web:<同 hosting>` live resolve
 - fallback 期间禁止任何 live DID Document 解析、handle re-resolution、capability subject 重映射或基于网络响应的缓存索引重建。允许的"本地搜索"只能读取进入 degraded mode 之前已经由 verified DID evidence 建好的本地索引；实现不得在 outage 期间用新的 DNS / HTTPS / handle 结果重建索引或补全 subject。
 - **"已建好的本地索引"的可信来源约束（normative，防索引洗白）**：degraded mode 期间可被读取的"已建好的本地索引"MUST 由满足以下两条的 committed evidence 派生，否则 degraded 期间 resolver MUST 拒绝消费该索引（返回 `not_found`，按低风险只读失败处理），不得把它当作可信解析结果：
@@ -469,7 +469,7 @@ verification 侧反向执行——「把 log entry 当作字符串，把从 DID 
 
 ### 3.7 服务身份自举（Service Identity Bootstrap）
 
-一个服务的 `service_id` 与其签名私钥是同一事实的两面：service DID 是该服务签发的一切凭据（`SessionGrant`、RealmCommit、claim attestation）、其派生子身份（如 `{service_id}:users:<id>`）以及 §3.6 `trust_domain` 的稳定根。因此 service identity MUST 在服务生命周期内稳定，MUST NOT 在每次启动时重新生成——重新生成会使此前签发的所有凭据与派生身份成为无根孤儿。
+一个服务的 `service_id` 与其签名私钥是同一事实的两面：service DID 是该服务签发的一切凭据（`SessionGrant`、StreamCommit、claim attestation）、其派生子身份（如 `{service_id}:users:<id>`）以及 §3.6 `trust_domain` 的稳定根。因此 service identity MUST 在服务生命周期内稳定，MUST NOT 在每次启动时重新生成——重新生成会使此前签发的所有凭据与派生身份成为无根孤儿。
 
 本节规范服务如何获得并持有自身 service identity。目标是让部署**无需人工 mint DID 字符串即可启动**，同时以 fail-closed 纪律防止身份被代持或被静默替换。约束按重要性排列：
 
@@ -617,7 +617,7 @@ Human 首次账号初始化不要求 DID 同时首次发布。已有且已轮换
 
 principal 创建时，注册方 MUST 接收 `did`，用 method adapter 验证其 inception/current control、method history 与本地 trust policy，并确认 `project(did)` 逐字等于待创建的 `did_core_id`。验证通过后，PCR genesis 的 `initial_resolution` MUST 同时承诺 `did`、`method_history_head` 与 `version_id`；服务端不得只把它留在临时注册会话或私有账号表。
 
-PCR reducer MUST 以 create-locked current state family `identity_resolution` 初始化当前 resolution。后续更新只允许 durable Event `ak.identity.resolution.update`；其 closed payload 依次携带 `expected_commit_id: RealmCommitId` 与 `next {did, method_history_head, version_id}`。`expected_commit_id` MUST 等于该完整 Account PCR 的 `identity_resolution` current state 的 source revision.commit_id；前序完整 `resolution_projection` 仅从该 revision 精确覆盖的 accepted source 读取，并在同一 PCR 事务 cut 内保持一致。Event envelope MUST NOT 携 `preconditions` 或 `expected_commit_id`，payload MUST NOT 复制 whole-value guard 或前态坐标。admission MUST 验证：
+PCR reducer MUST 以 create-locked current state family `identity_resolution` 初始化当前 resolution。后续更新只允许 durable Event `ak.identity.resolution.update`；其 closed payload 依次携带 `expected_commit_id: StreamCommitId` 与 `next {did, method_history_head, version_id}`。`expected_commit_id` MUST 等于该完整 Account PCR 的 `identity_resolution` current state 的 source revision.commit_id；前序完整 `resolution_projection` 仅从该 revision 精确覆盖的 accepted source 读取，并在同一 PCR 事务 cut 内保持一致。Event envelope MUST NOT 携 `preconditions` 或 `expected_commit_id`，payload MUST NOT 复制 whole-value guard 或前态坐标。admission MUST 验证：
 
 创建协议需要持久化的是 **immutable creation anchor**，不是 current source ref：它可以引用携
 `initial_resolution` 的 PCR genesis，或引用一个由该 genesis 唯一交叉绑定、且已经独立验证 method evidence
@@ -629,7 +629,7 @@ attested projection，私有 resolver row、内联 DID Document 与 core→DID �
 
 - 新 `did` 经同一 method adapter 投影后仍逐字等于 PCR principal `did_core_id`；
 - method-native history 从 accepted current head 连续推进，且新 entry 的控制 proof、witness/freshness 与本地 policy 有效；
-- signed `payload.expected_commit_id` 逐字段等于 accepted current current state 的 source revision；其 exact covering RealmCommit、Event 与当前 projection 必须绑定同一个完整 Account／PCR。method-native successor 从该 accepted value 的 `method_history_head` 连续推进；revision 不符时整笔请求拒绝且不产生 Event、RealmCommit 或 current 写入，禁止跳头、回滚或并发覆盖；
+- signed `payload.expected_commit_id` 逐字段等于 accepted current current state 的 source revision；其 exact covering StreamCommit、Event 与当前 projection 必须绑定同一个完整 Account／PCR。method-native successor 从该 accepted value 的 `method_history_head` 连续推进；revision 不符时整笔请求拒绝且不产生 Event、StreamCommit 或 current 写入，禁止跳头、回滚或并发覆盖；
 - Event author、proof 与 PCR 当前控制状态闭合，Station 的声明或 transport 身份不能替代 method-native 验证。
 
 上述两个 history position 字段不得由实现自由命名或省略。`did:webvh:1.0` 的 `method_history_head` 是当前已验证 log entry 的 RFC 8785 JCS SHA-256，`version_id` 是同一 entry 的 method-native `versionId`；`did:web:1` 使用当前已验证 DID Document 的 RFC 8785 JCS SHA-256，并以同一摘要构造 `synthetic-jcs-sha256:<hex>`；`did:key:1` 使用 canonical `did` UTF-8 字节的 SHA-256，并以同一摘要构造 `synthetic-did-sha256:<hex>`。算法与字符串格式以 `contract-registry.json` 的 active adapter row 为唯一权威。
@@ -641,13 +641,13 @@ commitment 使用同一登记表的双层 pointer。门禁按 active adapter 从
 
 Profile 是该 current state 的公开 **current projection**，可以发布当前 `did`、history head、version、resolution Event ref 与更新时间；Profile 不是授权根。公开 operation `ak.open.identity.read.resolution.v1` 的两个 query/path 参数是一个 `AccountId` 的传输投影参数，服务端必须先构造并验证完整 `AccountId` 再选择账号；响应不得重复并列这两个分量。
 
-**公开面与账号内部审计面分离（normative）**：该公开 operation 的响应 **MUST** 恰为 closed `public_principal_resolution`——`account_id`、`resolution_projection`、bounded `method_history_evidence` 与 Station 签名的 `projection_attestation`。它 **MUST NOT** 携带 `principal_control_realm_id`、PCR genesis Event、genesis receipt、resolution Event 或 accepted RealmCommit，因此该面也不再有 history selector。`resolution_projection.resolution_event_ref` 只是用于比较新旧的 head 坐标，不是可在任何公开面取回该 Event 的句柄；conformance vector `ak.vector.identity.public_resolution_minimization.v1` 锁定这条最小化边界。
+**公开面与账号内部审计面分离（normative）**：该公开 operation 的响应 **MUST** 恰为 closed `public_principal_resolution`——`account_id`、`resolution_projection`、bounded `method_history_evidence` 与 Station 签名的 `projection_attestation`。它 **MUST NOT** 携带 `principal_control_realm_id`、PCR genesis Event、genesis receipt、resolution Event 或 accepted StreamCommit，因此该面也不再有 history selector。`resolution_projection.resolution_event_ref` 只是用于比较新旧的 head 坐标，不是可在任何公开面取回该 Event 的句柄；conformance vector `ak.vector.identity.public_resolution_minimization.v1` 锁定这条最小化边界。
 
 `projection_attestation` **MUST** 由 `account_id.station_id` 当前已验证 method history 下的 assertion 能力密钥，对登记的 canonical transcript 签名，并逐字绑定完整 `account_id`、`resolution_projection`、`method_history_evidence` 的 JCS SHA-256 与 `issued_at`/`expires_at`；`proof.created_at` **MUST** 等于 `issued_at`。接纳该公开材料的服务器、peer 与独立审计验证者 **MUST** 先验证 `account_id.station_id` 的 service resolution，再验 attestation、`project(did) == account_id.principal_id` 与 bounded method history；**MUST NOT** 把一组无证明的裸字段当作 current projection。普通已登录客户端 **MUST** 使用 §4.2.3 自己 Station 的认证结果完成当前账号身份与 PCR 定位，**MUST NOT** 为此下载或验证公开解析的 method history，也 **MUST NOT** 直接信任未经认证的 open 响应。
 
-账号内部 PCR genesis/RealmCommit/history 作为审计材料，只能由授权 operation `ak.self.identity.read.resolution_audit.v1` 返回，其授权只取绑定 exact `account_id` 的 current holder session。recovery actor 必须先完成既有 recovery transaction、成为 current holder 后再读；v1 **MUST NOT** 为同一审计数据另建 recovery-session/capability 授权支路。**caller 自报的 intent 不构成授权**，因为任何已认证调用者都能自报。unknown 账号、错误 authority pair 与无权调用者 **MUST** 共用同一反枚举结果。该面复用统一 evidence 形状：exact genesis/current/predecessor Event、genesis receipt 与覆盖 current Event 的 accepted RealmCommit；verifier 通过登记 reducer 重放 current Event，v1 **MUST NOT** 再叠加 resolution 专用的 state-current state Merkle proof。这样避免为单一字段建立第二套不可复用证明系统。这些字段不改变 external identity，也 **MUST NOT** 成为普通 federated Event 验证的前置条件；普通 Event 只验证 in-envelope producer proof 与 可携带 producer signer evidence。
+账号内部 PCR genesis/StreamCommit/history 作为审计材料，只能由授权 operation `ak.self.identity.read.resolution_audit.v1` 返回，其授权只取绑定 exact `account_id` 的 current holder session。recovery actor 必须先完成既有 recovery transaction、成为 current holder 后再读；v1 **MUST NOT** 为同一审计数据另建 recovery-session/capability 授权支路。**caller 自报的 intent 不构成授权**，因为任何已认证调用者都能自报。unknown 账号、错误 authority pair 与无权调用者 **MUST** 共用同一反枚举结果。该面复用统一 evidence 形状：exact genesis/current/predecessor Event、genesis receipt 与覆盖 current Event 的 accepted StreamCommit；verifier 通过登记 reducer 重放 current Event，v1 **MUST NOT** 再叠加 resolution 专用的 state-current state Merkle proof。这样避免为单一字段建立第二套不可复用证明系统。这些字段不改变 external identity，也 **MUST NOT** 成为普通 federated Event 验证的前置条件；普通 Event 只验证 in-envelope producer proof 与 可携带 producer signer evidence。
 
-审计面的 history 披露上限是闭合的：`max_predecessor_event_count` 取值范围 `0..256`，缺省 `0`（只返回 current head），越界 **MUST** `param_invalid`，实现 **MUST NOT** 用私有上限静默替换。`after_resolution_event_ref` 把披露区间排他性截止在调用方已持有的 ancestor，该 ref **MUST** 是本账号 current lineage 内的 genesis Event 或已接受 `ak.identity.resolution.update`，否则 **MUST** `param_invalid` 并带 reason `resolution_history_ancestor_unknown`；它与 `max_predecessor_event_count = 0` 同时出现同样 **MUST** `param_invalid`。返回的 predecessor 段 **MUST** 连续且不跳条，条数 **MUST NOT** 超过 `max_predecessor_event_count`；到达 head 0 或该 ancestor 时 `history_complete = true`，否则 `history_complete = false` 且 **MUST** 从最旧一条已披露 resolution Event（未披露 predecessor 时为 current Event）的 signed `payload.expected_commit_id` 精确解析同一完整 Account／PCR lineage 中的 accepted covering RealmCommit，并返回其 `event_ref` 作为 `next_audit_cursor`。revision 的 `commit_id`／`stream_position`、Commit 的 Realm／stream／Event 与该 Event 作为直接前驱的关系 MUST 全部一致；不得从 envelope precondition、whole-value guard、自报 payload 回声或另一 PCR 的 Commit 推断前驱。被省略的历史是 unknown，不是 absent。
+审计面的 history 披露上限是闭合的：`max_predecessor_event_count` 取值范围 `0..256`，缺省 `0`（只返回 current head），越界 **MUST** `param_invalid`，实现 **MUST NOT** 用私有上限静默替换。`after_resolution_event_ref` 把披露区间排他性截止在调用方已持有的 ancestor，该 ref **MUST** 是本账号 current lineage 内的 genesis Event 或已接受 `ak.identity.resolution.update`，否则 **MUST** `param_invalid` 并带 reason `resolution_history_ancestor_unknown`；它与 `max_predecessor_event_count = 0` 同时出现同样 **MUST** `param_invalid`。返回的 predecessor 段 **MUST** 连续且不跳条，条数 **MUST NOT** 超过 `max_predecessor_event_count`；到达 head 0 或该 ancestor 时 `history_complete = true`，否则 `history_complete = false` 且 **MUST** 从最旧一条已披露 resolution Event（未披露 predecessor 时为 current Event）的 signed `payload.expected_commit_id` 精确解析同一完整 Account／PCR lineage 中的 accepted covering StreamCommit，并返回其 `event_ref` 作为 `next_audit_cursor`。revision 的 `commit_id`／`stream_position`、Commit 的 Realm／stream／Event 与该 Event 作为直接前驱的关系 MUST 全部一致；不得从 envelope precondition、whole-value guard、自报 payload 回声或另一 PCR 的 Commit 推断前驱。被省略的历史是 unknown，不是 absent。
 
 外部接收方**不要求**为任意其他 principal 持久保存 current resolution binding。普通 profile 浏览可以消费公开 projection；human 历史 device/Event evidence使用 genesis receipt 钉住的 registration evidence 与 PCR authorization chain，不重新取得 latest projection。只有 §4 的 current external claim、method successor、optional DID-root recovery 与持续 DID governance 调用点才刷新 current evidence；无法刷新时仅这些动作 fail closed。
 
@@ -684,13 +684,13 @@ DID hosting 位置或其它 resolution 成分变化，只要 adapter 仍投影�
 
 #### 4.2.3 已认证账号的当前 Principal 与唯一 PCR
 
-**派生缓存恢复（normative）**：实现升级、缓存驱逐或 checkpoint 规则指纹变化不撤销已接纳事实。不可复用的缓存 MUST 从同一 accepted RealmCommit checkpoint 的完整有效依赖重建，安全 revision provenance 与普通 current state 证据 必须遵守相同的恢复边界；不得把缓存失效永久传播成后继状态的不可用标志。重建期间可返回下述 503；缺失、冲突或被隔离的真实依赖仍须 fail closed。重建不得选择接收顺序中的最后一个值、跳过依赖、直接改 ready 标志，或重建/重新授权设备；派生结果发布与当前 checkpoint 有效性检查必须原子完成。
+**派生缓存恢复（normative）**：实现升级、缓存驱逐或 checkpoint 规则指纹变化不撤销已接纳事实。不可复用的缓存 MUST 从同一 accepted StreamCommit checkpoint 的完整有效依赖重建，安全 revision provenance 与普通 current state 证据 必须遵守相同的恢复边界；不得把缓存失效永久传播成后继状态的不可用标志。重建期间可返回下述 503；缺失、冲突或被隔离的真实依赖仍须 fail closed。重建不得选择接收顺序中的最后一个值、跳过依赖、直接改 ready 标志，或重建/重新授权设备；派生结果发布与当前 checkpoint 有效性检查必须原子完成。
 
 `ak.self.current_principal.read.resolve.v1`（`POST /_arkret/self/account/current-principal`）是普通已登录客户端读取自己账号当前身份与唯一 PCR 的标准结果入口，遵循 [账号服务器信任](../sync/server-trusted-results.md) §1–2。调用方 MUST 已建立绑定预期 Station、完整 AccountId 与当前 holder 的认证会话；本接口不建立首次接入信任锚，也不支持任意第三方身份查询。
 
-**首次注册的初始 current（normative）**：完整 human genesis unit 原子接纳时 MUST 同事务发布初始 identity resolution current current state；该完整 Account 的已认证读取 MUST 可以在首个 RealmCommit 前返回该精确初始结果。该 bootstrap 分支是封闭例外：immutable creation anchor、完整 accepted genesis unit 与精确初始 current state/source MUST 在同一次一致观察中仍有效，且该 PCR 不得已有 accepted RealmCommit 或 accepted `ak.identity.resolution.update` successor；不能用 Event 索引代替 current state。派生 readiness、checkpoint 或 cache 元数据既不能建立也不能阻断该结果，实现不得在零 RealmCommit 时运行基于 RealmCommit checkpoint 的治理 current rebuild。任一 accepted RealmCommit 或 accepted resolution successor 存在后，MUST NOT 回退到 genesis projection，只适用下文普通 current 可用性规则。此初始化只确立身份，不宣称治理 checkpoint ready。
+**首次注册的初始 current（normative）**：完整 human genesis unit 原子接纳时 MUST 同事务发布初始 identity resolution current current state；该完整 Account 的已认证读取 MUST 可以在首个 StreamCommit 前返回该精确初始结果。该 bootstrap 分支是封闭例外：immutable creation anchor、完整 accepted genesis unit 与精确初始 current state/source MUST 在同一次一致观察中仍有效，且该 PCR 不得已有 accepted StreamCommit 或 accepted `ak.identity.resolution.update` successor；不能用 Event 索引代替 current state。派生 readiness、checkpoint 或 cache 元数据既不能建立也不能阻断该结果，实现不得在零 StreamCommit 时运行基于 StreamCommit checkpoint 的治理 current rebuild。任一 accepted StreamCommit 或 accepted resolution successor 存在后，MUST NOT 回退到 genesis projection，只适用下文普通 current 可用性规则。此初始化只确立身份，不宣称治理 checkpoint ready。
 
-首次注册角色验收 MUST 覆盖：完整 genesis 已原子接纳、初始 current 存在且尚无 RealmCommit 时读取成功；partial genesis、source quarantine、初始 current 缺失时不返回成功；治理 current 已未决或不可用时不回退；精确注册重放不覆盖后继 current。客户端验收 MUST 覆盖在未完成 recovery 时建立已确认 Account 的存储上下文、失败重启后复用同一 checkpoint，以及未接纳 draft 不得建立该上下文。
+首次注册角色验收 MUST 覆盖：完整 genesis 已原子接纳、初始 current 存在且尚无 StreamCommit 时读取成功；partial genesis、source quarantine、初始 current 缺失时不返回成功；治理 current 已未决或不可用时不回退；精确注册重放不覆盖后继 current。客户端验收 MUST 覆盖在未完成 recovery 时建立已确认 Account 的存储上下文、失败重启后复用同一 checkpoint，以及未接纳 draft 不得建立该上下文。
 
 closed `CurrentPrincipalRequestBody` 字段按序如下：
 
@@ -714,7 +714,7 @@ Station MUST 通过 §4.2 的 immutable creation anchor 和完整 AccountId 选�
 
 客户端 MUST 核对 closed 结构、预算、request_id、完整账号、预期 Station/route、当前 session/device generation 与 DID projection 绑定；旧会话迟到结果 MUST 丢弃。同一完整账号已有 PCR 绑定时，新结果 MUST 与之相等；不得静默改绑。已有 projection 的 `updated_at` 更晚时 MUST 拒绝回退；相等时间不替代 exact current 结果，也不得由客户端自行解析历史裁决分支。本响应不签发未来操作的授权租约。客户端 MAY 保存本账号的身份/PCR 定位结果；后续写入仍由 Station 逐次核对当前授权，需要 exact authoring basis 的操作仍通过各自标准接口准备。
 
-该结果 MUST NOT 携带 method history、projection attestation、PCR genesis/current Event、RealmCommit 或其它 portable evidence。普通登录与 PCR 定位 MUST NOT 调用审计接口作为结果验证前置；审计与 peer/服务器外部验证角色的既有证据接口和密码学规则保持不变。本接口不提供 generation-0 governance Station、公钥或媒体服务路由授权；这两类自己 Station 已验证结果分别由 [server-trusted-results.md §5.8、§5.9](../sync/server-trusted-results.md) 的登记载体承担。
+该结果 MUST NOT 携带 method history、projection attestation、PCR genesis/current Event、StreamCommit 或其它 portable evidence。普通登录与 PCR 定位 MUST NOT 调用审计接口作为结果验证前置；审计与 peer/服务器外部验证角色的既有证据接口和密码学规则保持不变。本接口不提供 generation-0 governance Station、公钥或媒体服务路由授权；这两类自己 Station 已验证结果分别由 [server-trusted-results.md §5.8、§5.9](../sync/server-trusted-results.md) 的登记载体承担。
 
 ### 4.3 Identity Receipt 签名 transcript
 
@@ -993,7 +993,7 @@ OIDC / SSO / passkey 只能证明某个自然人或服务账号通过了认证�
 
 接纳方 MUST 独立核对组织 Account hosting Station、认证 source Service、实际 executor、producer evidence issuer 与 generation-0 governor，不能假定它们是同一主体。同一完整组织 Account 只能绑定一个 immutable inception PCR；并发第二创世或另一来源的绑定不得覆盖既有 Human、Agent 或 Organization accepted 来源。同 principal 不同 Station 是不同 Account，不能互相冒绑。
 
-本 native unit 恰含一个上述组织 create 及其完整授权闭包；不得借此提交任意 Event batch 或自动追加 DeviceAuthorize。完整 source、组织 Account/PCR binding、原 Event/position-0 RealmCommit、初始 resolution/current/authority root、真实 producer facts、批准或 delegation 原件及其 accepted basis、nonce 消费和首次幂等 outcome MUST 在同一接纳事务中全部提交或全部回滚。canonical Event 接受而 binding/proof 尚缺失的半单元不可对外成功。exact 完整重试返回首次原件和 outcome，不重消费、不建立第二 Account；同身份异 bytes 冲突。后续交接与分离治理的 Consent MUST 消费该真正 accepted 闭包，并在完整 frozen import 中保留它，不从结构标记或 Human/Agent 改标签取得资格。
+本 native unit 恰含一个上述组织 create 及其完整授权闭包；不得借此提交任意 Event batch 或自动追加 DeviceAuthorize。完整 source、组织 Account/PCR binding、原 Event/position-0 StreamCommit、初始 resolution/current/authority root、真实 producer facts、批准或 delegation 原件及其 accepted basis、nonce 消费和首次幂等 outcome MUST 在同一接纳事务中全部提交或全部回滚。canonical Event 接受而 binding/proof 尚缺失的半单元不可对外成功。exact 完整重试返回首次原件和 outcome，不重消费、不建立第二 Account；同身份异 bytes 冲突。后续交接与分离治理的 Consent MUST 消费该真正 accepted 闭包，并在完整 frozen import 中保留它，不从结构标记或 Human/Agent 改标签取得资格。
 
 组织初始 governor 的公共资格 MUST 由 `RealmAuthorityBundle.producer_signer_fact` 中唯一的
 `organization_genesis_signer_fact` 独立建立；该成员紧随 `genesis_commit`，只适用于已完整验证为
@@ -1246,7 +1246,7 @@ Arkret v1 对 DID 实现要求如下：
   allowlist 中的 `did:web`。deployment policy 只能收紧这些集合，不能增加任何角色的 method；
   `did:webvh` outage 只允许 cache-only degraded mode。
 - Method adapter conformance tests MUST 覆盖 `did:webvh`、`did:web`、`did:key`，并且 MUST 覆盖 `did:webvh` 的完整 human 注册锚正例以及 `did:key`、`did:web` human 注册的 `unsupported_did_method` 早拒绝；声明 AT Protocol interop profile 的实现 MUST 额外覆盖 `did:plc` adapter；声明 wallet interop profile 的实现 MUST 额外覆盖 `did:pkh`。
-- `did_core_id` / `did` projection、resolution Event、Profile current projection 与选择性 RealmCommit/current state evidence MUST 有正负向 conformance coverage；身份等价只由相同 `did_core_id` 建立。
+- `did_core_id` / `did` projection、resolution Event、Profile current projection 与选择性 StreamCommit/current state evidence MUST 有正负向 conformance coverage；身份等价只由相同 `did_core_id` 建立。
 - Normalized principal view MUST 保留 raw document hash、method-specific proof、current control keys、service bindings、arkret bindings 和 evidence；不得丢弃外部 DID 的原始语义。
 - 无法验证 method history 的 adapter 只能声明 limited trust profile，并且 MUST NOT 被默认用于高风险组织、service delegation 或长期 principal 创建。
 

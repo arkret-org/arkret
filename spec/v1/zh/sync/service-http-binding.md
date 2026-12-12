@@ -57,7 +57,7 @@ operation，也不得借用 peer operation 假装成跨服务互操作。实现 
 但其内部请求、receipt 和中间态不得进入 operation registry、HTTP binding、schema、fixture 或 conformance surface。
 
 所有部署都必须在公开 operation 的边界上给出相同结果：current-device、generation、revocation pending、proof、
-session/DPoP 与 intent 的判定 fail closed；成功的 Event、唯一 RealmCommit 与 terminal outcome 可 exact replay；
+session/DPoP 与 intent 的判定 fail closed；成功的 Event、唯一 StreamCommit 与 terminal outcome 可 exact replay；
 未知或不确定内部状态不得扩大公开信息。只有确实跨独立 service identity 与治理边界的调用才使用本章的
 Station-to-Station binding。
 
@@ -214,12 +214,12 @@ Blob GET 的 `200` 返回完整字节，接受 Range 时以 `206` 返回区间�
 `direct_conversation_founding` 是恰四条有序 Event 的原子分支；`membership_compensation` 是一条 Event、
 closed transport-only evidence 与 single-use CAS 的原子分支。所有 branch 共用 [authority-commit-log §5.1](./authority-commit-log.md#51-登记式原子单元normative) 登记式执行与重放规则，保留各自 typed shape。Account Station 必须先耐久保存 exact
 producer-signed bytes，再解析 current authority bundle 并转发；没有验证到 authority-signed
-`RealmCommit` 时不得返回 `committed` 或对其它成员 fanout。这里没有 schema 外的 `queued`／`forwarding`
+`StreamCommit` 时不得返回 `committed` 或对其它成员 fanout。这里没有 schema 外的 `queued`／`forwarding`
 success body。`wire_scope=actor_private_event` 的 kind 不经本 operation 接纳：MUST 以 `unsupported_event_kind` 零写入拒绝，
 它们只走 [`../models/actor-private-effects.md` §2.1](../models/actor-private-effects.md#21-提交面normative) 登记的专用提交 operation。
 
 `ordinary_realm_bootstrap` 以 UUIDv7 `idempotency_key` 与完整 caller-signed
-`EventAdmissionSubmission[]` 提交；每条 Event 单独取得连续 RealmCommit，成功与
+`EventAdmissionSubmission[]` 提交；每条 Event 单独取得连续 StreamCommit，成功与
 exact replay 均按原顺序返回同一批完整 source Commit，失败不产生部分成功。
 旧 `service-operation-dtos.schema.json#/$defs/EventsSubmitBatchRequestBody` 只供
 `security-transaction.schema.json#/$defs/prepared_event_unit` 内嵌使用，不是此
@@ -227,7 +227,7 @@ HTTP operation 的通用 batch 分支。以后若登记独立 Event 的便捷 ba
 另行定义逐项 outcome、无 staged 同批依赖与无整组原子性；本 operation 当前
 不接受 caller 自选任意 Event 集合或 `atomic=true`。
 
-旧 Seal-style 的 pending-control 查询、prepare/fence 与 submit 命令不属于 v1 公开 operation 或 HTTP binding；服务 MUST NOT 暴露这些路径作为第二套 Event 接纳、frontier 或设备撤销状态真相源。设备 `revocation_pending` 仍由 [device-lifecycle.md §5.5.3](../crypto-media/device-lifecycle.md) 的 durable proposal 与 covering RealmCommit command result 折叠，pairing/current-device gate 仍必须 fail closed；移除旧路由不得删除这些事实或改变本节正式 Event submit 的事务与幂等语义。
+旧 Seal-style 的 pending-control 查询、prepare/fence 与 submit 命令不属于 v1 公开 operation 或 HTTP binding；服务 MUST NOT 暴露这些路径作为第二套 Event 接纳、frontier 或设备撤销状态真相源。设备 `revocation_pending` 仍由 [device-lifecycle.md §5.5.3](../crypto-media/device-lifecycle.md) 的 durable proposal 与 covering StreamCommit command result 折叠，pairing/current-device gate 仍必须 fail closed；移除旧路由不得删除这些事实或改变本节正式 Event submit 的事务与幂等语义。
 
 ### 2.7 Peer 转发
 
@@ -238,7 +238,7 @@ HTTP operation 的通用 batch 分支。以后若登记独立 Event 的便捷 ba
 
 - `authority_forward`：携一条 exact `EventAdmissionSubmission` 或一份 MLS Commit submission，只允许已验证的
   forwarding Station 调用 exact current governance Station；仅后者执行首次 admission 并签发新
-  `RealmCommit`。本分支另有本人 Device 来源成员 `producer_device_evidence`（`account_device_signer_evidence`），其有无由
+  `StreamCommit`。本分支另有本人 Device 来源成员 `producer_device_evidence`（`account_device_signer_evidence`），其有无由
   Event 决定：实际签名方是 Account 且 proof fragment 为 `ak:device:` 时必带，其它情况禁带，MLS 以 Commit Event
   的 producer 为准；缺失或多余为 `schema_violation`。forwarding Station 每次转发尝试前现签并先持久化，治理
   Station 按 [`../crypto-media/device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md) 验证后才接纳；
@@ -263,7 +263,7 @@ Realm Bot／Ghost 直接由所属 Realm 当前治理方验证 realm_control 中�
   这是独立原生根保管来源，按[content-history §3.1](../crypto-media/content-history.md#31-跨station的根保管来源normative)验证。
   先冻结此来源再签producer evidence；既有forward_body_digest包含该字段，不改签名投影或以signer证明代替保管。
 - `committed_replication`：携 `replications[1..100]`；每项直接是
-  `{event_submission: EventAdmissionSubmission, source_commit: RealmCommit}`，其中 `event_submission` 只能是
+  `{event_submission: EventAdmissionSubmission, source_commit: StreamCommit}`，其中 `event_submission` 只能是
   `{event: 完整 source Event}`；`approval_signatures` MUST 省略，带该成员的 item 为 `schema_violation` 且零写入。
   `authority_forward` 首次准入仍将原提交中的审批证据送达治理 Station；治理 Station 在本地事务保留私密审计，
   复制接收方只依 Event／source Commit 与本机可验证的当前事实判定复制资格，不重审首次审批。
@@ -320,7 +320,7 @@ caller给出的producer／digest不构成native授权、当前设备资格、MLS
 
 **本地签名与耐久重试（normative）**：加密 scope 按 [encryption-and-audit §2.3](../crypto-media/encryption-and-audit.md) 先冻结 AAD 并本地加密，再构造 canonical Event，逐字段核对原意图和确切密文后原签。首次网络提交前 MUST 耐久冻结 exact signed Event、提交身份、密文及相应密码状态。unknown MUST 先按 [authority-commit-log](./authority-commit-log.md) 原 authority 终局规则恢复并重投原字节，MUST NOT 重加密、推进第二次 sender generation 或换签另一消息；后次请求失败不能证明前次未接纳。
 
-**current 接纳门保持（normative）**：submit 事务独立校验 actor／设备、membership／grant／DM、scope 与 MLS key-access。确定没有 accepted Genesis／current group 的加密提交返回 `failed_precondition`，不可静默明文回退；current 暂不可读返回 `temporarily_unavailable`。已覆盖 current checkpoint 但 frozen epoch／group_state_ref／key_access_revision 不符返回顶层 `epoch_mismatch`（409）；尚待 winning Commit 覆盖优先返回 `failed_precondition` + `epoch_update_required`。只有按终局规则确定允许重新 author 时才能获取当前本地 MLS state 后新尝试。历史 accepted Event／peer committed replication 按原历史 binding 验证，不套 current send gate。本地构造成功不是 accepted，位置与 RealmCommit 只由 current governor 接受事务产生。
+**current 接纳门保持（normative）**：submit 事务独立校验 actor／设备、membership／grant／DM、scope 与 MLS key-access。确定没有 accepted Genesis／current group 的加密提交返回 `failed_precondition`，不可静默明文回退；current 暂不可读返回 `temporarily_unavailable`。已覆盖 current checkpoint 但 frozen epoch／group_state_ref／key_access_revision 不符返回顶层 `epoch_mismatch`（409）；尚待 winning Commit 覆盖优先返回 `failed_precondition` + `epoch_update_required`。只有按终局规则确定允许重新 author 时才能获取当前本地 MLS state 后新尝试。历史 accepted Event／peer committed replication 按原历史 binding 验证，不套 current send gate。本地构造成功不是 accepted，位置与 StreamCommit 只由 current governor 接受事务产生。
 
 ## 3. 读取与同步
 
@@ -331,7 +331,7 @@ request 指定 `stream_ref`、`limit` 与**恰好一个**位置参数——`afte
 `before_position`（朝更旧，历史回填）——方向由选用哪个参数给出，没有独立的方向字段；
 两者同时出现或都不出现是 schema 违规，服务端 MUST NOT 代为选一个默认方向。取 `null` 分别表示
 从该 caller 获准读取的最旧位置、从该 caller 获准读取的最新位置起，而不是物理流首与物理流头。
-response 返回连续 RealmCommit 及其可见 Event。
+response 返回连续 StreamCommit 及其可见 Event。
 
 **边界是 caller 的允许区间，不是物理整流（normative）**：`truncated` 只表示所选方向上还有该 caller
 获准读取的 Commit。扫到允许区间上端（`after_position`）或下端（`before_position`）时它必须为 false，
@@ -375,7 +375,7 @@ payload bytes。两种分支都只由既有 Commit 定位，不产生新的资�
 `POST /_arkret/peer/streams/scan` 使用相同 schema，但要求调用 Station 对该具体 stream 具有复制权。
 
 必须同时给出 `event_id`、`commit_id`、`stream_ref` 与 `stream_position`。响应返回匹配的
-`RealmCommit + Event`。调用方必须对缺项、任一字段不匹配、Commit 签名失败或 authority chain
+`StreamCommit + Event`。调用方必须对缺项、任一字段不匹配、Commit 签名失败或 authority chain
 不成立 fail closed。该操作用于 Directory 首次 ingest 等精确依赖验证，不得退化为按 Event ID
 返回未提交 Event，也不得通过扫描另一条 stream 补齐。
 获准 Realm stream 不自动授权 Sidecar stream。
@@ -423,7 +423,7 @@ Directory、Invite 和分享链接只能提供 `realm_id`、authority locator ca
 
 ### 3.3.3 Peer 权威复制
 
-Peer 复制只交付已签 RealmCommit、exact Event、typed snapshot 和获准的当前投影。消费 Station
+Peer 复制只交付已签 StreamCommit、exact Event、typed snapshot 和获准的当前投影。消费 Station
 验证 authority chain 和逐 stream 连续性，不重做一份可导出不同 accepted 结果的本地治理判决。
 
 ## 4. Authority discovery 与更换

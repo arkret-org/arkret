@@ -17,7 +17,7 @@ Station 更换规则见[治理提交日志](../sync/authority-commit-log.md)。
 ## 1. 目的与边界
 
 Snapshot 是加速恢复的派生物，不是真相源。真相源是 producer-signed Event 与当前治理 Station 签发的
-RealmCommit。Snapshot 必须绑定 Realm、authority generation、签发时各个可见 stream head、内联 typed
+StreamCommit。Snapshot 必须绑定 Realm、authority generation、签发时各个可见 stream head、内联 typed
 current rows、对应 history floor、创建时间和 Station proof。closed wire 成员是 `snapshot_id`、
 `realm_id`、`governance_generation`、`purpose`、可选 `history_basis`、`visible_stream_heads[]`、`current_state_entries[]`、
 `retention_and_history_floor`、`created_at` 与 `signature`。v1 没有额外的 sections、chunk/chunk digest、
@@ -36,7 +36,7 @@ v1 保留完整内联基线及其 Realm 硬容量预算，包含按 §3 获准�
 ## 2. 可见 stream heads
 
 `visible_stream_heads[]` 对接收者获准读取的每条 Realm 或 Sidecar stream 分别记录 `stream_ref`、
-`stream_position` 与 `realm_commit_id`。不同 stream 的 position 不能比较，也不能由数组顺序推导总序。
+`stream_position` 与 `stream_commit_id`。不同 stream 的 position 不能比较，也不能由数组顺序推导总序。
 
 普通 joiner 的 snapshot 只列出其当前可见 stream；因此它只能验证这些 stream 的连续性，不能证明隐藏
 Sidecar 不存在。planned authority handoff 使用单独的私有 full-stream-head manifest，不能从公开

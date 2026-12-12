@@ -136,7 +136,7 @@ policy 解释成目标 Realm authority。
 
 需要在多个 Realm 表达相同治理意图时，每个目标 Realm 的 current controller／获授权 issuer 必须分别签发该 Realm 的本地
 member、join-policy、policy 或 `ak.capability.grant` Event；governing Station 按各 Realm 自己的 current state 接纳。
-产品 MAY 提供批量 authoring workflow，但每个输出仍是目标 Realm 的独立 Event、EventId、签名和 RealmCommit，不得产生
+产品 MAY 提供批量 authoring workflow，但每个输出仍是目标 Realm 的独立 Event、EventId、签名和 StreamCommit，不得产生
 隐式继承 row、共享 revision 或跨 Realm 自动撤销。
 
 普通 `ak.capability.grant` 的 root 和 parent refs 必须属于 Event 的目标 Realm。source Realm 状态 MAY 作为 UI 建议，

@@ -96,18 +96,18 @@ def check_key_backup_active_series_source_anchor(lint: Lint) -> None:
     if 'source_commit_ref' in active_series.get('$defs', {}):
         _fail(lint, ACTIVE_SERIES_SCHEMA, 'duplicate source checkpoint definition is forbidden')
     anchor = key_backup.get('properties', {}).get('source_commit_ref', {})
-    expected_fields = {"realm_commit_id", "device_generation_ref"}
+    expected_fields = {"stream_commit_id", "device_generation_ref"}
     if set(anchor.get("required", [])) != expected_fields:
-        _fail(lint, ACTIVE_SERIES_SCHEMA, "source_commit_ref must require exactly realm_commit_id and device_generation_ref")
+        _fail(lint, ACTIVE_SERIES_SCHEMA, "source_commit_ref must require exactly stream_commit_id and device_generation_ref")
     if set(anchor.get("properties", {})) != expected_fields:
         _fail(lint, ACTIVE_SERIES_SCHEMA, "source_commit_ref must define exactly two members and no CommittedEventRef mirror")
     if anchor.get("additionalProperties") is not False:
         _fail(lint, ACTIVE_SERIES_SCHEMA, "source_commit_ref must remain closed")
     anchor_properties = anchor.get("properties", {})
-    if anchor_properties.get("realm_commit_id") != {
-        "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+    if anchor_properties.get("stream_commit_id") != {
+        "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
     }:
-        _fail(lint, ACTIVE_SERIES_SCHEMA, "realm_commit_id must directly reuse the strong RealmCommitId definition")
+        _fail(lint, ACTIVE_SERIES_SCHEMA, "stream_commit_id must directly reuse the strong StreamCommitId definition")
     generation = anchor_properties.get("device_generation_ref", {})
     if generation.get("$ref") != "./recovery-session.schema.json#/$defs/pcr_generation_ref":
         _fail(lint, ACTIVE_SERIES_SCHEMA, "device_generation_ref must reuse the positive PCR generation definition")
@@ -124,7 +124,7 @@ def check_key_backup_active_series_source_anchor(lint: Lint) -> None:
         if event_row.get("payload_schema_ref") != "schemas/event-payload.schema.json#/$defs/key_backup_active_series_payload":
             _fail(lint, CONTRACT_REGISTRY, "event-kind payload schema ref is missing or wrong")
         contract_text = f"{event_row.get('payload', '')} {event_row.get('state_writes', '')}"
-        for marker in ("source_commit_ref", "realm_commit_id", "device_generation_ref"):
+        for marker in ("source_commit_ref", "stream_commit_id", "device_generation_ref"):
             if marker not in contract_text:
                 _fail(lint, CONTRACT_REGISTRY, f"event contract does not pin {marker}")
         if "source_ref" not in contract_text or "CommittedEventRef" not in contract_text:
@@ -150,9 +150,9 @@ def check_key_backup_active_series_source_anchor(lint: Lint) -> None:
     if set(projection_properties) & {"source_commit_ref", "source_ref"}:
         _fail(lint, KEYS_OPERATIONS_SCHEMA, "Station projection must not alias the signed payload source anchor")
     if projection_properties.get("authority_commit_id") != {
-        "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+        "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
     }:
-        _fail(lint, KEYS_OPERATIONS_SCHEMA, "projection authority_commit_id must remain a strong RealmCommitId")
+        _fail(lint, KEYS_OPERATIONS_SCHEMA, "projection authority_commit_id must remain a strong StreamCommitId")
     if (projection_required != {"account_id", "control_realm_id", "authority_commit_id", "secret_storage"}
             or set(projection_properties) != projection_required or projection.get("additionalProperties") is not False):
         _fail(lint, KEYS_OPERATIONS_SCHEMA, "PCR Station projection must retain its exact closed fields")
@@ -168,7 +168,7 @@ def check_key_backup_active_series_source_anchor(lint: Lint) -> None:
             or native.get("additionalProperties") is not False
             or native_properties.get("realm_actor_id") != {"$ref": "./common-ids.schema.json#/$defs/realm_actor_id"}
             or _shape(native_properties.get("effective_scope")) != _scope_shape()
-            or native_properties.get("authority_commit_id") != {"$ref": "./common-ids.schema.json#/$defs/realm_commit_id"}
+            or native_properties.get("authority_commit_id") != {"$ref": "./common-ids.schema.json#/$defs/stream_commit_id"}
             or native_properties.get("secret_storage") != {"$ref": "#/$defs/backup_active_series_pointer"}
             or any(native_properties.get(name) != {"$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"} for name in native_fields[1:])):
         _fail(lint, KEYS_OPERATIONS_SCHEMA, "native list-head projection must retain exact actor/scope/original refs and provenance")
@@ -177,7 +177,7 @@ def check_key_backup_active_series_source_anchor(lint: Lint) -> None:
         "key_backup_active_series_canonical_source_commit_ref_valid",
         "key_backup_active_series_source_ref_alias_rejected",
         "key_backup_active_series_full_committed_event_ref_rejected",
-        "key_backup_active_series_missing_realm_commit_id_rejected",
+        "key_backup_active_series_missing_stream_commit_id_rejected",
         "key_backup_active_series_missing_device_generation_ref_rejected",
     }
     cases = fixture.get("schema_validation_cases")

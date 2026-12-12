@@ -12,7 +12,7 @@ from tools.artifact_lint.core import schema_validator
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = ROOT / "spec/v1/artifacts/schemas"
 TOKEN = base64.urlsafe_b64encode(b"\x01" + b"\x00" * 32).decode()
-COMMIT = "ak:realm_commit:" + TOKEN
+COMMIT = "ak:stream_commit:" + TOKEN
 ACCOUNT = {"principal_id": "ak:did_core:web:alice.example", "station_id": "ak:did_core:web:station.example"}
 
 

@@ -252,7 +252,7 @@
     "committed_event_refs": [
       {
         "event_id": "ak:event:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
-        "commit_id": "ak:realm_commit:AQMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD",
+        "commit_id": "ak:stream_commit:AQMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD",
         "stream_ref": {
           "kind": "realm_control",
           "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
@@ -314,7 +314,7 @@
       "request_nonce": "AAAAAAAAAAAAAAAAAAAAAA",
       "target": {
         "event_id": "ak:event:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
-        "commit_id": "ak:realm_commit:AQMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD",
+        "commit_id": "ak:stream_commit:AQMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD",
         "stream_ref": {
           "kind": "realm_control",
           "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
@@ -460,7 +460,7 @@
     "governance_generation": "0",
     "authority_ref": "ak:event:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
     "control_stream_head": {
-      "commit_id": "ak:realm_commit:AQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUF",
+      "commit_id": "ak:stream_commit:AQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUF",
       "stream_ref": {
         "kind": "realm_control",
         "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
@@ -486,7 +486,7 @@
               "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
             },
             "revision": {
-              "commit_id": "ak:realm_commit:AQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUF",
+              "commit_id": "ak:stream_commit:AQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUF",
               "stream_position": 1
             },
             "value": {
@@ -506,7 +506,7 @@
           },
           "source_ref": {
             "event_id": "ak:event:AQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
-            "commit_id": "ak:realm_commit:AQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUF",
+            "commit_id": "ak:stream_commit:AQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUF",
             "stream_ref": {
               "kind": "realm_control",
               "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
@@ -520,9 +520,9 @@
       "context": "ak.realm_actor_material_signature.v1",
       "signature_algorithm": "Ed25519",
       "verification_method": "did:webvh:z6mkfixturegovernor:governor.example#fixture",
-      "signed_digest": "sha256:beef5df78b18215d3c42afd7b33bbea62a040a363366572fff64c1909babdb27",
+      "signed_digest": "sha256:750fc629faa0424a7408f5cfd8c2f211a2129cb0dc6a25df206e08d64f1f159b",
       "created_at": "2026-11-08T00:00:00.000Z",
-      "signature": "-7OHaCYTzeYWZHZeMOWUlZe2Q1efezDls5fsxGoqmFtDPR-BvvQJhhpFKC25aMMTVv_RMJaYEK42cFv4yJq3DQ"
+      "signature": "dnDQIbPPRHsAfDovIFMN0NlOqp9M1229CDho5Tv6n3eOplH-0Z1yuAu3URmaAfaQxCiJehL4w1dYtlF9YjrWDw"
     }
   },
   "management_review": {

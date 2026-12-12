@@ -20,7 +20,7 @@ see_also:
 ## 1. Event 的职责
 
 Event 是 producer 对业务意图的签名，不是排序记录、状态证明或治理方回执。共享持久 Event 只有在当前治理
-Station 签发对应 `RealmCommit` 后才进入共享历史。
+Station 签发对应 `StreamCommit` 后才进入共享历史。
 
 Event Envelope 的顶层字段为：
 
@@ -42,7 +42,7 @@ Event Envelope 的顶层字段为：
 
 Event 不携带 `producer_revision`、`hlc`、`domain_refs`、通用 `preconditions`、`commit_authorization_state`、
 `commit_base`、`expected_commit_id`、`requirements` 或 `unsigned`。Event 也不携带前一个 Event/Commit；
-`previous_commit_ref` 只存在于治理 Station 在接纳时创建的 `RealmCommit`。
+`previous_commit_ref` 只存在于治理 Station 在接纳时创建的 `StreamCommit`。
 
 ## 2. Event 提交与业务引用
 
@@ -71,7 +71,7 @@ SDK 必须在签名和发送前构造 immutable、schema-valid Event；服务不
 
 ### 2.6 关系与业务前驱
 
-业务关系使用 typed payload 或封闭 `semantic_refs` role；排序前驱只使用 RealmCommit。
+业务关系使用 typed payload 或封闭 `semantic_refs` role；排序前驱只使用 StreamCommit。
 
 ### 2.7 内容对象
 
@@ -84,7 +84,7 @@ Message、Strand、Calendar 等对象的 create/update 字段由各自 payload s
 ## 3. Typed reducer
 
 每个 Event kind 选择一个固定 typed reducer。治理 Station 按该 Event 所属 stream 的
-`RealmCommit.stream_position` 执行；Realm、不同 Sidecar 之间没有总序。
+`StreamCommit.stream_position` 执行；Realm、不同 Sidecar 之间没有总序。
 
 需要 compare-and-set 的领域在自身 payload 中定义 `expected_commit_id`，该值引用该 typed current row 最后
 一次接受它的 Commit。协议不提供 current state key、通用 patch DSL、CRDT/deterministic projection rank 或 caller 指定的 state root。
@@ -103,7 +103,7 @@ Message、Strand、Calendar 等对象的 create/update 字段由各自 payload s
 ## 4. 验证边界
 
 治理 Station 验证 Event ID、producer proof、current authorization、typed payload、引用可见性和领域不变量；
-成功后原子写入 Event、RealmCommit、typed current 与 outbox。消费方验证 authority chain、逐 stream
+成功后原子写入 Event、StreamCommit、typed current 与 outbox。消费方验证 authority chain、逐 stream
 predecessor/position、Commit signature、Event ID 和 producer proof。消费方只能证明自己获准读取的 stream
 连续，不能从 Realm stream 推断隐藏 Sidecar 的活动。
 
@@ -205,8 +205,8 @@ MUST NOT 从散文重新推导。
 
 ## 5. 事件应用
 
-事件只能由当前治理 Station 在其所属的单一 stream 中接纳；领域 reducer 在 RealmCommit 持久事务中执行。
+事件只能由当前治理 Station 在其所属的单一 stream 中接纳；领域 reducer 在 StreamCommit 持久事务中执行。
 
 ### 5.1 生命周期
 
-`queued` 只是 Account Station 的本地持久态；只有有效 RealmCommit 能表示 `committed`。被拒绝或可重试请求不占 stream position。
+`queued` 只是 Account Station 的本地持久态；只有有效 StreamCommit 能表示 `committed`。被拒绝或可重试请求不占 stream position。

@@ -113,7 +113,7 @@ def validate_native_shape(envelope):
                 or type(reference["stream_position"]) is not int or reference["stream_position"] < 0
                 or reference["stream_ref"] != {"kind": "realm_control", "realm_id": actor["realm_actor_id"]["realm_id"]}
                 or not isinstance(reference["event_id"], str) or not reference["event_id"].startswith("ak:event:")
-                or not isinstance(reference["commit_id"], str) or not reference["commit_id"].startswith("ak:realm_commit:")):
+                or not isinstance(reference["commit_id"], str) or not reference["commit_id"].startswith("ak:stream_commit:")):
             raise ValueError("native auth source is not an exact earlier realm-control original")
     scope = envelope["contents"][0]["root_context"]["effective_scope"]
     if (scope.get("kind") != "realm"
@@ -269,7 +269,7 @@ def fixture():
     history = native_recovery_fixture(content_backup_public_keys=[public, public, next_public])
     check = verify_native_recovery(history)
     governance = governance_fixture()
-    realm_id = governance["history"]["genesis"]["commit"]["realm_id"]
+    realm_id = governance["history"]["genesis"]["commit"]["stream_ref"]["realm_id"]
     subject = {"kind": "realm", "realm_actor_id": {"realm_id": realm_id,
         "principal_id": "ak:did_core:webvh:" + history["scid"]}}
     recipient = {"key_agreement_ref": history["did"] + "#content-backup", "hpke_suite": SUITE,
@@ -607,12 +607,12 @@ def signed_reference_event(kind, actor, payload, scope, seed, method, at, applet
 def attach_reference_commit(event, fact, governor_seed, governor_method, authority_ref, position, previous=None):
     realm = event.get("realm_id", "ak:realm:" + event["event_id"].removeprefix("ak:event:"))
     stream_kind = "realm" if event["scope_ref"]["kind"] == "realm_genesis" else event["scope_ref"]["kind"]
-    commit = {"realm_id": realm, "stream_ref": {"kind": stream_kind, "realm_id": realm},
+    commit = {"stream_ref": {"kind": stream_kind, "realm_id": realm},
         "stream_position": position, "previous_commit_ref": previous, "event_ref": event["event_id"],
         "governance_generation": "0", "authority_ref": authority_ref,
         "committed_at": event["created_at"], "producer_signer_fact_digest": digest(fact)}
-    commit["commit_id"] = "ak:realm_commit:" + b64(b"\x01" + hashlib.sha256(canonical(commit)).digest())
-    signature, _, _ = sign("ak.realm_commit_signature.v1", commit, governor_seed, governor_method, commit["committed_at"])
+    commit["commit_id"] = "ak:stream_commit:" + b64(b"\x01" + hashlib.sha256(canonical(commit)).digest())
+    signature, _, _ = sign("ak.stream_commit_signature.v1", commit, governor_seed, governor_method, commit["committed_at"])
     commit["signature"] = signature
     return {"event": event, "commit": commit, "producer_signer_fact": fact}
 
@@ -772,14 +772,14 @@ def verify_reference_original(material, issuer_resolution):
         raise ValueError("original producer proof binding mismatch")
     Ed25519PublicKey.from_public_bytes(public).verify(unb64(signature),(header+"."+b64(canonical(binding))).encode())
     unsigned={name:value for name,value in commit.items() if name not in {"signature","commit_id"}}
-    if commit["commit_id"] != "ak:realm_commit:"+b64(b"\x01"+hashlib.sha256(canonical(unsigned)).digest()):
+    if commit["commit_id"] != "ak:stream_commit:"+b64(b"\x01"+hashlib.sha256(canonical(unsigned)).digest()):
         raise ValueError("original Commit identity mismatch")
     realm=event.get("realm_id","ak:realm:"+event["event_id"].removeprefix("ak:event:"))
-    if commit["event_ref"] != event["event_id"] or commit["realm_id"] != realm or commit["stream_ref"]["realm_id"] != realm:
+    if commit["event_ref"] != event["event_id"] or commit["stream_ref"] != {"kind": "realm" if event["scope_ref"]["kind"] == "realm_genesis" else event["scope_ref"]["kind"], "realm_id": realm}:
         raise ValueError("original Event and Commit scope mismatch")
     unsigned={name:value for name,value in commit.items() if name != "signature"}
     issuer=resolution_public(issuer_resolution,commit["signature"]["verification_method"])
-    if not verify("ak.realm_commit_signature.v1",unsigned,commit["signature"],issuer):
+    if not verify("ak.stream_commit_signature.v1",unsigned,commit["signature"],issuer):
         raise ValueError("original governance Commit signature invalid")
     return original_reference(material)
 

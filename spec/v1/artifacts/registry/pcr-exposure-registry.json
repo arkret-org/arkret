@@ -10,7 +10,7 @@
     "surface=operation requires an operation_id registered in operation-registry.json and a direction of request or response. surface=did_document carries no operation_id because a DID Document is published outside the operation registry.",
     "Existing self signer-key historical results for a self-submitted Human PCR target expose only query_signing_key: original same-Station self-admission and exact target must bind the authenticated recipient fullAccount to the actual Human producer fullAccount and complete immutable historical authorization/proof. Controller Human Agent PCR genesis additionally binds original accepted provision, complete controllerAccount and original delegation in that same transaction. This does not expose PCR Events/history, grant scan/membership, alter floor, allow sibling/foreign admission, or reconstruct missing facts from current rows.",
     "All carriers intersect the PCR profile pcr_governance_policy derived from verified accepted genesis provenance. Human PCR has no governance-change, handoff Snapshot/import, separated-governor proxy/publication or foreign-current-authority exposure; Human PCR genesis/Commit/current assertion MUST NOT be disclosed through the public authority-bundle operation; indistinguishable not_found applies. User-managed Agent PCR likewise forbids governance change, handoff and separated-governor proxy/publication/foreign current; existing generation-zero minimal authority disclosure remains governed by its own gates. The shared union is not per-subject permission. Unknown provenance fails closed; ordinary client projections do not establish provenance.",
-    "The two exact self scan/get carriers under current_agent_controller apply only to authorized control originals of the verified same-Station agent_control PCR, including original covering RealmCommits. Never infer authorization from a shared PCR kind. No key backup, generic Blob, business or Human PCR access follows.",
+    "The two exact self scan/get carriers under current_agent_controller apply only to authorized control originals of the verified same-Station agent_control PCR, including original covering StreamCommits. Never infer authorization from a shared PCR kind. No key backup, generic Blob, business or Human PCR access follows.",
     "Only independently verified Organization PCR Genesis additionally exposes its original organization_genesis_signer_fact through the public authority bundle. This includes only necessary complete Org root/governance approval originals and method history plus independently verified Service history or finite Device minimal historical key. All non-Organization bundles omit this entire member; no change private approvals, Human Device PCR originals, ordinary private approvals or additional PCR Events become public."
   ],
   "carrier_kinds": {
@@ -18,7 +18,7 @@
     "derived_field": "A value projected from the Event or from the current state it writes; not the Event itself.",
     "receipt": "Signed acceptance evidence naming the Event.",
     "did_service_entry": "A service entry in a publicly resolvable DID Document.",
-    "realm_commit": "The authority-signed RealmCommit that accepted the disclosed Event."
+    "stream_commit": "The authority-signed StreamCommit that accepted the disclosed Event."
   },
   "surface_kinds": {
     "operation": "A registered service operation in operation-registry.json.",
@@ -1008,7 +1008,7 @@
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         },
         {
-          "carrier": "realm_commit",
+          "carrier": "stream_commit",
           "surface": "operation",
           "operation_id": "ak.self.identity.read.resolution_audit.v1",
           "direction": "response",
@@ -1031,7 +1031,7 @@
           "authorization_policy_id": "ak.pcr_exposure_policy.public.v1"
         },
         {
-          "carrier": "realm_commit",
+          "carrier": "stream_commit",
           "surface": "operation",
           "operation_id": "ak.open.realm_authority.read.bundle.v1",
           "direction": "response",
@@ -1105,7 +1105,7 @@
           "authorization_policy_id": "ak.pcr_exposure_policy.public.v1"
         },
         {
-          "carrier": "realm_commit",
+          "carrier": "stream_commit",
           "surface": "operation",
           "operation_id": "ak.open.realm_authority.read.bundle.v1",
           "direction": "response",

@@ -446,7 +446,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             CONTRACT,
             "self Event-submit notes",
             str(self_row.get("notes", "")),
-            ("same four consecutive source RealmCommits", "fourth committed_at is the sole acceptance time"),
+            ("same four consecutive source StreamCommits", "fourth committed_at is the sole acceptance time"),
         )
 
     code_rows = [
@@ -484,7 +484,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             ERRORS,
             "Direct Conversation materialization-conflict code",
             str(materialization_conflict.get("description", "")),
-            ("four exact Events", "four consecutive source RealmCommits", "founding-authority evidence"),
+            ("four exact Events", "four consecutive source StreamCommits", "founding-authority evidence"),
         )
     slot_committed = _find(code_rows, "code", "direct_conversation_slot_already_committed")
     if not isinstance(slot_committed, dict):
@@ -495,7 +495,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             ERRORS,
             "Direct Conversation slot-committed code",
             str(slot_committed.get("description", "")),
-            ("same four byte-identical source RealmCommits", "without changing the fourth committed_at"),
+            ("same four byte-identical source StreamCommits", "without changing the fourth committed_at"),
         )
 
     mapping_row = _find(mapping.get("operations"), "operation_id", "ak.peer.events.command.submit.v1")
@@ -512,7 +512,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             ERROR_MAPPING,
             "self Event-submit error-map description",
             str(self_mapping_row.get("description", "")),
-            ("four consecutive RealmCommits",),
+            ("four consecutive StreamCommits",),
         )
 
     membership_profile = profiles.get("profile_requirements", {}).get("ak.profile.membership_join_compensation.v1", {})
@@ -534,7 +534,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         PROFILES,
         "Direct Conversation founding-slot invariant",
         slot_invariant,
-        ("same four byte-identical source RealmCommits", "without changing the fourth committed_at"),
+        ("same four byte-identical source StreamCommits", "without changing the fourth committed_at"),
     )
 
     founding_slot_description = str(
@@ -545,7 +545,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         SCHEMA,
         "authority schema founding-slot description",
         founding_slot_description,
-        ("same four byte-identical source RealmCommits", "without changing the fourth committed_at"),
+        ("same four byte-identical source StreamCommits", "without changing the fourth committed_at"),
     )
 
     vector_rows = vectors.get("vectors")
@@ -597,7 +597,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     if "sole member is founding_authority_evidence" not in authoring or "rejects any echo" not in authoring:
         _fail(lint, VECTORS, "authoring-material vector must pin the evidence/submission non-echo boundary")
     admission = descriptions.get("ak.vector.direct_conversation.founding_admission.v1", "")
-    if "same four byte-identical source RealmCommits" not in admission or "fourth committed_at" not in admission:
+    if "same four byte-identical source StreamCommits" not in admission or "fourth committed_at" not in admission:
         _fail(lint, VECTORS, "founding-admission vector must pin commit-only finality")
 
     required_cases = {
@@ -687,5 +687,5 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         device_lifecycle,
         "device-lifecycle accepted-founding section",
         device_founding_section,
-        ("四笔连续 source `RealmCommit`", "`founding_authority_evidence` 与本地唯一 slot"),
+        ("四笔连续 source `StreamCommit`", "`founding_authority_evidence` 与本地唯一 slot"),
     )

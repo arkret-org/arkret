@@ -76,7 +76,7 @@ class DerivedChecksTests(unittest.TestCase):
             (schema_dir / "event-envelope.schema.json").write_text(
                 '{"properties":{"prev_refs":{"type":"array"}}}', encoding="utf-8"
             )
-            (schema_dir / "realm-commit.schema.json").write_text('{"properties":{}}', encoding="utf-8")
+            (schema_dir / "stream-commit.schema.json").write_text('{"properties":{}}', encoding="utf-8")
             lint = Lint()
             with patch.object(schemas, "ARTIFACTS", artifacts), patch.object(event_refs, "SCHEMAS", schema_dir):
                 schemas.check_event_reference_inventory(lint)

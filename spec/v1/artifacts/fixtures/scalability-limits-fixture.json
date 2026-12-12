@@ -225,7 +225,7 @@
         "generator": {
           "kind": "accepted_event_envelope_canonical_bytes",
           "encoded_size_bytes": 1048576,
-          "measurement": "complete producer-signed canonical Event; separate RealmCommit excluded"
+          "measurement": "complete producer-signed canonical Event; separate StreamCommit excluded"
         }
       },
       "expected": {
@@ -240,7 +240,7 @@
         "generator": {
           "kind": "accepted_event_envelope_canonical_bytes",
           "encoded_size_bytes": 1048577,
-          "measurement": "complete producer-signed canonical Event; separate RealmCommit excluded"
+          "measurement": "complete producer-signed canonical Event; separate StreamCommit excluded"
         }
       },
       "expected": {

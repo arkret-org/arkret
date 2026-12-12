@@ -550,7 +550,7 @@
       ],
       "properties": {
         "commit": {
-          "$ref": "./realm-commit.schema.json"
+          "$ref": "./stream-commit.schema.json"
         },
         "event": {
           "$ref": "./event-envelope.schema.json#/$defs/shared_event_envelope"

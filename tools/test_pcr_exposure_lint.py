@@ -301,7 +301,7 @@ class PcrPrivateContractTest(unittest.TestCase):
         proxy = self.request()
         request = {key: proxy[key] for key in ("holder_account_id", "realm_id", "governance_generation", "nonce")}
         request.update({
-            "effective_stream_head": {"stream_ref": {"kind": "realm", "realm_id": proxy["realm_id"]}, "stream_position": 2, "commit_id": "ak:realm_commit:" + "A" * 44},
+            "effective_stream_head": {"stream_ref": {"kind": "realm", "realm_id": proxy["realm_id"]}, "stream_position": 2, "commit_id": "ak:stream_commit:" + "A" * 44},
             "evaluated_at": "2026-10-15T00:00:00.000Z",
             "expires_at": "2026-10-15T00:00:30.000Z",
             "effects": {"holder_quarantine": None, "invite_delivery": None, "invite_receive_policy": None},

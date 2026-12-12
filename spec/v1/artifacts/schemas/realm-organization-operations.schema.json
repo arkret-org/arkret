@@ -168,7 +168,7 @@
         "revokes_statement_id": {
           "$ref": "./string-profiles.schema.json#/$defs/organization_statement_handle"
         },
-        "realm_commit_ref": {
+        "stream_commit_ref": {
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "issuer_role": {

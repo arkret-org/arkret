@@ -668,7 +668,7 @@
       "code": "revision_stale",
       "http_status": 409,
       "scope": "both",
-      "description": "The service's verified authority-stream head is behind the RealmCommit position required by the request.",
+      "description": "The service's verified authority-stream head is behind the StreamCommit position required by the request.",
       "type_uri": "https://arkret.org/problems/revision_stale",
       "title": "Checkpoint stale",
       "status": "active"
@@ -2136,7 +2136,7 @@
       "code": "dependency_missing",
       "http_status": 409,
       "scope": "both",
-      "description": "One or more exact Event, RealmCommit, predecessor, proof, or other signed dependencies are absent. The response MUST identify the bounded missing set in the operation's closed details/item shape. This is recoverable only through bounded canonical backfill/resolve followed by a new evaluation; it is not authorization denial or service unavailability. Dual-registered with the per-item/federation-transaction reason code.",
+      "description": "One or more exact Event, StreamCommit, predecessor, proof, or other signed dependencies are absent. The response MUST identify the bounded missing set in the operation's closed details/item shape. This is recoverable only through bounded canonical backfill/resolve followed by a new evaluation; it is not authorization denial or service unavailability. Dual-registered with the per-item/federation-transaction reason code.",
       "type_uri": "https://arkret.org/problems/dependency_missing",
       "title": "Dependency missing",
       "status": "active"
@@ -2145,7 +2145,7 @@
       "code": "cursor_invalid",
       "http_status": 400,
       "scope": "endpoint",
-      "description": "The supplied cursor fails syntax, schema, purpose, binding, or integrity validation before the operation can advance state. Welcome recipient discovery also uses this code when its bound current eligibility revision changed or its frozen window is no longer retained; unrelated RealmCommit advancement alone does not invalidate it.",
+      "description": "The supplied cursor fails syntax, schema, purpose, binding, or integrity validation before the operation can advance state. Welcome recipient discovery also uses this code when its bound current eligibility revision changed or its frozen window is no longer retained; unrelated StreamCommit advancement alone does not invalidate it.",
       "type_uri": "https://arkret.org/problems/cursor_invalid",
       "title": "Cursor invalid",
       "status": "active"
@@ -2163,7 +2163,7 @@
       "code": "mls_governance_anchor_unreachable",
       "http_status": 409,
       "scope": "endpoint",
-      "description": "The exact canonical proof_target_basis does not dominate the exact caller-supplied, locally trusted canonical proof_base_basis: at least one base leaf is neither retained as a target leaf nor an ancestor of a target leaf. Concurrent or otherwise unreachable cuts produce this error; byte-identical base and target antichains are a valid zero-transition query and MUST NOT produce it. Missing required RealmCommit/Event/witness material that prevents the service from deciding dominance is revision_unavailable instead. The service MUST NOT substitute a single head, common descendant, target, or untrusted base. The caller MAY retry only with another complete locally trusted basis or another authorized proof service.",
+      "description": "The exact canonical proof_target_basis does not dominate the exact caller-supplied, locally trusted canonical proof_base_basis: at least one base leaf is neither retained as a target leaf nor an ancestor of a target leaf. Concurrent or otherwise unreachable cuts produce this error; byte-identical base and target antichains are a valid zero-transition query and MUST NOT produce it. Missing required StreamCommit/Event/witness material that prevents the service from deciding dominance is revision_unavailable instead. The service MUST NOT substitute a single head, common descendant, target, or untrusted base. The caller MAY retry only with another complete locally trusted basis or another authorized proof service.",
       "type_uri": "https://arkret.org/problems/mls_governance_anchor_unreachable",
       "title": "Mls governance anchor unreachable",
       "status": "reserved",
@@ -2185,7 +2185,7 @@
       "code": "device_revocation_pending",
       "http_status": 409,
       "scope": "endpoint",
-      "description": "The exact device generation is blocked by one or more durable accepted ak.device.revoke proposals that have not been terminally rejected by a confirmed RealmCommit command result or covered by an accepted RealmCommit. Timeout and cache eviction do not clear this state.",
+      "description": "The exact device generation is blocked by one or more durable accepted ak.device.revoke proposals that have not been terminally rejected by a confirmed StreamCommit command result or covered by an accepted StreamCommit. Timeout and cache eviction do not clear this state.",
       "type_uri": "https://arkret.org/problems/device_revocation_pending",
       "title": "Device revocation pending",
       "status": "active"
@@ -2194,7 +2194,7 @@
       "code": "first_backup_gate_unsatisfied",
       "http_status": 409,
       "scope": "endpoint",
-      "description": "The recovery-material gate requirements (first accepted RealmCommit and genesis recovery policy) are not satisfied.",
+      "description": "The recovery-material gate requirements (first accepted StreamCommit and genesis recovery policy) are not satisfied.",
       "type_uri": "https://arkret.org/problems/first_backup_gate_unsatisfied",
       "title": "First backup gate unsatisfied",
       "status": "reserved",
@@ -2442,7 +2442,7 @@
         "auth_decision",
         "event_envelope"
       ],
-      "description": "A grant approval constraint or ak.policy.action approval requirement targets a capability action whose approval_requirement_eligibility is ineligible_no_registered_carrier. The governance Station rejects the authoring Event at write admission with top-level schema_violation (HTTP 422), this reason_code, and zero Event/RealmCommit/current-state effects. The canonical eligibility registry is capability-action-registry.json; the direct producers are ak.self.events.command.submit.v1 and ak.peer.events.command.submit.v1 authority_forward, with ak.self.applet.command.install.v1 covering its grant Event. See zh/authz/constraint-schema.md section 9.1 and zh/models/governance-objects.md section 3.4.",
+      "description": "A grant approval constraint or ak.policy.action approval requirement targets a capability action whose approval_requirement_eligibility is ineligible_no_registered_carrier. The governance Station rejects the authoring Event at write admission with top-level schema_violation (HTTP 422), this reason_code, and zero Event/StreamCommit/current-state effects. The canonical eligibility registry is capability-action-registry.json; the direct producers are ak.self.events.command.submit.v1 and ak.peer.events.command.submit.v1 authority_forward, with ak.self.applet.command.install.v1 covering its grant Event. See zh/authz/constraint-schema.md section 9.1 and zh/models/governance-objects.md section 3.4.",
       "status": "active"
     },
     {
@@ -2479,7 +2479,7 @@
         "event_envelope",
         "auth_decision"
       ],
-      "description": "For an exact action-resource pair this grant claims, its effective window exceeds the union of the real windows supplied by its covering issuer authority sources. Gaps cannot be filled by a convex hull or another action/resource. A new explicit finite root authorization uses its own accepting RealmCommit.committed_at plus effective L; finite upstream windows do not renew. See zh/authz/capabilities.md section 10.",
+      "description": "For an exact action-resource pair this grant claims, its effective window exceeds the union of the real windows supplied by its covering issuer authority sources. Gaps cannot be filled by a convex hull or another action/resource. A new explicit finite root authorization uses its own accepting StreamCommit.committed_at plus effective L; finite upstream windows do not renew. See zh/authz/capabilities.md section 10.",
       "status": "active"
     },
     {
@@ -2552,7 +2552,7 @@
         "device_recovery",
         "state_resolution"
       ],
-      "description": "`ak.schema.key_backup.v1.source_commit_ref.realm_commit_id` does not resolve to an accepted RealmCommit on the principal control stream, or `device_generation_ref` does not equal the active `current_device_generation_ref`. A later RealmCommit on the same stream does not by itself make the envelope stale. Receivers MUST refuse to use the envelope as the primary recovery source. See zh/identity/key-management.md §7.6.",
+      "description": "`ak.schema.key_backup.v1.source_commit_ref.stream_commit_id` does not resolve to an accepted StreamCommit on the principal control stream, or `device_generation_ref` does not equal the active `current_device_generation_ref`. A later StreamCommit on the same stream does not by itself make the envelope stale. Receivers MUST refuse to use the envelope as the primary recovery source. See zh/identity/key-management.md §7.6.",
       "status": "active"
     },
     {
@@ -2781,7 +2781,7 @@
         "batch_item",
         "federation_transaction"
       ],
-      "description": "The item cannot yet be verified because an exact Event, RealmCommit, predecessor, proof, or other signed dependency is absent. Federation submit items MUST include at least one non-empty typed missing set; independent complete items remain eligible for acceptance. Dual-registered with the top-level service code.",
+      "description": "The item cannot yet be verified because an exact Event, StreamCommit, predecessor, proof, or other signed dependency is absent. Federation submit items MUST include at least one non-empty typed missing set; independent complete items remain eligible for acceptance. Dual-registered with the top-level service code.",
       "status": "active"
     },
     {
@@ -2837,7 +2837,7 @@
         "auth_decision",
         "service_call"
       ],
-      "description": "The re-anchor pre_fence_basis is null despite an accepted RealmCommit, omits or adds checkpoint leaves, has unreconstructable roots, or lost the admission-time checkpoint compare-and-swap race. Dual-registered as a reason_code and a top-level service code (see codes[]).",
+      "description": "The re-anchor pre_fence_basis is null despite an accepted StreamCommit, omits or adds checkpoint leaves, has unreconstructable roots, or lost the admission-time checkpoint compare-and-swap race. Dual-registered as a reason_code and a top-level service code (see codes[]).",
       "status": "reserved",
       "activation_condition": "Promote device_reanchor_checkpoint_mismatch to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
     },
@@ -2895,7 +2895,7 @@
         "auth_decision",
         "state_resolution"
       ],
-      "description": "A second accepted Direct Conversation Realm was observed for the same pair_key while both carried apparently valid founder admission, four exact Events, four consecutive source RealmCommits and founding-authority evidence, indicating slot, cutover-fence or signature equivocation by a trusted current Station. Both Realms freeze new Message, membership, policy, MLS and binding writes and all evidence is retained; implementations MUST NOT pick a winner by Realm-token lexical order or arrival order, tombstone either Realm, or migrate history. See zh/identity/contact-and-direct-conversation.md §5.7.",
+      "description": "A second accepted Direct Conversation Realm was observed for the same pair_key while both carried apparently valid founder admission, four exact Events, four consecutive source StreamCommits and founding-authority evidence, indicating slot, cutover-fence or signature equivocation by a trusted current Station. Both Realms freeze new Message, membership, policy, MLS and binding writes and all evidence is retained; implementations MUST NOT pick a winner by Realm-token lexical order or arrival order, tombstone either Realm, or migrate history. See zh/identity/contact-and-direct-conversation.md §5.7.",
       "status": "active"
     },
     {
@@ -2923,7 +2923,7 @@
         "service_call",
         "federation_transaction"
       ],
-      "description": "The founder's current Station already closed its local (founder_id, trust_domain_id, pair_key) founding slot with a different unit, so this unit is refused with zero writes. Carried under conflict. The caller MUST re-resolve the existing coordinates through ak.self.direct_conversation.read.resolve.v1 instead of authoring another unit; the service MUST NOT accept a second unit, degrade it to a partial acceptance or quarantine it. A byte-identical replay of the committed unit is not this code: it returns the same four byte-identical source RealmCommits without changing the fourth committed_at. See zh/identity/contact-and-direct-conversation.md section 5.5.",
+      "description": "The founder's current Station already closed its local (founder_id, trust_domain_id, pair_key) founding slot with a different unit, so this unit is refused with zero writes. Carried under conflict. The caller MUST re-resolve the existing coordinates through ak.self.direct_conversation.read.resolve.v1 instead of authoring another unit; the service MUST NOT accept a second unit, degrade it to a partial acceptance or quarantine it. A byte-identical replay of the committed unit is not this code: it returns the same four byte-identical source StreamCommits without changing the fourth committed_at. See zh/identity/contact-and-direct-conversation.md section 5.5.",
       "status": "active"
     },
     {
@@ -3646,7 +3646,7 @@
       "applies_to": [
         "state_resolution"
       ],
-      "description": "A structurally valid ak.mimi.room_binding Event carries migration fields on another transition, its committed Event/RealmCommit lineage is not the same-room adjacent accepted->migrating current source, its asserted topology conflicts with the selected outcome, or its target MLS group conflicts with current accepted authenticated public state. Authority Event admission MUST reject with zero durable effects; missing or unpaired fields fail schema_violation first. See zh/extensions/mimi-interop.md §4.2.",
+      "description": "A structurally valid ak.mimi.room_binding Event carries migration fields on another transition, its committed Event/StreamCommit lineage is not the same-room adjacent accepted->migrating current source, its asserted topology conflicts with the selected outcome, or its target MLS group conflicts with current accepted authenticated public state. Authority Event admission MUST reject with zero durable effects; missing or unpaired fields fail schema_violation first. See zh/extensions/mimi-interop.md §4.2.",
       "status": "active"
     },
     {
@@ -4245,7 +4245,7 @@
         "state_resolution",
         "service_call"
       ],
-      "description": "An ak.realm.alias declaration carried an alias whose <domain> is not an authority domain of this Realm's trust_domain, so the RealmCommit signature from the governance Station is not evidence that the domain's alias issuer authorized the claim. Domain reducers and directories MUST fail closed instead of registering a foreign-domain alias. See zh/discovery/object-addressing.md §3.3.",
+      "description": "An ak.realm.alias declaration carried an alias whose <domain> is not an authority domain of this Realm's trust_domain, so the StreamCommit signature from the governance Station is not evidence that the domain's alias issuer authorized the claim. Domain reducers and directories MUST fail closed instead of registering a foreign-domain alias. See zh/discovery/object-addressing.md §3.3.",
       "status": "active"
     },
     {
@@ -4555,7 +4555,7 @@
       "applies_to": [
         "recovery_transaction"
       ],
-      "description": "A RecoveryTerminalCommit carries a recovery_receipt whose completed_at is later than the Station's own linearized commit time for commit_recovery_unit. The receipt's completed_at is the replacement device's authoring time for \"completed if every check passes\", so it can never be later than the commit that would make it true. The Station MUST reject the whole submission with this deterministic reason and perform zero authoritative writes: no accepted step, no terminal result, no accepted Event, no committed RealmCommit, no generation advance, no activated device and no consumed recovery session. v1 defines no skew allowance, the Station MUST NOT sign a future-dated completion attestation and MUST NOT block waiting for the client clock. The rejected request was never accepted, so a corrected submission MUST use a new receipt; bytes already frozen as a step outcome still return duplicate_conflict. See zh/identity/security-transactions.md section 2.2.",
+      "description": "A RecoveryTerminalCommit carries a recovery_receipt whose completed_at is later than the Station's own linearized commit time for commit_recovery_unit. The receipt's completed_at is the replacement device's authoring time for \"completed if every check passes\", so it can never be later than the commit that would make it true. The Station MUST reject the whole submission with this deterministic reason and perform zero authoritative writes: no accepted step, no terminal result, no accepted Event, no committed StreamCommit, no generation advance, no activated device and no consumed recovery session. v1 defines no skew allowance, the Station MUST NOT sign a future-dated completion attestation and MUST NOT block waiting for the client clock. The rejected request was never accepted, so a corrected submission MUST use a new receipt; bytes already frozen as a step outcome still return duplicate_conflict. See zh/identity/security-transactions.md section 2.2.",
       "status": "active"
     },
     {
@@ -4887,7 +4887,7 @@
         "event_envelope",
         "auth_decision"
       ],
-      "description": "The candidate RealmCommit would make the maximal-disclosure, current governance Station-signed inline Realm State Snapshot exceed 8 MiB of complete RFC 8785 canonical signed bytes. Every operation branch that first admits an Event and signs a RealmCommit rechecks the final durable cut in the same transaction; overflow returns top-level failed_precondition (HTTP 409) with this reason_code and zero Event, RealmCommit, typed current, and snapshot writes. Exact 8 MiB is allowed. See zh/conformance/scalability-constraints.md section 4.1 and fixtures/scalability-limits-fixture.json.",
+      "description": "The candidate StreamCommit would make the maximal-disclosure, current governance Station-signed inline Realm State Snapshot exceed 8 MiB of complete RFC 8785 canonical signed bytes. Every operation branch that first admits an Event and signs a StreamCommit rechecks the final durable cut in the same transaction; overflow returns top-level failed_precondition (HTTP 409) with this reason_code and zero Event, StreamCommit, typed current, and snapshot writes. Exact 8 MiB is allowed. See zh/conformance/scalability-constraints.md section 4.1 and fixtures/scalability-limits-fixture.json.",
       "status": "active"
     },
     {
@@ -5329,7 +5329,7 @@
         "state_resolution",
         "federation_transaction"
       ],
-      "description": "Confirmed fork evidence: two byte-distinct canonical Event preimages pass structure, suite and proof prerequisites and independently recompute to the same complete suite-tagged event_id (full-hash collision evidence); two byte-distinct signed RealmCommit objects name the same (stream_ref, stream_position); or a profile declares the observed combination non-joinable. A carried event_id whose recomputed digest differs is only event_id_digest_mismatch and MUST be rejected before quarantine. Two different accepted Events by one actor are not by themselves disagreement: an actor may author any number of Events and event-and-patch.md section 2.6 gives ordering precedence to the RealmCommit alone, so only one stream position carrying two distinct commits is equivocation. Raw stream head differences observed across different replication or disclosure scopes also are not disagreement: a consumer only ever observes the heads of the streams it is granted. The verifier MUST quarantine only the affected evidence scope and fail closed; recovery requires raw replay plus an accepted operator-approved fork resolution. See zh/sync/operations-sync.md §12 and zh/sync/federation.md §4.5.1.",
+      "description": "Confirmed fork evidence: two byte-distinct canonical Event preimages pass structure, suite and proof prerequisites and independently recompute to the same complete suite-tagged event_id (full-hash collision evidence); two byte-distinct signed StreamCommit objects name the same (stream_ref, stream_position); or a profile declares the observed combination non-joinable. A carried event_id whose recomputed digest differs is only event_id_digest_mismatch and MUST be rejected before quarantine. Two different accepted Events by one actor are not by themselves disagreement: an actor may author any number of Events and event-and-patch.md section 2.6 gives ordering precedence to the StreamCommit alone, so only one stream position carrying two distinct commits is equivocation. Raw stream head differences observed across different replication or disclosure scopes also are not disagreement: a consumer only ever observes the heads of the streams it is granted. The verifier MUST quarantine only the affected evidence scope and fail closed; recovery requires raw replay plus an accepted operator-approved fork resolution. See zh/sync/operations-sync.md §12 and zh/sync/federation.md §4.5.1.",
       "status": "active"
     }
   ],

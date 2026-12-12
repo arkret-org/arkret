@@ -712,7 +712,7 @@
         },
         {
           "id": "wire_carries_no_signer_evidence_sidecar",
-          "requirement": "The wire carries no PCR, control-history, device or Agent signer-evidence sidecar, and an external verifier never replays PCR genesis, RealmCommits or complete control history.",
+          "requirement": "The wire carries no PCR, control-history, device or Agent signer-evidence sidecar, and an external verifier never replays PCR genesis, StreamCommits or complete control history.",
           "evidence": [
             "/cases/11"
           ]
@@ -1207,7 +1207,7 @@
         "the destination independently enforces both directional Contact heads/scopes, capability and authority gates without consulting Consent",
         "Direct Conversation peer claim never falls back to a last-resort KeyPackage",
         "business failures do not expose target inventory or per-device reasons",
-        "claims_digest and the destination receipt cover returned evidence bytes but never replace the underlying identity-root, RealmCommit and current-authority verification",
+        "claims_digest and the destination receipt cover returned evidence bytes but never replace the underlying identity-root, StreamCommit and current-authority verification",
         "device and Agent evidence branches are exact XOR and cannot fall back to one another"
       ],
       "effective_scope": {
@@ -1361,7 +1361,7 @@
         "branch_authorization_event_id_is_required_and_exact_xor": true,
         "device_signer_verified_from_peer_directory_attestation_without_sidecar_or_history_replay": true,
         "claim_receipt_verified_over_recomputed_claim_bytes": true,
-        "external_verifier_replays_pcr_genesis_or_realmcommits": false,
+        "external_verifier_replays_pcr_genesis_or_streamcommits": false,
         "any_mutation_blocks_both_install_and_welcome_authoring": true
       },
       "assertions": [
@@ -1370,7 +1370,7 @@
         "the destination-signed claim_receipt is verified over the claim bytes the requester recomputes, not over a reserialization the response supplies",
         "all four checks -- peer device-directory attestation (or Agent signer evidence), claim receipt, KeyPackage signature and every selector -- complete before the KeyPackage is installed and before a Welcome is authored, so a later mismatch cannot be discovered after the group already exists",
         "any one of the eight mutations blocks both installing the KeyPackage and authoring the Welcome; neither is reached on a partial verification",
-        "the wire carries no PCR, control-history, device or Agent signer-evidence sidecar, and an external verifier never replays PCR genesis, RealmCommits or complete control history"
+        "the wire carries no PCR, control-history, device or Agent signer-evidence sidecar, and an external verifier never replays PCR genesis, StreamCommits or complete control history"
       ],
       "peer_device_directory_lookup": {
         "operation_id": "ak.peer.keys.read.lookup.v1",
@@ -1392,9 +1392,9 @@
       "mls_group_id": "fixture-dm-group-1",
       "epoch": 1,
       "accepted_winning_add_commit": {
-        "commit_id": "ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
+        "commit_id": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
         "member_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
-        "read_surface": "registered accepted Event / RealmCommit / governance dependency read"
+        "read_surface": "registered accepted Event / StreamCommit / governance dependency read"
       },
       "claim_record": {
         "requester_device_id": "ak:device:0196419b-0000-7000-8000-000000000001",

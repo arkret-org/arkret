@@ -24,7 +24,7 @@
       }
     },
     "payload_sequence": {
-      "description": "Strictly increasing but non-contiguous u64 within (sender_actor_id, sender_device_id, canonical scope_ref), including the complete ActorId. Receivers apply the high-water rule only after proof, scope, RealmCommit/MLS basis, AAD and plaintext validation; arbitrary forward gaps are accepted and repeats or rollback are stale.",
+      "description": "Strictly increasing but non-contiguous u64 within (sender_actor_id, sender_device_id, canonical scope_ref), including the complete ActorId. Receivers apply the high-water rule only after proof, scope, StreamCommit/MLS basis, AAD and plaintext validation; arbitrary forward gaps are accepted and repeats or rollback are stale.",
       "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
     },
     "strand_id": {

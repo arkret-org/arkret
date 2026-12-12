@@ -104,7 +104,7 @@
     },
     "membership_admission_handle": {
       "$ref": "#/$defs/bounded_non_typed_identifier",
-      "description": "One failed-join admission lifecycle, scoped by its exact source and destination Realm, subject Account and covered join Event/RealmCommit. The handle only correlates the delegation, terminal certificate and one-use compensation binding. Authority remains the verified executor, signed delegation, terminal evidence and current membership cut; the handle alone grants no authority and never replaces Event identity or deduplication."
+      "description": "One failed-join admission lifecycle, scoped by its exact source and destination Realm, subject Account and covered join Event/StreamCommit. The handle only correlates the delegation, terminal certificate and one-use compensation binding. Authority remains the verified executor, signed delegation, terminal evidence and current membership cut; the handle alone grants no authority and never replaces Event identity or deduplication."
     },
     "agent_confirmation_handle": {
       "$ref": "#/$defs/bounded_non_typed_identifier",

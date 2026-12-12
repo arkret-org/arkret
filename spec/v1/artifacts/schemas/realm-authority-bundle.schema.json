@@ -24,7 +24,7 @@
       "$ref": "./event-envelope.schema.json"
     },
     "genesis_commit": {
-      "$ref": "./realm-commit.schema.json"
+      "$ref": "./stream-commit.schema.json"
     },
     "producer_signer_fact": {
       "$ref": "./authority-commit-operations.schema.json#/$defs/organization_genesis_signer_fact",
@@ -46,7 +46,7 @@
       "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
     },
     "realm_stream_head": {
-      "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+      "$ref": "./stream-commit.schema.json#/$defs/stream_head"
     },
     "bundle_issued_at": {
       "$ref": "./time.schema.json#/$defs/timestamp"
@@ -69,7 +69,7 @@
           "$ref": "./event-envelope.schema.json"
         },
         "change_commit": {
-          "$ref": "./realm-commit.schema.json"
+          "$ref": "./stream-commit.schema.json"
         },
         "handoff": {
           "$ref": "./realm-authority-handoff.schema.json"
@@ -112,7 +112,7 @@
           ]
         },
         "realm_stream_head": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_head"
         },
         "nonce": {
           "type": "string",

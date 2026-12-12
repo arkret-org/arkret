@@ -138,13 +138,13 @@ class AppletManagementSourceTests(unittest.TestCase):
         self.assertIn('current_binding', schema['$defs']['response_body']['required'])
         self.assertIn('registration', schema['$defs']['response_body']['required'])
 
-    def test_governance_originals_bind_actual_event_ids_proofs_and_realm_commits(self):
+    def test_governance_originals_bind_actual_event_ids_proofs_and_stream_commits(self):
         case=self.f['governance_delivery_kats']; public=decode(case['deliveries'][0]['public_key_base64url'])
         previous=None
         for row in case['source_rows']:
             event=row['event'];commit=row['commit']
             self.schema('schemas/event-envelope.schema.json').validate(event)
-            self.schema('schemas/realm-commit.schema.json').validate(commit)
+            self.schema('schemas/stream-commit.schema.json').validate(commit)
             self.schema('schemas/authority-commit-operations.schema.json#/$defs/historical_producer_signer_fact').validate(row['producer_signer_fact'])
             self.assertEqual(commit['producer_signer_fact_digest'],'sha256:'+hashlib.sha256(canonical(row['producer_signer_fact'])).hexdigest())
             self.assertEqual(row['producer_signer_fact']['event_id'],event['event_id'])
@@ -161,10 +161,10 @@ class AppletManagementSourceTests(unittest.TestCase):
             self.assertEqual(event['scope_ref'],{'kind':'realm','realm_id':event['realm_id']})
             self.assertEqual(commit['stream_ref'],event['scope_ref']);self.assertEqual(commit['event_ref'],event['event_id'])
             body={k:v for k,v in commit.items() if k not in {'commit_id','signature'}}
-            self.assertEqual(commit['commit_id'],'ak:realm_commit:'+base64.urlsafe_b64encode(b'\x01'+hashlib.sha256(canonical(body)).digest()).rstrip(b'=').decode())
+            self.assertEqual(commit['commit_id'],'ak:stream_commit:'+base64.urlsafe_b64encode(b'\x01'+hashlib.sha256(canonical(body)).digest()).rstrip(b'=').decode())
             signature=commit['signature'];self.assertEqual(signature['signed_digest'],'sha256:'+hashlib.sha256(canonical({k:v for k,v in commit.items() if k!='signature'})).hexdigest())
             envelope={k:v for k,v in signature.items() if k!='signature'}
-            Ed25519PublicKey.from_public_bytes(decode(case['authority_public_key_base64url'])).verify(decode(signature['signature']),b'ak.realm_commit_signature.v1\n'+canonical(envelope))
+            Ed25519PublicKey.from_public_bytes(decode(case['authority_public_key_base64url'])).verify(decode(signature['signature']),b'ak.stream_commit_signature.v1\n'+canonical(envelope))
             if previous is not None:self.assertEqual(commit['previous_commit_ref'],previous)
             previous=commit['commit_id']
         parent,child=(x['event'] for x in case['source_rows'])

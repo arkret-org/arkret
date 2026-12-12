@@ -333,7 +333,7 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
         governor_id, governor_method = origin_id, 'did:web:origin.example#scope-retirement'
     scope_cut = {**copy.deepcopy(pcr_cut), 'stream_ref': copy.deepcopy(entry['effective_scope']),
                  'event_id': entry['genesis_event_ref'],
-                 'commit_id': 'ak:realm_commit:' + b64(b'\x01' + bytes([211]) * 32), 'stream_position': 17}
+                 'commit_id': 'ak:stream_commit:' + b64(b'\x01' + bytes([211]) * 32), 'stream_position': 17}
     if terminal_source_ref is None:
         if entry['effective_scope']['kind'] == 'sidecar':
             raise ValueError('Sidecar terminal requires its actual upstream source')
@@ -816,7 +816,7 @@ def combination_fixture(base):
     key = Ed25519PrivateKey.from_private_bytes(bytes([240]) * 32)
     replacement['signature_key_base64url'] = b64(key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw))
     cut = {**base['inventory']['pcr_cut'], 'event_id': replacement['authorization_event_ref'],
-           'commit_id': 'ak:realm_commit:' + b64(b'\x01' + bytes([234]) * 32), 'stream_position': 3}
+           'commit_id': 'ak:stream_commit:' + b64(b'\x01' + bytes([234]) * 32), 'stream_position': 3}
     later = fixture(replacement, entry, cut)
     predecessor_refs = [base['authorization']['replacement']['authorization_event_ref']]
     source = sign({**later['authorization'], 'predecessor_authorization_event_refs': predecessor_refs,
@@ -829,7 +829,7 @@ def combination_fixture(base):
         value['retirement_proof'] = sign({**value['retirement_proof'],
             'attested_at': '2026-11-09T00:10:01.000Z'}, governor)
     winning = {**historical['scope_cut'], 'stream_position': 19,
-               'event_id': event(235), 'commit_id': 'ak:realm_commit:' + b64(b'\x01' + bytes([236]) * 32)}
+               'event_id': event(235), 'commit_id': 'ak:stream_commit:' + b64(b'\x01' + bytes([236]) * 32)}
     rekeyed = {'state': 'rekeyed', 'effective_scope': entry['effective_scope'],
                'genesis_event_ref': entry['genesis_event_ref'], 'winning_commit': winning,
                'remaining_old_leaf_count': 0, 'root_refs': ['sha256:' + '1' * 64],
@@ -885,7 +885,7 @@ def satisfaction_reuse_fixture(base, previous, source, rekeyed, rekey_native, co
                                 seed=241, ordinal=3, minute=20, predecessor_refs=None):
     """A successor freezes unresolved ancestors before earlier audits settle."""
     event = lambda seed: 'ak:event:' + b64(b'\x01' + bytes([seed]) * 32)
-    commit = lambda seed: 'ak:realm_commit:' + b64(b'\x01' + bytes([seed]) * 32)
+    commit = lambda seed: 'ak:stream_commit:' + b64(b'\x01' + bytes([seed]) * 32)
     replacement = copy.deepcopy(source['replacement'])
     replacement['authorization_event_ref'] = event(seed)
     replacement['endpoint']['device_id'] = f'ak:device:019a0000-0000-7000-8000-{ordinal + 1:012d}'

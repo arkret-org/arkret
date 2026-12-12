@@ -250,13 +250,13 @@
       "description": "Content-addressed realm_authority_handoff canonical body identifier."
     },
     {
-      "kind": "realm_commit",
-      "wire_form": "ak:realm_commit:<44-char-base64url-no-pad>",
+      "kind": "stream_commit",
+      "wire_form": "ak:stream_commit:<44-char-base64url-no-pad>",
       "payload_pattern": "[A-Za-z0-9_-]{44}",
       "status": "active",
       "content_addressed": true,
       "storage_recommendation": "Store the decoded 33-byte suite-tagged digest.",
-      "description": "Content-addressed realm_commit canonical body identifier."
+      "description": "Content-addressed stream_commit canonical body identifier."
     },
     {
       "kind": "realm_snapshot",

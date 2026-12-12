@@ -46,7 +46,7 @@ updated: 2026-10-19
 跨 scope 发布或解密权；管理员、hold 请求者、存储服务和治理 Station 均不能因此获得 MLS secrets。
 
 Realm、Sidecar 的 stream 独立。现有 [历史 §3.2](./history-visibility.md#32-retention-不裁剪-commit-链normative)
-的 Commit 链保留规则适用于这些 stream：retention 不删除 accepted RealmCommit，不产生或移动
+的 Commit 链保留规则适用于这些 stream：retention 不删除 accepted StreamCommit，不产生或移动
 readable floor；到期 Event 仍占同一 Commit 槽位，以 withheld 表达不可披露。authority bundle 必需
 genesis / handoff 原件继续保留。Snapshot 中的 `retention_and_history_floor` 仍只表达 history / join floor。
 

@@ -406,7 +406,7 @@ def check_effect_ownership(lint: Lint) -> None:
                         _nonempty_string(branch.get(member)) for member in required
                     ):
                         lint.fail(CONTRACT_REGISTRY, f"{where} authority-commit branch is not structurally closed")
-                    if branch.get("counter_owner") != "RealmCommit.governance_generation":
+                    if branch.get("counter_owner") != "StreamCommit.governance_generation":
                         lint.fail(CONTRACT_REGISTRY, f"{where} names the wrong governance counter owner")
                     if branch.get("current_state_effect") != "none":
                         lint.fail(CONTRACT_REGISTRY, f"{where} duplicates governance_generation into a Realm typed result")

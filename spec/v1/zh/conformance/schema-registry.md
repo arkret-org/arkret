@@ -252,7 +252,7 @@ Schema evolution MUST：
 - reducer 行为变化需提供变更说明
 - 若变更授权、可见性、排序或收敛语义，需声明新 schema 或 fixed reducer semantics
 
-v1 canonical object（Event Envelope / RealmCommit / Operation / Snapshot / Grant / encrypted envelope）的 schema 是封闭的（`additionalProperties: false`）：schema 未声明的未知字段 MUST 被 schema validation 以 `schema_violation` 拒绝，**不存在**“接受并保留任意未知字段”的隐式路径。Event kind-bound payload 不允许 `{}` 空 schema：有限 family 必须由 payload schema直接以 `$ref` / `oneOf` 闭合。扩展只能使用该具体 payload显式声明的 `x_*`/extension member或新的 versioned kind/schema；Event顶层不再提供通用 `requirements` 或 `unsigned` 逃生口。`ak.schema.define.value` 的 wrapper仍 closed且 `value`必填，schema identity唯一取自 `value.$id`。receiver MUST执行 [`payload-validator-profile-registry.json`](../../artifacts/registry/payload-validator-profile-registry.json) 的定义校验 profile。对 schema允许但实现未识别的显式扩展内容，接收方必须在 canonical bytes、存储、转发和签名校验中原样保留。
+v1 canonical object（Event Envelope / StreamCommit / Operation / Snapshot / Grant / encrypted envelope）的 schema 是封闭的（`additionalProperties: false`）：schema 未声明的未知字段 MUST 被 schema validation 以 `schema_violation` 拒绝，**不存在**“接受并保留任意未知字段”的隐式路径。Event kind-bound payload 不允许 `{}` 空 schema：有限 family 必须由 payload schema直接以 `$ref` / `oneOf` 闭合。扩展只能使用该具体 payload显式声明的 `x_*`/extension member或新的 versioned kind/schema；Event顶层不再提供通用 `requirements` 或 `unsigned` 逃生口。`ak.schema.define.value` 的 wrapper仍 closed且 `value`必填，schema identity唯一取自 `value.$id`。receiver MUST执行 [`payload-validator-profile-registry.json`](../../artifacts/registry/payload-validator-profile-registry.json) 的定义校验 profile。对 schema允许但实现未识别的显式扩展内容，接收方必须在 canonical bytes、存储、转发和签名校验中原样保留。
 
 未知 critical feature MUST fail closed。能力协商只来自 ServiceDescribe、Realm current policy、kind/schema registry 及具体 typed payload 声明。
 

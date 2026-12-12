@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/agent-authority-evidence.schema.json",
   "title": "Arkret Agent Authority Portable Evidence",
-  "description": "Portable Agent signer evidence carried to a Station or peer verifier: the Agent Authority state evidence over one exact confirmed RealmCommit state, and the Account Authority controller gate. Both objects anchor their own local detached signature under their own registered domain separation; neither reuses the shared Event proof leaf. Agent and controller private keys, MLS private state, service-local account_id and raw account typed current state never appear here.",
+  "description": "Portable Agent signer evidence carried to a Station or peer verifier: the Agent Authority state evidence over one exact confirmed StreamCommit state, and the Account Authority controller gate. Both objects anchor their own local detached signature under their own registered domain separation; neither reuses the shared Event proof leaf. Agent and controller private keys, MLS private state, service-local account_id and raw account typed current state never appear here.",
   "oneOf": [
     {
       "$ref": "#/$defs/agent_authority_state_evidence"
@@ -43,7 +43,7 @@
       "additionalProperties": false
     },
     "controller_account_gate_basis": {
-      "description": "Private Account Authority current basis. account_binding_default is stable absence or the exact initial active binding record; account_status_record binds the original immutable signed AccountStatusRecord current head. It is not an Event, RealmCommit or Station checkpoint, and the record body remains private.",
+      "description": "Private Account Authority current basis. account_binding_default is stable absence or the exact initial active binding record; account_status_record binds the original immutable signed AccountStatusRecord current head. It is not an Event, StreamCommit or Station checkpoint, and the record body remains private.",
       "oneOf": [
         {
           "type": "object",
@@ -295,20 +295,20 @@
     },
     "commit_lineage": {
       "type": "object",
-      "description": "Complete, duplicate-free predecessor closure connecting one witness RealmCommit to source_commit_id inside the same stream. An unknown, forked, cross-Realm or unsigned predecessor, or a missing link, rejects the whole evidence.",
+      "description": "Complete, duplicate-free predecessor closure connecting one witness StreamCommit to source_commit_id inside the same stream. An unknown, forked, cross-Realm or unsigned predecessor, or a missing link, rejects the whole evidence.",
       "required": [
         "witness_commit_id",
         "predecessor_commit_ids"
       ],
       "properties": {
         "witness_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "predecessor_commit_ids": {
           "type": "array",
           "uniqueItems": true,
           "items": {
-            "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+            "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
           },
           "description": "Ordered inclusive path from witness_commit_id to source_commit_id, increasing stream_position by exactly one at each step. Every ID addresses the matching complete member of state.commits."
         }
@@ -317,7 +317,7 @@
     },
     "agent_key_authorization": {
       "type": "object",
-      "description": "Projection of the key authenticated by one complete ak.agent.key.authorize Event. It is never a second wire certificate and never an authority source: the consumer separately verifies the Event producer proof and the authority-signed RealmCommit that covers it.",
+      "description": "Projection of the key authenticated by one complete ak.agent.key.authorize Event. It is never a second wire certificate and never an authority source: the consumer separately verifies the Event producer proof and the authority-signed StreamCommit that covers it.",
       "required": [
         "agent_id",
         "agent_key_id",
@@ -351,7 +351,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "accepted_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
           "description": "MUST equal key_state_witness.commit_id and the id of key_state_witness.commit."
         },
         "accepted_at": {
@@ -369,7 +369,7 @@
     },
     "agent_key_state_witness": {
       "type": "object",
-      "description": "Signed RealmCommit plus the closed agent_key current state it covers. v1 has no state_root, leaf digest, index, count or Merkle inclusion proof: the Commit itself is the commitment.",
+      "description": "Signed StreamCommit plus the closed agent_key current state it covers. v1 has no state_root, leaf digest, index, count or Merkle inclusion proof: the Commit itself is the commitment.",
       "required": [
         "commit_id",
         "commit",
@@ -377,10 +377,10 @@
       ],
       "properties": {
         "commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "commit": {
-          "$ref": "./realm-commit.schema.json"
+          "$ref": "./stream-commit.schema.json"
         },
         "current_state": {
           "$ref": "./current-state.schema.json#/$defs/current_agent_key"
@@ -491,7 +491,7 @@
     },
     "agent_lifecycle_witness": {
       "type": "object",
-      "description": "Signed RealmCommit, the closed agent_status current state it covers, the accepted status Event and its closed provenance branch. The receiver recomputes the lifecycle result and its transition from the signed Event before trusting any of them.",
+      "description": "Signed StreamCommit, the closed agent_status current state it covers, the accepted status Event and its closed provenance branch. The receiver recomputes the lifecycle result and its transition from the signed Event before trusting any of them.",
       "required": [
         "commit_id",
         "commit",
@@ -501,10 +501,10 @@
       ],
       "properties": {
         "commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "commit": {
-          "$ref": "./realm-commit.schema.json"
+          "$ref": "./stream-commit.schema.json"
         },
         "current_state": {
           "$ref": "./current-state.schema.json#/$defs/current_agent_status"
@@ -520,7 +520,7 @@
     },
     "agent_authority_state": {
       "type": "object",
-      "description": "One exact confirmed RealmCommit state of the Agent Principal Control Realm, carrying the complete PCR genesis Event, key authorization Event, key authorization, key state witness and Agent lifecycle witness together.",
+      "description": "One exact confirmed StreamCommit state of the Agent Principal Control Realm, carrying the complete PCR genesis Event, key authorization Event, key authorization, key state witness and Agent lifecycle witness together.",
       "required": [
         "authority_id",
         "agent_id",
@@ -545,8 +545,8 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "source_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
-          "description": "The exact confirmed RealmCommit this state is read at. Every witness lineage terminates here."
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+          "description": "The exact confirmed StreamCommit this state is read at. Every witness lineage terminates here."
         },
         "pcr_genesis_event": {
           "$ref": "./event-envelope.schema.json"
@@ -576,7 +576,7 @@
           "minItems": 1,
           "uniqueItems": true,
           "items": {
-            "$ref": "./realm-commit.schema.json"
+            "$ref": "./stream-commit.schema.json"
           },
           "description": "Exact union of genesis, witness and lineage Commits through source_commit_id, sorted by stream_position. No gaps, duplicate IDs/positions, forks or unrelated Commits."
         },
@@ -604,7 +604,7 @@
     },
     "agent_authority_state_attestation": {
       "type": "object",
-      "description": "The single Agent Authority state signature, made under ak.agent_authority_state_evidence.v1 by the authoritative service DID of that PCR. It binds the exact authority, verification method, state digest and observation window verbatim; the controller proof, the Account Authority gate and the RealmCommit signatures each stay separate.",
+      "description": "The single Agent Authority state signature, made under ak.agent_authority_state_evidence.v1 by the authoritative service DID of that PCR. It binds the exact authority, verification method, state digest and observation window verbatim; the controller proof, the Account Authority gate and the StreamCommit signatures each stay separate.",
       "required": [
         "authority_id",
         "verification_method",
@@ -707,7 +707,7 @@
           "$ref": "./event-envelope.schema.json"
         },
         "genesis_commit": {
-          "$ref": "./realm-commit.schema.json"
+          "$ref": "./stream-commit.schema.json"
         },
         "signer_histories": {
           "type": "array",
@@ -816,7 +816,7 @@
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "accepted_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "signer_resolution_evidence_ref": {
           "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref"

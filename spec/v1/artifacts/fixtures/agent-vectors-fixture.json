@@ -205,7 +205,7 @@
             }
           ]
         },
-        "control_commit_id": "ak:realm_commit:ATH75ame6bMfYpXtcoLOVb7FKmgpWVniZZqVBz1dUdQa"
+        "control_commit_id": "ak:stream_commit:ATH75ame6bMfYpXtcoLOVb7FKmgpWVniZZqVBz1dUdQa"
       }
     },
     {
@@ -361,7 +361,7 @@
         "genesis admission reverse-looks-up an accepted ak.agent.provision whose payload.principal_control_realm_id equals retype of this create event_id",
         "retype of the accepted genesis event_id equals the declared principal_control_realm_id byte for byte",
         "the whole sequence derives without event_id_digest_mismatch, which is the constructibility proof for the named encoding.md §3.1 class C exemption",
-        "accepting the Agent PCR genesis with valid did:key birth_anchor_assertion uniquely writes the uninitialized-to-active agent_status transition under its position-zero RealmCommit and returns status=complete with the accepted account and PCR targets",
+        "accepting the Agent PCR genesis with valid did:key birth_anchor_assertion uniquely writes the uninitialized-to-active agent_status transition under its position-zero StreamCommit and returns status=complete with the accepted account and PCR targets",
         "an ak.realm.create whose purpose is not agent_control triggers neither the agent-status write nor the reverse look-up"
       ]
     },

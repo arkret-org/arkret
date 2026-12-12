@@ -29,7 +29,7 @@ class ConsentIntroductionSchemaTest(unittest.TestCase):
         self.assertTrue(validator.is_valid(evidence))
         self.assertFalse(validator.is_valid({**evidence, "consent_grant_ref": {
             "event_id": event_id,
-            "commit_id": "ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
+            "commit_id": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
             "stream_ref": {"kind": "realm", "realm_id": "ak:realm:AZocxLUuB-7lfxVbVJzNCcxSEn-aDa07Di6MnigFwGfd"},
             "stream_position": 12,
         }}))

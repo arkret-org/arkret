@@ -96,7 +96,7 @@ Profile 分两类（分类口径以 [`conformance-profiles.json`](../../artifact
 
 - `authority-commit-fixture.json`、`cursor-negative-fixture.json` 与 `privacy-security-fixture.json`：独立 stream 顺序、分页缺口、snapshot、MLS 当前 epoch 与 decryption_pending。
 - `conformance-vectors.md` 与 `crypto-signature-fixture.json`：canonical JSON、digest、签名绑定、真实 Ed25519 detached JWS、HLC、cursor、encrypted envelope。
-- `conformance-vectors.md` 与 `authority-commit-fixture.json`：独立 Realm/Sidecar authority stream、Event acceptance、state-changing Event RealmCommit finality、安全状态的唯一确认顺序与治理 Station handoff 向量。
+- `conformance-vectors.md` 与 `authority-commit-fixture.json`：独立 Realm/Sidecar authority stream、Event acceptance、state-changing Event StreamCommit finality、安全状态的唯一确认顺序与治理 Station handoff 向量。
 - `conformance-vectors.md`：redaction 保留与审计可见性向量。
 - `conformance-vectors.md` 与 `capability-fixture.json`：委派、撤销回滚、Strand discussion track 不继承 Strand synthesis 权限与审批约束向量。
 - `privacy-security-fixture.json`：公开 Realm 查询的不可枚举性、plaintext-visible service、private blob 与 blind push 的隐私回归向量。
@@ -111,10 +111,10 @@ Profile 分两类（分类口径以 [`conformance-profiles.json`](../../artifact
   - 期望输出：无 Commit 时不报告 accepted、不更新共享 current、不 fanout、不成为后续授权依据，只允许与 committed 可区分的本地排队或草稿显示；取得有效 Commit 后进入 `committed`。
 - `ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1`
   - 输入带有效领域 CAS 的 state-changing Event，及缺失／错误 basis 的负向样例；`expected_commit_id` 只在该 kind 的领域 payload 定义 CAS 时出现，Event 顶层携带它仍被拒。
-  - 期望输出：取得该 stream 上有效的 RealmCommit 后才进入 `committed`。判据是该 Commit 本身：验证方重算 Commit ID 并校验 `previous_commit_ref` 与 `stream_position` 链接，除此之外没有可供申诉的第二判据，因此缺少覆盖它的 Commit 时 MUST 保持本地 `queued` / `forwarding` 或明确失败，而不是自行判定已生效。
+  - 期望输出：取得该 stream 上有效的 StreamCommit 后才进入 `committed`。判据是该 Commit 本身：验证方重算 Commit ID 并校验 `previous_commit_ref` 与 `stream_position` 链接，除此之外没有可供申诉的第二判据，因此缺少覆盖它的 Commit 时 MUST 保持本地 `queued` / `forwarding` 或明确失败，而不是自行判定已生效。
 - `ak.vector.authority_commit_projection.same_batch_does_not_advance_authorization_basis.v1`
   - 输入同一 ordered submit batch 内相互依赖的 state-changing Event，以及一组合法与非法的 genesis founding unit。
-  - 期望输出：普通批次的同批前序 projected write 不提前成为后续授权 basis，依赖方必须等待后续 RealmCommit；登记的 staged authority-root proof founding unit 仍被整体接纳，槽位或 actor 漂移的 unit 被整体拒绝。
+  - 期望输出：普通批次的同批前序 projected write 不提前成为后续授权 basis，依赖方必须等待后续 StreamCommit；登记的 staged authority-root proof founding unit 仍被整体接纳，槽位或 actor 漂移的 unit 被整体拒绝。
 - `ak.vector.authority_commit_projection.causal_predecessor_unavailable_fails_closed.v1`、
   `ak.vector.authority_commit_projection.revoked_authorization_fails_closed.v1` 与
   `ak.vector.authority_commit_projection.invalid_proof_fails_closed.v1`
@@ -153,7 +153,7 @@ Profile 分两类（分类口径以 [`conformance-profiles.json`](../../artifact
 
 授权链的 `ak.vector.capability.authority_order_depth.v1` 还须执行 [grant lineage 判例](../../artifacts/fixtures/grant-lineage-lifetime-fixture.json) 的 `authority_path` 项，分别核对接纳与持续求值结果。
 
-- 首发 grant issuer 上界校验：grant 的 `actions[]` / `resources[]` 超出 issuer 当前 effective capability 时 MUST 拒绝（`grant_exceeds_issuer_authority`），并覆盖 freshness unknown fail-closed。runner MUST 覆盖 owner authority 的两个合法来源：(a) authority-root current state（`realm_authority_root`）的 current controller 凭同一 RealmCommit basis 下的 registered inclusion proof 取得 effective `ak.realm.owner`，其上界来自该 current state 的 `grant_authority_actions`；(b) 由此派生的可撤销 co-owner `ak.realm.owner` grant。负例 MUST 包含：以 `created_by`、membership 或 `realm_state.owner` 一类 projection mirror 回退充当上界来源，以及 controller 不匹配 / root current state 缺失（`realm_authority_controller_mismatch` / `realm_authority_root_missing`）。
+- 首发 grant issuer 上界校验：grant 的 `actions[]` / `resources[]` 超出 issuer 当前 effective capability 时 MUST 拒绝（`grant_exceeds_issuer_authority`），并覆盖 freshness unknown fail-closed。runner MUST 覆盖 owner authority 的两个合法来源：(a) authority-root current state（`realm_authority_root`）的 current controller 凭同一 StreamCommit basis 下的 registered inclusion proof 取得 effective `ak.realm.owner`，其上界来自该 current state 的 `grant_authority_actions`；(b) 由此派生的可撤销 co-owner `ak.realm.owner` grant。负例 MUST 包含：以 `created_by`、membership 或 `realm_state.owner` 一类 projection mirror 回退充当上界来源，以及 controller 不匹配 / root current state 缺失（`realm_authority_controller_mismatch` / `realm_authority_root_missing`）。
 - effective validity window 归一化：`effective_not_before >= effective_expires_at` MUST 拒绝（`grant_validity_window_empty`）。
 - `authority_lifetime`：root 的新明确批准按本次 committed_at+L 限制 required-finite child；finite parent 不延长，真实窗口空洞和 action/resource 错配 MUST 拒绝。
 - delegation 顺序与深度：parent MUST 是已接纳更早前态，同根／完整主体／当前存活／深度≤4；forward ref、失权或terminal parent MUST 拒绝，不设置通用查环阶段。
@@ -167,7 +167,7 @@ Profile 分两类（分类口径以 [`conformance-profiles.json`](../../artifact
 
 - explicit delivery ack：`acknowledgement_token` 签发、累计单调 ack、cross-binding 校验、invalid ack 拒绝，以及服务端丢弃未确认 to-device 消息后 `to_device.lost=true` 的升级路径。
 - cursor binding：`filter_digest` canonical 计算、query-scope digest 绑定、跨 scope 回传 cursor 时返回 `cursor_integrity_invalid`。
-- limited timeline state：实现返回确定性 `state_at_window_start` 时，MUST 分别按该 stream 上 window 起点之前的 confirmed RealmCommit 前缀重建普通投影，并按对应历史 confirmed RealmCommit state 取得安全/MLS 投影；无法计算时 MUST 使用安全降级而不得伪造状态。
+- limited timeline state：实现返回确定性 `state_at_window_start` 时，MUST 分别按该 stream 上 window 起点之前的 confirmed StreamCommit 前缀重建普通投影，并按对应历史 confirmed StreamCommit state 取得安全/MLS 投影；无法计算时 MUST 使用安全降级而不得伪造状态。
 
 逐流窗口与位置化扫描另 MUST 执行同一 fixture 中的 `ak.vector.sync.window_start_basis.v1`、`ak.vector.sync.stream_scan_permitted_range.v1`、`ak.vector.sync.stream_enumeration_no_starvation.v1`、`ak.vector.sync.committed_event_view_integrity.v1` 与 `ak.vector.sync.zero_window_and_empty_stream.v1`：
 

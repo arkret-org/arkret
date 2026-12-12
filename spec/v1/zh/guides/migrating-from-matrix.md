@@ -71,7 +71,7 @@ Arkret 的身份与发布模型借鉴 atprotocol 的几个方向：
 - DID 是稳定身份根，handle 是可变入口。
 - handle 采用双向验证模型。
 - DID Document 用于服务发现和 key discovery。
-- 每条 Event 由 `actor_id` 标明作者；可验证的次序与 finality 来自它所在 authority stream 的 `RealmCommit` 与严格 +1 的 `stream_position`，Event 自身不指向上一条 Event。
+- 每条 Event 由 `actor_id` 标明作者；可验证的次序与 finality 来自它所在 authority stream 的 `StreamCommit` 与严格 +1 的 `stream_position`，Event 自身不指向上一条 Event。
 - signed Event Envelope 是发布单元，服务器无法伪造 principal 写入。
 
 这不要求普通用户直接看见或管理 DID。客户端和服务端可以提供类似 Matrix 的 `@user:domain` 体验，把它作为联系人搜索、登录名、组织 handle 或桥接 alias；持久 Event、grant 或 MLS membership 的权威主体仍是 principal DID。
@@ -240,10 +240,10 @@ Matrix event envelope 顶层有 `state_key` 字段，state event 用 `(type, sta
 
 - 协议事实由普通 Event 或 state-changing Event 的 `kind + payload` 表达；current state target 与状态操作由注册 reducer contract 确定性派生，不是 wire 字段。
 - `result_id` 是显式 canonical current state，例如 `member_state:<actor-did>`。
-- 每个 current state family 在 registry 中声明 `execution`、`domain reducer` 与 `value_shape`；普通 `current-value projection` 的当前值是该 stream 上最后一个被接受的写入，次序只由 `stream_position` 给出，安全写入使用 RealmCommit 的唯一确认顺序。
+- 每个 current state family 在 registry 中声明 `execution`、`domain reducer` 与 `value_shape`；普通 `current-value projection` 的当前值是该 stream 上最后一个被接受的写入，次序只由 `stream_position` 给出，安全写入使用 StreamCommit 的唯一确认顺序。
 - Subject 信息存在于 payload；receiver 按 registry 从具名 payload 路径派生 explicit current state id 与 projected value。
 
-**理由**：Matrix `state_key` 在实际使用中过载了多种语义。Arkret 把这些语义移动到 current state id 与注册状态合同；普通数据按声明的 CRDT 模型收敛，安全状态由 RealmCommit 确认序列推进，轻客户端按各自承诺验证。详见 [`authz/event-auth-state-resolution.md`](../authz/event-auth-state-resolution.md) §3–§5。
+**理由**：Matrix `state_key` 在实际使用中过载了多种语义。Arkret 把这些语义移动到 current state id 与注册状态合同；普通数据按声明的 CRDT 模型收敛，安全状态由 StreamCommit 确认序列推进，轻客户端按各自承诺验证。详见 [`authz/event-auth-state-resolution.md`](../authz/event-auth-state-resolution.md) §3–§5。
 
 ### 6.2 没有 `ak.realm.policy.set` 这种聚合 kind
 
@@ -257,7 +257,7 @@ Matrix room state v2/v11 会在每个 `(type, state_key)` 上重建 auth chain d
 
 - 普通数据采用 typed current 当前值（`current-value projection`）、OR-set、日志或分片计数器；当前值只由该 stream 上最后一个被接受的写入给出，需要防覆盖时用 `expected_commit_id` compare-and-set。接收站独立验证，未知撤销允许传播窗口。
 - 安全命令在每 Realm 唯一确认序列中执行，实际读取/写入 revision 与授权必须重验，竞争 CAS 至多一个成功。
-- RealmCommit 只确认安全状态，不覆盖普通消息。每个 Realm 同阶段仅一个治理 Station 和唯一冻结 signer；不提供多节点容错。
+- StreamCommit 只确认安全状态，不覆盖普通消息。每个 Realm 同阶段仅一个治理 Station 和唯一冻结 signer；不提供多节点容错。
 - 普通 typed current 的当前值由该 stream 上最后一个被接受的写入给出，需要防覆盖时由 `expected_commit_id` compare-and-set 保护；安全状态不做无序 join，也不存在任意 current state reset。
 
 ### 6.4 领域 current state
@@ -298,7 +298,7 @@ Arkret 可以继续吸收 Matrix 的成熟经验：
 
 ## 8. 相关文档
 
-- [`authz/event-auth-state-resolution.md`](../authz/event-auth-state-resolution.md) — Event、state-changing Event、RealmCommit、state model、ordinary causal conflict、E2EE MLS Event
+- [`authz/event-auth-state-resolution.md`](../authz/event-auth-state-resolution.md) — Event、state-changing Event、StreamCommit、state model、ordinary causal conflict、E2EE MLS Event
 - [`crypto-media/encryption-and-audit.md`](../crypto-media/encryption-and-audit.md) — MLS key-access revision binding：`governance_binding.key_access_revision` 与 current winning group-state projection
 - [`crypto-media/device-lifecycle.md`](../crypto-media/device-lifecycle.md) — device 密钥记录、prekey / fallback / KeyPackage claim、to-device 验证状态机、`push_target_id`、key backup envelope
 - [`identity/key-management.md`](../identity/key-management.md) — inception / principal / recovery / device / session / agent / KeyPackage 密钥层级，`backup_kind` 域隔离，社交恢复

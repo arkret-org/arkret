@@ -363,7 +363,7 @@ Content-Type: application/json
 Call Signal 的发送端 MUST 在加密前使用 CallCreate 的精确普通 Realm scope 与流依据。接收端识别已解密的 `ak.call.signal` 后、产生任何业务效果前 MUST 用该 Call 的已接受创世核对外层 `scope_ref`、`realm_id` 和流依据。仅支持 [Call 合法作用域](./call-state.md#4-会议状态事件)，不得从 Sidecar 回退来源 Realm。通用 SignalEnvelope 不暴露 product kind；不得新增可见 discriminator 或要求转运站解密、推断通话类型或做产品级验权。
 
 接收方 MUST 在 ringing、candidate application 或任何副作用之前验证外层 device proof、
-RealmCommit basis、scope/MLS epoch 与 AAD，然后解密并检查 plaintext sequence 在
+StreamCommit basis、scope/MLS epoch 与 AAD，然后解密并检查 plaintext sequence 在
 `(realm_id, call_id, actor_id, device_id)` 上单调递增。失败、过期、重放、未知 signal kind
 或被吊销设备的 frame 必须 fail closed。规范外层 schema 是
 [`signal-envelope.schema.json`](../../artifacts/schemas/signal-envelope.schema.json)；
@@ -565,7 +565,7 @@ offer / answer 的 type 分别固定为 offer / answer，SDP 非空；media 和 
 
 - `answer` signaling frame 只是候选应答，不是 winner 真相。winner 必须由接收方的 call admission 接受一条 durable `ak.call.state.payload.roster_delta.operation="join"` 后才成立。P2P / mesh 候选不取得 `participant_binding`；SFU / MCU 的每个候选设备 MAY 在提交 join 前兑换短期 `participant_binding` 与 media token，winner 仍由首条 accepted roster join 确立。非 winner 的 binding / token MUST 由 issuer 立即撤销，或在不超过 `ring_timeout_ms`（[`call-state.md` §5](./call-state.md) 的登记常量，默认且最大 60,000 ms）的短 TTL 后失效，不得据此进入 media roster。
 - Admission service MUST 按 `(call_id, actor_id)` 串行化 accepted participant entry：若当前 accepted call roster effective authority-ordered keyed set 已存在同一 actor 的 active call leg，后续 answer MUST 拒绝 `call_already_answered`，并要求该设备停止响铃。
-- 治理站只在当前治理任期按 `(call_id, actor_id)` 串行接纳单项 join。并发设备即使读到相同 prior basis，也只有首个成功提交的 RealmCommit 建立有效 leg，其余返回 `call_already_answered`。胜者以 accepted stream 顺序确定，不按设备墙钟、Signal 到达顺序或客户端预测决定。精确重试优先恢复原 outcome，不能推翻已落账胜者。
+- 治理站只在当前治理任期按 `(call_id, actor_id)` 串行接纳单项 join。并发设备即使读到相同 prior basis，也只有首个成功提交的 StreamCommit 建立有效 leg，其余返回 `call_already_answered`。胜者以 accepted stream 顺序确定，不按设备墙钟、Signal 到达顺序或客户端预测决定。精确重试优先恢复原 outcome，不能推翻已落账胜者。
 - 发起端、其它接收端与 SFU MUST 以 accepted `call_roster` effective authority-ordered keyed set 中的 participant entry 为权威，停止同 actor 其它设备的 ringing / offer-answer 流程；它们 MUST NOT 因先收到某个通过签名验证的 answer 就本地承认 winner。
 - 被拒绝或超时的设备 SHOULD 发送 `reject`，reason 为 `call_already_answered` 或 `timeout`，但拒绝帧本身不改变 durable winner。
 

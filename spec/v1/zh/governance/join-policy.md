@@ -114,7 +114,7 @@ AND，任一失败即拒绝，不受 component `combinator` 影响；其它 gate
 
 对于本人签署的定向或链接接受，当前规则为 `knock_restricted` 时，G MUST 在成员接纳事务中确认同一 Realm 内该完整 Actor 的权威成员前态为 `knock`。只签署、发送或暂存的敲门不能满足此条件。其它允许邀请接受的模式要求前态为 `leave`。同一事务核实原邀请、主体资格、当前策略要求的证明及适用额度。接纳前撤回敲门、被封禁或原授权失效时，最终接纳拒绝。已接纳的同一 Event 按原始 Commit 恢复。
 
-1. 当前治理 Station先验证 Event envelope、producer proof、capability、目标 Realm及本次 Event 的目标 stream；Event 不携带 authority-commit basis、RealmCommit basis或 predecessor。
+1. 当前治理 Station先验证 Event envelope、producer proof、capability、目标 Realm及本次 Event 的目标 stream；Event 不携带 authority-commit basis、StreamCommit basis或 predecessor。
 2. 先评估全部 `principal_admission` 和 `cooldown` gate；任一失败即拒绝。
 3. 自动门只判定条件，不代签、不允许本人用成员写入从 knock 直接 join。按 [当前状态 §2.3](../sync/current-state.md) 以实际写者与接受分支固定本次加入来源。再按 `combinator` 评估其余自动 gate。`all` 要求全部成功；`any` 要求至少一个成功。
 4. `gate_proofs[]` 的唯一合法项形态是封闭的 [`event-payload.schema.json#/$defs/join_gate_proof`](../../artifacts/schemas/event-payload.schema.json)。每一项以 wire 成员携带绑定元组 `gate_id`、`realm_id`、`applicant_actor_id`、`policy_digest`、`created_at`，并由 `proofs[]`（context `ak.join_gate_proof.v1`，`payload_digest` = 去掉 `proofs` 后本对象的 canonical JSON sha256，登记于 `proof-context-registry.json`）覆盖；reducer MUST 先按字段比较再验签：`realm_id` ≠ 目标 Realm、`applicant_actor_id` 与入群目标不一致（普通 join 取 `member_id`，定向接受取 `invitee_account_id`，链接接受取 `subject_account_id`，两种接受的完整账号 Actor 均须等于 Event.actor_id）、`policy_digest` ≠ 当前 accepted `join_policy` component 的 canonical JSON sha256、`gate_id` 不在 policy 中或 `kind` 与该 gate 的 `kind` 不一致，都是绑定失败。只有 `challenge_response` 与 `claim_required` 两种 gate 接受 proof 项；`principal_admission` / `cooldown` 从目标 Realm 已接受状态重放；`parent_membership` 只能按下条规则读取同一 Station 持有的 source authoritative current state，三者都不读 caller proof。签名 key 的解析路径固定：`challenge_response` 的 `proofs[].verification_method` MUST 经已登记 DID method adapter 解析为 gate `provider_did` 控制的 key；`claim_required` MUST 解析为 `issuer_id` 控制的 key，且 `issuer_id` ∈ `trusted_issuer_ids[]`。freshness 只以该 Event 已签名的 `created_at` 为准，MUST NOT 使用 receiver 本地时钟：`proof.created_at + max_proof_age_ms < event.created_at` 为 `challenge_expired`，`proof.created_at > event.created_at` 或任一绑定 / 签名 / key 解析失败为 `challenge_proof_invalid`；`challenge_failed`（challenge 答案本身核验失败，或 `challenge_response` gate 没有对应 proof 项）与二者互斥，不得混用。policy 含自动 gate 而 Event 未携带对应 proof 项时，结果与 gate 失败相同（对非成员统一 `gate_check_failed`）。同一 `gate_id` 出现两次是 `schema_violation`。
@@ -124,14 +124,14 @@ AND，任一失败即拒绝，不受 component `combinator` 影响；其它 gate
    都必须可验证；其后只要至少一个 source 的 exact current value 为 accepted `membership="join"` 即满足 gate，leave、ban、
    knock、authoritative absence 或 terminal value 均不命中。若 source/target current tenure 的 `service_id` 不相同、任一
    Realm 正在 handoff、dependency 无法形成同一内部事务 cut 或 authoritative lookup 不可用，MUST 使用统一
-   `gate_check_failed` fail closed，且不得写入 Event、RealmCommit 或 target `member_state`。同一 Station 的分库部署若不能
+   `gate_check_failed` fail closed，且不得写入 Event、StreamCommit 或 target `member_state`。同一 Station 的分库部署若不能
    提供该原子事务，也必须拒绝，不能用 saga 补偿。cache、replica、Directory、历史 Event 与 caller assertion 都不能替代
    该读取。handoff 完成后只有重新满足同 Station 条件并读取新 tenure 下的 current rows 才能通过；未来跨 Station gate
    必须作为带 authenticated membership assertion、peer operation、freshness 与 handoff 合同的新 profile 注册。
 6. source leave／ban、link tombstone 或任一 Realm handoff 与目标 join 并发时，按上述统一锁序线性化：依赖变更先取得锁，
    join 零写入拒绝；join 先取得锁并提交，则本次 admission 有效。之后的 source change 不级联撤销已经加入目标 Realm 的
    membership，因为 Realm link 不传播 membership。
-7. gate 成功仅说明 admission 条件满足，不创建 capability、invite 或 membership。最终 `membership=join` 只有在同一请求获得有效 `RealmCommit` 后才成为 accepted。
+7. gate 成功仅说明 admission 条件满足，不创建 capability、invite 或 membership。最终 `membership=join` 只有在同一请求获得有效 `StreamCommit` 后才成为 accepted。
 
 对尚未成为成员的调用方，gate 失败 MUST 使用统一的 `gate_check_failed` 或等价不可枚举结果；不得暴露 allowlist 命中、Realm 存在性、凭证差异或成员状态。proof gate 的详细授权审计 reason 集合包含 `claim_invalid`、`challenge_failed`、`challenge_proof_invalid` 与 `challenge_expired`；parent-membership 的缺 link／跨 Station／handoff／读取不可用与未 join 只可作为 Station-private audit stage，不新增 applicant 可见 wire reason。
 

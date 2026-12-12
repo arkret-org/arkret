@@ -50,7 +50,7 @@
     },
     "source_commit_ref": {
       "$ref": "./key-backup.schema.json#/properties/source_commit_ref",
-      "description": "Principal Control Realm source RealmCommit and current identity-root device generation under which active_series_id was selected."
+      "description": "Principal Control Realm source StreamCommit and current identity-root device generation under which active_series_id was selected."
     },
     "issued_at": {
       "$ref": "#/$defs/timestamp"

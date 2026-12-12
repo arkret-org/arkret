@@ -13,7 +13,7 @@ see_also:
 
 ## 1. 权威来源与执行模型
 
-每个 Realm只有一个 current governance Station。它为 Realm 与每个 Sidecar分别维护一条单写者 authority stream。Producer签 Event；governance Station在实际 commit位置验证 current authorization和领域规则并签 `RealmCommit`。
+每个 Realm只有一个 current governance Station。它为 Realm 与每个 Sidecar分别维护一条单写者 authority stream。Producer签 Event；governance Station在实际 commit位置验证 current authorization和领域规则并签 `StreamCommit`。
 
 ## 2. 独立接收站准入
 
@@ -47,11 +47,11 @@ Station 在该 stream 上给出的 `stream_position`：位置更大的已接纳�
 
 ## 7. 其他普通状态与结构
 
-Membership、policy、Strand、Message、Relation和capability由各自 typed reducer处理。wire 只暴露 producer-signed Event、RealmCommit 与登记的 current state。
+Membership、policy、Strand、Message、Relation和capability由各自 typed reducer处理。wire 只暴露 producer-signed Event、StreamCommit 与登记的 current state。
 
-## 8. 安全状态与 RealmCommit
+## 8. 安全状态与 StreamCommit
 
-`RealmCommit` 是唯一 finality；它只承诺单个 Event 的接纳及同 stream predecessor，不携 state root、effect list 或通用 proof。相同 stream position 出现两个不同有效 Commit 时，消费方冻结该 Realm/stream 并保留 equivocation evidence。
+`StreamCommit` 是唯一 finality；它只承诺单个 Event 的接纳及同 stream predecessor，不携 state root、effect list 或通用 proof。相同 stream position 出现两个不同有效 Commit 时，消费方冻结该 Realm/stream 并保留 equivocation evidence。
 
 ## 9. 跨域与不可逆效果
 
@@ -71,7 +71,7 @@ Snapshot 完整性由 current governing Station 对 closed body 的签名保证�
 
 ## 13. 固定 content-address suite
 
-current v1 的 Event、Event-derived object、Realm 与 RealmCommit ID 固定使用 RFC 8785 JCS + SHA-256，33-octet token 的首字节固定为 `0x01`。Realm schema、policy、header、query 或部署配置都不得选择或切换该 suite；其它已登记 digest suite 只可被其 owning typed domain（例如 Blob ref）显式使用。上述 ID 中出现其它 suite code 必须以 `unsupported_digest_algorithm` fail closed，历史引用不重哈希。
+current v1 的 Event、Event-derived object、Realm 与 StreamCommit ID 固定使用 RFC 8785 JCS + SHA-256，33-octet token 的首字节固定为 `0x01`。Realm schema、policy、header、query 或部署配置都不得选择或切换该 suite；其它已登记 digest suite 只可被其 owning typed domain（例如 Blob ref）显式使用。上述 ID 中出现其它 suite code 必须以 `unsupported_digest_algorithm` fail closed，历史引用不重哈希。
 
 ## 14. 提交结果与积压恢复
 
@@ -104,7 +104,7 @@ Station 串行化：落后 revision 的命令以 `failed_precondition` 拒绝。
 **跨 stream 原子性边界（normative）**：一次原子接受只能推进一个 authority stream。Realm、Sidecar
 以及不同 Realm 的 stream 即使由同一治理 Station、同一进程或同一 serializable store 承载，也仍是独立的
 权威边界；共址不得把它们合并成一个原子事务。跨 stream 工作流 MUST 以已提交的精确引用串联为 saga：每一步
-分别取得自己的 RealmCommit，重试使用同一请求身份与 exact bytes，后续不可用时不得回滚或改写已提交的前序
+分别取得自己的 StreamCommit，重试使用同一请求身份与 exact bytes，后续不可用时不得回滚或改写已提交的前序
 事实；需要撤销业务意图时，必须在相应 stream 上提交显式补偿 Event。实现 MUST NOT 暴露或宣称跨 stream
 all-or-nothing 接受，也 MUST NOT 用本地数据库事务、无限 defer 或静默部分写入冒充协议原子性。对应的可执行
 转录为 `ak.vector.authority_commit.cross_stream_saga.v1`。

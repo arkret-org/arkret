@@ -23,12 +23,12 @@ REALM = typed_id("realm", {"fixture": "realm"})
 SIDECAR = typed_id("event", {"fixture": "sidecar_create"}).replace("ak:event:", "ak:sidecar:")
 G_VM = "did:web:station.example#notary-fixture"
 PARENT = {"kind": "realm", "realm_id": REALM}
-STREAM = {"kind": "sidecar", "realm_id": REALM, "sidecar_id": SIDECAR}
+STREAM = {"kind": "sidecar", "sidecar_id": SIDECAR}
 
 
 def coordinate(label, position):
     return {"event_id": typed_id("event", {"fixture": label}),
-            "commit_id": typed_id("realm_commit", {"fixture": label}),
+            "commit_id": typed_id("stream_commit", {"fixture": label}),
             "stream_ref": PARENT, "stream_position": position}
 
 
@@ -46,7 +46,7 @@ def sign_basis(value):
 
 def signed_basis():
     """An independently established G cut expressed in existing fields only."""
-    anchor = typed_id("realm_commit", {"fixture": "accepted_project_head"})
+    anchor = typed_id("stream_commit", {"fixture": "accepted_project_head"})
     row = {"selector": {"kind": "member_state", "actor_id": {"kind": "account", "account_id": AGENT}},
            "source_stream_ref": PARENT, "revision": {key: JOIN[key] for key in ("commit_id","stream_position")},
            "value": {"membership": "join"}}
@@ -161,7 +161,7 @@ class PersonalSidecarSnapshotSchemaTest(unittest.TestCase):
         owner = copy.deepcopy(snapshot)
         owner["history_basis"]["account_id"] = CONTROLLER
         owner["visible_stream_heads"].append(dict(head, stream_ref=PARENT, stream_position=11,
-            commit_id=typed_id("realm_commit", {"fixture": "unrelated_device_update"})))
+            commit_id=typed_id("stream_commit", {"fixture": "unrelated_device_update"})))
         self.assertFalse(validate.is_valid(owner))
         owner["retention_and_history_floor"]["stream_floors"].append(
             {"stream_ref": PARENT, "oldest_position": 0})
@@ -209,7 +209,7 @@ class OwnedAgentWireTest(unittest.TestCase):
                     yield from manifest(value)
         example = next(manifest(fixture["schema_validation_cases"]))
         normal = dict(example, effective_scope=PARENT)
-        private = dict(example, effective_scope=STREAM)
+        private = dict(example, effective_scope=dict(STREAM, realm_id=REALM))
         strategy = {"sidecar_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1"}
         validator.validate(normal)
         validator.validate({**private, **strategy})
@@ -258,7 +258,7 @@ class OwnedAgentWireTest(unittest.TestCase):
         for branch, body in (("request", request), ("response", response)):
             validator = schema_validator(schema, f"#/$defs/peer_bootstrap_{branch}_body")
             validator.validate(body)
-            for overrides in ({"effective_scope": STREAM}, {"backup_root_context": {}}):
+            for overrides in ({"effective_scope": dict(STREAM, realm_id=REALM)}, {"backup_root_context": {}}):
                 self.assertFalse(validator.is_valid(dict(body, content_intent=dict(body["content_intent"], **overrides))))
         selector = dict(REQUEST, history_stream_ref=PARENT)
         validator = schema_validator(schema, "#/$defs/peer_bootstrap_request_body")

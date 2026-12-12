@@ -236,7 +236,7 @@
     },
     "governance_station_id": {
       "$ref": "./common-ids.schema.json#/$defs/did_core_id",
-      "description": "Current governance Station service identity, derived from generation-0 genesis and the verified consecutive handoff chain. It is the authority that signs RealmCommit records for every independent Realm, and Sidecar stream in this Realm generation."
+      "description": "Current governance Station service identity, derived from generation-0 genesis and the verified consecutive handoff chain. It is the authority that signs StreamCommit records for every independent Realm, and Sidecar stream in this Realm generation."
     },
     "agent_participation": {
       "type": "object",
@@ -275,7 +275,7 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 9007199254740991,
-      "description": "Maximum fixed child-chain lifetime only for actions explicitly required to be finite by their risk/constraint contract. Defaults to 24 hours for those actions. Each explicit finite root authorization uses the accepting RealmCommit.committed_at plus its effective lifetime; finite parent source windows cannot be renewed by redelegation. It does not impose expiry on unbounded ordinary chat/read/organizer authorization.",
+      "description": "Maximum fixed child-chain lifetime only for actions explicitly required to be finite by their risk/constraint contract. Defaults to 24 hours for those actions. Each explicit finite root authorization uses the accepting StreamCommit.committed_at plus its effective lifetime; finite parent source windows cannot be renewed by redelegation. It does not impose expiry on unbounded ordinary chat/read/organizer authorization.",
       "default": 86400000
     },
     "retention_policy_id": {

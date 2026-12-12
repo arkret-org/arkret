@@ -23,7 +23,7 @@ see_also:
 | 项 | v1 硬上限 | 规则 |
 | --- | ---: | --- |
 | canonical Event | 1 MiB | 超限 `payload_too_large`；大正文/附件走 Blob。 |
-| canonical RealmCommit | 256 KiB | Commit 不复制 Event payload、state root或 reducer effects。 |
+| canonical StreamCommit | 256 KiB | Commit 不复制 Event payload、state root或 reducer effects。 |
 | 非流式 JSON request/response | 8 MiB | operation registry 标为 non-streaming JSON 时适用。 |
 | 非流式 HTTP message content | 16 MiB | 完整解析/JCS 前停止读取。 |
 | 单 header value / aggregate | 8 KiB / 32 KiB | 专用字段可更小。 |
@@ -79,7 +79,7 @@ Event canonical bytes、operation canonical body、HTTP wire bytes 是三个独�
 
 #### 2.1.10 明确否决
 
-不得通过截断 refs、拆分一个 RealmCommit、把多个 stream合成总 position或接受部分 MLS Commit+Welcome事务来规避上限。
+不得通过截断 refs、拆分一个 StreamCommit、把多个 stream合成总 position或接受部分 MLS Commit+Welcome事务来规避上限。
 
 ### 2.2 Protocol-level time tolerances（normative）
 
@@ -127,7 +127,7 @@ Authority commit 预算如下：
 ### 4.1 Realm Snapshot 硬容量预算
 
 v1 选择内联硬上限，不增加分页、chunk、continuation cursor 或第二套 snapshot identity。治理 Station 在接纳任何会改变
-visible stream head、typed current row 或 history floor 的 RealmCommit 前，必须以该事务的候选 durable cut 构造
+visible stream head、typed current row 或 history floor 的 StreamCommit 前，必须以该事务的候选 durable cut 构造
 「最大披露投影」：包含该 cut 下全部可能对任一合法 caller 披露的 streams、rows 与 floors，加入完整固定长度 Ed25519
 signature 字段后按 RFC 8785 序列化。结果不得超过 8,388,608 bytes。超限时整个写入以
 `failed_precondition`／`snapshot_capacity_exceeded` 拒绝，Realm 状态零变化；不得先提交再让 snapshot read 失败。
@@ -198,4 +198,4 @@ Welcome 通过 recipient-scoped `MlsWelcomeDelivery` queue 读取，默认 page 
 
 ### 8.1 self operation 预算与通用错误
 
-own Station必须在 service describe公布更小的 rate/page预算。`rate_limited`、`payload_too_large`、`conflict`、`not_found`与 retryable unavailable状态不得被客户端解释为 committed；只有返回并验证有效 RealmCommit才可推进共享状态。
+own Station必须在 service describe公布更小的 rate/page预算。`rate_limited`、`payload_too_large`、`conflict`、`not_found`与 retryable unavailable状态不得被客户端解释为 committed；只有返回并验证有效 StreamCommit才可推进共享状态。

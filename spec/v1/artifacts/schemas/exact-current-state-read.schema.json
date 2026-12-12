@@ -183,7 +183,7 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "effective_stream_head": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_head"
         },
         "current_state": {
           "$ref": "#/$defs/exact_current_state"
@@ -573,7 +573,7 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "effective_stream_head": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_head"
         },
         "selector": {
           "oneOf": [
@@ -693,7 +693,7 @@
           "$ref": "#/$defs/member_join_origin_selector"
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "./current-state.schema.json#/$defs/revision"
@@ -760,7 +760,7 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "join_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         }
       },
       "additionalProperties": false

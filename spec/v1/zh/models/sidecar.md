@@ -92,7 +92,7 @@ Sidecar create accepted 后，全部 Sidecar-private Event 必须使用：
 }
 ```
 Receiver MUST 验证 Sidecar 存在、Realm 一致、actor 属于当前有效访问集合，并将完整 `scope_ref`
-纳入 Event digest、AAD、query/delivery 裁剪与 RealmCommit coverage。项目成员资格不能授权 Sidecar Event。
+纳入 Event digest、AAD、query/delivery 裁剪与 StreamCommit coverage。项目成员资格不能授权 Sidecar Event。
 
 ## 4. Context attach：映射，不创建对象
 
@@ -199,7 +199,7 @@ result selector。Station 按既有外层准入检查 controller、scope、sourc
 获授权参与者解密集合元素后，按 plaintext `exchange_id`、`basis_event_ids` 与 `action`
 折叠 coordinator reassignment 和 terminal state；错误 controller／scope／context、无法认证的密文、
 未覆盖 basis 或非法状态迁移都必须在应用客户端的已验证 exchange 投影之前拒绝，且不得留下部分投影。
-该读侧折叠不回写 current 集合，也不回滚已经接纳的 Event／RealmCommit。
+该读侧折叠不回写 current 集合，也不回滚已经接纳的 Event／StreamCommit。
 
 提供 Sidecar 上下文交互的客户端 MUST 在原 source Strand 的讨论中，向当前获授权的 controller
 合并展示普通 Strand 消息及其 Sidecar 的已验证 request 与显式 user-facing response，并明确标记

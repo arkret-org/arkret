@@ -38,11 +38,11 @@ SYNTHETIC = FIXTURES / "synthetic-fixture.json"
 
 EVENT_TOKEN = "AZwvW3iEuBDjklBhqPTd1nmetaHgvhyZPMRSw1O0Lo09"
 COMMIT_TOKEN = "ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
-ZERO_SUITE_COMMIT = "ak:realm_commit:" + "A" * 44
-BLAKE3_SUITE_COMMIT = "ak:realm_commit:AhNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
+ZERO_SUITE_COMMIT = "ak:stream_commit:" + "A" * 44
+BLAKE3_SUITE_COMMIT = "ak:stream_commit:AhNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
 BLAKE3_SUITE_SNAPSHOT = "ak:realm_snapshot:AhNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
-REGISTERED_COMMIT = f"ak:realm_commit:{COMMIT_TOKEN}"
-UNREGISTERED_COMMIT = "ak:realm_commit:01964185-0400-7000-8000-00000000000a"
+REGISTERED_COMMIT = f"ak:stream_commit:{COMMIT_TOKEN}"
+UNREGISTERED_COMMIT = "ak:stream_commit:01964185-0400-7000-8000-00000000000a"
 
 
 def _load(path: Path) -> Any:
@@ -109,7 +109,7 @@ class TypedIdFixtureClosureLintTest(unittest.TestCase):
     def test_uuid_shaped_content_addressed_value_is_rejected(self) -> None:
         self._assert_rejected(
             self._run({"cases": [{"value": UNREGISTERED_COMMIT}]}),
-            f"ships ak:realm_commit value {UNREGISTERED_COMMIT!r}",
+            f"ships ak:stream_commit value {UNREGISTERED_COMMIT!r}",
         )
 
     # --- carrier positions ----------------------------------------------
@@ -117,7 +117,7 @@ class TypedIdFixtureClosureLintTest(unittest.TestCase):
     def test_object_key_is_inside_the_closure(self) -> None:
         failures = self._run({UNREGISTERED_COMMIT: {"covered": True}})
         self._assert_rejected(
-            failures, f"ships ak:realm_commit value {UNREGISTERED_COMMIT!r}"
+            failures, f"ships ak:stream_commit value {UNREGISTERED_COMMIT!r}"
         )
 
     def test_embedded_canonical_json_string_is_inside_the_closure(self) -> None:
@@ -126,7 +126,7 @@ class TypedIdFixtureClosureLintTest(unittest.TestCase):
         preimage = f'ak.commit-tag-v1\nak:event:{EVENT_TOKEN}\n"{UNREGISTERED_COMMIT}"'
         self._assert_rejected(
             self._run({"tag_preimage_utf8": preimage}),
-            f"ships ak:realm_commit value {UNREGISTERED_COMMIT!r}",
+            f"ships ak:stream_commit value {UNREGISTERED_COMMIT!r}",
         )
 
     def test_unquoted_prose_mention_is_not_a_value(self) -> None:
@@ -134,8 +134,8 @@ class TypedIdFixtureClosureLintTest(unittest.TestCase):
             self._run(
                 {
                     "note": (
-                        "Commit ids follow ak:realm_commit:<44-char-base64url>; "
-                        "request a proof for ak:realm_commit:<commit>"
+                        "Commit ids follow ak:stream_commit:<44-char-base64url>; "
+                        "request a proof for ak:stream_commit:<commit>"
                     )
                 }
             ),
@@ -201,7 +201,7 @@ class TypedIdFixtureClosureLintTest(unittest.TestCase):
                     "reject_cases": [{"value": UNREGISTERED_COMMIT}],
                 }
             ),
-            f"ships ak:realm_commit value {UNREGISTERED_COMMIT!r}",
+            f"ships ak:stream_commit value {UNREGISTERED_COMMIT!r}",
         )
 
     def test_exemption_is_pinned_to_the_exact_value(self) -> None:
@@ -281,15 +281,15 @@ class TypedIdFixtureClosureLintTest(unittest.TestCase):
                 "a": UNREGISTERED_COMMIT,
                 "b": [f'ctx\nak:event:{EVENT_TOKEN}\n"{REGISTERED_COMMIT}"'],
                 UNREGISTERED_COMMIT: 1,
-                "c": "ak:realm_commit:",
+                "c": "ak:stream_commit:",
             }
         )
         self.assertEqual(
             [(pointer, position, segment) for pointer, position, segment, _p, _v in rows],
             [
-                ("/a", "value", "realm_commit"),
-                ("/b/0", "embedded_json_string", "realm_commit"),
-                (f"/{UNREGISTERED_COMMIT}", "object_key", "realm_commit"),
+                ("/a", "value", "stream_commit"),
+                ("/b/0", "embedded_json_string", "stream_commit"),
+                (f"/{UNREGISTERED_COMMIT}", "object_key", "stream_commit"),
             ],
         )
 
@@ -307,29 +307,29 @@ class TypedIdFixtureClosureLintTest(unittest.TestCase):
         )
         self.assertFalse(
             lint_artifacts.payload_matches_registered_form(
-                "01964185-0400-7000-8000-00000000000a", forms["realm_commit"]
+                "01964185-0400-7000-8000-00000000000a", forms["stream_commit"]
             )
         )
 
     # --- positive content addresses carry a registered suite byte ---------
 
-    def test_positive_zero_suite_realm_commit_is_rejected(self) -> None:
+    def test_positive_zero_suite_stream_commit_is_rejected(self) -> None:
         self._assert_rejected(
             self._run(
-                {"schema_validation_cases": [{"expect_valid": True, "instance": {"realm_commit_ref": ZERO_SUITE_COMMIT}}]}
+                {"schema_validation_cases": [{"expect_valid": True, "instance": {"stream_commit_ref": ZERO_SUITE_COMMIT}}]}
             ),
             "digest-suite code 0x00 is not an active row",
         )
 
-    def test_negative_case_zero_suite_realm_commit_stays_out_of_scope(self) -> None:
+    def test_negative_case_zero_suite_stream_commit_stays_out_of_scope(self) -> None:
         for marker in ({"expect_valid": False}, {"semantic_outcome": "reject"}, {"expected_result": "reject_signature_invalid"}):
             with self.subTest(marker=marker):
                 self.assertEqual(
-                    self._run({"cases": [{**marker, "instance": {"realm_commit_ref": ZERO_SUITE_COMMIT}}]}),
+                    self._run({"cases": [{**marker, "instance": {"stream_commit_ref": ZERO_SUITE_COMMIT}}]}),
                     [],
                 )
 
-    def test_realm_commit_is_pinned_to_the_fixed_v1_suite(self) -> None:
+    def test_stream_commit_is_pinned_to_the_fixed_v1_suite(self) -> None:
         self._assert_rejected(
             self._run({"value": BLAKE3_SUITE_COMMIT}),
             "this identity is fixed to suite 0x01",

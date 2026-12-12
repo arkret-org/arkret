@@ -21,7 +21,7 @@ see_also:
 
 `arkret` 是 **Arkret v1 联邦式协作协议规范**。个人、组织与 AI Agent 可通过独立运营的 Station
 在 Realm 中跨域协作；每个 Realm 在同一任期只有一个治理 Station，负责接纳写入、确定逐 stream 顺序并
-签发 RealmCommit。启用 MLS 的 Realm / Agent Sidecar 以独立 scope 保护正文，服务器仍承担授权、
+签发 StreamCommit。启用 MLS 的 Realm / Agent Sidecar 以独立 scope 保护正文，服务器仍承担授权、
 同步与投递职责，并可见路由等元数据。Agent 以独立 Actor 参与，受 capability、accountability 与 Realm policy
 约束；个人 Agent 私聊使用独立 Direct Conversation Realm，项目内私人上下文使用 Sidecar，产出须显式发布。
 
@@ -36,7 +36,7 @@ see_also:
 
 - 身份主键：完整 ActorId；账号为不可拆分的 AccountId `{principal_id, station_id}`，DID principal 仅为密码学身份锚点
 - 数据主语（核心对象导览）：Realm / Agent Sidecar / Space（含 Board/List）/ Strand / Message / Relation / Event / Capability
-- 审计主语：signed Event + 其所在 authority stream 的 RealmCommit position
+- 审计主语：signed Event + 其所在 authority stream 的 StreamCommit position
 - 权限主语：capability
 - 呈现主语：views / projection
 
@@ -140,7 +140,7 @@ Arkret v1 明确不把以下内容作为基础互操作必需项：
 
 ### 4.4 同步与真相模型
 
-- signed Event Envelope 是发布最小单位；重放和可验证的基础是按同一 stream 的 RealmCommit position 做的确定性投影。producer Event 本身不指向上一条 Event。
+- signed Event Envelope 是发布最小单位；重放和可验证的基础是按同一 stream 的 StreamCommit position 做的确定性投影。producer Event 本身不指向上一条 Event。
 - Station / Station sync surface 是同步基础设施，不是唯一真相源。
 - 搜索、inbox、notification、projection 默认由客户端或 SDK 派生。
 - 未加密私有正文不得发送到未授权第三方服务。

@@ -207,7 +207,7 @@
       "rules": [
         "hash the exact UTF-8 bytes recorded by expected_input_hex without a trailing newline or Unicode normalization",
         "the digest prefix, lowercase hex length, active registry row and owning typed domain are part of the verified suite contract",
-        "BLAKE3 is never accepted as an Event, Event-derived object, Realm or RealmCommit identity suite in current v1",
+        "BLAKE3 is never accepted as an Event, Event-derived object, Realm or StreamCommit identity suite in current v1",
         "implementations declaring ak.profile.hash.blake3.v1 MUST pass the positive KAT and every negative case"
       ]
     },

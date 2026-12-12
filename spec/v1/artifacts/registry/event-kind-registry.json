@@ -520,11 +520,11 @@
   },
   "registry_rules": [
     "Every standard ak.* Event.kind admitted through Event Envelope MUST appear in this registry and resolve to exactly one closed payload schema.",
-    "An accepted durable Event becomes shared history only when the current authority includes its exact bytes in a signed RealmCommit for the Event's own Realm or Sidecar stream.",
+    "An accepted durable Event becomes shared history only when the current authority includes its exact bytes in a signed StreamCommit for the Event's own Realm or Sidecar stream.",
     "Stream identity is derived from the Event's closed scope. The Realm and each Sidecar have independent commit streams; no Realm-global total chain exists.",
-    "Event carries no chain predecessor or authority-commit proof. Only RealmCommit carries previous_commit_ref, and only within the same stream.",
+    "Event carries no chain predecessor or authority-commit proof. Only StreamCommit carries previous_commit_ref, and only within the same stream.",
     "Reducers derive typed current state by replaying committed Events in stream position order. Account-private material is outside shared authority-commit streams.",
-    "wire_scope=durable_event does NOT imply reducer_input=true. A durable Event is one whose exact bytes a RealmCommit can cover; reducer_input=true additionally asserts that replaying this Realm's committed Events suffices to derive the typed current state the kind writes. A kind whose real durable effect is holder-Station private service state -- keyed on material that never enters the Event stream, or on a counterpart mirror that zh/identity/contact-and-direct-conversation.md section 3 forbids from advancing a reducer -- MUST carry reducer_input=false and MUST name the canonical service_contracts row that spells out its branches, durable effect, unique key, prior-state CAS, exact retry and zero-side-effect rejection. Withdrawing Realm typed-result dispatch never withdraws the kind's admission, signature, commit evidence or private transactional effect: the five ak.contact.* kinds are the worked example (ak.contact.admission.v1). Setting reducer_input=false without registering where the effect actually lands is the defect this rule exists to prevent.",
+    "wire_scope=durable_event does NOT imply reducer_input=true. A durable Event is one whose exact bytes a StreamCommit can cover; reducer_input=true additionally asserts that replaying this Realm's committed Events suffices to derive the typed current state the kind writes. A kind whose real durable effect is holder-Station private service state -- keyed on material that never enters the Event stream, or on a counterpart mirror that zh/identity/contact-and-direct-conversation.md section 3 forbids from advancing a reducer -- MUST carry reducer_input=false and MUST name the canonical service_contracts row that spells out its branches, durable effect, unique key, prior-state CAS, exact retry and zero-side-effect rejection. Withdrawing Realm typed-result dispatch never withdraws the kind's admission, signature, commit evidence or private transactional effect: the five ak.contact.* kinds are the worked example (ak.contact.admission.v1). Setting reducer_input=false without registering where the effect actually lands is the defect this rule exists to prevent.",
     "state_writes[] is the machine contract for which typed current state one Event kind writes, in what order, and under which closed condition; zh/models/realm-and-space.md section 2.5.1 and zh/authz/capabilities.md section 10 read it as the source of truth, and tools/artifact_lint:result_write_contracts validates every declared row: a declared value_projection member MUST be declared by that row's value_schema_ref, and a whole-value set MUST write every member that schema requires. COVERAGE IS PARTIAL AND THIS IS A KNOWN GAP: 112 of the 117 reducer_input kinds declare it; the remaining 5 have an explicit durable-fact or authority-commit effect classification and intentionally no current-state row. The declaring kinds are deliberately not enumerated here: event_kinds[] already is that list, and tools/artifact_lint:result_write_coverage_note recomputes both counts from the rows. Normative prose MUST NOT cite state_writes[] for a kind that does not declare it. The converse obligation binds a declaring kind: its rows MUST enumerate EVERY current state its accepted admission writes on the shared face; atomic multi-family writes land all rows in one batch or none.",
     "Every active persistent kind (durable_event or actor_private_event) MUST carry one closed effect_ownership object. A typed_state_writer owns non-empty state_writes[] and no second owner; a private_service_effect names an active service_contracts row whose branches cover that exact actor-private Event kind; a durable_fact_no_current_projection names its normative definition and carries no current-state write; an authority_commit_effect names the structured authority-commit service contract and MUST NOT introduce a second governance counter; an owned_gap is temporary only while it names a live owner_report and exact closure condition. Unknown classifications, unresolved definitions, orphan service branches, shared/private mixing, malformed authority contracts or any classification that contradicts reducer_input/state_writes[] fail tools/artifact_lint:effect_ownership.",
     "transition_contracts declares the lifecycle axis of a current state family: its closed state set, its entry idiom (exactly one of initial_state / initial_states / template), its terminal states and its allowed (from, to) edges. tools/artifact_lint:fsm_reachability reads it together with every transition state_projection and requires that each declared state be reachable from the entry set, that each allowed edge have a write that can perform it, that no const edge leave the table and that no terminal state carry an outgoing edge. A family that declares a machine MUST NOT be written by any non-transition projection: a set installs a state without passing the table, which would make allowed_transitions documentation rather than a rule. Between the authority-commit clean break and 2026-09-18 this block did not exist while the gate still read it under the removed cell_* names, so check reported success over two normative chapters (zh/models/realm-and-space.md, zh/models/strand-and-message.md) that name transition_contracts as the source of truth for object lifecycle transitions; an absent or empty block is now a failure. Those object families are themselves still unregistered, so their archive / restore lifecycle has no machine contract yet -- that is a coverage gap, not a licence to read the prose as satisfied.",
@@ -736,7 +736,7 @@
             }
           },
           "value_schema_ref": "schemas/event-payload.schema.json#/$defs/agent_action_approve_payload",
-          "notes": "authz/constraint-schema.md section 9.2.6. approval_id selects the immutable confirmation record. Before this write the reducer verifies controller authority, exact Agent, accepted action-request and approved_event_id binding, covering RealmCommit committed_at <= payload.expires_at (inclusive, zero tolerance; envelope created_at and Station-local time are never compared; a late confirmation fails with generic failed_precondition without a dedicated reason and allocates no nonce), and uniqueness of (envelope.actor_id, payload.approval_nonce). The approved Event's own publication gate applies the same inclusive comparison to its covering committed_at; a late Event is treated as lacking a valid confirmation and fails with claim_required reason approval_required and zero writes. Exact replay returns the original Commit and outcome without re-judging expiry; nonce reuse for different bytes fails with approval_nonce_reused and writes nothing."
+          "notes": "authz/constraint-schema.md section 9.2.6. approval_id selects the immutable confirmation record. Before this write the reducer verifies controller authority, exact Agent, accepted action-request and approved_event_id binding, covering StreamCommit committed_at <= payload.expires_at (inclusive, zero tolerance; envelope created_at and Station-local time are never compared; a late confirmation fails with generic failed_precondition without a dedicated reason and allocates no nonce), and uniqueness of (envelope.actor_id, payload.approval_nonce). The approved Event's own publication gate applies the same inclusive comparison to its covering committed_at; a late Event is treated as lacking a valid confirmation and fails with claim_required reason approval_required and zero writes. Exact replay returns the original Commit and outcome without re-judging expiry; nonce reuse for different bytes fails with approval_nonce_reused and writes nothing."
         }
       ]
     },
@@ -849,7 +849,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_key_value",
-          "notes": "identity/key-management.md section 3.6.1 fixes the order: the reducer MUST first project, for every payload.supersedes[] item, a remove of the observed canonical Event dot named by that item's authorized_event_ref on the OLD key subject, and only then add the new authorization. So this is write_index 0 and the add below is write_index 1. The subject moves per item, which is why the selector reads item.key_id while the add reads payload.key_id; payload.supersedes is the exact complete active authorization set at expected_commit_id, bounded at 256 items, so the loop is closed rather than open. Removing the exact observed dot rather than the whole observed set is what makes same-key re-authorization and replacement supersede provable from the signed RealmCommit without a service-private key table."
+          "notes": "identity/key-management.md section 3.6.1 fixes the order: the reducer MUST first project, for every payload.supersedes[] item, a remove of the observed canonical Event dot named by that item's authorized_event_ref on the OLD key subject, and only then add the new authorization. So this is write_index 0 and the add below is write_index 1. The subject moves per item, which is why the selector reads item.key_id while the add reads payload.key_id; payload.supersedes is the exact complete active authorization set at expected_commit_id, bounded at 256 items, so the loop is closed rather than open. Removing the exact observed dot rather than the whole observed set is what makes same-key re-authorization and replacement supersede provable from the signed StreamCommit without a service-private key table."
         },
         {
           "state_family": "agent_key",
@@ -885,7 +885,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Agent signing-key revocation. The current governance Station verifies the controller and active key, then commits the exact Event on its authority stream; the payload carries no RealmCommit or authorization basis.",
+      "payload": "Agent signing-key revocation. The current governance Station verifies the controller and active key, then commits the exact Event on its authority stream; the payload carries no StreamCommit or authorization basis.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_revoke_payload",
       "state_writes": [
         {
@@ -1145,7 +1145,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_sidecar_exchange_controls_value",
-          "notes": "models/sidecar.md section 8. The subject is the native Sidecar plus source context; the value is a dot-tagged set of exact encrypted control carriers. exchange_id remains only inside authenticated ciphertext and MUST NOT be copied into the selector. Station admission validates the outer controller, scope, source context, producer proof and closed encrypted carrier shape before adding the original payload. Authorized participants authenticate and decrypt the assertions, then validate exchange_id, basis_event_ids, action and legal transitions before applying their client-side exchange projection. This read-side fold does not rewrite the current assertion set or roll back accepted Events or RealmCommits."
+          "notes": "models/sidecar.md section 8. The subject is the native Sidecar plus source context; the value is a dot-tagged set of exact encrypted control carriers. exchange_id remains only inside authenticated ciphertext and MUST NOT be copied into the selector. Station admission validates the outer controller, scope, source context, producer proof and closed encrypted carrier shape before adding the original payload. Authorized participants authenticate and decrypt the assertions, then validate exchange_id, basis_event_ids, action and legal transitions before applying their client-side exchange projection. This read-side fold does not rewrite the current assertion set or roll back accepted Events or StreamCommits."
         }
       ]
     },
@@ -1604,7 +1604,7 @@
               ]
             }
           },
-          "notes": "crypto-media/call-state.md section 4.3: atomically derive complete effective entries from the frozen accepted prestate and this accepted delta; attach its canonical write dot and actual original RealmCommit as last_source. Retain original effective join/removal provenance and original verified participant issuer key where required. Leave/restore advance the whole-axis revision even when entries becomes empty. No append-only assertion set, producer-provided source/key, partial result or new state model.",
+          "notes": "crypto-media/call-state.md section 4.3: atomically derive complete effective entries from the frozen accepted prestate and this accepted delta; attach its canonical write dot and actual original StreamCommit as last_source. Retain original effective join/removal provenance and original verified participant issuer key where required. Leave/restore advance the whole-axis revision even when entries becomes empty. No append-only assertion set, producer-provided source/key, partial result or new state model.",
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/call_moderation_value"
         },
         {
@@ -1635,7 +1635,7 @@
               ]
             }
           },
-          "notes": "crypto-media/call-state.md section 4.3: atomically derive complete effective entries from the frozen accepted prestate and this accepted delta; attach its canonical write dot and actual original RealmCommit as last_source. Retain original effective join/removal provenance and original verified participant issuer key where required. Leave/restore advance the whole-axis revision even when entries becomes empty. No append-only assertion set, producer-provided source/key, partial result or new state model.",
+          "notes": "crypto-media/call-state.md section 4.3: atomically derive complete effective entries from the frozen accepted prestate and this accepted delta; attach its canonical write dot and actual original StreamCommit as last_source. Retain original effective join/removal provenance and original verified participant issuer key where required. Leave/restore advance the whole-axis revision even when entries becomes empty. No append-only assertion set, producer-provided source/key, partial result or new state model.",
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/call_roster_value"
         }
       ],
@@ -1680,7 +1680,7 @@
             }
           ],
           "value_schema_ref": "schemas/capability-grant.schema.json",
-          "notes": "grant_id is event-derived, so the id:grant selector retypes this create Event's id; encoding.md section 9.5.1 allows envelope.event_id only through that derived form, never as a bare subject field. The projected status is active. status, authority_depth and authority_root_ref are required reducer-materialised members and are not part of the producer's closed authoring body, so an author-supplied value MUST be rejected rather than trusted. issuer_authority_refs are signed semantic lineage only: the governing Station resolves and locks target-Realm local current dependencies at the accepting RealmCommit; producer-selected per-ref revisions, digests and Station-local commit wrappers are forbidden, and every root or parent grant must belong to the target Realm. A derivation outside the closed set is a new normative reducer rule, not a registry edit. The owned_agent execution root derives depth=1 and root_ref=the sole owned_agent ref; it is terminal and never a Realm controller. Its original issuer can revoke without a capability action, using exact current CAS."
+          "notes": "grant_id is event-derived, so the id:grant selector retypes this create Event's id; encoding.md section 9.5.1 allows envelope.event_id only through that derived form, never as a bare subject field. The projected status is active. status, authority_depth and authority_root_ref are required reducer-materialised members and are not part of the producer's closed authoring body, so an author-supplied value MUST be rejected rather than trusted. issuer_authority_refs are signed semantic lineage only: the governing Station resolves and locks target-Realm local current dependencies at the accepting StreamCommit; producer-selected per-ref revisions, digests and Station-local commit wrappers are forbidden, and every root or parent grant must belong to the target Realm. A derivation outside the closed set is a new normative reducer rule, not a registry edit. The owned_agent execution root derives depth=1 and root_ref=the sole owned_agent ref; it is terminal and never a Realm controller. Its original issuer can revoke without a capability action, using exact current CAS."
         }
       ],
       "id_source": "event_derived",
@@ -2022,7 +2022,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/device_authorization_value",
-          "notes": "Unconditional whole-value replacement of one device's current authorization inside its principal control Realm. crypto-media/device-lifecycle.md 5.5.1 fixes this member list and says what is deliberately NOT in it. device_status is absent because 5.5.3 makes the lifecycle axis a read-side fold: two of its edges (revocation_pending to revoked, and the clearing of pending) are decided by the committed command result of the covering RealmCommit, so a stored axis would have to register a state machine with only inbound edges. attested_at and the attestation's own expires_at are absent because the section 8.2 device_projection_attestation is a DOWNSTREAM signed projection of this result plus the device_generation result, and 5.5.1 forbids letting its freshness coordinates define the stored value. authorization_window is not a member either: it is the paired presentation of not_before and expires_at. authorized_generation_ref is a plain payload copy and NOT a derivation, which is the whole point of 5.5.2 -- the two derivation vocabularies admit only pure functions of this Event plus the two authority-root successor counters an expected_state_digest freezes, and this Event has no such CAS, so a pre-state read here could not be guaranteed to agree across implementations. device_authorize_event_id is the one non-payload member and the envelope is its only legal source. The selector is the device_id alone: the PCR already fixes the account.",
+          "notes": "Unconditional whole-value replacement of one device's current authorization inside its principal control Realm. crypto-media/device-lifecycle.md 5.5.1 fixes this member list and says what is deliberately NOT in it. device_status is absent because 5.5.3 makes the lifecycle axis a read-side fold: two of its edges (revocation_pending to revoked, and the clearing of pending) are decided by the committed command result of the covering StreamCommit, so a stored axis would have to register a state machine with only inbound edges. attested_at and the attestation's own expires_at are absent because the section 8.2 device_projection_attestation is a DOWNSTREAM signed projection of this result plus the device_generation result, and 5.5.1 forbids letting its freshness coordinates define the stored value. authorization_window is not a member either: it is the paired presentation of not_before and expires_at. authorized_generation_ref is a plain payload copy and NOT a derivation, which is the whole point of 5.5.2 -- the two derivation vocabularies admit only pure functions of this Event plus the two authority-root successor counters an expected_state_digest freezes, and this Event has no such CAS, so a pre-state read here could not be guaranteed to agree across implementations. device_authorize_event_id is the one non-payload member and the envelope is its only legal source. The selector is the device_id alone: the PCR already fixes the account.",
           "condition": {
             "kind": "field_equals",
             "field": "envelope.actor_id.kind",
@@ -2184,7 +2184,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "pcr_recovery",
-      "payload": "PCR-policy recovery re-anchor. Accepted only as the first event of an atomic re-anchor plus replacement-authorize unit for the exact account-local lineage. It fences the old PCR generation against the complete accepted RealmCommit checkpoint. DID-root possession is accepted only as an explicitly enabled optional policy factor.",
+      "payload": "PCR-policy recovery re-anchor. Accepted only as the first event of an atomic re-anchor plus replacement-authorize unit for the exact account-local lineage. It fences the old PCR generation against the complete accepted StreamCommit checkpoint. DID-root possession is accepted only as an explicitly enabled optional policy factor.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/device_reanchor_payload",
       "state_writes": [
         {
@@ -2240,7 +2240,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/device_revocation_proposals_value",
-          "notes": "One accepted revoke appends one immutable element; nothing ever removes a dot. crypto-media/device-lifecycle.md 5.5.3 makes the pending / rejected / revoked trio a fold of each element against the committed command result of the RealmCommit covering it, whose durability identity/security-transactions.md section 3 already requires -- so the pending-to-terminal convergence has a carrier without v1 needing a non-Event producer vocabulary, and no second Event has to mutate the element. That is also why 'several transactions count independently, rejecting one does not clear another' (security/server-threat-model.md) is structural here rather than a rule an implementation could miss. The value is the whole payload, unassembled: ak.schema.device_revocation_state.v1 is the READ shape, and its target_device_authorize_event_id / target_device_generation_ref come from joining the device_authorization result of the same device_id, its accepted_at / acceptance_sequence from the accepting transaction and its committed_at / denied_actions from the covering command result. The producer therefore self-reports no derived pending selector.",
+          "notes": "One accepted revoke appends one immutable element; nothing ever removes a dot. crypto-media/device-lifecycle.md 5.5.3 makes the pending / rejected / revoked trio a fold of each element against the committed command result of the StreamCommit covering it, whose durability identity/security-transactions.md section 3 already requires -- so the pending-to-terminal convergence has a carrier without v1 needing a non-Event producer vocabulary, and no second Event has to mutate the element. That is also why 'several transactions count independently, rejecting one does not clear another' (security/server-threat-model.md) is structural here rather than a rule an implementation could miss. The value is the whole payload, unassembled: ak.schema.device_revocation_state.v1 is the READ shape, and its target_device_authorize_event_id / target_device_generation_ref come from joining the device_authorization result of the same device_id, its accepted_at / acceptance_sequence from the accepting transaction and its committed_at / denied_actions from the covering command result. The producer therefore self-reports no derived pending selector.",
           "condition": {
             "kind": "field_equals",
             "field": "envelope.actor_id.kind",
@@ -2269,7 +2269,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_device_revocation_proposals_value",
-          "notes": "One accepted revoke appends one immutable element; nothing ever removes a dot. crypto-media/device-lifecycle.md 5.5.3 makes the pending / rejected / revoked trio a fold of each element against the committed command result of the RealmCommit covering it, whose durability identity/security-transactions.md section 3 already requires -- so the pending-to-terminal convergence has a carrier without v1 needing a non-Event producer vocabulary, and no second Event has to mutate the element. That is also why 'several transactions count independently, rejecting one does not clear another' (security/server-threat-model.md) is structural here rather than a rule an implementation could miss. The value is the whole payload, unassembled: ak.schema.device_revocation_state.v1 is the READ shape, and its target_device_authorize_event_id / target_device_generation_ref come from joining the device_authorization result of the same device_id, its accepted_at / acceptance_sequence from the accepting transaction and its committed_at / denied_actions from the covering command result. The producer therefore self-reports no derived pending selector.",
+          "notes": "One accepted revoke appends one immutable element; nothing ever removes a dot. crypto-media/device-lifecycle.md 5.5.3 makes the pending / rejected / revoked trio a fold of each element against the committed command result of the StreamCommit covering it, whose durability identity/security-transactions.md section 3 already requires -- so the pending-to-terminal convergence has a carrier without v1 needing a non-Event producer vocabulary, and no second Event has to mutate the element. That is also why 'several transactions count independently, rejecting one does not clear another' (security/server-threat-model.md) is structural here rather than a rule an implementation could miss. The value is the whole payload, unassembled: ak.schema.device_revocation_state.v1 is the READ shape, and its target_device_authorize_event_id / target_device_generation_ref come from joining the device_authorization result of the same device_id, its accepted_at / acceptance_sequence from the accepting transaction and its committed_at / denied_actions from the covering command result. The producer therefore self-reports no derived pending selector.",
           "condition": {
             "kind": "field_equals",
             "field": "envelope.actor_id.kind",
@@ -2423,7 +2423,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "self_authored_proof",
-      "payload": "Owner-authored CAS update of the exact Account PCR identity_resolution singleton. The closed signed payload is {expected_commit_id, next}; expected_commit_id is the exact source RealmCommit ID of the accepted resolution result. Admission reads the old projection at the same PCR cut and independently verifies a continuous method-native successor. No envelope precondition or whole-value guard is accepted.",
+      "payload": "Owner-authored CAS update of the exact Account PCR identity_resolution singleton. The closed signed payload is {expected_commit_id, next}; expected_commit_id is the exact source StreamCommit ID of the accepted resolution result. Admission reads the old projection at the same PCR cut and independently verifies a continuous method-native successor. No envelope precondition or whole-value guard is accepted.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/identity_resolution_update_payload",
       "state_writes": [
         {
@@ -2724,7 +2724,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/invite_live_target_value",
-          "notes": "A target slot may be empty or point to a pending invitation whose signed expires_at is at or before this accepting RealmCommit.committed_at. In one serializable admission transaction, verify the original slot/create/target/lifecycle and replace that expired occupant with this create_event_id. A nonexpired occupant rejects invite_live_target_occupied. No expiry daemon, local wall-clock rewrite, synthetic terminal Event or cross-actor partial commit. Replicas decide from the same accepted Commit time; concurrent replacements serialize and only one succeeds. Later terminal writes of the expired old invite must not clear the new occupant."
+          "notes": "A target slot may be empty or point to a pending invitation whose signed expires_at is at or before this accepting StreamCommit.committed_at. In one serializable admission transaction, verify the original slot/create/target/lifecycle and replace that expired occupant with this create_event_id. A nonexpired occupant rejects invite_live_target_occupied. No expiry daemon, local wall-clock rewrite, synthetic terminal Event or cross-actor partial commit. Replicas decide from the same accepted Commit time; concurrent replacements serialize and only one succeeds. Later terminal writes of the expired old invite must not clear the new occupant."
         }
       ],
       "effect_ownership": {
@@ -2811,7 +2811,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "conditional",
-      "payload": "Key backup active series selection for one principal and backup_kind. The signed payload has exactly one source-anchor member: source_commit_ref{realm_commit_id,device_generation_ref}; source_ref and nested CommittedEventRef shapes are invalid. Account selection requires its own current Device and PCR; user-managed Agents have no series. Native Realm actor records instead select the private realm_control manager-authorized scope-specific series. The real Event producer is current manager Service, target is payload.actor_id, no executed_by or business authorization_ref, and recovery.enabled does not gate this archive operation.",
+      "payload": "Key backup active series selection for one principal and backup_kind. The signed payload has exactly one source-anchor member: source_commit_ref{stream_commit_id,device_generation_ref}; source_ref and nested CommittedEventRef shapes are invalid. Account selection requires its own current Device and PCR; user-managed Agents have no series. Native Realm actor records instead select the private realm_control manager-authorized scope-specific series. The real Event producer is current manager Service, target is payload.actor_id, no executed_by or business authorization_ref, and recovery.enabled does not gate this archive operation.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/key_backup_active_series_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -2837,7 +2837,7 @@
             }
           },
           "value_schema_ref": "schemas/key-backup-active-series.schema.json",
-          "notes": "identity/key-management.md sections 7.6 and 7.6.1. ActorId and backup_kind select one pointer. Admission verifies signature/device authorization and the exact source_commit_ref{realm_commit_id,device_generation_ref}; it does not accept source_ref, commit_ref or a full CommittedEventRef. Version must be 1 on first write or exactly current+1 afterwards; rollback, gaps and same-version forks fail with zero writes. Only the authenticated Account selects its own pointer.",
+          "notes": "identity/key-management.md sections 7.6 and 7.6.1. ActorId and backup_kind select one pointer. Admission verifies signature/device authorization and the exact source_commit_ref{stream_commit_id,device_generation_ref}; it does not accept source_ref, commit_ref or a full CommittedEventRef. Version must be 1 on first write or exactly current+1 afterwards; rollback, gaps and same-version forks fail with zero writes. Only the authenticated Account selects its own pointer.",
           "condition": {
             "kind": "field_equals",
             "field": "payload.actor_id.kind",
@@ -6289,7 +6289,7 @@
         "payload.primary_conflict_domain MUST exactly equal the registered domain derived from payload.relation; truth_source shapes are rejected",
         "payload.relation MUST be the closed relation_definition authoring region; payload.relation.rank is the only create-time rank carrier, top-level payload.rank and materialized Relation members are rejected",
         "payload.expected_commit_id MUST be null when the domain has never been written, or equal the exact current revision when the domain value is tombstoned; an active current value rejects create even at an exact revision",
-        "CAS mismatch and every semantic rejection produce zero current state writes and no RealmCommit; exact Event replay returns the original Commit"
+        "CAS mismatch and every semantic rejection produce zero current state writes and no StreamCommit; exact Event replay returns the original Commit"
       ],
       "id_source": "event_derived",
       "id_kind": "relation",
@@ -6357,7 +6357,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "capability_gated",
-      "payload": "Atomic same-realm same-origin same-kind Relation reassignment. Single Event, single RealmCommit, zero dual-slot read buffering.",
+      "payload": "Atomic same-realm same-origin same-kind Relation reassignment. Single Event, single StreamCommit, zero dual-slot read buffering.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/relation_replace_payload",
       "admission_checks": [
         "submitter MUST hold both ak.relation.tombstone on the old Relation and ak.relation.create on the new Relation (or ak.relation.*) at the acceptance cut",
@@ -6487,7 +6487,7 @@
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/relation_tombstone_payload",
       "admission_checks": [
         "payload.primary_conflict_domain MUST select the current relation value in this Realm; that value MUST be active and its id MUST equal payload.relation_id",
-        "payload.expected_commit_id MUST equal the exact current relation revision; mismatch rejects with zero writes and no RealmCommit"
+        "payload.expected_commit_id MUST equal the exact current relation revision; mismatch rejects with zero writes and no StreamCommit"
       ],
       "id_source": "reference",
       "state_writes": [
@@ -6552,7 +6552,7 @@
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/relation_update_payload",
       "admission_checks": [
         "payload.primary_conflict_domain MUST select the current relation value in this Realm; that value MUST be active and its id MUST equal payload.relation_id",
-        "payload.expected_commit_id MUST equal the exact current relation revision; mismatch rejects with zero writes and no RealmCommit",
+        "payload.expected_commit_id MUST equal the exact current relation revision; mismatch rejects with zero writes and no StreamCommit",
         "relation_kind, from_ref and to_ref are create-locked primary-domain identity and MUST NOT appear in payload.patch"
       ],
       "id_source": "reference",
@@ -8999,7 +8999,7 @@
       "current_governance_generation",
       "current_authorization_and_policy",
       "typed_domain_invariants",
-      "matching_realm_commit"
+      "matching_stream_commit"
     ],
     "native_admission_classes": [
       "registration_anchor",
@@ -9017,7 +9017,7 @@
       "realm_actor_control",
       "realm_actor_recovery"
     ],
-    "acceptance": "A consumer accepts the Event only with a valid RealmCommit in the derived stream and a continuous authority-generation chain.",
+    "acceptance": "A consumer accepts the Event only with a valid StreamCommit in the derived stream and a continuous authority-generation chain.",
     "schema_projection": "schemas/event-envelope.schema.json#/$defs/shared_event_envelope",
     "consumer_schema_bindings": []
   },
@@ -9031,7 +9031,7 @@
     ],
     "first_write_predicate": "never_written",
     "source_ref": "enclosing_bound_event_id",
-    "source_commit": "original_covering_realm_commit",
+    "source_commit": "original_covering_stream_commit",
     "replacement_allowed": false,
     "exact_event_retry": "original_accepted_event_and_commit_zero_write",
     "different_event_after_first_confirmation": "duplicate_conflict_zero_write_resolve_original_ref",
@@ -9092,7 +9092,7 @@
       "exact producer Event",
       "link use record",
       "member_state knock to join under knock_restricted, otherwise leave to join under an eligible rule",
-      "RealmCommit",
+      "StreamCommit",
       "required outbox"
     ],
     "expiry": "trusted accepting linearization instant is strictly before expires_at; original committed retry never writes again",

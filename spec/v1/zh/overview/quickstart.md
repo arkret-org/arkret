@@ -32,7 +32,7 @@ python -m unittest tools.test_domain_signature_kats
 
 ## 3. 从请求走到接纳结果
 
-对照 [私有提交向量](../../artifacts/fixtures/actor-private-events-submit-fixture.json) 的 `world`、`cases` 和 `variants`，按顺序跟踪一个 Event 的第一次接纳、完全相同字节的重试和重复冲突。每个变体给出期望私有写入次数和 RealmCommit 次数；私有写入不产生 RealmCommit。Schema 输入来自 [报文样例](../../artifacts/fixtures/schema-validation-fixture.json) 中命名的 case，不能只复制 Event kind 而遗漏完整签名和当前授权。
+对照 [私有提交向量](../../artifacts/fixtures/actor-private-events-submit-fixture.json) 的 `world`、`cases` 和 `variants`，按顺序跟踪一个 Event 的第一次接纳、完全相同字节的重试和重复冲突。每个变体给出期望私有写入次数和 StreamCommit 次数；私有写入不产生 StreamCommit。Schema 输入来自 [报文样例](../../artifacts/fixtures/schema-validation-fixture.json) 中命名的 case，不能只复制 Event kind 而遗漏完整签名和当前授权。
 
 真实客户端按照 [HTTP 绑定](../sync/service-http-binding.md) 发送请求，核对结果的封闭分支。请求失联时按该操作的恢复合同重试；不要把未知结果当成失败后重新产生业务意图。
 

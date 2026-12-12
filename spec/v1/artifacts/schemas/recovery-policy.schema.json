@@ -342,8 +342,8 @@
           "minimum": 1
         },
         "acceptance_basis_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
-          "description": "RealmCommit that accepted this exact recovery policy revision."
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+          "description": "StreamCommit that accepted this exact recovery policy revision."
         },
         "recovery_policy_ref": {
           "$ref": "#/$defs/recovery_policy_ref",

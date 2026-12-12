@@ -52,15 +52,15 @@ Schema id: `ak.schema.relation.v1`
 
 `create.relation` MUST 是 closed `relation_definition`，且只可包含 `relation_kind`、`from_ref`、`to_ref`、`rank`、`fields`；其中后三个 identity 字段必填，`rank`、`fields` 可选。create-time rank 的唯一签名路径和唯一投影 consumer 是 `payload.relation.rank`；`payload.rank` 不存在并 MUST 以 `schema_violation` 拒绝。完整物化 Relation 的 `schema`、`realm_id`、`id`、`effective_scope`、`state`、`state_changed_at`、`created_by`、`created_at`、`updated_by`、`updated_at` 均由 Reducer 派生或维护，不得作为 authoring input 回流。
 
-`create.expected_commit_id` 是 `RealmCommitId | null`：domain 从未写入时必须为 `null`；当前值为 `tombstoned` 时可携其 exact revision 创建一个新的 event-derived RelationId；当前值仍为 `active` 时即使 revision 匹配也 MUST `failed_precondition`。`update` 与 `tombstone` 同时携 `relation_id` 和 exact `expected_commit_id`，Reducer MUST 验证 domain 当前值的 `id` 与 `relation_id` 相同且为 `active`。stale revision、错误 id、目标不存在／跨 Realm／已 tombstone 都 MUST `failed_precondition` 且零写入；exact replay 返回原 RealmCommit。
+`create.expected_commit_id` 是 `StreamCommitId | null`：domain 从未写入时必须为 `null`；当前值为 `tombstoned` 时可携其 exact revision 创建一个新的 event-derived RelationId；当前值仍为 `active` 时即使 revision 匹配也 MUST `failed_precondition`。`update` 与 `tombstone` 同时携 `relation_id` 和 exact `expected_commit_id`，Reducer MUST 验证 domain 当前值的 `id` 与 `relation_id` 相同且为 `active`。stale revision、错误 id、目标不存在／跨 Realm／已 tombstone 都 MUST `failed_precondition` 且零写入；exact replay 返回原 StreamCommit。
 
-`relation_kind`、`from_ref`、`to_ref` 共同决定主冲突域，create 后 MUST 锁定；`ak.relation.update` 只可 patch `rank`、`fields`，触及身份三字段或 `effective_scope` MUST `schema_violation`。同 Realm、同起点 `from_ref`、同 `relation_kind` 且旧新端点均属当前 Realm 本地对象或完整 `ActorId` 的直接可写边改派（如改派 `assigned_to` 负责人或重挂 `belongs_to` 父节点），使用单持久事件 `ak.relation.replace`（单 Event、单 `RealmCommit`、零读侧双槽缓冲，在 Reducer 单事务内同时校验 `old_expected_commit_id` 与 `new_expected_commit_id` 并将旧边置为 `tombstoned`、以 `retype("ak:relation:", event.event_id)` 派生新活跃 RelationId）。跨 `relation_kind`、跨 `from_ref` 或涉及跨 Realm 对象引用的改动仍须拆为先 `ak.relation.tombstone`、再 `ak.relation.create` 两次独立提交。
+`relation_kind`、`from_ref`、`to_ref` 共同决定主冲突域，create 后 MUST 锁定；`ak.relation.update` 只可 patch `rank`、`fields`，触及身份三字段或 `effective_scope` MUST `schema_violation`。同 Realm、同起点 `from_ref`、同 `relation_kind` 且旧新端点均属当前 Realm 本地对象或完整 `ActorId` 的直接可写边改派（如改派 `assigned_to` 负责人或重挂 `belongs_to` 父节点），使用单持久事件 `ak.relation.replace`（单 Event、单 `StreamCommit`、零读侧双槽缓冲，在 Reducer 单事务内同时校验 `old_expected_commit_id` 与 `new_expected_commit_id` 并将旧边置为 `tombstoned`、以 `retype("ak:relation:", event.event_id)` 派生新活跃 RelationId）。跨 `relation_kind`、跨 `from_ref` 或涉及跨 Realm 对象引用的改动仍须拆为先 `ak.relation.tombstone`、再 `ak.relation.create` 两次独立提交。
 
 `ak.relation.tombstone` 的可选 `reason` 只保留在 Event 上；接受后执行 `active → tombstoned`。
 物化 `state_changed_at` 与 `updated_at` 必须在同一原子写入内分别由
 [`common-fields.md` §3.3](./common-fields.md)
 的 `object_state_transition_time` 与 `object_update_time` 产出，二者均为
-`max(Event.created_at, accepting RealmCommit.committed_at)`；Relation 不定义第二套局部时间公式。
+`max(Event.created_at, accepting StreamCommit.committed_at)`；Relation 不定义第二套局部时间公式。
 不把 reason 复制到 Relation 对象。`target_ref`、`expected_state_digest` 及 update-style `patch`
 都不是 tombstone 字段。
 
@@ -120,7 +120,7 @@ assigned_to, references, derived_from, attached_to, watches
 | `assigned_to` | `many_to_many` | Canonical 方向为 `Strand -> ActorId`（`from_ref=<strand_id>`, `to_ref=<ActorId object>`）。默认 `many_to_many`，按完整 tuple `(realm_id, relation_kind, from_ref, to_ref)` 去重(同一 (Strand, Actor) 对至多一条 active edge，即同一 Actor 不重复分配)；一个 Strand MAY 同时分配给多个 Actor。**这是按完整 tuple 去重，不是 per-actor 单值约束。** 分配仅为关系记录，不改变成员身份、角色或访问权限；应用层单负责人规则见 §5。Strand object / `metadata.fields` 不得携带 `assignee` / `assignees` / `assigned_to` 字段作为替代真源；见 [strand-and-message.md §7.1](./strand-and-message.md#71-assignment--assignee-投影)。 |
 | `watches`：`ActorId -> strand` | 派生投影，不可直接写入 | 每个完整 `(from_ref,to_ref)` 至多一条 active edge。唯一真源为本人 `ak.strand.watch.set` 的 strand_watch current，写者必须等于完整 watcher；Relation 写口拒绝直接编辑该派生边。它只影响通知，不授予读取或代设权。 |
 
-Relation MUST 按 §6 以 `(realm_id, primary_conflict_domain)` 的单一 current state 去重。两个离线设备基于同一 revision 并发写入时，治理 Station 的原子 CAS 至多接受一个；另一个 stale Event 零写入拒绝，不产生 RealmCommit，也不进入共享 current state。
+Relation MUST 按 §6 以 `(realm_id, primary_conflict_domain)` 的单一 current state 去重。两个离线设备基于同一 revision 并发写入时，治理 Station 的原子 CAS 至多接受一个；另一个 stale Event 零写入拒绝，不产生 StreamCommit，也不进入共享 current state。
 
 ## 4. 跨 Realm 引用
 
@@ -213,19 +213,19 @@ Realm 来自已验证 Event envelope。不同 Actor 的 `assigned_to` 因完整 
 - **update**：要求 non-null exact revision，且 `relation_id` 等于当前 value 的 id、state 为 active；只允许修改 `rank`、`fields`；
 - **tombstone**：要求 non-null exact revision，且 `relation_id` 等于当前 value 的 id、state 为 active；成功后保留同一 RelationId 与历史，把 state 单向置为 tombstoned。
 
-revision 不匹配、current id 不匹配、非法 lifecycle 或 active domain 上再次 create 都 MUST 以 `failed_precondition` 零写入拒绝。只有成功写入才取得 RealmCommit；字节完全相同的 Event exact replay 返回原 Commit，不再次推进 revision。失败 intent 可由客户端或部署本地拒绝审计保留，但不得伪装成 committed Relation、共享候选或 RealmCommit。
+revision 不匹配、current id 不匹配、非法 lifecycle 或 active domain 上再次 create 都 MUST 以 `failed_precondition` 零写入拒绝。只有成功写入才取得 StreamCommit；字节完全相同的 Event exact replay 返回原 Commit，不再次推进 revision。失败 intent 可由客户端或部署本地拒绝审计保留，但不得伪装成 committed Relation、共享候选或 StreamCommit。
 
 ### 6.3 身份字段锁定、同域单边原子改派（`ak.relation.replace`）与跨 domain 改动
 
 `relation_kind`、`from_ref`、`to_ref` 是 primary domain 身份，create 后锁定。
 
 - **跨 `relation_kind`、跨 `from_ref` 或涉及跨 Realm 对象引用的改动**：保持两次显式独立提交——先对旧 domain `tombstone`，再对新 domain `create`，两步分别携各自 current revision、分别授权、分别产生可见结果。
-- **同 Realm、同起点、同 `relation_kind` 单边原子改派（`ak.relation.replace`）**：为消除负责人改派（`assigned_to`）等场景先删后建中途失败造成的“零负责人”真空且不引入读侧双槽缓冲，登记单持久事件 `ak.relation.replace`（单 Event、单 `RealmCommit`、单 `stream_position`，不修改 `CommittedEventView`）。治理站接纳 `ak.relation.replace` 时 MUST 在同一把 Realm stream 接受锁与同一数据库事务内依次校验并物化，任一失败整单零写入拒绝：
+- **同 Realm、同起点、同 `relation_kind` 单边原子改派（`ak.relation.replace`）**：为消除负责人改派（`assigned_to`）等场景先删后建中途失败造成的“零负责人”真空且不引入读侧双槽缓冲，登记单持久事件 `ak.relation.replace`（单 Event、单 `StreamCommit`、单 `stream_position`，不修改 `CommittedEventView`）。治理站接纳 `ak.relation.replace` 时 MUST 在同一把 Realm stream 接受锁与同一数据库事务内依次校验并物化，任一失败整单零写入拒绝：
   1. **双动作细粒度授权**：提交者在当前 `realm_id` 接受切点 MUST 同时具备对旧边的 `ak.relation.tombstone` 能力与对新边的 `ak.relation.create` 能力（或 `ak.relation.*`）。
   2. **仅限直接可写非派生 `relation_kind`**：按 `relation-kind-registry.json` 解析最具体 `(relation_kind, from, to)` 形状；`truth_source_class == "derived_projection"` 或 `writability == "derived_only"` 一律 `schema_violation` 拒绝。
   3. **同起点、同 `relation_kind`、非自替换与主冲突域自洽**：`old_primary_conflict_domain` 当前物化值 MUST 存在、处于 `state == "active"`、`id == payload.old_relation_id` 且 `current_commit_id == payload.old_expected_commit_id`（不匹配返回 `failed_precondition`）；记旧边为 `(old_kind, old_from_ref, old_to_ref)`，MUST 满足 `payload.relation.relation_kind == old_kind`、`payload.relation.from_ref == old_from_ref` 且 `payload.relation.to_ref != old_to_ref`（同目标自替换返回 `schema_violation / relation_replace_same_target`）；Reducer 独立复算的主冲突域 MUST 分别精确等于 `old_primary_conflict_domain` 与 `new_primary_conflict_domain`（不一致返回 `schema_violation`）。
   4. **禁止跨 Realm 对象端点（零 `withheld` 分裂保证）**：`old_from_ref` MUST 为归属当前 `realm_id` 的本地对象；`old_to_ref` 与 `payload.relation.to_ref` MUST 为归属当前 `realm_id` 的本地对象 ID 或完整 `ActorId`，任一端点指向外部 Realm MUST 以 `failed_precondition / relation_replace_cross_realm_forbidden` 拒绝。
-  5. **`tuple` 与 `from` 双主冲突域精确 CAS 与单 `RealmCommit` 物化**（记本次唯一提交为 `C_accept`，迁移时间 $T = \max(\text{Event.created\_at}, C_{\text{accept}}.\text{committed\_at})$）：
+  5. **`tuple` 与 `from` 双主冲突域精确 CAS 与单 `StreamCommit` 物化**（记本次唯一提交为 `C_accept`，迁移时间 $T = \max(\text{Event.created\_at}, C_{\text{accept}}.\text{committed\_at})$）：
      - 若主冲突域为 `"tuple"`（`old_primary_conflict_domain != new_primary_conflict_domain`）：未写入时 `new_expected_commit_id` MUST 为 `null`、已 `tombstoned` 时 MUST 精确等于该墓碑 `current_commit_id`、已 `active` 时无条件 `failed_precondition` 拒绝；通过后在同一事务内将 `old_primary_conflict_domain` 推进为 `state = "tombstoned"`（`state_changed_at = updated_at = T`，`current_commit_id = C_accept.commit_id`），并将 `new_primary_conflict_domain` 物化为新活跃 Relation（`id = retype("ak:relation:", event.event_id)`，`state = "active"`，`created_at = T`，`current_commit_id = C_accept.commit_id`）；
      - 若主冲突域为 `"from"`（`old_primary_conflict_domain == new_primary_conflict_domain`）：`new_expected_commit_id` MUST 精确等于 `old_expected_commit_id`（否则 `schema_violation`）；通过目标活性校验后在同一事务内将原 `old_relation_id` 记录归入 `tombstoned`（`state_changed_at = updated_at = T`），并将该 `from` 主冲突域当前值原子替换为新活跃 Relation（`id = retype("ak:relation:", event.event_id)`，`to_ref = payload.relation.to_ref`，`state = "active"`，`created_at = T`，`current_commit_id = C_accept.commit_id`）。
 
@@ -235,7 +235,7 @@ revision 不匹配、current id 不匹配、非法 lifecycle 或 active domain �
 
 D1 只删除冗余冲突修复面，不删除 Relation 领域本身：
 
-- 所有已接受 create/update/tombstone Event、RealmCommit、RelationId 与 tombstoned value 继续按既有 history/redaction policy 保留；
+- 所有已接受 create/update/tombstone Event、StreamCommit、RelationId 与 tombstoned value 继续按既有 history/redaction policy 保留；
 - 派生 `contains` / `watches` 继续由其原 current state 投影，仍不得通过 Relation Event 直接写入；
 - scope/capability、endpoint existence、cross-Realm reference disclosure 与不可逆 tombstone 规则不变。
 

@@ -20,7 +20,7 @@ Directory v1 是可选、只读、非权威的公开 Realm metadata 索引。cur
 current-v1 不登记 announce、withdraw、push、pull、callback 或其它 ingest operation，也不登记 Directory governance proof。
 `ak.operation_bundle.directory_service.http_core.v1` 已删除；实现不得继续广告或挂载旧写路径。
 
-Directory 不保存或提供 Realm Event、RealmCommit、stream、成员、权限、join／invite 状态、历史、治理链、source ref、
+Directory 不保存或提供 Realm Event、StreamCommit、stream、成员、权限、join／invite 状态、历史、治理链、source ref、
 authority proof、Organization、Actor、User、Applet、Handle、restricted discovery、private-contact discovery 或 PSI。
 查询结果只是 locator hint，不得成为 membership、join、history、capability、认证或 current-authority evidence；使用方必须向
 目标 Realm 的 current governance Station 重新验证。
@@ -56,7 +56,7 @@ current-v1 没有 Directory 写 operation。任何旧 announce／withdraw 请求
 - 闭合 `public_metadata`；
 - Directory-local `indexed_at` 与 `expires_at`。
 
-`public_metadata` 的 locator 即使存在也只是一条非权威联系提示。响应禁止携带 source refs、Event、RealmCommit、
+`public_metadata` 的 locator 即使存在也只是一条非权威联系提示。响应禁止携带 source refs、Event、StreamCommit、
 authority proof、成员数、成员身份、role、capability、join rule、history policy、restricted claim 或任何后续业务材料。
 隐藏、过期与不存在必须具有相同错误代码、字段集合和 timing equivalence class。
 

@@ -304,7 +304,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -386,7 +386,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -436,7 +436,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref",
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref",
           "properties": {
             "kind": {
               "const": "realm",
@@ -523,7 +523,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -605,7 +605,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -661,7 +661,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -739,7 +739,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -789,7 +789,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -853,7 +853,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -873,7 +873,7 @@
       ],
       "properties": {
         "commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "stream_position": {
           "type": "integer",
@@ -943,7 +943,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -985,7 +985,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -1031,7 +1031,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -1107,7 +1107,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -1154,7 +1154,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -1218,7 +1218,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -1339,7 +1339,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -1386,7 +1386,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -1464,7 +1464,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -1507,7 +1507,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -1550,7 +1550,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -1606,7 +1606,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -1653,7 +1653,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -1743,7 +1743,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -1843,7 +1843,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -1894,7 +1894,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -1945,7 +1945,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -2181,7 +2181,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -2232,7 +2232,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -2418,7 +2418,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -2465,7 +2465,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -2532,7 +2532,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -2583,7 +2583,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -2626,7 +2626,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -2669,7 +2669,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -2712,7 +2712,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -2755,7 +2755,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -2798,7 +2798,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -2841,7 +2841,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -2884,7 +2884,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -2931,7 +2931,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -2974,7 +2974,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -3017,7 +3017,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -3073,7 +3073,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -3124,7 +3124,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -3194,7 +3194,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -3262,7 +3262,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -3322,7 +3322,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -3406,7 +3406,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -3474,7 +3474,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -3548,7 +3548,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -3608,7 +3608,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -3680,7 +3680,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -3740,7 +3740,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -3831,7 +3831,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -3919,7 +3919,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -3969,7 +3969,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -4099,7 +4099,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -4238,7 +4238,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -4281,7 +4281,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -4295,7 +4295,7 @@
     },
     "device_revocation_proposal_entry": {
       "type": "object",
-      "description": "One tagged element of device_revocation_proposals. The tag is the canonical dot of the accepted ak.device.revoke write that produced it -- that dot's event_id is the proposal_event_id of ak.schema.device_revocation_state.v1 -- and the value is that Event's complete payload, unassembled. The element is immutable and no second Event rewrites it: pending / rejected / revoked is a fold of this element against the committed command result of the RealmCommit that covers it (zh/crypto-media/device-lifecycle.md section 5.5.3).",
+      "description": "One tagged element of device_revocation_proposals. The tag is the canonical dot of the accepted ak.device.revoke write that produced it -- that dot's event_id is the proposal_event_id of ak.schema.device_revocation_state.v1 -- and the value is that Event's complete payload, unassembled. The element is immutable and no second Event rewrites it: pending / rejected / revoked is a fold of this element against the committed command result of the StreamCommit that covers it (zh/crypto-media/device-lifecycle.md section 5.5.3).",
       "required": [
         "tag_id",
         "value"
@@ -4362,7 +4362,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -4409,7 +4409,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -4457,7 +4457,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -4514,7 +4514,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -4571,7 +4571,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -4619,7 +4619,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -4661,7 +4661,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -4715,7 +4715,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -4762,7 +4762,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -4812,7 +4812,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -4858,7 +4858,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -4947,7 +4947,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -5022,7 +5022,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -5143,7 +5143,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -5210,7 +5210,7 @@
           "$ref": "#/$defs/canonical_event_dot"
         },
         "source_commit": {
-          "$ref": "./realm-commit.schema.json"
+          "$ref": "./stream-commit.schema.json"
         },
         "value": {
           "$ref": "./event-payload.schema.json#/$defs/call_state_payload/properties/roster_delta"
@@ -5230,7 +5230,7 @@
           "$ref": "#/$defs/canonical_event_dot"
         },
         "source_commit": {
-          "$ref": "./realm-commit.schema.json"
+          "$ref": "./stream-commit.schema.json"
         },
         "value": {
           "$ref": "./event-payload.schema.json#/$defs/call_state_payload/properties/roster_delta/oneOf/0"
@@ -5282,7 +5282,7 @@
           "$ref": "#/$defs/canonical_event_dot"
         },
         "source_commit": {
-          "$ref": "./realm-commit.schema.json"
+          "$ref": "./stream-commit.schema.json"
         },
         "value": {
           "$ref": "./event-payload.schema.json#/$defs/call_state_payload/properties/moderation_delta"
@@ -5302,7 +5302,7 @@
           "$ref": "#/$defs/canonical_event_dot"
         },
         "source_commit": {
-          "$ref": "./realm-commit.schema.json"
+          "$ref": "./stream-commit.schema.json"
         },
         "value": {
           "oneOf": [
@@ -5363,7 +5363,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref/oneOf/0"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/0"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -6107,7 +6107,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -6154,7 +6154,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"
@@ -6205,7 +6205,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"

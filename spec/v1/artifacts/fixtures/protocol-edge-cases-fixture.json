@@ -199,7 +199,7 @@
     {
       "name": "limited_timeline_state_at_window_start",
       "vector_id": "ak.vector.sync.state_at_window_start.v1",
-      "basis": "confirmed RealmCommit prefix of the same stream up to the position preceding the window start",
+      "basis": "confirmed StreamCommit prefix of the same stream up to the position preceding the window start",
       "variants": [
         "deterministic_join",
         "unreachable_basis",
@@ -674,7 +674,7 @@
       },
       "assertions": [
         "the only source of truth for directed invite live uniqueness is invite_live_target whose subject is the single-component composite over canonical_json(payload.invitee_account_id) and never contains realm_id",
-        "ak.invite.create carries expected_commit_id null for that current state and the RealmCommit additionally derives the full head-identity guard for it; a second directed create for the same account is rejected with failed_precondition and invite_live_target_occupied, enters no canonical history and derives no current state write",
+        "ak.invite.create carries expected_commit_id null for that current state and the StreamCommit additionally derives the full head-identity guard for it; a second directed create for the same account is rejected with failed_precondition and invite_live_target_occupied, enters no canonical history and derives no current state write",
         "the rejection Problem extensions are closed to reason_code, invite_id and create_event_id and MUST NOT be reported as cas_conflict",
         "two concurrent directed creates contend on the same current state so exactly one wins under the authority-commit basis and the loser is rejected, independent of any implementation-private index or insertion order",
         "a terminal invite releases the slot with an explicit set null write that keeps its own head, and a later create for the same account is accepted; a create whose basis is pinned to an earlier free state is still rejected because the head identities differ even though both settle to null",
@@ -1055,7 +1055,7 @@
     {
       "name": "committed_event_view_integrity_and_disclosure",
       "vector_id": "ak.vector.sync.committed_event_view_integrity.v1",
-      "basis": "CommittedEventView is exactly a RealmCommit paired with either its full Event or the closed withheld disclosure marker",
+      "basis": "CommittedEventView is exactly a StreamCommit paired with either its full Event or the closed withheld disclosure marker",
       "variants": [
         "full_event_id_equals_commit_event_ref",
         "full_event_id_differs_from_commit_event_ref",
@@ -1105,7 +1105,7 @@
     {
       "name": "agent_action_approve_expiry_committed_at",
       "vector_id": "ak.vector.agent.action_approve_expiry.v1",
-      "clock": "covering_realm_commit_committed_at",
+      "clock": "covering_stream_commit_committed_at",
       "tolerance_ms": 0,
       "payload_expires_at": "2026-09-24T10:00:00.000Z",
       "variants": [
@@ -1175,7 +1175,7 @@
         }
       ],
       "assertions": [
-        "the only judging clock is the signed committed_at of the RealmCommit covering each Event; the comparison is inclusive with zero tolerance",
+        "the only judging clock is the signed committed_at of the StreamCommit covering each Event; the comparison is inclusive with zero tolerance",
         "envelope created_at and Station-local current time are never compared with expires_at",
         "a late confirmation fails with top-level failed_precondition without a dedicated reason, allocates no nonce and writes nothing; a late approved Event is treated as lacking a valid confirmation and fails with claim_required reason approval_required and zero writes, so re-confirming and retrying is the defined path",
         "historical replay compares the signed committed_at and yields the same decision; exact retry returns the original Commit without re-judging expiry"

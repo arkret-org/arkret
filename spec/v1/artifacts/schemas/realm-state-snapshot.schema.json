@@ -52,7 +52,7 @@
       "uniqueItems": true,
       "description": "Exactly the covered source streams at the signed cut. full_recovery covers every disclosed stream; stream_history covers its target and interval-readable dependency streams. The personal Sidecar Agent's sole PCR create dependency has neither a PCR head nor a PCR floor. No hidden directory.",
       "items": {
-        "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+        "$ref": "./stream-commit.schema.json#/$defs/stream_head"
       }
     },
     "current_state_entries": {
@@ -96,7 +96,7 @@
             ],
             "properties": {
               "stream_ref": {
-                "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+                "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
               },
               "oldest_position": {
                 "type": "integer",
@@ -177,7 +177,7 @@
                 "items": {
                   "properties": {
                     "stream_ref": {
-                      "$ref": "./realm-commit.schema.json#/$defs/stream_ref/oneOf/0"
+                      "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/0"
                     }
                   }
                 }
@@ -288,14 +288,14 @@
           "$ref": "./common-ids.schema.json#/$defs/account_id"
         },
         "stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "anchor_position": {
           "type": "integer",
           "minimum": 0
         },
         "anchor_commit_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "accepted_dependency_refs": {
           "description": "A personal Sidecar basis contains exactly its accepted controller PCR create reference. It binds the definition's source and revision independently of any right to scan the PCR.",

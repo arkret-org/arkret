@@ -20,7 +20,7 @@ Consent 不授予 Realm capability，也不替代目标 Realm 的 membership、p
 
 ## 2. 唯一 peer current
 
-Consent 的唯一 subject 是 holder 的实际 inception PCR namespace 与完整 exact peer ActorId；Account 分支包含 Station，Realm pairwise actor 也不得按 principal 合并。typed selector 为 `{kind:"consent",peer_id:ActorId}`，value 为 `{permissions:[...]}`。原生许可不分配 `consent_id`；该 typed ID 仅保留为 MIMI 私有请求 correlation。历史写以原 Event／RealmCommit 定位。
+Consent 的唯一 subject 是 holder 的实际 inception PCR namespace 与完整 exact peer ActorId；Account 分支包含 Station，Realm pairwise actor 也不得按 principal 合并。typed selector 为 `{kind:"consent",peer_id:ActorId}`，value 为 `{permissions:[...]}`。原生许可不分配 `consent_id`；该 typed ID 仅保留为 MIMI 私有请求 correlation。历史写以原 Event／StreamCommit 定位。
 
 每个 concrete scope 最多一项，permissions 按 `invite,voice_call,video_call,presence` 的固定次序排列，最多四项；每项携 `consent_scope` 及可选 `not_before,expires_at,constraints,evidence_ref,reason`，字段含义和 optional 成员存在性均被用户签名覆盖。重复 scope 或非规范次序 MUST 拒绝，不能排序后改写原件。省略 scope 即不许可，空集合是已确认的全部关闭，仍保留真实 revision／来源；不得删除或 GC 成从未写入。到期只影响实际 gate 求值，不写 clock-driven Event。
 
@@ -30,15 +30,15 @@ current revision 与 value 同层，为封闭 `{commit_id,stream_position}`，�
 
 ### 3.1 `ak.consent.replace`
 
-唯一原生 writer 是 `ak.consent.replace`，closed payload 为 `event-payload.schema.json#/$defs/consent_replace_payload`：`peer,expected_commit_id,permissions`。首次写签 `expected_commit_id:null`，且须完整权威读取确认 never_written；已有 current 签其 exact RealmCommitId。已写入空许可集仍有 Commit，未知前态拒绝提交。该前态必须从 §6.3.1 完整读取取得；不把 read proof 塞入 payload 或创建预约。
+唯一原生 writer 是 `ak.consent.replace`，closed payload 为 `event-payload.schema.json#/$defs/consent_replace_payload`：`peer,expected_commit_id,permissions`。首次写签 `expected_commit_id:null`，且须完整权威读取确认 never_written；已有 current 签其 exact StreamCommitId。已写入空许可集仍有 Commit，未知前态拒绝提交。该前态必须从 §6.3.1 完整读取取得；不把 read proof 塞入 payload 或创建预约。
 
-接受方在 PCR 原有 serializable admission 事务内验证实际 holder PCR、用户原签、当前 root controller、authorization_ref／设备与完整 peer，再检查从未写入谓词或 exact revision，接受整份目标集合并签原 covering RealmCommit。同前态竞争至多接受一份，另一份 `failed_precondition`、零 Event／Commit／current／私有效果写入，必须重读并重新确认；不得自动 union、按时间合并、服务端补字段或重签。
+接受方在 PCR 原有 serializable admission 事务内验证实际 holder PCR、用户原签、当前 root controller、authorization_ref／设备与完整 peer，再检查从未写入谓词或 exact revision，接受整份目标集合并签原 covering StreamCommit。同前态竞争至多接受一份，另一份 `failed_precondition`、零 Event／Commit／current／私有效果写入，必须重读并重新确认；不得自动 union、按时间合并、服务端补字段或重签。
 
 ### 3.2 删除与精确恢复
 
 关闭一个 scope 是显式移除该项；关闭全部是签空集合。重新许可必须以包括 empty 在内的真实 current revision 作新替换。首次写谓词不能覆盖另一设备已接纳的 empty。旧 Event 重投只恢复原终局，不能重新安装旧值。
 
-提交前耐久冻结 exact signed Event、PCR／holder／peer 与提交身份。unknown 沿统一 submit 的原 authority 终局规则恢复原 Event／Commit；已接纳 exact retry 在新的 current CAS 前识别并返回原签 RealmCommit，且重验当前披露权限，不以之后的 current 重算旧差异。缺失／未知终局不得猜作未接受。
+提交前耐久冻结 exact signed Event、PCR／holder／peer 与提交身份。unknown 沿统一 submit 的原 authority 终局规则恢复原 Event／Commit；已接纳 exact retry 在新的 current CAS 前识别并返回原签 StreamCommit，且重验当前披露权限，不以之后的 current 重算旧差异。缺失／未知终局不得猜作未接受。
 
 `POST /_arkret/self/events` 接纳调用方原签 `ak.consent.replace`，不得代写、重建或代签。root_control_only 不允许不同主体 managed-behalf、consent_write delegation、普通 PCR／co-owner grant 或 automation 替代 holder 原控制权。
 
@@ -157,7 +157,7 @@ Source MUST 是从 holder inception PCR 与连续 handoff chain 独立验证的�
 
 authority 的实际私有 CAS／queue／invalidation 接受与耐久 publication intent MUST 同事务提交；精确业务重试不新增 intent、不再次执行业务 CAS。publisher 每次尝试从当前本地、未冻结 PCR 接受锁取得完整新 cut，在锁外以自己的真实 Service 身份发送；失联重试重新取得 cut／nonce／窗口，不能延长或重复使用旧授权材料。成功确认仅可在同一接受锁下、有匹配 intent sequence 的条件下删除／确认意图；冻结中不得改变导出状态。在途旧确认不能覆盖更新的接受，也不能改变已经冻结的迁移内容。
 
-hosting 验证 Source、当前治理权、请求窗口和已知 head／cell 高水位后，MUST 在一个本地投影事务内保留已验证 cut，按原 business revision/content 更新展示副本并推进正式 cursor-covered `account_data.station_cas` 位置。它不接受业务 CAS、不签发 RealmCommit，不独立增加该 cell 的 business revision。只有实际新增的投影 revision 可经原正式 actor-private 更新路径唤醒 holder；sender 是 hosting Station 自己的真实 Service，authority 不冒充它。等价 publication／确认丢失／冷恢复不得重复投影或 fanout；原 requester 始终只收到原 opaque outcome。
+hosting 验证 Source、当前治理权、请求窗口和已知 head／cell 高水位后，MUST 在一个本地投影事务内保留已验证 cut，按原 business revision/content 更新展示副本并推进正式 cursor-covered `account_data.station_cas` 位置。它不接受业务 CAS、不签发 StreamCommit，不独立增加该 cell 的 business revision。只有实际新增的投影 revision 可经原正式 actor-private 更新路径唤醒 holder；sender 是 hosting Station 自己的真实 Service，authority 不冒充它。等价 publication／确认丢失／冷恢复不得重复投影或 fanout；原 requester 始终只收到原 opaque outcome。
 
 publication outcome 只携完整 request digest 和 `applied|duplicate`，不授予业务授权。意图、确认边界及拒绝回退所需的私有耐久状态必须随 planned handoff 完整迁入；新 governor 用自己的当前身份恢复未确认意图，旧 governor 不得继续发布。holder 离线时也必须保留正式 account subscribe 的 baseline／catch-up；丢失低延迟通知不能通过伪造 holder 会话、重放业务接受、普通 PCR replication 或第二个 CAS writer 修复。未实现该发布载体的实现必须在接受冻结变更前拒绝启动 PCR handoff。
 

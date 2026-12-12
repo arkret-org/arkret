@@ -64,8 +64,8 @@ def later(value, seconds):
 
 
 def sign_commit(body):
-    envelope = {'context': 'ak.realm_commit_signature.v1', 'signature_algorithm': 'Ed25519', 'verification_method': SERVICE_VM, 'signed_digest': digest(body), 'created_at': T}
-    return {**envelope, 'signature': b64u(Ed25519PrivateKey.from_private_bytes(SERVICE_SEED).sign(b'ak.realm_commit_signature.v1\n' + jcs(envelope)))}
+    envelope = {'context': 'ak.stream_commit_signature.v1', 'signature_algorithm': 'Ed25519', 'verification_method': SERVICE_VM, 'signed_digest': digest(body), 'created_at': T}
+    return {**envelope, 'signature': b64u(Ed25519PrivateKey.from_private_bytes(SERVICE_SEED).sign(b'ak.stream_commit_signature.v1\n' + jcs(envelope)))}
 
 
 def typed(kind, value):
@@ -84,7 +84,7 @@ def key_did():
 
 REALM = typed('realm', {'fixture': 'single_submit_recovery'})
 STREAM = {'kind': 'realm', 'realm_id': REALM}
-PREDECESSOR = typed('realm_commit', {'fixture': 'prior_accepted_pcr_head'})
+PREDECESSOR = typed('stream_commit', {'fixture': 'prior_accepted_pcr_head'})
 AUTHORITY = typed('event', {'fixture': 'accepted_pcr_governance_genesis'})
 
 
@@ -178,8 +178,8 @@ def admit(receipt, qualified, ledger):
     commits = []
     predecessor = qualified['predecessor_ref']
     for index, event in enumerate(events):
-        body = {'realm_id': REALM, 'governance_generation': '0', 'authority_ref': AUTHORITY, 'stream_ref': STREAM, 'stream_position': index + 10, 'previous_commit_ref': predecessor, 'event_ref': event['event_id'], 'committed_at': T}
-        commit = {**body, 'commit_id': typed('realm_commit', body)}
+        body = {'governance_generation': '0', 'authority_ref': AUTHORITY, 'stream_ref': STREAM, 'stream_position': index + 10, 'previous_commit_ref': predecessor, 'event_ref': event['event_id'], 'committed_at': T}
+        commit = {**body, 'commit_id': typed('stream_commit', body)}
         commit['signature'] = sign_commit(commit)
         commits.append(commit)
         predecessor = commit['commit_id']
@@ -285,10 +285,10 @@ def check_fixture(fixture):
         for index, commit in enumerate(native):
             unsigned_commit = {name: item for name, item in commit.items() if name != 'signature'}
             body = {name: item for name, item in unsigned_commit.items() if name != 'commit_id'}
-            if commit['commit_id'] != typed('realm_commit', body) or commit['signature']['signed_digest'] != digest(unsigned_commit):
+            if commit['commit_id'] != typed('stream_commit', body) or commit['signature']['signed_digest'] != digest(unsigned_commit):
                 errors.append('native Commit content-address/signature digest mismatch')
             envelope = {name: item for name, item in commit['signature'].items() if name != 'signature'}
-            service.verify(unb64(commit['signature']['signature']), b'ak.realm_commit_signature.v1\n' + jcs(envelope))
+            service.verify(unb64(commit['signature']['signature']), b'ak.stream_commit_signature.v1\n' + jcs(envelope))
             source = outcome['completion_attestation'][['reanchor_event_ref', 'device_authorization_event_ref'][index]]
             if source != {'event_id': commit['event_ref'], 'commit_id': commit['commit_id'], 'stream_ref': commit['stream_ref'], 'stream_position': commit['stream_position']}:
                 errors.append('native completion reference mismatch')
@@ -327,7 +327,7 @@ def regenerate():
     fixture['schema_validation_cases'].append({'name': 'single_submit_recovery_completion_request', 'schema_ref': 'schemas/recovery-authority.schema.json#/$defs/recovery_completion_grant_request_body', 'expect_valid': True, 'instance': request})
     fixture['schema_validation_cases'].append({'name': 'single_submit_recovery_issuance_outcome', 'schema_ref': 'schemas/recovery-authority.schema.json#/$defs/issue_recovery_completion_grant_response_body', 'expect_valid': True, 'instance': issued})
     for index, commit in enumerate(next(iter(native_ledger.values()))[2]):
-        fixture['schema_validation_cases'].append({'name': 'single_submit_recovery_native_commit_' + str(index), 'schema_ref': 'schemas/realm-commit.schema.json', 'expect_valid': True, 'instance': commit})
+        fixture['schema_validation_cases'].append({'name': 'single_submit_recovery_native_commit_' + str(index), 'schema_ref': 'schemas/stream-commit.schema.json', 'expect_valid': True, 'instance': commit})
     fixture.pop('recovery_terminal_commit_cases', None)
     fixture['recovery_submit_cases'] = [{'name': name, 'expected': expected} for name, expected in [
         ('candidate_not_previously_authorized', 'atomic_completed'), ('same_signed_receipt_response_lost', 'same_outcome'), ('changed_signature_bytes_same_transaction', 'duplicate_conflict'), ('swapped_slots', 'reject_zero_effects'), ('wrong_candidate', 'reject_zero_effects'), ('wrong_session_grant_issuer', 'reject_zero_effects'), ('stale_head_or_generation', 'reject_zero_effects'), ('policy_revoked', 'reject_zero_effects'), ('expired_before_first_acceptance', 'reject_zero_effects'), ('deactivated_completion_response_lost', 'fresh_handoff_original_closure_no_recommit'), ('new_holder_without_identity_pop', 'reject_zero_issuance')]]

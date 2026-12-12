@@ -36,11 +36,11 @@ Spec、SDK 与服务实现的 SemVer 只管理发布制品，不参与联邦请�
 
 ## 2. 固定 reducer 与顺序边界
 
-每个注册 Event kind 直接绑定其领域 payload、领域 reducer 与 current state。治理 Station只按 Event 所属 stream 的 `RealmCommit.stream_position` 顺序执行这些规则：
+每个注册 Event kind 直接绑定其领域 payload、领域 reducer 与 current state。治理 Station只按 Event 所属 stream 的 `StreamCommit.stream_position` 顺序执行这些规则：
 
 - Realm 与每个 Sidecar 各自拥有独立 stream；不同 stream 不定义总序。
 - producer Event 不携带 predecessor、提交位置或治理方选择。
-- `previous_commit_ref` 只属于 `RealmCommit`，并且只可引用同 stream 的前一笔 Commit。
+- `previous_commit_ref` 只属于 `StreamCommit`，并且只可引用同 stream 的前一笔 Commit。
 - 需要排除陈旧意图的领域 Event 在 typed payload 中携带 `expected_commit_id`；新对象使用稳定领域 ID。
 - 一个 current-v1 实现必须支持全部 core reducer 语义，不能只支持某个可选择子集。
 
@@ -71,7 +71,7 @@ Spec、SDK 与服务实现的 SemVer 只管理发布制品，不参与联邦请�
 - extensible map 内的 namespaced 非 critical 字段按 schema 规则保留或忽略；
 - critical extension 不受支持时只拒绝相关 Event；
 - 不改变共享状态解释的功能使用 capability 协商；
-- 任何改变 Event admission、current state、RealmCommit 验证或 key-access revision 的修订必须同步更新规范、机器工件、SDK 与 conformance vectors。
+- 任何改变 Event admission、current state、StreamCommit 验证或 key-access revision 的修订必须同步更新规范、机器工件、SDK 与 conformance vectors。
 
 ## 5. 协商面清单
 

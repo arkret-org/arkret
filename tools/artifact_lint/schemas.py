@@ -464,10 +464,10 @@ def check_event_reference_inventory(lint: Lint) -> None:
     rows = build_inventory()["fields"]
     event_schema = load_json(lint, ARTIFACTS / "schemas" / "event-envelope.schema.json")
     if isinstance(event_schema, dict) and "prev_refs" in event_schema.get("properties", {}):
-        lint.fail(path, "event-envelope.prev_refs is retired; predecessor linkage belongs to RealmCommit")
-    commit_schema = load_json(lint, ARTIFACTS / "schemas" / "realm-commit.schema.json")
+        lint.fail(path, "event-envelope.prev_refs is retired; predecessor linkage belongs to StreamCommit")
+    commit_schema = load_json(lint, ARTIFACTS / "schemas" / "stream-commit.schema.json")
     if isinstance(commit_schema, dict) and "previous_commit_ref" not in commit_schema.get("properties", {}):
-        lint.fail(path, "realm-commit.previous_commit_ref is required for per-stream continuity")
+        lint.fail(path, "stream-commit.previous_commit_ref is required for per-stream continuity")
     valid = {"complete_event_id", "digest_copy_or_commitment", "external_event_namespace"}
     for index, row in enumerate(rows):
         if not isinstance(row, dict) or row.get("classification") not in valid:

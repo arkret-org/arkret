@@ -184,7 +184,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
         ])
         self.assertFalse(request["additionalProperties"])
         commit = request["properties"]["membership_commit_id"]
-        self.assertEqual(commit["$ref"], "./common-ids.schema.json#/$defs/realm_commit_id")
+        self.assertEqual(commit["$ref"], "./common-ids.schema.json#/$defs/stream_commit_id")
         self.assertIn("ak.member.state{join}", commit["description"])
         self.assertIn("exact Realm stream", commit["description"])
         self.assertIn("own history floors", definitions["peer_bootstrap_response_body"]["description"])
@@ -207,7 +207,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
                 expected_stream = (
                     {"$ref": "./realm-actor.schema.json#/$defs/control_scope"}
                     if name.startswith("current_realm_actor_") or name == "current_realm_ghost_status"
-                    else {"$ref": "./realm-commit.schema.json#/$defs/stream_ref"}
+                    else {"$ref": "./stream-commit.schema.json#/$defs/stream_ref"}
                 )
                 if name == "current_scope_read_receipt_policy":
                     expected_stream["$ref"] += "/oneOf/0"
@@ -276,9 +276,15 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
                 self.assertEqual(
                     current["previous_commit_ref"], previous["commit_id"]
                 )
-        self.assertEqual(
-            fixture["handoff_private_manifest"]["head_count"], len(streams)
-        )
+        manifest = fixture["handoff_private_manifest"]
+        expected_heads = [
+            {"stream_ref": stream["stream_ref"],
+             "stream_position": stream["commits"][-1]["stream_position"],
+             "commit_id": stream["commits"][-1]["commit_id"]}
+            for stream in streams if stream["stream_ref"].get("realm_id") == manifest["realm_id"]
+        ]
+        self.assertEqual(manifest["heads"], expected_heads)
+        self.assertEqual(manifest["head_count"], len(expected_heads))
         self.assertEqual(
             fixture["handoff_private_manifest"]["public_bundle_head_count"], 1
         )
@@ -287,7 +293,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
         # Placeholder tokens decode to a zero suite byte, so an SDK that checks
         # the digest suite cannot parse the fixture at all.
         raw = (ARTIFACTS / "fixtures/authority-commit-fixture.json").read_text(encoding="utf-8")
-        values = set(re.findall(r"ak:realm_commit:([A-Za-z0-9_-]+)", raw))
+        values = set(re.findall(r"ak:stream_commit:([A-Za-z0-9_-]+)", raw))
         self.assertTrue(values)
         sha256_suite_code = 1
         for value in sorted(values):
@@ -362,7 +368,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
         )
         self.assertEqual(
             set(row["coordinate"]),
-            {"realm_id", "stream_ref", "governance_generation", "stream_position"},
+            {"stream_ref", "governance_generation", "stream_position"},
         )
         observed = row["observed_commits"]
         self.assertEqual(len(observed), 2)
@@ -439,7 +445,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
                     self.assertTrue(declared.isdisjoint(rule["match"]["values"]))
 
     def test_realm_and_sidecar_are_independent_streams(self):
-        stream = read("schemas/realm-commit.schema.json")["$defs"]["stream_ref"]
+        stream = read("schemas/stream-commit.schema.json")["$defs"]["stream_ref"]
         branches = stream["oneOf"]
         self.assertEqual(
             [branch["properties"]["kind"]["const"] for branch in branches],
@@ -447,11 +453,11 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
         )
         required = [set(branch["required"]) for branch in branches]
         self.assertEqual(required[0], {"kind", "realm_id"})
-        self.assertEqual(required[1], {"kind", "realm_id", "sidecar_id"})
+        self.assertEqual(required[1], {"kind", "sidecar_id"})
 
     def test_predecessor_is_commit_owned_not_event_owned(self):
         event = read("schemas/event-envelope.schema.json")
-        commit = read("schemas/realm-commit.schema.json")
+        commit = read("schemas/stream-commit.schema.json")
         self.assertNotIn("previous_commit_ref", event["properties"])
         self.assertIn("previous_commit_ref", commit["required"])
         self.assertIn("stream_position", commit["required"])
@@ -468,7 +474,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
         self.assertIn("final_stream_heads", request["required"])
         self.assertEqual(
             request["properties"]["final_stream_heads"]["items"]["$ref"],
-            "./realm-commit.schema.json#/$defs/stream_head",
+            "./stream-commit.schema.json#/$defs/stream_head",
         )
         public_bundle = read("schemas/realm-authority-bundle.schema.json")
         self.assertIn("realm_stream_head", public_bundle["required"])

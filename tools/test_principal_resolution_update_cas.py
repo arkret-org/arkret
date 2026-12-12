@@ -22,7 +22,7 @@ class PrincipalResolutionCasTests(unittest.TestCase):
 
     def payload(self):
         return {
-            'expected_commit_id': 'ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4',
+            'expected_commit_id': 'ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4',
             'next': {'did': 'did:web:alice.example', 'method_history_head': 'sha256:' + 'a' * 64, 'version_id': 'synthetic-jcs-sha256:' + 'a' * 64},
         }
 
@@ -74,7 +74,7 @@ class PrincipalResolutionCasTests(unittest.TestCase):
         payload = self.schema['$defs']['principal_resolution_update_payload']
         guard = precondition['payload_field']
         self.assertIn(guard, payload['required'])
-        self.assertEqual(payload['properties'][guard]['$ref'], './common-ids.schema.json#/$defs/realm_commit_id')
+        self.assertEqual(payload['properties'][guard]['$ref'], './common-ids.schema.json#/$defs/stream_commit_id')
         self.assertNotIn('ak:result:', json.dumps(contract))
 
     def test_signature_binds_the_single_commit_identity(self):
@@ -83,7 +83,7 @@ class PrincipalResolutionCasTests(unittest.TestCase):
         value = self.payload()
         signature = key.sign(canonical(value))
         key.public_key().verify(signature, canonical(value))
-        for replacement in ['ak:realm_commit:' + 'A' * 44, {'commit_id': value['expected_commit_id'], 'stream_position': 3}]:
+        for replacement in ['ak:stream_commit:' + 'A' * 44, {'commit_id': value['expected_commit_id'], 'stream_position': 3}]:
             changed = copy.deepcopy(value)
             changed['expected_commit_id'] = replacement
             with self.assertRaises(InvalidSignature):
@@ -91,7 +91,7 @@ class PrincipalResolutionCasTests(unittest.TestCase):
 
     def test_cursor_uses_accepted_commit_and_exact_lineage(self):
         cursor = self.schema['$defs']['principal_resolution_audit_evidence']['properties']['next_audit_cursor']['description']
-        for requirement in ['payload.expected_commit_id', 'accepted covering RealmCommit', 'Account PCR lineage', 'Commit event_ref']:
+        for requirement in ['payload.expected_commit_id', 'accepted covering StreamCommit', 'Account PCR lineage', 'Commit event_ref']:
             self.assertIn(requirement, cursor)
         self.assertNotIn('value.resolution_event_ref', cursor)
 

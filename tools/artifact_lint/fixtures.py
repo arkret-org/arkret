@@ -2399,7 +2399,7 @@ def check_applet_revoke_saga_contract(lint: Lint) -> None:
             else:
                 intent = intents[0]
                 revision = intent.get("expected_commit_id") if isinstance(intent, dict) else None
-                if not isinstance(revision, str) or not revision.startswith("ak:realm_commit:"):
+                if not isinstance(revision, str) or not revision.startswith("ak:stream_commit:"):
                     lint.fail(fixture_path, "capability revoke intent must carry the exact current Commit ID")
             jcs = canonical_json(revoke_plan)
             if kat.get("revoke_plan_jcs") != jcs:

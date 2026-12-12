@@ -166,7 +166,7 @@ v1 constraint object 上 approval / accountability / claim 相关字段是扁平
 
 | 字段 | 唯一起点／截止 | 事实 owner 与重置 |
 | --- | --- | --- |
-| `max_duration_ms` | 承载本约束的原授权被权威正式接受的时间，加固定毫秒数 | Realm grant 取原接受 `RealmCommit.committed_at`；issuer 自身的 session 授权策略取其原 durable issuance acceptance。Event.created_at、not_before、首次使用与内省时间均不是起点。原授权更新／重放不得刷新；新的独立授权才有新起点。 |
+| `max_duration_ms` | 承载本约束的原授权被权威正式接受的时间，加固定毫秒数 | Realm grant 取原接受 `StreamCommit.committed_at`；issuer 自身的 session 授权策略取其原 durable issuance acceptance。Event.created_at、not_before、首次使用与内省时间均不是起点。原授权更新／重放不得刷新；新的独立授权才有新起点。 |
 | `max_session_duration_ms` | 当前认证会话首次成功建立的时间，加固定毫秒数 | Account Authority 的 issuer ledger；不是当前短期 token 的 not_before／签发时间。同一 refresh 链、重连、进程重启沿用原起点。 |
 
 Account Authority MUST 绑定 exact issuer、完整 AccountId（含 Station）、audience、holder 与会话 lineage。Human holder 使用真实 accepted Device／授权 generation；Agent 使用实际 runtime holder／key authorization，不伪造 Device。轮换沿用既有 `session_id`，但不能只按同名 session_id 或 device_id 跨账号、issuer、audience、holder／generation 合并。新认证会话必须经现有正式 issue 与 proof 流程；普通 refresh 或换一张 grant 不能建立新起点，Agent 重新 issue 仍须当前 controller、key 与授权上限，不得重置父授权预算。
@@ -211,7 +211,7 @@ grant 内的预算失败只关闭该授权路径。issuer 自身会话策略的�
 ```
 `condition.kind` 是封闭的命名 condition enum；未注册的 kind MUST fail closed。v1 enum 见 grant-constraint schema：`object_is_owned_by_actor`、`actor_is_assignee`、`actor_is_controller`、`object_is_unencrypted`、`object_is_encrypted`、`always`、`never`。
 
-**依赖不可判定时 fail closed**：condition 所引用的数据 current state 缺少验证 winner 所需的依赖／解密材料，或必要授权证据缺失时，不能 silent allow。普通消息只需完整验证所引用缓存，不把“不能证明全球最新”当成 unknown。安全状态按 RealmCommit 确认顺序求值。
+**依赖不可判定时 fail closed**：condition 所引用的数据 current state 缺少验证 winner 所需的依赖／解密材料，或必要授权证据缺失时，不能 silent allow。普通消息只需完整验证所引用缓存，不把“不能证明全球最新”当成 unknown。安全状态按 StreamCommit 确认顺序求值。
 
 实现 MUST NOT 在 `condition` 上引入字符串 DSL 字段；新增 condition 必须先在 grant-constraint schema 的 `condition.kind` enum 中注册，并在本节文档化语义，再由实现使用。
 
@@ -793,7 +793,7 @@ MUST NOT 互用 nonce，也 MUST NOT 把一方的满足自动换算成另一方�
   同一 exact controller ActorId 跨目标 Realm 也 MUST NOT 重用该 nonce；不同 Station 的 controller
   Account 是不同 ActorId。一次分配 MUST NOT 释放或重绑，且与 detached approval 的 nonce 空间独立。
 - `ak.agent.action_approve` 的有效期只由 payload `expires_at` 表达；payload 不含 `approved_at`，确认时间即
-  envelope `created_at`，仅作展示。唯一判定时钟是覆盖相关 Event 的 RealmCommit `committed_at`，零容差、含等号：
+  envelope `created_at`，仅作展示。唯一判定时钟是覆盖相关 Event 的 StreamCommit `committed_at`，零容差、含等号：
   确认 Event 的 covering `committed_at` MUST `<= expires_at`，否则以顶层 `failed_precondition`（不带专用 reason）
   零写入拒绝且不分配 nonce；被批准 Event 的 covering `committed_at` 也 MUST `<= expires_at`，否则视同缺少有效确认，
   以 `claim_required` reason=`approval_required` 零写入拒绝，重新取得确认后重试。

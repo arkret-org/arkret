@@ -34,7 +34,7 @@ Station 向该 current authority 拉取 nonce-bound typed snapshot 和获准 str
 
 ## 2. 独立 stream
 
-Realm 内容和每个 Sidecar 各自使用独立 RealmCommit stream。用户只获得其可见
+Realm 内容和每个 Sidecar 各自使用独立 StreamCommit stream。用户只获得其可见
 stream 的 snapshot section、head 和连续 tail。协议不存在 Realm 全局 position，也不允许通过 position gap
 推断隐藏 Sidecar 活动。
 
@@ -76,11 +76,11 @@ MUST 使用同一数值：
 `truncated` 只表示该方向还有该 caller 获准读取的 Commit，空结果不表示物理流不存在。
 只有该 caller 在该流没有获准扫描的 Commit 时才省略 `readable_floor`。个人 Sidecar 历史窗口可依 [Snapshot §4.1](../conformance/realm-state-snapshot-schema.md#41-exact-历史原件与当前披露权限) 单独引用主人 PCR 的创建原件；此项读取不形成 PCR 的 scan 区间，Agent 的 PCR scan 不返回 floor。
 
-v1 的历史可读区间只能由 current governance Station 对已接受 RealmCommit 链、current membership 与 history-access policy 求得，并通过本节已登记的 stream discovery／snapshot／scan 结果呈现。旧 Seal／CellRef closure 形式的独立 history-authority HTTP oracle 不属于 v1：服务 MUST NOT 暴露它作为另一条历史权限或可枚举查询路径，客户端 MUST NOT 将其旧结果当作 `readable_floor`、Commit provenance 或 MLS 历史密钥的替代证明。此限制不移除现行获准 stream 发现、scan/floor、历史策略与 §4 的 MLS 密钥边界。
+v1 的历史可读区间只能由 current governance Station 对已接受 StreamCommit 链、current membership 与 history-access policy 求得，并通过本节已登记的 stream discovery／snapshot／scan 结果呈现。旧 Seal／CellRef closure 形式的独立 history-authority HTTP oracle 不属于 v1：服务 MUST NOT 暴露它作为另一条历史权限或可枚举查询路径，客户端 MUST NOT 将其旧结果当作 `readable_floor`、Commit provenance 或 MLS 历史密钥的替代证明。此限制不移除现行获准 stream 发现、scan/floor、历史策略与 §4 的 MLS 密钥边界。
 
 ### 3.2 retention 不裁剪 Commit 链（normative）
 
-v1 治理 Station MUST NOT 物理删除已接受的 RealmCommit，也不产生由 retention 决定的 floor。retention 到期只作用于
+v1 治理 Station MUST NOT 物理删除已接受的 StreamCommit，也不产生由 retention 决定的 floor。retention 到期只作用于
 Event 披露与 Station 对该 Event canonical bytes 的保留：到期位置在 scan、单项读取与窗口中仍返回同一 Commit 槽位，
 使用 `CommittedEventView` 的 withheld 分支（[`../sync/service-http-binding.md`](../sync/service-http-binding.md)），
 链保持连续，floor 不因 retention 移动。Realm genesis Event 与 `ak.realm.governance_station.change` Event 是
@@ -97,7 +97,7 @@ authority bundle 的必需成员，MUST NOT 因 retention 删除；handoff 导�
 
 ## 5. Authority handoff
 
-Handoff 迁移公开 MLS state、accepted Commit Events、RealmCommits、pending Welcome ciphertext queues 与幂等索引，
+Handoff 迁移公开 MLS state、accepted Commit Events、StreamCommits、pending Welcome ciphertext queues 与幂等索引，
 不迁移成员私密 MLS state。更换 governance Station 本身不会使新 Station 成为 MLS participant。
 
 ## 6. 隐私与强制上限

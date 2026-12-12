@@ -41,7 +41,7 @@ class RosterClientRoleTests(unittest.TestCase):
         def mutate(name, data):
             if name == "mls-roster-client-roles-fixture.json":
                 kat = data["signature_binding_kat"]
-                kat["claim_attestation"]["target_membership_commit_id"] = "ak:realm_commit:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                kat["claim_attestation"]["target_membership_commit_id"] = "ak:stream_commit:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         errors = self.run_gate(mutate)
         self.assertTrue(any("target_membership_commit_id" in error or "claim_attestation original signature KAT failed" in error for error in errors), errors)
 

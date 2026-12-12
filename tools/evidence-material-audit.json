@@ -87,7 +87,7 @@
         "commitment",
         "transcript"
       ],
-      "reason": "Carries one exact confirmed RealmCommit state transcript, its JCS state commitment, the Agent Authority attestation over that commitment and the producer proofs of the Events inside the state."
+      "reason": "Carries one exact confirmed StreamCommit state transcript, its JCS state commitment, the Agent Authority attestation over that commitment and the producer proofs of the Events inside the state."
     },
     {
       "file": "agent-authority-evidence.schema.json",

@@ -4683,7 +4683,7 @@
         "schema_file": "schemas/event-payload.schema.json",
         "fragment": "#/$defs/policy_set_state_payload",
         "valid": true,
-        "canonical_json": "{\"policy_id\":\"ak:policy:0198ff00-0000-7000-8000-000000000001\",\"expected_commit_id\":\"ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4\",\"value\":{\"schema\":\"ak.schema.policy.v1\",\"id\":\"ak:policy:0198ff00-0000-7000-8000-000000000001\",\"realm_id\":\"ak:realm:AT47eNekH0_aKZyIMsXq_s1FAWdYXC71_CUxQ5O478t-\",\"policy_kind\":\"agent\",\"rules\":[{\"rule_id\":\"ban\",\"kind\":\"agent\",\"effect\":\"deny\",\"agent_target\":{\"kind\":\"all\"},\"agent_operations\":[\"join\"]}],\"default_effect\":\"allow\",\"created_by\":{\"kind\":\"account\",\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturecontroller\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"}},\"created_at\":\"2026-10-05T11:15:00.000Z\"}}"
+        "canonical_json": "{\"policy_id\":\"ak:policy:0198ff00-0000-7000-8000-000000000001\",\"expected_commit_id\":\"ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4\",\"value\":{\"schema\":\"ak.schema.policy.v1\",\"id\":\"ak:policy:0198ff00-0000-7000-8000-000000000001\",\"realm_id\":\"ak:realm:AT47eNekH0_aKZyIMsXq_s1FAWdYXC71_CUxQ5O478t-\",\"policy_kind\":\"agent\",\"rules\":[{\"rule_id\":\"ban\",\"kind\":\"agent\",\"effect\":\"deny\",\"agent_target\":{\"kind\":\"all\"},\"agent_operations\":[\"join\"]}],\"default_effect\":\"allow\",\"created_by\":{\"kind\":\"account\",\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturecontroller\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"}},\"created_at\":\"2026-10-05T11:15:00.000Z\"}}"
       },
       {
         "name": "agent_policy_missing_revision",

@@ -3,7 +3,7 @@
   "$id": "https://arkret.org/v1/schemas/mls-welcome-delivery.schema.json",
   "title": "Arkret MLS Welcome Delivery",
   "x-arkret-signature-domain": "ak.mls_welcome_delivery_signature.v1",
-  "description": "Producer-signed recipient delivery queued atomically with its winning MLS Commit. This is not a shared Realm Event and does not receive an independent RealmCommit.",
+  "description": "Producer-signed recipient delivery queued atomically with its winning MLS Commit. This is not a shared Realm Event and does not receive an independent StreamCommit.",
   "type": "object",
   "required": [
     "welcome_id",

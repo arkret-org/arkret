@@ -1990,7 +1990,7 @@
     {
       "operation_id": "ak.gate.account.command.pair_device.v1",
       "http": "POST /_arkret/gate/account/device-pair",
-      "notes": "The Station TCB owns one pairing ledger. Durable terminal exact replay is keyed by pairing request id, approving AccountId/device and canonical request digest and returns the same Event, unique RealmCommit and accepted outcome without a second Event or stage consumption; same identity with changed intent conflicts. On first valid intent the TCB validates current device authority, admits the byte-exact authorize_event once, consumes pending/code once and stores the byte-identical client outcome. A retained request consumes one unit of its service-private ten-failure budget when code, approving AccountId/device, transcript, signature, proof/staged material or ready_for_claim state is invalid; the tenth failure atomically expires an otherwise pending record. Incomplete admission is exempt from ordinary TTL cleanup, failure counting and later finalize supersession, and only the same pair_device intent may resume. Exact terminal replay never counts, and authorized or durable terminal state is never rewritten. Internal transactions, journals, outboxes, RPCs and recovery states are implementation details rather than canonical operations or wire members.",
+      "notes": "The Station TCB owns one pairing ledger. Durable terminal exact replay is keyed by pairing request id, approving AccountId/device and canonical request digest and returns the same Event, unique StreamCommit and accepted outcome without a second Event or stage consumption; same identity with changed intent conflicts. On first valid intent the TCB validates current device authority, admits the byte-exact authorize_event once, consumes pending/code once and stores the byte-identical client outcome. A retained request consumes one unit of its service-private ten-failure budget when code, approving AccountId/device, transcript, signature, proof/staged material or ready_for_claim state is invalid; the tenth failure atomically expires an otherwise pending record. Incomplete admission is exempt from ordinary TTL cleanup, failure counting and later finalize supersession, and only the same pair_device intent may resume. Exact terminal replay never counts, and authorized or durable terminal state is never rewritten. Internal transactions, journals, outboxes, RPCs and recovery states are implementation details rather than canonical operations or wire members.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "canonical_hash",
@@ -2006,7 +2006,7 @@
       },
       "canonical_hash_input": "full_body",
       "http_binding": {
-        "description": "Account Authority coordinates the registered split-admission saga. It freezes authorize_event, submits it byte-identically through ak.peer.events.command.submit.v1 branch=authority_forward, verifies the owning Station RealmCommit, and reaches completed before returning the stored terminal outcome. Retryable or unverifiable Station results preserve the private fence and return temporarily_unavailable; exact completed replay never submits a second Event.",
+        "description": "Account Authority coordinates the registered split-admission saga. It freezes authorize_event, submits it byte-identically through ak.peer.events.command.submit.v1 branch=authority_forward, verifies the owning Station StreamCommit, and reaches completed before returning the stored terminal outcome. Retryable or unverifiable Station results preserve the private fence and return temporarily_unavailable; exact completed replay never submits a second Event.",
         "parameters": [],
         "security": [
           {
@@ -2938,7 +2938,7 @@
     {
       "operation_id": "ak.open.identity.read.resolution.v1",
       "http": "GET /_arkret/open/principals/{principal_id}/resolution",
-      "notes": "Reads the current public principal resolution projection from the known Station. The response carries only the account pair, the projection, bounded adapter method evidence and the Station projection attestation; it MUST NOT carry principal_control_realm_id, PCR genesis Event, genesis receipt, resolution Events or accepted RealmCommit. Account-internal audit material moved to ak.self.identity.read.resolution_audit.v1, so this surface has no history selector. This is a second-hop projection fetch, not a global resolver or authorization oracle. Sensitive consumers fetch fresh, verify the attestation proof under the current station_id method history, independently run the registered DID method adapter, and require project(did)=principal_id; durable storage of arbitrary remote-principal bindings is not required.",
+      "notes": "Reads the current public principal resolution projection from the known Station. The response carries only the account pair, the projection, bounded adapter method evidence and the Station projection attestation; it MUST NOT carry principal_control_realm_id, PCR genesis Event, genesis receipt, resolution Events or accepted StreamCommit. Account-internal audit material moved to ak.self.identity.read.resolution_audit.v1, so this surface has no history selector. This is a second-hop projection fetch, not a global resolver or authorization oracle. Sensitive consumers fetch fresh, verify the attestation proof under the current station_id method history, independently run the registered DID method adapter, and require project(did)=principal_id; durable storage of arbitrary remote-principal bindings is not required.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "response_schema_ref": "schemas/identity-resolution.schema.json#/$defs/public_principal_resolution",
@@ -2949,7 +2949,7 @@
           "proof_in_body": false
         },
         "summary": "Read the current public principal resolution projection.",
-        "description": "Returns the account's current resolution projection, bounded adapter\nmethod history evidence and the Station projection attestation.\nIt carries no Principal Control Realm id, genesis Event, genesis receipt,\nresolution Event or accepted RealmCommit: that account-internal audit material\nis served only by ak.self.identity.read.resolution_audit.v1 under exact\ncurrent-holder authorization, so this surface has no history selector.\nThe response is discovery evidence, never an authorization result.\nA caller performing a sensitive operation MUST obtain a fresh response,\nverify the exact (principal_id, station_id) account authority,\nverify the attestation proof under the current station_id method\nhistory, resolve the returned did with the registered method adapter,\nand confirm project(did) equals principal_id. Callers are not required\nto persist another principal's resolution binding.\n",
+        "description": "Returns the account's current resolution projection, bounded adapter\nmethod history evidence and the Station projection attestation.\nIt carries no Principal Control Realm id, genesis Event, genesis receipt,\nresolution Event or accepted StreamCommit: that account-internal audit material\nis served only by ak.self.identity.read.resolution_audit.v1 under exact\ncurrent-holder authorization, so this surface has no history selector.\nThe response is discovery evidence, never an authorization result.\nA caller performing a sensitive operation MUST obtain a fresh response,\nverify the exact (principal_id, station_id) account authority,\nverify the attestation proof under the current station_id method\nhistory, resolve the returned did with the registered method adapter,\nand confirm project(did) equals principal_id. Callers are not required\nto persist another principal's resolution binding.\n",
         "parameters": [
           {
             "name": "principal_id",
@@ -4537,7 +4537,7 @@
                 "$request.mls_submission.commit_event.kind",
                 "$request.atomic_submission.events[*].event.kind"
               ],
-              "rationale": "Only the verified current governance Station performs first admission and signs the new RealmCommit."
+              "rationale": "Only the verified current governance Station performs first admission and signs the new StreamCommit."
             }
           },
           {
@@ -4558,7 +4558,7 @@
       },
       "http_binding": {
         "summary": "Process one closed peer authority-forward, committed-replication, or registered-atomic-unit branch",
-        "description": "authority_forward sends one exact Event or MLS submission to current governance for first admission. committed_replication verifies bounded full source EventAdmissionSubmission plus source RealmCommit rows and stores exact replicas without re-signing or second fanout. registered_atomic_unit materializes only registered source-committed units all-or-nothing. canonical_hash/full_body exact replay is branch-stable.",
+        "description": "authority_forward sends one exact Event or MLS submission to current governance for first admission. committed_replication verifies bounded full source EventAdmissionSubmission plus source StreamCommit rows and stores exact replicas without re-signing or second fanout. registered_atomic_unit materializes only registered source-committed units all-or-nothing. canonical_hash/full_body exact replay is branch-stable.",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -4838,7 +4838,7 @@
       "canonical_hash_input": "full_body",
       "durable_effect": {
         "kind": "none",
-        "rationale": "No Arkret Event or RealmCommit is admitted. Persist the native per-episode fence, exact intent, original source, private proof and current-authorized replay state atomically; no membership or secret is created."
+        "rationale": "No Arkret Event or StreamCommit is admitted. Persist the native per-episode fence, exact intent, original source, private proof and current-authorized replay state atomically; no membership or secret is created."
       },
       "http_binding": {
         "security": [
@@ -5301,7 +5301,7 @@
     {
       "operation_id": "ak.peer.signal.command.relay.v1",
       "http": "POST /_arkret/peer/signal",
-      "notes": "Transient encrypted Signal rail. It creates no durable Event or RealmCommit, does not advance any authority stream, and grants no delivery or authorization proof.",
+      "notes": "Transient encrypted Signal rail. It creates no durable Event or StreamCommit, does not advance any authority stream, and grants no delivery or authorization proof.",
       "body_class": "non_streaming_json",
       "max_canonical_body_bytes": 1048576,
       "max_items": 128,
@@ -5337,7 +5337,7 @@
           }
         ],
         "summary": "Relay encrypted Signal Extension envelopes to one peer.",
-        "description": "Optional `ak.profile.signal_peer_relay.v1` single-hop, best-effort\nrelay. The request contains 1..128 original producer-signed encrypted\nSignalEnvelope values for one Realm and has a 1 MiB canonical body\nceiling. The peer signature expires-created window is at most 5\nseconds. Idempotency-Key is forbidden; uncertain outcomes are dropped.\nThis operation never creates a durable Event, receipt, RealmCommit, producer_revision\nor Realm checkpoint update, and the destination cannot forward a received\nenvelope to a third peer.\nSource authenticates current exact-account device authority and the\nproducer signature. Destination authenticates peer source/body, sender\nrouting, proof transcript/digest and outer scope/MLS admission without\na remote device directory or producer signature verification. Recipient\nindependently verifies device trust, producer signature and MLS/AEAD\nbinding before display or effects. A schema-valid invalid item is\nsilently dropped; malformed request schema is rejected as a whole.\n",
+        "description": "Optional `ak.profile.signal_peer_relay.v1` single-hop, best-effort\nrelay. The request contains 1..128 original producer-signed encrypted\nSignalEnvelope values for one Realm and has a 1 MiB canonical body\nceiling. The peer signature expires-created window is at most 5\nseconds. Idempotency-Key is forbidden; uncertain outcomes are dropped.\nThis operation never creates a durable Event, receipt, StreamCommit, producer_revision\nor Realm checkpoint update, and the destination cannot forward a received\nenvelope to a third peer.\nSource authenticates current exact-account device authority and the\nproducer signature. Destination authenticates peer source/body, sender\nrouting, proof transcript/digest and outer scope/MLS admission without\na remote device directory or producer signature verification. Recipient\nindependently verifies device trust, producer signature and MLS/AEAD\nbinding before display or effects. A schema-valid invalid item is\nsilently dropped; malformed request schema is rejected as a whole.\n",
         "requestBody": {
           "required": true,
           "content": {
@@ -6669,7 +6669,7 @@
     {
       "operation_id": "ak.self.actor_private_events.command.submit.v1",
       "http": "POST /_arkret/self/actor-private-events",
-      "notes": "Accepts exactly one caller-signed actor-private Event of any registered actor-private kind. The authenticated caller MUST be the actual signing actor, and the AccountId selected by storage_owner.account_id_source MUST belong to this Station, otherwise param_invalid with zero writes. The service validates the exact Event bytes and never rebuilds or co-signs. The private transaction evaluates the registered concurrency, persists the value projection and records the exact-retry outcome (zh/models/actor-private-effects.md section 2). No RealmCommit or shared stream write is produced. An exact retry of the same canonical Event bytes returns the first stored outcome; the same event_id with different bytes is duplicate_conflict. For ak.account_data.set the signed payload key determines holder_self_operations and deletion_mode, expected_server_revision is the single CAS precondition, and expected_commit_id is not accepted as an alias. A revision mismatch returns cas_conflict with account_data_revision_problem_extensions, without storing the value or tombstone. A push_route revision mismatch also returns cas_conflict. Account Data success returns revision and updated_at without echoing the key or value; read cursor success returns the winning marker as of first acceptance, including a losing no-op. A missing, terminal, expired or otherwise unwritable target returns failed_precondition with zero writes.",
+      "notes": "Accepts exactly one caller-signed actor-private Event of any registered actor-private kind. The authenticated caller MUST be the actual signing actor, and the AccountId selected by storage_owner.account_id_source MUST belong to this Station, otherwise param_invalid with zero writes. The service validates the exact Event bytes and never rebuilds or co-signs. The private transaction evaluates the registered concurrency, persists the value projection and records the exact-retry outcome (zh/models/actor-private-effects.md section 2). No StreamCommit or shared stream write is produced. An exact retry of the same canonical Event bytes returns the first stored outcome; the same event_id with different bytes is duplicate_conflict. For ak.account_data.set the signed payload key determines holder_self_operations and deletion_mode, expected_server_revision is the single CAS precondition, and expected_commit_id is not accepted as an alias. A revision mismatch returns cas_conflict with account_data_revision_problem_extensions, without storing the value or tombstone. A push_route revision mismatch also returns cas_conflict. Account Data success returns revision and updated_at without echoing the key or value; read cursor success returns the winning marker as of first acceptance, including a losing no-op. A missing, terminal, expired or otherwise unwritable target returns failed_precondition with zero writes.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "canonical_hash",
@@ -6749,7 +6749,7 @@
         },
         "responses": {
           "200": {
-            "description": "The accepted private write, or the first stored outcome on an exact retry. No RealmCommit is produced.",
+            "description": "The accepted private write, or the first stored outcome on an exact retry. No StreamCommit is produced.",
             "content": {
               "application/json": {
                 "operation_schema": "response"
@@ -6772,7 +6772,7 @@
     {
       "operation_id": "ak.self.actor_profile.read.resolve.v1",
       "http": "POST /_arkret/self/actor-profiles/query",
-      "notes": "Only outward carrier for the PCR-resident ak.profile.create / ak.profile.update facts. A global profile Event lives in its owner's Principal Control Realm, so a co-member cannot reach it through a Realm-scoped read and MUST NOT reach it through a cross-principal actor selector on ak.self.committed_event.read.scan.v1. Authorization is current effective joined membership of body realm_id for both the caller and each returned actor; realm_id MUST NOT be a Principal Control Realm. Each row returns the display projection, one exact signed profile Event and the exact RealmCommit that accepted it; the service and caller verify event_ref, PCR stream, authority generation and signature. The authenticated own-Station projection is not independently proven complete by that pair; a patch Event alone cannot reconstruct the full profile. It grants no authority and exposes no other PCR Event. Unknown actor, actor without an accepted profile, missing committed provenance, non-member actor and unauthorized caller all report profile_unavailable so the operation cannot probe membership or account existence.",
+      "notes": "Only outward carrier for the PCR-resident ak.profile.create / ak.profile.update facts. A global profile Event lives in its owner's Principal Control Realm, so a co-member cannot reach it through a Realm-scoped read and MUST NOT reach it through a cross-principal actor selector on ak.self.committed_event.read.scan.v1. Authorization is current effective joined membership of body realm_id for both the caller and each returned actor; realm_id MUST NOT be a Principal Control Realm. Each row returns the display projection, one exact signed profile Event and the exact StreamCommit that accepted it; the service and caller verify event_ref, PCR stream, authority generation and signature. The authenticated own-Station projection is not independently proven complete by that pair; a patch Event alone cannot reconstruct the full profile. It grants no authority and exposes no other PCR Event. Unknown actor, actor without an accepted profile, missing committed provenance, non-member actor and unauthorized caller all report profile_unavailable so the operation cannot probe membership or account existence.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "request_schema_ref": "schemas/actor-profile-operations.schema.json#/$defs/resolve_request_body",
@@ -6786,7 +6786,7 @@
           }
         ],
         "summary": "Resolve shared-Realm actor profiles with their signed evidence.",
-        "description": "Only outward carrier for the Principal-Control-Realm-resident\nak.profile.create and ak.profile.update facts. Authorization is current\neffective joined membership of the request realm_id for both the caller\nand each returned actor; realm_id MUST NOT be a Principal Control Realm.\nEach row returns the exact signed profile Event and the accepted RealmCommit\ncovering that one event_digest, never another Event of that Realm.\nUnknown actor, actor without an accepted profile, non-member actor and\nunauthorized caller all report profile_unavailable, so the operation\ncannot probe membership or account existence.\n",
+        "description": "Only outward carrier for the Principal-Control-Realm-resident\nak.profile.create and ak.profile.update facts. Authorization is current\neffective joined membership of the request realm_id for both the caller\nand each returned actor; realm_id MUST NOT be a Principal Control Realm.\nEach row returns the exact signed profile Event and the accepted StreamCommit\ncovering that one event_digest, never another Event of that Realm.\nUnknown actor, actor without an accepted profile, non-member actor and\nunauthorized caller all report profile_unavailable, so the operation\ncannot probe membership or account existence.\n",
         "responses": {
           "200": {
             "description": "Resolved actor profiles and per-actor failures.",
@@ -8560,7 +8560,7 @@
             "equals": "prepare",
             "effect": {
               "kind": "none",
-              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or RealmCommit is appended."
+              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or StreamCommit is appended."
             }
           },
           {
@@ -8629,7 +8629,7 @@
             "equals": "prepare",
             "effect": {
               "kind": "none",
-              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or RealmCommit is appended."
+              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or StreamCommit is appended."
             }
           },
           {
@@ -8698,7 +8698,7 @@
             "equals": "prepare",
             "effect": {
               "kind": "none",
-              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or RealmCommit is appended."
+              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or StreamCommit is appended."
             }
           },
           {
@@ -8767,7 +8767,7 @@
             "equals": "prepare",
             "effect": {
               "kind": "none",
-              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or RealmCommit is appended."
+              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or StreamCommit is appended."
             }
           },
           {
@@ -8836,7 +8836,7 @@
             "equals": "prepare",
             "effect": {
               "kind": "none",
-              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or RealmCommit is appended."
+              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or StreamCommit is appended."
             }
           },
           {
@@ -8962,7 +8962,7 @@
     {
       "operation_id": "ak.self.current_principal.read.resolve.v1",
       "http": "POST /_arkret/self/account/current-principal",
-      "notes": "Authenticated exact AccountId selects its unique accepted PCR and current PrincipalResolutionProjection, independent of optional profile. Before the first accepted RealmCommit, only the exact atomically accepted genesis current is eligible while no accepted resolution successor exists; derived cache metadata is not authority. The own Station validates method history; no portable evidence or observation time is returned. Wrong or invisible account returns not_found; unresolved verified current state returns temporarily_unavailable. Request and response canonical JSON are each bounded to 64 KiB.",
+      "notes": "Authenticated exact AccountId selects its unique accepted PCR and current PrincipalResolutionProjection, independent of optional profile. Before the first accepted StreamCommit, only the exact atomically accepted genesis current is eligible while no accepted resolution successor exists; derived cache metadata is not authority. The own Station validates method history; no portable evidence or observation time is returned. Wrong or invisible account returns not_found; unresolved verified current state returns temporarily_unavailable. Request and response canonical JSON are each bounded to 64 KiB.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/identity-resolution.schema.json#/$defs/current_principal_request_body",
@@ -9274,7 +9274,7 @@
     {
       "operation_id": "ak.self.events.command.submit.v1",
       "http": "POST /_arkret/self/events",
-      "notes": "Submit an exact producer-signed Event, MLS Commit, ordinary Realm bootstrap unit, Direct Conversation founding unit, or membership compensation unit to the current governance Station. Ordinary bootstrap uses the registered ordered slots in one Realm stream and one all-or-nothing storage transaction; success and exact replay return the same consecutive source RealmCommits without a batch-level receipt. Direct Conversation founding is its own ordered four-Event all-or-nothing unit with a separate founding-slot fence; success and exact replay return the same four consecutive source RealmCommits, whose fourth committed_at is the sole acceptance time. No founding receipt exists. Compensation carries closed transport-only evidence and a single-use CAS. canonical_hash/full_body remains the operation replay identity for every branch; no arbitrary atomic Event batch is admitted. An Event whose kind has wire_scope actor_private_event is refused with unsupported_event_kind and zero writes; it is submitted only through its dedicated actor-private operation. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Service authentication admits its exact permitted Applet Service Event, including realm.actor.create. Realm controller authentication admits only registered private control Events from the current accepted method, with native predicates and actual payload authorization where required. It never substitutes for a Device business signature or permits private stream enumeration. Realm actor recovery uses current manager Service authentication and accepted standing recovery authority; begin/finish never require the lost control key or a business grant. Exact lifecycle outcomes remain separate from immutable Event acceptance. See extensions/realm-actors.md section 10. The native RealmActor ak.key_backup.active_series manager-maintenance branch is excluded from this self operation even though its actual producer is a Service; its only ingress is ak.edge.applet.command.transaction.v1 events[]. No new Service SessionGrant/Bearer permission follows from the native branch. All first ak.mls.commit transitions use the complete client MLS branch with an empty Welcome array when no Add needs a delivery; the single Event branch excludes that kind for every Actor. Client recovery_source is forbidden, while the separate peer native recovery source contract is preserved. Origin transport acknowledgement recovery is not proof of a readable/installed replica. The exact local Human Account PCR accepts account-owned ak.profile.create and ak.profile.update with an empty Event precondition list and no executed_by, authorization_ref, applet_id or external_ref. The signed Profile payload controls current-state CAS. Its writable members and public image gate follow discovery/profiles-presence.md section 2.3.1. Consent replacement is a complete root_control_only caller-signed Event with an exact prior-state CAS and returns the original RealmCommit on replay. Only the exact local Human PCR recovery-policy branch requires a fresh Account Authority approval. It binds the owning Station, complete Account, exact active standard Human Device SessionGrant reference and DPoP key, producer Device, PCR, Event id and SHA256 of the complete canonical signed Event. The Station atomically consumes the approval in the same locked transaction as the policy Event and returns the original signed RealmCommit on exact replay.",
+      "notes": "Submit an exact producer-signed Event, MLS Commit, ordinary Realm bootstrap unit, Direct Conversation founding unit, or membership compensation unit to the current governance Station. Ordinary bootstrap uses the registered ordered slots in one Realm stream and one all-or-nothing storage transaction; success and exact replay return the same consecutive source StreamCommits without a batch-level receipt. Direct Conversation founding is its own ordered four-Event all-or-nothing unit with a separate founding-slot fence; success and exact replay return the same four consecutive source StreamCommits, whose fourth committed_at is the sole acceptance time. No founding receipt exists. Compensation carries closed transport-only evidence and a single-use CAS. canonical_hash/full_body remains the operation replay identity for every branch; no arbitrary atomic Event batch is admitted. An Event whose kind has wire_scope actor_private_event is refused with unsupported_event_kind and zero writes; it is submitted only through its dedicated actor-private operation. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Service authentication admits its exact permitted Applet Service Event, including realm.actor.create. Realm controller authentication admits only registered private control Events from the current accepted method, with native predicates and actual payload authorization where required. It never substitutes for a Device business signature or permits private stream enumeration. Realm actor recovery uses current manager Service authentication and accepted standing recovery authority; begin/finish never require the lost control key or a business grant. Exact lifecycle outcomes remain separate from immutable Event acceptance. See extensions/realm-actors.md section 10. The native RealmActor ak.key_backup.active_series manager-maintenance branch is excluded from this self operation even though its actual producer is a Service; its only ingress is ak.edge.applet.command.transaction.v1 events[]. No new Service SessionGrant/Bearer permission follows from the native branch. All first ak.mls.commit transitions use the complete client MLS branch with an empty Welcome array when no Add needs a delivery; the single Event branch excludes that kind for every Actor. Client recovery_source is forbidden, while the separate peer native recovery source contract is preserved. Origin transport acknowledgement recovery is not proof of a readable/installed replica. The exact local Human Account PCR accepts account-owned ak.profile.create and ak.profile.update with an empty Event precondition list and no executed_by, authorization_ref, applet_id or external_ref. The signed Profile payload controls current-state CAS. Its writable members and public image gate follow discovery/profiles-presence.md section 2.3.1. Consent replacement is a complete root_control_only caller-signed Event with an exact prior-state CAS and returns the original StreamCommit on replay. Only the exact local Human PCR recovery-policy branch requires a fresh Account Authority approval. It binds the owning Station, complete Account, exact active standard Human Device SessionGrant reference and DPoP key, producer Device, PCR, Event id and SHA256 of the complete canonical signed Event. The Station atomically consumes the approval in the same locked transaction as the policy Event and returns the original signed StreamCommit on exact replay.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "request_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/self_submit_request_body",
@@ -9311,7 +9311,7 @@
       },
       "http_binding": {
         "summary": "Submit one closed self Event or registered atomic-unit branch to current governance",
-        "description": "Ordinary Event and MLS submissions keep their single-submit semantics. Direct Conversation founding is an ordered four-Event all-or-nothing unit and membership compensation is a one-Event aggregate with closed transport-only evidence and a single-use CAS. The Account Station reports committed only after receiving the authority-signed RealmCommit(s). Native manager Service ak.key_backup.active_series Events use only the existing ak.edge.applet.command.transaction.v1 events[] closed Service-producer ingress. This operation grants no new Service SessionGrant, Bearer or generic self/events permission. The Human PCR recovery-policy branch requires an exact one-time Account Authority approval and returns the original signed RealmCommit.",
+        "description": "Ordinary Event and MLS submissions keep their single-submit semantics. Direct Conversation founding is an ordered four-Event all-or-nothing unit and membership compensation is a one-Event aggregate with closed transport-only evidence and a single-use CAS. The Account Station reports committed only after receiving the authority-signed StreamCommit(s). Native manager Service ak.key_backup.active_series Events use only the existing ak.edge.applet.command.transaction.v1 events[] closed Service-producer ingress. This operation grants no new Service SessionGrant, Bearer or generic self/events permission. The Human PCR recovery-policy branch requires an exact one-time Account Authority approval and returns the original signed StreamCommit.",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -9406,7 +9406,7 @@
     {
       "operation_id": "ak.self.identity.read.resolution_audit.v1",
       "http": "POST /_arkret/self/identity/resolution-audit/query",
-      "notes": "Authorized account-internal resolution audit evidence: PCR realm id, genesis Event and receipt, current and bounded predecessor resolution Events, and an accepted RealmCommit covering the disclosed state. Authorization is only a current holder session bound to the exact account_id; recovery first completes the existing recovery transaction and becomes the current holder rather than introducing a second audit authorization path. Unknown account, wrong AccountId and unauthorized caller share one anti-enumeration outcome. max_predecessor_event_count is the closed range 0..256 with default 0 and MUST NOT be silently capped; after_resolution_event_ref stops the disclosed segment exclusively at a known ancestor in this account's lineage and requires max_predecessor_event_count >= 1. A truncated segment sets history_complete=false and returns next_audit_cursor; omitted history is unknown, never absent.",
+      "notes": "Authorized account-internal resolution audit evidence: PCR realm id, genesis Event and receipt, current and bounded predecessor resolution Events, and an accepted StreamCommit covering the disclosed state. Authorization is only a current holder session bound to the exact account_id; recovery first completes the existing recovery transaction and becomes the current holder rather than introducing a second audit authorization path. Unknown account, wrong AccountId and unauthorized caller share one anti-enumeration outcome. max_predecessor_event_count is the closed range 0..256 with default 0 and MUST NOT be silently capped; after_resolution_event_ref stops the disclosed segment exclusively at a known ancestor in this account's lineage and requires max_predecessor_event_count >= 1. A truncated segment sets history_complete=false and returns next_audit_cursor; omitted history is unknown, never absent.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "request_schema_ref": "schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_request_body",
@@ -9420,7 +9420,7 @@
           }
         ],
         "summary": "Read authorized account-internal resolution audit evidence.",
-        "description": "Returns the account's Principal Control Realm id, genesis Event and\nreceipt, current and bounded predecessor resolution Events, and the accepted\nRealmCommit covering the current Event. Authorization is the current holder session\nbound to the exact account_id. Recovery actors first complete the\nexisting recovery transaction and become the current holder; v1 has no second\naudit authorization path. A caller-declared intent is never authorization.\nUnknown account, wrong authority pair, unauthorized caller and unknown\nhistory cursor share one anti-enumeration outcome and are externally\nindistinguishable. max_predecessor_event_count is the closed range 0..256 with default 0\nand MUST NOT be silently capped; after_resolution_event_ref stops the\ndisclosed segment exclusively at a known ancestor of this account's lineage\nand requires max_predecessor_event_count of at least 1. A truncated segment sets\nhistory_complete false and returns next_audit_cursor.\n",
+        "description": "Returns the account's Principal Control Realm id, genesis Event and\nreceipt, current and bounded predecessor resolution Events, and the accepted\nStreamCommit covering the current Event. Authorization is the current holder session\nbound to the exact account_id. Recovery actors first complete the\nexisting recovery transaction and become the current holder; v1 has no second\naudit authorization path. A caller-declared intent is never authorization.\nUnknown account, wrong authority pair, unauthorized caller and unknown\nhistory cursor share one anti-enumeration outcome and are externally\nindistinguishable. max_predecessor_event_count is the closed range 0..256 with default 0\nand MUST NOT be silently capped; after_resolution_event_ref stops the\ndisclosed segment exclusively at a known ancestor of this account's lineage\nand requires max_predecessor_event_count of at least 1. A truncated segment sets\nhistory_complete false and returns next_audit_cursor.\n",
         "responses": {
           "200": {
             "description": "Authorized principal resolution audit evidence.",
@@ -11000,7 +11000,7 @@
       "canonical_hash_input": "full_body",
       "durable_effect": {
         "kind": "none",
-        "rationale": "No Arkret Event or RealmCommit is admitted. Persist the native per-episode fence, exact intent, original source, private proof and current-authorized replay state atomically; no membership or secret is created.",
+        "rationale": "No Arkret Event or StreamCommit is admitted. Persist the native per-episode fence, exact intent, original source, private proof and current-authorized replay state atomically; no membership or secret is created.",
         "cross_service_effects": [
           "ak.peer.mls.command.reconcile_recovery_scope.v1"
         ],
@@ -11459,7 +11459,7 @@
     {
       "operation_id": "ak.self.realm_join.command.prepare.v1",
       "http": "POST /_arkret/self/realm-joins/prepare",
-      "notes": "Prepares one join, knock or invite acceptance against the Realm's current governance Station. The Station is discovered from the current authority bundle, not from the inviter or genesis Station. Preparation freezes the exact request and current policy revision; final admission is an authority commit and performs no actor-checkpoint, RealmCommit-basis or authority-commit calculation.",
+      "notes": "Prepares one join, knock or invite acceptance against the Realm's current governance Station. The Station is discovered from the current authority bundle, not from the inviter or genesis Station. Preparation freezes the exact request and current policy revision; final admission is an authority commit and performs no actor-checkpoint, StreamCommit-basis or authority-commit calculation.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "canonical_hash",
@@ -11948,7 +11948,7 @@
     {
       "operation_id": "ak.self.signal.command.send.v1",
       "http": "POST /_arkret/self/signal",
-      "notes": "Transient encrypted Signal batch rail (1..64 SignalEnvelope items, 1 MiB total canonical body, 64 KiB per envelope). It creates no durable Event or RealmCommit, does not advance any authority stream, and grants no delivery or authorization proof.",
+      "notes": "Transient encrypted Signal batch rail (1..64 SignalEnvelope items, 1 MiB total canonical body, 64 KiB per envelope). It creates no durable Event or StreamCommit, does not advance any authority stream, and grants no delivery or authorization proof.",
       "body_class": "non_streaming_json",
       "max_canonical_body_bytes": 1048576,
       "success_shape_kind": "typed_response",
@@ -11978,7 +11978,7 @@
           }
         ],
         "summary": "Send an encrypted Signal Extension envelope.",
-        "description": "Sends a `ak.schema.signal_envelope.v1` encrypted envelope. Exact\npayload type and product target remain inside ciphertext. This endpoint\nnever persists the envelope as a durable Event and never advances\nproducer_revision, RealmCommit state, or Realm checkpoint. Point-to-point device\nverification and secret distribution use the to-device queue instead.\n",
+        "description": "Sends a `ak.schema.signal_envelope.v1` encrypted envelope. Exact\npayload type and product target remain inside ciphertext. This endpoint\nnever persists the envelope as a durable Event and never advances\nproducer_revision, StreamCommit state, or Realm checkpoint. Point-to-point device\nverification and secret distribution use the to-device queue instead.\n",
         "requestBody": {
           "required": true,
           "content": {
@@ -12421,7 +12421,7 @@
     "authority_forward_branch": "ak.peer.events.command.submit.v1#authority_forward",
     "authority_outcome_relay": "return_exact_authority_outcome_without_second_admission",
     "committed_replica_role": "verify_source_commit_and_materialize_without_profile_admission_or_resigning",
-    "transaction_rule": "Every mapped rejection is decided before RealmCommit signing and atomically performs zero writes: no Event, RealmCommit, projection, outbox row, dedup success, or other durable effect.",
+    "transaction_rule": "Every mapped rejection is decided before StreamCommit signing and atomically performs zero writes: no Event, StreamCommit, projection, outbox row, dedup success, or other durable effect.",
     "retry_rule": "A rejected request is not a committed exact replay. A later request is fully reevaluated against the then-current authoritative state and cannot reuse a cached denial or success.",
     "precedence": [
       "direct_conversation_binding_invalid",

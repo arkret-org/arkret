@@ -657,7 +657,7 @@
         "consumed_by": [
           "zh/discovery/profiles-presence.md section 2.3"
         ],
-        "note": "The global display value the authorized read operation ak.self.actor_profile.read.resolve.v1 serves beside the exact signed profile Event and its covering RealmCommit. The pair proves accepted provenance but grants no identity, capability or membership authority and does not prove projection completeness."
+        "note": "The global display value the authorized read operation ak.self.actor_profile.read.resolve.v1 serves beside the exact signed profile Event and its covering StreamCommit. The pair proves accepted provenance but grants no identity, capability or membership authority and does not prove projection completeness."
       }
     },
     {
@@ -1013,18 +1013,18 @@
       "active_join": [
         "original_join_delta",
         "canonical_write_dot",
-        "original_realm_commit",
+        "original_stream_commit",
         "original_issuer_ed25519_key_when_participant_binding_present"
       ],
       "active_removal": [
         "original_remove_delta",
         "canonical_write_dot",
-        "original_realm_commit"
+        "original_stream_commit"
       ],
       "axis_tip": [
         "original_last_delta",
         "canonical_write_dot",
-        "original_realm_commit"
+        "original_stream_commit"
       ],
       "event_producer": "original_full_event_and_exact_historical_signer_on_existing_authorized_committed_event_view_or_self_submit_pair_only"
     },

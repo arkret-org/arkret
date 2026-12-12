@@ -81,14 +81,14 @@
     },
     "source_commit_ref": {
       "type": "object",
-      "description": "The only canonical optional source checkpoint for genesis and successor authoring. Its exact wire and public builder shape is source_commit_ref{realm_commit_id: RealmCommitId, device_generation_ref: u64 >= 1}. Producers MUST authenticate this member under the envelope signature when present and MUST NOT accept or serialize source_ref, a nested/full CommittedEventRef, a string generation, Seal data, or a frontier digest. This checkpoint is independent of series_sequence, supersedes_id, and supersedes_digest and never substitutes for the successor predecessor/CAS chain.",
+      "description": "The only canonical optional source checkpoint for genesis and successor authoring. Its exact wire and public builder shape is source_commit_ref{stream_commit_id: StreamCommitId, device_generation_ref: u64 >= 1}. Producers MUST authenticate this member under the envelope signature when present and MUST NOT accept or serialize source_ref, a nested/full CommittedEventRef, a string generation, Seal data, or a frontier digest. This checkpoint is independent of series_sequence, supersedes_id, and supersedes_digest and never substitutes for the successor predecessor/CAS chain.",
       "required": [
-        "realm_commit_id",
+        "stream_commit_id",
         "device_generation_ref"
       ],
       "properties": {
-        "realm_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+        "stream_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "device_generation_ref": {
           "$ref": "./recovery-session.schema.json#/$defs/pcr_generation_ref",

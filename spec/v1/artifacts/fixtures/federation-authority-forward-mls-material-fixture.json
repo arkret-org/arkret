@@ -16,7 +16,7 @@
     "schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialRequestBody",
     "schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialResponseBody"
   ],
-  "description": "Executable evidence for ak.vector.federation.authority_forward_mls_material.v1 (zh/crypto-media/encryption-and-audit.md sections 5.1.1 and 5.1.2, zh/sync/federation.md section 4.1, decisions 0119 and 0123, and 2026-12-05 ruling 0034). The creator is an Account or Agent runtime on the forwarding Station and a joined member of a Realm the governance Station governs, granted ak.mls.genesis. Unless a variant says otherwise the creator's epoch-0 group holds only its own leaf under the 0 -> 0 governance binding, both refs are sha256 content addresses of its exported GroupInfo and ratchet_tree, the client submits mls_group_state_material inline on ak.self.events.command.submit.v1 (never pre-uploaded via ak.self.blob.upload.create.v1), and the forwarding Station validates the inline bytes against both refs and forwards the Genesis through ak.peer.events.command.submit.v1 authority_forward with fresh producer evidence and top-level mls_group_state_material holding the exact bytes. carried, carried_mutation and carried_decoded_bytes replace what the request carries; forwarded tells whether a request left the forwarding Station, realm_commits counts accepted Genesis Commits and public_blobs the Blobs the governance Station stores. Every case starts from fresh Stations and later variants continue from the state earlier ones left; a refused variant MUST leave both Stations exactly as before. Commit cases start from a separately accepted exact base and exercise both ordinary Member and approved External recovery; material must be the new epoch public state, not base bytes. These named-suite cases are requirements for a native runner, not an assertion that service production admission is implemented by the specification tools.",
+  "description": "Executable evidence for ak.vector.federation.authority_forward_mls_material.v1 (zh/crypto-media/encryption-and-audit.md sections 5.1.1 and 5.1.2, zh/sync/federation.md section 4.1, decisions 0119 and 0123, and 2026-12-05 ruling 0034). The creator is an Account or Agent runtime on the forwarding Station and a joined member of a Realm the governance Station governs, granted ak.mls.genesis. Unless a variant says otherwise the creator's epoch-0 group holds only its own leaf under the 0 -> 0 governance binding, both refs are sha256 content addresses of its exported GroupInfo and ratchet_tree, the client submits mls_group_state_material inline on ak.self.events.command.submit.v1 (never pre-uploaded via ak.self.blob.upload.create.v1), and the forwarding Station validates the inline bytes against both refs and forwards the Genesis through ak.peer.events.command.submit.v1 authority_forward with fresh producer evidence and top-level mls_group_state_material holding the exact bytes. carried, carried_mutation and carried_decoded_bytes replace what the request carries; forwarded tells whether a request left the forwarding Station, stream_commits counts accepted Genesis Commits and public_blobs the Blobs the governance Station stores. Every case starts from fresh Stations and later variants continue from the state earlier ones left; a refused variant MUST leave both Stations exactly as before. Commit cases start from a separately accepted exact base and exercise both ordinary Member and approved External recovery; material must be the new epoch public state, not base bytes. These named-suite cases are requirements for a native runner, not an assertion that service production admission is implemented by the specification tools.",
   "world": {
     "forwarding_station": "the creator's Account Station, a member Station of the Realm",
     "governance_station": "the Realm's current governance Station",
@@ -146,7 +146,7 @@
             "decision": "accept",
             "status": "committed",
             "forwarded": true,
-            "realm_commits": 1,
+            "stream_commits": 1,
             "public_blobs": 2
           }
         },
@@ -157,7 +157,7 @@
           "expected": {
             "decision": "accept",
             "served": "carried_bytes",
-            "realm_commits": 1,
+            "stream_commits": 1,
             "public_blobs": 2
           }
         },
@@ -170,7 +170,7 @@
             "decision": "replay",
             "status": "duplicate",
             "outcome_of": "forward_with_inline_material",
-            "realm_commits": 1,
+            "stream_commits": 1,
             "public_blobs": 2
           }
         }
@@ -191,7 +191,7 @@
             "reason_code": null,
             "rejected_by": "forwarding_station",
             "forwarded": false,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -207,7 +207,7 @@
             "reason_code": null,
             "rejected_by": "forwarding_station",
             "forwarded": false,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -224,7 +224,7 @@
             "reason_code": null,
             "rejected_by": "forwarding_station",
             "forwarded": false,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -243,7 +243,7 @@
             "reason_code": null,
             "rejected_by": "forwarding_station",
             "forwarded": false,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -259,7 +259,7 @@
             "decision": "accept",
             "status": "committed",
             "forwarded": true,
-            "realm_commits": 1,
+            "stream_commits": 1,
             "public_blobs": 2
           }
         }
@@ -280,7 +280,7 @@
             "reason_code": null,
             "rejected_by": "governance_station",
             "forwarded": true,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -295,7 +295,7 @@
             "reason_code": null,
             "rejected_by": "governance_station",
             "forwarded": true,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -308,7 +308,7 @@
             "decision": "accept",
             "status": "committed",
             "forwarded": true,
-            "realm_commits": 1,
+            "stream_commits": 1,
             "public_blobs": 2
           }
         }
@@ -329,7 +329,7 @@
             "reason_code": null,
             "rejected_by": "governance_station",
             "forwarded": true,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -344,7 +344,7 @@
             "reason_code": null,
             "rejected_by": "governance_station",
             "forwarded": true,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -357,7 +357,7 @@
             "decision": "accept",
             "status": "committed",
             "forwarded": true,
-            "realm_commits": 1,
+            "stream_commits": 1,
             "public_blobs": 2
           }
         }
@@ -396,7 +396,7 @@
             "reason_code": null,
             "rejected_by": "governance_station",
             "forwarded": true,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -413,7 +413,7 @@
             "reason_code": null,
             "rejected_by": "governance_station",
             "forwarded": true,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -428,7 +428,7 @@
             "reason_code": null,
             "rejected_by": "governance_station",
             "forwarded": true,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -446,7 +446,7 @@
             "reason_code": null,
             "rejected_by": "governance_station",
             "forwarded": true,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0,
             "http_status": 413
           }
@@ -469,7 +469,7 @@
             "reason_code": null,
             "rejected_by": "governance_station",
             "forwarded": true,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -482,7 +482,7 @@
             "decision": "accept",
             "status": "committed",
             "forwarded": true,
-            "realm_commits": 1,
+            "stream_commits": 1,
             "public_blobs": 2
           }
         }
@@ -504,7 +504,7 @@
             "decision": "accept",
             "status": "committed",
             "forwarded": true,
-            "realm_commits": 1,
+            "stream_commits": 1,
             "public_blobs": 2
           }
         },
@@ -521,7 +521,7 @@
             "error_code": "schema_violation",
             "reason_code": null,
             "forwarded": true,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -537,7 +537,7 @@
             "decision": "accept",
             "status": "committed",
             "forwarded": true,
-            "realm_commits": 1,
+            "stream_commits": 1,
             "public_blobs": 2
           }
         },
@@ -554,7 +554,7 @@
             "error_code": "schema_violation",
             "reason_code": null,
             "forwarded": true,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -569,7 +569,7 @@
             "error_code": "schema_violation",
             "reason_code": null,
             "forwarded": true,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -584,7 +584,7 @@
             "error_code": "schema_violation",
             "reason_code": null,
             "forwarded": true,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -599,7 +599,7 @@
             "error_code": "schema_violation",
             "reason_code": null,
             "forwarded": true,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -614,7 +614,7 @@
             "error_code": "schema_violation",
             "reason_code": null,
             "forwarded": true,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -629,7 +629,7 @@
             "error_code": "schema_violation",
             "reason_code": null,
             "forwarded": true,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         },
@@ -644,7 +644,7 @@
             "error_code": "digest_mismatch",
             "reason_code": null,
             "forwarded": true,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "public_blobs": 0
           }
         }

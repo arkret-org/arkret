@@ -30,7 +30,7 @@ see_also:
 
 ### 2.3 actor-private 与 ephemeral 边界
 
-Account-private数据、DeviceMessage、Signal、draft和recipient delivery不进入RealmCommit。它们引用Realm事实时绑定exact committed ref。
+Account-private数据、DeviceMessage、Signal、draft和recipient delivery不进入StreamCommit。它们引用Realm事实时绑定exact committed ref。
 
 ## 3. 接收与验证
 
@@ -42,11 +42,11 @@ Account Station先验证session、Event canonical ID和producer proof，再定�
 
 ### 3.2 敏感 Event 验证
 
-敏感 typed Event 还验证 required controller/device/recovery signer 和 target revision。Realm genesis 是 position 0 的单个 closed create Event 与对应 RealmCommit。
+敏感 typed Event 还验证 required controller/device/recovery signer 和 target revision。Realm genesis 是 position 0 的单个 closed create Event 与对应 StreamCommit。
 
-### 3.3 RealmCommit 验证
+### 3.3 StreamCommit 验证
 
-消费方验证 RealmCommit 的 authority generation、signature、stream_ref、position、previous_commit_ref、event_id 和 Event digest/proof。
+消费方验证 StreamCommit 的 authority generation、signature、stream_ref、position、previous_commit_ref、event_id 和 Event digest/proof。
 
 ## 4. Event-first 发布模型
 
@@ -62,7 +62,7 @@ Event-only 查询或本地 queued／transport 状态不代替完整 unit 的接�
 
 ## 6. Receipt 与完整性证明
 
-RealmCommit是唯一accepted receipt；transport/queue receipt只能说明已收到或已排队。
+StreamCommit是唯一accepted receipt；transport/queue receipt只能说明已收到或已排队。
 
 ### 6.1 读己之所写屏障
 

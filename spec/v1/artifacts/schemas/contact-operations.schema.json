@@ -3320,7 +3320,7 @@
       "x-arkret-name-role": "response_body"
     },
     "peer_contact_submit_request_body": {
-      "description": "Closed Contact-only peer carrier. Each Event branch carries existing source Station attestation of a truly RealmCommit-committed Contact projection; pending admission cannot produce an authorizing receipt or receipted outbox. The original holder producer remains independently authenticated. No private PCR bootstrap, RealmCommit or new confirmation field is carried.",
+      "description": "Closed Contact-only peer carrier. Each Event branch carries existing source Station attestation of a truly StreamCommit-committed Contact projection; pending admission cannot produce an authorizing receipt or receipted outbox. The original holder producer remains independently authenticated. No private PCR bootstrap, StreamCommit or new confirmation field is carried.",
       "x-arkret-pcr-outward-event-kinds": [
         "ak.contact.accepted",
         "ak.contact.rejected",
@@ -4253,7 +4253,7 @@
     },
     "reject_acceptance_receipt": {
       "type": "object",
-      "description": "Source Station attestation of the committed Contact rejection Event, which is a successful terminal domain command. A RealmCommit-rejected command or pending Event cannot produce this receipt.",
+      "description": "Source Station attestation of the committed Contact rejection Event, which is a successful terminal domain command. A StreamCommit-rejected command or pending Event cannot produce this receipt.",
       "required": [
         "trust_domain_id",
         "version",

@@ -163,14 +163,14 @@ def validate_snapshot(snapshot, request, response, keys, *, known_rows=(), histo
                 raise ValueError('conflicting repeated last source')
         for entry in [*entries, last]:
             commit = entry['source_commit']
-            verify_detached(commit, 'signature', keys['governance_public_key_b64u'], 'ak.realm_commit_signature.v1')
+            verify_detached(commit, 'signature', keys['governance_public_key_b64u'], 'ak.stream_commit_signature.v1')
             core = {k: v for k, v in commit.items() if k not in ('commit_id', 'signature')}
-            if typed_id('realm_commit', core) != commit['commit_id']:
+            if typed_id('stream_commit', core) != commit['commit_id']:
                 raise ValueError('Commit ID')
             index = indices[axis]
             if entry['tag_id'] != commit['event_ref'] + ':' + str(index):
                 raise ValueError('source dot Event/index')
-            if commit['stream_ref'] != row['source_stream_ref'] or commit['realm_id'] != request['realm_id']:
+            if commit['stream_ref'] != row['source_stream_ref'] or commit['stream_ref']['realm_id'] != request['realm_id']:
                 raise ValueError('source scope')
             if int(commit['governance_generation']) > generation or commit['stream_position'] > row['revision']['stream_position']:
                 raise ValueError('source beyond accepted axis')
@@ -245,7 +245,7 @@ def run_case(fixture, name):
         prior = axis_row(fixture['checkpoints'][pos - 1], axis)['value']
         event_row = copy.deepcopy(fixture['original_rows'][pos])
         event_row['event']['payload'][axis + '_delta']['expected_commit_id'] = typed_id(
-            'realm_commit', {'fixture': 'wrong_call_axis_commit'})
+            'stream_commit', {'fixture': 'wrong_call_axis_commit'})
         project(prior, event_row, axis, indices[axis], keys['issuer_public_key_b64u'])
         return 'accept'
     row = axis_row(snapshot, 'roster')
@@ -375,14 +375,14 @@ def validate_capture_transcripts(fixture):
     for original in originals:
         event, commit = original['event'], original['commit']
         schema_validator(ARTIFACTS / 'schemas/event-envelope.schema.json', '').validate(event)
-        schema_validator(ARTIFACTS / 'schemas/realm-commit.schema.json', '').validate(commit)
+        schema_validator(ARTIFACTS / 'schemas/stream-commit.schema.json', '').validate(commit)
         kind = event['kind']
         fragment = {'ak.capability.grant': 'capability_grant_payload',
                     'ak.call.recording.start': 'call_recording_start_payload',
                     'ak.call.state': 'call_state_payload'}[kind]
         schema_validator(ARTIFACTS / 'schemas/event-payload.schema.json', '#/$defs/' + fragment).validate(event['payload'])
         verify_producer(event, fixture['test_keys']['producer_public_key_b64u'])
-        verify_detached(commit, 'signature', fixture['test_keys']['governance_public_key_b64u'], 'ak.realm_commit_signature.v1')
+        verify_detached(commit, 'signature', fixture['test_keys']['governance_public_key_b64u'], 'ak.stream_commit_signature.v1')
         if commit['event_ref'] != event['event_id'] or commit['stream_ref'] != event['scope_ref']:
             raise ValueError('capture original scope or commit')
     for index, original in enumerate(transcript['original_rows']):
@@ -458,9 +458,9 @@ def check_call_current(lint: Lint) -> None:
             kind = original['event']['kind']
             schema_validator(ARTIFACTS / 'schemas/event-payload.schema.json',
                              '#/$defs/' + ('call_create_payload' if kind == 'ak.call.create' else 'call_state_payload')).validate(original['event']['payload'])
-            schema_validator(ARTIFACTS / 'schemas/realm-commit.schema.json', '').validate(original['commit'])
+            schema_validator(ARTIFACTS / 'schemas/stream-commit.schema.json', '').validate(original['commit'])
             verify_producer(original['event'], fixture['test_keys']['producer_public_key_b64u'])
-            verify_detached(original['commit'], 'signature', fixture['test_keys']['governance_public_key_b64u'], 'ak.realm_commit_signature.v1')
+            verify_detached(original['commit'], 'signature', fixture['test_keys']['governance_public_key_b64u'], 'ak.stream_commit_signature.v1')
         for snapshot in fixture['checkpoints']:
             schema_validator(ARTIFACTS / 'schemas/realm-state-snapshot.schema.json', '').validate(snapshot)
         validate_capture_transcripts(fixture)

@@ -64,7 +64,7 @@
       "observed": "the replay outcome and whether any new authorized write occurred",
       "assertions": [
         "current transport authentication rejects the revoked signature before any idempotency cache lookup",
-        "no new Event is admitted and no RealmCommit is issued for the replay",
+        "no new Event is admitted and no StreamCommit is issued for the replay",
         "byte-identical replay material does not by itself carry current authorization"
       ]
     },

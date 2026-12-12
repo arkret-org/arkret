@@ -44,7 +44,7 @@
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "services": [
             {
               "service_id": "ak:did_core:webvh:z6mkfixtureprincipalexample",
@@ -125,7 +125,7 @@
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "services": [
             {
               "service_id": "ak:did_core:webvh:z6mkfixtureprincipalexample",
@@ -207,7 +207,7 @@
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "services": [
             {
               "service_id": "ak:did_core:webvh:z6mkfixtureprincipalexample",
@@ -299,7 +299,7 @@
           "authority_id": "ak:did_core:webvh:z6mkunrelatedstation",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "services": [
             {
               "service_id": "ak:did_core:webvh:z6mkfixtureprincipalexample",
@@ -384,7 +384,7 @@
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "services": [
             {
               "service_id": "ak:did_core:webvh:z6mkfixtureprincipalexample",
@@ -411,7 +411,7 @@
         "input": {
           "search_service_id": "ak:did_core:webvh:z6mkfixturesearchexample",
           "media_service_id": "ak:did_core:webvh:z6mkmediaserviceexample",
-          "expected_commit_id": "ak:realm_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm"
+          "expected_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm"
         },
         "expected": {
           "decision": "reject",
@@ -500,7 +500,7 @@
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "trigger": {
             "kind": "event",
             "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
@@ -586,7 +586,7 @@
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "trigger": {
             "kind": "event",
             "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
@@ -670,7 +670,7 @@
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "trigger": {
             "kind": "event",
             "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
@@ -753,7 +753,7 @@
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "trigger": {
             "kind": "event",
             "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
@@ -837,7 +837,7 @@
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "trigger": {
             "kind": "event",
             "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
@@ -873,7 +873,7 @@
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
           "active_decisions": {
             "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review"
@@ -907,7 +907,7 @@
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkunrelatedstation",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
           "active_decisions": {
             "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review"
@@ -937,13 +937,13 @@
         "payload": {
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
           "decision_ref": "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N",
-          "expected_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+          "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
         },
         "pre_state": {
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
           "active_decisions": {
             "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review",
@@ -968,13 +968,13 @@
         "payload": {
           "target_ref": "ak:event:AUxMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExM",
           "decision_ref": "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N",
-          "expected_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+          "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
         },
         "pre_state": {
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
           "active_decisions": {
             "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review",
@@ -1001,13 +1001,13 @@
         "payload": {
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
           "decision_ref": "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N",
-          "expected_commit_id": "ak:realm_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm"
+          "expected_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm"
         },
         "pre_state": {
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
           "active_decisions": {
             "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review",
@@ -1050,7 +1050,7 @@
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "authorized_signers": [
             "ak:did_core:webvh:z6mkfixturecolandexample"
@@ -1102,7 +1102,7 @@
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "authorized_signers": [
             "ak:did_core:webvh:z6mkfixturecolandexample"
@@ -1153,7 +1153,7 @@
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "authorized_signers": [
             "ak:did_core:webvh:z6mkfixturecolandexample"
@@ -1186,7 +1186,7 @@
       {
         "payload": {
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
-          "expected_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "decision_refs": [
             "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N",
@@ -1199,7 +1199,7 @@
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
           "active_decisions": {
             "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N": "require_review",
@@ -1239,7 +1239,7 @@
       {
         "payload": {
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
-          "expected_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "decision_refs": [
             "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N",
@@ -1252,7 +1252,7 @@
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
           "active_decisions": {
             "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N": "require_review",
@@ -1291,7 +1291,7 @@
       {
         "payload": {
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
-          "expected_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "decision_refs": [
             "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N"
@@ -1303,7 +1303,7 @@
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-          "head_commit_id": "ak:realm_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "head_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
           "active_decisions": {
             "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N": "require_review",

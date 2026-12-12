@@ -2246,7 +2246,7 @@ paths:
       operationId: ak.gate.account.command.pair_device.v1
       description: Account Authority coordinates the registered split-admission saga. It freezes authorize_event,
         submits it byte-identically through ak.peer.events.command.submit.v1 branch=authority_forward, verifies
-        the owning Station RealmCommit, and reaches completed before returning the stored terminal outcome. Retryable
+        the owning Station StreamCommit, and reaches completed before returning the stored terminal outcome. Retryable
         or unverifiable Station results preserve the private fence and return temporarily_unavailable; exact completed
         replay never submits a second Event.
       parameters: []
@@ -5558,7 +5558,7 @@ paths:
 
         It carries no Principal Control Realm id, genesis Event, genesis receipt,
 
-        resolution Event or accepted RealmCommit: that account-internal audit material
+        resolution Event or accepted StreamCommit: that account-internal audit material
 
         is served only by ak.self.identity.read.resolution_audit.v1 under exact
 
@@ -6828,7 +6828,7 @@ paths:
       operationId: ak.peer.events.command.submit.v1
       summary: Process one closed peer authority-forward, committed-replication, or registered-atomic-unit branch
       description: authority_forward sends one exact Event or MLS submission to current governance for first admission.
-        committed_replication verifies bounded full source EventAdmissionSubmission plus source RealmCommit rows
+        committed_replication verifies bounded full source EventAdmissionSubmission plus source StreamCommit rows
         and stores exact replicas without re-signing or second fanout. registered_atomic_unit materializes only
         registered source-committed units all-or-nothing. canonical_hash/full_body exact replay is branch-stable.
       parameters: []
@@ -8418,7 +8418,7 @@ paths:
 
         seconds. Idempotency-Key is forbidden; uncertain outcomes are dropped.
 
-        This operation never creates a durable Event, receipt, RealmCommit, producer_revision
+        This operation never creates a durable Event, receipt, StreamCommit, producer_revision
 
         or Realm checkpoint update, and the destination cannot forward a received
 
@@ -10248,7 +10248,7 @@ paths:
               $ref: '#/components/schemas/ActorPrivateEventSubmitRequestBody'
       responses:
         '200':
-          description: The accepted private write, or the first stored outcome on an exact retry. No RealmCommit
+          description: The accepted private write, or the first stored outcome on an exact retry. No StreamCommit
             is produced.
           content:
             application/json:
@@ -10336,7 +10336,7 @@ paths:
 
         and each returned actor; realm_id MUST NOT be a Principal Control Realm.
 
-        Each row returns the exact signed profile Event and the accepted RealmCommit
+        Each row returns the exact signed profile Event and the accepted StreamCommit
 
         covering that one event_digest, never another Event of that Realm.
 
@@ -13780,10 +13780,10 @@ paths:
       description: Ordinary Event and MLS submissions keep their single-submit semantics. Direct Conversation founding
         is an ordered four-Event all-or-nothing unit and membership compensation is a one-Event aggregate with closed
         transport-only evidence and a single-use CAS. The Account Station reports committed only after receiving
-        the authority-signed RealmCommit(s). Native manager Service ak.key_backup.active_series Events use only
+        the authority-signed StreamCommit(s). Native manager Service ak.key_backup.active_series Events use only
         the existing ak.edge.applet.command.transaction.v1 events[] closed Service-producer ingress. This operation
         grants no new Service SessionGrant, Bearer or generic self/events permission. The Human PCR recovery-policy
-        branch requires an exact one-time Account Authority approval and returns the original signed RealmCommit.
+        branch requires an exact one-time Account Authority approval and returns the original signed StreamCommit.
       parameters: []
       requestBody:
         required: true
@@ -13898,7 +13898,7 @@ paths:
 
         receipt, current and bounded predecessor resolution Events, and the accepted
 
-        RealmCommit covering the current Event. Authorization is the current holder session
+        StreamCommit covering the current Event. Authorization is the current holder session
 
         bound to the exact account_id. Recovery actors first complete the
 
@@ -18543,7 +18543,7 @@ paths:
 
         never persists the envelope as a durable Event and never advances
 
-        producer_revision, RealmCommit state, or Realm checkpoint. Point-to-point device
+        producer_revision, StreamCommit state, or Realm checkpoint. Point-to-point device
 
         verification and secret distribution use the to-device queue instead.
 

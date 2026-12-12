@@ -35,7 +35,7 @@ const tiers: Tier[] = [
         tag: "protocol · this site",
         status: "candidate",
         body:
-          "v1 候选规范。定义自托管联邦、每 Realm 单治理 Station、RealmCommit 写入确认、MLS 加密边界与 Agent 协作模型；本站点直接由中文规范与语言中立的机读构件派生。",
+          "v1 候选规范。定义自托管联邦、每 Realm 单治理 Station、StreamCommit 写入确认、MLS 加密边界与 Agent 协作模型；本站点直接由中文规范与语言中立的机读构件派生。",
         href: "/zh/v1/spec-map/",
       },
       {
@@ -43,7 +43,7 @@ const tiers: Tier[] = [
         tag: "sdk · rust",
         status: "wip",
         body:
-          "协议基础 SDK。提供强类型 wire 模型、签名与 canonical JSON、RealmCommit / typed current 校验、MLS scope 绑定和授权求值等共享能力。",
+          "协议基础 SDK。提供强类型 wire 模型、签名与 canonical JSON、StreamCommit / typed current 校验、MLS scope 绑定和授权求值等共享能力。",
       },
     ],
   },
@@ -58,7 +58,7 @@ const tiers: Tier[] = [
         tag: "server · principal",
         status: "wip",
         body:
-          "Station 参考实现。承担 Event、领域状态、outbox 与 RealmCommit 的原子接纳，维护逐流顺序和 typed current，并提供账号同步、联邦转发、MLS 公共状态与 Welcome 投递。",
+          "Station 参考实现。承担 Event、领域状态、outbox 与 StreamCommit 的原子接纳，维护逐流顺序和 typed current，并提供账号同步、联邦转发、MLS 公共状态与 Welcome 投递。",
       },
       {
         name: "coauth",

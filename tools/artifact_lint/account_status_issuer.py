@@ -1,7 +1,7 @@
 """Closure gate for the Account Authority issuer-ledger genesis contract.
 
 The executable carrier once said that genesis waits for Station checkpoint and
-RealmCommit while the structured evidence and normative prose both said the
+StreamCommit while the structured evidence and normative prose both said the
 opposite.  This gate keeps the prose-bearing decision point and its structured
 evidence on the same fail-closed, issuer-private no-wait contract.
 """
@@ -16,7 +16,7 @@ SCHEMA_PATH = ARTIFACTS / "schemas" / "account-operations.schema.json"
 
 GENESIS_REQUIREMENT = (
     "The genesis record is created inside the binding commit transaction, carries no "
-    "predecessor, and does not wait for the Station checkpoint or the RealmCommit."
+    "predecessor, and does not wait for the Station checkpoint or the StreamCommit."
 )
 
 
@@ -51,7 +51,7 @@ def check_account_status_issuer_genesis(lint: Lint) -> None:
         "created_in_the_binding_commit_transaction": True,
         "carries_previous_account_status_record_id": False,
         "waits_for_station_checkpoint": False,
-        "waits_for_realm_commit": False,
+        "waits_for_stream_commit": False,
     }
     for field, expected in required.items():
         if rules.get(field) is not expected:

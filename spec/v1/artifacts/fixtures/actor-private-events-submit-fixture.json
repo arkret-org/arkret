@@ -12,7 +12,7 @@
     "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitRequestBody",
     "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody"
   ],
-  "description": "Executable evidence for ak.vector.actor_private_events.submit.v1 (zh/models/actor-private-effects.md section 2.1, decisions 0110 and 0114). Every case starts from an empty Station and runs its variants in order. A variant authors one Event of event_kind whose payload is the named schema_validation_cases instance with payload_mutations applied, signs it as signer (an Account on world.local_station_id unless signer_station says otherwise) and submits it on operation_id; a retry variant resubmits an earlier variant's Event, either as identical canonical bytes or re-signed over the same content so that event_id is unchanged and the bytes differ. private_writes counts committed private transactions (value projection plus exact-retry ledger row); realm_commits counts RealmCommits produced. A rejected variant MUST leave every private register and ledger exactly as before, and a replay MUST return the outcome recorded for outcome_of.",
+  "description": "Executable evidence for ak.vector.actor_private_events.submit.v1 (zh/models/actor-private-effects.md section 2.1, decisions 0110 and 0114). Every case starts from an empty Station and runs its variants in order. A variant authors one Event of event_kind whose payload is the named schema_validation_cases instance with payload_mutations applied, signs it as signer (an Account on world.local_station_id unless signer_station says otherwise) and submits it on operation_id; a retry variant resubmits an earlier variant's Event, either as identical canonical bytes or re-signed over the same content so that event_id is unchanged and the bytes differ. private_writes counts committed private transactions (value projection plus exact-retry ledger row); stream_commits counts StreamCommits produced. A rejected variant MUST leave every private register and ledger exactly as before, and a replay MUST return the outcome recorded for outcome_of.",
   "world": {
     "local_station_id": "ak:did_core:web:station.example",
     "foreign_station_id": "ak:did_core:web:other-station.example",
@@ -41,7 +41,7 @@
   "decision_points": [
     {
       "id": "submit_surface",
-      "requirement": "All five actor-private kinds are admitted only through ak.self.actor_private_events.command.submit.v1; each outcome is closed and no RealmCommit is produced.",
+      "requirement": "All five actor-private kinds are admitted only through ak.self.actor_private_events.command.submit.v1; each outcome is closed and no StreamCommit is produced.",
       "accept": [
         "/cases/0/variants/0",
         "/cases/1/variants/0",
@@ -181,7 +181,7 @@
               "revision": 1
             },
             "private_writes": 1,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -192,7 +192,7 @@
             "decision": "replay",
             "outcome_of": "push_route_create",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -203,7 +203,7 @@
             "decision": "reject",
             "rejected_as": "duplicate_conflict",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -223,7 +223,7 @@
             "decision": "reject",
             "rejected_as": "cas_conflict",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -243,7 +243,7 @@
             "decision": "reject",
             "rejected_as": "cas_conflict",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -259,7 +259,7 @@
               "revision": 2
             },
             "private_writes": 1,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -270,7 +270,7 @@
             "decision": "replay",
             "outcome_of": "push_route_create",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         }
       ]
@@ -291,7 +291,7 @@
               "event_kind": "ak.agent.action_request"
             },
             "private_writes": 1,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -302,7 +302,7 @@
             "decision": "replay",
             "outcome_of": "action_request_create",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -313,7 +313,7 @@
             "decision": "reject",
             "rejected_as": "duplicate_conflict",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -333,7 +333,7 @@
             "decision": "reject",
             "rejected_as": "duplicate_conflict",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -363,7 +363,7 @@
             "decision": "reject",
             "rejected_as": "failed_precondition",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -383,7 +383,7 @@
             "decision": "reject",
             "rejected_as": "failed_precondition",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -398,7 +398,7 @@
               "event_kind": "ak.agent.action_reject"
             },
             "private_writes": 1,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -409,7 +409,7 @@
             "decision": "replay",
             "outcome_of": "action_reject_requested_target",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -429,7 +429,7 @@
             "decision": "reject",
             "rejected_as": "failed_precondition",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -449,7 +449,7 @@
             "decision": "reject",
             "rejected_as": "duplicate_conflict",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         }
       ]
@@ -466,7 +466,7 @@
             "decision": "replay",
             "outcome_of": "action_request_create",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -477,7 +477,7 @@
             "decision": "reject",
             "rejected_as": "duplicate_conflict",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         }
       ]
@@ -503,7 +503,7 @@
             "decision": "reject",
             "rejected_as": "param_invalid",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -523,7 +523,7 @@
             "decision": "reject",
             "rejected_as": "param_invalid",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -537,7 +537,7 @@
             "decision": "reject",
             "rejected_as": "param_invalid",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -553,7 +553,7 @@
               "revision": 1
             },
             "private_writes": 1,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         }
       ]
@@ -572,7 +572,7 @@
             "decision": "reject",
             "rejected_as": "unsupported_event_kind",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -585,7 +585,7 @@
             "decision": "reject",
             "rejected_as": "unsupported_event_kind",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -598,7 +598,7 @@
             "decision": "reject",
             "rejected_as": "unsupported_event_kind",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -614,7 +614,7 @@
               "revision": 1
             },
             "private_writes": 1,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -627,7 +627,7 @@
             "decision": "reject",
             "rejected_as": "unsupported_event_kind",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -640,7 +640,7 @@
             "decision": "reject",
             "rejected_as": "unsupported_event_kind",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         }
       ]
@@ -663,7 +663,7 @@
               "updated_at": "2026-09-26T00:59:00.000Z"
             },
             "private_writes": 1,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -682,7 +682,7 @@
             "decision": "reject",
             "rejected_as": "schema_violation",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -706,7 +706,7 @@
             "decision": "reject",
             "rejected_as": "schema_violation",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -721,7 +721,7 @@
               "event_kind": "ak.agent.action_request"
             },
             "private_writes": 1,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -755,7 +755,7 @@
               }
             },
             "private_writes": 1,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         }
       ]
@@ -778,7 +778,7 @@
               "updated_at": "2026-09-26T00:59:00.000Z"
             },
             "private_writes": 1,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -798,7 +798,7 @@
             "decision": "reject",
             "rejected_as": "cas_conflict",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -831,7 +831,7 @@
               "updated_at": "2026-09-26T00:59:00.000Z"
             },
             "private_writes": 1,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -842,7 +842,7 @@
             "decision": "replay",
             "outcome_of": "account_data_create",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         }
       ]
@@ -889,7 +889,7 @@
               }
             },
             "private_writes": 1,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -923,7 +923,7 @@
               }
             },
             "private_writes": 1,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -969,7 +969,7 @@
               }
             },
             "private_writes": 1,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -980,7 +980,7 @@
             "decision": "replay",
             "outcome_of": "read_cursor_accepted_noop",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         },
         {
@@ -1000,7 +1000,7 @@
             "decision": "reject",
             "rejected_as": "temporarily_unavailable",
             "private_writes": 0,
-            "realm_commits": 0
+            "stream_commits": 0
           }
         }
       ]
@@ -1141,7 +1141,7 @@
       }
     },
     {
-      "name": "agent_outcome_carrying_realm_commit_rejected",
+      "name": "agent_outcome_carrying_stream_commit_rejected",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody",
       "expect_valid": false,
       "instance": {

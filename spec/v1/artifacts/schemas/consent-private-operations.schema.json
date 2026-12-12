@@ -730,7 +730,7 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "effective_stream_head": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_head"
         },
         "evaluated_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
@@ -772,7 +772,7 @@
           "pattern": "^[A-Za-z0-9_-]{22,64}$"
         },
         "effective_stream_head": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_head"
         },
         "evaluated_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"

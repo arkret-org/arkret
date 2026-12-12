@@ -29,7 +29,7 @@ class RealmActorContractTests(unittest.TestCase):
             if payload["expected_commit_id"] != (prior[0] if prior else None):
                 return False
             position += 1
-            revision = token("realm_commit", position)
+            revision = token("stream_commit", position)
             instance = prior[2] if prior and prior[1] == payload["registration_epoch"] else revision
             current[key] = (revision, payload["registration_epoch"], instance)
             return True
@@ -41,10 +41,10 @@ class RealmActorContractTests(unittest.TestCase):
         self.assertTrue(accept(new))
         self.assertTrue(all(current[k][1:] == v[1:] for k, v in saved.items()))
         self.assertFalse(accept(dict(new, registration_epoch="racing-writer")))
-        self.assertTrue(accept(dict(old, expected_commit_id=token("realm_commit", 1))))
+        self.assertTrue(accept(dict(old, expected_commit_id=token("stream_commit", 1))))
         self.assertEqual(2, len(current))
         self.assertTrue(all(current[k][1:] == v[1:] for k, v in saved.items()))
-        self.assertFalse(accept(dict(old, expected_commit_id=token("realm_commit", 1))))
+        self.assertFalse(accept(dict(old, expected_commit_id=token("stream_commit", 1))))
 
     def test_registration_current_uses_the_realm_stream(self):
         from jsonschema import Draft202012Validator
@@ -82,14 +82,14 @@ class RealmActorContractTests(unittest.TestCase):
         self.assertIn("expected_commit_id", event["required"])
         v = self.validator("event-payload", "#/$defs/applet_registration_payload/properties/expected_commit_id")
         v.validate(None)
-        v.validate(token("realm_commit"))
+        v.validate(token("stream_commit"))
         self.assertFalse(v.is_valid(1))
-        self.assertFalse(v.is_valid({"commit_id": token("realm_commit"), "stream_position": 1}))
+        self.assertFalse(v.is_valid({"commit_id": token("stream_commit"), "stream_position": 1}))
         package = json.loads((ART / "schemas/applet-package.schema.json").read_text(encoding="utf-8"))
         epoch = json.loads((ART / "schemas/applet-registration-epoch-transcript.schema.json").read_text(encoding="utf-8"))
         self.assertNotIn("expected_commit_id", package["properties"])
         self.assertNotIn("expected_commit_id", epoch["$defs"]["derived_registration"]["properties"])
-        self.assertNotEqual(digest({"expected_commit_id": None}), digest({"expected_commit_id": token("realm_commit")}))
+        self.assertNotEqual(digest({"expected_commit_id": None}), digest({"expected_commit_id": token("stream_commit")}))
 
     def test_managed_namespaces_cannot_reintroduce_host_ownership(self):
         validator = self.validator("applet-package", "#/$defs/applet_namespaces")
@@ -365,7 +365,7 @@ class RealmActorContractTests(unittest.TestCase):
         self.assertEqual(model.create(actor(), "new-intent", "digest3", verified=True, allowed=True), "rejected")
         self.assertEqual(model.head, 1)
         scope = {"kind": "realm_control", "realm_id": token("realm")}
-        self.validator("realm-commit", "#/$defs/stream_ref").validate(scope)
+        self.validator("stream-commit", "#/$defs/stream_ref").validate(scope)
         self.assertFalse(self.validator("applet-install-plan", "#/$defs/effective_scope").is_valid(scope))
 
     def test_ra_create_exact_replay_expiry_permissions_and_cross_realm(self):
@@ -534,7 +534,7 @@ class RealmActorContractTests(unittest.TestCase):
         validator.validate(event)
         for change in [{"scope_ref":{"kind":"realm","realm_id":token("realm")}}, {"actor_id":actor()}, {"executed_by":actor()}]:
             self.assertFalse(validator.is_valid({**event,**change}))
-        event.update(kind="ak.realm.actor.devices.reset",actor_id=actor(),payload={"expected_commit_id":token("realm_commit"),"expected_generation":1,"new_generation":2})
+        event.update(kind="ak.realm.actor.devices.reset",actor_id=actor(),payload={"expected_commit_id":token("stream_commit"),"expected_generation":1,"new_generation":2})
         event.pop("authorization_ref")
         validator.validate(event)
         self.assertFalse(validator.is_valid({**event,"authorization_ref":token("grant")}))
@@ -682,7 +682,7 @@ class RealmActorContractTests(unittest.TestCase):
             self.assertFalse(validator.is_valid(incomplete))
         import base64
         public = base64.urlsafe_b64decode(fixture["public_key_base64url"] + "==")
-        for field, replacement in [("event_id", token("event", 91)), ("commit_id", token("realm_commit", 91)), ("stream_ref", {"kind":"realm_control","realm_id":token("realm",91)}), ("stream_position", 99)]:
+        for field, replacement in [("event_id", token("event", 91)), ("commit_id", token("stream_commit", 91)), ("stream_ref", {"kind":"realm_control","realm_id":token("realm",91)}), ("stream_position", 99)]:
             changed = copy.deepcopy(material)
             changed["material"]["entries"][0]["source_ref"][field] = replacement
             self.assertFalse(verify(fixture["context"], changed, fixture["signature"], public))

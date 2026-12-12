@@ -61,7 +61,7 @@
           "public_key_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
           "authorization_ref": {
             "event_id": "ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g",
-            "commit_id": "ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
+            "commit_id": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
             "stream_ref": {
               "kind": "realm",
               "realm_id": "ak:realm:AZocxLUuB-7lfxVbVJzNCcxSEn-aDa07Di6MnigFwGfd"
@@ -70,7 +70,7 @@
           }
         }
       },
-      "first_expected_error": "$: {'selector': {'verification_mode': 'current_admission', 'sender_kind': 'account_device', 'actor': {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'}}, 'verification_method': 'did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001', 'device_id': 'ak:device:01964137-0000-7000-8000-000000000001'}, 'status': 'resolved', 'key': {'public_key_base64url': 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'authorization_ref': {'event_id': 'ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g', 'commit_id': 'ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4', 'stream_ref': {'kind': 'realm', 'realm_id': 'ak:realm:AZocxLUuB-7lfxVbVJzNCcxSEn-aDa07Di6MnigFwGfd'}, 'stream_position': 7}}} is not valid under any of the given schemas"
+      "first_expected_error": "$: {'selector': {'verification_mode': 'current_admission', 'sender_kind': 'account_device', 'actor': {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'}}, 'verification_method': 'did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001', 'device_id': 'ak:device:01964137-0000-7000-8000-000000000001'}, 'status': 'resolved', 'key': {'public_key_base64url': 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'authorization_ref': {'event_id': 'ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g', 'commit_id': 'ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4', 'stream_ref': {'kind': 'realm', 'realm_id': 'ak:realm:AZocxLUuB-7lfxVbVJzNCcxSEn-aDa07Di6MnigFwGfd'}, 'stream_position': 7}}} is not valid under any of the given schemas"
     },
     {
       "name": "human_current_forbids_revision",
@@ -94,12 +94,12 @@
         "key": {
           "public_key_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
           "revision": {
-            "commit_id": "ak:realm_commit:AQPhm6Di_JMyu-JM932ww_EvyQU0dIIEO2ykFmYb9nD5",
+            "commit_id": "ak:stream_commit:AQPhm6Di_JMyu-JM932ww_EvyQU0dIIEO2ykFmYb9nD5",
             "stream_position": 15
           }
         }
       },
-      "first_expected_error": "$: {'selector': {'verification_mode': 'current_admission', 'sender_kind': 'account_device', 'actor': {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'}}, 'verification_method': 'did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001', 'device_id': 'ak:device:01964137-0000-7000-8000-000000000001'}, 'status': 'resolved', 'key': {'public_key_base64url': 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'revision': {'commit_id': 'ak:realm_commit:AQPhm6Di_JMyu-JM932ww_EvyQU0dIIEO2ykFmYb9nD5', 'stream_position': 15}}} is not valid under any of the given schemas"
+      "first_expected_error": "$: {'selector': {'verification_mode': 'current_admission', 'sender_kind': 'account_device', 'actor': {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'}}, 'verification_method': 'did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001', 'device_id': 'ak:device:01964137-0000-7000-8000-000000000001'}, 'status': 'resolved', 'key': {'public_key_base64url': 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'revision': {'commit_id': 'ak:stream_commit:AQPhm6Di_JMyu-JM932ww_EvyQU0dIIEO2ykFmYb9nD5', 'stream_position': 15}}} is not valid under any of the given schemas"
     },
     {
       "name": "human_current_forbids_governance_generation",
@@ -169,7 +169,7 @@
           "verification_method": "did:web:alice.example#runtime",
           "committed_event_ref": {
             "event_id": "ak:event:ARf0hBMoVkQqflOWgdkxNzM3DDLeIZcTJgfcuk16MrSh",
-            "commit_id": "ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
+            "commit_id": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
             "stream_ref": {
               "kind": "realm",
               "realm_id": "ak:realm:AZocxLUuB-7lfxVbVJzNCcxSEn-aDa07Di6MnigFwGfd"
@@ -204,7 +204,7 @@
           "device_id": "ak:device:01964137-0000-7000-8000-000000000001",
           "committed_event_ref": {
             "event_id": "ak:event:ARf0hBMoVkQqflOWgdkxNzM3DDLeIZcTJgfcuk16MrSh",
-            "commit_id": "ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
+            "commit_id": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
             "stream_ref": {
               "kind": "realm",
               "realm_id": "ak:realm:AZocxLUuB-7lfxVbVJzNCcxSEn-aDa07Di6MnigFwGfd"

@@ -333,7 +333,7 @@
               "minItems": 1,
               "uniqueItems": true,
               "items": {
-                "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+                "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
               }
             }
           },

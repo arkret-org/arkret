@@ -13,13 +13,13 @@
       "commits": [
         {
           "stream_position": 0,
-          "commit_id": "ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
+          "commit_id": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
           "previous_commit_ref": null
         },
         {
           "stream_position": 1,
-          "commit_id": "ak:realm_commit:AdA0TA9zF1BPiudM7qe4WqKZLjMn0r7--gKAHqstAWDZ",
-          "previous_commit_ref": "ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
+          "commit_id": "ak:stream_commit:AdA0TA9zF1BPiudM7qe4WqKZLjMn0r7--gKAHqstAWDZ",
+          "previous_commit_ref": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
         }
       ]
     },
@@ -31,33 +31,35 @@
       "commits": [
         {
           "stream_position": 0,
-          "commit_id": "ak:realm_commit:AQPhm6Di_JMyu-JM932ww_EvyQU0dIIEO2ykFmYb9nD5",
+          "commit_id": "ak:stream_commit:AQPhm6Di_JMyu-JM932ww_EvyQU0dIIEO2ykFmYb9nD5",
           "previous_commit_ref": null
         },
         {
           "stream_position": 1,
-          "commit_id": "ak:realm_commit:AV7vv7afIDHnRUHY83MVXptGXTuamEVXCQpGW2DyEFKD",
-          "previous_commit_ref": "ak:realm_commit:AQPhm6Di_JMyu-JM932ww_EvyQU0dIIEO2ykFmYb9nD5"
+          "commit_id": "ak:stream_commit:AV7vv7afIDHnRUHY83MVXptGXTuamEVXCQpGW2DyEFKD",
+          "previous_commit_ref": "ak:stream_commit:AQPhm6Di_JMyu-JM932ww_EvyQU0dIIEO2ykFmYb9nD5"
         }
       ]
     },
     {
       "stream_ref": {
         "kind": "sidecar",
-        "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-        "sidecar_id": "ak:sidecar:AUD2WOhX-Xh47vBHtRJPMRfXRQXGiOWQqOrJGJnE8CaI"
+        "sidecar_id": "ak:sidecar:ARW4uHxoCtNiGvYzrZP7NJjbjCr4AwEkcRKm3Rb0sJtN"
       },
       "commits": [
         {
           "stream_position": 0,
-          "commit_id": "ak:realm_commit:AdXXBmSFeH5Gv-mZ8hWlS4P6lpGPDKYhkl_djKbSdjNL",
-          "previous_commit_ref": null
+          "commit_id": "ak:stream_commit:AdXXBmSFeH5Gv-mZ8hWlS4P6lpGPDKYhkl_djKbSdjNL",
+          "previous_commit_ref": null,
+          "governance_generation": "0",
+          "event_ref": "ak:event:ARW4uHxoCtNiGvYzrZP7NJjbjCr4AwEkcRKm3Rb0sJtN",
+          "authority_ref": "ak:event:ARW4uHxoCtNiGvYzrZP7NJjbjCr4AwEkcRKm3Rb0sJtN"
         }
       ]
     }
   ],
   "handoff_private_manifest": {
-    "head_count": 3,
+    "head_count": 1,
     "public_bundle_head_count": 1,
     "new_generation_first_commit_uses_imported_head": true,
     "transferable_pcr_runtime": {
@@ -67,7 +69,18 @@
       "assertions": [
         "A separately verified transferable Organization holder retains the existing complete planned handoff case: incomplete import cannot activate, stale old-authority verdicts reject, exact outcomes/fences migrate, and new-authority proxy/publication recover without a second writer."
       ]
-    }
+    },
+    "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+    "heads": [
+      {
+        "stream_ref": {
+          "kind": "realm",
+          "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+        },
+        "stream_position": 1,
+        "commit_id": "ak:stream_commit:AdA0TA9zF1BPiudM7qe4WqKZLjMn0r7--gKAHqstAWDZ"
+      }
+    ]
   },
   "join_bootstrap": {
     "locator_is_authority": false,
@@ -155,12 +168,12 @@
       "governance_generation": "1",
       "candidate": {
         "stream_position": 2,
-        "commit_id": "ak:realm_commit:AR2KgBM1_rZ-Io7-OPTg1QmG6Q1OqTPt5mygv5irQjvw",
-        "previous_commit_ref": "ak:realm_commit:AV7vv7afIDHnRUHY83MVXptGXTuamEVXCQpGW2DyEFKD"
+        "commit_id": "ak:stream_commit:AR2KgBM1_rZ-Io7-OPTg1QmG6Q1OqTPt5mygv5irQjvw",
+        "previous_commit_ref": "ak:stream_commit:AV7vv7afIDHnRUHY83MVXptGXTuamEVXCQpGW2DyEFKD"
       },
       "accepted_head": {
         "stream_position": 1,
-        "commit_id": "ak:realm_commit:AdA0TA9zF1BPiudM7qe4WqKZLjMn0r7--gKAHqstAWDZ"
+        "commit_id": "ak:stream_commit:AdA0TA9zF1BPiudM7qe4WqKZLjMn0r7--gKAHqstAWDZ"
       },
       "expected": "rejected",
       "reason": "previous_commit_ref MUST name the position-1 Commit of the same stream; this candidate references the head from an independent stream",
@@ -176,12 +189,12 @@
       "governance_generation": "1",
       "candidate": {
         "stream_position": 2,
-        "commit_id": "ak:realm_commit:AR2KgBM1_rZ-Io7-OPTg1QmG6Q1OqTPt5mygv5irQjvw",
-        "previous_commit_ref": "ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
+        "commit_id": "ak:stream_commit:AR2KgBM1_rZ-Io7-OPTg1QmG6Q1OqTPt5mygv5irQjvw",
+        "previous_commit_ref": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
       },
       "accepted_head": {
         "stream_position": 1,
-        "commit_id": "ak:realm_commit:AdA0TA9zF1BPiudM7qe4WqKZLjMn0r7--gKAHqstAWDZ"
+        "commit_id": "ak:stream_commit:AdA0TA9zF1BPiudM7qe4WqKZLjMn0r7--gKAHqstAWDZ"
       },
       "expected": "rejected",
       "reason": "position 2 MUST reference the position-1 Commit, not an earlier one on the same stream",
@@ -197,12 +210,12 @@
       "governance_generation": "1",
       "candidate": {
         "stream_position": 3,
-        "commit_id": "ak:realm_commit:AYQKipHPvq4eyxdL2jAHJA_4Xug2oSL4XuHFbmYIRFEd",
-        "previous_commit_ref": "ak:realm_commit:AV7vv7afIDHnRUHY83MVXptGXTuamEVXCQpGW2DyEFKD"
+        "commit_id": "ak:stream_commit:AYQKipHPvq4eyxdL2jAHJA_4Xug2oSL4XuHFbmYIRFEd",
+        "previous_commit_ref": "ak:stream_commit:AV7vv7afIDHnRUHY83MVXptGXTuamEVXCQpGW2DyEFKD"
       },
       "accepted_head": {
         "stream_position": 1,
-        "commit_id": "ak:realm_commit:AV7vv7afIDHnRUHY83MVXptGXTuamEVXCQpGW2DyEFKD"
+        "commit_id": "ak:stream_commit:AV7vv7afIDHnRUHY83MVXptGXTuamEVXCQpGW2DyEFKD"
       },
       "expected": "rejected",
       "reason": "each stream position increments by exactly one from 0; position 2 is missing",
@@ -218,12 +231,12 @@
       "governance_generation": "1",
       "candidate": {
         "stream_position": 2,
-        "commit_id": "ak:realm_commit:AR2KgBM1_rZ-Io7-OPTg1QmG6Q1OqTPt5mygv5irQjvw",
+        "commit_id": "ak:stream_commit:AR2KgBM1_rZ-Io7-OPTg1QmG6Q1OqTPt5mygv5irQjvw",
         "previous_commit_ref": null
       },
       "accepted_head": {
         "stream_position": 1,
-        "commit_id": "ak:realm_commit:AdA0TA9zF1BPiudM7qe4WqKZLjMn0r7--gKAHqstAWDZ"
+        "commit_id": "ak:stream_commit:AdA0TA9zF1BPiudM7qe4WqKZLjMn0r7--gKAHqstAWDZ"
       },
       "expected": "rejected",
       "reason": "only stream_position 0 may carry a null previous_commit_ref",
@@ -234,7 +247,6 @@
     "name": "two_valid_commits_on_one_coordinate_freeze_the_stream",
     "vector_id": "ak.vector.authority_commit.equivocation_freeze.v1",
     "coordinate": {
-      "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
       "stream_ref": {
         "kind": "realm",
         "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
@@ -244,14 +256,14 @@
     },
     "observed_commits": [
       {
-        "commit_id": "ak:realm_commit:AdA0TA9zF1BPiudM7qe4WqKZLjMn0r7--gKAHqstAWDZ",
+        "commit_id": "ak:stream_commit:AdA0TA9zF1BPiudM7qe4WqKZLjMn0r7--gKAHqstAWDZ",
         "signature_valid": true,
-        "previous_commit_ref": "ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
+        "previous_commit_ref": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
       },
       {
-        "commit_id": "ak:realm_commit:AWniwIsBYOQg5Kaw0vf2AP4TJnhzsdKQcdPS1QWOfLNY",
+        "commit_id": "ak:stream_commit:AWniwIsBYOQg5Kaw0vf2AP4TJnhzsdKQcdPS1QWOfLNY",
         "signature_valid": true,
-        "previous_commit_ref": "ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
+        "previous_commit_ref": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
       }
     ],
     "expected": {
@@ -261,7 +273,7 @@
       "frozen_scope": "the equivocating stream of this Realm only",
       "other_streams_unaffected": true
     },
-    "spec_anchor": "spec/v1/zh/sync/authority-commit-log.md#3-realmcommit-与逐-stream-单链"
+    "spec_anchor": "spec/v1/zh/sync/authority-commit-log.md#3-streamcommit-与逐-stream-单链"
   },
   "post_handoff_write_rejected": {
     "name": "old_station_write_after_planned_handoff_is_rejected",
@@ -279,8 +291,8 @@
         "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
       },
       "stream_position": 2,
-      "commit_id": "ak:realm_commit:AaGlrFMBXGHQe7ZKjZtbawpmSG2795fJexU--taCNS9P",
-      "previous_commit_ref": "ak:realm_commit:AdA0TA9zF1BPiudM7qe4WqKZLjMn0r7--gKAHqstAWDZ"
+      "commit_id": "ak:stream_commit:AaGlrFMBXGHQe7ZKjZtbawpmSG2795fJexU--taCNS9P",
+      "previous_commit_ref": "ak:stream_commit:AdA0TA9zF1BPiudM7qe4WqKZLjMn0r7--gKAHqstAWDZ"
     },
     "expected": "rejected",
     "reason": "the old Station permanently refuses new writes once the handoff takes effect; only generation 2 may extend the stream",
@@ -288,11 +300,11 @@
     "new_generation_first_commit": {
       "signed_by_generation": 2,
       "stream_position": 2,
-      "previous_commit_ref": "ak:realm_commit:AdA0TA9zF1BPiudM7qe4WqKZLjMn0r7--gKAHqstAWDZ",
+      "previous_commit_ref": "ak:stream_commit:AdA0TA9zF1BPiudM7qe4WqKZLjMn0r7--gKAHqstAWDZ",
       "expected": "accepted"
     }
   },
-  "projection_admission_contract": "Ordered transcript cases for the authority_commit_projection vectors. Every case fixes the initial committed state, the exact Events and their order, whether a covering RealmCommit exists and what it binds, the applicable domain CAS, the retry input, and the result observed through the SDK API. The absence of a shared effect is asserted explicitly (no accepted result, no shared current update, no fanout, no authorization basis) rather than encoded as a single pending flag. Each case names the SDK clause decision points it carries as \"<clause_id>/<decision_point_id>\".",
+  "projection_admission_contract": "Ordered transcript cases for the authority_commit_projection vectors. Every case fixes the initial committed state, the exact Events and their order, whether a covering StreamCommit exists and what it binds, the applicable domain CAS, the retry input, and the result observed through the SDK API. The absence of a shared effect is asserted explicitly (no accepted result, no shared current update, no fanout, no authorization basis) rather than encoded as a single pending flag. Each case names the SDK clause decision points it carries as \"<clause_id>/<decision_point_id>\".",
   "projection_admission_cases": [
     {
       "name": "ordinary_event_without_a_covering_commit_has_no_shared_effect",
@@ -331,7 +343,7 @@
         "usable_as_authorization_basis": false,
         "local_display": "draft_distinguishable_from_committed"
       },
-      "note": "authorization_ref resolving in committed typed state is necessary, not sufficient; without a covering RealmCommit there is no accepted result and no shared effect"
+      "note": "authorization_ref resolving in committed typed state is necessary, not sufficient; without a covering StreamCommit there is no accepted result and no shared effect"
     },
     {
       "name": "ordinary_event_becomes_committed_under_its_own_commit",
@@ -528,7 +540,7 @@
         "usable_as_authorization_basis": false,
         "local_display": "draft_distinguishable_from_committed"
       },
-      "note": "one RealmCommit accepts exactly one Event; a neighbouring Commit on the same stream is not a covering Commit for this Event"
+      "note": "one StreamCommit accepts exactly one Event; a neighbouring Commit on the same stream is not a covering Commit for this Event"
     },
     {
       "name": "a_commit_on_another_stream_does_not_admit_this_one",
@@ -710,7 +722,7 @@
       "expected": {
         "slot_0": "queued",
         "slot_1_outcome": "rejected",
-        "reason": "the slot 0 write has no RealmCommit yet, so it is not an authorization instance",
+        "reason": "the slot 0 write has no StreamCommit yet, so it is not an authorization instance",
         "shared_current_updated": false,
         "writes_nothing_for_slot_1": true
       },
@@ -830,7 +842,7 @@
         "commits_per_event": 1,
         "waits_for_a_further_external_request": false
       },
-      "note": "each Event still gets its own consecutive RealmCommit inside one admission transaction; an implementation that rejects this unit as in-batch privilege escalation fails here"
+      "note": "each Event still gets its own consecutive StreamCommit inside one admission transaction; an implementation that rejects this unit as in-batch privilege escalation fails here"
     },
     {
       "name": "a_founding_unit_with_slot_or_actor_drift_is_rejected_atomically",

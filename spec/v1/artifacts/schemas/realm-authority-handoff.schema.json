@@ -73,7 +73,7 @@
       "$ref": "./common-ids.schema.json#/$defs/event_id"
     },
     "change_commit_id": {
-      "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+      "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
       "description": "The Realm-stream commit for change_event_ref; it is not a cross-stream final commit."
     },
     "old_authority_signature": {

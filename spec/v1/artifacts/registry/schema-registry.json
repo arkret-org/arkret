@@ -100,7 +100,7 @@
       "file": "schemas/agent-authority-evidence.schema.json",
       "fragment": "#/$defs/agent_authority_state_evidence",
       "status": "active",
-      "description": "Portable Agent Authority state evidence: one exact confirmed RealmCommit state, its JCS SHA-256 digest and the single Agent Authority attestation over that digest."
+      "description": "Portable Agent Authority state evidence: one exact confirmed StreamCommit state, its JCS SHA-256 digest and the single Agent Authority attestation over that digest."
     },
     {
       "schema_id": "ak.schema.agent_membership_cascade.v1",
@@ -323,7 +323,7 @@
       "schema_id": "ak.schema.authority_set_policy.v1",
       "file": "schemas/authority-set-policy.schema.json",
       "status": "active",
-      "description": "Recovery or admission signer policy accepted at one RealmCommit.",
+      "description": "Recovery or admission signer policy accepted at one StreamCommit.",
       "consumer_binding": {
         "kind": "standalone_schema_alias",
         "selector": "schemas/authority-set-policy.schema.json",
@@ -554,7 +554,7 @@
       "schema_id": "ak.schema.device_reanchor.v1",
       "file": "schemas/device-reanchor.schema.json",
       "status": "active",
-      "description": "Closed PCR-policy recovery payload binding one account-local lineage, accepted policy/session, monotonic PCR generation CAS, complete pre-fence RealmCommit checkpoint and replacement authorization digest.",
+      "description": "Closed PCR-policy recovery payload binding one account-local lineage, accepted policy/session, monotonic PCR generation CAS, complete pre-fence StreamCommit checkpoint and replacement authorization digest.",
       "consumer_binding": {
         "kind": "dynamic_schema_ref",
         "selector": "event kind ak.device.reanchor payload",
@@ -565,7 +565,7 @@
       "schema_id": "ak.schema.device_revocation_state.v1",
       "file": "schemas/device-revocation-state.schema.json",
       "status": "active",
-      "description": "Authority-commit-owned durable state for ak.device.revoke security transactions: exact authority/device/generation binding, universal revocation_pending gates, terminal command-result release, fault retention and consecutive same-stream RealmCommit finality."
+      "description": "Authority-commit-owned durable state for ak.device.revoke security transactions: exact authority/device/generation binding, universal revocation_pending gates, terminal command-result release, fault retention and consecutive same-stream StreamCommit finality."
     },
     {
       "schema_id": "ak.schema.did_binding_contracts.v1",
@@ -818,7 +818,7 @@
       "schema_id": "ak.schema.key_backup.v1",
       "file": "schemas/key-backup.schema.json",
       "status": "active",
-      "description": "Encrypted signed append-only key-backup envelope. Its only optional source checkpoint is source_commit_ref{realm_commit_id,device_generation_ref}; source_ref, nested/full CommittedEventRef, string generation, Seal and frontier forms are not v1 wire.",
+      "description": "Encrypted signed append-only key-backup envelope. Its only optional source checkpoint is source_commit_ref{stream_commit_id,device_generation_ref}; source_ref, nested/full CommittedEventRef, string generation, Seal and frontier forms are not v1 wire.",
       "authoring_contract": {
         "canonical_source_field": "source_commit_ref",
         "presence": "optional",
@@ -827,11 +827,11 @@
           "kind": "typed_value",
           "type_name": "KeyBackupSourceCommitRef",
           "required_members": [
-            "realm_commit_id",
+            "stream_commit_id",
             "device_generation_ref"
           ],
           "member_types": {
-            "realm_commit_id": "RealmCommitId",
+            "stream_commit_id": "StreamCommitId",
             "device_generation_ref": "u64_positive_integer"
           },
           "forbidden_inputs": [
@@ -859,7 +859,7 @@
       "schema_id": "ak.schema.key_backup_active_series.v1",
       "file": "schemas/key-backup-active-series.schema.json",
       "status": "active",
-      "description": "Signed principal-control record selecting the active backup series for one (actor_id, backup_kind), with the sole source anchor source_commit_ref{realm_commit_id,device_generation_ref}."
+      "description": "Signed principal-control record selecting the active backup series for one (actor_id, backup_kind), with the sole source anchor source_commit_ref{stream_commit_id,device_generation_ref}."
     },
     {
       "schema_id": "ak.schema.key_backup_plaintext.v1",
@@ -1195,8 +1195,8 @@
       "description": "Dual-signed planned authority generation transfer."
     },
     {
-      "schema_id": "ak.schema.realm_commit.v1",
-      "file": "schemas/realm-commit.schema.json",
+      "schema_id": "ak.schema.stream_commit.v1",
+      "file": "schemas/stream-commit.schema.json",
       "status": "active",
       "description": "Authority-signed finality record for one Realm or Sidecar stream."
     },

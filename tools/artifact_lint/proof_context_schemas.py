@@ -889,14 +889,14 @@ def check_local_signature_binding_fields_match_schema(lint: Lint) -> None:
 
 
 DETACHED_SIGNATURE_CONTEXTS: dict[str, dict[str, Any]] = {
-    "ak.realm_commit_signature.v1": {
-        "object_family": "realm_commit_signature",
-        "schema_ref": "schemas/realm-commit.schema.json",
+    "ak.stream_commit_signature.v1": {
+        "object_family": "stream_commit_signature",
+        "schema_ref": "schemas/stream-commit.schema.json",
         "signature_member": "signature",
         "excluded_signature_members": ["signature"],
-        "definition": "realm_commit_signature",
-        "defined_in": "zh/sync/authority-commit-log.md#3-realmcommit-与逐-stream-单链",
-        "case_id": "realm_commit",
+        "definition": "stream_commit_signature",
+        "defined_in": "zh/sync/authority-commit-log.md#3-streamcommit-与逐-stream-单链",
+        "case_id": "stream_commit",
         "test_key_ref": "conformance_ed25519_fixture_key",
         "signer_authority": "governance_generation exact governance Station service signing key authorized by the verified authority chain; verification_method belongs to that exact service identity",
     },
@@ -1034,7 +1034,7 @@ def _detached_authority_basis(case: dict[str, Any]) -> dict[str, Any] | None:
     test_key_ref = case.get("test_key_ref")
     if not isinstance(host, dict):
         return None
-    if context == "ak.realm_commit_signature.v1":
+    if context == "ak.stream_commit_signature.v1":
         return {
             "basis_kind": "governance_generation_current_station",
             "coordinate": {

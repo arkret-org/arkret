@@ -46,7 +46,7 @@ def schema_definition(registry: dict) -> dict:
         "$comment": (
             "Generated from the canonical event-kind registry. Shared durable "
             "Events run typed reducers at the current governance Station before "
-            "RealmCommit issuance; actor-private Events remain valid producer "
+            "StreamCommit issuance; actor-private Events remain valid producer "
             "envelopes but are not inserted into a shared stream."
         ),
         "properties": {"kind": {"enum": kinds}},

@@ -202,7 +202,7 @@
       "transcript_schema_refs": [
         "schemas/event-envelope.schema.json"
       ],
-      "regime_rule": "Exactly one producer proof applies. The current governance Station resolves the verification method and records acceptance in RealmCommit."
+      "regime_rule": "Exactly one producer proof applies. The current governance Station resolves the verification method and records acceptance in StreamCommit."
     },
     {
       "context": "ak.extension_manifest_proof.v1",
@@ -1451,12 +1451,12 @@
       "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/1"
     },
     {
-      "domain": "ak.realm_commit_signature.v1",
-      "object_family": "realm_commit_signature",
+      "domain": "ak.stream_commit_signature.v1",
+      "object_family": "stream_commit_signature",
       "primitive": "detached_signature",
-      "schema_ref": "schemas/realm-commit.schema.json",
+      "schema_ref": "schemas/stream-commit.schema.json",
       "transcript_schema_refs": [
-        "schemas/detached-object-signature.schema.json#/$defs/realm_commit_signature"
+        "schemas/detached-object-signature.schema.json#/$defs/stream_commit_signature"
       ],
       "signature_member": "signature",
       "excluded_signature_members": [
@@ -1474,13 +1474,13 @@
       "digest_input": "RFC8785_JCS(unsigned_projection)",
       "digest_encoding": "sha256:lowercase_hex",
       "prefix_form": "UTF8(domain + LF)",
-      "prefix_bytes_hex": "616b2e7265616c6d5f636f6d6d69745f7369676e61747572652e76310a",
+      "prefix_bytes_hex": "616b2e73747265616d5f636f6d6d69745f7369676e61747572652e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(signature_envelope_without_sig)",
       "signature_algorithm": "Ed25519",
       "signature_encoding": "base64url_no_pad_64_bytes",
       "domain_is_a_transcript_member": true,
       "signer_authority": "governance_generation exact governance Station service signing key authorized by the verified authority chain; verification_method belongs to that exact service identity",
-      "defined_in": "zh/sync/authority-commit-log.md#3-realmcommit-与逐-stream-单链",
+      "defined_in": "zh/sync/authority-commit-log.md#3-streamcommit-与逐-stream-单链",
       "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/0"
     },
     {

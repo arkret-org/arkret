@@ -361,7 +361,7 @@
           "$ref": "./event-envelope.schema.json#/$defs/shared_event_envelope"
         },
         "commit": {
-          "$ref": "./realm-commit.schema.json"
+          "$ref": "./stream-commit.schema.json"
         },
         "producer_signer_fact": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/historical_producer_signer_fact"
@@ -681,7 +681,7 @@
         "control_stream_head": {
           "oneOf": [
             {
-              "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+              "$ref": "./stream-commit.schema.json#/$defs/stream_head"
             },
             {
               "type": "null"
@@ -743,7 +743,7 @@
           "then": {
             "properties": {
               "control_stream_head": {
-                "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+                "$ref": "./stream-commit.schema.json#/$defs/stream_head"
               }
             },
             "if": {
@@ -795,7 +795,7 @@
           "then": {
             "properties": {
               "control_stream_head": {
-                "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+                "$ref": "./stream-commit.schema.json#/$defs/stream_head"
               }
             },
             "if": {
@@ -952,7 +952,7 @@
         "control_stream_head": {
           "oneOf": [
             {
-              "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+              "$ref": "./stream-commit.schema.json#/$defs/stream_head"
             },
             {
               "type": "null"
@@ -1010,7 +1010,7 @@
           "then": {
             "properties": {
               "control_stream_head": {
-                "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+                "$ref": "./stream-commit.schema.json#/$defs/stream_head"
               }
             },
             "if": {
@@ -1062,7 +1062,7 @@
           "then": {
             "properties": {
               "control_stream_head": {
-                "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+                "$ref": "./stream-commit.schema.json#/$defs/stream_head"
               }
             },
             "if": {

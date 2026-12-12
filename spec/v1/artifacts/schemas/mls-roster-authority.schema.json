@@ -666,7 +666,7 @@
           ]
         },
         "covering_commit": {
-          "$ref": "./realm-commit.schema.json"
+          "$ref": "./stream-commit.schema.json"
         },
         "producer_signer_fact": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/historical_producer_signer_fact"
@@ -682,7 +682,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Complete original public recovery Commit Event, its covering RealmCommit and exact minimal historical producer fact. The fact digest, target coordinates, original producer proof and RFC path leaf are independently verified; never a fabricated Add/claim or a governance-only key assertion. No PCR source history is disclosed."
+      "description": "Complete original public recovery Commit Event, its covering StreamCommit and exact minimal historical producer fact. The fact digest, target coordinates, original producer proof and RFC path leaf are independently verified; never a fabricated Add/claim or a governance-only key assertion. No PCR source history is disclosed."
     },
     "roster_recovery_signing_key": {
       "type": "object",

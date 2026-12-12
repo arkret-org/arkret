@@ -58,7 +58,7 @@ Core identity conformance 要求 DID Core 解析 / 验证抽象、`did:webvh:1.0
 
 v1 的首轮互操作验收 SHOULD 拆成三个可运行闭环：
 
-- `ak.profile.core_event_store.v1`：DID / service discovery、Event Envelope validation、event submit/fetch/backfill、逐 stream RealmCommit position 连续性 validation、idempotent duplicate handling、standard error。
+- `ak.profile.core_event_store.v1`：DID / service discovery、Event Envelope validation、event submit/fetch/backfill、逐 stream StreamCommit position 连续性 validation、idempotent duplicate handling、standard error。
 - `ak.profile.chat_mvp.v1`：在 `minimal_client` 之上消费服务器已接纳的 Realm、`ak.member.state`、启用 discussion track 且可设为 primary 的 Strand、Message、Reaction、Redaction、Client Sync timeline 和 history visibility。
 - `ak.profile.kanban_mvp.v1`：在 `minimal_client` 之上消费服务器已接纳的 Space（`kind=board/list`）、Strand、`contains` position Relation、`ak.strand.move`、`ak.strand.reorder`、`ak.space.create`、`ak.space.update`、`ak.space.parent`、`ak.space.archive`、`ak.space.restore`、`ak.space.tombstone`、`ak.space.rebalance_ranks`、客户端 Collection projection 与 HTTP 账号订阅等待。
 
@@ -183,7 +183,7 @@ MAY 支持 gossip、snapshot-assisted bootstrap、MIMI facade、Applet bridge �
 - Event Envelope MUST 先通过 `ak.schema.event.v1`，再按 `Event.kind` 通过 `ak.schema.event_payload.v1` 对应 payload class；active 标准 kind 未匹配 payload class 或 payload 校验失败时 MUST 返回 `schema_violation`，不得进入 reducer。
 - Event 的 `created_at`、`realm_id`、`producer_proof`、`scope_ref`、`actor_id`、`semantic_refs[role=authorized_by]` 在 reducer 与验证逻辑中不能被跳过。Event 不携带 `hlc`、`producer_revision`、`domain_refs` 或 `requirements`（封闭禁用集合见 [`../models/event-and-patch.md` §2.2](../models/event-and-patch.md)），因此 SDK MUST NOT 为它们保留读取或校验入口；每个 Event kind 绑定的封闭 typed reducer 由 `event-kind-registry.json` 唯一决定。
 - `auth` 约束必须执行，不得通过客户端配置豁免。
-- State / snapshot / projection 进度和 wait-for token MUST 以 `CommittedEventRef`、stream ref 与 RealmCommit position 为语义单位；`operation_id` 只可表示服务 canonical operation。
+- State / snapshot / projection 进度和 wait-for token MUST 以 `CommittedEventRef`、stream ref 与 StreamCommit position 为语义单位；`operation_id` 只可表示服务 canonical operation。
 - Snapshot MUST 绑定 `governance_generation`、调用方获准的全部 `visible_stream_heads[]`、内联 `current_state_entries[]` 与 `retention_and_history_floor`，并由当前治理 Station 从同一 durable cut 签名；接收方 MUST 按 [`realm-state-snapshot-schema.md` §4](./realm-state-snapshot-schema.md) 逐条验证，任一项失败时整份丢弃，MUST NOT 部分采用 rows。snapshot 本身不提供对治理方在 head 前隐去 current row 的独立 omission proof；逐 stream tail 连续承接只排除已验证 head 之后的缺口。
 - 裸名事件（如 `realm.create`）MUST 被拒绝，不能作为新增标准互操作行为。
 - 实现 MUST 对 `causal` 关系、`revoked` 与 `proof` 失效状态进行一致性拒绝（fail-closed），不能“静默接受”。
@@ -207,7 +207,7 @@ MUST 支持：
 
 MAY 支持：
 
-- 本地内容显示、解密与离线编辑所需的 reducer；不包含治理授权、RealmCommit 接纳或历史 root 重放
+- 本地内容显示、解密与离线编辑所需的 reducer；不包含治理授权、StreamCommit 接纳或历史 root 重放
 - E2EE 解密
 - 离线写入
 - push notification
@@ -256,7 +256,7 @@ MUST 支持 Full Client 的相关能力，并额外支持：
 - lost-device response
 - local plaintext search for encrypted content
 
-每个服务器 MUST 只由该 scope stream 上使成员失去当前密钥访问且尚须排除旧密钥的 membership Event 把该 scope 的无符号 64 位 `key_access_revision` 严格加一；它是单调计数器，不是 checkpoint 摘要。device／Agent runtime key 的授权与撤销、policy、普通 capability、metadata、moderation、routing、contact/consent-only 变化都不得令 revision 前进；已撤销 endpoint 自身的加密发送由治理 Station send gate 在同一耐久 cut 以既有设备码（Agent 为 `capability_denied`）拒绝。E2EE Event 的普通 admission 授权判定与 MLS revision 正交：它必须取得自己的 covering RealmCommit，但不得把尚未签发的同一 Commit 当作接纳前置 basis，也不得因无关 revision 未前进而拒绝。
+每个服务器 MUST 只由该 scope stream 上使成员失去当前密钥访问且尚须排除旧密钥的 membership Event 把该 scope 的无符号 64 位 `key_access_revision` 严格加一；它是单调计数器，不是 checkpoint 摘要。device／Agent runtime key 的授权与撤销、policy、普通 capability、metadata、moderation、routing、contact/consent-only 变化都不得令 revision 前进；已撤销 endpoint 自身的加密发送由治理 Station send gate 在同一耐久 cut 以既有设备码（Agent 为 `capability_denied`）拒绝。E2EE Event 的普通 admission 授权判定与 MLS revision 正交：它必须取得自己的 covering StreamCommit，但不得把尚未签发的同一 Commit 当作接纳前置 basis，也不得因无关 revision 未前进而拒绝。
 
 纯新增、已证明从未取得当前周期密钥且旧准入已封住的离开，均不得推进 revision 或阻塞现有发送者。合规场景须分别覆盖无合格换钥者时本范围暂停、另一获权成员接手、先前已移除的树、备份站离线仍可发、治理站停写与原身份重启、丢回执及无重复提交。见[群的停写范围与恢复职责](../sync/federation.md)。
 
@@ -740,7 +740,7 @@ MUST 支持：
 - `POST /_arkret/self/agent-sidecars/ensure` 的 closed prepare/commit/attach 三阶段；prepare 固定 exact Event
   drafts，new 分支返回 create + context attach，existing 分支只返回 attach；同 operation/key/exact bytes 幂等。
 - singleton key `(controller_account_id,source_realm_id)` 原子保留；不同 genesis Event 争用同一 key 必须 fail closed。
-- native `{kind:"sidecar",realm_id,sidecar_id}` scope 进入 Event digest、AAD、query/delivery 与 RealmCommit 验证。
+- native `{kind:"sidecar",realm_id,sidecar_id}` scope 进入 Event digest、AAD、query/delivery 与 StreamCommit 验证。
 - `ak.sidecar.context.attach` 只登记一个已存在的 source Strand/Relation context，不创建 Strand 或 Relation。
 - read surface 返回只读 `desired_agent_ids` 与 `effective_agent_ids`；前者从 ownership、Agent lifecycle/
   runtime-key authorization 与主人在此 Sidecar 签署且由 H 接纳的当前启用记录派生；后者是其中已完成当前 Sidecar
@@ -922,7 +922,7 @@ E2EE profile MUST 额外提供：
 
 - KeyPackage verification vector
 - KeyPackage claim single-use vector
-- MLS Governance Binding root mismatch vector（`governance_binding` 任一 root 不匹配对应 confirmed RealmCommit state）
+- MLS Governance Binding root mismatch vector（`governance_binding` 任一 root 不匹配对应 confirmed StreamCommit state）
 - AAD visibility vector
 - MLS epoch transition vector
 - encrypted payload vector
@@ -1048,7 +1048,7 @@ Conformance 面此前全部以部署形态 profile 为单位（`profile_requirem
 | <a id="ak-sdk-008"></a>8 | 重试 / 等待期间 `semantic_refs[role=authorized_by]` 与领域 `expected_commit_id` 约束 MUST NOT 放松 | api-conventions §6.2 | **V**（重放向量）；内部重试路径为 U |
 | <a id="ak-sdk-009"></a>9 | E2EE：`governance_binding` root 不匹配 MUST NOT 继续解密正文；未验证 KeyPackage 所属 DID 不得加密 | 本文 §6；conformance-vectors §2.5.7 | **V**（root mismatch 拒收向量）；"不解密"的本地行为为 U，KeyPackage DID 验证入口为 A |
 | <a id="ak-sdk-010"></a>10 | E2EE：MUST NOT 把明文 / 解密密钥交给未授权 Sync / search / projection 服务 | 本文 §6、§8 | **V**（privacy regression 出向流量观测）为主；本地泄露面为 U |
-| <a id="ak-sdk-011"></a>11 | 轻客户端 MUST NOT 以单条 Event 的本地投影结论替代 `RealmCommit` 接纳，也 MUST NOT 让同批次较早 Event 的投影成为后续 Event 的授权依据，MUST hold pending 或 fail closed | conformance-vectors §3.4 | **V**（以 SDK API 输出为观测点） |
+| <a id="ak-sdk-011"></a>11 | 轻客户端 MUST NOT 以单条 Event 的本地投影结论替代 `StreamCommit` 接纳，也 MUST NOT 让同批次较早 Event 的投影成为后续 Event 的授权依据，MUST hold pending 或 fail closed | conformance-vectors §3.4 | **V**（以 SDK API 输出为观测点） |
 | <a id="ak-sdk-012"></a>12 | late key recovery：`T0` 不可见 / key source unauthorized 时 MUST 拒绝解密（先验证后消费） | conformance-vectors §3.6、§3.15 | **V**（`ak.vector.history_access.since_join_prejoin_denied.v1`、`ak.vector.media_binding.e2ee_key_source.v1`） |
 | <a id="ak-sdk-013"></a>13 | 通用 Event `requirements` / `critical_extensions` capability 在 current-v1 为 reserved；SDK MUST NOT 暴露、声明支持或用私有 carrier 模拟。重新激活必须同批交付 closed schema、typed model、criticality 与 canonical-preservation 规则、存储／转发／backfill consumer 及正负向量 | 本文 §3、§20 | **A**（public API / carrier inventory） |
 | <a id="ak-sdk-014"></a>14 | 正式的验证、授权与信任准入路径 MUST 拒绝 `test-material-registry.json` 登记的公开测试签名材料与保留测试标识，签名验证通过不构成准入 | identity/did-usage-and-verification §8 | **V**（`ak.vector.identity.test_signing_material_rejected.v1`、`ak.vector.identity.reserved_test_identifier_rejected.v1`） |
@@ -1060,7 +1060,7 @@ Conformance 面此前全部以部署形态 profile 为单位（`profile_requirem
 | <a id="ak-sdk-020"></a>20 | 客户端 MUST 以 `max(server_hint_delay, jitter(local_backoff_delay))` 组合 `Retry-After` 与本地退避；0/已过期提示不得加速本地梯子，长提示不得按本地上限截断，且不存在忽略服务端提示的配置开关 | api-conventions §9 | **V/U**（注入时钟、配置审计与出向请求观测） |
 | <a id="ak-sdk-021"></a>21 | 客户端 MUST 仅按 `has_more` 决定是否继续分页 | api-conventions §7.1 | **V/A**（分页响应向量与 paginator API） |
 | <a id="ak-sdk-022"></a>22 | SDK MUST 暴露 canonical confusable check 为可调用 utility | encoding §2.2 | **V/A**（confusable test set 与 public API inventory） |
-| <a id="ak-sdk-023"></a>23 | SDK MUST 以 closed types 区分 producer `Event`、authority `RealmCommit` 与 `PlainPayload<T>` / `MlsEncryptedPayload<T>` / 具体 MLS 协议 payload；非法组合必须在网络前 compile-fail/type-error，verified submission 不得再原地修改 | conformance-vectors §3.14 | **V/A**（`ak.vector.sdk.event_type_axes.v1`、compile-fail suite 与 public API inventory） |
+| <a id="ak-sdk-023"></a>23 | SDK MUST 以 closed types 区分 producer `Event`、authority `StreamCommit` 与 `PlainPayload<T>` / `MlsEncryptedPayload<T>` / 具体 MLS 协议 payload；非法组合必须在网络前 compile-fail/type-error，verified submission 不得再原地修改 | conformance-vectors §3.14 | **V/A**（`ak.vector.sdk.event_type_axes.v1`、compile-fail suite 与 public API inventory） |
 | <a id="ak-sdk-024"></a>24 | SDK MUST 在构造 typed describe/ping、写入路由缓存、执行 capability 交集或发起业务请求前消费 bootstrap `protocol_version`；形状合法但不等于 `"1.0"` 时 MUST 返回 `unsupported_protocol_version`，缺失、非字符串或非 canonical 字面时 MUST 返回 `schema_violation` | current-contract §3；service-surface §17 | **V/A**（`ak.vector.service.protocol_version_bootstrap.v1` 与 public API inventory；不得暴露跳过 bootstrap 判别直接构造已验证 service 的入口） |
 
 ### 23.3 "仅 API 形状可保证"类的 SDK 实现指引

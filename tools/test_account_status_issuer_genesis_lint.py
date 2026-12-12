@@ -72,15 +72,15 @@ class AccountStatusIssuerGenesisLintTest(unittest.TestCase):
             any("waits_for_station_checkpoint" in error for error in self.run_gate(body))
         )
 
-    def test_realm_commit_wait_turns_the_gate_red(self) -> None:
+    def test_stream_commit_wait_turns_the_gate_red(self) -> None:
         body = copy.deepcopy(self.body)
-        body["genesis_rules"]["waits_for_realm_commit"] = True
-        self.assertTrue(any("waits_for_realm_commit" in error for error in self.run_gate(body)))
+        body["genesis_rules"]["waits_for_stream_commit"] = True
+        self.assertTrue(any("waits_for_stream_commit" in error for error in self.run_gate(body)))
 
     def test_reversed_requirement_turns_the_gate_red(self) -> None:
         body = copy.deepcopy(self.body)
         self.point(body)["requirement"] = (
-            "The genesis record waits for the Station checkpoint and the RealmCommit."
+            "The genesis record waits for the Station checkpoint and the StreamCommit."
         )
         self.assertTrue(any("no-wait contract" in error for error in self.run_gate(body)))
 

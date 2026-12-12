@@ -234,8 +234,7 @@
           }
         },
         "source_commit": {
-          "commit_id": "ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
-          "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+          "commit_id": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
           "stream_ref": {
             "kind": "realm",
             "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
@@ -247,7 +246,7 @@
           "authority_ref": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
           "committed_at": "2026-09-20T00:00:00.000Z",
           "signature": {
-            "context": "ak.realm_commit_signature.v1",
+            "context": "ak.stream_commit_signature.v1",
             "signature_algorithm": "Ed25519",
             "verification_method": "did:web:station.example#authority",
             "signed_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
@@ -339,8 +338,7 @@
           }
         },
         "source_commit": {
-          "commit_id": "ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
-          "realm_id": "ak:realm:ATh7OWLLpUdTVYsKdp6rkClScUpjYJlF1Y3byjeyHS8J",
+          "commit_id": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
           "stream_ref": {
             "kind": "realm",
             "realm_id": "ak:realm:ATh7OWLLpUdTVYsKdp6rkClScUpjYJlF1Y3byjeyHS8J"
@@ -352,7 +350,7 @@
           "authority_ref": "ak:event:ASo6zC5lXw3GKOieKXlXJYfKoQKng4sYXtvdUAaE9WRB",
           "committed_at": "2026-09-20T00:00:00.000Z",
           "signature": {
-            "context": "ak.realm_commit_signature.v1",
+            "context": "ak.stream_commit_signature.v1",
             "signature_algorithm": "Ed25519",
             "verification_method": "did:web:station.example#authority",
             "signed_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
@@ -632,7 +630,7 @@
           "expected": {
             "decision": "accept",
             "status": "committed",
-            "realm_commits": 1,
+            "stream_commits": 1,
             "local_queue": [
               "erin"
             ],
@@ -664,7 +662,7 @@
           "expected": {
             "decision": "accept",
             "status": "committed",
-            "realm_commits": 1,
+            "stream_commits": 1,
             "local_queue": [],
             "claim_bindings": [],
             "replication_intents": {
@@ -697,7 +695,7 @@
             "decision": "reject",
             "error_code": "failed_precondition",
             "reason_code": null,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "local_queue": [],
             "claim_bindings": [],
             "replication_intents": {}
@@ -715,7 +713,7 @@
           "expected": {
             "decision": "accept",
             "status": "committed",
-            "realm_commits": 1,
+            "stream_commits": 1,
             "local_queue": [],
             "claim_bindings": [],
             "replication_intents": {
@@ -1205,7 +1203,7 @@
             "decision": "reject",
             "error_code": "quota_exceeded",
             "reason_code": null,
-            "realm_commits": 0,
+            "stream_commits": 0,
             "local_queue": [],
             "claim_bindings": [],
             "replication_intents": {}

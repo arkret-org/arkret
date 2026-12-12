@@ -829,7 +829,7 @@ class IdentifierRoleSuffixTest(MutationHarness):
             }
 
         errors = self.lint_with_file(
-            SCHEMA_DIR / "realm-commit.schema.json",
+            SCHEMA_DIR / "stream-commit.schema.json",
             mutate,
             check=check_identifier_role_suffix_contracts,
         )

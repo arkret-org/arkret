@@ -44,12 +44,12 @@ class PinCurrentTests(unittest.TestCase):
     def test_visible_roster_is_readable_without_source_events_or_keys(self):
         realm = identifier("realm", "pin-scope")
         stream = {"kind": "realm", "realm_id": realm}
-        revision = {"commit_id": identifier("realm_commit", "reorder"), "stream_position": 12}
+        revision = {"commit_id": identifier("stream_commit", "reorder"), "stream_position": 12}
         row = {"selector": {"kind": "pin", "pin_scope": {"kind": "realm", "id": realm}},
                "source_stream_ref": stream, "revision": revision}
         entry = {"target_ref": identifier("message", "visible-target"), "rank": "b0"}
         source = {"event_id": identifier("event", "add-with-note"),
-                  "commit_id": identifier("realm_commit", "add-with-note"),
+                  "commit_id": identifier("stream_commit", "add-with-note"),
                   "stream_ref": stream, "stream_position": 10}
         for entries in ([entry], [dict(entry, note_source=source)], []):
             self.current.validate(dict(row, value={"entries": entries}))

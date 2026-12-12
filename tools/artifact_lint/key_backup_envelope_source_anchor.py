@@ -75,7 +75,7 @@ def check_key_backup_envelope_source_anchor(lint: Lint) -> None:
     if envelope.get("additionalProperties") is not False:
         _fail(lint, ENVELOPE_SCHEMA, "envelope must reject unregistered top-level aliases")
 
-    expected_fields = {"realm_commit_id", "device_generation_ref"}
+    expected_fields = {"stream_commit_id", "device_generation_ref"}
     anchor = _source_shape(envelope)
     if set(anchor.get("required", [])) != expected_fields:
         _fail(lint, ENVELOPE_SCHEMA, "source_commit_ref must require exactly two canonical members")
@@ -84,10 +84,10 @@ def check_key_backup_envelope_source_anchor(lint: Lint) -> None:
     if anchor.get("additionalProperties") is not False:
         _fail(lint, ENVELOPE_SCHEMA, "source_commit_ref must remain closed")
     anchor_properties = anchor.get("properties", {})
-    if anchor_properties.get("realm_commit_id") != {
-        "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+    if anchor_properties.get("stream_commit_id") != {
+        "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
     }:
-        _fail(lint, ENVELOPE_SCHEMA, "realm_commit_id must directly reuse the strong RealmCommitId definition")
+        _fail(lint, ENVELOPE_SCHEMA, "stream_commit_id must directly reuse the strong StreamCommitId definition")
     generation = anchor_properties.get("device_generation_ref", {})
     if generation.get("$ref") != "./recovery-session.schema.json#/$defs/pcr_generation_ref":
         _fail(lint, ENVELOPE_SCHEMA, "device_generation_ref must reuse the positive integer PCR generation definition")
@@ -118,7 +118,7 @@ def check_key_backup_envelope_source_anchor(lint: Lint) -> None:
             if set(builder.get("required_members", [])) != expected_fields:
                 _fail(lint, CONTRACT_REGISTRY, "successor builder typed value must require both canonical members")
             if builder.get("member_types") != {
-                "realm_commit_id": "RealmCommitId",
+                "stream_commit_id": "StreamCommitId",
                 "device_generation_ref": "u64_positive_integer",
             }:
                 _fail(lint, CONTRACT_REGISTRY, "successor builder member types must remain strong and exact")
@@ -147,7 +147,7 @@ def check_key_backup_envelope_source_anchor(lint: Lint) -> None:
         "key_backup_envelope_source_ref_alias_rejected",
         "key_backup_envelope_full_committed_event_ref_rejected",
         "key_backup_envelope_string_generation_rejected",
-        "key_backup_envelope_missing_realm_commit_id_rejected",
+        "key_backup_envelope_missing_stream_commit_id_rejected",
         "key_backup_envelope_missing_device_generation_ref_rejected",
         "key_backup_envelope_source_anchor_cannot_replace_predecessor_rejected",
     }
@@ -159,7 +159,7 @@ def check_key_backup_envelope_source_anchor(lint: Lint) -> None:
 
     prose_markers = {
         KEY_MANAGEMENT_PROSE: (
-            "KeyBackupSourceCommitRef{realm_commit_id: RealmCommitId, device_generation_ref: u64}",
+            "KeyBackupSourceCommitRef{stream_commit_id: StreamCommitId, device_generation_ref: u64}",
             "验签后改名、兼容别名或双读均被禁止",
             "来源锚不能替代、推导或合并这组 predecessor/CAS 字段",
         ),

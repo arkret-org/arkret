@@ -47,7 +47,7 @@ plaintext 解密后使用闭合对象 `ak.schema.read_receipt.v1`
 通用最小集必填；Realm scope、发送者与发送时间由外层已签名 envelope 承载，plaintext MUST NOT
 重复 `realm_id` / `created_at`。外层 `sender_actor_id` MUST 等于 plaintext `actor_id`。
 
-接收方只有在验证 Signal proof、RealmCommit basis、MLS epoch/AAD、TTL 并成功解密后，才能更新
+接收方只有在验证 Signal proof、StreamCommit basis、MLS epoch/AAD、TTL 并成功解密后，才能更新
 UI。relay attestation 不能替代 sender device proof。任何把 receipt target 或精确 kind 放到
 外层的旧明文 envelope MUST 以 `schema_violation` 或
 `signal_plaintext_forbidden` 拒绝。
@@ -79,7 +79,7 @@ Push Gateway MUST NOT 因 read receipt 产生通知。它只能把 receipt / mar
 
 #### 2.5.1 唯一写者与当前状态
 
-唯一写入 Event 为 `ak.scope.read_receipt_policy`。签名 `scope_ref` MUST 为该 Realm，接纳事务 MUST 核实有效成员资格、生命周期与 `ak.policy.manage` 授权。Event、覆盖它的 RealmCommit 与策略 current 必须原子提交；拒绝时零写入。
+唯一写入 Event 为 `ak.scope.read_receipt_policy`。签名 `scope_ref` MUST 为该 Realm，接纳事务 MUST 核实有效成员资格、生命周期与 `ak.policy.manage` 授权。Event、覆盖它的 StreamCommit 与策略 current 必须原子提交；拒绝时零写入。
 
 唯一 current selector 是 `{"kind":"scope_read_receipt_policy"}`，其 subject 为 null，由 Realm stream 定位。current 的 `source_stream_ref` MUST 是目标 Realm，revision 必须是覆盖写入的 Commit。每次以完整签名 payload 置换旧值。payload 仅允许 `disclosure` 和 `visibility`，至少有一项，显式 null 无效。
 

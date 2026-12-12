@@ -365,7 +365,7 @@
         },
         "governance_station_id": {
           "$ref": "#/$defs/did_core_id",
-          "description": "Current governance Station service identity for the target Realm. The Station signs the resulting RealmCommit after revalidating the authoring request at the stream head."
+          "description": "Current governance Station service identity for the target Realm. The Station signs the resulting StreamCommit after revalidating the authoring request at the stream head."
         },
         "issued_at": {
           "$ref": "#/$defs/timestamp"

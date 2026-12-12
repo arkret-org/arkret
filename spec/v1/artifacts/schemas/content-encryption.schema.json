@@ -708,7 +708,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Exact recipient-native-endpoint signed history request. Endpoint authorization is recipient.authorization_event_ref. Scope read authority is independently verified at the accepting RealmCommit cut and again for new grant issuance/delivery; this object is not a permission grant. Its endpoint key is the native verified MLS leaf key and may differ from the independently verified Event producer key. No top-level authorization_event_ref exists."
+      "description": "Exact recipient-native-endpoint signed history request. Endpoint authorization is recipient.authorization_event_ref. Scope read authority is independently verified at the accepting StreamCommit cut and again for new grant issuance/delivery; this object is not a permission grant. Its endpoint key is the native verified MLS leaf key and may differ from the independently verified Event producer key. No top-level authorization_event_ref exists."
     },
     "history_backup_access": {
       "type": "object",
@@ -946,7 +946,7 @@
     },
     "recovery_source": {
       "type": "object",
-      "description": "Human fact.accepted_at is the original Device authorization Commit time, no later than attested_at. The covering MLS RealmCommit independently dates recovery acceptance within the source window. Agent runtime fact.accepted_at remains its covering Commit time. The two recovery MLS steps in a Human holder PCR retain this fact only with verified native authorization, prepared inventory and private disclosure.",
+      "description": "Human fact.accepted_at is the original Device authorization Commit time, no later than attested_at. The covering MLS StreamCommit independently dates recovery acceptance within the source window. Agent runtime fact.accepted_at remains its covering Commit time. The two recovery MLS steps in a Human holder PCR retain this fact only with verified native authorization, prepared inventory and private disclosure.",
       "required": [
         "attestation",
         "origin_resolution"

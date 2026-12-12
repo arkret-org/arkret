@@ -158,7 +158,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         self.assertIn("encryption_backup_strategy", schema["required"])
 
     def test_ready_requires_crypto_cleanup_and_closed_carriers(self):
-        cut = {"event_id": self.fixture["kat"]["root_context"]["genesis_event_ref"], "commit_id": "ak:realm_commit:" + "A" * 44,
+        cut = {"event_id": self.fixture["kat"]["root_context"]["genesis_event_ref"], "commit_id": "ak:stream_commit:" + "A" * 44,
                "stream_ref": {"kind": "realm", "realm_id": self.fixture["kat"]["root_context"]["effective_scope"]["realm_id"]}, "stream_position": 0}
         value = {"state": "ready", "pcr_cut": cut,
                  "restored_event_count": "12", "cleanup_inventory_digest": "sha256:" + "2" * 64, "cleanup_completed": True,
@@ -171,7 +171,7 @@ class ContentHistoryContractTest(unittest.TestCase):
     def test_history_grant_identifies_the_exact_body_or_attachment(self):
         k = self.fixture["kat"]
         source = k["root_context"]["group_state_ref"]
-        cut = {"event_id": source, "commit_id": "ak:realm_commit:" + "A" * 44,
+        cut = {"event_id": source, "commit_id": "ak:stream_commit:" + "A" * 44,
                "stream_ref": {"kind": "realm", "realm_id": k["root_context"]["effective_scope"]["realm_id"]}, "stream_position": 0}
         grant = copy.deepcopy(self.fixture["hpke_grant"]["grant"])
         self.validate("content-encryption.schema.json#/$defs/history_grant", grant)

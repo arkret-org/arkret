@@ -71,7 +71,7 @@
       "assertions": [
         "ringing to active and ringing to missed compete in the confirmed sequence; the first valid command advances the revision",
         "the command evaluated second against the stale revision is durably rejected with no state effect",
-        "the result follows the confirmed RealmCommit order and never creates sibling safety-state heads"
+        "the result follows the confirmed StreamCommit order and never creates sibling safety-state heads"
       ]
     },
     {

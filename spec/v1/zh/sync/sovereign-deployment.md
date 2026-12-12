@@ -167,7 +167,7 @@ Sovereign 部署 MUST 在内部使用既有 DID 方法。组织与服务主体 S
 **`did:key` 的 `ephemeral_only` enforcement 语义（normative）**：resolver policy 把某 method（默认 `did:key`）限定为 `ephemeral_only`（只允许 ephemeral 用途）时，该限定是可测试约束而非口号。落入 `ephemeral_only` 的 DID **MUST NOT** 被用作：
 
 - principal-level `ak.capability.grant` 的 grant subject；
-- 跨 epoch 的 membership key（即作为 `ak.member.state` 的长期 `actor_id` 跨越 MLS epoch rotation 或 RealmCommit epoch 持续有效）；
+- 跨 epoch 的 membership key（即作为 `ak.member.state` 的长期 `actor_id` 跨越 MLS epoch rotation 或 StreamCommit epoch 持续有效）；
 - 任何长期身份锚点（DID resolver / witness / OOBI 解析意义上的持久主体）。
 
 `ephemeral_only` DID **只能**作为 per-session / per-device 的 ephemeral binding 出现（一次会话或一台设备生命周期内的临时凭据 / 临时签名 key），其有效期不得跨越所绑定 session / device 的生命周期。reducer 收到以 `ephemeral_only` DID 为 principal-level grant subject 或跨 epoch membership key 的写入时 MUST fail closed。
@@ -183,7 +183,7 @@ Sovereign deployment 不增加 Realm 类型或 Realm hosting authority。实现�
 | deployment profile | 服务通过 `ak.server.read.describe.v1` 的 `supported_profiles[]` 发布，并由对应 conformance evidence 支撑 | 不得写入 Realm genesis、`schema_refs` 或任何 Realm facet；不产生 `primary_server`、`hosted_on` 或完整历史权威 |
 | Realm structural role | 只有 closed `ak.schema.realm_genesis.v1` 的 `purpose` | 不表示物理部署位置、组织所有权或 federation peer；`schema_refs` 不承载它 |
 | organization relationship | active `ak.realm.organization`，且同时通过 Realm-side admin authority 与 organization-side authorization | `relationship=owner` 仍不自动授予 `ak.realm.owner` / `ak.realm.admin` capability、governance-Station handoff、recovery key、Station hosting 或历史完整性 |
-| governance Station | genesis `governance_station_id` 与连续 verified `RealmAuthorityHandoff` chain | 只决定各独立 stream 的 RealmCommit authority；不证明该 Station 永久保存或可向任意 caller 提供全部 Event |
+| governance Station | genesis `governance_station_id` 与连续 verified `RealmAuthorityHandoff` chain | 只决定各独立 stream 的 StreamCommit authority；不证明该 Station 永久保存或可向任意 caller 提供全部 Event |
 | Station routing | 当前 `join` member 的完整 `ActorId` 所携 `station_id`，再结合 deployment peer allowlist | 只是实际路由候选；不产生 Realm owner、home server、canonical mirror 或唯一数据源 |
 
 `owning_organization_ids` 是由已接受 relationship facts 派生的展示投影，不是可单独提交或信任的 authority。Realm 的治理只来自 authority-root、capability 与相应 control Event；deployment profile、organization metadata、governance-Station identity 与成员 Station 路由均不得替代这些事实。
@@ -192,7 +192,7 @@ Sovereign deployment 不增加 Realm 类型或 Realm hosting authority。实现�
 
 启用 `ak.profile.sovereign_deployment.v1` 的部署中，组织 MAY 创建 External Collaboration Realm，允许外部网络的人员或组织加入特定协作范围。该 Realm 是隔离边界，不应让外部主体直接进入组织主网络。Realm 角色分类见 [`models/realm-and-space.md` §2.8](../models/realm-and-space.md)。
 
-在该部署下，普通 Collaboration Realm 的 bootstrap MUST 使用 [`models/realm-and-space.md` §2.5](../models/realm-and-space.md) 登记的原子顺序。下面只展示各 Event 的 `kind` 与 closed `payload`；完整 Event envelope、proof、staged authority-root proof、CAS precondition 与 genesis RealmCommit 仍按该节生成，`realm_id` 必须等于首条 create Event ID 的 retype：
+在该部署下，普通 Collaboration Realm 的 bootstrap MUST 使用 [`models/realm-and-space.md` §2.5](../models/realm-and-space.md) 登记的原子顺序。下面只展示各 Event 的 `kind` 与 closed `payload`；完整 Event envelope、proof、staged authority-root proof、CAS precondition 与 genesis StreamCommit 仍按该节生成，`realm_id` 必须等于首条 create Event ID 的 retype：
 
 ```json fragment
 [
@@ -342,7 +342,7 @@ Sovereign deployment 不增加 Realm 类型或 Realm hosting authority。实现�
 - 外部主体只被邀请到 enclave Realm。
 - enclave Realm 使用独立 Station / Blob。
 - 主域与 enclave 之间不运行隐式复制、共享内存 queue 或任意 JSON store-and-forward bridge。
-- 经本地 redaction / export review / declassification policy 批准后，操作者 MAY 在目标 Realm 重新提交一条新的 canonical Event；源 Event 的 `event_id`、`realm_id`、proof 或 RealmCommit 不得被改写后冒充目标 Realm Event。
+- 经本地 redaction / export review / declassification policy 批准后，操作者 MAY 在目标 Realm 重新提交一条新的 canonical Event；源 Event 的 `event_id`、`realm_id`、proof 或 StreamCommit 不得被改写后冒充目标 Realm Event。
 - enclave 回流主域时同理：import review / malware scan / policy approval 是部署本地前置条件，批准后才可在目标 Realm 建立新 Blob 与新 Event。
 
 ### 7.1 跨区数据流的 current-v1 carrier inventory
@@ -434,6 +434,6 @@ ServiceDescribe 只有在同一实现已用上述标准 operation/Event 完成 l
 
 ### 11.1 联邦诊断与 high-assurance 边界
 
-sovereign / regulated 部署 MUST 对 authority bundle、RealmCommit 签名、authority generation continuity 与同 stream `previous_commit_ref` 连续性执行完整验证。缺失 commit 前缀或当前 authority 资料时 fail closed，并通过 exact committed-ref 拉取补齐；协议不定义基于多头集合比较的 governance Station reconciliation。
+sovereign / regulated 部署 MUST 对 authority bundle、StreamCommit 签名、authority generation continuity 与同 stream `previous_commit_ref` 连续性执行完整验证。缺失 commit 前缀或当前 authority 资料时 fail closed，并通过 exact committed-ref 拉取补齐；协议不定义基于多头集合比较的 governance Station reconciliation。
 
-`federation_policy=closed` 只限制网络可达性与 peer allowlist，不把任何 service、receipt 或 witness 升级成历史完整性权威。checkpoint/root、duplicate outcome、RealmCommit、Snapshot 与 witness receipt 都只能验证各自已观察、已列出的视图。实现 MUST NOT 宣称它们能证明“对方没藏分支”；已知缺口恢复依赖 durable outbox、known-ID/dependency resolve 与 admission，未知 withholding 在 v1 中没有 completeness 证明。
+`federation_policy=closed` 只限制网络可达性与 peer allowlist，不把任何 service、receipt 或 witness 升级成历史完整性权威。checkpoint/root、duplicate outcome、StreamCommit、Snapshot 与 witness receipt 都只能验证各自已观察、已列出的视图。实现 MUST NOT 宣称它们能证明“对方没藏分支”；已知缺口恢复依赖 durable outbox、known-ID/dependency resolve 与 admission，未知 withholding 在 v1 中没有 completeness 证明。

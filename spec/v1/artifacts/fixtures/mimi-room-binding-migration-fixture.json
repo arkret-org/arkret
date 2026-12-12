@@ -8,8 +8,8 @@
   ],
   "spec_anchor": "spec/v1/zh/extensions/mimi-interop.md §4.2",
   "basis": {
-    "previous_accepted": "accepted ak.mimi.room_binding Event and its covering RealmCommit for one canonical mimi_room_uri",
-    "current_migrating": "immediately succeeding accepted migrating Event and its covering RealmCommit, pinned as the current state source",
+    "previous_accepted": "accepted ak.mimi.room_binding Event and its covering StreamCommit for one canonical mimi_room_uri",
+    "current_migrating": "immediately succeeding accepted migrating Event and its covering StreamCommit, pinned as the current state source",
     "candidate_topology_fields": [
       "hub_provider_id",
       "follower_provider_ids",
@@ -85,7 +85,7 @@
   ],
   "rejected_effect_counts": {
     "accepted_events": 0,
-    "realm_commits": 0,
+    "stream_commits": 0,
     "current_states": 0
   }
 }

@@ -506,10 +506,10 @@
       ],
       "properties": {
         "stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "head_commit_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
           "description": "Current head commit of this stream as known to the server at window freeze. Same {head_commit_ref, next_position} progress shape as zh/sync/service-surface.md §4.6."
         },
         "next_position": {
@@ -552,7 +552,7 @@
               "description": "stream_position of anchor_commit_ref on THIS stream; the basis state is valid after every Commit of THIS stream through this position. A window that starts at the caller readable floor Commit (floor > 0) has no Commit of the caller readable range before it and therefore carries no basis: that stream is preview_only. Positions are never compared across streams."
             },
             "anchor_commit_ref": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
               "description": "commit_id of the Commit at anchor_position."
             },
             "snapshot_ref": {
@@ -730,7 +730,7 @@
           "items": {
             "$ref": "./service-operation-dtos.schema.json#/$defs/CommittedEventView"
           },
-          "description": "Caller-visible committed Event views delivered by this Realm bucket. Each item carries its RealmCommit, so there is no cross-stream protocol order."
+          "description": "Caller-visible committed Event views delivered by this Realm bucket. Each item carries its StreamCommit, so there is no cross-stream protocol order."
         }
       },
       "additionalProperties": false,
@@ -1154,7 +1154,7 @@
           "maxItems": 64,
           "uniqueItems": true,
           "items": {
-            "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+            "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
           },
           "description": "Optional explicit stream selection for the selected Realms, at most 64 per window. Entries MUST be unique, MUST each name a Realm present in realm_ids, and MUST each be a stream this caller is permitted to see; a member that is not is rejected rather than silently dropped. The Realm stream occupies one slot like any other entry when a group includes it, and a group that omits it is a valid selection. Omitted keeps the current behaviour: the server fills streams[] up to its own 64-entry ceiling and reports streams_limited. When present, the window is the selected set: the server advances the tail of exactly those streams, an omitted stream counts as not delivered rather than delivered-and-empty, and the cursor handle binds filter_digest to this selection, so switching groups needs a new filter and a new cursor while the position each group reached stays retrievable. Discovery of streams added or removed since the selection was made travels through ak.self.realm.read.streams.v1 or the visible discovery delta."
         },

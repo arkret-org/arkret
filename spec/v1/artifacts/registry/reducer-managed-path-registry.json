@@ -85,7 +85,7 @@
       "basis": "reducer_derived",
       "reason_code": "patch_path_reducer_managed",
       "owner_kind": "reducer",
-      "owner": "max(Event.created_at, min(covering accepted RealmCommit.committed_at)) as defined in zh/models/common-fields.md section 3.",
+      "owner": "max(Event.created_at, min(covering accepted StreamCommit.committed_at)) as defined in zh/models/common-fields.md section 3.",
       "description": "Timestamp of the most recent state transition. Reducer-derived on every object that carries it, including View."
     }
   ],

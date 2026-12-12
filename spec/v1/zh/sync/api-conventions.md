@@ -282,7 +282,7 @@ HTTP method 选择 MUST 服从资源语义，而不是简单照搬 `operation_id
 
 客户端用 grant-binding key 签 DPoP / request proof；Account Authority以唯一issuer ledger分配opaque credential并认证
 introspection/status。这两个签名域 MUST 分离：DPoP 证明当前 holder 持有会话 key，不签发 grant；issuer
-签名证明自己的授权决定，不证明 principal/device 已签某个 Event，也不替代 governance Station 的 RealmCommit。S2S HTTP Message Signature
+签名证明自己的授权决定，不证明 principal/device 已签某个 Event，也不替代 governance Station 的 StreamCommit。S2S HTTP Message Signature
 只认证 transport source/destination/body，MUST NOT 替代任一内层 proof。
 
 **生产 current-v1 PoP 要求（normative）**：
@@ -466,7 +466,7 @@ CI（`tools/artifact_pipeline.py check`）MUST 校验仓库内所有出现的字
 
 - 相同幂等键 + 相同 canonical request body MUST 返回与首次请求语义等价的结果。
 - 相同幂等键 + 不同 canonical request body MUST 返回 `duplicate_conflict`。
-- Contact self commit 的暂时未确认响应遵守 [Contact 写链 §2](../identity/contact-and-direct-conversation.md#2-contact-写链回执与-contact-round)：`503 temporarily_unavailable` 不表示未写入，也不是首次耐久终局 outcome。相同完整请求继续查询原 Event 的终局；不得永久缓存该临时错误、重建 Event 或在 RealmCommit 确认前返回可授权 receipt。prepare 的首次 draft 与 commit 的首次耐久终局分别固定；终局包括 typed accepted/领域 failed 与按真实拒绝原因登记映射的 Problem Details，后者固定原 HTTP status/body。
+- Contact self commit 的暂时未确认响应遵守 [Contact 写链 §2](../identity/contact-and-direct-conversation.md#2-contact-写链回执与-contact-round)：`503 temporarily_unavailable` 不表示未写入，也不是首次耐久终局 outcome。相同完整请求继续查询原 Event 的终局；不得永久缓存该临时错误、重建 Event 或在 StreamCommit 确认前返回可授权 receipt。prepare 的首次 draft 与 commit 的首次耐久终局分别固定；终局包括 typed accepted/领域 failed 与按真实拒绝原因登记映射的 Problem Details，后者固定原 HTTP status/body。
 - 服务端 SHOULD 记录 request identity 与完整 canonical request hash；联邦与服务间写入 MUST 将完整 hash 纳入签名 transcript 或 transaction replay cache。
 - `object_id` 与 `protocol_sequence` 通常是资源/协议状态 identity，不是请求级幂等键。逐字节相同的合法重放按 registry 的 `retry_safe` 承诺返回原 outcome 或等价 no-op；同一对象或序列上的不同 canonical body 通常是普通后继写，受 CAS、checkpoint、版本或状态机规则约束。
 - **封闭分支内嵌身份**：self/events 的 `ordinary_realm_bootstrap` 与 `client_mls_commit_submission` 还携带小写 UUIDv7 `idempotency_key`，在原主体与分支作用域围栏业务意图；同键异完整请求拒绝 `duplicate_conflict`。外层 full_body 与内层 EventId 均继续校验。
@@ -493,7 +493,7 @@ Applet transaction push 的幂等记录（[`applet-integration.md` §7.3](../ext
 - **安全全量重试同 identity**：仅当 registry 声明 `retry_safe=true` 时，语义上同一请求的全量重试才允许自动执行。若 `idempotency_mechanism != "none"`，重试 MUST 复用 registry 所声明的同一稳定 request identity（`Idempotency-Key` / request id / object id / canonical hash / protocol sequence），且 canonical form 的 request body MUST 逐字节相同；若为纯计算 `none/true`，请求体仍 MUST 逐字节相同，但不虚构 idempotency key。`event_id` 仍只按上文承担 Event 内容身份，不因出现在请求内就成为未登记的第六种 request mechanism。
 - **不安全 operation 禁止自动重放**：`retry_safe=false` 时，客户端 MUST NOT 自动全量重试；必须先执行该 operation 的 outcome 查询或恢复流程。若没有机器可调用的恢复路径，调用方只能把结果标为 uncertain 并请求人工确认，不能生成新的 key 盲目再发。
 - **改内容必换 request key**：采用请求级 identity 的请求修改内容后重交 MUST 换新幂等键，MUST NOT 以旧幂等键携带新 canonical body 重交（服务端按上文规则返回 `duplicate_conflict`）。`object_id` / `protocol_sequence` 不适用本条。
-- **Event submit 不采用 schema 外的批次求差规则**：两项 Event submit 的具体 request／outcome shape 只由 operation registry 同行的 `request_schema_ref`／`response_schema_ref` 决定。self union 的普通／MLS／DC founding／membership compensation 各自按 schema 返回单 outcome；peer union 的 `authority_forward` 与 `registered_atomic_unit` 同样没有 per-item partial。只有 peer `committed_replication` 明确登记同序 `replication_outcomes[]`，其状态是 `stored|duplicate|rejected`；数组位置唯一绑定 `replications[]` 的同位置输入，因此 outcome 不重复 `index` 或 source coordinates。这里不存在顶层 `accepted[]`／`duplicate[]`，调用方不得从完整 replay 中删去已经 stored 的 item 来构造 partial retry。由于两项 registry 行都是 `canonical_hash / full_body / retry_safe=true`，调用方对结果不确定的 transport retry MUST 重发逐字节相同的完整 request body，并由接收方返回原 branch outcome 或等价幂等结果；除下一条明确的 committed replication 未完成位置外，同一 24 小时保留窗口内，相同 full-body canonical hash 不能在依赖变化后被解释为一次新求值。依赖补齐后若协议允许构造内容不同的新提交，该完整 body 产生新的 canonical hash；不得用外层重试改写内层 Event bytes、`event_id`、source `RealmCommit` 或首次耐久终局。
+- **Event submit 不采用 schema 外的批次求差规则**：两项 Event submit 的具体 request／outcome shape 只由 operation registry 同行的 `request_schema_ref`／`response_schema_ref` 决定。self union 的普通／MLS／DC founding／membership compensation 各自按 schema 返回单 outcome；peer union 的 `authority_forward` 与 `registered_atomic_unit` 同样没有 per-item partial。只有 peer `committed_replication` 明确登记同序 `replication_outcomes[]`，其状态是 `stored|duplicate|rejected`；数组位置唯一绑定 `replications[]` 的同位置输入，因此 outcome 不重复 `index` 或 source coordinates。这里不存在顶层 `accepted[]`／`duplicate[]`，调用方不得从完整 replay 中删去已经 stored 的 item 来构造 partial retry。由于两项 registry 行都是 `canonical_hash / full_body / retry_safe=true`，调用方对结果不确定的 transport retry MUST 重发逐字节相同的完整 request body，并由接收方返回原 branch outcome 或等价幂等结果；除下一条明确的 committed replication 未完成位置外，同一 24 小时保留窗口内，相同 full-body canonical hash 不能在依赖变化后被解释为一次新求值。依赖补齐后若协议允许构造内容不同的新提交，该完整 body 产生新的 canonical hash；不得用外层重试改写内层 Event bytes、`event_id`、source `StreamCommit` 或首次耐久终局。
 - **committed replication 的未完成位置（normative）**：本例外仅细化 [`federation.md` §4.1.1](./federation.md#411-realm-fanout-目标集合与持久-intentnormative) 已登记的缺口恢复。逐项 `rejected`／`dependency_missing` 表示该复制位置尚未完成，不是首次耐久终局；接收方 MUST 在已验证缺口补齐后允许按原完整 body／canonical-hash identity 重试该未完成位置，MUST NOT 将临时缺依赖永久缓存成阻止恢复的终局。每次仍先验 Federation §3.2 的当前 transport、origin binding、schema 与授权；没有复制权时不能借缺口恢复查询后继历史或绕过撤销。原 `stored|duplicate` 位置不重新写业务状态，在 exact signature/key/basis 不变时仍返回原逐项结果（首次 Stored 保持 Stored）；已有幂等记录与首次耐久成功结果继续遵守§6.1。sender MUST 保留原全量 body、数组顺序和 source Event/Commit，不得删除已成功项构造 partial retry。该例外不扩张到其它拒绝、authority_forward、registered_atomic_unit 或 self submit。
 
 ## 7. Cursor（统一不透明 token）
@@ -569,7 +569,7 @@ HTTP/JSON binding 的 cursor purpose 位置一致性如下：`purpose=stream` �
 
 ### 7.2 单 stream 扫描用位置，不用 cursor（normative）
 
-治理 Station 在每条 stream 上给出严格 +1 的 `RealmCommit.stream_position`
+治理 Station 在每条 stream 上给出严格 +1 的 `StreamCommit.stream_position`
 （[`authority-commit-log.md`](./authority-commit-log.md)），因此**在单条 stream 内位置本身就是完整的续传凭据**，
 不需要服务端签发的不透明 token。`ak.self.committed_event.read.scan.v1` 与 `ak.peer.committed_event.read.scan.v1` 因此使用
 位置分页：
@@ -609,7 +609,7 @@ X-Arkret-Wait-For: <cursor>
 
 两种 Account binding 共享 barrier 类型、当前读取权限、有效绑定与撤销校验、相关投影耐久覆盖和有界等待语义。HTTP 首帧前失败返回登记 Problem；WebSocket 按 channel 的正式错误投影关闭该 channel，不影响其它 channel。通知须先注册再检查或提供等价无丢唤醒保证；返回数据前重新核对权限和投影。已提交不等于本地投影完成；多 stream 没有共同全局进度。Account 可恢复落后只按 §12.3.2 的条件逐字回显原 `after`，重试同时保留原等待目标；任意等待超时不得制造 continuation。
 
-当前 v1 保留五字段 cursor 与 barrier，不接受紧凑句柄或 `CommittedEventRef` 作为新的等待格式。Event barrier 绑定已验证的 exact Event/Commit 与该读面投影；AccountStatus 的可选 `barrier_cursor` 仅可绑定其已签名 record/sequence 与接收方投影，不得伪造 RealmCommit，也不证明跨服务传播或物理擦除完成。没有所需投影等待事实的 producer MUST 省略可选 barrier 字段；closed response 未登记的 producer MUST NOT 增加字段。
+当前 v1 保留五字段 cursor 与 barrier，不接受紧凑句柄或 `CommittedEventRef` 作为新的等待格式。Event barrier 绑定已验证的 exact Event/Commit 与该读面投影；AccountStatus 的可选 `barrier_cursor` 仅可绑定其已签名 record/sequence 与接收方投影，不得伪造 StreamCommit，也不证明跨服务传播或物理擦除完成。没有所需投影等待事实的 producer MUST 省略可选 barrier 字段；closed response 未登记的 producer MUST NOT 增加字段。
 
 ## 9. Rate Limit
 

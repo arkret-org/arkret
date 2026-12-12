@@ -469,7 +469,7 @@
           "$ref": "#/$defs/grant_id"
         },
         "expected_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
           "description": "Exact covering Commit ID of this current write target. Preserve the registered selector, current authority, null/never-written and acceptance-transaction checks; read-side revision retains its position."
         },
         "registration_epoch": {
@@ -755,7 +755,7 @@
       "x-arkret-name-role": "response_body"
     },
     "applet_revoke_effect_ref": {
-      "description": "CommittedEventRef for a durable revoke Event, or a local typed resource reference for service-local widget token or fence effects. Bare EventId and RealmCommitId strings are not valid effect references.",
+      "description": "CommittedEventRef for a durable revoke Event, or a local typed resource reference for service-local widget token or fence effects. Bare EventId and StreamCommitId strings are not valid effect references.",
       "oneOf": [
         {
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
@@ -766,9 +766,9 @@
       ]
     },
     "applet_revoke_local_effect_ref": {
-      "description": "Typed service-local revoke effect reference. EventId and RealmCommitId are forbidden because only Event admission can produce a committed Event coordinate.",
+      "description": "Typed service-local revoke effect reference. EventId and StreamCommitId are forbidden because only Event admission can produce a committed Event coordinate.",
       "type": "string",
-      "pattern": "^ak:(?!event:|realm_commit:)[a-z][a-z0-9_]*:[A-Za-z0-9._~:/-]+$"
+      "pattern": "^ak:(?!event:|stream_commit:)[a-z][a-z0-9_]*:[A-Za-z0-9._~:/-]+$"
     }
   }
 }

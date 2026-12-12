@@ -97,7 +97,7 @@ def check_owned_agent_authority(lint: Lint) -> None:
     condition = payload.get('if', {}).get('properties', {}).get('value', {})
     if condition.get('properties') != {'schema': {'const': 'ak.schema.policy.v1'}, 'policy_kind': {'enum': ['agent', 'applet']}} or set(condition.get('required', [])) != {'schema', 'policy_kind'}:
         lint.fail(path, 'Agent Policy CAS family discriminator drift')
-    if payload.get('properties', {}).get('expected_commit_id', {}).get('oneOf') != [{'type': 'null'}, {'$ref': './common-ids.schema.json#/$defs/realm_commit_id'}]:
+    if payload.get('properties', {}).get('expected_commit_id', {}).get('oneOf') != [{'type': 'null'}, {'$ref': './common-ids.schema.json#/$defs/stream_commit_id'}]:
         lint.fail(path, 'Agent Policy CAS must use the nullable exact Commit ID')
     ref = grant['$defs']['owned_agent_authority_ref']
     fields = {'kind', 'realm_id', 'controller_account_id', 'controller_join_event_id', 'agent_join_event_id'}

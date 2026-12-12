@@ -249,7 +249,7 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "effective_stream_head": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_head"
         },
         "current": {
           "oneOf": [

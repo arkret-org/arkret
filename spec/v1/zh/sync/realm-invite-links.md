@@ -42,7 +42,7 @@ tok MUST 只在HTTPS fragment内；客户端读取后 MUST 清理地址栏。lan
 
 产品默认选择7天、1次，并在签名前明确显示。Realm policy bundle中的 `invite_link_limits` 是生成限制：max_lifetime_seconds默认2592000且不得小于60，max_use_count_per_link默认1000且必须为正整数；创建寿命不得短于60秒，也不得超过该cut上的最大寿命。客户端使用既有Event可信时间窗口；治理方必须在接纳时确认尚未过期，且expires_at相对创建Event.created_at的寿命满足限制。超限拒绝，不修改已签payload。限制只约束新创建，不悄悄延长、缩短或增减已接纳链接；当前加入策略仍逐次生效。
 
-创建Event、冻结定义与active生命周期 MUST 在同一个RealmCommit事务中持久化。得到真实accepted Commit前客户端 MUST NOT 将链接显示为可用。精确重试保留原Event与seed，不重新发钥。服务端只能读取公钥及授权定义，不能恢复链接秘密；丢失秘密后由有权管理者撤销旧链接、创建新链接。替换不另定义rotate alias，旧撤销必须先获得终局确认。
+创建Event、冻结定义与active生命周期 MUST 在同一个StreamCommit事务中持久化。得到真实accepted Commit前客户端 MUST NOT 将链接显示为可用。精确重试保留原Event与seed，不重新发钥。服务端只能读取公钥及授权定义，不能恢复链接秘密；丢失秘密后由有权管理者撤销旧链接、创建新链接。替换不另定义rotate alias，旧撤销必须先获得终局确认。
 
 ## 4. 持有证明与账号确认
 
@@ -68,7 +68,7 @@ public_key是原创建Event冻结的32-byte Ed25519公钥；不是DID verificati
 
 普通加密 Realm 的接受者按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md)为本次接受 Event 取得私有签名回执，治理站原子消费回执并接纳同一 Event。G 在成员事务验证原签 Event 的链接和 Join Policy，成功时才使用名额。链接撤销、过期、名额耗尽、资格丧失或策略变化致使原证明不再匹配时，最终接纳拒绝，使用次数及成员状态均无写入。精确重试恢复该 Event 的原始 Commit。
 
-使用记录、按当前规则完成的成员 knock→join 或 leave→join、原Event、RealmCommit、必要outbox与索引 MUST 同事务提交。max_use_count前态在该事务内求值，MUST NOT 让producer签某个head或旧计数来模拟排序。最后一次额度并发只能一个成功；全部拒绝零共享写入。计数规范来源为已接纳使用事实的唯一集合基数；物化counter只是可重建索引，MUST NOT 独立修改、因退群返还、因GC或交接清零。集合完整性与基数约束必须登记为security admission合同。
+使用记录、按当前规则完成的成员 knock→join 或 leave→join、原Event、StreamCommit、必要outbox与索引 MUST 同事务提交。max_use_count前态在该事务内求值，MUST NOT 让producer签某个head或旧计数来模拟排序。最后一次额度并发只能一个成功；全部拒绝零共享写入。计数规范来源为已接纳使用事实的唯一集合基数；物化counter只是可重建索引，MUST NOT 独立修改、因退群返还、因GC或交接清零。集合完整性与基数约束必须登记为security admission合同。
 
 精确Event重试先恢复原accepted结果，不重复扣次或重新入组；创建、撤销、过期、耗尽和后续退群均不改写历史Commit。新Event不得凭旧成功回复重新入组。旧事件在到期后首次送达，或仅把created_at回填到到期前，MUST 拒绝。历史验证使用原Commit的接纳时点与冻结前态，不用backfill墙钟。
 

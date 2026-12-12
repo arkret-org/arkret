@@ -157,12 +157,12 @@ def capture_fixture(call_id, previous):
                   'issued_at': T, 'issuer_authority_refs': [root_ref]}
     grant_event = event({'grant': grant_body}, 19, 'ak.capability.grant')
     grant_id = grant_event['event_id'].replace('ak:event:', 'ak:grant:')
-    grant_core = {'realm_id': REALM, 'stream_ref': STREAM, 'stream_position': 19,
+    grant_core = {'stream_ref': STREAM, 'stream_position': 19,
                   'previous_commit_ref': previous, 'event_ref': grant_event['event_id'],
                   'governance_generation': '1', 'authority_ref': root_ref['authority_event_ref'],
                   'committed_at': grant_event['created_at']}
-    grant_commit = {'commit_id': typed_id('realm_commit', grant_core), **grant_core}
-    grant_commit['signature'], _ = make_signature('ak.realm_commit_signature.v1', grant_commit, OLD_VM, KEY_A_SEED)
+    grant_commit = {'commit_id': typed_id('stream_commit', grant_core), **grant_core}
+    grant_commit['signature'], _ = make_signature('ak.stream_commit_signature.v1', grant_commit, OLD_VM, KEY_A_SEED)
     previous = grant_commit['commit_id']
     grant_current = {**copy.deepcopy(grant_body), 'id': grant_id, 'authority_depth': 1,
                      'authority_root_ref': root_ref, 'status': 'active'}
@@ -172,12 +172,12 @@ def capture_fixture(call_id, previous):
         service_producer = any(payload.get(capture + '_transition', {}).get('to') in ('ready', 'failed')
                                for capture in ('recording', 'transcript'))
         ev = event({'call_id': call_id, **payload}, position, kind, authorization_ref=grant_id if kind == 'ak.call.recording.start' or service_producer else None, service_producer=service_producer)
-        core = {'realm_id': REALM, 'stream_ref': STREAM, 'stream_position': position,
+        core = {'stream_ref': STREAM, 'stream_position': position,
                 'previous_commit_ref': previous, 'event_ref': ev['event_id'],
                 'governance_generation': "1", 'authority_ref': typed_id('event', {'fixture': 'capture_authority'}),
                 'committed_at': ev['created_at']}
-        commit = {'commit_id': typed_id('realm_commit', core), **core}
-        commit['signature'], _ = make_signature('ak.realm_commit_signature.v1', commit, OLD_VM, KEY_A_SEED)
+        commit = {'commit_id': typed_id('stream_commit', core), **core}
+        commit['signature'], _ = make_signature('ak.stream_commit_signature.v1', commit, OLD_VM, KEY_A_SEED)
         previous = commit['commit_id']
         row = {'event': ev, 'commit': commit}
         rows.append(row)
@@ -278,16 +278,16 @@ def build_fixture():
     create = event({'initial_state': 'ringing'}, 1, 'ak.call.create')
     call_id = create['event_id'].replace('ak:event:', 'ak:call:')
     rows, checkpoints, axes = [], [], {}
-    previous = typed_id('realm_commit', {'fixture': 'known_genesis_anchor'})
+    previous = typed_id('stream_commit', {'fixture': 'known_genesis_anchor'})
     def append(payload, kind='ak.call.state'):
         nonlocal previous
         pos = len(rows) + 1
         ev = create if kind == 'ak.call.create' else event({'call_id': call_id, **payload}, pos)
-        core = {'realm_id': REALM, 'stream_ref': STREAM, 'stream_position': pos,
+        core = {'stream_ref': STREAM, 'stream_position': pos,
                 'previous_commit_ref': previous, 'event_ref': ev['event_id'],
                 'governance_generation': "1", 'authority_ref': create['event_id'], 'committed_at': ev['created_at']}
-        commit = {'commit_id': typed_id('realm_commit', core), **core}
-        signature, _ = make_signature('ak.realm_commit_signature.v1', commit, OLD_VM, KEY_A_SEED)
+        commit = {'commit_id': typed_id('stream_commit', core), **core}
+        signature, _ = make_signature('ak.stream_commit_signature.v1', commit, OLD_VM, KEY_A_SEED)
         commit['signature'] = signature
         previous = commit['commit_id']
         row = {'commit': commit, 'event': ev}
@@ -344,12 +344,12 @@ def build_fixture():
         'restored_by': ACTOR['account_id']['principal_id'], 'restored_at': T,
         'expected_commit_id': revision(axes['moderation']['last_source']['source_commit'])['commit_id'],
     }}, 12)
-    restore_core = {'realm_id': REALM, 'stream_ref': STREAM, 'stream_position': 12,
+    restore_core = {'stream_ref': STREAM, 'stream_position': 12,
                     'previous_commit_ref': rows[-1]['commit']['commit_id'],
                     'event_ref': restore_event['event_id'], 'governance_generation': "1",
                     'authority_ref': create['event_id'], 'committed_at': restore_event['created_at']}
-    restore_commit = {'commit_id': typed_id('realm_commit', restore_core), **restore_core}
-    restore_commit['signature'], _ = make_signature('ak.realm_commit_signature.v1', restore_commit, OLD_VM, KEY_A_SEED)
+    restore_commit = {'commit_id': typed_id('stream_commit', restore_core), **restore_core}
+    restore_commit['signature'], _ = make_signature('ak.stream_commit_signature.v1', restore_commit, OLD_VM, KEY_A_SEED)
     followup_rows = {'restore_preserves_kick': {'event': restore_event, 'commit': restore_commit}}
     context = {'account_id': ACTOR['account_id'], 'station_base_url': 'https://station.example',
                'session_epoch': 1, 'realm_id': REALM, 'stream_ref': STREAM, 'call_id': call_id,

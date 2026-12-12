@@ -25,7 +25,7 @@ class TypedCurrentRootTests(unittest.TestCase):
         return {
             "selector": {"kind": kind},
             "source_stream_ref": {"kind": "realm", "realm_id": "ak:realm:" + "A" * 44},
-            "revision": {"commit_id": "ak:realm_commit:" + "B" * 44, "stream_position": 25},
+            "revision": {"commit_id": "ak:stream_commit:" + "B" * 44, "stream_position": 25},
             "value": {field: value},
         }
 

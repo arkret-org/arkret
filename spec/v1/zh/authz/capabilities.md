@@ -35,10 +35,10 @@ Handle、邮箱、域名用户名等人类可读标识 MUST NOT 作为权限主�
 
 **跨 Station 无 principal 授权关联（normative）**：遵守 [`common-fields.md` §4.2](../models/common-fields.md#42-主体引用字段)
 的账号隔离铁律。授予 `{P,S1}` 的权限对 `{P,S2}` 没有任何效力；接收方 MUST NOT 因二者 principal、
-DID 控制者或签名公钥相同而匹配 grant subject、补足 issuer authority、继承 owner/admin/RealmCommit-signing/recovery
+DID 控制者或签名公钥相同而匹配 grant subject、补足 issuer authority、继承 owner/admin/StreamCommit-signing/recovery
 角色，或替代已离线、注销或永久失去 Station 的账号。condition selector 的匹配同样 MUST NOT 将同
 principal 的另一账号所持 membership、grant 或账号级 claim 当作当前账号的授权证据。其他账号只能
-凭独立有效的授权行动，不能将身份相似性作为 delegation、Realm 接管或 RealmCommit 恢复依据。
+凭独立有效的授权行动，不能将身份相似性作为 delegation、Realm 接管或 StreamCommit 恢复依据。
 
 ### 2.2 权限必须显式表达
 
@@ -162,7 +162,7 @@ Grant 的 `subject` 可以是具体 ActorId，也可以是条件选择器。
 
 **Realm owner authority（normative）**：`ak.realm.owner` 是 Realm 内最高的显式授权聚合，有且仅有两个来源：
 
-1. **root authority**——[`realm-and-space.md` §2.5](../models/realm-and-space.md#25-akrealmcreate-reducer-bootstrapnormative) 的 `realm_authority_root` current state 的 current controller。该分支的 operational authorization **MUST** 使用该 current state 在同一 RealmCommit basis 下的 registered inclusion proof；**MUST NOT** 回退到 `realm_state.owner`、membership 或 `created_by`。
+1. **root authority**——[`realm-and-space.md` §2.5](../models/realm-and-space.md#25-akrealmcreate-reducer-bootstrapnormative) 的 `realm_authority_root` current state 的 current controller。该分支的 operational authorization **MUST** 使用该 current state 在同一 StreamCommit basis 下的 registered inclusion proof；**MUST NOT** 回退到 `realm_state.owner`、membership 或 `created_by`。
 2. **co-owner grant**——一条 active 的普通 `ak.realm.owner` grant。它给予 owner 的 operational / grant authority，但**不**给予 root-control authority：持有人不控制 authority-root current state。
 
 current-v1 **不定义** authority-policy override current state、role-assignment current state 或 deployment-local owner override。owner 的 direct Event coverage 与 grant issuer ceiling 分别是 fixed reducer semantics bundle 中冻结的 `ak.realm.owner.target_event_kinds` 与 `grant_authority_actions`；偏离默认只能通过本规范已经定义的显式 capability grant、revoke、constraint 与对应 policy control state 表达。实现不得从未知 current state、配置文件、`ServiceDescribe`、membership role 或 UI role 标签扩张/收窄这两个集合。这样 current state 缺席不是 fallback，而是 current-v1 的唯一协议状态。
@@ -220,16 +220,16 @@ Capability grant wire body MUST NOT 携带 registry version、timestamp 或 dige
 - 该校验在 issuer 的有效权限随撤销 / 过期收缩时同样适用：issuer 在接纳判定点不再持有某 action，则不得据此签发包含该 action 的首发 grant。
 - Realm 的结构角色（由签名 genesis `purpose` 决定）不得扩张 owner ceiling，Realm `schema_refs` 中的任何 schema id 同样不得。`ak.realm.owner.grant_authority_actions` 是 fixed reducer semantics bundle 的冻结精确清单：默认 derivation 只选择 `profile=null` action，profile action 只有在 owner 的 compiled `grant_authority_rule.include_actions[]` 中逐字列出时才可由 root/co-owner 签发；这不是 generic active-profile 机制，也不授予 owner 直接 author 该 Event。current-v1 显式 application exceptions 是 `ak.applet.bridge_error`、`ak.rsvp.set` 与 `ak.pin.add` / `ak.pin.remove` / `ak.pin.reorder`。`ak.applet.bridge_error` 只扩展 grant issuer 上界，不给 owner 直接 Event coverage；grant 和后续 Event 仍 MUST 命中 `ak.profile.applet_bridge.v1`、精确 active installation、registration epoch、effective scope、完整 Service Account subject 与专用 native Service actor 映射，保留 producer 签名和当前 revoke fence；MUST NOT 由此推导其它 Applet action 的 owner authority 或通用 Account/Service 身份等价（见 `applet-integration.md` §4b/§8）。Pin 三项只扩展 grant issuer 上界，不给 owner 直接 Event coverage；使用时仍 MUST 命中 `ak.profile.pinned_items.v1` 的有效 profile、精确 resource / constraint 与 `pins.md` §3 的目标可见性和 effective scope guard，MUST NOT 从 `pin_scope` 推导成员资格或跨 Realm 读取权限。`ak.rsvp.set` 的 grant 可在 Calendar Strand 创建前签发，但后续 Event 仍必须由 `Strand.schema_refs` 中的 `ak.schema.calendar_event.v1` 与 `metadata.fields.calendar` 双向 guard 激活并命中 grant resource/constraint，否则拒绝。其它带 `profile` 的 action 仍只能经本节登记的精确 profile grant authority rules 及其完整 registration / constraint / evidence gate，或未来 fixed reducer semantics 明确加入 exact action；receiver MUST NOT 从 Realm profile、ServiceDescribe 或对象任意 schema ref 自行推导 owner ceiling。
 - 此规则关闭"窄 `ak.capability.grant` 持有者凭空签出更宽 grant"的权限提升面，与 §10.1 委派收窄对称；它**不**妨碍合法的 admin 角色分配——持有 `ak.realm.admin` 等 admin capability 的 issuer 本身即持有相应 action 上界，因此可正常把这些 action 授予他人。
-- v1 授权图的唯一 genesis base case 是 [`realm-and-space.md` §2.5](../models/realm-and-space.md#25-akrealmcreate-reducer-bootstrapnormative) 的 `realm_authority_root` current state，它由 `ak.realm.create` 的注册 reducer contract 在 genesis RealmCommit 的同一接纳事务内原子物化，**不是**一条 per-person grant，因此不存在"issuer 凭空给自己签发一条 grant"的路径。root controller 的上界仍完整适用本节：child action 必须逐字命中该 Realm fixed reducer semantics 中 `ak.realm.owner` 的 frozen `grant_authority_actions`。current state 缺失、controller 不匹配或 epoch/generation 不一致时 MUST fail closed（`failed_precondition`，`reason="realm_authority_root_missing"` 或 `"realm_authority_controller_mismatch"`）。
+- v1 授权图的唯一 genesis base case 是 [`realm-and-space.md` §2.5](../models/realm-and-space.md#25-akrealmcreate-reducer-bootstrapnormative) 的 `realm_authority_root` current state，它由 `ak.realm.create` 的注册 reducer contract 在 genesis StreamCommit 的同一接纳事务内原子物化，**不是**一条 per-person grant，因此不存在"issuer 凭空给自己签发一条 grant"的路径。root controller 的上界仍完整适用本节：child action 必须逐字命中该 Realm fixed reducer semantics 中 `ak.realm.owner` 的 frozen `grant_authority_actions`。current state 缺失、controller 不匹配或 epoch/generation 不一致时 MUST fail closed（`failed_precondition`，`reason="realm_authority_root_missing"` 或 `"realm_authority_controller_mismatch"`）。
 - 除该 registered authority root 外，v1 不定义“可凭空授予自身不持有能力”的 sovereign 豁免，也不承认任何形态的 creator / owner omnipotence 捷径。部署 policy 不得自行放宽本节上界；需要不同 bootstrap authority 的 extension 必须注册独立 profile、完整定义机器可验证的权限来源与收窄规则，未声明 / 不支持该 profile 时 fail closed。
 
-**接纳 basis 与 freshness 解耦（normative）**：首发 grant 的 issuer 上界校验 MUST 由唯一 governing Station 在接受该 Event 的安全确认顺序中完成。签名只绑定 closed `issuer_authority_refs[]` 语义 lineage；ref **MUST NOT** 携带 producer 选择的 `expected_commit_id`、`auth_state_digest`、Station id 或 `CommittedEventRef`。接纳该 Event 的 RealmCommit 是该次决定的唯一 durable basis，不得退化为对 §18.2 freshness 的循环依赖（"上界够新才算够新"）。具体：
+**接纳 basis 与 freshness 解耦（normative）**：首发 grant 的 issuer 上界校验 MUST 由唯一 governing Station 在接受该 Event 的安全确认顺序中完成。签名只绑定 closed `issuer_authority_refs[]` 语义 lineage；ref **MUST NOT** 携带 producer 选择的 `expected_commit_id`、`auth_state_digest`、Station id 或 `CommittedEventRef`。接纳该 Event 的 StreamCommit 是该次决定的唯一 durable basis，不得退化为对 §18.2 freshness 的循环依赖（"上界够新才算够新"）。具体：
 
-- 同 Realm 的 grant/root/policy/claim 等可撤销安全读取必须按 canonical dependency key 排序，加入接纳事务的 current-state 行锁／revision 集，并在 Event、RealmCommit 与 materialized grant 原子写入前重新检查；竞争变化导致整条 Event 零写入失败，不能靠 RealmCommit 年龄或进程内 cache 推断当前资格。
+- 同 Realm 的 grant/root/policy/claim 等可撤销安全读取必须按 canonical dependency key 排序，加入接纳事务的 current-state 行锁／revision 集，并在 Event、StreamCommit 与 materialized grant 原子写入前重新检查；竞争变化导致整条 Event 零写入失败，不能靠 StreamCommit 年龄或进程内 cache 推断当前资格。
 - 普通 `ak.capability.grant` 的 direct `realm_root` 必须属于 Event 的目标 Realm，`kind="grant"` ref 也必须解析为该目标 Realm 内的 current `capability_grant` row；普通 grant 不得直接锁定远端 Realm，也没有自动跨 Realm derived grant。需要在另一 Realm 授权时，目标 Realm 的 current controller／获授权 issuer 必须签发新的本地 grant；source Realm 状态不得成为 reducer authority。
 - 若 issuer 的上界 ancestor 能力在接纳判定点**被撤销 / superseded / expired / tombstoned**（即 ancestor 已不授权），首发 grant **MUST** `failed_precondition`（`reason="grant_exceeds_issuer_authority"`），不论 freshness 状态如何——这是 current state 的确定性结果，不是 freshness 问题。
 - 若 issuer 的上界 ancestor 能力存活，但其 current proof 的 **freshness 为 `unknown`**（[§18.2](#182-撤销传播与当前检查)）：`ak.capability.grant` 属高风险授权动作，**按 §18.2 风险表对高风险动作 `unknown` 即 fail closed** 处理，首发 grant **MUST** `failed_precondition`（`reason="grant_exceeds_issuer_authority"`，附 `freshness_state`）。`stale` 状态同样 fail closed。
-- 配置、确认前缀或确切授权依赖不能验证时 fail closed/pending；同 Realm 竞争 RealmCommit 不产生可选权限 heads。当前依赖检查与 child Event 接纳不可分割，绝不允许先接纳后补判。
+- 配置、确认前缀或确切授权依赖不能验证时 fail closed/pending；同 Realm 竞争 StreamCommit 不产生可选权限 heads。当前依赖检查与 child Event 接纳不可分割，绝不允许先接纳后补判。
 
 该规则使首发 grant 的上界校验有“先在接纳点解析 current ancestor 授权，再按 §18.2 对该 current proof 的新鲜度做高风险 fail-closed”的两步确定性算法，消除 §18.2 freshness 与上界校验之间的循环依赖。它也明确区分 issuance acceptance 与 ongoing liveness：接纳后每次使用仍按当前 parent status 与 root generation 重算；历史 acceptance dependency revision 只用于审计，既不是 wire，也不是永久相等条件。
 
@@ -337,7 +337,7 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 
 - 向任一聚合 admin action 的 `target_event_kinds` **新增成员 MUST 经 RFC**（与 §5.0 末段的偏离类别变更同级流程），MUST NOT 通过 lint 例外、注释或非 RFC 的 registry 直接编辑引入。
 - 既有 grant 对该新增成员的覆盖 **MUST NOT 对历史 grant 自动生效**。`target_event_kinds` 扩张后，一个在扩张前签发的 grant 持有该聚合 action 时，其对**新增** event kind 的授权 MUST 由部署**显式 opt-in**（部署 policy 声明接受该聚合 action 的 successor fixed-semantics version）或对受影响 grant **重签**后才生效。
-- 实现 MUST 能区分"grant 接纳时使用的 fixed reducer semantics 覆盖集"与 successor semantics 覆盖集，并在历史 grant 未 opt-in / 未重签时，对**仅由扩张才纳入**的 event kind **fail closed**（按未授权处理），而不是按新集合自动放行。该 semantics version 由接纳 RealmCommit 所属的冻结 semantics bundle 决定并进入审计 backing，不是 grant wire 上的 registry version、timestamp、digest 或 `auth_state_digest`；registry 扩张不回溯放宽历史授权。
+- 实现 MUST 能区分"grant 接纳时使用的 fixed reducer semantics 覆盖集"与 successor semantics 覆盖集，并在历史 grant 未 opt-in / 未重签时，对**仅由扩张才纳入**的 event kind **fail closed**（按未授权处理），而不是按新集合自动放行。该 semantics version 由接纳 StreamCommit 所属的冻结 semantics bundle 决定并进入审计 backing，不是 grant wire 上的 registry version、timestamp、digest 或 `auth_state_digest`；registry 扩张不回溯放宽历史授权。
 - 收窄（从 `target_event_kinds` 移除成员）不受 opt-in 约束——移除只会收紧历史 grant 的覆盖，不构成权限放大。
 
 ### 5.1 通用动作
@@ -662,7 +662,7 @@ v1 只有**一种** grant 形态。每条 grant 用 `issuer_authority_refs[]` �
 | | root controller 直发 | 普通 principal 再授予 |
 | --- | --- | --- |
 | ref | `{kind:"realm_root", realm_id, authority_event_ref, authority_generation}` | 一个或多个 `{kind:"grant", grant_id}` |
-| issuer 证明 | 签发 RealmCommit basis 下 root current state 的 `controller_actor_id == issuer_id`，且 `issuer_id == Event.actor_id` | 每条 ref 的具体 `subject == child.issuer_id`（完整 ActorId 相等） |
+| issuer 证明 | 签发 StreamCommit basis 下 root current state 的 `controller_actor_id == issuer_id`，且 `issuer_id == Event.actor_id` | 每条 ref 的具体 `subject == child.issuer_id`（完整 ActorId 相等） |
 | 持续有效性 | root 存在、Realm 未终止且 `authority_generation` 与 ref 相同；controller transfer 不影响 | 该 ref grant 当前 active |
 | 上界 | root owner ceiling ∩ Realm policy | union(ref grants) ∩ Realm policy |
 
@@ -671,7 +671,7 @@ wire 上不存在"这是不是一次转授"的语义位——ref 的类型就是
 **`authority_generation` 与 `governance_generation` 是两个不同的计数器（normative）**：`realm_root` ref 里的
 `authority_generation` 是 authority-root current state 的**委派代次**，创世为 0，只由
 `ak.realm.authority.reset` 递增，用途只有一个——一次性整代失效本 Realm 由 root 派生的全部 grant。
-`RealmCommit` / snapshot / join intake / `AccountStateView` 上的 `governance_generation` 是**治理 Station
+`StreamCommit` / snapshot / join intake / `AccountStateView` 上的 `governance_generation` 是**治理 Station
 任期代次**，只由 `ak.realm.governance_station.change` 递增（见
 [`sync/authority-commit-log.md`](../sync/authority-commit-log.md)）。二者 MUST NOT 互相替代：把托管方换机读成
 授权失效，会让一次例行 handoff 撤销整个 Realm 的授权树；把授权重置读成换机，会让 reset 不产生任何效果。
@@ -718,7 +718,7 @@ wire 上不存在"这是不是一次转授"的语义位——ref 的类型就是
 
 **本次批准与有限上界（normative）**：对 child 的每个具体 `(action, resource)`，reducer MUST 先解析真正完整覆盖该二元组的合法来源及其 constraints；MUST NOT 将不同来源的 action 与 resource 拼成笛卡尔积。
 
-时间 `t` 是本次接纳事务选定并最终签入 child 创建 RealmCommit 的 `committed_at`，不是 producer 时间或历史首次使用时间。effective `L` MUST 取 Realm `max_authority_lifetime_ms` 与所有适用更短上限的最小值，缺省 `86400000`。finite parent 的上界 MUST 原样保留；只有来源无 finite upper bound 且 child action 按 §8 必须有限期时，该来源本次贡献的窗口上界才截为 `t+L`。无需有限期的普通 action 不增加 TTL。
+时间 `t` 是本次接纳事务选定并最终签入 child 创建 StreamCommit 的 `committed_at`，不是 producer 时间或历史首次使用时间。effective `L` MUST 取 Realm `max_authority_lifetime_ms` 与所有适用更短上限的最小值，缺省 `86400000`。finite parent 的上界 MUST 原样保留；只有来源无 finite upper bound 且 child action 按 §8 必须有限期时，该来源本次贡献的窗口上界才截为 `t+L`。无需有限期的普通 action 不增加 TTL。
 
 child 的声明窗口 MUST 被同一 `(action, resource)` 的真实合法来源区间并集完整覆盖；MUST NOT 用最早起点和最晚终点的凸包跨过空洞，或借另一资源／action 的晚窗口延长。区间归一化只计算既有 lineage 上界，不登记通用 predicate/DSL。required-finite child MUST 显式有 finite effective expiry，服务端不得补造未签期限；空窗口、超界或时间 checked-add 溢出 MUST 零写入拒绝，使用既有 `grant_validity_window_empty`／`authority_expiry_widening` 合同。
 
@@ -736,9 +736,9 @@ current root 的每次新明确批准可签新 GrantId，并在本次 `t+L` 内�
 
 ### 10.3 Revoke 因果传播
 
-已确认撤销对所有依赖该 grant 的委托链按 action 与 scope 传递。新 grant 和安全操作在唯一安全确认顺序处检查真实当前前态。首发 `ak.capability.grant` 的上界 ancestor 已关闭时，MUST 按 §3.2 返回 `failed_precondition`、reason=`grant_exceeds_issuer_authority`，并保持 Event／RealmCommit／current state 零写入。其它依赖该 grant 的安全操作在已确认的当前 ancestor 关闭时 MUST fail closed；对外使用已激活的通用 `capability_denied`，不得输出 reserved `grant_revoked_upstream` 或泄露调用者无权观察的 ancestor 状态。必需的 current authority 或依赖尚不能验证时，按下一段保持 queued/pending，不得把未知状态当作已关闭或放行。
+已确认撤销对所有依赖该 grant 的委托链按 action 与 scope 传递。新 grant 和安全操作在唯一安全确认顺序处检查真实当前前态。首发 `ak.capability.grant` 的上界 ancestor 已关闭时，MUST 按 §3.2 返回 `failed_precondition`、reason=`grant_exceeds_issuer_authority`，并保持 Event／StreamCommit／current state 零写入。其它依赖该 grant 的安全操作在已确认的当前 ancestor 关闭时 MUST fail closed；对外使用已激活的通用 `capability_denied`，不得输出 reserved `grant_revoked_upstream` 或泄露调用者无权观察的 ancestor 状态。必需的 current authority 或依赖尚不能验证时，按下一段保持 queued/pending，不得把未知状态当作已关闭或放行。
 
-所有共享持久 Event 都由当前治理 Station在 RealmCommit 位置读取 current grant 状态。消费方可以缓存 committed 结果，但缓存不得形成独立 accepted 状态；缺少 current authority 或必需依赖时保持 queued/pending，不得本地放行。
+所有共享持久 Event 都由当前治理 Station在 StreamCommit 位置读取 current grant 状态。消费方可以缓存 committed 结果，但缓存不得形成独立 accepted 状态；缺少 current authority 或必需依赖时保持 queued/pending，不得本地放行。
 
 ### 10.4 Revoke 与 relinquish 的分工（normative）
 
@@ -785,21 +785,21 @@ Arkret v1 采用 allow-grant + explicit revoke 模型。
   "kind": "ak.capability.revoke",
   "payload": {
     "grant_id": "ak:grant:AU1_A5a8MMz_OdxEleQlWPFn-ljdJteaJv3ZZ9APkcrZ",
-    "expected_commit_id": "ak:realm_commit:0Zm5xr9E1cVJm2Q7pT4sN8bK6hW3yD1gXfL0aRtUvOc",
+    "expected_commit_id": "ak:stream_commit:0Zm5xr9E1cVJm2Q7pT4sN8bK6hW3yD1gXfL0aRtUvOc",
     "reason": "contract ended"
   }
 }
 ```
 v1 canonical `ak.capability.revoke` payload MUST 携带顶层 `grant_id` 与 `expected_commit_id`；registry result selector 从 `payload.grant_id` 派生。
 
-**撤销的生效切点（normative）**：capability revoke 在目标 Realm stream 的 RealmCommit 位置生效。治理 Station在同一事务中验证目标 grant current revision.commit_id 等于 `expected_commit_id`；竞争撤销至多一个成功，exact Event 重试返回原结果。撤销不追溯改写历史 Commit，但会阻止后续 Event 使用该 grant。
+**撤销的生效切点（normative）**：capability revoke 在目标 Realm stream 的 StreamCommit 位置生效。治理 Station在同一事务中验证目标 grant current revision.commit_id 等于 `expected_commit_id`；竞争撤销至多一个成功，exact Event 重试返回原结果。撤销不追溯改写历史 Commit，但会阻止后续 Event 使用该 grant。
 
 ### 12.1 Grant current state 的确定性收敛（normative）
 
-capability 授权状态投影到 current state family `capability_grant`。该 family 有且只有三个已登记写入方，见 [`registry/contract-registry.json`](../../artifacts/registry/contract-registry.json) 中 `ak.capability.grant`、`ak.capability.revoke`、`ak.capability.relinquish` 的 `state_writes[]`。每个 `grant_id` 有一个 closed current state；其公开 typed schema 只携 selector、包含 canonical grant 与 status 的 value，以及 revision。canonical materialized grant **MUST** 包含 reducer-derived `authority_depth`、`authority_root_ref` 与 `status`；三者都在 producer create body 中禁止。治理 Station的内部投影／审计 backing 还必须保留产生该 revision 的 `CommittedEventRef` 及接纳 dependency basis，但 effective-list row 不重复暴露这些内部字段，客户端也不得把 Event ref 当成 revision。`status` 是 grant body自身的字段，与 `revoked_by` / `revoked_at` 同处一层，由封闭派生 `capability_status` 物化，**MUST NOT** 由 producer 自填。再授予使用同一个 `ak.capability.grant`，并通过 `issuer_authority_refs[]` 指向上游 grant。治理 Station按目标 Realm stream 的 RealmCommit 顺序执行：
+capability 授权状态投影到 current state family `capability_grant`。该 family 有且只有三个已登记写入方，见 [`registry/contract-registry.json`](../../artifacts/registry/contract-registry.json) 中 `ak.capability.grant`、`ak.capability.revoke`、`ak.capability.relinquish` 的 `state_writes[]`。每个 `grant_id` 有一个 closed current state；其公开 typed schema 只携 selector、包含 canonical grant 与 status 的 value，以及 revision。canonical materialized grant **MUST** 包含 reducer-derived `authority_depth`、`authority_root_ref` 与 `status`；三者都在 producer create body 中禁止。治理 Station的内部投影／审计 backing 还必须保留产生该 revision 的 `CommittedEventRef` 及接纳 dependency basis，但 effective-list row 不重复暴露这些内部字段，客户端也不得把 Event ref 当成 revision。`status` 是 grant body自身的字段，与 `revoked_by` / `revoked_at` 同处一层，由封闭派生 `capability_status` 物化，**MUST NOT** 由 producer 自填。再授予使用同一个 `ak.capability.grant`，并通过 `issuer_authority_refs[]` 指向上游 grant。治理 Station按目标 Realm stream 的 StreamCommit 顺序执行：
 
-- **grant**：`grant_id` 必须尚未存在，初始 revision 为接纳该 Event 的 RealmCommit 的 `{commit_id, stream_position}`，status=`active`；subject 由 `retype(event_id,"grant")` 派生，projection 为 `set`。
-- **revoke / relinquish**：引用同一 `grant_id` 并携带 exact `expected_commit_id`；成功后 revision 变为接纳该 Event 的 RealmCommit 的 `{commit_id, stream_position}`，status=`revoked` 或 `relinquished`。两者 projection 均为 `merge`——不可变的 grant body 在关闭后仍要留存——差别在于写哪一对 lifecycle 字段：revoke 写 `revoked_by` / `revoked_at`，relinquish 按 §10.4 不是撤销，写 `updated_by` / `updated_at`。两者都取承载 Event envelope 的 `actor_id` / `created_at`，不取 payload，因为关闭该 grant 的权威就是这条 Event 的签名方。
+- **grant**：`grant_id` 必须尚未存在，初始 revision 为接纳该 Event 的 StreamCommit 的 `{commit_id, stream_position}`，status=`active`；subject 由 `retype(event_id,"grant")` 派生，projection 为 `set`。
+- **revoke / relinquish**：引用同一 `grant_id` 并携带 exact `expected_commit_id`；成功后 revision 变为接纳该 Event 的 StreamCommit 的 `{commit_id, stream_position}`，status=`revoked` 或 `relinquished`。两者 projection 均为 `merge`——不可变的 grant body 在关闭后仍要留存——差别在于写哪一对 lifecycle 字段：revoke 写 `revoked_by` / `revoked_at`，relinquish 按 §10.4 不是撤销，写 `updated_by` / `updated_at`。两者都取承载 Event envelope 的 `actor_id` / `created_at`，不取 payload，因为关闭该 grant 的权威就是这条 Event 的签名方。
 - **终态**：已撤销或主动放弃的 `grant_id` 不得通过重放或另一条 create Event 复活。
 - **压缩**：可以压缩 payload，但必须保留 grant ID、terminal status、revision 与 Commit 引用，snapshot / export 不得把 terminal grant 计为有效授权。
 
@@ -924,7 +924,7 @@ Capability fast path cache MUST 绑定确定性授权状态，而不是只绑定
 
 规则：
 
-- 任何影响该 scope 的 accepted grant、revoke、membership、policy、claim status、device/session revoke 或 Realm lifecycle 变化，MUST 立即把对应 cache entry 标记 stale。"立即"指节点接受 Event 或确认控制面 RealmCommit 并更新相关 current state 的同一事务边界内；分布式 fanout 的传播延迟由 §18.2 freshness 检查兜底，**MUST NOT** 作为延迟标记 stale 的理由。
+- 任何影响该 scope 的 accepted grant、revoke、membership、policy、claim status、device/session revoke 或 Realm lifecycle 变化，MUST 立即把对应 cache entry 标记 stale。"立即"指节点接受 Event 或确认控制面 StreamCommit 并更新相关 current state 的同一事务边界内；分布式 fanout 的传播延迟由 §18.2 freshness 检查兜底，**MUST NOT** 作为延迟标记 stale 的理由。
 - **Moderation 依赖由 reducer 派生**：cache 构造 MUST 从已验证 grant 的已登记语义计算依赖 `D(g)`，而不是接受 producer 的 cache hint。以下任一条件成立即为 true：(1) subject／condition selector 的语义引用 moderation current；(2) actions 含 `ak.moderation.decision` 、`ak.moderation.decision.lift` 或 `ak.moderation.review.resolve`；(3) typed constraint 的语义引用 moderation state/tag。条件 2 保持保守覆盖，不借本次精简收窄。
   - `D(g)=true` 时 moderation current 变化 MUST 在同一提交事务令相应 cache stale。未知 critical 语义 MUST fail closed，不能当成无依赖。依赖字段不进入 grant wire、constraint 或 materialized grant；closed schema MUST 拒绝未登记 hint。
   - 本地实现 MAY 额外保守失效 cache，但不能据此改变授权。其它 grant/revoke/membership/policy/claim/session 失效、evaluation_class 限制与 current 检查全部保留。
@@ -937,7 +937,7 @@ Capability fast path cache MUST 绑定确定性授权状态，而不是只绑定
 
 ### 18.2 撤销传播与当前检查
 
-普通消息、编辑和其它 `execution=data` 操作不以 RealmCommit 年龄、签名缓存 TTL、heartbeat 或在线 revocation 查询为前置。接收站必须已完整验证 Event 引用的授权和依赖，但不要求取得全球最新状态。未知撤销的传播窗口在持续分区中没有固定上界；获知撤销立即阻止新 live 效果。**历史不重算**：每条共享 Event 的 current 检查发生在治理方实际接纳它的那个位置（§12），producer 或消费站的旧缓存都不是接纳权；撤销之前已接纳的 Commit 保持已接纳的审计事实，撤销之后的新依赖写入被阻止，cache 按 §18.1 失效。普通客户端不因此被要求自行在线查询全球撤销状态。
+普通消息、编辑和其它 `execution=data` 操作不以 StreamCommit 年龄、签名缓存 TTL、heartbeat 或在线 revocation 查询为前置。接收站必须已完整验证 Event 引用的授权和依赖，但不要求取得全球最新状态。未知撤销的传播窗口在持续分区中没有固定上界；获知撤销立即阻止新 live 效果。**历史不重算**：每条共享 Event 的 current 检查发生在治理方实际接纳它的那个位置（§12），producer 或消费站的旧缓存都不是接纳权；撤销之前已接纳的 Commit 保持已接纳的审计事实，撤销之后的新依赖写入被阻止，cache 按 §18.1 失效。普通客户端不因此被要求自行在线查询全球撤销状态。
 
 `execution=security` 操作在其唯一确认顺序处重新检查真实权限和前态；治理签署者不可用时 pending，不按 low/medium risk 降级为本地授权。显式有限期资格仍按 §6.1 和 [授权归约 §5](./event-auth-state-resolution.md) 验证，普通无期限聊天不因此引入定期授权续签。
 

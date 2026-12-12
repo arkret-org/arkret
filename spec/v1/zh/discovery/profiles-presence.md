@@ -73,7 +73,7 @@ updated: 2026-07-03
 
 **`status` 不是 durable profile 成员（normative）**：它曾是本表的一行，投影
 [`../identity/account-lifecycle.md` §3](../identity/account-lifecycle.md) 的 `AccountStatusRecord`
-状态集，而该文明令 `AccountStatusRecord` 不进入任何 authority stream、RealmCommit、Control Proposal 或
+状态集，而该文明令 `AccountStatusRecord` 不进入任何 authority stream、StreamCommit、Control Proposal 或
 **reducer**；于是这个成员按构造无人可写：没有任何 `state_writes[]` 能产出它，作者也不得自报
 （它由 Account Authority 签发，可在本 Event 之外改变，接纳前没有任何等式能判作者自报的值）。
 它已移出 durable 对象，改为读取响应
@@ -133,14 +133,14 @@ Profile 后续变更通过 `ak.profile.update` Event / compatible Event 提交�
 }
 ```
 - `ak.profile.create` 初始化完整对象；`ak.profile.update` 仅携带发生变化的字段（delta 更新）
-- 其他参与者的客户端 MUST 通过授权面 `ak.self.actor_profile.read.resolve.v1` 获取该 actor 的最新全局 Profile：它以共享 Collaboration Realm 的 current effective joined membership 为授权基础，逐条返回 exact signed profile Event、接纳该 Event 的 exact RealmCommit 与该 Event 所支撑的当前显示投影。服务端 MUST 验证 Event／Commit／PCR stream／authority generation 的逐字绑定，缺少覆盖 Commit 时返回 `profile_unavailable`，不得把本地缓存或 account aggregate 冒充 accepted profile。全局 profile Event 落在其 owner 的 Principal Control Realm，因此 **MUST NOT** 通过对该 actor 做 actor-scoped `ak.self.committed_event.read.scan.v1` / `.stream.subscribe` 获取（见 [`../sync/service-http-binding.md` §3.3.1.1](../sync/service-http-binding.md)）；未知 actor、无 accepted profile、非成员 actor、缺失 committed provenance 与无权调用者一律 `profile_unavailable`，不可用于探测成员关系或账号存在性
-- 客户端 MAY 缓存 Profile 并在本地查询响应中内联展示，但 MUST 自行验证返回的 exact signed Event、covering RealmCommit 及其与该 actor 和其 Principal Control Realm stream 的绑定，不得把裸 `actor_profile` 当作证据；一条 patch Event 与其 Commit 不证明完整投影、无并发或全网新鲜，证明边界见 [`../sync/service-http-binding.md` §5.1](../sync/service-http-binding.md)
+- 其他参与者的客户端 MUST 通过授权面 `ak.self.actor_profile.read.resolve.v1` 获取该 actor 的最新全局 Profile：它以共享 Collaboration Realm 的 current effective joined membership 为授权基础，逐条返回 exact signed profile Event、接纳该 Event 的 exact StreamCommit 与该 Event 所支撑的当前显示投影。服务端 MUST 验证 Event／Commit／PCR stream／authority generation 的逐字绑定，缺少覆盖 Commit 时返回 `profile_unavailable`，不得把本地缓存或 account aggregate 冒充 accepted profile。全局 profile Event 落在其 owner 的 Principal Control Realm，因此 **MUST NOT** 通过对该 actor 做 actor-scoped `ak.self.committed_event.read.scan.v1` / `.stream.subscribe` 获取（见 [`../sync/service-http-binding.md` §3.3.1.1](../sync/service-http-binding.md)）；未知 actor、无 accepted profile、非成员 actor、缺失 committed provenance 与无权调用者一律 `profile_unavailable`，不可用于探测成员关系或账号存在性
+- 客户端 MAY 缓存 Profile 并在本地查询响应中内联展示，但 MUST 自行验证返回的 exact signed Event、covering StreamCommit 及其与该 actor 和其 Principal Control Realm stream 的绑定，不得把裸 `actor_profile` 当作证据；一条 patch Event 与其 Commit 不证明完整投影、无并发或全网新鲜，证明边界见 [`../sync/service-http-binding.md` §5.1](../sync/service-http-binding.md)
 
 `ak.profile.create` 与 `ak.profile.update` 是 principal-scoped profile state。顶层 `realm_id` MUST 是该 actor 的 `principal_control_realm_id`；不得把全局 profile 更新写入任意 Collaboration Realm history（Principal Control Realm 与 Collaboration Realm 的分类见 [`models/realm-and-space.md` §2.8](../models/realm-and-space.md)）。两 kind 共写入同一 current state，登记名为 **`actor_profile`**（`current-value projection`；当前值是该 stream 上最后一个被接受的写入，次序由 `stream_position` 给出），`state_selector` 由 schema registry 派生：create 把 `envelope.event_id` retype 为 `ak:actor_profile:*`，update 使用必须逐字等于该派生 ID 的 `payload.actor_profile_id`。本段曾把它写成 `profile_create:<target_actor_profile_id>`——那是一个 create-only 的拼法，而 update 写的是同一个值；登记名只有一个，不登记别名、也不另造 create-only family。`ak.profile.update` 的可选 `payload.expected_state_digest` 按 [`../sync/current-state.md` §2](../sync/current-state.md) 的统一算法对冻结的完整 `actor_profile` value 求摘要，失配以 `failed_precondition` 零写入拒绝。
 
 ### 2.3.1 私有 Profile 字段
 
-账号自身 PCR 的 `ak.profile.create` 与 `ak.profile.update` 经 `POST /_arkret/self/events` 提交，返回原签 `RealmCommit`。外层 `event.preconditions` 为空，`executed_by`、`authorization_ref`、`applet_id` 与 `external_ref` 不得出现。create 在谱系内只接纳一次，ID 由 Event 派生。update 使用签名负载的 `expected_state_digest` 和可选 `expected_commit_id`。允许字段仅限公开展示字段（`display_name`、`handle`、`agent_slug`、`avatar_blob_ref`、`accountable_principal_ids`、`profile_fields.*`）。头像继续按公开未加密图片验收，账号读模型提供完整物化结果。
+账号自身 PCR 的 `ak.profile.create` 与 `ak.profile.update` 经 `POST /_arkret/self/events` 提交，返回原签 `StreamCommit`。外层 `event.preconditions` 为空，`executed_by`、`authorization_ref`、`applet_id` 与 `external_ref` 不得出现。create 在谱系内只接纳一次，ID 由 Event 派生。update 使用签名负载的 `expected_state_digest` 和可选 `expected_commit_id`。允许字段仅限公开展示字段（`display_name`、`handle`、`agent_slug`、`avatar_blob_ref`、`accountable_principal_ids`、`profile_fields.*`）。头像继续按公开未加密图片验收，账号读模型提供完整物化结果。
 
 私有 Profile 数据不再作为 PCR Event 上的 `encrypted_private_fields` 写入，而是存储在账号私密 `encrypted_account_data` 注册键 **`ak.profile.private_fields`**（`writer_authorities=["holder_event"]`、`holder_self_operations=["put","delete"]`、`deletion_mode="physical_delete"`）。解密后的明文 JSON MUST 符合 `schemas/private-profile-fields.schema.json`（`ak.schema.private_profile_fields.v1`）：闭合外层仅有 `profile_fields`，内部复用既有 Profile 用户字段约束。作者 MUST NOT 把私有明文镜像写入公开展示字段；读写前须确保所用的 `account_data_namespace_key` 已由核心 `KeyBackup` 覆盖（`account_data_key_not_backed_up`）。
 
@@ -218,7 +218,7 @@ timestamp 或对齐 Unix epoch UTC、duration 不小于 PT60S 的 ISO 8601 inter
 
 Station sync surface 不得解密、聚合或投影 presence 内容。
 
-**持续在线刷新（normative）。** 发送端 MAY 按前台实际需求选择在哪些已授权 scope 广播 presence；后台不发送不构成在线承诺。不设百人门槛；千人扇出估算仅适用于全员都选择持续广播的情形。`ak.presence` 明文必填 `ttl_ms`（`20000..120000`），发送时取 `<= own_station_session_outer_ttl_ms`（未收紧站点推荐缺省 `120000`）；接收端 MUST 按 `effective_expiry = min(outer_expires_at, sent_at + ttl_ms)` 判定单条 `ak.presence` 过期。声明自己当前可达并选择广播 presence 的发送端（包括前台客户端、后台常驻客户端与 Agent runtime）MUST 在上一条 `ak.presence` 的 `effective_expiry` 之前发送同一 scope 的后继信号（主动切换状态或修改 `status_message` 时立即发送）；每个后继信号 MUST 使用 [`signal.md` §2](../sync/signal.md) 对相应 verified endpoint 规定的严格递增 `payload_sequence`、新的 Signal nonce，并重新绑定发送时的 accepted `commit_ref` / MLS epoch。实现 SHOULD 按实际生效期限 `effective_ttl = effective_expiry - sent_at` 的约 `75%–87.5%` 安排稳态刷新并预留约 5 秒网络与调度余量（例如 `120s` 有效期限下约 `90–105s` 刷新，`60s` 下约 `45–52s`，`30s` 下约 `20–25s`；更早刷新合法，不构成协议违约）；不得把进程健康检查、WebSocket / account stream keepalive 或最后一次 durable Message 当作 presence 刷新。运行时一旦不能取得当前授权、accepted RealmCommit、可持久化的 MLS Signal nonce state，或不能在 expiry 前完成加密提交，MUST 停止宣称 online；接收端继续按上面的 TTL 规则自然聚合为 `offline`，不得延长旧信号。
+**持续在线刷新（normative）。** 发送端 MAY 按前台实际需求选择在哪些已授权 scope 广播 presence；后台不发送不构成在线承诺。不设百人门槛；千人扇出估算仅适用于全员都选择持续广播的情形。`ak.presence` 明文必填 `ttl_ms`（`20000..120000`），发送时取 `<= own_station_session_outer_ttl_ms`（未收紧站点推荐缺省 `120000`）；接收端 MUST 按 `effective_expiry = min(outer_expires_at, sent_at + ttl_ms)` 判定单条 `ak.presence` 过期。声明自己当前可达并选择广播 presence 的发送端（包括前台客户端、后台常驻客户端与 Agent runtime）MUST 在上一条 `ak.presence` 的 `effective_expiry` 之前发送同一 scope 的后继信号（主动切换状态或修改 `status_message` 时立即发送）；每个后继信号 MUST 使用 [`signal.md` §2](../sync/signal.md) 对相应 verified endpoint 规定的严格递增 `payload_sequence`、新的 Signal nonce，并重新绑定发送时的 accepted `commit_ref` / MLS epoch。实现 SHOULD 按实际生效期限 `effective_ttl = effective_expiry - sent_at` 的约 `75%–87.5%` 安排稳态刷新并预留约 5 秒网络与调度余量（例如 `120s` 有效期限下约 `90–105s` 刷新，`60s` 下约 `45–52s`，`30s` 下约 `20–25s`；更早刷新合法，不构成协议违约）；不得把进程健康检查、WebSocket / account stream keepalive 或最后一次 durable Message 当作 presence 刷新。运行时一旦不能取得当前授权、accepted StreamCommit、可持久化的 MLS Signal nonce state，或不能在 expiry 前完成加密提交，MUST 停止宣称 online；接收端继续按上面的 TTL 规则自然聚合为 `offline`，不得延长旧信号。
 
 刷新生命周期 MUST 与该 runtime 的可达生命周期一致：启动并完成 session、scope 与 MLS readiness 后 SHOULD 立即首发；正常运行期间按上述周期刷新；pause / deactivate / unbind、授权或 session 无法恢复、网络断开且不能提交、进程关闭时停止刷新。发送端 MAY 在可用且不会拖延关闭时发送显式 `state="offline"`，但接收端不得依赖该 best-effort 信号，TTL expiry 始终是权威离线边界。对同时接入 durable Event 流的 Agent，presence 发送失败不得阻塞或伪造 Message 接收/回复成功；两条链路必须分别暴露可诊断状态。
 
@@ -270,7 +270,7 @@ plaintext 内；不得把目标 Strand 或精确 kind 暴露给 Station sync sur
 - `ak.schema.signal_typing.v1` identity 固定 discussion family，plaintext 不携 `track_name`；
 - plaintext TTL 不得放宽外层 Signal TTL，客户端到期后自动清除指示；
 - 客户端 SHOULD 每 3 秒至多发送一次，并在停止输入后发送 `typing=false`；
-- 接收方 MUST 在验证 Signal proof、scope、RealmCommit/MLS basis、AAD 并解密后，才应用单调
+- 接收方 MUST 在验证 Signal proof、scope、StreamCommit/MLS basis、AAD 并解密后，才应用单调
   `payload_sequence`；
 - fanout 只能面向目标 effective scope 的 active members，world-readable 历史不赋予外部观察者
   接收 typing 的资格；

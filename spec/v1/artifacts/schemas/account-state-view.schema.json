@@ -32,7 +32,7 @@
           "type": "array",
           "uniqueItems": true,
           "items": {
-            "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+            "$ref": "./stream-commit.schema.json#/$defs/stream_head"
           }
         },
         "entries": {
@@ -59,7 +59,7 @@
           "type": "array",
           "uniqueItems": true,
           "items": {
-            "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+            "$ref": "./stream-commit.schema.json#/$defs/stream_head"
           }
         },
         "complete_for_authorized_streams": {

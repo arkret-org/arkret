@@ -20,13 +20,13 @@
       "case_id": "authority_evaluates_once",
       "role": "current_governance_station",
       "profile_admission_count": 1,
-      "expected": "one_reason_or_one_realm_commit_transaction"
+      "expected": "one_reason_or_one_stream_commit_transaction"
     },
     {
       "case_id": "replica_materializes_without_readmission",
       "role": "committed_replica",
       "profile_admission_count": 0,
-      "realm_commit_sign_count": 0,
+      "stream_commit_sign_count": 0,
       "expected": "verify_source_commit_and_materialize"
     }
   ],
@@ -109,7 +109,7 @@
       "case_id": "no_second_governance_ledger",
       "governance_writer": "current_governance_station_only",
       "consumer_writes_membership_or_capability": false,
-      "consumer_signs_realm_commit": false
+      "consumer_signs_stream_commit": false
     }
   ]
 }

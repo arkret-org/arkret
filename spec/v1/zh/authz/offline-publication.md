@@ -15,7 +15,7 @@ see_also:
 规范关键字按[规范语言](../conformance/normative-language.md)解释。
 
 离线客户端可以构造并签名 exact Event，但不能预获得未来的接纳权。Event 只在 current governance
-Station 按提交位置的 current authorization、typed revision 和 MLS gate 验证通过，并签发 RealmCommit 后成为共享事实。
+Station 按提交位置的 current authorization、typed revision 和 MLS gate 验证通过，并签发 StreamCommit 后成为共享事实。
 
 ## 1. 本地耐久化
 
@@ -38,7 +38,7 @@ Station 返回 `failed_precondition`，客户端必须获取新 current、要求
 ## 3. 状态机
 
 本地可见状态只有 `queued`、`forwarding`、`committed`、`rejected` 和 `temporarily_unavailable`。
-`queued/forwarding` 不得进入共享 current、共享 timeline 或其它成员的 fanout。收到有效 RealmCommit 后才转为
+`queued/forwarding` 不得进入共享 current、共享 timeline 或其它成员的 fanout。收到有效 StreamCommit 后才转为
 `committed`。明确拒绝不占 stream position，不能通过更换 Account Station 绕过；暂时失败使用 `temporarily_unavailable`。
 
 ## 4. MLS

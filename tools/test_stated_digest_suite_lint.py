@@ -96,8 +96,8 @@ class StatedDigestSuiteLintTest(unittest.TestCase):
         errors = self._lint("realm-genesis.schema.json", mutate)
         self.assertTrue(any("must not restore derived device_key_digest" in error for error in errors), errors)
 
-    def test_realm_commit_fact_digest_is_fixed_sha256(self) -> None:
-        schema = core.parse_json_text((SCHEMA_DIR / "realm-commit.schema.json").read_text())
+    def test_stream_commit_fact_digest_is_fixed_sha256(self) -> None:
+        schema = core.parse_json_text((SCHEMA_DIR / "stream-commit.schema.json").read_text())
         self.assertEqual(schema["properties"]["producer_signer_fact_digest"]["$ref"], "./string-profiles.schema.json#/$defs/sha256_digest")
         digest = core.parse_json_text((SCHEMA_DIR / "string-profiles.schema.json").read_text())["$defs"]["sha256_digest"]
         self.assertEqual(digest["pattern"], "^sha256:[0-9a-f]{64}$")

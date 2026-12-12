@@ -144,7 +144,7 @@
       ],
       "assertions": [
         "encrypted prepare and self or peer authority-forward submit into a definitely inactive scope return generic failed_precondition without a special reason",
-        "the refusal has no durable Event or RealmCommit write",
+        "the refusal has no durable Event or StreamCommit write",
         "a temporarily unreadable current MLS result uses temporarily_unavailable and permits only byte-identical exact retry before a Commit"
       ]
     },

@@ -17,7 +17,7 @@
       "expected_effect_counts": {
         "constructed_events": 0,
         "accepted_events": 0,
-        "realm_commits": 0,
+        "stream_commits": 0,
         "current_states": 0,
         "outbox_rows": 0,
         "receipts": 0,
@@ -63,7 +63,7 @@
       "id": "without_encrypted_slots",
       "additional_projected_members": {},
       "forward_body_digest": "sha256:f02de4969643406be4550c766243ebbc2f8e3cc0a3c2c259e32b6cbe68abade3",
-      "origin_jws": "eyJhbGciOiJFZDI1NTE5In0..TCcWSA2z6sK6Hu7l6amhnyLvfGg9q33WW277hzgkolX-dxgwVCLvOmhiT-dhqEn6kLDutWV9SgRKan_jK8CvBg"
+      "origin_jws": "eyJhbGciOiJFZDI1NTE5In0..OUajJ_LDwojeuFaH-5goaw_QwY3dawbe5ISOHOOJEYlFt_g8pUSTtnTrB5SiqZEmSAKbOhEFocnbYnIr-jc2AQ"
     },
     {
       "id": "with_encrypted_slots",
@@ -79,7 +79,7 @@
         }
       },
       "forward_body_digest": "sha256:4447bae1a0b2d23e9c2c2e34616b5dcffbf569462c7235c73ec5c9adc0b67f94",
-      "origin_jws": "eyJhbGciOiJFZDI1NTE5In0..9LoedfXi-vPZOu7Oh4jyw5K8jbgave6shcDaINmbiQUd-qLmKygoN7TCsUBF_HdiAMn7IEprdYQHVMpIKYA6AQ"
+      "origin_jws": "eyJhbGciOiJFZDI1NTE5In0..QNkflgPYRmeIrmik_ETzYC3QrjWZfxJGl9JU99L8gpnzBXEmrcw-jObYVrCms6jYTWwFoHIPmMm_wP5zLw8XCg"
     }
   ]
 }

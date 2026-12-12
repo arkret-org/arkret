@@ -728,7 +728,7 @@ def check_mimi_admission_guards(lint: Lint) -> None:
     if rejected.get("producer_path_id") != observer.get("producer_path_id") or rejected.get("expected_reason_code") != "mimi_observer_write_forbidden":
         lint.fail(fixture_path, "MIMI observer rejection case is not bound to its producer")
     effect_counts = rejected.get("expected_effect_counts") or {}
-    required_effects = {"constructed_events", "accepted_events", "realm_commits", "current_states", "outbox_rows", "receipts", "fanout_deliveries"}
+    required_effects = {"constructed_events", "accepted_events", "stream_commits", "current_states", "outbox_rows", "receipts", "fanout_deliveries"}
     if not required_effects.issubset(effect_counts) or any(effect_counts.get(name) != 0 for name in required_effects):
         lint.fail(fixture_path, "MIMI observer rejection must assert zero write and fanout effects")
     for case_id in ("verified_group_info_group_id_mismatch", "room_binding_group_id_mismatch", "current_scope_derived_group_id_mismatch"):
@@ -3672,7 +3672,7 @@ def suite_tagged_content_address_kinds(registry: dict[str, Any]) -> dict[str, bo
     every content-addressed ``special_forms`` row whose payload is the 44-char
     suite-tagged token. The flag marks the kinds digest-suite-registry.json pins
     to ``fixed_v1_content_address_suite`` (Event, Event-derived objects and
-    RealmCommit); the others only need a registered active suite byte.
+    StreamCommit); the others only need a registered active suite byte.
     """
     kinds: dict[str, bool] = {}
     for row in registry.get("id_kinds") or []:
@@ -3689,7 +3689,7 @@ def suite_tagged_content_address_kinds(registry: dict[str, Any]) -> dict[str, bo
             and row.get("content_addressed") is True
             and row.get("payload_pattern") == SUITE_TAGGED_CONTENT_ADDRESS_PAYLOAD
         ):
-            kinds[row["kind"]] = row["kind"] == "realm_commit"
+            kinds[row["kind"]] = row["kind"] == "stream_commit"
     return kinds
 
 
@@ -3701,7 +3701,7 @@ def check_typed_id_fixture_positive_content_address_suites(
     """Hold every positive fixture content address to a registered digest suite.
 
     The value closure above proves a 44-char token has the registered shape; it
-    cannot see the leading suite byte. `ak:realm_commit:AAAA…` is shape-valid,
+    cannot see the leading suite byte. `ak:stream_commit:AAAA…` is shape-valid,
     yet it decodes to suite code 0x00, which digest-suite-registry.json leaves
     permanently unassigned, so a receiver MUST reject it with
     `unsupported_digest_algorithm`. Publishing it in an `expect_valid: true`

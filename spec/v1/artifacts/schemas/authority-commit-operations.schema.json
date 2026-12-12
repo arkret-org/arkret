@@ -127,7 +127,7 @@
               }
             },
             "commit": {
-              "$ref": "./realm-commit.schema.json"
+              "$ref": "./stream-commit.schema.json"
             }
           },
           "additionalProperties": false
@@ -1259,7 +1259,7 @@
     },
     "committed_event_submission": {
       "type": "object",
-      "description": "One exact source canonical Event inside an EventAdmissionSubmission containing only event, paired with the source-signed RealmCommit that accepted it. Private approval_signatures are forbidden on committed replication and stay in the governance Station's accepted-at audit. event_submission.event.event_id MUST equal source_commit.event_ref; realm and stream coordinates, governance generation, current source authority signature and previous_commit_ref continuity MUST verify exactly. The receiver does not redo the source admission approval. This shape accepts only the full producer Event, never a withheld or projection-only read view. For every ak.mls.commit, genesis_event_ref is required, frozen from the exact accepted group Genesis in the governance acceptance transaction, and covered by the authenticated canonical peer request; it is forbidden for other kinds. The receiver binds it to the exact Commit and immutable group provenance in the same replica transaction and never infers it from base_group_state_ref. welcomes is allowed only when the source Event is ak.mls.commit and carries exactly the MlsWelcomeDelivery objects of that Commit whose recipients the destination Station hosts, in submission order; the destination re-verifies each claim against its own claim ledger and queues the passing Welcomes in the same replica transaction as the Commit (zh/crypto-media/encryption-and-audit.md section 2.2). Every source Commit carrying producer_signer_fact_digest requires exactly the matching immutable historical_producer_signer_fact branch for its actual producer; a fact without the digest is forbidden. Receiver checks exact Event/actual producer/method and sender-specific device or registration/install/scope, original Commit digest and true Event Ed proof, retaining fact with canonical Event/Commit atomically. The fact does not replace admission/current membership or approval evidence.",
+      "description": "One exact source canonical Event inside an EventAdmissionSubmission containing only event, paired with the source-signed StreamCommit that accepted it. Private approval_signatures are forbidden on committed replication and stay in the governance Station's accepted-at audit. event_submission.event.event_id MUST equal source_commit.event_ref; realm and stream coordinates, governance generation, current source authority signature and previous_commit_ref continuity MUST verify exactly. The receiver does not redo the source admission approval. This shape accepts only the full producer Event, never a withheld or projection-only read view. For every ak.mls.commit, genesis_event_ref is required, frozen from the exact accepted group Genesis in the governance acceptance transaction, and covered by the authenticated canonical peer request; it is forbidden for other kinds. The receiver binds it to the exact Commit and immutable group provenance in the same replica transaction and never infers it from base_group_state_ref. welcomes is allowed only when the source Event is ak.mls.commit and carries exactly the MlsWelcomeDelivery objects of that Commit whose recipients the destination Station hosts, in submission order; the destination re-verifies each claim against its own claim ledger and queues the passing Welcomes in the same replica transaction as the Commit (zh/crypto-media/encryption-and-audit.md section 2.2). Every source Commit carrying producer_signer_fact_digest requires exactly the matching immutable historical_producer_signer_fact branch for its actual producer; a fact without the digest is forbidden. Receiver checks exact Event/actual producer/method and sender-specific device or registration/install/scope, original Commit digest and true Event Ed proof, retaining fact with canonical Event/Commit atomically. The fact does not replace admission/current membership or approval evidence.",
       "required": [
         "event_submission",
         "source_commit"
@@ -1275,7 +1275,7 @@
           }
         },
         "source_commit": {
-          "$ref": "./realm-commit.schema.json"
+          "$ref": "./stream-commit.schema.json"
         },
         "genesis_event_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
@@ -1653,7 +1653,7 @@
     },
     "ordinary_realm_bootstrap_unit_submission": {
       "type": "object",
-      "description": "Self-only ordinary Collaboration Realm bootstrap. The caller submits the complete registered ordered unit to one current governance Station. Slot 0 derives the Realm ID; all following Events use that Realm and the same actor authority. The optional alias and conditional plaintext-visible-services slots retain registry order. The Station validates all slots against staged state, then atomically stores one consecutive RealmCommit per Event, every registered typed result, idempotency outcome and outbox or stores none. No batch-level authority artifact or receipt exists.",
+      "description": "Self-only ordinary Collaboration Realm bootstrap. The caller submits the complete registered ordered unit to one current governance Station. Slot 0 derives the Realm ID; all following Events use that Realm and the same actor authority. The optional alias and conditional plaintext-visible-services slots retain registry order. The Station validates all slots against staged state, then atomically stores one consecutive StreamCommit per Event, every registered typed result, idempotency outcome and outbox or stores none. No batch-level authority artifact or receipt exists.",
       "required": [
         "unit_kind",
         "idempotency_key",
@@ -2092,7 +2092,7 @@
           "minItems": 7,
           "maxItems": 9,
           "items": {
-            "$ref": "./realm-commit.schema.json"
+            "$ref": "./stream-commit.schema.json"
           }
         }
       },
@@ -2125,7 +2125,7 @@
     },
     "direct_conversation_founding_unit_submission": {
       "type": "object",
-      "description": "Self-only caller-authored Direct Conversation founding unit. The current Station recomputes authority from current evidence and therefore rejects a founding_authority_evidence echo. The four Events are accepted atomically in this exact order with consecutive RealmCommits: realm create, founder join, peer join, strand create. realm_id is retyped from events[0].event.event_id and main_strand_id from events[3].event.event_id.",
+      "description": "Self-only caller-authored Direct Conversation founding unit. The current Station recomputes authority from current evidence and therefore rejects a founding_authority_evidence echo. The four Events are accepted atomically in this exact order with consecutive StreamCommits: realm create, founder join, peer join, strand create. realm_id is retyped from events[0].event.event_id and main_strand_id from events[3].event.event_id.",
       "required": [
         "unit_kind",
         "idempotency_key",
@@ -2147,7 +2147,7 @@
           "type": "string",
           "format": "uuid",
           "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
-          "description": "Lowercase UUIDv7 founding slot key. Exact replay returns the same four byte-identical source RealmCommits without changing the fourth committed_at."
+          "description": "Lowercase UUIDv7 founding slot key. Exact replay returns the same four byte-identical source StreamCommits without changing the fourth committed_at."
         },
         "events": {
           "type": "array",
@@ -2400,7 +2400,7 @@
     },
     "direct_conversation_founding_acceptance_outcome": {
       "type": "object",
-      "description": "One indivisible Direct Conversation founding outcome. Self first success, peer success and exact replay return the same four verified source commits. The commits are ordered like the unit and form one consecutive source chain; the fourth committed_at is the founding acceptance time. No receipt or per-item partial result exists. Exact replay returns the same four byte-identical source RealmCommits without changing the fourth committed_at.",
+      "description": "One indivisible Direct Conversation founding outcome. Self first success, peer success and exact replay return the same four verified source commits. The commits are ordered like the unit and form one consecutive source chain; the fourth committed_at is the founding acceptance time. No receipt or per-item partial result exists. Exact replay returns the same four byte-identical source StreamCommits without changing the fourth committed_at.",
       "required": [
         "unit_kind",
         "status",
@@ -2438,7 +2438,7 @@
           "minItems": 4,
           "maxItems": 4,
           "items": {
-            "$ref": "./realm-commit.schema.json"
+            "$ref": "./stream-commit.schema.json"
           }
         }
       },
@@ -2725,7 +2725,7 @@
           "description": "SHA-256 of the target-signed reservation, including the complete signed member Event commitment."
         },
         "join_commit_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "subject_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -2796,7 +2796,7 @@
           "$ref": "./event-envelope.schema.json#/$defs/membership_compensation_delegation_ref"
         },
         "join_commit_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "status": {
           "const": "join_terminal_failed",
@@ -2874,7 +2874,7 @@
           }
         },
         "commit": {
-          "$ref": "./realm-commit.schema.json"
+          "$ref": "./stream-commit.schema.json"
         }
       },
       "additionalProperties": false,
@@ -3006,18 +3006,18 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_commit",
+              "const": "stream_commit",
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
                 "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_missing_dependency/oneOf/1/properties/kind",
                 "owner": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_missing_dependency/oneOf/1/properties/kind",
                 "values": [
-                  "realm_commit"
+                  "stream_commit"
                 ]
               }
             },
             "commit_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             }
           },
           "additionalProperties": false
@@ -3112,7 +3112,7 @@
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
         "stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "after_position": {
           "description": "Scan toward newer commits: return commits whose stream_position is strictly greater than this value, ascending. null starts at the oldest position this caller may read, which is position 0 only when that floor is the physical stream start; see stream_scan_response_body.readable_floor.",
@@ -3162,12 +3162,12 @@
           "description": "Smallest stream_position this caller is permitted to read. Positions below it are unreadable, not missing: their absence MUST NOT be treated as a gap and MUST NOT be used to infer activity, membership or existence below the floor."
         },
         "floor_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
-          "description": "commit_id of the RealmCommit at oldest_position, so the boundary binds to the chain the caller has already accepted. The commit at the floor is the only readable commit allowed to carry a previous_commit_ref the caller cannot resolve, because its predecessor is outside that caller's range."
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+          "description": "commit_id of the StreamCommit at oldest_position, so the boundary binds to the chain the caller has already accepted. The commit at the floor is the only readable commit allowed to carry a previous_commit_ref the caller cannot resolve, because its predecessor is outside that caller's range."
         },
         "floor_reason": {
           "type": "string",
-          "description": "Why the range starts here. stream_start means the floor is the physical start of the stream and oldest_position is 0; the other two are trimmed ranges and MUST NOT be reported as stream_start. Retention never moves a floor: v1 never deletes an accepted RealmCommit and expired Events are returned through the withheld CommittedEventView branch.",
+          "description": "Why the range starts here. stream_start means the floor is the physical start of the stream and oldest_position is 0; the other two are trimmed ranges and MUST NOT be reported as stream_start. Retention never moves a floor: v1 never deletes an accepted StreamCommit and expired Events are returned through the withheld CommittedEventView branch.",
           "enum": [
             "stream_start",
             "membership_join",
@@ -3198,7 +3198,7 @@
         "committed_events": {
           "type": "array",
           "maxItems": 1000,
-          "description": "Contiguous caller-visible committed Event views for the requested stream, ordered by RealmCommit stream_position. Full and withheld rows preserve the same verifiable Commit chain.",
+          "description": "Contiguous caller-visible committed Event views for the requested stream, ordered by StreamCommit stream_position. Full and withheld rows preserve the same verifiable Commit chain.",
           "items": {
             "$ref": "./service-operation-dtos.schema.json#/$defs/CommittedEventView"
           }
@@ -3231,7 +3231,7 @@
     },
     "committed_event_ref": {
       "type": "object",
-      "description": "Closed exact reference to one authority-committed Event. All four coordinates are verified against the returned RealmCommit; none is a hint.",
+      "description": "Closed exact reference to one authority-committed Event. All four coordinates are verified against the returned StreamCommit; none is a hint.",
       "required": [
         "event_id",
         "commit_id",
@@ -3244,10 +3244,10 @@
           "x-arkret-preimage-commitment": "fixed_event"
         },
         "commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "stream_position": {
           "type": "integer",
@@ -3291,7 +3291,7 @@
           "minItems": 1,
           "uniqueItems": true,
           "items": {
-            "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+            "$ref": "./stream-commit.schema.json#/$defs/stream_head"
           },
           "description": "Private state-transfer manifest whose canonical digest equals handoff.final_stream_heads_digest. It is not included in the public authority bundle."
         },
@@ -3306,7 +3306,7 @@
           "items": {
             "$ref": "#/$defs/historical_producer_signer_fact_entry"
           },
-          "description": "Private complete canonical inventory at the frozen authority handoff cut: exact target set equals all imported digest-bearing original RealmCommits, without duplicates, missing or extra entries. Canonical order: JCS UTF-8 stream_ref, numeric stream_position, UTF-8 event_id, UTF-8 commit_id. Authority handoff covers all authorized streams; ordinary peer member floors remain separate. Existing request budget applies: limit_exceeded rejects without partial authority startup. No private PCR bodies. New handoffs require the inventory, including empty array. Commit/fact target coverage, digests, historical governance methods/signatures and applicable native source checks remain mandatory even when Collaboration source bodies have been lawfully pruned. Every retained Full envelope still requires all original producer-proof and Event/Commit/source checks. Only a lawfully absent ordinary body that is not a mandatory source dependency lacks a producer preimage to reverify; do not claim such verification, infer deletion from a caller withheld marker, invent an Event from Snapshot current, or use this historical condition for first admission or to waive required genesis/change/unit/native originals. The exact retained inventory remains bound by the existing private-management manifest and both original handoff signatures.",
+          "description": "Private complete canonical inventory at the frozen authority handoff cut: exact target set equals all imported digest-bearing original StreamCommits, without duplicates, missing or extra entries. Canonical order: JCS UTF-8 stream_ref, numeric stream_position, UTF-8 event_id, UTF-8 commit_id. Authority handoff covers all authorized streams; ordinary peer member floors remain separate. Existing request budget applies: limit_exceeded rejects without partial authority startup. No private PCR bodies. New handoffs require the inventory, including empty array. Commit/fact target coverage, digests, historical governance methods/signatures and applicable native source checks remain mandatory even when Collaboration source bodies have been lawfully pruned. Every retained Full envelope still requires all original producer-proof and Event/Commit/source checks. Only a lawfully absent ordinary body that is not a mandatory source dependency lacks a producer preimage to reverify; do not claim such verification, infer deletion from a caller withheld marker, invent an Event from Snapshot current, or use this historical condition for first admission or to waive required genesis/change/unit/native originals. The exact retained inventory remains bound by the existing private-management manifest and both original handoff signatures.",
           "uniqueItems": true
         },
         "pcr_private_state": {
@@ -3569,7 +3569,7 @@
         "committed_events": {
           "type": "array",
           "maxItems": 1000,
-          "description": "Contiguous caller-visible committed Event views for the requested stream, ordered by RealmCommit stream_position. Full and withheld rows preserve the same verifiable Commit chain.",
+          "description": "Contiguous caller-visible committed Event views for the requested stream, ordered by StreamCommit stream_position. Full and withheld rows preserve the same verifiable Commit chain.",
           "items": {
             "$ref": "./service-operation-dtos.schema.json#/$defs/CommittedEventView"
           }
@@ -3786,7 +3786,7 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "effective_stream_head": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_head"
         },
         "nonce": {
           "type": "string",
@@ -3825,7 +3825,7 @@
         },
         "state_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "SHA256 of the complete canonical private management-state export at the exact frozen Realm governance handoff cut, including every native RealmActor root namespace. Native domains include all first-PUT packets and immutable author/admission/governance sources even without an Event or with failed first use, losing CAS or lost ACK; complete scoped series/current pointers and original recipient declarations; persisted archive_revision, all root/coverage/replacement/last-sufficient retention obligations, original idempotency/fixed outcomes and challenge/nonce ledgers. Export and freeze share the native namespace locks and final_stream_heads cut. New authority independently verifies originals, physically imports and re-exports the complete retained state, comparing this digest before activation; a matching manifest/summary/file alone is insufficient. Preserve archive_revision and exact originals/results; never reconstruct only from successful business Event references. Format/domain unsupported or missing native state rejects activation. Manager archive private keys, ordinary Service signing keys and member private MLS state are excluded. Existing management_private_state_digest salted commitment and both handoff signature formulas are unchanged; no new public carrier or API. The finite Realm-owned inventory also includes each retained terminal complete ordinary/client MLS submission result, its original retry namespace/key/hash/status/body/times and exact source Event/terminal-state dependency; a no-Commit refusal must not be omitted by joining only through RealmCommits. Normalize local surrogate identities to immutable source Event identity, verify and remap inside the exact Realm, and reject missing/cross-Realm/conflicting state. This includes only actual source-owned records, not every cache row for an actor or invented keys for older Event-only originals. Source-retained minimal canonical outcomes survive generic short-lived cache GC and eligible handoff; private source/journal deletion follows its separately authorized retention/Account-terminal scope. The origin's transport journal and optional mirror cache are not governance authority, replica state or a new shared ledger. No manifest field, public inventory, digest formula, protocol version or private member MLS secret is added. For an eligible ordinary Collaboration Realm this same finite canonical export also binds its complete original Commit chains through every frozen final stream head, the actual retained full original Event envelopes including producer_proof, original Commit-bound signer facts and required native sources, and complete same-cut governance current/history-floor/tombstone state. Event IDs alone do not bind producer_proof. Collect each complete original once; an existing commitment may replace duplicate encoding only when it covers every omitted original field and durable installed-state comparison remains. Include actual in-scope content/Blob/ciphertext custody and its necessary original retention/legal-hold obligations; an independently continuing custodian must use its existing registered contract and real original binding, not a URL-only custody claim. The frozen cut stabilizes actual writers changing retained bodies, custody/GC/hold and source fences as well as authority/native acceptance and pending/fixed results. Lawfully deleted ordinary bodies no longer required by a source need not be reconstructed; caller floors, omitted Snapshot rows and non-durable withheld read markers do not prove lawful deletion. Full Commit chains remain retained. A complete authorized same-cut full_recovery Snapshot may install typed current and deterministically rebuild pure indexes, but never substitutes for immutable proof/unit/source/nonce/quota/custody or dedicated scope-recovery ledgers. Nonempty required domains that are missing, unknown or unsupported reject before the old authority freezes. This bounds the old authority statement against transport or import omission, not a Byzantine omission proof. For this ordinary Collaboration handoff, origin H's Account authority, Human/user-managed Agent PCR, Device/session/pairing and hosting-journal authority, and old/new Station identity secrets do not migrate; the separately eligible Organization PCR handoff and its required native inventory remain governed by their existing contracts. Existing subject eligibility, five manifest fields, nonce, digest formulas and both handoff signature contexts are unchanged."
+          "description": "SHA256 of the complete canonical private management-state export at the exact frozen Realm governance handoff cut, including every native RealmActor root namespace. Native domains include all first-PUT packets and immutable author/admission/governance sources even without an Event or with failed first use, losing CAS or lost ACK; complete scoped series/current pointers and original recipient declarations; persisted archive_revision, all root/coverage/replacement/last-sufficient retention obligations, original idempotency/fixed outcomes and challenge/nonce ledgers. Export and freeze share the native namespace locks and final_stream_heads cut. New authority independently verifies originals, physically imports and re-exports the complete retained state, comparing this digest before activation; a matching manifest/summary/file alone is insufficient. Preserve archive_revision and exact originals/results; never reconstruct only from successful business Event references. Format/domain unsupported or missing native state rejects activation. Manager archive private keys, ordinary Service signing keys and member private MLS state are excluded. Existing management_private_state_digest salted commitment and both handoff signature formulas are unchanged; no new public carrier or API. The finite Realm-owned inventory also includes each retained terminal complete ordinary/client MLS submission result, its original retry namespace/key/hash/status/body/times and exact source Event/terminal-state dependency; a no-Commit refusal must not be omitted by joining only through StreamCommits. Normalize local surrogate identities to immutable source Event identity, verify and remap inside the exact Realm, and reject missing/cross-Realm/conflicting state. This includes only actual source-owned records, not every cache row for an actor or invented keys for older Event-only originals. Source-retained minimal canonical outcomes survive generic short-lived cache GC and eligible handoff; private source/journal deletion follows its separately authorized retention/Account-terminal scope. The origin's transport journal and optional mirror cache are not governance authority, replica state or a new shared ledger. No manifest field, public inventory, digest formula, protocol version or private member MLS secret is added. For an eligible ordinary Collaboration Realm this same finite canonical export also binds its complete original Commit chains through every frozen final stream head, the actual retained full original Event envelopes including producer_proof, original Commit-bound signer facts and required native sources, and complete same-cut governance current/history-floor/tombstone state. Event IDs alone do not bind producer_proof. Collect each complete original once; an existing commitment may replace duplicate encoding only when it covers every omitted original field and durable installed-state comparison remains. Include actual in-scope content/Blob/ciphertext custody and its necessary original retention/legal-hold obligations; an independently continuing custodian must use its existing registered contract and real original binding, not a URL-only custody claim. The frozen cut stabilizes actual writers changing retained bodies, custody/GC/hold and source fences as well as authority/native acceptance and pending/fixed results. Lawfully deleted ordinary bodies no longer required by a source need not be reconstructed; caller floors, omitted Snapshot rows and non-durable withheld read markers do not prove lawful deletion. Full Commit chains remain retained. A complete authorized same-cut full_recovery Snapshot may install typed current and deterministically rebuild pure indexes, but never substitutes for immutable proof/unit/source/nonce/quota/custody or dedicated scope-recovery ledgers. Nonempty required domains that are missing, unknown or unsupported reject before the old authority freezes. This bounds the old authority statement against transport or import omission, not a Byzantine omission proof. For this ordinary Collaboration handoff, origin H's Account authority, Human/user-managed Agent PCR, Device/session/pairing and hosting-journal authority, and old/new Station identity secrets do not migrate; the separately eligible Organization PCR handoff and its required native inventory remain governed by their existing contracts. Existing subject eligibility, five manifest fields, nonce, digest formulas and both handoff signature contexts are unchanged."
         }
       },
       "additionalProperties": false
@@ -4065,7 +4065,7 @@
         },
         "accepted_at": {
           "$ref": "./time.schema.json#/$defs/timestamp",
-          "description": "Actual original covering RealmCommit.committed_at, set by the governor when freezing the final fact and Commit. It is not predicted or signed in the earlier origin recovery_source attestation."
+          "description": "Actual original covering StreamCommit.committed_at, set by the governor when freezing the final fact and Commit. It is not predicted or signed in the earlier origin recovery_source attestation."
         }
       },
       "additionalProperties": false,
@@ -4107,7 +4107,7 @@
           "$ref": "./common-ids.schema.json#/$defs/account_id"
         },
         "membership_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "content_intent": {
           "$ref": "./realm-join-intake.schema.json#/$defs/owned_agent_content_intent",
@@ -4197,7 +4197,7 @@
     },
     "membership_compensation_signer_fact": {
       "type": "object",
-      "description": "Only for a source-committed membership reduction with an activated compensation delegation. The original RealmCommit producer_signer_fact_digest covers this entire fact. compensation_basis_digest commits to the salted private opening specified in device-lifecycle section 9.3. Device accepted_at retains the source PCR authorization time. Only the Station executor projection uses the reduction Commit time.",
+      "description": "Only for a source-committed membership reduction with an activated compensation delegation. The original StreamCommit producer_signer_fact_digest covers this entire fact. compensation_basis_digest commits to the salted private opening specified in device-lifecycle section 9.3. Device accepted_at retains the source PCR authorization time. Only the Station executor projection uses the reduction Commit time.",
       "required": [
         "compensation_basis_digest",
         "executor_signer_fact"

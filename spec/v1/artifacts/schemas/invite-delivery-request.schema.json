@@ -30,7 +30,7 @@
       "description": "The ak.invite.create EventEnvelope being delivered. The inviter-side Station reads it from its own accepted, persisted canonical bytes; it is never rebuilt, re-signed or projected into another shape."
     },
     "invite_commit": {
-      "$ref": "./realm-commit.schema.json",
+      "$ref": "./stream-commit.schema.json",
       "description": "Realm-stream authority commit whose event_ref equals invite_event.event_id."
     },
     "producer_signer_fact": {

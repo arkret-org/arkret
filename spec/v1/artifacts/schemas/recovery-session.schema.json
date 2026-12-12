@@ -125,7 +125,7 @@
       ],
       "properties": {
         "authority_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "scope_ref": {
           "$ref": "./event-envelope.schema.json#/$defs/scope_ref"
@@ -267,7 +267,7 @@
           "description": "Reducer-managed PCR device generation snapshotted at session creation."
         },
         "realm_stream_head": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_head"
         },
         "publication_authority_context": {
           "$ref": "#/$defs/publication_authority_context"

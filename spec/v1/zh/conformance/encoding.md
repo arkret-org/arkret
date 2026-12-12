@@ -15,7 +15,7 @@ sidebar:
 
 ## 1. 适用范围
 
-Canonical encoding 用于 Event ID、RealmCommit ID、authority handoff、snapshot、detached proof 和
+Canonical encoding 用于 Event ID、StreamCommit ID、authority handoff、snapshot、detached proof 和
 幂等摘要。实现不得在签名或内容寻址边界使用平台默认 JSON 序列化。
 
 ## 2. Canonical JSON
@@ -63,10 +63,10 @@ DID、URI、域名、email 和电话号码仍使用各自的外部 profile，不
 
 ## 3. Digest suite
 
-Event、Event-derived object、Realm 与 RealmCommit identity 固定 current-v1 JCS + SHA-256，不由 Realm
+Event、Event-derived object、Realm 与 StreamCommit identity 固定 current-v1 JCS + SHA-256，不由 Realm
 genesis 的字段选择。Blob 内容寻址可使用 owning schema 允许的 active suite，并由 typed Blob ref 显式
 携带；内容摘要写作 registry 定义的 suite-tagged digest，不同 suite 的摘要不能比较为相等。
-Event、RealmCommit、handoff 与 snapshot 的 ID 都从各自 canonical body
+Event、StreamCommit、handoff 与 snapshot 的 ID 都从各自 canonical body
 计算，验证方 MUST 从 ID 恢复 suite 并重算。
 
 ### 3.1 内容寻址预映射
@@ -97,7 +97,7 @@ Event、RealmCommit、handoff 与 snapshot 的 ID 都从各自 canonical body
 
 ### 3.3 Stream 链接与 Commit ID 承诺
 
-每条 Realm 或 Sidecar stream 的完整性由 `RealmCommit.previous_commit_ref` 与 `stream_position` 的链接
+每条 Realm 或 Sidecar stream 的完整性由 `StreamCommit.previous_commit_ref` 与 `stream_position` 的链接
 承诺给出：位置从 0 起在本 stream 内连续递增，每个 Commit 指向本 stream 的上一个 Commit。Commit ID 是对完整
 Commit body（不含其自身 ID）的 canonical 摘要，因此一次性承诺 Event ID、stream、位置、前驱、authority
 generation 与治理 Station proof。验证方据此重算 Commit ID 并校验链接，就得到该 stream 的完整性判据。
@@ -140,7 +140,7 @@ Typed ID 的前缀、payload pattern、是否内容寻址只由
 [`id-kind-registry.json`](../../artifacts/registry/id-kind-registry.json)决定。接收方必须拒绝未登记前缀、非法
 payload、错误 suite 和大小写变体。
 
-`ak:event:`、`ak:realm_commit:`、`ak:realm_authority_handoff:` 与 `ak:realm_snapshot:` 是内容寻址对象。
+`ak:event:`、`ak:stream_commit:`、`ak:realm_authority_handoff:` 与 `ak:realm_snapshot:` 是内容寻址对象。
 对象自身主键使用 `*_id`；指向既有不可变对象使用 `*_ref`。同一对象不得同时携内容寻址引用及可从该引用
 恢复的 sibling digest。
 
@@ -163,10 +163,10 @@ Typed ID 必须通过 `id-kind-registry.json` 登记的唯一 grammar 和 author
 ## 5. Event ID
 
 Event ID 从 producer 已签名的 canonical Event body 派生。接收方先校验 closed schema，再重算 Event ID，
-最后验证 producer proof。治理 Station 不得修改 Event 后重新计算身份；接纳结果通过单独的 RealmCommit
+最后验证 producer proof。治理 Station 不得修改 Event 后重新计算身份；接纳结果通过单独的 StreamCommit
 表达。
 
-Event ID preimage 不含 RealmCommit、接收时间、stream position 或 authority proof，因为这些值在 producer
+Event ID preimage 不含 StreamCommit、接收时间、stream position 或 authority proof，因为这些值在 producer
 签名之后才产生。
 
 ## 6. Detached signature
@@ -176,7 +176,7 @@ Event ID preimage 不含 RealmCommit、接收时间、stream position 或 author
 canonical projection 和 signer role。签名验证必须同时验证 domain、payload digest、verification method、
 key purpose、有效期与撤销状态。验证 transport 身份不能替代对象 proof，反之亦然。
 
-RealmCommit 只接受当前 authority generation 的治理 Station proof。Handoff 同时要求 old/new Station 对同一
+StreamCommit 只接受当前 authority generation 的治理 Station proof。Handoff 同时要求 old/new Station 对同一
 transition body 的 proof；snapshot 与 private full-stream-head manifest 的摘要也必须进入该 transition body。
 
 #### 6.0.1 Detached proof 投影
@@ -221,7 +221,7 @@ domain 或 audience 任一不同也 MUST NOT 互相验证。
 
 ### 6.1 领域分离
 
-每个 proof context 使用 registry 登记的唯一 domain string；Event、RealmCommit、handoff 和 snapshot 不得共用 context。
+每个 proof context 使用 registry 登记的唯一 domain string；Event、StreamCommit、handoff 和 snapshot 不得共用 context。
 
 ## 7. 时间
 
@@ -426,8 +426,8 @@ locator  = base64url_nopad(SHA-256(preimage))
 generated SDK API MUST 在求 hash 前按 typed signature 拒绝参数类型错误、缺项和额外 component；不得暴露接受
 `&[T]`、`Vec<Value>` 或 caller-selected JSON 的 `composite_subject`／等价入口。重排 component 或换用另一
 family domain 必须得到不同输出。派生结果只是不透明数据库 current-row locator，不是 wire typed ID、Event／
-RealmCommit 签名 basis、revision、tenure、proof、capability 或 governance authority；current governing Station 的
-accepted RealmCommit 与权限门仍是唯一 authority。
+StreamCommit 签名 basis、revision、tenure、proof、capability 或 governance authority；current governing Station 的
+accepted StreamCommit 与权限门仍是唯一 authority。
 
 当前登记的 closed API 是：
 

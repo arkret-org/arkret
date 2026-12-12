@@ -310,7 +310,7 @@
       ],
       "properties": {
         "expected_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "next_resolution": {
           "$ref": "./identity-resolution.schema.json#/$defs/resolution_commitment"
@@ -341,7 +341,7 @@
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
         },
         "expected_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "next_resolution": {
           "$ref": "./identity-resolution.schema.json#/$defs/resolution_commitment"
@@ -384,7 +384,7 @@
           }
         },
         "expected_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "state": {
           "enum": [
@@ -415,7 +415,7 @@
       ],
       "properties": {
         "expected_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "expected_generation": {
           "type": "integer",
@@ -448,13 +448,13 @@
       ],
       "properties": {
         "expected_manager_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "expected_control_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "expected_device_generation_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "expected_generation": {
           "type": "integer",
@@ -522,13 +522,13 @@
           "$ref": "./common-ids.schema.json#/$defs/applet_id"
         },
         "expected_manager_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "expected_control_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "expected_device_generation_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "expected_generation": {
           "type": "integer",
@@ -646,16 +646,16 @@
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
         },
         "expected_control_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "expected_owner_status_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "expected_governance_status_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "expected_device_generation_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "expected_generation": {
           "type": "integer",
@@ -744,16 +744,16 @@
               "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
             },
             "expected_control_commit_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             },
             "expected_owner_status_commit_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             },
             "expected_governance_status_commit_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             },
             "expected_device_generation_commit_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             },
             "expected_generation": {
               "type": "integer",
@@ -814,16 +814,16 @@
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
         },
         "expected_recovery_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "expected_manager_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "expected_control_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "expected_device_generation_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "published_method_history_evidence": {
           "$ref": "./identity-resolution.schema.json#/$defs/webvh_method_history_evidence"
@@ -844,10 +844,10 @@
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
         },
         "expected_recovery_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "expected_manager_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "enabled": {
           "type": "boolean"

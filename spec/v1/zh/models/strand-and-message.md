@@ -871,7 +871,7 @@ Message timeline 的同步与 reducer 行为：
 
 | 场景 | 收敛规则 |
 | --- | --- |
-| Message 创建 | append-only。Timeline 展示排序是 projection-only，默认键为该 Event 所在 stream 的 `RealmCommit.stream_position`；跨 stream 合并展示时按 `(stream_ref, stream_position)` 稳定分组——元组字典序只在 `stream_ref` 相同时才比较 position，永不做跨流位置比较，故不违反 [`../conformance/encoding.md` §3.3](../conformance/encoding.md)；跨流展示序的定义点见 [`../sync/client-sync.md` §6](../sync/client-sync.md)。不得输入 canonical state、授权或 winner 选择。 |
+| Message 创建 | append-only。Timeline 展示排序是 projection-only，默认键为该 Event 所在 stream 的 `StreamCommit.stream_position`；跨 stream 合并展示时按 `(stream_ref, stream_position)` 稳定分组——元组字典序只在 `stream_ref` 相同时才比较 position，永不做跨流位置比较，故不违反 [`../conformance/encoding.md` §3.3](../conformance/encoding.md)；跨流展示序的定义点见 [`../sync/client-sync.md` §6](../sync/client-sync.md)。不得输入 canonical state、授权或 winner 选择。 |
 | Message 编辑 | 同一 revision chain 的全部 revise 落在同一条 authority stream，canonical revision 由下文 §9.5.1 的 `stream_position` 最大者唯一决定；历史 revision 全部保留在普通 branch 读取面。 |
 | Message 撤回 | 若 revision 与 redaction 同时存在，默认视图 redaction 优先；审计视图保留完整历史。 |
 | 撤回先到、原消息后到 | 接收方 MUST 保留 dangling redaction，待原消息到达后再应用；保留键为 `ak.message.redact` 的 `payload.message_id`。 |
@@ -881,7 +881,7 @@ Message timeline 的同步与 reducer 行为：
 
 #### 9.5.1 canonical revision 由 stream position 唯一决定（normative）
 
-同一 `revision_root_id` chain 的全部 `ak.message.revise`（以及作为 chain 起点的 `ak.message.create`）都写同一条 Message，而该 Message 属于唯一一个 Strand、唯一一个 effective scope。因此它们全部由同一个治理 Station 在**同一条 authority stream** 上接纳，各自取得该 stream 严格 +1 的 `RealmCommit.stream_position`（[`../sync/authority-commit-log.md` §3](../sync/authority-commit-log.md)）。这是一个全序，「谁更晚」不需要再推断：
+同一 `revision_root_id` chain 的全部 `ak.message.revise`（以及作为 chain 起点的 `ak.message.create`）都写同一条 Message，而该 Message 属于唯一一个 Strand、唯一一个 effective scope。因此它们全部由同一个治理 Station 在**同一条 authority stream** 上接纳，各自取得该 stream 严格 +1 的 `StreamCommit.stream_position`（[`../sync/authority-commit-log.md` §3](../sync/authority-commit-log.md)）。这是一个全序，「谁更晚」不需要再推断：
 
 1. **canonical revision 唯一**：该 chain 的 canonical revision 是 `stream_position` 最大的那一条已接受 revise；chain 只有 create 时就是 create。不存在并发 head，也不需要 presentation-order 破局。
 2. **绝对禁止的语义选择键**：`created_at` / HLC / `actor_id` / canonical Event digest / 本地接收顺序 / 数据库 ID / 服务端插入顺序都不参与该选择，也不得把 position 较小的 revision 重新扶为 canonical。`created_at`（及由其派生的 `edited_at`，见 §9.2）只可作显示信息。

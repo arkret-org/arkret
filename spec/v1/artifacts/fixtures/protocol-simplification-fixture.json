@@ -418,7 +418,7 @@
             "reason": "retain exact optional fields"
           }
         ],
-        "expected_commit_id": "ak:realm_commit:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        "expected_commit_id": "ak:stream_commit:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       },
       "expect_valid": true
     },
@@ -549,13 +549,13 @@
         "expected_commit_id": {
           "state": "never_written",
           "revision": {
-            "commit_id": "ak:realm_commit:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "commit_id": "ak:stream_commit:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "stream_position": 12
           }
         }
       },
       "expect_valid": false,
-      "first_expected_error": "$.expected_commit_id: {'state': 'never_written', 'revision': {'commit_id': 'ak:realm_commit:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'stream_position': 12}} is not valid under any of the given schemas"
+      "first_expected_error": "$.expected_commit_id: {'state': 'never_written', 'revision': {'commit_id': 'ak:stream_commit:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'stream_position': 12}} is not valid under any of the given schemas"
     },
     {
       "name": "present_requires_revision",
@@ -677,7 +677,7 @@
           "realm_id": "ak:realm:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD"
         },
         "revision": {
-          "commit_id": "ak:realm_commit:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "commit_id": "ak:stream_commit:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "stream_position": 12
         },
         "value": {
@@ -720,7 +720,7 @@
           "realm_id": "ak:realm:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD"
         },
         "revision": {
-          "commit_id": "ak:realm_commit:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "commit_id": "ak:stream_commit:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "stream_position": 12
         },
         "value": {
@@ -742,7 +742,7 @@
           "realm_id": "ak:realm:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD"
         },
         "revision": {
-          "commit_id": "ak:realm_commit:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "commit_id": "ak:stream_commit:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "stream_position": 12
         },
         "value": {

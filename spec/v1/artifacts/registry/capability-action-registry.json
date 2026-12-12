@@ -2,7 +2,7 @@
   "action_pattern": "^ak\\.[a-z0-9_]+(\\.[a-z0-9_]+)*$",
   "risk_tier_definitions": {
     "low": "Read, projection, discovery, ack, and account-private affordances. Freshness fail-closed treats unknown / stale as local-pending allowed (capabilities.md §18).",
-    "medium": "Ordinary authoring and object changes follow registered data execution with verified cached authority. Risk tier does not impose RealmCommit age, online origin or periodic freshness on ordinary publication.",
+    "medium": "Ordinary authoring and object changes follow registered data execution with verified cached authority. Risk tier does not impose StreamCommit age, online origin or periodic freshness on ordinary publication.",
     "high": "Registered high-risk approvals and explicit validity constraints are enforced. Security writes revalidate exact authority and preconditions in the unique confirmation sequence; risk labels do not override execution classification."
   },
   "approval_requirement_eligibility": {

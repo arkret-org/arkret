@@ -62,7 +62,7 @@
           "$ref": "#/$defs/public_key_jwk"
         },
         "authority_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "resolved_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"

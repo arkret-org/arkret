@@ -1923,15 +1923,15 @@
         },
         "pcr_genesis_commits": {
           "type": "array",
-          "description": "Required two accepted genesis RealmCommits in registered order in either successful registration branch. No binding-only success exists.",
+          "description": "Required two accepted genesis StreamCommits in registered order in either successful registration branch. No binding-only success exists.",
           "minItems": 2,
           "maxItems": 2,
           "prefixItems": [
             {
-              "$ref": "./realm-commit.schema.json"
+              "$ref": "./stream-commit.schema.json"
             },
             {
-              "$ref": "./realm-commit.schema.json"
+              "$ref": "./stream-commit.schema.json"
             }
           ],
           "items": false

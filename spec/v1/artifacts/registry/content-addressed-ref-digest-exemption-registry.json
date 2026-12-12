@@ -27,7 +27,7 @@
           "accepted_commit_id"
         ]
       },
-      "preimage": "SHA-256 of the decoded 32 raw Ed25519 public-key octets, so a verifier can index and compare the runtime key without parsing any DTO, JWK, multibase or hex spelling; accepted_commit_id addresses the RealmCommit that made the authorization effective, a different object",
+      "preimage": "SHA-256 of the decoded 32 raw Ed25519 public-key octets, so a verifier can index and compare the runtime key without parsing any DTO, JWK, multibase or hex spelling; accepted_commit_id addresses the StreamCommit that made the authorization effective, a different object",
       "spec_anchor": "spec/v1/zh/identity/key-management.md"
     },
     {
@@ -58,7 +58,7 @@
           "expected_commit_id"
         ]
       },
-      "preimage": "SHA-256 of the closed Applet installation security binding, retained across security-equivalent reassertions. expected_commit_id addresses the full RealmCommit of the selected grant current row, not those installation bytes.",
+      "preimage": "SHA-256 of the closed Applet installation security binding, retained across security-equivalent reassertions. expected_commit_id addresses the full StreamCommit of the selected grant current row, not those installation bytes.",
       "spec_anchor": "spec/v1/zh/extensions/applet-schema.md"
     },
     {
@@ -119,7 +119,7 @@
           "expected_commit_id"
         ]
       },
-      "preimage": "SHA-256 of the complete prior profile value used by the separate patch/value integrity guard. expected_commit_id addresses its accepted covering RealmCommit including authority and stream metadata, not the profile value bytes.",
+      "preimage": "SHA-256 of the complete prior profile value used by the separate patch/value integrity guard. expected_commit_id addresses its accepted covering StreamCommit including authority and stream metadata, not the profile value bytes.",
       "spec_anchor": "spec/v1/zh/models/event-and-patch.md"
     },
     {
@@ -134,7 +134,7 @@
           "expected_commit_id"
         ]
       },
-      "preimage": "SHA-256 of the closed Applet installation security binding that identifies a continuous installation instance. expected_commit_id addresses the prior accepted RealmCommit; security-equivalent reassertions can advance that Commit without changing registration_epoch.",
+      "preimage": "SHA-256 of the closed Applet installation security binding that identifies a continuous installation instance. expected_commit_id addresses the prior accepted StreamCommit; security-equivalent reassertions can advance that Commit without changing registration_epoch.",
       "spec_anchor": "spec/v1/zh/extensions/applet-schema.md"
     },
     {
@@ -216,7 +216,7 @@
           "target_membership_commit_id"
         ]
       },
-      "preimage": "SHA-256 of RFC 8785 JCS of the complete canonical claim command body including participant authorization; target_membership_commit_id addresses the accepted join RealmCommitId for the target member, a distinct object",
+      "preimage": "SHA-256 of RFC 8785 JCS of the complete canonical claim command body including participant authorization; target_membership_commit_id addresses the accepted join StreamCommitId for the target member, a distinct object",
       "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#923-原子幂等-ledger-与不确定结果"
     },
     {
@@ -231,7 +231,7 @@
           "target_membership_commit_id"
         ]
       },
-      "preimage": "Direct-conversation canonical unordered account-pair SHA-256 commitment; target_membership_commit_id addresses the target member's accepted join RealmCommitId, a distinct object",
+      "preimage": "Direct-conversation canonical unordered account-pair SHA-256 commitment; target_membership_commit_id addresses the target member's accepted join StreamCommitId, a distinct object",
       "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#922-目标-authority-的独立准入"
     },
     {
@@ -246,7 +246,7 @@
           "target_membership_commit_id"
         ]
       },
-      "preimage": "Direct-conversation canonical unordered account-pair SHA-256 commitment; target_membership_commit_id addresses the target member's accepted join RealmCommitId, a distinct object",
+      "preimage": "Direct-conversation canonical unordered account-pair SHA-256 commitment; target_membership_commit_id addresses the target member's accepted join StreamCommitId, a distinct object",
       "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#922-目标-authority-的独立准入"
     },
     {
@@ -351,11 +351,11 @@
       "spec_anchor": "spec/v1/zh/sync/authority-commit-log.md"
     },
     {
-      "exemption_id": "ak.exemption.sibling_digest.realm_commit_producer_signer_fact.v1",
+      "exemption_id": "ak.exemption.sibling_digest.stream_commit_producer_signer_fact.v1",
       "status": "active",
       "kind": "distinct_preimage",
       "subject": {
-        "schema_file": "schemas/realm-commit.schema.json",
+        "schema_file": "schemas/stream-commit.schema.json",
         "json_path": "$.properties",
         "digest_field": "producer_signer_fact_digest",
         "content_addressed_refs": [

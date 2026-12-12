@@ -4748,7 +4748,7 @@
         "changelog",
         "negative_test"
       ],
-      "notes": "The Event carries no producer-side revision counter. Ordering is assigned by the accepting governance Station as the RealmCommit stream_position; a producer-declared revision would let the signer claim an order it cannot hold.",
+      "notes": "The Event carries no producer-side revision counter. Ordering is assigned by the accepting governance Station as the StreamCommit stream_position; a producer-declared revision would let the signer claim an order it cannot hold.",
       "match": {
         "kind": "field",
         "values": [

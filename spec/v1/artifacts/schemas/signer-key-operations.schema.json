@@ -85,7 +85,7 @@
           ],
           "properties": {
             "commit_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             },
             "stream_position": {
               "type": "integer",

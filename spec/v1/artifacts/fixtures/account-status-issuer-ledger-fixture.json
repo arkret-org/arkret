@@ -220,7 +220,7 @@
     "status": "active",
     "carries_previous_account_status_record_id": false,
     "waits_for_station_checkpoint": false,
-    "waits_for_realm_commit": false
+    "waits_for_stream_commit": false
   },
   "successor_cas": {
     "cas_key": [
@@ -451,7 +451,7 @@
       "decision_points": [
         {
           "id": "genesis_creation",
-          "requirement": "The genesis record is created inside the binding commit transaction, carries no predecessor, and does not wait for the Station checkpoint or the RealmCommit.",
+          "requirement": "The genesis record is created inside the binding commit transaction, carries no predecessor, and does not wait for the Station checkpoint or the StreamCommit.",
           "evidence": [
             "/genesis_rules"
           ]

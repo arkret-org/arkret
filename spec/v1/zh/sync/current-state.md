@@ -12,12 +12,12 @@ sidebar:
 
 ## 1. 权威来源
 
-治理 Station 按目标 stream 的 RealmCommit 顺序接纳 Event，并在同一事务内更新该领域的当前结果。客户端 MUST
+治理 Station 按目标 stream 的 StreamCommit 顺序接纳 Event，并在同一事务内更新该领域的当前结果。客户端 MUST
 把 Station 返回的 current state 作为共享状态的当前权威视图；Event timeline 用于审计与内容读取，不要求客户端
 重放 Event 来恢复共享状态。
 
 Realm 与每个 Sidecar 分别拥有独立 commit stream。当前结果响应携带本次视图所覆盖 stream 的
-`stream_heads[]`；不同 stream 之间不存在隐含总顺序。producer Event 不携 predecessor，只有 RealmCommit 的
+`stream_heads[]`；不同 stream 之间不存在隐含总顺序。producer Event 不携 predecessor，只有 StreamCommit 的
 `previous_commit_ref` 串联同一 stream。
 
 机器合同为
@@ -202,7 +202,7 @@ membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../g
 selector 的身份字段来自已接纳 Event 的 typed payload，不得由调用方另行声明或由服务端按显示名称猜测。新增领域结果
 必须先扩展 registry 与 schema；未知 selector 必须拒绝，不能退化为任意 JSON。
 
-`revision` 是只读 closed `{commit_id, stream_position}`，指向最后改变该结果的 RealmCommit；
+`revision` 是只读 closed `{commit_id, stream_position}`，指向最后改变该结果的 StreamCommit；
 每份结果还携带与该 Commit 逐字相等的 `source_stream_ref`。消费方 MUST 继续校验原 stream、
 position、head/floor、治理任期和 Commit identity；不能从 selector 或相同数字位置推测来源。
 

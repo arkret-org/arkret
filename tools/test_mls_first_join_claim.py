@@ -372,13 +372,13 @@ class PostJoinAllocationTests(unittest.TestCase):
         self.assertEqual(commit['producer_signer_fact_digest'], digest(fact))
         self.assertNotEqual(commit['producer_signer_fact_digest'], digest(dict(fact, compensation_basis_digest=digest({}))))
         body = {k:v for k,v in commit.items() if k != 'signature'}
-        self.assertEqual(commit['commit_id'], typed('realm_commit', {k:v for k,v in body.items() if k != 'commit_id'}))
+        self.assertEqual(commit['commit_id'], typed('stream_commit', {k:v for k,v in body.items() if k != 'commit_id'}))
         proof = commit['signature']
         self.assertEqual(proof['signed_digest'], digest(body))
         self.assertNotEqual(proof['signed_digest'], digest(dict(body, governance_generation='2')))
         decode = lambda s: base64.urlsafe_b64decode(s + '==')
         governor = Ed25519PublicKey.from_public_bytes(decode(case['source_governor_public_key']))
-        governor.verify(decode(proof['signature']), b'ak.realm_commit_signature.v1\n' +
+        governor.verify(decode(proof['signature']), b'ak.stream_commit_signature.v1\n' +
                         jcs({k:v for k,v in proof.items() if k != 'signature'}))
         signer = fact['executor_signer_fact']
         self.assertEqual(signer['event_id'], event['event_id'])
@@ -456,6 +456,6 @@ class PostJoinAllocationTests(unittest.TestCase):
                 public.verify(decode(sig), header.encode()+b'.'+base64.urlsafe_b64encode(jcs(transcript)).rstrip(b'='))
                 gov = Ed25519PublicKey.from_public_bytes(decode(case['source_governor_public_key']))
                 signed = c['signature']
-                self.assertEqual(c['commit_id'], typed('realm_commit',{k:v for k,v in c.items() if k not in ('commit_id','signature')}))
+                self.assertEqual(c['commit_id'], typed('stream_commit',{k:v for k,v in c.items() if k not in ('commit_id','signature')}))
                 self.assertEqual(signed['signed_digest'], digest({k:v for k,v in c.items() if k != 'signature'}))
-                gov.verify(decode(signed['signature']), b'ak.realm_commit_signature.v1\n'+jcs({k:v for k,v in signed.items() if k!='signature'}))
+                gov.verify(decode(signed['signature']), b'ak.stream_commit_signature.v1\n'+jcs({k:v for k,v in signed.items() if k!='signature'}))

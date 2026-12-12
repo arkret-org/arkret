@@ -226,7 +226,7 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "stream_head": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_head"
         },
         "selector": {
           "$ref": "./current-state.schema.json#/$defs/current_strand_watch/properties/selector"
@@ -262,7 +262,7 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "stream_head": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_head"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_head"
         },
         "current_state": {
           "$ref": "./current-state.schema.json#/$defs/current_strand_watch"
@@ -1110,7 +1110,7 @@
       "additionalProperties": false
     },
     "ActorPrivateEventSubmitResponseBody": {
-      "description": "Closed response discriminated by event_kind. accepted_event_id is the submitted Event identity. An exact retry returns the first stored outcome. Device push and Account Data return the accepted revision; Account Data also returns updated_at, including for a versioned tombstone. A read cursor response returns the marker that won at first acceptance, including when the accepted candidate lost. No RealmCommit is produced.",
+      "description": "Closed response discriminated by event_kind. accepted_event_id is the submitted Event identity. An exact retry returns the first stored outcome. Device push and Account Data return the accepted revision; Account Data also returns updated_at, including for a versioned tombstone. A read cursor response returns the marker that won at first acceptance, including when the accepted candidate lost. No StreamCommit is produced.",
       "oneOf": [
         {
           "type": "object",
@@ -1731,7 +1731,7 @@
     },
     "MlsGroupStateMaterialResponseBody": {
       "type": "object",
-      "description": "Exact RFC 9420 public group-state material. group_info_base64url and ratchet_tree_base64url use unpadded Base64URL. Consumers MUST decode each content-addressed Blob ref's embedded suite, hash the raw bytes under that suite, compare the digest, verify GroupInfo and ratchet_tree consistency, then derive leaf_index only from occupied leaves in the verified tree. Blob suites are independent of the fixed SHA-256 Event/RealmCommit identity suite.",
+      "description": "Exact RFC 9420 public group-state material. group_info_base64url and ratchet_tree_base64url use unpadded Base64URL. Consumers MUST decode each content-addressed Blob ref's embedded suite, hash the raw bytes under that suite, compare the digest, verify GroupInfo and ratchet_tree consistency, then derive leaf_index only from occupied leaves in the verified tree. Blob suites are independent of the fixed SHA-256 Event/StreamCommit identity suite.",
       "required": [
         "realm_id",
         "effective_scope",
@@ -1762,7 +1762,7 @@
         "group_info_ref": {
           "type": "string",
           "pattern": "^ak:blob:(?:sha256|blake3):[0-9a-f]{64}$",
-          "description": "Copied byte-for-byte from the exact accepted ak.mls.genesis or ak.mls.commit payload; the embedded Blob digest suite is the sole wire carrier of the material digest and is independent of the fixed SHA-256 Event/RealmCommit identity suite (encoding.md 4.0.1)."
+          "description": "Copied byte-for-byte from the exact accepted ak.mls.genesis or ak.mls.commit payload; the embedded Blob digest suite is the sole wire carrier of the material digest and is independent of the fixed SHA-256 Event/StreamCommit identity suite (encoding.md 4.0.1)."
         },
         "group_info_base64url": {
           "type": "string",
@@ -1774,7 +1774,7 @@
         "ratchet_tree_ref": {
           "type": "string",
           "pattern": "^ak:blob:(?:sha256|blake3):[0-9a-f]{64}$",
-          "description": "Copied byte-for-byte from the exact accepted ak.mls.genesis or ak.mls.commit payload; the embedded Blob digest suite is the sole wire carrier of the material digest and is independent of the fixed SHA-256 Event/RealmCommit identity suite (encoding.md 4.0.1)."
+          "description": "Copied byte-for-byte from the exact accepted ak.mls.genesis or ak.mls.commit payload; the embedded Blob digest suite is the sole wire carrier of the material digest and is independent of the fixed SHA-256 Event/StreamCommit identity suite (encoding.md 4.0.1)."
         },
         "ratchet_tree_base64url": {
           "type": "string",
@@ -1827,12 +1827,12 @@
         "group_info_ref": {
           "type": "string",
           "pattern": "^ak:blob:(?:sha256|blake3):[0-9a-f]{64}$",
-          "description": "Copied byte-for-byte from the exact accepted ak.mls.genesis or ak.mls.commit payload; the embedded Blob digest suite is the sole wire carrier of the material digest and is independent of the fixed SHA-256 Event/RealmCommit identity suite (encoding.md 4.0.1)."
+          "description": "Copied byte-for-byte from the exact accepted ak.mls.genesis or ak.mls.commit payload; the embedded Blob digest suite is the sole wire carrier of the material digest and is independent of the fixed SHA-256 Event/StreamCommit identity suite (encoding.md 4.0.1)."
         },
         "ratchet_tree_ref": {
           "type": "string",
           "pattern": "^ak:blob:(?:sha256|blake3):[0-9a-f]{64}$",
-          "description": "Copied byte-for-byte from the exact accepted ak.mls.genesis or ak.mls.commit payload; the embedded Blob digest suite is the sole wire carrier of the material digest and is independent of the fixed SHA-256 Event/RealmCommit identity suite (encoding.md 4.0.1)."
+          "description": "Copied byte-for-byte from the exact accepted ak.mls.genesis or ak.mls.commit payload; the embedded Blob digest suite is the sole wire carrier of the material digest and is independent of the fixed SHA-256 Event/StreamCommit identity suite (encoding.md 4.0.1)."
         },
         "max_response_bytes": {
           "type": "integer",
@@ -4144,7 +4144,7 @@
       "additionalProperties": false
     },
     "CommittedEventView": {
-      "description": "Caller-scoped, non-durable read representation pairing one RealmCommit with either the exact producer-signed Event or a minimal withheld marker. It has no independent identity, signature or persistence semantics and is never reducer input.",
+      "description": "Caller-scoped, non-durable read representation pairing one StreamCommit with either the exact producer-signed Event or a minimal withheld marker. It has no independent identity, signature or persistence semantics and is never reducer input.",
       "oneOf": [
         {
           "type": "object",
@@ -4154,7 +4154,7 @@
           ],
           "properties": {
             "commit": {
-              "$ref": "./realm-commit.schema.json"
+              "$ref": "./stream-commit.schema.json"
             },
             "event": {
               "$ref": "./event-envelope.schema.json#/$defs/shared_event_envelope"
@@ -4170,7 +4170,7 @@
           ],
           "properties": {
             "commit": {
-              "$ref": "./realm-commit.schema.json"
+              "$ref": "./stream-commit.schema.json"
             },
             "event_disclosure": {
               "$ref": "#/$defs/EventDisclosure"

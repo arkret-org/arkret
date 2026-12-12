@@ -156,7 +156,7 @@
     {
       "code": "revoke_order_unknown_requires_backfill_or_review",
       "ruling": "2026-09-04-2130",
-      "why": "grant/revoke 由目标 Realm 的唯一治理 Station 按 RealmCommit 顺序执行；revoke 携带 exact expected_revision，竞争写入至多一条被接纳，因此不存在需要 backfill/review 的“顺序不可确定”共享状态。"
+      "why": "grant/revoke 由目标 Realm 的唯一治理 Station 按 StreamCommit 顺序执行；revoke 携带 exact expected_revision，竞争写入至多一条被接纳，因此不存在需要 backfill/review 的“顺序不可确定”共享状态。"
     },
     {
       "code": "revoke_undo_invalid_signature",

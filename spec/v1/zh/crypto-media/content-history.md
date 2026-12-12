@@ -343,11 +343,11 @@ manager-only archive 私钥／解锁能力及成员 MLS 私态均不属于 Stati
 库存必须包含全部首次 PUT 永久准入索引及完整原包、保管替代来源、每个 scope 的 series／指针、历史
 recipient 原声明与必要原始签署来源；无业务 Event、CAS loser、丢 ACK、失败 first-use 和未决结果均不能遗漏。
 不得只扫描 content_originals、当前可见业务流、客户端本地 journal 或当前单一 series。
-私有 first-PUT row 使用自己的原生库存标识／revision，MUST NOT 伪造 EventId／RealmCommit 或 stream position。
+私有 first-PUT row 使用自己的原生库存标识／revision，MUST NOT 伪造 EventId／StreamCommit 或 stream position。
 每个 first-PUT 的原作者证据必须保管实际原 DeviceAuthorize／原接受 cut、原 generation、manager／recovery／
 recipient 声明和真实签署 key／原验签来源。旧 Device 撤销、换代或日常 key 移除后仍以该原始来源验原包 Ed 签名，
 不得用今日 key 或 accepted=true 重构。该 closed durable source 与真实 ACK／包 id／完整 envelope digest／
-ciphertext digest 在同一首次 PUT 事务固定；它是原生保管结果，不是新共享 Event、RealmCommit 或可转移写权。
+ciphertext digest 在同一首次 PUT 事务固定；它是原生保管结果，不是新共享 Event、StreamCommit 或可转移写权。
 完整私密 `realm_actor_content_backup_source` 为 closed `{admission,device_authorization,origin_resolution,governance_history}`，
 只供治理方保管／验证和获准 current Manager 的归档用途，绝不因 Device predecessor 读取而披露；
 `admission` 是治理方在首次 PUT 同事务固定的真实 detached Service 回执，
@@ -479,8 +479,8 @@ recipient先提交原签durable `ak.mls.history_request`，payload为closed hist
 
 端点授权唯一由`recipient.authorization_event_ref`绑定，request与grant均没有顶层
 `authorization_event_ref`；不得从一个opaque引用推导scope读取或issuer披露权限。
-接受request的原RealmCommit确定其接纳cut；原件及原生资格来源仍须按各自既有合同核验，
-不能把RealmCommit签名或request本身当成读取授权。
+接受request的原StreamCommit确定其接纳cut；原件及原生资格来源仍须按各自既有合同核验，
+不能把StreamCommit签名或request本身当成读取授权。
 资源读取资格、完整Actor的合法join实例／history floor及issuer披露权限，分别沿既有原生规则求值，
 不能以endpoint授权、当前MLS membership或原请求曾被接纳替代。合法读取授权可以晚于history_cut，
 不得因此拒绝获授权后加入者的旧历史。
@@ -598,7 +598,7 @@ Agent PCR 不启用 MLS 组加密，也不依赖 `history_custody` 或 PCR 私�
 ### 7.1 恢复leaf的原件来源
 
 External Commit的path leaf不是KeyPackage Add，不得伪造claim receipt／consumed Add ordinal。
-roster_record增加closed recovery分支：保留原始公开Commit Event、covering RealmCommit及exact minimal
+roster_record增加closed recovery分支：保留原始公开Commit Event、covering StreamCommit及exact minimal
 historical producer signer fact。核原Event ID、Commit event_ref／stream／position、producer_signer_fact_digest及
 原producer签名，binding、Actor、current替换授权和RFC path leaf／BasicCredential／signature key必须逐字段一致。
 recovery Event不得含无关semantic_refs／external_ref；此窄披露仅提供群安装所需公开握手和最小fact，
@@ -620,7 +620,7 @@ Agent恢复记录使用authority-commit-operations的agent_runtime_historical_si
 新增内容根envelope写入、active-series更新仍严格检查current writer／generation／policy。
 历史读取有一个窄例外：在现有逐object unlock中，新的current_device proof可携content_history，
 其 source 是该 Account 有权恢复的加密业务 scope 中已接纳的原 CommittedEventRef，root_refs是该原件原签protection的非空子集。
-服务按原cut核Event／RealmCommit、scope及backup_refs，核所选envelope公开root索引确实覆盖这些root，
+服务按原cut核Event／StreamCommit、scope及backup_refs，核所选envelope公开root索引确实覆盖这些root，
 并确认原件及所选根属于该 Account 在该 scope 的获准历史范围，且符合 §3 的保管关系。PCR 控制原件不得用于领取内容根。原始backup ref可以定位原包，
 受保管的同root_ref／root_context经当前series原签登记的充分recipient替代包也可领取，
 不得为重封装改写原Event；原包删除前替代映射和包必须已耐久且经客户端核原root_ref。不得把调用者自报ref或任意旧series当成依据。
@@ -651,7 +651,7 @@ accepted重叠policy，再逐块重封装该账户仍须保管的业务内容根
 
 用户管理的 Agent 没有独立 KeyBackup、active-series 或 24 词历史托管。Account 列表只读本人，禁止 `agent_id`；请求、challenge、unlock proof 不接受 `subject_actor_id`、`custody_authorization_ref`；包与指针不接受 `custodian_actor_id`、`custody_authorization_ref`，含 null 也拒绝。不得替 Agent 选择序列或用控制关系跨账户解锁。错误结构按请求合同拒绝，合法形状访问异主对象与未知对象统一 `not_found`。Realm Actor 原生分支独立适用 §3.2。
 
-控制者为核验其 Agent 的控制事实，只能按 `pcr-exposure-registry.json` 中 `ak.pcr_exposure_policy.current_agent_controller.v1` 逐 kind 使用 self committed_event scan／get。范围为原创世、身份解析、已合法接纳的控制策略、Profile、runtime 授权与撤销、生命周期和恢复进度。只交付该 Agent PCR 实际接纳且用途匹配的原签 Event 与覆盖它的原签 RealmCommit。共享 allowlist 和本段均不新增写入资格。控制者 PCR 的 provision、Human 设备、联系人、业务历史、其它主体以及 peer／公开读取均不在此授权内。
+控制者为核验其 Agent 的控制事实，只能按 `pcr-exposure-registry.json` 中 `ak.pcr_exposure_policy.current_agent_controller.v1` 逐 kind 使用 self committed_event scan／get。范围为原创世、身份解析、已合法接纳的控制策略、Profile、runtime 授权与撤销、生命周期和恢复进度。只交付该 Agent PCR 实际接纳且用途匹配的原签 Event 与覆盖它的原签 StreamCommit。共享 allowlist 和本段均不新增写入资格。控制者 PCR 的 provision、Human 设备、联系人、业务历史、其它主体以及 peer／公开读取均不在此授权内。
 
 Station 在查询、分页、重试和交付时均须核 accepted agent_control 创世、原 controller PCR 的不可变 accepted provision、双方完整 Account 和 inception PCR 同站且治理代次为 0、当前控制关系与生命周期、当前 Human Device 授权代次及状态、该用途的有效原生 delegation、精确 PCR 与原件来源。游标绑定调用者、设备代次、主体、用途及过滤条件。缺失、异主或已撤权目标不可区分，统一 `not_found`。裸 DID、管理角色、runtime key、旧游标和 Blob 引用均不授予此权。
 
@@ -675,7 +675,7 @@ recipient轮换及根包删除与该完整根索引使用同一原生互斥边�
 普通Commit按原Proposal ordinal追加其历史Add记录；恢复External Commit先追加唯一recovery记录，
 它不得混入普通Add（RFC握手要求之外的其他成员／policy变更拒绝）。同一Actor的后续清理Commit
 若仍是Member sender，不重复追加recovery记录，也不伪造Add记录。
-recovery记录的原Commit、covering RealmCommit和source fact必须独立核原签、exact base／epoch、
+recovery记录的原Commit、covering StreamCommit和source fact必须独立核原签、exact base／epoch、
 已接纳replacement及RFC PublicMessage UpdatePath leaf／BasicCredential／signature key，不能只凭manifest。
 
 为使后加入客户端能验证原RFC恢复握手，recovery记录另必带`base_group_info_ref`与
@@ -715,9 +715,9 @@ source.verification_method仅标识该owning Station对source的服务签名方�
 
 roster recovery记录保留完整recovery_source，origin_resolution不是当前路由。own Station独立验证该原origin角色、
 同core、已登记方法版本、完整历史及原签，核source与原Event／binding逐项一致；
-另核covering RealmCommit的producer_signer_fact_digest等于SHA256(JCS完整原fact))。
+另核covering StreamCommit的producer_signer_fact_digest等于SHA256(JCS完整原fact))。
 原fact的Event、完整Actor和authorization Event须逐字绑定source／replacement；其实际method须逐字等于原Event.producer_proof.verification_method，并以原fact的公钥独立验证该Event producer原签，
-Human 还须核 DeviceId。Human fact.accepted_at 精确等于设备授权原 Commit.committed_at，须不晚于 source.attested_at；原授权在来源签署时及治理接纳时均有效。换钥时间由覆盖换钥 Event 的 RealmCommit.committed_at 单独证明。Agent runtime fact.accepted_at 仍等于该覆盖 Commit.committed_at。
+Human 还须核 DeviceId。Human fact.accepted_at 精确等于设备授权原 Commit.committed_at，须不晚于 source.attested_at；原授权在来源签署时及治理接纳时均有效。换钥时间由覆盖换钥 Event 的 StreamCommit.committed_at 单独证明。Agent runtime fact.accepted_at 仍等于该覆盖 Commit.committed_at。
 
 Human 业务 MLS scope 的恢复握手使用原 Account Device 历史事实合同；PCR 本身禁止 External Commit 与 Member 清理 Commit。PCR 注册、授权、设备重锚与原签 ak.mls.history_recovery 控制进度沿各自原生证明合同，保留 PCR 私有读取门。
 再验原endpoint producer签名及RFC path leaf。
@@ -726,7 +726,7 @@ Agent私有requested_scope和PCR闭包只在owning Account Station按原native�
 其它成员Station核上述独立origin原签来源，不能用当前DID key或向controller重新取私密scope补历史。
 
 Agent恢复采用authority-commit-operations的agent_runtime_historical_signer_fact闭合分支，原接纳后入
-RealmCommit.producer_signer_fact_digest；该联合新增第六分支而不把Agent伪装成Device或Service。
+StreamCommit.producer_signer_fact_digest；该联合新增第六分支而不把Agent伪装成Device或Service。
 历史安装使用该原fact、origin source及原签；没有这组来源就revision_unavailable，绝不TOFU。
 若原Commit用commit_message_ref，按当前／target cut授权的roster可经既有Blob读取得该精确公开Commit Blob，
 先核typed ref的digest suite和原bytes，再解析；此窄读取仅允许已授权原roster引用的公开握手，不开放历史业务Blob。
@@ -766,7 +766,7 @@ cleanup_blob_ref指向它们，ready时二者必带。只用既有Blob读写及R
 coordinator按已完成的identity／pairing原件及当前exact replacement资格，耐久固定Blob引用、摘要和subject；
 既有Blob读取门仅允许该subject当前holder
 或 §8.2 逐项获准的 Agent 控制者设备按同一当前设备门取这些原签检查点引用，禁止匿名／peer公开或仅凭Blob ref读取。
-该授权只涵盖库存材料，不继承其中其它scope的内容读取权。客户端核检查点的原producer proof／accepted RealmCommit／exact subject、Blob digest及
+该授权只涵盖库存材料，不继承其中其它scope的内容读取权。客户端核检查点的原producer proof／accepted StreamCommit／exact subject、Blob digest及
 带域摘要，再按结果分支从现有原件／roster／winning Commit、§10.1原签终态证明和账本来源核全量结果；
 失权者仅消费窄证明，不为验证收尾读取完整roster。bool和digest本身都不是完整性证明。
 preimage可流式解析／散列，不截断账户的scope总数，也不为缩小receipt把未确认scope丢弃。

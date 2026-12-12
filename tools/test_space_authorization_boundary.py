@@ -56,7 +56,7 @@ class SpaceAuthorizationBoundaryTests(unittest.TestCase):
         return {
             "selector": {"kind": "space", "space_id": space},
             "source_stream_ref": {"kind": "realm", "realm_id": realm},
-            "revision": {"commit_id": "ak:realm_commit:" + "A" * 44,
+            "revision": {"commit_id": "ak:stream_commit:" + "A" * 44,
                          "stream_position": 7},
             "value": {
                 "schema": "ak.schema.space.v1", "id": space,

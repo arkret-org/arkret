@@ -187,7 +187,7 @@ def build(include_sources=False):
     source_event["event_id"] = "ak:event:" + b64(b"\x01" + hashlib.sha256(jcs(source_event)).digest())
     mnemonic = " ".join(["abandon"] * 23 + ["art"])
     recipient_secret, recipient_public = mnemonic_backup_key(mnemonic)
-    cut = {"event_id": event_ref, "commit_id": "ak:realm_commit:" + b64(b"\x01" + bytes([0x43]) * 32),
+    cut = {"event_id": event_ref, "commit_id": "ak:stream_commit:" + b64(b"\x01" + bytes([0x43]) * 32),
            "stream_ref": coordinate["effective_scope"], "stream_position": 0}
     request_ref = "ak:event:" + b64(b"\x01" + bytes([0x42]) * 32)
     grant = {"recipient": context["producer"], "recipient_hpke_key_base64url": b64(recipient_public),
@@ -208,7 +208,7 @@ def build(include_sources=False):
     backup = {"backup_id": envelope["encryption_context"]["protection"]["backup_refs"][0], "actor_id": actor,
               "backup_kind": "secret_storage", "backup_version": "kb_content_roots", "series_id": "ak:backup_series:019a0000-0000-7000-8000-000000000001",
               "series_sequence": 0, "created_at": outer["created_at"],
-              "source_commit_ref": {"realm_commit_id": cut["commit_id"], "device_generation_ref": 1},
+              "source_commit_ref": {"stream_commit_id": cut["commit_id"], "device_generation_ref": 1},
               "recovery_policy_ref": {"policy_id": "ak:policy:019a0000-0000-7000-8000-000000000001", "policy_revision": 1},
               "encryption": {"recipient_method": "recovery_public_key", "recipient_key_ref": did_key(recipient_public, b"\xec\x01"), "hpke_suite": "ak.hpke_x25519_aead_chacha20poly1305.v1", "aead": {"name": "chacha20_poly1305"}},
               "domain_separation": {"subdomain": "key_backup"},

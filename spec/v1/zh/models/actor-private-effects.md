@@ -34,7 +34,7 @@ updated: 2026-09-25
 `AccountId` 的字段来源因 Event 而异，必须读取各 branch 的 `storage_owner.account_id_source`，不得
 把当前接收 Station、裸 principal DID、Realm governance Station 或调用端 origin 当作 owner。
 成功写入可以向该账号的已授权设备同步，但 **MUST NOT** 写 Realm current state、推进 Realm
-reducer checkpoint、进入 federation payload，或以 RealmCommit 作为其私有状态的 CAS head。
+reducer checkpoint、进入 federation payload，或以 StreamCommit 作为其私有状态的 CAS head。
 
 ## 2. 共同事务规则
 
@@ -55,7 +55,7 @@ Station 基线操作包 `ak.operation_bundle.station.http_core_current.v1` 提�
 是 §1 的六类之一。服务 MUST 按 §2 验证已认证 caller 是 Event 的实际签名 actor，并逐字校验原签 Event。
 按 `storage_owner.account_id_source` 选出的 AccountId 的 `station_id` MUST 等于本服务，否则返回
 `param_invalid` 且零写入。通过校验后，在同一私有事务求值 `concurrency`、保存 `value_projection` 和首次接纳响应。
-该操作不产生 RealmCommit，也不进入任何 commit stream。
+该操作不产生 StreamCommit，也不进入任何 commit stream。
 
 响应 `ActorPrivateEventSubmitResponseBody` 由 `event_kind` 判别，`accepted_event_id` 始终指向提交的 Event：
 
@@ -71,7 +71,7 @@ Account Data 响应省略 key 和内容。只读恢复仍通过 `GET /_arkret/se
 和 `GET /_arkret/self/read-cursors`。
 
 `ak.self.events.command.submit.v1` 与 peer Event ingress 只接纳 shared durable Event：收到任一 `wire_scope=actor_private_event`
-的 kind MUST 以 `unsupported_event_kind` 零写入拒绝，不得把它写入 RealmCommit coverage。
+的 kind MUST 以 `unsupported_event_kind` 零写入拒绝，不得把它写入 StreamCommit coverage。
 
 所有 `rejection.conditions` 都是写前条件。任一条件失败时 `side_effects="zero"`：不得写值、revision
 high-water、tombstone、workflow state、幂等 outcome、queue/gateway effect、device fanout 或 shared

@@ -26,7 +26,7 @@ selector 为 `{kind:"agent_interaction",agent_account_id:<完整 AccountId>}`；
 | `agent_account_id` | yes | AccountId | 当前有效 Agent 的完整账号 |
 | `controller_account_id` | yes | AccountId | 当前已接纳 provisioning／accountability 的 controller |
 | `interaction_mode` | yes | enum(private, public) | 显式整体置换，不接受 null |
-| `expected_commit_id` | no | `RealmCommitId` | 首次省略；已有记录必须逐字匹配 source revision.commit_id |
+| `expected_commit_id` | no | `StreamCommitId` | 首次省略；已有记录必须逐字匹配 source revision.commit_id |
 
 模式是治理端可见的控制事实，payload MUST 为明文控制材料；不能藏入 Message 密文、Profile、Account Data
 或 participation selection。Event MUST 经现有 `ak.self.events.command.submit.v1` 提交到 Realm 当前治理
@@ -41,7 +41,7 @@ controller 签名或放宽该谓词。动作不授予任何 capability。require
 经 own Station 转交治理 Station 时，original requester 按现行 self／peer submit 的可信传递合同验证，
 MUST NOT 把 peer transport 的 Service bearer 身份冒充主人，也不得要求转发 service 自著模式 Event。
 独立两站处理主人设为 `public` 的请求时，归属站在首次转发前重新确认目标 Agent 的归属和启用状态；治理站验证本次转发和原签，并按当前成员、群管理权限及模式 revision 决定是否接纳，详见[自有 Agent 权威 §5.1](../authz/owned-agent-authority.md)。
-CAS 失配 MUST 以既有 `failed_precondition` 零写入拒绝；Event、whole-value current 与 RealmCommit 原子接纳。
+CAS 失配 MUST 以既有 `failed_precondition` 零写入拒绝；Event、whole-value current 与 StreamCommit 原子接纳。
 same-value 设置也产生新 revision；不触发补发、不改变 membership generation，不驱动 MLS Add／Remove。
 
 **Human／Agent 的共同授权原则（normative）**：普通协作 Realm 的 membership 本身不授予

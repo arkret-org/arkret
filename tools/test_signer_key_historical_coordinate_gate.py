@@ -33,7 +33,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
                 gate.VECTORS,
                 gate.FIXTURE,
                 gate.ARTIFACTS / "schemas" / "keys-operations.schema.json",
-                gate.ARTIFACTS / "schemas" / "realm-commit.schema.json",
+                gate.ARTIFACTS / "schemas" / "stream-commit.schema.json",
             )
         }
         self.texts = {
@@ -439,7 +439,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
         commit = transcript["commit"]
         commit["stream_position"] += 1
         unsigned = {key:value for key,value in commit.items() if key != "signature"}
-        commit["signature"], _ = make_signature("ak.realm_commit_signature.v1", unsigned, commit["signature"]["verification_method"], KEY_A_SEED)
+        commit["signature"], _ = make_signature("ak.stream_commit_signature.v1", unsigned, commit["signature"]["verification_method"], KEY_A_SEED)
         self.assertIn("commit_content_id", gate._foreign_human_transcript_errors(transcript))
 
     def test_peer_scan_and_handoff_missing_original_facts_are_rejected(self) -> None:

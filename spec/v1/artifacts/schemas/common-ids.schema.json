@@ -20,10 +20,10 @@
       "pattern": "^ak:realm:[A-Za-z0-9_-]{44}$",
       "description": "Retyped ak.realm.create Event token. It therefore carries the same fixed current-v1 0x01/SHA-256 content-address identity and is not selected by Realm state."
     },
-    "realm_commit_id": {
+    "stream_commit_id": {
       "type": "string",
-      "pattern": "^ak:realm_commit:[A-Za-z0-9_-]{44}$",
-      "description": "Content-addressed identity of a closed unsigned RealmCommit body. The suffix uses the fixed v1 digest suite and the same canonical 33-octet token encoding as Event IDs."
+      "pattern": "^ak:stream_commit:[A-Za-z0-9_-]{44}$",
+      "description": "Content-addressed identity of a closed unsigned StreamCommit body. The suffix uses the fixed v1 digest suite and the same canonical 33-octet token encoding as Event IDs."
     },
     "realm_authority_handoff_id": {
       "type": "string",
@@ -102,7 +102,7 @@
     "account_id": {
       "type": "object",
       "x-arkret-composite-identifier": true,
-      "description": "Complete protocol identity for a principal at one Station, including human, Organization and personal Agent accounts. It does not imply a human login, provisioning workflow, credential class or authorization. Equality is byte-for-byte equality of both canonical did_core_id components; neither component may be inferred from a DID Document, route, session audience, current service, handle, or local database key. Accounts with the same principal_id at different station_id values are permanently distinct. Principal equality MUST NOT establish account equivalence or any permission inheritance, merging, delegation, substitution or recovery relationship. Account-scoped authority requires independent authorization for the exact AccountId. Permanent loss of a Station does not permit its accounts or PCR lineages to migrate to or revive at another Station; Realm takeover and RealmCommit recovery do not waive this boundary. See models/common-fields.md section 4.2.",
+      "description": "Complete protocol identity for a principal at one Station, including human, Organization and personal Agent accounts. It does not imply a human login, provisioning workflow, credential class or authorization. Equality is byte-for-byte equality of both canonical did_core_id components; neither component may be inferred from a DID Document, route, session audience, current service, handle, or local database key. Accounts with the same principal_id at different station_id values are permanently distinct. Principal equality MUST NOT establish account equivalence or any permission inheritance, merging, delegation, substitution or recovery relationship. Account-scoped authority requires independent authorization for the exact AccountId. Permanent loss of a Station does not permit its accounts or PCR lineages to migrate to or revive at another Station; Realm takeover and StreamCommit recovery do not waive this boundary. See models/common-fields.md section 4.2.",
       "required": [
         "principal_id",
         "station_id"

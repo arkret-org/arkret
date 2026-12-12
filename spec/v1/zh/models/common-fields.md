@@ -30,7 +30,7 @@ updated: 2026-11-15
 | `did` | DID URI string。 |
 | `id:<kind>` | `ak:<kind>:<payload>` typed ID；payload 由该 kind 在 `id-kind-registry.json` 声明的 `id_form` 唯一决定。 |
 | `ref:<kind>` | 指向 `<kind>` 的 typed reference material；wire form 同样由 `id-kind-registry.json` 或对应 profile 声明，但字段语义是因果 / proof / content-addressed / profile-scoped reference，而不是普通对象主键。 |
-| `digest` | 自描述 `<digest-suite>:<lowercase_hex_digest>`（suite 取 `digest-suite-registry.json` 中该字段 owning domain 允许的 active 套件，如 Blob 可用 `sha256:` / `blake3:`）。Event、Event-derived object、Realm 与 RealmCommit identity 固定为 current-v1 JCS + SHA-256，不由 Realm 状态选择。 |
+| `digest` | 自描述 `<digest-suite>:<lowercase_hex_digest>`（suite 取 `digest-suite-registry.json` 中该字段 owning domain 允许的 active 套件，如 Blob 可用 `sha256:` / `blake3:`）。Event、Event-derived object、Realm 与 StreamCommit identity 固定为 current-v1 JCS + SHA-256，不由 Realm 状态选择。 |
 | `cursor` | `ak:cursor:<base64url>` opaque string。 |
 | `patch` | `ak.schema.patch.v1` 形态的 JSON patch 片段，具体路径与 op 规则见 [`event-and-patch.md`](./event-and-patch.md)。 |
 
@@ -46,7 +46,7 @@ Arkret 命名空间与分隔符约定（normative）：`.` 与 `:` 表达不同�
 | 形态 | 语义 | 示例 |
 | --- | --- | --- |
 | `ak.<symbol-path>` | **符号名称 / 注册表词汇**。`.` 只表达命名空间与分类层级；值命名一种 event、operation、schema、profile、capability action、content kind 或 namespaced key，不直接充当某个协议对象实例的 typed reference。 | `ak.message.create`、`ak.self.events.command.submit.v1`、`ak.schema.event.v1` |
-| `ak:<kind>:<payload>` | **具体实例或引用**。第一个 `:` 把 Arkret namespace 与 ref kind 分开，第二个 `:` 开始该 kind 的实例载荷；载荷由 `id-kind-registry.json` 对应 kind 的 wire form 决定。 | `ak:message:<44-char-event-token>`、`ak:strand:<44-char-event-token>`、`ak:realm_commit:sha256:<digest>`、`ak:trust_domain:<scope>` |
+| `ak:<kind>:<payload>` | **具体实例或引用**。第一个 `:` 把 Arkret namespace 与 ref kind 分开，第二个 `:` 开始该 kind 的实例载荷；载荷由 `id-kind-registry.json` 对应 kind 的 wire form 决定。 | `ak:message:<44-char-event-token>`、`ak:strand:<44-char-event-token>`、`ak:stream_commit:sha256:<digest>`、`ak:trust_domain:<scope>` |
 | `{kind, ...identity}` | **领域 current-state selector**。`kind` 与其身份字段由 `current-state.schema.json` 的 closed branch 定义；它是 JSON typed object，不拼接字符串 ID。 | `{ "kind": "strand", "strand_id": "ak:strand:..." }` |
 
 因此，看到 `ak:` 先按“typed ref / special-form ref”解析，对声明为 registry symbol / namespaced key 的 `ak.` 值按所属符号词法解析。领域 current-state selector 始终按其 closed JSON schema 解析，不编码成第三种字符串命名空间。完整 typed-ref special forms 以 [`id-kind-registry.json`](../../artifacts/registry/id-kind-registry.json) 和 [`encoding.md` §4](../conformance/encoding.md) 为准；缺席于当前 registry/schema 的前缀、selector kind 或拼写都不是 alias，parser MUST fail closed。
@@ -102,7 +102,7 @@ Arkret 命名空间与分隔符约定（normative）：`.` 与 `:` 表达不同�
 - **schema → registry 封闭（normative）**：任何 schema validation carrier（`pattern`，含分组 / union 分支；`const`；`enum`；以及经本地 `$ref` 复用的同一形状）实际可接受的每一个字面 `ak:<segment>:` 前缀，MUST 唯一命中 [`id-kind-registry.json`](../../artifacts/registry/id-kind-registry.json) 中某个 `id_kinds` 或 `special_forms` 行由 `wire_form` 解析出的 canonical wire prefix。artifact lint 执行该封闭；未登记前缀是合同缺陷，不是可以留待运行时容忍的写法。反过来，纯关联用途的有界 opaque 字符串（例如 `ServiceRegistrationEnsureRequestBody.idempotency_key`）MUST NOT 借用 `ak:` 命名空间：它不进入 typed-ID parser，也不得成为该 operation 的第二个幂等 authority——注册 identity 是 canonical `(service_kind, public_base_url)` 唯一约束，幂等机制以 operation registry 的 `idempotency_mechanism` 为准。
 - current state 状态模型字段统一使用 `domain reducer`，封闭取值为 `current-value projection`、`commit-ordered projection`、`keyed-set projection`、`counter`、`append-only projection`；执行域由 `execution=data|security` 明示，物理值形态由 `value_shape=register|set|counter|log` 明示。不得用 CAS、业务状态机或旧的 register 别名扩展状态模型；新增模型必须先完成合并/顺序语义、op schema、profile gate 与 conformance vector 闭包。
 
-  **`keyed-set projection` 的 join（normative，本节是唯一真源）**：该模型的值是一个 **tagged 断言集**。每个元素的稳定 tag 是 [`event-and-patch.md` §2.4.2](./event-and-patch.md) 的 canonical Event dot `<event_id>:<write_index>`，MUST NOT 退化为裸 `event_id`；元素值是产生它的那条已接纳 Event 的完整 payload，投影不拼装、改名或裁剪字段。join 是 **dot 集合并**，因此可交换、可结合、幂等，且与 `RealmCommit` 的执行顺序无关——同一 dot 重复投影是 no-op。**每条参与该 family 的 Event 都只能 `keyed_set_add`**：撤销语义 MUST 表达为「再加一条断言」而不是删除既有 dot，否则并发的 (add, remove) 会丢掉一侧，审计视图无法重建，且 `keyed_set_remove_observed` 只删冻结前态里存活的 dot，会把并发对静默收敛成单侧。`keyed_set_remove_observed` 与 `keyed_set_remove_dots` 只用于由**同一 writer** 显式指名、不承载并发断言语义的集合。**断言者与极性不是元素字段**：reader MUST 从 dot 所指 Event 的签名 envelope（`actor_id` 与 `kind`）读出，因为同一 family 的两个 kind 可能产生逐字节相同的 payload。集合之上的一切——排序 roster、remove-wins 折叠、计数、冲突视图——都是**读侧折叠**，MUST NOT 成为第二份存储状态或新的 `domain reducer` 取值。使用该模型的 family MUST 在自己的正文节里给出这些读侧折叠，并 MUST NOT 重新定义此处的 join。
+  **`keyed-set projection` 的 join（normative，本节是唯一真源）**：该模型的值是一个 **tagged 断言集**。每个元素的稳定 tag 是 [`event-and-patch.md` §2.4.2](./event-and-patch.md) 的 canonical Event dot `<event_id>:<write_index>`，MUST NOT 退化为裸 `event_id`；元素值是产生它的那条已接纳 Event 的完整 payload，投影不拼装、改名或裁剪字段。join 是 **dot 集合并**，因此可交换、可结合、幂等，且与 `StreamCommit` 的执行顺序无关——同一 dot 重复投影是 no-op。**每条参与该 family 的 Event 都只能 `keyed_set_add`**：撤销语义 MUST 表达为「再加一条断言」而不是删除既有 dot，否则并发的 (add, remove) 会丢掉一侧，审计视图无法重建，且 `keyed_set_remove_observed` 只删冻结前态里存活的 dot，会把并发对静默收敛成单侧。`keyed_set_remove_observed` 与 `keyed_set_remove_dots` 只用于由**同一 writer** 显式指名、不承载并发断言语义的集合。**断言者与极性不是元素字段**：reader MUST 从 dot 所指 Event 的签名 envelope（`actor_id` 与 `kind`）读出，因为同一 family 的两个 kind 可能产生逐字节相同的 payload。集合之上的一切——排序 roster、remove-wins 折叠、计数、冲突视图——都是**读侧折叠**，MUST NOT 成为第二份存储状态或新的 `domain reducer` 取值。使用该模型的 family MUST 在自己的正文节里给出这些读侧折叠，并 MUST NOT 重新定义此处的 join。
 - **Reaction 的专属 current 归约（normative）**：`message_reactions` 使用 `commit-ordered projection`，不适用上面的 tagged assertion join。已登记 value derivation `reaction_effective_entries` 从完整冻结前态、原签 Event 与真实 covering Commit 产生全部 active `(actor_id,key,source)` entries：add 插入／替换，remove 删除，空行保留真实 revision。历史归审计 Event/Commit；原子 Snapshot cut／逐流 checkpoint 加连续 tail 防止旧 add 复活。它不是通用第六种模型，也不允许客户端或部分历史扫描任意 union 当前结果，完整规则见 [Strand §9.8.3](./strand-and-message.md#983-reaction-的-authority-order-收敛authoritative)。
 - Event kind 动词使用动词原形表达 reducer 动作（如 `authorize`、`revoke`、`rotate`、`tombstone`）；只有纯状态通告或外部标准名有明确理由时才可使用过去分词。**每个 active event kind MUST 在 `contract-registry.json#/event_kind_registry.event_kinds[]` 登记终段形态 `verb_form`**，取值为封闭三值 `base`（动词原形）/ `past_participle`（过去分词）/ `not_applicable`（终段是名词化 facet、状态名或外部标准专名，不表达动词）；`event-kind-registry.json` 的同名字段是该登记的生成投影，不是第二个真源。`verb_form: "past_participle"` MUST 同时携带非空 `verb_form_rationale`；`base` 与 `not_applicable` MUST NOT 携带该字段，伪造例外理由与漏登记同样不可接受。判据是语义而非拼写：`bound` 与 `withheld` 都是不规则过去分词，任何 `ed` / `en` 后缀扫描都会漏项，因此英文后缀启发式只能作为 review 提示，MUST NOT 充当 correctness gate。下表是同一登记的可读投影，一 kind 一行，由 artifact lint 与 registry 双向闭合：
 
@@ -309,7 +309,7 @@ expected_<role>_<kind>_id
 
 `_ref` / `_refs` 只用于 reference material，而不是单一具体 object kind 字段。允许类别：
 
-- Event / RealmCommit / current state / Snapshot / Receipt 等 finality、state 或证明引用：`commit_ref`、`state_selector`、`realm_state_snapshot_ref`、`poll_event_ref`。
+- Event / StreamCommit / current state / Snapshot / Receipt 等 finality、state 或证明引用：`commit_ref`、`state_selector`、`realm_state_snapshot_ref`、`poll_event_ref`。
 - Blob 或 content-addressed 引用：`blob_ref`、`avatar_blob_ref`、`thumbnail_blob_ref`。
 - Schema / Profile / Feature 引用：`schema_refs`、`profile_ref`、`feature_ref`。
 - Proof / evidence / transcript 引用：`evidence_ref`、`proof_ref`、`service_acceptance_ref`、`policy_event_ref`。
@@ -368,7 +368,7 @@ Arkret 自有 W3C DID 字段 MUST 使用对象中角色唯一且显然的 `did`�
 | `created_at` | yes | `timestamp` | 不能作为因果真相。 | 创建时间。 |
 | `updated_by` | no | `ActorId` | 更新时 SHOULD 设置。 | 最近更新主体。 |
 | `updated_at` | no | `timestamp` | MUST be no earlier than `created_at`。 | 最近更新时间。 |
-| `state_changed_at` | R when state≠active | `timestamp` | **Reducer-derived,actor 不可信:** 所有具有 `state` 字段的对象（Space / Strand / Message / Relation）当 `state != active` 时 MUST 写入（逐对象必填性矩阵见 §3.1，统一标记 `R when state≠active`）;reducer **MUST** 忽略任何 wire payload 中 actor-supplied 的 `state_changed_at` 值。权威值为 `max(Event.created_at, accepting_committed_at)`，其中 `accepting_committed_at` 来自直接接受该 Event 的确切 RealmCommit；所有 shared durable Event 都有该值。MUST be no earlier than `created_at`,MUST ≤ `updated_at`(当后者存在时)。 | 最近一次 state 转换时间。 |
+| `state_changed_at` | R when state≠active | `timestamp` | **Reducer-derived,actor 不可信:** 所有具有 `state` 字段的对象（Space / Strand / Message / Relation）当 `state != active` 时 MUST 写入（逐对象必填性矩阵见 §3.1，统一标记 `R when state≠active`）;reducer **MUST** 忽略任何 wire payload 中 actor-supplied 的 `state_changed_at` 值。权威值为 `max(Event.created_at, accepting_committed_at)`，其中 `accepting_committed_at` 来自直接接受该 Event 的确切 StreamCommit；所有 shared durable Event 都有该值。MUST be no earlier than `created_at`,MUST ≤ `updated_at`(当后者存在时)。 | 最近一次 state 转换时间。 |
 | `stage` | conditional | `enum` | 适用对象自己的 schema 声明本字段时可用（v1 适用对象 = Strand，详见 §5.3）；二者在通用 schema 中均可省略，具体 profile MAY 收紧为必填。取值为 §5.3 的协议级 8 值枚举。**禁止与 `state` 混用**：`stage` 表达业务进度，`state` 表达物理生命周期，两者正交。Strand 的 `metadata.fields.stage` / `metadata.fields.lifecycle` / `metadata.fields.progress_state` / `metadata.fields.stage_reason` 等同名/近名 wire 路径 MUST 被拒绝。stage 变更的"为什么"解释通过 discussion track Message 表达，不在对象字段中携带。 | 业务进度阶段。 |
 | `stage_changed_at` | conditional | `timestamp` | **Reducer-derived，actor 不可信：** 适用对象 `stage` 字段每次实际变更时 MUST 写入；Strand 缺少 `stage` 时 MUST NOT 单独出现。reducer **MUST** 忽略 wire payload 的 actor-supplied 值，以触发该 transition 的 `ak.<kind>.stage.set` event 的 `created_at` 覆盖写入。MUST be no earlier than `created_at`。same-value self-transition（stage 值未变）reducer MUST NOT 更新本字段。 | 最近一次 stage 转换时间。 |
 | `labels` | no | `array<string>` | SHOULD 小写短标签。 | 用户或系统标签。 |
@@ -436,7 +436,7 @@ Arkret 自有的固定经过时长 wire 字段 MUST 统一使用 JSON 整数毫�
 - Realm 使用通用 `created_by` 字段；其额外语义是 Realm create event 的 authorizing principal，并作为 genesis member bootstrap 主体（见 §4.1 / §4.2 与 [`realm-and-space.md` §2.5](./realm-and-space.md#25-akrealmcreate-reducer-bootstrapnormative)）。
 - Capability Grant / Invite / Read Cursor / Notification / Actor Profile 用领域特有的 authorship 字段（`issuer_id` / `inviter_account_id` / `actor_id` / `principal_id`），各对象 schema 内部独立约束；本表对应格写"—"是因为它们不使用通用 `created_by`，并不表示没有创建主体记录。
 - Read Cursor / Notification 是 actor-private 状态：`realm_id` 在 Read Cursor 上必填（`read-cursor.schema.json` 列入 `required[]`），在 Notification 上可选（允许 actor-scoped 视图省略）；`updated_by` 均不适用——这些对象由系统派生或 actor 本人推进。
-- **`state_changed_at` reducer-derived 总括 MUST（单一真源）**：任何承载物理 lifecycle `state` 轴的对象（Space / Strand / Message / Relation）在 `state != active` 时 MUST 写入 `state_changed_at`；该字段一律 **reducer-derived，actor MUST NOT 携带**。安全转换使用 §3 定义的 `max(Event.created_at, accepting RealmCommit.committed_at)`，普通转换只使用 `Event.created_at`；actor wire 值 MUST 被忽略（详见 §5.1）。各对象专属文件的 `state_changed_at` 行不必重复声明该 reducer-derived 约束，以本条为权威。本条不适用于 Notification / Invite 的 `state` 轴——它们由 Arkret 推进但不属于 §5.1 通用 lifecycle 状态机（见下条）。
+- **`state_changed_at` reducer-derived 总括 MUST（单一真源）**：任何承载物理 lifecycle `state` 轴的对象（Space / Strand / Message / Relation）在 `state != active` 时 MUST 写入 `state_changed_at`；该字段一律 **reducer-derived，actor MUST NOT 携带**。安全转换使用 §3 定义的 `max(Event.created_at, accepting StreamCommit.committed_at)`，普通转换只使用 `Event.created_at`；actor wire 值 MUST 被忽略（详见 §5.1）。各对象专属文件的 `state_changed_at` 行不必重复声明该 reducer-derived 约束，以本条为权威。本条不适用于 Notification / Invite 的 `state` 轴——它们由 Arkret 推进但不属于 §5.1 通用 lifecycle 状态机（见下条）。
 - Space、Strand 的可选 `state` 缺省时解释为 `active`；状态转换由 §5.1 的 lifecycle Event 决定。
 - Notification 的 `state` 是 schema required 字段（enum `unread / read / dismissed / archived`）：它承载 actor-private 的通知处理轴，属于 §5 的对象当前状态，**不是命名例外**；Notification 无 `state_changed_at`。Invite 的 `state` 同为 schema required，承载邀请流程的当前状态（见 [`governance-objects.md` §5](./governance-objects.md)）。二者各自服从所属领域合同，不从共用 `state` 名称推导通用 lifecycle 状态机。
 - `stage_changed_at` 仅 Strand 适用，且仅当 `stage` 存在并真正发生 stage 变更时写入；同值 self-transition reducer MUST NOT 更新（详见 §3 与 §5.3）。
@@ -492,7 +492,7 @@ Arkret 自有的固定经过时长 wire 字段 MUST 统一使用 JSON 整数毫�
 | 来源 | 含义 | 机器表达 |
 | --- | --- | --- |
 | 作者输入 | 成员取自签名 Event 的闭合作者载荷 | `apply_patch` 的 `allowed_paths[]`，或 whole-value 投影所读的闭合作者载荷区域的声明属性 |
-| reducer 派生 | 成员由本次已接受 Event / RealmCommit 按固定规则算出 | `state_writes[].derived_members[]`，`derivation` 取自封闭派生名集合 |
+| reducer 派生 | 成员由本次已接受 Event / StreamCommit 按固定规则算出 | `state_writes[].derived_members[]`，`derivation` 取自封闭派生名集合 |
 | 前态保留 | 成员逐字保留冻结前态的值，本次写入不改变它 | `state_writes[].retained_members[]` |
 | create-locked | 成员由 create 写入一次性确定，此后只能以前态保留出现 | registry 的 `create_locked[]`：仅 `producer_kinds` 命名的写入以 `derived_members[]` 产出，family 的其它每一条写入都 MUST 在 `retained_members[]` 里列出它 |
 | 专属事件维护 | 成员只由某个专属 event kind 写 | 该 kind 的已登记写入；其它写入 MUST NOT 产出它 |
@@ -507,7 +507,7 @@ Arkret 自有的固定经过时长 wire 字段 MUST 统一使用 JSON 整数毫�
 
 - `object_update_actor`：`updated_by` = 本次已接受 Event 的 `actor_id`（§3 表）。对象 family 的每一条已登记写入都 MUST 产出它。
 - `object_update_time`：`updated_at` = 本次已接受 Event 的 canonical lifecycle timestamp，即 §3 为 `state_changed_at`
-  定义的同一公式 `max(Event.created_at, accepting_committed_at)`；shared durable Event 缺 accepting RealmCommit 时不得物化对象状态。
+  定义的同一公式 `max(Event.created_at, accepting_committed_at)`；shared durable Event 缺 accepting StreamCommit 时不得物化对象状态。
   MUST NOT 使用本地接收时间、任意客户端值或独立墙钟。结果 MUST 满足 §3 的 `created_at` ≤ `updated_at`。对象 family 的每一条已登记写入都 MUST 产出它。
 - `object_state_transition_time`：`state_changed_at`，条件性产出——仅当本次写入被接受为一次真实 state 转换时产出，
   公式同上，并 MUST 满足 `state_changed_at` ≤ `updated_at`。只有已登记为该转换承载者的 event kind 可以产出它。
@@ -583,16 +583,16 @@ value category，不会自动触发 DID Document 解析或在线验证。
 对 `A={principal_id:P,station_id:S1}` 与 `B={principal_id:P,station_id:S2}`，只要 `S1 != S2`，
 `A` 与 `B` 就永远是两个独立 Account，account 分支的 ActorId 也永不相等。相同 principal、DID
 控制者、公钥、登录用户或组织归属 MUST NOT 建立账号等价、权限关联、继承、合并、代理或恢复关系。
-该规则不因任一 Station 离线、永久停止服务、账号恢复、Realm 接管、RealmCommit 冲突或灾难恢复而改变。
+该规则不因任一 Station 离线、永久停止服务、账号恢复、Realm 接管、StreamCommit 冲突或灾难恢复而改变。
 
-账号级 membership、capability、owner/admin/RealmCommit-signing/recovery authority、设备授权、PCR、session 与 MLS
+账号级 membership、capability、owner/admin/StreamCommit-signing/recovery authority、设备授权、PCR、session 与 MLS
 授权 MUST 绑定并验证完整 AccountId；MUST NOT 通过只比较 `principal_id`、替换 `station_id` 或查询
 同 principal 的另一账号来补足授权。另一账号如需参与同一 Realm，MUST 以其自身完整 ActorId 独立
 满足该操作的授权规则；同 principal 这一事实没有任何授权效力。独立、显式授权不构成账号等价，
 也不转移原账号的身份、PCR 或未被该授权授予的权限。
 
 Station 永久停止服务时，其 Account 与 PCR 不提供跨 Station 延续、迁移或复活路径；在另一 Station
-注册同 principal 只会建立独立 Account。历史 Event / RealmCommit 的验证与保留不恢复死亡账号的当前行动权。
+注册同 principal 只会建立独立 Account。历史 Event / StreamCommit 的验证与保留不恢复死亡账号的当前行动权。
 同一 Station service DID core 的合法 endpoint／key／部署更新不改变 AccountId，也不推进 PCR 治理任期。Human／用户管理的 Agent PCR 固定该逻辑 Station，不允许账号不变而独立交接 PCR；独立 Organization PCR 与普通 Collaboration 的合法共享 handoff 保留，不能复活或转移原 Account；分类总表见 [`authority-commit-log.md` §8.2](../sync/authority-commit-log.md#82-迁移与交接边界总表normative)，资格见 [`authority-commit-log.md` §8.1](../sync/authority-commit-log.md#81-pcr-治理归属与交接资格normative)。
 生命周期边界见 [`../identity/account-lifecycle.md` §2](../identity/account-lifecycle.md#2-分层)。
 
@@ -632,7 +632,7 @@ Account／Service 换 service core 会形成不同身份；Realm 治理交接不
 | `subject` → `subject_id` | role stem / id 字段（§4.2） | §4.1 / §4.2；[glossary `Subject`](../overview/glossary.md) | 具体责任主体使用 `subject_id`；只有 CapabilityGrant 的 closed `did_core_id \| condition selector` union 使用裸 `subject`。 |
 | `inviter` / `invitee` → `inviter_account_id` / `invitee_account_id` | role stem / AccountId 字段（§4.2） | §4.1 / §4.2；[`governance-objects.md` §5 Invite](./governance-objects.md)；[`invite.schema.json`](../../artifacts/schemas/invite.schema.json) | 邀请方 / 被邀请方 exact AccountId；定向邀请必须携带完整 `invitee_account_id`；可转发 Realm 链接使用独立 RealmInviteLinkId。member 引用形态另用 `inviter_member_ref` / `invitee_member_ref`（见 [`invite-delivery-request.schema.json`](../../artifacts/schemas/invite-delivery-request.schema.json)）。 |
 | `holder` → `holder_service_id` / `holder_station_id` / `holder_hardware_module_id` / `holder_account_id` | 责任角色 + subject/carrier 字段 | [`consent-model.md` §2](../identity/consent-model.md)；[`client-preferences.md`](../discovery/client-preferences.md)；[glossary `Consent`](../overview/glossary.md) | consent / blocklist / pairwise 假名等 holder-private 状态的归属主体。exact account 使用 `holder_account_id`；archive/availability service 使用 `holder_service_id`；只有机器证明为 Station 或 hardware-backed module 时才允许对应专名。payload 可从 Event actor 派生时不得复制 holder 坐标。 |
-| `witness` | 叙述性角色名词 | [glossary `Witness`](../overview/glossary.md)；[`federation.md`](../sync/federation.md)；[`operations-sync.md`](../sync/operations-sync.md)；[`identity-did.md`](../identity/identity-did.md) | 对 checkpoint、DID key-log 头部、handover checkpoint 或已登记对象签发 attestation / receipt 的受信背书主体；不替代 Event 自身签名、RealmCommit finality 或 reducer 验证。 |
+| `witness` | 叙述性角色名词 | [glossary `Witness`](../overview/glossary.md)；[`federation.md`](../sync/federation.md)；[`operations-sync.md`](../sync/operations-sync.md)；[`identity-did.md`](../identity/identity-did.md) | 对 checkpoint、DID key-log 头部、handover checkpoint 或已登记对象签发 attestation / receipt 的受信背书主体；不替代 Event 自身签名、StreamCommit finality 或 reducer 验证。 |
 | `controller` → `controller_principal_id` / `controller_account_id` / `controller_actor_id` / `method_controller_principal_id` | 责任角色 + subject/carrier 字段 | [`identity-did.md`](../identity/identity-did.md)（DID controller proof）；[`actor.md` §3.3](./actor.md)（Agent controller） | DID method controller principal 使用 `method_controller_principal_id`；稳定 controller principal 使用 `controller_principal_id`；exact account controller 使用 `controller_account_id`；account-or-service authority root 使用 `controller_actor_id`。裸 controller identity 字段禁用。 |
 | `owner_id` | id 字段（§4.2） | [`realm-and-space.md`](./realm-and-space.md)（organization `relationship="owner"`） | Organization statement 以 `relationship="owner"` 标识 Realm 归属关系，该枚举值不引入新的主体字段。**不得**用 `owner_id` 表达 holder-private 状态的归属主体——那一族使用 `holder`（见本表 `holder` 行）；也不得写成裸 `owner`。 |
 | `publisher_id` | id 字段（§4.2） | [`extension-manifest.md`](../extensions/extension-manifest.md)；[`extension-manifest.schema.json`](../../artifacts/schemas/extension-manifest.schema.json) | 对 Extension Manifest 的 canonical digest 与完整声明负责并签发 publisher proof 的主体 DID；不得用裸 `publisher` 或 transport service identity 替代。 |
@@ -687,7 +687,7 @@ common 只定义 `state` 与 `stage` 两个共享概念。`state` 是所属对�
 
 合法操作由对象自己的定义定位到 event-kind registry 的 effect、领域迁移校验与组合规则，不得根据字段名或 Event 拼写推断，也不得把业务状态机复制成 current state 状态模型或第二份可逆性标签。Realm 见 [realm-and-space §2.6](./realm-and-space.md)，Strand/Message 见 [strand-and-message](./strand-and-message.md)，其它对象分别见 [relation](./relation.md)、[sidecar](./sidecar.md)。存在 `state` 不意味着支持 archive/restore。
 
-`state_changed_at` 仍是 reducer-derived：安全转换取 `max(Event.created_at, accepting RealmCommit.committed_at)`，其中 accepting RealmCommit 是唯一确认序列里直接接受该命令的确切位置；普通转换只取 `created_at`。actor 不得通过 payload 改写它。对象缺失不表示 active；缺 create/依赖时按同步规则保留 pending_causal_apply/replay 并按目标建索引，不得成功丢弃操作。依赖、snapshot 或可验证 visibility 材料到达后重新执行同一校验；证明永久不可见时沿 dependency_missing / capability_denied / history_not_visible 报告，不得记为 applied。
+`state_changed_at` 仍是 reducer-derived：安全转换取 `max(Event.created_at, accepting StreamCommit.committed_at)`，其中 accepting StreamCommit 是唯一确认序列里直接接受该命令的确切位置；普通转换只取 `created_at`。actor 不得通过 payload 改写它。对象缺失不表示 active；缺 create/依赖时按同步规则保留 pending_causal_apply/replay 并按目标建索引，不得成功丢弃操作。依赖、snapshot 或可验证 visibility 材料到达后重新执行同一校验；证明永久不可见时沿 dependency_missing / capability_denied / history_not_visible 报告，不得记为 applied。
 
 ### 5.2 操作与组合约束
 
@@ -711,7 +711,7 @@ Realm 没有 materialized `state` 字段（§5.1 表末），因此 `ak.realm.ar
 不产出本派生，它们按 [`realm-and-space.md` §2](./realm-and-space.md) 的既有合同写 per-Realm 的
 `realm_archive` facet。Realm freeze/unfreeze 是独立写 gate，解冻不解除 archive、终止标记或权限限制。每个 effect/FSM 保留其现有 projection、冲突策略与 plane；对象定义负责组合这些事实，不建立通用对象总状态机。
 
-生命周期 payload 不接受 `effective_at` 或 `freeze_expires_at`。状态按正式 state-changing Event/RealmCommit 接受规则推进，时钟自身不产生解冻或恢复 Event。产品调度在实际执行时走普通 author/sign/submit。claim expiry、retention 和既有 revocation fence 仍按各自合同执行。
+生命周期 payload 不接受 `effective_at` 或 `freeze_expires_at`。状态按正式 state-changing Event/StreamCommit 接受规则推进，时钟自身不产生解冻或恢复 Event。产品调度在实际执行时走普通 author/sign/submit。claim expiry、retention 和既有 revocation fence 仍按各自合同执行。
 
 ### 5.3 Stage 轴（业务进度，与 state 正交）
 
@@ -841,13 +841,13 @@ suite-tagged 完整 digest token，此外 `ak:trust_domain:` 是 deployment-scop
 字段上，MUST 匹配部署 `ServiceDescribe.trust_domain` 与 Realm receive context（见
 [`realm-and-space.md` §2.3](./realm-and-space.md)）。
 
-`` / `ak:cursor:` / `ak:realm_commit:` 等同步 / 状态原语的 wire form 见各自章节与 `artifacts/registry/id-kind-registry.json`，不在本协作图对象 ID 约定表内。上表只是常见 wire value 形态摘要，完整 ID kind 注册表及唯一真源见 `artifacts/registry/id-kind-registry.json`。本节不决定字段名：普通 canonical object 主键仍是 `id`，Event / Receipt / Backup 等 artifact 可用 `<artifact>_id`，Blob / Snapshot / MLS 等 reference 形态按 §2.1 使用 `_ref`。
+`` / `ak:cursor:` / `ak:stream_commit:` 等同步 / 状态原语的 wire form 见各自章节与 `artifacts/registry/id-kind-registry.json`，不在本协作图对象 ID 约定表内。上表只是常见 wire value 形态摘要，完整 ID kind 注册表及唯一真源见 `artifacts/registry/id-kind-registry.json`。本节不决定字段名：普通 canonical object 主键仍是 `id`，Event / Receipt / Backup 等 artifact 可用 `<artifact>_id`，Blob / Snapshot / MLS 等 reference 形态按 §2.1 使用 `_ref`。
 
 ### 6.1 Policy 对象 vs 内联配置的字段命名约定（normative）
 
 实现者经常困惑：同一个对象上既有 `<axis>_profile` / `<axis>_policy` 这样的内联枚举字段（如 `federation_policy`），又有 `<axis>_policy_id` 这样指向独立 Policy 对象的字段（如 `policy_id`、`retention_policy_id`、`disclosure_policy_id`、`rate_limit_policy_id`）。这是有意区分，规则如下：
 
-- **`<axis>_profile`**：v1 协议级**固定选项**（create-locked 或 reducer-enforced 收敛），值是封闭 enum 字符串（`"mls_rfc9420"` / `"quorum"` / ...）。schema 内联约束，无需引用独立对象。Event／RealmCommit 的 content-address suite 不是 profile 字段，而是 current-v1 全局固定合同。
+- **`<axis>_profile`**：v1 协议级**固定选项**（create-locked 或 reducer-enforced 收敛），值是封闭 enum 字符串（`"mls_rfc9420"` / `"quorum"` / ...）。schema 内联约束，无需引用独立对象。Event／StreamCommit 的 content-address suite 不是 profile 字段，而是 current-v1 全局固定合同。
 - **`<axis>_policy`**：v1 协议级**软策略字段**，值仍是 enum 字符串（`"open"` / `"restricted"` / `"closed"` / `"quarantine"` 等），但描述运行时执行策略，与其他 current state state 有交互。同样内联，不通过引用对象。
 - **`<axis>_policy_id`**：指向独立 Policy 对象（`ak:policy:<uuid>`）的 ID，pattern `^ak:policy:[0-9a-f]{8}-...`。Policy 对象自身有 schema 与版本，可以被多个对象共享、被 governance event 修订。独立对象用于：(a) 跨对象复用、(b) 大体积或频繁变更、(c) 需要独立审计 / 签名链。
 - **`_floor` 不构成通用加密／隐私策略轴**：Realm 的 MLS 由自己的 Genesis 激活，Sidecar 固定独立 MLS；Space 只表达 placement 谓词。已登记 `readable_floor` 等历史读取下界按其专章定义，不能据后缀推导其它 floor 字段或策略传播；设置矩阵见 [`scope-settings.md`](../governance/scope-settings.md)。

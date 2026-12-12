@@ -25,7 +25,7 @@
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "covering_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "outcome": {
           "type": "string",
@@ -63,7 +63,7 @@
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "covering_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         }
       },
       "additionalProperties": false

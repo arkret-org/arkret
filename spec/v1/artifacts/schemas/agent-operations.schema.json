@@ -453,10 +453,10 @@
         },
         "current_key_authorization": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/CommittedEventView",
-          "description": "Complete accepted current ak.agent.key.authorize Event and its covering RealmCommit; the full Event branch is required, never withheld. Required when an active authorization exists and omitted otherwise. Event id, actor Account, controller execution/delegation, PCR, method, raw key digest, expiry and covering Commit must match the active dot and sibling compact signer evidence. The source grants no authority and cannot replace current lifecycle, accountability or current signed key ceiling checks. It carries neither private requested_scope disclosure nor raw pairing PoP."
+          "description": "Complete accepted current ak.agent.key.authorize Event and its covering StreamCommit; the full Event branch is required, never withheld. Required when an active authorization exists and omitted otherwise. Event id, actor Account, controller execution/delegation, PCR, method, raw key digest, expiry and covering Commit must match the active dot and sibling compact signer evidence. The source grants no authority and cannot replace current lifecycle, accountability or current signed key ceiling checks. It carries neither private requested_scope disclosure nor raw pairing PoP."
         },
         "control_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         }
       },
       "dependentRequired": {
@@ -525,7 +525,7 @@
     },
     "account_device_pair_request_body": {
       "type": "object",
-      "description": "Account Authority terminal pairing command. The Station TCB validates the sole pending ledger and current-device authority, admits the exact authorize_event once, stores its unique RealmCommit, consumes pending/code once, and stores a byte-identical terminal outcome. Exact retry returns the same Event, Commit and outcome; changed intent conflicts with zero writes. The request does not carry a client-selected Station, receipt, internal recovery state or private coordination member.",
+      "description": "Account Authority terminal pairing command. The Station TCB validates the sole pending ledger and current-device authority, admits the exact authorize_event once, stores its unique StreamCommit, consumes pending/code once, and stores a byte-identical terminal outcome. Exact retry returns the same Event, Commit and outcome; changed intent conflicts with zero writes. The request does not carry a client-selected Station, receipt, internal recovery state or private coordination member.",
       "required": [
         "pairing_code",
         "new_device_public_key",
@@ -558,7 +558,7 @@
     },
     "account_device_pair_response_body": {
       "type": "object",
-      "description": "Byte-identical terminal outcome stored by the Account Authority only after the owning Station RealmCommit has been verified and the local fence reaches completed. Exact replay returns these bytes without another Event submission or pending read.",
+      "description": "Byte-identical terminal outcome stored by the Account Authority only after the owning Station StreamCommit has been verified and the local fence reaches completed. Exact replay returns these bytes without another Event submission or pending read.",
       "required": [
         "device_id",
         "authorized_event_ref"
@@ -1507,14 +1507,14 @@
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
         "control_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "lifecycle": {
           "$ref": "#/$defs/agent_status"
         },
         "current_key_authorization": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/CommittedEventView",
-          "description": "Complete accepted current ak.agent.key.authorize Event and its covering RealmCommit; the full Event branch is required, never withheld. Required when an active authorization exists and omitted otherwise. Event id, actor Account, controller execution/delegation, PCR, method, raw key digest, expiry and covering Commit must match the active dot and sibling compact signer evidence. The source grants no authority and cannot replace current lifecycle, accountability or current signed key ceiling checks. It carries neither private requested_scope disclosure nor raw pairing PoP."
+          "description": "Complete accepted current ak.agent.key.authorize Event and its covering StreamCommit; the full Event branch is required, never withheld. Required when an active authorization exists and omitted otherwise. Event id, actor Account, controller execution/delegation, PCR, method, raw key digest, expiry and covering Commit must match the active dot and sibling compact signer evidence. The source grants no authority and cannot replace current lifecycle, accountability or current signed key ceiling checks. It carries neither private requested_scope disclosure nor raw pairing PoP."
         },
         "current_signer_evidence": {
           "$ref": "#/$defs/agent_current_signer_evidence"

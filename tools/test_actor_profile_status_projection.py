@@ -3,7 +3,7 @@
 `identity/account-lifecycle.md` section 3 closes the account status enum at six
 values and calls itself the v1 wire truth, and section 4 is normative that an
 `AccountStatusRecord` is not an Event and enters no authority stream, no
-RealmCommit, no Control Proposal and no reducer.
+StreamCommit, no Control Proposal and no reducer.
 
 `actor-profile.schema.json` used to carry a `status` member that copied that
 enum, and `discovery/profiles-presence.md` section 2.2 copied it a third time --

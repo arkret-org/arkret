@@ -80,12 +80,12 @@ class KeyBackupEnvelopeSourceAnchorGateTest(unittest.TestCase):
 
         self.assert_red(mutate, "exactly two members")
 
-    def test_realm_commit_id_cannot_weaken(self) -> None:
+    def test_stream_commit_id_cannot_weaken(self) -> None:
         def mutate(documents: dict) -> None:
             anchor = documents[gate.ENVELOPE_SCHEMA.resolve()]["properties"]["source_commit_ref"]
-            anchor["properties"]["realm_commit_id"] = {"type": "string"}
+            anchor["properties"]["stream_commit_id"] = {"type": "string"}
 
-        self.assert_red(mutate, "strong RealmCommitId")
+        self.assert_red(mutate, "strong StreamCommitId")
 
     def test_generation_cannot_become_string(self) -> None:
         def mutate(documents: dict) -> None:

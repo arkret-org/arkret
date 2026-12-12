@@ -24,7 +24,7 @@ def validator(document, subschema):
 
 CALL_COMMITTED_REF = {
     "event_id": "ak:event:" + "A" * 44,
-    "commit_id": "ak:realm_commit:" + "A" * 44,
+    "commit_id": "ak:stream_commit:" + "A" * 44,
     "stream_ref": {"kind": "realm", "realm_id": "ak:realm:" + "A" * 44},
     "stream_position": 1,
 }
@@ -169,7 +169,7 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
     def test_join_and_leave_use_complete_actor_and_real_device(self):
         join = {"operation": "join", "participant": {"actor_id": self.actor, "device_id": self.device}}
         leave = {"operation": "leave", "actor_id": self.actor, "device_id": self.device,
-                 "expected_commit_id": "ak:realm_commit:" + "A" * 44}
+                 "expected_commit_id": "ak:stream_commit:" + "A" * 44}
         self.roster.validate(join)
         self.roster.validate(leave)
         legacy = copy.deepcopy(leave)

@@ -38,7 +38,7 @@ class SignalEnvelopeSchemaTest(unittest.TestCase):
                 },
             },
             "sender_device_id": device,
-            "authority_commit_id": "ak:realm_commit:" + "A" * 44,
+            "authority_commit_id": "ak:stream_commit:" + "A" * 44,
             "signal_class": "session",
             "sent_at": "2026-08-31T00:00:00.000Z",
             "expires_at": "2026-08-31T00:00:30.000Z",
@@ -117,7 +117,7 @@ class SignalEnvelopeSchemaTest(unittest.TestCase):
 
     def test_realm_signal_forbids_parent_authority_cut(self):
         envelope = self.envelope()
-        parent = "ak:realm_commit:" + "B" * 44
+        parent = "ak:stream_commit:" + "B" * 44
         self.assertFalse(self.validator.is_valid({**envelope, "parent_realm_authority_commit_id": parent}))
 
 

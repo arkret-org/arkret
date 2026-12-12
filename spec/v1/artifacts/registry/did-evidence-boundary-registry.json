@@ -277,7 +277,7 @@
     "account_device_historical_signer_delivery": {
       "fact_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/account_device_historical_signer_fact",
       "origin_source": "original_same_cut_station_event_bound_authorization",
-      "governor_binding": "original_realm_commit_producer_signer_fact_digest",
+      "governor_binding": "original_stream_commit_producer_signer_fact_digest",
       "fact_digest_input": "SHA256(RFC8785_JCS(account_device_historical_signer_fact))",
       "target_commit_identity_in_fact": false,
       "source_accepted_time": "original_authorization_commit.committed_at",

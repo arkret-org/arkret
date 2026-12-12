@@ -99,7 +99,7 @@
       "applies_to_fixtures": [
         "actor-private-events-submit-fixture.json"
       ],
-      "description": "All six actor-private kinds are admitted only through ak.self.actor_private_events.command.submit.v1 with a closed outcome and no RealmCommit. An exact retry returns the first stored outcome even after later writes, including an older account-data revision and an accepted no-op read cursor marker. The same event_id with different bytes or an occupied create-once key is duplicate_conflict. Push route and Account Data revision mismatch is cas_conflict; Account Data includes the typed current revision and any current live entry. An owner AccountId on another Station is param_invalid; a missing or terminal rejection target is failed_precondition; a missing read cursor committed coordinate is temporarily_unavailable; and an action rejection without request_id is schema_violation, all with zero writes. The shared submit refuses every actor-private kind with unsupported_event_kind and writes nothing.",
+      "description": "All six actor-private kinds are admitted only through ak.self.actor_private_events.command.submit.v1 with a closed outcome and no StreamCommit. An exact retry returns the first stored outcome even after later writes, including an older account-data revision and an accepted no-op read cursor marker. The same event_id with different bytes or an occupied create-once key is duplicate_conflict. Push route and Account Data revision mismatch is cas_conflict; Account Data includes the typed current revision and any current live entry. An owner AccountId on another Station is param_invalid; a missing or terminal rejection target is failed_precondition; a missing read cursor committed coordinate is temporarily_unavailable; and an action rejection without request_id is schema_violation, all with zero writes. The shared submit refuses every actor-private kind with unsupported_event_kind and writes nothing.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/actor-private-events-submit-fixture.json",
         "spec/v1/zh/conformance/conformance-vectors.md"
@@ -136,7 +136,7 @@
       "applies_to_fixtures": [
         "protocol-edge-cases-fixture.json"
       ],
-      "description": "ak.agent.action_approve expires_at is judged only against the signed committed_at of the covering RealmCommit, inclusive with zero tolerance: equality accepts; a confirmation one millisecond late fails with generic failed_precondition, no nonce and zero writes; an approved Event published after expiry fails with claim_required reason approval_required and zero writes; envelope created_at and Station-local time are never compared, and exact retry returns the original Commit without re-judging.",
+      "description": "ak.agent.action_approve expires_at is judged only against the signed committed_at of the covering StreamCommit, inclusive with zero tolerance: equality accepts; a confirmation one millisecond late fails with generic failed_precondition, no nonce and zero writes; an approved Event published after expiry fails with claim_required reason approval_required and zero writes; envelope created_at and Station-local time are never compared, and exact retry returns the original Commit without re-judging.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json",
         "spec/v1/zh/authz/constraint-schema.md"
@@ -566,7 +566,7 @@
       "applies_to_fixtures": [
         "authority-commit-fixture.json"
       ],
-      "description": "Two signature-valid but different Commits on one (realm_id, stream_ref, governance_generation, stream_position) freeze that stream; consumers MUST NOT pick a winner.",
+      "description": "Two signature-valid but different Commits on one (stream_ref, governance_generation, stream_position) freeze that stream; consumers MUST NOT pick a winner.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/authority-commit-fixture.json",
         "spec/v1/zh/sync/authority-commit-log.md"
@@ -606,7 +606,7 @@
       "applies_to_fixtures": [
         "authority-commit-fixture.json"
       ],
-      "description": "A RealmCommit whose predecessor leaves its own stream, skips a position, or nulls a non-zero position is rejected and writes nothing.",
+      "description": "A StreamCommit whose predecessor leaves its own stream, skips a position, or nulls a non-zero position is rejected and writes nothing.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/authority-commit-fixture.json",
         "spec/v1/zh/sync/authority-commit-log.md"
@@ -647,7 +647,7 @@
       "applies_to_profiles": [
         "ak.profile.core_event_store.v1"
       ],
-      "description": "An invalid producer proof or RealmCommit signature, a wrong governance_generation binding, or a broken previous_commit_ref/stream_position link rejects the Commit and leaves dependent state unchanged, with no plausible-content acceptance path.",
+      "description": "An invalid producer proof or StreamCommit signature, a wrong governance_generation binding, or a broken previous_commit_ref/stream_position link rejects the Commit and leaves dependent state unchanged, with no plausible-content acceptance path.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-suite.md",
         "spec/v1/zh/conformance/conformance-vectors.md",
@@ -661,7 +661,7 @@
       "applies_to_profiles": [
         "ak.profile.core_event_store.v1"
       ],
-      "description": "A non-state-changing shared Event becomes a shared fact only under a covering valid RealmCommit: before it there is no accepted result, no shared current update, no fanout and no authorization basis, only a local queued or draft display that stays distinguishable from a committed result.",
+      "description": "A non-state-changing shared Event becomes a shared fact only under a covering valid StreamCommit: before it there is no accepted result, no shared current update, no fanout and no authorization basis, only a local queued or draft display that stays distinguishable from a committed result.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-suite.md",
         "spec/v1/zh/conformance/conformance-vectors.md",
@@ -689,7 +689,7 @@
       "applies_to_profiles": [
         "ak.profile.core_event_store.v1"
       ],
-      "description": "An authorization revoked between submission and RealmCommit deterministically rejects the dependent Event; queueing, local projection and same-request-key retry do not revive it.",
+      "description": "An authorization revoked between submission and StreamCommit deterministically rejects the dependent Event; queueing, local projection and same-request-key retry do not revive it.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-suite.md",
         "spec/v1/zh/conformance/conformance-vectors.md",
@@ -717,7 +717,7 @@
       "applies_to_profiles": [
         "ak.profile.core_event_store.v1"
       ],
-      "description": "A state-changing Event does not become committed until a valid RealmCommit on its own stream accepts it; expected_commit_id applies exactly when the kind's domain payload defines CAS, is the scalar source Commit ID compared for exact equality, and waiting is observable only as the local queued/forwarding results, never as a shared pending value.",
+      "description": "A state-changing Event does not become committed until a valid StreamCommit on its own stream accepts it; expected_commit_id applies exactly when the kind's domain payload defines CAS, is the scalar source Commit ID compared for exact equality, and waiting is observable only as the local queued/forwarding results, never as a shared pending value.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-suite.md",
         "spec/v1/zh/conformance/conformance-vectors.md",
@@ -1890,7 +1890,7 @@
       "applies_to_profiles": [
         "ak.profile.direct_conversation_realm.v1"
       ],
-      "description": "One accepted founding unit per (trust_domain_id, pair_key) slot at the unique immutable founding station G_0 across same-Station, dual-Station (direct_conversation_founding_forward from H_other != G_0), and dual-participant concurrency: either participant in {p0, p1} may resolve creation_required, submit 4-Event founding with governance_station_id == G_0, and as winning_founder complete ak.mls.genesis + peer KeyPackage claim + Add/Welcome + first encrypted message even while the static designated anchor is offline; first valid unit wins, the loser gets direct_conversation_slot_already_committed with zero writes, tampered governance_station_id != G_0 rejects with zero writes, exact replay returns the same four byte-identical source RealmCommits without changing the fourth committed_at, and the same idempotency key with a different unit is duplicate_conflict.",
+      "description": "One accepted founding unit per (trust_domain_id, pair_key) slot at the unique immutable founding station G_0 across same-Station, dual-Station (direct_conversation_founding_forward from H_other != G_0), and dual-participant concurrency: either participant in {p0, p1} may resolve creation_required, submit 4-Event founding with governance_station_id == G_0, and as winning_founder complete ak.mls.genesis + peer KeyPackage claim + Add/Welcome + first encrypted message even while the static designated anchor is offline; first valid unit wins, the loser gets direct_conversation_slot_already_committed with zero writes, tampered governance_station_id != G_0 rejects with zero writes, exact replay returns the same four byte-identical source StreamCommits without changing the fourth committed_at, and the same idempotency key with a different unit is duplicate_conflict.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/peer-event-submit-semantic-union-fixture.json",
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
@@ -2190,7 +2190,7 @@
       "vector_id": "ak.vector.encoding.digest.blake3.v1",
       "status": "active",
       "domain": "encoding",
-      "description": "BLAKE3 KAT over fixed UTF-8 bytes plus wrong-prefix, wrong-length, fixed Event-identity-domain rejection and unknown-suite downgrade rejection cases. It authorizes BLAKE3 only for typed domains whose owning schema explicitly selects it; Event, Realm and RealmCommit identities remain fixed to SHA-256 in current v1.",
+      "description": "BLAKE3 KAT over fixed UTF-8 bytes plus wrong-prefix, wrong-length, fixed Event-identity-domain rejection and unknown-suite downgrade rejection cases. It authorizes BLAKE3 only for typed domains whose owning schema explicitly selects it; Event, Realm and StreamCommit identities remain fixed to SHA-256 in current v1.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
       ],
@@ -2657,7 +2657,7 @@
       "applies_to_fixtures": [
         "peer-event-submit-semantic-union-fixture.json"
       ],
-      "description": "A non-governance committed-Event receiver (committed replication member Station, invite delivery receiver) does not resolve a foreign human device key. It stores the replica when the producer proof is self-consistent (event_digest, verification_method projection to the actual signer, fragment equal to device_id), the governance RealmCommit signature is valid and its signer is the current governance Station of that generation in the verified authority chain, and ref/position/predecessor continuity holds. Digest mismatch, fragment not equal to device_id, projection not equal to the signer, invalid governance signature and a Commit from a non-current governance Station are rejected; a producer hosted by the receiver is still verified against local PCR and a key mismatch is rejected.",
+      "description": "A non-governance committed-Event receiver (committed replication member Station, invite delivery receiver) does not resolve a foreign human device key. It stores the replica when the producer proof is self-consistent (event_digest, verification_method projection to the actual signer, fragment equal to device_id), the governance StreamCommit signature is valid and its signer is the current governance Station of that generation in the verified authority chain, and ref/position/predecessor continuity holds. Digest mismatch, fragment not equal to device_id, projection not equal to the signer, invalid governance signature and a Commit from a non-current governance Station are rejected; a producer hosted by the receiver is still verified against local PCR and a key mismatch is rejected.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/peer-event-submit-semantic-union-fixture.json",
         "spec/v1/zh/sync/federation.md"
@@ -2960,7 +2960,7 @@
       "applies_to_profiles": [
         "ak.profile.identity_registry.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The unauthenticated principal-resolution response contains only a service-attested current projection and method-history evidence; every PCR id, Event, receipt, RealmCommit and history field is forbidden. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The unauthenticated principal-resolution response contains only a service-attested current projection and method-history evidence; every PCR id, Event, receipt, StreamCommit and history field is forbidden. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
         "spec/v1/zh/identity/identity-did.md"
       ]
@@ -3584,7 +3584,7 @@
       "applies_to_fixtures": [
         "mimi-room-binding-migration-fixture.json"
       ],
-      "description": "A migrating->accepted Event carries paired migration_outcome and closed four-reference migration_proof. Committed same-room adjacent accepted->migrating lineage and completed candidate or rolled_back prior topology are mandatory; missing, swapped, stale, cross-room and misplaced migration fields reject with zero Event, RealmCommit or typed-current writes.",
+      "description": "A migrating->accepted Event carries paired migration_outcome and closed four-reference migration_proof. Committed same-room adjacent accepted->migrating lineage and completed candidate or rolled_back prior topology are mandatory; missing, swapped, stale, cross-room and misplaced migration fields reject with zero Event, StreamCommit or typed-current writes.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/mimi-room-binding-migration-fixture.json"
       ]
@@ -3885,7 +3885,7 @@
       "applies_to_fixtures": [
         "peer-event-submit-semantic-union-fixture.json"
       ],
-      "description": "The sole peer Event ingress has exactly three mutually exclusive semantic branches: authority_forward performs first admission with approval evidence only at current governance; committed_replication verifies bounded exact source Event/RealmCommit rows with private approval_signatures omitted and stores replicas without re-signing or second fanout; registered_atomic_unit materializes Direct Conversation founding or membership compensation all-or-nothing. Full-body canonical-hash exact replay is branch-stable.",
+      "description": "The sole peer Event ingress has exactly three mutually exclusive semantic branches: authority_forward performs first admission with approval evidence only at current governance; committed_replication verifies bounded exact source Event/StreamCommit rows with private approval_signatures omitted and stores replicas without re-signing or second fanout; registered_atomic_unit materializes Direct Conversation founding or membership compensation all-or-nothing. Full-body canonical-hash exact replay is branch-stable.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/peer-event-submit-semantic-union-fixture.json"
       ]
@@ -4257,7 +4257,7 @@
       "applies_to_profiles": [
         "ak.profile.core_event_store.v1"
       ],
-      "description": "Single-event single-RealmCommit atomic Relation reassignment via ak.relation.replace for both tuple-domain (e.g. assigned_to) and from-domain (e.g. belongs_to) relations. Verifies single-commit atomicity under limit=1 stream scans, rollback with zero writes on new-target CAS conflict, and rejection of cross-realm endpoints (relation_replace_cross_realm_forbidden) or same-target replacement (relation_replace_same_target).",
+      "description": "Single-event single-StreamCommit atomic Relation reassignment via ak.relation.replace for both tuple-domain (e.g. assigned_to) and from-domain (e.g. belongs_to) relations. Verifies single-commit atomicity under limit=1 stream scans, rollback with zero writes on new-target CAS conflict, and rejection of cross-realm endpoints (relation_replace_cross_realm_forbidden) or same-target replacement (relation_replace_same_target).",
       "source_refs": [
         "spec/v1/artifacts/fixtures/relation-structural-realm-fixture.json"
       ]
@@ -4269,7 +4269,7 @@
       "applies_to_profiles": [
         "ak.profile.core_event_store.v1"
       ],
-      "description": "Every directly writable Relation shape has one primary_conflict_domain current-state subject. create, update and tombstone carry the closed domain plus its exact expected_commit_id; two writes from one revision admit at most one RealmCommit, stale writes are side-effect free and exact replay returns the original Commit. relation_kind, from_ref and to_ref are create-locked; changing identity is an explicit tombstone followed by create. A tombstoned domain may create a new event-derived RelationId at that tombstone revision, while truth_source shapes remain non-writable.",
+      "description": "Every directly writable Relation shape has one primary_conflict_domain current-state subject. create, update and tombstone carry the closed domain plus its exact expected_commit_id; two writes from one revision admit at most one StreamCommit, stale writes are side-effect free and exact replay returns the original Commit. relation_kind, from_ref and to_ref are create-locked; changing identity is an explicit tombstone followed by create. A tombstoned domain may create a new event-derived RelationId at that tombstone revision, while truth_source shapes remain non-writable.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/relation-structural-realm-fixture.json",
         "spec/v1/zh/conformance/conformance-vectors.md",
@@ -4627,7 +4627,7 @@
       "applies_to_fixtures": [
         "security-transaction-resilience-fixture.json"
       ],
-      "description": "RecoveryTransaction create freezes two exact replacement-device-signed producer Events, the current PCR-stream predecessor and their distinct ordered [reanchor_digest, authorize_digest] values without any recovery effect. The single client-attested commit_recovery_unit step carries only the replacement-device-signed recovery_receipt, with no RealmCommit, authority signature or precomputed commit id. The governance Station alone issues the two RealmCommits at consecutive positions of the same PCR stream, so both Events, both Commits, the generation advance, the replacement device projection, the consumed session and the completed terminal result become observable in one atomic commit.",
+      "description": "RecoveryTransaction create freezes two exact replacement-device-signed producer Events, the current PCR-stream predecessor and their distinct ordered [reanchor_digest, authorize_digest] values without any recovery effect. The single client-attested commit_recovery_unit step carries only the replacement-device-signed recovery_receipt, with no StreamCommit, authority signature or precomputed commit id. The governance Station alone issues the two StreamCommits at consecutive positions of the same PCR stream, so both Events, both Commits, the generation advance, the replacement device projection, the consumed session and the completed terminal result become observable in one atomic commit.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/security-transaction-resilience-fixture.json",
         "spec/v1/zh/identity/security-transactions.md"

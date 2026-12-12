@@ -262,7 +262,7 @@ class EventAdmissionContractTest(unittest.TestCase):
 
     def test_authority_commit_contract_binds_the_commit_and_the_producer_proof(self):
         contract = self.canonical["authority_commit_admission_contract"]
-        self.assertIn("matching_realm_commit", contract["required_evidence"])
+        self.assertIn("matching_stream_commit", contract["required_evidence"])
         self.assertIn("original_producer_proof", contract["required_evidence"])
         self.assertIn("current_governance_generation", contract["required_evidence"])
         self.assertEqual(

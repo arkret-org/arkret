@@ -24,15 +24,15 @@ def verified_row(row, keys):
     """Cryptographic checks complement the caller's native authority gates."""
     event, commit = row["event"], row["commit"]
     verify_producer(event, keys["producer_public_key_b64u"])
-    verify_detached(commit, "signature", keys["governance_public_key_b64u"], "ak.realm_commit_signature.v1")
+    verify_detached(commit, "signature", keys["governance_public_key_b64u"], "ak.stream_commit_signature.v1")
     core = {key: value for key, value in commit.items() if key not in {"commit_id", "signature"}}
-    if typed_id("realm_commit", core) != commit["commit_id"]:
+    if typed_id("stream_commit", core) != commit["commit_id"]:
         raise ValueError("Commit content identity")
     if event["scope_ref"] != STREAM:
         raise ValueError("scope_ref_mismatch")
     if (commit["event_ref"] != event["event_id"] or commit["stream_ref"] != STREAM
             or event["realm_id"] != REALM
-            or commit["realm_id"] != REALM or event["payload"]["target_ref"] != TARGET
+            or commit["stream_ref"]["realm_id"] != REALM or event["payload"]["target_ref"] != TARGET
             or event["kind"] not in {"ak.reaction.add", "ak.reaction.remove"}):
         raise ValueError("exact source and target")
 
@@ -169,8 +169,8 @@ def run_reaction_case(fixture, name):
             model.install(snapshot)
             core = {key: value for key, value in rows[-1]["commit"].items() if key not in {"commit_id", "signature"}}
             core["committed_at"] = "2026-11-14T00:00:01.000Z"
-            commit = {"commit_id": typed_id("realm_commit", core), **core}
-            commit["signature"], _ = make_signature("ak.realm_commit_signature.v1", commit, OLD_VM, KEY_A_SEED)
+            commit = {"commit_id": typed_id("stream_commit", core), **core}
+            commit["signature"], _ = make_signature("ak.stream_commit_signature.v1", commit, OLD_VM, KEY_A_SEED)
             return model.receive({"event": rows[-1]["event"], "commit": commit})
         if name == "producer_signature_tampered":
             rows[0]["event"]["payload"]["key"] = "wrong"
@@ -233,7 +233,7 @@ def check_grant_reaction(lint: Lint):
         for row in fixture["original_rows"]:
             schema_validator(ARTIFACTS / "schemas/event-envelope.schema.json", "").validate(row["event"])
             schema_validator(ARTIFACTS / "schemas/event-payload.schema.json", "#/$defs/reaction_payload").validate(row["event"]["payload"])
-            schema_validator(ARTIFACTS / "schemas/realm-commit.schema.json", "").validate(row["commit"])
+            schema_validator(ARTIFACTS / "schemas/stream-commit.schema.json", "").validate(row["commit"])
             verified_row(row, fixture["test_keys"])
         for snapshot in fixture["checkpoints"]:
             schema_validator(ARTIFACTS / "schemas/realm-state-snapshot.schema.json", "").validate(snapshot)

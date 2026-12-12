@@ -93,7 +93,7 @@ class RealmActorMlsTests(unittest.TestCase):
         bad["claim_authority_ref"] = "ak:event:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
         self.assertFalse(verify_signature(bad, f["claim_attestation_signing_key"], CLAIM_ATTESTATION_DOMAIN))
         bad_commit = copy.deepcopy(f["claim_attestation"])
-        bad_commit["target_membership_commit_id"] = "ak:realm_commit:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+        bad_commit["target_membership_commit_id"] = "ak:stream_commit:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
         self.assertFalse(verify_signature(bad_commit, f["claim_attestation_signing_key"], CLAIM_ATTESTATION_DOMAIN))
 
     def model(self):

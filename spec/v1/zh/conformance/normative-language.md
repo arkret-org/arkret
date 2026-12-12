@@ -61,7 +61,7 @@ see_also:
 ## 5. 关键字使用例
 
 - 规范要求：`Receiver MUST verify producer_proof before accepting the event.`
-- 规范禁止：`Implementations MUST NOT use HLC to override RealmCommit stream_position order.`
+- 规范禁止：`Implementations MUST NOT use HLC to override StreamCommit stream_position order.`
 - 编辑建议：`Implementations SHOULD log clock skew warnings, but MUST NOT reorder by HLC.`
 - 可选能力：`Servers MAY publish event batch receipts.`
 - 非规范叙述：`This profile is recommended for personal_node deployments.`（无大写 RECOMMENDED，仅是叙述）

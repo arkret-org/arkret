@@ -38,11 +38,11 @@ def actor(byte=1):
 
 
 def committed(byte=2, position=0):
-    return {"event_id": token("event", byte), "commit_id": token("realm_commit", byte + 1), "stream_ref": {"kind": "realm_control", "realm_id": token("realm")}, "stream_position": position}
+    return {"event_id": token("event", byte), "commit_id": token("stream_commit", byte + 1), "stream_ref": {"kind": "realm_control", "realm_id": token("realm")}, "stream_position": position}
 
 
 def revision(byte=3, position=0):
-    return {"commit_id": token("realm_commit", byte), "stream_position": position}
+    return {"commit_id": token("stream_commit", byte), "stream_position": position}
 
 
 def sign(context, unsigned, seed, method, created_at):

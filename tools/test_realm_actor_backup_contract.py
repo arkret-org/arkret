@@ -109,7 +109,7 @@ class RealmActorBackupContractTest(unittest.TestCase):
 
     def test_native_and_account_pcr_agent_branches_cannot_mix(self):
         packet=copy.deepcopy(self.f["native_packet"])
-        for name,value in [("source_commit_ref",{"realm_commit_id":committed()["commit_id"],"device_generation_ref":1}),
+        for name,value in [("source_commit_ref",{"stream_commit_id":committed()["commit_id"],"device_generation_ref":1}),
                 ("recovery_policy_ref",{"policy_id":"ak:policy:019a0000-0000-7000-8000-000000000011","policy_revision":1}),
                 ("custodian_actor_id",packet["actor_id"]),("custody_authorization_ref",token("event",21)),("kdf",{})]:
             mixed=copy.deepcopy(packet);mixed[name]=value

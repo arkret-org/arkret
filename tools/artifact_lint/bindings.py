@@ -858,7 +858,7 @@ def check_openapi_core_selector_constraints(lint: Lint) -> None:
             else:
                 for name, ref in (
                     ("realm_id", "./common-ids.schema.json#/$defs/realm_id"),
-                    ("stream_ref", "./realm-commit.schema.json#/$defs/stream_ref"),
+                    ("stream_ref", "./stream-commit.schema.json#/$defs/stream_ref"),
                 ):
                     property_schema = properties.get(name)
                     if not isinstance(property_schema, dict):

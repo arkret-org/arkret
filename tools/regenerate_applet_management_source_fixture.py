@@ -60,18 +60,18 @@ def governance_delivery_kats():
     child['constraints'][1]={'constraint_kind':'authority_control','effect':'allow','authority_regrant_allowed':False,'max_authority_depth':0}
     child_event=event('ak.capability.grant',{'grant':child},service,parent_id)
     def commit(original,position,previous,fact):
-        unsigned={'realm_id':realm,'stream_ref':stream,'stream_position':position,'previous_commit_ref':previous,'event_ref':original['event_id'],'governance_generation':'0','authority_ref':root_ref['authority_event_ref'],'committed_at':at}
+        unsigned={'stream_ref':stream,'stream_position':position,'previous_commit_ref':previous,'event_ref':original['event_id'],'governance_generation':'0','authority_ref':root_ref['authority_event_ref'],'committed_at':at}
         unsigned['producer_signer_fact_digest']=digest(fact)
-        identified={**unsigned,'commit_id':token('realm_commit',unsigned)}
-        signature,_=make_signature('ak.realm_commit_signature.v1',identified,authority_vm,authority_seed)
+        identified={**unsigned,'commit_id':token('stream_commit',unsigned)}
+        signature,_=make_signature('ak.stream_commit_signature.v1',identified,authority_vm,authority_seed)
         return {**identified,'signature':signature}
     def qualified_ref(label,stream_ref):
-        return {'event_id':token('event',{'qualified_source':label}),'commit_id':token('realm_commit',{'qualified_source':label}),'stream_ref':stream_ref,'stream_position':0}
+        return {'event_id':token('event',{'qualified_source':label}),'commit_id':token('stream_commit',{'qualified_source':label}),'stream_ref':stream_ref,'stream_position':0}
     public=b64(Ed25519PrivateKey.from_private_bytes(old_seed).public_key().public_bytes(Encoding.Raw,PublicFormat.Raw))
     authorization=qualified_ref('original_Human_Device_authorization',{'kind':'realm','realm_id':token('realm',{'qualified_source':'Human_PCR'})})
     parent_fact={'event_id':parent_event['event_id'],'actor':ids['alice'],'device_id':'ak:device:01904100-0000-7000-8000-000000000012','verification_method':parent_event['producer_proof']['verification_method'],
                  'key':{'public_key_base64url':public,'authorization_ref':authorization,'revision':{'commit_id':authorization['commit_id'],'stream_position':0},'governance_generation':'0'},'accepted_at':at}
-    parent_commit=commit(parent_event,1,token('realm_commit',{'source':'qualified_predecessor'}),parent_fact)
+    parent_commit=commit(parent_event,1,token('stream_commit',{'source':'qualified_predecessor'}),parent_fact)
     parent_ref={'event_id':parent_event['event_id'],'commit_id':parent_commit['commit_id'],'stream_ref':stream,'stream_position':1}
     child_fact={'event_id':child_event['event_id'],'actor':service,'verification_method':old_vm,'accepted_at':at,
                 'key':{'public_key_base64url':public,'applet_id':applet,'registration_epoch':binding['registration_epoch'],'registration_ref':qualified_ref('original_registration',stream),'authorization_ref':parent_ref,'effective_scope':scope}}
@@ -105,7 +105,7 @@ def build():
     ids=json.loads((ROOT/'spec/v1/artifacts/fixtures/managed-governance-fixture.json').read_text(encoding='utf-8'))['identities']
     scope={'kind':'realm','realm_id':ids['realm_id']}; station='ak:did_core:webvh:z6mkfixturegovernor'
     event='ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD'
-    commit={'event_id':event,'commit_id':'ak:realm_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4','stream_ref':scope,'stream_position':4}
+    commit={'event_id':event,'commit_id':'ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4','stream_ref':scope,'stream_position':4}
     intent={'request_id':'ak:request:019640ed-8000-7000-8000-000000000001','applet_id':ids['applet_id'],'service_id':ids['service']['service_id'],'governance_station_id':station,'governance_generation':"2",'effective_scope':scope,'registration_ref':commit,'registration_epoch':'sha256:'+'a'*64,'originating_actor_id':ids['alice'],'selection':{'kind':'new_bot','display_name':'Bridge helper'}}
     command={'command':'configure','intent':intent,'governance_station_id':station,'governance_generation':"2",'issued_at':'2026-10-19T08:00:00.000Z','expires_at':'2026-10-19T08:05:00.000Z'}
     outcome={'request_id':'ak:request:019640ed-8000-7000-8000-000000000001','intent_digest':digest(intent),'service_id':ids['service']['service_id'],'status':'created','actor_id':ids['bot'],'creation_refs':[dict(commit,stream_ref={'kind':'realm_control','realm_id':ids['realm_id']})],'evaluated_at':'2026-10-19T08:00:00.000Z'}

@@ -81,7 +81,7 @@ class RelationPrimaryDomainCasTest(unittest.TestCase):
         )
         self.assertEqual(
             create_revision["oneOf"][0],
-            {"$ref": "./common-ids.schema.json#/$defs/realm_commit_id"},
+            {"$ref": "./common-ids.schema.json#/$defs/stream_commit_id"},
         )
 
     def test_create_has_one_closed_authoring_shape_and_one_rank_carrier(self) -> None:
@@ -175,7 +175,7 @@ class RelationPrimaryDomainCasTest(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertNotIn("state_changed_at = Event.created_at", prose)
         self.assertIn(
-            "max(Event.created_at, accepting RealmCommit.committed_at)", prose
+            "max(Event.created_at, accepting StreamCommit.committed_at)", prose
         )
         self.assertIn(
             "max(Event.created_at, accepting_committed_at)", common

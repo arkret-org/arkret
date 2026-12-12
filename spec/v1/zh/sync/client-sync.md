@@ -28,7 +28,7 @@ Client Sync 是 own Account Station 向客户端提供的受信账号聚合流�
 聚合流不是新的 Realm 总链。客户端不得把不同 scope 的 position 排成全局序，也不从 timeline 重放治理。
 
 旧 `self/seals/frontier` 与 `self/events/frontier` 两条路径不属于 v1 读取面。客户端 MUST NOT
-把 SealBasis、actor-only Event aggregate frontier 或跨 Realm 聚合位置当作 RealmCommit stream head、
+把 SealBasis、actor-only Event aggregate frontier 或跨 Realm 聚合位置当作 StreamCommit stream head、
 readable floor、authoring authority 或同步完成证据。获准 stream 的发现使用
 `ak.self.realm.read.streams.v1`，snapshot manifest head 使用
 `ak.self.realm_state_snapshot.read.manifest_head.v1`；committed Event 读取按独立 stream 使用
@@ -83,7 +83,7 @@ Agent 凭据另获目标 Sidecar 历史读取权限、且端点在 H 已完成�
 2. `account_private`：preference、notification state、local drafts 等 Station-local 状态；
 3. `delivery`：to-device、Welcome 与 push hint，需要独立 ACK/去重。
 
-第一类以 `{stream_ref, stream_position, commit_id}` 排序；后两类不得伪装成 RealmCommit。
+第一类以 `{stream_ref, stream_position, commit_id}` 排序；后两类不得伪装成 StreamCommit。
 
 ### 3.1 Account notification delta（normative）
 
@@ -137,7 +137,7 @@ current，也不能先推进 cursor 再安装投影。有界恢复与等待不�
 
 typed current state至少绑定 selector、value/status、领域二元 revision，以及必填的 `source_stream_ref`；来源坐标为
 `{revision.commit_id, source_stream_ref, revision.stream_position}`，三者必须指向最后改变该结果的同一 accepted
-RealmCommit。客户端核对 request/account/Realm/selector 与来源范围后安装结果，不执行 authority-commit projection/current state reducer。
+StreamCommit。客户端核对 request/account/Realm/selector 与来源范围后安装结果，不执行 authority-commit projection/current state reducer。
 
 该 source coordinate 只绑定写出 current entry 的 source Event，不绑定 entry value 中任意嵌套 Event。历史
 signer-key selector 的 `committed_event_ref` 可从已验证 `realm_sync_entry.committed_events[]` 的
@@ -207,7 +207,7 @@ Roster 行在投影侧绑定完整 ActorId、membership current revision 和来�
 
 ## 9. Account Data and Private State
 
-Account-private 状态不进入 RealmCommit，包括 UI preference、DND、local blocklist、draft 与 notification read state。它们使用 Station-local CAS/revision；引用 Realm 事实时必须绑定 exact committed ref，但不能获得 Realm写权。
+Account-private 状态不进入 StreamCommit，包括 UI preference、DND、local blocklist、draft 与 notification read state。它们使用 Station-local CAS/revision；引用 Realm 事实时必须绑定 exact committed ref，但不能获得 Realm写权。
 
 ## 10. To-Device Delivery
 
@@ -266,7 +266,7 @@ Human device 与 Agent runtime，不因请求入口不同而豁免：
    [`../crypto-media/encryption-and-audit.md` §2.4.1](../crypto-media/encryption-and-audit.md#241-membership-与-epoch-不一致窗口)
    的 G 到 H 对称异步传播边界，MUST NOT 为读取私有队列新增对远端治理站 G 的同步轮询。H MUST 核验目标
    Realm 副本非`待锚定`状态、收件人当前仍为 `effective joined`、且该 Welcome 所属已接纳
-   `ak.mls.commit` 属于当前有效成员世代（其 `stream_position` 不早于当前有效 join Commit 位置，且原 claim 携带 `target_membership_commit_id` 时逐字等于当前有效 join `RealmCommitId`，退群重入不得复活旧成员世代的
+   `ak.mls.commit` 属于当前有效成员世代（其 `stream_position` 不早于当前有效 join Commit 位置，且原 claim 携带 `target_membership_commit_id` 时逐字等于当前有效 join `StreamCommitId`，退群重入不得复活旧成员世代的
    Welcome）；普通协作 Realm 内的自有 Agent 还 MUST 核验 controller 在本地副本中仍为 `effective joined`
    且已复制的当前 `policy_kind="agent"` 不禁止 `deliver`／`read`。个人 Sidecar 保持同 H 本地治理合同
    （[`../models/sidecar.md` §6.1](../models/sidecar.md#61-私有握手历史与排队投递normative)），不引入外站依赖；Realm
@@ -338,7 +338,7 @@ v1 没有内联签名或 MAC，句柄查表本身就是完整性检查。每个 
 
 ### 12.2.1 Cursor Revoke（high-assurance optional）
 
-高保证部署可撤销 cursor；撤销不影响已提交 RealmCommit、delivery ACK token或 Event ID幂等性。
+高保证部署可撤销 cursor；撤销不影响已提交 StreamCommit、delivery ACK token或 Event ID幂等性。
 
 `ak.self.account.command.revoke_cursor.v1` 在写账前 MUST 按 §12.2 校验目标实例（允许本人已撤销实例用于幂等），验证目标完整账号属于 caller 且 device 属于当前认证设备。未知／外站／跨主体／改写目标拒绝为 `cursor_integrity_invalid`；合法 wire 已到期为 `cursor_expired`，零写入。本人重复相同实例和 scope 返回原有效结果，不延长撤销期限。`this_cursor` 同时匹配已验证实例身份与完整账号；私有辅助字段不得改变撤销身份。`same_device` 覆盖该账号该设备，`same_session` 只覆盖签发 session 的确切认证身份，caller 必须属于该 session；session 身份保存在服务端，不新增 wire 字段，也不得把同 device 当同 session。范围撤销在原撤销保留期内同样覆盖新签发实例，换 handle 不能绕过。组撤销保留至撤销时刻加 stream TTL 硬上限，单实例撤销保留至原实例期限；重复请求不续期。服务重启恢复撤销账本，GC 后未知分类不要求永久 tombstone。签发、撤销与消费必须以耐久账本保证一致可见，已完成撤销之后不得成功消费该范围；撤销期间尚未完成的读取仍须在安装／返回边界复核。
 
@@ -352,7 +352,7 @@ v1 没有内联签名或 MAC，句柄查表本身就是完整性检查。每个 
 
 #### 12.3.2 `revision_stale`（旧 cursor 仍有效，可继续 backfill）
 
-该错误表示服务仍可恢复，但本地已验证的服务前沿尚未覆盖请求要求的已接受 RealmCommit；它不是 cursor 无效，也不是 actor/RealmCommit checkpoint。Account continuation 的最低前沿来自已验证 `after` 的服务端逐流 head 绑定，不从 token wire、请求人声明或未验证 current 缓存推断。服务必须先验证 session、cursor 全部绑定及当前披露资格；仅在能证明目标已接受、当前服务前缀是其连续前缀且追赶仍可完成时，才可在发送首个 NDJSON frame 前返回 `revision_stale`／409。恢复中的已接受历史或投影尚未追上该绑定是正常 producer 条件；未知目标、不完整权限证据、同位置不同 Commit、authority fork、存储故障和无法恢复的缺失不得分类为可追赶落后。无法证明可恢复时使用 `temporarily_unavailable`／503；真正跨过 retained floor 仍使用原 resync 合同。
+该错误表示服务仍可恢复，但本地已验证的服务前沿尚未覆盖请求要求的已接受 StreamCommit；它不是 cursor 无效，也不是 actor/StreamCommit checkpoint。Account continuation 的最低前沿来自已验证 `after` 的服务端逐流 head 绑定，不从 token wire、请求人声明或未验证 current 缓存推断。服务必须先验证 session、cursor 全部绑定及当前披露资格；仅在能证明目标已接受、当前服务前缀是其连续前缀且追赶仍可完成时，才可在发送首个 NDJSON frame 前返回 `revision_stale`／409。恢复中的已接受历史或投影尚未追上该绑定是正常 producer 条件；未知目标、不完整权限证据、同位置不同 Commit、authority fork、存储故障和无法恢复的缺失不得分类为可追赶落后。无法证明可恢复时使用 `temporarily_unavailable`／503；真正跨过 retained floor 仍使用原 resync 合同。
 
 该 Account 错误的唯一恢复 carrier 为 [`account-subscribe-frame.schema.json#/$defs/account_revision_stale_problem`](../../artifacts/schemas/account-subscribe-frame.schema.json)：`continuation_cursor` REQUIRED，逐字等于本次已验证的 `after`。不得重新签发一个较新或较旧 cut、返回未登记 `frontier`、披露内部 position vector，或把 barrier token 当作 stream continuation。无 `after` 的 initial baseline 不使用此 carrier；其它 operation 的 `revision_stale` 不因此取得 Account 恢复语义。已开始 NDJSON 的 round 不得夹入 Problem 或伪造错误 frame；未完成 round 按原连接中断恢复规则保留最后耐久 cut。
 
@@ -408,7 +408,7 @@ MLS Genesis 在某 scope首次 authority commit 后不可逆激活；此前内�
 
 `ak.mls.commit` 与所有新增 recipient 的 `MlsWelcomeDelivery` 在 authority submission 中原子持久化；跨站 recipient 的 Welcome 随该 Commit 的 committed-replication item 在其 Account Station 同一 replica 事务入队。Commit accepted 后发送方立即安装 staged post-state，不等待 Welcome ACK。Welcome 重试按 `welcome_id` 幂等。接收端解密前以 `ak.self.keys.keypackages.read.claim.v1` 读取并验证 `keypackage_claim_ref` 所指 claim。
 
-旧 Seal closure 形式的 MLS accepted-artifact 与 Welcome-ref 独立读取端点不属于 v1，服务 MUST NOT 将其作为 Commit 接纳证明或 recipient delivery 的第二读取源。Commit 的公开接纳事实由已登记的 committed Event／RealmCommit 读取面取得；`MlsWelcomeDelivery` 仍必须留在同一事务写入的 recipient-private queue，作为 §10 的 `delivery_kind="mls_welcome"` 原样交付：human device 经 account delta 或同队列补拉，Agent runtime 经自身 endpoint 的同队列补拉，均在 durable processing 后显式 ACK。移除旧端点不得删除 Welcome ciphertext、重试队列、outbox 或扩大其它客户端的可读范围。
+旧 Seal closure 形式的 MLS accepted-artifact 与 Welcome-ref 独立读取端点不属于 v1，服务 MUST NOT 将其作为 Commit 接纳证明或 recipient delivery 的第二读取源。Commit 的公开接纳事实由已登记的 committed Event／StreamCommit 读取面取得；`MlsWelcomeDelivery` 仍必须留在同一事务写入的 recipient-private queue，作为 §10 的 `delivery_kind="mls_welcome"` 原样交付：human device 经 account delta 或同队列补拉，Agent runtime 经自身 endpoint 的同队列补拉，均在 durable processing 后显式 ACK。移除旧端点不得删除 Welcome ciphertext、重试队列、outbox 或扩大其它客户端的可读范围。
 
 每个 MLS scope维护单调 `key_access_revision`。Encrypted application Event只有在 epoch、group state ref、covered revision都等于 current public state时才能 commit；只有使成员失去当前密钥资格且须排除旧密钥的 membership 变化才推进 revision 并阻塞 stale epoch 新消息。纯新增不暂停原成员；本群已确认的端点排除和个人恢复分别按加密发送门与内容历史规则处理，已撤销设备或 Agent runtime 自身的发送由 send gate 同 cut 拒绝。
 

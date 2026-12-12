@@ -105,7 +105,7 @@ class KeypackageClaimScopeBindingTest(unittest.TestCase):
             key.verify(signature, domain + jcs(changed))
 
     def test_target_membership_commit_id_and_claim_attestation_binding(self):
-        commit_id = "ak:realm_commit:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape"
+        commit_id = "ak:stream_commit:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape"
         for name, body in [
             ("keypackages_claim_request_body", self.request()),
             ("peer_keypackages_claim_fields", deepcopy(self.lifecycle["unsigned_selector_transcripts"][0]["unsigned_request"])),
@@ -121,7 +121,7 @@ class KeypackageClaimScopeBindingTest(unittest.TestCase):
         self.assertEqual(list(self.validator("keypackage_claim_attestation").iter_errors(attestation)), [])
         del attestation["target_membership_commit_id"]
         self.assertEqual(list(self.validator("keypackage_claim_attestation").iter_errors(attestation)), [])
-        attestation["target_membership_commit_id"] = "not-a-realm-commit"
+        attestation["target_membership_commit_id"] = "not-a-stream-commit"
         self.assertTrue(list(self.validator("keypackage_claim_attestation").iter_errors(attestation)))
 
 

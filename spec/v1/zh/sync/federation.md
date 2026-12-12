@@ -14,7 +14,7 @@ see_also:
 
 规范关键字按[规范语言](../conformance/normative-language.md)解释。
 
-Arkret v1 的每条 Realm 或 Sidecar stream 由其 current governance Station 唯一接纳 Event，并通过连续 RealmCommit
+Arkret v1 的每条 Realm 或 Sidecar stream 由其 current governance Station 唯一接纳 Event，并通过连续 StreamCommit
 chain 提供完整性与顺序。每个 Realm 在某一 authority generation 只有一个 current governance Station。
 
 **章节编号是稳定引用身份（normative）**：本页的编号小节都是正文，各自承载自己的完整义务。
@@ -24,18 +24,18 @@ chain 提供完整性与顺序。每个 Realm 在某一 authority generation 只
 ## 1. 信任边界
 
 Peer request 使用 service-to-service authentication，绑定 source/destination service DID、operation、body digest、
-created/expires 和 nonce。Transport authentication 只证明请求来源；Event producer proof、RealmCommit proof、authority
+created/expires 和 nonce。Transport authentication 只证明请求来源；Event producer proof、StreamCommit proof、authority
 handoff proof 必须分别验证。
 
 ## 2. 设计原则
 
 成员的 Account Station 可耐久排队 exact producer-signed Event，然后转发给已验证的 current governance Station。
-转发方不得修改 Event、补签、先行 accepted 或向其它成员 fanout。只有 authority 签发的 RealmCommit
+转发方不得修改 Event、补签、先行 accepted 或向其它成员 fanout。只有 authority 签发的 StreamCommit
 才能产生共享 finality。
 
 ## 3. 复制
 
-项目复制单元是一条具体 Realm stream 中连续的 `(RealmCommit, Event)` 序列。调用方对
+项目复制单元是一条具体 Realm stream 中连续的 `(StreamCommit, Event)` 序列。调用方对
 每条 stream 单独授权和分页，必须验证：
 
 1. authority generation 与已验证的 genesis/handoff chain 一致；
@@ -51,15 +51,15 @@ PCR history（不调用 peer 设备目录、不要求 `producer_device_evidence`
 1. producer proof 自身一致：`event_digest` 覆盖 exact canonical Event bytes；`verification_method` 的 bare DID
    经已登记 adapter 投影后等于实际签名方（有 `executed_by` 时取它，否则取 `actor_id`）的 principal；human
    设备的 fragment 逐字等于完整 `device_id`；
-2. 治理 Station 签发的 `RealmCommit` 签名有效，且该 Station 在已验证的 authority chain（genesis／handoff）中是
+2. 治理 Station 签发的 `StreamCommit` 签名有效，且该 Station 在已验证的 authority chain（genesis／handoff）中是
    该 Commit 所在 generation 当时的 current governance Station；
-3. `RealmCommit` 与 Event 的 ref、position、`previous_commit_ref` 连续性按上文第 1–3 项核对。
+3. `StreamCommit` 与 Event 的 ref、position、`previous_commit_ref` 连续性按上文第 1–3 项核对。
 4. 普通 Human Account Device Full Event MUST 按本文 Account Device historical signer fact transport 核原不可变 fact、
    `producer_signer_fact_digest` 与原 Event Ed；仅治理签名和 proof 自身一致不能替代该检查。旧原件缺原
    digest／fact 时保持 Unavailable，不从当前目录、snapshot 或新签名补材。
 
 producer 设备的授权由接纳它的治理 Station 负责（[`../crypto-media/device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md)），
-其 `RealmCommit` 即是对这次授权判定与所选原 fact 的签名承诺。producer 恰为本站托管账号时，接收方也 MUST
+其 `StreamCommit` 即是对这次授权判定与所选原 fact 的签名承诺。producer 恰为本站托管账号时，接收方也 MUST
 使用原不可变历史事实，不能以今天的 PCR `device_authorization`／`device_generation` 改写它；
 native PCR 和 Agent producer 保持各自完整证据规则。Human 本人 PCR 的 MLS 恢复提交按 [content-history §9.1](../crypto-media/content-history.md) 在归属站私有冻结设备事实，不进入普通协作 Realm 的站际 signer fact 披露。
 残余风险（informative）：被攻破的治理 Station 可以在自己治理的 Realm 内以外站用户的名义伪造 Event；消息内容
@@ -70,7 +70,7 @@ native PCR 和 Agent producer 保持各自完整证据规则。Human 本人 PCR 
 
 旧 `peer/events/frontier` 与 `peer/seals/frontier` 两条路径不属于 v1 peer 读取面，
 `/.well-known/arkret` MUST NOT 广告 `peer_events_frontier` 假能力。peer MUST NOT 把 SealBasis、
-actor Event aggregate 或跨 stream 的聚合位置当作 RealmCommit head、复制权、visibility 或 readable floor。
+actor Event aggregate 或跨 stream 的聚合位置当作 StreamCommit head、复制权、visibility 或 readable floor。
 补缺和恢复使用已登记的 `ak.peer.committed_event.read.scan.v1`，对每条获准 stream 分别验证
 `stream_ref`、`stream_position`、Commit 链与可读边界；本文所说的 frontier probe 不定义旧聚合 API。
 
@@ -78,7 +78,7 @@ actor Event aggregate 或跨 stream 的聚合位置当作 RealmCommit head、复
 `QUERY peer/events/sibling-positions` 也不属于 v1 peer 读取面。peer MUST NOT 通过跨 Realm／actor
 query、仅凭 Event ID／digest 的 resolve，或 `actor_seq` sibling oracle 代替逐流复制和精确依赖验证。
 Directory 首次 ingest 所需的依赖 MUST 以同一条获准 stream 中的 exact
-`(event_id, commit_id, stream_ref, stream_position)` 及相符的 RealmCommit + Event 验证；
+`(event_id, commit_id, stream_ref, stream_position)` 及相符的 StreamCommit + Event 验证；
 本规则不撤销已登记的 `ak.peer.events.command.submit.v1` 的 `POST peer/events`，也不放宽
 其接纳、来源证明或可见性门禁。
 
@@ -97,7 +97,7 @@ Peer allow/deny 只控制转发与复制入口，不能授予 governance authori
 成员可见性不是独立的 kind 白名单：每条 Event MUST 同时满足其已登记 source scope、kind-specific private-material / disclosure 合同以及 membership、scope、history、reference 与 canonical payload / plaintext checks。`ak.identity.accountability_grant` 与 `ak.realm.actor.create` 按各自 kind 存储合同持有；Realm 成员资格、Profile 关联或 managed actor membership 不自动授予源 Event / 控制 stream 读取或复制权。专用 profile / authority evidence 披露只按其 closed 合同提供材料，不开放底层控制 stream 或扩张 fanout。某 kind 已获准作为共享 Realm Event 披露时，实现不得因未登记的本地 kind 白名单丢弃合法 replication 或 scan row。
 
 消费方可以证明自己获准的某条 stream 从已知 head 到新 head 连续，但不能证明 authority 在接纳前
-没有审查或扣留 Event。同一 `(realm_id, stream_ref, governance_generation, stream_position)` 上，两份 Commit 的正文各自通过内容寻址、治理授权和签名验证，且 `commit_id` 不同，才构成此位置双签的证据。消费方必须冻结该 stream 并进入人工审计，base v1 不自动选定任何一方。重复收到同一 Commit、同一正文的有效签名封装不同，或两条独立 stream 的 Commit 不可比较，都不触发此规则。
+没有审查或扣留 Event。同一 `(stream_ref, governance_generation, stream_position)` 上，两份 Commit 的正文各自通过内容寻址、治理授权和签名验证，且 `commit_id` 不同，才构成此位置双签的证据。消费方必须冻结该 stream 并进入人工审计，base v1 不自动选定任何一方。重复收到同一 Commit、同一正文的有效签名封装不同，或两条独立 stream 的 Commit 不可比较，都不触发此规则。
 
 Authority 离线时可继续读已缓存字节，但整个 Realm 不能生成新 committed Event。
 
@@ -144,7 +144,7 @@ MUST NOT 携带；同站接纳读取本地 PCR，不携带证据。forwarding St
 Service 历史在 `attested_at` 的 assertion method 与签名、attestation `expires_at`、原 `authorization_window`
 同时覆盖 Event `created_at` 与当前时刻、`device_status=active`，以及 producer／proof fragment／签名 key 的逐字
 绑定；任一失败零写入。exact 重复的 Event 先返回原 outcome 再检查证据时效；完整 evidence 与 ref 在接纳事务内
-持久化，仅供审计，历史 replay 以 `RealmCommit` 与治理权威链为准。origin 逐原签 pair 验每个实际 scope／action；governor 独立核真实 managed provenance 与当前业务门，不能从 Applet 标签或裸 fact 推导授权。一般目录／current-query 与最小历史 fact 的披露合同不扩大。完整规则与错误码见
+持久化，仅供审计，历史 replay 以 `StreamCommit` 与治理权威链为准。origin 逐原签 pair 验每个实际 scope／action；governor 独立核真实 managed provenance 与当前业务门，不能从 Applet 标签或裸 fact 推导授权。一般目录／current-query 与最小历史 fact 的披露合同不扩大。完整规则与错误码见
 [`../crypto-media/device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md)，正负例由
 [`ak.vector.federation.authority_forward_producer_device_evidence.v1`](../../artifacts/registry/vector-registry.json) 固定。
 
@@ -183,7 +183,7 @@ H 在同一耐久事务中核实该范围的复制资格。已有需要安装本
 续传须保留连续 StreamCommit 链及必要原件，按本节分别交付有权原件或受限链节点。留存到期前若无法合法替代，继续保留必要原件。禁止以快照代替送达、跨缺口确认或将最新头当作已连续安装。H 的 head_freshness 仅证明已授权项目的最新位置，缺口只暂停依赖该来源的新私人协作，补齐后按中间实际撤权重算准入，不扫描私人流或阻塞其它项目。
 
 durable outbox 必须使用 `ak.peer.events.command.submit.v1` 的 `committed_replication` 分支。每项沿用
-`EventAdmissionSubmission` 与 source-signed `RealmCommit` 结构，但前者只能是 `{event}`；该 Event
+`EventAdmissionSubmission` 与 source-signed `StreamCommit` 结构，但前者只能是 `{event}`；该 Event
 MUST 是完整、逐字不变的 source canonical Event。
 `approval_signatures` MUST 省略，即使首次准入的 source submission
 带有该字段也一样。治理 Station 在本地 accepted-at 私密审计中保留原提交及审批证据；
@@ -225,7 +225,7 @@ Snapshot 只包含同一 accepted cut 中该 Account 有权读取的流与 curre
 **已完成原子单元 materialization 后的 Snapshot 刷新（normative）**：成员站已经完成 registered atomic unit
 materialization 后，刷新治理 Snapshot 应保留该 caller 依 history-visibility §3.1 已证明的 canonical history floor。
 在 `since_join` 下，只有该 caller 的当前有效 join Commit 与 position 0 属于同一已登记、已接受原子单元，
-并有该单元完整已接受原件与连续 RealmCommit 链证明时，才保留创始成员 floor 0：普通 Realm bootstrap 创建者，
+并有该单元完整已接受原件与连续 StreamCommit 链证明时，才保留创始成员 floor 0：普通 Realm bootstrap 创建者，
 或 Direct Conversation founding 四项中对应完整 Actor 的初始成员。不得仅凭 Realm purpose、成员名称、低位置或
 缓存的旧创始身份降低 floor；当前 join 被 rejoin 替代时仍以该当前 join 为 floor。原件缺失或单元证明不完整时，
 继续适用现有缺依赖与 history/current membership 门。
@@ -239,13 +239,13 @@ caller/stream scope、当前有效 join、原子单元证明、visible heads 与
 **Withheld 链节点（normative）**：同一 stream 上本机托管成员无权取得完整 bytes 的位置不会进入本 Station 的
 目标集，其后继的 `previous_commit_ref` 因而指向本地未持有的位置。接收方对该项仍 MUST `dependency_missing` 零写入，
 并 MUST 以 `ak.peer.committed_event.read.scan.v1` 拉取缺口：scan 对这些位置返回的 withheld 行（经已验证 authority
-chain 验签、带 `event_ref` 的 `RealmCommit`，不带 Event bytes）作为**仅用于连续性的链节点**保存——它推进持有
+chain 验签、带 `event_ref` 的 `StreamCommit`，不带 Event bytes）作为**仅用于连续性的链节点**保存——它推进持有
 head 并参与 `previous_commit_ref` 核对，但 MUST NOT 进入 canonical Event store、reducer、dedupe 或
 `proof.event_digest` 重算，本地读取面对它同样只返回 withheld 分支。发送方对 `dependency_missing` 保留原完整 body、同一 canonical-hash identity 与原幂等键
 正常重试；该位置尚无首次耐久终局，已验证缺口补齐后同一 Commit 即可 `stored`，不重新写入同请求已经成功的位置。
 每次仍先验当前 transport、origin binding 与复制权；复制截止线之后的缺口不构成新的历史权限。已有幂等记录及首次耐久成功结果的至少24小时保留下限不变（api-conventions §6.1／§6.2）；committed replication 本身仍不携带 withheld 项
 （[`../models/relation.md` §4.5](../models/relation.md)）。
-接收方只保存 exact source bytes，**不得**重做首次 admission、重签 `RealmCommit` 或创建第二轮 fanout。
+接收方只保存 exact source bytes，**不得**重做首次 admission、重签 `StreamCommit` 或创建第二轮 fanout。
 
 同一 request 的 `replications[]` 内 source coordinates 必须唯一；同一 stream 的项按 `stream_position` 严格升序，
 receiver 按数组顺序验证。重复 coordinates 或同 stream 乱序在处理任何项前拒绝整个 request；不同 stream 的

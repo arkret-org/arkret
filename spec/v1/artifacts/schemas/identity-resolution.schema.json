@@ -285,7 +285,7 @@
       ],
       "properties": {
         "expected_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "next": {
           "$ref": "#/$defs/resolution_commitment"
@@ -416,7 +416,7 @@
     },
     "principal_resolution_projection_attestation_core": {
       "type": "object",
-      "description": "Station assertion that resolution_projection is the current accepted value of this account's singleton resolution current state. It carries no PCR realm id, Event, receipt or RealmCommit: the public consumer verifies the account pair, the projection and the bounded method history, not the account's internal control stream.",
+      "description": "Station assertion that resolution_projection is the current accepted value of this account's singleton resolution current state. It carries no PCR realm id, Event, receipt or StreamCommit: the public consumer verifies the account pair, the projection and the bounded method history, not the account's internal control stream.",
       "required": [
         "account_id",
         "resolution_projection",
@@ -466,7 +466,7 @@
     },
     "public_principal_resolution": {
       "type": "object",
-      "description": "Complete public resolution response for one account selected by account_id. It is the only unauthenticated resolution surface and it MUST NOT carry principal_control_realm_id, PCR genesis Event, genesis receipt, resolution Events or accepted RealmCommit; those are account-internal audit material served only by the authorized audit operation. A consumer verifies the service route for account_id.station_id, then the attestation proof, then project(did)=account_id.principal_id and the bounded method history; a set of bare unproven fields is not a valid response.",
+      "description": "Complete public resolution response for one account selected by account_id. It is the only unauthenticated resolution surface and it MUST NOT carry principal_control_realm_id, PCR genesis Event, genesis receipt, resolution Events or accepted StreamCommit; those are account-internal audit material served only by the authorized audit operation. A consumer verifies the service route for account_id.station_id, then the attestation proof, then project(did)=account_id.principal_id and the bounded method history; a set of bare unproven fields is not a valid response.",
       "required": [
         "account_id",
         "resolution_projection",
@@ -525,7 +525,7 @@
         "ak.identity.resolution.update",
         "ak.realm.create"
       ],
-      "description": "Account-internal resolution audit and recovery evidence for one account selected by account_id. It is served only by the authorized audit operation. PCR genesis, realm and RealmCommit material support account-local audit and recovery; they MUST NOT be compared as external identity, MUST NOT be required to validate an ordinary federated Event, which is verified from its producer proof and the RealmCommit that admitted it, and MUST NOT be republished on any unauthenticated surface.",
+      "description": "Account-internal resolution audit and recovery evidence for one account selected by account_id. It is served only by the authorized audit operation. PCR genesis, realm and StreamCommit material support account-local audit and recovery; they MUST NOT be compared as external identity, MUST NOT be required to validate an ordinary federated Event, which is verified from its producer proof and the StreamCommit that admitted it, and MUST NOT be republished on any unauthenticated surface.",
       "required": [
         "account_id",
         "principal_control_realm_id",
@@ -555,15 +555,15 @@
         },
         "genesis_commits": {
           "type": "array",
-          "description": "The two consecutive RealmCommit objects accepting principal_genesis_event and founding_device_authorize_event in that order.",
+          "description": "The two consecutive StreamCommit objects accepting principal_genesis_event and founding_device_authorize_event in that order.",
           "minItems": 2,
           "maxItems": 2,
           "prefixItems": [
             {
-              "$ref": "./realm-commit.schema.json"
+              "$ref": "./stream-commit.schema.json"
             },
             {
-              "$ref": "./realm-commit.schema.json"
+              "$ref": "./stream-commit.schema.json"
             }
           ],
           "items": false
@@ -583,13 +583,13 @@
           "type": "array",
           "maxItems": 256,
           "items": {
-            "$ref": "./realm-commit.schema.json"
+            "$ref": "./stream-commit.schema.json"
           },
-          "description": "Original covering RealmCommit for each predecessor_resolution_events item, one-to-one in the same newest-to-oldest order. Event reference, PCR stream, generation and original source proof remain verified; no Commit may be synthesized from current state."
+          "description": "Original covering StreamCommit for each predecessor_resolution_events item, one-to-one in the same newest-to-oldest order. Event reference, PCR stream, generation and original source proof remain verified; no Commit may be synthesized from current state."
         },
         "accepted_commit": {
-          "$ref": "./realm-commit.schema.json",
-          "description": "The authority-signed RealmCommit that accepted current_resolution_event in the Principal Control Realm stream."
+          "$ref": "./stream-commit.schema.json",
+          "description": "The authority-signed StreamCommit that accepted current_resolution_event in the Principal Control Realm stream."
         },
         "history_complete": {
           "type": "boolean",
@@ -597,7 +597,7 @@
         },
         "next_audit_cursor": {
           "$ref": "./event-envelope.schema.json#/$defs/event_ref",
-          "description": "Present exactly when history_complete is false. Resolve payload.expected_commit_id of the oldest disclosed resolution Event (current when no predecessors are disclosed) to its exact accepted covering RealmCommit in this Account PCR lineage, then return that Commit event_ref. No envelope precondition, whole-value guard, payload echo or unrelated Commit supplies this predecessor. Omitted history is unknown."
+          "description": "Present exactly when history_complete is false. Resolve payload.expected_commit_id of the oldest disclosed resolution Event (current when no predecessors are disclosed) to its exact accepted covering StreamCommit in this Account PCR lineage, then return that Commit event_ref. No envelope precondition, whole-value guard, payload echo or unrelated Commit supplies this predecessor. Omitted history is unknown."
         },
         "method_history_evidence": {
           "$ref": "#/$defs/method_history_evidence"

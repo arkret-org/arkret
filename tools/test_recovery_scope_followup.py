@@ -149,7 +149,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         blockers = {identity, other_episode}
         winning = {**self.historical['scope_cut'], 'stream_position': 18,
                    'event_id': 'ak:event:' + m.b64(b'\x01' + bytes([212]) * 32),
-                   'commit_id': 'ak:realm_commit:' + m.b64(b'\x01' + bytes([213]) * 32)}
+                   'commit_id': 'ak:stream_commit:' + m.b64(b'\x01' + bytes([213]) * 32)}
         result = {'state': 'rekeyed', 'effective_scope': self.entry['effective_scope'],
                   'genesis_event_ref': self.entry['genesis_event_ref'], 'winning_commit': winning,
                   'remaining_old_leaf_count': 0, 'root_refs': ['sha256:' + '1' * 64],
@@ -237,7 +237,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
                  'genesis_event_ref': 'ak:event:' + m.b64(b'\x01' + bytes([225]) * 32)}
         upstream = copy.deepcopy(self.historical['scope_cut'])
         upstream['event_id'] = 'ak:event:' + m.b64(b'\x01' + bytes([226]) * 32)
-        upstream['commit_id'] = 'ak:realm_commit:' + m.b64(b'\x01' + bytes([229]) * 32)
+        upstream['commit_id'] = 'ak:stream_commit:' + m.b64(b'\x01' + bytes([229]) * 32)
         f = m.fixture(self.inventory['replacement'], entry, self.inventory['pcr_cut'], terminal_source_ref=upstream)
         response = f['self_deliveries']['terminated']
         self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body', response)
@@ -378,7 +378,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
             f['inventory']['replacement']['authorization_event_ref'] = ref
             f['inventory']['authorization_event_ref'] = ref
             f['inventory']['pcr_cut'].update(event_id=ref,
-                commit_id='ak:realm_commit:' + m.b64(b'\x01' + bytes([252]) * 32), stream_position=5)
+                commit_id='ak:stream_commit:' + m.b64(b'\x01' + bytes([252]) * 32), stream_position=5)
             f['reader']['authorization_event_ref'] = ref
             from tools.content_history import inventory_digest
             f['authorization'] = m.sign({**f['authorization'], 'replacement': f['inventory']['replacement'],
@@ -465,7 +465,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         result = copy.deepcopy(f['rekeyed'])
         result['winning_commit']['stream_position'] = 18
         result['winning_commit']['event_id'] = 'ak:event:' + m.b64(b'\x01' + bytes([238]) * 32)
-        result['winning_commit']['commit_id'] = 'ak:realm_commit:' + m.b64(b'\x01' + bytes([239]) * 32)
+        result['winning_commit']['commit_id'] = 'ak:stream_commit:' + m.b64(b'\x01' + bytes([239]) * 32)
         result['root_refs'] = ['sha256:' + '2' * 64]
         result['backup_refs'] = ['ak:backup:019b0000-0000-7000-8000-000000000002']
         old_native = {**f['rekey_native'], 'replacement': self.authorization['replacement'],
@@ -475,7 +475,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         later = copy.deepcopy(f['rekeyed'])
         later['winning_commit']['stream_position'] = 20
         later['winning_commit']['event_id'] = 'ak:event:' + m.b64(b'\x01' + bytes([247]) * 32)
-        later['winning_commit']['commit_id'] = 'ak:realm_commit:' + m.b64(b'\x01' + bytes([246]) * 32)
+        later['winning_commit']['commit_id'] = 'ak:stream_commit:' + m.b64(b'\x01' + bytes([246]) * 32)
         later_native = {**f['rekey_native'], 'winning_commit': later['winning_commit'],
                         'accepted_commit_refs': [result['winning_commit'], later['winning_commit']],
                         'epoch': f['rekey_native']['epoch'] + 2}
@@ -914,7 +914,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         f = self.f['combination_boundaries']['continuous_recovery']
         result, native = f['rekeyed'], f['rekey_native']
         for field, value in [('event_id', self.authorization['replacement']['authorization_event_ref']),
-                             ('commit_id', 'ak:realm_commit:' + m.b64(b'\x01' + bytes([255]) * 32)),
+                             ('commit_id', 'ak:stream_commit:' + m.b64(b'\x01' + bytes([255]) * 32)),
                              ('stream_position', 999), ('stream_ref', self.inventory['pcr_cut']['stream_ref'])]:
             with self.subTest(field=field):
                 changed = copy.deepcopy(result)
@@ -939,7 +939,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         # the actual irreversible source is in its registered upstream stream.
         self.assertFalse(m.terminal_blocks_rekey(cut, result))
         later = {**cut, 'event_id': 'ak:event:' + m.b64(b'\x01' + bytes([248]) * 32),
-                 'commit_id': 'ak:realm_commit:' + m.b64(b'\x01' + bytes([249]) * 32),
+                 'commit_id': 'ak:stream_commit:' + m.b64(b'\x01' + bytes([249]) * 32),
                  'stream_position': cut['stream_position'] + 1}
         self.assertFalse(m.terminal_blocks_rekey(later, result))
         self.assertTrue(m.terminal_blocks_rekey(cut, {**result, 'winning_commit': later}))

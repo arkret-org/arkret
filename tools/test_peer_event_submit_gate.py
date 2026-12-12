@@ -350,7 +350,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
     def test_materialization_conflict_code_keeps_commit_only_marker(self) -> None:
         def mutate(documents: dict) -> None:
             row = self.error_code(documents, "direct_conversation_pair_materialization_conflict")
-            row["description"] = row["description"].replace("four consecutive source RealmCommits", "an opaque acceptance result")
+            row["description"] = row["description"].replace("four consecutive source StreamCommits", "an opaque acceptance result")
 
         self.assert_red(mutate, "materialization-conflict code omits commit-only marker")
 
@@ -364,7 +364,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
     def test_self_submit_error_map_keeps_commit_only_marker(self) -> None:
         def mutate(documents: dict) -> None:
             row = self.error_mapping(documents, "ak.self.events.command.submit.v1")
-            row["description"] = row["description"].replace("four consecutive RealmCommits", "one opaque result")
+            row["description"] = row["description"].replace("four consecutive StreamCommits", "one opaque result")
 
         self.assert_red(mutate, "self Event-submit error-map description omits commit-only marker")
 
@@ -378,7 +378,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
     def test_authority_schema_founding_slot_keeps_commit_only_marker(self) -> None:
         def mutate(documents: dict) -> None:
             row = self.defs(documents)["direct_conversation_founding_unit_submission"]["properties"]["idempotency_key"]
-            row["description"] = row["description"].replace("same four byte-identical source RealmCommits", "same opaque result")
+            row["description"] = row["description"].replace("same four byte-identical source StreamCommits", "same opaque result")
 
         self.assert_red(mutate, "authority schema founding-slot description omits commit-only marker")
 
@@ -392,7 +392,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
     def test_device_lifecycle_keeps_commit_only_marker(self) -> None:
         def text_mutate(texts: dict) -> None:
             path = (gate.SPEC_ROOT / "zh" / "crypto-media" / "device-lifecycle.md").resolve()
-            texts[path] = texts[path].replace("四笔连续 source `RealmCommit`", "founding finality 由服务内部保存")
+            texts[path] = texts[path].replace("四笔连续 source `StreamCommit`", "founding finality 由服务内部保存")
 
         self.assert_red(marker="device-lifecycle accepted-founding section omits commit-only marker", text_mutate=text_mutate)
 
@@ -579,7 +579,7 @@ class MlsMaterialBudgetTest(unittest.TestCase):
         self.assertIsNone(expected["reason_code"])
         self.assertEqual(expected["rejected_by"], "governance_station")
         self.assertIs(expected["forwarded"], True)
-        self.assertEqual((expected["realm_commits"], expected["public_blobs"]), (0, 0))
+        self.assertEqual((expected["stream_commits"], expected["public_blobs"]), (0, 0))
 
     def test_local_shape_at_inclusive_limit(self):
         variant = self.variants["both_members_at_the_bound"]

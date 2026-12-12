@@ -281,7 +281,7 @@ def _check_foreign_human_delivery_shape(lint: Lint) -> None:
         lint.fail(AUTHORITY_SCHEMA, "peer scan must carry required closed original fact entries")
     if "producer_signer_facts" in defs.get("stream_scan_response_body", {}).get("properties", {}):
         lint.fail(AUTHORITY_SCHEMA, "self scan must not acquire peer fact metadata")
-    commit = load_json(lint, ARTIFACTS / "schemas" / "realm-commit.schema.json")
+    commit = load_json(lint, ARTIFACTS / "schemas" / "stream-commit.schema.json")
     fields = list(commit.get("properties", {}))
     if fields[-3:] != ["committed_at", "producer_signer_fact_digest", "signature"]:
         lint.fail(AUTHORITY_SCHEMA, "original Commit must commit Account Device fact digest before signature")
@@ -418,11 +418,11 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
         expected_alternate_fact = dict(fact, device_id=alt['device_id'], verification_method=alt_auth['verification_method'], key=alt_key, accepted_at=alt_auth['accepted_at'])
         check(transcript['alternate_fact'] == expected_alternate_fact, 'alternate_fact_from_authentic_origin')
         commit=transcript['commit'];unsigned={key:value for key,value in commit.items() if key!='signature'};id_body={key:value for key,value in unsigned.items() if key!='commit_id'}
-        check(commit['commit_id']==token('realm_commit',id_body),'commit_content_id')
-        check(commit['event_ref']==event['event_id'] and commit['realm_id']==event['realm_id'] and commit['stream_ref']==event['scope_ref'],'commit_exact_target')
+        check(commit['commit_id']==token('stream_commit',id_body),'commit_content_id')
+        check(commit['event_ref']==event['event_id'] and commit['stream_ref']['realm_id']==event['realm_id'] and commit['stream_ref']==event['scope_ref'],'commit_exact_target')
         check(commit['producer_signer_fact_digest']==sha(fact),'original_governor_fact_digest')
         check(commit['producer_signer_fact_digest']!=sha(transcript['alternate_fact']),'alternate_source_cannot_replace_governor_choice')
-        verify_detached(commit['signature'],unsigned,station,'ak.realm_commit_signature.v1')
+        verify_detached(commit['signature'],unsigned,station,'ak.stream_commit_signature.v1')
         check(commit['signature']['created_at']==commit['committed_at'],'commit_signature_time')
         check(transcript['commit_signature_transcript']['unsigned_projection']==unsigned,'commit_transcript_projection')
         target={'event_id':event['event_id'],'commit_id':commit['commit_id'],'stream_ref':commit['stream_ref'],'stream_position':commit['stream_position']}

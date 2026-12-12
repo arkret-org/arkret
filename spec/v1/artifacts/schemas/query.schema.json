@@ -265,7 +265,7 @@
         "context_ref": {
           "type": "string",
           "pattern": "^(ak:(realm|space|strand|message|relation):[A-Za-z0-9_-]{44}|did:.+)$",
-          "description": "Optional timeline / renderer context object reference. This is not a RealmCommit."
+          "description": "Optional timeline / renderer context object reference. This is not a StreamCommit."
         },
         "projection": {
           "type": "string",

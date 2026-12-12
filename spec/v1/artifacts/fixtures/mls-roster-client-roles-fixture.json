@@ -388,7 +388,7 @@
           },
           "intended_realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
           "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
-          "target_membership_commit_id": "ak:realm_commit:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+          "target_membership_commit_id": "ak:stream_commit:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
           "claim_purpose": "realm_membership",
           "required_capabilities": [
             "ak.content.v1"
@@ -428,7 +428,7 @@
           "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
         },
         "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
-        "target_membership_commit_id": "ak:realm_commit:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+        "target_membership_commit_id": "ak:stream_commit:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
         "requester_actor_id": {
           "kind": "account",
           "account_id": {
@@ -731,7 +731,7 @@
         },
         "intended_realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
-        "target_membership_commit_id": "ak:realm_commit:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+        "target_membership_commit_id": "ak:stream_commit:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
         "claim_purpose": "realm_membership",
         "required_capabilities": [
           "ak.content.v1"
@@ -750,7 +750,7 @@
       "signature": {
         "kid": "did:web:bob-station.example#key1",
         "signature_algorithm": "Ed25519",
-        "signature": "8pOPe_aCYVIRU5DTNz-noZCkgTrXSDZrgcpNDbg6NQy-6ABmbw4e2n6NUuWuCUR4YxqfK4vNEl_lnckmu07XDQ"
+        "signature": "TK5hFSPqHSVeN6MfN2Y5WmfkvsbnEUFPzAnKbBX9dkN4vXqflNwZsbBbpsqMdQLVqwlgTdSd-9LnWZ72QUx5Dw"
       }
     },
     "claim_attestation": {
@@ -765,7 +765,7 @@
         "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
       },
       "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
-      "target_membership_commit_id": "ak:realm_commit:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+      "target_membership_commit_id": "ak:stream_commit:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
       "requester_actor_id": {
         "kind": "account",
         "account_id": {
@@ -792,7 +792,7 @@
       "signature": {
         "kid": "did:web:bob-station.example#key1",
         "signature_algorithm": "Ed25519",
-        "signature": "tEVOcqX8ryES2H0aXmeH6PVWWy5INQ2nPXcgPKnv744Q9eQwKoY2W3OGrWs82C_0OagrEpJsi2uQ25e-tuRlCA"
+        "signature": "-XXEafO7u_S7mtlW2qd2jYsXtpXX-YH528F8IT6XZO-tmQlINNJvjze_ntpeANjDN9hndZ-YODGEEaLJOsS1Cg"
       }
     },
     "manifest": {

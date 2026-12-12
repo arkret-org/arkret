@@ -370,7 +370,7 @@ Invite 是针对一个完整 AccountId 的定向邀请。它不携带可转发�
 
 ### 5.2 创建与投递
 
-`ak.invite.create` 的 producer 必须在当前 Realm cut 上具有该操作的邀请权限。其 payload 只包含 invitee_account_id、introduction_evidence_digest、expires_at 及合法 `x_*` 扩展，不包含 invite_id。创建原件与其 RealmCommit 是邀请的权威来源。
+`ak.invite.create` 的 producer 必须在当前 Realm cut 上具有该操作的邀请权限。其 payload 只包含 invitee_account_id、introduction_evidence_digest、expires_at 及合法 `x_*` 扩展，不包含 invite_id。创建原件与其 StreamCommit 是邀请的权威来源。
 
 私有投递独立按 [邀请寻址](../sync/invite-addressing.md)工作；失败、重试、路由变更或邮件投递都不是邀请生命周期状态，也不产生额外共享成员写入。个人 PrincipalLocator 只提供引介，不替代 Realm 邀请权限。
 
@@ -381,7 +381,7 @@ Invite 是针对一个完整 AccountId 的定向邀请。它不携带可转发�
 - `ak.invite.accept`：仅被邀请完整账号本人接受，payload.invitee_account_id MUST 等于 envelope.actor_id 的 account 分量，并等于 stored target。接受时必须尚未过期、成员前态在 knock_restricted 下必须为已接纳的 knock，其它允许接受的规则要求 leave，ban 不可绕过。普通 Realm、当前 join-policy、主体资格及 MLS 等独立边界继续适用。定向接受入口需要申请人证明时，被邀请账号在签署实际接受 Event 前于 payload 中附同一成员 join 定义的 `gate_proofs[]`；每项的完整申请人是该 Event.actor_id。成员事务验证原 Event、当前策略和邀请，成功时才推进邀请生命周期。Applet-managed Bot／Ghost 按现有 Applet 规则验证精确执行者及目标，不扩大账号授权。
 - `ak.invite.cancel`：target_state 为 rejected 时只有被邀请人可拒绝；target_state 为 revoked 时由当前仍有相应资格的创建者或有权管理者撤销。invitee_account_id 与 expected_state 均必填。
 - `ak.invite.revoke`：由当前具备该操作权限的 producer 执行，target_state 只为 revoked／expired。invitee_account_id 与 expected_state 均必填。
-- `expected_state` 必须为 pending，接纳时与锁定的 lifecycle 精确比较。过期的准入拒绝不能凭空生成 expired Event；状态推进仍需要合法原签 Event 与 RealmCommit。
+- `expected_state` 必须为 pending，接纳时与锁定的 lifecycle 精确比较。过期的准入拒绝不能凭空生成 expired Event；状态推进仍需要合法原签 Event 与 StreamCommit。
 
 普通加密 Realm 的接受者按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md)为本次接受 Event 取得私有签名回执，治理站原子消费回执并接纳同一 Event。精确重试恢复该 Event 的原始 Commit。
 
@@ -391,13 +391,13 @@ Invite 是针对一个完整 AccountId 的定向邀请。它不携带可转发�
 2. `invite_directed_invitee` 以 InviteId 为键；只由创建 Event 写一次不可变目标。所有后续变更都必须将 signed target 与该记录逐字比较；缺失或不匹配不得释放任何 slot。
 3. `invite_live_target` 以 canonical_json(完整 invitee_account_id) 为键，只保存占位的 `{create_event_id}` 或 JSON null。同一 Realm 的一个完整账号最多持有一个 pending Invite；同 principal 异 Station 是不同 slot。
 
-创建必须在同一治理站接纳事务中锁定目标槽。空槽可占用；若原 signed expires_at <= 新 RealmCommit.committed_at 且原 create／target／lifecycle 已核实，可原子替换到期旧占位。未到期占位拒绝 failed_precondition / invite_live_target_occupied。两人并发重邀串行化，至多一份成功；副本按同一 Commit 时间重放，不依赖本地时钟或过期定时器，不补造终态 Event。旧邀请后续收尾不得清掉新占位。
+创建必须在同一治理站接纳事务中锁定目标槽。空槽可占用；若原 signed expires_at <= 新 StreamCommit.committed_at 且原 create／target／lifecycle 已核实，可原子替换到期旧占位。未到期占位拒绝 failed_precondition / invite_live_target_occupied。两人并发重邀串行化，至多一份成功；副本按同一 Commit 时间重放，不依赖本地时钟或过期定时器，不补造终态 Event。旧邀请后续收尾不得清掉新占位。
 
 接受／拒绝／撤销／到期的终态事务必须确认 slot 仍指向本邀请的创建 Event，然后显式 set null。释放后保留该 current head；它是可复用寄存器，不是 singleton-once-set，下一次合法 create 可以重新占位。旧邀请永远不能释放后继邀请的 slot。
 
-slot 保存逐字 `ak:event:` create_event_id；InviteId 与 EventId 虽共享 token，前缀不同，wire 上不可互换。不能把 create_event_id 当 expected_commit_id；shared-face CAS 的 expected_commit_id 始终为该 typed row 最后接纳的 RealmCommit ID。签名 payload 的 invitee_account_id 是 slot subject 的唯一可派生来源；不能在 projection 中裁剪 ActorId 或隐式改名。
+slot 保存逐字 `ak:event:` create_event_id；InviteId 与 EventId 虽共享 token，前缀不同，wire 上不可互换。不能把 create_event_id 当 expected_commit_id；shared-face CAS 的 expected_commit_id 始终为该 typed row 最后接纳的 StreamCommit ID。签名 payload 的 invitee_account_id 是 slot subject 的唯一可派生来源；不能在 projection 中裁剪 ActorId 或隐式改名。
 
-接受还必须在相同事务中按当前规则完成成员 knock→join 或 leave→join；其它终态只改邀请并释放 slot，MUST NOT 合成成员 leave。Event、RealmCommit、全部登记 current 写和必要 outbox 要么一起成功，要么零写入。任何登记外成员写 MUST 以 reducer_projection_failed 原子拒绝。权限、额度或状态检查不得依赖 reducer 缓存或复制表作为权威。
+接受还必须在相同事务中按当前规则完成成员 knock→join 或 leave→join；其它终态只改邀请并释放 slot，MUST NOT 合成成员 leave。Event、StreamCommit、全部登记 current 写和必要 outbox 要么一起成功，要么零写入。任何登记外成员写 MUST 以 reducer_projection_failed 原子拒绝。权限、额度或状态检查不得依赖 reducer 缓存或复制表作为权威。
 
 ## 6. 规范性引用
 

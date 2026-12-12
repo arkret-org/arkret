@@ -221,16 +221,16 @@ projection 不得生成第二份 membership / capability ledger。可执行向�
 Signal 把来源授权、联邦准入与端到端身份分成三层，MUST NOT 因函数复用而把三个角色的
 验证责任混成一个“所有 verifier 都查询 current device directory”的要求：
 
-四个 Station 时间边界的 Realm governance 真相源始终是目标 Realm 的唯一 current governance Station。它独占 membership、capability 与 RealmCommit 的可写接纳状态；source local ingress、source 出站重检、destination peer ingress 与 recipient 投递只读已验证的 authority-committed projection，再分别执行本地 device、transport、TTL 与投递新鲜度检查。缓存只在能够证明其覆盖当前已知治理 head 且未越过该阶段要求的 freshness 边界时可复用；排队后的出站与每帧投递必须重新观察撤销/过期。projection 不可验证、已知 stale 或读取超时只可在原 Signal TTL 内有界 pending，随后丢弃；不得猜测通过、维护第二份可写 membership/capability ledger、签发 Commit 或声称第二次 accepted。对应机读阶段见 `contract-registry.json#operation_registry/direct_conversation_signal_admission_mappings`，向量 `ak.vector.direct_conversation.signal_admission.v1` 锁定四个只读 gate 与密文产品动作的分层。
+四个 Station 时间边界的 Realm governance 真相源始终是目标 Realm 的唯一 current governance Station。它独占 membership、capability 与 StreamCommit 的可写接纳状态；source local ingress、source 出站重检、destination peer ingress 与 recipient 投递只读已验证的 authority-committed projection，再分别执行本地 device、transport、TTL 与投递新鲜度检查。缓存只在能够证明其覆盖当前已知治理 head 且未越过该阶段要求的 freshness 边界时可复用；排队后的出站与每帧投递必须重新观察撤销/过期。projection 不可验证、已知 stale 或读取超时只可在原 Signal TTL 内有界 pending，随后丢弃；不得猜测通过、维护第二份可写 membership/capability ledger、签发 Commit 或声称第二次 accepted。对应机读阶段见 `contract-registry.json#operation_registry/direct_conversation_signal_admission_mappings`，向量 `ak.vector.direct_conversation.signal_admission.v1` 锁定四个只读 gate 与密文产品动作的分层。
 
 | 角色 | 必须独立验证的材料与边界 |
 | --- | --- |
-| sender / source Station local ingress | exact AccountId 的 current accepted device authorization、设备签名 key 和 producer signature；Realm/scope、可验证 RealmCommit、current membership、class action、TTL 与外层 MLS/AAD basis。账号 session 不替代设备授权。 |
-| destination Station peer ingress | 已认证 source service 对 request body 的 HTTP 签名、source 与完整 sender ActorId 的 routing projection、closed schema、proof transcript 结构/digest、Realm/scope/RealmCommit/current membership/class action/TTL 与外层 MLS/AAD basis。不得把远端设备信任或 producer 验签作为 relay 前置。 |
+| sender / source Station local ingress | exact AccountId 的 current accepted device authorization、设备签名 key 和 producer signature；Realm/scope、可验证 StreamCommit、current membership、class action、TTL 与外层 MLS/AAD basis。账号 session 不替代设备授权。 |
+| destination Station peer ingress | 已认证 source service 对 request body 的 HTTP 签名、source 与完整 sender ActorId 的 routing projection、closed schema、proof transcript 结构/digest、Realm/scope/StreamCommit/current membership/class action/TTL 与外层 MLS/AAD basis。不得把远端设备信任或 producer 验签作为 relay 前置。 |
 | recipient 自己 Station 的 authenticated self 投递 | 发出每个 exact envelope 前完成 current signer/device/Agent、撤销、fence、expiry、成员与 action gate，输出绑定收件账号及连接代际的 delivery_authority；不可用则不投递。 |
 | recipient 客户端 | 核对本连接 exact delivery_authority、producer signature、exact scope/group/epoch/winning state、active leaf 的完整 ActorId/device/key/authorization transition binding、AAD、AEAD、plaintext schema 与 replay/high-water；全部通过后才能展示或产生业务副作用。 |
 
-两类 Station 的外层治理检查包括 `scope_ref.realm_id == realm_id`、sender actor 在 signed RealmCommit 的 Realm /
+两类 Station 的外层治理检查包括 `scope_ref.realm_id == realm_id`、sender actor 在 signed StreamCommit 的 Realm /
 scope basis 下具备发送资格且当前仍有 membership、`signal_class=moderation` 的对应 action，以及
 已登记加密 scheme/ciphersuite、current epoch/winning state ref 和 §2 TTL；AAD 不上 wire，由 recipient 按 §1 的 header
 投影重算，Station 只核对这些 basis 成员。Station 利用已有 accepted
@@ -239,9 +239,9 @@ stale 的 basis 不能靠猜测补全。该检查不要求 Station 取得 MLS se
 或 leaf-directory tracker；recipient 仍 MUST 用自己的 verified MLS state 独立完成完整绑定。
 短 TTL 和允许乱序不授予旧 epoch 或另一 fork 的接收宽限。
 
-对 Direct Conversation，Station 外层只看 closed `SignalEnvelope` 中的 `signal_class`、Realm/scope、sender、Commit、时间与 MLS basis，以及已验证的当前 participant 投影。三项密文产品动作 `ak.call.signal.send`、`ak.receipt.broadcast`、`ak.typing.broadcast` 不映射到 Event submit，也不从 ciphertext 推断为 Station 可见的 kind-specific capability。self send 的外层 participant/class 拒绝统一用 non-enumerating Problem Details `signal_class_denied`，不暴露失败的 participant 输入；peer ingress 对单项失败 opaque drop，recipient delivery 不发 data frame，均无 Event/RealmCommit 写入。recipient 解密并验证后按 plaintext profile 对 exact kind 与 target 执行产品策略；失败不得展示或产生业务副作用，也不能回填一个服务端 reason。`signal_class=setup|moderation|session` 是外层唯一 class discriminator，不能据此推断密文里是 typing、receipt 还是 call。
+对 Direct Conversation，Station 外层只看 closed `SignalEnvelope` 中的 `signal_class`、Realm/scope、sender、Commit、时间与 MLS basis，以及已验证的当前 participant 投影。三项密文产品动作 `ak.call.signal.send`、`ak.receipt.broadcast`、`ak.typing.broadcast` 不映射到 Event submit，也不从 ciphertext 推断为 Station 可见的 kind-specific capability。self send 的外层 participant/class 拒绝统一用 non-enumerating Problem Details `signal_class_denied`，不暴露失败的 participant 输入；peer ingress 对单项失败 opaque drop，recipient delivery 不发 data frame，均无 Event/StreamCommit 写入。recipient 解密并验证后按 plaintext profile 对 exact kind 与 target 执行产品策略；失败不得展示或产生业务副作用，也不能回填一个服务端 reason。`signal_class=setup|moderation|session` 是外层唯一 class discriminator，不能据此推断密文里是 typing、receipt 还是 call。
 
-客户端只消费自己 Account Station 的已认证 Signal stream。Station 在 self ingress / peer ingress 及投递时读取同一个 current governance Station 已签发事实的验证投影，并执行各自时间边界的只读 fresh gate；客户端 MUST NOT 为每个 Signal 下载或重放 membership、capability、RealmCommit checkpoint，也不得以本地尚未取得完整治理历史阻塞解密。客户端仍核对订阅来源、Realm/scope、可信当前签名 key 与本地 MLS 的 exact leaf/group/epoch/state binding，验证 producer signature、AAD/AEAD、TTL、plaintext schema 与 replay。服务器治理结果不替代这些端到端检查。
+客户端只消费自己 Account Station 的已认证 Signal stream。Station 在 self ingress / peer ingress 及投递时读取同一个 current governance Station 已签发事实的验证投影，并执行各自时间边界的只读 fresh gate；客户端 MUST NOT 为每个 Signal 下载或重放 membership、capability、StreamCommit checkpoint，也不得以本地尚未取得完整治理历史阻塞解密。客户端仍核对订阅来源、Realm/scope、可信当前签名 key 与本地 MLS 的 exact leaf/group/epoch/state binding，验证 producer signature、AAD/AEAD、TTL、plaintext schema 与 replay。服务器治理结果不替代这些端到端检查。
 
 source 和 recipient 的设备授权使用 **current** 状态，`authority_commit_id` 只选择 Realm/scope 授权域，
 不选择设备授权历史。source 使用自己托管的 exact AccountId 的 accepted device projection。
@@ -425,7 +425,7 @@ request 是闭合对象：
 本 operation 的时效窗口是共享的 `ak.http_signature.freshness.v1`，与其余签名场景同一份；
 数值只在合同里编辑，本页不复制。relay 曾有一条更短的寿命上限，因为没有记录过依据、
 也不承担业务新鲜度职责而取消：实时面的旧包边界由 §2 的 `sent_at` / `expires_at`（差值硬上限）、
-§3 两道 ingress 的 Realm／scope／RealmCommit／current membership／class action／TTL 判据，
+§3 两道 ingress 的 Realm／scope／StreamCommit／current membership／class action／TTL 判据，
 以及 recipient 自己的 replay 与 high-water 检查共同执行，transport 签名寿命替代不了它们，
 本次取消也不放宽其中任何一条。
 clock skew、endpoint、canonical body 与最小披露规则与 §8.3 相同。
@@ -509,7 +509,7 @@ payload 不得使用本 rail。
 
 source/destination MUST 为 Signal relay 使用与 durable federation control/data 分离的有界
 concurrency、pending-count、pending-bytes 与 per-peer/Realm byte-rate budget；typing/candidate
-burst 不得饿死 Event、RealmCommit、membership、MLS 或 dependency fetch。部署可在 128/1 MiB 固定
+burst 不得饿死 Event、StreamCommit、membership、MLS 或 dependency fetch。部署可在 128/1 MiB 固定
 interop ceiling 内进一步用 rate limit/backpressure 拒绝当前负载，但不得把私有限值广告成新的
 wire profile。
 

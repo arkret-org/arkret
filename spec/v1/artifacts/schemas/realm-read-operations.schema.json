@@ -18,10 +18,10 @@
       ],
       "properties": {
         "stream_ref": {
-          "$ref": "./realm-commit.schema.json#/$defs/stream_ref"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "head_commit_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
           "description": "Head Commit of this stream as known to the server when the page was served. A stream with no Commit yet MUST NOT appear in this list at all rather than appear with an empty head."
         },
         "next_position": {

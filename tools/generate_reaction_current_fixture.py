@@ -37,7 +37,7 @@ def typed_id(kind, value):
 REALM = typed_id("realm", {"fixture": "reaction_current"})
 TARGET = typed_id("message", {"fixture": "accepted_target"})
 STREAM = {"kind": "realm", "realm_id": REALM}
-ANCHOR = typed_id("realm_commit", {"fixture": "verified_prefix_0"})
+ANCHOR = typed_id("stream_commit", {"fixture": "verified_prefix_0"})
 
 
 def event(actor, action, position, *, realm=REALM):
@@ -89,12 +89,12 @@ def build_fixture():
                (OTHER, "add"), (ACTOR, "remove"), (OTHER, "remove")]
     for position, (actor, action) in enumerate(actions, 1):
         ev = event(actor, action, position)
-        core = {"realm_id": REALM, "stream_ref": STREAM, "stream_position": position,
+        core = {"stream_ref": STREAM, "stream_position": position,
                 "previous_commit_ref": previous, "event_ref": ev["event_id"], "governance_generation": "0",
                 "authority_ref": typed_id("event", {"fixture": "accepted_realm_genesis"}),
                 "committed_at": ev["created_at"]}
-        commit = {"commit_id": typed_id("realm_commit", core), **core}
-        commit["signature"], _ = make_signature("ak.realm_commit_signature.v1", commit, OLD_VM, KEY_A_SEED)
+        commit = {"commit_id": typed_id("stream_commit", core), **core}
+        commit["signature"], _ = make_signature("ak.stream_commit_signature.v1", commit, OLD_VM, KEY_A_SEED)
         row = {"event": ev, "commit": commit}
         rows.append(row)
         entries = apply(entries, row)
@@ -111,9 +111,9 @@ def build_fixture():
     foreign_realm = typed_id("realm", {"fixture": "foreign_reaction_realm"})
     foreign_event = event(ACTOR, "add", 1, realm=foreign_realm)
     foreign_core = {k: v for k, v in rows[0]["commit"].items() if k not in {"commit_id", "signature"}}
-    foreign_core.update(realm_id=foreign_realm, stream_ref=foreign_event["scope_ref"], event_ref=foreign_event["event_id"])
-    foreign_commit = {"commit_id": typed_id("realm_commit", foreign_core), **foreign_core}
-    foreign_commit["signature"], _ = make_signature("ak.realm_commit_signature.v1", foreign_commit, OLD_VM, KEY_A_SEED)
+    foreign_core.update(stream_ref=foreign_event["scope_ref"], event_ref=foreign_event["event_id"])
+    foreign_commit = {"commit_id": typed_id("stream_commit", foreign_core), **foreign_core}
+    foreign_commit["signature"], _ = make_signature("ak.stream_commit_signature.v1", foreign_commit, OLD_VM, KEY_A_SEED)
     cases = [
         ("resigned_reaction_wrong_target_realm", "scope_ref_mismatch"),
         ("complete_ordered_tail", "accept"), ("remove_keeps_empty_row", "accept"),

@@ -114,10 +114,10 @@ web+arkret:realm/<realm>/strand/<strand>?lt=invite&tok=<token>   # invite link
 
 - **Realm genesis/profile 不承载 alias**：`realm-genesis.schema.json` 与 `realm-profile.schema.json` 都是闭合 schema，且不注册 `alias` 属性；`ak.realm.create` 的 `payload.object.alias`、`ak.realm.profile` 的 `payload.object.alias`、以及任何 Realm 生命周期 Event 的 payload 顶层 `alias` / `realm_alias` 一律 MUST 拒绝为 `schema_violation`（登记见 [`forbidden-wire-fields.json`](../../artifacts/registry/forbidden-wire-fields.json)）。**同一事实只有一个输入形态**：接受多形态是 create-time alias 与闭合 schema 分叉的根因，实现 MUST NOT 保留 fallback 读取链。
 - **创建时设置 alias 是 bootstrap facet**：需要在创建时即拥有 alias 的 Realm 在同一 `ak.self.events.command.submit.v1` 原子 bootstrap unit 内，按登记顺序提交 `ak.realm.alias`。该 kind 属 [`../models/realm-and-space.md` §2.5](../models/realm-and-space.md#25-akrealmcreate-reducer-bootstrapnormative) 的免 `expected_commit_id` 封闭 facet；bootstrap 之外的 `ak.realm.alias` 与非锚点 state-changing Event 一样 MUST 携带 `expected_commit_id`。
-- **rename / release**：改名是对同一 current state 的后继 `set`，释放 alias 是显式 tombstone；命中既有 settled value 时 MUST 携带 whole-value `expected_commit_id` 前置条件。tombstone 是 Event / RealmCommit / 联邦回放共同承诺的显式值，不是物理删除；tombstone 后该 Realm 只能按 `realm_id` 寻址。
+- **rename / release**：改名是对同一 current state 的后继 `set`，释放 alias 是显式 tombstone；命中既有 settled value 时 MUST 携带 whole-value `expected_commit_id` 前置条件。tombstone 是 Event / StreamCommit / 联邦回放共同承诺的显式值，不是物理删除；tombstone 后该 Realm 只能按 `realm_id` 寻址。
 - **授权**：`ak.realm.alias` 由同名 action `ak.realm.alias`（`risk_tier=high`）或覆盖它的聚合 `ak.realm.admin` 授权（见 [`../authz/capabilities.md` §5.4](../authz/capabilities.md)）。
-- **issuer authority 绑定**：alias 的 `<domain>` 是签发该 alias 的 authority，治理 Station 对 RealmCommit 的签名并不证明该 domain 的 issuer 批准了这次占用。因此 reducer / registrar MUST 校验 `<domain>` 是该 Realm `trust_domain` 的 authority domain，否则 fail closed（`failed_precondition`，`reason="realm_alias_authority_mismatch"`）。
-- **命名空间占用**：Realm RealmCommit 只确认该 Realm 的 alias 使用意图，不能单独证明跨 Realm 唯一占用。namespace issuer 维护以 `(realm_alias, canonical_alias)` 为键的唯一持久分配账本；所有 worker/副本必须共享一个线性化 CAS/事务边界，禁止各 Realm 各自分配。激活目标必须是该 Realm 已确认的当前 alias 声明，且同 authority slot 为空或已指向完全相同的 Realm/声明 revision。已由另一个 Realm 持有时，namespace 激活拒绝为 `realm_alias_taken`；不追溯改写已确认 Realm 意图。handle 占用不参与这个 key。
+- **issuer authority 绑定**：alias 的 `<domain>` 是签发该 alias 的 authority，治理 Station 对 StreamCommit 的签名并不证明该 domain 的 issuer 批准了这次占用。因此 reducer / registrar MUST 校验 `<domain>` 是该 Realm `trust_domain` 的 authority domain，否则 fail closed（`failed_precondition`，`reason="realm_alias_authority_mismatch"`）。
+- **命名空间占用**：Realm StreamCommit 只确认该 Realm 的 alias 使用意图，不能单独证明跨 Realm 唯一占用。namespace issuer 维护以 `(realm_alias, canonical_alias)` 为键的唯一持久分配账本；所有 worker/副本必须共享一个线性化 CAS/事务边界，禁止各 Realm 各自分配。激活目标必须是该 Realm 已确认的当前 alias 声明，且同 authority slot 为空或已指向完全相同的 Realm/声明 revision。已由另一个 Realm 持有时，namespace 激活拒绝为 `realm_alias_taken`；不追溯改写已确认 Realm 意图。handle 占用不参与这个 key。
 - **解析方向**：alias 的有效解析是唯一 namespace 分配与 Realm 已确认声明的交集：issuer 账本绑定 canonical alias、完整 RealmId 和该声明的 Event revision；Realm 当前声明必须仍选择同一 alias。tombstone、替代声明或释放后不返回旧绑定。获准使用 `ak.edge.applet.realm.read.resolve.v1` 的专属角色必须使用 namespace issuer 的已认证结果；公开 Directory 不提供 alias 绑定，不能凭 Realm current state 自行铸造跨 Realm 地址。最终身份比较一律使用稳定 RealmId。
 - **PCR 不得有 alias**：`ak.realm.alias` 不在 `ak.profile.principal_control_realm.v1` 的 event-kind allowlist 内，Principal Control Realm 只能按 `realm_id` 寻址（写入 MUST `principal_control_event_kind_forbidden`）。
 
@@ -180,7 +180,7 @@ token 签名 payload **MUST** 包含 **target descriptor** + 生命周期字段�
 
 ### 4.3 Token 生命周期
 
-Realm 邀请链接的生成、撤销、有效期、使用次数与账号接受，唯一按 [realm-invite-links.md](../sync/realm-invite-links.md)定义；不存在 join-policy 隐含的 invite_token／signed_link 生命周期。创建者客户端生成秘密，只发布公钥；当前治理方在接受 Event 的 RealmCommit 事务中原子核对生命周期与使用事实。打开、预取、preview、prepare 和登录都不消耗次数。
+Realm 邀请链接的生成、撤销、有效期、使用次数与账号接受，唯一按 [realm-invite-links.md](../sync/realm-invite-links.md)定义；不存在 join-policy 隐含的 invite_token／signed_link 生命周期。创建者客户端生成秘密，只发布公钥；当前治理方在接受 Event 的 StreamCommit 事务中原子核对生命周期与使用事实。打开、预取、preview、prepare 和登录都不消耗次数。
 
 preview token 只按其签名 claims 与有效 preview policy 提供已登记的受限预览，不得授予 membership、接受或历史扩大；不能推导新的签发／兑换接口。
 

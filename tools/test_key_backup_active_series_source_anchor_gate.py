@@ -79,12 +79,12 @@ class KeyBackupActiveSeriesSourceAnchorGateTest(unittest.TestCase):
 
         self.assert_red(mutate, "exactly two members")
 
-    def test_realm_commit_id_cannot_weaken_to_object(self) -> None:
+    def test_stream_commit_id_cannot_weaken_to_object(self) -> None:
         def mutate(documents: dict) -> None:
             anchor = documents[gate.KEY_BACKUP_SCHEMA.resolve()]["properties"]["source_commit_ref"]
-            anchor["properties"]["realm_commit_id"] = {"type": "object"}
+            anchor["properties"]["stream_commit_id"] = {"type": "object"}
 
-        self.assert_red(mutate, "strong RealmCommitId")
+        self.assert_red(mutate, "strong StreamCommitId")
 
     def test_source_anchor_cannot_be_open(self) -> None:
         def mutate(documents: dict) -> None:
