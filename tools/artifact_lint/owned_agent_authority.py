@@ -16,7 +16,8 @@ INVARIANTS = {
 }
 
 OPERATIONS = ['join', 'authorize', 'execute', 'read', 'deliver', 'publish', 'serve']
-SUPPORTED = ['ak.event.read', 'ak.message.create', 'ak.message.redact.own',
+SUPPORTED = ['ak.call.join', 'ak.call.record', 'ak.call.screen_share',
+             'ak.call.signal.send', 'ak.call.transcribe', 'ak.event.read', 'ak.message.create', 'ak.message.redact.own',
              'ak.message.revise.own', 'ak.object.read', 'ak.object.read_content',
              'ak.object.read_history', 'ak.object.read_metadata', 'ak.reaction.add',
              'ak.reaction.remove', 'ak.strand.read']

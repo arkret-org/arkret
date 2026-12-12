@@ -52,6 +52,12 @@ sidebar:
 
 在合并视图中，呼叫私人 Agent 只用该 Sidecar，项目群呼叫只用所选项目。两者禁止隐式回退、桥接或泄露私人活动。Sidecar 由 H 在治理世代 0 独占处理，按入账时间负责 60 秒响铃、120 秒连接及 120 秒空会超时，以本站原生服务签名推进。来源项目 G 不参与该通话。Calendar 软引用不变。
 
+**Sidecar 参会授权（normative）**。H 在同一权威切面校验当前 `admission_generation`、`effective` 状态、项目资格的 60 秒新鲜度及运行密钥与会话动作。主人任一有效设备均可管理权限、强制停录。实际生产录音或转写仍须由获准入册的精确端点签署。
+
+- 接听新通话或中途加入他人创建的会议均须主人针对本次 Call 和目标世代签署的定向邀请。接听无需预先授予主动呼叫权。直连加入须携 `answer_invitation`，经焦点加入须核对原定向邀请与受权绑定。禁止以 `voluntary`、旧邀请或其他设备的名册记录入场。
+- 主动呼叫限当前世代 `call_initiate_allowed=true` 的 Agent，默认关闭。请求媒体须为 `allowed_call_media` 的子集。只可为自己创建的新通话提交发起腿，向主人发送邀请。该授权不允许加入其他会议。
+- 发布视频或屏幕共享必须在本次邀请或主动呼叫的允许媒体内，另核发布动作。仅撤销某项发布或捕获权限时停止相应轨道或分段，并保留仍获准的媒体。参会、信令发送或持钥资格失效时立即收回租约并进入换钥屏障。
+
 **通话组生命周期（normative）**。以 `{kind:"call",parent_scope,call_id}` 独立定位临时 MLS 组。通话握手复用 parent_scope 的权威流与订阅，在同一事务中复核名册、通话状态、`call_key_access_revision` 和获胜组状态。按完整加密作用域隔离聊天和每通电话，分别维护组状态。订阅父流不授予参会、信令、租约或产物权限。
 
 1. 发起端提交 ringing 创世和本腿 join，接受后建立只含本腿的 epoch 0。定向邀请只用父域 MLS 保护，响铃不分发媒体秘密。受邀端可在入组前用父域拒接。
@@ -159,9 +165,9 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
   任一失败 → `failed_precondition` `reason="participant_binding_invalid"`。
 - **P2P / mesh roster 分支**：当当前 `focus.mode ∈ {p2p, mesh}` 且尚无
   `session_focus` 时，roster join MUST 省略 `participant_id` 与
-  `participant_binding`；接听证明就是接听设备签署的本次 `ak.call.state` join Event 的原有 producer proof。签名覆盖完整 payload、Call、scope 和参与设备。语音和视频沿用同一账号和设备。
+  `participant_binding`；接听证明就是接听端点签署的本次 `ak.call.state` join Event 的原有 producer proof。签名覆盖完整 payload、Call、scope 和参与端点。语音和视频沿用同一账号和端点。
   接听方的 `participant.answer_invitation` 必填并且只含 `invitation_digest` 与 `expires_at`。digest 为 `sha256:` 加 SHA-256(RFC 8785 JCS(完整 per-holder invitation_envelope，含 inviter proof)) 的小写十六进制，时间逐字取原关系的规范时间。入会 Event 不携带 Signal 密文、SDP 或 Consent。参加者必须等于 Event 的直接签署账号和设备；接听的三个 media 布尔值必填且是邀请范围的非空子集。
-  初始发起 leg 由已接受的 CallCreate 的同一直接签署账号及设备签 join，省略 answer_invitation；此例外只建立发起者自己的 leg。SFU/MCU join 禁携 answer_invitation。已接受的历史行按原 Commit 读取。首次接纳、跨站及防重放执行 [WebRTC 信令 §7](./webrtc-signaling.md#7-多设备冲突处理)。
+  初始发起 leg 由已接受的 CallCreate 的同一直接签署账号及端点签 join，省略 answer_invitation；此例外只建立发起者自己的 leg。SFU/MCU join 禁携 answer_invitation。已接受的历史行按原 Commit 读取。首次接纳、跨站及防重放执行 [WebRTC 信令 §7](./webrtc-signaling.md#7-多设备冲突处理)。
   当 `focus.mode ∈ {sfu, mcu}` 或已 committed `session_focus` 时，上述两个字段反而都 MUST
   出现并按本节四项校验。模式分支由包含 roster delta 的同一 accepted call-state basis
   决定，producer 不得自行声明第三个判据。

@@ -32,6 +32,8 @@ ref 是签名覆盖的 immutable 意图，**MUST NOT** 带 producer-selected rev
 
 专用来源只能签发 registry 的 `supported_actions`。v1 登记消息创建、reaction add/remove、作者自己的 revise/redact、event/Strand/object 的已登记读取；其它 action、admin/moderation、授权管理、聚合 action、服务面 action 与 `acting_on_behalf_allowed` **MUST NOT** 通过此来源取得。它们若有独立正式授权，仍受本节对自有 Agent 的动态硬上界和其它审批门约束。不能把 owner/admin 聚合或 UI preset 静默复制给 Agent。
 
+普通协作域的主人可以分别授予 `ak.call.join`、`ak.call.signal.send`、`ak.call.screen_share`、`ak.call.record` 与 `ak.call.transcribe`。各动作独立核对相同父域、通话与端点的当前上界。观看共享屏幕不要求发布侧的屏幕共享权，录制权不包含转写权。主人签发授权不使主人自动成为参会者或捕获产物读者。
+
 每个普通 Collaboration Realm 内自有 Agent 的实际操作 **MUST** 同时满足：主人当前有效行动权、原签明确 scope/action/constraint、Agent 当前原签 key/session ceiling、当前管理限制、participation/governance ceiling，以及动作自身的 membership/history/E2EE/approval 门。该动态上界 **MUST** 对管理员直接给 Agent 的普通 grant、membership-derived reading 与所有替代授权路径同样生效。独立 Direct 的 participant authority 按其原合同求值，**MUST NOT** 引入不相关群的权限；Sidecar 的 roster/读取来源仍是其专用来源，但同 Realm 管理限制、主人当前内容读取边界与群动作禁令不能被 Sidecar 绕过。
 
 主人权限求值 **MUST** 使用完整 controller 身份及同一 actual resource、target、字段、有效期、claim、policy；不能拿 Agent 的 claim/device/session 证明主人有权。Agent 自己的条件另行独立验证。多来源先按 [constraint-schema §15.4](./constraint-schema.md) 合并全部匹配来源的 deny/quarantine/review；allow 必须存在一条完整覆盖该 action/resource 的合法路径，禁止跨 grant 拼接。不复制静态 action 列表，不要求旧 parent grant ID 永久相等。

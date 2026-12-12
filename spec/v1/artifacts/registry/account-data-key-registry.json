@@ -138,7 +138,7 @@
         "ak.account_data.set"
       ],
       "deletion_mode": "physical_delete",
-      "description": "Private client UI state such as sidebar, recent realms (canonical key recent_realms), language, and layout preferences.",
+      "description": "Private client UI state such as sidebar, recent realms (canonical key recent_realm_ids), language, and layout preferences.",
       "source_refs": [
         "spec/v1/zh/discovery/client-preferences.md"
       ],

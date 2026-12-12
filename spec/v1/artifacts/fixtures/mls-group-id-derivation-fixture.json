@@ -7,7 +7,7 @@
     "ak.vector.mls.group_id_derivation_kat.v1",
     "ak.vector.mls.group_id_reversible_formula_rejected.v1"
   ],
-  "description": "Realm and Sidecar pin the canonical MLS scope-key bytes and SHA-256 group IDs. The pre-2218 reversible encoding is rejected.",
+  "description": "Realm, Sidecar and Call pin the canonical MLS scope-key bytes and SHA-256 group IDs. The pre-2218 reversible encoding is rejected.",
   "cases": [
     {
       "name": "realm_scope",
@@ -37,6 +37,25 @@
         "canonical_effective_scope_key_bytes_hex": "616b3a736964656361723a41554432574f68582d5868343776424874524a504d52665852515847694f5751714f724a474a6e4538436149",
         "digest_input_hex": "616b2e6d6c732e67726f75705f69642e763100616b3a736964656361723a41554432574f68582d5868343776424874524a504d52665852515847694f5751714f724a474a6e4538436149",
         "mls_group_id": "mMjeHuSTKQU3p6BlMd_k-SZ-A6orQTi1RaxI2gdu-Q0"
+      }
+    },
+    {
+      "name": "call_scope",
+      "vector_id": "ak.vector.mls.group_id_derivation_kat.v1",
+      "input": {
+        "effective_scope": {
+          "kind": "call",
+          "parent_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+          },
+          "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
+        }
+      },
+      "expected": {
+        "canonical_effective_scope_key_bytes_hex": "616b3a63616c6c3a41665656557369392d324f6d6c4d77416670756537505541754941766a706a5f5f4532394946616c7176504b",
+        "digest_input_hex": "616b2e6d6c732e67726f75705f69642e763100616b3a63616c6c3a41665656557369392d324f6d6c4d77416670756537505541754941766a706a5f5f4532394946616c7176504b",
+        "mls_group_id": "6qSn5nPucGkzoQRkMgsJYCciameCro9JenOzVm-oVHY"
       }
     },
     {

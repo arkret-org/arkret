@@ -8,6 +8,11 @@
   "rule_kind": "agent",
   "exact_read_operation": "ak.self.current_state.read.exact.v1",
   "supported_actions": [
+    "ak.call.join",
+    "ak.call.record",
+    "ak.call.screen_share",
+    "ak.call.signal.send",
+    "ak.call.transcribe",
     "ak.event.read",
     "ak.message.create",
     "ak.message.redact.own",

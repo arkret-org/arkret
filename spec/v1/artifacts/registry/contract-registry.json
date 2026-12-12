@@ -246,8 +246,10 @@
         "binding_ref_role": "direct_conversation_binding",
         "action_allowlist": [
           "ak.call.join",
+          "ak.call.record",
           "ak.call.screen_share",
           "ak.call.signal.send",
+          "ak.call.transcribe",
           "ak.member.leave.own",
           "ak.message.create",
           "ak.message.redact.own",
@@ -272,7 +274,9 @@
         ],
         "event_action_allowlist": [
           "ak.call.join",
+          "ak.call.record",
           "ak.call.screen_share",
+          "ak.call.transcribe",
           "ak.member.leave.own",
           "ak.message.create",
           "ak.message.redact.own",

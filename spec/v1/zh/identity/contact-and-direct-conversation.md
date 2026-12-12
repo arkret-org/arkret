@@ -679,6 +679,8 @@ Chat／Topic 用户 metadata 使用同一 Realm group 下的完整 encrypted_met
 
 ### 8.3.2 每个 Chat 的个人通知设置（normative）
 
+稳定 participant authority 覆盖 `ak.call.join`、`ak.call.signal.send`、`ak.call.screen_share`、`ak.call.record`、`ak.call.transcribe`。其中信令发送按加密信令准入，其他四项按事件准入。控制关系型 Direct 复核当前归属，联系人型 Direct 复核双方当前联系资格。仅实际在场的对等参与者可以控制本次捕获及按段恢复，任一方可强制停录。第三方与 Agent 通话时，场外主人无权旁听、主持、停录或取得产物。恢复材料只进入获准参与者的个人备份或精确参会端点的 HPKE 信封，禁止进入 Sidecar 寄存流。G₀ 执行自动收尾。
+
 稳定 participant authority 的单 Event 动作 allowlist 另包含 `ak.strand.watch.set`，它不是 §8.3.1 的结构动作。仅允许 participant 写自己的完整 `(strand_id, watcher_actor_id)` cell：`payload.watcher_actor_id` MUST 逐字等于 envelope 的完整 `actor_id`，target MUST 是同一 DM Realm 内 Chat 的实际 Strand。必须携带既有 participant authorization_ref 与合法 accepted binding confirmation ref；bootstrap source、technical root、普通 grant 和 founder 身份不授予该动作。
 
 该权限不包括为 pair 中另一 participant 写私人 watch cell；失败按 closed participant evaluator 折叠为 `direct_conversation_participant_authority_denied`，零 durable 写入。membership、Contact／owned-Agent controller、MLS、device、executor delegation 与实际 target lifecycle gates 均继续适用。合法 authority 后保留 Strand watch whole-value CAS、读回与本人私有披露规则；未写 cell 的默认 mentions-only 不变。通知按实际 Strand 路由，不按 Main Chat 或 Topic 汇总后冒充目标。

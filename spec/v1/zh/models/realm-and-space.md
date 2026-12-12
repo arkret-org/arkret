@@ -59,9 +59,10 @@ Realm 治理域与 Realm-default 内容 scope 的区别，以及 Realm / Sidecar
 ```text
 realm:    UTF8(realm_id)
 sidecar:  UTF8(sidecar_id)
+call:     UTF8(call_id)
 ```
 
-完整 typed ID 含不同的类型前缀。按上述字节计算组标识与 MLS-Exporter context。
+完整 typed ID 含不同的类型前缀。CallId 由已接受的 `ak.call.create` 事件 ID 重定类型而来，创建事件已签入父作用域。通话建组、领取、投递与恢复在验算前必须核对原件派生的 CallId、原件的 scope_ref 与当前 parent_scope 一致。父流只承载提交，不能以父域 ID 作为通话组编码。按上述字节计算组标识与 MLS-Exporter context。
 
 **MLS `group_id` 的唯一派生式（normative）**：RFC 9420 原生 `group_id` bytes 固定为
 
