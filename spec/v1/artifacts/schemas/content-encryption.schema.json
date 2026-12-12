@@ -667,7 +667,8 @@
           },
           "maxItems": 256,
           "uniqueItems": true,
-          "minItems": 1
+          "minItems": 0,
+          "description": "Required array. Apply content-history section 3 by verified producer and effective scope. Empty for Owned Agent in Collaboration Realm or Direct. Human and Realm Actor roots require durable backup references. Sidecar Agent deposits depend on owner recovery policy."
         }
       },
       "additionalProperties": false
@@ -845,9 +846,10 @@
               "items": {
                 "$ref": "./key-backup.schema.json#/properties/backup_id"
               },
-              "minItems": 1,
+              "minItems": 0,
               "uniqueItems": true,
-              "maxItems": 256
+              "maxItems": 256,
+              "description": "Required array. Apply content-history section 3 by verified producer and effective scope. Empty for Owned Agent in Collaboration Realm or Direct. Human and Realm Actor roots require durable backup references. Sidecar Agent deposits depend on owner recovery policy."
             }
           },
           "additionalProperties": false

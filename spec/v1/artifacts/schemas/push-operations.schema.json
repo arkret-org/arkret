@@ -596,7 +596,7 @@
           "$ref": "#/$defs/push_registration_handoff_revoked"
         }
       ],
-      "description": "Station-to-Gateway desired registration state. The HTTP Message Signature binds exact Source-Service-ID, Destination-Service-ID and Content-Digest. The Gateway keys state by authenticated source tenant plus registration_id; a byte-identical replay returns the original receipt, different content for the same key is duplicate_conflict, and revoked is terminal."
+      "description": "Station-to-Gateway desired registration state. The HTTP Message Signature binds exact Source-Service-ID, Destination-Service-ID and Content-Digest. Canonical full-body retries return the original signed receipt. State is keyed separately by source and registration_id. An active binding may only transition to matching terminal revoked. In-place route mutation conflicts. Rotation requires a new ID and exact supersedes_registration_id. Late active replay never revives a revoked route."
     },
     "push_registration_installation_receipt": {
       "type": "object",

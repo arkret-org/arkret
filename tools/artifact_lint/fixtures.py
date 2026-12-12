@@ -698,7 +698,7 @@ def check_resolution_commitment_coverage(lint: Lint) -> None:
 
             def embedded_scan(value: Any, inner: str) -> None:
                 if isinstance(value, dict):
-                    if set(value) == {"did", "method_history_head", "version_id"} and not str(value.get("did", "")).startswith("did:key:"):
+                    if set(value) == {"did", "method_history_head", "version_id"}:
                         observed.add((name, f"{pointer}::{inner}"))
                     for key, child in value.items():
                         token = str(key).replace("~", "~0").replace("/", "~1")
@@ -721,6 +721,11 @@ def check_resolution_commitment_coverage(lint: Lint) -> None:
         lint.fail(registry_path, f"stale resolution commitment pointer: {name}{pointer}")
 
     for evidence_id, row in vectors.items():
+        if row.get("adapter_version") == "did:key:1":
+            from tools.regenerate_resolution_commitments import agent_vector
+            if row != agent_vector():
+                lint.fail(vector_path, f"{evidence_id} does not recompute from its did:key birth anchor")
+            continue
         entry = row.get("verified_entry")
         commitment = row.get("commitment")
         if not isinstance(entry, dict) or not isinstance(commitment, dict):
@@ -2648,6 +2653,63 @@ def check_vector_registry(lint: Lint) -> None:
             expected_ref = f"spec/v1/artifacts/fixtures/{fixture}"
             if expected_ref not in source_refs:
                 lint.fail(path, f"{label}.applies_to_fixtures entry lacks matching source_ref: {fixture}")
+
+    # Conformance suite §2: trace actual claim inputs, never incidental prose references.
+    requirements = profiles_data.get("profile_requirements", {})
+    declared = {name for key, names in profiles_data.items()
+                if key.endswith("_profiles") and isinstance(names, list)
+                for name in names if isinstance(name, str)}
+    roles = profiles_data.get("profile_roles", {})
+    groups = profiles_data.get("vector_group_requirements", {})
+    selected = set()
+
+    def collect(name, requirement, group=False):
+        pending, visited, fixtures = [name], set(), set()
+        while pending:
+            current = pending.pop()
+            if current in visited:
+                continue
+            visited.add(current)
+            if group:
+                block = groups.get(current)
+            else:
+                block = requirements.get(current)
+                if current not in declared or not roles.get(current):
+                    return
+            if not isinstance(block, dict) or (not group and
+                    "conformance" not in block.get("enforcement_phases", [])):
+                return
+            fixtures.update(block.get("required_fixtures", []))
+            if not group:
+                pending.extend(block.get("inherits", []))
+        selector = "applies_to_vector_groups" if group else "applies_to_profiles"
+        ids = {vid for vid, vector in registered.items()
+               if vector.get("status") == "active" and "execution" not in vector
+               and (vector.get("scope") == "universal" or name in vector.get(selector, [])
+                    or fixtures.intersection(vector.get("applies_to_fixtures", [])))}
+        selected.update(ids)
+        for missing in sorted(set(requirement.get("required_vectors", [])) - ids):
+            lint.fail(profiles_path, f"{name} cannot select its required vector {missing}")
+
+    for profile, block in requirements.items():
+        collect(profile, block)
+    for group in known_vector_groups:
+        collect(group, groups.get(group, {}), group=True)
+    for vid, vector in registered.items():
+        if vector.get("status") != "active" or vid in selected:
+            continue
+        execution = vector.get("execution")
+        if execution and vid == "ak.vector.sdk_conformance.claim_validation.v1":
+            fixture = "sdk-conformance-claim-fixture.json"
+            evidence = load_json(lint, ARTIFACTS / "fixtures" / fixture)
+            if (execution == {"scope": "sdk", "entrypoint": f"fixtures/{fixture}#/runner",
+                              "assertions": "schema_validation_cases", "verifier": "sdk_claim_verifier"}
+                    and vector.get("applies_to_fixtures") == [fixture]
+                    and isinstance(evidence, dict) and evidence.get("schema_validation_cases")
+                    and evidence.get("runner", {}).get("kind") == "json_schema_and_semantic_cases"):
+                continue
+        lint.fail(path, f"{vid}: no executable claim or independent evidence entrypoint for "
+                  f"{vector.get('applies_to_fixtures') or vector.get('applies_to_profiles') or vector.get('applies_to_vector_groups')}")
 
     for scan_path in markdown_files() + raw_artifact_files():
         try:

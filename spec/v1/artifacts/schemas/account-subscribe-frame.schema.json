@@ -207,7 +207,7 @@
         "id": {
           "type": "string",
           "pattern": "^ak:notification_projection:[A-Za-z0-9_-]{44}$",
-          "description": "Ordinary source-Event branch. The recipient recomputes it from its own complete AccountId plus data.realm_id, data.source_event_id and data.notification_kind."
+          "description": "Ordinary source-Event branch. The recipient recomputes it from its own complete AccountId plus data.scope_ref, data.source_event_id and data.notification_kind."
         },
         "action": {
           "type": "string",

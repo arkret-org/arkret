@@ -312,10 +312,12 @@ class ContentHistoryContractTest(unittest.TestCase):
         self.validate("content-encryption.schema.json#/$defs/content_epoch_root", item)
         item["exporter_secret"] = "A" * 43
         self.invalid("content-encryption.schema.json#/$defs/content_epoch_root", item)
-        for key in ("root_refs", "backup_refs"):
-            value = copy.deepcopy(k["envelope"])
-            value["encryption_context"]["protection"][key] = []
-            self.invalid("encrypted-envelope.schema.json", value)
+        value = copy.deepcopy(k["envelope"])
+        # Array cardinality for backups depends on the separately verified producer.
+        value["encryption_context"]["protection"]["backup_refs"] = []
+        self.validate("encrypted-envelope.schema.json", value)
+        value["encryption_context"]["protection"]["root_refs"] = []
+        self.invalid("encrypted-envelope.schema.json", value)
 
     def test_recovery_roster_requires_key_projection_only_on_recovery_pages(self):
         definitions = json.loads((ART / "schemas/mls-roster-authority.schema.json").read_text(encoding="utf-8"))["$defs"]

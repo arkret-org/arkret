@@ -3461,7 +3461,24 @@
         "parts": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/content_block"
+            "$ref": "./message.schema.json#/$defs/content_block",
+            "not": {
+              "properties": {
+                "kind": {
+                  "anyOf": [
+                    {
+                      "$ref": "./content-block-poll.schema.json#/$defs/poll_block/properties/kind"
+                    },
+                    {
+                      "$ref": "./content-block-poll.schema.json#/$defs/poll_response_block/properties/kind"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
           }
         },
         "mentions": {
@@ -3627,6 +3644,36 @@
           },
           "then": {
             "$ref": "./content-block-forwarded.schema.json"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "$ref": "./content-block-poll.schema.json#/$defs/poll_block/properties/kind"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "./content-block-poll.schema.json#/$defs/poll_block"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "$ref": "./content-block-poll.schema.json#/$defs/poll_response_block/properties/kind"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "./content-block-poll.schema.json#/$defs/poll_response_block"
           }
         }
       ]
@@ -5738,11 +5785,7 @@
           "encrypted_metadata"
         ]
       },
-      "description": "Payload for ak.message.create. If content/encrypted_content contains an audience_mention AST node (for example @all or @here), reducer admission and notification dispatch MUST additionally enforce ak.message.mention.broadcast plus the audience policy / max_recipient / rate-limit rules in zh/models/strand-and-message.md §9.4.3. @here maps to audience=\"strand_engaged\" and is not presence-filtered.",
-      "required": [
-        "strand_id",
-        "track_name"
-      ],
+      "description": "Payload for ak.message.create. If content/encrypted_content contains an audience_mention AST node (for example @all or @here), reducer admission and notification dispatch MUST additionally enforce ak.message.mention.broadcast plus the audience policy / max_recipient / rate-limit rules in zh/models/strand-and-message.md §9.4.3. @here maps to audience=\"strand_engaged\" and is not presence-filtered. Require strand_id and track_name together in a Realm or Direct, and omit both in a Sidecar. The signed Event scope determines the branch.",
       "allOf": [
         {
           "oneOf": [
@@ -5797,6 +5840,32 @@
               "message_id"
             ]
           }
+        },
+        {
+          "oneOf": [
+            {
+              "required": [
+                "strand_id",
+                "track_name"
+              ]
+            },
+            {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "strand_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "track_name"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
         }
       ],
       "properties": {
@@ -5826,7 +5895,7 @@
         },
         "reply_to_id": {
           "$ref": "#/$defs/message_id",
-          "description": "Optional creation convenience: the message this one replies to. The reducer records it as the message's reply linkage (lifting it onto the message content) and surfaces it as a replies_to relation in the message projection; it does not require a separate canonical ak.relation event. The materialized Message object itself carries no reply_to scalar. See strand-and-message.md §9.1."
+          "description": "Sole immutable parent pointer. Resolve at creation against a strictly earlier readable and referenceable Message in the same effective scope and, for Realm messages, the same Strand. Omission creates a root. Derive replies_to only from this pointer."
         },
         "poll_response_heads": {
           "type": "array",
@@ -8374,7 +8443,7 @@
     },
     "relation_replace_payload": {
       "type": "object",
-      "description": "Atomic single-event single-RealmCommit same-realm same-origin same-kind Relation reassignment payload for ak.relation.replace. Replaces old_relation_id at old_primary_conflict_domain (tombstoned) with a new event-derived RelationId at new_primary_conflict_domain in one reducer transaction without dual-slot read buffering.",
+      "description": "One atomic same-Realm same-origin same-kind replacement. Tuple domains tombstone the old current and activate a distinct new current. A from domain archives the old record and replaces the shared current exactly once. Both use the same Commit and new event-derived RelationId.",
       "required": [
         "old_primary_conflict_domain",
         "old_relation_id",
@@ -10998,6 +11067,30 @@
         }
       },
       "additionalProperties": false
+    },
+    "chat_scope_ref": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/effective_scope/oneOf/0"
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "sidecar_id"
+          ],
+          "properties": {
+            "kind": {
+              "$ref": "#/$defs/effective_scope/oneOf/1/properties/kind"
+            },
+            "sidecar_id": {
+              "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "description": "One ordinary collaboration or Direct Realm, or one independent Sidecar. Verify the actual stream and current access. Excludes PCR, realm_control and call groups."
     }
   },
   "x-arkret-public-handshake-contract": {

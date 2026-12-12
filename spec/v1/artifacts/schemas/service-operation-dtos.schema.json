@@ -353,7 +353,7 @@
           "type": "string",
           "format": "uri",
           "pattern": "^https?://",
-          "description": "Fully-qualified URL clients can pass to browser primitives. Contains the `presign` query parameter, `blob_ref`, and a presign envelope bound to `realm_id` for Realm-owned blobs."
+          "description": "Signed URL bound to the content address and the exact authorized scope_ref for stream-owned objects."
         },
         "expires_at": {
           "$ref": "./time.schema.json#/$defs/timestamp",
@@ -376,11 +376,10 @@
       "properties": {
         "blob_ref": {
           "$ref": "./common-ids.schema.json#/$defs/blob_ref",
-          "description": "Target blob. MUST be a content-addressed ref or visible blob metadata id."
+          "description": "Exact content address. Validate current access and the matching scope at issue and redemption."
         },
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id",
-          "description": "Realm binding for Realm-owned blobs. Servers MUST include the same realm_id in the presign envelope and reject mismatches with blob metadata; only deployment-public/global blobs may omit this field."
+        "scope_ref": {
+          "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
         },
         "max_age_ms": {
           "type": "integer",

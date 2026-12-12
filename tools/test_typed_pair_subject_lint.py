@@ -59,7 +59,7 @@ class TypedPairSubjectTest(unittest.TestCase):
         ]
         self.assertEqual(
             sorted(kind for kind, _, _ in observed),
-            ["ak.applet.registration", "ak.strand.move", "ak.strand.move", "ak.strand.reorder"],
+            ["ak.applet.registration", "ak.space.rebalance_ranks", "ak.strand.move", "ak.strand.move", "ak.strand.reorder"],
         )
         for kind, family, selector in observed:
             if kind == "ak.applet.registration":
@@ -67,7 +67,11 @@ class TypedPairSubjectTest(unittest.TestCase):
                 self.assertEqual(selector, {"kind": "typed_pair", "components": [{"kind": "id:applet", "field": "payload.applet_id"}, {"kind": "id:did_core", "field": "payload.service_id"}]})
             else:
                 self.assertEqual(family, "strand_position", kind)
-                self.assertEqual(selector, LIVE, kind)
+                expected = LIVE
+                if kind == "ak.space.rebalance_ranks":
+                    expected = {"kind": "typed_pair", "components": [
+                        LIVE["components"][0], {"kind": "id:strand", "field": "item.strand_id"}]}
+                self.assertEqual(selector, expected, kind)
 
     def test_an_arity_other_than_two_is_reported(self) -> None:
         for components in ([LIVE["components"][0]], LIVE["components"] + [LIVE["components"][0]], []):

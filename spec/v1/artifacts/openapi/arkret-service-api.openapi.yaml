@@ -1585,22 +1585,12 @@ paths:
       parameters:
       - in: header
         name: Idempotency-Key
-        required: false
-        description: 'Optional idempotency key for the notify fanout. Carried as a
-
-          transport header (not a body field); MUST be covered by the HTTP
-
-          Message Signature transcript when present. The originating service
-
-          DID and intended recipient service DID travel as the
-
-          Source-Service-ID / Destination-Service-ID headers
-
-          (HttpMessageSignature companions), not in the request body.
-
-          '
+        required: true
+        description: Required and covered by the HTTP Message Signature together with Source-Service-ID, Destination-Service-ID
+          and Content-Digest.
         schema:
           type: string
+          minLength: 1
       responses:
         '200':
           description: Blind push delivery result
@@ -1608,6 +1598,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PushNotifyResponseBody'
+        '409':
+          description: 'duplicate_conflict: key reused for a different intent.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '400':
           description: Possible registered errors include json_invalid, push_token_invalid.
           content:
@@ -12066,7 +12062,15 @@ paths:
   /_arkret/self/blob/upload:
     post:
       operationId: ak.self.blob.upload.create.v1
-      parameters: []
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        description: Required on creation, covered by the request signature. Exact retries use the original key
+          and intent.
+        schema:
+          type: string
+          minLength: 1
       security:
       - SessionGrantAuth: []
         DpopProof: []
@@ -12083,6 +12087,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BlobUploadResponseBody'
+        '409':
+          description: 'duplicate_conflict: key reused for a different intent.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: 'blob_digest_mismatch: declared digest differs from received content.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '401':
           description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
             signature_invalid, soft_logged_out, unauthenticated.
@@ -12092,12 +12108,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_suspended, blob_quota_exceeded, capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          description: Possible registered errors include blob_digest_mismatch, unsupported_media_policy.
           content:
             application/problem+json:
               schema:
@@ -12133,8 +12143,13 @@ paths:
                 contentType: application/octet-stream
               encryption:
                 contentType: application/json
+              scope_ref:
+                contentType: application/json
             schema:
               $ref: '#/components/schemas/BlobUploadRequestBody'
+      x-arkret-idempotency-carrier:
+        kind: header
+        header_name: Idempotency-Key
   /_arkret/self/committed-events/subscribe:
     get:
       operationId: ak.self.committed_event.stream.subscribe.v1

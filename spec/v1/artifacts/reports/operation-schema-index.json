@@ -5308,7 +5308,7 @@
         ],
         "properties": [
           "blob_ref",
-          "realm_id",
+          "scope_ref",
           "max_age_ms",
           "purpose"
         ],
@@ -5343,7 +5343,7 @@
         "properties": [
           "content",
           "size_bytes",
-          "realm_id",
+          "scope_ref",
           "content_digest",
           "media_type",
           "filename",

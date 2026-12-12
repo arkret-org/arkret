@@ -141,9 +141,10 @@
         "push_payload_too_large",
         "unsupported_profile",
         "push_token_unknown",
-        "push_token_invalid"
+        "push_token_invalid",
+        "duplicate_conflict"
       ],
-      "description": "These codes reach the caller in two places that MUST agree: as a top-level failure envelope, and as the per-device reason_code inside push_notify_response_body.outcomes[]. rate_limited also appears in that enum but stays out of this list because it is universal (see rules.universal_codes). schema_violation is likewise universal at the request/response validation layer, but intentionally is not a per-device outcome reason: malformed input or a non-conserving response invalidates the whole exchange rather than one device route.",
+      "description": "Request-level duplicate_conflict (409) precedes takeover and is never a device outcome. The other operation-specific codes reach the caller in two places that MUST agree: as a top-level failure envelope, and as the per-device reason_code inside push_notify_response_body.outcomes[]. rate_limited also appears in that enum but stays out of this list because it is universal (see rules.universal_codes). schema_violation is likewise universal at the request/response validation layer, but intentionally is not a per-device outcome reason: malformed input or a non-conserving response invalidates the whole exchange rather than one device route.",
       "codes": []
     },
     {
@@ -1291,7 +1292,8 @@
       "operation_specific": [
         "blob_quota_exceeded",
         "unsupported_media_policy",
-        "blob_digest_mismatch"
+        "blob_digest_mismatch",
+        "duplicate_conflict"
       ],
       "codes": []
     },

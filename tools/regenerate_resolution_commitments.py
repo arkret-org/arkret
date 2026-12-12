@@ -187,6 +187,19 @@ def recalc_event_case(case: dict[str, Any]) -> None:
         case["derived_realm_id"] = "ak:realm:" + token
 
 
+def agent_vector() -> dict[str, Any]:
+    # Identity DID §6: did:key has a synthetic position and no version log.
+    multikey = "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+    did = "did:key:" + multikey
+    digest = hashlib.sha256(did.encode("utf-8")).hexdigest()
+    return {
+        "evidence_id": "agent_inception", "adapter_version": "did:key:1",
+        "commitment": {"did": did, "method_history_head": "sha256:" + digest,
+                       "version_id": "synthetic-did-sha256:" + digest},
+        "projected_core_id": "ak:did_core:key:" + multikey,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -196,7 +209,7 @@ def main() -> None:
         row["evidence_id"]: row
         for row in [
             human_vector(),
-            build_vector("agent_inception", "agent.example", "2026-09-19T10:10:00Z"),
+            agent_vector(),
             build_vector("calendar_service", "server-alpha.example", "2026-09-19T10:20:00Z"),
             build_vector("schema_service", "alice.example.net", "2026-09-19T10:30:00Z"),
             build_vector("websocket_service", "server.example", "2026-09-19T10:40:00Z"),
@@ -218,10 +231,21 @@ def main() -> None:
             apply_pointer(documents[row["fixture"]], row["pointer"], commitment)
 
     agent = documents["agent-vectors-fixture.json"]
-    old_agent_did = "did:webvh:z6mkagent:agent.example"
-    old_agent_core = "ak:did_core:webvh:z6mkagent"
+    outcome = agent["schema_validation_cases"][0]["instance"]
+    old_agent_did = outcome["controller_authorization_ref"].split("#")[0]
+    old_agent_core = outcome["agent_id"]
     agent = replace(agent, old_agent_did, vectors["agent_inception"]["commitment"]["did"])
     agent = replace(agent, old_agent_core, vectors["agent_inception"]["projected_core_id"])
+    did = vectors["agent_inception"]["commitment"]["did"]
+    authorization = did + "#" + did.split(":")[-1]
+    for case in agent["schema_validation_cases"]:
+        outcome = case["instance"]
+        if "controller_authorization_ref" in outcome:
+            outcome["controller_authorization_ref"] = authorization
+        if "initial_resolution" in outcome:
+            outcome["did"] = outcome["initial_resolution"]["did"]
+            if "agent_account_id" in outcome:
+                outcome["agent_account_id"]["principal_id"] = outcome["agent_id"]
     provision = next(case for case in agent["cases"] if case.get("name") == "agent_provision")
     requested = provision["requested_scope_commitment"]
     requested_preimage = {
@@ -241,17 +265,34 @@ def main() -> None:
     first["digest_preimage_canonical_bytes_utf8"] = first["digest_preimage_canonical_bytes_utf8"].replace(
         old_agent_did, vectors["agent_inception"]["commitment"]["did"]
     ).replace(old_agent_core, vectors["agent_inception"]["projected_core_id"])
+    genesis = json.loads(first["digest_preimage_canonical_bytes_utf8"])
+    genesis["authorization_ref"] = authorization
+    first["digest_preimage_canonical_bytes_utf8"] = canonical(genesis)
     recalc_event_case(first)
     second = by_name["agent_provision_declares_the_frozen_genesis_realm_id"]
     second["digest_preimage_canonical_bytes_utf8"] = second["digest_preimage_canonical_bytes_utf8"].replace(
         old_agent_did, vectors["agent_inception"]["commitment"]["did"]
     ).replace(old_agent_core, vectors["agent_inception"]["projected_core_id"])
+    declaration = json.loads(second["digest_preimage_canonical_bytes_utf8"])
+    declaration["payload"]["controller_authorization_ref"] = authorization
+    declaration["payload"]["requested_scope_digest"] = new_requested_digest
+    second["digest_preimage_canonical_bytes_utf8"] = canonical(declaration)
     old_declared = second["declared_principal_control_realm_id"]
     second["digest_preimage_canonical_bytes_utf8"] = second["digest_preimage_canonical_bytes_utf8"].replace(
         old_declared, first["derived_realm_id"]
     )
     second["declared_principal_control_realm_id"] = first["derived_realm_id"]
     recalc_event_case(second)
+    agent = documents["agent-vectors-fixture.json"]
+    for case in agent["schema_validation_cases"]:
+        instance = case["instance"]
+        if "agent_provision" in case["name"] and "principal_control_realm_id" in instance:
+            instance["principal_control_realm_id"] = first["derived_realm_id"]
+    by_case = {case["name"]: case for case in agent["cases"]}
+    by_case["agent_provision"]["verified_birth_commitment"]["principal_control_realm_id"] = first["derived_realm_id"]
+    link = by_case["agent_pcr_genesis_forward_declaration"]
+    link["frozen_genesis"].update(derived_event_id=first["derived_event_id"], derived_realm_id=first["derived_realm_id"])
+    link["declared_in_provision"].update(principal_control_realm_id=first["derived_realm_id"], derived_event_id=second["derived_event_id"])
 
     for filename, vector_id, container in (
         ("calendar-notification-fixture.json", "calendar_service", documents["calendar-notification-fixture.json"]["schema_validation_cases"][0]["instance"]),

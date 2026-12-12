@@ -143,7 +143,7 @@ membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../g
   封闭 schema；`relation` 以封闭的 `payload.primary_conflict_domain`（single-component
   `canonical_json` composite）选择一个可直接写关系域，值是带 event-derived RelationId 的完整 Relation。
   create/update/tombstone 都写同一 domain subject并由 payload 的 exact `expected_commit_id` CAS；
-  relation identity 字段 create-lock，改变 domain 必须 tombstone 旧值后 create 新值（见
+  relation identity 字段 create-lock。同 Realm、同起点、同种类的 replace 在同一 Commit 下核旧新域和双前像，tuple 旧行墓碑、新行激活，from 原记录归档且同键只写一次新值。其它换域操作必须分别 tombstone 旧值后 create 新值（见
   [`../models/relation.md` §6](../models/relation.md)）。这些族与 `strand` 是同一对象 current-value 形态。
   需要给 producer 取得该 exact revision 时，只能调用
   `ak.self.current_state.read.exact.v1`：它以 closed `primary_conflict_domain`、moderation `target_ref` 或
@@ -164,7 +164,7 @@ membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../g
   `space_parent` 仍是 Space 对象之外的独立 family，Realm MLS group 仍由
   `mls_group` family 单源维护，不复制为第二个可写对象字段；
 - `strand_position`：以 `typed_pair(id:space(board_space_id), id:strand(strand_id))` 选择一条
-  Strand 在某个 Board 上的位置，值为 `{list_space_id, rank}` 或 `null`（尚未上板）
+  Strand 在某个 Board 上的位置，值为 `{list_space_id, rank}` 或 `null`（显式清空仍保留真实 revision）。rebalance_ranks 的 for_each 只枚举同一切面已核条数和摘要的活跃列快照，按 (rank, strand_id) 顺序绑定 item.strand_id，每个 typed_pair 只写一次，共用一次提交，任一失配整笔拒绝
   （见 [`../models/realm-and-space.md` §3.6](../models/realm-and-space.md)）；
 - `space_parent`：以 `space_id` 选择一个 Space 的结构父，值为单成员对象 `{parent_space_id}`（成员可空，null 即 root），**值本身不是裸 null**——本 family 的 compare-and-set 是对已存字段的谓词，裸 null 没有字段可比
   （见 [`../models/realm-and-space.md` §3.5](../models/realm-and-space.md)）；

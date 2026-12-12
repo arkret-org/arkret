@@ -515,15 +515,6 @@
       "identity_authority": "producer_signature"
     },
     {
-      "kind": "notification",
-      "category": "derived_projection",
-      "status": "active",
-      "wire_form": "ak:notification:<uuidv7>",
-      "description": "Opaque notification identity available to account-data keys. Source Event projection rows use notification_projection.",
-      "id_form": "producer_allocated",
-      "identity_authority": "producer_signature"
-    },
-    {
       "kind": "notification_projection",
       "category": "derived_projection",
       "status": "active",
@@ -740,16 +731,19 @@
           "principal_id": "ak:did_core:web:alice.example",
           "station_id": "ak:did_core:web:ps.example"
         },
-        "realm_id": "ak:realm:AdF_8ICakbYdEH0Cnl-w5o1WFlnh5rXGWqY_-_G6yM7N",
+        "scope_ref": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AdF_8ICakbYdEH0Cnl-w5o1WFlnh5rXGWqY_-_G6yM7N"
+        },
         "source_event_id": "ak:event:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq",
         "notification_kind": "message"
       },
-      "notification_id": "ak:notification_projection:AdaNq4qN-xTAcv8kCT3P9mL5AsSzg0PFlSELggvhw2Pw"
+      "notification_id": "ak:notification_projection:ARb9hm0FB-v02RhQsGoivvsiaqDpxXbN1LK_Z7FZ1Kya"
     },
     "notes": "The ID is not a signature or read capability. Verify the original source Event and applicable acceptance evidence, bind the complete recipient AccountId, and rederive the ID. Never rewrite the source Event into account_data.",
     "immutable_input_fields": [
       "recipient_account_id",
-      "realm_id",
+      "scope_ref",
       "source_event_id",
       "notification_kind"
     ],

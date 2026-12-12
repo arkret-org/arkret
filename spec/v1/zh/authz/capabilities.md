@@ -367,6 +367,7 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 - `ak.strand.reorder`
 - `ak.strand.tracks.update`（Strand tracks map 写入入口：启用 / 关闭 track、切换 primary、修改 track profile，target=`ak.strand.tracks.update`，`event_mapping_kind=same_name`。这是该 action 的权威定义；§5.3 仅交叉引用）
 - `ak.relation.create`
+- `ak.relation.replace`（同时核旧边 tombstone 与新边 create。所有直接关系动作均不得写入由消息创建指针派生的 replies_to。）
 - `ak.relation.update`
 - `ak.relation.tombstone`
 - `ak.space.create`

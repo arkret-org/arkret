@@ -259,7 +259,7 @@ HTTP operation 的通用 batch 分支。以后若登记独立 Event 的便捷 ba
   compact state cache miss 为 `dependency_missing`，只能经同一 ingress 完整重交，不新增取回端点。
 Realm Bot／Ghost 直接由所属 Realm 当前治理方验证 realm_control 中的身份、控制、Device 与当前业务门；不得携跨站 Account 来源证明。普通 Account 的 producer_device_evidence 合同保持不变。历史复制只披露最小 realm_device fact，私有控制原件不进入成员 fanout。
   authority_forward 的 closed atomic_submission 仅承载已激活委托的 membership_compensation，沿其原设备／Agent 来源证据、精确执行者、single-use 与全体原件重试合同；它不接受任意 Event 列表。
-  含登记Epoch Content AEAD槽的原Event还须按原顺序携`content_backup_sources`，每Event恰好一份；
+  仅实际 Human Account Device 生产且含登记 Epoch Content AEAD 槽的原 Event 按原顺序携 `content_backup_sources`，每条一份，审计配对逐条计。Agent 不携来源，无合格项可省略或携 []；
   这是独立原生根保管来源，按[content-history §3.1](../crypto-media/content-history.md#31-跨station的根保管来源normative)验证。
   先冻结此来源再签producer evidence；既有forward_body_digest包含该字段，不改签名投影或以signer证明代替保管。
 - `committed_replication`：携 `replications[1..100]`；每项直接是
@@ -628,7 +628,7 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.edge.applet.third_party_locations.read.list.v1` | `GET /_arkret/edge/applet/third-party/locations` | `protocol` (query), `external_id` (query) | `instance_id` (query) | response_schema_ref=schemas/applet-edge-operations.schema.json#/$defs/applet_realm_view |
 | `ak.edge.applet.third_party_users.read.list.v1` | `GET /_arkret/edge/applet/third-party/users` | `applet_id` (query), `realm_id` (query), `protocol` (query), `external_id` (query), `instance_id` (query) | - | response_schema_ref=schemas/applet-edge-operations.schema.json#/$defs/applet_third_party_user_lookup_response_body |
 | `ak.edge.push.command.apply_registration.v1` | `POST /_arkret/edge/push/registrations/apply` | - | - | request_schema_ref=schemas/push-operations.schema.json#/$defs/push_registration_handoff_request_body; response_schema_ref=schemas/push-operations.schema.json#/$defs/push_registration_handoff_response_body |
-| `ak.edge.push.command.notify.v1` | `POST /_arkret/edge/push/notify` | - | `Idempotency-Key` (header) | request_schema_ref=schemas/push-operations.schema.json#/$defs/push_notify_request_body; response_schema_ref=schemas/push-operations.schema.json#/$defs/push_notify_response_body |
+| `ak.edge.push.command.notify.v1` | `POST /_arkret/edge/push/notify` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/push-operations.schema.json#/$defs/push_notify_request_body; response_schema_ref=schemas/push-operations.schema.json#/$defs/push_notify_response_body |
 | `ak.edge.push.command.register_device.v1` | `POST /_arkret/edge/push/register-device` | - | - | request_schema_ref=schemas/push-operations.schema.json#/$defs/push_register_device_request_body; response_schema_ref=schemas/push-operations.schema.json#/$defs/push_register_device_response_body |
 | `ak.edge.push.command.unregister_device.v1` | `POST /_arkret/edge/push/unregister-device` | - | - | request_schema_ref=schemas/push-operations.schema.json#/$defs/push_unregister_device_request_body |
 | `ak.find.directory.read.describe.v1` | `GET /_arkret/find/directory/describe` | - | - | response_schema_ref=schemas/service-describe.schema.json |
@@ -734,7 +734,7 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.self.blob.command.presign.v1` | `POST /_arkret/self/blob/presign` | - | - | request_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/BlobPresignRequestBody; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/BlobPresignResponseBody |
 | `ak.self.blob.resource.get.v1` | `GET /_arkret/self/blob/get` | `blob_ref` (query) | `presign` (query), `Range` (header), `X-Arkret-Wait-For` (header) | registry-declared non-JSON or shared binding |
 | `ak.self.blob.resource.head.v1` | `HEAD /_arkret/self/blob/get` | `blob_ref` (query) | `presign` (query), `X-Arkret-Wait-For` (header) | registry-declared non-JSON or shared binding |
-| `ak.self.blob.upload.create.v1` | `POST /_arkret/self/blob/upload` | - | - | request_schema_ref=schemas/blob-operations.schema.json#/$defs/blob_upload_request_body; response_schema_ref=schemas/blob-operations.schema.json#/$defs/blob_upload_response_body |
+| `ak.self.blob.upload.create.v1` | `POST /_arkret/self/blob/upload` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/blob-operations.schema.json#/$defs/blob_upload_request_body; response_schema_ref=schemas/blob-operations.schema.json#/$defs/blob_upload_response_body |
 | `ak.self.call.invitation.command.send.v1` | `POST /_arkret/self/rtc/invitation` | - | - | request_schema_ref=schemas/call-invitation-operations.schema.json#/$defs/send_request_body; response_schema_ref=schemas/call-invitation-operations.schema.json#/$defs/send_response_body |
 | `ak.self.call.media.exchange.issue_token.v1` | `POST /_arkret/self/rtc/token` | - | - | request_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeRequestBody; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeResponseBody |
 | `ak.self.committed_event.read.scan.v1` | `POST /_arkret/self/streams/scan` | - | - | request_schema_ref=schemas/authority-commit-operations.schema.json#/$defs/stream_scan_request_body; response_schema_ref=schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body |

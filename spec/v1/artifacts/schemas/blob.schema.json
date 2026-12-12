@@ -340,9 +340,8 @@
         ]
       }
     },
-    "realm_id": {
-      "$ref": "./common-ids.schema.json#/$defs/realm_id",
-      "description": "Owning Realm for authorization, asset privacy policy enforcement, retention and GC. MAY be omitted only for global / cross-Realm service blobs (e.g. avatar previews) explicitly authorized by the Blob Service deployment policy."
+    "scope_ref": {
+      "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
     },
     "content_digest": {
       "type": "string",

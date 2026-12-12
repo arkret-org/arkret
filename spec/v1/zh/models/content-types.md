@@ -458,6 +458,10 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 | `poll_response.poll_ref` | `id:message` | MUST | 指向承载该 poll 的 Message。 |
 | `poll_response.selections` | `array<string>` | MUST | 所选 answer `id` 列表；数量 MUST ≤ 对应 poll 的 `max_selection_count`。 |
 
+**消息身份与修订（normative）。** `ak.content.poll` 和 `ak.content.poll.response` 各自独占消息顶层。组合 parts、转发正文和评论、题干、选项以及其它任意深度的内容子树均 MUST NOT 含两类互动块。只以原 MessageId 指向投票，不按子块、数组位置或首项选择。创建时固定普通消息、投票或响应类别，修订不得跨类。整个投票块按创建位点冻结，响应锁定原 poll_ref 与完整投票 Actor。改选、撤票、封票和隔离重算仍按本节截止规则，改票声明不改变赢家。
+
+创作、明文准入、物化与修订均须验证完整内容树，非法明文整笔拒绝。服务不得从密文推断互动类型。获权端验签解密后执行同一验证，非法互动不参与计票，非法修订不覆盖原有效票、不改写历史，证据不全不得宣称完整。
+
 **v1 准入边界（normative）**：正式 poll 与 response 可以放入符合目标 scope 策略的明文 content 或 encrypted_content。加密 scope 由有权客户端在验证原 Event／RealmCommit、同域身份与 AEAD 后解密计票；治理站不验证密文内类型或选项。客户端必须绑定同一有效 scope 的 poll Message、完整投票 ActorId、原 accepted 顺序、当前修订与撤回，按既有每 Actor 唯一当前票规则折叠。加密投票消息沿标准 Message create/revise/redact 保留来源；撤回不再计票，修订按 accepted Commit 顺序生效。缺历史或解密材料时只展示部分结果与覆盖范围，不宣称完整 tally。治理 Station 对不透明密文只按普通加密 Message 准入，不能声称已验证其 poll 类型、选项或分区；`encrypted_content` 与 `poll_response_heads[]` 同时出现 MUST 以 `schema_violation` 拒绝并零写入。明文 poll 可用于未启用 E2EE 且允许明文 content 的 scope；不得为开放加密投票泄露题目、答案或选择到明文 sidecar。
 
 响应投票时，客户端发送 `ak.content.poll.response` Content Block，最小形态为 `{ "kind": "ak.content.poll.response", "body": <fallback>, "poll_response": { "poll_ref": id:message, "selections": array<string> } }`。`poll_ref` MUST 解析到同一 Realm 内已接受且包含目标 `ak.content.poll` block 的 Message；缺失、跨 scope 或不指向 poll 时接收方 MUST 拒绝 response Event。`selections` MUST 非空、无重复，且每个成员都属于该 poll 的闭合 answer-id 集合；去重后的成员数 MUST 不大于 `max_selection_count`。未知 answer 或超选 MUST 整体拒绝，不得过滤、截断或部分计票。
@@ -555,7 +559,7 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 ```
 ### 6.2 Fallback 规则
 
-- `reply_context` 是**渲染提示 (Rendering Hint)**，不是真相源。真正的回复关系由 `replies_to` Relation 决定。
+- `reply_context` 是**渲染提示 (Rendering Hint)**，不是真相源。直接父级仅由创建时的 reply_to_id 决定，`replies_to` 是其只读投影。
 - 若客户端在本地缓存/搜索索引中已有原消息，SHOULD 优先使用本地数据渲染引用块，忽略 `reply_context.excerpt`。
 - 若客户端无法获取原消息（例如跨 Realm 引用或权限限制），则使用 `reply_context.excerpt` 做降级展示。
 

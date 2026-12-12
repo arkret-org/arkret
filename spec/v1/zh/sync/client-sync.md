@@ -91,7 +91,7 @@ notification delta 的闭合形态是 `{id, action, data?}`；它只表示“可
 
 #### 3.1.2 普通源 Event 当前行分支（`ak:notification_projection:*`）
 
-投影行必须携带来源 committed ref；同一来源重复通知不得产生第二次业务 effect。
+接收端按完整账户、data.scope_ref、data.source_event_id 与 data.notification_kind 重算投影身份。私人流不得夹带项目 Strand 或 track。投影行必须携带来源 committed ref；同一来源重复通知不得产生第二次业务 effect。
 
 #### 3.1.3 通道位置、baseline 与增量
 

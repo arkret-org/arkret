@@ -57,7 +57,11 @@
         "commits": 1,
         "old_state": "tombstoned",
         "new_state": "active",
-        "limit_1_scan_intermediate_unassigned": false
+        "limit_1_scan_intermediate_unassigned": false,
+        "current_writes": 2,
+        "assignment_recipient": "new readable non-muted target only, subject to self-assignment policy",
+        "notification_source": "replace EventId",
+        "source_ref": "new RelationId"
       }
     },
     {
@@ -69,7 +73,9 @@
         "decision": "accept",
         "commits": 1,
         "old_state": "tombstoned",
-        "new_state": "active"
+        "new_state": "active",
+        "current_writes": 1,
+        "old_record": "archived"
       }
     },
     {

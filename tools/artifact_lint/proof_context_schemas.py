@@ -2528,6 +2528,17 @@ def check_result_value_member_closure(lint: Lint) -> None:
     if not isinstance(rows, list):
         return
 
+    selectors = {}
+
+    def produces(where, rule):
+        event = where.split(".state_writes[")[0]
+        if event not in rule["producer_kinds"]:
+            return False
+        field = rule.get("producer_selector_fields", {}).get(event)
+        return field is None or selectors[where] == {
+            "kind": "composite", "components": [{"kind": "canonical_json", "field": field}]
+        }
+
     seen_writes: dict[str, list[str]] = {family: [] for family in covered}
     produced: dict[str, dict[str, set[str]]] = {family: {} for family in covered}
     carried: dict[str, dict[str, set[str]]] = {family: {} for family in covered}
@@ -2544,6 +2555,7 @@ def check_result_value_member_closure(lint: Lint) -> None:
             if entry is None:
                 continue
             where = f"{kind}.state_writes[{index}]"
+            selectors[where] = write.get("state_selector")
             seen_writes[family].append(where)
             value_schema_ref = write.get("value_schema_ref")
             if value_schema_ref != entry["value"]:
@@ -2765,7 +2777,7 @@ def check_result_value_member_closure(lint: Lint) -> None:
                     "author input",
                 )
             creators = {
-                where for where in writes if where.split(".state_writes[")[0] in producer_kinds
+                where for where in writes if produces(where, item)
             }
             if not creators:
                 lint.fail(
@@ -2813,7 +2825,7 @@ def check_result_value_member_closure(lint: Lint) -> None:
             if not isinstance(path, str) or not isinstance(allowed_kinds, list):
                 continue
             conditional_expected.setdefault(path, set()).update(
-                where for where in writes if where.split(".state_writes[")[0] in allowed_kinds
+                where for where in writes if produces(where, item)
             )
         for item in maintenance.get("conditional_producers") or []:
             if not isinstance(item, dict):
@@ -2841,7 +2853,7 @@ def check_result_value_member_closure(lint: Lint) -> None:
                 )
             actual = produced[family].get(path, set())
             expected = {
-                where for where in writes if where.split(".state_writes[")[0] in allowed_kinds
+                where for where in writes if produces(where, item)
             }
             if not expected:
                 lint.fail(
@@ -3372,10 +3384,30 @@ def check_result_write_contracts(lint: Lint) -> None:
                     or write.get("state_selector") != _AGENT_SUPERSEDES_SELECTOR
                     or write.get("state_projection") != _AGENT_SUPERSEDES_PROJECTION
                 ) is False
-                if not agent_supersedes:
+                rank_snapshot = (
+                    kind == "ak.space.rebalance_ranks"
+                    and write.get("state_family") == "strand_position"
+                    and write["for_each"] == {
+                        "source": "active_strand_positions",
+                        "board_field": "payload.board_space_id",
+                        "list_field": "payload.list_space_id",
+                        "order_by": ["rank", "strand_id"],
+                        "count_field": "payload.expected_card_count",
+                        "snapshot_field": "payload.expected_list_snapshot_digest",
+                        "max_items": 1000000,
+                    }
+                    and write.get("state_selector") == {
+                        "kind": "typed_pair",
+                        "components": [
+                            {"kind": "id:space", "field": "payload.board_space_id"},
+                            {"kind": "id:strand", "field": "item.strand_id"},
+                        ],
+                    }
+                )
+                if not (agent_supersedes or rank_snapshot):
                     lint.fail(
                         EVENT_KIND_REGISTRY,
-                        f"{where}.for_each is restricted to the exact Agent supersedes remove; "
+                        f"{where}.for_each is restricted to Agent supersedes or the locked List snapshot; "
                         "arbitrary per-item loops have no atomicity or field-source contract",
                     )
             elif kind == "ak.agent.key.authorize" and index == 0:

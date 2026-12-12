@@ -335,7 +335,7 @@
     },
     "mimi_submit_message_request_body": {
       "type": "object",
-      "description": "Original-signed participant Event submission over MIMI room transport. The actual sender endpoint signs event_submission.event directly; facade synthesis and service_attested message provenance do not exist. Ciphertext, epoch and cross-Station content_backup_source follow the presence of registered EpochContentAead slots on event_submission.event.",
+      "description": "Original-signed participant Event submission over MIMI room transport. The actual sender endpoint signs event_submission.event directly; facade synthesis and service_attested message provenance do not exist. Ciphertext and epoch follow registered encrypted slots. Only cross-Station Human Account Device submissions with nonempty registered EpochContentAead slots require and permit content_backup_source. Freeze it before signing producer_device_evidence over the complete request excluding that evidence.",
       "required": [
         "sender_actor_id",
         "sender_endpoint",
@@ -412,7 +412,7 @@
         },
         "content_backup_source": {
           "$ref": "./content-encryption.schema.json#/$defs/backup_source",
-          "description": "Cross-Station (Provider-ID != G) content-epoch root custody source when and only when the original Event carries registered EpochContentAead slots (content-history.md section 3.1). On the Account Device branch it is frozen before signing producer_device_evidence (whose event_authorization.forward_body_digest covers JCS of this request with producer_device_evidence omitted). On the Personal Agent branch (where producer_agent_evidence carries no request digest member), request-level binding is jointly enforced by the verified origin Account Station RFC 9421 HTTP signature (covering Content-Digest and MIMI-Room-URI), this source's origin-Station attestation signature (binding event_original_digest, producer, effective_scope, destination_service_id, and protections_digest), and the original Event producer_proof. Forbidden when P is empty or when Provider-ID == G."
+          "description": "Only cross-Station Human Account Device submissions with nonempty registered EpochContentAead slots require and permit content_backup_source. Freeze it before signing producer_device_evidence over the complete request excluding that evidence."
         },
         "producer_device_evidence": {
           "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence",
@@ -420,7 +420,7 @@
         },
         "producer_agent_evidence": {
           "$ref": "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence",
-          "description": "Cross-Station (Provider-ID != G) portable four-member Personal Agent signer evidence for sender_endpoint.kind == 'agent_runtime'. Contains no MIMI request-digest field; full-request integrity and anti-substitution binding are enforced by the verified origin Account Station RFC 9421 HTTP signature (Provider-ID == Source-Service-ID == sender_actor_id.account_id.station_id, covering Content-Digest and MIMI-Room-URI), content_backup_source.attestation when P is non-empty, and event.producer_proof. Forbidden for same-Station submissions, Account Devices, and Realm Actors."
+          "description": "Cross-Station (Provider-ID != G) portable four-member Personal Agent signer evidence for sender_endpoint.kind == 'agent_runtime'. Contains no MIMI request-digest field; full-request integrity and anti-substitution binding are enforced by the verified origin Account Station RFC 9421 HTTP signature (Provider-ID == Source-Service-ID == sender_actor_id.account_id.station_id, covering Content-Digest, MIMI-Room-URI, Source-Service-ID and Destination-Service-ID), the four-member producer_agent_evidence, and event.producer_proof. Forbidden for same-Station submissions, Account Devices, and Realm Actors."
         }
       },
       "allOf": [
@@ -548,8 +548,17 @@
               }
             },
             "not": {
-              "required": [
-                "producer_device_evidence"
+              "anyOf": [
+                {
+                  "required": [
+                    "producer_device_evidence"
+                  ]
+                },
+                {
+                  "required": [
+                    "content_backup_source"
+                  ]
+                }
               ]
             }
           },

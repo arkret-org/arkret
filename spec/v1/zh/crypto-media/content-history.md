@@ -84,7 +84,13 @@ exact retry重发完全相同原件；改变正文、epoch、scope、endpoint或
 块key／account secret，所有recipient分支都不得再向旧设备开放。recipient公钥只从accepted policy
 取，日常设备／runtime不持久保管backup私钥或助记词。普通DID root轮换不改变backup key。
 
-新epoch first-use前根块须耐久。原Event／Commit、密文blob、根包及coverage必须在同一接纳边界绑定；
+含登记 Epoch Content AEAD 槽的持久业务 Event 与换端 External Commit + Remove 后的 scope_cleanup.rekeyed 都须承诺当前 MLS epoch 的真实非空 root_refs。接纳者按已验证实际生产者与 effective_scope 逐项核验必填 backup_refs，违背任一方向均零写入拒绝。
+- Human Account Device 和所属加密 Realm 的 Managed Bot／Ghost Device 必须提供非空引用、充分实物与适用来源证明。
+- 自有 Agent 在普通 Collaboration Realm 或任意 Direct（包括主人或第三方与 Agent 的对话）必须提交 []。Agent 无自身冷备份仓，禁止空包或借用主人核心及 Sidecar 的 backup_id。同群在线 Human 同步到该 epoch 时仍独立将 R 备份到自己的 KeyBackup。
+- 同站 H 管理的加密个人 Sidecar 中，自有 Agent 在主人启用 recovery_unlock 时须以 sidecar_agent_runtime_deposit 寄存单根或复用已覆盖根，引用非空。仅明确未启用时允许 []。明文 Sidecar 不合成 MLS 引用，个人 Sidecar 不进入 authority_forward 或 MIMI。
+- 通话握手、会中信令和纯捕获产物不计聊天根或跨站来源。call_capture_segment_key 与聊天根不得互代，段包不得进入 backup_refs、content_backup_sources 或 scope_cleanup。空数组例外不放宽受托捕获启动条件。
+
+下文根包耐久、覆盖索引和恢复要求仅适用于上述负有备份义务的主体与作用域。新epoch first-use前所需根块须耐久。原Event／Commit、密文blob、根包及coverage必须在同一接纳边界绑定；
 可先prepare对象，但任一必需对象缺失时不得提交成功，禁止best-effort窗口。
 本节 coverage 只适用于受保护的业务内容，不适用于 PCR 控制链。coverage 按256项以内不可变页串联，从genesis至独立验证的cut逐位置核对原Event／Commit、root及blob，
 页摘要为`sha256(JCS(页删除page_digest))`。不能只计条数；缺条、重复顶替、缺root、分叉、旧前缀或
@@ -101,10 +107,12 @@ coverage是既有committed Event scan／get及其原签protection的可重建派
 终局未知均不解除该义务。包可依§8.3充分替换／压实，但最后充分根材料不得普通删除。
 这不是逐Event可过期租约、共享prepare阶段或第二套备份API；同epoch的重试不产生新的R。
 
-Account／Agent跨站`authority_forward`须按原提交顺序，在`content_backup_sources`中为每个含登记
+Account／Agent跨站`authority_forward`须按原提交顺序，在`content_backup_sources`中仅为每个由 Human Account Device 实际生产且含登记
 Epoch Content AEAD槽的Event携恰好一个closed `backup_source`；普通单Event最多一个，审计配对最多两个。
-无此槽的Event不携来源；遗漏、重复、额外或乱序均零接纳。来源不能用于committed_replication或
+审计配对同样逐条判定。自有 Agent 或无此槽的 Event 禁带来源，无合格项时省略数组或携 []；遗漏、重复、额外或乱序均零接纳。来源不能用于committed_replication或
 registered_atomic_unit代替其原生依赖检查；其它合法首次接纳载体仍须证明本地完整依赖，不能略过缺失来源。
+
+下列来源签发、保管与来源核验要求仅适用于上文应携来源的 Human Event。所有分支仍须独立核验原签、端点准入、适用的内容根承诺与密文 Blob 依赖。
 
 `backup_source`由`attestation,origin_resolution`组成。attestation按canonical schema顺序携
 `event_ref,event_original_digest,producer,effective_scope,destination_service_id,protections_digest,
@@ -127,7 +135,7 @@ attested_at不得晚于首次准入now，`0 < expires_at-attested_at <= 300秒`�
 
 origin在自己的同一原生锁定cut核原Event／proof、原群结果、根包首次接纳索引、精确Root／backup引用、
 充分当前recipient及必要替代映射；根包、索引与既有§10原件来源日记共同耐久后才签发来源。
-先冻结此来源，再签Device／Agent／审计配对producer evidence；既有完整forward_body_digest投影
+先冻结此来源，再签相应的 producer evidence；既有完整forward_body_digest投影
 包含content_backup_sources，不删除该字段或另试预像，因此没有循环签名依赖。
 仅复制备份密文、signer evidence或caller自报durable均不构成来源。
 
@@ -581,7 +589,7 @@ Agent PCR 不启用 MLS 组加密，也不依赖 `history_custody` 或 PCR 私�
 `tools/test_content_history_contract.py`。这些验证协议字节和负例，不替代独立Station、真实PCR全原件、
 存储故障、generation／跨scope屏障和客户端重启恢复E2E。实现未完成不得宣称产品支持。
 
-消息context的protection以原签认证root_refs、blob_refs、backup_refs；接纳前核对所有依赖耐久，root索引须在KeyBackup公开contents中与解密条目一致。缺依赖零提交。附件按media-and-blob §3.0从同一R派生；grant以source_event_ref＋content_path精确选择正文或附件。
+消息context的protection以原签认证root_refs、blob_refs、backup_refs；接纳前核对所有依赖耐久，负有备份义务时 root索引须在KeyBackup公开contents中与解密条目一致。缺依赖零提交。附件按media-and-blob §3.0从同一R派生；grant以source_event_ref＋content_path精确选择正文或附件。
 
 向量：`ak.vector.crypto.content_history.v1`。
 
@@ -913,7 +921,7 @@ own Station独立验证两种method各自时点的完整Service历史、合法cu
 它与永久endpoint fence、普通membership／policy／key-access门和terminal生命周期分别维护。个人 pending 独立于本群业务发送判断，群发只依 encryption-and-audit §2.5.2 的本地安全条件及普通门。
 同effective_scope／genesis／replacement.authorization_event_ref的原生收尾终局在rekeyed／removed／terminated之间互斥，
 由同一scope／episode锁序与耐久结果账本协调。失权scope收尾命令pending后若Actor重新获参与资格，必须沿§5正常rekeyed路径，
-G 核真实 accepted RFC、零旧 leaf、原授权禁入并耐久保留本群获胜结果；H 核本群已签结果与自己接纳的充分新根备份，才在个人清单登记 rekeyed。两站分别保存职责内的结果。G 在获胜切面原子登记本群已换钥的事实，与本群 removed／terminated 的首次签发互斥，H 是否在线不影响此互斥。完整 scope_cleanup.rekeyed 及其 root_refs、backup_refs 仅用于个人恢复验收；G 不索取这些引用或要求 H 签署备份确认；
+G 核真实 accepted RFC、零旧 leaf、原授权禁入并耐久保留本群获胜结果；H 核本群已签结果与§3要求的真实新根引用及适用的充分新根备份，才在个人清单登记 rekeyed。两站分别保存职责内的结果。G 在获胜切面原子登记本群已换钥的事实，与本群 removed／terminated 的首次签发互斥，H 是否在线不影响此互斥。完整 scope_cleanup.rekeyed 及其 root_refs、backup_refs 仅用于个人恢复验收；G 不索取这些引用或要求 H 签署备份确认；
 保留原I／来源及旧body／challenge观察，不改写旧pending，也不伪造retirement proof或经窄命令返回Root。
 已有rekeyed终局的episode不得再首次签发retirement，新的该类命令返回failed_precondition；后来再次失权也不覆盖已完成结果。
 群业务可在个人 rekeyed 之前恢复。各 episode 的个人完成与来源交付仍按下述规则逐项收敛。

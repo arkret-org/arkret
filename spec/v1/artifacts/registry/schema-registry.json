@@ -1822,10 +1822,10 @@
       "file": "schemas/search-service.schema.json",
       "fragment": "#/$defs/encrypted_index_manifest",
       "status": "active",
-      "description": "Holder-side encrypted Account Data plaintext for ak.search.index_manifest.v1:<realm_key>.",
+      "description": "Holder-side encrypted Account Data plaintext for ak.search.index_manifest.v1:<scope_key>.",
       "consumer_binding": {
         "kind": "account_data_plaintext",
-        "selector": "ak.search.index_manifest.v1:<realm_key>",
+        "selector": "ak.search.index_manifest.v1:<scope_key>",
         "normative_ref": "zh/sync/privacy-preserving-search.md"
       }
     },

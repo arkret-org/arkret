@@ -2035,7 +2035,9 @@
       ],
       "required_fixtures": [
         "peer-event-submit-semantic-union-fixture.json",
-        "direct-conversation-structure-fixture.json"
+        "direct-conversation-structure-fixture.json",
+        "direct-conversation-admission-fixture.json",
+        "direct-conversation-signal-admission-fixture.json"
       ],
       "required_vectors": [
         "ak.vector.direct_conversation.founding_admission.v1",
@@ -2537,7 +2539,22 @@
         "protocol-edge-cases-fixture.json",
         "governance-result-consumption-roles-fixture.json",
         "constraint-evaluation-fixture.json",
-        "temporal-session-budget-fixture.json"
+        "temporal-session-budget-fixture.json",
+        "current-cas-failure-read-boundary-fixture.json",
+        "expected-state-digest-kat-fixture.json",
+        "detached-object-signature-kat-fixture.json",
+        "visibility-policy-fixture.json",
+        "producer-allocated-identity-fixture.json",
+        "producer-allocated-identity-collision-fixture.json",
+        "reaction-authority-order-fixture.json",
+        "relation-structural-realm-fixture.json",
+        "release-blocking-event-behavior-fixture.json",
+        "schema-definition-validator-kat.json",
+        "crypto-signature-fixture.json",
+        "content-bound-event-id-fixture.json",
+        "cursor-negative-fixture.json",
+        "string-profile-fixture.json",
+        "protocol-time-tolerance-fixture.json"
       ],
       "optional_extensions": [
         "realm_state_snapshot_bootstrap"
@@ -2615,7 +2632,8 @@
       "required_fixtures": [
         "redaction-fixture.json",
         "privacy-security-fixture.json",
-        "long-text-content-fixture.json"
+        "long-text-content-fixture.json",
+        "read-receipt-scope-policy-fixture.json"
       ],
       "prose_requirement_coverage": [
         {
@@ -2724,7 +2742,10 @@
           "supported_event_kinds"
         ],
         "unsupported_optional": "return unsupported_feature or omit projection capability"
-      }
+      },
+      "required_vectors": [
+        "ak.vector.space.order_preserving_rank_rebalance.v1"
+      ]
     },
     "ak.profile.minimal_client.v1": {
       "enforcement_phases": [
@@ -2760,7 +2781,15 @@
         "ak.schema.message.v1",
         "ak.schema.relation.v1"
       ],
-      "required_fixtures": [],
+      "required_fixtures": [
+        "auth-session-proof-fixture.json",
+        "service-protocol-version-bootstrap-fixture.json",
+        "crypto-signature-fixture.json",
+        "content-bound-event-id-fixture.json",
+        "cursor-negative-fixture.json",
+        "string-profile-fixture.json",
+        "protocol-time-tolerance-fixture.json"
+      ],
       "prose_requirement_coverage": [
         {
           "requirement": "basic ordering and tie break",
@@ -2872,7 +2901,16 @@
         "privacy-security-fixture.json",
         "capability-relinquish-authoring-fixture.json",
         "mls-roster-client-roles-fixture.json",
-        "governance-result-consumption-roles-fixture.json"
+        "governance-result-consumption-roles-fixture.json",
+        "account-data-cas-convergence-fixture.json",
+        "notification-inbox-account-data-fixture.json",
+        "client-sync-fixture.json",
+        "realm-invite-link-proof-kat-fixture.json",
+        "realm-join-candidate-locator-fixture.json",
+        "current-signer-contact-endpoint-fixture.json",
+        "contact-remark-fixture.json",
+        "identity-recovery-kdf-fixture.json",
+        "recovery-transcript-fixture.json"
       ],
       "optional_extensions": [
         "ak.profile.e2ee_client.v1",
@@ -3012,7 +3050,19 @@
         "mls-rfc9420-kat-fixture.json",
         "privacy-security-fixture.json",
         "mls-roster-client-roles-fixture.json",
-        "governance-result-consumption-roles-fixture.json"
+        "governance-result-consumption-roles-fixture.json",
+        "arkret-private-kdf-fixture.json",
+        "blob-content-key-fixture.json",
+        "blob-stream-aead-fixture.json",
+        "aead-nonce-replay-fixture.json",
+        "mls-group-id-derivation-fixture.json",
+        "content-history-fixture.json",
+        "key-backup-hardening-fixture.json",
+        "keypackage-recipient-claim-read-fixture.json",
+        "mls-creator-bootstrap-recovery-fixture.json",
+        "mls-roster-authority-fixture.json",
+        "content-backup-source-fixture.json",
+        "mls-governance-binding-closure-fixture.json"
       ],
       "optional_extensions": [
         "ak.profile.agent_signer_evidence.v1"
@@ -3398,7 +3448,41 @@
         "mls-roster-client-roles-fixture.json",
         "governance-result-consumption-roles-fixture.json",
         "strand-watch-current-read-fixture.json",
-        "registered-atomic-units-fixture.json"
+        "registered-atomic-units-fixture.json",
+        "account-data-cas-convergence-fixture.json",
+        "notification-inbox-account-data-fixture.json",
+        "client-sync-fixture.json",
+        "realm-invite-link-proof-kat-fixture.json",
+        "realm-join-candidate-locator-fixture.json",
+        "current-signer-contact-endpoint-fixture.json",
+        "account-status-issuer-ledger-fixture.json",
+        "actor-private-events-submit-fixture.json",
+        "contact-current-state-fixture.json",
+        "invite-new-source-quota-fixture.json",
+        "keypackage-lifecycle-fixture.json",
+        "signer-key-historical-coordinate-fixture.json",
+        "applet-device-scope-fixture.json",
+        "applet-managed-actor-fixture.json",
+        "managed-governance-fixture.json",
+        "applet-management-source-fixture.json",
+        "applet-revoke-saga-fixture.json",
+        "realm-actor-signature-kat-fixture.json",
+        "auth-session-proof-fixture.json",
+        "service-protocol-version-bootstrap-fixture.json",
+        "content-history-fixture.json",
+        "key-backup-hardening-fixture.json",
+        "keypackage-recipient-claim-read-fixture.json",
+        "mls-creator-bootstrap-recovery-fixture.json",
+        "mls-roster-authority-fixture.json",
+        "content-backup-source-fixture.json",
+        "identity-recovery-kdf-fixture.json",
+        "recovery-transcript-fixture.json",
+        "mls-governance-binding-closure-fixture.json",
+        "push-notify-outcome-fixture.json",
+        "read-receipt-scope-policy-fixture.json",
+        "signal-sequence-high-water-fixture.json",
+        "signal-batch-results-fixture.json",
+        "realm-actor-content-backup-fixture.json"
       ],
       "required_vectors": [
         "ak.vector.authority_commit_projection.result_consumption_roles.v1",
@@ -3498,7 +3582,12 @@
       ],
       "required_fixtures": [
         "strand-watch-current-read-fixture.json",
-        "registered-atomic-units-fixture.json"
+        "registered-atomic-units-fixture.json",
+        "fanout-route-miss-fixture.json",
+        "federation-authority-forward-mls-material-fixture.json",
+        "terminal-replication-authority-fixture.json",
+        "mls-cross-station-welcome-replication-fixture.json",
+        "mls-governance-binding-closure-fixture.json"
       ],
       "prose_requirement_coverage": [
         {
@@ -3661,7 +3750,9 @@
         "ak.schema.signal_relay.v1"
       ],
       "required_fixtures": [
-        "signal-federation-fixture.json"
+        "signal-federation-fixture.json",
+        "signal-sequence-high-water-fixture.json",
+        "signal-batch-results-fixture.json"
       ],
       "optional_extensions": [],
       "prose_requirement_coverage": [
@@ -3757,7 +3848,13 @@
       ],
       "required_fixtures": [
         "privacy-security-fixture.json",
-        "did-webvh-v1-fixture.json"
+        "did-webvh-v1-fixture.json",
+        "did-binding-digest-fixture.json",
+        "did-webvh-witness-fixture.json",
+        "independent-admission-fixture.json",
+        "published-did-registration-fixture.json",
+        "identity-recovery-kdf-fixture.json",
+        "recovery-transcript-fixture.json"
       ],
       "optional_extensions": [
         "did:web_adapter",
@@ -3987,7 +4084,8 @@
         "ak.schema.notification.v1"
       ],
       "required_fixtures": [
-        "privacy-security-fixture.json"
+        "privacy-security-fixture.json",
+        "push-notify-outcome-fixture.json"
       ],
       "optional_extensions": [
         "notification_summary"
@@ -4129,7 +4227,13 @@
         "ak.schema.applet_registration_epoch_transcript.v1"
       ],
       "required_fixtures": [
-        "applet-registration-epoch-fixture.json"
+        "applet-registration-epoch-fixture.json",
+        "applet-device-scope-fixture.json",
+        "applet-managed-actor-fixture.json",
+        "managed-governance-fixture.json",
+        "applet-management-source-fixture.json",
+        "applet-revoke-saga-fixture.json",
+        "realm-actor-signature-kat-fixture.json"
       ],
       "optional_extensions": [],
       "feature_discovery": {
@@ -4298,7 +4402,8 @@
         "ak.schema.event_payload.v1"
       ],
       "required_fixtures": [
-        "privacy-security-fixture.json"
+        "privacy-security-fixture.json",
+        "realm-actor-content-backup-fixture.json"
       ],
       "optional_extensions": [],
       "feature_discovery": {
@@ -4708,7 +4813,8 @@
         "schemas/current-state.schema.json#/$defs/current_agent_interaction"
       ],
       "required_fixtures": [
-        "agent-participation-fixture.json"
+        "agent-participation-fixture.json",
+        "agent-membership-cascade-fixture.json"
       ],
       "optional_extensions": [],
       "feature_discovery": {
@@ -4881,7 +4987,9 @@
         "ak.schema.encrypted_envelope.v1"
       ],
       "required_fixtures": [
-        "privacy-security-fixture.json"
+        "privacy-security-fixture.json",
+        "mimi-admission-guards-fixture.json",
+        "mimi-room-binding-migration-fixture.json"
       ],
       "optional_extensions": [
         "proxy_download_policy"
@@ -5100,7 +5208,11 @@
         "ak.schema.signal_envelope.v1"
       ],
       "required_fixtures": [
-        "privacy-security-fixture.json"
+        "privacy-security-fixture.json",
+        "call-force-mute-v1-boundary-fixture.json",
+        "call-state-core-fixture.json",
+        "call-current-fixture.json",
+        "call-state-media-lifecycle-fixture.json"
       ],
       "optional_extensions": [
         "sfu_sframe",
@@ -5156,7 +5268,9 @@
         "ak.schema.event.v1"
       ],
       "required_fixtures": [
-        "privacy-security-fixture.json"
+        "privacy-security-fixture.json",
+        "media-backend-execution-fixture.json",
+        "media-binding-fixture.json"
       ],
       "optional_extensions": [
         "focus_health_endpoint",
@@ -5478,7 +5592,9 @@
         "ak.schema.handle_claim.v1"
       ],
       "required_fixtures": [
-        "privacy-security-fixture.json"
+        "privacy-security-fixture.json",
+        "organization-registration-fixture.json",
+        "realm-organization-fixture.json"
       ],
       "optional_extensions": [
         "managed_devices",
@@ -5828,7 +5944,9 @@
         "ak.schema.websocket_dpop_claims.v1"
       ],
       "required_vectors": [],
-      "required_fixtures": [],
+      "required_fixtures": [
+        "websocket-binding-fixture.json"
+      ],
       "required_runner_suites": [],
       "optional_extensions": [],
       "feature_discovery": {
@@ -6085,7 +6203,9 @@
         "ak.schema.blob.v1",
         "ak.schema.device_message.v1"
       ],
-      "required_fixtures": [],
+      "required_fixtures": [
+        "file-transfer-stream-aead-fixture.json"
+      ],
       "optional_extensions": [],
       "feature_discovery": {
         "required": [

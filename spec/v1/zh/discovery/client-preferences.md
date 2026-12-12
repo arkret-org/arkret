@@ -89,7 +89,7 @@ Notification projection 的 `dismissed` / `archived` 跨设备状态使用
 重试循环合并；`read` / `unread` 仍由 read cursor 派生，不得写入该 key。
 
 `<notification_id>` MUST 与加密值内完整同类 ID 逐字节相等。普通源 Event 还必须与 account subscribe `notifications.items[].id` 逐字节相等，并按 [通知派生规则](./read-receipts.md#63-notification-派生-projection) 重算，仅可使用
-`ak:notification_projection:<44 字符 token>`。ID 登记中的不透明 UUID 仅保留私有键结构含义，不授予签发或交付资格，不得用于普通通知。该 key 是 inbox 处置的唯一真源，账号同步通道不携带 `state`，
+`ak:notification_projection:<44 字符 token>`。该 key 是 inbox 处置的唯一真源，账号同步通道不携带 `state`，
 服务端也不得代写或代删该 key；同步通道的 `remove` 只删除本地当前行，是否清理对应 key 由持有者客户端自行决定
 （见 [`../sync/client-sync.md` §3.1.2](../sync/client-sync.md)）。
 

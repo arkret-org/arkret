@@ -1038,7 +1038,7 @@
         "kind": "none",
         "rationale": "persists_only_gateway_local_provider_route_tenant_tombstone_and_signed_installation_receipt"
       },
-      "notes": "HTTP-only authenticated Station-to-Gateway registration handoff for a Station-approved public Gateway. The HTTP Message Signature binds exact Source-Service-ID, Destination-Service-ID and Content-Digest. The Gateway admits only an explicitly onboarded source Station, partitions storage/log/access by that authenticated source, and accepts notify for the installed registration only from that same Station. Each Station-generated registration_id is immutable: exact replay returns the byte-identical signed durable receipt, different content conflicts, revoked is terminal, and an active successor atomically tombstones its exact supersedes_registration_id. The body and receipt carry no AccountId, principal, Realm or user session. Raw provider route material appears only in the active handoff body and the destination tenant's provider adapter, never in notify, receipt, logs, metrics, traces or cross-tenant indexes.",
+      "notes": "HTTP-only authenticated Station-to-Gateway registration handoff for a Station-approved public Gateway. The HTTP Message Signature binds exact Source-Service-ID, Destination-Service-ID and Content-Digest. The Gateway admits only an explicitly onboarded source Station, partitions storage/log/access by that authenticated source, and accepts notify for the installed registration only from that same Station. Canonical full-body retries return the original signed receipt. State is keyed separately by source and registration_id. An active binding may only transition to matching terminal revoked. In-place route mutation conflicts. Rotation requires a new ID and exact supersedes_registration_id. Late active replay never revives a revoked route. The body and receipt carry no AccountId, principal, Realm or user session. Raw provider route material appears only in the active handoff body and the destination tenant's provider adapter, never in notify, receipt, logs, metrics, traces or cross-tenant indexes.",
       "http_binding": {
         "security": [
           {
@@ -1082,7 +1082,7 @@
         "kind": "none",
         "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
       },
-      "notes": "Provided by the push_gateway role. The source service must be authorized by the exact durable registration. For a trusted public-Gateway installation created by ak.edge.push.command.apply_registration.v1, only the exact source Station that installed it may call notify. Notification devices carry only device_id; registration routes and tokens are not supplied by this request.",
+      "notes": "Provided by the push_gateway role. The source service must be authorized by the exact durable registration. For a trusted public-Gateway installation created by ak.edge.push.command.apply_registration.v1, only the exact source Station that installed it may call notify. Notification devices carry only device_id; registration routes and tokens are not supplied by this request. Authenticate source, destination, operation and signed Idempotency-Key before takeover. Bind the complete canonical body. Exact retry returns the original per-device outcomes unchanged. A different body conflicts before any new takeover.",
       "http_binding": {
         "security": [
           {
@@ -1096,10 +1096,11 @@
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": false,
-            "description": "Optional idempotency key for the notify fanout. Carried as a\ntransport header (not a body field); MUST be covered by the HTTP\nMessage Signature transcript when present. The originating service\nDID and intended recipient service DID travel as the\nSource-Service-ID / Destination-Service-ID headers\n(HttpMessageSignature companions), not in the request body.\n",
+            "required": true,
+            "description": "Required and covered by the HTTP Message Signature together with Source-Service-ID, Destination-Service-ID and Content-Digest.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             }
           }
         ],
@@ -1109,6 +1110,16 @@
             "content": {
               "application/json": {
                 "operation_schema": "response"
+              }
+            }
+          },
+          "409": {
+            "description": "duplicate_conflict: key reused for a different intent.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "#/components/schemas/Problem"
+                }
               }
             }
           }
@@ -3225,7 +3236,7 @@
         "kind": "event_log",
         "event_kind_source": "$request.event_submission.event.kind"
       },
-      "notes": "Forwards one original-signed participant Event (ak.message.create/revise/redact, ak.reaction.add/remove, or ak.relation.create/update/tombstone) over MIMI room transport and atomically persists a facade-signed content_mapping_receipt in the same acceptance transaction. Facade message synthesis and mimi_provenance do not exist. sender_endpoint distinguishes Account/Realm Device from Agent Runtime; cross-Station submissions carry producer_device_evidence or producer_agent_evidence accordingly, plus content_backup_source if and only if the Event carries registered EpochContentAead slots. Observer role is rejected before durable state, receipt or fanout. MIMI group identity is checked against verified RFC 9420 public group material and the sole group-id derivation from current accepted MlsGroupValue.effective_scope.",
+      "notes": "Forwards one original-signed participant Event (ak.message.create/revise/redact, ak.reaction.add/remove, or ak.relation.create/update/tombstone) over MIMI room transport and atomically persists a facade-signed content_mapping_receipt in the same acceptance transaction. Facade message synthesis and mimi_provenance do not exist. sender_endpoint distinguishes Account/Realm Device from Agent Runtime; cross-Station submissions carry producer_device_evidence or producer_agent_evidence accordingly, plus content_backup_source if and only if the Human Account Device Event carries registered EpochContentAead slots. Observer role is rejected before durable state, receipt or fanout. MIMI group identity is checked against verified RFC 9420 public group material and the sole group-id derivation from current accepted MlsGroupValue.effective_scope.",
       "http_binding": {
         "security": [
           {
@@ -7919,8 +7930,7 @@
       "http": "POST /_arkret/self/blob/upload",
       "body_class": "binary_stream",
       "success_shape_kind": "typed_response",
-      "idempotency_mechanism": "canonical_hash",
-      "canonical_hash_input": "full_body",
+      "idempotency_mechanism": "idempotency_key",
       "retry_safe": true,
       "request_schema_ref": "schemas/blob-operations.schema.json#/$defs/blob_upload_request_body",
       "response_schema_ref": "schemas/blob-operations.schema.json#/$defs/blob_upload_response_body",
@@ -7928,7 +7938,7 @@
         "kind": "none",
         "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
       },
-      "notes": " Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+      "notes": "Multipart and tus creation require a signed Idempotency-Key per authenticated subject and operation, bound to the transport, authorized target and canonical upload intent in media-and-blob §2. Commit only after receiving the complete POST. Replay returns the same resource and original outcome without resetting the live offset. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
       "auth_requirements": {
         "managed_device_signature": {
           "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
@@ -7937,7 +7947,18 @@
         }
       },
       "http_binding": {
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "description": "Required on creation, covered by the request signature. Exact retries use the original key and intent.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
         "security": [
           {
             "SessionGrantAuth": [],
@@ -7962,6 +7983,26 @@
                 "operation_schema": "response"
               }
             }
+          },
+          "409": {
+            "description": "duplicate_conflict: key reused for a different intent.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "blob_digest_mismatch: declared digest differs from received content.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -7974,12 +8015,19 @@
                 },
                 "encryption": {
                   "contentType": "application/json"
+                },
+                "scope_ref": {
+                  "contentType": "application/json"
                 }
               },
               "operation_schema": "request"
             }
           }
         }
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
       }
     },
     {

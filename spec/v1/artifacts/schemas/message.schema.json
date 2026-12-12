@@ -6,8 +6,7 @@
   "required": [
     "id",
     "schema",
-    "realm_id",
-    "strand_id",
+    "effective_scope",
     "state",
     "created_by",
     "created_at"
@@ -141,16 +140,13 @@
         ]
       }
     },
-    "realm_id": {
-      "$ref": "./common-ids.schema.json#/$defs/realm_id"
-    },
     "strand_id": {
       "type": "string",
       "pattern": "^ak:strand:[A-Za-z0-9_-]{44}$"
     },
     "effective_scope": {
       "$ref": "#/$defs/effective_scope",
-      "description": "Read-only scope bound to the original accepted Event and verified Strand. Subsequent object changes cannot reinterpret the Message. An actor-supplied content payload must omit this field (effective_scope_reducer_managed)."
+      "description": "Read-only immutable chat scope of the original accepted Message. A Realm Message belongs to its verified Strand. A Sidecar attachment does not create a private Strand."
     },
     "content": {
       "$ref": "#/$defs/content_block"
@@ -254,7 +250,7 @@
   },
   "$defs": {
     "effective_scope": {
-      "$ref": "./applet-install-plan.schema.json#/$defs/effective_scope"
+      "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
     },
     "content_kind": {
       "$ref": "./event-payload.schema.json#/$defs/content_kind"
@@ -309,7 +305,24 @@
         "parts": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/content_block"
+            "$ref": "./message.schema.json#/$defs/content_block",
+            "not": {
+              "properties": {
+                "kind": {
+                  "anyOf": [
+                    {
+                      "$ref": "./content-block-poll.schema.json#/$defs/poll_block/properties/kind"
+                    },
+                    {
+                      "$ref": "./content-block-poll.schema.json#/$defs/poll_response_block/properties/kind"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
           }
         },
         "mentions": {
@@ -476,6 +489,36 @@
           },
           "then": {
             "$ref": "./content-block-forwarded.schema.json"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "$ref": "./content-block-poll.schema.json#/$defs/poll_block/properties/kind"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "./content-block-poll.schema.json#/$defs/poll_block"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "$ref": "./content-block-poll.schema.json#/$defs/poll_response_block/properties/kind"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "./content-block-poll.schema.json#/$defs/poll_response_block"
           }
         }
       ]
@@ -654,5 +697,30 @@
     "^x_[a-z][a-z0-9_]{0,63}$": true
   },
   "$comment": "Top-level uses unevaluatedProperties (not additionalProperties) because the top-level oneOf branches contribute evaluated properties; additionalProperties at the top level would not see those and could wrongly reject legitimate oneOf-branch fields (JSON Schema additionalProperties/oneOf pitfall).",
-  "unevaluatedProperties": false
+  "unevaluatedProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "effective_scope": {
+            "required": [
+              "realm_id"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "strand_id"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "strand_id"
+          ]
+        }
+      }
+    }
+  ]
 }

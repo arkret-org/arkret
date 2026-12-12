@@ -23,16 +23,16 @@
       "expect_valid": true,
       "instance": {
         "status": "awaiting_controller_event",
-        "agent_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
+        "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "did": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "initial_resolution": {
-          "did": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example",
-          "method_history_head": "sha256:49a25bc42670cf632b8ce25992626afb8604a9fb36c449b9e982f826af668c0f",
-          "version_id": "1-QmXwxauG2VKw57Bbr7PmQPxKCfxw2TqdHeamzCu8jzXjbf"
+          "did": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "method_history_head": "sha256:b3560c981ed24ab7caeecece35b4e18d6d826d4a64041681b0c1225219fadda4",
+          "version_id": "synthetic-did-sha256:b3560c981ed24ab7caeecece35b4e18d6d826d4a64041681b0c1225219fadda4"
         },
         "controller_realm_id": "ak:realm:ATH75ame6bMfYpXtcoLOVb7FKmgpWVniZZqVBz1dUdQa",
         "allocation_handle": "allocation_handle_01",
-        "controller_authorization_ref": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#managed-controller"
+        "controller_authorization_ref": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
       }
     },
     {
@@ -42,17 +42,17 @@
       "first_expected_error": "contains:principal_control_realm_id",
       "instance": {
         "status": "awaiting_controller_event",
-        "agent_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
-        "did": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example",
+        "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+        "did": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "initial_resolution": {
-          "did": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example",
-          "method_history_head": "sha256:49a25bc42670cf632b8ce25992626afb8604a9fb36c449b9e982f826af668c0f",
-          "version_id": "1-QmXwxauG2VKw57Bbr7PmQPxKCfxw2TqdHeamzCu8jzXjbf"
+          "did": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "method_history_head": "sha256:b3560c981ed24ab7caeecece35b4e18d6d826d4a64041681b0c1225219fadda4",
+          "version_id": "synthetic-did-sha256:b3560c981ed24ab7caeecece35b4e18d6d826d4a64041681b0c1225219fadda4"
         },
-        "principal_control_realm_id": "ak:realm:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-",
+        "principal_control_realm_id": "ak:realm:AVlmjsQlsf7k_X4jcEz7ma4L6qInIOIhfgRyjq9wli1v",
         "controller_realm_id": "ak:realm:ATH75ame6bMfYpXtcoLOVb7FKmgpWVniZZqVBz1dUdQa",
         "allocation_handle": "allocation_handle_01",
-        "controller_authorization_ref": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#managed-controller"
+        "controller_authorization_ref": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
       }
     },
     {
@@ -61,16 +61,16 @@
       "expect_valid": true,
       "instance": {
         "status": "awaiting_pcr_genesis",
-        "agent_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
+        "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "did": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "initial_resolution": {
-          "did": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example",
-          "method_history_head": "sha256:49a25bc42670cf632b8ce25992626afb8604a9fb36c449b9e982f826af668c0f",
-          "version_id": "1-QmXwxauG2VKw57Bbr7PmQPxKCfxw2TqdHeamzCu8jzXjbf"
+          "did": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "method_history_head": "sha256:b3560c981ed24ab7caeecece35b4e18d6d826d4a64041681b0c1225219fadda4",
+          "version_id": "synthetic-did-sha256:b3560c981ed24ab7caeecece35b4e18d6d826d4a64041681b0c1225219fadda4"
         },
-        "principal_control_realm_id": "ak:realm:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-",
+        "principal_control_realm_id": "ak:realm:AVlmjsQlsf7k_X4jcEz7ma4L6qInIOIhfgRyjq9wli1v",
         "allocation_handle": "allocation_handle_01",
-        "controller_authorization_ref": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#managed-controller"
+        "controller_authorization_ref": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
       }
     },
     {
@@ -79,15 +79,15 @@
       "expect_valid": true,
       "instance": {
         "status": "complete",
-        "agent_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
+        "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "did": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "initial_resolution": {
-          "did": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example",
-          "method_history_head": "sha256:49a25bc42670cf632b8ce25992626afb8604a9fb36c449b9e982f826af668c0f",
-          "version_id": "1-QmXwxauG2VKw57Bbr7PmQPxKCfxw2TqdHeamzCu8jzXjbf"
+          "did": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "method_history_head": "sha256:b3560c981ed24ab7caeecece35b4e18d6d826d4a64041681b0c1225219fadda4",
+          "version_id": "synthetic-did-sha256:b3560c981ed24ab7caeecece35b4e18d6d826d4a64041681b0c1225219fadda4"
         },
-        "principal_control_realm_id": "ak:realm:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-",
-        "controller_authorization_ref": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#managed-controller",
+        "principal_control_realm_id": "ak:realm:AVlmjsQlsf7k_X4jcEz7ma4L6qInIOIhfgRyjq9wli1v",
+        "controller_authorization_ref": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "agent_account_id": {
           "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
           "station_id": "ak:did_core:webvh:z6mkfixturestation"
@@ -106,15 +106,15 @@
       "expect_valid": true,
       "instance": {
         "schema": "ak.schema.agent_provision.v1",
-        "agent_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
+        "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "controller_principal_id": "ak:did_core:webvh:z6mkcontroller",
-        "principal_control_realm_id": "ak:realm:ATH75ame6bMfYpXtcoLOVb7FKmgpWVniZZqVBz1dUdQa",
-        "controller_authorization_ref": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#managed-controller",
+        "principal_control_realm_id": "ak:realm:AVlmjsQlsf7k_X4jcEz7ma4L6qInIOIhfgRyjq9wli1v",
+        "controller_authorization_ref": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "agent_slug": "summary",
         "accountability_scope": "agent_operator",
         "selector_visibility": "private",
         "created_at": "2026-08-02T00:00:00.000Z",
-        "requested_scope_digest": "sha256:fcdc0d9a579d073a680854d396140edf510ff90eff74f52124baca4cc2313e83"
+        "requested_scope_digest": "sha256:e06e8b0469182563d58f706359c79d0d0f3d78bc00856e07068fd5ed8df91367"
       }
     },
     {
@@ -124,16 +124,16 @@
       "first_expected_error": "contains:proofs",
       "instance": {
         "schema": "ak.schema.agent_provision.v1",
-        "agent_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
+        "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "controller_principal_id": "ak:did_core:webvh:z6mkcontroller",
-        "principal_control_realm_id": "ak:realm:ATH75ame6bMfYpXtcoLOVb7FKmgpWVniZZqVBz1dUdQa",
-        "controller_authorization_ref": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#managed-controller",
+        "principal_control_realm_id": "ak:realm:AVlmjsQlsf7k_X4jcEz7ma4L6qInIOIhfgRyjq9wli1v",
+        "controller_authorization_ref": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "agent_slug": "summary",
         "accountability_scope": "agent_operator",
         "selector_visibility": "private",
         "created_at": "2026-08-02T00:00:00.000Z",
         "proofs": [],
-        "requested_scope_digest": "sha256:fcdc0d9a579d073a680854d396140edf510ff90eff74f52124baca4cc2313e83"
+        "requested_scope_digest": "sha256:e06e8b0469182563d58f706359c79d0d0f3d78bc00856e07068fd5ed8df91367"
       }
     },
     {
@@ -162,7 +162,7 @@
       "expect_valid": false,
       "first_expected_error": "contains:runtime_state",
       "instance": {
-        "agent_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
+        "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "slug": "summary",
         "lifecycle": "active",
         "readiness": {
@@ -185,13 +185,13 @@
       "expect_valid": false,
       "first_expected_error": "contains:runtime_state",
       "instance": {
-        "agent_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
+        "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "controller_account_id": {
           "principal_id": "ak:did_core:webvh:z6mkcontroller",
           "station_id": "ak:did_core:webvh:z6mkfixturestation"
         },
         "principal_control_realm_id": "ak:realm:ATH75ame6bMfYpXtcoLOVb7FKmgpWVniZZqVBz1dUdQa",
-        "controller_authorization_ref": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#managed-controller",
+        "controller_authorization_ref": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "status": "active",
         "runtime_state": "pending_runtime_key",
         "requested_scope": {
@@ -295,7 +295,7 @@
       "vector_id": "ak.vector.agent.provision.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_provision_vector",
       "requested_scope_commitment": {
-        "agent_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
+        "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "controller_principal_id": "ak:did_core:webvh:z6mkcontroller",
         "requested_scope": {
           "actions": [
@@ -309,7 +309,7 @@
             }
           ]
         },
-        "expected_digest": "sha256:fcdc0d9a579d073a680854d396140edf510ff90eff74f52124baca4cc2313e83"
+        "expected_digest": "sha256:e06e8b0469182563d58f706359c79d0d0f3d78bc00856e07068fd5ed8df91367"
       },
       "assertions": [
         "agent provision operation id remains ak.self.agent.command.provision.v1",
@@ -334,8 +334,8 @@
         "missing accountability grants fail with accountability_grant_missing"
       ],
       "verified_birth_commitment": {
-        "principal_control_realm_id": "ak:realm:ATH75ame6bMfYpXtcoLOVb7FKmgpWVniZZqVBz1dUdQa",
-        "requested_scope_digest": "sha256:fcdc0d9a579d073a680854d396140edf510ff90eff74f52124baca4cc2313e83"
+        "principal_control_realm_id": "ak:realm:AVlmjsQlsf7k_X4jcEz7ma4L6qInIOIhfgRyjq9wli1v",
+        "requested_scope_digest": "sha256:e06e8b0469182563d58f706359c79d0d0f3d78bc00856e07068fd5ed8df91367"
       }
     },
     {
@@ -345,13 +345,13 @@
       "frozen_genesis": {
         "purpose": "agent_control",
         "kat_case_ref": "content-bound-event-id-fixture.json#agent_provision_forward_declaration_is_constructible",
-        "derived_event_id": "ak:event:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-",
-        "derived_realm_id": "ak:realm:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-"
+        "derived_event_id": "ak:event:AVlmjsQlsf7k_X4jcEz7ma4L6qInIOIhfgRyjq9wli1v",
+        "derived_realm_id": "ak:realm:AVlmjsQlsf7k_X4jcEz7ma4L6qInIOIhfgRyjq9wli1v"
       },
       "declared_in_provision": {
         "kat_case_ref": "content-bound-event-id-fixture.json#agent_provision_declares_the_frozen_genesis_realm_id",
-        "principal_control_realm_id": "ak:realm:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-",
-        "derived_event_id": "ak:event:ARHxCFg6VPrOIvvCcWcsGkJZ_J4zIvQqGjMnRVsGg-Xi"
+        "principal_control_realm_id": "ak:realm:AVlmjsQlsf7k_X4jcEz7ma4L6qInIOIhfgRyjq9wli1v",
+        "derived_event_id": "ak:event:Ac7SO8hj0uUnV1PfiR4RHY0fw89qJhZyla5t8ZRVdn4h"
       },
       "assertions": [
         "prepare returns no principal_control_realm_id; the controller derives it from the locally frozen genesis create",
@@ -415,7 +415,7 @@
       "disclosure": {
         "schema": "ak.schema.agent_requested_scope_disclosure.v1",
         "request_id": "ak:request:d8764019-0000-7000-8000-000000000000",
-        "agent_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
+        "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "controller_principal_id": "ak:did_core:webvh:z6mkcontroller",
         "requested_scope": {
           "actions": [

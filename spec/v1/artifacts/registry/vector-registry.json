@@ -499,12 +499,13 @@
       "vector_id": "ak.vector.applet.transaction_delivery_authentication_record_digest.v1",
       "status": "active",
       "domain": "applet",
-      "applies_to_fixtures": [
-        "final-conformance-closure-fixture.json"
-      ],
       "description": "Applet transaction push delivery authentication record: per-delivery RFC 9421 HTTP Message Signature covering method/target/authority/content-digest/source-service-id/destination-service-id/idempotency-key, receiver-derived delivery_authentication_record and its domain-separated digest are persisted into the idempotency/replay record, duplicate body/record conflicts fail closed, and source service authentication does not replace Event actor/applet/capability checks.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/final-conformance-closure-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.applet_service.v1",
+        "ak.profile.station.v1"
       ]
     },
     {
@@ -1004,12 +1005,12 @@
       "vector_id": "ak.vector.calendar.rsvp_occurrence_key.v1",
       "status": "active",
       "domain": "calendar",
-      "applies_to_fixtures": [
-        "final-conformance-closure-fixture.json"
-      ],
       "description": "RSVP occurrence key canonicalizes recurrence instance local wall-clock start in the event timezone.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/final-conformance-closure-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.calendar_event.v1"
       ]
     },
     {
@@ -1458,13 +1459,14 @@
       "vector_id": "ak.vector.consent.peer_current.v1",
       "status": "active",
       "domain": "consent",
-      "applies_to_fixtures": [
-        "protocol-simplification-fixture.json"
-      ],
       "description": "Remove voice only, preserve the complete presence entry and optional-member presence.; Only one exact prior revision succeeds; stale write has zero effects and requires a fresh read and user confirmation.; Accepted empty remains current when an older accepted Event is replayed; return the original finality only.; Same principal at a different Station selects another peer and inherits no permission.; Only one rule per scope; a second same-scope rule cannot authorize or create another current.; Explicit all-select contains only the registered four scopes; future scope is absent and denied.; At delivery, verify the original invite introduction against the current holder and peer authorization. A removed invite entry stays removed.; A private correlation or accepted_for_processing does not prove a current exists or grant permission.; Caller signs the complete target; facade cannot complete, alter or co-sign the set.; Independent Contact, Realm, device and membership gates are still required.; Expired, future and unknown-constrained entries remain in the same-cut editing value.; Present without requested scope, present empty and never_written are distinct; only the last allows first-write predicate.; A never_written attempt loses to another accepted empty and cannot overwrite it.; Two purposes with distinct IDs serialize the same exact peer; second must refresh its stale prestate.; MIMI voice revoke that also changes presence is not_found with zero writes.; Exact accepted correlation/decision/Event retry returns original result after later native changes; never rolls them back.; Requester/provider cannot read complete current, revision or never_written using an opaque ID.; Native/MIMI any requests reject and do not expand; native invite remains excluded.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/protocol-simplification-fixture.json",
         "spec/v1/zh/identity/consent-model.md"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.station.v1",
+        "ak.profile.full_client.v1"
       ]
     },
     {
@@ -1924,13 +1926,13 @@
       "vector_id": "ak.vector.direct_conversation.pair_key.v1",
       "status": "active",
       "domain": "direct_conversation",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "Canonical direct-conversation pair_key KAT over exact ActorIds sorted by RFC 8785 JCS bytes and the Realm trust domain, including order-independence and bare-principal/unresolved-pairwise-DID rejection rules.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json",
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.direct_conversation_realm.v1"
       ]
     },
     {
@@ -1962,13 +1964,13 @@
       "vector_id": "ak.vector.direct_conversation.single_confirmation.v1",
       "status": "active",
       "domain": "direct_conversation",
-      "applies_to_fixtures": [
-        "protocol-simplification-fixture.json"
-      ],
       "description": "A confirmation does not replace founding uniqueness or create a second Realm.; Two roster members without durable Welcome/provenance cannot confirm.; Removed leaf consumed claims do not authorize replacement; original binding/initial ref remains.; At most one different Event wins; loser has zero writes and resolves the original Event ref.; Only byte-identical Event obtains its original Commit; another Event never gets a forged accepted outcome.; Only the producer-signed accepted bound and covering Commit establish first completion.; Contact/lifecycle withdrawal suspends current use, never resets bootstrap or immutable binding.; Restart and late replication preserve original Event/Commit and historical signer; cross-Station governance handoff is forbidden with zero effects and current gates remain independent.; Message, Signal, repair, watch and owned Agent consume the same unique ref; offline founder provisional sends remain legal.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/protocol-simplification-fixture.json",
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.direct_conversation_realm.v1"
       ]
     },
     {
@@ -2060,36 +2062,39 @@
       "vector_id": "ak.vector.encoding.canonical_json.basic.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "Minimal encrypted-envelope wire digest over RFC 8785 JCS {version,content_type,encryption_context} followed by decoded ciphertext bytes. Scope, Event kind, group id, scheme and sender domain are reconstructed inputs and never duplicated in the envelope.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.canonical_json.nested.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "Nested canonical JSON sorts object keys by UTF-16 code unit at every level, preserves array order exactly as given, and never rewrites string values as a side effect of key sorting.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.canonical_json.utf16_supplementary_order.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "Canonical JSON object key ordering follows UTF-16 code units for supplementary-plane keys.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
@@ -2157,13 +2162,14 @@
       "vector_id": "ak.vector.encoding.cursor_opaque.core.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "A cursor is an opaque server-issued token: clients round-trip it verbatim without parsing its decoded payload to derive a position. Rejection of malformed or oversized tokens is the separate negative vector ak.vector.encoding.reject_invalid_cursor.core.v1.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json",
         "spec/v1/zh/conformance/conformance-profiles.md"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
@@ -2184,25 +2190,26 @@
       "vector_id": "ak.vector.encoding.digest.blake3.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "BLAKE3 KAT over fixed UTF-8 bytes plus wrong-prefix, wrong-length, fixed Event-identity-domain rejection and unknown-suite downgrade rejection cases. It authorizes BLAKE3 only for typed domains whose owning schema explicitly selects it; Event, Realm and RealmCommit identities remain fixed to SHA-256 in current v1.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.hash.blake3.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.encrypted_envelope_digest.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "The encrypted envelope digest is taken over exactly {version, content_type, encryption_context}: scope, kind, group id, scheme and sender domain are reconstructed and never duplicated on the wire, the context is cross-checked against the exact group-state scheme, and implementations never hash the plaintext payload.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json",
         "spec/v1/zh/models/sidecar.md"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
@@ -2221,109 +2228,115 @@
       "vector_id": "ak.vector.encoding.hlc_logical_overflow.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "At logical counter ffff within one millisecond a producer either waits for unix_ms to advance and restarts at 0000 or fails locally with hlc_logical_overflow before canonical bytes exist; wrapping the counter, forging wall-clock skew, or accepting wrapped values into accepted history are all failures.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.hlc_order.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "HLC sorts by the (unix_ms, logical, node_id_hash) tuple; raw wall-clock string comparison is only admissible where fixed-width lowercase hex makes string order equal tuple order.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.multibase_did_key.core.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "Golden base58btc multibase vectors for Ed25519 public keys with the 0xed01 multicodec prefix and the resulting did:key identifiers, verified round-trip in both encode and decode directions.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.open_registry_unknown_roundtrip.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "An unknown value from an open registry never fails deserialization of its container, survives decode and encode as the exact original string, and is dispositioned semantically only after parsing.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json",
         "spec/v1/zh/conformance/conformance-profiles.md"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.reject_cbor_array_bounds.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "Hand-written deterministic CBOR bounds: a definite-length array declaring/carrying 65537 items (generator-described, built by the runner) exceeds the v1 cap of 65536 items per array/map and MUST be rejected (reason_code cbor_bounds_invalid) without preallocating from the declared count.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.encoding.cbor.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.reject_cbor_indefinite_length.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "CBOR indefinite-length item (raw bytes bf616101ff, the indefinite-length map {_ \"a\": 1}) violates RFC 8949 section 4.2 deterministic encoding and MUST be rejected (reason_code cbor_not_deterministic); locks the SDK's existing indefinite-length rejection on the mls_governance_binding decode path.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.encoding.cbor.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.reject_cbor_length_bomb.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "CBOR capacity bomb: a byte string header declaring 4294967295 bytes with only 4 bytes of remaining input (raw bytes 5affffffffdeadbeef) MUST be rejected (reason_code cbor_bounds_invalid) before any buffer is allocated from the declared length.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.encoding.cbor.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.reject_duplicate_key.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "Duplicate JSON object keys at the same level are rejected before canonicalisation, never silently collapsed by parser default.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.reject_feff_injection.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "U+FEFF and UTF-8 BOM injection inside canonical JSON input is rejected rather than stripped or normalised away.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
@@ -2342,108 +2355,117 @@
       "vector_id": "ak.vector.encoding.reject_malformed_hlc.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "Malformed HLC strings are rejected instead of being leniently parsed or normalised into a valid tuple.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.reject_malformed_json.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "Overlong UTF-8, truncated sequences, lone and reversed surrogate escapes and in-string BOM are rejected as invalid_encoding or invalid_canonical_json; malformed strings are never replaced with U+FFFD before signing.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.reject_non_nfc_string.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "Non-NFC string input is rejected before signature verification, never normalised into NFC first.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.reject_noncanonical_numbers.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "NaN, Infinity, -0 and every fractional or exponent spelling are rejected rather than canonicalised, v1 signed JSON numbers are integers, and signature verification runs only after canonicalisation succeeds.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.reject_structure_depth_exceeded.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "Canonical structure depth cap: a JSON object nested 65 levels deep (generator-described, built by the runner; top-level container = depth 1) exceeds the v1 maximum nesting depth of 64 (objects and arrays combined) and MUST be rejected (reason_code structure_depth_exceeded) with bounded recursion; a depth-64 control input MUST be accepted.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.signature_binding_payload.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "The base proof binding object binds event_digest, actor DID, verification_method and created_at, with the matching Ed25519 detached JWS pinned in the crypto signature fixture.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.signature_binding_payload_audience.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "The audience-constrained binding adds a single audience DID to the base fields; an absent optional field is omitted from the canonical binding object entirely, because a null placeholder changes the canonical bytes.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.signature_binding_payload_domain.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "The cross-domain binding adds the target service domain to the base fields and canonical sorting places it between created_at and event_digest; absent optional fields are omitted rather than nulled.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
       "vector_id": "ak.vector.encoding.signature_binding_payload_domain_audience.v1",
       "status": "active",
       "domain": "encoding",
-      "applies_to_fixtures": [
-        "encoding-fixture.json"
-      ],
       "description": "Domain and audience may be combined, an audience array preserves its order verbatim in the canonical bytes, and absent optional fields stay omitted rather than written as null.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.minimal_client.v1"
       ]
     },
     {
@@ -2658,12 +2680,12 @@
       "vector_id": "ak.vector.federation.timing_bucket.v1",
       "status": "active",
       "domain": "federation",
-      "applies_to_fixtures": [
-        "final-conformance-closure-fixture.json"
-      ],
       "description": "Federation ingress authentication-failure family (unknown peer / not authorized / target absent) returns indistinguishable responses within one timing bucket per relation.md section 4.5 sampling rules.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/final-conformance-closure-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.federation_minimal.v1"
       ]
     },
     {
@@ -3484,13 +3506,13 @@
       "vector_id": "ak.vector.message.local_authoring.v1",
       "status": "active",
       "domain": "message",
-      "applies_to_fixtures": [
-        "protocol-simplification-fixture.json"
-      ],
       "description": "Legal canonical locally signed Message uses ordinary submit with no prepare operation.; Exact session/scope/config/authorizing refs are supplied by registered reads; missing inputs cannot be guessed.; Submit rechecks all current gates even after local construction.; Local canonical Event must match the frozen actor/scope/content/AAD; no server rewrite or encryption.; Durably frozen exact signed Event and MLS state survive unknown/restart; no re-encryption or second sender generation.; Removed prepare test coverage must preserve independent account cursor and producer validation.; No per-message context operation recreates the removed draft protocol.; Shared MessageAuthoringIntent/Submit/draft/encryption context and ordinary queue remain; epoch errors and original finality remain.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/protocol-simplification-fixture.json",
         "spec/v1/zh/sync/service-http-binding.md"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.chat_mvp.v1"
       ]
     },
     {
@@ -3658,12 +3680,13 @@
       "vector_id": "ak.vector.mls.key_access_revision_key_access_only.v1",
       "status": "active",
       "domain": "mls",
-      "applies_to_fixtures": [
-        "final-conformance-closure-fixture.json"
-      ],
       "description": "The MLS key-access revision governs key access only; it carries no authorization or membership decision of its own. Only a membership Event excluding a potential current key holder on the scope's own stream advances it. Pure joins and endpoint revocation do not. Reject a revoked sender independently and keep other members sending unless the governor has an unresolved scope-local key exclusion.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/final-conformance-closure-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.station.v1",
+        "ak.profile.e2ee_client.v1"
       ]
     },
     {
@@ -3685,12 +3708,13 @@
       "vector_id": "ak.vector.mls.proposal_producer_binding.v1",
       "status": "active",
       "domain": "mls",
-      "applies_to_fixtures": [
-        "final-conformance-closure-fixture.json"
-      ],
       "description": "Realm inline MLS Proposals require verified complete public Commit source, exact-base occupied Member leaf and original producer binding. Unregistered external senders, NewMemberProposal, ExternalInit or NewMemberCommit without the current content-history recovery exception fail closed with unsupported_feature; absent base leaf stays failed_precondition and producer mismatch stays signature_invalid. Recovery-specific External Commit and exact same-Actor old-leaf cleanup use recovery_binding and cannot create membership or general administrator rights.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/final-conformance-closure-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.station.v1",
+        "ak.profile.e2ee_client.v1"
       ]
     },
     {
@@ -3760,12 +3784,12 @@
       "vector_id": "ak.vector.moderation.review_resolution_fold.v1",
       "status": "active",
       "domain": "moderation",
-      "applies_to_fixtures": [
-        "final-conformance-closure-fixture.json"
-      ],
       "description": "Multiple active moderation decisions use the deterministic strictest fold instead of being mislabeled as split; require_review is carried by the active decision add and resolution atomically lifts every applicable review gate before current authz is re-evaluated or a stricter replacement is added.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/final-conformance-closure-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1"
       ]
     },
     {
@@ -4256,13 +4280,14 @@
       "vector_id": "ak.vector.relation.reference_projection_indistinguishable.v1",
       "status": "active",
       "domain": "relation",
-      "applies_to_fixtures": [
-        "final-conformance-closure-fixture.json"
-      ],
       "description": "A locked existing cross-Realm target and a nonexistent target produce identical caller shapes with no forbidden target metadata, raw backfill and federation views are redacted equally, p95 timing stays within the 50ms bucket, and auditor-level access never changes the shape the ordinary caller sees.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/final-conformance-closure-fixture.json",
         "spec/v1/zh/models/relation.md"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.full_client.v1"
       ]
     },
     {
@@ -4282,9 +4307,10 @@
       "status": "active",
       "domain": "space",
       "applies_to_profiles": [
-        "ak.profile.core_event_store.v1"
+        "ak.profile.core_event_store.v1",
+        "ak.profile.kanban_mvp.v1"
       ],
-      "description": "Deterministic order-preserving list rank rebalance via ak.space.rebalance_ranks: covers head-'0' exhaustion rebalance and canonical_even_ranks(N) KAT outputs, >10,000-card large list O(1) snapshot digest rebalance within the 1 MiB Event limit, concurrent mutation CAS rejection (rank_rebalance_stale_snapshot), and healthy list rejection (rank_rebalance_not_needed).",
+      "description": "Deterministic order-preserving list rank rebalance via ak.space.rebalance_ranks: covers head-'0' exhaustion rebalance and canonical_even_ranks(N) KAT outputs, >10,000-card large list O(1) snapshot digest rebalance within the 1 MiB Event limit, concurrent mutation CAS rejection (rank_rebalance_stale_snapshot), and healthy list rejection (rank_rebalance_not_needed). The Kanban consumer replays the resulting ordered rows, unplacement and reinsertion, then verifies local installation after account subscription catch-up.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/space-rank-rebalance-fixture.json"
       ]
@@ -4547,7 +4573,13 @@
       "source_refs": [
         "spec/v1/artifacts/fixtures/sdk-conformance-claim-fixture.json",
         "spec/v1/zh/conformance/conformance-profiles.md"
-      ]
+      ],
+      "execution": {
+        "scope": "sdk",
+        "entrypoint": "fixtures/sdk-conformance-claim-fixture.json#/runner",
+        "assertions": "schema_validation_cases",
+        "verifier": "sdk_claim_verifier"
+      }
     },
     {
       "vector_id": "ak.vector.search.blind_index_stale_posting_fail_closed.v1",

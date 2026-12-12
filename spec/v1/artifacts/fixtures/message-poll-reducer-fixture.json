@@ -191,6 +191,17 @@
         12,
         15
       ]
+    },
+    {
+      "case": "one_top_level_poll_and_one_response_per_message",
+      "scope": "e2ee",
+      "given": "A verified poll with a composite text question and options x,y. One authorized Actor votes x then changes to y for the same poll before cutoff.",
+      "expected": {
+        "identity": "original poll MessageId and complete voting ActorId",
+        "counted_selection": "y",
+        "total_votes": 1,
+        "poll_configuration": "frozen at creation"
+      }
     }
   ],
   "encrypted_close_kat": {

@@ -60,7 +60,7 @@ v1 的首轮互操作验收 SHOULD 拆成三个可运行闭环：
 
 - `ak.profile.core_event_store.v1`：DID / service discovery、Event Envelope validation、event submit/fetch/backfill、逐 stream RealmCommit position 连续性 validation、idempotent duplicate handling、standard error。
 - `ak.profile.chat_mvp.v1`：在 `minimal_client` 之上消费服务器已接纳的 Realm、`ak.member.state`、启用 discussion track 且可设为 primary 的 Strand、Message、Reaction、Redaction、Client Sync timeline 和 history visibility。
-- `ak.profile.kanban_mvp.v1`：在 `minimal_client` 之上消费服务器已接纳的 Space（`kind=board/list`）、Strand、`contains` position Relation、`ak.strand.move`、`ak.strand.reorder`、`ak.space.create`、`ak.space.update`、`ak.space.parent`、客户端 Collection projection 和 wait-for query。
+- `ak.profile.kanban_mvp.v1`：在 `minimal_client` 之上消费服务器已接纳的 Space（`kind=board/list`）、Strand、`contains` position Relation、`ak.strand.move`、`ak.strand.reorder`、`ak.space.create`、`ak.space.update`、`ak.space.parent`、`ak.space.archive`、`ak.space.restore`、`ak.space.tombstone`、`ak.space.rebalance_ranks`、客户端 Collection projection 与 HTTP 账号订阅等待。
 
 `minimal_client`、`full_client`、`station` 等实现 profile 通过声明所支持的闭环（`chat_mvp` / `kanban_mvp`）表达能力；未声明的闭环不得被对端视为默认可用。希望仅做聊天产品而不实现 board/list 的客户端，应声明 `chat_mvp` 而不实现 `kanban_mvp`，并在 `rejected_event_kinds` 中明确拒绝 board/list 相关 kind。
 
@@ -932,7 +932,7 @@ Client Sync 相关 profile MUST/SHOULD 按 `conformance-vectors.md` 执行对应
 
 - Minimal Client MUST 覆盖基础排序、tie break、pagination gap、backfill order 和 token expiry recovery。
 - Chat MVP Client（`ak.profile.chat_mvp.v1`）MUST 覆盖 Strand discussion timeline、message edit/redaction、reaction authority-ordered keyed set、discussion history visibility 和 membership 裁剪。
-- Kanban MVP Client（`ak.profile.kanban_mvp.v1`）MUST 覆盖 Board projection、Strand move/reorder、position edge conflict、CAS stale reorder 和 wait-for query。
+- Kanban MVP Client（`ak.profile.kanban_mvp.v1`）MUST 覆盖 Board projection、Strand move/reorder、position edge conflict、CAS stale reorder、清空后再放置和冷启动层次回放。仅有适用 barrier 时通过 `ak.self.account.stream.subscribe.v1` 的 HTTP X-Arkret-Wait-For 等待，区分 409 可追赶与暂不可用。无 barrier 按原 get / scan 逐流追赶，不为 scan 添加等待头。必须核验每条原流连续覆盖目标 Commit 且本地列与位置投影已安装，收到账号帧本身不表示完成。独立声明无需聊天能力，不授予写权。
 - Full Client MUST 额外覆盖 snapshot checkpoint、state_after 与 decryption_pending 的 UI / cache 恢复行为。
 - E2EE Client MUST 覆盖 MLS epoch backfill、decryption_pending recovery 和 removed member fail closed。
 - Station SHOULD 覆盖 duplicate suppression、backfill order、encrypted payload forwarding 和不能转发解密材料。
@@ -1008,7 +1008,7 @@ Feature discovery MUST 使用
 
 Conformance 面此前全部以部署形态 profile 为单位（`profile_requirements` 只绑 endpoints / event kinds / schemas / fixtures）。但本文与 [conformance-vectors.md](./conformance-vectors.md) 中存在一批**客户端侧 MUST**，它们约束的是实现内部行为或库 API 形状（例如"proof 验证不能被跳过""cursor MUST NOT 被结构化解析"），部署级黑盒测试无法完整覆盖。本节为库 / SDK（区别于部署形态 client）提供统一的可测性分级、条款映射与 API 形状实现指引。
 
-部署 profile 的 vector 集合不得从本节表格反推；其唯一算法见 [`conformance-suite.md` §2](./conformance-suite.md) 的向量适用性闭包，并由 `vector-registry.json` 的显式 selector 与 `profile_requirements` 的继承后 fixture closure 共同决定。
+部署 profile 的 vector 集合不得从本节表格反推；其唯一算法见 [`conformance-suite.md` §2](./conformance-suite.md) 的向量适用性闭包，并由 `vector-registry.json` 的显式 selector 与 `profile_requirements` 的继承后 fixture closure 共同决定。显式声明的组另取其直接命中及 required_fixtures 对应向量；未选组不扩张。独立 SDK 证据不进入部署集合。
 
 **本节定位（normative for grading and claims）**：本节不新增 profile、不新增 wire MUST、不扩展部署用途的 `profile_requirements`；表中条款全部是既有条款的重述，其覆盖映射仍在各原始定义位置（§2.1.1 的悬空禁令不因本节复述而重复计数）。`conformance-profiles.json#sdk_conformance_contract` 为这些条款提供独立机读 claim 面：稳定 `clause_id`、V/A/U 等级、证据类型和 claim 必填字段。SDK 声明不得复用 deployment profile 字段，也不得以易漂移的表格行号代替 clause ID。
 

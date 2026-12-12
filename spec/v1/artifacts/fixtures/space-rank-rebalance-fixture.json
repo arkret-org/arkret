@@ -77,6 +77,35 @@
         "reason_code": "rank_rebalance_not_needed",
         "commits": 0
       }
+    },
+    {
+      "case": "board_unplace_and_reinsert",
+      "event_kind": "ak.strand.move",
+      "steps": [
+        "Clear one Board position using its full prior list and rank.",
+        "Replay the accepted clear.",
+        "Insert in a new List with expected_position null."
+      ],
+      "expected": {
+        "cleared_value": null,
+        "clear_revision_retained": true,
+        "other_boards_unchanged": true,
+        "discussion_preserved": true,
+        "commits": 2
+      }
+    },
+    {
+      "case": "kanban_cold_replay_and_wait",
+      "steps": [
+        "Rebuild the Space hierarchy and accepted card positions after restart.",
+        "Consume an applicable wait barrier on the HTTP account subscription.",
+        "Install the contiguous target Commit and its position projection."
+      ],
+      "expected": {
+        "ready_after": "local projection covers target Commit",
+        "without_barrier": "per-stream get or scan",
+        "chat_required": false
+      }
     }
   ]
 }

@@ -42,6 +42,7 @@ Board Space / List Space 作为容器由 `space.kind` 与 `contains` relation �
 | Strand 在同一 List 内排序 | `ak.strand.reorder` |
 | 修改 Strand 标题、Description、Synthesis 正文或 profile-defined 截止时间 | `ak.strand.update`（正文两面分别受 `allowed_write_fields` 约束） |
 | 推进 Strand 业务阶段 | `ak.strand.stage.set` |
+| 原子改派负责人 | `ak.relation.replace`（同 Realm、同起点、同种类） |
 | 添加 / 移除负责人 | `ak.relation.create` / `ak.relation.tombstone`（`relation_kind=assigned_to`） |
 | 切换 Strand 默认 track / 开启 / 关闭 track / 修改 track profile | `ak.strand.tracks.update` |
 | 修改 Board Space / List Space 元数据 | `ak.space.update` |

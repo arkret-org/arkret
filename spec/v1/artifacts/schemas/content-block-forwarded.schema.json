@@ -30,7 +30,24 @@
       "description": "Optional forwarding comment block (MUST NOT be ak.content.forwarded).",
       "allOf": [
         {
-          "$ref": "./message.schema.json#/$defs/content_block"
+          "$ref": "./message.schema.json#/$defs/content_block",
+          "not": {
+            "properties": {
+              "kind": {
+                "anyOf": [
+                  {
+                    "$ref": "./content-block-poll.schema.json#/$defs/poll_block/properties/kind"
+                  },
+                  {
+                    "$ref": "./content-block-poll.schema.json#/$defs/poll_response_block/properties/kind"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
         },
         {
           "not": {
@@ -102,7 +119,24 @@
         "snapshot_content": {
           "allOf": [
             {
-              "$ref": "./message.schema.json#/$defs/content_block"
+              "$ref": "./message.schema.json#/$defs/content_block",
+              "not": {
+                "properties": {
+                  "kind": {
+                    "anyOf": [
+                      {
+                        "$ref": "./content-block-poll.schema.json#/$defs/poll_block/properties/kind"
+                      },
+                      {
+                        "$ref": "./content-block-poll.schema.json#/$defs/poll_response_block/properties/kind"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
             },
             {
               "not": {

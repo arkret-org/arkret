@@ -148,7 +148,7 @@ active desired state 是闭合 whole-value：`registration_id`、`push_target_id
 
 - Gateway 必须以 authenticated `Source-Service-ID` 为顶层 tenant partition；同名 `registration_id` 在不同 Station 下是不同对象。数据库键、加密密钥、worker 队列、cache、备份、管理员访问与删除任务都必须保持该分区。
 - `push_key` 只可进入该 tenant 的 provider adapter 与必要的加密静态存储；不得进入应用日志、访问日志、审计正文、metrics label、trace、crash report、receipt 或跨 tenant token/dedup 索引。Gateway 不得比较或合并两个 Station 的 provider token。这里选择的是运营信任和强租户隔离，不声称 Gateway 对重复 provider token 具有密码学不可见性。
-- Gateway 按 `(authenticated Source-Service-ID, registration_id)` 幂等。首次 active 原子持久化 route 与 request digest；同 canonical body 重放返回逐字相同 receipt；同 key 异 body 返回 `duplicate_conflict` 且零修改。revoked 是该 key 的永久终局；删除私密 route 后仍保留最小 source/key/request-digest/outcome high-water，延迟 active 不得复活。
+- apply_registration 按 canonical_hash / full_body 去重，不携 notify 的幂等头。精确重放返回原签收据。不同请求另核 (authenticated Source-Service-ID, registration_id) 生命周期，首次 active 原子安装，仅允许原绑定匹配的 active → revoked 终局转换。原地改写 token 或路由返回 `duplicate_conflict` 且零修改。revoked 是该 key 的永久终局；删除私密 route 后仍保留最小 source/key/request-digest/outcome high-water，延迟 active 不得复活。
 - active 携 `supersedes_registration_id` 时，Gateway 必须在一个事务中确认该前驱是同 source tenant、同 device 的当前 active registration，终局 tombstone 前驱并安装新值；前驱缺失、已由其它 successor 替代、错 device、错 target 或跨 tenant 一律冲突且零修改。初始安装不得携该字段。token 轮换和 opt-in 改变都走新 registration + exact supersedes，不做旧值 patch。
 - 成功前 Gateway 必须完成 durable commit，再返回 `push_registration_installation_receipt`。收据绑定 exact request digest、source Station、destination Gateway、registration、target、device、state 与 stored time，并由 Gateway DID detached JWS 签名；它不重复 provider route。Station 必须验证签名与全部回显并 durable 保存后，才可把该 route 视为可用。
 - Gateway 已提交而 Station 未收到响应时，Station 重放同一 body并取得原收据；Station 未取得有效收据时不得报告可用。注销、设备撤销、到期和 provider invalidation 必须停止 Station 产生新的 notify，并驱动同一 registration 的 terminal tombstone；Gateway 一旦提交 tombstone，旧 worker、cache、重放或乱序 active 均不得投递。Gateway 提交 tombstone 前已经 durable 接管的 provider attempt MAY 完成；这条有界在途窗口不是新通知授权，也不得延长或重建 registration。
@@ -172,7 +172,7 @@ Gateway 的 role-scoped Describe 只有实际提供并通过上述持久化、�
       "enabled": true,
       "evaluation_locus": "client",
       "conditions": [
-        { "kind": "field_match", "field": "realm_id", "pattern": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5" }
+        { "kind": "field_match", "field": "scope_ref.realm_id", "pattern": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5" }
       ],
       "actions": ["dont_notify"]
     },
@@ -211,6 +211,8 @@ Gateway 的 role-scoped Describe 只有实际提供并通过上述持久化、�
 }
 ```
 完整加密值按 [`push-rules.schema.json`](../../artifacts/schemas/push-rules.schema.json) 在签名前（含 CAS 合并）及解密后校验；`rules` 允许空，按优先级有序且 `rule_id` 唯一。每项闭合为 `{rule_id,kind,enabled,evaluation_locus,conditions,actions}`。`field_match` 必带非空 field 与字符串 pattern；`contains_keyword` 必带非空 pattern；`mentions_actor`、`is_direct_message` 无附加字段；`member_count.pattern` 为 `{op,value}`，op 仅 `eq | ne | lt | lte | gt | gte`，value 为非负整数；`strand_track.pattern` 为字符串；`watch_state.pattern` 为单个级别或非空唯一级别数组。actions 非空唯一，禁止 notify 与 dont_notify 同时出现，dont_notify 也不能附带声音或高亮。显式 server 求值为 unsupported_feature，缺席或未知位置为 schema_violation；分桶部分相交为 param_invalid。
+
+信封字段按已验证的 scope_ref 分派。私人流只在获权端本地匹配 scope_ref.sidecar_id，挂载项目的 strand_track 和 watch_state 对私人事件不命中。项目与私人消息即使同屏展示也分开求值，不向项目或外部网关披露私密正文、路由或匹配结果。
 
 ### 4.2 规则类型 (kind)
 
@@ -423,7 +425,7 @@ POST /_arkret/edge/push/notify
 
 `blind_wakeup` 下上述最小化义务覆盖 `counts` 内的所有绝对活动计数，包括未读数与未接来电数；`badge` 与 `missed_call` 均只能使用布尔存在标志或 policy 声明的封闭 bucket 字符串，MUST NOT 发送明文绝对计数。`unread_increment_count` 是唯一允许的有界增量形态，不得被解释为累计总数。
 
-> **传输层 header（非 body 字段）**：接收方由 notify 的 HTTP 方法与路径确定 `ak.edge.push.command.notify.v1`。`idempotency_key`→`Idempotency-Key` header；来源服务 DID→`Source-Service-ID` header；目标 Push Gateway service DID→`Destination-Service-ID` header（均为 `HttpMessageSignature` 伴随项，见 [`../sync/service-http-binding.md` §3](../sync/service-http-binding.md) 与 OpenAPI securitySchemes）。service header 不承载、复用或替代 recipient AccountId；账号绑定只来自服务端已验证的 `push_target_id` registration。公共 Gateway handoff 安装只授权其 authenticated source Station；Gateway 必须要求 notify 的 `Source-Service-ID` 与 receipt 的 `source_station_id` 逐字相等。上述字段都不在 body 重复承载，且 **MUST NOT** 出现在请求体内。
+> **传输层 header（非 body 字段）**：接收方由 notify 的 HTTP 方法与路径确定 `ak.edge.push.command.notify.v1`。`Idempotency-Key` 必填且 MUST 签入 HTTP Message Signature，缺失在接管前拒绝；来源服务 DID→`Source-Service-ID` header；目标 Push Gateway service DID→`Destination-Service-ID` header（均为 `HttpMessageSignature` 伴随项，见 [`../sync/service-http-binding.md` §3](../sync/service-http-binding.md) 与 OpenAPI securitySchemes）。service header 不承载、复用或替代 recipient AccountId；账号绑定只来自服务端已验证的 `push_target_id` registration。公共 Gateway handoff 安装只授权其 authenticated source Station；Gateway 必须要求 notify 的 `Source-Service-ID` 与 receipt 的 `source_station_id` 逐字相等。上述字段都不在 body 重复承载，且 **MUST NOT** 出现在请求体内。
 
 **Notify body / product-private body / provider payload 三层边界（normative）**：
 
@@ -527,7 +529,8 @@ POST /_arkret/edge/push/notify
 **幂等（normative）**：
 
 - exact replay MUST 返回与首次相同的 `outcomes[]`（同 `device_id` 同 `gateway_status`）；
-- 同一 `Idempotency-Key` 配不同 body MUST 返回 `duplicate_conflict`；
+- 以认证源、目标网关、操作与键隔离，绑定完整规范 body。同键异体 MUST 在任何新增接管前返回 `duplicate_conflict`（HTTP 409）；结果未知用原键原体重试，首次 accepted 不得改为 duplicate。仅明确未接管且携合法 retry_after_ms 的设备可退避后以新键再试。
+- 每台设备分别核对本机注册与 §1 的 HMAC target，分属不同 target 的设备分请求发送。多设备响应守恒示例不证明实际路由。私人唤醒不得携带 Sidecar ID、挂载、提示词、会议信令或录音引用。重放收据不恢复读权，响铃接管不授予入会或通话密钥。
 - 已 durable 接管的 device MUST NOT 因 provider 仍 pending 而要求调用方再次提交。
 
 守恒、展开、责任分层与幂等的可执行向量为 `ak.vector.push.notify_outcome_conservation.v1`（见 [`../conformance/conformance-vectors.md` §10.12.1](../conformance/conformance-vectors.md) 与 [`push-notify-outcome-fixture.json`](../../artifacts/fixtures/push-notify-outcome-fixture.json)）。其中"遗漏 / 重复 / 未请求 device / 回显不符"四条负例通过 JSON Schema 但 MUST 被 verifier 判为 `schema_violation`——守恒是 JSON Schema 无法表达的跨字段不变式。

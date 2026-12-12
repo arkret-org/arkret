@@ -98,7 +98,7 @@ Arkret 命名空间与分隔符约定（normative）：`.` 与 `:` 表达不同�
   - `revision`：标识同一具名对象或策略历史中的单调递增整数修订号（例如 `policy_revision`、`key_access_revision`、`list_policy_revision`）。单调性与比较严格限定在所属对象声明的作用域内（例如恢复策略以完整 `account_id` 的已接纳策略历史为范围，新 `policy_id` 接替旧策略时继续递增，MUST NOT 重置计数）；跨对象或跨作用域即使修订号数值相同也不构成相等或可比顺序。精确引用由对象标识与正整数修订号共同组成（例如 `recovery_policy_ref{policy_id, policy_revision}`）。
   - `generation`：标识授权代际、任期或世代边界（例如 `current_device_generation_ref`、`previous_device_generation`、`new_device_generation`、`governance_generation`），按其各自治理作用域判定新旧与代际围栏（generation fence），MUST NOT 与 DID method `versionId`、对象 `revision` 或协议 `version` 互换或跨作用域比较。
   - `policy_tag`：发布者作用域内的不透明策略标记字符串（用于邀请接收策略约束 `receive_policy_constraints.policy_tag` 与 `ServiceDescribe.rate_limit_policy.policy_tag`）。只做精确字符串相等比较；日期形与数字形字符串（如 `"2026-06-21"`、`"01"` 与 `"1"`）均保持不透明，MUST NOT 按日期或数值解析、排序或推导新旧。具名策略对象的主键仍保留其既有 Typed ID `policy_id` 语义。
-- ID kind 与 wire prefix 必须使用完整 snake_case 名称，不得使用缩写前缀（例如使用 `ak:notification:`、`ak:device_message:`、`ak:request:`、`ak:transaction:`）。该要求同样适用于 special form：special form 的 wire segment MUST 由其 `wire_form` 唯一解析，且 MUST 与 snake_case `kind` 逐字相同——**不存在拼写例外**。`membership_compensation_delegation` 的 wire form 固定为 `ak:membership_compensation_delegation:`。artifact lint 对 segment ≠ kind 直接失败。
+- ID kind 与 wire prefix 必须使用完整 snake_case 名称，不得使用缩写前缀（例如使用 `ak:notification_projection:`、`ak:device_message:`、`ak:request:`、`ak:transaction:`）。该要求同样适用于 special form：special form 的 wire segment MUST 由其 `wire_form` 唯一解析，且 MUST 与 snake_case `kind` 逐字相同——**不存在拼写例外**。`membership_compensation_delegation` 的 wire form 固定为 `ak:membership_compensation_delegation:`。artifact lint 对 segment ≠ kind 直接失败。
 - **schema → registry 封闭（normative）**：任何 schema validation carrier（`pattern`，含分组 / union 分支；`const`；`enum`；以及经本地 `$ref` 复用的同一形状）实际可接受的每一个字面 `ak:<segment>:` 前缀，MUST 唯一命中 [`id-kind-registry.json`](../../artifacts/registry/id-kind-registry.json) 中某个 `id_kinds` 或 `special_forms` 行由 `wire_form` 解析出的 canonical wire prefix。artifact lint 执行该封闭；未登记前缀是合同缺陷，不是可以留待运行时容忍的写法。反过来，纯关联用途的有界 opaque 字符串（例如 `ServiceRegistrationEnsureRequestBody.idempotency_key`）MUST NOT 借用 `ak:` 命名空间：它不进入 typed-ID parser，也不得成为该 operation 的第二个幂等 authority——注册 identity 是 canonical `(service_kind, public_base_url)` 唯一约束，幂等机制以 operation registry 的 `idempotency_mechanism` 为准。
 - current state 状态模型字段统一使用 `domain reducer`，封闭取值为 `current-value projection`、`commit-ordered projection`、`keyed-set projection`、`counter`、`append-only projection`；执行域由 `execution=data|security` 明示，物理值形态由 `value_shape=register|set|counter|log` 明示。不得用 CAS、业务状态机或旧的 register 别名扩展状态模型；新增模型必须先完成合并/顺序语义、op schema、profile gate 与 conformance vector 闭包。
 
@@ -467,7 +467,7 @@ Arkret 自有的固定经过时长 wire 字段 MUST 统一使用 JSON 整数毫�
 
 对象族例外 MUST 在对应 schema description 或本节列明。Realm 是配置根对象：`title` / `summary` / `security_class` 可在 `trust_domain` / `schema_refs` 之前展示，以便管理端先呈现人类可读身份和安全等级；`trust_domain` 仍是 create-locked replay boundary，`schema_refs` 仍是字段验证引用，不改变其语义。
 
-**role ordering guidance（说明性，非强制改 schema）**：identity / scope / subject role 字段（`realm_id` / `actor_id` / `event_id` 等）的相对顺序按对象语义选择，并 MUST 在对应 schema description 或本节显式化例外——event 主体对象 MAY 采用 event-first（`event_id` 先，如 `event-envelope.schema.json` 的 `event_id` → `realm_id` → `actor_id`）；receipt / projection 类 MAY 采用 scope-first（`realm_id` 先，如 `read-receipt.schema.json` 的 `realm_id` → `actor_id` → `event_id`）；actor 私有 / actor 维度对象 MAY 采用 actor-first（`actor_id` 先，如 `notification.schema.json` 的 `actor_id` → `realm_id`）。这三种排列是依对象语义的有意例外、非漂移；审查与 lint MUST NOT 据单一全局 role 顺序判错。本节的硬排序规则（`created_*` / `updated_*`、`state_changed_at` / `stage_changed_at` 紧邻、validity 字段簇顺序）仍对全部三类生效，不受本 guidance 影响。
+**role ordering guidance（说明性，非强制改 schema）**：identity / scope / subject role 字段（`realm_id` / `actor_id` / `event_id` 等）的相对顺序按对象语义选择，并 MUST 在对应 schema description 或本节显式化例外——event 主体对象 MAY 采用 event-first（`event_id` 先，如 `event-envelope.schema.json` 的 `event_id` → `realm_id` → `actor_id`）；receipt / projection 类 MAY 采用 scope-first（`realm_id` 先，如 `read-receipt.schema.json` 的 `realm_id` → `actor_id` → `event_id`）；actor 私有 / actor 维度对象 MAY 采用 actor-first（`actor_id` 先，如 `notification.schema.json` 的 `actor_id` → `scope_ref`）。这三种排列是依对象语义的有意例外、非漂移；审查与 lint MUST NOT 据单一全局 role 顺序判错。本节的硬排序规则（`created_*` / `updated_*`、`state_changed_at` / `stage_changed_at` 紧邻、validity 字段簇顺序）仍对全部三类生效，不受本 guidance 影响。
 
 **过程型 / private object 例外**：第 3 类对象（见本节上方 private projection / process artifact 分类）不套用 canonical materialized object 的 audit 字段簇规则——
 
@@ -529,7 +529,7 @@ Arkret 自有的固定经过时长 wire 字段 MUST 统一使用 JSON 整数毫�
 
 - `object_lifecycle_state`：`state` = §5.2 为本次已接受的专用 lifecycle event kind 登记的目标状态
   （`ak.<kind>.archive` → `archived`，`ak.<kind>.restore` → `active`，`ak.<kind>.tombstone` → `tombstoned`）。
-  它只能由该 family 已登记为转换承载者的 lifecycle kind 产出，且只作用于本 Event 指名的那一个目标对象；
+  另有 §5.2 明列的关系改派旧行墓碑。每次派生仅作用于该写入选定的对象；
   它**不是**作者 patch 权限——`state` 仍在 `universal_forbidden_patch_paths` 里，本派生不改变 patch 面。
   产出它的同一次写入 MUST 同时产出 `object_state_transition_time`。前态 guard 按 §5.2 与各对象正文执行：
   same-state 转换、对已终态对象的任何 lifecycle 写入、以及 `restore` 试图复活 `tombstoned` 对象，
@@ -689,8 +689,7 @@ common 只定义 `state` 与 `stage` 两个共享概念。`state` 是所属对�
 
 可归档对象使用独立 archive/restore Event；terminal/redaction 不被 restore 清除。
 
-**kind → 目标 state 映射（normative）**：这三类专用 lifecycle kind 是对象 `state` 轴在 create 之后的**唯一**
-承载者，其目标值由 kind 本身确定，不由 payload 携带：
+**kind → 目标 state 映射（normative）**：下表三种专用事件的目标值由 kind 本身确定，作者不携带目标状态。除下述关系改派外，只有表列事件能修改已创建对象的 state。
 
 | event kind 形状 | 目标 `state` | 合法前态 | 终态? |
 | --- | --- | --- | --- |
@@ -698,9 +697,11 @@ common 只定义 `state` 与 `stage` 两个共享概念。`state` 是所属对�
 | `ak.<kind>.restore` | `active` | `archived` | 否 |
 | `ak.<kind>.tombstone` | `tombstoned` | `active` 或 `archived` | **是** |
 
+唯一的组合写入为 `ak.relation.replace`。仅异键 tuple 旧域的活跃关系按 tombstone 行派生 `tombstoned`，写入转换时刻并保留原创建字段。同一提交的新域按创建规则激活。from 同键只安装一次新值并归档被替换的原件，不写中间墓碑。两域准入和冲突按 Relation §6.3 一并裁决。
+
 reducer 按 §3.3 的 `object_lifecycle_state` 产出该值，同时按 `object_state_transition_time` 产出
 `state_changed_at`；两者 MUST 在同一次写入内一起产出。作者 MUST NOT 在 payload 里携带目标 state：
-payload 只指名目标对象与可选理由。前态不符（same-state archive、restore 一个 `tombstoned` 对象、
+通用生命周期 payload 只指名目标对象与可选理由。前态不符（same-state archive、restore 一个 `tombstoned` 对象、
 对已 `tombstoned` 对象的任何 lifecycle 写入）MUST 以 `failed_precondition` 拒绝并零写入。
 Realm 没有 materialized `state` 字段（§5.1 表末），因此 `ak.realm.archive` / `ak.realm.restore`
 不产出本派生，它们按 [`realm-and-space.md` §2](./realm-and-space.md) 的既有合同写 per-Realm 的

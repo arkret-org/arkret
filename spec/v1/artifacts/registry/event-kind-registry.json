@@ -3024,7 +3024,9 @@
       "reducer_effects": [
         "for ak.content.poll, materialize the accepted Message as the sole poll definition in its exact Realm scope",
         "for ak.content.poll.response, reject missing/cross-scope poll refs, unknown answers and over-selection without filtering or truncation",
-        "retain every accepted response with its identity, selections, stream_position and poll_response_heads; derive one current vote per actor from the greatest stream_position in its exact poll partition, never from Event digest or arrival time"
+        "retain every accepted response with its identity, selections, stream_position and poll_response_heads; derive one current vote per actor from the greatest stream_position in its exact poll partition, never from Event digest or arrival time",
+        "Derive replies_to exclusively from the immutable reply_to_id at creation. Require a readable, referenceable earlier parent in the exact stream and the same Strand for Realm messages.",
+        "Only a single top-level poll or poll response may participate. Freeze its class and bind the vote to its original poll and full Actor. Validate the entire content tree on plaintext admission or authorized decryption."
       ],
       "conformance_vectors": [
         "ak.vector.message.poll_reducer.v1"
@@ -6364,6 +6366,56 @@
             "components": [
               {
                 "kind": "canonical_json",
+                "field": "payload.old_primary_conflict_domain"
+              }
+            ]
+          },
+          "state_projection": {
+            "kind": "apply_patch",
+            "allowed_paths": []
+          },
+          "derived_members": [
+            {
+              "name": "state",
+              "derivation": "object_lifecycle_state"
+            },
+            {
+              "name": "state_changed_at",
+              "derivation": "object_state_transition_time"
+            },
+            {
+              "name": "updated_by",
+              "derivation": "object_update_actor"
+            },
+            {
+              "name": "updated_at",
+              "derivation": "object_update_time"
+            }
+          ],
+          "retained_members": [
+            "schema",
+            "realm_id",
+            "created_by",
+            "created_at",
+            "relation_kind",
+            "from_ref",
+            "to_ref"
+          ],
+          "value_schema_ref": "schemas/relation.schema.json",
+          "notes": "Only for distinct tuple domains: tombstone the verified old Relation at the same commit and transition time as the new active row, preserving its original identity.",
+          "condition": {
+            "kind": "field_equals",
+            "field": "payload.old_primary_conflict_domain.domain_kind",
+            "const": "tuple"
+          }
+        },
+        {
+          "state_family": "relation",
+          "state_selector": {
+            "kind": "composite",
+            "components": [
+              {
+                "kind": "canonical_json",
                 "field": "payload.new_primary_conflict_domain"
               }
             ]
@@ -6375,7 +6427,7 @@
             }
           },
           "value_schema_ref": "schemas/relation.schema.json",
-          "notes": "zh/models/relation.md section 6.3. In the same Realm stream lock and transaction, tombstones old_primary_conflict_domain (recording old_relation_id as tombstoned) and materializes new_primary_conflict_domain as an active Relation with id = retype('ak:relation:', event.event_id).",
+          "notes": "Install the new active event-derived RelationId once. For a from domain this is the only current write. Archive the previous Relation as tombstoned in the same transaction.",
           "derived_members": [
             {
               "name": "schema",
@@ -6410,7 +6462,10 @@
       ],
       "effect_ownership": {
         "kind": "typed_state_writer"
-      }
+      },
+      "reducer_effects": [
+        "After successful assigned_to replacement derive assignment only for the newly assigned full ActorId, keyed by this replace Event and assignment kind, subject to visibility, mute, self-assignment and holder-private filtering."
+      ]
     },
     {
       "event_kind": "ak.relation.tombstone",
@@ -7337,8 +7392,17 @@
         {
           "state_family": "strand_position",
           "state_selector": {
-            "kind": "id:space",
-            "field": "payload.list_space_id"
+            "kind": "typed_pair",
+            "components": [
+              {
+                "kind": "id:space",
+                "field": "payload.board_space_id"
+              },
+              {
+                "kind": "id:strand",
+                "field": "item.strand_id"
+              }
+            ]
           },
           "state_projection": {
             "kind": "set",
@@ -7359,7 +7423,19 @@
             }
           ],
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/strand_position_value",
-          "notes": "zh/models/realm-and-space.md section 3.6.1. Updates rank for each active strand_position in list_space_id in one RealmCommit transaction without modifying WIP counts or emitting notifications."
+          "notes": "One accepted Commit covers the entire locked ordered snapshot. Set the rank of each selected Board/Strand row to canonical_even_ranks(N)[i]. Preserve order, discussion and occupancy. No list-keyed position or notification.",
+          "for_each": {
+            "source": "active_strand_positions",
+            "board_field": "payload.board_space_id",
+            "list_field": "payload.list_space_id",
+            "order_by": [
+              "rank",
+              "strand_id"
+            ],
+            "count_field": "payload.expected_card_count",
+            "snapshot_field": "payload.expected_list_snapshot_digest",
+            "max_items": 1000000
+          }
         }
       ],
       "effect_ownership": {

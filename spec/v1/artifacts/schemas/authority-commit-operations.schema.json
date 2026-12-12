@@ -425,13 +425,13 @@
         },
         "content_backup_sources": {
           "type": "array",
-          "minItems": 1,
+          "minItems": 0,
           "maxItems": 2,
           "uniqueItems": true,
           "items": {
             "$ref": "./content-encryption.schema.json#/$defs/backup_source"
           },
-          "description": "Only authority_forward: exactly one source per original Event containing registered epoch-content encrypted slots, in submission order. Clear Events have no source. Every source is frozen before producer evidence, whose unchanged complete forward-body digest covers this field. The governor independently verifies physical Blob dependencies and commits this private audit source with the winning Event/Commit and coverage. Other ingress branches cannot substitute this source for their own native dependency checks. See content-history section 3.1."
+          "description": "Only authority_forward: exactly one source per Human Account Device original Event containing registered epoch-content encrypted slots, in submission order. Agent and clear Events have no source. Omit or send [] when none qualify, including audit pairs. Every source is frozen before producer evidence, whose unchanged complete forward-body digest covers this field. The governor independently verifies physical Blob dependencies and commits this private audit source with the winning Event/Commit and coverage. Other ingress branches cannot substitute this source for their own native dependency checks. See content-history section 3.1."
         },
         "producer_device_evidence": {
           "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence",

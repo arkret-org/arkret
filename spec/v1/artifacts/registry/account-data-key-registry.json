@@ -411,7 +411,7 @@
       "encrypted_value_schema": "schemas/file-transfer.schema.json"
     },
     {
-      "key_pattern": "ak.search.index_manifest.v1:<realm_key>",
+      "key_pattern": "ak.search.index_manifest.v1:<scope_key>",
       "status": "active",
       "scope": "principal_private_search_state",
       "storage": "encrypted_account_data",
@@ -426,7 +426,7 @@
         "ak.account_data.set"
       ],
       "deletion_mode": "physical_delete",
-      "description": "Encrypted client search-index manifest keyed by an HMAC-derived realm_key.",
+      "description": "Encrypted client search-index manifest keyed by scope_key derived from the domain and exact scope_ref.",
       "source_refs": [
         "spec/v1/zh/sync/privacy-preserving-search.md"
       ],

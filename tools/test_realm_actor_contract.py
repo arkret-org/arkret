@@ -280,8 +280,8 @@ class RealmActorContractTests(unittest.TestCase):
                 "principal_id": "ak:did_core:webvh:zPerson",
                 "station_id": "ak:did_core:web:account.example"
             },
-            "realm_id": token("realm"), "source_event_id": token("event"),
-            "notification_kind": "mention"
+            "scope_ref": {"kind": "realm", "realm_id": token("realm")},
+            "source_event_id": token("event"), "notification_kind": "mention"
         }
         validator = self.validator("notification", "#/$defs/projection_preimage")
         validator.validate(preimage)

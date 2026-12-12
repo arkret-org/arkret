@@ -78,9 +78,14 @@ class ObjectLifecycleStateProducerTest(unittest.TestCase):
         self.assertEqual(terminal["archive"], "否")
         self.assertEqual(terminal["restore"], "否")
 
-    def test_every_producer_is_one_of_the_three_shapes(self) -> None:
-        """No fourth verb, and no kind smuggling the derivation onto a plain update."""
-        for kind in self.producers:
+    def test_every_producer_is_one_of_the_registered_transitions(self) -> None:
+        for kind, write in self.producers.items():
+            if kind == "ak.relation.replace":
+                self.assertEqual(write["condition"], {"kind": "field_equals",
+                    "field": "payload.old_primary_conflict_domain.domain_kind", "const": "tuple"})
+                self.assertEqual(write["state_selector"]["components"][0]["field"],
+                                 "payload.old_primary_conflict_domain")
+                continue
             self.assertIn(kind.rsplit(".", 1)[-1], PROSE_MAP, kind)
 
     def test_every_dedicated_lifecycle_kind_of_a_stateful_object_produces_it(self) -> None:
@@ -107,6 +112,7 @@ class ObjectLifecycleStateProducerTest(unittest.TestCase):
             for parts in [row["event_kind"].split(".")]
             if len(parts) == 3 and parts[1] in stateful and parts[2] in PROSE_MAP
         }
+        expected.add("ak.relation.replace")
         self.assertEqual(sorted(self.producers), sorted(expected))
 
     # ---- the value is never authored -------------------------------------

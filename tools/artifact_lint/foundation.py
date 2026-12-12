@@ -1281,7 +1281,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
                 preimage = answer.get("preimage", {})
                 # The frozen vector contains ASCII string leaves only, so
                 # sorted compact JSON is byte-identical to RFC 8785 JCS.
-                if set(preimage) != {"recipient_account_id", "realm_id", "source_event_id", "notification_kind"}:
+                if set(preimage) != {"recipient_account_id", "scope_ref", "source_event_id", "notification_kind"}:
                     lint.fail(id_path, "notification projection KAT has an invalid preimage")
                 else:
                     encoded = json.dumps(preimage, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")

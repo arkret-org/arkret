@@ -14,16 +14,7 @@
       ],
       "properties": {
         "notification_id": {
-          "oneOf": [
-            {
-              "$ref": "./notification.schema.json#/properties/id"
-            },
-            {
-              "type": "string",
-              "pattern": "^ak:notification:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
-            }
-          ],
-          "description": "Keep the complete registered typed ID. Only notification_projection may identify an ordinary source Event. Accepting the opaque ID in a private value does not authorize issuance or delivery."
+          "$ref": "./notification.schema.json#/properties/id"
         },
         "state": {
           "enum": [

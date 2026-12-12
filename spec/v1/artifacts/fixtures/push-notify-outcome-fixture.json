@@ -30,7 +30,7 @@
     ]
   },
   "request_context": {
-    "notes": "Every response case below is evaluated against this one request. Its devices[] is the conserved input set.",
+    "notes": "Structural conservation only. Use the separate authenticated route cases for actual device addressing.",
     "instance": {
       "notification": {
         "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
@@ -137,8 +137,21 @@
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_notify_response_body",
       "expect_valid": true,
       "semantic_outcome": "accept",
-      "notes": "Replay under the same Idempotency-Key and body. duplicate means an earlier request already took the route over and this one produced no new delivery; like accepted it forbids caller resend. It never means the request repeated a device_id, which devices[] uniqueness already forbids.",
+      "notes": "The first outcome was already duplicate for both devices. Exact replay returns those original outcomes without another delivery.",
       "instance": {
+        "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
+        "outcomes": [
+          {
+            "device_id": "ak:device:0192f3a1-4c2b-7d5e-9f10-2a3b4c5d6e7f",
+            "gateway_status": "duplicate"
+          },
+          {
+            "device_id": "ak:device:0192f3a1-4c2b-7d5e-b021-3c4d5e6f7a8b",
+            "gateway_status": "duplicate"
+          }
+        ]
+      },
+      "first_response": {
         "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
         "outcomes": [
           {
@@ -657,6 +670,86 @@
         "final_revision": 3,
         "old_target_recoverable": false
       }
+    }
+  ],
+  "device_route_cases": [
+    {
+      "derivation": "push-target-boundary-fixture.json#/derivations/0",
+      "active_registration": {
+        "registration_id": "station-a-registration-base",
+        "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
+        "push_target_id": "ak:pseudonym:push:u-sSj7Z3qoZfBE3SP68G317YXwpkHIV4JjDcEmTBU5k"
+      },
+      "idempotency_key": "notify-base",
+      "request": {
+        "notification": {
+          "push_target_id": "ak:pseudonym:push:u-sSj7Z3qoZfBE3SP68G317YXwpkHIV4JjDcEmTBU5k",
+          "wakeup_kind": "message",
+          "devices": [
+            {
+              "device_id": "ak:device:01964137-0000-7000-8000-000000000000"
+            }
+          ]
+        }
+      },
+      "first_response": {
+        "push_target_id": "ak:pseudonym:push:u-sSj7Z3qoZfBE3SP68G317YXwpkHIV4JjDcEmTBU5k",
+        "outcomes": [
+          {
+            "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
+            "gateway_status": "accepted"
+          }
+        ]
+      },
+      "exact_retry_response": {
+        "push_target_id": "ak:pseudonym:push:u-sSj7Z3qoZfBE3SP68G317YXwpkHIV4JjDcEmTBU5k",
+        "outcomes": [
+          {
+            "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
+            "gateway_status": "accepted"
+          }
+        ]
+      },
+      "additional_takeovers": 0
+    },
+    {
+      "derivation": "push-target-boundary-fixture.json#/derivations/4",
+      "active_registration": {
+        "registration_id": "station-a-registration-other_device",
+        "device_id": "ak:device:01964137-0000-7000-8000-000000000001",
+        "push_target_id": "ak:pseudonym:push:-iPd89kiumtd_UVMuoD3ago5lW2D2BC1wB8zWLjqdHY"
+      },
+      "idempotency_key": "notify-other_device",
+      "request": {
+        "notification": {
+          "push_target_id": "ak:pseudonym:push:-iPd89kiumtd_UVMuoD3ago5lW2D2BC1wB8zWLjqdHY",
+          "wakeup_kind": "message",
+          "devices": [
+            {
+              "device_id": "ak:device:01964137-0000-7000-8000-000000000001"
+            }
+          ]
+        }
+      },
+      "first_response": {
+        "push_target_id": "ak:pseudonym:push:-iPd89kiumtd_UVMuoD3ago5lW2D2BC1wB8zWLjqdHY",
+        "outcomes": [
+          {
+            "device_id": "ak:device:01964137-0000-7000-8000-000000000001",
+            "gateway_status": "duplicate"
+          }
+        ]
+      },
+      "exact_retry_response": {
+        "push_target_id": "ak:pseudonym:push:-iPd89kiumtd_UVMuoD3ago5lW2D2BC1wB8zWLjqdHY",
+        "outcomes": [
+          {
+            "device_id": "ak:device:01964137-0000-7000-8000-000000000001",
+            "gateway_status": "duplicate"
+          }
+        ]
+      },
+      "additional_takeovers": 0
     }
   ]
 }

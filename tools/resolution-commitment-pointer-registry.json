@@ -27,6 +27,11 @@
       "evidence_id": "agent_inception"
     },
     {
+      "fixture": "content-bound-event-id-fixture.json",
+      "pointer": "/cases/5/digest_preimage_canonical_bytes_utf8::/payload/object/initial_resolution",
+      "evidence_id": "agent_inception"
+    },
+    {
       "fixture": "calendar-notification-fixture.json",
       "pointer": "/schema_validation_cases/0/instance/service_resolution",
       "evidence_id": "calendar_service"

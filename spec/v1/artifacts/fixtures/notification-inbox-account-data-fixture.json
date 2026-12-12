@@ -10,7 +10,7 @@
     {
       "name": "key_patterns_require_a_full_typed_id_tail",
       "accepted_keys": [
-        "ak.notifications.inbox.ak:notification:0196419b-0000-7000-8000-000000000002"
+        "ak.notifications.inbox.ak:notification_projection:ARb9hm0FB-v02RhQsGoivvsiaqDpxXbN1LK_Z7FZ1Kya"
       ],
       "rejected_keys": [
         "ak.notifications.inbox",
@@ -25,7 +25,7 @@
     },
     {
       "name": "storage_is_encrypted_account_data",
-      "account_data_key": "ak.notifications.inbox.ak:notification:0196419b-0000-7000-8000-000000000002",
+      "account_data_key": "ak.notifications.inbox.ak:notification_projection:ARb9hm0FB-v02RhQsGoivvsiaqDpxXbN1LK_Z7FZ1Kya",
       "requests": [
         {
           "id": "plaintext_definition",
@@ -35,7 +35,7 @@
             "state": "dismissed",
             "updated_hlc": "01970e589d21-0001-a13f9c2e",
             "origin_device_id": "ak:device:0196419b-0000-7000-8000-000000000001",
-            "notification_id": "ak:notification:0196419b-0000-7000-8000-000000000002"
+            "notification_id": "ak:notification_projection:ARb9hm0FB-v02RhQsGoivvsiaqDpxXbN1LK_Z7FZ1Kya"
           }
         },
         {
@@ -62,7 +62,7 @@
     },
     {
       "name": "inbox_state_is_closed_to_dismissed_and_archived",
-      "account_data_key": "ak.notifications.inbox.ak:notification:0196419b-0000-7000-8000-000000000002",
+      "account_data_key": "ak.notifications.inbox.ak:notification_projection:ARb9hm0FB-v02RhQsGoivvsiaqDpxXbN1LK_Z7FZ1Kya",
       "decrypted_plaintext_cases": [
         {
           "name": "dismissed",
@@ -86,7 +86,7 @@
         },
         {
           "name": "foreign_notification_id",
-          "notification_id": "ak:notification:0196419b-0000-7000-8000-000000000009",
+          "notification_id": "ak:notification_projection:AXINZbkzTvRtVhuqalqSR9RtCIk0498N5iXMEUqismxW",
           "state": "archived",
           "accepted": false
         }
@@ -103,7 +103,7 @@
     },
     {
       "name": "inbox_merge_is_hlc_then_device_tie_break",
-      "account_data_key": "ak.notifications.inbox.ak:notification:0196419b-0000-7000-8000-000000000002",
+      "account_data_key": "ak.notifications.inbox.ak:notification_projection:ARb9hm0FB-v02RhQsGoivvsiaqDpxXbN1LK_Z7FZ1Kya",
       "values": [
         {
           "id": "device_a",
@@ -134,7 +134,7 @@
     {
       "name": "deletion_mode_is_physical_delete",
       "account_data_keys": [
-        "ak.notifications.inbox.ak:notification:0196419b-0000-7000-8000-000000000002"
+        "ak.notifications.inbox.ak:notification_projection:ARb9hm0FB-v02RhQsGoivvsiaqDpxXbN1LK_Z7FZ1Kya"
       ],
       "requests": [
         {
@@ -160,5 +160,17 @@
       }
     }
   ],
-  "minimum_independent_runners": 2
+  "minimum_independent_runners": 2,
+  "projection_source": {
+    "recipient_account_id": {
+      "principal_id": "ak:did_core:web:alice.example",
+      "station_id": "ak:did_core:web:ps.example"
+    },
+    "scope_ref": {
+      "kind": "realm",
+      "realm_id": "ak:realm:AdF_8ICakbYdEH0Cnl-w5o1WFlnh5rXGWqY_-_G6yM7N"
+    },
+    "source_event_id": "ak:event:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq",
+    "notification_kind": "message"
+  }
 }

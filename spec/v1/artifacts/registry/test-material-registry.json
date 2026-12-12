@@ -305,36 +305,6 @@
       ]
     },
     {
-      "value": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example",
-      "role": "derived_positive",
-      "sources": [
-        "spec/v1/artifacts/fixtures/agent-vectors-fixture.json",
-        "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
-      ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json#/vectors/1/commitment/did"
-    },
-    {
-      "value": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#controller-delegation",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/artifacts/fixtures/content-bound-event-id-fixture.json"
-      ]
-    },
-    {
-      "value": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#managed-controller",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/artifacts/fixtures/agent-vectors-fixture.json"
-      ]
-    },
-    {
-      "value": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#update-key-1",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
-      ]
-    },
-    {
       "value": "did:webvh:QmU4gpEX74wmnUp5pJLotgBtQ6xhXfRM2HWcZabaztjaif:alice.example.net",
       "role": "derived_positive",
       "sources": [

@@ -20,7 +20,7 @@ Blob service 提供内容寻址存储。Media profile 在 Blob 之上定义 MIME
 {
   "blob_id": "ak:blob:019a7360-0000-7000-8000-000000000004",
   "schema": "ak.schema.blob.v1",
-  "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+  "scope_ref": {"kind":"realm","realm_id":"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"},
   "content_digest": "sha256:...",
   "size_bytes": 1234,
   "media_type": "image/png",
@@ -35,7 +35,7 @@ Blob service 提供内容寻址存储。Media profile 在 Blob 之上定义 MIME
 | --- | --- | --- | --- |
 | `blob_id` | `string` | required | Blob metadata 资源的 producer-allocated UUIDv7 身份；不承诺内容字节。 |
 | `schema` | `ak.schema.blob.v1` | required | Blob metadata schema discriminator。 |
-| `realm_id` | `id:realm` | conditional | Owning Realm。普通用户/组织上传 MUST 设置，用于授权、asset privacy policy enforcement、retention 与 GC。仅当 deployment policy 显式声明的全局/跨 Realm 服务 blob（例如 avatar 公共预览）才可省略。 |
+| `scope_ref` | chat_scope_ref | conditional | 流附件必填真实 Realm 或 Sidecar，参与授权、隐私策略、保留和 GC。账号级无流对象及明确授权的全局对象省略。 |
 | `content_digest` | `digest` | required | 服务端计算的内容 digest，wire 形态为 `<algo>:<lowercase_hex>`。 |
 | `size_bytes` | `int` | required | 字节大小。 |
 | `media_type` | `string` | optional | 上传声明或服务端校正后的 MIME。缺省为 `application/octet-stream`。 |
@@ -49,6 +49,13 @@ Blob service 提供内容寻址存储。Media profile 在 Blob 之上定义 MIME
 命名说明：`blob_id=ak:blob:<uuidv7>` 只标识 Blob metadata 资源，`blob_ref=ak:blob:<suite>:<hex>` 只标识并承诺 exact content bytes；两者的 schema 形态互斥，consumer 不得按值猜测一种字段的含义。Blob metadata、Media metadata 和 Content Block descriptor 中的字节数统一使用 `size_bytes`；不得使用裸 `size` 表示字节数（见 [`models/common-fields.md` §3.0.1](../models/common-fields.md#301-size-字段命名)）。Blob metadata 以 `content_digest` 承诺其 metadata id 对应的内容；任何携带 content-addressed `blob_ref` 的 carrier 不得再携同原像 `content_digest` / `ciphertext_digest` 镜像。
 
 上传请求 schema 见 [`blob-operations.schema.json#/$defs/blob_upload_request_body`](../../artifacts/schemas/blob-operations.schema.json)，响应 schema 见 [`blob-operations.schema.json#/$defs/blob_upload_response_body`](../../artifacts/schemas/blob-operations.schema.json)。
+
+**创建请求身份（normative）。** multipart 与 tus 创建 POST 均 MUST 携带签入请求的 Idempotency-Key。按认证主体、操作、键串行去重，绑定传输分支、获准目标及 SHA-256(JCS(规范意图))。同键改分支、目标或完整意图均返回 duplicate_conflict（409）。BlobRef 只识别字节，不授权、不替代请求键。
+
+- multipart 规范意图为请求的闭合元数据对象，保留原 filename、声明 content_digest、核过的 size_bytes、必填 encryption（可显式 null）与适用的 scope_ref。media_type 取有效 MIME，均缺时为 application/octet-stream。将 content 替换为 {size_bytes:实长, sha256:实收字节的 SHA-256 小写十六进制}。其它可选项缺席保持缺席，拒绝重复、未知、缺必填、长度或 MIME 冲突。分隔符、部件顺序、传输分块及服务端清理结果不参与，重试仍核实收字节。
+- tus 规范意图为 {upload_length, metadata, first_chunk_present, first_chunk_size_bytes, first_chunk_sha256}。upload_length 取最终 Upload-Length，metadata 取解码后与 multipart 同义的闭合元数据（不含 content、size_bytes），首段是否存在按 creation-with-upload 区分，实长与小写十六进制 SHA-256 只计算本次 POST 的字节，无首段按空字节计算。先核上限及配额，再完整接收本次 POST 并验证签名、长度及适用校验和。总长不要求等于首段长度。
+- 断开且本次请求未收全时丢弃暂存，不发布资源、占键或扣额。通过后在同一事务提交资源、键、意图和首次结果，tus 同时提交 URL 和初始 Upload-Offset。并发或丢回信时重验权限，只返回同一资源及原结果，不重复计费、不追加首段或重置偏移。用原 URL 和 HEAD 查实际偏移续传。过期、终止或失权不得凭旧键重建。
+- 普通与 Direct 附件绑定实际 Realm，私人附件绑定 Sidecar。跨群恢复库存及清理物料归恢复主体，按固定引用与原授权核验，省略 scope_ref。捕获产物绑定通话父流，另核原 Start、段、生产者、BlobRef、寄存与段读权。续传、完成、下载和预签兑现逐次重验授权及加密要求。完成时再核配额、总长与最终声明摘要。
 
 上传规则：
 
@@ -93,7 +100,7 @@ TUS 创建的 `POST` 及上传资源的 `PATCH`、`HEAD`、`DELETE` 通过其登
 
 **隐私（normative）**
 
-- tus `Upload-Metadata` header MUST NOT 携带私有或 E2EE Blob 的明文文件名、MIME 或任何可枚举本地路径；此类 Blob 的 `Upload-Metadata` 除字节数和必填 `encryption` 分类外 SHOULD 省略。创建时 `encryption` metadata 是 Base64 编码的 UTF-8 RFC 8785 JCS（`null` 或上述 closed `{scheme}`），服务端冻结至 finalize，后续 PATCH 不得变更；不得携带完整附件 descriptor、解密材料或明文 MIME / group refs。原始文件名 / MIME 的归属与 [`models/file-transfer.md` §2](../models/file-transfer.md) 的 file-transfer 规则一致。
+- tus `Upload-Metadata` header MUST NOT 携带私有或 E2EE Blob 的明文文件名、MIME 或任何可枚举本地路径；此类 Blob 的 `Upload-Metadata` 只允许必要的 scope_ref、声明摘要和必填 encryption，scope_ref 用 Base64 编码的 UTF-8 JCS 对象。创建时 `encryption` metadata 是 Base64 编码的 UTF-8 RFC 8785 JCS（`null` 或上述 closed `{scheme}`），服务端冻结至 finalize，后续 PATCH 不得变更；不得携带完整附件 descriptor、解密材料或明文 MIME / group refs。原始文件名 / MIME 的归属与 [`models/file-transfer.md` §2](../models/file-transfer.md) 的 file-transfer 规则一致。
 - upload URL MUST 按 authenticated 资源处理：每个 tus 请求（`POST`/`PATCH`/`HEAD`/`DELETE`）MUST 独立认证；upload URL MUST NOT 作为可转发 bearer 凭证对待——这与 §5.4 presign 的只读 bearer URL 边界相反：presign 仅授权只读 `get`/`head`，续传是写路径。
 
 **过期与 GC**
@@ -460,7 +467,7 @@ Range: bytes=<start>-<end>
 - 下载授权 MUST 绑定 actor DID、device/session、Realm id、blob ref、purpose 和过期时间。服务端不得只凭 URL 随机串放行私有媒体。
 - 受保护下载 MUST NOT 接受 query string 中的 session credential 或长期 capability。浏览器客户端应通过 `Authorization` header、service worker 代理或 device-bound proof 获取媒体。
 - 客户端 MUST 重新计算完整下载的内容 digest，并与 content-addressed `blob_ref` 内嵌值比对；若同时读取独立 Blob metadata，其 `content_digest` 也必须相等。
-- 如果内容 hash、`Digest` header 或 `blob_ref` 不匹配，客户端 MUST 拒绝该响应、丢弃已下载字节、不得渲染、不得写入持久缓存，并 SHOULD 记录安全审计事件。服务端在上传、镜像或代理时发现 digest mismatch MUST 返回 `digest_mismatch`，并不得生成可用 blob metadata。
+- 如果内容 hash、`Digest` header 或 `blob_ref` 不匹配，客户端 MUST 拒绝该响应、丢弃已下载字节、不得渲染、不得写入持久缓存，并 SHOULD 记录安全审计事件。上传声明摘要与实收不符 MUST 返回 `blob_digest_mismatch`（422，`https://arkret.org/problems/blob_digest_mismatch`），不签成功收据、不新增计费、不发布可用元数据。镜像或代理操作的独立摘要错误仍按各自合同返回 `digest_mismatch`，并不得生成可用 blob metadata。
 - Range / HEAD download MUST 绑定同一授权上下文；服务端不得让 Range probe 或 HEAD response 泄露不可见 blob 的大小、MIME、文件名或存在性。
 - 对采用 `ak.blob.stream_aead.v1`（§3.3）的加密附件，Range 下载的语义从"密文任意字节分片"升级为"可独立验证的明文分段"：客户端 SHOULD 按 segment 边界（`segment_bytes` 的整数倍偏移）请求 Range，使每个取回的 segment 能立即用 per-segment AEAD tag 增量校验并安全释放对应明文，无需先下完整文件。客户端仍 MUST 按 §3.3.6 完成按序、末段与 `blob_ref` 内嵌整体 digest 校验后才认为附件完整；服务端对密文字节本身的 Range 语义不变（仍以 `Content-Range` 描述密文字节区间）。
 - 对不可见 blob，服务端 SHOULD 返回与不存在资源一致的 `not_found`，并避免返回 `Content-Length`、`Content-Type`、`Content-Disposition`、`Accept-Ranges` 等可枚举 header。
@@ -580,7 +587,7 @@ Cache-Control: public, immutable, max-age=31536000
 {
   "scheme": "ak.blob.presign.v1",
   "blob_ref": "ak:blob:sha256:0123456789abcdef...",
-  "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+  "scope_ref": {"kind":"realm","realm_id":"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"},
   "issuer_id": "ak:did_core:webvh:z9L9sKcFqigzdgN2ucF1V6ztq",
   "issued_at": "2026-05-18T10:00:00Z",
   "expires_at": "2026-05-18T10:05:00Z",
@@ -599,7 +606,7 @@ Cache-Control: public, immutable, max-age=31536000
 | --- | --- | --- |
 | `scheme` | yes | 固定 `ak.blob.presign.v1`；未来版本 MUST 用新 scheme id（不接受 in-space 升级） |
 | `blob_ref` | yes | 单一 blob 引用；与请求 `?blob_ref=` 必须完全匹配 |
-| `realm_id` | conditional | 该 presign 授权的 Realm。普通 Realm-owned blob MUST 设置，且必须与 blob metadata 的 `realm_id`、签发时 capability scope 和响应时可见性检查一致。仅 deployment policy 明确声明的 public/global blob MAY 省略。 |
+| `scope_ref` | conditional | 流对象必填，与签发时授权及存储绑定完全相同。 |
 | `issuer_id` | yes | 签发该 presign 的 blob service DID；MUST 是被部署 trust 的 service DID |
 | `issued_at` / `expires_at` | yes | TTL 硬上限 1h；deployment SHOULD 默认 ≤ 5 min |
 | `purpose` | yes | `media_inline` / `thumbnail` / `download`；服务端按 purpose 决定 `Content-Disposition`、限流强度等 |
@@ -616,7 +623,7 @@ Cache-Control: public, immutable, max-age=31536000
 2. **签名校验**：用 envelope 内 `issuer_id` 当前 verification method 验证签名
 3. **scheme 校验**：仅识别注册 scheme id（v1 = `ak.blob.presign.v1`）；未知 scheme MUST 拒绝
 4. **blob_ref 一致性**：envelope `blob_ref` 与 query `blob_ref` 必须完全相同
-5. **Realm 绑定校验**：若 blob metadata 有 `realm_id`，envelope `realm_id` MUST 存在且完全相同；若 envelope 省略 `realm_id`，该 blob **MUST** 是 deployment public/global 白名单中**显式登记**的 blob。服务端 **MUST NOT** 仅因 blob metadata 缺 `realm_id` 即推断其为 public/global——"缺失 `realm_id`"与"已授权公开"必须解耦：未显式登记在白名单的 realm-less blob（例如因上传 bug 漏设 `realm_id` 的 Realm-owned blob）MUST fail closed（`not_found`），不得为其签发无 Realm 绑定的 bearer URL。为 Realm A 签发的 presign 不能作为 Realm B 的授权使用。
+5. **作用域绑定校验**：若 blob metadata 有 `scope_ref`，envelope `scope_ref` MUST 存在且完全相同；若 envelope 省略 `scope_ref`，该 blob **MUST** 是 deployment public/global 白名单中**显式登记**的 blob。服务端 **MUST NOT** 仅因 blob metadata 缺 `scope_ref` 即推断其为 public/global——"缺失 `scope_ref`"与"已授权公开"必须解耦：未显式登记在白名单的 realm-less blob（例如因上传 bug 漏设 `realm_id` 的 Realm-owned blob）MUST fail closed（`not_found`），不得为其签发无 Realm 绑定的 bearer URL。为 Realm A 签发的 presign 不能作为 Realm B 的授权使用。
 6. **method 校验**：本次请求方法在 envelope `access_scope.method` 列表内
 7. **TTL 校验**：接收方 MUST 按 [`contract-registry.json#protocol_time_tolerance_registry`](../../artifacts/registry/contract-registry.json) 的 `ak.time_tolerance.blob_presign_ttl.v1` 校验 `issued_at` 与 `expires_at`：未来 `issued_at` 和过去 `expires_at` 各自只获得该场景登记的短窗口宽限，边界包含在可接受区间内。实现 MUST NOT 换用 approval／temporal 场景的容差或方向，也 MUST NOT 自定义更宽容差使过期 presign 在无界时间内被接受。
 8. **nonce / 撤销校验**：`nonce` 未在撤销列表内；普通 `media_inline` / `thumbnail` presign 是短 TTL 多次可用 bearer URL，服务端 MUST NOT 把浏览器正常的重复 GET / HEAD / Range 请求当作 replay 拒绝。只有 profile 显式声明 single-use presign 时，才可维护 consumed set。

@@ -67,72 +67,13 @@
     },
     {
       "evidence_id": "agent_inception",
-      "adapter_version": "did:webvh:1.0",
-      "preliminary_entry": {
-        "versionId": "{SCID}",
-        "versionTime": "2026-09-19T10:10:00Z",
-        "parameters": {
-          "method": "did:webvh:1.0",
-          "scid": "{SCID}",
-          "updateKeys": [
-            "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw"
-          ],
-          "nextKeyHashes": [
-            "QmSEpeEJ5xqhtg18zvfH7CwWWytCcFDuj2zeFsfvsmMaYX"
-          ]
-        },
-        "state": {
-          "id": "did:webvh:{SCID}:agent.example",
-          "verificationMethod": [
-            {
-              "id": "did:webvh:{SCID}:agent.example#update-key-1",
-              "controller": "did:webvh:{SCID}:agent.example",
-              "type": "Multikey",
-              "publicKeyMultibase": "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw"
-            }
-          ]
-        }
-      },
-      "verified_entry": {
-        "versionId": "1-QmXwxauG2VKw57Bbr7PmQPxKCfxw2TqdHeamzCu8jzXjbf",
-        "versionTime": "2026-09-19T10:10:00Z",
-        "parameters": {
-          "method": "did:webvh:1.0",
-          "scid": "QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey",
-          "updateKeys": [
-            "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw"
-          ],
-          "nextKeyHashes": [
-            "QmSEpeEJ5xqhtg18zvfH7CwWWytCcFDuj2zeFsfvsmMaYX"
-          ]
-        },
-        "state": {
-          "id": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example",
-          "verificationMethod": [
-            {
-              "id": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example#update-key-1",
-              "controller": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example",
-              "type": "Multikey",
-              "publicKeyMultibase": "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw"
-            }
-          ]
-        },
-        "proof": [
-          {
-            "type": "DataIntegrityProof",
-            "cryptosuite": "eddsa-jcs-2022",
-            "verificationMethod": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-            "proofPurpose": "authentication",
-            "proofValue": "z4DDCwHS4oWnEHzxNFUBtZieez5fJ9DWENcLXiNmGC7qk1cb8Vgnf8Ntns9orHMnayZw2bqbZmHax1xghGkNja3CL"
-          }
-        ]
-      },
+      "adapter_version": "did:key:1",
       "commitment": {
-        "did": "did:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey:agent.example",
-        "method_history_head": "sha256:49a25bc42670cf632b8ce25992626afb8604a9fb36c449b9e982f826af668c0f",
-        "version_id": "1-QmXwxauG2VKw57Bbr7PmQPxKCfxw2TqdHeamzCu8jzXjbf"
+        "did": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+        "method_history_head": "sha256:b3560c981ed24ab7caeecece35b4e18d6d826d4a64041681b0c1225219fadda4",
+        "version_id": "synthetic-did-sha256:b3560c981ed24ab7caeecece35b4e18d6d826d4a64041681b0c1225219fadda4"
       },
-      "projected_core_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey"
+      "projected_core_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
     },
     {
       "evidence_id": "calendar_service",

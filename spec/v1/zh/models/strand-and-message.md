@@ -354,7 +354,7 @@ UI MAY 把该关系显示为 "Assignee" / "Assignees"。`unassigned` 只表示�
 
 默认基数按 [relation.md §3.2](./relation.md#32-默认基数表)：一个 Strand MAY 同时分配给多个 Actor。分配记录不授予或撤销任何权限。应用的单负责人交互不构成协议约束；客户端不得仅凭 UI 标签 "Assignee" 推断协议是单值。
 
-写入 assignment MUST 使用 `ak.relation.create` 创建 `assigned_to` edge；解除 assignment MUST tombstone 对应 Relation。更换负责人由应用显式解除旧分配并创建新分配记录；协议不将不同 Actor 的分配视为互斥。`ak.strand.update` 不得修改 assignment。
+独立新增 assignment MUST 使用 `ak.relation.create` 创建 `assigned_to` edge；解除 assignment MUST tombstone 对应 Relation。同 Realm、同起点、同种类更换负责人 MUST 以单个 `ak.relation.replace` 原子改派，按 [Relation §6.3](./relation.md) 核双动作和双前像，保留其它分配；协议不将不同 Actor 的分配视为互斥。`ak.strand.update` 不得修改 assignment。
 
 Strand `metadata.fields` 中的 `assignee` / `assignees` / `assigned_to` / `assigned_actor_ids` / `board_space_id` / `list_space_id` / `rank` 路径是 forbidden-wire reserved names，MUST `schema_violation`。`ak.strand.update` 直接 patch 这些路径、patch 其子路径，或 patch 父 map `metadata.fields` / `metadata` 且 `value` 中包含这些 key，均 MUST `schema_violation`。assignment 名会与 `assigned_to` Relation 及 projection 字段形成双源；三个定位名会与 `strand_position` current state 形成双源。字段式 assignment / placement 都不是 profile extension 点。Profile 如需 assignment-specific metadata（例如分配原因、轮值班次、分派来源）应写在对应 Relation 的 `fields` 中。
 
@@ -545,7 +545,7 @@ profile MUST 注册独立对象/event profile。
 [`forbidden-wire-fields.json`](../../artifacts/registry/forbidden-wire-fields.json) 的
 `track_name/message` 是同一条规则的注册形态。物化对象上出现该字段 MUST `schema_violation`。
 消费者需要 track 维度时按 [`../discovery/push-notifications.md` §4.3.1](../discovery/push-notifications.md)
-的派生表从已验证 Event 与 Strand state 推导；v1 中 Message payload 的 `track_name` 本身是
+的派生表从已验证 Event 与 Strand state 推导；普通 Realm 和 Direct 中 Message payload 的 `track_name` 本身是
 `const "discussion"`（[`event-payload.schema.json`](../../artifacts/schemas/event-payload.schema.json)
 `#/$defs/track_name`），因此物化一份拷贝不携带任何信息，只会制造第二个真相源。
 
@@ -558,7 +558,13 @@ Message 创建是 append-only。编辑通过 revision chain；撤回通过 redac
 MUST 重发相同 digest-preimage canonical Event；相同 `event_id` 的不同 digest-preimage canonical
 bytes 是完整 hash collision evidence，按整组 quarantine 处理；新 `event_id` 则创建新的 Message。
 
-未加密消息的 `content` MUST 是 `content-types.md` 定义的 Content Block。Event wire 上，`ak.message.create` / `ak.message.revise` 的正文位于 Event Envelope 的 `payload.content`，E2EE 对偶位于 `payload.encrypted_content`；物化 Message 对象的字段名分别是顶层 `content` / `encrypted_content`。`strand_id` 等字段只表达归属或目标（Message 主键是顶层 `id`，不是 `message_id`）；物化 Message 对象的回复关系不走标量字段，由 `replies_to` 关系表达（`ak.message.create` payload 可携带 `reply_to_id` 创建便利，reducer 据此记录回复指向并投影为 `replies_to` 关系，不要求单独的 canonical `ak.relation` 事件）。Message 的用户可读扩展 metadata 使用 `metadata` / `encrypted_metadata`。
+未加密消息的 `content` MUST 是 `content-types.md` 定义的 Content Block。Event wire 上，`ak.message.create` / `ak.message.revise` 的正文位于 Event Envelope 的 `payload.content`，E2EE 对偶位于 `payload.encrypted_content`；物化 Message 对象的字段名分别是顶层 `content` / `encrypted_content`。`strand_id` 等字段只表达归属或目标（Message 主键是顶层 `id`，不是 `message_id`）；物化 Message 对象的回复关系不走标量字段，由 `replies_to` 关系表达（`ak.message.create` payload 可携带 `reply_to_id` 作为唯一不可变的父指针，reducer 仅据此投影 `replies_to`，禁止直接写关系或修订换父）。Message 的用户可读扩展 metadata 使用 `metadata` / `encrypted_metadata`。
+
+创建 payload 按原签 scope_ref 选择。普通 Realm 及 Direct 同时要求 strand_id 和 track_name。个人 Sidecar 省略两者，不从挂载推导轨道。
+
+父消息必须在同一 effective_scope 严格早于本次接纳，发送人当前可读且可引用。普通 Realm 与 Direct 的双方 strand_id 必填且相等。私人回复要求同一 sidecar_id，核准入世代、历史下界与获权挂载，source_context_ref 只定位来源，挂载 Relation 不产生私人 Strand。项目与私人流不得互为父子，资料引用单独验权，对外发布须主人确认并另签新消息。验证失败不泄露父消息是否存在。
+
+无父指针才是根。已读、订阅及通知沿创建指针逐级求同一根，缺前驱时暂不归根。撤回、隔离或失权后隐藏不可见部分，不重选首条可见消息为根，不泄露隐藏根标识、摘要或计数。
 
 Message MAY reply to another Message, mention Actor or object, reference Strand / Realm, or be redacted.
 
@@ -570,8 +576,7 @@ Schema id: `ak.schema.message.v1`
 | --- | --- | --- | --- | --- |
 | `id` | yes | `id:message` | 以 `ak:message:` 开头；创建时 MUST 等于把 `ak.message.create` Event 的完整33-octet token重类型为 `ak:message:`。 | Message ID。 |
 | `schema` | yes | `ak.schema.message.v1` | const。 | Schema ID。 |
-| `realm_id` | yes | `id:realm` |  | 所属 Realm。 |
-| `strand_id` | yes | `id:strand` |  | 所属 Strand。 |
+| `strand_id` | conditional | `id:strand` |  | Realm 和 Direct 必填，Sidecar 省略。 |
 | `effective_scope` | materialized | `EffectiveScope` | 只读投影，MUST 等于签名 `Event.scope_ref`；actor 的 content payload 不重复携带，accepted 后 immutable。 | Message 的实际可见与授权边界。 |
 | `content` | conditional | `object` | 富文本/parts 见 `content-types.md`；`state=active` 且未加密时必填。已激活 MLS 的 scope 下 MUST 改用 `encrypted_content`,plaintext `content` 由 reducer 拒绝(`mls_activation_required`)——单对象 schema 不感知 scope 激活状态，通过校验不代表合法。 | 消息正文。 |
 | `encrypted_content` | conditional | `EncryptedPayload` | 与 `content` 二选一；`content_type` MUST 精确为 `application/vnd.arkret.message+json`，见 `encrypted-envelope.schema.json`。 | E2EE 场景下包裹消息正文与附件 ContentBlock。 |
@@ -601,7 +606,7 @@ Schema id: `ak.schema.message.v1`
 {
   "id": "ak:message:AVSHhSS_nHM-k8vB4erfnnvnUFbfkHBYoo9gahFWqZQE",
   "schema": "ak.schema.message.v1",
-  "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+  "effective_scope": {"kind":"realm","realm_id":"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"},
   "strand_id": "ak:strand:AVK8GYTWvWfnkNjO2MMRJaNYukVBNiB0s6v8tdxK1nmu",
   "created_by": {"kind":"account","account_id":{"principal_id":"ak:did_core:webvh:z2gNJAM6eKtNKMnbxHuqHCnaw","station_id":"ak:did_core:webvh:z6mkfixturestationexample"}},
   "content": {

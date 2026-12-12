@@ -2113,6 +2113,45 @@
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/message_create_payload"
           }
+        },
+        "if": {
+          "properties": {
+            "scope_ref": {
+              "required": [
+                "sidecar_id"
+              ]
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "payload": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "strand_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "track_name"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "payload": {
+              "required": [
+                "strand_id",
+                "track_name"
+              ]
+            }
+          }
         }
       }
     },

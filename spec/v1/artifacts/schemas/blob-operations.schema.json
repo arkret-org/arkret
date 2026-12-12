@@ -110,8 +110,8 @@
           "type": "integer",
           "minimum": 0
         },
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        "scope_ref": {
+          "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
         },
         "content_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"

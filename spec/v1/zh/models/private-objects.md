@@ -74,11 +74,11 @@ Schema id: `ak.schema.notification.v1`
 | `id` | yes | `id:notification_projection` | 从接收者和确切 source Event 派生并重算。 | 通知投影身份。 |
 | `schema` | yes | `ak.schema.notification.v1` |  | Schema ID。 |
 | `actor_id` | yes | `ActorId` | 接收者的完整 account ActorId。 | 通知主体；不得只保留 principal 分量或从当前 Station 补齐 AccountId。 |
-| `realm_id` | yes | `id:realm` |  | 来源 Realm。 |
-| `source_event_id` | yes | `id:event` | 绑定确切来源 Event。 | durable Realm Event 来源。 |
+| `scope_ref` | yes | `object` | 与源事件所属聊天流一致。 | 普通与 Direct 取 Realm，个人流取 Sidecar。 |
+| `source_event_id` | yes | `id:event` | 绑定确切来源 Event。 | 已接纳的来源 Event。 |
 | `source_ref` | no | `id:(message\|strand\\|relation\|blob)` | 只允许在 `source_event_id` 分支出现。取值形如 `ak:(message\|strand\\|relation\|blob):…`，union 枚举即此 5 类。render-only hint;reducer MUST 以 `source_event_id` 为权威。**子集差异（informative）**：本字段允许的 kind 子集与 Relation 端点（[`relation.md` §1](./relation.md)，端点另允许 `realm` / `space` / `actor_profile` / `event` / DID）、Read Cursor `read_scope`（§2.2，scope 限 `realm` / `space` / `strand` / `thread`）各自不同；差异由各自语义决定（Notification 渲染目标 = 可被通知指向的内容对象；Relation 端点 = 可连边的图节点；Read Cursor scope = 可定位已读位置的时间线容器）。三处实现 MUST 按各自 schema 校验字段形状，同时以 [`id-kind-registry.json`](../../artifacts/registry/id-kind-registry.json) 的 `referenceability` 作为 kind 子集的机读真相源；本字段对应 `notification_source` 类别。 | 可选 canonical 对象引用，供客户端直接渲染通知目标。 |
-| `strand_id` | no | `id:strand` |  | 可选 Strand 上下文，用于路由通知。 |
-| `track_name` | no | `string` | `^[a-z][a-z0-9_]{0,63}$`。 | 可选，来源 Strand 上的 track key。 |
+| `strand_id` | no | `id:strand` |  | 普通与 Direct 可带 Strand 上下文，私人流省略。 |
+| `track_name` | no | `string` | `^[a-z][a-z0-9_]{0,63}$`。 | 来源 Strand 上的 track key，私人流省略。 |
 | `notification_kind` | yes | `enum(message, mention, reply, assignment, schedule, invite, reaction, policy, call, applet, agent, moderation, system)` |  | 通知类型。 |
 | `priority` | yes | `enum(low, normal, high, urgent)` |  | 优先级。 |
 | `state` | yes | `enum(unread, read, dismissed, archived)` | Notification projection-state 例外；表示 inbox/read 状态，不表示 canonical object 物理 lifecycle。 | 通知状态。 |
@@ -113,14 +113,14 @@ Schema id: `ak.schema.notification.v1`
 
 ### 3.5 Assignment notification 派生
 
-当一个 accepted `ak.relation.create` 满足下列条件时，notification dispatcher MUST 为被分配 actor 派生 `notification_kind=assignment`：
+当一个 accepted `ak.relation.create` 或 `ak.relation.replace` 的新增边满足下列条件时，notification dispatcher MUST 为被分配 actor 派生 `notification_kind=assignment`：
 
 - `relation_kind="assigned_to"`。
 - `from_ref` 是 active Strand id，`to_ref` 是完整 ActorId object。
-- Relation create 不是现有 active `(realm_id, relation_kind, from_ref, to_ref)` assignment tuple 的 no-op 重放；同一 `(actor_id, source_event_id, notification_kind=assignment)` 最多生成一个 notification。
+- 新增事实不是现有 active `(realm_id, relation_kind, from_ref, to_ref)` assignment tuple 的 no-op 重放；同一 `(actor_id, source_event_id, notification_kind=assignment)` 最多生成一个 notification。
 - 接收 actor 对该 Strand 的 effective Realm scope 有读取权，且未被服务端可见 `level=muted` gate 抑制；客户端展示前另执行私有 blocklist、DND 与完整 push rule。
 
-派生 notification 的 `actor_id` MUST 是 `to_ref`，`realm_id` MUST 是 Relation 所属 Realm，`source_event_id` MUST 是产生该 Relation create 的 canonical Event id，`source_ref` SHOULD 是新增的 Relation id，`strand_id` MUST 是 `from_ref`。缺少可验证 canonical Event id 时不得生成普通 notification projection；OperationId 不是 EventId，也不得作为本地或 wire `source_event_id` 替代品。
+派生 notification 的 `actor_id` MUST 是 `to_ref`，`scope_ref` MUST 指向 Relation 所属 Realm，`source_event_id` MUST 是产生新增边的 create 或 replace EventId。改派按新目标、replace EventId 与 assignment 去重，旧目标和未变目标不派生，失败或重放不新增通知，`source_ref` SHOULD 是新增的 Relation id，`strand_id` MUST 是 `from_ref`。缺少可验证 canonical Event id 时不得生成普通 notification projection；OperationId 不是 EventId，也不得作为本地或 wire `source_event_id` 替代品。
 
 解除 assignment（Relation tombstone）默认不产生 `assignment` notification；需要审计或流程提示的产品 MAY 在本地 UI 活动流展示，但不得把 tombstone 当作新的 assignment。发送者自分配默认不通知自己，除非 receiver 私有 push rule 显式 opt-in。
 

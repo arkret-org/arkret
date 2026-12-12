@@ -29,13 +29,15 @@ see_also:
 
 ## 2. Client Encrypted Index
 
-客户端加密索引的 manifest 写入 `ak.search.index_manifest.v1:<realm_key>`。`realm_key` 等于对 canonical `realm_id` 调用 [`account-data.md` §2](../models/account-data.md) 的 `derive_account_data_key`。manifest plaintext shape 使用 `realm_id`，并在 account-data value 中加密；`shard_key` 不得由 plaintext term、object ref、message id 或 strand id 直接派生。
+客户端加密索引只写 `ak.search.index_manifest.v1:<scope_key>`，后缀为 `derive_account_data_key(RFC8785_JCS(["ak.search.index_manifest.v1", scope_ref]))`。完整清单只携一个 scope_ref，普通协作与 Direct 用 {kind:"realm", realm_id}，已激活聊天 MLS 的私人流用 {kind:"sidecar", sidecar_id}。禁止 PCR、realm_control 及通话组。解密后 MUST 重算并逐字核对存储键。每个分片仅携不透明 shard_key 与上传回执原样返回的 blob_ref。不得从明文词项、对象或消息 ID 直接派生 shard_key。按 BlobRef 标明的 SHA-256 或 BLAKE3 校验实收密文，认证解密后重验同流、历史下界与源内容当前可见性。
+
+私人明文索引留在归属站 H，升级后旧索引停止收录，历史按原读取下界裁剪。游标绑定实际流、准入世代与索引代次，世代变化拒绝旧游标和越界分片。项目查询、计数和分页不并入私人命中；录音、转写和纪要另验段读权。
 
 托管服务只能返回 encrypted shard / manifest bytes，MUST NOT 返回 hit、ref、snippet、score 或 term-level metadata。客户端解密后仍必须按当前 Realm policy、history visibility、redaction、expiry 和 local capability state 过滤。
 
 ## 3. Blind Index
 
-Blind index 使用 keyed HMAC token。Posting 必须绑定 `realm_id`、`effective_scope`、`epoch`、`index_generation` 和 `blind_tokens[]`；服务端返回的只是候选 ref 集合。客户端 MUST 把所有结果视为 untrusted candidate，并重新验证可见性和内容匹配。
+Blind index 使用 keyed HMAC token。Posting 必须只以 `effective_scope` 表达上述同一流，绑定 `effective_scope`、`epoch`、`index_generation` 和 `blind_tokens[]`；服务端返回的只是候选 ref 集合。客户端 MUST 把所有结果视为 untrusted candidate，并重新验证可见性和内容匹配。
 
 服务端在返回候选前 MUST 执行 current-auth 与 history filter。撤权、history visibility 收紧、redaction、message expiry 或 MLS epoch rotate 后的 stale posting MUST fail closed：可以漏召回，不得越权召回。该不变量由 `ak.vector.search.blind_index_stale_posting_fail_closed.v1` 覆盖。
 
@@ -53,7 +55,7 @@ Blind-index token 是 deterministic keyed token：它不向服务端暴露明文
 
 Forward-private profile 的最小 wire 语义：
 
-1. Search token derivation 使用 server-assisted OPRF / VOPRF 交互，token 绑定 `(realm_id, effective_scope, epoch, index_generation, term_digest)`；服务端不得获得 plaintext term，客户端不得把 raw term 或可逆摘要作为 query 参数发送。**OPRF suite 钉定（normative）**：forward-private search 的 OPRF **MUST** 使用 RFC 9497 `modeVOPRF`（0x01）与 ciphersuite identifier `ristretto255-SHA512`，两者必须按 RFC `CreateContextString` 独立组合；不得使用旧的非标准 token `OPRF-ristretto255-SHA512`。§3.1 中服务端 `ak.server.read.describe.v1` 声明的 mode / suite MUST 为已登记组合，客户端遇到缺失、未知或不支持值时 MUST fail closed 并返回 `unsupported_feature`，不得回退到 deterministic blind-index。
+1. Search token derivation 使用 server-assisted OPRF / VOPRF 交互，token 绑定 `(effective_scope, epoch, index_generation, term_digest)`；服务端不得获得 plaintext term，客户端不得把 raw term 或可逆摘要作为 query 参数发送。**OPRF suite 钉定（normative）**：forward-private search 的 OPRF **MUST** 使用 RFC 9497 `modeVOPRF`（0x01）与 ciphersuite identifier `ristretto255-SHA512`，两者必须按 RFC `CreateContextString` 独立组合；不得使用旧的非标准 token `OPRF-ristretto255-SHA512`。§3.1 中服务端 `ak.server.read.describe.v1` 声明的 mode / suite MUST 为已登记组合，客户端遇到缺失、未知或不支持值时 MUST fail closed 并返回 `unsupported_feature`，不得回退到 deterministic blind-index。
 2. `index_generation` 与 Realm policy facet revision / MLS group revision 绑定。撤权、history visibility 收紧、redaction、message expiry 或 epoch rotate 之后的 stale posting MUST fail closed；可漏召回，不得越权召回。
 3. 新 generation 的 posting MUST NOT 被旧 generation token 检索。服务端不得跨 generation 返回合并候选，除非客户端显式提交多个 generation token 且每个 generation 都通过当前授权过滤。
 4. `leakage_class="forward_private"` 只承诺阻断旧 token 对新写入的检索和降低长期增量关联；它不承诺隐藏 access pattern、候选集合大小或查询频次。隐藏这些信息必须使用未来显式 `access_hiding` profile。
