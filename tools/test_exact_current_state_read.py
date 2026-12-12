@@ -39,6 +39,17 @@ class ExactCurrentStateReadTest(unittest.TestCase):
         )
         self.assertEqual([], list(validator.iter_errors(value)))
 
+    def test_cleanup_payload_uses_the_selected_original_join(self):
+        cases = json.loads((ARTIFACTS / "fixtures" / "final-conformance-closure-fixture.json").read_text(encoding="utf-8"))["cases"]
+        cleanup = next(case for case in cases if case["vector_id"] == "ak.vector.realm.member_cleanup_basis.v1")
+        sample = next(item for item in cleanup["samples"] if item["name"] == "reactivated_self_after_cache_loss")
+        basis = next(case["value"] for case in self.fixture["valid_outcomes"] if case["name"] == "reactivated_self_cleanup_basis")
+        self.assertEqual(sample["basis"], basis)
+        self.assertEqual(sample["payload"]["member_id"], basis["selector"]["actor_id"])
+        self.assertEqual(sample["payload"]["cleanup"]["expected_commit_id"], basis["join_commit_id"])
+        schema = {"$ref": "https://arkret.org/v1/schemas/event-payload.schema.json#/$defs/membership_payload"}
+        Draft202012Validator(schema, registry=self.resource_registry).validate(sample["payload"])
+
     def test_request_and_outcomes_match_closed_schema(self):
         self.validate_fragment("exact_current_state_read_request_body", self.fixture["request"])
         for case in self.fixture["valid_outcomes"]:

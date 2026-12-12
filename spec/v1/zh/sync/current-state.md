@@ -111,7 +111,7 @@ membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../g
 - `agent_sidecar_exchange_controls`：以 `(sidecar_id, source_context_ref)` 选择 encrypted control
   assertion keyed set；`exchange_id` 只在认证密文明文内，禁止复制到 selector。获授权参与者解密后按
   `exchange_id`、`basis_event_ids` 与 `action` 折叠 coordinator / terminal 状态；
-`ak.peer.current_state.read.exact.v1` 将原 `requester_account_id` 与同一 self selector 送到当前 G。H 认证原会话；G 要求完整账号的 station_id 等于已验 Source-Service-ID，并独立按各类 selector 的当前披露门在同一治理任期／stream cut 读取。只有原签发人的 owned_agent grant 沿既有退群后精确撤权读取例外；受管 Applet 设备仍直接访问 G。H 独立解析并核 G 的当前权威、同 Realm／stream、generation、selector 和 revision 不超 head，再复核原 session／device 与交付权限。超时、换任期、缺覆盖或缺项均为 revision_unavailable，不能推出 never_written；越权、不可见与未知目标统一 not_found。
+`ak.peer.current_state.read.exact.v1` 将原 `requester_account_id` 与同一 self selector 送到当前 G。H 认证原会话；G 要求完整账号的 station_id 等于已验 Source-Service-ID，并独立按各类 selector 的当前披露门在同一治理任期／stream cut 读取。除下述无流头的 member_cleanup_basis 专项外，只有原签发人的 owned_agent grant 沿既有退群后精确撤权读取例外；受管 Applet 设备仍直接访问 G。对带流头的答复，H 独立解析并核 G 的当前权威、同 Realm／stream、generation、selector 和 revision 不超 head，再复核原 session／device 与交付权限。超时、换任期、缺覆盖或缺项均为 revision_unavailable，不能推出 never_written；越权、不可见与未知目标统一 not_found。
 
 - `applet_registration`：在所属 Realm 内以 `applet_id, service_id` 选择 accepted 完整 registration snapshot；安装管理员原 exact read 可取同 selector 的 revision／never_written，仍要求 ak.realm.admin；新增 Service 不覆盖其它 Service，registration Event 与 source_stream_ref 固定为所属 Realm stream；每个新 accepted Event 更新 revision，同安全 epoch 连续段保留授权实例起点，exact 原 Event 重试不新增 revision。registry 的 typed_pair 顺序固定为 AppletId、Service DidCoreId；内部可逆表示为 `applet_registration:<applet_id>:<service_id>`，先解析固定 UUID AppletId，再将余部作为完整 did_core（不得按冒号随意截断其 core），两个成员均按各自类型校验；它不是新增 wire ID、权限或通用 selector。package proof、
   `registration_epoch`、namespace 与 installer authority 全部在置换前验证；
@@ -339,6 +339,14 @@ value 闭合为 `{method, joined_at, preceded_by_knock}`。只取该目标在 J 
 **跨站和失效。** H 只发送本次认证的 peer 请求，不转发用户令牌。G 校验目的、时效、防重放和 requester_account_id.station_id 等于已验 Source-Service-ID，同站同门。G 最后一次披露检查为生效点。先查权限，越权、不可见、未知、非有效资格或错群统一 not_found，绝不返回 never_written。权威不可确认或获权后依据缺失、矛盾、同 J 异值均 revision_unavailable。H 核当前 G、本次账号目标、群、任期、原流、版本和流头，可见 J 时还须核精确坐标和时间。隐藏历史仅信本次当前治理答复，不对第三方作证。交付前再核原会话、设备和已知撤权，客户端核本次详情请求及已知成员版本。版本不符先刷新再查，无版本只用新鲜答复。失权、请求过期、切换账号、离线或关闭详情即清除，迟到答复丢弃，不共享、持久缓存或备份。新结果隐藏时清除旧身份。已合法披露的数据无法追回。
 
 **保留和交接。** 有效或可恢复期间，J、原事件、真实写者、直接前态、适用的敲门、初始化单元、代写授权或邀请及使用关联是必保依赖。仅在权威原件可验证重建时裁剪冗余，禁止用摘要、索引或通知代替，禁止复制整史、密钥或投递材料。暂停即停止披露，复活须同 J 且重新验权。退出、封禁、补偿退出、永久失效、控制人资格失效导致的 Agent 失权及群终止立即停止对应查询，不等清理写入。索引丢失不得阻碍退出和撤权。资格不可恢复时删除派生关系并结束额外保留。擦除及隐藏处置随重建和交接生效，保全不授披露权。仅有方法依据时还须证明已执行身份最小化，否则不可用。交接在冻结点按可验证的全部当前及可恢复成员逐项核对来源、原件、权限与处置，预检只用模拟材料。新站按原任期、原提交及已验依据重建，缺项、多项、异群、错代或冲突阻止接管。接管不改变 J 或事实，重新判断可见性。不得以移交缓存替代原生依据。
+
+**永久失效清理（normative，`ak.vector.realm.member_cleanup_basis.v1`）。** 仅限普通 Collaboration，独立于以上已停止的来源查询。原加入 J 为目标当前 join 的 revision.commit_id，包括接受邀请写入的获胜提交。签入 Realm scope、目标完整账号 Actor 和 `cleanup.expected_commit_id=J` 即唯一指定该次加入的首次永久作废处置。不得用邀请、Event、位置、账号状态序号或另一处置号代替。已有获准核验的 J 可直接签署，签名不证明签署人已读处置或自愿退出。
+
+- **共用资格。** 仅已认证的当前 Human Account Device 自签。可为合法重激活并使用新代次的目标本人，或当前获权的成员管理员。仅当 G 从完整当前权限和成员依据证明群内已无有效成员管理员时，允许当前有效普通成员兜底。有效管理员看现时能否管理本群成员，离线不失权，角色名不授予资格。部分名册、权限链缺损和无人在线均不能证明不存在。第三方还必须有权知悉本群该目标记录，隐藏与擦除优先。本人限本账号本次清理，无需有效旧加入。Agent、代签和服务无此入口。
+- **按需取 J。** self 和 peer 精确读只接受已知 Realm 与 `selector={kind:"member_cleanup_basis",actor_id}`。沿用上文 H 认证、来源站核验、按次披露、预算、交付前复核及清除规则，禁止批量、预取、账号反查及转发用户令牌。G 在同一切面核上述资格、可见性、当前 join 和永久失效依据。成功仅回 `{status:"member_cleanup_basis",realm_id,selector,governance_generation,join_commit_id}`。H 核当前权威和任期、原会话、本次完整请求及响应来源，客户端核请求与已知 J，冲突时停止使用并重新核实。它不是 current，绝不返回 present、never_written、头、位置、成员详情、来源或处置原因。既不安装历史也不授权写入。
+- **原签与接纳。** 使用普通 self 单 Event 和对应 peer 转交。H 即使不再复制该群也仅可为重激活本人受限转交该笔。Realm scope 的 `ak.member.state` 由实际清理人作为 actor_id，payload 恰为 `{member_id,membership:"leave",cleanup:{expected_commit_id:J}}`。不得含其它目的、自由文本、Agent 级联或补偿委托。本人和兜底分支省略 authorization_ref，管理员按现行管理规则。先核原签、完整身份和请求绑定，精确已接纳重试按 §2 原样确认原提交，不重做 CAS 或恢复读权。
+- **提交时重验。** G 在同一接纳事务锁定群、完整目标、成员版本、处置和当前权限。重验全部资格，读后出现有效管理员即关闭兜底。直写和读取均先过披露门，越权、不可见、错群、未知、仅暂停或无待清理事项统一 not_found，不以目标账号错误泄密。获准后权威或必要材料缺损为 revision_unavailable。仅当前仍为同一 join 且非空 J 精确相等才可提交。已有可披露的待清理对象但 J 失配为 failed_precondition。其余失败沿用原错误合同。失败零写入，不能清 ban、换 J 自动重签或降级普通 leave。可逆冻结仅适用必要减员，交接封写、分叉及墓碑不豁免。
+- **一次效果。** 同一 J 仅一个真实 join → leave 与一笔结果，实际写者随原件可核。无合格人或缺目标坐标则保持失权和原行。共享证据仅揭示这是永久失效清理，不附账号状态原件、摘要或具体原因。副站按原治理提交核顺序与投影，不能只凭 J 自行批准。密钥排除独立即时生效，按实际剩余风险裁定 key_access_revision，不重复计算已排除叶。重入须新加入，旧条件永不命中新 J。
 
 ## 3. 当前结果响应
 

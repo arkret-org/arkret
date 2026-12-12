@@ -662,7 +662,7 @@ Realm 的 materialized membership 共用唯一状态集 `join / knock / leave / 
 | `leave` | `join` | `ak.member.state` 或 exact invite acceptance | Realm：target ActorId 自著 / bootstrap creator / 符合控制人直接代加 Agent 条款的控制人或 exact target invite acceptance（仅允许该邀请且无需前置敲门的规则） |
 | `knock` | `join` | scope membership state 或 exact invite acceptance | 成员状态 Event 由已授权 reviewer/admin 签署；仅在 `knock_restricted` 下，目标本人亦可签署确切有效的定向或链接接受 Event，并满足当前 Join Policy |
 | `knock` | `leave` | scope membership state | target ActorId 或已授权 reviewer/admin |
-| `join` | `leave` | scope membership state | target ActorId 或已授权管理员 |
+| `join` | `leave` | scope membership state | target ActorId 或已授权管理员。普通协作群永久作废的原加入只能按[精确清理](../sync/current-state.md)由当前获权管理员、重激活本人或已证无有效管理员时的有效普通成员签署 |
 | `leave` / `knock` / `join` | `ban` | scope membership state | 已授权管理员 |
 | `ban` | `leave` | scope membership state | 已授权管理员；self-service fail closed |
 

@@ -5600,6 +5600,19 @@
               "$ref": "#/$defs/invite_id"
             }
           ]
+        },
+        "cleanup": {
+          "type": "object",
+          "required": [
+            "expected_commit_id"
+          ],
+          "properties": {
+            "expected_commit_id": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Only for a permanently invalidated ordinary Collaboration account join. Exact signed membership revision, never a separate disposition ID. Revalidate at acceptance."
         }
       },
       "additionalProperties": false,
@@ -5657,6 +5670,24 @@
                 ]
               }
             }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "cleanup"
+            ]
+          },
+          "then": {
+            "properties": {
+              "member_id": {
+                "$ref": "./common-ids.schema.json#/$defs/account_actor"
+              },
+              "membership": {
+                "$ref": "#/$defs/membership_payload/allOf/1/then/properties/membership"
+              }
+            },
+            "maxProperties": 3
           }
         }
       ]

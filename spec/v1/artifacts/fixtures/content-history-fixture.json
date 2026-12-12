@@ -306,6 +306,85 @@
       }
     ]
   },
+  "sidecar_deposit": {
+    "response": {
+      "backup": {
+        "backup_id": "ak:backup:019a0000-0000-7000-8000-000000000002",
+        "actor_id": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:webvh:z6mkfixture",
+            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+          }
+        },
+        "backup_kind": "secret_storage",
+        "backup_version": "kb_content_roots",
+        "series_id": "ak:backup_series:019a0000-0000-7000-8000-000000000002",
+        "series_sequence": 0,
+        "created_at": "2026-11-08T00:00:00.000Z",
+        "recovery_policy_ref": {
+          "policy_id": "ak:policy:019a0000-0000-7000-8000-000000000001",
+          "policy_revision": 1
+        },
+        "encryption": {
+          "recipient_method": "recovery_public_key",
+          "recipient_key_ref": "did:key:z6LSnf9Cz9K2i2cRdxkLLBzBJDgSeuctdvHYYLCWS7JuX8uL#z6LSnf9Cz9K2i2cRdxkLLBzBJDgSeuctdvHYYLCWS7JuX8uL",
+          "hpke_suite": "ak.hpke_x25519_aead_chacha20poly1305.v1",
+          "aead": {
+            "name": "chacha20_poly1305",
+            "enc": "B5H1kun98E1E1-DiNQC2zPA1vmlmdkdYmWfmthKhMVA"
+          }
+        },
+        "domain_separation": {
+          "subdomain": "key_backup"
+        },
+        "contents": [
+          {
+            "item_kind": "content_epoch_root",
+            "secret_id": "root_12",
+            "root_context": {
+              "effective_scope": {
+                "kind": "sidecar",
+                "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB",
+                "sidecar_id": "ak:sidecar:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
+              },
+              "genesis_event_ref": "ak:event:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB",
+              "epoch": "12",
+              "group_state_ref": "ak:event:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB",
+              "cipher_suite": "MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519",
+              "encryption_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1",
+              "backup_strategy_ref": "ak:event:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
+            },
+            "root_ref": "sha256:5dc3b725adc2401d3a7d4601e664beaf1bb913b1ef4b296a1894ca3a8fe4c458"
+          }
+        ],
+        "signature_proof": {
+          "verification_method": "did:web:agent.example#runtime-key",
+          "signature_algorithm": "Ed25519",
+          "agent_authorization_event_ref": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
+          "signature": "n407kfi8_DMf-65HagOXE-zF_4eC5fBVPDOo2v0pnK5dlvaUXAo2kKmjA2mGioFvLztrDKz4e3Um8Xm8ZJXWCQ"
+        },
+        "ciphertext": "C8BeffpseTv4IUdGu-cviEMjxQVoFLHFBtFZOZJYCAxpVhI9dnIMGO_aLswNqUIQB0heT-rQfG-AZl5s3iQXQ6orTOaj6KtONe9Fh2X_0b277vZGPGBJiyIO_ne7sMYzRxxACPrlcgicPETIlUFIXUA_atvfZhATu-fG-cR9h3lSGM-n0QE2aIytoGStZvvzE7g2i5gGq7jgIkTgqUAHwmmaPoyBM66WjKDNRygH_SKx5PmP39c_7IHLRHCWJUk9wqfGjDdYqQK3uLfDXUU5G1jLIVjt-H7he6l6Lp-syN5raamtWkBrN63vM3Mt_WrViDrQabMqBUIP-3nJ2hcumy24eR736Wm1msMocRh70HM6l4JYgwa94ll2mKcbxmQCQO6VL6KVrnuXGCUH0ZimVgDydQVYX4tXl7z_ri1loUAC6nRUIklpPpm4OxczlKYtlk_t1LfDtlzwzD__tk63KfP3kFbmlde-bVnE7xJy69GbOs7d4reHHmZ7CqH-PtP3AiC3tChCu1IUfTeqsAzUMOozItXq-GtzNRfLfVukIkHjJ9UoJZXNRKCIssAHXI5LVcGKuj2GxKWDe07Bumi5cF3R1dhpOsVpJTVELXGdHwufOCcdir3A15bmSRc2sAsVCC-t5LW9mq5SrqIc7XWKrPHl-DgdB4d0L1axbL8gin0O4tfxOcFQKIyPi8ck8d5_az2xvwXekPDbHLnLD9Nnpj9uH0-txXTnARPdHK3jT3uFSTiMGLAdzN_hjto9ndPbDHqI9xQFtKvHklVn5V3ZseF6YAgxenfwy5RzMjX9P-y4qF_d-ukIGhBHdCegm70hPr8cvwVG5hamCMQy4OEUmm0r7oFmNnVSdAmRmqPZatdBDAkpEbXt2t2dLZb1OrHoAFN6ch74SiC4lnsOfM4Wnh_DBds9l8efRczJEupw9kpkEqbltD2ZQUtWZ1qf4h700S9VQ0hNN7OZkTehKzb_AJkjq5RocsC8zSWadTQ3rZRxoSS1VTDIlQdrkxR_Db50-rucmhFxeQZiMWJQoWUa5CH8t-d3x7Fe91UODqXMDg7PrWUG5qkXrIJq-j-9YXpWDhMfLCVPNWJlvoDIEeTYtYRftoe7tLD4ohdVFYRz-6aBJCIWqk-eBOjS7AzFlPZsVaWgcoy4gXEGVFajaNyCDYvT1rZ1s7Hb0chureOatt6pw1yPSAiHplTIn5fQNGDGRa58qJXQmugiX_NaY4ODkQ8gySYCKBddUlITuaNOMFrB6li2GumzAnr6CLALeVFpYIZohPxGAzKy8WTCM71NoTtoBon5o3zz_sXo81h1cEntytkOKqUPi2f-LWQhJ-_AzoIAmObu69poYOWK-0GLTiNXYw",
+        "ciphertext_digest": "sha256:723bc178babc6814c8be01444d7598029889422321b1f78e397300e4708ff587"
+      },
+      "deposit_signer_key": {
+        "backup_id": "ak:backup:019a0000-0000-7000-8000-000000000002",
+        "agent_account_id": {
+          "principal_id": "ak:did_core:web:agent.example",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        },
+        "agent_authorization_event_ref": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
+        "agent_authorization_commit_id": "ak:realm_commit:AUNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0ND",
+        "verification_method": "did:web:agent.example#runtime-key",
+        "public_key_base64url": "76_EL0sZLltGYy_Lj4IWX1tYG5k73KbRAA-Zj5iNOeo"
+      }
+    },
+    "info_hex": "7b226163746f725f6964223a7b226163636f756e745f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b6669787475726573746174696f6e6578616d706c65227d2c226b696e64223a226163636f756e74227d2c226261636b75705f6964223a22616b3a6261636b75703a30313961303030302d303030302d373030302d383030302d303030303030303030303032222c226261636b75705f6b696e64223a227365637265745f73746f72616765222c226261636b75705f76657273696f6e223a226b625f636f6e74656e745f726f6f7473222c22637265617465645f6174223a22323032362d31312d30385430303a30303a30302e3030305a222c227365726965735f6964223a22616b3a6261636b75705f7365726965733a30313961303030302d303030302d373030302d383030302d303030303030303030303032222c227365726965735f73657175656e6365223a307d",
+    "aad_hex": "7b226163746f725f6964223a7b226163636f756e745f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b6669787475726573746174696f6e6578616d706c65227d2c226b696e64223a226163636f756e74227d2c226261636b75705f6b696e64223a227365637265745f73746f72616765222c226261636b75705f76657273696f6e223a226b625f636f6e74656e745f726f6f7473222c22637265617465645f6174223a22323032362d31312d30385430303a30303a30302e3030305a222c226465766963655f6964223a6e756c6c2c226974656d5f6b696e6473223a5b22636f6e74656e745f65706f63685f726f6f74225d2c22726563697069656e745f6b65795f726566223a226469643a6b65793a7a364c536e6639437a394b326932635264786b4c4c427a424a4467536575637464764859594c435753374a755838754c237a364c536e6639437a394b326932635264786b4c4c427a424a4467536575637464764859594c435753374a755838754c222c22726563697069656e745f6d6574686f64223a227265636f766572795f7075626c69635f6b6579222c22736368656d61223a22616b2e736368656d612e6b65795f6261636b75702e7631227d",
+    "message_root_refs": [
+      "sha256:5dc3b725adc2401d3a7d4601e664beaf1bb913b1ef4b296a1894ca3a8fe4c458"
+    ]
+  },
   "root_backup": {
     "envelope": {
       "backup_id": "ak:backup:019a0000-0000-7000-8000-000000000001",

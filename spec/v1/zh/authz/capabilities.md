@@ -855,7 +855,7 @@ Arkret v1 至少区分：
 
 - 修改 Strand synthesis。
 - 开启或关闭 discussion track。
-- 管理 Realm 成员（`ak.realm.admin` 管理 `ak.member.state` 写入）。
+- 管理 Realm 成员（`ak.realm.admin` 管理 `ak.member.state` 写入）。[永久失效清理](../sync/current-state.md)的管理员沿用完整管理权限与约束。重激活本人和无有效管理员时的有效普通成员仅凭该分支原生资格签署，不要求管理 grant 或额外审批，不得授予、转委托或用于其它减员。精确取 J 不要求来源读取权，不授予成员查询权。
 - 普通发送消息。
 - 编辑自己的消息。
 - 编辑任意消息。

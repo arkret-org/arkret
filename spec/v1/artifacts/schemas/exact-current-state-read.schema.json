@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/exact-current-state-read.schema.json",
   "title": "Arkret Exact current state Read",
-  "description": "Exact authorized Relation, moderation or Agent interaction current read at one governing-Station cut. It is non-enumerating and binds never-written to the exact selector. Includes the original issuer-only exact owned_agent capability_grant read, including ineffective and terminal rows; no never_written for grants. Also supports exact Agent/Applet Policy CAS reads by the authorized policy setter and exact Applet/Service registration CAS reads by a Realm administrator, including authoritative never_written. No enumeration or new permission. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See sync/current-state section 2.3.",
+  "description": "Exact authorized Relation, moderation or Agent interaction current read at one governing-Station cut. It is non-enumerating and binds never-written to the exact selector. Includes the original issuer-only exact owned_agent capability_grant read, including ineffective and terminal rows; no never_written for grants. Also supports exact Agent/Applet Policy CAS reads by the authorized policy setter and exact Applet/Service registration CAS reads by a Realm administrator, including authoritative never_written. No enumeration or new permission. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See sync/current-state section 2.3. The member_cleanup_basis selector has its own exclusive same-cut response, without stream head, current_state, attribution or never_written. Bind Realm, exact account Actor selector, current governance generation and permanently invalidated current join Commit only. Recheck cleanup eligibility and target visibility at G, including reactivated self without Realm read access. No enumeration or write authority. See sync/current-state section 2.3.",
   "oneOf": [
     {
       "$ref": "#/$defs/exact_current_state_read_request_body"
@@ -40,6 +40,9 @@
         },
         {
           "$ref": "#/$defs/member_join_origin_selector"
+        },
+        {
+          "$ref": "#/$defs/member_cleanup_basis_selector"
         }
       ]
     },
@@ -93,7 +96,7 @@
     },
     "exact_current_state_read_request_body": {
       "type": "object",
-      "description": "One exact, non-enumerating selector in one Realm. The caller cannot supply a revision, stream or governance Station. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See sync/current-state section 2.3.",
+      "description": "One exact, non-enumerating selector in one Realm. The caller cannot supply a revision, stream or governance Station. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See sync/current-state section 2.3. The member_cleanup_basis selector has its own exclusive same-cut response, without stream head, current_state, attribution or never_written. Bind Realm, exact account Actor selector, current governance generation and permanently invalidated current join Commit only. Recheck cleanup eligibility and target visibility at G, including reactivated self without Realm read access. No enumeration or write authority. See sync/current-state section 2.3.",
       "required": [
         "realm_id",
         "selector"
@@ -138,13 +141,16 @@
       ]
     },
     "exact_current_state_read_response_body": {
-      "description": "One authorized same-cut answer. never_written is an affirmative Station result, never an inference from omission, timeout or invisibility. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See sync/current-state section 2.3.",
+      "description": "One authorized same-cut answer. never_written is an affirmative Station result, never an inference from omission, timeout or invisibility. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See sync/current-state section 2.3. The member_cleanup_basis selector has its own exclusive same-cut response, without stream head, current_state, attribution or never_written. Bind Realm, exact account Actor selector, current governance generation and permanently invalidated current join Commit only. Recheck cleanup eligibility and target visibility at G, including reactivated self without Realm read access. No enumeration or write authority. See sync/current-state section 2.3.",
       "oneOf": [
         {
           "$ref": "#/$defs/exact_current_state_present"
         },
         {
           "$ref": "#/$defs/exact_current_state_never_written"
+        },
+        {
+          "$ref": "#/$defs/member_cleanup_basis"
         }
       ],
       "x-arkret-name-role": "response_body"
@@ -590,7 +596,7 @@
     },
     "peer_exact_current_state_read_request_body": {
       "type": "object",
-      "description": "Account Station assertion of the original complete account; no requester session credential is forwarded. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See sync/current-state section 2.3.",
+      "description": "Account Station assertion of the original complete account; no requester session credential is forwarded. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See sync/current-state section 2.3. The member_cleanup_basis selector has its own exclusive same-cut response, without stream head, current_state, attribution or never_written. Bind Realm, exact account Actor selector, current governance generation and permanently invalidated current join Commit only. Recheck cleanup eligibility and target visibility at G, including reactivated self without Realm read access. No enumeration or write authority. See sync/current-state section 2.3.",
       "required": [
         "realm_id",
         "requester_account_id",
@@ -698,6 +704,66 @@
       },
       "additionalProperties": false,
       "x-arkret-name-role": "current_state"
+    },
+    "member_cleanup_basis_selector": {
+      "type": "object",
+      "required": [
+        "kind",
+        "actor_id"
+      ],
+      "properties": {
+        "kind": {
+          "const": "member_cleanup_basis",
+          "x-arkret-value-ownership": {
+            "owner": "exact-current-state-read.schema.json#/$defs/member_cleanup_basis_selector/properties/kind",
+            "authority": "exact-current-state-read.schema.json#/$defs/member_cleanup_basis_selector/properties/kind",
+            "values": [
+              "member_cleanup_basis"
+            ],
+            "class": "owned_symbol"
+          }
+        },
+        "actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_actor"
+        }
+      },
+      "additionalProperties": false
+    },
+    "member_cleanup_basis": {
+      "type": "object",
+      "required": [
+        "status",
+        "realm_id",
+        "selector",
+        "governance_generation",
+        "join_commit_id"
+      ],
+      "properties": {
+        "status": {
+          "const": "member_cleanup_basis",
+          "x-arkret-value-ownership": {
+            "owner": "exact-current-state-read.schema.json#/$defs/member_cleanup_basis/properties/status",
+            "authority": "exact-current-state-read.schema.json#/$defs/member_cleanup_basis/properties/status",
+            "values": [
+              "member_cleanup_basis"
+            ],
+            "class": "owned_symbol"
+          }
+        },
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "selector": {
+          "$ref": "#/$defs/member_cleanup_basis_selector"
+        },
+        "governance_generation": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "join_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

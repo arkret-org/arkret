@@ -3497,7 +3497,8 @@
     "sidecar_deposit_backup_unlock_response_body": {
       "type": "object",
       "required": [
-        "backup"
+        "backup",
+        "deposit_signer_key"
       ],
       "properties": {
         "backup": {
@@ -3509,11 +3510,14 @@
               ]
             }
           }
+        },
+        "deposit_signer_key": {
+          "$ref": "#/$defs/deposit_signer_key"
         }
       },
       "additionalProperties": false,
       "x-arkret-name-role": "response_body",
-      "description": "Sidecar single-root deposit backup unlock response carrying the exact KeyBackup envelope."
+      "description": "Original owner-only Sidecar deposit unlock. Verify the original envelope with its frozen signer at first PUT. Human rewrapped replacements use the ordinary Account branch."
     },
     "mls_join_device_check": {
       "type": "object",
@@ -3544,6 +3548,39 @@
       },
       "additionalProperties": false,
       "x-arkret-signature-domain": "ak.mls_join_device_check.v1"
+    },
+    "deposit_signer_key": {
+      "type": "object",
+      "required": [
+        "backup_id",
+        "agent_account_id",
+        "agent_authorization_event_ref",
+        "agent_authorization_commit_id",
+        "verification_method",
+        "public_key_base64url"
+      ],
+      "properties": {
+        "backup_id": {
+          "$ref": "./key-backup.schema.json#/properties/backup_id"
+        },
+        "agent_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "agent_authorization_event_ref": {
+          "$ref": "./key-backup.schema.json#/properties/signature_proof/properties/agent_authorization_event_ref"
+        },
+        "agent_authorization_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_commit_id"
+        },
+        "verification_method": {
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
+        },
+        "public_key_base64url": {
+          "$ref": "./signer-key-operations.schema.json#/$defs/current_device_signing_key/properties/public_key_base64url"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Immutable original Agent runtime Ed25519 public key and exact authorization Event and covering Commit at first PUT. Bound to one deposit. Neither current authority nor a historical key lookup selector."
     }
   }
 }

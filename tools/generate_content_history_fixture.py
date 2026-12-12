@@ -225,6 +225,30 @@ def build(include_sources=False):
     backup["ciphertext_digest"] = "sha256:" + hashlib.sha256(sealed_backup[32:]).hexdigest()
     backup_signature_transcript = jcs(backup)
     backup["signature_proof"]["signature"] = b64(signer.sign(backup_signature_transcript))
+    # A separate owner deposit is delivered with the immutable original runtime key.
+    sidecar = {"kind": "sidecar", "realm_id": realm, "sidecar_id": "ak:sidecar:" + event_ref.split(":", 2)[2]}
+    deposit_context = {**coordinate, "effective_scope": sidecar}
+    deposit_root = content_root(bytes([143]) * 32, deposit_context)
+    item = {**root_item, "root_context": deposit_context, "root_ref": root_ref(deposit_root, deposit_context),
+            "root_base64url": b64(deposit_root)}
+    deposit = copy.deepcopy(backup)
+    del deposit["source_commit_ref"]
+    deposit["backup_id"] = "ak:backup:019a0000-0000-7000-8000-000000000002"
+    deposit["series_id"] = "ak:backup_series:019a0000-0000-7000-8000-000000000002"
+    deposit["contents"] = [{k: v for k, v in item.items() if k != "root_base64url"}]
+    deposit["signature_proof"] = {"verification_method": agent["endpoint"]["verification_method"],
+                                  "signature_algorithm": "Ed25519", "agent_authorization_event_ref": request_ref}
+    deposit_bag = {**bag, "backup_id": deposit["backup_id"], "series_id": deposit["series_id"], "items": [item]}
+    deposit_info = jcs({k: deposit[k] for k in json.loads(backup_info)})
+    sealed = hpke_seal(bytes([145]) * 32, recipient_public, deposit_info, jcs(deposit_bag), backup_aad)
+    deposit["encryption"]["aead"]["enc"] = b64(sealed[:32])
+    deposit["ciphertext"] = b64(sealed[32:])
+    deposit["ciphertext_digest"] = "sha256:" + hashlib.sha256(sealed[32:]).hexdigest()
+    deposit["signature_proof"]["signature"] = b64(agent_signer.sign(jcs(deposit)))
+    frozen = {"backup_id": deposit["backup_id"], "agent_account_id": agent["actor_id"]["account_id"],
+              "agent_authorization_event_ref": request_ref, "agent_authorization_commit_id": cut["commit_id"],
+              "verification_method": agent["endpoint"]["verification_method"],
+              "public_key_base64url": agent["signature_key_base64url"]}
     replacement = {**context["producer"], "endpoint": {"kind": "device", "device_id": "ak:device:019a0000-0000-7000-8000-000000000002"},
                    "authorization_event_ref": request_ref, "signature_key_base64url": b64(Ed25519PrivateKey.from_private_bytes(bytes([211]) * 32).public_key().public_bytes(Encoding.Raw, PublicFormat.Raw))}
     preparation_cut = {**cut, "event_id": request_ref, "stream_position": 1}
@@ -246,6 +270,9 @@ def build(include_sources=False):
             "hpke_grant": {"mnemonic": mnemonic, "recipient_private_hex": recipient_secret.hex(), "grant": grant, "entries": hpke_cases},
             "public_recovery_wire": json.loads((ROOT / "tools/content-history-public-wire.json").read_text(encoding="utf-8")),
             "external_recovery_binding": external_binding,
+            "sidecar_deposit": {"response": {"backup": deposit, "deposit_signer_key": frozen},
+                                "info_hex": deposit_info.hex(), "aad_hex": backup_aad.hex(),
+                                "message_root_refs": [item["root_ref"]]},
             "root_backup": {"envelope": backup, "plaintext": bag, "info_hex": backup_info.hex(), "aad_hex": backup_aad.hex(), "signing_hex": backup_signature_transcript.hex()},
             "security_evidence": [{"clause_id": "AK-NC-011", "vector_id": VECTOR, "decision_points": [
                 {"id": "registered_scheme_and_original_crypto_binding", "requirement": "Unknown construction or changed original metadata/ciphertext fails closed; reconstructed domain-separated keys cannot decrypt across endpoint, purpose, epoch or strategy basis.", "evidence": ["/kat/envelope", "/kat/aad_hex", "/kat/key_hex", "/kat/signature_base64url"]}

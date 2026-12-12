@@ -6,7 +6,7 @@ import hashlib
 from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature, InvalidTag
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM, ChaCha20Poly1305
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
@@ -622,6 +622,27 @@ class ContentHistoryContractTest(unittest.TestCase):
         self.validate("agent-provision.schema.json", value)
         schema = json.loads((ART / "schemas/event-payload.schema.json").read_text(encoding="utf-8"))
         self.assertNotIn("history_custody", schema["$defs"]["agent_key_authorize_payload"]["properties"])
+
+    def test_owner_opens_deposit_from_frozen_runtime_key(self):
+        sample = self.fixture["sidecar_deposit"]
+        response = sample["response"]
+        self.validate("keys-operations.schema.json#/$defs/keys_backups_unlock_response_body", response)
+        packet = copy.deepcopy(response["backup"])
+        frozen = response["deposit_signer_key"]
+        self.assertEqual(frozen["backup_id"], packet["backup_id"])
+        proof = packet["signature_proof"]
+        for field in ("agent_authorization_event_ref", "verification_method"):
+            self.assertEqual(frozen[field], proof[field])
+        key = Ed25519PublicKey.from_public_bytes(unb64(frozen["public_key_base64url"]))
+        signature = unb64(proof.pop("signature"))
+        key.verify(signature, jcs(packet))
+        private, _ = mnemonic_backup_key(self.fixture["hpke_grant"]["mnemonic"])
+        sealed = unb64(packet["encryption"]["aead"]["enc"]) + unb64(packet["ciphertext"])
+        opened = json.loads(hpke_open(private, sealed, bytes.fromhex(sample["info_hex"]), bytes.fromhex(sample["aad_hex"])))
+        self.validate("key-backup-plaintext.schema.json", opened)
+        verify_root_index(packet, opened)
+        item, = opened["items"]
+        self.assertEqual([root_ref(unb64(item["root_base64url"]), item["root_context"])], sample["message_root_refs"])
 
     def test_agent_runtime_backup_signer_is_restricted_to_sidecar_deposit(self):
         value = copy.deepcopy(self.fixture["root_backup"]["envelope"])

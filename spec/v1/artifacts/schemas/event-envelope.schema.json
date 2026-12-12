@@ -2086,7 +2086,46 @@
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/membership_payload"
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "payload": {
+                  "required": [
+                    "cleanup"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "actor_id": {
+                  "$ref": "./common-ids.schema.json#/$defs/account_actor"
+                }
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "executed_by"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "applet_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "external_ref"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
       }
     },
     {

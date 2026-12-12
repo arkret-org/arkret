@@ -5459,6 +5459,34 @@
         "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json",
         "spec/v1/zh/conformance/conformance-vectors.md"
       ]
+    },
+    {
+      "vector_id": "ak.vector.realm.member_cleanup_basis.v1",
+      "status": "active",
+      "domain": "realm",
+      "applies_to_profiles": [
+        "ak.profile.station.v1",
+        "ak.profile.full_client.v1"
+      ],
+      "description": "Read only an exact invalidated Collaboration join and sign its cleanup. Validate current role, first irreversible disposition, retry and handoff at the same cut.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/exact-current-state-read-fixture.json",
+        "spec/v1/artifacts/fixtures/final-conformance-closure-fixture.json",
+        "spec/v1/zh/sync/current-state.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.message.direct_revision_device.v1",
+      "status": "active",
+      "domain": "message",
+      "applies_to_profiles": [
+        "ak.profile.full_client.v1"
+      ],
+      "description": "Recognize only the actual verified Direct body signer on the proven branch after the local cut, independently for each revision. Replay live, reordered and restarted delivery to convergence.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/final-conformance-closure-fixture.json",
+        "spec/v1/zh/models/strand-and-message.md"
+      ]
     }
   ]
 }

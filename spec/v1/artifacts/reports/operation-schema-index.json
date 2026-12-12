@@ -6208,8 +6208,7 @@
         "required": [
           "status",
           "realm_id",
-          "governance_generation",
-          "effective_stream_head"
+          "governance_generation"
         ],
         "properties": [
           "status",
@@ -6218,7 +6217,8 @@
           "effective_stream_head",
           "current_state",
           "attribution",
-          "selector"
+          "selector",
+          "join_commit_id"
         ],
         "closed": true,
         "variants": [
@@ -6258,6 +6258,25 @@
               "governance_generation",
               "effective_stream_head",
               "selector"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/member_cleanup_basis",
+            "schema_kind": "object",
+            "required": [
+              "status",
+              "realm_id",
+              "selector",
+              "governance_generation",
+              "join_commit_id"
+            ],
+            "properties": [
+              "status",
+              "realm_id",
+              "selector",
+              "governance_generation",
+              "join_commit_id"
             ],
             "closed": true
           }
@@ -7210,7 +7229,8 @@
         "properties": [
           "backup",
           "admission",
-          "native_source"
+          "native_source",
+          "deposit_signer_key"
         ],
         "closed": false,
         "variants": [
@@ -7251,10 +7271,12 @@
             "schema_ref": "schemas/keys-operations.schema.json#/$defs/sidecar_deposit_backup_unlock_response_body",
             "schema_kind": "object",
             "required": [
-              "backup"
+              "backup",
+              "deposit_signer_key"
             ],
             "properties": [
-              "backup"
+              "backup",
+              "deposit_signer_key"
             ],
             "closed": true
           }
@@ -9268,8 +9290,7 @@
         "required": [
           "status",
           "realm_id",
-          "governance_generation",
-          "effective_stream_head"
+          "governance_generation"
         ],
         "properties": [
           "status",
@@ -9278,7 +9299,8 @@
           "effective_stream_head",
           "current_state",
           "attribution",
-          "selector"
+          "selector",
+          "join_commit_id"
         ],
         "closed": true,
         "variants": [
@@ -9318,6 +9340,25 @@
               "governance_generation",
               "effective_stream_head",
               "selector"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/member_cleanup_basis",
+            "schema_kind": "object",
+            "required": [
+              "status",
+              "realm_id",
+              "selector",
+              "governance_generation",
+              "join_commit_id"
+            ],
+            "properties": [
+              "status",
+              "realm_id",
+              "selector",
+              "governance_generation",
+              "join_commit_id"
             ],
             "closed": true
           }

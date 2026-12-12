@@ -10,7 +10,9 @@
     "ak.vector.mls.key_access_revision_key_access_only.v1",
     "ak.vector.mls.proposal_producer_binding.v1",
     "ak.vector.moderation.review_resolution_fold.v1",
-    "ak.vector.relation.reference_projection_indistinguishable.v1"
+    "ak.vector.relation.reference_projection_indistinguishable.v1",
+    "ak.vector.realm.member_cleanup_basis.v1",
+    "ak.vector.message.direct_revision_device.v1"
   ],
   "security_evidence": [
     {
@@ -835,6 +837,278 @@
           "expected": {
             "decision": "accept",
             "membership_admitted_by_revision": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "permanently_invalidated_join_cleanup",
+      "vector_id": "ak.vector.realm.member_cleanup_basis.v1",
+      "assertions": [
+        "same_join_only",
+        "first_permanent_disposition_survives_handoff",
+        "no_new_read_authority"
+      ],
+      "samples": [
+        {
+          "name": "reactivated_self_after_cache_loss",
+          "basis": {
+            "status": "member_cleanup_basis",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+            "selector": {
+              "kind": "member_cleanup_basis",
+              "actor_id": {
+                "kind": "account",
+                "account_id": {
+                  "principal_id": "ak:did_core:web:alice.example",
+                  "station_id": "ak:did_core:web:ps.example"
+                }
+              }
+            },
+            "governance_generation": "4",
+            "join_commit_id": "ak:realm_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
+          },
+          "payload": {
+            "member_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:web:alice.example",
+                "station_id": "ak:did_core:web:ps.example"
+              }
+            },
+            "membership": "leave",
+            "cleanup": {
+              "expected_commit_id": "ak:realm_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
+            }
+          },
+          "expected": {
+            "writes": 1,
+            "membership": "leave",
+            "cooldown": false,
+            "realm_read": false
+          }
+        },
+        {
+          "name": "retain_then_resume",
+          "steps": [
+            "retain",
+            "reactivate"
+          ],
+          "expected": {
+            "writes": 0,
+            "qualification": "restored"
+          }
+        },
+        {
+          "name": "retain_then_erasure",
+          "steps": [
+            "retain",
+            "erasure_pending",
+            "restart",
+            "handoff",
+            "visible_member_no_effective_admin",
+            "exact_replay"
+          ],
+          "expected": {
+            "writes": 1,
+            "membership": "leave",
+            "repeat_key_exclusion": false
+          }
+        },
+        {
+          "name": "offline_admin",
+          "steps": [
+            "leave_all",
+            "admin_offline",
+            "ordinary_member_submit"
+          ],
+          "expected": {
+            "writes": 0
+          }
+        },
+        {
+          "name": "role_change_after_read",
+          "steps": [
+            "leave_all",
+            "fallback_read",
+            "admin_restored",
+            "ordinary_member_submit"
+          ],
+          "expected": {
+            "writes": 0
+          }
+        },
+        {
+          "name": "competing_admin_and_self",
+          "steps": [
+            "leave_all",
+            "reactivate",
+            "freeze",
+            "two_eligible_submissions",
+            "exact_replay"
+          ],
+          "expected": {
+            "writes": 1,
+            "membership": "leave"
+          }
+        },
+        {
+          "name": "late_cleanup",
+          "steps": [
+            "clean",
+            "rejoin",
+            "old_request"
+          ],
+          "expected": {
+            "additional_writes": 0,
+            "membership": "join"
+          }
+        },
+        {
+          "name": "ban_preserved",
+          "steps": [
+            "ban",
+            "cleanup"
+          ],
+          "expected": {
+            "writes": 0,
+            "membership": "ban"
+          }
+        },
+        {
+          "name": "different_station_same_principal",
+          "steps": [
+            "leave_all",
+            "other_account_claims_self"
+          ],
+          "expected": {
+            "writes": 0,
+            "disclosed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "direct_revision_device_recognition",
+      "vector_id": "ak.vector.message.direct_revision_device.v1",
+      "assertions": [
+        "actual_body_signer_only",
+        "verified_strict_successor_only",
+        "never_assert_signing_time"
+      ],
+      "samples": [
+        {
+          "name": "delayed_and_offline",
+          "cut": 50,
+          "verified_device": "A",
+          "versions": [
+            [
+              49,
+              "A"
+            ],
+            [
+              50,
+              "A"
+            ],
+            [
+              51,
+              "A"
+            ]
+          ],
+          "expected": {
+            "marked_positions": [
+              51
+            ],
+            "proves_time": false
+          }
+        },
+        {
+          "name": "other_device_edit",
+          "cut": 50,
+          "verified_device": "A",
+          "versions": [
+            [
+              51,
+              "A"
+            ],
+            [
+              52,
+              "C"
+            ]
+          ],
+          "expected": {
+            "current": 52,
+            "marked_positions": [
+              51
+            ]
+          }
+        },
+        {
+          "name": "verified_edit",
+          "cut": 50,
+          "verified_device": "A",
+          "versions": [
+            [
+              51,
+              "C"
+            ],
+            [
+              52,
+              "A"
+            ]
+          ],
+          "expected": {
+            "current": 52,
+            "marked_positions": [
+              52
+            ]
+          }
+        },
+        {
+          "name": "quarantined_revision",
+          "cut": 50,
+          "verified_device": "A",
+          "versions": [
+            [
+              51,
+              "A"
+            ],
+            [
+              52,
+              "A"
+            ]
+          ],
+          "quarantined": 52,
+          "expected": {
+            "current": 52,
+            "visible": false
+          }
+        },
+        {
+          "name": "pending_gap",
+          "known_positions": [
+            50,
+            52
+          ],
+          "contiguous": 50,
+          "resume_head": 52,
+          "expected": {
+            "cut": 52,
+            "marked_positions": []
+          }
+        },
+        {
+          "name": "isolated_evidence",
+          "cut": 50,
+          "independent_cases": [
+            "other_branch",
+            "different_contact_round",
+            "same_key_new_authorization",
+            "provisional_prefix",
+            "other_reader_device"
+          ],
+          "expected": {
+            "marked_positions": []
           }
         }
       ]

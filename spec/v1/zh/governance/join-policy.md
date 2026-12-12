@@ -68,7 +68,7 @@ Join Policy 定义加入 Realm 前由当前治理 Station在 commit admission �
 | `challenge_response` | `provider_did`、`challenge_kinds[]`、`max_proof_age_ms` | 验证 CAPTCHA、PoW、attested-human 或 OIDC challenge 的签名结果 |
 | `parent_membership` | `membership_source_realm_ids[]`、`require_min_membership="join"` | 仅当全部 source 与 target Realm 由同一 current governing Station 治理、且全部依赖可验证时，验证调用方在至少一个声明来源 Realm 的 authoritative current `member_state` 为 accepted `join`；待处理 Invite 与 `knock` 均不满足该 gate |
 | `principal_admission` | DID method、principal allowlist 或 denylist selector 至少一个 | 在其它 gate 前执行的硬准入门；deny 优先 |
-| `cooldown` | `min_interval_since_leave_ms` | 最近一次由成员本人签署的主动 leave 未过窗口时拒绝 |
+| `cooldown` | `min_interval_since_leave_ms` | 最近一次由成员本人签署的主动 leave 未过窗口时拒绝。永久失效 cleanup 即使由本人签署也不计入，不覆盖既有主动退出时间 |
 
 gate item 与 `join_policy` component 都是 closed object；每个 kind 只能携上表列出的专属材料与通用
 `gate_id/kind/auto_resolve`，`auto_resolve` 出现时只能为 `true`。扩展字段、把某 kind 的材料放进另一 kind、或缺任一

@@ -859,7 +859,7 @@
         },
         "verification_method": {
           "$ref": "./common-ids.schema.json#/$defs/did_url",
-          "description": "DID URL identifying the device signing key."
+          "description": "DID URL identifying the actual signing key. For a Sidecar Agent deposit, resolve the original Agent authorization at first PUT and use its immutable deposit_signer_key at owner unlock."
         },
         "signature_algorithm": {
           "type": "string",

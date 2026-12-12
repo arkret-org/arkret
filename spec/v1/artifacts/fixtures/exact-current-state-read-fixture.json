@@ -173,6 +173,25 @@
           }
         }
       }
+    },
+    {
+      "name": "reactivated_self_cleanup_basis",
+      "value": {
+        "status": "member_cleanup_basis",
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+        "selector": {
+          "kind": "member_cleanup_basis",
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:ps.example"
+            }
+          }
+        },
+        "governance_generation": "4",
+        "join_commit_id": "ak:realm_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
+      }
     }
   ],
   "schema_validation_cases": [
@@ -851,6 +870,46 @@
           "station_id": "ak:did_core:web:ps.example"
         }
       }
+    },
+    {
+      "name": "cleanup_exact_current_state_read_request_body",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_request_body",
+      "expect_valid": true,
+      "instance": {
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+        "selector": {
+          "kind": "member_cleanup_basis",
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:ps.example"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "cleanup_peer_exact_current_state_read_request_body",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
+      "expect_valid": true,
+      "instance": {
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+        "selector": {
+          "kind": "member_cleanup_basis",
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:ps.example"
+            }
+          }
+        },
+        "requester_account_id": {
+          "principal_id": "ak:did_core:web:alice.example",
+          "station_id": "ak:did_core:web:ps.example"
+        }
+      }
     }
   ],
   "runtime_rejections": [
@@ -877,6 +936,7 @@
   ],
   "covers_vectors": [
     "ak.vector.agent.interaction_mode.v1",
-    "ak.vector.realm.member_join_origin.v1"
+    "ak.vector.realm.member_join_origin.v1",
+    "ak.vector.realm.member_cleanup_basis.v1"
   ]
 }

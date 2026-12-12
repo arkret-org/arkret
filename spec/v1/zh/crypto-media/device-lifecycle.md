@@ -1342,7 +1342,7 @@ account `device_summary` 的 `verification_source` MUST 在 evidence=`verified` 
 
 `stale` / `unresolved` 的历史设备、受控导入设备与 key rotation 后的设备统一重新走 §2.1 的 account-bound pairing / re-verification ceremony 取得新 checkpoint。v1 不提供第二套 device-level 验证协议，也不定义独立的“验证设备”页面或 verification 专用二维码；§2.1.1 的 pairing 二维码是唯一 QR 载体。
 
-跨 principal 的联系人验真不在 v1 范围：它应绑定双方 stable principal / identity key 的 safety number，而不是逐台确认会轮换的 device key。v1 MUST NOT 以 device-level 验证消息、to-device transcript 或本地 trust receipt 冒充该能力。
+本节同账号流程不授权跨 principal 的联系人验真。v1 MUST NOT 以 device-level 验证消息、to-device transcript 或本地 trust receipt 冒充该能力。双人 Direct [本版签署设备的展示边界](../models/strand-and-message.md)不能替代独立的双方稳定身份与设备持钥核对。
 
 ### 10.2 新设备 MLS 建立（normative）
 

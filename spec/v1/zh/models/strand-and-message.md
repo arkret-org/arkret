@@ -891,6 +891,13 @@ canonical event log 不因此改变：全部历史 revision 仍保留在 revisio
 
 > 与撤回的交互：若 revision 与 redaction 同时存在，先按本节取 canonical revision，再按 §9.5 表「Message 撤回」行（redaction 优先）裁决可见性。
 
+**双人 Direct 的本机签署设备标记（normative，`ak.vector.message.direct_revision_device.v1`）。** 本节只约束已独立核对或由已核设备一次直接确认的本机展示。无相应用途的有效证据即未核对。它不定义证据签发，不改变接纳、读权、MLS 或事件签名。合法但未核对的消息仍按原规则展示。
+
+1. 读者设备 R 消费一次挑战并耐久保存核对结论时，与本机该 Direct 安装串行，在同一事务固定生效前最后已确认流头 F（流、提交标识和位置，按[治理结果](../sync/server-trusted-results.md)验证）。挑战中先安装的提交计入 F。已知更高位置尚未接通、分叉或无法确认时只存核对事实，待可确认时从当时的头向后启用，不能选择较低前缀。不得用已读进度、最大已见位置或时间代替。重启、补拉和重放沿用持久起点，丢失不能从创世推定或补标。
+2. 先按本节确定当前正文及可见性，核 create 或 revise 原件、实际签署者、历史授权、联系区间和内容认证。仅在本版是 F 同一已验证分支的严格后继、双方完整身份、Direct、联系轮次、具体签名公钥、授权实例和代次与核对记录全部匹配时，才可标为“独立核对”或“已核设备直接确认”。裸位置较大不够。前缀暂定、证据缺失或冲突不给当前肯定标记。换钥、冲突或依据缺失醒目提示。隔离、撤回、隐藏和解密失败不恢复旧版冒充当前版。历史查看只判该版。
+3. 同账号另一设备修订也须逐版重判，缓存重建及可见性变化同理。标记紧邻本版或编辑信息，仅涵盖本版签入的正文与引用值，不涵盖另取的原文、附件、创建父指针、摘要和预览。不能区分时隐藏整卡标记。不得挂到头像或整段会话。F 及以前不补标。漏收或离线预签的原件可能在 F 后才接纳或验证，标记只证明签署设备匹配，不能声称在核对后签出。
+4. 重验不覆盖旧证据的历史判断。撤销、待撤销、过期、切换账号、重建关系、恢复换代或本地依据不可确认即停止相应当前沿用。失陷时段不明标待复核。原确认设备正常退役不自动撤销其已确认的新设备，新设备不能据此再介绍第三端，其他读者设备也不继承。
+
 **revise 不做编辑者间 CAS（normative）**：`message_revise_payload` 没有 `expected_commit_id`，这是有意语义：同一 chain 的并发编辑由治理 Station 串行为同一 stream 上的连续 position，position 较大的一条成为 canonical revision（本节第 1 条），较早的一条保留在 revision chain 中而不被拒绝。需要「基于过期前态的编辑必须失败」的产品语义不属于 v1 Message。
 
 **撤回是 Message 的终态（normative）**：`ak.message.redact` 被接纳后，该 Message 的 `ak:message:` 拼写 `object_redaction` 恰有一个 dot，`state=redacted` 且 `redaction_ref` 指向该 Event。此后以同一 `message_id` 为目标的 `ak.message.revise` 与第二条 `ak.message.redact` MUST 以不带 `reason_code` 的 `failed_precondition` 零写入拒绝（与 [`common-fields.md` §5.2](./common-fields.md) 对终态对象 lifecycle 写入的拒绝同一惯用法）；因此 Message 主体上的 `object_redaction` 至多一个 dot。其它对象经 `ak.redaction` 写入的多 dot 语义不受影响。

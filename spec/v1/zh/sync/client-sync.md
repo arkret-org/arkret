@@ -189,7 +189,7 @@ timeline 已读或强制扫描 PCR。受限 Human PCR historical key 查询遵�
 
 ### 8.1 Member Roster, Identity Projection, and Handle Claims
 
-Roster 行绑定完整 ActorId、membership current revision和来源 committed ref。Handle/Profile 是独立投影；相同 principal、不同 Station account不合并。私有 Realm不得因 lazy roster暴露不可见成员或 Station拓扑。
+Roster 行在投影侧绑定完整 ActorId、membership current revision 和来源 committed ref。轻量行不交付成员 revision 或原加入 J。需清理时按[当前状态 §2.3](./current-state.md)单次读取，不能拿投影版本代替。Handle/Profile 是独立投影；相同 principal、不同 Station account不合并。私有 Realm不得因 lazy roster暴露不可见成员或 Station拓扑。
 
 `member_roster_entry` 的 wire 字段严格如下：
 
