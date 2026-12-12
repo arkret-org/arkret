@@ -123,10 +123,12 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
                 self.assert_red(mutate, "unchanged-floor flows")
 
     def test_member_genesis_operation_remains_bound_to_registered_get(self) -> None:
-        def mutate(docs):
-            rows = docs[gate.CONTRACT.resolve()]["operation_registry"]["operations"]
-            gate._find(rows, "operation_id", gate.MEMBER_GENESIS_RULE["operation_id"])["notes"] = "arbitrary GET"
-        self.assert_red(mutate, "member Genesis operation notes")
+        for key, value in (("http", "GET /_arkret/self/other"), ("response_schema_ref", gate.COMMITTED_REF)):
+            def mutate(docs):
+                rows = docs[gate.CONTRACT.resolve()]["operation_registry"]["operations"]
+                gate._find(rows, "operation_id", gate.MEMBER_GENESIS_RULE["operation_id"])[key] = value
+            with self.subTest(key=key):
+                self.assert_red(mutate, "member Genesis must bind")
 
     def test_member_genesis_normative_prose_is_required(self) -> None:
         def mutate(texts):
@@ -209,21 +211,92 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
 
         self.assert_red(mutate, "account subscribe")
 
-    def test_operation_forbids_current_fallback(self) -> None:
-        def mutate(docs: dict) -> None:
+    def test_equivalent_wording_is_not_a_contract_change(self) -> None:
+        def mutate(docs):
             rows = docs[gate.CONTRACT.resolve()]["operation_registry"]["operations"]
-            row = gate._find(rows, "operation_id", gate.OPERATION_ID)
-            row["notes"] = row["notes"].replace("without current-query fallback", "with best-effort fallback")
+            gate._find(rows, "operation_id", gate.OPERATION_ID)["notes"] = (
+                "Use verified commit coordinates. Target and authority references need not coincide. "
+                "Unresolved history never switches to present-day material."
+            )
+            gate._find(rows, "operation_id", gate.MEMBER_GENESIS_RULE["operation_id"])["notes"] = (
+                "Members verify the founding record at its source without extending access to prior events."
+            )
+            errors = docs[gate.ERROR_MAPPING.resolve()]["operations"]
+            gate._find(errors, "operation_id", gate.OPERATION_ID)["description"] = (
+                "Invalid requests fail schema validation. Missing target or authorization facts "
+                "yield unavailable with no downgrade."
+            )
+        self.assertEqual(self.run_gate(mutate), [])
 
-        self.assert_red(mutate, "current-query fallback")
+    def test_query_and_fixture_bind_the_same_canonical_schemas(self) -> None:
+        for field in ("request_schema_ref", "response_schema_ref"):
+            def mutate(docs):
+                rows = docs[gate.CONTRACT.resolve()]["operation_registry"]["operations"]
+                gate._find(rows, "operation_id", gate.OPERATION_ID)[field] = gate.COMMITTED_REF
+            with self.subTest(field=field):
+                self.assert_red(mutate, "signer query request and outcome")
+        def wrong_carrier(docs):
+            docs[gate.FIXTURE.resolve()]["schema_refs"]["carrier"] = gate.COMMITTED_REF
+        self.assert_red(wrong_carrier, "committed-event carrier")
 
-    def test_error_mapping_names_missing_coordinate(self) -> None:
-        def mutate(docs: dict) -> None:
+    def test_missing_coordinates_cannot_fall_back_to_current_despite_unchanged_notes(self) -> None:
+        def allow_fallback(docs):
+            docs[gate.FIXTURE.resolve()]["construction_rule"]["missing_coordinate_state"] = "retry_current_query"
+        self.assert_red(allow_fallback, "current-query fallback")
+
+        def drop_rejection(docs):
+            docs[gate.FIXTURE.resolve()]["negative_cases"].remove("bare_event_id_downgraded_to_current_query")
+        self.assert_red(drop_rejection, "negative cases")
+
+        def substitute_current(docs):
+            self.defs(docs)["historical_agent_selector"]["properties"]["verification_mode"]["const"] = "current_admission"
+        self.assert_red(substitute_current, "verification_mode")
+
+        def accept_history_as_current(docs):
+            resolution = self.defs(docs)["current_signer_key_resolution"]["oneOf"][0]
+            resolution["properties"]["selector"]["$ref"] = "#/$defs/query_selector"
+        self.assert_red(accept_history_as_current, "current_signer_key_resolution")
+
+    def test_selector_dispatch_cannot_be_empty_or_cross_modes(self) -> None:
+        for name in ("query_selector", "historical_selector", "current_selector", "current_signer_key_resolution"):
+            def empty(docs):
+                self.defs(docs)[name]["oneOf"] = []
+            with self.subTest(name=name):
+                self.assert_red(empty, "registered selector branches")
+        def cross_modes(docs):
+            self.defs(docs)["current_selector"]["oneOf"][0]["$ref"] = "#/$defs/historical_account_device_selector"
+        self.assert_red(cross_modes, "registered selector branches")
+
+
+    def test_unavailable_cannot_supply_a_key_or_disappear(self) -> None:
+        def leak_key(docs):
+            self.defs(docs)["unavailable_signer_key_resolution"]["properties"]["key"] = {"type": "object"}
+        self.assert_red(leak_key, "unavailable must echo")
+
+        def remove_unavailable(docs):
+            branches = self.defs(docs)["query_response_body"]["properties"]["resolutions"]["items"]["oneOf"]
+            branches.remove({"$ref": "#/$defs/unavailable_signer_key_resolution"})
+        self.assert_red(remove_unavailable, "must include unavailable")
+
+    def test_construction_cannot_substitute_authorization_for_target(self) -> None:
+        def mutate(docs):
+            docs[gate.FIXTURE.resolve()]["construction_rule"]["copy_fields"]["event_id"] = "/authorization_ref/event_id"
+        self.assert_red(mutate, "four verified coordinates")
+
+    def test_error_mapping_preserves_the_registered_refusals(self) -> None:
+        def drop_schema_violation(docs):
+            docs[gate.ERROR_MAPPING.resolve()]["http_projection"]["json_request_body"].remove("schema_violation")
+        self.assert_red(drop_schema_violation, "HTTP error mapping")
+
+        def wrong_operation(docs):
             rows = docs[gate.ERROR_MAPPING.resolve()]["operations"]
-            row = gate._find(rows, "operation_id", gate.OPERATION_ID)
-            row["description"] = row["description"].replace("committed_event_ref", "historical target")
+            gate._find(rows, "operation_id", gate.OPERATION_ID)["http_alias"] = "POST /_arkret/self/other"
+        self.assert_red(wrong_operation, "HTTP error mapping")
 
-        self.assert_red(mutate, "committed_event_ref")
+        def lose_hidden_target(docs):
+            rows = docs[gate.ERROR_MAPPING.resolve()]["operations"]
+            gate._find(rows, "operation_id", gate.OPERATION_ID)["operation_specific"].remove("not_found")
+        self.assert_red(lose_hidden_target, "HTTP error mapping")
 
     def test_vector_points_to_fixture(self) -> None:
         def mutate(docs: dict) -> None:

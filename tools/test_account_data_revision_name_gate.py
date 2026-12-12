@@ -26,6 +26,7 @@ class AccountDataRevisionNameGateTest(unittest.TestCase):
             for path in (
                 gate.EVENT_SCHEMA,
                 gate.OPERATIONS_SCHEMA,
+                gate.SUBMIT_SCHEMA,
                 gate.CONTRACT_REGISTRY,
                 gate.KEY_REGISTRY,
                 gate.ERROR_MAPPING,
@@ -112,7 +113,59 @@ class AccountDataRevisionNameGateTest(unittest.TestCase):
             )
             case["instance"].pop("expected_commit_id")
 
-        self.assert_red(mutate, "dual-field rejection case")
+        self.assert_red(mutate, "dual_revision_fields_rejected")
+
+    def test_rewording_keeps_structural_evidence(self) -> None:
+        def mutate(documents: dict) -> None:
+            contract = documents[gate.CONTRACT_REGISTRY]
+            event = gate._find(contract["event_kind_registry"]["event_kinds"], "event_kind", gate.EVENT_KIND)
+            operation = gate._find(contract["operation_registry"]["operations"], "operation_id", gate.OPERATION)
+            vector = gate._find(documents[gate.VECTOR_REGISTRY]["vectors"], "vector_id", gate.VECTOR_ID)
+            payload = documents[gate.EVENT_SCHEMA]["$defs"]["account_data_set_payload"]
+            text = "Only expected_server_revision is valid for server_revision_cas. See zh/models/account-data.md."
+            event["payload"] = operation["notes"] = vector["description"] = payload["description"] = text
+            documents[gate.KEY_REGISTRY]["registry_rules"] = [text]
+
+        self.assertEqual(self.run_gate(mutate), [])
+
+    def test_old_alias_added_alongside_canonical_property(self) -> None:
+        def mutate(documents: dict) -> None:
+            fields = documents[gate.EVENT_SCHEMA]["$defs"]["account_data_set_payload"]["properties"]
+            fields["expected_commit_id"] = fields["expected_server_revision"]
+
+        self.assert_red(mutate, "legacy expected_commit_id alias is forbidden")
+
+    def test_request_cannot_accept_unsigned_revision(self) -> None:
+        def mutate(documents: dict) -> None:
+            request = documents[gate.SUBMIT_SCHEMA]["$defs"]["ActorPrivateEventSubmitRequestBody"]
+            request["properties"]["expected_server_revision"] = {"type": "integer"}
+
+        self.assert_red(mutate, "only through the signed Event")
+
+    def test_projection_cannot_use_an_unrelated_source(self) -> None:
+        def mutate(documents: dict) -> None:
+            write = documents[gate.CONTRACT_REGISTRY]["event_kind_registry"]["actor_private_contracts"]["event_writes"][gate.EVENT_KIND]
+            revision = gate._find(write["value_projection"]["members"], "target", "revision")
+            revision["source"] = "checked_add(payload.other,1)"
+
+        self.assert_red(mutate, "increment the signed server revision")
+
+    def test_vector_cannot_detach_fixture(self) -> None:
+        def mutate(documents: dict) -> None:
+            vector = gate._find(documents[gate.VECTOR_REGISTRY]["vectors"], "vector_id", gate.VECTOR_ID)
+            vector["applies_to_fixtures"] = []
+
+        self.assert_red(mutate, "must exercise")
+
+    def test_negative_case_cannot_pass_for_an_unrelated_reason(self) -> None:
+        name = "account_data_set_missing_revision_rejected"
+        for field, value in (("expect_valid", True), ("schema_ref", "wrong"), ("instance", {})):
+            with self.subTest(field=field):
+                def mutate(documents: dict) -> None:
+                    case = gate._find(documents[gate.FIXTURE]["schema_validation_cases"], "name", name)
+                    case[field] = value
+
+                self.assert_red(mutate, name)
 
     def test_runner_invokes_gate(self) -> None:
         source = (ROOT / "tools/artifact_lint/runner.py").read_text(encoding="utf-8")

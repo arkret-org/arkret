@@ -23,8 +23,17 @@ RUNNER = ROOT / "tools" / "artifact_lint" / "runner.py"
 OPERATION_ID = "ak.self.signer_keys.read.resolve.v1"
 VECTOR_ID = "ak.vector.signer_key.historical_commit_coordinate.v1"
 COMMITTED_REF = "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-HISTORICAL_DEFS = ("historical_account_device_selector", "historical_agent_selector")
-CURRENT_DEFS = ("current_account_device_selector", "current_agent_selector")
+QUERY_HTTP = "POST /_arkret/self/signer-keys/query"
+QUERY_SCHEMAS = {
+    "request": "schemas/signer-key-operations.schema.json#/$defs/query_request_body",
+    "outcome": "schemas/signer-key-operations.schema.json#/$defs/query_response_body",
+    "carrier": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
+}
+HISTORICAL_DEFS = (
+    "historical_account_device_selector", "historical_agent_selector",
+    "historical_service_selector", "historical_realm_device_selector",
+)
+CURRENT_DEFS = ("current_account_device_selector", "current_agent_selector", "current_realm_device_selector")
 SELF_SUBMISSION_RULE = {'coordinate_source': 'frozen_complete_signed_request_event_and_bound_accepted_outcome_original_commit',
  'binding': 'same_accepted_station_authenticated_full_account_and_local_credential_epoch_session_or_exact_managed_device_authorization_instance',
  'correlation': 'validated_request_outcome_branch_and_each_aggregate_slot',
@@ -121,6 +130,47 @@ def _defs(document: Any) -> dict[str, Any]:
     return document.get("$defs", {}) if isinstance(document, dict) else {}
 
 
+def _check_query_boundary(lint: Lint, definitions: dict[str, Any]) -> None:
+    # A rejected historical query must be representable without either a
+    # current key or a second request under a weaker selector.
+    queries = definitions.get("query_request_body", {}).get("properties", {}).get("queries", {})
+    resolutions = definitions.get("query_response_body", {}).get("properties", {}).get("resolutions", {})
+    branches = resolutions.get("items", {}).get("oneOf", [])
+    if queries.get("items", {}).get("$ref") != "#/$defs/query_selector":
+        lint.fail(SCHEMA, "signer queries must dispatch through query_selector")
+    for name in ("historical_account_device_signer_key_resolution", "historical_agent_signer_key_resolution",
+                 "current_signer_key_resolution", "unavailable_signer_key_resolution"):
+        if not isinstance(branches, list) or {"$ref": f"#/$defs/{name}"} not in branches:
+            lint.fail(SCHEMA, f"signer resolutions must include {name}")
+
+    unavailable = definitions.get("unavailable_signer_key_resolution", {})
+    fields = unavailable.get("properties", {})
+    if (unavailable.get("additionalProperties") is not False
+            or unavailable.get("required") != ["selector", "status"]
+            or set(fields) != {"selector", "status"}
+            or fields.get("selector", {}).get("$ref") != "#/$defs/query_selector"
+            or fields.get("status", {}).get("const") != "unavailable"):
+        lint.fail(SCHEMA, "unavailable must echo only the original selector and unavailable status")
+
+    for name, expected in (
+        ("query_selector", ("historical_selector", "current_selector")),
+        ("historical_selector", HISTORICAL_DEFS),
+        ("current_selector", CURRENT_DEFS),
+        ("current_signer_key_resolution", CURRENT_DEFS),
+    ):
+        choices = definitions.get(name, {}).get("oneOf")
+        if not isinstance(choices, list) or len(choices) != len(expected):
+            lint.fail(SCHEMA, f"{name} must preserve exactly its registered selector branches")
+            continue
+        refs = []
+        for choice in choices:
+            if name == "current_signer_key_resolution" and isinstance(choice, dict):
+                choice = choice.get("properties", {}).get("selector", {})
+            refs.append(choice.get("$ref") if isinstance(choice, dict) else None)
+        if any(f"#/$defs/{item}" not in refs for item in expected):
+            lint.fail(SCHEMA, f"{name} must preserve exactly its registered selector branches")
+
+
 def check_signer_key_historical_coordinate(lint: Lint) -> None:
     _check_foreign_human_delivery_shape(lint)
     _check_foreign_human_crypto_transcript(lint)
@@ -129,20 +179,31 @@ def check_signer_key_historical_coordinate(lint: Lint) -> None:
     if not definitions:
         return
 
-    for name in HISTORICAL_DEFS:
+    _check_query_boundary(lint, definitions)
+    for name in HISTORICAL_DEFS + CURRENT_DEFS:
         selector = definitions.get(name)
-        required = selector.get("required") if isinstance(selector, dict) else None
-        properties = selector.get("properties") if isinstance(selector, dict) else None
-        if not isinstance(required, list) or "committed_event_ref" not in required or "event_id" in required:
-            lint.fail(SCHEMA, f"{name} must require committed_event_ref and reject bare event_id")
-        committed = properties.get("committed_event_ref") if isinstance(properties, dict) else None
-        if not isinstance(committed, dict) or committed.get("$ref") != COMMITTED_REF or "event_id" in properties:
-            lint.fail(SCHEMA, f"{name} must use the canonical committed_event_ref only")
-
-    for name in CURRENT_DEFS:
-        selector = definitions.get(name)
-        properties = selector.get("properties") if isinstance(selector, dict) else None
-        if not isinstance(properties, dict) or "committed_event_ref" in properties or "event_id" in properties:
+        if not isinstance(selector, dict):
+            lint.fail(SCHEMA, f"{name} must be a selector object")
+            continue
+        required = selector.get("required")
+        properties = selector.get("properties")
+        if not isinstance(required, list) or not isinstance(properties, dict):
+            lint.fail(SCHEMA, f"{name} must declare its required selector fields")
+            continue
+        historical = name in HISTORICAL_DEFS
+        mode = "historical_event" if historical else "current_admission"
+        if name.endswith("_realm_device_selector"):
+            mode = "historical" if historical else "current"
+        if (selector.get("additionalProperties") is not False or "verification_mode" not in required
+                or properties.get("verification_mode", {}).get("const") != mode):
+            lint.fail(SCHEMA, f"{name} must be closed and require verification_mode {mode}")
+        if historical:
+            if "committed_event_ref" not in required or "event_id" in required:
+                lint.fail(SCHEMA, f"{name} must require committed_event_ref and reject bare event_id")
+            committed = properties.get("committed_event_ref")
+            if not isinstance(committed, dict) or committed.get("$ref") != COMMITTED_REF or "event_id" in properties:
+                lint.fail(SCHEMA, f"{name} must use the canonical committed_event_ref only")
+        elif "committed_event_ref" in properties or "event_id" in properties:
             lint.fail(SCHEMA, f"{name} must not accept any historical coordinate")
 
     key = definitions.get("query_signing_key")
@@ -183,17 +244,17 @@ def check_signer_key_historical_coordinate(lint: Lint) -> None:
 
     contract = load_json(lint, CONTRACT)
     registry = contract.get("operation_registry") if isinstance(contract, dict) else None
-    operation = _find(registry.get("operations") if isinstance(registry, dict) else None, "operation_id", OPERATION_ID)
-    notes = operation.get("notes") if isinstance(operation, dict) else None
-    for marker in ("committed_event_ref", "committed_event_view", "may differ", "without current-query fallback"):
-        if not isinstance(notes, str) or marker not in notes:
-            lint.fail(CONTRACT, f"signer-key operation notes are missing {marker!r}")
+    operations = registry.get("operations") if isinstance(registry, dict) else None
+    operation = _find(operations, "operation_id", OPERATION_ID)
+    if (not operation or operation.get("http") != QUERY_HTTP
+            or operation.get("request_schema_ref") != QUERY_SCHEMAS["request"]
+            or operation.get("response_schema_ref") != QUERY_SCHEMAS["outcome"]):
+        lint.fail(CONTRACT, f"{OPERATION_ID} must bind the signer query request and outcome schemas")
 
-    genesis_operation = _find(registry.get("operations") if isinstance(registry, dict) else None, "operation_id", MEMBER_GENESIS_RULE["operation_id"])
-    genesis_notes = genesis_operation.get("notes") if isinstance(genesis_operation, dict) else None
-    for marker in ("Exact member Realm Genesis", "original producer verification", "ordinary history floors"):
-        if not isinstance(genesis_notes, str) or marker not in genesis_notes:
-            lint.fail(CONTRACT, f"member Genesis operation notes are missing {marker!r}")
+    genesis = _find(operations, "operation_id", MEMBER_GENESIS_RULE["operation_id"])
+    if (not genesis or genesis.get("http") != "GET /_arkret/self/committed-events/{event_id}"
+            or genesis.get("response_schema_ref") != QUERY_SCHEMAS["carrier"]):
+        lint.fail(CONTRACT, "member Genesis must bind the exact committed-event GET and CommittedEventView")
 
     consumption = contract.get("did_evidence_boundary_registry", {}).get("governance_result_consumption_contract", {})
     if consumption.get("historical_producer_coordinates") != 'original_authorized_self_committed_event_view_or_bound_self_submission_or_exact_member_realm_genesis_committed_event_ref':
@@ -205,10 +266,10 @@ def check_signer_key_historical_coordinate(lint: Lint) -> None:
 
     mappings = load_json(lint, ERROR_MAPPING)
     error_row = _find(mappings.get("operations") if isinstance(mappings, dict) else None, "operation_id", OPERATION_ID)
-    error_description = error_row.get("description") if isinstance(error_row, dict) else None
-    for marker in ("committed_event_ref", "authorization coordinates", "current query"):
-        if not isinstance(error_description, str) or marker not in error_description:
-            lint.fail(ERROR_MAPPING, f"signer-key error mapping is missing {marker!r}")
+    if (not error_row or error_row.get("http_alias") != QUERY_HTTP
+            or set(error_row.get("operation_specific", [])) != {"not_found", "payload_too_large", "limit_exceeded"}
+            or "schema_violation" not in mappings.get("http_projection", {}).get("json_request_body", [])):
+        lint.fail(ERROR_MAPPING, f"{OPERATION_ID} must preserve its HTTP error mapping and JSON schema_violation")
 
     vectors = load_json(lint, VECTORS)
     vector = _find(vectors.get("vectors") if isinstance(vectors, dict) else None, "vector_id", VECTOR_ID)
@@ -218,6 +279,19 @@ def check_signer_key_historical_coordinate(lint: Lint) -> None:
     if not isinstance(fixture, dict) or fixture.get("vector_id") != VECTOR_ID:
         lint.fail(FIXTURE, "historical signer fixture must bind the registered vector")
     else:
+        if fixture.get("schema_refs") != QUERY_SCHEMAS:
+            lint.fail(FIXTURE, "historical signer fixture must bind the request, outcome and committed-event carrier")
+        construction = fixture.get("construction_rule", {})
+        if not isinstance(construction, dict):
+            lint.fail(FIXTURE, "historical signer fixture requires a construction_rule")
+            construction = {}
+        if construction.get("missing_coordinate_state") != "unresolved_without_current_query_fallback":
+            lint.fail(FIXTURE, "missing coordinates must remain unresolved without current-query fallback")
+        if construction.get("copy_fields") != {
+            "event_id": "/event/event_id", "commit_id": "/commit/commit_id",
+            "stream_ref": "/commit/stream_ref", "stream_position": "/commit/stream_position",
+        }:
+            lint.fail(FIXTURE, "historical selector must copy the exact four verified coordinates")
         if fixture.get("carrier_sources") != [
             "account_subscribe.realm_sync_entry.committed_events",
             "ak.self.committed_event.read.scan.v1.stream_scan_response_body.committed_events",

@@ -8,6 +8,9 @@ from .core import ARTIFACTS, SPEC_ROOT, Lint, load_json
 
 
 EVENT_SCHEMA = ARTIFACTS / "schemas" / "event-payload.schema.json"
+SUBMIT_SCHEMA = ARTIFACTS / "schemas" / "service-operation-dtos.schema.json"
+PAYLOAD_REF = "schemas/event-payload.schema.json#/$defs/account_data_set_payload"
+SUBMIT_REF = "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitRequestBody"
 OPERATIONS_SCHEMA = ARTIFACTS / "schemas" / "account-data-operations.schema.json"
 CONTRACT_REGISTRY = ARTIFACTS / "registry" / "contract-registry.json"
 KEY_REGISTRY = ARTIFACTS / "registry" / "account-data-key-registry.json"
@@ -49,6 +52,7 @@ def _all_strings(value: Any) -> list[str]:
 def check_account_data_revision_name(lint: Lint) -> None:
     event_schema = load_json(lint, EVENT_SCHEMA)
     operations_schema = load_json(lint, OPERATIONS_SCHEMA)
+    submit_schema = load_json(lint, SUBMIT_SCHEMA)
     contract = load_json(lint, CONTRACT_REGISTRY)
     key_registry = load_json(lint, KEY_REGISTRY)
     error_mapping = load_json(lint, ERROR_MAPPING)
@@ -59,6 +63,7 @@ def check_account_data_revision_name(lint: Lint) -> None:
         for value in (
             event_schema,
             operations_schema,
+            submit_schema,
             contract,
             key_registry,
             error_mapping,
@@ -81,11 +86,6 @@ def check_account_data_revision_name(lint: Lint) -> None:
         _fail(lint, EVENT_SCHEMA, "expected_server_revision must remain a non-negative integer")
     if payload.get("additionalProperties") is not False:
         _fail(lint, EVENT_SCHEMA, "signed payload must remain closed so dual fields fail before verification")
-    payload_text = " ".join(_all_strings(payload))
-    for marker in ("expected_server_revision", "expected_commit_id is not an alias", "shared face"):
-        if marker not in payload_text:
-            _fail(lint, EVENT_SCHEMA, f"signed payload contract does not pin {marker!r}")
-
     if "source_pending_event_id" in properties:
         _fail(lint, EVENT_SCHEMA, "retired draft pending-intent source must not return")
 
@@ -96,12 +96,12 @@ def check_account_data_revision_name(lint: Lint) -> None:
         _fail(lint, OPERATIONS_SCHEMA, "operation DTO descriptions retain the legacy field name")
 
     event_row = _find(contract.get("event_kind_registry", {}).get("event_kinds"), "event_kind", EVENT_KIND)
-    if not isinstance(event_row, dict):
-        _fail(lint, CONTRACT_REGISTRY, "event-kind row is missing")
-    else:
-        row_text = " ".join(_all_strings(event_row))
-        if "expected_server_revision" not in row_text or "not an alias" not in row_text:
-            _fail(lint, CONTRACT_REGISTRY, "event-kind row does not close the canonical name and alias rejection")
+    if (
+        not event_row
+        or event_row.get("payload_schema_ref") != PAYLOAD_REF
+        or event_row.get("wire_scope") != "actor_private_event"
+    ):
+        _fail(lint, CONTRACT_REGISTRY, f"{EVENT_KIND} must bind the private signed payload schema")
 
     private_write = (
         contract.get("event_kind_registry", {})
@@ -109,27 +109,43 @@ def check_account_data_revision_name(lint: Lint) -> None:
         .get("event_writes", {})
         .get(EVENT_KIND, {})
     )
-    private_text = " ".join(_all_strings(private_write))
-    for marker in (
-        "payload.expected_server_revision",
-        "checked_add(payload.expected_server_revision,1)",
-        "server_revision_cas",
+    concurrency = private_write.get("concurrency", {})
+    if concurrency.get("kind") != "server_revision_cas" or "payload.expected_server_revision" not in str(
+        concurrency.get("precondition", "")
     ):
-        if marker not in private_text:
-            _fail(lint, CONTRACT_REGISTRY, f"private effect contract omits {marker!r}")
-    if "payload.expected_commit_id" in private_text:
+        _fail(lint, CONTRACT_REGISTRY, "private CAS precondition must use payload.expected_server_revision")
+    projection = private_write.get("value_projection", {})
+    revision = _find(projection.get("members"), "target", "revision")
+    if (
+        projection.get("schema_ref") != PAYLOAD_REF
+        or not revision
+        or revision.get("source") != "checked_add(payload.expected_server_revision,1)"
+    ):
+        _fail(lint, CONTRACT_REGISTRY, "private revision must increment the signed server revision")
+    if "payload.expected_commit_id" in str(concurrency.get("precondition", "")):
         _fail(lint, CONTRACT_REGISTRY, "private effect contract uses the shared revision field")
 
     operation_rows = contract.get("operation_registry", {}).get("operations")
     row = _find(operation_rows, "operation_id", OPERATION)
-    notes = str(row.get("notes", "")) if isinstance(row, dict) else ""
-    if "expected_server_revision" not in notes or "not accepted as an alias" not in notes:
-        _fail(lint, CONTRACT_REGISTRY, f"{OPERATION} does not close canonical use and alias rejection")
+    submit = submit_schema.get("$defs", {}).get("ActorPrivateEventSubmitRequestBody", {})
+    fields = submit.get("properties", {})
+    event = fields.get("event", {})
+    kinds = event.get("properties", {}).get("kind", {}).get("enum")
+    if not row or row.get("request_schema_ref") != SUBMIT_REF:
+        _fail(lint, CONTRACT_REGISTRY, f"{OPERATION} must bind the signed Event request")
+    if (
+        submit.get("required") != ["event"]
+        or submit.get("additionalProperties") is not False
+        or set(fields) != {"event"}
+        or event.get("$ref") != "./event-envelope.schema.json"
+        or not isinstance(kinds, list)
+        or EVENT_KIND not in kinds
+    ):
+        _fail(lint, SUBMIT_SCHEMA, f"{OPERATION} must carry {EVENT_KIND} only through the signed Event")
 
-    key_rules = " ".join(_all_strings(key_registry.get("registry_rules", [])))
-    for marker in ("expected_server_revision", "shared typed expected_commit_id", "not an alias"):
-        if marker not in key_rules:
-            _fail(lint, KEY_REGISTRY, f"registry rule does not separate {marker!r}")
+    rules = key_registry.get("registry_rules", [])
+    if not any("server_revision_cas" in rule and "expected_server_revision" in rule for rule in rules):
+        _fail(lint, KEY_REGISTRY, "key rules must reference server_revision_cas and expected_server_revision")
 
     error_rows = error_mapping.get("operations")
     row = _find(error_rows, "operation_id", OPERATION)
@@ -138,38 +154,41 @@ def check_account_data_revision_name(lint: Lint) -> None:
         _fail(lint, ERROR_MAPPING, f"{OPERATION} error mapping omits the CAS field or typed extensions")
 
     vector = _find(vector_registry.get("vectors"), "vector_id", VECTOR_ID)
-    vector_text = " ".join(_all_strings(vector or {}))
-    for marker in ("expected_server_revision", "expected_commit_id alias", "both names"):
-        if marker not in vector_text:
-            _fail(lint, VECTOR_REGISTRY, f"conformance vector does not cover {marker!r}")
+    if not vector or vector.get("status") != "active" or FIXTURE.name not in vector.get("applies_to_fixtures", []):
+        _fail(lint, VECTOR_REGISTRY, f"{VECTOR_ID} must exercise {FIXTURE.name}")
 
+    # The shared fixture runner validates the instances against the schema.
+    # Pin the differences here so unrelated invalid fields cannot mask an alias.
     cases = fixture.get("schema_validation_cases")
-    required_cases = {
-        "account_data_set_expected_server_revision_valid",
-        "account_data_set_expected_revision_alias_rejected",
-        "account_data_set_dual_revision_fields_rejected",
-        "account_data_set_missing_revision_rejected",
+    positive = "account_data_set_expected_server_revision_valid"
+    valid = _find(cases, "name", positive)
+    instance = valid.get("instance") if valid else None
+    if not isinstance(instance, dict) or "expected_server_revision" not in instance or "expected_commit_id" in instance:
+        _fail(lint, FIXTURE, f"{positive} must use only the signed server revision")
+        return
+    base = instance.copy()
+    value = base.pop("expected_server_revision")
+    alias = {"expected_commit_id": value}
+    expected = {
+        positive: instance,
+        "account_data_set_expected_revision_alias_rejected": base | alias,
+        "account_data_set_dual_revision_fields_rejected": instance | alias,
+        "account_data_set_missing_revision_rejected": base,
     }
-    case_names = {case.get("name") for case in cases or [] if isinstance(case, dict)}
-    if case_names != required_cases:
-        _fail(lint, FIXTURE, f"schema cases must be exactly {sorted(required_cases)}")
-    by_name = {case.get("name"): case for case in cases or [] if isinstance(case, dict)}
-    valid = by_name.get("account_data_set_expected_server_revision_valid", {}).get("instance", {})
-    alias = by_name.get("account_data_set_expected_revision_alias_rejected", {}).get("instance", {})
-    dual = by_name.get("account_data_set_dual_revision_fields_rejected", {}).get("instance", {})
-    if "expected_server_revision" not in valid or "expected_commit_id" in valid:
-        _fail(lint, FIXTURE, "canonical positive case does not use only expected_server_revision")
-    if "expected_commit_id" not in alias or "expected_server_revision" in alias:
-        _fail(lint, FIXTURE, "alias rejection case does not isolate expected_commit_id")
-    if not {"expected_server_revision", "expected_commit_id"}.issubset(dual):
-        _fail(lint, FIXTURE, "dual-field rejection case does not carry both names")
+    if len(cases) != len(expected):
+        _fail(lint, FIXTURE, f"schema cases must be exactly {sorted(expected)}")
+    for name, sample in expected.items():
+        case = _find(cases, "name", name)
+        if (
+            not case
+            or case.get("schema_ref") != PAYLOAD_REF
+            or case.get("expect_valid") is not (name == positive)
+            or case.get("instance") != sample
+        ):
+            _fail(lint, FIXTURE, f"{name} must isolate the signed revision fields and expected verdict")
 
     account_text = ACCOUNT_DATA_PROSE.read_text(encoding="utf-8") if ACCOUNT_DATA_PROSE.is_file() else ""
-    for marker in (
-        "`expected_server_revision`",
-        "shared Realm current state",
-        "不得互换、别名、双写或在验签后改名",
-    ):
+    for marker in ("`expected_server_revision`", "`server_revision_cas`", "`expected_commit_id: StreamCommitId`"):
         if marker not in account_text:
             _fail(lint, ACCOUNT_DATA_PROSE, f"normative prose omits {marker!r}")
     for path in RELATED_PROSE:
