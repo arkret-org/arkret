@@ -24,10 +24,9 @@ encrypted envelope必带`encryption_scheme`；`content_type`只标识解密后�
 Realm genesis必带`initial_encryption_backup_strategy`，参与原Event ID preimage；Realm query的
 `encryption_backup_strategy`从该原签值投影。当前唯一active策略为
 `ak.encryption_backup.epoch_content_roots.v1`，create-locked。该字段不自动激活MLS。
-Sidecar独立群在accepted MLS Genesis时冻结其所属Realm的注册策略为自身策略；其
-`backup_strategy_ref`仍精确指向该策略的原签声明，不继承父群secret／epoch／history权限。
+个人 Sidecar 独立选择策略。强制加密时 `backup_strategy_ref` 指向本流已接纳的原签 `ak.sidecar.create`，从明文升级时指向首次激活的原签 `ak.mls.genesis`。后续不可变更。不得读取主人 PCR 或来源项目创世来补齐策略，也不得继承其 secret、epoch 或历史权限。
 
-个人 Sidecar 的 H 从已接纳的主人 Human PCR genesis 读取该策略，在本地已授权端点的 MLS roster manifest 中签署 `sidecar_backup_strategy`。端点校验签名及其绑定的 H、Sidecar、目标 MLS 原件与 epoch，以 manifest 的 `realm_id` 还原原签策略声明的 Event ID。此证明只披露策略，不授予读取主人控制流的资格。Realm 的 manifest 不携带此字段。
+H 核验上述原签声明后，在本地已授权端点的 MLS roster manifest 中签署 `sidecar_backup_strategy`。端点核验 H、Sidecar、目标 MLS 原件和 epoch，依据本流最小创世锚点中的模式选用 create 的 Event ID 或已验 manifest 的 `genesis_event_ref`。持有原签声明时须比对策略值。后加入者不因此取得下界前的业务历史。不得由 realm_id 反推策略原件，或因此开放主人控制流。Realm 的 manifest 不携带此字段。
 
 未知、reserved、未实现的scheme／strategy及其不匹配组合MUST拒绝，不得忽略字段或静默降级。
 未来策略／格式用新的稳定v1 ID登记closed schema、KDF、能力、授权／耐久语义及正反向向量后激活，
@@ -38,7 +37,7 @@ Sidecar独立群在accepted MLS Genesis时冻结其所属Realm的注册策略为
 
 `C_root`为`content-encryption.schema.json#/$defs/root_context`的RFC8785 JCS字节。
 effective_scope、immutable genesis、epoch、group_state_ref和cipher_suite必须从同一已接纳MLS
-结果核对；strategy及backup_strategy_ref必须来自原签genesis。裸epoch、当前投影或同名其它群都不能替代。
+结果核对；strategy及backup_strategy_ref必须来自§1指定的同流原签声明。裸epoch、当前投影或同名其它群都不能替代。
 
 ```text
 R = MLS-Exporter("ak.epoch-content-root-v1", JCS(C_root), 32)
@@ -452,7 +451,7 @@ Device sibling head 正例必须核独立原签且拒完整授权／其它主体
 `history_access=all_history_for_current_members`必须有实际可读路径，不能只返回密文。
 `since_join`是显式披露策略，其floor按完整Actor的合法join实例求值；同Account换Device或同Agent换runtime
 不得改用新leaf的Add时间。普通Realm仍受当前membership、exact scope、policy与retention约束。
-个人24词的强制全历史保证仅适用于§5的PCR恢复集；本章不承诺普通群聊永久无损保管或仅凭24词恢复全部群聊历史。
+个人24词路径按§5恢复控制权并核验连续控制原件；本章不承诺普通群聊永久无损保管或仅凭24词恢复全部群聊历史。
 全scope安全收尾是旧endpoint隔离义务，不扩大任何业务scope的历史读取权限，也不改变普通retention。
 
 普通 Realm 的当前 List 标题可以独立于旧 Event 和历史密钥恢复。接收设备可在同一原签 request 的
@@ -945,7 +944,7 @@ G 依完整主体、effective_scope 与 genesis_event_ref 锁定原群。H 按�
 
 ## 11. 控制链核验、内容根备份与恢复进度（normative）
 
-PCR 控制恢复只核同一流从 position 0 到固定可信 cut 的连续原签、Commit、历史授权及代次，不建立 coverage／coverage_entry、内容根覆盖页或 coverage head。账户加密值、本人包装根与业务 scope 历史分别按其独立合同恢复；本节后续 KeyBackup 与进度载体不授予 PCR MLS 能力。
+PCR 控制恢复只核同一流从 position 0 到固定可信 cut 的连续原签、逐笔承接的 StreamCommit、历史授权及代次，不建立 coverage／coverage_entry、内容根覆盖页或 coverage head。账户加密值、本人包装根与业务 scope 历史分别按其独立合同恢复；本节后续 KeyBackup 与进度载体不授予 PCR MLS 能力。
 
 ### 11.1 内容根备份的唯一HPKE块格式
 

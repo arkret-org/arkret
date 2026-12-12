@@ -361,7 +361,7 @@
         },
         "sidecar_backup_strategy": {
           "$ref": "./content-encryption.schema.json#/$defs/encryption_backup_strategy",
-          "description": "Create-locked strategy from the accepted home Human PCR genesis identified by realm_id, attested only inside its native private Sidecar."
+          "description": "Immutable strategy from the accepted personal Sidecar create or, for a plaintext upgrade, its own accepted MLS genesis. Verify the exact signed source in this stream."
         }
       },
       "additionalProperties": false,

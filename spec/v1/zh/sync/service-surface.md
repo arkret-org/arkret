@@ -206,7 +206,7 @@ Space、Strand、跨 Realm Link 和 Realm Organization 列表均为可读当前�
 
 ### 4.6 获取 stream head
 
-每条获准 stream 以 `{head_commit_ref, next_position}` 表示当前进度。公开 authority bundle只披露 Realm stream head；私有 Sidecar heads 只进入获权 snapshot 或 handoff manifest。
+每条获准 stream 以 `{head_commit_ref, next_position}` 表示当前进度。公开 authority bundle只披露 Realm stream head；个人 Sidecar heads 仅供 H 的获权私有读取，禁止进入项目 snapshot 或 handoff manifest。
 
 ## 5. Account Aggregate / Snapshot Surface
 

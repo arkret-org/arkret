@@ -13,7 +13,7 @@ updated: 2026-11-27
 
 ## 1. 对象边界
 
-个人 Sidecar 是一个用户与其自有 Agent 共用的私有 MLS 事件流。每个完整的 `(controller_account_id, source_realm_id)` 只保留一个对象。来源项目和其中的 Strand／Relation 只定位客户端里的讨论位置。用户归属 Station H 是创建、排序、签收、MLS 接纳、队列投递、备份与恢复的唯一权威。
+个人 Sidecar 是一个用户与其自有 Agent 共用的私有事件流。每个完整的 `(controller_account_id, source_realm_id)` 只保留一个对象。来源项目和其中的 Strand／Relation 只定位客户端里的讨论位置。用户归属 Station H 是创建、排序、签收、MLS 接纳、队列投递、备份与恢复的唯一权威。
 
 Sidecar 的 `realm_id` 使用 H 已接纳的主人 Human PCR 标识，作为固定治理坐标。首次 create 是主人在自己的 PCR 中签署的一条私有控制记录。后续私聊原件全部使用独立 Sidecar stream 与 MLS group。Agent 读取该流只取得获准的 Sidecar 原件；这个授权不开放 PCR 的控制流、账户私钥或 Account Data。源项目的 `source_realm_id` 永远不能替代治理坐标。G 离线、项目撤权、项目终止和治理交接都不改变 H 对这条流的接纳权。
 
@@ -52,9 +52,9 @@ Schema id：`ak.schema.agent_sidecar.v1`。
 成员列表、管理员、title、summary、directory visibility、join rule 与 history visibility
 均不是 Sidecar 字段。
 
-`ak.schema.agent_sidecar.v1` 的 schema identity 固定独立 MLS/RFC 9420 保护。Sidecar 的加密激活点是它
-自己的 accepted `ak.mls.genesis`，因此 `ak.sidecar.create` payload 与物化 Sidecar 对象都不携带加密
-profile 字段。
+主人设备 MUST 原签明确的 `encryption_mode`。默认签入 `encryption_mode="mls_required"`，此时同时签入 `encryption_backup_strategy`，独立 MLS 激活前只保留本地草稿，禁止明文业务和通话。来源保护状态未知、超过 60 秒或要求冲突时拒绝创建及新协作。仅来源已证未激活 MLS、部署允许且主人确认 H 可读后，才可显式选择 `plaintext_allowed`，此时省略策略，不建空组、不发 Welcome、不进入 MLS 恢复库存。
+
+若 H 获知项目激活 MLS，立即锁定加密下限，封锁明文新事件、待传附件与旧预签 URL。无论被要求升级或主人主动升级，均由主人设备的单叶 `ak.mls.genesis` 携带策略，一次事务不可逆激活。H 按原签 create 核验，仅从明文升级时必带策略，已于创建时确定策略或非个人 Sidecar 禁止重复声明。旧明文按原下界读取。策略绑定见[内容历史 §1](../crypto-media/content-history.md#1-两个独立选择器)。
 
 ## 3. 创建与原生 scope
 
@@ -69,12 +69,12 @@ controller_account_id = event.actor_id.account_id
 created_at = event.created_at
 ```
 
-create Event 使用主人的 Human PCR scope，payload 只携来源项目标识：
+create Event 使用主人的 Human PCR scope，payload 绑定来源项目、保护模式与适用策略：
 
 ```json fragment
 {
   "scope_ref": {"kind":"realm", "realm_id":"ak:realm:..."},
-  "payload": {"source_realm_id":"ak:realm:..."}
+  "payload": {"source_realm_id":"ak:realm:...", "encryption_mode":"mls_required", "encryption_backup_strategy":"ak.encryption_backup.epoch_content_roots.v1"}
 }
 ```
 payload MUST NOT 携带 `sidecar_id`、完整 Sidecar object、`controller_account_id`、成员、Strand ID、
@@ -127,7 +127,7 @@ H 使用已合法取得的普通位置引用；首次打开、切换或恢复私
 
 ## 6. 原生 MLS 绑定
 
-Sidecar 拥有独立 MLS group，但该 group 直接绑定 `sidecar_id`。
+启用加密的 Sidecar 拥有独立 MLS group，但该 group 直接绑定 `sidecar_id`。
 不存在 controller-global Sidecar MLS group：不同 `sidecar_id` 的 Add/Remove/Update、Welcome、epoch、future
 epoch key 与 reconciliation 状态彼此隔离，任何一项都不得跨 Sidecar 复用或传播。
 
@@ -186,7 +186,7 @@ H 为各获准主体签发私有历史依据。主人的历史可在同 H 的已
 
 ## 7. 生命周期
 
-主人账号有效且本地私有资格满足时可继续使用；账号暂停或实际 key 不可用时暂停相应供给。主人账号不可逆终止时结束私有工作区。项目退群、项目暂停／终止和治理交接仅影响后续项目资源访问与发布。保留曾合法持有的私人历史和草稿，重新打开项目引用须按当时权限。不可逆终态的 singleton 继续保留。
+主人账号有效且本地私有资格满足时可继续使用；账号暂停或实际 key 不可用时暂停相应供给。主人账号不可逆终止时结束私有工作区。项目治理交接自旧站封写起暂停依赖来源的协作，依[权威日志 §8](../sync/authority-commit-log.md#8-治理-station-更换)重验后恢复。项目退群、暂停或终止时停止依赖来源的新协作。保留曾合法持有的私人历史和草稿，重新打开项目引用须按当时权限。不可逆终态的 singleton 继续保留。
 
 ## 8. Private view 与显式发布
 
