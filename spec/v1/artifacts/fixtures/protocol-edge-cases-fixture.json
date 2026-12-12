@@ -303,11 +303,6 @@
           "after_window": "timed_out"
         },
         {
-          "field": "mls_deactivation_grace_ms",
-          "clock_injection": true,
-          "after_window": "remove_required"
-        },
-        {
           "field": "call_empty_timeout_ms",
           "clock_injection": true,
           "after_window": "active_to_ended"

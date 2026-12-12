@@ -8324,17 +8324,15 @@
             "member_action": {
               "type": "string",
               "enum": [
-                "leave_self_initiated",
                 "retain_membership",
                 "leave_all"
               ],
-              "description": "How this Realm disposes of a principal's membership when the account enters deactivated. Defaults to leave_self_initiated when the component is absent. Unrecognized values fail closed to retain_membership with a policy parse warning and MUST NOT silently fall back to the default. The single authority for the closed enum and its disposition semantics is identity/account-lifecycle.md section 7.1.",
+              "description": "In ordinary Collaboration, suspend the exact current join or invalidate it permanently. An absent component means leave_all. Erasure pending always invalidates the join. No status record writes a membership revision.",
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
                 "authority": "event-payload.schema.json#/$defs/realm_policy_bundle_payload/properties/account_deactivation/properties/member_action",
                 "owner": "event-payload.schema.json#/$defs/realm_policy_bundle_payload/properties/account_deactivation/properties/member_action",
                 "values": [
-                  "leave_self_initiated",
                   "retain_membership",
                   "leave_all"
                 ]

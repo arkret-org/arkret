@@ -498,15 +498,13 @@ Realm 内 membership 不自动变成 ban；是否移除由 Realm policy 决定�
 
 约束：
 
-- **不自动 ban**：deactivation 不等于 Realm 内 `ak.member.state` 转 `ban`/`leave`。哪些 Realm membership 自动 `ak.member.state = leave`（自愿停用）vs. 保留 `join`（policy 决定）由 Realm policy component `account_deactivation.member_action` 字段控制（该字段作为 Realm policy component 的登记见 [`../models/realm-and-space.md` §2.2](../models/realm-and-space.md)，经 `ak.realm.policy_bundle` payload 的 `account_deactivation` 组件写入；本节是其封闭枚举与处置语义的单一权威源）。该字段是封闭枚举，v1 取值域为：
-  - `leave_self_initiated`（默认）：把该 principal 在本 Realm 的 membership 视为自愿退出，自动转 `ak.member.state = leave`。
-  - `retain_membership`：保留 `join`，由 Realm policy 在后续显式处置（deactivation 本身不改 membership state）。
-  - `leave_all`：无条件把该 principal 在本 Realm 的 membership 转 `leave`，等同 self-initiated 但不区分触发方语义。
-
-  未识别的取值 MUST 按未知 policy 字段 fail closed（保守取 `retain_membership` 不主动改 membership，并标记 policy 解析告警），不得静默回退为默认值。注意本字段控制的是 membership state，与上表前 6 行无条件必停的本地投递撤销正交。
+- **普通 Collaboration 的资格处置。** G 按 §3.1 单调核验完整 AccountId 的原签 AccountStatusRecord，按该节处理重复、过期、缺前驱与分叉。尚未收到状态的站点保持未知。G 在同一耐久事务固定状态序号与原摘要、当时适用策略版本及原 join 的提交标识，立即封住依赖此次加入的读写、领取、投递、关联 Agent 权限与旧密钥准入。重启和合法交接须保留并核验该处置，不能以今天的策略重算旧加入。
+- **停用策略。** `ak.realm.policy_bundle` 的 `account_deactivation` 组件缺席时按 `leave_all` 处理，永久作废此次加入。组件存在时必须指定 `member_action`，只允许 `leave_all` 或 `retain_membership`。后者仅暂停资格，须合法重激活、新代次与当前授权全部通过且原加入仍有效才能恢复。接纳与复制遇未知枚举均以 `schema_violation` 零写入拒绝。不得以默认值覆盖非法输入。
+- **成员记录。** 账号状态不构成原签退出，不能清除 ban。没有合法签署的成员变更时保持原值和 revision，另示资格失效。永久失效的加入不得因重新激活复活，重入须先有真实 leave。迟到处置不能命中新加入或同一 principal 在另一站的账号。
+- **个人流。** H 知悉失权立即阻断相应会话、队列、读写与通话续租，恢复须重建准入世代、签认、端点和历史下界。旧回复、呼叫、录制与转写许可失效。项目成员移除不能替代私人组排除，不得在私人流补造成员事件。
 - **本地投递必停**：无论 policy 是否 ban，上表前 6 行（session/device/applet/KeyPackage/push/to-device queue）必停 — 否则会出现"账户已停用但其 device 还能签名 / push gateway 还在投递"的不可解释窗口。
 - **Push route 行的完成判据（normative）**：push gateway 是独立主体，push route 行的完成判据是 push gateway 侧停止投递。当 gateway 独立持有注册 endpoint / 投递状态时，Station MUST 通过已登记的内部通道通知 gateway 并取得处理结果；Station 的本地存储 purge 不构成该行的完成。未取得 gateway 处理结果时该行按未完成计，适用下文 `deactivation_partial` 的标记与重试语义。
-- **MLS Remove**：若 Realm policy 决定 deactivate → leave，对应 MLS group MUST 在 grace window（默认 `mls_deactivation_grace_ms = 600,000 ms`）内 emit `ak.mls.commit` Remove；超时未 commit 则该 Realm 的成员客户端 MUST 在 verified timeline 中把该 principal 标 `unverifiable_member`，不再接受其新 epoch 消息。
+- **MLS Remove**：G 按实际资格立即重算目标名册，不向失权端继续发钥。存在旧叶风险时暂停受影响范围的新密文，依[加密 §2.2.1](../crypto-media/encryption-and-audit.md#221-mls-group-admin-推导)由仍合格的持钥端精确移除，无须等待成员记录改变。无可用端时保留待修复，超时不能解除屏障。换钥后仍须核新周期和全部发送条件。账号状态通知本身不推进 `key_access_revision`。实际成员离开事件按[加密 §2.4.1](../crypto-media/encryption-and-audit.md)在当时切面只判定一次，不重复计算已安全排除的叶。
 - Fanout 失败的 partial state：如果某条 fanout 因网络 / 服务不可达失败，server `account_status` MUST 标 `deactivation_partial` 并继续重试；客户端 UI MUST 显式标记 "停用未完成" 而不是显示已停用。
 - **跨 Station 传播**：若该 principal 曾在其它 Station 上持有 device / KeyPackage / to-device / push-route 状态，或通过 Realm membership ActorId routing projection 使用过 peer 服务，首个接收 Station MUST 按 §3.1 的 durable affected-service index 与 `ak.peer.account_status.command.submit.v1` receipted fanout 分支主动推送原始 `AccountStatusRecord` 及其专用 `account_status_receipts[]`；不得塞入通用 Realm federation batch，不得广播给无关 peer。每个 destination 返回的 `accepted | duplicate` 才构成 ack。未在 `deactivation_propagation_window_ms` 内得到全部 ack 时，本地 `propagation_state` 转为 `incomplete`，服务侧投影 flag `deactivation_federation_incomplete=true`，并暂停新 Realm onboard、新 session/device grant 与新 KeyPackage 发布；该 flag 是可变的 outbox/projection 状态，MUST NOT 回写或重签 immutable record。后续全部 ack 到达后将 flag 清零并保留审计记录。
 
@@ -522,8 +520,7 @@ current DID proof 而没有所需 account/PCR authority MUST fail closed。
 **进入前置 fanout（normative）**：任何从 `active` / `soft_logged_out` / `locked` /
 `suspended` 直接进入 `erasure_pending` 的 accepted transition，MUST 在同一状态事务中先
 执行 §7.1 的本地撤销 fanout（session、device、Applet、KeyPackage、push route 与
-to-device queue），其失败与重试沿用 `deactivation_partial` 语义。Realm membership 处置
-逐 Realm 复用 `account_deactivation.member_action`；未配置时默认 `leave`。从
+to-device queue），其失败与重试沿用 `deactivation_partial` 语义。普通 Collaboration 一旦进入 `erasure_pending`，永久作废该次加入，包括停用时仅暂停的加入；保留原禁令与成员版本，不合成退出。从
 `deactivated` 进入 `erasure_pending` 时不得重复产生已完成的撤销副作用，但 MUST 继续任何
 尚未完成的 fanout。只有该前置步骤被接管后，projection 才可对外宣告 §3 矩阵中的“已撤销”。
 
