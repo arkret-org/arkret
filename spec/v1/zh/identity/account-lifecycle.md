@@ -6,6 +6,8 @@ stability: v1
 updated: 2026-11-15
 ---
 
+成员暂停、永久失效和擦除即时约束 [入群来源详情](../sync/current-state.md#23-本次加入来源normative)。成员清理写入尚未完成，不延长身份披露权。
+
 ## 0. 规范语言
 
 本文中的规范关键字（**MUST** / **SHOULD** / **MAY** 等）按 [conformance/normative-language.md](../conformance/normative-language.md) 解释；仅大写形式具规范约束力。

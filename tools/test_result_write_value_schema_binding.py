@@ -124,7 +124,7 @@ class StateWriteValueSchemaBindingTest(unittest.TestCase):
         declared, required = self._alternatives(
             f"{TYPED_CURRENT_RESULT}#/$defs/member_state_value"
         )[0]
-        self.assertEqual(declared, {"membership", "joined_at"})
+        self.assertEqual(declared, {"membership"})
         self.assertEqual(required, {"membership"})
 
     def test_a_whole_file_ref_resolves(self) -> None:

@@ -408,6 +408,7 @@ Strand 权限只覆盖 Strand 自身字段、track entry 和 position / relation
 - `ak.realm.plaintext_visible_services`（high risk；修改 E2EE 边界外可见明文的服务声明，target=`ak.realm.plaintext_visible_services`）
 - `ak.realm.preview_policy`（high risk；修改加入前 / token-scoped preview 可披露字段、历史 stub 或明文 snippet 的策略，target=`ak.realm.preview_policy`）
 - Strand 治理 MUST 按具体 `ak.strand.*` 动作或 `ak.realm.admin` 确切收录的动作校验。
+- `ak.realm.member_origin.read`（高风险非 Event 读取）。仅有签发权的当前 root controller 或有效 co-owner 可经冻结 owner 上界发给当前群指定 Human 账号。授权须单动作、单一精确 Realm 资源、不可转授，禁止通配、条件主体和角色推定。发放时提示可逐个查询可见成员并汇总关系的风险。owner、管理员或邀请人均无隐式读取权。上游、期限、撤销、放弃、审批、拒绝及会话范围逐次核验。仅允许 [当前加入查询](../sync/current-state.md)，不授权额外身份披露。
 - `ak.realm.notification.audit`（读取完整 watch 状态含 `muted`；MUST 与 `ak.audit.accessed` 同时持有，详见 [`../models/strand-and-message.md` §8.5](../models/strand-and-message.md)）
 - `ak.schema.define`
 - `ak.capability.grant`
@@ -485,6 +486,7 @@ effective_expires_at = min(global_allow_temporal.expires_at[]?)
 | `denied_space_kinds` | `kind_restriction` | — | `denied_space_kinds` |
 | `allowed_facets` | `kind_restriction` | — | `allowed_facets` |
 | `denied_facets` | `kind_restriction` | — | `denied_facets` |
+| `grantee_join_commit_id` | `scope_limitation` | — | `grantee_join_commit_id`，只限 ak.realm.member_origin.read，必须核受授人的当前有效加入。 |
 | `allowed_strand_ids` | `scope_limitation` | — | `allowed_strand_ids` |
 | `denied_strand_ids` | `scope_limitation` | — | `denied_strand_ids` |
 | `allowed_space_ids` | `scope_limitation` | — | `allowed_space_ids` |

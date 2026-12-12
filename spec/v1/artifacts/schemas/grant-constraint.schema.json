@@ -960,6 +960,10 @@
         }
       },
       "description": "Ordinary authority_control permits only these accepted roles of the Applet bound by the parent applet_authority constraint; no arbitrary third-party regrant."
+    },
+    "grantee_join_commit_id": {
+      "$ref": "./common-ids.schema.json#/$defs/realm_commit_id",
+      "description": "Exact current join commit of the Human grantee at issuance and use. Only for ak.realm.member_origin.read."
     }
   },
   "allOf": [
@@ -1402,6 +1406,64 @@
           },
           "required": [
             "constraint_subkind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "grantee_join_commit_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "constraint_kind": {
+            "const": "scope_limitation",
+            "x-arkret-value-ownership": {
+              "owner": "grant-constraint.schema.json#/allOf/15/then/properties/constraint_kind",
+              "authority": "grant-constraint.schema.json#/properties/constraint_kind",
+              "values": [
+                "scope_limitation"
+              ],
+              "class": "owned_symbol"
+            }
+          },
+          "effect": {
+            "const": "allow",
+            "x-arkret-value-ownership": {
+              "owner": "grant-constraint.schema.json#/allOf/15/then/properties/effect",
+              "authority": "grant-constraint.schema.json#/properties/effect",
+              "values": [
+                "allow"
+              ],
+              "class": "owned_symbol"
+            }
+          },
+          "evaluation_class": {
+            "const": "realm_state",
+            "x-arkret-value-ownership": {
+              "owner": "grant-constraint.schema.json#/allOf/15/then/properties/evaluation_class",
+              "authority": "grant-constraint.schema.json#/properties/evaluation_class",
+              "values": [
+                "realm_state"
+              ],
+              "class": "owned_symbol"
+            }
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "constraint_subkind"
+              ]
+            },
+            {
+              "required": [
+                "applies_to_actions"
+              ]
+            }
           ]
         }
       }

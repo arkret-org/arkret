@@ -5432,6 +5432,20 @@
         "spec/v1/artifacts/fixtures/schema-definition-validator-kat.json",
         "spec/v1/zh/conformance/conformance-vectors.md"
       ]
+    },
+    {
+      "vector_id": "ak.vector.realm.member_join_origin.v1",
+      "status": "active",
+      "domain": "realm",
+      "applies_to_profiles": [
+        "ak.profile.station.v1",
+        "ak.profile.full_client.v1"
+      ],
+      "description": "Classify each accepted join exactly once. Exercise all six methods, both invite paths with and without prior knock, independent attribution disclosure, fresh H/G responses, reader rejoin requiring a new grant, erased identity and retained handoff evidence.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/exact-current-state-read-fixture.json",
+        "spec/v1/zh/sync/current-state.md"
+      ]
     }
   ]
 }

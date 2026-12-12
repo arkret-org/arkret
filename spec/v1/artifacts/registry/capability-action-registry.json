@@ -1168,6 +1168,18 @@
       "event_mapping_kind": "same_name"
     },
     {
+      "action": "ak.realm.member_origin.read",
+      "category": "governance",
+      "risk_tier": "high",
+      "required_constraints": [
+        "grantee_join_commit_id"
+      ],
+      "target_event_kinds": [],
+      "profile": null,
+      "event_mapping_kind": "non_event_surface",
+      "notes": "Read one other visible member origin only. Single-action non-regrantable Realm grant to a Human account bound to its current join commit. No implicit owner read or attribution disclosure."
+    },
+    {
       "action": "ak.realm.notification.audit",
       "category": "governance",
       "risk_tier": "high",
@@ -1326,6 +1338,7 @@
         "ak.realm.ghost.status.set",
         "ak.realm.link",
         "ak.realm.media_service",
+        "ak.realm.member_origin.read",
         "ak.realm.notification.audit",
         "ak.realm.owner",
         "ak.realm.plaintext_visible_services",

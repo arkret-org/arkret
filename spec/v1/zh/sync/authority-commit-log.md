@@ -21,6 +21,8 @@ see_also:
 
 本章定义 Arkret v1 共享 Realm 状态的唯一接纳、排序、复制、恢复与治理方更换协议。规范关键字按[规范语言](../conformance/normative-language.md)解释。
 
+普通协作 Realm 交接库存包含 [当前及可恢复入群依据与身份处置](./current-state.md#23-本次加入来源normative)，按原治理任期逐项重建，不能用派生索引证明全集。
+
 ## 1. 单治理方、多个可见性 stream
 
 每个 Realm 在任一时刻恰有一个当前治理 Station。该 Station 分别维护：

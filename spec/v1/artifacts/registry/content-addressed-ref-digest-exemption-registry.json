@@ -545,6 +545,21 @@
       },
       "preimage": "SHA-256 of the complete frozen Strand current object selected by the author; the synthesis CommitId addresses only the last explicit synthesis content write. A full-object guard is optional for synthesis-only writes and remains independently enforced when supplied.",
       "spec_anchor": "spec/v1/zh/models/strand-and-message.md"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.grant_constraint_registration_epoch.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/grant-constraint.schema.json",
+        "json_path": "$.properties",
+        "digest_field": "registration_epoch",
+        "content_addressed_refs": [
+          "grantee_join_commit_id"
+        ]
+      },
+      "preimage": "The Applet registration epoch commits to the canonical Applet registration. The independent membership scope limitation refers to the Human grantee join Commit. These constraint families are mutually exclusive.",
+      "spec_anchor": "spec/v1/zh/authz/constraint-schema.md"
     }
   ]
 }

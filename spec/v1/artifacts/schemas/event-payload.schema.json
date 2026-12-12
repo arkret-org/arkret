@@ -2909,6 +2909,9 @@
             },
             {
               "$ref": "./capability-grant.schema.json#/allOf/1"
+            },
+            {
+              "$ref": "./capability-grant.schema.json#/$defs/member_origin_binding"
             }
           ]
         }

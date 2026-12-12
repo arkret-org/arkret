@@ -93,6 +93,7 @@ v1 提供 **8 个 constraint family**。某些 family 内通过 `constraint_subk
 | `field_access`（无 `condition`） | `stateless` | (constraint_digest, op_kind) | 仅 allow / deny 列表比较 |
 | `field_access` 带 `condition.kind` | `realm_state` | (realm_id, source_commit_ref, op_target) | 大多数 condition.kind（如 `object_is_owned_by_actor`）依赖对象当前 owner |
 | `kind_restriction` | `stateless` | (constraint_digest, op_target_kind) | |
+| `scope_limitation`（grantee_join_commit_id） | `realm_state` | (realm_id, grantee, current join revision) | 仅 ak.realm.member_origin.read 必带一项签名 allow，取获权可见的受授人成员行 revision.commit_id。不可见不得签发。首次接纳和每次使用核相同有效加入及上游，不改 issuer_authority_refs。读者重入必须重授，迟到或重试不复活旧权。目标重入只更换来源。 |
 | `scope_limitation`（普通 scope） | `stateless` | (constraint_digest, op_target) | |
 | `scope_limitation`（带 `allowed_*_container_refs` / `active_strand_count_override_allowed`） | `realm_state` | (realm_id, source_commit_ref, target_container_id) | 看目标 List policy / WIP |
 | `scope_limitation`（带 `blob_presign_scope` / `allowed_endpoints` / `allowed_data_labels`） | `stateless` | (constraint_digest, op_target) | 对 presign / agent / applet 请求字段做集合或模式匹配 |

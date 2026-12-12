@@ -43,6 +43,111 @@
       },
       "additionalProperties": false,
       "description": "Explicit terminal owned-Agent execution source, not general regrant or Realm root control. Exact controller and Agent join generations are pinned; current controller authority is reevaluated at each use. See zh/authz/owned-agent-authority.md."
+    },
+    "member_origin_binding": {
+      "if": {
+        "required": [
+          "actions"
+        ],
+        "properties": {
+          "actions": {
+            "contains": {
+              "const": "ak.realm.member_origin.read",
+              "x-arkret-value-ownership": {
+                "owner": "capability-grant.schema.json#/$defs/member_origin_binding/if/properties/actions/contains",
+                "authority": "capability-grant.schema.json#/$defs/member_origin_binding/if/properties/actions/contains",
+                "values": [
+                  "ak.realm.member_origin.read"
+                ],
+                "class": "namespaced_symbol"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "constraints"
+        ],
+        "properties": {
+          "subject": {
+            "required": [
+              "account_id"
+            ]
+          },
+          "actions": {
+            "maxItems": 1
+          },
+          "resources": {
+            "maxItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "realm_id"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "realm",
+                  "x-arkret-value-ownership": {
+                    "owner": "capability-grant.schema.json#/$defs/member_origin_binding/then/properties/resources/items/properties/kind",
+                    "authority": "resource-selector.schema.json#/properties/kind",
+                    "values": [
+                      "realm"
+                    ],
+                    "class": "owned_symbol"
+                  }
+                },
+                "realm_id": {
+                  "$ref": "./common-ids.schema.json#/$defs/realm_id"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "constraints": {
+            "contains": {
+              "required": [
+                "grantee_join_commit_id"
+              ]
+            },
+            "maxContains": 1,
+            "items": {
+              "not": {
+                "properties": {
+                  "authority_regrant_allowed": {
+                    "const": true,
+                    "x-arkret-value-ownership": {
+                      "class": "numeric",
+                      "owner": "capability-grant.schema.json#/$defs/member_origin_binding/then/properties/constraints/items/not/properties/authority_regrant_allowed",
+                      "authority": "capability-grant.schema.json#/$defs/member_origin_binding/then/properties/constraints/items/not/properties/authority_regrant_allowed",
+                      "values": [
+                        true
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "authority_regrant_allowed"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "constraints": {
+            "not": {
+              "contains": {
+                "required": [
+                  "grantee_join_commit_id"
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   },
   "title": "Arkret Capability Grant Body",
@@ -403,8 +508,8 @@
                   "const": false,
                   "x-arkret-value-ownership": {
                     "class": "numeric",
-                    "authority": "capability-grant.schema.json#/allOf/0/then/properties/constraints/contains/properties/authority_regrant_allowed",
                     "owner": "capability-grant.schema.json#/allOf/0/then/properties/constraints/contains/properties/authority_regrant_allowed",
+                    "authority": "capability-grant.schema.json#/allOf/0/then/properties/constraints/contains/properties/authority_regrant_allowed",
                     "values": [
                       false
                     ]
@@ -476,6 +581,9 @@
           }
         }
       }
+    },
+    {
+      "$ref": "#/$defs/member_origin_binding"
     }
   ],
   "patternProperties": {

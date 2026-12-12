@@ -2922,7 +2922,7 @@
         "verb_form": "base",
         "wire_scope": "durable_event",
         "reducer_input": true,
-        "payload": "Only the stored exact invitee may accept pending. The required invitee_account_id equals the account actor and frozen direct target. Lifecycle accepted, live slot null and member transition to join commit atomically. At new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule.",
+        "payload": "Only the stored exact invitee may accept pending. The required invitee_account_id equals the account actor and frozen direct target. Lifecycle accepted, live slot null and member transition to join commit atomically. At new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule. On effective Collaboration Realm join, atomically retain the unique admission basis for member_join_origin per zh/sync/current-state.md section 2.3. Its revision is the join itself.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/invite_accept_payload",
         "id_source": "reference",
         "state_writes": [
@@ -3426,7 +3426,7 @@
         "wire_scope": "durable_event",
         "reducer_input": true,
         "admission": "capability_gated",
-        "payload": "Realm membership state. Agent join/cleanup Events carry an exact agent_controller_binding. Effective Agent membership additionally AND-gates the controller authority pair and bound join Event generation, lifecycle and provision/accountability validity. Controller terminal transitions never synthesize this Event. The typed agent_membership_cascade exact-set model has no registered self-submit closed-union ingress in v1; such submissions fail closed, while loss of the exact controller join generation immediately invalidates effective Agent membership. A parent_membership join must revalidate co-governance, active join_gate_from links and source authoritative current member_state rows in the accepting transaction. Illegal membership FSM edges, including unregistered same-state transitions, are rejected with failed_precondition reason_code=invalid_membership_transition and zero writes.",
+        "payload": "Realm membership state. Agent join/cleanup Events carry an exact agent_controller_binding. Effective Agent membership additionally AND-gates the controller authority pair and bound join Event generation, lifecycle and provision/accountability validity. Controller terminal transitions never synthesize this Event. The typed agent_membership_cascade exact-set model has no registered self-submit closed-union ingress in v1; such submissions fail closed, while loss of the exact controller join generation immediately invalidates effective Agent membership. A parent_membership join must revalidate co-governance, active join_gate_from links and source authoritative current member_state rows in the accepting transaction. Illegal membership FSM edges, including unregistered same-state transitions, are rejected with failed_precondition reason_code=invalid_membership_transition and zero writes. On effective Collaboration Realm join, atomically retain the unique admission basis for member_join_origin per zh/sync/current-state.md section 2.3. Its revision is the join itself.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/membership_payload",
         "state_writes": [
           {
@@ -3453,7 +3453,7 @@
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/member_state_value",
-            "notes": "models/realm-and-space.md section 2.7 says ak.member.state writes member_state under the complete payload.member_id ActorId, and the account branch compares both AccountId components, so the subject is the canonical JSON of the whole ActorId and never a bare DID. The shared materialized membership FSM of models/common-fields.md section 4.5 is a four-state register over join/knock/leave/ban, so the projection is a whole-value set of the one member the payload carries. member_state_value also admits an optional joined_at, but no normative paragraph names a writer for it; leaving it unprojected keeps the registry honest instead of inventing envelope.created_at as its source. ak.invite.accept drives the same leave -> join edge and is registered under its own subject: accept may only be authored by the invited party, so envelope.actor_id already is the complete ActorId that subject needs and no AccountId retype is involved. The earlier claim that the selector grammar could not express it was wrong -- {\"kind\": \"canonical_json\", \"field\": \"envelope.actor_id\"} is the same component the agent_status writes use."
+            "notes": "models/realm-and-space.md section 2.7 says ak.member.state writes member_state under the complete payload.member_id ActorId, and the account branch compares both AccountId components, so the subject is the canonical JSON of the whole ActorId and never a bare DID. The shared materialized membership FSM of models/common-fields.md section 4.5 is a four-state register over join/knock/leave/ban, so the projection is a whole-value set of the one member the payload carries. The membership register has no joined_at. Exact-only join origin derives its time from the winning Commit, never envelope.created_at. Invite acceptance follows the join policy and uses the accepting actor as subject."
           }
         ],
         "id_source": "not_an_object_id",
@@ -6511,7 +6511,7 @@
         "verb_form": "base",
         "wire_scope": "durable_event",
         "reducer_input": true,
-        "payload": "Realm invitation link accept; exact rules in zh/sync/realm-invite-links.md. All shared effects commit on the Realm stream in one authority transaction. At new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule.",
+        "payload": "Realm invitation link accept; exact rules in zh/sync/realm-invite-links.md. All shared effects commit on the Realm stream in one authority transaction. At new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule. On effective Collaboration Realm join, atomically retain the unique admission basis for member_join_origin per zh/sync/current-state.md section 2.3. Its revision is the join itself.",
         "payload_schema_ref": "schemas/realm-invite-link.schema.json#/$defs/accept_payload",
         "id_source": "reference",
         "state_writes": [
@@ -22027,7 +22027,7 @@
       {
         "operation_id": "ak.self.current_state.read.exact.v1",
         "http": "POST /_arkret/self/current-state/exact",
-        "notes": "Authenticated non-enumerating read of exactly one closed Relation primary_conflict_domain or moderation_state target_ref selector from the current governing Station. The outcome binds realm_id, governance_generation, effective_stream_head and either one selector-identical present entry or an affirmative never_written selector from the same durable cut. never_written may supply a null CAS only in the explicitly registered first-write branches; moderation lift and Relation update/tombstone require present. Invisible, foreign, unknown and unauthorized selectors all return the same not_found and MUST NOT return never_written. Unavailable authority, incomplete coverage, timeout, stale generation, snapshot omission and holder-local history prove no absence. Consumers verify selector equality, Realm/stream binding, current governance generation and revision not ahead of the effective head before authoring; CAS conflict requires a new read, user confirmation and signature. Agent interaction also accepts the exact agent_interaction selector with complete agent_account_id; authorized same-cut never_written permits an omitted expected_commit_id first mode write and confirmed private default. A guessed ID is not disclosure authority. Mode reads do not expose private participation selection or authorize interaction. Original issuers may also read an exact capability_grant selector for their owned_agent grants, including ineffective and terminal rows and the exact CAS revision. No grant never_written or third-party disclosure. See authz/owned-agent-authority.md section 4. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Exact policy selector is restricted to current scope-authorized ak.policy.set callers for Agent/Applet Policy CAS. A known exact Policy id with authoritative absence yields never_written; other private policy ids are not enumerated. Exact applet_registration selector includes AppletId and ServiceId within the request Realm. Only an authenticated administrator with current ak.realm.admin for that Realm may read this installation CAS basis; never_written requires complete accepted history. No cross-Realm search or public enumeration.",
+        "notes": "Authenticated non-enumerating read of exactly one closed Relation primary_conflict_domain or moderation_state target_ref selector from the current governing Station. The outcome binds realm_id, governance_generation, effective_stream_head and either one selector-identical present entry or an affirmative never_written selector from the same durable cut. never_written may supply a null CAS only in the explicitly registered first-write branches; moderation lift and Relation update/tombstone require present. Invisible, foreign, unknown and unauthorized selectors all return the same not_found and MUST NOT return never_written. Unavailable authority, incomplete coverage, timeout, stale generation, snapshot omission and holder-local history prove no absence. Consumers verify selector equality, Realm/stream binding, current governance generation and revision not ahead of the effective head before authoring; CAS conflict requires a new read, user confirmation and signature. Agent interaction also accepts the exact agent_interaction selector with complete agent_account_id; authorized same-cut never_written permits an omitted expected_commit_id first mode write and confirmed private default. A guessed ID is not disclosure authority. Mode reads do not expose private participation selection or authorize interaction. Original issuers may also read an exact capability_grant selector for their owned_agent grants, including ineffective and terminal rows and the exact CAS revision. No grant never_written or third-party disclosure. See authz/owned-agent-authority.md section 4. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Exact policy selector is restricted to current scope-authorized ak.policy.set callers for Agent/Applet Policy CAS. A known exact Policy id with authoritative absence yields never_written; other private policy ids are not enumerated. Exact applet_registration selector includes AppletId and ServiceId within the request Realm. Only an authenticated administrator with current ak.realm.admin for that Realm may read this installation CAS basis; never_written requires complete accepted history. No cross-Realm search or public enumeration. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See zh/sync/current-state.md section 2.3.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_request_body",
@@ -25372,7 +25372,7 @@
       {
         "operation_id": "ak.peer.current_state.read.exact.v1",
         "http": "POST /_arkret/peer/current-state/exact",
-        "notes": "Authenticated Account Station H conveys the original complete requester_account_id; its station_id must equal Source-Service-ID. Destination G independently verifies its current governance tenure and the same selector-specific disclosure conditions as self exact read, at one consistent authority/read cut. Only the original owned_agent grant issuer retains the existing post-membership exact-read exception. Applet-managed Devices access G directly, never via account proxy. No forwarded credential, write authority or enumeration. Missing, invisible, foreign and unauthorized selectors use the same not_found. Only complete authoritative accepted history can prove never_written for relation, agent_interaction, policy or applet_registration. Grants, moderation and calendar have no never_written. Unknown coverage, timeout, governance change or replica omission uses revision_unavailable, never absence. H verifies exact selector, Realm, stream, generation and response provenance against independently resolved current governance, and rechecks its original session/device and current disclosure before delivery.",
+        "notes": "Authenticated Account Station H conveys the original complete requester_account_id; its station_id must equal Source-Service-ID. Destination G independently verifies its current governance tenure and the same selector-specific disclosure conditions as self exact read, at one consistent authority/read cut. Only the original owned_agent grant issuer retains the existing post-membership exact-read exception. Applet-managed Devices access G directly, never via account proxy. No forwarded credential, write authority or enumeration. Missing, invisible, foreign and unauthorized selectors use the same not_found. Only complete authoritative accepted history can prove never_written for relation, agent_interaction, policy or applet_registration. Grants, moderation and calendar have no never_written. Unknown coverage, timeout, governance change or replica omission uses revision_unavailable, never absence. H verifies exact selector, Realm, stream, generation and response provenance against independently resolved current governance, and rechecks its original session/device and current disclosure before delivery. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See zh/sync/current-state.md section 2.3.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
@@ -27967,6 +27967,18 @@
         "event_mapping_kind": "same_name"
       },
       {
+        "action": "ak.realm.member_origin.read",
+        "category": "governance",
+        "risk_tier": "high",
+        "required_constraints": [
+          "grantee_join_commit_id"
+        ],
+        "target_event_kinds": [],
+        "profile": null,
+        "event_mapping_kind": "non_event_surface",
+        "notes": "Read one other visible member origin only. Single-action non-regrantable Realm grant to a Human account bound to its current join commit. No implicit owner read or attribution disclosure."
+      },
+      {
         "action": "ak.realm.notification.audit",
         "category": "governance",
         "risk_tier": "high",
@@ -28125,6 +28137,7 @@
           "ak.realm.ghost.status.set",
           "ak.realm.link",
           "ak.realm.media_service",
+          "ak.realm.member_origin.read",
           "ak.realm.notification.audit",
           "ak.realm.owner",
           "ak.realm.plaintext_visible_services",
@@ -30180,9 +30193,10 @@
           "class": "admission_input",
           "consumed_by": [
             "models/realm-and-space.md §2.7",
-            "governance/join-policy.md §4"
+            "governance/join-policy.md §4",
+            "sync/current-state.md §2.3"
           ],
-          "note": "The Realm membership FSM reads the current member state to decide which membership transitions are accepted; parent_membership also reads source authoritative current membership in the co-governing Station's accepting transaction."
+          "note": "The Realm membership FSM reads the current member state to decide which membership transitions are accepted; parent_membership also reads source authoritative current membership in the co-governing Station's accepting transaction. Exact-only derived read member_join_origin uses the current join revision. No independent state, snapshot, CAS, search or subscription."
         }
       },
       {

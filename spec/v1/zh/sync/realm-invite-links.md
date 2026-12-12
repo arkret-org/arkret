@@ -6,6 +6,8 @@ stability: v1
 updated: 2026-11-12
 ---
 
+链接接受在同一接纳事务保留本次加入与原链接定义及使用记录的关联。按 [当前状态 §2.3](./current-state.md) 独立核验创建者身份披露，转发者不成为创建者。
+
 ## 0. 规范语言
 
 本文的 MUST / MUST NOT / SHOULD / MAY 按 [规范语言](../conformance/normative-language.md)解释。本文定义用户自行分享的Realm邀请授权，不定义邮箱、手机号或第三方标识验证。个人PrincipalLocator只提供账号引介；普通定向Invite仍按[治理对象 §5](../models/governance-objects.md#5-invite)工作。

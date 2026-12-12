@@ -36,9 +36,10 @@
         "class": "admission_input",
         "consumed_by": [
           "models/realm-and-space.md §2.7",
-          "governance/join-policy.md §4"
+          "governance/join-policy.md §4",
+          "sync/current-state.md §2.3"
         ],
-        "note": "The Realm membership FSM reads the current member state to decide which membership transitions are accepted; parent_membership also reads source authoritative current membership in the co-governing Station's accepting transaction."
+        "note": "The Realm membership FSM reads the current member state to decide which membership transitions are accepted; parent_membership also reads source authoritative current membership in the co-governing Station's accepting transaction. Exact-only derived read member_join_origin uses the current join revision. No independent state, snapshot, CAS, search or subscription."
       }
     },
     {

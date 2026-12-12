@@ -6,6 +6,8 @@ stability: v1
 updated: 2026-11-15
 ---
 
+定向邀请接受须在加入事务绑定接受者、原创建人及同群邀请原件，按 [入群来源](../sync/current-state.md#23-本次加入来源normative) 保留和披露。
+
 ## 0. 规范语言
 
 本文中的规范关键字（**MUST** / **SHOULD** / **MAY** 等）按 [conformance/normative-language.md](../conformance/normative-language.md) 解释；仅大写形式具规范约束力。

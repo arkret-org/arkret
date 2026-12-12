@@ -659,7 +659,7 @@ Realm 的 materialized membership 共用唯一状态集 `join / knock / leave / 
 | from | to | wire event kind | guard / writer |
 | --- | --- | --- | --- |
 | `leave` | `knock` | scope membership state | target ActorId 自著，且 join rule 允许 |
-| `leave` | `join` | `ak.member.state` 或 exact invite acceptance | Realm：target ActorId 自著 / bootstrap creator 或 exact target invite acceptance（仅允许该邀请且无需前置敲门的规则） |
+| `leave` | `join` | `ak.member.state` 或 exact invite acceptance | Realm：target ActorId 自著 / bootstrap creator / 符合控制人直接代加 Agent 条款的控制人或 exact target invite acceptance（仅允许该邀请且无需前置敲门的规则） |
 | `knock` | `join` | scope membership state 或 exact invite acceptance | 成员状态 Event 由已授权 reviewer/admin 签署；仅在 `knock_restricted` 下，目标本人亦可签署确切有效的定向或链接接受 Event，并满足当前 Join Policy |
 | `knock` | `leave` | scope membership state | target ActorId 或已授权 reviewer/admin |
 | `join` | `leave` | scope membership state | target ActorId 或已授权管理员 |

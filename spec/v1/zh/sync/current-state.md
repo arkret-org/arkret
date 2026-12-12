@@ -315,6 +315,31 @@ selector——响应可见范围仍由 [§3](#3-当前结果响应) 决定。
 - `realm_invite_link_lifecycle`：同链接的 active／revoked 寄存器，撤销不可恢复。
 - `realm_invite_link_use`：以链接与完整 subject_account_id 选择 create-locked 接受事实；不可删除或因退群返还。完整集合基数是已使用次数，同事务按当前规则完成成员 knock→join 或 leave→join，详见 [Realm 邀请链接](./realm-invite-links.md)。
 
+### 2.3 本次加入来源（normative）
+
+认证向量 `ak.vector.realm.member_join_origin.v1` 覆盖本节。仅普通协作 Realm 允许在成员详情按需精确读取 `member_join_origin {actor_id}`。G 在加入生效的同一事务以 Realm、完整目标 Actor（账号含 principal 及 station）及获胜成员提交 J 固定唯一来源。重试复用 J，拒绝、回滚、预览、未接受邀请均无结果。无法分类或无法保管必要依据时整笔拒绝。成员状态只写 membership。派生行的 source_stream_ref、revision.commit_id 与 stream_position 复用 J，joined_at 取 J.committed_at。不得另立版本、写者、CAS、同步进度或准入依据。不得进入名册、快照、订阅、搜索或发现，列表不得逐人预取。
+
+value 闭合为 `{method, joined_at, preceded_by_knock}`。只取该目标在 J 之前最后有效的成员前态。仅本人已接纳且未撤回的 knock 为真，其它人的相邻事件不影响。邀请仅由下表两项接受事件确定，须核同群创建原件、目标及确切接受。其余按创建槽位、代加、授权准入、自主加入的顺序核定，不得从缺少邀请、可选引用、当前政策、链接转发、MLS 或父群资格推断。
+
+| method | 接纳依据 | 敲门 | attribution 唯一可用字段 |
+| --- | --- | --- | --- |
+| direct_invite | ak.invite.accept，核定向目标账号 | 取真实前态 | inviter_account_id |
+| invite_link | ak.realm_invite_link.accept，核链接定义及指向 J 的本人使用记录 | 取真实前态 | link_creator_account_id |
+| creator | 创建单元中创建者的加入槽位 | false | 无 |
+| controller_added | 控制人按代加条款直接签署 Agent 加入，仅有控制关系不算 | false | controller_actor_id |
+| knock_admitted | 已授权的成员写入者从本人敲门准入 | true | admitted_by_actor_id |
+| self_join | 从 leave 自著加入且有肯定准入依据 | false | 无 |
+
+受管 Bot 或 Ghost 自著仍取完整 Realm Actor。执行代理不改变已证明的授权主体，不推断自然人操作。自动门不签署加入。未登记方法不得默认自主加入。
+
+**按次披露。** H 从原生 Human Account Device 会话核设备、账号状态及操作范围。Agent runtime、受管设备、代理和链接持有人无此入口。G 同切面核读者和目标当前有效成员资格、目标可见性、群状态、限制与策略。本人要求完整 Actor 相等，控制人查 Agent 仍属他人。查他人另按能力章核 `ak.realm.member_origin.read`。按账号、群和来源站执行预算及异常频率限制，禁止导出、反查和跨读者合并。日志、遥测、错误、推送与群流不得泄露关系，受控访问只沿既有审计规则记录。
+
+仅有权读取时返回 present，选择器与请求相同。即使 J 早于读者历史下限，授权仅增加上述三字段和 J 的披露，不增加历史原件或证明读取权。attribution 与 current_state 同层，仅在身份获准时返回对应的唯一字段。本人可知直接邀请人和敲门准入人，查他人另验身份可见性。链接创建者始终另验完整身份权限。控制人须同时可见关系与身份。更严格的隐私及擦除规则优先。只能省略整个归属或披露原主体，不泄露隐藏原因、当前在群状态、链接 ID 或附带线索，不凭旧 Handle、昵称或缓存补齐。若方式也不可披露则拒绝。
+
+**跨站和失效。** H 只发送本次认证的 peer 请求，不转发用户令牌。G 校验目的、时效、防重放和 requester_account_id.station_id 等于已验 Source-Service-ID，同站同门。G 最后一次披露检查为生效点。先查权限，越权、不可见、未知、非有效资格或错群统一 not_found，绝不返回 never_written。权威不可确认或获权后依据缺失、矛盾、同 J 异值均 revision_unavailable。H 核当前 G、本次账号目标、群、任期、原流、版本和流头，可见 J 时还须核精确坐标和时间。隐藏历史仅信本次当前治理答复，不对第三方作证。交付前再核原会话、设备和已知撤权，客户端核本次详情请求及已知成员版本。版本不符先刷新再查，无版本只用新鲜答复。失权、请求过期、切换账号、离线或关闭详情即清除，迟到答复丢弃，不共享、持久缓存或备份。新结果隐藏时清除旧身份。已合法披露的数据无法追回。
+
+**保留和交接。** 有效或可恢复期间，J、原事件、真实写者、直接前态、适用的敲门、初始化单元、代写授权或邀请及使用关联是必保依赖。仅在权威原件可验证重建时裁剪冗余，禁止用摘要、索引或通知代替，禁止复制整史、密钥或投递材料。暂停即停止披露，复活须同 J 且重新验权。退出、封禁、补偿退出、永久失效、控制人资格失效导致的 Agent 失权及群终止立即停止对应查询，不等清理写入。索引丢失不得阻碍退出和撤权。资格不可恢复时删除派生关系并结束额外保留。擦除及隐藏处置随重建和交接生效，保全不授披露权。仅有方法依据时还须证明已执行身份最小化，否则不可用。交接在冻结点按可验证的全部当前及可恢复成员逐项核对来源、原件、权限与处置，预检只用模拟材料。新站按原任期、原提交及已验依据重建，缺项、多项、异群、错代或冲突阻止接管。接管不改变 J 或事实，重新判断可见性。不得以移交缓存替代原生依据。
+
 ## 3. 当前结果响应
 
 `AccountStateView.current` 是 closed：

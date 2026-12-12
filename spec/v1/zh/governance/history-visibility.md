@@ -22,6 +22,8 @@ Realm 的 history、Sidecar 固定私有边界，以及 retention / legal hold �
 跨 scope 矩阵见 [`scope-settings.md`](./scope-settings.md)。下文 §3.2 的 Commit 链保留规则也适用于
 Sidecar stream；不从 Realm-default 的 history policy 或 position 推导它们的读取下界。
 
+加入提交早于历史下限时，当前有效成员的 [入群来源摘要](../sync/current-state.md#23-本次加入来源normative) 仅按该分支披露。来源保留不扩大可读区间。
+
 ## 1. 初始来源
 
 用户被邀请加入时，Invite、邀请人 Station 和 Directory 只提供 authority locator candidate。申请人

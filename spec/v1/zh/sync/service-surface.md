@@ -230,9 +230,9 @@ Event 状态只区分本地 queued/forwarding 与 authority 的 committed/reject
 
 `ak.self.current_state.read.exact.v1` 是 authenticated、非枚举的 exact-current 入口。请求只允许
 `relation {primary_conflict_domain}`、`moderation_state {target_ref}`、
-`agent_interaction {agent_account_id}`、`capability_grant`、`calendar_schedule_source`、`policy` 与 `applet_registration` 七类封闭 selector；字段以 exact-current-state-read Schema 为准。响应把
+`agent_interaction {agent_account_id}`、`capability_grant`、`calendar_schedule_source`、`policy`、`applet_registration` 与 `member_join_origin {actor_id}` 八类封闭 selector；字段以 exact-current-state-read Schema 为准。响应把
 `realm_id`、当前 `governance_generation`、该 selector 的 `effective_stream_head` 与同一 durable cut 的
-`present {current_state}` 或 `never_written {selector}` 绑定。`current_state` 为该 selector 对应的正式 current 类型，并携 exact `CurrentRevision`。只有 relation、agent_interaction、policy、applet_registration 可返回权威 never_written；grant、moderation 与 calendar 只返回有权读取的已存在结果。Agent mode 的读取
+`present {current_state}` 或 `never_written {selector}` 绑定。`current_state` 为该 selector 对应的正式 current 类型，并携 exact `CurrentRevision`。只有 relation、agent_interaction、policy、applet_registration 可返回权威 never_written；member_join_origin 仅限 Human 设备按 [当前状态 §2.3](./current-state.md) 查本次有效加入，获准归属只在 present 与 current_state 同层返回。grant、moderation 与 calendar 只返回有权读取的已存在结果。Agent mode 的读取
 须已有获授权 exact Agent 身份来源，不能用 guessed AccountId 枚举私人参与。权限不足、不可见、外 Realm 与未知 selector
 统一返回 `not_found`，不得用 `never_written` 泄漏存在性；authority/current basis 暂时不可确认时返回
 `revision_unavailable`。snapshot omission、本地 raw Event 顺序、超时或旧 generation 都不证明 never-written。
