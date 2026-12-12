@@ -916,7 +916,7 @@ class IdentifierRoleSuffixTest(MutationHarness):
             }
 
         errors = self.lint_with_file(
-            SCHEMA_DIR / "agent-sidecar.schema.json",
+            SCHEMA_DIR / "sidecar.schema.json",
             mutate,
             check=check_identifier_role_suffix_contracts,
         )

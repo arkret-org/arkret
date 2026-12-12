@@ -961,6 +961,17 @@ DETACHED_SIGNATURE_CONTEXTS: dict[str, dict[str, Any]] = {
         "test_key_ref": "conformance_ed25519_fixture_key",
         "signer_authority": "commit_event_ref exact winning ak.mls.commit Event producer signing authority and its already verified verification_method",
     },
+    "ak.project_head_freshness_signature.v1": {
+        "object_family": "project_head_freshness_signature",
+        "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/project_head_freshness",
+        "signature_member": "signature",
+        "excluded_signature_members": ["signature"],
+        "definition": "project_head_freshness_signature",
+        "defined_in": "zh/sync/federation.md#454-项目头新鲜度",
+        "case_id": "project_head_freshness",
+        "test_key_ref": "conformance_ed25519_fixture_key",
+        "signer_authority": "Current governance Station service signing key for each disclosed project at its exact verified generation. Bind the authenticated requesting Station and the complete ordered batch.",
+    },
 }
 DETACHED_SIGNATURE_BINDING_FIELDS = [
     "context",
@@ -1039,6 +1050,19 @@ def _detached_authority_basis(case: dict[str, Any]) -> dict[str, Any] | None:
             "basis_kind": "governance_generation_current_station",
             "coordinate": {
                 "governance_generation": host.get("governance_generation"),
+                "service_id": "ak:did_core:webvh:z6mkfixturestationa",
+            },
+            "resolved_controller_did": "did:webvh:z6mkfixturestationa:station-a.example",
+            "authorized_verification_method": verification_method,
+            "public_key_base64url": public_key,
+            "test_key_ref": test_key_ref,
+        }
+    if context == "ak.project_head_freshness_signature.v1":
+        return {
+            "basis_kind": "project_head_current_station",
+            "coordinate": {
+                "governance_generation": host["heads"][0]["governance_generation"],
+                "realm_id": host["heads"][0]["realm_id"],
                 "service_id": "ak:did_core:webvh:z6mkfixturestationa",
             },
             "resolved_controller_did": "did:webvh:z6mkfixturestationa:station-a.example",
@@ -1490,17 +1514,17 @@ def check_detached_object_signature_registration(lint: Lint) -> None:
         if isinstance(row, dict) and row.get("domain") in DETACHED_SIGNATURE_CONTEXTS
     }
     if set(detached_rows) != set(DETACHED_SIGNATURE_CONTEXTS):
-        lint.fail(PROOF_CONTEXT_REGISTRY, "domain_separations must contain exactly the six detached-object signature rows")
+        lint.fail(PROOF_CONTEXT_REGISTRY, "domain_separations must contain exactly the registered detached-object signature rows")
 
     cases = fixture.get("cases")
-    if not isinstance(cases, list) or len(cases) != 6:
-        lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, "cases must contain exactly six detached-object KATs")
+    if not isinstance(cases, list) or len(cases) != len(DETACHED_SIGNATURE_CONTEXTS):
+        lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, "cases must contain one detached-object KAT per registered domain")
         return
     case_by_context = {
         case.get("context"): case for case in cases if isinstance(case, dict)
     }
     if set(case_by_context) != set(DETACHED_SIGNATURE_CONTEXTS):
-        lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, "fixture contexts must map one-to-one to the six registered domains")
+        lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, "fixture contexts must map one-to-one to the registered domains")
 
     vector_rows = vector_registry.get("vectors")
     vector = next(

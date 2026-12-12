@@ -1455,7 +1455,7 @@
     "ak.profile.media_service_binding.v1",
     "ak.profile.media_service_binding.livekit.v1",
     "ak.profile.media_service_binding.arkret_native.v1",
-    "ak.profile.agent_sidecar.v1",
+    "ak.profile.sidecar.v1",
     "ak.profile.agent_participation_policy.v1",
     "ak.profile.direct_conversation_repair.v1",
     "ak.profile.membership_join_compensation.v1",
@@ -1608,7 +1608,7 @@
     "ak.profile.agent_provisioning.v1": "server",
     "ak.profile.agent_auth.v1": "server",
     "ak.profile.agent_delegation_policy.v1": "server",
-    "ak.profile.agent_sidecar.v1": "server",
+    "ak.profile.sidecar.v1": "server",
     "ak.profile.agent_participation_policy.v1": "server",
     "ak.profile.direct_conversation_repair.v1": "server",
     "ak.profile.membership_join_compensation.v1": "server",
@@ -2349,8 +2349,7 @@
           "ak.realm.governance_station.change",
           "ak.self.agent.deactivate",
           "ak.self.agent.pause",
-          "ak.self.agent.resume",
-          "ak.sidecar.create"
+          "ak.self.agent.resume"
         ],
         "reject_categories": [
           "strand",
@@ -2361,7 +2360,7 @@
           "media"
         ],
         "reject_reason": "principal_control_event_kind_forbidden",
-        "description": "The allowlist applies to the PCR control history in Realm scope. Only a registered Human PCR accepts its controller-signed personal Sidecar creation. Subsequent privately enrolled Agent and chat events use their own Sidecar scope, with no access to this control history."
+        "description": "The allowlist applies only to the PCR control history. Standalone Sidecar creation and collaboration use the private stream."
       },
       "agent_control_event_placement": {
         "agent_pcr_event_kinds": [
@@ -4727,7 +4726,7 @@
         "unsupported_optional": "fail closed; do not inherit controller permissions"
       }
     },
-    "ak.profile.agent_sidecar.v1": {
+    "ak.profile.sidecar.v1": {
       "enforcement_phases": [
         "conformance",
         "startup_claim_guard"
@@ -4735,17 +4734,17 @@
       "operation_requirements": [
         {
           "direction": "provide",
-          "operation_id": "ak.self.agent.sidecar.command.ensure.v1",
+          "operation_id": "ak.self.sidecar.command.ensure.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.agent.sidecar.resource.get.v1",
+          "operation_id": "ak.self.sidecar.resource.get.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.agent.sidecar.read.list.v1",
+          "operation_id": "ak.self.sidecar.read.list.v1",
           "binding_kind": "http_json"
         },
         {
@@ -4766,19 +4765,22 @@
         "ak.sidecar.create",
         "ak.sidecar.context.attach",
         "ak.message.create",
-        "ak.agent.sidecar.exchange.control"
+        "ak.sidecar.exchange.control",
+        "ak.sidecar.audience.confirm",
+        "ak.sidecar.permission.set",
+        "ak.sidecar.endpoint.confirm"
       ],
       "rejected_event_kinds": [],
       "required_schemas": [
-        "ak.schema.agent_sidecar.v1",
+        "ak.schema.sidecar.v1",
         "ak.schema.principal_operations.v1",
-        "ak.schema.agent_sidecar_view_state.v1",
-        "ak.schema.agent_sidecar_exchange_projection.v1",
-        "ak.schema.agent_sidecar_event_exchange_binding.v1",
-        "ak.schema.agent_sidecar_exchange_control.v1"
+        "ak.schema.sidecar_view_state.v1",
+        "ak.schema.sidecar_exchange_projection.v1",
+        "ak.schema.sidecar_event_exchange_binding.v1",
+        "ak.schema.sidecar_exchange_control.v1"
       ],
       "wire_contract_refs": [
-        "schemas/principal-operations.schema.json#/$defs/agent_sidecar_ensure_request_body",
+        "schemas/principal-operations.schema.json#/$defs/sidecar_ensure_request_body",
         "schemas/principal-operations.schema.json#/$defs/sidecar_ensure_response_body",
         "schemas/principal-operations.schema.json#/$defs/sidecar_stream_head"
       ],
@@ -4794,7 +4796,10 @@
           "native_sidecar_scope",
           "ownership_derived_participants",
           "owned_effective_access_separation",
-          "pending_access_reconciliations",
+          "project_admission_generation",
+          "owner_confirmed_audience",
+          "plaintext_endpoint_floor",
+          "generation_bound_permissions",
           "addressed_agents_not_a_boundary",
           "context_mapping_without_relation",
           "navigation_visibility_scope_only",
@@ -4817,7 +4822,7 @@
           "sidecar_context_excluded_from_authority_stream_head",
           "ownership_lifecycle_expected_revision"
         ],
-        "unsupported_optional": "fail closed; do not create multiple Sidecars or synthesize member/Strand/Relation objects for one (realm_id, controller_account_id)"
+        "unsupported_optional": "fail closed; do not create multiple Sidecars or synthesize member/Strand/Relation objects for one (source_realm_id, controller_account_id)"
       }
     },
     "ak.profile.agent_participation_policy.v1": {

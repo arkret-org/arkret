@@ -38,7 +38,7 @@
       "terminal_signature": "[]",
       "category": "typed_object_id",
       "occurrences": 1,
-      "example_path": "agent-sidecar-event-exchange-binding.schema.json#/$defs/request_context/allOf/0/if/properties/addressed_agent_ids",
+      "example_path": "sidecar-event-exchange-binding.schema.json#/$defs/request_context/allOf/0/if/properties/addressed_agent_ids",
       "reason": "Constraint refinement branch of a property whose base declaration is typed elsewhere; it adds cardinality, not a value category."
     },
     {
@@ -254,7 +254,7 @@
       "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9._~=-]{22,128}$\"]]",
       "category": "opaque_correlation",
       "occurrences": 3,
-      "example_path": "agent-sidecar-event-exchange-binding.schema.json#/properties/exchange_id",
+      "example_path": "sidecar-event-exchange-binding.schema.json#/properties/exchange_id",
       "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },
     {
@@ -390,7 +390,7 @@
       "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9_-]{43}$\"]]",
       "category": "external_system_identifier",
       "occurrences": 21,
-      "example_path": "agent-operations.schema.json#/$defs/agent_sidecar_mls_context/properties/mls_group_id",
+      "example_path": "agent-operations.schema.json#/$defs/sidecar_mls_context/properties/mls_group_id",
       "reason": "RFC 9420 MLS group_id, derived from the effective scope by the fixed v1 digest and never an Arkret typed ID. Every occurrence now refs the one terminal in common-ids.schema.json, so the three earlier signatures collapsed into this one."
     },
     {
@@ -574,7 +574,7 @@
       "terminal_signature": "[]",
       "category": "typed_object_id",
       "occurrences": 3,
-      "example_path": "agent-sidecar-exchange-projection.schema.json#/allOf/0/then/properties/user_facing_response_event_ids",
+      "example_path": "sidecar-exchange-projection.schema.json#/allOf/0/then/properties/user_facing_response_event_ids",
       "reason": "Constraint refinement branch of a property whose base declaration is typed elsewhere; it adds cardinality, not a value category."
     },
     {

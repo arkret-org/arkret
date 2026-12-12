@@ -20,7 +20,7 @@ from tools.event_admission_contract import selected_branches, schema_definitions
 
 TARGETS = {
     "ak.agent.action_approve": ("agent_action_approval",),
-    "ak.agent.sidecar.exchange.control": ("agent_sidecar_exchange_controls",),
+    "ak.sidecar.exchange.control": ("sidecar_exchange_controls",),
     "ak.applet.registration": ("applet_registration",),
     "ak.call.create": ("call_state",),
     "ak.key_backup.active_series": ("key_backup_active_series", "realm_actor_key_backup_active_series"),
@@ -162,7 +162,7 @@ class SharedResultClosure0650Test(unittest.TestCase):
 
     def test_sidecar_selector_never_exposes_plaintext_exchange_identity(self) -> None:
         contract = owner_gate.load_json(owner_gate.Lint(), owner_gate.CONTRACT_REGISTRY)
-        write = row_of(contract, "ak.agent.sidecar.exchange.control")["state_writes"][0]
+        write = row_of(contract, "ak.sidecar.exchange.control")["state_writes"][0]
         serialized = repr(write["state_selector"])
         self.assertNotIn("exchange_id", serialized)
         self.assertNotIn("encrypted_payload", serialized)

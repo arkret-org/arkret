@@ -32,7 +32,6 @@
         "ak.agent.key.revoke",
         "ak.agent.participation.set",
         "ak.agent.provision",
-        "ak.agent.sidecar.exchange.control",
         "ak.applet.bridge_error",
         "ak.applet.registration",
         "ak.audit.accessed",
@@ -136,9 +135,12 @@
         "ak.self.agent.deactivate",
         "ak.self.agent.pause",
         "ak.self.agent.resume",
+        "ak.sidecar.audience.confirm",
         "ak.sidecar.context.attach",
         "ak.sidecar.create",
-        "ak.sidecar.member.state",
+        "ak.sidecar.endpoint.confirm",
+        "ak.sidecar.exchange.control",
+        "ak.sidecar.permission.set",
         "ak.space.archive",
         "ak.space.create",
         "ak.space.parent",
@@ -170,7 +172,6 @@
           "ak.agent.key.revoke",
           "ak.agent.participation.set",
           "ak.agent.provision",
-          "ak.agent.sidecar.exchange.control",
           "ak.applet.bridge_error",
           "ak.applet.registration",
           "ak.audit.accessed",
@@ -274,9 +275,12 @@
           "ak.self.agent.deactivate",
           "ak.self.agent.pause",
           "ak.self.agent.resume",
+          "ak.sidecar.audience.confirm",
           "ak.sidecar.context.attach",
           "ak.sidecar.create",
-          "ak.sidecar.member.state",
+          "ak.sidecar.endpoint.confirm",
+          "ak.sidecar.exchange.control",
+          "ak.sidecar.permission.set",
           "ak.space.archive",
           "ak.space.create",
           "ak.space.parent",
@@ -301,7 +305,7 @@
     },
     "scope_ref": {
       "$ref": "#/$defs/scope_ref",
-      "description": "Required producer-signed security scope. The closed union is ordinary existing realm or native sidecar scope plus the create-only realm_genesis exception. It enters proof.event_digest and E2EE AAD. Reducers independently derive the exact scope from schema-validated payload and accepted references; missing dependencies, nonexistent scope, realm_id mismatch, omitted sidecar_id, substituting Realm scope for Sidecar scope, or any unequal field is fail closed. Sidecar domain Event kinds remain Extension-owned; recognizing this native security shape does not make Kernel interpret the Sidecar reducer. Exact product targets remain inside recipient-visible ciphertext."
+      "description": "Producer-signed closed scope. Only creation may use the corresponding genesis selector. Sidecar IDs derive from the creation Event, independently of the owner PCR. Each subsequent private Event carries sidecar_id here."
     },
     "actor_id": {
       "$ref": "./common-ids.schema.json#/$defs/actor_id",
@@ -936,13 +940,13 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.agent.sidecar.exchange.control",
+            "const": "ak.sidecar.exchange.control",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
               "authority": "event-envelope.schema.json#/allOf/14/if/properties/kind",
               "owner": "event-envelope.schema.json#/allOf/14/if/properties/kind",
               "values": [
-                "ak.agent.sidecar.exchange.control"
+                "ak.sidecar.exchange.control"
               ]
             }
           }
@@ -954,8 +958,16 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/agent_sidecar_exchange_control_payload"
+            "$ref": "./event-payload.schema.json#/$defs/sidecar_exchange_control_payload"
+          },
+          "scope_ref": {
+            "$ref": "#/$defs/scope_ref/oneOf/1"
           }
+        },
+        "not": {
+          "required": [
+            "realm_id"
+          ]
         }
       }
     },
@@ -3848,7 +3860,15 @@
         "properties": {
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/sidecar_context_attach_payload"
+          },
+          "scope_ref": {
+            "$ref": "#/$defs/scope_ref/oneOf/1"
           }
+        },
+        "not": {
+          "required": [
+            "realm_id"
+          ]
         }
       }
     },
@@ -3875,7 +3895,15 @@
         "properties": {
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/sidecar_create_payload"
+          },
+          "scope_ref": {
+            "$ref": "#/$defs/scope_ref/oneOf/4"
           }
+        },
+        "not": {
+          "required": [
+            "realm_id"
+          ]
         }
       }
     },
@@ -5399,13 +5427,13 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.sidecar.member.state",
+            "const": "ak.sidecar.audience.confirm",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
               "authority": "event-envelope.schema.json#/allOf/139/if/properties/kind",
               "owner": "event-envelope.schema.json#/allOf/139/if/properties/kind",
               "values": [
-                "ak.sidecar.member.state"
+                "ak.sidecar.audience.confirm"
               ]
             }
           }
@@ -5417,8 +5445,16 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/sidecar_member_state_payload"
+            "$ref": "./event-payload.schema.json#/$defs/sidecar_audience_confirm_payload"
+          },
+          "scope_ref": {
+            "$ref": "#/$defs/scope_ref/oneOf/1"
           }
+        },
+        "not": {
+          "required": [
+            "realm_id"
+          ]
         }
       }
     },
@@ -5664,6 +5700,108 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "ak.sidecar.permission.set",
+            "x-arkret-value-ownership": {
+              "class": "namespaced_symbol",
+              "authority": "event-envelope.schema.json#/allOf/148/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/148/if/properties/kind",
+              "values": [
+                "ak.sidecar.permission.set"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "./event-payload.schema.json#/$defs/sidecar_permission_set_payload"
+          },
+          "scope_ref": {
+            "$ref": "#/$defs/scope_ref/oneOf/1"
+          }
+        },
+        "not": {
+          "required": [
+            "realm_id"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "ak.sidecar.endpoint.confirm",
+            "x-arkret-value-ownership": {
+              "class": "namespaced_symbol",
+              "authority": "event-envelope.schema.json#/allOf/149/if/properties/kind",
+              "owner": "event-envelope.schema.json#/allOf/149/if/properties/kind",
+              "values": [
+                "ak.sidecar.endpoint.confirm"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "./event-payload.schema.json#/$defs/sidecar_endpoint_confirm_payload"
+          },
+          "scope_ref": {
+            "$ref": "#/$defs/scope_ref/oneOf/1"
+          }
+        },
+        "not": {
+          "required": [
+            "realm_id"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope_ref": {
+            "$ref": "#/$defs/scope_ref/oneOf/4"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "kind": {
+            "$ref": "#/allOf/99/if/properties/kind"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope_ref": {
+            "$ref": "#/$defs/scope_ref/oneOf/1"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "realm_id"
+          ]
+        }
+      }
     }
   ],
   "$defs": {
@@ -5777,7 +5915,7 @@
             }
           },
           "additionalProperties": false,
-          "description": "Native controller-and-owned-Agents private scope. Its participants follow the signed private roster."
+          "description": "Private stream governed by the home Station, with an owner-confirmed audience derived from current project admissions."
         },
         {
           "type": "object",
@@ -5820,6 +5958,26 @@
             },
             "realm_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_id"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "sidecar_genesis",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "event-envelope.schema.json#/$defs/scope_ref/oneOf/4/properties/kind",
+                "owner": "event-envelope.schema.json#/$defs/scope_ref/oneOf/4/properties/kind",
+                "values": [
+                  "sidecar_genesis"
+                ]
+              }
             }
           },
           "additionalProperties": false
@@ -5885,7 +6043,7 @@
     "membership_compensation_delegation_ref": {
       "type": "string",
       "pattern": "^ak:membership_compensation_delegation:sha256:[0-9a-f]{64}$",
-      "description": "Content-addressed accepted-at membership compensation delegation. It is valid only for ak.member.state leave/remove submitted with the matching closed Event submission transport-only membership_compensation_evidence carrier and registered single-use evaluator. This carrier is not an ak:sidecar: Agent Sidecar object and has no participant semantics. The lowercase hex suffix is the sole wire carrier of the delegation digest (encoding.md 4.0.1)."
+      "description": "Content-addressed accepted-at membership compensation delegation. It is valid only for ak.member.state leave/remove submitted with the matching closed Event submission transport-only membership_compensation_evidence carrier and registered single-use evaluator. This carrier is not an ak:sidecar: Sidecar object and has no participant semantics. The lowercase hex suffix is the sole wire carrier of the delegation digest (encoding.md 4.0.1)."
     },
     "semantic_ref": {
       "description": "Closed business-reference union. authorized_by names a stable GrantId; all other roles name an immutable Event. Commit continuity is carried only by StreamCommit.previous_commit_ref.",
@@ -6153,7 +6311,6 @@
                 "ak.agent.key.authorize",
                 "ak.agent.key.revoke",
                 "ak.agent.provision",
-                "ak.agent.sidecar.exchange.control",
                 "ak.applet.bridge_error",
                 "ak.applet.registration",
                 "ak.audit.accessed",
@@ -6255,9 +6412,12 @@
                 "ak.self.agent.deactivate",
                 "ak.self.agent.pause",
                 "ak.self.agent.resume",
+                "ak.sidecar.audience.confirm",
                 "ak.sidecar.context.attach",
                 "ak.sidecar.create",
-                "ak.sidecar.member.state",
+                "ak.sidecar.endpoint.confirm",
+                "ak.sidecar.exchange.control",
+                "ak.sidecar.permission.set",
                 "ak.space.archive",
                 "ak.space.create",
                 "ak.space.parent",
@@ -6285,7 +6445,6 @@
                   "ak.agent.key.authorize",
                   "ak.agent.key.revoke",
                   "ak.agent.provision",
-                  "ak.agent.sidecar.exchange.control",
                   "ak.applet.bridge_error",
                   "ak.applet.registration",
                   "ak.audit.accessed",
@@ -6387,9 +6546,12 @@
                   "ak.self.agent.deactivate",
                   "ak.self.agent.pause",
                   "ak.self.agent.resume",
+                  "ak.sidecar.audience.confirm",
                   "ak.sidecar.context.attach",
                   "ak.sidecar.create",
-                  "ak.sidecar.member.state",
+                  "ak.sidecar.endpoint.confirm",
+                  "ak.sidecar.exchange.control",
+                  "ak.sidecar.permission.set",
                   "ak.space.archive",
                   "ak.space.create",
                   "ak.space.parent",
@@ -6430,7 +6592,6 @@
             "ak.agent.key.revoke",
             "ak.agent.participation.set",
             "ak.agent.provision",
-            "ak.agent.sidecar.exchange.control",
             "ak.applet.bridge_error",
             "ak.applet.registration",
             "ak.audit.accessed",
@@ -6534,9 +6695,12 @@
             "ak.self.agent.deactivate",
             "ak.self.agent.pause",
             "ak.self.agent.resume",
+            "ak.sidecar.audience.confirm",
             "ak.sidecar.context.attach",
             "ak.sidecar.create",
-            "ak.sidecar.member.state",
+            "ak.sidecar.endpoint.confirm",
+            "ak.sidecar.exchange.control",
+            "ak.sidecar.permission.set",
             "ak.space.archive",
             "ak.space.create",
             "ak.space.parent",
@@ -6568,7 +6732,6 @@
               "ak.agent.key.revoke",
               "ak.agent.participation.set",
               "ak.agent.provision",
-              "ak.agent.sidecar.exchange.control",
               "ak.applet.bridge_error",
               "ak.applet.registration",
               "ak.audit.accessed",
@@ -6672,9 +6835,12 @@
               "ak.self.agent.deactivate",
               "ak.self.agent.pause",
               "ak.self.agent.resume",
+              "ak.sidecar.audience.confirm",
               "ak.sidecar.context.attach",
               "ak.sidecar.create",
-              "ak.sidecar.member.state",
+              "ak.sidecar.endpoint.confirm",
+              "ak.sidecar.exchange.control",
+              "ak.sidecar.permission.set",
               "ak.space.archive",
               "ak.space.create",
               "ak.space.parent",

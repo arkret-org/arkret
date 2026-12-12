@@ -173,7 +173,7 @@
       "$ref": "#/$defs/current_agent_action_approval"
     },
     {
-      "$ref": "#/$defs/current_agent_sidecar_exchange_controls"
+      "$ref": "#/$defs/current_sidecar_exchange_controls"
     },
     {
       "$ref": "#/$defs/current_applet_registration"
@@ -316,7 +316,7 @@
       "additionalProperties": false,
       "x-arkret-name-role": "current_state"
     },
-    "agent_sidecar_exchange_control_entry": {
+    "sidecar_exchange_control_entry": {
       "type": "object",
       "required": [
         "tag_id",
@@ -327,12 +327,12 @@
           "$ref": "#/$defs/canonical_event_dot"
         },
         "value": {
-          "$ref": "./event-payload.schema.json#/$defs/agent_sidecar_exchange_control_payload"
+          "$ref": "./event-payload.schema.json#/$defs/sidecar_exchange_control_payload"
         }
       },
       "additionalProperties": false
     },
-    "agent_sidecar_exchange_controls_value": {
+    "sidecar_exchange_controls_value": {
       "type": "object",
       "required": [
         "assertions"
@@ -342,13 +342,13 @@
           "type": "array",
           "uniqueItems": true,
           "items": {
-            "$ref": "#/$defs/agent_sidecar_exchange_control_entry"
+            "$ref": "#/$defs/sidecar_exchange_control_entry"
           }
         }
       },
       "additionalProperties": false
     },
-    "current_agent_sidecar_exchange_controls": {
+    "current_sidecar_exchange_controls": {
       "type": "object",
       "required": [
         "selector",
@@ -366,13 +366,13 @@
           ],
           "properties": {
             "kind": {
-              "const": "agent_sidecar_exchange_controls",
+              "const": "sidecar_exchange_controls",
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_agent_sidecar_exchange_controls/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_agent_sidecar_exchange_controls/properties/selector/properties/kind",
+                "authority": "current-state.schema.json#/$defs/current_sidecar_exchange_controls/properties/selector/properties/kind",
+                "owner": "current-state.schema.json#/$defs/current_sidecar_exchange_controls/properties/selector/properties/kind",
                 "values": [
-                  "agent_sidecar_exchange_controls"
+                  "sidecar_exchange_controls"
                 ]
               }
             },
@@ -392,7 +392,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "#/$defs/agent_sidecar_exchange_controls_value"
+          "$ref": "#/$defs/sidecar_exchange_controls_value"
         }
       },
       "additionalProperties": false,
@@ -4864,7 +4864,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./agent-sidecar.schema.json"
+          "$ref": "./sidecar.schema.json"
         }
       },
       "additionalProperties": false,

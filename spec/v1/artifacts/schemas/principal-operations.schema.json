@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/principal-operations.schema.json",
   "title": "Arkret Principal Operation Carriers",
-  "description": "Closed wire carriers scoped to a single principal: PCR genesis, participation replacement, history ingress contracts, Sidecar staging and shared primitives.",
+  "description": "Closed wire carriers scoped to a single principal: PCR genesis, participation replacement, history ingress contracts, atomic Sidecar creation and shared primitives.",
   "oneOf": [
     {
       "$ref": "#/$defs/pcr_genesis_unit"
@@ -14,7 +14,7 @@
       "$ref": "#/$defs/history_share_contract"
     },
     {
-      "$ref": "#/$defs/agent_sidecar_ensure_request_body"
+      "$ref": "#/$defs/sidecar_ensure_request_body"
     },
     {
       "$ref": "#/$defs/sidecar_ensure_response_body"
@@ -519,58 +519,6 @@
         }
       ]
     },
-    "sidecar_context_ref": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "kind",
-            "relation_id"
-          ],
-          "properties": {
-            "kind": {
-              "const": "relation",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/sidecar_context_ref/oneOf/0/properties/kind",
-                "owner": "principal-operations.schema.json#/$defs/sidecar_context_ref/oneOf/0/properties/kind",
-                "values": [
-                  "relation"
-                ]
-              }
-            },
-            "relation_id": {
-              "$ref": "./event-payload.schema.json#/$defs/relation_id"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "kind",
-            "strand_id"
-          ],
-          "properties": {
-            "kind": {
-              "const": "strand",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/sidecar_context_ref/oneOf/1/properties/kind",
-                "owner": "principal-operations.schema.json#/$defs/sidecar_context_ref/oneOf/1/properties/kind",
-                "values": [
-                  "strand"
-                ]
-              }
-            },
-            "strand_id": {
-              "$ref": "#/$defs/strand_id"
-            }
-          },
-          "additionalProperties": false
-        }
-      ]
-    },
     "sidecar_stream_head": {
       "type": "object",
       "required": [
@@ -623,291 +571,83 @@
         {
           "type": "object",
           "required": [
-            "status",
-            "branch",
-            "operation_id",
-            "reservation_handle",
-            "expires_at",
-            "create_event_draft",
-            "context_attach_event_draft"
+            "outcome",
+            "committed_event_refs"
           ],
           "properties": {
-            "status": {
-              "const": "prepared",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/0/properties/status",
-                "owner": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/0/properties/status",
-                "values": [
-                  "prepared"
-                ]
-              }
-            },
-            "branch": {
-              "const": "new",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/0/properties/branch",
-                "owner": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/0/properties/branch",
-                "values": [
-                  "new"
-                ]
-              }
-            },
-            "operation_id": {
-              "$ref": "#/$defs/operation_handle"
-            },
-            "reservation_handle": {
-              "$ref": "#/$defs/opaque_id"
-            },
-            "expires_at": {
-              "$ref": "#/$defs/timestamp"
-            },
-            "create_event_draft": {
-              "$ref": "#/$defs/prepared_event_draft"
-            },
-            "context_attach_event_draft": {
-              "$ref": "#/$defs/prepared_event_draft"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "status",
-            "branch",
-            "operation_id",
-            "reservation_handle",
-            "expires_at",
-            "sidecar_id",
-            "context_attach_event_draft"
-          ],
-          "properties": {
-            "status": {
-              "const": "prepared",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/1/properties/status",
-                "owner": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/1/properties/status",
-                "values": [
-                  "prepared"
-                ]
-              }
-            },
-            "branch": {
-              "const": "existing",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/1/properties/branch",
-                "owner": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/1/properties/branch",
-                "values": [
-                  "existing"
-                ]
-              }
-            },
-            "operation_id": {
-              "$ref": "#/$defs/operation_handle"
-            },
-            "reservation_handle": {
-              "$ref": "#/$defs/opaque_id"
-            },
-            "expires_at": {
-              "$ref": "#/$defs/timestamp"
-            },
-            "sidecar_id": {
-              "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
-            },
-            "context_attach_event_draft": {
-              "$ref": "#/$defs/prepared_event_draft"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "status",
-            "operation_id",
-            "accepted_phase",
-            "sidecar_id",
-            "source_context_ref",
-            "access_readiness",
-            "pending_access_reconciliations"
-          ],
-          "properties": {
-            "status": {
-              "const": "accepted",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/2/properties/status",
-                "owner": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/2/properties/status",
-                "values": [
-                  "accepted"
-                ]
-              }
-            },
-            "operation_id": {
-              "$ref": "#/$defs/operation_handle"
-            },
-            "accepted_phase": {
-              "type": "string",
+            "outcome": {
               "enum": [
-                "commit",
-                "attach"
+                "committed",
+                "duplicate"
               ],
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/2/properties/accepted_phase",
-                "owner": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/2/properties/accepted_phase",
+                "authority": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/0/properties/outcome",
+                "owner": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/0/properties/outcome",
                 "values": [
-                  "commit",
-                  "attach"
+                  "committed",
+                  "duplicate"
                 ]
-              }
-            },
-            "sidecar_id": {
-              "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
-            },
-            "source_context_ref": {
-              "$ref": "#/$defs/sidecar_context_ref"
-            },
-            "access_readiness": {
-              "$ref": "./agent-operations.schema.json#/$defs/agent_sidecar_access_readiness"
-            },
-            "pending_access_reconciliations": {
-              "type": "array",
-              "items": {
-                "$ref": "./agent-operations.schema.json#/$defs/pending_sidecar_access_reconciliation"
               },
-              "uniqueItems": true
+              "x-arkret-outcome-scope": "sidecar_ensure"
+            },
+            "committed_event_refs": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "outcome",
+            "existing"
+          ],
+          "properties": {
+            "outcome": {
+              "const": "existing",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/1/properties/outcome",
+                "owner": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/1/properties/outcome",
+                "values": [
+                  "existing"
+                ]
+              },
+              "x-arkret-outcome-scope": "sidecar_ensure"
+            },
+            "existing": {
+              "$ref": "./agent-operations.schema.json#/$defs/sidecar_view"
             }
           },
           "additionalProperties": false
         }
-      ],
-      "x-arkret-name-role": "response_body"
+      ]
     },
-    "agent_sidecar_ensure_request_body": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "phase",
-            "operation_id",
-            "idempotency_key",
-            "source_realm_id",
-            "controller_account_id",
-            "context_ref"
-          ],
-          "properties": {
-            "phase": {
-              "const": "prepare",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/agent_sidecar_ensure_request_body/oneOf/0/properties/phase",
-                "owner": "principal-operations.schema.json#/$defs/agent_sidecar_ensure_request_body/oneOf/0/properties/phase",
-                "values": [
-                  "prepare"
-                ]
-              }
-            },
-            "operation_id": {
-              "$ref": "#/$defs/operation_handle"
-            },
-            "idempotency_key": {
-              "$ref": "#/$defs/opaque_id"
-            },
-            "source_realm_id": {
-              "$ref": "#/$defs/realm_id"
-            },
-            "controller_account_id": {
-              "$ref": "./common-ids.schema.json#/$defs/account_id"
-            },
-            "context_ref": {
-              "$ref": "#/$defs/sidecar_context_ref"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "phase",
-            "operation_id",
-            "idempotency_key",
-            "reservation_handle",
-            "create_event",
-            "context_attach_event"
-          ],
-          "properties": {
-            "phase": {
-              "const": "commit",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/agent_sidecar_ensure_request_body/oneOf/1/properties/phase",
-                "owner": "principal-operations.schema.json#/$defs/agent_sidecar_ensure_request_body/oneOf/1/properties/phase",
-                "values": [
-                  "commit"
-                ]
-              }
-            },
-            "operation_id": {
-              "$ref": "#/$defs/operation_handle"
-            },
-            "idempotency_key": {
-              "$ref": "#/$defs/opaque_id"
-            },
-            "reservation_handle": {
-              "$ref": "#/$defs/opaque_id"
-            },
-            "create_event": {
-              "$ref": "#/$defs/sidecar_create_event"
-            },
-            "context_attach_event": {
-              "$ref": "#/$defs/sidecar_context_attach_event"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "phase",
-            "operation_id",
-            "idempotency_key",
-            "reservation_handle",
-            "context_attach_event"
-          ],
-          "properties": {
-            "phase": {
-              "const": "attach",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/agent_sidecar_ensure_request_body/oneOf/2/properties/phase",
-                "owner": "principal-operations.schema.json#/$defs/agent_sidecar_ensure_request_body/oneOf/2/properties/phase",
-                "values": [
-                  "attach"
-                ]
-              }
-            },
-            "operation_id": {
-              "$ref": "#/$defs/operation_handle"
-            },
-            "idempotency_key": {
-              "$ref": "#/$defs/opaque_id"
-            },
-            "reservation_handle": {
-              "$ref": "#/$defs/opaque_id"
-            },
-            "context_attach_event": {
-              "$ref": "#/$defs/sidecar_context_attach_event"
-            }
-          },
-          "additionalProperties": false
-        }
+    "sidecar_ensure_request_body": {
+      "type": "object",
+      "required": [
+        "idempotency_key",
+        "create_event",
+        "context_attach_event"
       ],
-      "x-arkret-name-role": "request_body"
+      "properties": {
+        "idempotency_key": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "create_event": {
+          "$ref": "#/$defs/sidecar_create_event"
+        },
+        "context_attach_event": {
+          "$ref": "#/$defs/sidecar_context_attach_event"
+        }
+      },
+      "additionalProperties": false
     },
     "prepared_event_draft": {
       "type": "object",

@@ -107,11 +107,11 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 | `ak.schema.realm.v1` | Realm |
 | `ak.schema.space.v1` | Space |
 | `ak.schema.actor_profile.v1` | Actor Profile |
-| `ak.schema.agent_sidecar.v1` | Agent Sidecar (controller-owned private AI workspace; see [`../models/sidecar.md`](../models/sidecar.md)) |
-| `ak.schema.agent_sidecar_view_state.v1` | Controller-private encrypted per-context Sidecar display/view state (see [`../models/sidecar.md` §7](../models/sidecar.md)) |
-| `ak.schema.agent_sidecar_exchange_projection.v1` | Controller-device-local source-routed exchange Event-fold cache/SDK DTO；非 Account Data / wire truth（见 [`../models/sidecar.md` §7](../models/sidecar.md)） |
-| `ak.schema.agent_sidecar_event_exchange_binding.v1` | Sidecar-scoped Message encrypted metadata 内的 closed exchange producer binding（见 [`../models/sidecar.md` §8](../models/sidecar.md)） |
-| `ak.schema.agent_sidecar_exchange_control.v1` | `ak.agent.sidecar.exchange.control` 的加密明文；coordinator 重分配与终态的 durable truth（见 [`../models/sidecar.md` §8](../models/sidecar.md)） |
+| `ak.schema.sidecar.v1` | Sidecar (controller-owned private AI workspace; see [`../models/sidecar.md`](../models/sidecar.md)) |
+| `ak.schema.sidecar_view_state.v1` | Controller-private encrypted per-context Sidecar display/view state (see [`../models/sidecar.md` §7](../models/sidecar.md)) |
+| `ak.schema.sidecar_exchange_projection.v1` | Controller-device-local source-routed exchange Event-fold cache/SDK DTO；非 Account Data / wire truth（见 [`../models/sidecar.md` §7](../models/sidecar.md)） |
+| `ak.schema.sidecar_event_exchange_binding.v1` | Sidecar-scoped Message encrypted metadata 内的 closed exchange producer binding（见 [`../models/sidecar.md` §8](../models/sidecar.md)） |
+| `ak.schema.sidecar_exchange_control.v1` | `ak.sidecar.exchange.control` 的加密明文；coordinator 重分配与终态的 durable truth（见 [`../models/sidecar.md` §8](../models/sidecar.md)） |
 | `ak.schema.strand.v1` | Strand |
 | `ak.schema.message.v1` | Message |
 | `ak.schema.content_block_poll.v1` | Poll Content Block |

@@ -672,8 +672,8 @@
       }
     },
     {
-      "state_kind": "agent_sidecar_exchange_controls",
-      "schema_ref": "schemas/current-state.schema.json#/$defs/current_agent_sidecar_exchange_controls",
+      "state_kind": "sidecar_exchange_controls",
+      "schema_ref": "schemas/current-state.schema.json#/$defs/current_sidecar_exchange_controls",
       "consumption": {
         "class": "delivery_input",
         "consumed_by": [

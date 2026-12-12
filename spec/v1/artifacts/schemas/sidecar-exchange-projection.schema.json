@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://arkret.org/v1/schemas/agent-sidecar-exchange-projection.schema.json",
-  "title": "Arkret Agent Sidecar Exchange Projection",
+  "$id": "https://arkret.org/v1/schemas/sidecar-exchange-projection.schema.json",
+  "title": "Arkret Sidecar Exchange Projection",
   "description": "Disposable controller-device-local cache for one source-routed native Sidecar exchange. Every field is a deterministic fold of accepted Sidecar-scoped Events. This object is not wire truth, is not Account Data, is never merged across devices, and may always be deleted and rebuilt.",
   "type": "object",
   "required": [
@@ -23,13 +23,13 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.agent_sidecar_exchange_projection.v1",
+      "const": "ak.schema.sidecar_exchange_projection.v1",
       "x-arkret-value-ownership": {
         "class": "namespaced_symbol",
-        "authority": "agent-sidecar-exchange-projection.schema.json#/properties/schema",
-        "owner": "agent-sidecar-exchange-projection.schema.json#/properties/schema",
+        "authority": "sidecar-exchange-projection.schema.json#/properties/schema",
+        "owner": "sidecar-exchange-projection.schema.json#/properties/schema",
         "values": [
-          "ak.schema.agent_sidecar_exchange_projection.v1"
+          "ak.schema.sidecar_exchange_projection.v1"
         ]
       }
     },
@@ -97,8 +97,8 @@
       ],
       "x-arkret-value-ownership": {
         "class": "owned_symbol",
-        "authority": "agent-sidecar-exchange-projection.schema.json#/properties/status",
-        "owner": "agent-sidecar-exchange-projection.schema.json#/properties/status",
+        "authority": "sidecar-exchange-projection.schema.json#/properties/status",
+        "owner": "sidecar-exchange-projection.schema.json#/properties/status",
         "values": [
           "delivered",
           "responding",
@@ -113,7 +113,7 @@
     },
     "terminal_event_id": {
       "$ref": "#/$defs/event_id",
-      "description": "Controller-authored ak.agent.sidecar.exchange.control Event that produced complete or failed."
+      "description": "Controller-authored ak.sidecar.exchange.control Event that produced complete or failed."
     },
     "folded_checkpoint": {
       "$ref": "#/$defs/folded_checkpoint"
@@ -127,8 +127,8 @@
             "const": "failed",
             "x-arkret-value-ownership": {
               "class": "owned_symbol",
-              "authority": "agent-sidecar-exchange-projection.schema.json#/allOf/0/if/properties/status",
-              "owner": "agent-sidecar-exchange-projection.schema.json#/allOf/0/if/properties/status",
+              "authority": "sidecar-exchange-projection.schema.json#/allOf/0/if/properties/status",
+              "owner": "sidecar-exchange-projection.schema.json#/allOf/0/if/properties/status",
               "values": [
                 "failed"
               ]
@@ -161,8 +161,8 @@
             ],
             "x-arkret-value-ownership": {
               "class": "owned_symbol",
-              "authority": "agent-sidecar-exchange-projection.schema.json#/allOf/1/if/properties/status",
-              "owner": "agent-sidecar-exchange-projection.schema.json#/allOf/1/if/properties/status",
+              "authority": "sidecar-exchange-projection.schema.json#/allOf/1/if/properties/status",
+              "owner": "sidecar-exchange-projection.schema.json#/allOf/1/if/properties/status",
               "values": [
                 "responding",
                 "complete"
@@ -194,8 +194,8 @@
             "const": "complete",
             "x-arkret-value-ownership": {
               "class": "owned_symbol",
-              "authority": "agent-sidecar-exchange-projection.schema.json#/allOf/2/if/properties/status",
-              "owner": "agent-sidecar-exchange-projection.schema.json#/allOf/2/if/properties/status",
+              "authority": "sidecar-exchange-projection.schema.json#/allOf/2/if/properties/status",
+              "owner": "sidecar-exchange-projection.schema.json#/allOf/2/if/properties/status",
               "values": [
                 "complete"
               ]
@@ -219,8 +219,8 @@
             "const": "delivered",
             "x-arkret-value-ownership": {
               "class": "owned_symbol",
-              "authority": "agent-sidecar-exchange-projection.schema.json#/allOf/3/if/properties/status",
-              "owner": "agent-sidecar-exchange-projection.schema.json#/allOf/3/if/properties/status",
+              "authority": "sidecar-exchange-projection.schema.json#/allOf/3/if/properties/status",
+              "owner": "sidecar-exchange-projection.schema.json#/allOf/3/if/properties/status",
               "values": [
                 "delivered"
               ]
@@ -260,8 +260,8 @@
             "const": "responding",
             "x-arkret-value-ownership": {
               "class": "owned_symbol",
-              "authority": "agent-sidecar-exchange-projection.schema.json#/allOf/4/if/properties/status",
-              "owner": "agent-sidecar-exchange-projection.schema.json#/allOf/4/if/properties/status",
+              "authority": "sidecar-exchange-projection.schema.json#/allOf/4/if/properties/status",
+              "owner": "sidecar-exchange-projection.schema.json#/allOf/4/if/properties/status",
               "values": [
                 "responding"
               ]

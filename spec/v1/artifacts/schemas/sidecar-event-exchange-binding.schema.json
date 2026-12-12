@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://arkret.org/v1/schemas/agent-sidecar-event-exchange-binding.schema.json",
-  "title": "Arkret Agent Sidecar Event Exchange Binding",
-  "description": "Closed typed binding that ties one native-Sidecar-scoped Message event to one source-routed exchange. It is legal only inside encrypted metadata plaintext of an event whose scope_ref.kind is sidecar. It is the only normative way to declare an explicit user-facing response; invalid or absent bindings are non-echo. See zh/models/sidecar.md.",
+  "$id": "https://arkret.org/v1/schemas/sidecar-event-exchange-binding.schema.json",
+  "title": "Arkret Sidecar Event Exchange Binding",
+  "description": "Closed typed binding that ties one native-Sidecar-scoped Message event to one source-routed exchange. It is legal only inside authorized plaintext metadata or authenticated encrypted metadata of an event whose scope_ref.kind is sidecar. It is the only normative way to declare an explicit user-facing response; invalid or absent bindings are non-echo. See zh/models/sidecar.md.",
   "type": "object",
   "required": [
     "schema",
@@ -11,13 +11,13 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.agent_sidecar_event_exchange_binding.v1",
+      "const": "ak.schema.sidecar_event_exchange_binding.v1",
       "x-arkret-value-ownership": {
         "class": "namespaced_symbol",
-        "authority": "agent-sidecar-event-exchange-binding.schema.json#/properties/schema",
-        "owner": "agent-sidecar-event-exchange-binding.schema.json#/properties/schema",
+        "authority": "sidecar-event-exchange-binding.schema.json#/properties/schema",
+        "owner": "sidecar-event-exchange-binding.schema.json#/properties/schema",
         "values": [
-          "ak.schema.agent_sidecar_event_exchange_binding.v1"
+          "ak.schema.sidecar_event_exchange_binding.v1"
         ]
       }
     },
@@ -36,8 +36,8 @@
       "description": "Closed disposition. request: the controller's private request event itself. user_facing_response: an Agent response the controller MAY echo after validation. internal: exchange-scoped Agent collaboration/tool output that MUST NOT be echoed. Consumers MUST fail closed to non-echo on any value not listed here.",
       "x-arkret-value-ownership": {
         "class": "owned_symbol",
-        "authority": "agent-sidecar-event-exchange-binding.schema.json#/properties/role",
-        "owner": "agent-sidecar-event-exchange-binding.schema.json#/properties/role",
+        "authority": "sidecar-event-exchange-binding.schema.json#/properties/role",
+        "owner": "sidecar-event-exchange-binding.schema.json#/properties/role",
         "values": [
           "request",
           "user_facing_response",
@@ -48,15 +48,16 @@
     "request_event_id": {
       "type": "string",
       "pattern": "^ak:event:[A-Za-z0-9_-]{44}$",
-      "description": "Accepted Event id of the private request event of the same exchange. Event id is the only canonical reference form; Message ids MUST NOT be used here."
+      "description": "Accepted Event id of the private request event of the same exchange. Event id is the only canonical reference form; Message ids MUST NOT be used here.",
+      "x-arkret-preimage-commitment": "fixed_event"
     },
     "completes_exchange": {
       "const": true,
-      "description": "Optional coordinator completion request; legal only with role=user_facing_response. It does not itself make the exchange terminal. A controller device validates the actor against coordinator_assignment_event_id and, on success, authors a durable ak.agent.sidecar.exchange.control Event with action=close.",
+      "description": "Optional coordinator completion request; legal only with role=user_facing_response. It does not itself make the exchange terminal. A controller device validates the actor against coordinator_assignment_event_id and, on success, authors a durable ak.sidecar.exchange.control Event with action=close.",
       "x-arkret-value-ownership": {
         "class": "numeric",
-        "authority": "agent-sidecar-event-exchange-binding.schema.json#/properties/completes_exchange",
-        "owner": "agent-sidecar-event-exchange-binding.schema.json#/properties/completes_exchange",
+        "authority": "sidecar-event-exchange-binding.schema.json#/properties/completes_exchange",
+        "owner": "sidecar-event-exchange-binding.schema.json#/properties/completes_exchange",
         "values": [
           true
         ]
@@ -65,7 +66,8 @@
     "coordinator_assignment_event_id": {
       "type": "string",
       "pattern": "^ak:event:[A-Za-z0-9_-]{44}$",
-      "description": "Request Event id for the initial coordinator assignment, or the accepted reassign_coordinator control Event id. Required only when completes_exchange=true."
+      "description": "Request Event id for the initial coordinator assignment, or the accepted reassign_coordinator control Event id. Required only when completes_exchange=true.",
+      "x-arkret-preimage-commitment": "fixed_event"
     },
     "request_context": {
       "$ref": "#/$defs/request_context"
@@ -79,8 +81,8 @@
             "const": "request",
             "x-arkret-value-ownership": {
               "class": "owned_symbol",
-              "authority": "agent-sidecar-event-exchange-binding.schema.json#/allOf/0/if/properties/role",
-              "owner": "agent-sidecar-event-exchange-binding.schema.json#/allOf/0/if/properties/role",
+              "authority": "sidecar-event-exchange-binding.schema.json#/allOf/0/if/properties/role",
+              "owner": "sidecar-event-exchange-binding.schema.json#/allOf/0/if/properties/role",
               "values": [
                 "request"
               ]
@@ -112,8 +114,8 @@
             ],
             "x-arkret-value-ownership": {
               "class": "owned_symbol",
-              "authority": "agent-sidecar-event-exchange-binding.schema.json#/allOf/1/if/properties/role",
-              "owner": "agent-sidecar-event-exchange-binding.schema.json#/allOf/1/if/properties/role",
+              "authority": "sidecar-event-exchange-binding.schema.json#/allOf/1/if/properties/role",
+              "owner": "sidecar-event-exchange-binding.schema.json#/allOf/1/if/properties/role",
               "values": [
                 "user_facing_response",
                 "internal"
@@ -143,8 +145,8 @@
             ],
             "x-arkret-value-ownership": {
               "class": "owned_symbol",
-              "authority": "agent-sidecar-event-exchange-binding.schema.json#/allOf/2/if/properties/role",
-              "owner": "agent-sidecar-event-exchange-binding.schema.json#/allOf/2/if/properties/role",
+              "authority": "sidecar-event-exchange-binding.schema.json#/allOf/2/if/properties/role",
+              "owner": "sidecar-event-exchange-binding.schema.json#/allOf/2/if/properties/role",
               "values": [
                 "user_facing_response",
                 "internal"
@@ -172,8 +174,8 @@
             ],
             "x-arkret-value-ownership": {
               "class": "owned_symbol",
-              "authority": "agent-sidecar-event-exchange-binding.schema.json#/allOf/3/if/properties/role",
-              "owner": "agent-sidecar-event-exchange-binding.schema.json#/allOf/3/if/properties/role",
+              "authority": "sidecar-event-exchange-binding.schema.json#/allOf/3/if/properties/role",
+              "owner": "sidecar-event-exchange-binding.schema.json#/allOf/3/if/properties/role",
               "values": [
                 "request",
                 "internal"
@@ -200,8 +202,8 @@
             "const": true,
             "x-arkret-value-ownership": {
               "class": "numeric",
-              "authority": "agent-sidecar-event-exchange-binding.schema.json#/allOf/4/if/properties/completes_exchange",
-              "owner": "agent-sidecar-event-exchange-binding.schema.json#/allOf/4/if/properties/completes_exchange",
+              "authority": "sidecar-event-exchange-binding.schema.json#/allOf/4/if/properties/completes_exchange",
+              "owner": "sidecar-event-exchange-binding.schema.json#/allOf/4/if/properties/completes_exchange",
               "values": [
                 true
               ]
@@ -218,8 +220,8 @@
             "const": "user_facing_response",
             "x-arkret-value-ownership": {
               "class": "owned_symbol",
-              "authority": "agent-sidecar-event-exchange-binding.schema.json#/allOf/4/then/properties/role",
-              "owner": "agent-sidecar-event-exchange-binding.schema.json#/allOf/4/then/properties/role",
+              "authority": "sidecar-event-exchange-binding.schema.json#/allOf/4/then/properties/role",
+              "owner": "sidecar-event-exchange-binding.schema.json#/allOf/4/then/properties/role",
               "values": [
                 "user_facing_response"
               ]
@@ -239,8 +241,8 @@
               "const": true,
               "x-arkret-value-ownership": {
                 "class": "numeric",
-                "authority": "agent-sidecar-event-exchange-binding.schema.json#/allOf/5/if/not/properties/completes_exchange",
-                "owner": "agent-sidecar-event-exchange-binding.schema.json#/allOf/5/if/not/properties/completes_exchange",
+                "authority": "sidecar-event-exchange-binding.schema.json#/allOf/5/if/not/properties/completes_exchange",
+                "owner": "sidecar-event-exchange-binding.schema.json#/allOf/5/if/not/properties/completes_exchange",
                 "values": [
                   true
                 ]

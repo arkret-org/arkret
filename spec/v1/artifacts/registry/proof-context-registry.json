@@ -2329,6 +2329,39 @@
       "prefix_bytes_hex": "616b2e6d6c735f726f737465725f696e7374616c6c6174696f6e5f6d616e69666573742e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
       "signature_algorithm": "Ed25519"
+    },
+    {
+      "domain": "ak.project_head_freshness_signature.v1",
+      "object_family": "project_head_freshness_signature",
+      "primitive": "detached_signature",
+      "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/project_head_freshness",
+      "transcript_schema_refs": [
+        "schemas/detached-object-signature.schema.json#/$defs/project_head_freshness_signature"
+      ],
+      "signature_member": "signature",
+      "excluded_signature_members": [
+        "signature"
+      ],
+      "binding_fields": [
+        "context",
+        "signature_algorithm",
+        "verification_method",
+        "signed_digest",
+        "created_at"
+      ],
+      "canonicalization": "RFC8785_JCS",
+      "digest_suite": "SHA-256",
+      "digest_input": "RFC8785_JCS(unsigned_projection)",
+      "digest_encoding": "sha256:lowercase_hex",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e70726f6a6563745f686561645f66726573686e6573735f7369676e61747572652e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(signature_envelope_without_sig)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "base64url_no_pad_64_bytes",
+      "domain_is_a_transcript_member": true,
+      "signer_authority": "Current governance Station service signing key for each disclosed project at its exact verified generation. Bind the authenticated requesting Station and the complete ordered batch.",
+      "defined_in": "zh/sync/federation.md#454-项目头新鲜度",
+      "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/6"
     }
   ]
 }

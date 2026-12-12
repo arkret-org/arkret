@@ -68,7 +68,7 @@ class CanonicalWireSourceLintTest(unittest.TestCase):
             branch["properties"]["sidecar_id"] = {"type": "string"}
 
         errors = self._lint("principal-operations.schema.json", mutate)
-        self.assertTrue(any("Sidecar new prepare duplicates" in error for error in errors), errors)
+        self.assertTrue(any("Sidecar outcome duplicates" in error for error in errors), errors)
 
     def test_device_signature_mirror_fails(self) -> None:
         def mutate(schema) -> None:

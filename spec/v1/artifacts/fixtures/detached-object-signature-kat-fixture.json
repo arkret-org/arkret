@@ -520,6 +520,88 @@
         "test_key_ref": "conformance_ed25519_fixture_key"
       },
       "expected_result": "accept"
+    },
+    {
+      "case_id": "project_head_freshness",
+      "context": "ak.project_head_freshness_signature.v1",
+      "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/project_head_freshness",
+      "signature_member": "signature",
+      "excluded_signature_members": [
+        "signature"
+      ],
+      "host_object": {
+        "branch": "head_freshness",
+        "request_nonce": "AAECAwQFBgcICQoLDA0ODw",
+        "destination_station_id": "ak:did_core:webvh:z6mkfixturestationb",
+        "evaluated_at": "2026-09-20T00:00:00.000Z",
+        "expires_at": "2026-09-20T00:01:00.000Z",
+        "heads": [
+          {
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "governance_generation": "1",
+            "stream_position": 0,
+            "commit_id": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
+          },
+          {
+            "realm_id": "ak:realm:Af__________________________________________",
+            "status": "restricted"
+          }
+        ],
+        "signature": {
+          "context": "ak.project_head_freshness_signature.v1",
+          "signature_algorithm": "Ed25519",
+          "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
+          "signed_digest": "sha256:9f1d72de348de5a2d0e596c9e80391c2db072eff3411fa7cbd6ef90175ad4669",
+          "created_at": "2026-09-20T00:00:00.000Z",
+          "signature": "oFcOSZ2Cf5SLpb87tutARVDBpOUb15T2QMB-16vhl58FhE5wpiIwVTK952BYC5X2jrFquywy9Mf1mUtkIoPhBQ"
+        }
+      },
+      "unsigned_projection": {
+        "branch": "head_freshness",
+        "request_nonce": "AAECAwQFBgcICQoLDA0ODw",
+        "destination_station_id": "ak:did_core:webvh:z6mkfixturestationb",
+        "evaluated_at": "2026-09-20T00:00:00.000Z",
+        "expires_at": "2026-09-20T00:01:00.000Z",
+        "heads": [
+          {
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+            "governance_generation": "1",
+            "stream_position": 0,
+            "commit_id": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
+          },
+          {
+            "realm_id": "ak:realm:Af__________________________________________",
+            "status": "restricted"
+          }
+        ]
+      },
+      "unsigned_jcs_utf8_hex": "7b226272616e6368223a22686561645f66726573686e657373222c2264657374696e6174696f6e5f73746174696f6e5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b6669787475726573746174696f6e62222c226576616c75617465645f6174223a22323032362d30392d32305430303a30303a30302e3030305a222c22657870697265735f6174223a22323032362d30392d32305430303a30313a30302e3030305a222c226865616473223a5b7b22636f6d6d69745f6964223a22616b3a73747265616d5f636f6d6d69743a41524e526d7a4469327237387a76654f4c6d6f484f623641657068464d7756754745316677586d436f656f34222c22676f7665726e616e63655f67656e65726174696f6e223a2231222c227265616c6d5f6964223a22616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35222c2273747265616d5f706f736974696f6e223a307d2c7b227265616c6d5f6964223a22616b3a7265616c6d3a41665f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f222c22737461747573223a2272657374726963746564227d5d2c22726571756573745f6e6f6e6365223a2241414543417751464267634943516f4c4441304f4477227d",
+      "expected_signed_digest": "sha256:9f1d72de348de5a2d0e596c9e80391c2db072eff3411fa7cbd6ef90175ad4669",
+      "signature_envelope_without_sig": {
+        "context": "ak.project_head_freshness_signature.v1",
+        "signature_algorithm": "Ed25519",
+        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
+        "signed_digest": "sha256:9f1d72de348de5a2d0e596c9e80391c2db072eff3411fa7cbd6ef90175ad4669",
+        "created_at": "2026-09-20T00:00:00.000Z"
+      },
+      "prefix_bytes_hex": "616b2e70726f6a6563745f686561645f66726573686e6573735f7369676e61747572652e76310a",
+      "signature_input_hex": "616b2e70726f6a6563745f686561645f66726573686e6573735f7369676e61747572652e76310a7b22636f6e74657874223a22616b2e70726f6a6563745f686561645f66726573686e6573735f7369676e61747572652e7631222c22637265617465645f6174223a22323032362d30392d32305430303a30303a30302e3030305a222c227369676e61747572655f616c676f726974686d223a2245643235353139222c227369676e65645f646967657374223a227368613235363a39663164373264653334386465356132643065353936633965383033393163326462303732656666333431316661376362643665663930313735616434363639222c22766572696669636174696f6e5f6d6574686f64223a226469643a77656276683a7a366d6b6669787475726573746174696f6e613a73746174696f6e2d612e6578616d706c6523617373657274696f6e2d66697874757265227d",
+      "public_key_base64url": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+      "expected_sig": "oFcOSZ2Cf5SLpb87tutARVDBpOUb15T2QMB-16vhl58FhE5wpiIwVTK952BYC5X2jrFquywy9Mf1mUtkIoPhBQ",
+      "test_key_ref": "conformance_ed25519_fixture_key",
+      "authority_basis": {
+        "basis_kind": "project_head_current_station",
+        "coordinate": {
+          "governance_generation": "1",
+          "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+          "service_id": "ak:did_core:webvh:z6mkfixturestationa"
+        },
+        "resolved_controller_did": "did:webvh:z6mkfixturestationa:station-a.example",
+        "authorized_verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
+        "public_key_base64url": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+        "test_key_ref": "conformance_ed25519_fixture_key"
+      },
+      "expected_result": "accept"
     }
   ],
   "owner_transfer": {

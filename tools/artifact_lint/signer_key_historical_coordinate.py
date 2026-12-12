@@ -276,7 +276,7 @@ def _check_foreign_human_delivery_shape(lint: Lint) -> None:
         lint.fail(AUTHORITY_SCHEMA, "Account Device fact must remain minimal, required and closed in exact field order")
     if fact.get("properties", {}).get("key", {}).get("$ref") != "./signer-key-operations.schema.json#/$defs/query_signing_key":
         lint.fail(AUTHORITY_SCHEMA, "Account Device fact must reuse complete original query_signing_key")
-    peer = defs.get("peer_stream_scan_response_body", {})
+    peer = next(iter(defs.get("peer_stream_scan_response_body", {}).get("oneOf", [])), {})
     if list(peer.get("properties", {})) != ["committed_events", "readable_floor", "truncated", "producer_signer_facts"] or "producer_signer_facts" not in peer.get("required", []) or peer.get("additionalProperties") is not False:
         lint.fail(AUTHORITY_SCHEMA, "peer scan must carry required closed original fact entries")
     if "producer_signer_facts" in defs.get("stream_scan_response_body", {}).get("properties", {}):

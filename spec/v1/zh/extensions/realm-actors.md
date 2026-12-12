@@ -36,7 +36,7 @@ Bot／Ghost 的 AppletId、初始角色和创建来源不可改；当前管理 S
 同 core 合法密钥／定位更新保持身份；换 core 创建新主体。退役身份保留占用，不得重新创建复活。
 
 主体只参加自己的 Realm。同 Applet 在另一 Realm 创建另一个完整主体。
-不得加入个人 PCR、个人 Agent 控制 Realm、固定参与者 DirectConversation 或个人 Agent Sidecar。
+不得加入个人 PCR、个人 Agent 控制 Realm、固定参与者 DirectConversation 或个人 Sidecar。
 不得为解决依赖读取而放开父 Realm；使用既有获准 exact 依赖读取。
 
 对 Realm Bot／Ghost 的 mention 使用同 Realm 的完整 `subject_actor_id`，由 Applet 的获准原生 Device

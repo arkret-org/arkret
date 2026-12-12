@@ -1,35 +1,32 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://arkret.org/v1/schemas/agent-sidecar.schema.json",
-  "title": "Arkret Agent Sidecar",
-  "description": "Personal encrypted workspace governed exclusively by the controller Account Station. realm_id identifies the controller Human PCR. source_realm_id identifies only the associated project.",
+  "$id": "https://arkret.org/v1/schemas/sidecar.schema.json",
+  "title": "Arkret Sidecar",
+  "description": "Private stream at the owner home Station. The creation Event fixes the source project, complete owner and initial protection.",
   "type": "object",
   "required": [
     "id",
     "schema",
-    "realm_id",
     "source_realm_id",
     "controller_account_id",
     "state",
-    "created_at"
+    "created_at",
+    "encryption_mode"
   ],
   "properties": {
     "id": {
       "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
     },
     "schema": {
-      "const": "ak.schema.agent_sidecar.v1",
+      "const": "ak.schema.sidecar.v1",
       "x-arkret-value-ownership": {
         "class": "namespaced_symbol",
-        "authority": "agent-sidecar.schema.json#/properties/schema",
-        "owner": "agent-sidecar.schema.json#/properties/schema",
+        "authority": "sidecar.schema.json#/properties/schema",
+        "owner": "sidecar.schema.json#/properties/schema",
         "values": [
-          "ak.schema.agent_sidecar.v1"
+          "ak.schema.sidecar.v1"
         ]
       }
-    },
-    "realm_id": {
-      "$ref": "./common-ids.schema.json#/$defs/realm_id"
     },
     "source_realm_id": {
       "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -46,8 +43,8 @@
       ],
       "x-arkret-value-ownership": {
         "class": "owned_symbol",
-        "authority": "agent-sidecar.schema.json#/properties/state",
-        "owner": "agent-sidecar.schema.json#/properties/state",
+        "authority": "sidecar.schema.json#/properties/state",
+        "owner": "sidecar.schema.json#/properties/state",
         "values": [
           "active",
           "suspended",
@@ -63,6 +60,9 @@
     },
     "updated_at": {
       "$ref": "#/$defs/timestamp"
+    },
+    "encryption_mode": {
+      "$ref": "./event-payload.schema.json#/$defs/sidecar_create_payload/properties/encryption_mode"
     }
   },
   "allOf": [
@@ -76,8 +76,8 @@
             ],
             "x-arkret-value-ownership": {
               "class": "owned_symbol",
-              "authority": "agent-sidecar.schema.json#/allOf/0/if/properties/state",
-              "owner": "agent-sidecar.schema.json#/allOf/0/if/properties/state",
+              "authority": "sidecar.schema.json#/allOf/0/if/properties/state",
+              "owner": "sidecar.schema.json#/allOf/0/if/properties/state",
               "values": [
                 "suspended",
                 "tombstoned"

@@ -3225,8 +3225,7 @@
         "ak.realm.create",
         "ak.self.agent.deactivate",
         "ak.self.agent.pause",
-        "ak.self.agent.resume",
-        "ak.sidecar.create"
+        "ak.self.agent.resume"
       ]
     },
     "committed_event_ref": {
@@ -3558,39 +3557,46 @@
       "additionalProperties": false
     },
     "peer_stream_scan_response_body": {
-      "type": "object",
-      "description": "Peer-only authorized original rows and exactly one ordered original Commit-bound producer fact for every digest-bearing Full original, using the matching historical_producer_signer_fact branch for its actual producer. Withheld/redacted rows carry no fact. Handoff inventory covers the complete imported digest-bearing original target set, independent of member floors.",
-      "required": [
-        "committed_events",
-        "truncated",
-        "producer_signer_facts"
-      ],
-      "properties": {
-        "committed_events": {
-          "type": "array",
-          "maxItems": 1000,
-          "description": "Contiguous caller-visible committed Event views for the requested stream, ordered by StreamCommit stream_position. Full and withheld rows preserve the same verifiable Commit chain.",
-          "items": {
-            "$ref": "./service-operation-dtos.schema.json#/$defs/CommittedEventView"
-          }
+      "oneOf": [
+        {
+          "type": "object",
+          "description": "Peer-only authorized original rows and exactly one ordered original Commit-bound producer fact for every digest-bearing Full original, using the matching historical_producer_signer_fact branch for its actual producer. Withheld/redacted rows carry no fact. Handoff inventory covers the complete imported digest-bearing original target set, independent of member floors.",
+          "required": [
+            "committed_events",
+            "truncated",
+            "producer_signer_facts"
+          ],
+          "properties": {
+            "committed_events": {
+              "type": "array",
+              "maxItems": 1000,
+              "description": "Contiguous caller-visible committed Event views for the requested stream, ordered by StreamCommit stream_position. Full and withheld rows preserve the same verifiable Commit chain.",
+              "items": {
+                "$ref": "./service-operation-dtos.schema.json#/$defs/CommittedEventView"
+              }
+            },
+            "readable_floor": {
+              "$ref": "#/$defs/readable_floor",
+              "description": "Verifiable bottom of this caller's readable range on the requested stream. It MUST be present on every page whose scan reached that bottom (a before_position page with truncated false, and an after_position page whose first row is at it), MAY be present on any other page of the same stream, and MUST be omitted only when the caller may read no commit of this stream at all, which is also the only case in which an empty committed_events[] with truncated false is legal."
+            },
+            "truncated": {
+              "type": "boolean",
+              "description": "True when at least one further commit that this caller is permitted to read exists beyond this page in the requested direction, i.e. the scan stopped on limit. It is a statement about the caller's permitted range, never about the physical stream: a scan that stopped on the newest readable position (after_position) or on readable_floor.oldest_position (before_position) MUST set it false even when the Station holds further commits this caller may not read. History outside the caller's range MUST NOT set it, a page that stopped on the floor MUST NOT be presented as truncation, and truncated MUST NOT be used to conceal a floor. An empty committed_events[] with truncated false means the caller's permitted range is exhausted in that direction, never that the physical stream is empty or absent."
+            },
+            "producer_signer_facts": {
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "$ref": "#/$defs/historical_producer_signer_fact_entry"
+              }
+            }
+          },
+          "additionalProperties": false
         },
-        "readable_floor": {
-          "$ref": "#/$defs/readable_floor",
-          "description": "Verifiable bottom of this caller's readable range on the requested stream. It MUST be present on every page whose scan reached that bottom (a before_position page with truncated false, and an after_position page whose first row is at it), MAY be present on any other page of the same stream, and MUST be omitted only when the caller may read no commit of this stream at all, which is also the only case in which an empty committed_events[] with truncated false is legal."
-        },
-        "truncated": {
-          "type": "boolean",
-          "description": "True when at least one further commit that this caller is permitted to read exists beyond this page in the requested direction, i.e. the scan stopped on limit. It is a statement about the caller's permitted range, never about the physical stream: a scan that stopped on the newest readable position (after_position) or on readable_floor.oldest_position (before_position) MUST set it false even when the Station holds further commits this caller may not read. History outside the caller's range MUST NOT set it, a page that stopped on the floor MUST NOT be presented as truncation, and truncated MUST NOT be used to conceal a floor. An empty committed_events[] with truncated false means the caller's permitted range is exhausted in that direction, never that the physical stream is empty or absent."
-        },
-        "producer_signer_facts": {
-          "type": "array",
-          "maxItems": 1000,
-          "items": {
-            "$ref": "#/$defs/historical_producer_signer_fact_entry"
-          }
+        {
+          "$ref": "#/$defs/project_head_freshness"
         }
-      },
-      "additionalProperties": false,
+      ],
       "x-arkret-name-role": "response_body"
     },
     "service_historical_signer_fact": {
@@ -4133,6 +4139,9 @@
         },
         {
           "$ref": "#/$defs/owned_agent_stream_scan_request_body"
+        },
+        {
+          "$ref": "#/$defs/project_head_query"
         }
       ],
       "x-arkret-name-role": "request_body",
@@ -4218,6 +4227,135 @@
         }
       },
       "additionalProperties": false
+    },
+    "project_head_query": {
+      "type": "object",
+      "required": [
+        "branch",
+        "request_nonce",
+        "realm_ids"
+      ],
+      "properties": {
+        "branch": {
+          "const": "head_freshness",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "authority-commit-operations.schema.json#/$defs/project_head_query/properties/branch",
+            "owner": "authority-commit-operations.schema.json#/$defs/project_head_query/properties/branch",
+            "values": [
+              "head_freshness"
+            ]
+          }
+        },
+        "request_nonce": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$"
+        },
+        "realm_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "./common-ids.schema.json#/$defs/realm_id"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "project_head_freshness": {
+      "type": "object",
+      "required": [
+        "branch",
+        "request_nonce",
+        "destination_station_id",
+        "evaluated_at",
+        "expires_at",
+        "heads",
+        "signature"
+      ],
+      "properties": {
+        "branch": {
+          "$ref": "#/$defs/project_head_query/properties/branch"
+        },
+        "request_nonce": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$"
+        },
+        "destination_station_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "evaluated_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "heads": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "realm_id",
+                  "governance_generation",
+                  "stream_position",
+                  "commit_id"
+                ],
+                "properties": {
+                  "realm_id": {
+                    "$ref": "./common-ids.schema.json#/$defs/realm_id"
+                  },
+                  "governance_generation": {
+                    "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+                  },
+                  "stream_position": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "commit_id": {
+                    "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "realm_id",
+                  "status"
+                ],
+                "properties": {
+                  "realm_id": {
+                    "$ref": "./common-ids.schema.json#/$defs/realm_id"
+                  },
+                  "status": {
+                    "const": "restricted",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "authority-commit-operations.schema.json#/$defs/project_head_freshness/properties/heads/items/oneOf/1/properties/status",
+                      "owner": "authority-commit-operations.schema.json#/$defs/project_head_freshness/properties/heads/items/oneOf/1/properties/status",
+                      "values": [
+                        "restricted"
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "signature": {
+          "$ref": "./detached-object-signature.schema.json#/$defs/project_head_freshness_signature"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-signature-domain": "ak.project_head_freshness_signature.v1"
     }
   }
 }

@@ -9,10 +9,10 @@
   "schema_validation_cases": [
     {
       "name": "sidecar_view_state_fixed_merged_has_no_display_mode",
-      "schema_ref": "schemas/agent-sidecar-view-state.schema.json",
+      "schema_ref": "schemas/sidecar-view-state.schema.json",
       "expect_valid": true,
       "instance": {
-        "schema": "ak.schema.agent_sidecar_view_state.v1",
+        "schema": "ak.schema.sidecar_view_state.v1",
         "controller_account_id": {
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
@@ -30,10 +30,10 @@
     },
     {
       "name": "sidecar_view_state_rejects_obsolete_context_merged_field",
-      "schema_ref": "schemas/agent-sidecar-view-state.schema.json",
+      "schema_ref": "schemas/sidecar-view-state.schema.json",
       "expect_valid": false,
       "instance": {
-        "schema": "ak.schema.agent_sidecar_view_state.v1",
+        "schema": "ak.schema.sidecar_view_state.v1",
         "controller_account_id": {
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
@@ -53,10 +53,10 @@
     },
     {
       "name": "sidecar_view_state_rejects_obsolete_sidecar_only_field",
-      "schema_ref": "schemas/agent-sidecar-view-state.schema.json",
+      "schema_ref": "schemas/sidecar-view-state.schema.json",
       "expect_valid": false,
       "instance": {
-        "schema": "ak.schema.agent_sidecar_view_state.v1",
+        "schema": "ak.schema.sidecar_view_state.v1",
         "controller_account_id": {
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "station_id": "ak:did_core:webvh:z6mkfixturestationexample"

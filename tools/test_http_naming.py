@@ -335,7 +335,7 @@ class HttpNamingTests(unittest.TestCase):
             "/_arkret/self/resources:ensure/next", "/_matrix/client/v3/account_data",
             "/_arkret/edge/push/registrations:apply",
             "/_arkret/root/identity/service-registrations:ensure",
-            "/_arkret/self/agent-sidecars:ensure",
+            "/_arkret/self/sidecars:ensure",
         ):
             self.assertTrue(path_name_errors(value), value)
         for value in (
@@ -343,7 +343,7 @@ class HttpNamingTests(unittest.TestCase):
             "/_arkret/self/account-data/{account_data_key}",
             "/_arkret/edge/push/registrations/apply",
             "/_arkret/root/identity/service-registrations/ensure",
-            "/_arkret/self/agent-sidecars/ensure",
+            "/_arkret/self/sidecars/ensure",
         ):
             self.assertEqual(path_name_errors(value), [], value)
 
@@ -573,9 +573,9 @@ class HttpNamingTests(unittest.TestCase):
                 "/_arkret/root/identity/service-registrations/ensure",
                 "/_arkret/root/identity/service-registrations:ensure",
             ),
-            "ak.self.agent.sidecar.command.ensure.v1": (
-                "/_arkret/self/agent-sidecars/ensure",
-                "/_arkret/self/agent-sidecars:ensure",
+            "ak.self.sidecar.command.ensure.v1": (
+                "/_arkret/self/sidecars/ensure",
+                "/_arkret/self/sidecars:ensure",
             ),
         }
         lint = Lint()

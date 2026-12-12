@@ -207,31 +207,15 @@
       "notes": "Controller-only public intent. Independent grants cannot override controller signature or public service governance."
     },
     {
-      "action": "ak.agent.sidecar.exchange.control",
+      "action": "ak.sidecar.exchange.control",
       "category": "management",
       "risk_tier": "medium",
-      "required_constraints": [
-        "allowed_strand_ids"
-      ],
+      "required_constraints": [],
       "target_event_kinds": [
-        "ak.agent.sidecar.exchange.control"
+        "ak.sidecar.exchange.control"
       ],
-      "profile": "ak.profile.agent_sidecar.v1",
+      "profile": "ak.profile.sidecar.v1",
       "event_mapping_kind": "same_name"
-    },
-    {
-      "action": "ak.agent.sidecar.publish",
-      "category": "management",
-      "risk_tier": "high",
-      "required_constraints": [
-        "expires_at",
-        "approval_required"
-      ],
-      "target_event_kinds": [
-        "ak.message.create"
-      ],
-      "profile": "ak.profile.agent_sidecar.v1",
-      "event_mapping_kind": "scope_suffix_variant"
     },
     {
       "action": "ak.sidecar.write",
@@ -241,7 +225,7 @@
       "target_event_kinds": [
         "ak.message.create"
       ],
-      "profile": "ak.profile.agent_sidecar.v1",
+      "profile": "ak.profile.sidecar.v1",
       "event_mapping_kind": "scope_suffix_variant"
     },
     {
@@ -1748,7 +1732,7 @@
       "event_mapping_kind": "same_name"
     },
     {
-      "action": "ak.agent.ensure_sidecar",
+      "action": "ak.sidecar.ensure",
       "category": "management",
       "risk_tier": "medium",
       "required_constraints": [],
@@ -1756,7 +1740,7 @@
         "ak.sidecar.create",
         "ak.sidecar.context.attach"
       ],
-      "profile": "ak.profile.agent_sidecar.v1",
+      "profile": "ak.profile.sidecar.v1",
       "migration_group": "ak.migration.sidecar_ensure",
       "event_mapping_kind": "aggregate_admin"
     },
@@ -1827,7 +1811,7 @@
       "target_event_kinds": [],
       "profile": null,
       "subject_only": true,
-      "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Agent Sidecar deposit follow their independent subject and scope gates.",
+      "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Sidecar deposit follow their independent subject and scope gates.",
       "event_mapping_kind": "non_event_surface"
     },
     {
@@ -1838,7 +1822,7 @@
       "target_event_kinds": [],
       "profile": null,
       "subject_only": true,
-      "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Agent Sidecar deposit follow their independent subject and scope gates.",
+      "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Sidecar deposit follow their independent subject and scope gates.",
       "event_mapping_kind": "non_event_surface"
     },
     {
@@ -1849,7 +1833,7 @@
       "target_event_kinds": [],
       "profile": null,
       "subject_only": true,
-      "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Agent Sidecar deposit follow their independent subject and scope gates.",
+      "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Sidecar deposit follow their independent subject and scope gates.",
       "event_mapping_kind": "non_event_surface"
     },
     {
@@ -1860,7 +1844,7 @@
       "target_event_kinds": [],
       "profile": null,
       "subject_only": true,
-      "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Agent Sidecar deposit follow their independent subject and scope gates.",
+      "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Sidecar deposit follow their independent subject and scope gates.",
       "event_mapping_kind": "non_event_surface"
     },
     {

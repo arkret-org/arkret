@@ -154,12 +154,10 @@ class MlsGovernanceBindingClosureTest(unittest.TestCase):
         def drop_agents(value):
             value["$defs"]["sidecar_participant_authority_preimage"]["required"].remove("desired_agents")
         def drop_join(value):
-            value["$defs"]["sidecar_participant_authority_preimage"]["properties"]["desired_agents"]["items"]["required"].remove("join_event_ref")
-        def mirror_controller_join(value):
-            value["$defs"]["sidecar_participant_authority_preimage"]["properties"]["controller_join_event_ref"] = {"$ref": "#/$defs/event_id"}
-        for mutate in (drop_agents, drop_join, mirror_controller_join):
+            value["$defs"]["sidecar_participant_authority_preimage"]["properties"]["desired_agents"]["items"]["required"].remove("agent_join_event_ref")
+        for mutate in (drop_agents, drop_join):
             with self.subTest(mutation=mutate.__name__):
-                self.assertTrue(any("five incarnation" in error for error in self._run(AGENT_SCHEMA, mutate)))
+                self.assertTrue(any("six incarnation" in error for error in self._run(AGENT_SCHEMA, mutate)))
         def cap(value):
             value["$defs"]["sidecar_participant_authority_preimage"]["properties"]["desired_agents"]["maxItems"] = 64
         self.assertTrue(any("business count cap" in error for error in self._run(AGENT_SCHEMA, cap)))
@@ -176,7 +174,7 @@ class MlsGovernanceBindingClosureTest(unittest.TestCase):
         def mutate(value):
             sample = value["participant_authority"]["samples"][0]
             preimage = json.loads(sample["preimage_utf8"])
-            preimage["desired_agents"][1]["agent_id"] = preimage["desired_agents"][0]["agent_id"]
+            preimage["desired_agents"][1]["agent_account_id"] = preimage["desired_agents"][0]["agent_account_id"]
             sample["preimage_utf8"] = gate.canonical_json(preimage)
             sample["expected"] = "sha256:" + hashlib.sha256(sample["preimage_utf8"].encode()).hexdigest()
         self.assertTrue(any("unique across incarnations" in error for error in self._run(FIXTURE, mutate)))
@@ -184,7 +182,7 @@ class MlsGovernanceBindingClosureTest(unittest.TestCase):
     def test_more_than_sixty_four_desired_agents_is_not_a_decoder_input_array(self) -> None:
         fixture = gate.load_json(gate.Lint(), FIXTURE)
         preimage = json.loads(fixture["participant_authority"]["samples"][0]["preimage_utf8"])
-        preimage["desired_agents"] = [{"agent_id": f"ak:did_core:web:agent-{index:03}.example", "join_event_ref": generator._fixture_event_ref(f"large-preimage/agent-{index:03}/join")} for index in range(65)]
+        preimage["desired_agents"] = [{"agent_account_id": {"principal_id": f"ak:did_core:web:agent-{index:03}.example", "station_id": "ak:did_core:web:home.example"}, "admission_generation": "1", "agent_join_event_ref": generator._fixture_event_ref(f"large-preimage/agent-{index:03}/join")} for index in range(65)]
         lint = gate.Lint()
         gate.check_json_instance_against_schema(lint, FIXTURE, "large desired preimage", fixture["participant_authority"]["schema_ref"], preimage)
         self.assertEqual(lint.errors, [])

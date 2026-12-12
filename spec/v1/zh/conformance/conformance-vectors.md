@@ -604,29 +604,13 @@ SFU service DID 不在 `plaintext_visible_services`、以及未显示必需的�
 - `ak.vector.media_binding.revocation_epoch_rotation.v1` MUST 验证新获胜 MLS 周期前受影响媒体暂停，恢复后保留旧密钥的被撤销端不能解密新帧，剩余获准端可以解密。
 - `ak.vector.call_state.deadline_recovery.v1` MUST 覆盖重启、获准治理交接、空 roster 重复观察与取消，以及超时和接通竞争现行 accepted head。缺证或仅后端空房回收不得产生自动状态转换。
 
-### 3.16 Agent Sidecar
+### 3.16 Sidecar
 
-`ak.vector.sidecar.ensure_idempotent.v1` MUST 证明：同一 `(controller_account_id, source_realm_id)` 的并发 prepare 与
-create 收敛到唯一 Sidecar；`sidecar_id` 等于胜出 create Event 的 `event_id` 按 sidecar id kind 重类型得到的
-同一 token，调用方不得提交或覆盖它；exact draft 可接受，任一被变异的 draft MUST 冲突且零写入，
-重放已接纳 draft 幂等返回同一 Sidecar；context attach 只投影 `(sidecar_id, source_context_ref)` 映射，
-不创建 membership、Strand 或 Relation，同映射重放幂等，另一来源上下文产生另一映射但仍复用同一 Sidecar。
+`ak.vector.sidecar.ensure_idempotent.v1` 核对两端竞争只提交获胜的创建与首条关联、同对重试返回原回执、既有流不写入及不同保护预期下保留草稿。
 
-`ak.vector.sidecar.eligibility_states.v1` MUST 证明：已被主人在该 Sidecar 启用、其余资格有效、尚未发布 KeyPackage 的自有 Agent属于
-`desired_agent_ids` 但不属于 effective access，ensure 返回 `access_readiness=key_material_pending`，
-Sidecar 不存在明文分支；该 Agent 经 Sidecar MLS Welcome 加入后只获得加入后的未来 epoch 密钥，
-完整 readiness 证据成立才进入 effective access；Agent 被停用或主人撤回此 Sidecar 的启用后派生的 desired 集合自动移除它，
-服务端立即停止寻址与投递并产生 durable MLS removal obligation，随后由合格 committer 提交真实 remove；
-此后该 Agent 的 proof、写入与查询 MUST fail closed。
+`ak.vector.sidecar.eligibility_states.v1` 核对项目名单、可接入端及实际读者。分别按明文接入原件、MLS 实际消费建立下界。减员先阻断，恢复资格时推进世代、重设授权和下界。
 
-`ak.vector.sidecar.mls_bootstrap_binding.v1` MUST 证明：participant 集合精确等于 controller 加 H 从本 Sidecar 私有启用记录派生的
-`desired_agent_ids`，同 own H 的用户及自有 Agent 按 sidecar §6 唯一原像得到 `participant_authority_digest`；
-Sidecar Genesis 提案、签名 Event 与 MLS GroupContext extension 的唯一 governance binding 都带相同
-`participant_authority_digest`；后续 Add／Remove／Update 沿 H 的原生握手接纳和材料披露规则验证。
-五成员原像通过主人为该 Agent 签署的 Sidecar join EventId 绑定其启用世代；同 Agent ID rejoin 必须改变 expected digest，无关 key/provision 版本不改变。项目成员资格变化不改变私聊 epoch，也不跳过实际残留叶及 Remove/rotate/fence 门。
-缺少摘要、携带已删除 head、原像世代变异、非 Sidecar binding 私带摘要均拒绝，读取投影不能替代签名 binding；
-H expected 与旧组不匹配只使当前 reconciliation pending，不追改历史；正常 Update 可确认新世代，不强制 fresh Add。
-H 保留原接纳成员来源以支持 floor 及冷启动，不能用当前启用记录替换历史 Commit 的原绑定；
+`ak.vector.sidecar.mls_bootstrap_binding.v1` 核对完整账号有序名单、双入会与世代，签名原件与 MLS 治理绑定一致。单叶激活、整组确认、Add、Welcome、consume 依次完成。
 只有一个 genesis 通过标准 Event 准入与 CAS 成为 canonical 胜者，服务端不得生成 MLS 私有状态、伪造
 GroupInfo 或 ratchet-tree 摘要、也不得提供绕过 Event proof 的 bootstrap 端点；全部 binding 变异 MUST fail closed，
 native Sidecar scope 缺少匹配的 `sidecar_binding`、以及普通 Realm 携带该字段，都必须拒绝；
@@ -654,7 +638,7 @@ creator 设备只从该 genesis Event 唯一 producer proof 的 `verification_me
 以及 controller 作者化的 durable 关闭控制。
 
 `ak.vector.sidecar.exchange_binding_containment.v1` MUST 证明：交换绑定或控制 schema id、以及 `exchange_id`
-出现在明文或共享作用域中一律判硬拒绝或无效；publish 输出、Account Data 与公开或共享面都不携带任何交换材料。
+仅可出现在本流获准的明文表示或认证密文内部，任何共享作用域均不得承载；publish 输出、Account Data 与公开或共享面都不携带任何交换材料。
 
 `ak.vector.sidecar.exchange_projection_recovery.v1` MUST 证明：从已接纳的私有历史重建 Event 折叠与本地缓存恢复；
 因果折叠校验；不与 Account Data 合并；controller 控制的排序与兄弟项裁决；终态吸收；重新指派；
@@ -686,7 +670,7 @@ message 字段按封闭 schema 拒绝且不创建 Strand 或 Relation；本地�
 来源与私密可见边界标识；只有 request 与显式面向用户的响应可进入回显，内部协作 Event 与 Sidecar 内
 native Event 不创建回显；第二设备得到相同排序、状态与去重结果，且无需在来源 Realm 重放私有 Event。
 controller 读取自己的 request／response 不要求 publish／审批／模式切换，不生成普通 Event；其它普通成员
-不接收、不显示这些私密消息。`ak.schema.agent_sidecar_view_state.v1` 不接受 `display_mode`，只保存现有
+不接收、不显示这些私密消息。`ak.schema.sidecar_view_state.v1` 不接受 `display_mode`，只保存现有
 pin／局部折叠／HLC，固定合并展示不引入新的授权或存储键。
 
 以下具名验收适用于提供 Sidecar 上下文交互的生产客户端，MUST 使用当前构建、真实服务与真实 MLS，

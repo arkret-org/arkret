@@ -2263,7 +2263,7 @@ def check_protocol_layer_registry(lint: Lint) -> None:
             for branch in branches
             if isinstance(branch, dict)
         }
-        expected_scope_kinds = {"realm", "sidecar", "realm_genesis", "realm_control"}
+        expected_scope_kinds = {"realm", "sidecar", "realm_genesis", "realm_control", "sidecar_genesis"}
         if scope_kinds != expected_scope_kinds:
             lint.fail(
                 envelope_path,
@@ -5003,15 +5003,7 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
             continue
         controller_carriers = [x for x in exposures if isinstance(x, dict) and x.get("authorization_policy_id") == controller_id]
         controller_ops = {"ak.self.committed_event.read.scan.v1", "ak.self.committed_event.resource.get.v1"}
-        if event_kind == "ak.sidecar.create":
-            if len(exposures) != 2 or {x.get("operation_id") for x in exposures} != controller_ops or any(
-                x.get("authorization_policy_id") != "ak.pcr_exposure_policy.current_holder_authorized.v1"
-                or x.get("carrier") != "exact_event" or x.get("surface") != "operation" or x.get("direction") != "response"
-                or x.get("anti_enumeration_policy_id") != "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-                for x in exposures
-            ):
-                lint.fail(path, f"{where} must expose personal Sidecar creation only to the native Human PCR holder")
-        elif event_kind not in controller_kinds:
+        if event_kind not in controller_kinds:
             if controller_carriers:
                 lint.fail(path, f"{where} is outside the Agent controller original read set")
         elif len(controller_carriers) != 2 or {x.get("operation_id") for x in controller_carriers} != controller_ops or any(

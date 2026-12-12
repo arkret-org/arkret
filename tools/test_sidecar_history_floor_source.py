@@ -144,7 +144,7 @@ class PersonalSidecarSnapshotSchemaTest(unittest.TestCase):
             "selector": {"kind": "sidecar", "sidecar_id": SIDECAR},
             "source_stream_ref": PARENT,
             "revision": {key: CREATE[key] for key in ("commit_id", "stream_position")},
-            "value": {"schema": "ak.schema.agent_sidecar.v1", "id": SIDECAR, "realm_id": REALM,
+            "value": {"schema": "ak.schema.sidecar.v1", "id": SIDECAR, "encryption_mode": "mls_required",
                       "source_realm_id": typed_id("realm", {"fixture": "source_project"}),
                       "controller_account_id": CONTROLLER, "state": "active",
                       "created_at": snapshot["created_at"]},
@@ -217,15 +217,13 @@ class OwnedAgentWireTest(unittest.TestCase):
         self.assertFalse(validator.is_valid(private))
         self.assertFalse(validator.is_valid({**private, "sidecar_backup_strategy": "unknown"}))
 
-    def test_private_reply_requires_explicit_permission_on_a_join(self):
-        check = schema_validator(ARTIFACTS / "schemas/event-payload.schema.json", "#/$defs/sidecar_member_state_payload")
-        join = {"agent_account_id": AGENT, "membership": "join"}
-        check.validate(join)
-        check.validate({**join, "private_reply_allowed": True})
-        check.validate({**join, "membership": "leave"})
-        for value in (False, None, "true"):
-            self.assertFalse(check.is_valid({**join, "private_reply_allowed": value}))
-        self.assertFalse(check.is_valid({**join, "membership": "leave", "private_reply_allowed": True}))
+    def test_owner_replaces_the_complete_agent_permission(self):
+        check = schema_validator(ARTIFACTS / "schemas/event-payload.schema.json", "#/$defs/sidecar_permission_set_payload")
+        check.validate({"agent_account_id": AGENT, "admission_generation": "1",
+                        "controller_join_event_id": CREATE["event_id"], "agent_join_event_id": JOIN["event_id"],
+                        "expected_commit_id": None, "reply_allowed": True, "call_initiate_allowed": False,
+                        "allowed_call_media": {"audio": False, "video": False, "screen": False},
+                        "recording_allowed": False, "transcription_allowed": False})
 
     def test_session_source_and_history_are_exclusive(self):
         validator = schema_validator(ARTIFACTS / "schemas/realm-join-intake.schema.json",

@@ -22,7 +22,8 @@
     "realm_actor_creation": "Service-signed Realm actor creation, independent candidate DID controller proof, exact creation_scope installation and Bot provision capability, applicable approval, immutable Applet provenance and atomic identity/request quota fence. Scope is realm_control, never a new PCR. Invalid method-native evidence fails identity_method_evidence_invalid with zero effects.",
     "realm_actor_control": "Current complete Realm actor controller method, exact private stream and immutable Applet binding. No Device or Service substitution, executed_by or envelope authorization_ref. Kind-specific CAS, status, installation and management permission checks remain required. Governance status uses its separate capability branch.",
     "realm_actor_recovery": "Current manager Service, complete target Realm actor, enabled accepted recovery policy, exact manager/policy/control/status/generation CAS, native pre-rotation and independent new control PoP. Only recovery.begin/control.reset in realm_control; no business grant, Device, Account or generic Service substitution. Prepare fences old devices; finish checks published exact native evidence. No per-reset human approval.",
-    "realm_actor_backup": "Only actual current manager Service for ak.key_backup.active_series with payload.actor_id.kind=realm, exact applet_id and realm_control. Require accepted registration/current manager, original manager/recovery/recipient refs, known exact same-Realm business scope, pending=null, both status gates not retired, Realm nonterminal and scoped pointer CAS under the same actor namespace lock. Owner/governance paused and identity recovery disabled remain allowed. No active business installation, business grant, authorization_ref or executed_by. This standing maintenance role grants no Device PUT, ordinary business or other Service authority."
+    "realm_actor_backup": "Only actual current manager Service for ak.key_backup.active_series with payload.actor_id.kind=realm, exact applet_id and realm_control. Require accepted registration/current manager, original manager/recovery/recipient refs, known exact same-Realm business scope, pending=null, both status gates not retired, Realm nonterminal and scoped pointer CAS under the same actor namespace lock. Owner/governance paused and identity recovery disabled remain allowed. No active business installation, business grant, authorization_ref or executed_by. This standing maintenance role grants no Device PUT, ordinary business or other Service authority.",
+    "sidecar_active_endpoint_proof": "Actual invited owned Agent account and exact active runtime prove possession and current admission on this single plaintext Sidecar. No service delegation."
   },
   "admission_predicate_contract": {
     "closed_world": true,
@@ -525,7 +526,7 @@
     "Event carries no chain predecessor or authority-commit proof. Only StreamCommit carries previous_commit_ref, and only within the same stream.",
     "Reducers derive typed current state by replaying committed Events in stream position order. Account-private material is outside shared authority-commit streams.",
     "wire_scope=durable_event does NOT imply reducer_input=true. A durable Event is one whose exact bytes a StreamCommit can cover; reducer_input=true additionally asserts that replaying this Realm's committed Events suffices to derive the typed current state the kind writes. A kind whose real durable effect is holder-Station private service state -- keyed on material that never enters the Event stream, or on a counterpart mirror that zh/identity/contact-and-direct-conversation.md section 3 forbids from advancing a reducer -- MUST carry reducer_input=false and MUST name the canonical service_contracts row that spells out its branches, durable effect, unique key, prior-state CAS, exact retry and zero-side-effect rejection. Withdrawing Realm typed-result dispatch never withdraws the kind's admission, signature, commit evidence or private transactional effect: the five ak.contact.* kinds are the worked example (ak.contact.admission.v1). Setting reducer_input=false without registering where the effect actually lands is the defect this rule exists to prevent.",
-    "state_writes[] is the machine contract for which typed current state one Event kind writes, in what order, and under which closed condition; zh/models/realm-and-space.md section 2.5.1 and zh/authz/capabilities.md section 10 read it as the source of truth, and tools/artifact_lint:result_write_contracts validates every declared row: a declared value_projection member MUST be declared by that row's value_schema_ref, and a whole-value set MUST write every member that schema requires. COVERAGE IS PARTIAL AND THIS IS A KNOWN GAP: 112 of the 117 reducer_input kinds declare it; the remaining 5 have an explicit durable-fact or authority-commit effect classification and intentionally no current-state row. The declaring kinds are deliberately not enumerated here: event_kinds[] already is that list, and tools/artifact_lint:result_write_coverage_note recomputes both counts from the rows. Normative prose MUST NOT cite state_writes[] for a kind that does not declare it. The converse obligation binds a declaring kind: its rows MUST enumerate EVERY current state its accepted admission writes on the shared face; atomic multi-family writes land all rows in one batch or none.",
+    "state_writes[] is the machine contract for which typed current state one Event kind writes, in what order, and under which closed condition; zh/models/realm-and-space.md section 2.5.1 and zh/authz/capabilities.md section 10 read it as the source of truth, and tools/artifact_lint:result_write_contracts validates every declared row: a declared value_projection member MUST be declared by that row's value_schema_ref, and a whole-value set MUST write every member that schema requires. COVERAGE IS PARTIAL AND THIS IS A KNOWN GAP: 112 of the 119 reducer_input kinds declare it; the remaining 7 have an explicit durable-fact or authority-commit effect classification and intentionally no current-state row. The declaring kinds are deliberately not enumerated here: event_kinds[] already is that list, and tools/artifact_lint:result_write_coverage_note recomputes both counts from the rows. Normative prose MUST NOT cite state_writes[] for a kind that does not declare it. The converse obligation binds a declaring kind: its rows MUST enumerate EVERY current state its accepted admission writes on the shared face; atomic multi-family writes land all rows in one batch or none.",
     "Every active persistent kind (durable_event or actor_private_event) MUST carry one closed effect_ownership object. A typed_state_writer owns non-empty state_writes[] and no second owner; a private_service_effect names an active service_contracts row whose branches cover that exact actor-private Event kind; a durable_fact_no_current_projection names its normative definition and carries no current-state write; an authority_commit_effect names the structured authority-commit service contract and MUST NOT introduce a second governance counter; an owned_gap is temporary only while it names a live owner_report and exact closure condition. Unknown classifications, unresolved definitions, orphan service branches, shared/private mixing, malformed authority contracts or any classification that contradicts reducer_input/state_writes[] fail tools/artifact_lint:effect_ownership.",
     "transition_contracts declares the lifecycle axis of a current state family: its closed state set, its entry idiom (exactly one of initial_state / initial_states / template), its terminal states and its allowed (from, to) edges. tools/artifact_lint:fsm_reachability reads it together with every transition state_projection and requires that each declared state be reachable from the entry set, that each allowed edge have a write that can perform it, that no const edge leave the table and that no terminal state carry an outgoing edge. A family that declares a machine MUST NOT be written by any non-transition projection: a set installs a state without passing the table, which would make allowed_transitions documentation rather than a rule. Between the authority-commit clean break and 2026-09-18 this block did not exist while the gate still read it under the removed cell_* names, so check reported success over two normative chapters (zh/models/realm-and-space.md, zh/models/strand-and-message.md) that name transition_contracts as the source of truth for object lifecycle transitions; an absent or empty block is now a failure. Those object families are themselves still unregistered, so their archive / restore lifecycle has no machine contract yet -- that is a coverage gap, not a licence to read the prose as satisfied.",
     "Dot-bearing keyed sets serialize by the tuple (complete event_id in unsigned UTF-8 byte order, numeric write_index). write_index is canonical decimal without leading zeros. Duplicate dots or one dot with conflicting values are rejected, never silently folded. This ordering is not authority or causal ordering.",
@@ -1110,25 +1111,25 @@
       }
     },
     {
-      "event_kind": "ak.agent.sidecar.exchange.control",
+      "event_kind": "ak.sidecar.exchange.control",
       "category": "agent",
       "status": "active",
       "verb_form": "not_applicable",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Controller-authored durable Sidecar exchange control. The outer payload binds the native Sidecar and source context plus an MLS encrypted payload whose plaintext validates as ak.schema.agent_sidecar_exchange_control.v1. It is accepted only in the matching native Sidecar scope from that Sidecar controller and is the sole truth source for coordinator reassignment and terminal exchange state.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/agent_sidecar_exchange_control_payload",
+      "payload": "Owner control for one attached source context, plaintext_control before activation when permitted or encrypted_payload after activation.",
+      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/sidecar_exchange_control_payload",
       "id_source": "reference",
       "effect_ownership": {
         "kind": "typed_state_writer"
       },
       "state_writes": [
         {
-          "state_family": "agent_sidecar_exchange_controls",
+          "state_family": "sidecar_exchange_controls",
           "state_selector": {
             "kind": "composite",
             "components": [
-              "payload.sidecar_id",
+              "envelope.scope_ref.sidecar_id",
               {
                 "kind": "canonical_json",
                 "field": "payload.source_context_ref"
@@ -1144,8 +1145,8 @@
               "field": "payload"
             }
           },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_sidecar_exchange_controls_value",
-          "notes": "models/sidecar.md section 8. The subject is the native Sidecar plus source context; the value is a dot-tagged set of exact encrypted control carriers. exchange_id remains only inside authenticated ciphertext and MUST NOT be copied into the selector. Station admission validates the outer controller, scope, source context, producer proof and closed encrypted carrier shape before adding the original payload. Authorized participants authenticate and decrypt the assertions, then validate exchange_id, basis_event_ids, action and legal transitions before applying their client-side exchange projection. This read-side fold does not rewrite the current assertion set or roll back accepted Events or StreamCommits."
+          "value_schema_ref": "schemas/current-state.schema.json#/$defs/sidecar_exchange_controls_value",
+          "notes": "models/sidecar.md section 8. The signed Sidecar scope and source context select a dot-tagged set of original controls. Validate the owner, attached context, proof and exclusive protection representation before insertion. Authorized readers fold by exchange identity after authentication."
         }
       ]
     },
@@ -6893,7 +6894,7 @@
           "state_selector": {
             "kind": "composite",
             "components": [
-              "payload.sidecar_id",
+              "envelope.scope_ref.sidecar_id",
               {
                 "kind": "canonical_json",
                 "field": "payload.source_context_ref"
@@ -6922,7 +6923,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "sidecar_account_self_authored_proof",
-      "payload": "Controller-signed personal Sidecar genesis on the controller Human PCR, accepted only by the owning Station. The source_realm_id is a private project association.",
+      "payload": "Owner-signed standalone genesis, position zero on the private stream anchored by this Event. The source Realm and the owner PCR do not advance.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/sidecar_create_payload",
       "id_source": "event_derived",
       "id_kind": "sidecar",
@@ -6943,11 +6944,7 @@
                 },
                 {
                   "name": "schema",
-                  "literal": "ak.schema.agent_sidecar.v1"
-                },
-                {
-                  "name": "realm_id",
-                  "envelope_field": "realm_id"
+                  "literal": "ak.schema.sidecar.v1"
                 },
                 {
                   "name": "source_realm_id",
@@ -6968,32 +6965,20 @@
                 {
                   "name": "updated_at",
                   "envelope_field": "created_at"
+                },
+                {
+                  "name": "encryption_mode",
+                  "field": "payload.encryption_mode"
                 }
               ]
             }
           },
-          "value_schema_ref": "schemas/agent-sidecar.schema.json",
-          "notes": "zh/models/sidecar.md sections 2 and 3.1. The payload binds the source project. Sidecar id is this Event id retyped, Realm and time come from the accepted envelope, controller_account_id is the account branch of the accountable actor, and state starts active. Admission atomically reserves the unique (controller_account_id, source_realm_id) singleton; exact replay returns the same value, while a different create for an occupied singleton rejects without a second Sidecar or MLS scope."
+          "value_schema_ref": "schemas/sidecar.schema.json",
+          "notes": "The owner home Station accepts the creation and first context in one transaction. Only the private stream advances."
         }
       ],
       "effect_ownership": {
         "kind": "typed_state_writer"
-      }
-    },
-    {
-      "event_kind": "ak.sidecar.member.state",
-      "category": "sidecar",
-      "status": "active",
-      "verb_form": "not_applicable",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "admission": "sidecar_account_self_authored_proof",
-      "payload": "Private controller-signed opt-in or withdrawal of one owned Agent, accepted only on its native Sidecar stream at the controller Account Station. The latest accepted original is the enrollment source. It cannot create a project or PCR membership.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/sidecar_member_state_payload",
-      "id_kind": "sidecar",
-      "effect_ownership": {
-        "kind": "durable_fact_no_current_projection",
-        "defined_in": "zh/models/sidecar.md"
       }
     },
     {
@@ -8523,6 +8508,54 @@
           "admission": "deny"
         }
       ]
+    },
+    {
+      "event_kind": "ak.sidecar.audience.confirm",
+      "category": "sidecar",
+      "status": "active",
+      "verb_form": "base",
+      "wire_scope": "durable_event",
+      "reducer_input": true,
+      "admission": "sidecar_account_self_authored_proof",
+      "payload": "Owner confirms the complete ordered project audience, admission generations and current protection.",
+      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/sidecar_audience_confirm_payload",
+      "id_kind": "sidecar",
+      "effect_ownership": {
+        "kind": "durable_fact_no_current_projection",
+        "defined_in": "zh/models/sidecar.md"
+      }
+    },
+    {
+      "event_kind": "ak.sidecar.permission.set",
+      "category": "sidecar",
+      "status": "active",
+      "verb_form": "base",
+      "wire_scope": "durable_event",
+      "reducer_input": true,
+      "admission": "sidecar_account_self_authored_proof",
+      "payload": "Owner atomically replaces the exact agent permissions against the previous permission commit for this admission.",
+      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/sidecar_permission_set_payload",
+      "id_kind": "sidecar",
+      "effect_ownership": {
+        "kind": "durable_fact_no_current_projection",
+        "defined_in": "zh/models/sidecar.md"
+      }
+    },
+    {
+      "event_kind": "ak.sidecar.endpoint.confirm",
+      "category": "sidecar",
+      "status": "active",
+      "verb_form": "base",
+      "wire_scope": "durable_event",
+      "reducer_input": true,
+      "admission": "sidecar_active_endpoint_proof",
+      "payload": "Authenticated invited runtime confirms the plaintext stream at its own new history floor.",
+      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/sidecar_endpoint_confirm_payload",
+      "id_kind": "sidecar",
+      "effect_ownership": {
+        "kind": "durable_fact_no_current_projection",
+        "defined_in": "zh/models/sidecar.md"
+      }
     }
   ],
   "actor_private_contracts": {

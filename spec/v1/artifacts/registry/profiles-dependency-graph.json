@@ -11,7 +11,7 @@
     "ak.profile.agent_participation_policy.v1",
     "ak.profile.agent_provisioning.v1",
     "ak.profile.agent_runtime.v1",
-    "ak.profile.agent_sidecar.v1",
+    "ak.profile.sidecar.v1",
     "ak.profile.agent_signer_evidence.v1",
     "ak.profile.applet_bridge.v1",
     "ak.profile.applet_delegated.v1",
@@ -109,7 +109,7 @@
       "kind": "inherits"
     },
     {
-      "from": "ak.profile.agent_sidecar.v1",
+      "from": "ak.profile.sidecar.v1",
       "to": "ak.profile.agent_provisioning.v1",
       "kind": "inherits"
     },

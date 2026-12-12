@@ -135,13 +135,13 @@
     },
     {
       "file": "agent-operations.schema.json",
-      "pointer": "/$defs/agent_sidecar_page",
+      "pointer": "/$defs/sidecar_page",
       "collection_field": "sidecars",
       "companion_fields": [
         "next_cursor",
         "has_more"
       ],
-      "reason": "agent_sidecar_page paginates sidecars"
+      "reason": "sidecar_page paginates sidecars"
     },
     {
       "file": "contact-operations.schema.json",

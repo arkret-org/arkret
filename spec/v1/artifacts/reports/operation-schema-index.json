@@ -2135,7 +2135,10 @@
           "membership_commit_id",
           "content_intent",
           "session_grant_id",
-          "scan"
+          "scan",
+          "branch",
+          "request_nonce",
+          "realm_ids"
         ],
         "closed": false,
         "variants": [
@@ -2186,24 +2189,83 @@
               "scan"
             ],
             "closed": true
+          },
+          {
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/project_head_query",
+            "schema_kind": "object",
+            "required": [
+              "branch",
+              "request_nonce",
+              "realm_ids"
+            ],
+            "properties": [
+              "branch",
+              "request_nonce",
+              "realm_ids"
+            ],
+            "closed": true
           }
         ]
       },
       "response": {
         "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_stream_scan_response_body",
-        "schema_kind": "object",
-        "required": [
-          "committed_events",
-          "truncated",
-          "producer_signer_facts"
-        ],
+        "schema_kind": "oneOf",
+        "required": [],
         "properties": [
           "committed_events",
           "readable_floor",
           "truncated",
-          "producer_signer_facts"
+          "producer_signer_facts",
+          "branch",
+          "request_nonce",
+          "destination_station_id",
+          "evaluated_at",
+          "expires_at",
+          "heads",
+          "signature"
         ],
-        "closed": true
+        "closed": true,
+        "variants": [
+          {
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_stream_scan_response_body",
+            "schema_kind": "object",
+            "required": [
+              "committed_events",
+              "truncated",
+              "producer_signer_facts"
+            ],
+            "properties": [
+              "committed_events",
+              "readable_floor",
+              "truncated",
+              "producer_signer_facts"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/project_head_freshness",
+            "schema_kind": "object",
+            "required": [
+              "branch",
+              "request_nonce",
+              "destination_station_id",
+              "evaluated_at",
+              "expires_at",
+              "heads",
+              "signature"
+            ],
+            "properties": [
+              "branch",
+              "request_nonce",
+              "destination_station_id",
+              "evaluated_at",
+              "expires_at",
+              "heads",
+              "signature"
+            ],
+            "closed": true
+          }
+        ]
       }
     },
     {
@@ -4797,112 +4859,33 @@
       }
     },
     {
-      "operation_id": "ak.self.agent.sidecar.command.ensure.v1",
+      "operation_id": "ak.self.sidecar.command.ensure.v1",
       "success_shape_kind": "typed_response",
       "request": {
-        "schema_ref": "schemas/principal-operations.schema.json#/$defs/agent_sidecar_ensure_request_body",
-        "schema_kind": "oneOf",
+        "schema_ref": "schemas/principal-operations.schema.json#/$defs/sidecar_ensure_request_body",
+        "schema_kind": "object",
         "required": [
-          "phase",
-          "operation_id",
-          "idempotency_key"
-        ],
-        "properties": [
-          "phase",
-          "operation_id",
           "idempotency_key",
-          "source_realm_id",
-          "controller_account_id",
-          "context_ref",
-          "reservation_handle",
           "create_event",
           "context_attach_event"
         ],
-        "closed": true,
-        "variants": [
-          {
-            "schema_ref": "schemas/principal-operations.schema.json#/$defs/agent_sidecar_ensure_request_body",
-            "schema_kind": "object",
-            "required": [
-              "phase",
-              "operation_id",
-              "idempotency_key",
-              "source_realm_id",
-              "controller_account_id",
-              "context_ref"
-            ],
-            "properties": [
-              "phase",
-              "operation_id",
-              "idempotency_key",
-              "source_realm_id",
-              "controller_account_id",
-              "context_ref"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/principal-operations.schema.json#/$defs/agent_sidecar_ensure_request_body",
-            "schema_kind": "object",
-            "required": [
-              "phase",
-              "operation_id",
-              "idempotency_key",
-              "reservation_handle",
-              "create_event",
-              "context_attach_event"
-            ],
-            "properties": [
-              "phase",
-              "operation_id",
-              "idempotency_key",
-              "reservation_handle",
-              "create_event",
-              "context_attach_event"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/principal-operations.schema.json#/$defs/agent_sidecar_ensure_request_body",
-            "schema_kind": "object",
-            "required": [
-              "phase",
-              "operation_id",
-              "idempotency_key",
-              "reservation_handle",
-              "context_attach_event"
-            ],
-            "properties": [
-              "phase",
-              "operation_id",
-              "idempotency_key",
-              "reservation_handle",
-              "context_attach_event"
-            ],
-            "closed": true
-          }
-        ]
+        "properties": [
+          "idempotency_key",
+          "create_event",
+          "context_attach_event"
+        ],
+        "closed": true
       },
       "response": {
         "schema_ref": "schemas/principal-operations.schema.json#/$defs/sidecar_ensure_response_body",
         "schema_kind": "oneOf",
         "required": [
-          "status",
-          "operation_id"
+          "outcome"
         ],
         "properties": [
-          "status",
-          "branch",
-          "operation_id",
-          "reservation_handle",
-          "expires_at",
-          "create_event_draft",
-          "context_attach_event_draft",
-          "sidecar_id",
-          "accepted_phase",
-          "source_context_ref",
-          "access_readiness",
-          "pending_access_reconciliations"
+          "outcome",
+          "committed_event_refs",
+          "existing"
         ],
         "closed": true,
         "variants": [
@@ -4910,22 +4893,12 @@
             "schema_ref": "schemas/principal-operations.schema.json#/$defs/sidecar_ensure_response_body",
             "schema_kind": "object",
             "required": [
-              "status",
-              "branch",
-              "operation_id",
-              "reservation_handle",
-              "expires_at",
-              "create_event_draft",
-              "context_attach_event_draft"
+              "outcome",
+              "committed_event_refs"
             ],
             "properties": [
-              "status",
-              "branch",
-              "operation_id",
-              "reservation_handle",
-              "expires_at",
-              "create_event_draft",
-              "context_attach_event_draft"
+              "outcome",
+              "committed_event_refs"
             ],
             "closed": true
           },
@@ -4933,45 +4906,12 @@
             "schema_ref": "schemas/principal-operations.schema.json#/$defs/sidecar_ensure_response_body",
             "schema_kind": "object",
             "required": [
-              "status",
-              "branch",
-              "operation_id",
-              "reservation_handle",
-              "expires_at",
-              "sidecar_id",
-              "context_attach_event_draft"
+              "outcome",
+              "existing"
             ],
             "properties": [
-              "status",
-              "branch",
-              "operation_id",
-              "reservation_handle",
-              "expires_at",
-              "sidecar_id",
-              "context_attach_event_draft"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/principal-operations.schema.json#/$defs/sidecar_ensure_response_body",
-            "schema_kind": "object",
-            "required": [
-              "status",
-              "operation_id",
-              "accepted_phase",
-              "sidecar_id",
-              "source_context_ref",
-              "access_readiness",
-              "pending_access_reconciliations"
-            ],
-            "properties": [
-              "status",
-              "operation_id",
-              "accepted_phase",
-              "sidecar_id",
-              "source_context_ref",
-              "access_readiness",
-              "pending_access_reconciliations"
+              "outcome",
+              "existing"
             ],
             "closed": true
           }
@@ -4979,10 +4919,10 @@
       }
     },
     {
-      "operation_id": "ak.self.agent.sidecar.read.list.v1",
+      "operation_id": "ak.self.sidecar.read.list.v1",
       "success_shape_kind": "typed_response",
       "response": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_sidecar_page",
+        "schema_ref": "schemas/agent-operations.schema.json#/$defs/sidecar_page",
         "schema_kind": "object",
         "required": [
           "sidecars",
@@ -4997,26 +4937,23 @@
       }
     },
     {
-      "operation_id": "ak.self.agent.sidecar.resource.get.v1",
+      "operation_id": "ak.self.sidecar.resource.get.v1",
       "success_shape_kind": "typed_response",
       "response": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_sidecar_view",
+        "schema_ref": "schemas/agent-operations.schema.json#/$defs/sidecar_view",
         "schema_kind": "object",
         "required": [
           "sidecar",
-          "desired_agent_ids",
-          "effective_agent_ids",
-          "mls_context",
           "access_readiness",
-          "pending_access_reconciliations"
+          "participant_authority",
+          "effective_endpoints"
         ],
         "properties": [
           "sidecar",
-          "desired_agent_ids",
-          "effective_agent_ids",
           "mls_context",
           "access_readiness",
-          "pending_access_reconciliations"
+          "participant_authority",
+          "effective_endpoints"
         ],
         "closed": true
       }

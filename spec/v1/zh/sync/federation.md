@@ -276,6 +276,15 @@ target 状态的读取面 MUST 不泄露成员拓扑：未知 Event 与不可见
 
 每页同时受 item count 和 canonical byte 上限约束，cursor 绑定 exact stream 与 caller。
 
+#### 4.5.4 项目头新鲜度
+
+H 与 G 同站时，新建与每项协作均在同一权威切面裁决，无缓存宽限。异站时，H 只将本地至少有一个活跃成员客户端或运行端已激活项目视图的普通项目纳入刷新池。最后一个会话退出即停。按站对固定节拍合并项目，建议 30 秒加有界抖动。浏览项目与使用私人流共用该节拍。私人创建、聊天、通话起止和重试不得触发额外请求或改变批次。该机制不隐藏项目在线时长或进出刷新池的长期相关性。
+
+1. H 使用原站际签名和 `POST /_arkret/peer/streams/scan`，按 `project_head_query` 发送 `branch="head_freshness"`、一次性随机 16 字节无填充 base64url `request_nonce` 与按 UTF-8 字节序升序排列的不重复 `realm_ids`。每批 1 至 256 个普通项目。请求与响应的未压缩 JSON UTF-8 分别不得超过 16 KiB、64 KiB。超量分批，禁止夹带 Sidecar 标识、成员或业务动作。
+2. G 在求值切面逐项核对当前治理任期和 H 的复制接收资格，按原顺序逐项返回最新已接纳 StreamCommit 的 Realm、任期、位置和 ID。无权、不存在、非普通项目或本端非当前权威时，均只回该 ID 与 `status="restricted"`。不返回 Event、游标或签名者材料。G 将 H 的完整 Station ID、请求随机数、求值时间、到期时间与整组结果绑定为 `project_head_freshness`。按既有 detached-object signature 规则只排除 signature，以 `ak.project_head_freshness_signature.v1` 为域由 G 当前授权服务密钥签名一次。
+3. H 先验站对、未消费的随机数、签名、时间及一一对应的有序集合。批次不可信时不更新。每个可见项独立核原治理链与高水位，持久记录任期、位置和 Commit ID。回退、同位分叉、旧任期、缺口、受限项、策略或成员材料不全时，只暂停该项目。新鲜 head 不能代替有序复制。追至该位置并核连续性后，才可按同一串行切面放行。超过并发或重试预算不能续期。
+4. 有效期从 G 的 `evaluated_at` 起算，最迟 60 秒，以更早的 `expires_at` 为准并扣除可证时钟误差。过期即停，缓存、转发和重启不续时。时钟回退或基准丢失时暂停至下次可信求值。交接冻结立即废止旧任期证明。H 本地撤权立即生效。
+
 ## 5. Authority discovery 与 handoff
 
 Invite、Directory、DID route 和缓存 endpoint 只提供 locator candidate。治理身份由 Realm genesis 和连续的 old→new

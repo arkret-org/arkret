@@ -683,7 +683,7 @@ MUST 支持:
 - Pause/Resume/Deactivate 语义(见 [`../identity/account-lifecycle.md` §9.1](../identity/account-lifecycle.md))
 - `display_name`与`avatar_blob_ref`不得进入 provision Event或三个 projection；provision完成后只可用既有 `ak.profile.update` 独立 Event，固定 `actor_id=agent_id`、`executed_by=controller_account_id`与 accepted controller delegation。该独立 operation失败不得回滚 provision complete
 - Controller deactivate / suspend 时,accountable Agents 的 active sessions revocation 链失效
-- Sidecar exposure 披露：激活新 Agent 前 UI MUST 显式披露其在完成 access/MLS reconciliation 后将获得现有 Sidecar 未来内容访问权（联动 `ak.profile.agent_sidecar.v1`）
+- Sidecar exposure 披露：激活新 Agent 前 UI MUST 显式披露其在完成 access/MLS reconciliation 后将获得现有 Sidecar 未来内容访问权（联动 `ak.profile.sidecar.v1`）
 
 MUST NOT:
 - 让 provisioning 接受旧的 accountability / selector 两 Event fan-out、为 `ak.self.agent.command.provision.v1` 另造同名 durable Event，或在唯一 `ak.agent.provision` Event 的原子 projection 外加入 Agent Profile、Agent key authorization、Realm capability grant；服务端也不得代签/合成 provision Event 或暴露部分 projection
@@ -729,22 +729,15 @@ MUST NOT:
 - 让 agent 自动继承 controller 在 Realm 内的最大权限
 - 把 `act_on_behalf_allowed` 当作 constraint;它由 attribution + capability + approval 组合表达
 
-### 18.4 Agent Sidecar
+### 18.4 Sidecar
 
-`ak.profile.agent_sidecar.v1` 注册独立 `ak.schema.agent_sidecar.v1` 对象、native Sidecar scope 与
+`ak.profile.sidecar.v1` 注册独立 `ak.schema.sidecar.v1` 对象、native Sidecar scope 与
 controller-owned private AI workspace 行为。它依赖 Agent provisioning、auth 与 MLS profiles，
 
 MUST 支持：
 
-- `ak.sidecar.create` 唯一创世身份：`sidecar_id=retype(event_id,"sidecar")`；payload 仅携来源项目的 `source_realm_id`。
-- `POST /_arkret/self/agent-sidecars/ensure` 的 closed prepare/commit/attach 三阶段；prepare 固定 exact Event
-  drafts，new 分支返回 create + context attach，existing 分支只返回 attach；同 operation/key/exact bytes 幂等。
-- singleton key `(controller_account_id,source_realm_id)` 原子保留；不同 genesis Event 争用同一 key 必须 fail closed。
-- native `{kind:"sidecar",realm_id,sidecar_id}` scope 进入 Event digest、AAD、query/delivery 与 StreamCommit 验证。
-- `ak.sidecar.context.attach` 只登记一个已存在的 source Strand/Relation context，不创建 Strand 或 Relation。
-- read surface 返回只读 `desired_agent_ids` 与 `effective_agent_ids`；前者从 ownership、Agent lifecycle/
-  runtime-key authorization 与主人在此 Sidecar 签署且由 H 接纳的当前启用记录派生；后者是其中已完成当前 Sidecar
-  MLS/KeyPackage reconciliation 的子集。私聊回复另需该启用记录的回复许可，项目读取和发布由项目治理站独立授权。
+- 创世和首条上下文关联单轮连续提交，唯一键为完整主人账号与来源项目。既有流返回权威视图，强保护预期禁止静默降级。
+- 从项目双入会与 H 的运行端授权派生完整名单，按准入世代确认、替换权限并建立端点历史下界。明文需本人确认，加密需持久消费 Welcome。
 - Sidecar MLS 直接绑定 `sidecar_id` 和 participant authority revisions。不同
   `sidecar_id` 的 MLS group 与有效访问独立求值；一个 Realm/Sidecar 的 membership 或 MLS reconciliation
   MUST NOT 改变另一个 Realm/Sidecar 的 desired/effective 集合、投递或 future epoch key。
@@ -755,7 +748,7 @@ MUST 支持：
 MUST NOT：
 
 - 接受或实现 `ak.sidecar.access.replace`、允许第三方加入的 Sidecar member/invite/join/role/admin surface；
-- 创建private Strand 或 `agent_sidecar_of` Relation；
+- 创建private Strand 或 `sidecar_of` Relation；
 - 接受调用方自报的 roster 取代 H 根据主人签署的启用记录求出的参与资格；
 - 将 source Strand 当作 Sidecar security scope，或向 shared surface泄漏 Sidecar private activity；
 - 为同一 `(controller_account_id,source_realm_id)` 创建第二个 non-tombstoned Sidecar。

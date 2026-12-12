@@ -550,7 +550,7 @@ FIELD_PATH_RE = re.compile(
 # declarations that ever read it were cell subjects, and the typed reducer
 # subjects that replaced them derive object identity from the Event itself
 # rather than by naming an envelope field.
-ENVELOPE_SUBJECT_SOURCES = ("envelope.actor_id", "envelope.actor_id.kind")
+ENVELOPE_SUBJECT_SOURCES = ("envelope.actor_id", "envelope.actor_id.kind", "envelope.scope_ref.sidecar_id")
 
 
 # Envelope fields §9.5.1 names as explicitly forbidden. Called out separately

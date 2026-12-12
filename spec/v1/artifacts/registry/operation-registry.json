@@ -393,9 +393,9 @@
         "ak.self.agent.command.provision.v1",
         "ak.self.agent.read.list.v1",
         "ak.self.agent.resource.get.v1",
-        "ak.self.agent.sidecar.command.ensure.v1",
-        "ak.self.agent.sidecar.resource.get.v1",
-        "ak.self.agent.sidecar.read.list.v1",
+        "ak.self.sidecar.command.ensure.v1",
+        "ak.self.sidecar.resource.get.v1",
+        "ak.self.sidecar.read.list.v1",
         "ak.self.agent.participation.resource.get.v1"
       ],
       "surface_class": "extension"
@@ -4027,14 +4027,14 @@
     {
       "operation_id": "ak.peer.committed_event.read.scan.v1",
       "http": "POST /_arkret/peer/streams/scan",
-      "notes": "Project replication and project Agent content require the governing Station and the actual current membership. Personal Sidecar scopes are excluded from every peer scan.",
+      "notes": "Project replication and project Agent content require the governing Station and the actual current membership. Personal Sidecar scopes are excluded from every peer scan. For branch=head_freshness the authenticated replicating Station requests only ordinary project heads at fixed intervals. At most 256 distinct sorted Realm IDs, 16 KiB request and 64 KiB response. One detached signature covers nonce, destination, timestamps and every ordered head or indistinguishable restricted item. No Event, private selector or signer facts. Lifetime at most 60 seconds from evaluation.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "request_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_stream_scan_request_body",
       "response_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_stream_scan_response_body",
       "http_binding": {
-        "summary": "Replicate one visibility-authorized stream from its current governance Station",
-        "description": "Replicate one visibility-authorized stream from its current governance Station.",
+        "summary": "Replicate one authorized stream or refresh a batch of ordinary project heads",
+        "description": "Project replication and project Agent content require the governing Station and the actual current membership. Personal Sidecar scopes are excluded from every peer scan. For branch=head_freshness the authenticated replicating Station requests only ordinary project heads at fixed intervals. At most 256 distinct sorted Realm IDs, 16 KiB request and 64 KiB response. One detached signature covers nonce, destination, timestamps and every ordered head or indistinguishable restricted item. No Event, private selector or signer facts. Lifetime at most 60 seconds from evaluation.",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -6987,14 +6987,14 @@
       }
     },
     {
-      "operation_id": "ak.self.agent.sidecar.command.ensure.v1",
-      "http": "POST /_arkret/self/agent-sidecars/ensure",
-      "notes": "Prepare fixes the new|existing branch, every reducer-derived coordinate, Event ID, canonical unsigned Event bytes and digest. It returns two controller-signing drafts for a new Sidecar and only an attach draft for an existing Sidecar. Commit accepts only proofs appended to those exact drafts. First ensure atomically admits exactly [ak.sidecar.create, ak.sidecar.context.attach]; attach must reference the reserved create Event with role after. The parent-Realm bootstrap exception is scoped only to create.",
+      "operation_id": "ak.self.sidecar.command.ensure.v1",
+      "http": "POST /_arkret/self/sidecars/ensure",
+      "notes": "One owner-signed creation Event and its first context attach. The home Station atomically commits both, replays the receipt for the identical pair, or returns the authoritative existing view without writing.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
       "retry_safe": true,
-      "request_schema_ref": "schemas/principal-operations.schema.json#/$defs/agent_sidecar_ensure_request_body",
+      "request_schema_ref": "schemas/principal-operations.schema.json#/$defs/sidecar_ensure_request_body",
       "response_schema_ref": "schemas/principal-operations.schema.json#/$defs/sidecar_ensure_response_body",
       "durable_effect": {
         "kind": "event_log",
@@ -7005,7 +7005,7 @@
       },
       "http_binding": {
         "parameters": [],
-        "description": "Prepare persists only a private reservation. First commit accepts exactly\nthe controller-signed ak.sidecar.create Event; sidecar_id retypes the creating Event's full 44-character token\nfrom that Event. A separate ak.sidecar.context.attach Event records only a\nsource-context mapping and creates no membership, Strand or Relation.\nAn existing Sidecar uses the attach branch only. The closed prepared/accepted\noutcome maps all three request phases without inventing another state.\nSource context is never part of the MLS authority-committed result set or\nsecurity revision.\n",
+        "description": "One owner-signed creation Event and its first context attach. The home Station atomically commits both, replays the receipt for the identical pair, or returns the authoritative existing view without writing.",
         "security": [
           {
             "SessionGrantAuth": [],
@@ -7014,7 +7014,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Agent Sidecar and context Strand ensured",
+            "description": "Two ordered committed references or the existing Sidecar view",
             "content": {
               "application/json": {
                 "operation_schema": "response"
@@ -7037,14 +7037,14 @@
       }
     },
     {
-      "operation_id": "ak.self.agent.sidecar.read.list.v1",
-      "http": "GET /_arkret/self/agent-sidecars",
-      "notes": "Controller-only paginated Sidecar list, optionally filtered by realm_id. Returns only Sidecars owned by the authenticated controller and never another controller's existence stubs. Stable ascending UTF-8 byte order by sidecar.id. Default limit 50, maximum 100; the complete canonical page including cursor is at most 8 MiB. Cursor binds original account/device authorization, operation, complete query including limit, and one frozen consistent read cut. Every continuation rechecks current disclosure; it cannot add rows or values from a newer cut. Expired/unavailable cuts require cursor_expired and an explicit restart from the first page; no silent mixed-cut continuation. has_more is true exactly when next_cursor is present. No key_prefix filter. AccountSubscribe baseline completeness remains its separate synchronization contract.",
+      "operation_id": "ak.self.sidecar.read.list.v1",
+      "http": "GET /_arkret/self/sidecars",
+      "notes": "Owner-only Sidecar page optionally filtered by source_realm_id. Only qualifying local streams are returned.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_sidecar_page",
+      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/sidecar_page",
       "http_binding": {
-        "description": "List Agent Sidecars owned by the authenticated controller. An optional realm_id filter narrows the result without exposing other controllers' objects.",
+        "description": "Owner-only Sidecar page optionally filtered by source_realm_id. Only qualifying local streams are returned.",
         "security": [
           {
             "SessionGrantAuth": [],
@@ -7054,7 +7054,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "realm_id",
+            "name": "source_realm_id",
             "required": false,
             "schema": {
               "openapi_reference": "../schemas/common-ids.schema.json#/$defs/realm_id"
@@ -7082,7 +7082,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Agent Sidecar list",
+            "description": "Sidecar list",
             "content": {
               "application/json": {
                 "operation_schema": "response"
@@ -7093,14 +7093,14 @@
       }
     },
     {
-      "operation_id": "ak.self.agent.sidecar.resource.get.v1",
-      "http": "GET /_arkret/self/agent-sidecars/{sidecar_id}",
-      "notes": "Controller-only dedicated Sidecar read surface. Returns the typed Sidecar plus read-only owned/effective Agent sets, native MLS context and reconciliation readiness. Unauthorized, nonexistent, and foreign-controller IDs use one indistinguishable not_found envelope.",
+      "operation_id": "ak.self.sidecar.resource.get.v1",
+      "http": "GET /_arkret/self/sidecars/{sidecar_id}",
+      "notes": "Owner view of the exact local Sidecar. Missing and concealed streams are indistinguishable.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
-      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_sidecar_view",
+      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/sidecar_view",
       "http_binding": {
-        "description": "Return one Agent Sidecar owned by the authenticated controller, including desired/effective Agent access and readiness. Foreign, unauthorized, and nonexistent IDs are indistinguishable.",
+        "description": "Owner view of the exact local Sidecar. Missing and concealed streams are indistinguishable.",
         "security": [
           {
             "SessionGrantAuth": [],
@@ -7119,7 +7119,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Agent Sidecar view",
+            "description": "Sidecar view",
             "content": {
               "application/json": {
                 "operation_schema": "response"
@@ -10198,7 +10198,7 @@
         }
       },
       "http_binding": {
-        "description": "The only Agent signature branch deposits one personal Sidecar root for its Human owner (content-history section 3.3); it has no active-series authority. Account uploads retain their existing session/Device policy. The native alternative accepts only the registered realm_actor_recovery root-only envelope from its exact current managed Device. This and the native Device head-list/unlock-challenge/unlock are exactly four subject-only non-Event actions bounded by the Principal-control-signed DeviceAuthorize scopes/action list and actual Device possession/signature. They neither require nor mint a Service parent/terminal-child business grant. All real current Device, generation, exact scope, manager/registration/install/consent/status/membership/MLS/policy/quota gates remain mandatory; actual business Events independently keep every real grant/approval gate. It rechecks native manager/recovery/recipient sources, device_generation, both business gates, exact scope/action, installation, accepted MLS root context and scope-specific active series at the durable accepting cut. Identity recovery.enabled alone is not a PUT gate. Native root envelopes forbid expires_at, including explicit null; native metadata has no expiry. Accepted first-PUT custody must not disappear from generic expiry filtering or background cleanup; original packets/sources/indices/outcomes/coverage remain durable under root-custody rules. Account expiry contracts stay unchanged. Native ciphertext, original first-admission sources, first-PUT root inventory, series CAS and exact outcome commit atomically before this acknowledgement. A native Device request requires the native response branch with minimal immutable signed admission. The Station independently verifies and durably retains complete original Device/issuer/governance authority, but returns no full native_source, sibling DeviceAuthorize, other private scopes or history to the Device. The packet created_at remains its original producer-signed value; admission.accepted_at is the real first durable acceptance clock and never copied from client time. Account reply shape or accepted=true is insufficient. Exact retries preserve original admission/accepted_at and archive revision. Once accepted, an exact retry with still-valid original-requester authentication restores that fixed outcome before new epoch/recipient/business admission gates; actual Credential or original Device-generation invalidation still denies. The receipt envelope digest includes the complete original signature, independently of the existing unsigned supersedes digest. Any full-body/signature difference at the same backup ID is a zero-effect conflict. A local frozen packet is not an acknowledgement; exact retries retain the original packet identity.",
+        "description": "The only Agent signature branch deposits one personal Sidecar chat root or one original capture segment key for its Human owner (content-history section 3.3); it has no active-series authority. Account uploads retain their existing session/Device policy. The native alternative accepts only the registered realm_actor_recovery root-only envelope from its exact current managed Device. This and the native Device head-list/unlock-challenge/unlock are exactly four subject-only non-Event actions bounded by the Principal-control-signed DeviceAuthorize scopes/action list and actual Device possession/signature. They neither require nor mint a Service parent/terminal-child business grant. All real current Device, generation, exact scope, manager/registration/install/consent/status/membership/MLS/policy/quota gates remain mandatory; actual business Events independently keep every real grant/approval gate. It rechecks native manager/recovery/recipient sources, device_generation, both business gates, exact scope/action, installation, accepted MLS root context and scope-specific active series at the durable accepting cut. Identity recovery.enabled alone is not a PUT gate. Native root envelopes forbid expires_at, including explicit null; native metadata has no expiry. Accepted first-PUT custody must not disappear from generic expiry filtering or background cleanup; original packets/sources/indices/outcomes/coverage remain durable under root-custody rules. Account expiry contracts stay unchanged. Native ciphertext, original first-admission sources, first-PUT root inventory, series CAS and exact outcome commit atomically before this acknowledgement. A native Device request requires the native response branch with minimal immutable signed admission. The Station independently verifies and durably retains complete original Device/issuer/governance authority, but returns no full native_source, sibling DeviceAuthorize, other private scopes or history to the Device. The packet created_at remains its original producer-signed value; admission.accepted_at is the real first durable acceptance clock and never copied from client time. Account reply shape or accepted=true is insufficient. Exact retries preserve original admission/accepted_at and archive revision. Once accepted, an exact retry with still-valid original-requester authentication restores that fixed outcome before new epoch/recipient/business admission gates; actual Credential or original Device-generation invalidation still denies. The receipt envelope digest includes the complete original signature, independently of the existing unsigned supersedes digest. Any full-body/signature difference at the same backup ID is a zero-effect conflict. A local frozen packet is not an acknowledgement; exact retries retain the original packet identity.",
         "security": [
           {
             "SessionGrantAuth": [],
@@ -12940,15 +12940,15 @@
           "binding_kind": "http_json"
         },
         {
-          "operation_id": "ak.self.agent.sidecar.command.ensure.v1",
+          "operation_id": "ak.self.sidecar.command.ensure.v1",
           "binding_kind": "http_json"
         },
         {
-          "operation_id": "ak.self.agent.sidecar.read.list.v1",
+          "operation_id": "ak.self.sidecar.read.list.v1",
           "binding_kind": "http_json"
         },
         {
-          "operation_id": "ak.self.agent.sidecar.resource.get.v1",
+          "operation_id": "ak.self.sidecar.resource.get.v1",
           "binding_kind": "http_json"
         }
       ]

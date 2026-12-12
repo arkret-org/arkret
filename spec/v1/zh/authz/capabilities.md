@@ -325,7 +325,6 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 | `ak.self.keys.*` / `ak.peer.keys.*` | HTTP 密钥材料**调用面**（镜像 `/self/keys/…`、`/peer/keys/…` 路径段，故用复数） | 不是某个对象族 |
 | `ak.key_backup.*` | Key Backup **对象族**（series、active series 等） | 不是调用面 |
 | `ak.sidecar.*` | Sidecar **对象自身**的生命周期（id kind 为 `sidecar`，是顶层对象） | 不是 agent 的子资源 |
-| `ak.agent.sidecar.*` | agent 对其 sidecar 的**操作面**（publish / write / exchange control） | 不改变 sidecar 是顶层对象这一事实 |
 
 `ak.realm.discover` 是 `non_event_surface` 的**目录发现调用**（动词），与 event kind `ak.realm.discovery`
 （名词，写入 `realm_discovery`）不是同一事物：前者是读取面，后者是可发现性声明的状态写入。
@@ -421,10 +420,9 @@ Strand 权限只覆盖 Strand 自身字段、track entry 和 position / relation
 - `ak.agent.action_request`(agent-initiated action request;target=`ak.agent.action_request`)
 - `ak.agent.action_approve`(controller-only;target=`ak.agent.action_approve`)
 - `ak.agent.action_reject`(controller-only;target=`ak.agent.action_reject`)
-- `ak.agent.ensure_sidecar`（aggregate admin action，`target_event_kinds=[ak.sidecar.create,ak.sidecar.context.attach]`，profile=`ak.profile.agent_sidecar.v1`）。该 action MAY 由 H 作为 self-scoped default capability 授予本人已授权的设备；create 建立 Event-derived Sidecar 原生 scope，attach 只登记现有 source context，不创建 membership、Strand 或 Relation。 HTTP 操作标识为 `ak.self.agent.sidecar.command.ensure.v1`。
+- `ak.sidecar.ensure`（aggregate admin action，`target_event_kinds=[ak.sidecar.create,ak.sidecar.context.attach]`，profile=`ak.profile.sidecar.v1`）。该 action MAY 由 H 作为 self-scoped default capability 授予本人已授权的设备；create 建立 Event-derived Sidecar 原生 scope，attach 只登记现有 source context，不创建 membership、Strand 或 Relation。 HTTP 操作标识为 `ak.self.sidecar.command.ensure.v1`。
 - `ak.sidecar.write`（profile action，`target_event_kinds=[ak.message.create]`）。资源仅限本次授权的精确私人流，省略 `allowed_strand_ids`。H 必须在同一切面核对完整主人、当前项目资格、本流有效准入世代及主人显式授予的 `reply_allowed`、实际运行端密钥授权和已关联上下文。已加密的流还须核对该端点已完成 MLS consume。流式预览另须 `ak.message.stream.send`，见 [Signal §3.1](../sync/signal.md)。
-- `ak.agent.sidecar.exchange.control`（controller-only profile action；target 为同名 Event，resource 必须限定自己的原生 Sidecar scope；Agent capability 即使包含普通 Sidecar write 也不得 author control）
-- `ak.agent.sidecar.publish`（profile action；target event kinds 由最终发布目标决定，至少包括 `ak.message.create`，受 reply-as-agent / act-on-behalf attribution 规则约束）
+- `ak.sidecar.exchange.control`（controller-only profile action；target 为同名 Event，resource 必须限定自己的原生 Sidecar scope；Agent capability 即使包含普通 Sidecar write 也不得 author control）
 - `ak.agent.replace_participation`（controller-only 签名私有事件 `ak.agent.participation.set`，经 `POST /_arkret/self/actor-private-events` 提交；profile=`ak.profile.agent_participation_policy.v1`）。payload 为 closed `{agent_id,target_scope,selection,expected_server_revision}`，selection 是 required 五位 `{message_creation_allowed,reaction_addition_allowed,reaction_removal_allowed,third_party_mention_delivery_allowed,acting_on_behalf_allowed}`。该操作只保存 controller 偏好并推进 CAS revision，不创建或撤销 capability。实际动作把当前 selection 与 target-local deployment safety、Realm/Strand policy 逐位求交，再独立校验普通 capability、session scope、membership 与 lifecycle；任一 required 输入 unknown/stale/fork 均 fail closed（reason `agent_participation_ceiling_unresolved`：该 gate 把未决 policy 视为全 false，controller 的私有 selection 保持不变）。`message_creation_allowed` 只治理 `ak.message.create`；reactions 分别治理其 action；mention 只治理 fanout；act-on-behalf 必须保留 controller/Agent attribution 与 approval/accountability。提交入口为 `ak.self.actor_private_events.command.submit.v1`。
 - `ak.policy.manage`
 - `ak.policy.set`
@@ -571,7 +569,7 @@ Capability 必须支持“有直接身份但需要责任主体/监护主体/控�
 - 含 `risk_tier=high` action 的 grant 对所有主体适用同一套规则，`risk_tier=high` 本身不按 subject 的主体类型附加约束：action registry `required_constraints`、具体 operation 或 profile 明列的约束对所有主体适用，reducer 在接纳该 grant 的同一 authority cut 校验，缺失时以现有 `failed_precondition` 失败关闭；行使时也 MUST 重验 current grant 及其有效期。
 - 对需要更高保证的 high-risk action，profile MAY 要求显式 approval workflow、默认不可转授（无 `authority_control` 约束，等价 `max_authority_depth=0`）、更短 child grant TTL、不可扩大 scope 和 approver DID 记录；该要求 MUST NOT 通过 registry 未定义的第四级风险字符串表达。
 - grant 接纳不按 subject 的主体类型（human／Agent／service／Bot／Ghost／integration）分支：resource selector、`expires_at` 与其它约束的要求只来自 action registry `required_constraints`、具体 operation 或 profile 明列的约束，对所有主体相同。治理 Station 接纳 grant 时 MUST NOT 读取 Actor Profile `actor_kind` 或其它主体类型分类来附加或豁免约束。§9.1 的 Agent current key ceiling 子集判定是该 Agent 自身的授权上界，以其 DID 历史中的 `requested_scope_digest` commitment 与 controller 私有披露为证据，不属于主体类型分支。
-- `expires_at` 要求：registry `required_constraints` 列出 `expires_at` 的 action（如 `ak.agent.sidecar.publish`）MUST 有有限 `effective_expires_at`（§6.1），缺失时 reducer MUST `failed_precondition`。其余 action **无论风险级别**，grant MAY 不设时间过期（longevity-safe）：失效控制由撤销链承担；Agent 另由 pause / deactivate kill switch 与 controller lifecycle / membership 级联兜底（见 [`../identity/key-management.md` §3.6.1](../identity/key-management.md)）。agent 的常驻工作面（read / draft / reply_as_agent / organizer）全部落在该层，因此配对完成后的持续在线不依赖任何 grant 定时器。
+- `expires_at` 要求：registry `required_constraints` 列出 `expires_at` 的 actionMUST 有有限 `effective_expires_at`（§6.1），缺失时 reducer MUST `failed_precondition`。其余 action **无论风险级别**，grant MAY 不设时间过期（longevity-safe）：失效控制由撤销链承担；Agent 另由 pause / deactivate kill switch 与 controller lifecycle / membership 级联兜底（见 [`../identity/key-management.md` §3.6.1](../identity/key-management.md)）。agent 的常驻工作面（read / draft / reply_as_agent / organizer）全部落在该层，因此配对完成后的持续在线不依赖任何 grant 定时器。
 
 ### 8.1 高风险操作的审批顺序（normative）
 

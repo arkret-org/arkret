@@ -4752,7 +4752,7 @@
       "status": "reserved",
       "domain": "sidecar",
       "applies_to_profiles": [
-        "ak.profile.agent_sidecar.v1"
+        "ak.profile.sidecar.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Runtime producer and controller consumer bind exchange identity only to the accepted request Event id and reject message, local-intent and unaccepted identities. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
@@ -4764,7 +4764,7 @@
       "status": "reserved",
       "domain": "sidecar",
       "applies_to_profiles": [
-        "ak.profile.agent_sidecar.v1"
+        "ak.profile.sidecar.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Same-sequence request and control siblings choose the bytewise maximum canonical accepted Event envelope digest, never Event id, HLC, arrival or database order. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
@@ -4776,7 +4776,7 @@
       "status": "reserved",
       "domain": "sidecar",
       "applies_to_profiles": [
-        "ak.profile.agent_sidecar.v1"
+        "ak.profile.sidecar.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Controller-only complete pagination and structural Event pairing recover private Sidecar context locators without adding a disclosure endpoint. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
@@ -4788,7 +4788,7 @@
       "status": "reserved",
       "domain": "sidecar",
       "applies_to_profiles": [
-        "ak.profile.agent_sidecar.v1"
+        "ak.profile.sidecar.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: An enrolled and otherwise eligible owned Agent without a published KeyPackage is in desired_agent_ids but outside effective access with access_readiness=key_material_pending and no plaintext branch; it gains only post-join epoch keys through the Sidecar Welcome, and once deactivated or withdrawn from this Sidecar by the controller it leaves the derived desired set, addressing and delivery stop immediately, a durable MLS removal obligation is created, and its later proofs, writes and queries fail closed. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
@@ -4800,7 +4800,7 @@
       "status": "reserved",
       "domain": "sidecar",
       "applies_to_profiles": [
-        "ak.profile.agent_sidecar.v1"
+        "ak.profile.sidecar.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Concurrent prepare and create for one (controller_account_id, source_realm_id) converge on a single Sidecar whose sidecar_id is the winning create event_id retyped, callers may not supply or overwrite it, a mutated draft conflicts with zero writes while the exact draft replays idempotently, and context attach only projects the (sidecar_id, source_context_ref) mapping without creating membership, Strand or Relation. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
@@ -4812,7 +4812,7 @@
       "status": "reserved",
       "domain": "sidecar",
       "applies_to_profiles": [
-        "ak.profile.agent_sidecar.v1"
+        "ak.profile.sidecar.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Explicit response closed loop with runtime addressed/self eligibility and restart dedupe gates, coordinator completion policy, causal request refs, controller validation, fail-closed non-echo handling, and controller-authored durable close control. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
@@ -4824,7 +4824,7 @@
       "status": "reserved",
       "domain": "sidecar",
       "applies_to_profiles": [
-        "ak.profile.agent_sidecar.v1"
+        "ak.profile.sidecar.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Containment: plaintext or shared-scope occurrences of exchange binding/control schema ids or exchange_id are hard rejects/invalid; publish output, Account Data, and public/shared surfaces carry no exchange material. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
@@ -4836,7 +4836,7 @@
       "status": "reserved",
       "domain": "sidecar",
       "applies_to_profiles": [
-        "ak.profile.agent_sidecar.v1"
+        "ak.profile.sidecar.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Event-fold and local-cache recovery: rebuild from accepted private history, fold validation, no Account Data merge, controller-controlled ordering and sibling resolution, terminal absorption, reassignment, action-by-response-set mapping, and projection schema state invariants. The actual account-stream consumer, backfill and restart paths atomically install history, current and projection verification basis at one authenticated cut before checkpoints; incomplete cuts preserve the prior authorized verified cut and recover automatically, without refresh or repeated request execution. Live UI responsiveness and bounded scheduling require the named production acceptance cases in sidecar section 8.2 and conformance-vectors section 3.16. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
@@ -4848,7 +4848,7 @@
       "status": "reserved",
       "domain": "sidecar",
       "applies_to_profiles": [
-        "ak.profile.agent_sidecar.v1"
+        "ak.profile.sidecar.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: To a caller who is neither the controller nor one of its owned Agents, the account Event stream yields zero Events referencing the Sidecar native scope, no protocol Relation enumerates Sidecars or their source-context mappings, the Realm directory has no hit for sidecar_id or controller mapping, Sidecar Events raise no notification for source Strand participants, and source project commit metadata contains no trace of their existence. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
@@ -4860,7 +4860,7 @@
       "status": "reserved",
       "domain": "sidecar",
       "applies_to_profiles": [
-        "ak.profile.agent_sidecar.v1"
+        "ak.profile.sidecar.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Only explicit controller confirmation creates one allowlisted ordinary shared Event, with zero private identifiers, history or locators. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
@@ -4872,7 +4872,7 @@
       "status": "reserved",
       "domain": "sidecar",
       "applies_to_profiles": [
-        "ak.profile.agent_sidecar.v1"
+        "ak.profile.sidecar.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Context attach establishes only the source-context mapping and rejects extra track or message fields under the closed schema; the local echo projection rebuilds without duplicating requests or Agent executions, orders after the last seen shared position by stable key, keeps the main Strand title, breadcrumb and track tabs visible in fixed merged presentation; the authorized controller reads requests and user-facing replies without publish, approval, mode switching or manual refresh, while other source Strand members receive and see none of them; the closed view-state plaintext has no display_mode field, shows an empty state instead of falling back to shared read/write, and admits only requests and explicit user-facing responses into the echo. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
@@ -4884,7 +4884,7 @@
       "status": "reserved",
       "domain": "sidecar",
       "applies_to_profiles": [
-        "ak.profile.agent_sidecar.v1"
+        "ak.profile.sidecar.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The Sidecar participant set is exactly the controller plus the currently enrolled and eligible owned Agents of this Sidecar with a sorted deduplicated authority transcript digest equal to participant_authority_digest; exactly one genesis wins through Station admission and compare-and-set, the server generates no MLS private state, forges no GroupInfo or ratchet-tree digest and offers no bootstrap endpoint bypassing Event proof, and every binding mutation fails closed. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
@@ -4896,7 +4896,7 @@
       "status": "reserved",
       "domain": "sidecar",
       "applies_to_profiles": [
-        "ak.profile.agent_sidecar.v1"
+        "ak.profile.sidecar.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Desired membership, a delivered Welcome and a claimed KeyPackage are each insufficient alone and any incomplete combination stays pending; only an accepted Add Commit, a matching accepted Welcome referencing it, and that device consuming the same claim on an authenticated session together make the device effective, and other devices of the same principal gain nothing automatically. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
@@ -4908,7 +4908,7 @@
       "status": "reserved",
       "domain": "sidecar",
       "applies_to_profiles": [
-        "ak.profile.agent_sidecar.v1"
+        "ak.profile.sidecar.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: When an Agent publishes, actor_id and executed_by are a single Agent DID with no group-style composite attribution; publishing content covered only by another Agent's grant, or without a fresh approval, fails closed, while its own grant lets it publish independently under its single DID. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
@@ -4920,7 +4920,7 @@
       "status": "reserved",
       "domain": "sidecar",
       "applies_to_profiles": [
-        "ak.profile.agent_sidecar.v1"
+        "ak.profile.sidecar.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Every shared list, expansion, activity, export, URL, log and telemetry surface discloses no Sidecar locator, identity, content or fold input. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
@@ -4932,7 +4932,7 @@
       "status": "reserved",
       "domain": "sidecar",
       "applies_to_profiles": [
-        "ak.profile.agent_sidecar.v1"
+        "ak.profile.sidecar.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Accepted Agent revoke, pause or deactivate immediately stops new delivery, execution and writes without implicitly terminating exchanges. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
@@ -4944,7 +4944,7 @@
       "status": "reserved",
       "domain": "sidecar",
       "applies_to_profiles": [
-        "ak.profile.agent_sidecar.v1"
+        "ak.profile.sidecar.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Sidecar union history exposes a checkpoint bounded by the controller's own eligibility; it never widens historical visibility beyond the effective access of the requesting principal. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [

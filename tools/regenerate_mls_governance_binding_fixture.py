@@ -34,14 +34,15 @@ def _fixture_event_ref(label: str) -> str:
 PARTICIPANT_AUTHORITY_PREIMAGE = {
     "domain": "ak.sidecar.participant_authority.v1",
     "sidecar_id": SIDECAR_ID,
-    "realm_id": REALM_ID,
+    "source_realm_id": REALM_ID,
+    "controller_join_event_ref": _fixture_event_ref("sidecar/controller/join"),
     "controller_account_id": {
         "principal_id": "ak:did_core:web:controller.example",
         "station_id": "ak:did_core:web:home.example",
     },
     "desired_agents": [
-        {"agent_id": "ak:did_core:web:agent-a.example", "join_event_ref": _fixture_event_ref("sidecar/agent-a/join")},
-        {"agent_id": "ak:did_core:web:agent-b.example", "join_event_ref": _fixture_event_ref("sidecar/agent-b/join")},
+        {"agent_account_id": {"principal_id": "ak:did_core:web:agent-a.example", "station_id": "ak:did_core:web:home.example"}, "admission_generation": "1", "agent_join_event_ref": _fixture_event_ref("sidecar/agent-a/join")},
+        {"agent_account_id": {"principal_id": "ak:did_core:web:agent-b.example", "station_id": "ak:did_core:web:home.example"}, "admission_generation": "1", "agent_join_event_ref": _fixture_event_ref("sidecar/agent-b/join")},
     ],
 }
 
@@ -328,7 +329,7 @@ def build_fixture() -> dict[str, Any]:
 
     participant = json.loads(json.dumps(PARTICIPANT_AUTHORITY_PREIMAGE))
     agent_rejoin = json.loads(json.dumps(participant))
-    agent_rejoin["desired_agents"][0]["join_event_ref"] = _fixture_event_ref("sidecar/agent-a/rejoin")
+    agent_rejoin["desired_agents"][0]["agent_join_event_ref"] = _fixture_event_ref("sidecar/agent-a/rejoin")
     empty = dict(participant, desired_agents=[])
     cases = json_coordinates(cases)
     return {

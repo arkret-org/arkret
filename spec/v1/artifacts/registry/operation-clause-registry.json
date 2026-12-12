@@ -18,8 +18,8 @@
       "operation_ids": [
         "ak.gate.account.command.finalize_device_pairing.v1",
         "ak.gate.account.read.claim_device_pairing_code.v1",
-        "ak.self.agent.sidecar.command.ensure.v1",
-        "ak.self.agent.sidecar.resource.get.v1",
+        "ak.self.sidecar.command.ensure.v1",
+        "ak.self.sidecar.resource.get.v1",
         "ak.self.invite_locator.command.rotate.v1",
         "ak.peer.account_status.read.resolve.v1",
         "ak.peer.mls.read.group_state_material.v1",

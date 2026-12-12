@@ -38,7 +38,7 @@ DID 的使用边界见 [common-fields.md §4.1](./common-fields.md#41-did-适用
 | Typed ID | 对象 | 说明 | 详情 |
 | --- | --- | --- | --- |
 | `ak:realm:` | Realm | security / sync / auth / E2EE 边界 | [realm-and-space.md](./realm-and-space.md) |
-| `ak:sidecar:` | Agent Sidecar | controller 的个人 AI 私有工作区；Event-derived ID，native scope，参与者由 controller + 当前 Realm 内的 active owned Agents 派生 | [sidecar.md](./sidecar.md) |
+| `ak:sidecar:` | Sidecar | controller 的个人 AI 私有工作区；Event-derived ID，native scope，参与者由 controller + 当前 Realm 内的 active owned Agents 派生 | [sidecar.md](./sidecar.md) |
 | `ak:space:` | Space | 产品结构容器与导航节点（project / folder / board / list / section ...），通过 `realm_id` 解析安全边界 | [realm-and-space.md](./realm-and-space.md) |
 | `ak:strand:` | Strand | 统一协作主对象（task / decision / incident / channel ...） | [strand-and-message.md](./strand-and-message.md) |
 | `ak:message:` | Message | Strand `discussion` track 时间线消息 | [strand-and-message.md](./strand-and-message.md) |
@@ -179,7 +179,7 @@ Realm 内置投影读取已授权业务对象，使用查询、筛选和排序�
 | 协作图整体结构 / 标准对象一览 | 本文 §2-§3 |
 | 公共字段、lifecycle、reducer 总则 | [common-fields.md](./common-fields.md) |
 | Realm 边界、看板 / 列 / 容器、位置语义 | [realm-and-space.md](./realm-and-space.md) |
-| Agent Sidecar 独立对象、派生 access、backing scope 与 private context | [sidecar.md](./sidecar.md) |
+| Sidecar 独立对象、派生 access、backing scope 与 private context | [sidecar.md](./sidecar.md) |
 | Strand / track / discussion / Message | [strand-and-message.md](./strand-and-message.md) |
 | Relation 基数、跨 Realm、冲突 | [relation.md](./relation.md) |
 | Actor、Actor Profile | [actor.md](./actor.md) |

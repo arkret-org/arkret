@@ -224,17 +224,17 @@
     {
       "authority_source_id": "ak.authority.sidecar_home_bootstrap.v1",
       "status": "active",
-      "profile": "ak.profile.agent_sidecar.v1",
+      "profile": "ak.profile.sidecar.v1",
       "wire_ref": "ak.authority.sidecar_home_bootstrap.v1",
       "binding_event_kind": "ak.sidecar.create",
-      "binding_ref_role": "controller_human_pcr",
+      "binding_ref_role": "controller_signed_sidecar_genesis",
       "action_allowlist": [
-        "ak.agent.ensure_sidecar"
+        "ak.sidecar.ensure"
       ],
       "activation_checks": [
         "controller_current_and_exact",
         "controller_human_pcr_current",
-        "signed_source_project_locator",
+        "verified_source_project_admission_and_protection",
         "first_ensure_exact_create_then_context_attach",
         "native_sidecar_scope_reserved"
       ],

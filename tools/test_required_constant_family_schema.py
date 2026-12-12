@@ -77,9 +77,9 @@ class RequiredConstantFamilySchemaTest(unittest.TestCase):
 
     def test_profile_fixed_members_are_injected_by_identity(self) -> None:
         cases = [
-            ("agent-sidecar-exchange-projection.schema.json", None, ("origin", "completion_policy")),
-            ("agent-sidecar-event-exchange-binding.schema.json", "request_context", ("completion_policy",)),
-            ("agent-sidecar.schema.json", None, ("encryption_profile",)),
+            ("sidecar-exchange-projection.schema.json", None, ("origin", "completion_policy")),
+            ("sidecar-event-exchange-binding.schema.json", "request_context", ("completion_policy",)),
+            ("sidecar.schema.json", None, ("encryption_profile",)),
             ("call-recording-artifact.schema.json", None, ("artifact_kind",)),
             ("message.schema.json", None, ("track_name",)),
             ("signal-typing.schema.json", None, ("track_name",)),

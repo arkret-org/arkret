@@ -23,16 +23,16 @@
       "$ref": "#/$defs/agent_view"
     },
     {
-      "$ref": "./principal-operations.schema.json#/$defs/agent_sidecar_ensure_request_body"
+      "$ref": "./principal-operations.schema.json#/$defs/sidecar_ensure_request_body"
     },
     {
       "$ref": "./principal-operations.schema.json#/$defs/sidecar_ensure_response_body"
     },
     {
-      "$ref": "#/$defs/agent_sidecar_view"
+      "$ref": "#/$defs/sidecar_view"
     },
     {
-      "$ref": "#/$defs/agent_sidecar_page"
+      "$ref": "#/$defs/sidecar_page"
     },
     {
       "$ref": "#/$defs/agent_get_response_body"
@@ -954,41 +954,7 @@
       },
       "additionalProperties": false
     },
-    "pending_sidecar_access_reconciliation": {
-      "type": "object",
-      "required": [
-        "agent_id",
-        "provisioning_phase"
-      ],
-      "properties": {
-        "agent_id": {
-          "$ref": "#/$defs/did_core_id"
-        },
-        "provisioning_phase": {
-          "type": "string",
-          "enum": [
-            "mls_welcome",
-            "mls_remove",
-            "epoch_rotation",
-            "device_key_material"
-          ],
-          "description": "Closed reconciliation phase. Clients derive localized explanatory text from this phase; no parallel reason string is carried.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "agent-operations.schema.json#/$defs/pending_sidecar_access_reconciliation/properties/provisioning_phase",
-            "owner": "agent-operations.schema.json#/$defs/pending_sidecar_access_reconciliation/properties/provisioning_phase",
-            "values": [
-              "mls_welcome",
-              "mls_remove",
-              "epoch_rotation",
-              "device_key_material"
-            ]
-          }
-        }
-      },
-      "additionalProperties": false
-    },
-    "agent_sidecar_access_readiness": {
+    "sidecar_access_readiness": {
       "type": "string",
       "enum": [
         "opening",
@@ -999,8 +965,8 @@
       ],
       "x-arkret-value-ownership": {
         "class": "owned_symbol",
-        "authority": "agent-operations.schema.json#/$defs/agent_sidecar_access_readiness",
-        "owner": "agent-operations.schema.json#/$defs/agent_sidecar_access_readiness",
+        "authority": "agent-operations.schema.json#/$defs/sidecar_access_readiness",
+        "owner": "agent-operations.schema.json#/$defs/sidecar_access_readiness",
         "values": [
           "opening",
           "key_material_pending",
@@ -1010,16 +976,19 @@
         ]
       }
     },
-    "agent_sidecar_mls_context": {
+    "sidecar_mls_context": {
       "type": "object",
       "required": [
         "participant_authority_digest",
+        "mls_group_id",
+        "epoch",
+        "genesis_event_ref",
         "current_controller_device_ready"
       ],
       "properties": {
         "participant_authority_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
-          "description": "Expected own-Station digest of the closed Sidecar participant preimage, including desired-Agent join EventIds that transitively bind their controller generations, without an explicit controller-join mirror. It is not proof of native endpoint eligibility, effective readiness or a global H/G current cut."
+          "description": "Expected digest of the ordered project audience, both join sources and admission generations. Endpoint readiness is evaluated independently."
         },
         "mls_group_id": {
           "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
@@ -1028,75 +997,74 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "genesis_event_ref": {
-          "$ref": "#/$defs/non_empty_string"
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "current_controller_device_ready": {
           "type": "boolean",
           "description": "True only when the authenticated controller session device is the accepted genesis creator device or has completed matching Welcome and KeyPackage consume evidence."
         }
       },
-      "dependentRequired": {
-        "mls_group_id": [
-          "epoch",
-          "genesis_event_ref"
-        ],
-        "epoch": [
-          "mls_group_id",
-          "genesis_event_ref"
-        ],
-        "genesis_event_ref": [
-          "mls_group_id",
-          "epoch"
-        ]
-      },
       "additionalProperties": false
     },
-    "agent_sidecar_view": {
+    "sidecar_view": {
       "type": "object",
       "required": [
         "sidecar",
-        "desired_agent_ids",
-        "effective_agent_ids",
-        "mls_context",
         "access_readiness",
-        "pending_access_reconciliations"
+        "participant_authority",
+        "effective_endpoints"
       ],
       "properties": {
         "sidecar": {
-          "$ref": "./agent-sidecar.schema.json"
-        },
-        "desired_agent_ids": {
-          "type": "array",
-          "description": "Read-only projection at the controller Account Station of the owned Agent principals enrolled by the controller on this Sidecar whose lifecycle and runtime-key authorization are current. The enrollment generation is the latest accepted private join Event for the full Agent AccountId.",
-          "items": {
-            "$ref": "#/$defs/did_core_id"
-          },
-          "uniqueItems": true
-        },
-        "effective_agent_ids": {
-          "type": "array",
-          "description": "Desired Agent principals that are members of the current accepted Sidecar MLS epoch and have completed target-device Welcome/KeyPackage consumption and key readiness. Reducer/service MUST enforce this set is a subset of desired_agent_ids. The controller is represented by sidecar.controller_account_id and is not duplicated in either Agent array.",
-          "items": {
-            "$ref": "#/$defs/did_core_id"
-          },
-          "uniqueItems": true
+          "$ref": "./sidecar.schema.json"
         },
         "mls_context": {
-          "$ref": "#/$defs/agent_sidecar_mls_context"
+          "$ref": "#/$defs/sidecar_mls_context"
         },
         "access_readiness": {
-          "$ref": "#/$defs/agent_sidecar_access_readiness"
+          "$ref": "#/$defs/sidecar_access_readiness"
         },
-        "pending_access_reconciliations": {
+        "participant_authority": {
+          "$ref": "#/$defs/sidecar_participant_authority_preimage"
+        },
+        "effective_endpoints": {
           "type": "array",
+          "uniqueItems": true,
           "items": {
-            "$ref": "#/$defs/pending_sidecar_access_reconciliation"
+            "type": "object",
+            "required": [
+              "agent_account_id",
+              "admission_generation",
+              "endpoint",
+              "authorization_event_ref",
+              "history_floor"
+            ],
+            "properties": {
+              "agent_account_id": {
+                "$ref": "./common-ids.schema.json#/$defs/account_id"
+              },
+              "admission_generation": {
+                "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+              },
+              "endpoint": {
+                "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+              },
+              "authorization_event_ref": {
+                "$ref": "./common-ids.schema.json#/$defs/event_id"
+              },
+              "history_floor": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
           }
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Owner-only disclosure. effective_endpoints is the set of currently authorized readers among the confirmed agents. MLS fields are present only after activation."
     },
-    "agent_sidecar_page": {
+    "sidecar_page": {
       "type": "object",
       "required": [
         "sidecars",
@@ -1106,7 +1074,7 @@
         "sidecars": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/agent_sidecar_view"
+            "$ref": "#/$defs/sidecar_view"
           },
           "maxItems": 100
         },
@@ -1127,8 +1095,8 @@
                 "const": true,
                 "x-arkret-value-ownership": {
                   "class": "numeric",
-                  "authority": "agent-operations.schema.json#/$defs/agent_sidecar_page/allOf/0/if/properties/has_more",
-                  "owner": "agent-operations.schema.json#/$defs/agent_sidecar_page/allOf/0/if/properties/has_more",
+                  "authority": "agent-operations.schema.json#/$defs/sidecar_page/allOf/0/if/properties/has_more",
+                  "owner": "agent-operations.schema.json#/$defs/sidecar_page/allOf/0/if/properties/has_more",
                   "values": [
                     true
                   ]
@@ -1279,12 +1247,13 @@
     },
     "sidecar_participant_authority_preimage": {
       "type": "object",
-      "description": "Sole local canonical preimage of participant_authority_digest = sha256(JCS(preimage)). Not a network carrier or native eligibility proof. The own Station uses accepted desired-Agent join EventIds from its lawful governance membership view. Each join EventId already commits its controller membership generation binding; no duplicate controller join member is carried. desired_agents is ordered by agent_id UTF-8 bytes with unique agent_id; object uniqueness alone is insufficient. No provision/status/key versions, effective/readiness, action grants or participation selections enter this preimage.",
+      "description": "Complete eligible owned-Agent set in unsigned JCS AccountId byte order for this project membership and local admission generation.",
       "required": [
         "domain",
         "sidecar_id",
-        "realm_id",
+        "source_realm_id",
         "controller_account_id",
+        "controller_join_event_ref",
         "desired_agents"
       ],
       "properties": {
@@ -1302,11 +1271,15 @@
         "sidecar_id": {
           "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
         },
-        "realm_id": {
+        "source_realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
         "controller_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "controller_join_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
         },
         "desired_agents": {
           "type": "array",
@@ -1314,15 +1287,20 @@
           "items": {
             "type": "object",
             "required": [
-              "agent_id",
-              "join_event_ref"
+              "agent_account_id",
+              "agent_join_event_ref",
+              "admission_generation"
             ],
             "properties": {
-              "agent_id": {
-                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+              "agent_account_id": {
+                "$ref": "./common-ids.schema.json#/$defs/account_id"
               },
-              "join_event_ref": {
-                "$ref": "#/$defs/event_id"
+              "agent_join_event_ref": {
+                "$ref": "./common-ids.schema.json#/$defs/event_id",
+                "x-arkret-preimage-commitment": "fixed_event"
+              },
+              "admission_generation": {
+                "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
               }
             },
             "additionalProperties": false

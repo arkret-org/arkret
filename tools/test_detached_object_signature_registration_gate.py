@@ -1,4 +1,4 @@
-"""Single-mutation coverage for the six detached-object signature transcripts."""
+"""Single-mutation coverage for the registered detached-object signature transcripts."""
 
 from __future__ import annotations
 

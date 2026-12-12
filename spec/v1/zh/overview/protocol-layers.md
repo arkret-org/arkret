@@ -29,7 +29,7 @@ Extension。一个实现通过 Kernel conformance，不表示它实现了完整�
 Kernel 仅包含下列安全原语：
 
 1. Principal、Device、Service identity 与 proof；
-2. Realm 与 `realm | sidecar` `scope_ref` 原生安全作用域，以及 create-only `realm_genesis` 例外；
+2. Realm 与 `realm | sidecar` `scope_ref` 原生安全作用域，以及 Realm 与 Sidecar 各自的创世例外；
 3. authority-commit state-changing Event、StreamCommit、governance Station、stream head 与闭集 projection 词表；
 4. signed durable Event；
 5. MLS scope/epoch binding；
@@ -97,11 +97,13 @@ accepted governance basis 求出的 capability 引用。current state family、s
 或：
 
 ```json illustrative
-{"kind":"sidecar","realm_id":"ak:realm:...","sidecar_id":"ak:sidecar:..."}
+{"kind":"sidecar","sidecar_id":"ak:sidecar:..."}
 ```
 ```json illustrative
 {"kind":"realm_control","realm_id":"ak:realm:..."}
 ```
+
+`{"kind":"sidecar_genesis"}` 仅用于主人签署的 ak.sidecar.create，后续私人流使用从该签名 Event 派生的 Sidecar ID。
 
 realm_control 仅用于 Realm Bot／Ghost 的控制 Event，不是业务 effective scope。
 `{"kind":"realm_genesis","realm_genesis_nonce":"..."}` 是 create-only 封闭例外，只允许对应的

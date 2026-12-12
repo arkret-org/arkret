@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://arkret.org/v1/schemas/agent-sidecar-view-state.schema.json",
-  "title": "Arkret Agent Sidecar View State",
+  "$id": "https://arkret.org/v1/schemas/sidecar-view-state.schema.json",
+  "title": "Arkret Sidecar View State",
   "description": "Controller-private encrypted account-data plaintext for one hosted Sidecar context. It changes only private presentation and never mutates either Strand, Track, access, read state, notifications, search, or event ownership.",
   "type": "object",
   "required": [
@@ -14,13 +14,13 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.agent_sidecar_view_state.v1",
+      "const": "ak.schema.sidecar_view_state.v1",
       "x-arkret-value-ownership": {
         "class": "namespaced_symbol",
-        "authority": "agent-sidecar-view-state.schema.json#/properties/schema",
-        "owner": "agent-sidecar-view-state.schema.json#/properties/schema",
+        "authority": "sidecar-view-state.schema.json#/properties/schema",
+        "owner": "sidecar-view-state.schema.json#/properties/schema",
         "values": [
-          "ak.schema.agent_sidecar_view_state.v1"
+          "ak.schema.sidecar_view_state.v1"
         ]
       }
     },
@@ -65,7 +65,7 @@
       "additionalProperties": false
     },
     "hlc": {
-      "$ref": "./agent-sidecar-exchange-projection.schema.json#/$defs/hlc"
+      "$ref": "./sidecar-exchange-projection.schema.json#/$defs/hlc"
     }
   },
   "additionalProperties": false

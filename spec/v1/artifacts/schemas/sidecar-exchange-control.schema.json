@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://arkret.org/v1/schemas/agent-sidecar-exchange-control.schema.json",
-  "title": "Arkret Agent Sidecar Exchange Control",
-  "description": "Closed plaintext encrypted inside the payload of ak.agent.sidecar.exchange.control. Only the Sidecar controller may author this durable private-Strand Event. It is the sole source of coordinator reassignment and terminal exchange state.",
+  "$id": "https://arkret.org/v1/schemas/sidecar-exchange-control.schema.json",
+  "title": "Arkret Sidecar Exchange Control",
+  "description": "Closed plaintext encrypted inside the payload of ak.sidecar.exchange.control. Only the Sidecar controller may author this durable private-Strand Event. It is the sole source of coordinator reassignment and terminal exchange state.",
   "type": "object",
   "required": [
     "schema",
@@ -13,13 +13,13 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.agent_sidecar_exchange_control.v1",
+      "const": "ak.schema.sidecar_exchange_control.v1",
       "x-arkret-value-ownership": {
         "class": "namespaced_symbol",
-        "authority": "agent-sidecar-exchange-control.schema.json#/properties/schema",
-        "owner": "agent-sidecar-exchange-control.schema.json#/properties/schema",
+        "authority": "sidecar-exchange-control.schema.json#/properties/schema",
+        "owner": "sidecar-exchange-control.schema.json#/properties/schema",
         "values": [
-          "ak.schema.agent_sidecar_exchange_control.v1"
+          "ak.schema.sidecar_exchange_control.v1"
         ]
       }
     },
@@ -28,7 +28,8 @@
       "pattern": "^[A-Za-z0-9._~=-]{22,128}$"
     },
     "request_event_id": {
-      "$ref": "#/$defs/event_id"
+      "$ref": "#/$defs/event_id",
+      "x-arkret-preimage-commitment": "fixed_event"
     },
     "basis_event_ids": {
       "type": "array",
@@ -49,8 +50,8 @@
       ],
       "x-arkret-value-ownership": {
         "class": "owned_symbol",
-        "authority": "agent-sidecar-exchange-control.schema.json#/properties/action",
-        "owner": "agent-sidecar-exchange-control.schema.json#/properties/action",
+        "authority": "sidecar-exchange-control.schema.json#/properties/action",
+        "owner": "sidecar-exchange-control.schema.json#/properties/action",
         "values": [
           "close",
           "cancel",
@@ -92,8 +93,8 @@
             ],
             "x-arkret-value-ownership": {
               "class": "owned_symbol",
-              "authority": "agent-sidecar-exchange-control.schema.json#/allOf/0/if/properties/action",
-              "owner": "agent-sidecar-exchange-control.schema.json#/allOf/0/if/properties/action",
+              "authority": "sidecar-exchange-control.schema.json#/allOf/0/if/properties/action",
+              "owner": "sidecar-exchange-control.schema.json#/allOf/0/if/properties/action",
               "values": [
                 "close",
                 "cancel",
@@ -133,8 +134,8 @@
             "const": "fail",
             "x-arkret-value-ownership": {
               "class": "owned_symbol",
-              "authority": "agent-sidecar-exchange-control.schema.json#/allOf/1/if/properties/action",
-              "owner": "agent-sidecar-exchange-control.schema.json#/allOf/1/if/properties/action",
+              "authority": "sidecar-exchange-control.schema.json#/allOf/1/if/properties/action",
+              "owner": "sidecar-exchange-control.schema.json#/allOf/1/if/properties/action",
               "values": [
                 "fail"
               ]
@@ -165,8 +166,8 @@
             "const": "reassign_coordinator",
             "x-arkret-value-ownership": {
               "class": "owned_symbol",
-              "authority": "agent-sidecar-exchange-control.schema.json#/allOf/2/if/properties/action",
-              "owner": "agent-sidecar-exchange-control.schema.json#/allOf/2/if/properties/action",
+              "authority": "sidecar-exchange-control.schema.json#/allOf/2/if/properties/action",
+              "owner": "sidecar-exchange-control.schema.json#/allOf/2/if/properties/action",
               "values": [
                 "reassign_coordinator"
               ]

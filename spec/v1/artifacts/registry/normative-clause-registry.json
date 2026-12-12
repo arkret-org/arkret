@@ -903,7 +903,7 @@
       "status": "active",
       "category": "authorization",
       "source_anchor": "spec/v1/zh/models/sidecar.md#61-私有握手历史与排队投递normative",
-      "section_digest": "sha256:11a66263bd950b5836ece1288da820daff396808693aa6c0f1b5ab1886c3a4d1",
+      "section_digest": "sha256:d1aef85c47c12e56f5cbefb17721d3e423803681f4ea0f798f4fa8257a266973",
       "requirement": "The controller Account Station binds a local KeyPackage claim to the exact Human PCR, Sidecar group and enabled Agent. It accepts private Sidecar handshakes, delivers ciphertext and issues private history and backup evidence. Pending, effective and revoked endpoints have distinct access. A project governor separately authorizes project reads and publication at delivery under current membership. A rejoined Agent cannot reuse a prior project history snapshot. For personal history the Agent receives the target head and floor plus the exact controller create reference. An authorized controller device receives both real stream intervals.",
       "testability_grade": "audit",
       "test_plan": "Check the private and project branches in tools.test_sidecar_history_floor_source. On independent Stations start with the project governor offline, create and attach the private Sidecar, deliver the first Welcome and private message, then recover on an authorized new device. Separately queue project history, withdraw before transport handoff, and replay the signed old snapshot after rejoin. Verify the absence of payload and checkpoint advance on refusal. Check the single-create schema, open an Agent window after its MLS floor, verify the bound create and signer, advance unrelated PCR activity, and deny the old basis after private withdrawal and re-enablement."

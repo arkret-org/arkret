@@ -876,8 +876,6 @@ def check_canonical_wire_source_closure(lint: Lint) -> None:
         lint.fail(principal_path, "$defs/prepared_event_draft must require only bytes and typed digest")
     if not isinstance(draft_properties, dict) or set(draft_properties) != expected_draft_fields:
         lint.fail(principal_path, "$defs/prepared_event_draft must define only bytes and typed digest")
-    if isinstance(principal_defs, dict) and "sidecar_prepared_event_draft" in principal_defs:
-        lint.fail(principal_path, "Sidecar must use the sole generic prepared_event_draft")
 
     contact_defs = contact.get("$defs", {})
     if isinstance(contact_defs, dict) and "contact_prepared_event_draft" in contact_defs:
@@ -941,23 +939,10 @@ def check_canonical_wire_source_closure(lint: Lint) -> None:
 
     sidecar_outcome = principal_defs.get("sidecar_ensure_response_body") if isinstance(principal_defs, dict) else None
     branches = sidecar_outcome.get("oneOf", []) if isinstance(sidecar_outcome, dict) else []
-    prepared_branches = [
-        branch
-        for branch in branches
-        if isinstance(branch, dict)
-        and isinstance(branch.get("properties"), dict)
-        and branch["properties"].get("status", {}).get("const") == "prepared"
-    ]
-    for branch in prepared_branches:
-        branch_name = branch["properties"].get("branch", {}).get("const")
-        forbidden = {"create_event_id", "context_attach_event_id"}
-        if branch_name == "new":
-            forbidden.add("sidecar_id")
-        required = set(branch.get("required", []))
-        properties = set(branch.get("properties", {}))
-        duplicated = sorted(forbidden & (required | properties))
-        if duplicated:
-            lint.fail(principal_path, f"Sidecar {branch_name} prepare duplicates derived fields {duplicated}")
+    for branch in branches:
+        properties = branch.get("properties", {})
+        if "sidecar_id" in properties or "sidecar_id" in branch.get("required", []):
+            lint.fail(principal_path, "Sidecar outcome duplicates the derived identity")
 
     agent_defs = agent.get("$defs", {})
     pair = agent_defs.get("account_device_pair_request_body") if isinstance(agent_defs, dict) else None

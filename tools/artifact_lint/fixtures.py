@@ -5751,7 +5751,7 @@ def _check_sidecar_participant_authority(lint: Lint, path: Path, data: dict[str,
     schema_path = ARTIFACTS / "schemas/agent-operations.schema.json"
     document = load_json(lint, schema_path)
     schema = (document or {}).get("$defs", {}).get("sidecar_participant_authority_preimage", {})
-    members = ["domain", "sidecar_id", "realm_id", "controller_account_id", "desired_agents"]
+    members = ["domain", "sidecar_id", "source_realm_id", "controller_account_id", "controller_join_event_ref", "desired_agents"]
     properties = schema.get("properties", {})
     agents = properties.get("desired_agents", {})
     item = agents.get("items", {})
@@ -5760,11 +5760,11 @@ def _check_sidecar_participant_authority(lint: Lint, path: Path, data: dict[str,
             or properties.get("domain", {}).get("const") != "ak.sidecar.participant_authority.v1"
             or properties.get("controller_account_id", {}).get("$ref") != "./common-ids.schema.json#/$defs/account_id"
             or "maxItems" in agents
-            or item.get("required") != ["agent_id", "join_event_ref"]
-            or list(item.get("properties", {})) != ["agent_id", "join_event_ref"]
+            or item.get("required") != ["agent_account_id", "agent_join_event_ref", "admission_generation"]
+            or list(item.get("properties", {})) != ["agent_account_id", "agent_join_event_ref", "admission_generation"]
             or item.get("additionalProperties") is not False):
-        lint.fail(schema_path, "Sidecar participant preimage must retain only its five incarnation-bound members, without a business count cap")
-    context = (document or {}).get("$defs", {}).get("agent_sidecar_mls_context", {})
+        lint.fail(schema_path, "Sidecar participant preimage must retain only its six incarnation-bound members, without a business count cap")
+    context = (document or {}).get("$defs", {}).get("sidecar_mls_context", {})
     if "authority_stream_head" in context.get("properties", {}):
         lint.fail(schema_path, "Sidecar view must not retain the removed authority reference array")
     vectors = data.get("participant_authority", {})
@@ -5785,7 +5785,7 @@ def _check_sidecar_participant_authority(lint: Lint, path: Path, data: dict[str,
             digest = "sha256:" + hashlib.sha256(encoded).hexdigest()
             if sample["expected"] != digest:
                 raise ValueError("stale participant digest")
-            ids = [entry["agent_id"] for entry in preimage["desired_agents"]]
+            ids = [canonical_json(entry["agent_account_id"]) for entry in preimage["desired_agents"]]
             if ids != sorted(set(ids), key=lambda value: value.encode("utf-8")):
                 raise ValueError("desired agent IDs must be sorted and unique across incarnations")
             decoded[sample["name"]] = (preimage, digest)
@@ -5803,7 +5803,7 @@ def _check_sidecar_participant_authority(lint: Lint, path: Path, data: dict[str,
         if changed_digest == digest:
             lint.fail(path, "Sidecar member incarnation change must change the participant digest")
         restored = copy.deepcopy(changed)
-        restored["desired_agents"][0]["join_event_ref"] = baseline["desired_agents"][0]["join_event_ref"]
+        restored["desired_agents"][0]["agent_join_event_ref"] = baseline["desired_agents"][0]["agent_join_event_ref"]
         if restored != baseline:
             lint.fail(path, "Sidecar rejoin vector must isolate a join change with unchanged participant IDs")
     if decoded["empty_desired"][0]["desired_agents"]:

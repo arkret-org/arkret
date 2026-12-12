@@ -433,7 +433,7 @@
       "encrypted_value_schema": "schemas/search-service.schema.json#/$defs/encrypted_index_manifest"
     },
     {
-      "key_pattern": "ak.agent.sidecar_view_state.v1:<controller_account_key>:<target_realm_id>:<target_strand_id>",
+      "key_pattern": "ak.sidecar.view_state.v1:<controller_account_key>:<target_realm_id>:<target_strand_id>",
       "status": "active",
       "scope": "controller_private_preference",
       "storage": "encrypted_account_data",
@@ -445,7 +445,7 @@
         "delete"
       ],
       "owner_principal": "controller",
-      "encrypted_value_schema": "schemas/agent-sidecar-view-state.schema.json",
+      "encrypted_value_schema": "schemas/sidecar-view-state.schema.json",
       "write_event_kinds": [
         "ak.account_data.set"
       ],

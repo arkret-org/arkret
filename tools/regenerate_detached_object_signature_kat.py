@@ -385,6 +385,21 @@ def build_fixture() -> dict:
     )
     welcome_host = dict(welcome_unsigned, producer_proof=welcome_sig)
 
+    head_batch = {
+        "branch": "head_freshness",
+        "request_nonce": b64u(bytes(range(16))),
+        "destination_station_id": NEW_SERVICE,
+        "evaluated_at": "2026-09-20T00:00:00.000Z",
+        "expires_at": "2026-09-20T00:01:00.000Z",
+        "heads": [
+            {"realm_id": REALM_ID, "governance_generation": "1",
+             "stream_position": 0, "commit_id": COMMIT_ID},
+            {"realm_id": "ak:realm:" + b64u(bytes([1]) + bytes([255]) * 32), "status": "restricted"},
+        ],
+    }
+    head_signature, head_derived = make_signature(
+        "ak.project_head_freshness_signature.v1", head_batch, OLD_VM, KEY_A_SEED
+    )
     cases = [
         {
             "case_id": "stream_commit",
@@ -508,6 +523,25 @@ def build_fixture() -> dict:
                 "did:webvh:z6mkfixturealice:alice.example",
                 PRODUCER_VM,
                 welcome_derived["public_key_base64url"],
+                "conformance_ed25519_fixture_key",
+            ),
+            "expected_result": "accept",
+        },
+        {
+            "case_id": "project_head_freshness",
+            "context": "ak.project_head_freshness_signature.v1",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/project_head_freshness",
+            "signature_member": "signature",
+            "excluded_signature_members": ["signature"],
+            "host_object": dict(head_batch, signature=head_signature),
+            **head_derived,
+            "test_key_ref": "conformance_ed25519_fixture_key",
+            "authority_basis": authority_basis(
+                "project_head_current_station",
+                {"governance_generation": "1", "realm_id": REALM_ID, "service_id": OLD_SERVICE},
+                "did:webvh:z6mkfixturestationa:station-a.example",
+                OLD_VM,
+                head_derived["public_key_base64url"],
                 "conformance_ed25519_fixture_key",
             ),
             "expected_result": "accept",

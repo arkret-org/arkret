@@ -552,8 +552,8 @@
           "$ref": "#/$defs/metadata_fields"
         },
         "sidecar_exchange_binding": {
-          "$ref": "./agent-sidecar-event-exchange-binding.schema.json",
-          "description": "Agent Sidecar exchange binding. Legal only inside encrypted_metadata plaintext of an event whose signed scope_ref.kind is sidecar; forbidden in plaintext metadata and shared Realm events."
+          "$ref": "./sidecar-event-exchange-binding.schema.json",
+          "description": "Exchange binding for the verified Sidecar scope only. Carry in plaintext metadata when plaintext is allowed and MLS inactive, otherwise only within authenticated encrypted metadata."
         }
       },
       "not": {
