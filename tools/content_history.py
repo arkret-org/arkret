@@ -280,7 +280,9 @@ def coverage_pages(scope, genesis, cut, entries, backup_refs):
 
 def inventory_digest(inventory):
     entries = inventory["entries"]
-    keys = [jcs({"effective_scope": row["effective_scope"], "genesis_event_ref": row["genesis_event_ref"]}) for row in entries]
+    if any(set(row) != {"effective_scope", "genesis_event_ref"} for row in entries):
+        raise ValueError("inventory entry must be an exact scope and genesis pair")
+    keys = [jcs(row) for row in entries]
     if keys != sorted(set(keys)):
         raise ValueError("inventory must be unique and canonically ordered")
     return "sha256:" + hashlib.sha256(b"ak.content.recovery_inventory.v1\n" + jcs(inventory)).hexdigest()
@@ -288,20 +290,20 @@ def inventory_digest(inventory):
 
 def cleanup_digest(inventory, results):
     expected = [(x["effective_scope"], x["genesis_event_ref"]) for x in inventory["entries"]]
-    actual = [(x["effective_scope"], x["genesis_event_ref"]) for x in results]
+    facts = [x.get("retirement_proof", x) for x in results]
+    actual = [(x.get("effective_scope"), x.get("genesis_event_ref")) for x in facts]
     if actual != expected:
         raise ValueError("missing, reordered or unfinished cleanup")
     for entry, result in zip(inventory['entries'], results):
         if result.get('state') == 'rekeyed':
             if (result.get('remaining_old_leaf_count') != 0 or not result.get('root_refs')
-                    or not result.get('backup_refs') or 'winning_commit' not in result
+                    or not isinstance(result.get('backup_refs'), list) or 'winning_commit' not in result
                     or 'retirement_proof' in result):
                 raise ValueError('unfinished rekeyed cleanup')
-        elif result.get('state') in {'removed', 'terminated'}:
+        elif result.get('retirement_proof', {}).get('state') in {'removed', 'terminated'}:
             from tools.recovery_scope_cleanup import digest
             proof = result.get('retirement_proof', {})
-            if (set(result) != {'state', 'effective_scope', 'genesis_event_ref', 'retirement_proof'}
-                    or proof.get('state') != result['state']
+            if (set(result) != {'retirement_proof'}
                     or proof.get('replacement') != inventory['replacement']
                     or proof.get('inventory_digest') != inventory_digest(inventory)
                     or proof.get('inventory_entry_digest') != digest(entry)

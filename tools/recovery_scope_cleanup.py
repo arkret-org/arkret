@@ -119,12 +119,12 @@ def qualify_source(attestation, inventory, entry, reader, route, now):
 def verify_retirement(result, attestation, inventory, entry, historical):
     """Original finalization facts and method keys only; no current membership/route."""
     from tools.content_history import inventory_digest
-    if set(result) != {'state', 'effective_scope', 'genesis_event_ref', 'retirement_proof'}:
+    if set(result) != {'retirement_proof'}:
         raise ValueError('retirement result is not closed')
     qualify_scope_governance(inventory, entry, historical)
     proof = result['retirement_proof']
-    state = result['state']
-    if state not in {'removed', 'terminated'} or state != proof['state']:
+    state = proof['state']
+    if state not in {'removed', 'terminated'}:
         raise ValueError('wrong retirement branch')
     expected = {'state', 'replacement', 'inventory_digest', 'inventory_entry_digest', 'request_digest',
                 'effective_scope', 'genesis_event_ref', 'governance_station_id', 'governance_generation',
@@ -146,7 +146,7 @@ def verify_retirement(result, attestation, inventory, entry, historical):
             or original['destination_service_id'] != historical['governance_station_id']):
         raise ValueError('original finalization authority or intent mismatch')
     for key in ('effective_scope', 'genesis_event_ref'):
-        if result[key] != entry[key] or proof[key] != entry[key]:
+        if proof[key] != entry[key]:
             raise ValueError('retirement selected another scope')
     if (proof['replacement'] != inventory['replacement']
             or proof['inventory_digest'] != inventory_digest(inventory)
@@ -328,10 +328,11 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
     origin_id = replacement['actor_id']['account_id']['station_id']
     origin_method = 'did:web:origin.example#retirement'
     governor_id, governor_method = 'ak:did_core:web:governor.example', 'did:web:governor.example#retirement'
-    if scope_kind in {'human_pcr', 'user_managed_agent_pcr'}:
+    if entry['effective_scope']['kind'] == 'sidecar':
+        scope_kind = 'personal_sidecar'
         governor_id, governor_method = origin_id, 'did:web:origin.example#scope-retirement'
     scope_cut = {**copy.deepcopy(pcr_cut), 'stream_ref': copy.deepcopy(entry['effective_scope']),
-                 'event_id': entry.get('base_group_state_ref', entry['genesis_event_ref']),
+                 'event_id': entry['genesis_event_ref'],
                  'commit_id': 'ak:realm_commit:' + b64(b'\x01' + bytes([211]) * 32), 'stream_position': 17}
     if terminal_source_ref is None:
         if entry['effective_scope']['kind'] == 'sidecar':
@@ -354,7 +355,7 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
                   'native_source_complete': True, 'episode_fenced': True, 'pending_admission_count': 0,
                   'old_endpoint_count': 0, 'governance_station_id': governor_id, 'governance_generation': 0,
                   'scope_authority': scope_authority, 'handoff_native_qualified': False,
-                  'scope_cut': scope_cut, 'group_state_ref': entry.get('base_group_state_ref', entry['genesis_event_ref']), 'epoch': entry.get('epoch', '12'),
+                  'scope_cut': scope_cut, 'group_state_ref': entry['genesis_event_ref'], 'epoch': '12',
                   'terminal_irreversible': True, 'terminal_all_writes_blocked': True,
                   'terminal_source_ref': copy.deepcopy(terminal_source_ref), 'terminal_source_native_qualified': True,
                   'terminal_source_digest': terminal_source_digest(entry, terminal_source_ref, authorization['nonce_base64url'])}
@@ -362,15 +363,14 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
                'inventory_entry_digest': digest(entry), 'request_digest': request_digest(authorization),
                'effective_scope': entry['effective_scope'], 'genesis_event_ref': entry['genesis_event_ref'],
                'governance_station_id': governor_id, 'governance_generation': 0, 'scope_cut': scope_cut,
-               'group_state_ref': entry.get('base_group_state_ref', entry['genesis_event_ref']), 'epoch': entry.get('epoch', '12'),
+               'group_state_ref': entry['genesis_event_ref'], 'epoch': '12',
                'nonce_base64url': authorization['nonce_base64url'], 'attested_at': '2026-11-09T00:00:01.000Z',
                'verification_method': governor_method, 'remaining_old_leaf_count': 0}
     terminated = copy.deepcopy(removed)
     terminated['state'] = 'terminated'
     terminated.pop('remaining_old_leaf_count')
     terminated['terminal_source_digest'] = historical['terminal_source_digest']
-    results = {state: {'state': state, 'effective_scope': entry['effective_scope'],
-                       'genesis_event_ref': entry['genesis_event_ref'], 'retirement_proof': sign(proof, governor)}
+    results = {state: {'retirement_proof': sign(proof, governor)}
                for state, proof in [('removed', removed), ('terminated', terminated)]}
     reader = {'subject_actor_id': inventory['actor_id'], 'authorization_event_ref': inventory['authorization_event_ref'],
               'role': 'subject_holder', 'current_authorized': True, 'episode_current': True,
@@ -425,10 +425,8 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
 def qualify_scope_governance(inventory, entry, facts):
     """Consume explicit qualified native-model origin facts, never infer eligibility from a signature.
 
-    Child scopes follow their natively qualified parent Realm, never an
-    independently chosen governor. This reference does not implement a native
-    genesis verifier or an
-    Organization PCR eligibility path. Unknown origins fail closed.
+    A personal Sidecar is governed by its owning Station. Its source Realm
+    cannot issue retirement evidence. Only ordinary groups can migrate.
     """
     origin = facts['scope_authority']
     if (not origin['native_source_complete']
@@ -437,28 +435,23 @@ def qualify_scope_governance(inventory, entry, facts):
             or ('scope_cut' in facts and facts['scope_cut']['stream_ref'] != entry['effective_scope'])):
         raise ValueError('scope has no exact accepted native origin')
     kind = origin['kind']
-    is_subject_pcr = entry['effective_scope'] == inventory['pcr_cut']['stream_ref']
-    governing_realm_id = entry['effective_scope']['realm_id']
-    if not governing_realm_id or entry['effective_scope']['kind'] not in {'realm', 'sidecar'}:
-        raise ValueError('scope has no exact native governing Realm mapping')
-    parent_is_subject_pcr = governing_realm_id == inventory['pcr_cut']['stream_ref']['realm_id']
+    scope = entry['effective_scope']
+    if scope['kind'] == 'sidecar':
+        if kind != 'personal_sidecar' or not scope.get('sidecar_id'):
+            raise ValueError('unknown native scope origin')
+    elif (scope['kind'] != 'realm' or not scope.get('realm_id')
+          or scope == inventory['pcr_cut']['stream_ref']
+          or kind not in {'ordinary_realm', 'direct'}):
+        raise ValueError('unknown native scope origin')
     fixed_station = inventory['replacement']['actor_id']['account_id']['station_id']
     governor, generation = facts['governance_station_id'], facts['governance_generation']
     if kind == 'ordinary_realm':
-        if parent_is_subject_pcr:
-            raise ValueError('ordinary Realm classification cannot replace a PCR origin')
         if (generation < 0 or (generation == 0 and governor != origin['inception_governor'])
                 or (generation > 0 and not facts['handoff_native_qualified'])):
             raise ValueError('ordinary Realm handoff is not natively qualified')
-    elif kind in {'human_pcr', 'user_managed_agent_pcr', 'direct'}:
-        if (generation != 0 or governor != origin['inception_governor']
-                or (kind != 'direct' and governor != fixed_station)
-                or (kind == 'human_pcr' and not is_subject_pcr)
-                or (kind in {'human_pcr', 'user_managed_agent_pcr'} and entry['effective_scope']['kind'] != 'realm')
-                or (kind == 'direct' and parent_is_subject_pcr)):
-            raise ValueError('fixed native origin forbids governance migration')
-    else:
-        raise ValueError('unknown native scope origin')
+    elif (generation != 0 or governor != origin['inception_governor']
+          or (kind == 'personal_sidecar' and governor != fixed_station)):
+        raise ValueError('fixed native origin forbids governance migration')
 
 
 def accept_self_retirement(ledger, response, authorization, inventory, entry, reader, historical, route, now):
@@ -502,6 +495,10 @@ def scope_episode_identity(authorization):
             jcs(entry['effective_scope']), entry['genesis_event_ref'])
 
 
+def cleanup_facts(cleanup):
+    return cleanup.get('retirement_proof', cleanup)
+
+
 def settle_retirement_for_scope(terminals, ledger, authorization, first_eligible, candidate):
     """Shared native-model scope/episode CAS; the narrow command never returns roots."""
     identity = scope_episode_identity(authorization)
@@ -509,7 +506,7 @@ def settle_retirement_for_scope(terminals, ledger, authorization, first_eligible
         terminal = terminals[identity]
         if terminal['inventory_digest'] != authorization['inventory_digest']:
             raise ValueError('duplicate_conflict')
-        if terminal['cleanup']['state'] == 'rekeyed':
+        if cleanup_facts(terminal['cleanup'])['state'] == 'rekeyed':
             reserve_intent(ledger, authorization)
             raise FirstFinalizationRejected()
         if terminal['cleanup']['retirement_proof']['request_digest'] != request_digest(authorization):
@@ -519,7 +516,7 @@ def settle_retirement_for_scope(terminals, ledger, authorization, first_eligible
                    and row['cleanup'] == terminal['cleanup'] for row in ledger.values()):
             raise ValueError('revision_unavailable')
     cleanup = settle_intent(ledger, authorization, first_eligible, candidate)
-    if cleanup.get('state') in {'removed', 'terminated'}:
+    if cleanup_facts(cleanup).get('state') in {'removed', 'terminated'}:
         terminal = {'inventory_digest': authorization['inventory_digest'], 'cleanup': copy.deepcopy(cleanup)}
         if identity in terminals and terminals[identity] != terminal:
             raise ValueError('duplicate_conflict')
@@ -554,10 +551,15 @@ def complete_scope_rekey(terminals, blockers, authorization, result, native):
     gates. This helper does not perform those verifiers or create a Commit.
     """
     entry = authorization['inventory_entry']
+    actor_is_agent = authorization['replacement']['endpoint']['kind'] == 'agent_runtime'
+    sidecar = entry['effective_scope']['kind'] == 'sidecar'
+    backups = result.get('backup_refs')
+    must_deposit = not actor_is_agent or (sidecar and native.get('owner_recovery_unlock') is not False)
     if (result.get('state') != 'rekeyed' or result.get('remaining_old_leaf_count') != 0
             or result.get('effective_scope') != entry['effective_scope']
             or result.get('genesis_event_ref') != entry['genesis_event_ref']
-            or not result.get('root_refs') or not result.get('backup_refs')
+            or not result.get('root_refs') or not isinstance(backups, list)
+            or (must_deposit and not backups) or (actor_is_agent and not sidecar and backups)
             or result.get('winning_commit') != native['winning_commit']
             or result['winning_commit']['stream_ref'] != entry['effective_scope']
             or not native['current_eligible'] or not native['accepted_rfc_complete']
@@ -565,7 +567,7 @@ def complete_scope_rekey(terminals, blockers, authorization, result, native):
             or not native['current_governance_qualified'] or not native['handoff_import_complete']
             or not native['all_old_endpoints_removed'] or not native['roots_and_backups_durable']
             or native['replacement'] != authorization['replacement']
-            or native['epoch'] <= int(entry.get('epoch', '12'))):
+            or native['epoch'] <= native['base_epoch']):
         raise ValueError('rekeyed completion is not natively qualified')
     verify_exact_committed_ref(result['winning_commit'], native['accepted_commit_refs'])
     identity = scope_episode_identity(authorization)
@@ -588,11 +590,11 @@ def _satisfaction_record(terminals, obligations, predecessor, successor, native)
         raise ValueError('no exact pending predecessor and qualified successor terminal')
     obligation, terminal = obligations[old], terminals[new]
     cleanup = terminal['cleanup']
-    source_cut = (cleanup['winning_commit'] if cleanup['state'] == 'rekeyed'
+    source_cut = (cleanup['winning_commit'] if cleanup_facts(cleanup)['state'] == 'rekeyed'
                   else cleanup['retirement_proof']['scope_cut'])
     entry = successor['inventory_entry']
-    if (cleanup['effective_scope'] != entry['effective_scope']
-            or cleanup['genesis_event_ref'] != entry['genesis_event_ref']
+    if (cleanup_facts(cleanup)['effective_scope'] != entry['effective_scope']
+            or cleanup_facts(cleanup)['genesis_event_ref'] != entry['genesis_event_ref']
             or source_cut['stream_ref'] != entry['effective_scope']):
         raise ValueError('original source selects another target scope')
     verify_exact_committed_ref(source_cut, native['accepted_commit_refs'])
@@ -620,7 +622,7 @@ def _satisfaction_record(terminals, obligations, predecessor, successor, native)
             or not set(obligation['endpoint_ids']) <= set(native['retained_fence_endpoint_ids'])
             or not native['all_admission_paths_closed']):
         raise ValueError('predecessor coverage, fences or native causality unavailable')
-    state = terminal['cleanup']['state']
+    state = cleanup_facts(terminal['cleanup'])['state']
     if ((state in {'rekeyed', 'removed'} and not native['all_old_endpoints_removed'])
             or (state == 'terminated' and (not native['scope_terminal'] or not native['terminal_irreversible']
                                           or not native['terminal_all_writes_blocked']))
@@ -718,7 +720,7 @@ def successor_completion_ready(terminals, obligations, satisfactions, successor,
             return False
         own_terminal = terminals.get(identity)
         if own_terminal is not None and own_terminal['inventory_digest'] == old['inventory_digest']:
-            if (own_terminal['cleanup']['state'] == 'terminated' and terminal_blocks_rekey(
+            if (cleanup_facts(own_terminal['cleanup'])['state'] == 'terminated' and terminal_blocks_rekey(
                     own_terminal['cleanup']['retirement_proof']['scope_cut'], terminals[current]['cleanup'])):
                 return False
             continue
@@ -741,7 +743,7 @@ def terminal_blocks_rekey(terminal_cut, cleanup):
     Never compare positions across those two streams or infer a new root from
     the terminal. Native lifecycle/acceptance verification remains required.
     """
-    if cleanup['state'] != 'rekeyed':
+    if cleanup_facts(cleanup)['state'] != 'rekeyed':
         return False
     winning = cleanup['winning_commit']
     if winning['stream_ref'] != terminal_cut['stream_ref']:
@@ -837,7 +839,7 @@ def combination_fixture(base):
                     'current_governance_qualified': True, 'handoff_import_complete': True,
                     'terminal_at_completion_cut': False,
                     'accepted_commit_refs': [historical['scope_cut'], winning],
-                    'replacement': replacement, 'epoch': int(entry.get('epoch', '12')) + 1}
+                    'replacement': replacement, 'base_epoch': 12, 'epoch': 13}
     obligation = {'request_digest': request_digest(base['authorization']),
                   'intent_bytes_hex': jcs(request_intent(base['authorization'])).hex(),
                   'endpoint_ids': ['old-native-endpoint', 'other-displaced-native-endpoint'],

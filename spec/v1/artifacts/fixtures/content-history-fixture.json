@@ -796,12 +796,6 @@
     },
     "results": {
       "removed": {
-        "state": "removed",
-        "effective_scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
-        },
-        "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
         "retirement_proof": {
           "state": "removed",
           "replacement": {
@@ -852,12 +846,6 @@
         }
       },
       "terminated": {
-        "state": "terminated",
-        "effective_scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
-        },
-        "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
         "retirement_proof": {
           "state": "terminated",
           "replacement": {
@@ -1039,12 +1027,6 @@
     "deliveries": {
       "removed": {
         "cleanup": {
-          "state": "removed",
-          "effective_scope": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
-          },
-          "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
           "retirement_proof": {
             "state": "removed",
             "replacement": {
@@ -1115,12 +1097,6 @@
       },
       "terminated": {
         "cleanup": {
-          "state": "terminated",
-          "effective_scope": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
-          },
-          "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
           "retirement_proof": {
             "state": "terminated",
             "replacement": {
@@ -1194,12 +1170,6 @@
       "removed": {
         "delivery": {
           "cleanup": {
-            "state": "removed",
-            "effective_scope": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
-            },
-            "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
             "retirement_proof": {
               "state": "removed",
               "replacement": {
@@ -1282,12 +1252,6 @@
       "terminated": {
         "delivery": {
           "cleanup": {
-            "state": "terminated",
-            "effective_scope": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
-            },
-            "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
             "retirement_proof": {
               "state": "terminated",
               "replacement": {
@@ -1437,12 +1401,6 @@
       "deliveries": {
         "removed": {
           "cleanup": {
-            "state": "removed",
-            "effective_scope": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
-            },
-            "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
             "retirement_proof": {
               "state": "removed",
               "replacement": {
@@ -1513,12 +1471,6 @@
         },
         "terminated": {
           "cleanup": {
-            "state": "terminated",
-            "effective_scope": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
-            },
-            "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
             "retirement_proof": {
               "state": "terminated",
               "replacement": {
@@ -1592,12 +1544,6 @@
         "removed": {
           "delivery": {
             "cleanup": {
-              "state": "removed",
-              "effective_scope": {
-                "kind": "realm",
-                "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
-              },
-              "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
               "retirement_proof": {
                 "state": "removed",
                 "replacement": {
@@ -1680,12 +1626,6 @@
         "terminated": {
           "delivery": {
             "cleanup": {
-              "state": "terminated",
-              "effective_scope": {
-                "kind": "realm",
-                "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
-              },
-              "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
               "retirement_proof": {
                 "state": "terminated",
                 "replacement": {
@@ -2150,12 +2090,6 @@
         },
         "retirement_results": {
           "removed": {
-            "state": "removed",
-            "effective_scope": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
-            },
-            "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
             "retirement_proof": {
               "state": "removed",
               "replacement": {
@@ -2206,12 +2140,6 @@
             }
           },
           "terminated": {
-            "state": "terminated",
-            "effective_scope": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR"
-            },
-            "genesis_event_ref": "ak:event:AdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR",
             "retirement_proof": {
               "state": "terminated",
               "replacement": {
@@ -2338,6 +2266,7 @@
             "authorization_event_ref": "ak:event:Aenp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp",
             "signature_key_base64url": "X2cTKUw88agU6NjKCInbI-aCO3UkuvE0n7x9n1FSlFs"
           },
+          "base_epoch": 12,
           "epoch": 13
         },
         "predecessor_obligation": {
@@ -2646,6 +2575,7 @@
             "authorization_event_ref": "ak:event:AfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx",
             "signature_key_base64url": "cAgq6fmIYbUU1IRrxeAvsJb7NsqVPJKDCQmBbc84oKE"
           },
+          "base_epoch": 12,
           "epoch": 15
         },
         "coverage": {

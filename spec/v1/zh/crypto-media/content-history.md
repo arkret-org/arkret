@@ -734,9 +734,8 @@ RealmCommit.producer_signer_fact_digest；该联合新增第六分支而不把Ag
 
 recovery_inventory是closed canonical preimage，inventory_digest等于
 sha256(UTF8("ak.content.recovery_inventory.v1\n") || JCS(inventory))。
-entries按JCS({effective_scope,genesis_event_ref})的unsigned UTF8字节升序、同pair唯一；old_leaves按leaf_index升序唯一，
-endpoint必须与冻结原RFC roster的Actor／原授权实例／签名key完全相符。每个目标scope即使无内容或旧leaf已不存在，
-也必须保留entry（可为空old_leaves）；禁止只由非空root库或本机缓存枚举。
+H 在接纳替换授权的同一事务以 pcr_cut 冻结本地耐久账本。entries 每项闭合为 {effective_scope, genesis_event_ref}，按完整项 JCS 无符号 UTF-8 字节升序去重。只列核查范围，叶位置不参与库存。合并历次未结风险、已接纳叶、已签发领取、未入树和结果不明的准入及旧恢复请求。已知完整坐标即可入表，不等外站在线。定位或枚举有缺口时保持准备中，禁止发布部分清单。
+每个已激活的协作 Realm、Direct、加密 Sidecar 分别取自身聊天 ak.mls.genesis，空群或没有当前叶仍须核查。项目创世、Sidecar 创建、通话创世均不能替代。私人群仅由 H 验证并出具证明。明文 Sidecar、PCR、通话组和捕获段不单列。仅有已证不可逆终止，或退群且旧端清零并无未决再入路径，才可从后续库存排除。上次完成换钥的端点本次被替换时仍须重核。
 
 完整性来自own Station从首次Genesis／Add／External Commit开始的durable admission／claim／consume／
 outgoing-intent与accepted结果账本。origin在转发或发claim前先耐久登记exact目标，governor只接纳有该来源的入群；
@@ -744,13 +743,13 @@ claim原意图按device-lifecycle §9.0.1同时保存原签effective_scope、int
 两端校验其同一目标绑定。尚无Welcome／consume的意图仍有完整scope定位；定位不证明已激活或已无旧leaf，
 不能从单向group ID反解scope、默认Realm或以claim终态替代原件／winning结果对账。
 结果沿既有committed replication／outcome对账冻结确认。恢复fence和该账本枚举在同一actor锁序下，
-此前pending admission须先对账或阻断接受，之后旧授权不得新增scope。不得以新建版本或旧数据兼容豁免漏记空群。
+此前 pending admission 须纳入核查，未排除前不得结清对应项，之后旧授权不得新增scope。不得以新建版本或旧数据兼容豁免漏记空群。
 服务不能把无法确认的遗漏报告为完整；这不是开放unsupported first-device PCR全历史验证分支。
 
-rekeyed／removed首次结算据同锁cut已验证RFC tree重对库存中的原endpoint provenance，再清理所有匹配旧leaf；历史续读按§10.1验证原cut，不重套当前成员资格。
+rekeyed／removed首次结算据同锁cut已验证RFC tree重对原生准入账中的实际授权与端点来源，再清理所有匹配旧leaf；历史续读按§10.1验证原cut，不重套当前成员资格。
 不能盲用曾经的leaf index删除已换成其它Actor的新leaf。base变化重新CAS／生成新binding，原库存承诺不改，
 已不存在的旧leaf以真实原生结果（含§10.1原签removed证明）确认，不伪造Remove。cleanup_inventory.scope_cleanups与库存entry一对一同序，
-每项为closed `scope_cleanup`：`rekeyed`携实际winning Commit、remaining_old_leaf_count=0、新根及充分备份引用；
+每项为closed `scope_cleanup`：`rekeyed`携实际winning Commit、remaining_old_leaf_count=0、新根及按§3核验的备份引用；
 `removed`或`terminated`仅携§10.1的原签retirement_proof。前者证明全部被替换endpoint已移除，后者证明原scope不可逆终止，
 不伪造剩余leaf计数。不能因失去membership删掉entry，亦不能为补齐根引用向失权主体交付新根。
 cleanup_inventory_digest=sha256(UTF8("ak.content.cleanup_inventory.v1\n") || JCS(cleanup_inventory))；
@@ -856,7 +855,7 @@ Sidecar只含本人及同H自有Agent，其摘要不是本节恢复权限、fenc
 已有终局则取原proof，绝不重新执行首次成员资格、Remove、换根或临时业务屏障；原Actor后来合法重新入群仍可续读。向外完成交付仍须通过下述关联前序义务满足门。
 没有终局时才检查本次首次签发的有效参与资格：仍有资格为failed_precondition，零新增收尾效果；该Actor应走§5。
 失权者登记episode对被替换endpoint的单调fence和待决义务，完整对账已签发／claim／consume／outgoing admission及winning结果。
-集合来自原生恢复资格和完整账本，不能只看entry.old_leaves、旧index或裸pub；fence拦截包括尚未过期来源在内的旧授权再次Add。
+集合来自原生恢复资格和完整账本，不得用旧叶索引或裸公钥代替完整来源；fence拦截包括尚未过期来源在内的旧授权再次Add。
 核当前RFC tree的原endpoint provenance，保留其它Actor及未被supersede的合法endpoint。旧leaf仍在或相关准入未确认时仅返回
 `{state:"pending"}`；合法MLS endpoint沿原权限提交repair Remove，命令不能替成员生成Commit或给replacement扩权。
 全部旧endpoint实际移除、所有复活路径终结／fenced后才签removed；terminated同锁核不可逆终态及永久禁止原group新内容／新R。
@@ -868,7 +867,7 @@ request_digest、effective_scope、genesis_event_ref、governance_station_id、g
 nonce_base64url、attested_at、verification_method，随后仅removed携remaining_old_leaf_count=0，仅terminated携terminal_source_digest，最后signature。
 原governor／generation、scope_cut和MLS结果按首次终局cut验证；后续current head、method轮换、成员重入或handoff不改写它们。
 inventory_entry_digest=`sha256(JCS(完整原entry))`；proof签名字节为`UTF8("ak.mls.scope_retirement.v1\n") || JCS(proof删除signature)`。
-外层scope_cleanup的state／scope／genesis与proof和entry逐字相符，removed／terminated禁止winning_commit、root_refs、backup_refs。
+退群及终止的 scope_cleanup 只含 {retirement_proof}。state、effective_scope、genesis_event_ref 一律从原签证明读取，逐项核清单坐标、替换授权、请求和摘要。不得重复外层字段或附带新根。
 terminated仅公开terminal_source_digest，不公开上游PCR坐标。令T为closed对象
 `{effective_scope,genesis_event_ref,terminal_event_ref,nonce_base64url}`，terminal_event_ref为原生私密保管的真实不可逆来源CommittedEventRef，
 其余值取I；摘要为`sha256(UTF8("ak.mls.scope_terminal_source.v1\n") || JCS(T))`。T、原件和完整级联来源仅留原生私有审计，
@@ -891,7 +890,7 @@ receiver首次验收时要求delivery.attested_at<=now<delivery.expires_at。错
 
 **交接、缓存及重试**：只在authority-commit-log §8.1／§8.2允许的原Realm发生合法治理handoff；Human／用户管理Agent PCR、
 Direct及其它禁止类别不因本节新增迁移能力。新governor激活前必须实际导入本scope全部内层预留（含首次拒绝）、pending／终局、exact I、
-首次来源／proof／历史methods、单调endpoint fence、前序义务／满足记录、未完成业务屏障及交付去重账本，继续原身份和原group。
+首次来源／proof／历史methods、单调endpoint fence、前序义务及终局覆盖证据、未完成业务屏障及交付去重账本，继续原身份和原group。
 handoff只改变新的签名路由和当前交付任期，不改变稳定nonce／I／原proof。新current governor用fresh来源及fresh challenge
 签当前交付确认；原proof继续用首次任期的原key验证。未导入或来源缺损为revision_unavailable，不以cache补造确认。
 own Station可缓存原证明及已验证历史来源以避免重取原件，但新的网络交付始终要求当前governor的fresh确认，不能只回裸cache。
@@ -933,54 +932,11 @@ endpoint fence始终保留，以上变化不推进key_access_revision，不增�
 重开旧授权、改写旧I、原观察或首次proof完成前序义务。原生worker仅维护已受理的安全义务，不借此新增Remove／Commit作者权限。
 它可用依法已接纳的正常rekeyed结果或原生removed／terminated终局满足前序义务；没有安全结果仍保持pending／明确不可用。
 
-治理方须在同一scope／Actor锁序逐项核验并原子耐久私有“义务满足记录”与对应恢复义务核销：
+G 依完整主体、effective_scope 与 genesis_event_ref 锁定原群。H 按原生代次或 supersedes 关系证明替换范围，签署完整 predecessor_authorization_event_refs。G 按已验证来源逐项核对原请求、旧授权、领取、消费、外发结果、竞争准入与实际树。签名关联只在获准的 H、G 间使用，不公开进名册。不得以最大代次、时间、叶序号、当前零叶或除新机外全删替代枚举。旧位置已复用时保留合法新成员和未被替换的另一端。
 
-- 前序确有已受理未完成义务；完整Actor／Account、effective_scope与genesis精确一致，且保管origin按上述签名集合证明的E1→E2
-  supersedes／generation因果关联（可跨多次恢复，完整私密身份链仍由origin原生验证），不能只凭较新时间、Event ref不同、同用户或同scope推导承接。
-- 源终局属于该合法后继授权，已经按自身分支独立完成全部原生验证。rekeyed 的群侧依据为真实 accepted RFC、已隔离旧端的新 epoch 和永久禁入；H 在完成个人恢复时另核充分新 Root 备份；
-  removed须全部相关旧endpoint实际不在tree；terminated须真实不可逆终态及永久禁止原group新内容／新R。
-- 覆盖前序完整原生endpoint集合及所有issued／claim／consume／outgoing admission和竞争准入路径，不只entry.old_leaves或当前leaf。
-  rekeyed／removed须这些端全部实际移除且相关复活路径结束／fenced；terminated须所有路径均被不可逆生命周期门封死。
-  全部前序永久endpoint fence继续保管，不能用后继自己的零旧leaf计数替代前序覆盖。覆盖事实须在源终局的exact cut成立；
-  rekeyed绑定实际winning Commit，removed／terminated绑定原proof.scope_cut及真实终态来源，不能用后来current cut的安全事实补称旧cut已覆盖。
-- 记录逐字绑定前序episode／I及义务集合、后继授权／因果链、源终局的exact摘要与实际accepted来源及覆盖依据；
-  exact重复只读同记录，冲突为duplicate_conflict且零新增效果，缺原件或覆盖不足不释放。对多个前序逐项结算，未覆盖者保持个人恢复待办；是否仍限制群业务只按该群尚未排除的实际密钥风险判断。
-  若前序自身合法终局已在竞争锁序中先完成，则保留该原终局并视其义务已完成，不另造满足记录；两条路径不得互相覆盖。
-  若前序已被另一合法episode的满足记录完成，也必须核验并复用原记录，不能为本后继重建一份不同来源／cut的记录。
-  冻结关联仍列出该前序，既有完成事实使它不再需要新的满足写入；不能为避免冲突删除冻结引用或生成新nonce。
+本次终局与覆盖证据同事务耐久。逐项绑定原请求、已验替换关系、实际排除的完整端点和准入路径以及获胜 Commit 或原证明截点。在该切面永久封住被替换授权的迟到 claim、Add、恢复和其它再入路径。只核销同切面已证覆盖的前序义务，未覆盖风险继续阻断本项，保留其它主体与群的独立状态。禁止在后来安全的树上追补早期终局。无需历次恢复先后达到 ready，不另建逐次满足记录链。原终局及覆盖依据已存在时按原件核验复用，完全相同请求只读返回，冲突 duplicate_conflict。保留原始去重、签名、封禁和必要的历史依据，重启及合法交接后仍须能验证。终止后禁止新换钥，不抹除先前已验结果。
 
-**已有满足记录的复用与写入分离**：完成协调和ready检查在同锁下逐项选择“原自身终局”“原已验证满足记录”或“尚待满足”路径。
-复用须逐字核原前序I／义务集合及Actor／scope／genesis，原满足来源的后继授权、origin原签因果声明和当时完整Service方法来源，
-原安全终局／exact cut、端点／准入覆盖及永久fence。原授权声明按原合法接纳时点和原key验证，不对旧episode重新开放API或要求其source现在仍有效。
-记录与其原签来源、完整原生验证依据、accepted原件／引用须同事务保管；仅保存摘要、record key、verified bool或重算另一来源不足以复用。
-当前治理方每次复用还须核真实current authority、记录／原件实际保管或依法完整导入、所有相关永久fence及准入关闭状态；
-历史验证快照不能代替本次原生保管检查。缺损／未知／未导入为revision_unavailable并保持该恢复义务，不以“已有记录”跳过。该门用于新的原生收尾／完成验收及交付，
-不回溯推翻已合法耐久验收的历史结果，也不把离线重启续用变成新的completion lease。
-核验成功仅消费原完成事实，原记录和旧观察逐字不变，不写成当前episode的新满足记录。显式尝试写入另一候选记录仍为duplicate_conflict；
-“合法原记录复用”与“不同候选覆盖写入”是不同的原生操作，不能用后者的CAS冲突规则阻断前者。
-当前后继自己的安全终局仍须在其exact cut核全关联集合覆盖；复用旧记录不豁免 G 的当前 accepted RFC、隔离和普通门，也不豁免 H 的个人充分备份检查。
-一个后继满足多个前序时逐项选择并验证，任一不充分则不发布后继完成或释放未核实义务。ready与完成协调使用相同复用判定。
-若原自身终局或原满足来源为terminated，原group的不可逆生命周期继续，不得支持终止后的新rekeyed／新epoch／新Root。
-合法早于终止的rekeyed／removed历史结果不回溯改写；目标scope的旧winning cut可以等于派生终止证明的最后目标cut，
-因为真实终态来源可能在另一个stream且没有子scope tombstone。只在同stream核目标cut顺序，不跨stream比较position；
-当前terminal写禁独立保持，历史结果的验收不授现在写权。每笔新原生接受都在其实际接受cut核生命周期，不能用旧snapshot签发新写入。
-
-所有winning／scope cut的exact committed ref均按authority-commit-log §3／§5的不可变Commit与exact四元组核原件：同commit_id不得更换Event、stream或position，
-同Event／同stream position也不得被另一成功Commit替代。候选引用与native局部镜像相同不够，必须与独立核实的原生原件索引逐字段相符；
-真实原件仍须重算ID、验签并核接受资格，schema形状、opaque测试ID或native已验证输入本身不替代这一步。
-
-该记录仅是私有原生安全账本，**不是第四种scope_cleanup、旧episode的rekeyed／retirement proof或可移植读取许可**。
-不将E2的Root、证明或授权替换进E1 cleanup Blob，不使旧episode重新ready；原历史proof／观察持续不可变，永久fence不删除。
-满足记录及其原生来源与义务同寿命保管，崩溃重启及允许类别handoff必须实际导入；历史签名或内存bool不代表已导入。
-治理方从已保管的accepted来源完成本地结算，经既有登记复制／对账合同协调，不访问其它服务数据库、私钥或新增私有接口。
-后继库存prepare须从完整原生账本纳入前序尚未满足义务的所有精确scope（即使当前无leaf／已失权）；保留前序集合关联，
-不能只枚举最新replacement的tree／root库。原先已经prepared的库存不改字节，前序义务通过独立原生账本关联并在ready门复核。
-后继本scope终局的安全语义包含上述关联前序集合：治理方在相关满足记录耐久前，不得将该scope对外报告为本次恢复已完成。
-本episode终局形成前就须核全关联前序集合在其exact cut的安全覆盖；不充分时不得登记该终局。满足记录可在该安全终局之后对账耐久，
-但对外完成交付／own Station的完整cleanup验收须等待所有关联前序记录耐久；否则维持pending／明确不可用。不得复用早先覆盖不足的终局并以后来cut补证。
-own Station按既有本episode三态结果及其分支原生来源完成验收，内部满足记录不增加wire字段、不公开前序私态，也不以未登记的跨站布尔回执补洞。
-当前episode每项仍须自身合法三态结果及全部相关前序义务已满足，不能以满足记录代替其cleanup结果；原生来源未知时不得ready。
-群业务按本群获胜安全切面独立恢复。个人义务核销不得清除不相关 Actor、scope／genesis、无因果链或覆盖不足的恢复记录。
+只认可本实例每项自己的三态终局。继续参与核实换钥、旧叶清零、真实新根及按§3适用的备份。失权只取原签清退或终止证明。前序被覆盖不改写旧检查点，不恢复旧读权，旧回执不能代替新结果。失联、待排除、缺证可长期 pending。账号管理、换机、换钥、恢复词轮换与健康群通信分别按各自当前条件执行。
 
 整个恢复实例完成时，§11.2 指定的持有方须分别完成 PCR 核对及获准内容恢复，完整库存各项须有有效的 rekeyed／removed／terminated 结果。原缓存历史不可远程抹除。
 该安全收尾不承诺24词恢复普通群全部历史；原retention与读取权限不变。声明支持本内容恢复策略的owning Station／governor
@@ -1005,7 +961,7 @@ fresh ephemeral产生fresh AEAD key，旧端持有旧R／旧SSK也不能打开�
 
 ### 11.2 进度原件与私密物料的读取
 
-对于 Human 自恢复，同一替换设备核对自己的恢复库存与内容。`ak.mls.history_recovery` 仅使用 `history_recovery` 负载（移除 `coverage_head_digest` 与已退役的 `agent_custodian_recovery` / `agent_runtime_recovery`）；`recovery_inventory_entry` 仅保留 `{effective_scope, genesis_event_ref}`，`scope_retirement_proof` 解耦为非阻塞异步审计字段，不再阻塞 `state="ready"`。
+对于 Human 自恢复，同一替换设备核对自己的恢复库存与内容。`ak.mls.history_recovery` 仅使用 `history_recovery` 负载（移除 `coverage_head_digest` 与已退役的 `agent_custodian_recovery` / `agent_runtime_recovery`）；`recovery_inventory_entry` 仅保留 `{effective_scope, genesis_event_ref}`，`scope_retirement_proof` 是失权项完成的必需原签依据。只有本次库存完整且每项同序验证通过才可声明隔离 ready，历史可读进度独立。
 
 检查点 `pending` 必须 `cleanup_completed=false`，带 `inventory_blob_ref`、`replacement`、固定 `pcr_cut`，不得带 `cleanup_blob_ref` 或 `cleanup_inventory_digest`；`ready` 则必须 `cleanup_completed=true`、带完整 `cleanup` 引用与摘要。允许多个后继检查点，但同一恢复 episode 的 `replacement`／`inventory`／`pcr_cut` 不变；只接受同 current 授权实例的连续进度，不以较新时间戳、别的设备或旧 episode 的 `ready` 覆盖当前 `pending`。Episode 由 replacement authorization Event 唯一绑定，不添加第二版本／profile。group 及业务仍须客户端实际验证后才可展示 ready。
 
@@ -1060,7 +1016,7 @@ replacement及pcr_cut不可重绑，prepared不得退回pending。重复GET返�
 
 `prepared`不表示历史已解密、External／Remove已完成或客户端history-ready。客户端取得并核原JCS Blob、
 带域inventory摘要与当前episode绑定后，即可按§11.2提交自己的pending进度；pending不以全部历史已到齐为前提。
-ready须按分支逐项验证：rekeyed核相应原件／名册、accepted RFC与充分Root备份；removed／terminated仅核§10.1
+ready须按分支逐项验证：rekeyed核相应原件／名册、accepted RFC、真实根及§3规定的适用备份；removed／terminated仅核§10.1
 窄原生证明及合法交付，不要求已失权scope的完整名册，也不由该证明获得业务历史。Human 自恢复由替换设备核对完整 PCR；Agent 控制者仅核对获准的控制原件，新端独立核对本次库存和收尾，不要求 Agent Cold 历史。站点只有在相应持有方完成并且全部库存收尾后才能报告整体完成，原 RecoveryReceipt 不变。
 若完整原生census证明从未激活任何MLS scope，inventory.entries和对应cleanup.scope_cleanups可都为空；
 仍须保存真实私密preimage并由 §11.2 指定的持有者完成各自核验。空群库存不能代替受托设备核对 PCR 控制历史，也不要求 runtime 为未交付给它的原件签字。已激活但无内容或无旧leaf的群必须保留真实entry，

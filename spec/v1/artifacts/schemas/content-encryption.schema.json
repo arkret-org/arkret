@@ -741,7 +741,7 @@
       ],
       "properties": {
         "effective_scope": {
-          "$ref": "./event-payload.schema.json#/$defs/effective_scope"
+          "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
         },
         "genesis_event_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
@@ -783,7 +783,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Private canonical Blob preimage, streamed/hashed without a global group-count truncation. Entries ordered by unsigned bytes of JCS({effective_scope,genesis_event_ref}), unique by that pair; old_leaves ordered by leaf_index. Includes empty scopes and exact native endpoint provenance; local Account Station durable membership/admission ledger is frozen at the recovery fence. Empty entries are valid only for a complete native census proving no activated MLS scope; an activated empty group still requires its real entry. The hash/schema alone never proves completeness. Complete native census includes every unresolved predecessor-episode scope even without a current leaf or membership; prepared bytes remain immutable and private native obligations remain associated."
+      "description": "Canonical private inventory. Each unique effective_scope and chat MLS genesis_event_ref pair is ordered by unsigned JCS bytes. Freeze the local admission census at pcr_cut including unresolved predecessor requests, claims and unknown outcomes. Never infer completeness from roots, membership or leaf indices. An incomplete census cannot publish a partial inventory."
     },
     "scope_cleanup": {
       "oneOf": [
@@ -811,14 +811,14 @@
               }
             },
             "effective_scope": {
-              "$ref": "./event-payload.schema.json#/$defs/effective_scope"
+              "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
             },
             "genesis_event_ref": {
               "$ref": "./common-ids.schema.json#/$defs/event_id",
               "x-arkret-preimage-commitment": "fixed_event"
             },
             "winning_commit": {
-              "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+              "$ref": "#/$defs/recovery_chat_commit_ref"
             },
             "remaining_old_leaf_count": {
               "const": 0,
@@ -857,33 +857,9 @@
         {
           "type": "object",
           "required": [
-            "state",
-            "effective_scope",
-            "genesis_event_ref",
             "retirement_proof"
           ],
           "properties": {
-            "state": {
-              "enum": [
-                "removed",
-                "terminated"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "content-encryption.schema.json#/$defs/scope_cleanup/oneOf/1/properties/state",
-                "owner": "content-encryption.schema.json#/$defs/scope_cleanup/oneOf/1/properties/state",
-                "values": [
-                  "removed",
-                  "terminated"
-                ]
-              }
-            },
-            "effective_scope": {
-              "$ref": "./event-payload.schema.json#/$defs/effective_scope"
-            },
-            "genesis_event_ref": {
-              "$ref": "./common-ids.schema.json#/$defs/event_id"
-            },
             "retirement_proof": {
               "$ref": "#/$defs/scope_retirement_proof"
             }
@@ -891,7 +867,7 @@
           "additionalProperties": false
         }
       ],
-      "description": "Exactly one result for every inventory entry: rekeyed with actual winning transition and sufficient new roots, or removed/terminated with the exact governor-signed retirement proof. Root/backup/roster disclosure is forbidden in retirement results. Outer state/scope/genesis must equal the signed proof and inventory entry."
+      "description": "Rekeyed with a real winning Commit, zero replaced leaves, new roots and applicable backup evidence, or only the original retirement_proof. Resolve state, scope and genesis from the signed proof. Verify against the exact inventory and authorization."
     },
     "cleanup_inventory": {
       "type": "object",
@@ -1224,7 +1200,7 @@
           "pattern": "^sha256:[0-9a-f]{64}$"
         },
         "effective_scope": {
-          "$ref": "./event-payload.schema.json#/$defs/effective_scope"
+          "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
         },
         "genesis_event_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -1237,7 +1213,7 @@
           "minimum": 0
         },
         "scope_cut": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+          "$ref": "#/$defs/recovery_chat_commit_ref"
         },
         "group_state_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -1350,40 +1326,7 @@
           ],
           "properties": {
             "cleanup": {
-              "type": "object",
-              "required": [
-                "state",
-                "effective_scope",
-                "genesis_event_ref",
-                "retirement_proof"
-              ],
-              "properties": {
-                "state": {
-                  "enum": [
-                    "removed",
-                    "terminated"
-                  ],
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "content-encryption.schema.json#/$defs/recovery_scope_cleanup_response_body/oneOf/1/properties/cleanup/properties/state",
-                    "owner": "content-encryption.schema.json#/$defs/recovery_scope_cleanup_response_body/oneOf/1/properties/cleanup/properties/state",
-                    "values": [
-                      "removed",
-                      "terminated"
-                    ]
-                  }
-                },
-                "effective_scope": {
-                  "$ref": "./event-payload.schema.json#/$defs/effective_scope"
-                },
-                "genesis_event_ref": {
-                  "$ref": "./common-ids.schema.json#/$defs/event_id"
-                },
-                "retirement_proof": {
-                  "$ref": "#/$defs/scope_retirement_proof"
-                }
-              },
-              "additionalProperties": false
+              "$ref": "#/$defs/scope_cleanup/oneOf/1"
             },
             "delivery_attestation": {
               "$ref": "#/$defs/scope_retirement_delivery_attestation"
@@ -1566,6 +1509,31 @@
       },
       "additionalProperties": false,
       "description": "Current-governor signed delivery of one immutable historical proof. It certifies native proof and monotone fence retention/import at delivery, binds the exact fresh origin authorization, challenge, stable intent and recipient Station, and never rewrites the original proof. Signature domain: ak.mls.scope_retirement_delivery.v1 plus LF and JCS(attestation without signature). Freshness applies at receipt, not as a global completion lease."
+    },
+    "recovery_chat_commit_ref": {
+      "type": "object",
+      "required": [
+        "event_id",
+        "commit_id",
+        "stream_ref",
+        "stream_position"
+      ],
+      "properties": {
+        "event_id": {
+          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref/properties/event_id"
+        },
+        "commit_id": {
+          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref/properties/commit_id"
+        },
+        "stream_ref": {
+          "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
+        },
+        "stream_position": {
+          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref/properties/stream_position"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Exact committed Event coordinates for persistent chat recovery. Resolve only the original Realm or independent Sidecar chat stream."
     }
   }
 }

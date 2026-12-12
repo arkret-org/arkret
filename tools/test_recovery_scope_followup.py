@@ -104,7 +104,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
                 self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body', after['self_deliveries']['removed'])
                 m.verify_signature(after['authorization'], after['current_delivery']['origin_public_key'], source=True)
                 m.verify_signature(after['deliveries']['removed']['delivery_attestation'], after['current_delivery']['governor_public_key'], delivery=True)
-                if kind != 'unknown':
+                if kind == 'direct':
                     m.verify_self_retirement(f['self_deliveries']['removed'], f['authorization'], f['inventory'], entry,
                         f['reader_authority'], f['historical_completion_basis'], f['current_delivery'], '2026-11-09T00:00:03.000Z')
                 with self.assertRaisesRegex(ValueError, 'forbids governance migration|unknown native scope origin'):
@@ -160,7 +160,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
                   'current_governance_qualified': True, 'handoff_import_complete': True,
                   'terminal_at_completion_cut': False,
                   'accepted_commit_refs': [winning],
-                  'replacement': self.authorization['replacement'], 'epoch': int(self.entry.get('epoch', '12')) + 1}
+                  'replacement': self.authorization['replacement'], 'base_epoch': 12, 'epoch': 13}
         before = copy.deepcopy((terminals, blockers))
         with self.assertRaises(ValueError):
             m.complete_scope_rekey(terminals, blockers, self.authorization, result,
@@ -209,30 +209,29 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
             self.assertIn('existing removed/terminated terminal remains readable after rejoin', row['description'])
             self.assertIn('already finalized as rekeyed', row['description'])
 
-    def test_sidecar_uses_its_native_governance_handoff(self):
-        parent = self.entry['effective_scope']['realm_id']
-        target = {'kind': 'sidecar', 'realm_id': parent,
+    def test_sidecar_uses_its_fixed_home_station(self):
+        target = {'kind': 'sidecar',
                   'sidecar_id': 'ak:sidecar:' + m.b64(b'\x01' + bytes([221]) * 32)}
         entry = {**self.entry, 'effective_scope': target,
                  'genesis_event_ref': 'ak:event:' + m.b64(b'\x01' + bytes([223]) * 32)}
         f = m.fixture(self.inventory['replacement'], entry, self.inventory['pcr_cut'],
-                      terminal_source_ref=self.historical['scope_cut'])
-        after = f['handoff']
+                      terminal_source_ref=self.inventory['pcr_cut'])
+        after = f
         self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body',
                       after['self_deliveries']['removed'])
         m.verify_self_retirement(after['self_deliveries']['removed'], after['authorization'], f['inventory'],
             entry, f['reader_authority'], f['historical_completion_basis'], after['current_delivery'],
-            '2026-11-09T00:06:02.000Z')
+            '2026-11-09T00:00:03.000Z')
         self.assertEqual(f['inventory']['pcr_cut'], self.inventory['pcr_cut'])
         wrong = copy.deepcopy(after['current_delivery'])
-        wrong['scope_authority']['effective_scope']['realm_id'] = self.inventory['pcr_cut']['stream_ref']['realm_id']
+        wrong['scope_authority']['effective_scope']['sidecar_id'] = 'ak:sidecar:' + m.b64(bytes([1]) * 33)
         with self.assertRaisesRegex(ValueError, 'no exact accepted native origin'):
             m.qualify_source(after['authorization'], f['inventory'], entry, f['reader_authority'], wrong,
-                             '2026-11-09T00:06:02.000Z')
+                             '2026-11-09T00:00:03.000Z')
 
 
     def test_upstream_terminal_sources_are_native_qualified_and_remain_private(self):
-        target = {'kind': 'sidecar', 'realm_id': self.entry['effective_scope']['realm_id'],
+        target = {'kind': 'sidecar',
                   'sidecar_id': 'ak:sidecar:' + m.b64(b'\x01' + bytes([224]) * 32)}
         entry = {**self.entry, 'effective_scope': target,
                  'genesis_event_ref': 'ak:event:' + m.b64(b'\x01' + bytes([225]) * 32)}
@@ -258,11 +257,11 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         self.assertNotEqual(m.terminal_source_digest(entry, pcr_source, f['authorization']['nonce_base64url']),
                             m.terminal_source_digest(entry, upstream, f['authorization']['nonce_base64url']))
 
-    def test_human_controller_inventory_can_close_a_fixed_agent_pcr_endpoint(self):
+    def test_direct_keeps_its_fixed_governor(self):
         target = {'kind': 'realm', 'realm_id': 'ak:realm:' + m.b64(b'\x01' + bytes([227]) * 32)}
         entry = {**self.entry, 'effective_scope': target,
                  'genesis_event_ref': 'ak:event:' + m.b64(b'\x01' + bytes([228]) * 32)}
-        f = m.fixture(self.inventory['replacement'], entry, self.inventory['pcr_cut'], scope_kind='user_managed_agent_pcr')
+        f = m.fixture(self.inventory['replacement'], entry, self.inventory['pcr_cut'], scope_kind='direct')
         self.assertNotEqual(target, f['inventory']['pcr_cut']['stream_ref'])
         self.assertEqual(f['inventory']['actor_id'], self.inventory['actor_id'])
         m.verify_self_retirement(f['self_deliveries']['removed'], f['authorization'], f['inventory'], entry,
@@ -652,7 +651,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         self.assertEqual(satisfaction['source_states'], contract['scope_cleanup_states'])
         self.assertIn('old_episode_read_denial', satisfaction['preserves'])
         self.assertEqual(satisfaction['prior_satisfaction']['completion_path'],
-                         'verify_and_reuse_original_record_without_new_candidate_cas')
+                         'reuse_verified_terminal_coverage_without_a_second_settlement')
 
     def test_signed_causal_association_is_closed_canonical_and_cannot_be_rebound_after_rejection(self):
         f = self.f['combination_boundaries']['continuous_recovery']
