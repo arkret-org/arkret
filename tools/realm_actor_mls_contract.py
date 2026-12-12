@@ -26,7 +26,7 @@ def handoff_fixture():
     claim = copy.deepcopy(template["claim_receipt"])
     claim_attestation = copy.deepcopy(template["claim_attestation"])
     manifest = copy.deepcopy(template["manifest"])
-    actor = {"kind": "realm", "realm_actor_id": {"realm_id": claim_attestation["intended_realm_id"], "principal_id": "ak:did_core:webvh:zRealmActorFixture"}}
+    actor = {"kind": "realm", "realm_actor_id": {"realm_id": claim_attestation["intended_scope"]["realm_id"], "principal_id": "ak:did_core:webvh:zRealmActorFixture"}}
     del claim["request"]["target_account_id"]
     claim["request"]["target_actor_id"] = actor
     claim["source_id"] = claim["destination_id"] = "ak:did_core:web:old-governor.example"

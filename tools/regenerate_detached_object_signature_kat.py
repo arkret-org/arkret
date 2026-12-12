@@ -366,7 +366,6 @@ def build_fixture() -> dict:
 
     welcome_unsigned = {
         "welcome_id": "ak:mls_welcome_delivery:0199aaaa-aaaa-7aaa-8aaa-aaaaaaaaaaaa",
-        "realm_id": REALM_ID,
         "effective_scope": {"kind": "realm", "realm_id": REALM_ID},
         "commit_event_ref": EVENT_ID,
         "recipient_actor_id": {"kind": "service", "service_id": NEW_SERVICE},

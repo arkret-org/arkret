@@ -103,7 +103,7 @@ Agent signer material 按需返回并绑定 exact Agent、controller、account �
 
 ## 4. Realm Buckets
 
-每个 Realm bucket 包含 Realm stream 和 caller 可见的 Sidecar stream 子项。子项是 `realm_sync_entry.streams[]`，每条各自携带 `{head_commit_ref, next_position}` 与自己的窗口标量（`limited` / `max_window_event_count` / `complete` / `preview_only` / `e2ee_epoch`）；不得存在一个覆盖全部 scope 的 `realm_position`，也不得存在 bucket 级的窗口边界布尔——bucket 跨 N 条流时它没有指称对象，且会让一条流的窗口边界成为另一条流活动的函数。投递行在 bucket 级的扁平 `committed_events[]` 里，每行自带 `stream_ref` 与 `stream_position`；批次不需要跨流序（§6）。
+每个 Realm bucket 仅容纳该 Realm 的普通流和控制流。私人流随账号 delta 的 `sidecar_windows[]` 单独投递。每项的 `window.stream_ref` 只含 kind 与 sidecar_id，和本项 `committed_events[]` 中每个 Commit 的流一致。`event_states` 只覆盖本窗口的原件。每流单独持久化 head、可读下界、已验证位置、窗口起点依据、快照和 MLS 状态，按 [Sidecar §8.2](../models/sidecar.md#82-实时私密阅读与恢复) 的要求原子安装。
 
 看不到某 private stream 时，客户端不能从 position gap推断其存在或活动。**这条同时是 account 聚合 cursor 保持不透明的理由**：明文位置向量会把 caller 可见流集合的形状暴露出去，而单条 stream 的扫描因为位置本身不跨越可见性边界，才可以位置化（[`api-conventions.md` §7.2](./api-conventions.md)）。
 
@@ -113,9 +113,11 @@ Agent signer material 按需返回并绑定 exact Agent、controller、account �
 
 普通协作 Realm 只有一条内容流。已知目标 Realm 的客户端从受权且已验证的快照取得该流的可读起点与 head 后，直接扫描或订阅该流。用于发现个人 Sidecar 等独立流的枚举仍按下述规则执行。
 
-条目上限不得使一条流不可发现或永久饥饿。`ak.self.committed_event.read.scan.v1` 要求调用方**已经知道** `stream_ref`，因此它补不齐发现面；发现面是 `ak.self.realm.read.streams.v1`（`GET /_arkret/self/realms/{realm_id}/streams`）：ACL 过滤、可分页，返回该 caller 获准知道其存在且**已建立 Commit 链**的 `stream_ref`，以及每条流的可读 floor 与 head anchor。
+Realm 内的流从 `ak.self.realm.read.streams.v1` 分页发现。主人从 `ak.self.sidecar.read.list.v1` 按本地资格分页列出私人流。Agent 只能发现自己已获准的流。仅在主人完成明文整组确认后，H 可向目标 Agent 的已认证服务会话发送 `sidecar_admissions[]`，每条只携私人流 ID 与准入世代。接入提示不推进流位置，不附历史、其他读者、上下文或主人清单。每帧最多 64 条，按账号游标继续，交付前重验。
 
-订阅侧可显式选择流集合：subscribe filter 的 `stream_refs` 至多 64 条，必须去重、每条属于 `realm_ids` 中的 exact Realm 且为该 caller 获准可见；分组包含 Realm stream 时它占一个名额，不含 Realm stream 的分组同样合法。缺省（不带 `stream_refs`）保持现有的有界首屏与 `streams_limited`。
+账号 filter 的 `stream_refs` 与 committed-events 订阅的同名参数均按完整 StreamRef 去重，每窗至多 64 条。HTTP events 查询逐项重复，值是单个引用的 JCS 百分号编码，WebSocket 原生传对象数组。账号 `realm_ids` 只限定至多 16 个 Realm 详情。选择私人流无需选中任何 Realm，尤其不要求主人 PCR 或来源项目。未显式选中的私人流不出窗口。仅有 Actor 过滤时不隐式选择私人流，两个条件并用时取交集。隐藏和不存在的流在分页、控制帧及错误上不可区分。
+
+committed_event 帧只从 `payload.commit.stream_ref` 取坐标。epoch_rotation 和 dropped 指明确切 `stream_ref`，quarantined 只列受影响且已获准披露的流。过滤、分组或切换不得跨流推进已验证位置，客户端按组独立追补。
 
 带 `stream_refs` 时窗口就是该选择集合：服务端只推进该集合的 tail，**未选中的流记作未投递而不是已投递且为空**；cursor handle 把 `filter_digest` 绑定到该选择集合，换组必须用新 filter 与新 cursor，而各组已到达的位置分别保留可续传（§12.1）。因此客户端 MAY 分批订阅全部流，服务端 MUST NOT 静默丢尾，也 MUST NOT 让固定的前 64 条永久占满名额。选择集合建立之后新增或移除的流，通过重新枚举或可见 discovery delta 发现。Event kind 与 Strand 展示过滤仅在客户端处理，不得截断服务端投递的 Commit 链。
 

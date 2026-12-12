@@ -1733,7 +1733,6 @@
       "type": "object",
       "description": "Exact RFC 9420 public group-state material. group_info_base64url and ratchet_tree_base64url use unpadded Base64URL. Consumers MUST decode each content-addressed Blob ref's embedded suite, hash the raw bytes under that suite, compare the digest, verify GroupInfo and ratchet_tree consistency, then derive leaf_index only from occupied leaves in the verified tree. Blob suites are independent of the fixed SHA-256 Event/StreamCommit identity suite.",
       "required": [
-        "realm_id",
         "effective_scope",
         "mls_group_id",
         "epoch",
@@ -1744,9 +1743,6 @@
         "ratchet_tree_base64url"
       ],
       "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/effective_scope"
         },
@@ -1791,7 +1787,6 @@
       "type": "object",
       "description": "Read-only service request for the exact public MLS accepted-epoch GroupInfo and ratchet_tree bytes committed by one exact accepted ak.mls.genesis or ak.mls.commit Event. Every accepted Genesis/Commit selector is copied from that Event. When caller_actor_id is present, target_commit_event_ref and target_epoch are mandatory; governance checks current and target-cut member/history authority and source Station replication right at the target accepted Commit cut. Without caller_actor_id this remains the original Station replication-only read, with source Station replication right checked at the accepted Genesis/Commit Commit position.",
       "required": [
-        "realm_id",
         "effective_scope",
         "mls_group_id",
         "epoch",
@@ -1800,9 +1795,6 @@
         "ratchet_tree_ref"
       ],
       "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/effective_scope"
         },

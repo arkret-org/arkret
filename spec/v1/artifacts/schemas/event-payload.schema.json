@@ -4676,7 +4676,6 @@
           "type": "object",
           "required": [
             "kind",
-            "realm_id",
             "sidecar_id"
           ],
           "properties": {
@@ -4690,9 +4689,6 @@
                   "sidecar"
                 ]
               }
-            },
-            "realm_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_id"
             },
             "sidecar_id": {
               "$ref": "./common-ids.schema.json#/$defs/sidecar_id"

@@ -788,9 +788,13 @@ def check_openapi_core_selector_constraints(lint: Lint) -> None:
         if not isinstance(schema, dict) or schema.get("$ref") != ref:
             lint.fail(openapi_path, f"{operation_id}.{name} parameter must reference {ref}")
 
-    expect_any_of("ak.self.committed_event.stream.subscribe.v1", [["realm_ids"], ["actor_ids"]])
-    expect_array_param("ak.self.committed_event.stream.subscribe.v1", "realm_ids", "#/components/schemas/RealmId")
+    expect_any_of("ak.self.committed_event.stream.subscribe.v1", [["stream_refs"], ["actor_ids"]])
     subscribe = op("ak.self.committed_event.stream.subscribe.v1")
+    stream_param = next((p for p in (subscribe or {}).get("parameters", []) if p.get("name") == "stream_refs"), {})
+    stream_schema = stream_param.get("schema", {})
+    if (stream_schema.get("maxItems") != 64 or stream_schema.get("uniqueItems") is not True
+            or stream_schema.get("items", {}).get("contentSchema") != {"$ref": "../schemas/stream-commit.schema.json#/$defs/stream_ref"}):
+        lint.fail(openapi_path, "events subscribe stream_refs must use bounded repeated JCS StreamRef values")
     if subscribe is not None:
         actor_param = next((p for p in subscribe.get("parameters", []) if p.get("name") == "actor_ids"), {})
         actor_schema = actor_param.get("schema", {})
@@ -811,7 +815,12 @@ def check_openapi_core_selector_constraints(lint: Lint) -> None:
             lint.fail(openapi_path, "events subscribe actor_ids must use repeated percent-encoded JCS ActorId values")
     expect_param_ref("ak.self.committed_event.stream.subscribe.v1", "after", "#/components/schemas/Cursor")
     expect_param_ref("ak.self.committed_event.resource.get.v1", "event_id", "#/components/schemas/EventId")
-    expect_param_ref("ak.self.realm_state_snapshot.read.manifest_head.v1", "realm_id", "#/components/schemas/RealmId")
+    for operation in ("ak.self.realm_state_snapshot.read.manifest_head.v1", "ak.self.realm_state_snapshot.read.by_ref.v1"):
+        parameters = (op(operation) or {}).get("parameters", [])
+        selector = next((p for p in parameters if p.get("name") == "stream_ref"), {})
+        if (selector.get("content", {}).get("application/json", {}).get("schema", {}).get("$ref")
+                != "../schemas/stream-commit.schema.json#/$defs/stream_ref"):
+            lint.fail(openapi_path, f"{operation} must select a StreamRef")
 
     query_body = op("ak.self.committed_event.read.scan.v1")
     if query_body is not None:
@@ -821,8 +830,8 @@ def check_openapi_core_selector_constraints(lint: Lint) -> None:
         else:
             # One scan request selects exactly one authority stream and walks it
             # by continuous stream_position, so the body names a single
-            # (realm_id, stream_ref) pair instead of a multi-target selector.
-            expected_required = ["realm_id", "stream_ref", "limit"]
+            # native stream_ref.
+            expected_required = ["stream_ref", "limit"]
             if schema.get("required") != expected_required:
                 lint.fail(
                     openapi_path,
@@ -857,7 +866,6 @@ def check_openapi_core_selector_constraints(lint: Lint) -> None:
                 lint.fail(openapi_path, "ak.self.committed_event.read.scan.v1 requestBody properties missing")
             else:
                 for name, ref in (
-                    ("realm_id", "./common-ids.schema.json#/$defs/realm_id"),
                     ("stream_ref", "./stream-commit.schema.json#/$defs/stream_ref"),
                 ):
                     property_schema = properties.get(name)

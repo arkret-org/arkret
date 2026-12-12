@@ -108,9 +108,10 @@ membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../g
   `expected_state_digest` 对折叠后的当前覆写作 CAS（摘要输入见本节下文）；
 - `agent_action_approval`：以 `approval_id` 选择一条 controller 对 exact 预写 Event 的不可变确认；
   `(controller ActorId, approval_nonce)` 是一次性分配，exact replay 返回原结果，换字节复用 nonce 必须零写入拒绝；
-- `sidecar_exchange_controls`：以 `(sidecar_id, source_context_ref)` 选择 encrypted control
-  assertion keyed set；`exchange_id` 只在认证密文明文内，禁止复制到 selector。获授权参与者解密后按
-  `exchange_id`、`basis_event_ids` 与 `action` 折叠 coordinator / terminal 状态；
+- `sidecar_exchange_controls` 按本流及已有上下文定位。原签控制按原保护方式验证，认证密文先解密，再按 exchange_id、basis_event_ids 与 action 折叠。
+
+self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义、关联或交互控制。定义只传 kind，后两者再传 `source_context_ref`。由该流导出 Sidecar ID。H 在同一切面核对端点、准入世代和下界。失权、不可见或未知流统一隐藏。已获准且确知从未写入时才可给 never_written。present 与 never_written 从 `effective_stream_head.stream_ref` 取得唯一流坐标。逐项核结果来源、修订及 selector，私人流任期固定 0。peer 只处理 Realm 的既有 selector，私人流不转发。
+
 `ak.peer.current_state.read.exact.v1` 将原 `requester_account_id` 与同一 self selector 送到当前 G。H 认证原会话；G 要求完整账号的 station_id 等于已验 Source-Service-ID，并独立按各类 selector 的当前披露门在同一治理任期／stream cut 读取。除下述无流头的 member_cleanup_basis 专项外，只有原签发人的 owned_agent grant 沿既有退群后精确撤权读取例外；受管 Applet 设备仍直接访问 G。对带流头的答复，H 独立解析并核 G 的当前权威、同 Realm／stream、generation、selector 和 revision 不超 head，再复核原 session／device 与交付权限。超时、换任期、缺覆盖或缺项均为 revision_unavailable，不能推出 never_written；越权、不可见与未知目标统一 not_found。
 
 - `applet_registration`：在所属 Realm 内以 `applet_id, service_id` 选择 accepted 完整 registration snapshot；安装管理员原 exact read 可取同 selector 的 revision／never_written，仍要求 ak.realm.admin；新增 Service 不覆盖其它 Service，registration Event 与 source_stream_ref 固定为所属 Realm stream；每个新 accepted Event 更新 revision，同安全 epoch 连续段保留授权实例起点，exact 原 Event 重试不新增 revision。registry 的 typed_pair 顺序固定为 AppletId、Service DidCoreId；内部可逆表示为 `applet_registration:<applet_id>:<service_id>`，先解析固定 UUID AppletId，再将余部作为完整 did_core（不得按冒号随意截断其 core），两个成员均按各自类型校验；它不是新增 wire ID、权限或通用 selector。package proof、

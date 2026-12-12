@@ -5091,7 +5091,7 @@ paths:
       - name: MIMI-Room-URI
         in: header
         required: true
-        description: Signed room locator whose current accepted binding matches intended_realm_id and mls_group_id.
+        description: Signed room locator whose current accepted binding matches intended_scope and mls_group_id.
         schema:
           type: string
       security:
@@ -10034,12 +10034,15 @@ paths:
       - SessionGrantAuth: []
         DpopProof: []
       summary: Streaming push of account-aggregate deltas (NDJSON frames).
-      description: Bounded account long polling. Initial sync returns the first Realm summary page and segmented
-        account baseline. An authorized Agent holder can discover its own currently joined Realms through realm_list
-        and realm_list_changes without a Realm selector. Enforce the holder and disclosure rules of client-sync
-        section 2.3 on each page and delta. Realm details require an explicit bounded filter. The notifications
-        channel carries source-Event current rows on a single position, baseline channel and budget; there is no
-        separate notification list operation. See client-sync sections 2.3, 3.1 and 13.
+      description: Bounded account long polling with independently paged Realm summaries, at most 16 selected Realm
+        details, five segmented global baselines, explicit filter replacement and durable cursor recovery. Private
+        windows are selected independently by stream_refs, never implicitly. Current authorization and invalidation
+        channels are never window-filtered. Canonical frame <=8 MiB; a round <=16 MiB and <=16 frames; see client-sync
+        section 2.3. HTTP filter and realm_list each use one percent-encoded RFC 8785 JSON query value, preserving
+        empty objects/arrays; dotted/deepObject aliases are not accepted. notifications.items carries the source-Event
+        current-row projection with one notification channel position, one baseline channel and a shared per-frame
+        budget. Ordinary rows carry no inbox state and are re-authorized on every frame, frozen baseline pages included;
+        there is no second notification list operation. See client-sync sections 2.3 and 3.1.
       parameters:
       - name: after
         in: query
@@ -10063,9 +10066,9 @@ paths:
           default: false
       - name: filter
         in: query
-        description: Bounded Realm/Strand detail interest. Omission or empty realms means global channels only.
-          One percent-encoded RFC 8785 JSON query value. Empty objects and arrays are preserved. Repeated parameters,
-          dotted keys and non-canonical JSON are rejected.
+        description: At most 16 Realm details and 64 distinct stream_refs. Private streams require explicit selection
+          and no parent Realm. One percent-encoded RFC 8785 JSON query value. Preserve empty arrays. No repeated
+          parameters, dotted keys or non-canonical JSON.
         content:
           application/json:
             schema:
@@ -11910,7 +11913,7 @@ paths:
     get:
       operationId: ak.self.committed_event.stream.subscribe.v1
       x-arkret-required-any-of:
-      - - realm_ids
+      - - stream_refs
       - - actor_ids
       security:
       - SessionGrantAuth: []
@@ -11924,7 +11927,7 @@ paths:
         ManagedDeviceMetadata: []
         DestinationServiceId: []
       summary: Streaming event subscription with optional catch-up replay.
-      description: 'Opens a streaming subscription scoped by `realms[]` / `actors[]`. Returns
+      description: 'Opens a streaming subscription scoped by `stream_refs[]` / `actor_ids[]`. Returns
 
         events from `after=<cursor>` (exclusive) forward. Subscribe naturally
 
@@ -11937,7 +11940,7 @@ paths:
 
         the bounded catch-up range from that cursor up to the current checkpoint,
 
-        then emits `catchup_complete` per Realm and continues with live frames.
+        then emits `catchup_complete` for the selected window and continues with live frames.
 
         This is not a request for all historical events; full history is read
 
@@ -11945,21 +11948,29 @@ paths:
 
         '
       parameters:
-      - name: realm_ids
+      - name: stream_refs
         in: query
-        description: Filter by Realm IDs. UNION within, intersection with `actor_ids[]`.
+        description: Repeat one percent-encoded RFC 8785 StreamRef per item. Select at most 64 distinct authorized
+          streams. Intersect with actor_ids. No implicit private subscription.
         schema:
           type: array
           items:
-            $ref: '#/components/schemas/RealmId'
+            type: string
+            minLength: 1
+            contentMediaType: application/json
+            contentSchema:
+              $ref: ../schemas/stream-commit.schema.json#/$defs/stream_ref
           minItems: 1
+          maxItems: 64
+          uniqueItems: true
         style: form
         explode: true
       - name: actor_ids
         in: query
         description: Repeated actor_ids values, each the percent-encoded RFC 8785 JCS serialization of one closed
           ActorId. Decode and validate against common-ids actor_id before authorization; bare DID values are forbidden.
-          UNION within, intersection with realm_ids. Exact identity includes Station; duplicate ActorIds are rejected.
+          UNION within, intersection with stream_refs. Exact identity includes Station; duplicate ActorIds are rejected.
+          Actor selection alone does not select private streams.
         schema:
           type: array
           items:
@@ -16817,11 +16828,15 @@ paths:
         ManagedDeviceMetadata: []
         DestinationServiceId: []
       parameters:
-      - name: realm_id
+      - name: stream_ref
         in: query
         required: true
-        schema:
-          $ref: '#/components/schemas/RealmId'
+        description: One percent-encoded RFC 8785 StreamRef. Sidecar history requires only the exact private stream,
+          never another Realm.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/stream-commit.schema.json#/$defs/stream_ref
       responses:
         '200':
           description: The current governance Station's complete closed signed Realm State Snapshot with inline
@@ -16872,6 +16887,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+      description: Select one native stream. Return a Realm snapshot for authorized Realm recovery or the exact
+        private history snapshot from H. For private history the only head and floor identify the selected stream.
+        Verify current access before disclosure.  Applet-managed Bot/Ghost Devices may use the registered applet_managed_device
+        HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation.
+        Existing SessionGrant paths are unchanged. A signed snapshot is a derived result without a stream position
+        of its own. After tombstone at T, freeze business coverage at T and verify the continuous authorized audit
+        tail to the actual head separately.
   /_arkret/self/realm-state-snapshot/{snapshot_id}:
     get:
       operationId: ak.self.realm_state_snapshot.read.by_ref.v1
@@ -16885,19 +16907,34 @@ paths:
         ManagedDeviceMetadata: []
         DestinationServiceId: []
       summary: Read an exact previously issued signed Realm snapshot by reference.
-      description: The authenticated account must still be entitled to every disclosed row, head, and floor. A current
-        head cannot substitute for this exact snapshot.
+      description: Select one native stream. Return a Realm snapshot for authorized Realm recovery or the exact
+        private history snapshot from H. For private history the only head and floor identify the selected stream.
+        Verify current access before disclosure. Returns the exact previously issued closed signed snapshot identified
+        by snapshot_id only to the same authenticated account while the stream and every disclosed row/head/floor
+        remain authorized. A referenced non-preview window requires durable exact retrieval for its consumption
+        lifetime; a missing basis before publication permits per-stream preview_only. An unavailable basis after
+        publication rejects the frame. Personal Sidecar by-ref rechecks the issued account and native private scope,
+        including the original enrollment for an Agent. Response IDs MUST exactly match request IDs; never regenerate,
+        resign or substitute current head. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device
+        HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation.
+        Existing SessionGrant paths are unchanged. A signed snapshot is a derived result without a stream position
+        of its own. After tombstone at T, freeze business coverage at T and verify the continuous authorized audit
+        tail to the actual head separately.
       parameters:
       - name: snapshot_id
         in: path
         required: true
         schema:
           $ref: ../schemas/common-ids.schema.json#/$defs/realm_snapshot_id
-      - name: realm_id
+      - name: stream_ref
         in: query
         required: true
-        schema:
-          $ref: '#/components/schemas/RealmId'
+        description: One percent-encoded RFC 8785 StreamRef. Sidecar history requires only the exact private stream,
+          never another Realm.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/stream-commit.schema.json#/$defs/stream_ref
       responses:
         '200':
           description: The original complete signed Realm State Snapshot whose two IDs exactly match the request.

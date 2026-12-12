@@ -289,7 +289,7 @@ def build(include_sources=False):
     backup_signature_transcript = jcs(backup)
     backup["signature_proof"]["signature"] = b64(signer.sign(backup_signature_transcript))
     # A separate owner deposit is delivered with the immutable original runtime key.
-    sidecar = {"kind": "sidecar", "realm_id": realm, "sidecar_id": "ak:sidecar:" + event_ref.split(":", 2)[2]}
+    sidecar = {"kind": "sidecar", "sidecar_id": "ak:sidecar:" + event_ref.split(":", 2)[2]}
     deposit_context = {**coordinate, "effective_scope": sidecar}
     deposit_root = content_root(bytes([143]) * 32, deposit_context)
     item = {**root_item, "root_context": deposit_context, "root_ref": root_ref(deposit_root, deposit_context),

@@ -761,7 +761,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         self.invalid("key-backup.schema.json", value)
         sidecar_id = "ak:sidecar:" + self.fixture["kat"]["root_context"]["genesis_event_ref"].split(":", 2)[2]
         realm_id = self.fixture["kat"]["root_context"]["effective_scope"]["realm_id"]
-        value["contents"][0]["root_context"]["effective_scope"] = {"kind": "sidecar", "realm_id": realm_id, "sidecar_id": sidecar_id}
+        value["contents"][0]["root_context"]["effective_scope"] = {"kind": "sidecar", "sidecar_id": sidecar_id}
         self.validate("key-backup.schema.json", value)
         for field, item in (("source_commit_ref", self.fixture["root_backup"]["envelope"]["source_commit_ref"]), ("device_id", self.fixture["kat"]["content_context"]["producer"]["endpoint"]["device_id"])):
             bad = copy.deepcopy(value); bad[field] = item

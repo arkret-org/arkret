@@ -237,7 +237,7 @@
         },
         "committed_event_ref": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref",
-          "description": "Exact committed coordinate of the historical Event being verified. Its stream_ref.realm_id MUST equal the enclosing request realm_id. It is constructed only from a verified committed_event_view, never from a bare Event, current projection, cursor, time or cache order."
+          "description": "Exact committed coordinate of the historical Event being verified. Its stream_ref MUST equal the complete enclosing request stream_ref. It is constructed only from a verified committed_event_view, never from a bare Event, current projection, cursor, time or cache order."
         }
       },
       "additionalProperties": false
@@ -284,7 +284,7 @@
         },
         "committed_event_ref": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref",
-          "description": "Exact committed coordinate of the historical Event being verified. Its stream_ref.realm_id MUST equal the enclosing request realm_id. It is constructed only from a verified committed_event_view, never from a bare Event, current projection, cursor, time or cache order."
+          "description": "Exact committed coordinate of the historical Event being verified. Its stream_ref MUST equal the complete enclosing request stream_ref. It is constructed only from a verified committed_event_view, never from a bare Event, current projection, cursor, time or cache order."
         }
       },
       "additionalProperties": false
@@ -332,15 +332,16 @@
       "type": "object",
       "required": [
         "request_id",
-        "realm_id",
+        "stream_ref",
         "queries"
       ],
       "properties": {
         "request_id": {
           "$ref": "./account-operations.schema.json#/$defs/request_id"
         },
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        "stream_ref": {
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref",
+          "description": "Exact native stream of this resolution batch. Match every historical coordinate to the complete authorized stream and the original accepted author."
         },
         "recipient_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id"
@@ -574,15 +575,16 @@
       "type": "object",
       "required": [
         "request_id",
-        "realm_id",
+        "stream_ref",
         "resolutions"
       ],
       "properties": {
         "request_id": {
           "$ref": "./account-operations.schema.json#/$defs/request_id"
         },
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        "stream_ref": {
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref",
+          "description": "Exact native stream of this resolution batch. Match every historical coordinate to the complete authorized stream and the original accepted author."
         },
         "recipient_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id"
@@ -736,7 +738,7 @@
         },
         "committed_event_ref": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref",
-          "description": "Exact committed coordinate of the historical Event being verified. Its stream_ref.realm_id MUST equal the enclosing request realm_id. It is constructed only from a verified committed_event_view, never from a bare Event, current projection, cursor, time or cache order."
+          "description": "Exact committed coordinate of the historical Event being verified. Its stream_ref MUST equal the complete enclosing request stream_ref. It is constructed only from a verified committed_event_view, never from a bare Event, current projection, cursor, time or cache order."
         }
       },
       "additionalProperties": false

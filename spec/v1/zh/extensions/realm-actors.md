@@ -750,7 +750,7 @@ private MLS state。Account／Agent 固定原 Station 的规则不变。各独�
 Account Device 与 Agent 原分支不得携 Realm 身份字段；缺身份或混合分支必须拒绝。
 
 任一端为 Realm actor 时，claim_purpose 必须是 realm_membership；所属 RealmId 必须等于
-intended_realm_id，实际 group／effective scope 只可为该 Realm。禁止个人 PCR、
+intended_scope，实际 group／effective scope 只可为该 Realm。禁止个人 PCR、
 DirectConversation、Sidecar 和 realm_control。原 requester 签名与服务请求签名覆盖完整 closed 请求及
 现有 service_binding；新增字段不得从签名投影、request digest、幂等或限速键中排除。双方继续核真实
 Device key、授权实例、generation、双 gate、manager、当前安装／grant、成员／邀请条件与 Policy。

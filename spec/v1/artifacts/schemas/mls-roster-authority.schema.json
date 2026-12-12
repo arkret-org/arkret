@@ -12,7 +12,6 @@
       "type": "object",
       "description": "Authenticated member read of exact accepted-epoch public RFC material at an exact target membership/history cut. The Account Station binds caller_actor_id to the session and forwards all selectors unchanged to governance.",
       "required": [
-        "realm_id",
         "effective_scope",
         "mls_group_id",
         "epoch",
@@ -24,9 +23,6 @@
         "ratchet_tree_ref"
       ],
       "properties": {
-        "realm_id": {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialRequestBody/properties/realm_id"
-        },
         "effective_scope": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialRequestBody/properties/effective_scope"
         },
@@ -64,7 +60,6 @@
     "mls_member_roster_authority_read_request_body": {
       "type": "object",
       "required": [
-        "realm_id",
         "effective_scope",
         "mls_group_id",
         "target_commit_event_ref",
@@ -72,9 +67,6 @@
         "caller_actor_id"
       ],
       "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/effective_scope"
         },
@@ -116,7 +108,6 @@
     "mls_roster_authority_read_request_body": {
       "type": "object",
       "required": [
-        "realm_id",
         "effective_scope",
         "mls_group_id",
         "genesis_event_ref",
@@ -125,9 +116,6 @@
         "caller_actor_id"
       ],
       "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/effective_scope"
         },
@@ -309,7 +297,6 @@
       "description": "Governance Station signature covers every member except signature, including both immutable Blob refs copied from the exact accepted Genesis. A later-joined member verifies this manifest before using those refs in the member public material request. records_digest is SHA-256 over RFC 8785 JCS of the complete ordered roster_record array, independent of page boundaries. Its complete canonical UTF-8 representation is at most 32768 bytes.",
       "required": [
         "governance_station_id",
-        "realm_id",
         "effective_scope",
         "mls_group_id",
         "genesis_event_ref",
@@ -328,9 +315,6 @@
       "properties": {
         "governance_station_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/effective_scope"

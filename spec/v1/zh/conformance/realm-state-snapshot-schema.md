@@ -19,7 +19,7 @@ Station 更换规则见[治理提交日志](../sync/authority-commit-log.md)。
 Snapshot 是加速恢复的派生物，不是真相源。真相源是 producer-signed Event 与当前治理 Station 签发的
 StreamCommit。Snapshot 必须绑定 Realm、authority generation、签发时各个可见 stream head、内联 typed
 current rows、对应 history floor、创建时间和 Station proof。closed wire 成员是 `snapshot_id`、
-`realm_id`、`governance_generation`、`purpose`、可选 `history_basis`、`visible_stream_heads[]`、`current_state_entries[]`、
+Realm 快照才有的 `realm_id`、`governance_generation`、`purpose`、可选 `history_basis`、`visible_stream_heads[]`、`current_state_entries[]`、
 `retention_and_history_floor`、`created_at` 与 `signature`。v1 没有额外的 sections、chunk/chunk digest、
 state root 或 Blob 引用层；不得把旧 replay 容器作为此 schema 的兼容分支。
 
@@ -48,7 +48,7 @@ authority bundle 或普通 join snapshot 获得隐藏 stream 列表。
 其 selector、revision 和 value 由各 family 的 schema 决定，不额外包一层通用 row/chunk。当前治理 Station
 必须从同一 durable cut 读取本用途覆盖范围内全部可向该请求者披露的 rows、`visible_stream_heads[]` 和 stream floors，
 不得把无权 Sidecar 的 row、head 或 floor 混入；同一完整 typed subject 不得出现两个 current row。
-除 §4.1 的个人 Sidecar 单条创建依赖外，接收方须以每条 row 必填的 `source_stream_ref` 定位可见 head 与 floor，验证其 Realm/stream 属于本次可见范围、
+接收方须以每条 row 必填的 `source_stream_ref` 定位可见 head 与 floor，验证其 Realm/stream 属于本次可见范围、
 revision 的位置不晚于**该 stream** 的可见 head；不得从 selector 或同值 position 猜来源。可读取到
 revision 所指 Commit 时还须逐字核对其 stream、commit id 与 position。落在获授权 history floor 之前的
 row 由当前治理 Station 的这份签名 snapshot 承诺，不能要求受限接收者下载不可见前史来补证；
@@ -121,18 +121,11 @@ v1 在窗口引用发布前签发独立 `purpose="stream_history"` 原件；签�
 个人 Sidecar 的握手、历史与备份仅由主人归属站 H 验证。项目历史由实际治理站 G 按当前入群世代签发。两种依据的适用范围按
 [Sidecar §6.1](../models/sidecar.md#61-私有握手历史与排队投递normative) 执行。
 
-**selector 完备性（normative）**：取该已接受 cut 下所有 `source_stream_ref` 等于目标流的可披露 typed rows，但排除 `sidecar` 定义 selector：这些定义虽来自父 Realm stream，实际属于各自 scope，不得让 Realm 历史顺带依赖它们；
-个人 Sidecar 目标只在 H 取得对应的 Sidecar 定义，并核验该主体的私有访问依据；Agent 的启用世代取自原签私有流。项目成员状态不能成为个人快照的依赖。同一 selector 不得重复。跨流来源必须逐条解析为
-原 accepted Event／Commit 四坐标，排序去重后逐字等于 `history_basis.accepted_dependency_refs` 与窗口的依赖引用。
-heads／floors 恰覆盖目标流与接收者有连续历史读取权的必要来源流。个人 Sidecar 定义的单条来源按下段验证。target head 必须等于
-anchor；所有 rows、heads、floors 来自原同一 cut，依赖不得跨 cut 更新替换。source 明确承担该 selector 集在该 cut
-完整物化的责任；签名不额外提供 omission proof。原件未含真实依赖或不可证明可披露时只能在发窗口前报 preview。
+**selector 完备性（normative）**。治理方从签发切面物化目标流所有当时可披露的 typed rows，每个 selector 恰一次。签名承诺完整物化，不提供额外遗漏证明。必要且可披露的跨流来源须解析为原 accepted Event 与 Commit 四坐标，排序去重后与窗口及 `history_basis.accepted_dependency_refs` 逐项一致。head 与 floor 恰覆盖目标和有连续读取权的必要来源。目标 head 等于 anchor，所有行及来源均取同一切面。必要依据未齐只能预览，不得补入较晚的原件。
 
-**个人 Sidecar 创建依据。** 个人 Sidecar 的治理任期为 0，H 以已接纳的主人 PCR 及其在签发时有效的本地 Station key 证明权威；不得公开查询 Human PCR authority bundle。H MUST 将目标的完整定义行和唯一的跨流引用（主人 PCR 上的原 `ak.sidecar.create`）签入同一历史 cut。该行的 source stream、revision Commit 与位置、由 create Event ID 派生的 Sidecar ID 必须与引用逐项相符。H 及消费原件的客户端 MUST 核对原签主人账号、PCR scope、来源项目和创建时间与定义的对应关系。Agent 身份、归属、当前启用原件、同世代 MLS Add、Welcome／claim 及实际端点 consume 由 H 按 Sidecar §6.1 核实；项目成员行不得作为替代。
+**个人 Sidecar 创建依据。** head 和 by-ref 均用唯一的 `stream_ref` 查询，按 JCS 序列化后百分号编码。H 只在本流签发 `purpose="stream_history"`，任期为 `"0"`，流身份由 `history_basis.stream_ref` 指定。主人设备与有效 Agent 各自的 heads、floors 都只含本流一项。全部行取本流。唯一的定义行指向本流位置 0 的创建 Commit。`accepted_dependency_refs` 为空。按创建 Event 的同一 token 恢复 SidecarId，核主人、签名、H、位置及定义。后加入者仅按 [验签规则](../sync/server-trusted-results.md) 取得最小创世锚点，不披露早于其下界的业务原件，不新增 PCR 读取权。
 
-- 接收者为已生效的 Agent 时，`visible_stream_heads` 和 `stream_floors` 各恰有目标 Sidecar 一项。定义行的 PCR revision 只以该精确原件覆盖。H MUST 省略 PCR 的 head、floor 及其他控制行。消费方 MUST 仅按 [server-trusted-results §5.6](../sync/server-trusted-results.md#56-按次-current-与精确历史签名公钥) 核验这条依赖，不扫描 PCR 或更新其检查点。
-- 接收者为当前具有本人 PCR 历史读取权的主人设备时，两组数组各恰含目标 Sidecar 和主人 PCR，使用原 cut 上真实的两条流 head 和各自可验证的 floor。不得用创建位置代填 PCR head 或复制 Sidecar floor。
-- H 在签发前须证明窗口、原件及其验签材料可在窗口有效期内保留和依法披露。已获准的窗口缺少可验证起点时只可预览；无当前资格时拒绝交付。by-ref 在同一当前授权 cut 重新核实接收者、原启用世代、目标 floor、全部实际包含的行和创建原件；撤权、重新启用、错配或必要原件不可用时整份拒绝。无关 PCR 活动前进不改变此前签发的原件。
+H 在窗口有效期内保留原始依据。签发与每次领取均重核完整账号、当前端点、原准入世代、目标下界、所含各行和原签取材的披露资格。失权、换代、错配或依据不可用时拒绝整份快照。主人历史和 Agent 本次下界分别裁剪。来源项目和账号的状态变化不得改写已签切面。
 
 完整恢复原件可以作为签发输入，但必须验证其来源和原 cut，从该 cut 得到上述完整 selector 集，然后由该 cut 的
 治理权威签发新的原件和 ID；不得剪掉已发原件的组件沿用旧签名，也不得由接收 Account Station 冒充 foreign governor

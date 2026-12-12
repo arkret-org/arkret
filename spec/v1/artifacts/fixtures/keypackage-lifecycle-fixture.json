@@ -21,7 +21,6 @@
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "station_id": "ak:did_core:webvh:z6mkfixturepsexample"
         },
-        "intended_realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
         "mls_group_id": "QjKOSorlqs3IquY7OikTUTy_Z0mMiL0X2mK4jAOT4R4",
         "claim_purpose": "realm_membership",
         "required_capabilities": [
@@ -43,7 +42,7 @@
             "signature": "AA"
           }
         },
-        "effective_scope": {
+        "intended_scope": {
           "kind": "realm",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         }
@@ -67,7 +66,6 @@
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "station_id": "ak:did_core:webvh:z6mkfixturepsexample"
         },
-        "intended_realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
         "mls_group_id": "QjKOSorlqs3IquY7OikTUTy_Z0mMiL0X2mK4jAOT4R4",
         "claim_purpose": "realm_membership",
         "required_capabilities": [
@@ -85,7 +83,7 @@
             "signature": "AA"
           }
         },
-        "effective_scope": {
+        "intended_scope": {
           "kind": "realm",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         }
@@ -120,11 +118,6 @@
           "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAA",
           "request_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "claim_id": "ak:keypackage_claim:0199eeee-eeee-7eee-8eee-eeeeeeeeeeee",
-          "intended_realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-          "effective_scope": {
-            "kind": "realm",
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
-          },
           "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
           "requester_actor_id": {
             "kind": "account",
@@ -153,6 +146,10 @@
             "kid": "did:webvh:z6mkfixturestationa:station.example#service-1",
             "signature_algorithm": "Ed25519",
             "signature": "AA"
+          },
+          "intended_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
           }
         },
         "endpoint_signature": {
@@ -180,7 +177,6 @@
       "expect_valid": true,
       "instance": {
         "welcome_id": "ak:mls_welcome_delivery:0199aaaa-aaaa-7aaa-8aaa-aaaaaaaaaaaa",
-        "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
         "effective_scope": {
           "kind": "realm",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
@@ -214,7 +210,6 @@
         "delivery_kind": "mls_welcome",
         "mls_welcome": {
           "welcome_id": "ak:mls_welcome_delivery:0199aaaa-aaaa-7aaa-8aaa-aaaaaaaaaaaa",
-          "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
           "effective_scope": {
             "kind": "realm",
             "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
@@ -614,20 +609,19 @@
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "station_id": "ak:did_core:webvh:z6mkfixturepsexample"
         },
-        "intended_realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
         "mls_group_id": "QjKOSorlqs3IquY7OikTUTy_Z0mMiL0X2mK4jAOT4R4",
         "claim_purpose": "realm_membership",
         "required_capabilities": [
           "ak.content.v1"
         ],
         "expires_at": "2026-08-24T00:05:00.000Z",
-        "effective_scope": {
+        "intended_scope": {
           "kind": "realm",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         }
       },
-      "canonical_jcs": "{\"claim_purpose\":\"realm_membership\",\"claim_request_id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"effective_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"},\"expires_at\":\"2026-08-24T00:05:00.000Z\",\"intended_realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\",\"mls_group_id\":\"QjKOSorlqs3IquY7OikTUTy_Z0mMiL0X2mK4jAOT4R4\",\"requester_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturepsexample\"},\"required_capabilities\":[\"ak.content.v1\"],\"target_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebobexample\",\"station_id\":\"ak:did_core:webvh:z6mkfixturepsexample\"},\"target_device_ids\":[\"ak:device:0196419b-0000-7000-8000-000000000002\"]}",
-      "request_digest": "sha256:1d6f600df1fda8eeb831a0fef7ae395413607ce4043578dd47d8ab1ba587e0ed"
+      "canonical_jcs": "{\"claim_purpose\":\"realm_membership\",\"claim_request_id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"expires_at\":\"2026-08-24T00:05:00.000Z\",\"intended_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"},\"mls_group_id\":\"QjKOSorlqs3IquY7OikTUTy_Z0mMiL0X2mK4jAOT4R4\",\"requester_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturepsexample\"},\"required_capabilities\":[\"ak.content.v1\"],\"target_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebobexample\",\"station_id\":\"ak:did_core:webvh:z6mkfixturepsexample\"},\"target_device_ids\":[\"ak:device:0196419b-0000-7000-8000-000000000002\"]}",
+      "request_digest": "sha256:6baaf7632862eaf3d2e3aa58c41fd6dffeb883042e3159670275bdddbb0085fc"
     },
     {
       "branch": "agent",
@@ -640,20 +634,19 @@
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "station_id": "ak:did_core:webvh:z6mkfixturepsexample"
         },
-        "intended_realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
         "mls_group_id": "QjKOSorlqs3IquY7OikTUTy_Z0mMiL0X2mK4jAOT4R4",
         "claim_purpose": "realm_membership",
         "required_capabilities": [
           "ak.content.v1"
         ],
         "expires_at": "2026-08-24T00:05:00.000Z",
-        "effective_scope": {
+        "intended_scope": {
           "kind": "realm",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         }
       },
-      "canonical_jcs": "{\"claim_purpose\":\"realm_membership\",\"claim_request_id\":\"AAAAAAAAAAAAAAAAAAAAAg\",\"effective_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"},\"expires_at\":\"2026-08-24T00:05:00.000Z\",\"intended_realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\",\"mls_group_id\":\"QjKOSorlqs3IquY7OikTUTy_Z0mMiL0X2mK4jAOT4R4\",\"requester_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturepsexample\"},\"required_capabilities\":[\"ak.content.v1\"],\"target_agent_id\":\"ak:did_core:webvh:z6mkfixtureagentexample\",\"target_agent_key_authorize_event_id\":\"ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g\",\"target_agent_verification_method\":\"did:webvh:z6mkfixtureagent:agent.example#runtime-1\"}",
-      "request_digest": "sha256:bb0334281b41b2f8a714b09e98b12719cfbaf1d21ed9b3d7add8a2b47e67aee5"
+      "canonical_jcs": "{\"claim_purpose\":\"realm_membership\",\"claim_request_id\":\"AAAAAAAAAAAAAAAAAAAAAg\",\"expires_at\":\"2026-08-24T00:05:00.000Z\",\"intended_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"},\"mls_group_id\":\"QjKOSorlqs3IquY7OikTUTy_Z0mMiL0X2mK4jAOT4R4\",\"requester_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturepsexample\"},\"required_capabilities\":[\"ak.content.v1\"],\"target_agent_id\":\"ak:did_core:webvh:z6mkfixtureagentexample\",\"target_agent_key_authorize_event_id\":\"ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g\",\"target_agent_verification_method\":\"did:webvh:z6mkfixtureagent:agent.example#runtime-1\"}",
+      "request_digest": "sha256:51d2627d63cdbb1b1b4bebd31905808986f0e319388202c25458688404c7aa1e"
     }
   ],
   "security_evidence": [
@@ -910,7 +903,6 @@
         "station_id": "ak:did_core:webvh:z6mkfixturepsexample"
       },
       "device_id": "ak:device:0196419b-0000-7000-8000-000000000001",
-      "intended_realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
       "keypackage_min_available": 2,
       "local_usable_count": 1,
       "claim_rate_limit": {
@@ -953,7 +945,11 @@
           "to": "expired",
           "expected": "schema_violation"
         }
-      ]
+      ],
+      "intended_scope": {
+        "kind": "realm",
+        "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+      }
     },
     {
       "name": "last_resort_claim_and_reuse",
@@ -965,7 +961,6 @@
         "station_id": "ak:did_core:webvh:z6mkfixturepsexample"
       },
       "device_id": "ak:device:0196419b-0000-7000-8000-000000000001",
-      "intended_realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
       "normal_keypackage_ref": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
       "last_resort_keypackage_ref": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
       "last_resort_claim_ids": [
@@ -986,7 +981,11 @@
         "last-resort claim records carry last_resort=true",
         "last-resort consume is idempotent and does not transition the package to consumed",
         "each consume emits an independent append-only audit record"
-      ]
+      ],
+      "intended_scope": {
+        "kind": "realm",
+        "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+      }
     },
     {
       "name": "last_resort_forced_rotation",
@@ -1097,7 +1096,6 @@
         "target_device_ids": [
           "ak:device:0196419b-0000-7000-8000-000000000002"
         ],
-        "intended_realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
         "requester_account_id": {
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "station_id": "ak:did_core:webvh:z6mkfixturepsexample"
@@ -1108,7 +1106,7 @@
           "ak.content.v1"
         ],
         "expires_at": "2026-07-31T00:05:00.000Z",
-        "effective_scope": {
+        "intended_scope": {
           "kind": "realm",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         }
@@ -1172,7 +1170,6 @@
         "station_id": "ak:did_core:webvh:z6mkfixtureserverbetaexample"
       },
       "pair_key": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
-      "intended_realm_id": "ak:realm:AS-0RWJz6zv6mr92HyIWAP4vU2xUwY46P0DKOC-3MxLT",
       "strand_id": "ak:strand:AYmiUmxJsrv2V7hZQD_aDNP3rUe8_9sFQPkW2-tYFaKp",
       "mls_group_id": "ptbBvkUKfqpoHLhFkMdKs13RIaY2e5402J9G6Cc3fnc",
       "last_resort_allowed": false,
@@ -1210,7 +1207,7 @@
         "claims_digest and the destination receipt cover returned evidence bytes but never replace the underlying identity-root, StreamCommit and current-authority verification",
         "device and Agent evidence branches are exact XOR and cannot fall back to one another"
       ],
-      "effective_scope": {
+      "intended_scope": {
         "kind": "realm",
         "realm_id": "ak:realm:AS-0RWJz6zv6mr92HyIWAP4vU2xUwY46P0DKOC-3MxLT"
       }
@@ -1227,7 +1224,6 @@
       "device_authorization_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
       "welcome_delivery": {
         "welcome_id": "ak:mls_welcome_delivery:0199aaaa-aaaa-7aaa-8aaa-aaaaaaaaaaaa",
-        "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
         "effective_scope": {
           "kind": "realm",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
@@ -1388,7 +1384,6 @@
       "kind": "welcome_accepted_lineage_and_claim_record_binding",
       "claim_id": "ak:keypackage_claim:0199cccc-cccc-7ccc-8ccc-cccccccccccc",
       "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAQ",
-      "intended_realm_id": "ak:realm:AS-0RWJz6zv6mr92HyIWAP4vU2xUwY46P0DKOC-3MxLT",
       "mls_group_id": "fixture-dm-group-1",
       "epoch": 1,
       "accepted_winning_add_commit": {
@@ -1450,7 +1445,11 @@
         "signed_delivery",
         "durable_claim_ledger",
         "accepted_winning_add_commit"
-      ]
+      ],
+      "intended_scope": {
+        "kind": "realm",
+        "realm_id": "ak:realm:AS-0RWJz6zv6mr92HyIWAP4vU2xUwY46P0DKOC-3MxLT"
+      }
     },
     {
       "name": "welcome_consume_only_after_durable_group_state",

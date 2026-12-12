@@ -352,7 +352,7 @@ class ManagedGovernanceTests(unittest.TestCase):
             self.assertFalse(validator.is_valid(bad))
 
     def test_policy_exact_read_supply_and_scope_only_never_written(self):
-        request = {"realm_id": self.fixture["identities"]["realm_id"], "selector": {"kind": "policy", "policy_id": self.fixture["policy"]["id"]}}
+        request = {"stream_ref": {"kind": "realm", "realm_id": self.fixture["identities"]["realm_id"]}, "selector": {"kind": "policy", "policy_id": self.fixture["policy"]["id"]}}
         self.validator("exact-current-state-read.schema.json", "#/$defs/exact_current_state_read_request_body").validate(request)
         request["selector"]["kind"] = "policies"
         self.assertFalse(self.validator("exact-current-state-read.schema.json", "#/$defs/exact_current_state_read_request_body").is_valid(request))

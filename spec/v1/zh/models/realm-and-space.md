@@ -52,16 +52,16 @@ Realm 治理域与 Realm-default 内容 scope 的区别，以及 Realm / Sidecar
 
 ### 2.2 Realm 与 MLS group
 
-普通 Realm 在首个 accepted `ak.mls.genesis` 后不可逆地启用 RFC 9420。个人 Sidecar 使用主人归属站接纳的独立 MLS 组，未就绪时拒绝业务内容。
+普通 Realm 在首个 accepted `ak.mls.genesis` 后不可逆地启用 RFC 9420。个人 Sidecar 在主人归属站激活独立 MLS 组。要求加密时在激活前暂停新业务。
 
 **canonical effective scope key bytes（normative）** 根据签名范围的判别值唯一编码。
 
 ```text
 realm:    UTF8(realm_id)
-sidecar:  UTF8(realm_id) || 0x1F || UTF8(sidecar_id)
+sidecar:  UTF8(sidecar_id)
 ```
 
-`0x1F` 不属于两种 typed ID 的字符集。实现 MUST 使用上述字节计算组标识与 MLS-Exporter context。
+完整 typed ID 含不同的类型前缀。按上述字节计算组标识与 MLS-Exporter context。
 
 **MLS `group_id` 的唯一派生式（normative）**：RFC 9420 原生 `group_id` bytes 固定为
 

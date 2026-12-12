@@ -94,7 +94,7 @@ def realm_scope() -> dict[str, str]:
 
 
 def sidecar_scope() -> dict[str, str]:
-    return {"kind": "sidecar", "realm_id": REALM_ID, "sidecar_id": SIDECAR_ID}
+    return {"kind": "sidecar", "sidecar_id": SIDECAR_ID}
 
 
 def binding(scope: dict[str, str], *, base: str | None = BASE_REF,

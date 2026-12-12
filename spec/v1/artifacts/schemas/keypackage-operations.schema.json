@@ -211,8 +211,7 @@
         "claim_request_id",
         "request_digest",
         "claim_id",
-        "intended_realm_id",
-        "effective_scope",
+        "intended_scope",
         "mls_group_id",
         "requester_actor_id",
         "actor_id",
@@ -240,18 +239,16 @@
         "claim_id": {
           "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_ref"
         },
-        "intended_realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "effective_scope": {
-          "$ref": "./event-payload.schema.json#/$defs/effective_scope"
+        "intended_scope": {
+          "$ref": "./event-payload.schema.json#/$defs/effective_scope",
+          "description": "Exact executable chat target. The signed claim and attestation bind this scope and its canonical MLS group ID. Personal claims are local to the owner home Station."
         },
         "mls_group_id": {
           "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
         },
         "target_membership_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
-          "description": "Exact accepted join StreamCommitId copied verbatim from the original claim request when present. Required for an Add after any prior departure of actor_id in effective_scope."
+          "description": "Exact accepted join StreamCommitId copied verbatim from the original claim request when present. Required for an Add after any prior departure of actor_id in intended_scope."
         },
         "requester_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -466,7 +463,7 @@
         },
         "last_resort": {
           "type": "boolean",
-          "description": "When true, this claim record returns a reusable last-resort KeyPackage (RFC 9420 Section 10) because the single-use pool was empty. The package may be reused within the same intended_realm_id and is not transitioned to consumed; the holder MUST rotate it and trigger group updates on next online. Optional capability gated by ak.feature.mls_last_resort_keypackage.v1. See encryption-and-audit.md section 2.6.2."
+          "description": "When true, this claim record returns a reusable last-resort KeyPackage (RFC 9420 Section 10) because the single-use pool was empty. The package may be reused within the same intended_scope and is not transitioned to consumed; the holder MUST rotate it and trigger group updates on next online. Optional capability gated by ak.feature.mls_last_resort_keypackage.v1. See encryption-and-audit.md section 2.6.2."
         },
         "claim_attestation": {
           "$ref": "#/$defs/keypackage_claim_attestation",
@@ -540,7 +537,7 @@
             "anyOf": [
               {
                 "required": [
-                  "intended_realm_id"
+                  "intended_scope"
                 ]
               },
               {
@@ -570,7 +567,7 @@
               },
               {
                 "required": [
-                  "intended_realm_id"
+                  "intended_scope"
                 ]
               }
             ]
@@ -588,8 +585,8 @@
         "device_id": {
           "$ref": "#/$defs/device_id"
         },
-        "intended_realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        "intended_scope": {
+          "$ref": "./event-payload.schema.json#/$defs/effective_scope/oneOf/0"
         },
         "agent_verification_method": {
           "$ref": "./common-ids.schema.json#/$defs/did_url"
@@ -823,8 +820,7 @@
       "type": "object",
       "required": [
         "claim_request_id",
-        "intended_realm_id",
-        "effective_scope",
+        "intended_scope",
         "mls_group_id",
         "claim_purpose",
         "required_capabilities",
@@ -848,19 +844,16 @@
         "requester_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
         },
-        "intended_realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "effective_scope": {
+        "intended_scope": {
           "$ref": "./event-payload.schema.json#/$defs/effective_scope",
-          "description": "Exact executable MLS target scope, bound by the original participant signature and request digest. Its Realm and canonical MLS group ID must match intended_realm_id and mls_group_id; this locator grants no membership or disclosure."
+          "description": "Exact executable chat target. The signed claim and attestation bind this scope and its canonical MLS group ID. Personal claims are local to the owner home Station."
         },
         "mls_group_id": {
           "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
         },
         "target_membership_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
-          "description": "Optional accepted StreamCommitId of the target member's current effective join Commit in intended_realm_id. Covered by requester_authorization, request_digest, claim_receipt.request and keypackage_claim_attestation. Mandatory for an Add after any prior departure of that member in effective_scope; whenever present it MUST match the member's current effective join Commit."
+          "description": "Optional accepted StreamCommitId of the target member's current effective join Commit in intended_scope. Covered by requester_authorization, request_digest, claim_receipt.request and keypackage_claim_attestation. Mandatory for an Add after any prior departure of that member in intended_scope; whenever present it MUST match the member's current effective join Commit."
         },
         "claim_purpose": {
           "type": "string",
@@ -957,15 +950,15 @@
               "pair_key"
             ],
             "properties": {
-              "effective_scope": {
+              "intended_scope": {
                 "$ref": "./event-payload.schema.json#/$defs/effective_scope",
                 "properties": {
                   "kind": {
                     "const": "realm",
                     "x-arkret-value-ownership": {
                       "class": "owned_symbol",
-                      "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/allOf/0/then/properties/effective_scope/properties/kind",
-                      "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/allOf/0/then/properties/effective_scope/properties/kind",
+                      "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/allOf/0/then/properties/intended_scope/properties/kind",
+                      "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/allOf/0/then/properties/intended_scope/properties/kind",
                       "values": [
                         "realm"
                       ]
@@ -1198,14 +1191,14 @@
             "target_device_ids": {
               "maxItems": 1
             },
-            "effective_scope": {
+            "intended_scope": {
               "properties": {
                 "kind": {
                   "const": "realm",
                   "x-arkret-value-ownership": {
                     "class": "owned_symbol",
-                    "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/allOf/0/then/properties/effective_scope/properties/kind",
-                    "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/dependentSchemas/join_admission_receipt_digest/properties/effective_scope/properties/kind",
+                    "authority": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/allOf/0/then/properties/intended_scope/properties/kind",
+                    "owner": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/dependentSchemas/join_admission_receipt_digest/properties/intended_scope/properties/kind",
                     "values": [
                       "realm"
                     ]
@@ -1270,8 +1263,8 @@
             "target_device_ids": {
               "maxItems": 1
             },
-            "effective_scope": {
-              "$ref": "#/$defs/peer_keypackages_claim_fields/dependentSchemas/join_admission_receipt_digest/properties/effective_scope"
+            "intended_scope": {
+              "$ref": "#/$defs/peer_keypackages_claim_fields/dependentSchemas/join_admission_receipt_digest/properties/intended_scope"
             },
             "last_resort_allowed": {
               "$ref": "#/$defs/peer_keypackages_claim_fields/allOf/2/then/properties/last_resort_allowed"
@@ -1339,8 +1332,7 @@
       "type": "object",
       "required": [
         "claim_request_id",
-        "intended_realm_id",
-        "effective_scope",
+        "intended_scope",
         "mls_group_id",
         "claim_purpose",
         "required_capabilities",
@@ -1366,19 +1358,16 @@
         "requester_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
         },
-        "intended_realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "effective_scope": {
+        "intended_scope": {
           "$ref": "./event-payload.schema.json#/$defs/effective_scope",
-          "description": "Exact executable MLS target scope, bound by the original participant signature and request digest. Its Realm and canonical MLS group ID must match intended_realm_id and mls_group_id; this locator grants no membership or disclosure."
+          "description": "Exact executable chat target. The signed claim and attestation bind this scope and its canonical MLS group ID. Personal claims are local to the owner home Station."
         },
         "mls_group_id": {
           "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
         },
         "target_membership_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
-          "description": "Optional accepted StreamCommitId of the target member's current effective join Commit in intended_realm_id. Covered by requester_authorization, request_digest, claim_receipt.request and keypackage_claim_attestation. Mandatory for an Add after any prior departure of that member in effective_scope; whenever present it MUST match the member's current effective join Commit."
+          "description": "Optional accepted StreamCommitId of the target member's current effective join Commit in intended_scope. Covered by requester_authorization, request_digest, claim_receipt.request and keypackage_claim_attestation. Mandatory for an Add after any prior departure of that member in intended_scope; whenever present it MUST match the member's current effective join Commit."
         },
         "claim_purpose": {
           "type": "string",
@@ -1498,15 +1487,15 @@
               "pair_key"
             ],
             "properties": {
-              "effective_scope": {
+              "intended_scope": {
                 "$ref": "./event-payload.schema.json#/$defs/effective_scope",
                 "properties": {
                   "kind": {
                     "const": "realm",
                     "x-arkret-value-ownership": {
                       "class": "owned_symbol",
-                      "authority": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/allOf/0/then/properties/effective_scope/properties/kind",
-                      "owner": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/allOf/0/then/properties/effective_scope/properties/kind",
+                      "authority": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/allOf/0/then/properties/intended_scope/properties/kind",
+                      "owner": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/allOf/0/then/properties/intended_scope/properties/kind",
                       "values": [
                         "realm"
                       ]
@@ -1835,14 +1824,14 @@
             "target_device_ids": {
               "maxItems": 1
             },
-            "effective_scope": {
+            "intended_scope": {
               "properties": {
                 "kind": {
                   "const": "realm",
                   "x-arkret-value-ownership": {
                     "class": "owned_symbol",
-                    "authority": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/allOf/0/then/properties/effective_scope/properties/kind",
-                    "owner": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/dependentSchemas/join_admission_receipt_digest/properties/effective_scope/properties/kind",
+                    "authority": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/allOf/0/then/properties/intended_scope/properties/kind",
+                    "owner": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/dependentSchemas/join_admission_receipt_digest/properties/intended_scope/properties/kind",
                     "values": [
                       "realm"
                     ]
@@ -1907,8 +1896,8 @@
             "target_device_ids": {
               "maxItems": 1
             },
-            "effective_scope": {
-              "$ref": "#/$defs/keypackages_claim_request_body/dependentSchemas/join_admission_receipt_digest/properties/effective_scope"
+            "intended_scope": {
+              "$ref": "#/$defs/keypackages_claim_request_body/dependentSchemas/join_admission_receipt_digest/properties/intended_scope"
             },
             "last_resort_allowed": {
               "$ref": "#/$defs/keypackages_claim_request_body/allOf/2/then/properties/last_resort_allowed"

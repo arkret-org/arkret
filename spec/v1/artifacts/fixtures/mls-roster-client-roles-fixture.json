@@ -20,7 +20,6 @@
         "roster": {
           "manifest": {
             "governance_station_id": "ak:did_core:web:governance.example",
-            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
@@ -100,7 +99,6 @@
         "roster": {
           "manifest": {
             "governance_station_id": "ak:did_core:web:governance.example",
-            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
@@ -162,7 +160,6 @@
         "roster": {
           "manifest": {
             "governance_station_id": "ak:did_core:web:governance.example",
-            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
@@ -227,7 +224,6 @@
         "roster": {
           "manifest": {
             "governance_station_id": "ak:did_core:web:governance.example",
-            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
@@ -294,7 +290,6 @@
         "roster": {
           "manifest": {
             "governance_station_id": "ak:did_core:web:governance.example",
-            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
@@ -386,7 +381,6 @@
             "principal_id": "ak:did_core:web:alice.example",
             "station_id": "ak:did_core:web:committer-station.example"
           },
-          "intended_realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
           "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
           "target_membership_commit_id": "ak:stream_commit:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
           "claim_purpose": "realm_membership",
@@ -397,7 +391,7 @@
           "target_device_ids": [
             "ak:device:019a0000-0000-7000-8000-000000000001"
           ],
-          "effective_scope": {
+          "intended_scope": {
             "kind": "realm",
             "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
           }
@@ -422,11 +416,6 @@
         "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAA",
         "request_digest": "sha256:5fb9860f798b77c2005d7075b09e242d465992bfb91ea9adc4fbe63f1ee56976",
         "claim_id": "ak:keypackage_claim:019a0000-0000-7000-8000-000000000003",
-        "intended_realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-        "effective_scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-        },
         "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
         "target_membership_commit_id": "ak:stream_commit:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
         "requester_actor_id": {
@@ -456,6 +445,10 @@
           "kid": "did:web:bob-station.example#key1",
           "signature_algorithm": "Ed25519",
           "signature": "MZ_elAkD8Z9e0JCjRbantIQLY7X6Ux2V0CPLpwJSj0XD-_3yE11yKstxnkx0K3arHlnJCxJpe4jA-0OdSzOsDQ"
+        },
+        "intended_scope": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
         }
       },
       "expect_valid": true,
@@ -465,7 +458,6 @@
       "name": "member_without_prejoin_genesis",
       "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_member_roster_authority_read_request_body",
       "instance": {
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "effective_scope": {
           "kind": "realm",
           "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
@@ -487,7 +479,6 @@
       "name": "member_rejects_supplied_genesis",
       "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_member_roster_authority_read_request_body",
       "instance": {
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "effective_scope": {
           "kind": "realm",
           "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
@@ -511,7 +502,6 @@
       "name": "peer_requires_genesis",
       "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_roster_authority_read_request_body",
       "instance": {
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "effective_scope": {
           "kind": "realm",
           "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
@@ -537,7 +527,6 @@
         "roster": {
           "manifest": {
             "governance_station_id": "ak:did_core:web:governance.example",
-            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
             "effective_scope": {
               "kind": "realm",
               "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
@@ -562,7 +551,7 @@
             "issued_at": "2026-09-29T00:00:00.000Z",
             "signature": {
               "kid": "did:web:governance.example#key1",
-              "signature": "jQm5ZMW8KF3OgNkonqqNSi7VlZy8MP6dBm9V5-N6r5WX_8jn_TLfY17I9aPjIQmGCbeJCan_vL_s3F7vCAgNCQ"
+              "signature": "n6zjSHlsBdEb1gzwFN1VQYUy9gOnEzIV5YDzdtcbnQxmpsdxen359iWwhcTXVBNWJo1gZiVhcNOyCuWWnJn6Cw"
             }
           },
           "page_index": 0,
@@ -589,7 +578,7 @@
           "installation": {
             "manifest": {
               "installation_nonce": "V1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1c",
-              "full_manifest_digest": "sha256:23eb5bb4b8fc083b9753291774434f4bd5621faac10f2673de7a36725496cf89",
+              "full_manifest_digest": "sha256:b73440101bd7e3c6a9c02124c7cfa9090aaf415551eddbff2a1f75039dd26997",
               "governance_generation": "0",
               "target_ratchet_tree_ref": "ak:blob:sha256:2222222222222222222222222222222222222222222222222222222222222222",
               "total_record_count": 1,
@@ -597,7 +586,7 @@
               "records_digest": "sha256:3f329a7955a993b4cbdeccc5f612814ff5f3029f449f130b64a39d4dc8b0951f",
               "signature": {
                 "kid": "did:web:governance.example#key1",
-                "signature": "fqJFG4DLKSAcxJjawbmQBpNITc1cAJ13ks7uNw0c_lolW-4p7qYS8WC8QcC9U3b7jjN5-ZVhy73isHp-ZIPXAw"
+                "signature": "VwYkZLHIUkMx4QgSXyfz0y70ERIR0WI7csFoOJO4RJqhfSL2OUchfbywPbu3ospVee9xG2jPxdp1YpxuAjOwCQ"
               }
             },
             "sources": [
@@ -610,7 +599,7 @@
         },
         "manifest_signing_key": {
           "verification_method": "did:web:governance.example#key1",
-          "public_key_base64url": "iN9VZBNTiwAgFelhmwG9tcxIxyFWRXklY_VGD3MHp2M"
+          "public_key_base64url": "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc"
         },
         "add_signing_keys": []
       },
@@ -621,7 +610,6 @@
       "name": "mls_member_roster_authority_read_request_body_installation_nonce",
       "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_member_roster_authority_read_request_body",
       "instance": {
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "effective_scope": {
           "kind": "realm",
           "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
@@ -645,7 +633,6 @@
       "name": "mls_member_roster_authority_read_request_body_full_manifest_digest",
       "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_member_roster_authority_read_request_body",
       "instance": {
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "effective_scope": {
           "kind": "realm",
           "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
@@ -669,7 +656,6 @@
       "name": "mls_roster_authority_read_request_body_installation_nonce",
       "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_roster_authority_read_request_body",
       "instance": {
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "effective_scope": {
           "kind": "realm",
           "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
@@ -694,7 +680,6 @@
       "name": "mls_roster_authority_read_request_body_full_manifest_digest",
       "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_roster_authority_read_request_body",
       "instance": {
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "effective_scope": {
           "kind": "realm",
           "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
@@ -719,7 +704,7 @@
   "signature_binding_kat": {
     "claim_receipt": {
       "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAA",
-      "request_digest": "sha256:5fb9860f798b77c2005d7075b09e242d465992bfb91ea9adc4fbe63f1ee56976",
+      "request_digest": "sha256:9108af415e1544f3c2001df9c15b4e8025f682d422460291632845697cc3edfd",
       "claims_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
       "source_id": "ak:did_core:web:governance.example",
       "destination_id": "ak:did_core:web:bob-station.example",
@@ -729,7 +714,6 @@
           "principal_id": "ak:did_core:web:bob.example",
           "station_id": "ak:did_core:web:bob-station.example"
         },
-        "intended_realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
         "target_membership_commit_id": "ak:stream_commit:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
         "claim_purpose": "realm_membership",
@@ -740,7 +724,7 @@
         "target_device_ids": [
           "ak:device:019a0000-0000-7000-8000-000000000001"
         ],
-        "effective_scope": {
+        "intended_scope": {
           "kind": "realm",
           "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
         }
@@ -750,20 +734,15 @@
       "signature": {
         "kid": "did:web:bob-station.example#key1",
         "signature_algorithm": "Ed25519",
-        "signature": "TK5hFSPqHSVeN6MfN2Y5WmfkvsbnEUFPzAnKbBX9dkN4vXqflNwZsbBbpsqMdQLVqwlgTdSd-9LnWZ72QUx5Dw"
+        "signature": "s31qJOeVdYZLCCXgMIDjROki9eQz6T3rOITyVfNJhr-kwVov6posTrbLXv-e-oEmeqMJshwRS2-v9Bvb7dnhCQ"
       }
     },
     "claim_attestation": {
       "issuer_station_id": "ak:did_core:web:bob-station.example",
       "source_station_id": "ak:did_core:web:governance.example",
       "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAA",
-      "request_digest": "sha256:5fb9860f798b77c2005d7075b09e242d465992bfb91ea9adc4fbe63f1ee56976",
+      "request_digest": "sha256:9108af415e1544f3c2001df9c15b4e8025f682d422460291632845697cc3edfd",
       "claim_id": "ak:keypackage_claim:019a0000-0000-7000-8000-000000000003",
-      "intended_realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-      "effective_scope": {
-        "kind": "realm",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-      },
       "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
       "target_membership_commit_id": "ak:stream_commit:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
       "requester_actor_id": {
@@ -792,12 +771,15 @@
       "signature": {
         "kid": "did:web:bob-station.example#key1",
         "signature_algorithm": "Ed25519",
-        "signature": "-XXEafO7u_S7mtlW2qd2jYsXtpXX-YH528F8IT6XZO-tmQlINNJvjze_ntpeANjDN9hndZ-YODGEEaLJOsS1Cg"
+        "signature": "at2Ry2PpNQZi_hZLP0BKDVkUq5R0V9YXVvWJpUa0pCSox0N0ctSpljTaIYPrwMLQHCcnn5f4JdEwHwX1ZrCkAw"
+      },
+      "intended_scope": {
+        "kind": "realm",
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
       }
     },
     "manifest": {
       "governance_station_id": "ak:did_core:web:governance.example",
-      "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
       "effective_scope": {
         "kind": "realm",
         "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
@@ -823,7 +805,7 @@
       "signature": {
         "kid": "did:web:governance.example#key2",
         "signature_algorithm": "Ed25519",
-        "signature": "MAU7xqt0K-D2xlJUUdXDwjynXZ9HKbQn1ByRITf13fcRK5NOKnFirDdHvIzMlJfBrxpCcNV9cthoOJ7AoQFADw"
+        "signature": "zvisY0oFxuKW4WowfNKwFGzbtfjNuZZ_A-uXiye63CBDz77mDTdWJbZP17K9-sVMwT3uvVw9sB96lxuv_ZRbDw"
       }
     },
     "claim_attestation_signing_key": {

@@ -78,7 +78,7 @@ C 转发完整原序票数组，在签 producer evidence 前将其纳入 `forwar
 grant／治理上下文、审批人资格、票龄与唯一审批人阈值逐项验证。
 Direct 仍先执行专用资格门；携带通用票不能授权 Direct 写入。原生 recovery 提交禁止此字段。
 
-每条 delivery 至少包含 `welcome_id`、`realm_id`、`effective_scope`、`commit_event_ref`、
+每条 delivery 至少包含 `welcome_id`、`effective_scope`、`commit_event_ref`、
 recipient actor 与 endpoint、`keypackage_claim_ref`、canonical ciphertext 和 producer proof。客户端在首次网络
 副作用前原子保存 exact Commit Event、post-Commit private state 与全部 delivery material。
 
@@ -193,7 +193,7 @@ Event／StreamCommit／public group current 在同一接纳事务完成；拒绝
 **接纳时冻结的完整 leaf authority 取证（normative）**：接收方不得用 RFC `BasicCredential.identity`、leaf
 位置或自己的 KeyPackage claim 推断其它已占用 leaf 的 endpoint 授权。为消除“远端 Add 已接纳后收件站永久离线或竞态撤权导致全群名册永久 `revision_unavailable`”的故障耦合，并使治理 Station 在三站分离拓扑下也能在接纳前独立核验重新入群的领取原件，v1 不采用接纳后异步回传证明（不登记接纳后 Add 证明操作）：
 
-1. **领取时签发单条可移植证明**：收件站 H（Realm actor 为当时治理 Station）在 KeyPackage claim 原子 CAS 事务内，为每条 `keypackage_claim_record` 同步签署独立的 `keypackage_claim_attestation`（签名输入为 `UTF8("ak.keypackage_claim_attestation.v1\n") + JCS(attestation 去掉 signature)`，见 [`device-lifecycle.md` §9.2.3](./device-lifecycle.md)），绑定 `issuer_station_id`、`source_station_id`、`claim_request_id`、`request_digest`、`claim_id`、`intended_realm_id`、`effective_scope`、`mls_group_id`、原请求携带的 `target_membership_commit_id`（若有）、`requester_actor_id`、`actor_id`、`endpoint`、`authorization_event_ref`、`keypackage_ref`、`leaf_signature_key_base64url`、`claim_authority_ref`（仅 Realm actor）、`claimed_at` 与 `expires_at`；它不携带也不泄露同一 claim batch 内未加入该 group 的其它 KeyPackage。
+1. **领取时签发单条可移植证明**：收件站 H（Realm actor 为当时治理 Station）在 KeyPackage claim 原子 CAS 事务内，为每条 `keypackage_claim_record` 同步签署独立的 `keypackage_claim_attestation`（签名输入为 `UTF8("ak.keypackage_claim_attestation.v1\n") + JCS(attestation 去掉 signature)`，见 [`device-lifecycle.md` §9.2.3](./device-lifecycle.md)），绑定 `issuer_station_id`、`source_station_id`、`claim_request_id`、`request_digest`、`claim_id`、`intended_scope`、`mls_group_id`、原请求携带的 `target_membership_commit_id`（若有）、`requester_actor_id`、`actor_id`、`endpoint`、`authorization_event_ref`、`keypackage_ref`、`leaf_signature_key_base64url`、`claim_authority_ref`（仅 Realm actor）、`claimed_at` 与 `expires_at`；它不携带也不泄露同一 claim batch 内未加入该 group 的其它 KeyPackage。
 2. **提交时按拓扑供给证据**：
    - 同站收件人（`H == G`）：治理 Station 直接从本地 claim ledger 与自身在 `claimed_at` 的 `AuthenticatedServiceResolution` 读取并核验原 `claim_attestation`，不依赖请求附带证据。
    - 提交者站即治理站（`C == G` 且 `H != G`）：治理 Station 作为原 claim `source_id`，直接复用自己在领取响应时已验证并耐久保存的该条 `claim_attestation` 与 `claim_issuer_resolution`。同一 Realm Device 请求者经合法治理交接后，由后继 G 按 realm-actors §11.3 复用实际导入的原领取，保留历史 source。
@@ -201,7 +201,7 @@ Event／StreamCommit／public group current 在同一接纳事务完成；拒绝
 3. **接纳事务内离线验签与原子冻结**：治理 Station 在接纳 `ak.mls.commit` 产生任何写入前，对每条 Add 对应的 `claim_attestation` 与 `claim_issuer_resolution` 逐项验证：
    - `claim_issuer_resolution.service_id == claim_attestation.issuer_station_id`、`service_kind == "station"`，离线验证完整 method-native 历史、`claimed_at` 时刻的 `assertionMethod` 及 `claim_attestation.signature`；不得从 `kid` 或 DID 托管域发起首次网络解析，也不得将历史 closure 写入当前路由缓存；
    - Account／Agent 的 `issuer_station_id` 逐字等于 `actor_id` 的权威路由站 H；Realm actor 按 [Realm actors §11](../extensions/realm-actors.md#11-mls-领取与跨治理交接续跑) 验证 `claim_authority_ref`、同 Realm 连续交接链与已导入私有 claim ledger；外站转发时 `source_station_id` MUST 等于已认证 `Source-Service-ID`；
-   - `intended_realm_id`、`effective_scope`、`mls_group_id`、`requester_actor_id`（等于 `commit_event.actor_id`）、`claim_id`（等于 `welcome.keypackage_claim_ref`）、`actor_id`、`endpoint`、`keypackage_ref`（等于 Add Proposal 中 `KeyPackage` 原始字节的 `SHA-256`）及 `leaf_signature_key_base64url` 与本次 Commit 唯一被消费的 Add Proposal 及对应 Welcome 逐字相等；
+   - `intended_scope`、`mls_group_id`、`requester_actor_id`（等于 `commit_event.actor_id`）、`claim_id`（等于 `welcome.keypackage_claim_ref`）、`actor_id`、`endpoint`、`keypackage_ref`（等于 Add Proposal 中 `KeyPackage` 原始字节的 `SHA-256`）及 `leaf_signature_key_base64url` 与本次 Commit 唯一被消费的 Add Proposal 及对应 Welcome 逐字相等；
    - 普通 Human Device 入群领取的 Add，或 `claim_attestation` 携带 `target_membership_commit_id`，或该 `actor_id` 在本 scope 的 `mls_membership_departures` 存在任何前序离群／剔除记录（重新入群），则 `target_membership_commit_id` MUST 存在且逐字等于治理 Station 锁定事务切面下该成员当前的有效 join `StreamCommitId`（且严格晚于最近一次离群）；不得用跨站时间戳比较代替该因果绑定；除明确适用专用非 Human 首加预领取合同的初次 join 外，若成员资格在 KeyPackage 领取请求与 Commit 接纳之间发生改变（例如已离群、或离群后再次重入使当前有效 join `StreamCommitId` 推进），治理 Station MUST 在该锁内事务以 `failed_precondition` 零写入拒绝整笔 Commit（Event／StreamCommit／group state／roster／Welcome 均不落盘），调用方 MUST 以新的 `claim_request_id` 重新发起绑定新 `target_membership_commit_id` 的 KeyPackage 领取，并用新的 `event_id` 与 `welcome_id` 提交新 Commit，不得复用旧 `claim_id` 或旧 `claim_attestation`；
    - 治理 Station 在最终接纳锁内按 device-lifecycle §9.2.5 选定并签入 committed_at 的时刻严格早于 `claim_attestation.expires_at`（同站收件人另核本地 claim 尚处 live 且未绑定其它 Welcome），且 `(effective_scope, claim_id)` 未曾被本群另一笔已接纳 Commit／Welcome 消费（重复 `claim_id` 以 `duplicate_conflict` 零写入拒绝，兼容 `last_resort=true` 每次独立分配 `claim_id`）；
    - 预检完整 `roster_add_record`（含 `proposal_wire_base64url`、`claim_attestation`、`claim_issuer_resolution`）及 `roster_manifest`／`self_roster_read_response_body` 公钥投影是否可装入 2 MiB 页上限，超限直接零写入拒绝。
@@ -227,7 +227,7 @@ Sidecar仅含同H的本人/自有Agent，H检查其native参与意图，G检查�
 
 `ak.self.mls.read.roster_authority.v1` 经成员的 Account Station 用
 `ak.peer.mls.read.roster_authority.v1` 向治理 Station 取得同一 accepted group／epoch cut 的完整历史
-provenance。self 使用封闭的 `mls_member_roster_authority_read_request_body`，按顺序提交 `realm_id`、
+provenance。self 使用封闭的 `mls_member_roster_authority_read_request_body`，按顺序提交
 `effective_scope`、`mls_group_id`、`target_commit_event_ref`、`target_epoch`、`caller_actor_id` 及可选
 `cursor`，不接受调用方的 `genesis_event_ref`。Account Station 绑定自己的认证会话与完整 ActorId，
 在同一授权读取 cut 核验目标后，从 exact scope/group 的已接纳 typed current 或治理方已签署并耐久

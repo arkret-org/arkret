@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/committed-event-subscribe-frame.schema.json",
   "title": "CommittedEventSubscribeFrame",
-  "description": "Closed frame union emitted by ak.self.committed_event.stream.subscribe.v1 over NDJSON or an Arkret WebSocket channel.",
+  "description": "Native event subscription. committed_event uses payload.commit.stream_ref alone. Per-stream control frames carry stream_ref. Quarantine names only affected authorized streams.",
   "type": "object",
   "required": [
     "kind"
@@ -38,8 +38,8 @@
         ]
       }
     },
-    "realm_id": {
-      "$ref": "./common-ids.schema.json#/$defs/realm_id"
+    "stream_ref": {
+      "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
     },
     "cursor": {
       "$ref": "./common-ids.schema.json#/$defs/cursor"
@@ -74,12 +74,20 @@
       "required": [
         "kind",
         "payload",
-        "realm_id",
         "cursor"
       ],
       "not": {
-        "required": [
-          "reconnect_after_ms"
+        "anyOf": [
+          {
+            "required": [
+              "reconnect_after_ms"
+            ]
+          },
+          {
+            "required": [
+              "stream_ref"
+            ]
+          }
         ]
       }
     },
@@ -103,7 +111,7 @@
       "required": [
         "kind",
         "payload",
-        "realm_id"
+        "stream_ref"
       ],
       "not": {
         "anyOf": [
@@ -173,7 +181,7 @@
       },
       "required": [
         "kind",
-        "realm_id",
+        "stream_ref",
         "cursor"
       ],
       "not": {
@@ -272,7 +280,7 @@
         "anyOf": [
           {
             "required": [
-              "realm_id"
+              "stream_ref"
             ]
           },
           {
@@ -309,14 +317,10 @@
         "payload": {
           "type": "object",
           "required": [
-            "realm_id",
             "error_code",
             "affected_stream_refs"
           ],
           "properties": {
-            "realm_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_id"
-            },
             "error_code": {
               "const": "witness_disagreement",
               "x-arkret-value-ownership": {
@@ -334,7 +338,8 @@
               "uniqueItems": true,
               "items": {
                 "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
-              }
+              },
+              "maxItems": 64
             }
           },
           "additionalProperties": false
@@ -354,6 +359,11 @@
           {
             "required": [
               "reconnect_after_ms"
+            ]
+          },
+          {
+            "required": [
+              "stream_ref"
             ]
           }
         ]

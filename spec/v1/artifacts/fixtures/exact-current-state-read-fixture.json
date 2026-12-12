@@ -18,7 +18,6 @@
   "description": "Closed exact-current read cases for Relation primary-domain and moderation-target selectors. All outcomes bind one Realm, governing generation and effective stream head; invalid cases must fail before a caller can treat local state as current authority. Agent mode exact reads cover both current values and affirmative never-written without a guessed-ID enumeration right.",
   "schema_ref": "schemas/exact-current-state-read.schema.json",
   "request": {
-    "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
     "selector": {
       "kind": "relation",
       "primary_conflict_domain": {
@@ -33,6 +32,10 @@
           }
         }
       }
+    },
+    "stream_ref": {
+      "kind": "realm",
+      "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
     }
   },
   "valid_outcomes": [
@@ -40,7 +43,6 @@
       "name": "authorized_relation_present_snapshot_carrier",
       "value": {
         "status": "present",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "governance_generation": "4",
         "effective_stream_head": {
           "stream_ref": {
@@ -104,7 +106,6 @@
       "name": "authorized_relation_never_written",
       "value": {
         "status": "never_written",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "governance_generation": "4",
         "effective_stream_head": {
           "stream_ref": {
@@ -135,7 +136,6 @@
       "name": "authorized_moderation_present",
       "value": {
         "status": "present",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "governance_generation": "4",
         "effective_stream_head": {
           "stream_ref": {
@@ -202,7 +202,6 @@
       "first_expected_error": "contains:not valid under any of the given schemas",
       "instance": {
         "status": "never_written",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "governance_generation": "4",
         "effective_stream_head": {
           "stream_ref": {
@@ -223,13 +222,16 @@
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_request_body",
       "expect_valid": true,
       "instance": {
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "selector": {
           "kind": "agent_interaction",
           "agent_account_id": {
             "principal_id": "ak:did_core:webvh:z6mkfixtureagent",
             "station_id": "ak:did_core:webvh:z6mkfixturestation"
           }
+        },
+        "stream_ref": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
         }
       }
     },
@@ -239,7 +241,6 @@
       "expect_valid": true,
       "instance": {
         "status": "present",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "governance_generation": "4",
         "effective_stream_head": {
           "stream_ref": {
@@ -281,7 +282,6 @@
       "expect_valid": true,
       "instance": {
         "status": "never_written",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "governance_generation": "4",
         "effective_stream_head": {
           "stream_ref": {
@@ -305,12 +305,15 @@
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_request_body",
       "expect_valid": false,
       "instance": {
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "selector": {
           "kind": "agent_interaction",
           "agent_account_id": {
             "principal_id": "ak:did_core:webvh:z6mkfixtureagent"
           }
+        },
+        "stream_ref": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
         }
       },
       "first_expected_error": "contains:selector"
@@ -321,7 +324,6 @@
       "expect_valid": false,
       "instance": {
         "status": "present",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "governance_generation": "4",
         "effective_stream_head": {
           "stream_ref": {
@@ -364,7 +366,6 @@
       "expect_valid": false,
       "instance": {
         "status": "present",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "governance_generation": "4",
         "effective_stream_head": {
           "stream_ref": {
@@ -408,7 +409,6 @@
       "expect_valid": true,
       "instance": {
         "status": "present",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "governance_generation": "4",
         "effective_stream_head": {
           "stream_ref": {
@@ -451,7 +451,6 @@
       "expect_valid": true,
       "instance": {
         "status": "present",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "governance_generation": "4",
         "effective_stream_head": {
           "stream_ref": {
@@ -500,7 +499,6 @@
       "expect_valid": true,
       "instance": {
         "status": "present",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "governance_generation": "4",
         "effective_stream_head": {
           "stream_ref": {
@@ -549,7 +547,6 @@
       "expect_valid": true,
       "instance": {
         "status": "present",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "governance_generation": "4",
         "effective_stream_head": {
           "stream_ref": {
@@ -598,7 +595,6 @@
       "expect_valid": true,
       "instance": {
         "status": "present",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "governance_generation": "4",
         "effective_stream_head": {
           "stream_ref": {
@@ -647,7 +643,6 @@
       "expect_valid": true,
       "instance": {
         "status": "present",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "governance_generation": "4",
         "effective_stream_head": {
           "stream_ref": {
@@ -699,7 +694,6 @@
       "expect_valid": true,
       "instance": {
         "status": "present",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "governance_generation": "4",
         "effective_stream_head": {
           "stream_ref": {
@@ -751,7 +745,6 @@
       "expect_valid": true,
       "instance": {
         "status": "present",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "governance_generation": "4",
         "effective_stream_head": {
           "stream_ref": {
@@ -794,7 +787,6 @@
       "expect_valid": true,
       "instance": {
         "status": "present",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "governance_generation": "4",
         "effective_stream_head": {
           "stream_ref": {
@@ -836,7 +828,6 @@
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_request_body",
       "expect_valid": true,
       "instance": {
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "selector": {
           "kind": "member_join_origin",
           "actor_id": {
@@ -846,6 +837,10 @@
               "station_id": "ak:did_core:web:ps.example"
             }
           }
+        },
+        "stream_ref": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
         }
       }
     },
@@ -876,7 +871,6 @@
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_request_body",
       "expect_valid": true,
       "instance": {
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "selector": {
           "kind": "member_cleanup_basis",
           "actor_id": {
@@ -886,6 +880,10 @@
               "station_id": "ak:did_core:web:ps.example"
             }
           }
+        },
+        "stream_ref": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
         }
       }
     },

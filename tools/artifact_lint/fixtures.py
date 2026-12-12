@@ -4019,8 +4019,8 @@ def check_mls_keypackage_actor_ciphersuite_closure(lint: Lint) -> None:
         definitions = {}
     for definition_name in ("keypackages_claim_request_body", "peer_keypackages_claim_fields"):
         definition = definitions.get(definition_name, {})
-        if ("effective_scope" not in definition.get("required", [])
-            or definition.get("properties", {}).get("effective_scope", {}).get("$ref")
+        if ("intended_scope" not in definition.get("required", [])
+            or definition.get("properties", {}).get("intended_scope", {}).get("$ref")
             != "./event-payload.schema.json#/$defs/effective_scope"):
             lint.fail(schema_path, f"$defs.{definition_name} must bind the complete executable target scope")
     claim_inputs = [row.get("instance") for row in lifecycle.get("schema_validation_cases", []) if row.get("expect_valid")]

@@ -4718,7 +4718,7 @@
         "schema_file": "schemas/exact-current-state-read.schema.json",
         "fragment": "#/$defs/exact_current_state_read_request_body",
         "valid": true,
-        "canonical_json": "{\"realm_id\":\"ak:realm:AT47eNekH0_aKZyIMsXq_s1FAWdYXC71_CUxQ5O478t-\",\"selector\":{\"grant_id\":\"ak:grant:AWkp_LRabiuNzkxWHXWpl_YS5_jG4nVYeocsHG9sGDvP\",\"kind\":\"capability_grant\"}}"
+        "canonical_json": "{\"selector\":{\"grant_id\":\"ak:grant:AWkp_LRabiuNzkxWHXWpl_YS5_jG4nVYeocsHG9sGDvP\",\"kind\":\"capability_grant\"},\"stream_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AT47eNekH0_aKZyIMsXq_s1FAWdYXC71_CUxQ5O478t-\"}}"
       }
     ],
     "quota_sequence": {

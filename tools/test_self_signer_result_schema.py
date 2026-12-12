@@ -47,7 +47,7 @@ class SelfSignerResultTests(unittest.TestCase):
             selector["verification_method"] = "did:web:alice.example#" + selector["device_id"]
         if mode == "historical_event":
             selector["committed_event_ref"] = self.committed_ref()
-        return {"request_id": "ak:request:01964137-0000-7000-8000-000000000001", "realm_id": "ak:realm:AZocxLUuB-7lfxVbVJzNCcxSEn-aDa07Di6MnigFwGfd", "recipient_account_id": actor["account_id"], "queries": [selector]}
+        return {"request_id": "ak:request:01964137-0000-7000-8000-000000000001", "stream_ref": self.committed_ref()["stream_ref"], "recipient_account_id": actor["account_id"], "queries": [selector]}
 
     def test_all_four_modes_are_closed_and_receiver_is_not_selectable(self):
         for mode in ["current_admission", "historical_event"]:

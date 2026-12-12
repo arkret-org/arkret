@@ -33,22 +33,22 @@ class KeypackageClaimScopeBindingTest(unittest.TestCase):
                            ("peer_keypackages_claim_fields", deepcopy(self.lifecycle["unsigned_selector_transcripts"][0]["unsigned_request"]))]:
             validator = self.validator(name)
             self.assertEqual(list(validator.iter_errors(body)), [])
-            for scope in [None, {"kind": "realm_genesis"}, {"kind": "realm_control", "realm_id": body["intended_realm_id"]},
-                          {"kind": "realm", "realm_id": body["intended_realm_id"], "extra": True}]:
+            for scope in [None, {"kind": "realm_genesis"}, {"kind": "realm_control", "realm_id": body["intended_scope"]["realm_id"]},
+                          {"kind": "realm", "realm_id": body["intended_scope"]["realm_id"], "extra": True}]:
                 changed = deepcopy(body)
-                changed["effective_scope"] = scope
+                changed["intended_scope"] = scope
                 self.assertTrue(list(validator.iter_errors(changed)), (name, scope))
-            del body["effective_scope"]
+            del body["intended_scope"]
             self.assertTrue(list(validator.iter_errors(body)), name)
 
     def test_pending_realm_and_sidecar_targets_remain_exact_without_welcome(self):
         request = self.request()
-        realm = request["intended_realm_id"]
+        realm = request["intended_scope"]["realm_id"]
         scopes = [{"kind": "realm", "realm_id": realm},
-                  {"kind": "sidecar", "realm_id": realm, "sidecar_id": realm.replace("ak:realm:", "ak:sidecar:")}]
+                  {"kind": "sidecar", "sidecar_id": realm.replace("ak:realm:", "ak:sidecar:")}]
         groups = set()
         for scope in scopes:
-            request["effective_scope"] = scope
+            request["intended_scope"] = scope
             request["mls_group_id"] = canonical_mls_group_id(scope)
             self.assertEqual(list(self.validator("keypackages_claim_request_body").iter_errors(request)), [])
             verify_claim_scope(request)
@@ -59,11 +59,10 @@ class KeypackageClaimScopeBindingTest(unittest.TestCase):
         original = self.request()
         verify_claim_scope(original)
         for changed in [
-            {**original, "intended_realm_id": "ak:realm:other"},
             {**original, "mls_group_id": "A" * 43},
-            {**original, "effective_scope": None},
-            {**original, "effective_scope": {"kind": "realm_genesis"}},
-            {key: value for key, value in original.items() if key != "effective_scope"},
+            {**original, "intended_scope": None},
+            {**original, "intended_scope": {"kind": "realm_genesis"}},
+            {key: value for key, value in original.items() if key != "intended_scope"},
         ]:
             with self.assertRaises(ValueError):
                 verify_claim_scope(changed)
@@ -71,14 +70,14 @@ class KeypackageClaimScopeBindingTest(unittest.TestCase):
     def test_direct_uses_original_realm_scope(self):
         request = self.request()
         request["claim_purpose"] = "direct_conversation"
-        request["strand_id"] = request["intended_realm_id"].replace("ak:realm:", "ak:strand:")
+        request["strand_id"] = request["intended_scope"]["realm_id"].replace("ak:realm:", "ak:strand:")
         request["pair_key"] = "sha256:" + "11" * 32
         request["last_resort_allowed"] = False
         self.assertEqual(list(self.validator("keypackages_claim_request_body").iter_errors(request)), [])
         verify_claim_scope(request)
-        request["effective_scope"] = {"kind": "sidecar", "realm_id": request["intended_realm_id"],
-                                      "sidecar_id": request["intended_realm_id"].replace("ak:realm:", "ak:sidecar:")}
-        request["mls_group_id"] = canonical_mls_group_id(request["effective_scope"])
+        request["intended_scope"] = {"kind": "sidecar",
+                                      "sidecar_id": request["intended_scope"]["realm_id"].replace("ak:realm:", "ak:sidecar:")}
+        request["mls_group_id"] = canonical_mls_group_id(request["intended_scope"])
         self.assertTrue(list(self.validator("keypackages_claim_request_body").iter_errors(request)))
         with self.assertRaises(ValueError):
             verify_claim_scope(request)
@@ -97,9 +96,9 @@ class KeypackageClaimScopeBindingTest(unittest.TestCase):
         domain = b"ak.peer-keypackage-claim-authorization-v1\n"
         key.verify(signature, domain + jcs(transcript))
         changed = deepcopy(transcript)
-        changed["request"]["effective_scope"] = {"kind": "sidecar", "realm_id": request["intended_realm_id"],
-            "sidecar_id": request["intended_realm_id"].replace("ak:realm:", "ak:sidecar:")}
-        changed["request"]["mls_group_id"] = canonical_mls_group_id(changed["request"]["effective_scope"])
+        changed["request"]["intended_scope"] = {"kind": "sidecar",
+            "sidecar_id": request["intended_scope"]["realm_id"].replace("ak:realm:", "ak:sidecar:")}
+        changed["request"]["mls_group_id"] = canonical_mls_group_id(changed["request"]["intended_scope"])
         verify_claim_scope(changed["request"])
         with self.assertRaises(InvalidSignature):
             key.verify(signature, domain + jcs(changed))

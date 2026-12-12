@@ -74,7 +74,7 @@ MUST 使用同一数值：
 
 分页与扫描的所有边界都按允许区间解释：floor 以下取不到不构成 gap，也不得据此推断隐藏活动、成员或存在性；
 `truncated` 只表示该方向还有该 caller 获准读取的 Commit，空结果不表示物理流不存在。
-只有该 caller 在该流没有获准扫描的 Commit 时才省略 `readable_floor`。个人 Sidecar 历史窗口可依 [Snapshot §4.1](../conformance/realm-state-snapshot-schema.md#41-exact-历史原件与当前披露权限) 单独引用主人 PCR 的创建原件；此项读取不形成 PCR 的 scan 区间，Agent 的 PCR scan 不返回 floor。
+只有该 caller 在该流没有获准扫描的 Commit 时才省略 `readable_floor`。个人 Sidecar 后加入者按 [Snapshot §4.1](../conformance/realm-state-snapshot-schema.md#41-exact-历史原件与当前披露权限) 仅核本流位置 0 的创建锚点，不改变本人可读下界。
 
 v1 的历史可读区间只能由 current governance Station 对已接受 StreamCommit 链、current membership 与 history-access policy 求得，并通过本节已登记的 stream discovery／snapshot／scan 结果呈现。旧 Seal／CellRef closure 形式的独立 history-authority HTTP oracle 不属于 v1：服务 MUST NOT 暴露它作为另一条历史权限或可枚举查询路径，客户端 MUST NOT 将其旧结果当作 `readable_floor`、Commit provenance 或 MLS 历史密钥的替代证明。此限制不移除现行获准 stream 发现、scan/floor、历史策略与 §4 的 MLS 密钥边界。
 

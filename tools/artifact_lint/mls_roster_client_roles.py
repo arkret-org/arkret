@@ -91,7 +91,7 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
         } & prop.keys():
             lint.fail(schema_path, f"{name}.{field} must use the common Cursor wire contract")
     for name, fields in (
-        ("mls_member_roster_authority_read_request_body", ["realm_id", "effective_scope", "mls_group_id", "target_commit_event_ref", "target_epoch", "caller_actor_id", "cursor", "installation_nonce", "full_manifest_digest"]),
+        ("mls_member_roster_authority_read_request_body", ["effective_scope", "mls_group_id", "target_commit_event_ref", "target_epoch", "caller_actor_id", "cursor", "installation_nonce", "full_manifest_digest"]),
         ("roster_add_record", ["kind", "commit_event_ref", "commit_stream_position", "epoch", "consumed_proposal_ordinal", "sender_actor_id", "proposal_wire_base64url", "claim_attestation", "claim_issuer_resolution"]),
         ("self_roster_read_response_body", ["roster", "manifest_signing_key", "add_signing_keys", "recovery_signing_keys"]),
         ("roster_add_signing_keys", ["record_digest", "claim_attestation_signing_key"]),
@@ -146,7 +146,7 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
         lint.fail(fixture_path, "claim_attestation must bind the exact original claim receipt coordinates and target_membership_commit_id")
     try:
         verify_claim_scope(claim_receipt["request"])
-        if claim_receipt["request"]["effective_scope"] != claim_attestation["effective_scope"]:
+        if claim_receipt["request"]["intended_scope"] != claim_attestation["intended_scope"]:
             raise ValueError("claim and claim_attestation target scopes differ")
     except ValueError as error:
         lint.fail(fixture_path, f"claim target scope: {error}")

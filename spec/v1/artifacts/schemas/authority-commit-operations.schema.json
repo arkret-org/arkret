@@ -3079,9 +3079,8 @@
     },
     "stream_scan_request_body": {
       "type": "object",
-      "description": "Positional single-stream scan request. Pagination is by stream_position, not by an opaque cursor: within one stream the governance Station's stream_position is a strict +1 total order, so the position IS the continuation token. Exactly one of after_position / before_position MUST be present; the exclusivity is structural (the oneOf below), so a request carrying both or neither is a schema violation and MUST NOT be repaired by picking a default direction. Both bounds are read inside the range this caller is permitted to read, never over the physical stream: null means 'from the oldest position this caller may read' (after_position) or 'from the newest position this caller may read' (before_position). Continuation is the caller's job: take the largest stream_position of this batch for after_position, the smallest for before_position.",
+      "description": "Scan exactly the authenticated stream selected by stream_ref. Peer scans are limited to eligible ordinary project streams.",
       "required": [
-        "realm_id",
         "stream_ref",
         "limit"
       ],
@@ -3108,9 +3107,6 @@
         }
       ],
       "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
         "stream_ref": {
           "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },

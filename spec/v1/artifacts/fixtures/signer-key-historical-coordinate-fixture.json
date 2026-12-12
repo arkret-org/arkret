@@ -40,7 +40,6 @@
     "missing_coordinate_state": "unresolved_without_current_query_fallback"
   },
   "positive_case": {
-    "request_realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
     "selector": {
       "verification_mode": "historical_event",
       "sender_kind": "agent",
@@ -83,7 +82,11 @@
       "selector_target_and_authorization_ref_are_independent",
       "different_refs_are_valid_when_historical_effectiveness_verifies",
       "same_key_bytes_do_not_merge_authorization_instances"
-    ]
+    ],
+    "request_stream_ref": {
+      "kind": "realm",
+      "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+    }
   },
   "positive_flows": [
     "verified_account_subscribe_row_builds_durable_index",

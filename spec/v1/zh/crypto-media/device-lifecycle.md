@@ -977,14 +977,9 @@ upload、consume、revoke 的 byte-exact正向与负向向量由 `ak.vector.cryp
 `device | agent` `requester_authorization`，并签名 exact unsigned request 与
 `service_binding`；§9.2.2 的普通 Human 入群领取在完整请求中附原签入群回执，其摘要和 J 进入同一 participant transcript。其它领取继续使用原封闭字段。
 
-**完整目标scope（normative）**：所有Human／Agent／Realm Actor、self／peer及MIMI复用的claim，
-原意图MUST显式携带`effective_scope`，仅可为Realm或Sidecar的closed ScopeRef；
-Direct使用其原Direct Realm的Realm scope。它与`intended_realm_id`、`mls_group_id`同时存在：
-scope的realm_id MUST逐字等于intended_realm_id，按realm-and-space §2.2固定公式派生的
-canonical MLS group ID MUST逐字等于mls_group_id。来源和目标在保留新意图／分配之前都必须校验，
-不能把只有opaque group ID的请求默认成Realm、反向解码hash或在之后从当前表猜测目标。
-effective_scope属于exact unsigned request，由原participant签名、request_digest及原签claim receipt的
-request一同绑定；重试与只读结果不改变该字段，改变scope即改变原意图。
+**完整领包目标（normative）**。self、peer 和 MIMI 共用的请求、原签领取回执及逐包证明仅以 `intended_scope` 定位。普通协作、Direct 和 Realm Actor 使用所属 Realm，个人 Sidecar 仅在 H 领取，使用 `{kind:"sidecar",sidecar_id}`。H 在同一切面核验完整主人、已确认名单、本次准入世代、端点授权与已激活的聊天组。未就绪者可为本次 Add 领包，但领取不构成读取资格。
+
+原请求签名、request_digest 和回执都绑定该目标。按 [Realm §2.2](../models/realm-and-space.md#22-realm-与-mls-group) 从精确作用域派生 `mls_group_id`，保存意图和分配前分别核验。不能从 opaque ID 反推或补填范围。重试与只读结果必须沿用原签；改变范围即为新意图。每条 Welcome 与清单的 `effective_scope` 必须等于原意图及 Commit 的实际作用域。
 
 此字段仅补完整定位，不创建activation、membership、Add、内容读取或历史披露权。
 它只沿既有认证私密claim／原签结果交付；不得增加公开group-ID→scope查询或公开私有库存，
@@ -995,7 +990,7 @@ claimed／expired／revoked或unknown都不能单独证明不存在已接受的A
 坐标，不进入 participant transcript；source Station 必须从已验证的 ServiceResolution + ServiceDescribe
 取得双方 trust domain，并由外层 RFC 9421 signature/header 绑定。self Station
 先按当前 session/controller、device generation 或 Agent runtime authorization 验证 participant signature，再从
-`intended_realm_id` 的 current accepted membership ActorId routing projection 重建并逐字核对 destination。local claim 的
+`intended_scope` 的 current accepted membership ActorId routing projection 重建并逐字核对 destination。local claim 的
 source/destination 相等，但仍走同一 authorization、receipt 与 destination-authority CAS；remote claim 必须把原
 canonical body byte-identical durable relay 给 destination，不得由服务代签或改写 participant authorization。
 
@@ -1012,7 +1007,7 @@ lookup 前拒绝。不确定结果按 §9.2.3 使用相同请求号与完整原�
 | `claim_request_id` | `base64url` | required | 至少 128-bit CSPRNG 随机 object identity；它同时是 `Idempotency-Key`、durable ledger key 与 claim-envelope challenge 的唯一随机值，uncertain outcome query 必须复用。 |
 | `target_account_id + target_device_ids` | `AccountId + array<id:device>` | conditional | Human-device target branch；完整账号与至少一台设备共同出现，并与 Agent selector 互斥。携 `target_keypackage_ref` 时恰一项。 |
 | `target_agent_id + target_agent_verification_method + target_agent_key_authorize_event_id` | typed tuple | conditional | Agent target branch；三项同时出现，`target_agent_id` 是唯一目标身份 carrier，Event/method 为 current accepted authorization。 |
-| `intended_realm_id` | `id` | required | 目标 Realm。 |
+| `intended_scope` | `ScopeRef` | required | 获准的 Realm 或独立私人流。 |
 | `requester_account_id` | `AccountId` | conditional | human-device requester 的完整账号；Agent requester 的身份只由 Agent authorization 分支携带。 |
 | `required_capabilities` | `string[]` | required | 需要的 content / MLS / policy profile。 |
 | `mls_group_id` / `claim_purpose` | typed | required | exact MLS group 与 closed purpose。 |

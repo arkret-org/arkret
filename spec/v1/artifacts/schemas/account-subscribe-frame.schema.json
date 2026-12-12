@@ -95,6 +95,39 @@
       "items": {
         "$ref": "#/$defs/realm_invalidation"
       }
+    },
+    "sidecar_windows": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/sidecar_sync_entry"
+      },
+      "description": "Explicit private interests only. One window per selected authorized Sidecar, outside Realm details. All original commits and event states belong to that exact stream and readable interval."
+    },
+    "sidecar_admissions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": [
+          "sidecar_id",
+          "admission_generation"
+        ],
+        "properties": {
+          "sidecar_id": {
+            "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+          },
+          "admission_generation": {
+            "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "Targeted plaintext admission hints for the authenticated invited Agent service session only. No private material or owner inventory."
     }
   },
   "$defs": {
@@ -506,7 +539,14 @@
       ],
       "properties": {
         "stream_ref": {
-          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
+          "oneOf": [
+            {
+              "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/0"
+            },
+            {
+              "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/2"
+            }
+          ]
         },
         "head_commit_ref": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
@@ -1103,6 +1143,16 @@
           "required": [
             "realm_invalidations"
           ]
+        },
+        {
+          "required": [
+            "sidecar_windows"
+          ]
+        },
+        {
+          "required": [
+            "sidecar_admissions"
+          ]
         }
       ]
     },
@@ -1156,7 +1206,7 @@
           "items": {
             "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
           },
-          "description": "Optional explicit stream selection for the selected Realms, at most 64 per window. Entries MUST be unique, MUST each name a Realm present in realm_ids, and MUST each be a stream this caller is permitted to see; a member that is not is rejected rather than silently dropped. The Realm stream occupies one slot like any other entry when a group includes it, and a group that omits it is a valid selection. Omitted keeps the current behaviour: the server fills streams[] up to its own 64-entry ceiling and reports streams_limited. When present, the window is the selected set: the server advances the tail of exactly those streams, an omitted stream counts as not delivered rather than delivered-and-empty, and the cursor handle binds filter_digest to this selection, so switching groups needs a new filter and a new cursor while the position each group reached stays retrievable. Discovery of streams added or removed since the selection was made travels through ak.self.realm.read.streams.v1 or the visible discovery delta."
+          "description": "At most 64 distinct authorized stream references per window. A private stream stands alone. Without this explicit selection only ordinary selected Realm details may supply initial windows."
         },
         "max_window_event_count": {
           "type": "integer",
@@ -1177,7 +1227,7 @@
       },
       "required": [],
       "additionalProperties": false,
-      "description": "An absent or empty realm_ids collection selects no Realm detail. Global account and Realm-summary changes remain subscribed. stream_refs belongs to selected Realms: absent keeps the bounded first screen, while present makes the selected set the window. Event-kind and Strand display filtering is client-side only and MUST NOT interrupt Commit continuity."
+      "description": "Global channels remain active. realm_ids selects at most 16 Realm details. stream_refs independently selects exact streams. Never infer private interest from Realm details, actor filters or project membership."
     },
     "realm_list_parameters": {
       "type": "object",
@@ -1539,6 +1589,141 @@
         "realm_id",
         "revision"
       ],
+      "additionalProperties": false
+    },
+    "sidecar_stream_window": {
+      "type": "object",
+      "description": "Per-stream delivery window for one visible authority stream of this Realm bucket. Realm and each Sidecar are independent commit streams, so every window boundary marker is per stream: a bucket-level 'there is more history' boolean has no referent once the bucket spans N streams, and a bucket-level one would make one stream's window a function of activity on streams the caller cannot see (zh/sync/client-sync.md §4).",
+      "required": [
+        "stream_ref",
+        "head_commit_ref",
+        "next_position",
+        "limited",
+        "max_window_event_count",
+        "complete"
+      ],
+      "properties": {
+        "stream_ref": {
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/1"
+        },
+        "head_commit_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+          "description": "Current head commit of this stream as known to the server at window freeze. Same {head_commit_ref, next_position} progress shape as zh/sync/service-surface.md §4.6."
+        },
+        "next_position": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Next stream_position this stream expects, i.e. head stream_position + 1. Positions are never compared across streams."
+        },
+        "limited": {
+          "type": "boolean",
+          "description": "Gap marker for THIS stream: history this caller is permitted to read exists below this stream's window start. It is read against the caller's permitted range, never against the physical stream: history below the caller's readable floor MUST NOT set it, and it MUST NOT be cleared because the remaining history happens to be unreadable. Within one frozen baseline window every segment repeats the same value; it must not change because the current segment could not fit the remaining items. Backfill goes through ak.self.committed_event.read.scan.v1 with before_position — there is no second pagination mechanism on the subscribe surface."
+        },
+        "max_window_event_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Cumulative item ceiling of the frozen window for THIS stream after merging the request targets (account_filter.max_window_event_count), not the count emitted in one frame. Constant within a window; byte budgets only decide segmentation and must never lower it. Per stream, so one stream being limited never depends on how much budget the other streams consumed. 0 is a boundary-and-context-only window: the server delivers no ordinary event rows for this stream, limited and complete still describe the caller's permitted range (complete true means the zero-row window was delivered in full, never that the stream was scanned to its start), and the client MUST NOT read a zero-row window as an empty or exhausted stream.",
+          "x-arkret-member-role": "count"
+        },
+        "complete": {
+          "type": "boolean",
+          "description": "The server has delivered every segment of this stream's frozen window. Independent of realm_detail_baseline.complete, account baseline completed_channels and catchup_complete. Completion proves delivery only: not per-event authentication, decryption, display dependencies, full history or any read/write permission, and never that the stream was read down to position 0 — the window is bounded by max_window_event_count and by the caller's permitted range."
+        },
+        "preview_only": {
+          "type": "boolean",
+          "description": "Per-stream display fallback: when a window starts after position 0 and this frame lacks a window_start_basis sufficient to verify THIS stream start, preview_only MUST be true regardless of limited. A position-0 start has no basis and is not preview for that reason. Realm-level state_at_window_start cannot substitute for this basis. A preview window MUST NOT feed reducer input or MLS install. Repeat identically in every segment of a frozen window."
+        },
+        "window_start_basis": {
+          "type": "object",
+          "description": "Verifiable material only for THIS stream window starting after position 0. It names the exact committed prefix the state is valid after (all Commits of THIS stream through anchor_position) and an authority-signed realm-state-snapshot slice whose head on THIS stream is that Commit; the server must retain the exact snapshot throughout the actual lifetime of the Account stream cursor carrying the window (issued_at through expires_at, at most 7 days), while current disclosure authorization still applies. The client fetches and verifies the basis before persisting the Account frame. Without sufficient basis, this stream is preview_only regardless of limited. A position-0 window has no basis and starts verification at genesis. No cross-stream order or typed-current client reconstruction is implied.",
+          "required": [
+            "anchor_position",
+            "anchor_commit_ref",
+            "snapshot_ref",
+            "governance_generation"
+          ],
+          "properties": {
+            "anchor_position": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "stream_position of anchor_commit_ref on THIS stream; the basis state is valid after every Commit of THIS stream through this position. A window that starts at the caller readable floor Commit (floor > 0) has no Commit of the caller readable range before it and therefore carries no basis: that stream is preview_only. Positions are never compared across streams."
+            },
+            "anchor_commit_ref": {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+              "description": "commit_id of the Commit at anchor_position."
+            },
+            "snapshot_ref": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_snapshot_id",
+              "description": "The authority-signed realm-state-snapshot whose per-stream slice carries this basis. The client verifies that snapshot's signature and generation and reads the slice for this stream_ref; a slice missing the security or MLS context this stream needs means preview_only for this stream and no other."
+            },
+            "governance_generation": {
+              "description": "Station tenure the anchor and snapshot slice are bound to. A client MUST resolve this historical generation and its Station through a fresh verified genesis-to-current authority bundle; an unknown generation or Station is invalid. The snapshot_ref names the exact signed object from this tenure, not a substitute current head.",
+              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+            },
+            "accepted_dependency_refs": {
+              "type": "array",
+              "maxItems": 64,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+              },
+              "description": "Exact accepted cross-stream dependencies the anchor's prefix relied on, including the sole controller PCR create for a personal Sidecar. An Agent's create reference carries no PCR scan interval. References are each a closed four-coordinate committed_event_ref. They are explicit references, not an ordering: listing them introduces no cross-stream total order and no comparison of positions across streams. Omitted or empty means the prefix depended on no accepted reference outside this stream."
+            }
+          },
+          "additionalProperties": false
+        },
+        "e2ee_epoch": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "epoch",
+                "key_ref"
+              ],
+              "properties": {
+                "epoch": {
+                  "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+                },
+                "key_ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "Projection-only MLS epoch of THIS stream at its window start. Each Sidecar owns an independent MLS group and epoch, so this cannot be a Realm-level scalar. null when the stream has no MLS group. Not part of any state hash, checkpoint or causal graph."
+        }
+      },
+      "additionalProperties": false
+    },
+    "sidecar_sync_entry": {
+      "type": "object",
+      "required": [
+        "window",
+        "committed_events"
+      ],
+      "properties": {
+        "window": {
+          "$ref": "#/$defs/sidecar_stream_window"
+        },
+        "committed_events": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "./service-operation-dtos.schema.json#/$defs/CommittedEventView"
+          },
+          "description": "Caller-visible committed Event views delivered by this Realm bucket. Each item carries its StreamCommit, so there is no cross-stream protocol order."
+        },
+        "event_states": {
+          "$ref": "#/$defs/realm_sync_entry/properties/event_states"
+        }
+      },
       "additionalProperties": false
     }
   },

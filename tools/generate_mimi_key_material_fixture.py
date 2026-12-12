@@ -90,8 +90,7 @@ def build():
         'claim_request_id': request['claim_request_id'],
         'request_digest': request_digest,
         'claim_id': 'ak:keypackage_claim:0199eeee-eeee-7eee-8eee-eeeeeeeeeeee',
-        'intended_realm_id': request['intended_realm_id'],
-        'effective_scope': request['effective_scope'],
+        'intended_scope': request['intended_scope'],
         'mls_group_id': request['mls_group_id'],
         'requester_actor_id': {'kind': 'account', 'account_id': request['requester_account_id']},
         'actor_id': kat['endpoint']['actor_id'],
@@ -149,12 +148,12 @@ def build():
     case('pending_uses_native_state', OUTCOME, {
         'claim_request_id': request['claim_request_id'], 'state': 'pending', 'retry_after_ms': 100}, True)
     case('old_provider_only_request_rejected', REQUEST, {
-        'requester_id': request['service_binding']['source_id'], 'strand_id': 'ak:strand:' + request['intended_realm_id'].split(':')[-1],
+        'requester_id': request['service_binding']['source_id'], 'strand_id': 'ak:strand:' + request['intended_scope']['realm_id'].split(':')[-1],
         'device_id': claim['device_id']}, False)
     case('old_narrow_keypackages_outcome_rejected', OUTCOME, {'keypackages': [{
         'device_id': claim['device_id'], 'keypackage_ref': claim['keypackage_ref'],
         'mls_keypackage': claim['keypackage']}]}, False)
-    for field in ('requester_authorization', 'service_binding', 'claim_request_id', 'target_account_id', 'effective_scope'):
+    for field in ('requester_authorization', 'service_binding', 'claim_request_id', 'target_account_id', 'intended_scope'):
         changed = deepcopy(request)
         del changed[field]
         case('missing_' + field, REQUEST, changed, False)
@@ -179,9 +178,9 @@ def build():
         'idempotency_key': request['claim_request_id'],
         'room_uri': 'mimi://station.example/room',
         'binding_room_uri': 'mimi://station.example/room',
-        'binding_realm_id': request['intended_realm_id'],
+        'binding_realm_id': request['intended_scope']['realm_id'],
         'binding_group_id': request['mls_group_id'],
-        'binding_effective_scope': request['effective_scope'],
+        'binding_effective_scope': request['intended_scope'],
         'binding_active': True, 'native_authorized': True,
     }
     decisions = [{'name': 'eligible_native_source', 'overrides': {}, 'expect_valid': True}]

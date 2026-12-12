@@ -66,7 +66,7 @@ class MlsKeypackageActorCiphersuiteClosureTest(unittest.TestCase):
             with self.subTest(name=name):
                 original = self.read(relative)
                 changed = json.loads(json.dumps(original))
-                changed["$defs"][name]["required"].remove("effective_scope")
+                changed["$defs"][name]["required"].remove("intended_scope")
                 self.write(relative, changed)
                 self.assert_rejected(self.run_gate(), "must bind the complete executable target scope")
                 self.write(relative, original)

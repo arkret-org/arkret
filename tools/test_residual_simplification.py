@@ -64,7 +64,7 @@ def validate_advertisement(value):
         raise ValueError('unregistered TZDB release')
 
 def associate(request, outcome):
-    for field in ['request_id', 'realm_id', 'recipient_account_id']:
+    for field in ['request_id', 'stream_ref', 'recipient_account_id']:
         if request[field] != outcome[field]:
             raise ValueError('invocation mismatch')
     canonical = lambda x: json.dumps(x, sort_keys=True, separators=(',', ':'))
@@ -132,7 +132,7 @@ class ResidualSimplificationTests(unittest.TestCase):
         self.assertEqual(len(associate(request,outcome)),3)
         for results in [outcome['results'][:2],outcome['results']+[outcome['results'][0]]]:
             with self.assertRaises(ValueError):associate(request,{**outcome,'results':results})
-        for field in ['request_id','realm_id','recipient_account_id']:
+        for field in ['request_id','stream_ref','recipient_account_id']:
             with self.assertRaises(ValueError):associate(request,{**outcome,field:'other'})
 
     def test_query_keys_reject_mirrors_and_signal_retains_identity(self):

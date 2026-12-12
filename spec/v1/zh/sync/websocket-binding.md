@@ -230,7 +230,7 @@ frame，不依赖 WebSocket reason string 传递完整诊断。
 
 - account：`parameters={after?,catchup?,filter?,wait_for?}`；`filter` 只有
   `realm_ids/stream_refs/max_window_event_count/lazy_load_members/include_redundant_members`；Event kind 与 Strand 展示过滤由客户端在完整 Commit 链上完成；
-- events：`parameters={realm_ids?,actor_ids?,after?,catchup?}`，`realm_ids` / `actor_ids` 至少一个出现；`actor_ids` 为完整 canonical `ActorId` 对象数组，不接受裸 DID；
+- events：`parameters={stream_refs?,actor_ids?,after?,catchup?}`，`stream_refs` / `actor_ids` 至少一个出现。显式流为最多 64 个互异的完整 StreamRef，按账号过滤的同一授权边界独立选择。仅指定 Actor 不选择私人流。`actor_ids` 为完整 canonical `ActorId` 对象数组，不接受裸 DID；
 - signal：`parameters={}`。
 
 这些字段与 canonical HTTP operation 的 query/header 语义一致；`wait_for` 对应

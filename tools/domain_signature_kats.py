@@ -31,7 +31,7 @@ def unsigned(host, nested=False):
 def build():
     artifacts = ROOT / 'spec/v1/artifacts'
     exact = json.loads((artifacts / 'fixtures/exact-current-state-read-fixture.json').read_text(encoding='utf-8'))
-    realm = exact['request']['realm_id']
+    realm = exact['request']['stream_ref']['realm_id']
     actor = exact['request']['selector']['primary_conflict_domain']['to_ref']
     account = actor['account_id']
     head = exact['valid_outcomes'][0]['value']['effective_stream_head']

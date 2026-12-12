@@ -574,7 +574,7 @@ HTTP/JSON binding 的 cursor purpose 位置一致性如下：`purpose=stream` �
 不需要服务端签发的不透明 token。`ak.self.committed_event.read.scan.v1` 与 `ak.peer.committed_event.read.scan.v1` 因此使用
 位置分页：
 
-- 请求是 `stream_scan_request_body` = `{realm_id, stream_ref, after_position | before_position（恰一个）, limit}`。
+- 请求是 `stream_scan_request_body` = `{stream_ref, after_position | before_position（恰一个）, limit}`。
   `after_position` 朝更新方向、`before_position` 朝更旧方向（历史回填）；两者的排他性由 request
   合同的 `oneOf` 结构给出，同时出现或都不出现是 schema 违规。取 `null` 分别表示从该 caller
   获准读取的最旧位置、最新位置起——**不是**物理流首与物理流头。

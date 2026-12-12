@@ -115,13 +115,13 @@
     "events_open_parameters": {
       "type": "object",
       "properties": {
-        "realm_ids": {
+        "stream_refs": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 256,
+          "maxItems": 64,
           "uniqueItems": true,
           "items": {
-            "$ref": "./common-ids.schema.json#/$defs/realm_id"
+            "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
           }
         },
         "actor_ids": {
@@ -143,7 +143,7 @@
       "anyOf": [
         {
           "required": [
-            "realm_ids"
+            "stream_refs"
           ]
         },
         {

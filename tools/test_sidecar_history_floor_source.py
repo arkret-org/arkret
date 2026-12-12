@@ -135,37 +135,25 @@ class PersonalSidecarSnapshotSchemaTest(unittest.TestCase):
         validate = schema_validator(ARTIFACTS / "schemas/realm-state-snapshot.schema.json", "")
         snapshot = signed_basis()
         basis = snapshot["history_basis"]
-        basis.update(stream_ref=STREAM, accepted_dependency_refs=[CREATE])
-        head = snapshot["visible_stream_heads"][0]
-        head["stream_ref"] = STREAM
+        del snapshot["realm_id"]
+        basis.update(stream_ref=STREAM, accepted_dependency_refs=[])
+        snapshot["visible_stream_heads"][0]["stream_ref"] = STREAM
         floor = snapshot["retention_and_history_floor"]["stream_floors"][0]
         floor["stream_ref"] = STREAM
-        definition = {
+        snapshot["current_state_entries"] = [{
             "selector": {"kind": "sidecar", "sidecar_id": SIDECAR},
-            "source_stream_ref": PARENT,
-            "revision": {key: CREATE[key] for key in ("commit_id", "stream_position")},
+            "source_stream_ref": STREAM,
+            "revision": {"commit_id": CREATE["commit_id"], "stream_position": 0},
             "value": {"schema": "ak.schema.sidecar.v1", "id": SIDECAR, "encryption_mode": "mls_required",
                       "source_realm_id": typed_id("realm", {"fixture": "source_project"}),
                       "controller_account_id": CONTROLLER, "state": "active",
                       "created_at": snapshot["created_at"]},
-        }
-        snapshot["current_state_entries"] = [definition]
-        validate.validate(snapshot)
-        for dependencies in ([], [JOIN, CREATE], [dict(CREATE, stream_ref=STREAM)]):
-            with self.subTest(dependencies=dependencies):
-                bad = copy.deepcopy(snapshot)
-                bad["history_basis"]["accepted_dependency_refs"] = dependencies
-                self.assertFalse(validate.is_valid(bad))
-        self.assertFalse(validate.is_valid(dict(snapshot, current_state_entries=[])))
-
-        owner = copy.deepcopy(snapshot)
-        owner["history_basis"]["account_id"] = CONTROLLER
-        owner["visible_stream_heads"].append(dict(head, stream_ref=PARENT, stream_position=11,
-            commit_id=typed_id("stream_commit", {"fixture": "unrelated_device_update"})))
-        self.assertFalse(validate.is_valid(owner))
-        owner["retention_and_history_floor"]["stream_floors"].append(
-            {"stream_ref": PARENT, "oldest_position": 0})
-        validate.validate(owner)
+        }]
+        for account, first_position in ((AGENT, 6), (CONTROLLER, 0)):
+            with self.subTest(account=account):
+                basis["account_id"] = account
+                floor["oldest_position"] = first_position
+                validate.validate(sign_basis(copy.deepcopy(snapshot)))
 
 
 def content_exchange():
@@ -209,7 +197,8 @@ class OwnedAgentWireTest(unittest.TestCase):
                     yield from manifest(value)
         example = next(manifest(fixture["schema_validation_cases"]))
         normal = dict(example, effective_scope=PARENT)
-        private = dict(example, effective_scope=dict(STREAM, realm_id=REALM))
+        private = dict(example, effective_scope=dict(STREAM))
+        private.pop("realm_id", None)
         strategy = {"sidecar_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1"}
         validator.validate(normal)
         validator.validate({**private, **strategy})
@@ -243,7 +232,7 @@ class OwnedAgentWireTest(unittest.TestCase):
 
         scan = schema_validator(ARTIFACTS / "schemas/authority-commit-operations.schema.json",
                                 "#/$defs/peer_stream_scan_request_body")
-        page = {"realm_id": REALM, "stream_ref": PARENT, "after_position": None, "limit": 1}
+        page = {"stream_ref": PARENT, "after_position": None, "limit": 1}
         scan.validate(page)
         delivery = {k: v for k, v in request.items() if k != "realm_id"}
         delivery.update(session_grant_id="ak:session_grant:01964137-0000-7000-8000-000000000001", scan=page)
@@ -256,7 +245,7 @@ class OwnedAgentWireTest(unittest.TestCase):
         for branch, body in (("request", request), ("response", response)):
             validator = schema_validator(schema, f"#/$defs/peer_bootstrap_{branch}_body")
             validator.validate(body)
-            for overrides in ({"effective_scope": dict(STREAM, realm_id=REALM)}, {"backup_root_context": {}}):
+            for overrides in ({"effective_scope": dict(STREAM)}, {"backup_root_context": {}}):
                 self.assertFalse(validator.is_valid(dict(body, content_intent=dict(body["content_intent"], **overrides))))
         selector = dict(REQUEST, history_stream_ref=PARENT)
         validator = schema_validator(schema, "#/$defs/peer_bootstrap_request_body")
@@ -271,7 +260,7 @@ class OwnedAgentWireTest(unittest.TestCase):
         del proof["device_id"], proof["device_authorize_event_id"]
         proof["agent_authorization_event_ref"] = JOIN["event_id"]
         item = packet["contents"][0]
-        item["root_context"]["effective_scope"] = {"kind": "sidecar", "realm_id": REALM, "sidecar_id": SIDECAR}
+        item["root_context"]["effective_scope"] = {"kind": "sidecar", "sidecar_id": SIDECAR}
         validator = schema_validator(ARTIFACTS / "schemas/key-backup.schema.json", "#")
         validator.validate(packet)
         self.assertFalse(validator.is_valid({**packet, "contents": [item, item]}))
@@ -292,7 +281,7 @@ class OwnedAgentWireTest(unittest.TestCase):
         policy = next(case["instance"] for case in backups["schema_validation_cases"]
                       if case["name"] == "recovery_policy_recovery_unlock_distinct_signing_and_hpke_keys_valid")
         context = dict(envelope["contents"][0]["root_context"],
-                       effective_scope={"kind": "sidecar", "realm_id": REALM, "sidecar_id": SIDECAR})
+                       effective_scope={"kind": "sidecar", "sidecar_id": SIDECAR})
         prepared = {
             "sidecar_id": SIDECAR, "root_context": context, "series_id": envelope["series_id"],
             "series_sequence": 0, "recovery_policy_ref": envelope["recovery_policy_ref"],

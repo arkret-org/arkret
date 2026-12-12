@@ -332,7 +332,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         for item, duplicate in [(original,False),(second,True)]:
             attestation = item['claim_attestation']
             self.assertTrue(verify_signature(attestation,key,'ak.keypackage_claim_attestation.v1\n'))
-            slot = (jcs(attestation['effective_scope']), attestation['claim_id'])
+            slot = (jcs(attestation['intended_scope']), attestation['claim_id'])
             self.assertEqual(slot in claimed,duplicate)
             claimed.add(slot)
         distinct = []

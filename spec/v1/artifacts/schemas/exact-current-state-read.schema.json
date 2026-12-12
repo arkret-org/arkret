@@ -98,19 +98,47 @@
       "type": "object",
       "description": "One exact, non-enumerating selector in one Realm. The caller cannot supply a revision, stream or governance Station. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See sync/current-state section 2.3. The member_cleanup_basis selector has its own exclusive same-cut response, without stream head, current_state, attribution or never_written. Bind Realm, exact account Actor selector, current governance generation and permanently invalidated current join Commit only. Recheck cleanup eligibility and target visibility at G, including reactivated self without Realm read access. No enumeration or write authority. See sync/current-state section 2.3.",
       "required": [
-        "realm_id",
+        "stream_ref",
         "selector"
       ],
       "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        "stream_ref": {
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "selector": {
-          "$ref": "#/$defs/exact_current_state_selector"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/exact_current_state_selector"
+            },
+            {
+              "$ref": "#/$defs/sidecar_exact_selector"
+            }
+          ]
         }
       },
       "additionalProperties": false,
-      "x-arkret-name-role": "request_body"
+      "x-arkret-name-role": "request_body",
+      "if": {
+        "properties": {
+          "stream_ref": {
+            "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/1"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selector": {
+            "$ref": "#/$defs/sidecar_exact_selector"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "selector": {
+            "$ref": "#/$defs/exact_current_state_selector"
+          }
+        }
+      }
     },
     "exact_current_state": {
       "oneOf": [
@@ -159,7 +187,6 @@
       "type": "object",
       "required": [
         "status",
-        "realm_id",
         "governance_generation",
         "effective_stream_head",
         "current_state"
@@ -176,9 +203,6 @@
             ]
           }
         },
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
         "governance_generation": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
@@ -186,7 +210,24 @@
           "$ref": "./stream-commit.schema.json#/$defs/stream_head"
         },
         "current_state": {
-          "$ref": "#/$defs/exact_current_state"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/exact_current_state"
+            },
+            {
+              "oneOf": [
+                {
+                  "$ref": "./current-state.schema.json#/$defs/current_sidecar"
+                },
+                {
+                  "$ref": "./current-state.schema.json#/$defs/current_sidecar_context"
+                },
+                {
+                  "$ref": "./current-state.schema.json#/$defs/current_sidecar_exchange_controls"
+                }
+              ]
+            }
+          ]
         },
         "attribution": {
           "oneOf": [
@@ -542,6 +583,43 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "effective_stream_head": {
+                "properties": {
+                  "stream_ref": {
+                    "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/1"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "current_state": {
+                "oneOf": [
+                  {
+                    "$ref": "./current-state.schema.json#/$defs/current_sidecar"
+                  },
+                  {
+                    "$ref": "./current-state.schema.json#/$defs/current_sidecar_context"
+                  },
+                  {
+                    "$ref": "./current-state.schema.json#/$defs/current_sidecar_exchange_controls"
+                  }
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "current_state": {
+                "$ref": "#/$defs/exact_current_state"
+              }
+            }
+          }
         }
       ]
     },
@@ -549,7 +627,6 @@
       "type": "object",
       "required": [
         "status",
-        "realm_id",
         "governance_generation",
         "effective_stream_head",
         "selector"
@@ -566,9 +643,6 @@
             ]
           }
         },
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
         "governance_generation": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
@@ -578,21 +652,70 @@
         "selector": {
           "oneOf": [
             {
-              "$ref": "#/$defs/relation_exact_current_selector"
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/relation_exact_current_selector"
+                },
+                {
+                  "$ref": "./current-state.schema.json#/$defs/current_agent_interaction/properties/selector"
+                },
+                {
+                  "$ref": "./current-state.schema.json#/$defs/current_policy/properties/selector"
+                },
+                {
+                  "$ref": "./current-state.schema.json#/$defs/current_applet_registration/properties/selector"
+                }
+              ]
             },
             {
-              "$ref": "./current-state.schema.json#/$defs/current_agent_interaction/properties/selector"
-            },
-            {
-              "$ref": "./current-state.schema.json#/$defs/current_policy/properties/selector"
-            },
-            {
-              "$ref": "./current-state.schema.json#/$defs/current_applet_registration/properties/selector"
+              "$ref": "#/$defs/sidecar_exact_selector"
             }
           ]
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "effective_stream_head": {
+                "properties": {
+                  "stream_ref": {
+                    "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/1"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "selector": {
+                "$ref": "#/$defs/sidecar_exact_selector"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "selector": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/relation_exact_current_selector"
+                  },
+                  {
+                    "$ref": "./current-state.schema.json#/$defs/current_agent_interaction/properties/selector"
+                  },
+                  {
+                    "$ref": "./current-state.schema.json#/$defs/current_policy/properties/selector"
+                  },
+                  {
+                    "$ref": "./current-state.schema.json#/$defs/current_applet_registration/properties/selector"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
     },
     "peer_exact_current_state_read_request_body": {
       "type": "object",
@@ -764,6 +887,54 @@
         }
       },
       "additionalProperties": false
+    },
+    "sidecar_exact_selector": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "$ref": "./current-state.schema.json#/$defs/current_sidecar/properties/selector/properties/kind"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "source_context_ref"
+          ],
+          "properties": {
+            "kind": {
+              "$ref": "./current-state.schema.json#/$defs/current_sidecar_context/properties/selector/properties/kind"
+            },
+            "source_context_ref": {
+              "$ref": "./event-payload.schema.json#/$defs/sidecar_context_attach_payload/properties/source_context_ref"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "source_context_ref"
+          ],
+          "properties": {
+            "kind": {
+              "$ref": "./current-state.schema.json#/$defs/current_sidecar_exchange_controls/properties/selector/properties/kind"
+            },
+            "source_context_ref": {
+              "$ref": "./event-payload.schema.json#/$defs/sidecar_context_attach_payload/properties/source_context_ref"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
     }
   }
 }

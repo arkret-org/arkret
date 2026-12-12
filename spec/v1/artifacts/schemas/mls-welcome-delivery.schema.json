@@ -7,7 +7,6 @@
   "type": "object",
   "required": [
     "welcome_id",
-    "realm_id",
     "effective_scope",
     "commit_event_ref",
     "recipient_actor_id",
@@ -20,11 +19,8 @@
     "welcome_id": {
       "$ref": "./common-ids.schema.json#/$defs/mls_welcome_delivery_id"
     },
-    "realm_id": {
-      "$ref": "./common-ids.schema.json#/$defs/realm_id"
-    },
     "effective_scope": {
-      "$ref": "./event-envelope.schema.json#/$defs/scope_ref"
+      "$ref": "./event-payload.schema.json#/$defs/effective_scope"
     },
     "commit_event_ref": {
       "$ref": "./common-ids.schema.json#/$defs/event_id"

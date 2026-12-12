@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:a6ccb819659ce98011a70849a9ba6fd677e4507a398ce802f926af19cafb7269",
+  "contract_digest": "sha256:2ddea22b31dbe251afdfe4e82da4eefc65af79b07b52d08ae249401f90847c96",
   "encoding_profile_digest": "sha256:a565afec4b627863c6a7ea8fbd17f67e714447e00b8054f1fc13626964f983cf",
   "schemas": [
     {
@@ -39,7 +39,7 @@
     },
     {
       "file": "account-subscribe-frame.schema.json",
-      "digest": "sha256:40e385c3dad753b5d0feb7c56ab74bd0715367d1e38ecc50cf2ab0f3bf780a30"
+      "digest": "sha256:40616bc49fdcea0d93fc419d9158613138c97eedd6354a0fb7798ba5dde6f827"
     },
     {
       "file": "accountability-grant.schema.json",
@@ -131,7 +131,7 @@
     },
     {
       "file": "authority-commit-operations.schema.json",
-      "digest": "sha256:296e9d65707ad8e17f15165321c5d2f64c6e3c9bf21ff24f4cea54d06676cefa"
+      "digest": "sha256:4259895433e2f4f1c647b17ac079129735170c649c7a76c06a83b3c182bf9e40"
     },
     {
       "file": "authority-set-policy.schema.json",
@@ -171,7 +171,7 @@
     },
     {
       "file": "committed-event-subscribe-frame.schema.json",
-      "digest": "sha256:d53ab51083aeb741b47b44e352d74cd6f06fb0d751bb185e2110d2f63f1d530a"
+      "digest": "sha256:cec2c35b1f090b76ed442d20e2fd5dd09b53413de49dd8a740e4ea017ffdec43"
     },
     {
       "file": "common-ids.schema.json",
@@ -287,11 +287,11 @@
     },
     {
       "file": "event-payload.schema.json",
-      "digest": "sha256:d908a43330ff9571fa699ede37198fdb76cc529be8627bb3a4addd22323eb169"
+      "digest": "sha256:dc60eef8d9deb4986d76eb92ac4bb97ec925164d9b6154b00a72373370de8370"
     },
     {
       "file": "exact-current-state-read.schema.json",
-      "digest": "sha256:e23d86617077d8bfc19cf521085c6c23b853e732b893286802ede1d99cf28e2c"
+      "digest": "sha256:2c9744e70e815df94d305c51fae1b08360f387c33ccf0641f10e4c20bf0b9631"
     },
     {
       "file": "extension-manifest.schema.json",
@@ -371,7 +371,7 @@
     },
     {
       "file": "keypackage-operations.schema.json",
-      "digest": "sha256:6ecf46d52884085b6f74725a63e8436e12d6b5b86c33ec0336f3a1d90ced0270"
+      "digest": "sha256:f614b1bd6baf2d6c541170fc00dc763bbcca1cd4d9f078e195c75bf9b7a1c8b6"
     },
     {
       "file": "keys-operations.schema.json",
@@ -423,11 +423,11 @@
     },
     {
       "file": "mls-roster-authority.schema.json",
-      "digest": "sha256:9de57ba764d621045a407ece519a0515f6c9efc1fe0c6c4e9e875d0465d34e10"
+      "digest": "sha256:c502d6dc00f44e7903a97020bbbd50d499ae2d14b6da6a1014e662e021bdace6"
     },
     {
       "file": "mls-welcome-delivery.schema.json",
-      "digest": "sha256:d9ee423e5054ff50cef8e81064192701b1f549bb2ca86339cca77a9a78710405"
+      "digest": "sha256:31abb2f63d96508dcd4a149ea099afc622dd7b020919aa35eb6565ccd8436098"
     },
     {
       "file": "notification.schema.json",
@@ -563,7 +563,7 @@
     },
     {
       "file": "realm-state-snapshot.schema.json",
-      "digest": "sha256:f8106eab457987e1ade55a0712eca3cfdda80ab8d2fc2197958aed5e756c0e47"
+      "digest": "sha256:1d59cdb212e80e2673c5a2b6e4b12a1519cb52c2850c258ab71dc55f23568049"
     },
     {
       "file": "realm.schema.json",
@@ -623,7 +623,7 @@
     },
     {
       "file": "service-operation-dtos.schema.json",
-      "digest": "sha256:58af700ab66604eded4b6aee433352d0bcc3a1f455b2db3a4e88685ccee04046"
+      "digest": "sha256:335e528c613edb7b0c731eb145edc126850fa81d4fd2a167ebe67a5fa4191371"
     },
     {
       "file": "sidecar-event-exchange-binding.schema.json",
@@ -671,7 +671,7 @@
     },
     {
       "file": "signer-key-operations.schema.json",
-      "digest": "sha256:04612212a1dd85258681185b7afcf7f86f203f7b07a9cbc994b9a7987a8bc531"
+      "digest": "sha256:e543492ee54eaae6649cdaf332ddab848e4f92234c50b59b1d49236e3cce0aa8"
     },
     {
       "file": "space.schema.json",
@@ -703,7 +703,7 @@
     },
     {
       "file": "websocket-frame.schema.json",
-      "digest": "sha256:8eb12fff26f496a454d242215c0526626f7f57fed9d76bd89b8537d43c5cfd18"
+      "digest": "sha256:fd79f0a978f03aee497f0df33f8321f860dfa911927cb3ccd16e9c1353efac40"
     }
   ],
   "canonical_registries": [
@@ -749,7 +749,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:7131ff4f8caf992309dad21a4f92c6915a9ae5580b9a71008f79d8136d60631c"
+      "digest": "sha256:1463ffde420a57be4615d0c3fd8bdf62ae5318f550955191783a2f7662a09a79"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -765,7 +765,7 @@
     },
     {
       "file": "error-code-registry.json",
-      "digest": "sha256:e9a6b532c4cc9c96fa7d58e1f5ba64a5a8b9defb56335c84575e1227fe2e4244"
+      "digest": "sha256:c19344d4d4c96008a3b0d0b53c4129e4efcb85289f4e9cfc05a76da18933e177"
     },
     {
       "file": "event-kind-vector-gap-registry.json",
@@ -805,7 +805,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:83219083d277ff19eb942d10db5358d2beea8344194d2d0362f7938360324dae"
+      "digest": "sha256:14737f4400298645a734693b20bfdca0746189259dc66f0c63e67e7cb28bd252"
     },
     {
       "file": "operation-clause-registry.json",
@@ -837,7 +837,7 @@
     },
     {
       "file": "proof-context-registry.json",
-      "digest": "sha256:847396bafc7b85b9652c760ef1094e4b07730027ce26e6365e1494d87d93786d"
+      "digest": "sha256:6cc014d6ab8b7e74b904d9ea4937ce5f0154821500b5f6c4748044eb3e100193"
     },
     {
       "file": "protocol-layer-registry.json",
@@ -889,8 +889,8 @@
     },
     {
       "file": "vector-registry.json",
-      "digest": "sha256:f4b87ca3ce82ad9b7a8d979c7968adb2ae60d88f2b2104096e62a662f1007b34"
+      "digest": "sha256:ec8f23f0ed26638f350dde28ace02006c1ccec56a3a0b647965fdca86ca1428f"
     }
   ],
-  "openapi_digest": "sha256:aea0fe4844eaacb2d080c3ac4eb01c50e032a4503aad7fec7e6e53a27dd4f4c6"
+  "openapi_digest": "sha256:bb79517447748624de492cfc68c64aa06ec16c503edc072edea45700d99fb2b6"
 }

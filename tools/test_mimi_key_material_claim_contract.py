@@ -27,9 +27,9 @@ def adapter_accepts(request, world):
         and world['destination_id'] == binding['destination_id']
         and world['idempotency_key'] == request['claim_request_id']
         and world['room_uri'] == world['binding_room_uri']
-        and world['binding_realm_id'] == request['intended_realm_id']
+        and world['binding_realm_id'] == request['intended_scope']['realm_id']
         and world['binding_group_id'] == request['mls_group_id']
-        and world['binding_effective_scope'] == request['effective_scope']
+        and world['binding_effective_scope'] == request['intended_scope']
         and world['binding_active'] and world['native_authorized']
         and 'mimi.content.v1' in request['required_capabilities']
         and not request.get('last_resort_allowed', False))

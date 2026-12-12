@@ -749,7 +749,7 @@ H 在接纳替换授权的同一事务以 pcr_cut 冻结本地耐久账本。ent
 
 完整性来自own Station从首次Genesis／Add／External Commit开始的durable admission／claim／consume／
 outgoing-intent与accepted结果账本。origin在转发或发claim前先耐久登记exact目标，governor只接纳有该来源的入群；
-claim原意图按device-lifecycle §9.0.1同时保存原签effective_scope、intended_realm_id与mls_group_id，
+claim原意图按device-lifecycle §9.0.1同时保存原签intended_scope与mls_group_id，
 两端校验其同一目标绑定。尚无Welcome／consume的意图仍有完整scope定位；定位不证明已激活或已无旧leaf，
 不能从单向group ID反解scope、默认Realm或以claim终态替代原件／winning结果对账。
 结果沿既有committed replication／outcome对账冻结确认。恢复fence和该账本枚举在同一actor锁序下，
