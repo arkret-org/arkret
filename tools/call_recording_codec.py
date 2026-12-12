@@ -143,8 +143,8 @@ def header(artifact, start, source):
         raise ValueError("recording key reference changed after Start")
     event_id = state_event_id(encryption["key_ref"])
     if (event_id != source["group_state_event_ref"]
-            or source["effective_scope"] != start["scope_ref"]
-            or source["call_id"] != artifact["call_id"]):
+            or source["effective_scope"] != {"kind": "call", "parent_scope": start["scope_ref"],
+                                               "call_id": artifact["call_id"]}):
         raise ValueError("qualified winning group-state source")
     # Source availability/winning authority are the declared reference boundary;
     # no serialized bool here is a production authorization assertion.

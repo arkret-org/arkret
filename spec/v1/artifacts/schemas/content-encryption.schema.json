@@ -985,7 +985,12 @@
           "pattern": "^sha256:[0-9a-f]{64}$"
         },
         "producer": {
-          "$ref": "#/$defs/endpoint"
+          "$ref": "#/$defs/endpoint",
+          "properties": {
+            "endpoint": {
+              "$ref": "./common-ids.schema.json#/$defs/endpoint_id/oneOf/0"
+            }
+          }
         },
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/effective_scope"
@@ -1011,7 +1016,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Origin backup-keeper statement over the exact complete original Event and registered protection slots. The issuer verifies native accepted root storage, sufficient recipient and permanent retention from first PUT; a signer-only proof or copied ciphertext cannot issue this statement. The statement grants no writer, membership, read or migration authority."
+      "description": "Origin backup-keeper statement for a Human Account Device over the exact complete original Event and registered protection slots. The issuer verifies native accepted root storage, sufficient recipient and permanent retention from first PUT; a signer-only proof or copied ciphertext cannot issue this statement. The statement grants no writer, membership, read or migration authority."
     },
     "backup_source": {
       "type": "object",

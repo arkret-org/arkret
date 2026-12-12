@@ -141,11 +141,12 @@ def capture_fixture(call_id, previous):
     rows, checkpoints = [], []
     axes = {}
     start = None
+    call_scope = {'kind': 'call', 'parent_scope': copy.deepcopy(STREAM), 'call_id': call_id}
     recording_source = {
         'boundary': 'Qualified public winning MLS state and public exporter secret for reference bytes; not native MLS, authority, storage or HTTP proof.',
-        'effective_scope': copy.deepcopy(STREAM), 'call_id': call_id,
-        'genesis_event_ref': typed_id('event', {'fixture': 'recording_mls_genesis', 'scope_ref': STREAM}),
-        'group_state_event_ref': typed_id('event', {'fixture': 'recording_winning_mls_state', 'scope_ref': STREAM, 'epoch': '7'}),
+        'effective_scope': call_scope,
+        'genesis_event_ref': typed_id('event', {'fixture': 'recording_mls_genesis', 'scope_ref': call_scope}),
+        'group_state_event_ref': typed_id('event', {'fixture': 'recording_winning_mls_state', 'scope_ref': call_scope, 'epoch': '7'}),
         'epoch': '7', 'focus_id': 'fra-1', 'exporter_secret': b64u(bytes(range(80, 112))),
     }
     key_ref = {'algorithm': 'MLS', 'group_state_ref': recording_source['group_state_event_ref']}

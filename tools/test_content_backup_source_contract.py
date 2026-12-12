@@ -117,7 +117,7 @@ class ContentBackupSourceContractTest(unittest.TestCase):
         self.assertEqual(frozen['signing_hex'], transcript.hex())
         self.assertEqual(frozen['producer_binding_hex'], jcs(binding).hex())
 
-    def test_human_and_agent_source_verify_real_original_signatures_and_decrypt(self):
+    def test_human_device_source_verify_real_original_signatures_and_decrypt(self):
         for name, case in self.cases.items():
             with self.subTest(name=name):
                 self.validator.validate(case['attestation'])
@@ -178,7 +178,7 @@ class ContentBackupSourceContractTest(unittest.TestCase):
             self.verify(case, registered_slots=self.slots(case['event'])[:1])
 
     def test_wrong_origin_method_station_and_expired_or_unbounded_source_fail(self):
-        case = self.cases['agent']
+        case = self.cases['human']
         for field in ['station_id', 'verification_method']:
             origin = copy.deepcopy(case['origin_key'])
             origin[field] += 'changed'

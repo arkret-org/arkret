@@ -28,7 +28,7 @@ def segment_deposits(sidecar_id, agent, signer, deposit, frozen, bag, recipient,
     producer = {"kind": "participant_endpoint", "actor_id": agent["actor_id"], "endpoint": agent["endpoint"]}
     participant = scope, agent["actor_id"], agent["endpoint"]["verification_method"], signer
     group = {"kind": "call", "parent_scope": scope, "call_id": call}
-    source = {"effective_scope": scope, "call_id": call, "epoch": "7",
+    source = {"effective_scope": group, "epoch": "7",
               "genesis_event_ref": typed_id("event", {"group": group, "epoch": "0"}),
               "group_state_event_ref": typed_id("event", {"group": group, "epoch": "7"})}
     captures = capture_fixture(call, frozen["agent_authorization_commit_id"])
@@ -222,7 +222,6 @@ def build(include_sources=False):
              'endpoint': {'kind': 'agent_runtime', 'verification_method': 'did:web:agent.example#runtime-key'},
              'authorization_event_ref': event_ref,
              'signature_key_base64url': b64(agent_signer.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw))}
-    agent_outer = {**outer, 'actor_id': agent['actor_id']}
     source_plaintexts = {'encrypted_content': jcs({'kind': 'ak.content.text', 'body': 'original recoverable content', 'format': 'plain'}),
                          'encrypted_metadata': jcs({'fields': {'title': 'original metadata'}})}
     def source_envelopes(source_outer, producer, first_salt):
@@ -243,8 +242,6 @@ def build(include_sources=False):
     human_source = backup_source_encoding(human_outer, human_producer, signer,
         'did:webvh:z6mkfixture:alice.example#ak:device:019a0000-0000-7000-8000-000000000001',
         *source_envelopes(human_outer, human_producer, 242), source_plaintexts, service_method)
-    agent_source = backup_source_encoding(agent_outer, agent, agent_signer, agent['endpoint']['verification_method'],
-        *source_envelopes(agent_outer, agent, 240), source_plaintexts, service_method)
     original = jcs({"outer_event": outer, "envelope": envelope})
     source_event = {**outer, "payload": {"encrypted_content": envelope, "encrypted_metadata": metadata_envelope}}
     source_event["event_id"] = "ak:event:" + b64(b"\x01" + hashlib.sha256(jcs(source_event)).digest())
@@ -390,7 +387,7 @@ def build(include_sources=False):
     result['scope_retirement']['combination_boundaries'] = combination_fixture(result['scope_retirement'])
     result['attachment_key_receive'] = attachment_receive_vector(coordinate, root, context, outer, signer, grant, recipient_public)
     if include_sources:
-        result['content_backup_source_encoding'] = {'human': human_source, 'agent': agent_source}
+        result['content_backup_source_encoding'] = {'human': human_source}
     return result
 
 
@@ -408,7 +405,7 @@ def source_fixture(document):
             'security_evidence': [{'clause_id': 'AK-NC-131', 'vector_id': SOURCE_VECTOR,
                 'decision_points': [{'id': 'explicit_origin_backup_source_binding',
                     'requirement': 'Real original producer and service Ed25519 bytes bind exact original Event, actual endpoint, scope, destination, every registered protection slot and bounded observation window; native role and storage remain external.',
-                    'evidence': ['/cases/0', '/cases/1']}]}]}
+                    'evidence': ['/cases/0']}]}]}
 
 
 def main():

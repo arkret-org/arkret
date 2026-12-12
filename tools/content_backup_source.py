@@ -37,6 +37,8 @@ def verify_backup_source_bytes(attestation, original_event, actual_producer,
     actual_producer, registered_slots and origin_key must come from independent
     original-event, typed-slot and method-native service qualification.
     """
+    if actual_producer['endpoint']['kind'] != 'device':
+        raise ValueError('only a Human Account Device supplies an origin backup source')
     actor = actual_producer['actor_id']
     if (actor.get('kind') != 'account'
             or origin_key['station_id'] != actor['account_id']['station_id']

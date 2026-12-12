@@ -575,10 +575,13 @@
       },
       "source": {
         "effective_scope": {
-          "kind": "sidecar",
-          "sidecar_id": "ak:sidecar:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
+          "kind": "call",
+          "parent_scope": {
+            "kind": "sidecar",
+            "sidecar_id": "ak:sidecar:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
+          },
+          "call_id": "ak:call:AVdNw0tIPJM6z6qZsRmY30IJ50uh4Yi1o5EyUw0KSxns"
         },
-        "call_id": "ak:call:AVdNw0tIPJM6z6qZsRmY30IJ50uh4Yi1o5EyUw0KSxns",
         "epoch": "7",
         "genesis_event_ref": "ak:event:AVTDFCjvSUE35pIzvM50aGopiGpfpSSuMLUKhMI7FEGz",
         "group_state_event_ref": "ak:event:ARFKRFyTIJLcnvE79WCs-Wm1thoxYDNUvkwCXiFgqI4V"
@@ -835,10 +838,13 @@
       },
       "source": {
         "effective_scope": {
-          "kind": "sidecar",
-          "sidecar_id": "ak:sidecar:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
+          "kind": "call",
+          "parent_scope": {
+            "kind": "sidecar",
+            "sidecar_id": "ak:sidecar:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
+          },
+          "call_id": "ak:call:AVdNw0tIPJM6z6qZsRmY30IJ50uh4Yi1o5EyUw0KSxns"
         },
-        "call_id": "ak:call:AVdNw0tIPJM6z6qZsRmY30IJ50uh4Yi1o5EyUw0KSxns",
         "epoch": "7",
         "genesis_event_ref": "ak:event:AVTDFCjvSUE35pIzvM50aGopiGpfpSSuMLUKhMI7FEGz",
         "group_state_event_ref": "ak:event:ARFKRFyTIJLcnvE79WCs-Wm1thoxYDNUvkwCXiFgqI4V"
