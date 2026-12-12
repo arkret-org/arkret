@@ -5,7 +5,6 @@
   "description": "Encrypted-only broadcast signal envelope. Exact product payload type and target are inside encrypted_payload. This object is never a durable Event and never advances StreamCommit coverage or reducer state. The Signal key context is the locally reconstructed, independently verified closed endpoint instance defined by content-encryption.schema.json#/$defs/endpoint and zh/sync/signal.md section 1; neither that context nor its digest is carried on this envelope. Key derivation, durable nonce allocation and AEAD nonce replay share the exact group/epoch/endpoint domain; payload_sequence keeps its separate business domain.",
   "type": "object",
   "required": [
-    "realm_id",
     "scope_ref",
     "sender_actor_id",
     "authority_commit_id",
@@ -16,11 +15,16 @@
     "proof"
   ],
   "properties": {
-    "realm_id": {
-      "$ref": "./common-ids.schema.json#/$defs/realm_id"
-    },
     "scope_ref": {
-      "$ref": "./event-envelope.schema.json#/$defs/scope_ref"
+      "description": "An existing Realm or private Sidecar. The signed scope alone identifies the stream used for this envelope, its AAD and its per-item outcome.",
+      "oneOf": [
+        {
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/0"
+        },
+        {
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/1"
+        }
+      ]
     },
     "sender_actor_id": {
       "$ref": "./common-ids.schema.json#/$defs/actor_id"

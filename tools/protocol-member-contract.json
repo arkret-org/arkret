@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:0ca2d4a4b322161f8bf855099e09f272928b84bb98ace803d4b27bb30a3ed8cc",
+  "contract_digest": "sha256:69886cb1c56a8d62833586a618c4035775fe215144dd00b6d621a3118cee8e89",
   "encoding_profile_digest": "sha256:9582c39b0b8b0b8d2450138656f2e49eb93e2dabd8251f6c5cd9b1224e7928b8",
   "schemas": [
     {
@@ -187,7 +187,7 @@
     },
     {
       "file": "capability-grant.schema.json",
-      "digest": "sha256:a182c21972f91d8fde8cbf688f58b738d2fd441b3581949eb778d84a794aed4e"
+      "digest": "sha256:8713a8c4d326e60fc7bfed7f60b1bcc18477efd6ce2fdde1138a67cd39bd9dc7"
     },
     {
       "file": "committed-event-subscribe-frame.schema.json",
@@ -643,11 +643,11 @@
     },
     {
       "file": "service-operation-dtos.schema.json",
-      "digest": "sha256:13cdcdcf350daf6b0eede50d7e155b1b331e82f9a2c295a70f3380feb5299b1b"
+      "digest": "sha256:4c02653bfeba9e0ed17ac7baed6a77b8ae972ba5cd88d04faa542f36b4a0288c"
     },
     {
       "file": "signal-envelope.schema.json",
-      "digest": "sha256:3e14228051925547e426adf19f3ec81d72e19a5d71e3bff0a8bcf811787bb3bd"
+      "digest": "sha256:afadc75f5d47152ca1d33430b68f5754f42688aaeb4cef2036bbf3b70de6a5b0"
     },
     {
       "file": "signal-message-stream.schema.json",
@@ -659,11 +659,11 @@
     },
     {
       "file": "signal-relay.schema.json",
-      "digest": "sha256:366c1750e49527de4e2ca367c33ca2142ad148b7910355415c59ad54593eceac"
+      "digest": "sha256:60cbd72932059e6c4bac5385cc31da5af39eb4d5b4b47d6aaaadce7492be9af7"
     },
     {
       "file": "signal-stream-frame.schema.json",
-      "digest": "sha256:2ca7a5d6d6341befc1954c9e7840b1730de66661281788767b42a61f587317f6"
+      "digest": "sha256:d8805b66e23331bb01ea91332b8308a57a03dd4fc9337eafb8544bb826ce07ab"
     },
     {
       "file": "signal-typing.schema.json",
@@ -749,7 +749,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:11fa5ebd3a39c3234af98657dcdb6d22fe8b5e92524d7313a4168dc5e88a4e42"
+      "digest": "sha256:bdc913de48b7e398e98b092e0fe85f11e8b13efddf33def61209ffc94d92628e"
     },
     {
       "file": "derived-wire-field-removal-lock.json",

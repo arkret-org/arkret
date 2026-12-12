@@ -10,7 +10,6 @@
   "request": {
     "signals": [
       {
-        "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
         "scope_ref": {
           "kind": "realm",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
@@ -46,7 +45,6 @@
         }
       },
       {
-        "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
         "scope_ref": {
           "kind": "realm",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
@@ -82,7 +80,6 @@
         }
       },
       {
-        "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
         "scope_ref": {
           "kind": "realm",
           "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
@@ -128,19 +125,28 @@
         "results": [
           {
             "accepted": true,
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-            "envelope_digest": "sha256:f643ec2cef657ffd51461b3ee63ff6f325307f866a73601da0bdc6def554c2e6"
+            "envelope_digest": "sha256:6b783e3ffc32359ef348a3814b6f8587bec71107c604f639ce91b6f8a18225d9",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            }
           },
           {
             "accepted": false,
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-            "envelope_digest": "sha256:b4952a6fc2809083d75b7f9775131655d257a3fe481ede4d795e7272f9d3bf61",
-            "error_code": "param_invalid"
+            "envelope_digest": "sha256:ed6ed3edc919aee3bd4e05ef3641b562af4c72d55701fca796d74103f4207ce6",
+            "error_code": "param_invalid",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            }
           },
           {
             "accepted": true,
-            "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
-            "envelope_digest": "sha256:1354671375ae8c8258d3b2a24fff6c8a2589296ddaf7240715a184df6a770a2a"
+            "envelope_digest": "sha256:cbb841948880fb1a7c221160c067f72c0d92843ccc74b57534697c57b3de0876",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+            }
           }
         ],
         "server_received_at": "2026-08-31T00:00:10.000Z"
@@ -154,19 +160,28 @@
         "outcomes": [
           {
             "accepted": true,
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-            "envelope_digest": "sha256:f643ec2cef657ffd51461b3ee63ff6f325307f866a73601da0bdc6def554c2e6"
+            "envelope_digest": "sha256:6b783e3ffc32359ef348a3814b6f8587bec71107c604f639ce91b6f8a18225d9",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            }
           },
           {
             "accepted": false,
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-            "envelope_digest": "sha256:b4952a6fc2809083d75b7f9775131655d257a3fe481ede4d795e7272f9d3bf61",
-            "error_code": "param_invalid"
+            "envelope_digest": "sha256:ed6ed3edc919aee3bd4e05ef3641b562af4c72d55701fca796d74103f4207ce6",
+            "error_code": "param_invalid",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            }
           },
           {
             "accepted": true,
-            "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
-            "envelope_digest": "sha256:1354671375ae8c8258d3b2a24fff6c8a2589296ddaf7240715a184df6a770a2a"
+            "envelope_digest": "sha256:cbb841948880fb1a7c221160c067f72c0d92843ccc74b57534697c57b3de0876",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+            }
           }
         ],
         "server_received_at": "2026-08-31T00:00:10.000Z"
@@ -180,37 +195,55 @@
         "results": [
           {
             "accepted": true,
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-            "envelope_digest": "sha256:f643ec2cef657ffd51461b3ee63ff6f325307f866a73601da0bdc6def554c2e6"
+            "envelope_digest": "sha256:6b783e3ffc32359ef348a3814b6f8587bec71107c604f639ce91b6f8a18225d9",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            }
           },
           {
             "accepted": false,
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-            "envelope_digest": "sha256:b4952a6fc2809083d75b7f9775131655d257a3fe481ede4d795e7272f9d3bf61",
-            "error_code": "param_invalid"
+            "envelope_digest": "sha256:ed6ed3edc919aee3bd4e05ef3641b562af4c72d55701fca796d74103f4207ce6",
+            "error_code": "param_invalid",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            }
           },
           {
             "accepted": true,
-            "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
-            "envelope_digest": "sha256:1354671375ae8c8258d3b2a24fff6c8a2589296ddaf7240715a184df6a770a2a"
+            "envelope_digest": "sha256:cbb841948880fb1a7c221160c067f72c0d92843ccc74b57534697c57b3de0876",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+            }
           }
         ],
         "outcomes": [
           {
             "accepted": true,
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-            "envelope_digest": "sha256:f643ec2cef657ffd51461b3ee63ff6f325307f866a73601da0bdc6def554c2e6"
+            "envelope_digest": "sha256:6b783e3ffc32359ef348a3814b6f8587bec71107c604f639ce91b6f8a18225d9",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            }
           },
           {
             "accepted": false,
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-            "envelope_digest": "sha256:b4952a6fc2809083d75b7f9775131655d257a3fe481ede4d795e7272f9d3bf61",
-            "error_code": "param_invalid"
+            "envelope_digest": "sha256:ed6ed3edc919aee3bd4e05ef3641b562af4c72d55701fca796d74103f4207ce6",
+            "error_code": "param_invalid",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            }
           },
           {
             "accepted": true,
-            "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
-            "envelope_digest": "sha256:1354671375ae8c8258d3b2a24fff6c8a2589296ddaf7240715a184df6a770a2a"
+            "envelope_digest": "sha256:cbb841948880fb1a7c221160c067f72c0d92843ccc74b57534697c57b3de0876",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+            }
           }
         ],
         "server_received_at": "2026-08-31T00:00:10.000Z"
@@ -224,19 +257,28 @@
         "results": [
           {
             "accepted": false,
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-            "envelope_digest": "sha256:b4952a6fc2809083d75b7f9775131655d257a3fe481ede4d795e7272f9d3bf61",
-            "error_code": "param_invalid"
+            "envelope_digest": "sha256:ed6ed3edc919aee3bd4e05ef3641b562af4c72d55701fca796d74103f4207ce6",
+            "error_code": "param_invalid",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            }
           },
           {
             "accepted": true,
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-            "envelope_digest": "sha256:f643ec2cef657ffd51461b3ee63ff6f325307f866a73601da0bdc6def554c2e6"
+            "envelope_digest": "sha256:6b783e3ffc32359ef348a3814b6f8587bec71107c604f639ce91b6f8a18225d9",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            }
           },
           {
             "accepted": true,
-            "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
-            "envelope_digest": "sha256:1354671375ae8c8258d3b2a24fff6c8a2589296ddaf7240715a184df6a770a2a"
+            "envelope_digest": "sha256:cbb841948880fb1a7c221160c067f72c0d92843ccc74b57534697c57b3de0876",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+            }
           }
         ],
         "server_received_at": "2026-08-31T00:00:10.000Z"
@@ -250,13 +292,19 @@
         "results": [
           {
             "accepted": true,
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-            "envelope_digest": "sha256:f643ec2cef657ffd51461b3ee63ff6f325307f866a73601da0bdc6def554c2e6"
+            "envelope_digest": "sha256:6b783e3ffc32359ef348a3814b6f8587bec71107c604f639ce91b6f8a18225d9",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            }
           },
           {
             "accepted": true,
-            "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
-            "envelope_digest": "sha256:1354671375ae8c8258d3b2a24fff6c8a2589296ddaf7240715a184df6a770a2a"
+            "envelope_digest": "sha256:cbb841948880fb1a7c221160c067f72c0d92843ccc74b57534697c57b3de0876",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+            }
           }
         ],
         "server_received_at": "2026-08-31T00:00:10.000Z"
@@ -270,19 +318,28 @@
         "results": [
           {
             "accepted": true,
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-            "envelope_digest": "sha256:f643ec2cef657ffd51461b3ee63ff6f325307f866a73601da0bdc6def554c2e6"
+            "envelope_digest": "sha256:6b783e3ffc32359ef348a3814b6f8587bec71107c604f639ce91b6f8a18225d9",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            }
           },
           {
             "accepted": false,
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-            "envelope_digest": "sha256:b4952a6fc2809083d75b7f9775131655d257a3fe481ede4d795e7272f9d3bf61",
-            "error_code": "param_invalid"
+            "envelope_digest": "sha256:ed6ed3edc919aee3bd4e05ef3641b562af4c72d55701fca796d74103f4207ce6",
+            "error_code": "param_invalid",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            }
           },
           {
             "accepted": true,
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-            "envelope_digest": "sha256:1354671375ae8c8258d3b2a24fff6c8a2589296ddaf7240715a184df6a770a2a"
+            "envelope_digest": "sha256:cbb841948880fb1a7c221160c067f72c0d92843ccc74b57534697c57b3de0876",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            }
           }
         ],
         "server_received_at": "2026-08-31T00:00:10.000Z"
@@ -296,19 +353,28 @@
         "results": [
           {
             "accepted": true,
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-            "envelope_digest": "sha256:f643ec2cef657ffd51461b3ee63ff6f325307f866a73601da0bdc6def554c2e6"
+            "envelope_digest": "sha256:6b783e3ffc32359ef348a3814b6f8587bec71107c604f639ce91b6f8a18225d9",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            }
           },
           {
             "accepted": false,
-            "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-            "envelope_digest": "sha256:f643ec2cef657ffd51461b3ee63ff6f325307f866a73601da0bdc6def554c2e6",
-            "error_code": "param_invalid"
+            "envelope_digest": "sha256:6b783e3ffc32359ef348a3814b6f8587bec71107c604f639ce91b6f8a18225d9",
+            "error_code": "param_invalid",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            }
           },
           {
             "accepted": true,
-            "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
-            "envelope_digest": "sha256:1354671375ae8c8258d3b2a24fff6c8a2589296ddaf7240715a184df6a770a2a"
+            "envelope_digest": "sha256:cbb841948880fb1a7c221160c067f72c0d92843ccc74b57534697c57b3de0876",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+            }
           }
         ],
         "server_received_at": "2026-08-31T00:00:10.000Z"

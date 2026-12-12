@@ -555,13 +555,13 @@
         "properties": {
           "actions": {
             "contains": {
-              "const": "ak.agent.sidecar.write",
+              "const": "ak.sidecar.write",
               "x-arkret-value-ownership": {
                 "class": "namespaced_symbol",
                 "authority": "capability-grant.schema.json#/allOf/1/if/properties/actions/contains",
                 "owner": "capability-grant.schema.json#/allOf/1/if/properties/actions/contains",
                 "values": [
-                  "ak.agent.sidecar.write"
+                  "ak.sidecar.write"
                 ]
               }
             }

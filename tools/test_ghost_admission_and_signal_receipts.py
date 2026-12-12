@@ -199,7 +199,7 @@ class SignalBatchResultVectors(unittest.TestCase):
         validator("service-operation-dtos", "SignalBatchSubmitRequestBody").validate(fixture["request"])
         schema = validator("service-operation-dtos", "SignalBatchSubmitResponseBody")
         inputs = [
-            (item["realm_id"], digest({k: v for k, v in item.items() if k != "proof"}))
+            (item["scope_ref"], digest({k: v for k, v in item.items() if k != "proof"}))
             for item in fixture["request"]["signals"]
         ]
         for case in fixture["cases"]:
@@ -208,7 +208,7 @@ class SignalBatchResultVectors(unittest.TestCase):
                 schema_valid = schema.is_valid(response)
                 self.assertEqual(schema_valid, case["schema_valid"])
                 if schema_valid:
-                    actual = [(item["realm_id"], item["envelope_digest"]) for item in response["results"]]
+                    actual = [(item["scope_ref"], item["envelope_digest"]) for item in response["results"]]
                     self.assertEqual(actual == inputs, case["binding_valid"])
         mixed = fixture["cases"][0]["response"]["results"]
         self.assertEqual([item["accepted"] for item in mixed], [True, False, True])

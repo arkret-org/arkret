@@ -20,7 +20,7 @@ encrypted envelope、一条 send/subscribe live rail 与一个可选单跳 peer 
 
 ```text
 SignalEnvelope {
-  realm_id, scope_ref, sender_actor_id, sender_device_id?, authority_commit_id, parent_realm_authority_commit_id?,
+  scope_ref, sender_actor_id, sender_device_id?, authority_commit_id,
   signal_class, sent_at, expires_at, encrypted_payload, proof
 }
 ```
@@ -103,7 +103,7 @@ counter；AAD 是该 header 的 JCS bytes。header 是下列对象，全部成�
 
 ```text
 signal_aad_header = {
-  realm_id, scope_ref, sender_actor_id, sender_device_id?, authority_commit_id, parent_realm_authority_commit_id?, signal_class, sent_at, expires_at,
+  scope_ref, sender_actor_id, sender_device_id?, authority_commit_id, signal_class, sent_at, expires_at,
   scheme: encrypted_payload.scheme, key_ref: encrypted_payload.key_ref, purpose: encrypted_payload.purpose,
   aead_profile: encrypted_payload.aead_profile, epoch: encrypted_payload.epoch, nonce: encrypted_payload.nonce
 }
@@ -200,7 +200,7 @@ account sender MAY 在该 namespace 内仅存 device/scope 子键，但 MUST 校
 ActorId 一致。同 principal/device 在不同 Station 下的账号具有独立序列域；设备标识碰撞或复用
 不得使一个已验证账号压制另一个账号的合法序列。
 
-部署 MAY 在允许范围内收紧 TTL/byte/rate 上限（`signal_session_max_ttl_ms` 下限 `20000`；`self/signal` 整批字节上限收紧值 MUST `>= 66,048` bytes 以保证至少容纳 1 个最大 `64 KiB` 信封），能力广告必须给出实际值。客户端入口 `POST /_arkret/self/signal`（`ak.self.signal.command.send.v1`）统一采用闭合批量请求 `{ "signals": [1..64] }`（整批 canonical body 上限 `1 MiB` / `1,048,576` bytes，单信封上限仍 `64 KiB` / `65,536` bytes；条数或整批字节超限前客户端 MUST 在信封边界拆批）与闭合响应 `{ "results": [ SignalBatchItemOutcome, ... ], "server_received_at": Timestamp }`（`results` 长度必须等于 `signals`；相同索引的项必须回显该信封的 `realm_id` 及其规范化 `envelope_digest`，包括被拒项）：缺失或无效认证／DPoP 返回既有 `401 unauthenticated`、会话过期返回既有 `401 auth_expired`；整批超 `1 MiB` 或批内任一信封超 `64 KiB` 统一整批返回 `413 payload_too_large`；非法 JSON 返回 `400 json_invalid`；`signals` 条数越界或结构错误整批返回 `422 schema_violation`；通过前两层后逐项独立执行运行时准入并在 `results[i]` 返回 `{accepted: true|false, realm_id, envelope_digest, ...}`（按 `(destination_station, realm_id)` 分组复用单 Realm `POST /_arkret/peer/signal` 转发）。
+部署 MAY 在允许范围内收紧 TTL/byte/rate 上限（`signal_session_max_ttl_ms` 下限 `20000`；`self/signal` 整批字节上限收紧值 MUST `>= 66,048` bytes 以保证至少容纳 1 个最大 `64 KiB` 信封），能力广告必须给出实际值。客户端入口 `POST /_arkret/self/signal`（`ak.self.signal.command.send.v1`）统一采用闭合批量请求 `{ "signals": [1..64] }`（整批 canonical body 上限 `1 MiB` / `1,048,576` bytes，单信封上限仍 `64 KiB` / `65,536` bytes；条数或整批字节超限前客户端 MUST 在信封边界拆批）与闭合响应 `{ "results": [ SignalBatchItemOutcome, ... ], "server_received_at": Timestamp }`（`results` 长度必须等于 `signals`；相同索引的项必须回显该信封的完整 `scope_ref` 及其规范化 `envelope_digest`，包括被拒项）：缺失或无效认证／DPoP 返回既有 `401 unauthenticated`、会话过期返回既有 `401 auth_expired`；整批超 `1 MiB` 或批内任一信封超 `64 KiB` 统一整批返回 `413 payload_too_large`；非法 JSON 返回 `400 json_invalid`；`signals` 条数越界或结构错误整批返回 `422 schema_violation`；通过前两层后逐项独立执行运行时准入并在 `results[i]` 返回 `{accepted: true|false, scope_ref, envelope_digest, ...}`（Sidecar 仅由 H 本地投递。Realm 按 `(destination_station, scope_ref.realm_id)` 分组复用单 Realm `POST /_arkret/peer/signal` 转发）。
 
 ## 3. Admission 与能力广告
 
@@ -230,8 +230,9 @@ Signal 把来源授权、联邦准入与端到端身份分成三层，MUST NOT �
 | recipient 自己 Station 的 authenticated self 投递 | 发出每个 exact envelope 前完成 current signer/device/Agent、撤销、fence、expiry、成员与 action gate，输出绑定收件账号及连接代际的 delivery_authority；不可用则不投递。 |
 | recipient 客户端 | 核对本连接 exact delivery_authority、producer signature、exact scope/group/epoch/winning state、active leaf 的完整 ActorId/device/key/authorization transition binding、AAD、AEAD、plaintext schema 与 replay/high-water；全部通过后才能展示或产生业务副作用。 |
 
-两类 Station 的外层治理检查包括 `scope_ref.realm_id == realm_id`、sender actor 在 signed StreamCommit 的 Realm /
-scope basis 下具备发送资格且当前仍有 membership、`signal_class=moderation` 的对应 action，以及
+信封仅按签名的 `scope_ref` 寻址。Realm 使用 `{kind:"realm", realm_id}`，Sidecar 使用 `{kind:"sidecar", sidecar_id}`。两者均逐项核对 `authority_commit_id` 属于该流，签名和 AAD 取同一份完整坐标。Sidecar 的发送和投递均由创世绑定的 H 核验本流资格，不经过项目站或 peer relay。
+
+外层治理检查包括 sender actor 在已验签的 StreamCommit 位置具备发送资格且当前仍有成员资格、`signal_class=moderation` 的对应 action，以及
 已登记加密 scheme/ciphersuite、current epoch/winning state ref 和 §2 TTL；AAD 不上 wire，由 recipient 按 §1 的 header
 投影重算，Station 只核对这些 basis 成员。Station 利用已有 accepted
 scope、MLS genesis/winning Commit 与 governance projection 核对外层 basis；未知、不匹配或已知
@@ -272,8 +273,14 @@ sender/proof 逐字相等，并以 exact key 和 authorization_ref 核对本地�
 根据 ciphertext 推断 kind 或 Strand。该投影沿既有 authenticated self frame 消费，不新增 RPC、
 Event、Commit、授权租约或可写 ledger；客户端 MUST NOT 为它逐帧下载或重放完整治理历史。
 
-投影的 `authority_commit_id`、可选父 Realm basis 与 `sent_at` MUST 与本帧 envelope 逐字一致；
-`current_realm_head`、`current_scope_head` 是最终投递 gate 在同一只读一致性 cut 观察的已验证 head。
+两种投影均逐字绑定本帧 `authority_commit_id` 与 `sent_at`，`current_scope_head` 必须属于签名指定的流。接收端只消费与该流匹配的分支。
+
+**私人流。** H 对每一帧密文使用相同的只读取材规则，交付 `kind:"sidecar"` 分支。H 不解密，不按明文种类或目标选择证据。分别按原依据在 `sent_at` 与当前投递切面为同一发送者提供 `historical_sender`、`current_sender`，并给出当前已关联上下文的完整去重集合 `attached_context_refs`。证据不可核实或整体超过 32 KiB 时省略整个投影，不能截短集合。客户端在完成验签和解密后执行以下检查。
+
+- 主人两次都须处于活跃且可写状态，并与创世主人一致。Agent 两次都须 `effective`、`reply_allowed`，准入世代相同且仍有效，运行端与已验签密钥一致。H 与项目治理站 G 同站时按同一权威切面核实，不设缓存宽限。异站时 `project_valid_until` 取 G 批次 `evaluated_at` 加 60 秒与更短原期限的较早值，并扣除可证明的时钟误差。时钟回退或基准失效须立即重核，不能用投递时间续期。原切面在发送时有效，当前切面在展示时仍有效。
+- `key_scope` 只投影当次授权允许的三个相关动作的子集。Agent 输入提示须两次均含 `ak.typing.broadcast`，流式预览须两次均含 `ak.message.stream.send` 与 `ak.sidecar.write`。主人按本流主人资格求值。两种明文的 `target_ref.source_context_ref` 均须命中完整集合，并与本地已知关联和当前可见性一致。缺失、失效或冲突时不展示，不从来源项目授权补全。
+
+**Realm（含 Direct）。** `current_realm_head`、`current_scope_head` 是最终投递 gate 在同一只读一致性 cut 观察的已验证 head。
 Realm scope 的两个 current head MUST 相同。Station MUST 证明原 basis 及其依赖的完整覆盖，
 按原 `sent_at` 输出 exact sender 的完整有效 `grants`，按投递时刻输出完整有效 `current_grants`；
 两组均涵盖固定产品动作集合 `ak.message.stream.send`、`ak.message.create`、`ak.typing.broadcast`
@@ -445,7 +452,7 @@ destination 在任何 local fanout 前 MUST：
 1. 验证 peer HTTP Message Signature、source/destination service DID、trust domain、endpoint、
    canonical body digest，以及 [`service-http-binding.md` §8.3](./service-http-binding.md) 中
    `ak.http_signature.freshness.v1` 的时效窗口；
-2. 要求所有 `signals[].realm_id == request.realm_id` 且
+2. 要求每个 `signals[].scope_ref.kind == "realm"` 且
    `signals[].scope_ref.realm_id == request.realm_id`；
 3. 验证 `Source-Service-ID` 等于每个 sender ActorId 的 routing-service projection；不成立的 item
    进入下述静默丢弃路径。这同时阻止
@@ -563,7 +570,7 @@ MUST 生成新的 Event/Message identity，不得猜测或复用旧 identity。
 - Sidecar 使用 `{kind:"sidecar_context", source_context_ref}`，内层的 `{kind:"strand", strand_id}` 或 `{kind:"relation", relation_id}` 必须与本流已接纳的 `ak.sidecar.context.attach` 精确相符。来源项目的可读权不能替代私人流的写入和展示资格。缺少同帧资格和关联依据时不得显示。
 
 `ak.schema.signal_message_stream.v1` identity 固定 discussion family，plaintext frame 不携
-`track_name`。sender MUST 同时持有 `ak.message.stream.send` 和目标
+`track_name`。Realm 分支的 sender MUST 同时持有 `ak.message.stream.send` 和目标
 Message create 所需授权；因为精确 kind 与 target 按 §1 强制加密，service 只能执行外层实时
 发送资格与 scope gate，recipient MUST 在展示前按 `authority_commit_id` basis 重验这两个产品级 action。
 授权、scope、schema 或 AEAD 任一项不可验证时 MUST fail closed 且不得显示正文。

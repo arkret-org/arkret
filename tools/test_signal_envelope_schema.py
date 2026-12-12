@@ -28,7 +28,6 @@ class SignalEnvelopeSchemaTest(unittest.TestCase):
         realm = "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         device = "ak:device:01964137-1000-7000-8000-000000000011"
         return {
-            "realm_id": realm,
             "scope_ref": {"kind": "realm", "realm_id": realm},
             "sender_actor_id": {
                 "kind": "account",

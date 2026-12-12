@@ -11,7 +11,7 @@
   "properties": {
     "realm_id": {
       "$ref": "./common-ids.schema.json#/$defs/realm_id",
-      "description": "The only Realm represented by this request. Every signals[].realm_id and signals[].scope_ref.realm_id MUST equal this value."
+      "description": "The only Realm represented by this request. Every signals[].scope_ref MUST be a Realm selector with this realm_id. Sidecar delivery stays at the owner home Station."
     },
     "signals": {
       "type": "array",

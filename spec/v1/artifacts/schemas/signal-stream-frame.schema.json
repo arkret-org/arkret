@@ -134,7 +134,14 @@
           "$ref": "./signer-key-operations.schema.json#/$defs/station_signing_key"
         },
         "product_authority": {
-          "$ref": "#/$defs/product_authority"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/product_authority"
+            },
+            {
+              "$ref": "#/$defs/sidecar_product_authority"
+            }
+          ]
         },
         "call_invitation": {
           "$ref": "./call-invitation-operations.schema.json#/$defs/delivery_view"
@@ -326,6 +333,147 @@
         }
       },
       "additionalProperties": false
+    },
+    "sidecar_signal_sender": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "active",
+            "writable"
+          ],
+          "properties": {
+            "kind": {
+              "const": "owner",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "signal-stream-frame.schema.json#/$defs/sidecar_signal_sender/oneOf/0/properties/kind",
+                "owner": "signal-stream-frame.schema.json#/$defs/sidecar_signal_sender/oneOf/0/properties/kind",
+                "values": [
+                  "owner"
+                ]
+              }
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "writable": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "admission_generation",
+            "effective",
+            "reply_allowed",
+            "project_valid_until",
+            "key_scope"
+          ],
+          "properties": {
+            "kind": {
+              "const": "agent",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "signal-stream-frame.schema.json#/$defs/sidecar_signal_sender/oneOf/1/properties/kind",
+                "owner": "signal-stream-frame.schema.json#/$defs/sidecar_signal_sender/oneOf/1/properties/kind",
+                "values": [
+                  "agent"
+                ]
+              }
+            },
+            "admission_generation": {
+              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+            },
+            "effective": {
+              "type": "boolean"
+            },
+            "reply_allowed": {
+              "type": "boolean"
+            },
+            "project_valid_until": {
+              "$ref": "./time.schema.json#/$defs/timestamp"
+            },
+            "key_scope": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "ak.message.stream.send",
+                  "ak.sidecar.write",
+                  "ak.typing.broadcast"
+                ],
+                "x-arkret-value-ownership": {
+                  "class": "namespaced_symbol",
+                  "authority": "signal-stream-frame.schema.json#/$defs/sidecar_signal_sender/oneOf/1/properties/key_scope/items",
+                  "owner": "signal-stream-frame.schema.json#/$defs/sidecar_signal_sender/oneOf/1/properties/key_scope/items",
+                  "values": [
+                    "ak.message.stream.send",
+                    "ak.sidecar.write",
+                    "ak.typing.broadcast"
+                  ]
+                }
+              },
+              "maxItems": 3,
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "sidecar_product_authority": {
+      "type": "object",
+      "required": [
+        "kind",
+        "authority_commit_id",
+        "sent_at",
+        "current_scope_head",
+        "historical_sender",
+        "current_sender",
+        "attached_context_refs"
+      ],
+      "properties": {
+        "kind": {
+          "const": "sidecar",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "signal-stream-frame.schema.json#/$defs/sidecar_product_authority/properties/kind",
+            "owner": "signal-stream-frame.schema.json#/$defs/sidecar_product_authority/properties/kind",
+            "values": [
+              "sidecar"
+            ]
+          }
+        },
+        "authority_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+        },
+        "sent_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "current_scope_head": {
+          "$ref": "./stream-commit.schema.json#/$defs/stream_head"
+        },
+        "historical_sender": {
+          "$ref": "#/$defs/sidecar_signal_sender"
+        },
+        "current_sender": {
+          "$ref": "#/$defs/sidecar_signal_sender"
+        },
+        "attached_context_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "./event-payload.schema.json#/$defs/sidecar_context_attach_payload/properties/source_context_ref"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "description": "Home Station evidence for one encrypted Sidecar frame. Both cuts bind the same sender and active admission. The current context set is complete. Omit the entire projection if it exceeds 32768 canonical JSON bytes."
     }
   }
 }

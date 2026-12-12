@@ -59,7 +59,7 @@ class CallEffectiveScopeSchemaTest(unittest.TestCase):
     def test_generic_signal_scope_is_not_narrowed_by_hidden_call_kind(self):
         env = signal_tests.SignalEnvelopeSchemaTest().envelope()
         sidecar = copy.deepcopy(env)
-        sidecar["scope_ref"] = next(other_scopes(env["realm_id"]))
+        sidecar["scope_ref"] = {"kind": "sidecar", "sidecar_id": "ak:sidecar:" + "A" * 44}
         self.signal.validate(env)
         self.signal.validate(sidecar)
         self.assertFalse(self.signal.is_valid({**env, "kind": "ak.call.signal"}))

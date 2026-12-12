@@ -3917,7 +3917,7 @@
           "type": "object",
           "required": [
             "accepted",
-            "realm_id",
+            "scope_ref",
             "envelope_digest"
           ],
           "properties": {
@@ -3932,8 +3932,8 @@
                 ]
               }
             },
-            "realm_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_id"
+            "scope_ref": {
+              "$ref": "./signal-envelope.schema.json#/properties/scope_ref"
             },
             "envelope_digest": {
               "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
@@ -3951,7 +3951,7 @@
           "type": "object",
           "required": [
             "accepted",
-            "realm_id",
+            "scope_ref",
             "envelope_digest",
             "error_code"
           ],
@@ -3967,8 +3967,8 @@
                 ]
               }
             },
-            "realm_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_id"
+            "scope_ref": {
+              "$ref": "./signal-envelope.schema.json#/properties/scope_ref"
             },
             "envelope_digest": {
               "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
