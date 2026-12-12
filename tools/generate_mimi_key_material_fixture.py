@@ -202,7 +202,6 @@ def build():
         b'ak.keypackage_claim_attestation.v1\n' + jcs(wrong_target)))
     wrong_target['signature'] = signature
     return {
-        'profile': 'ak.profile.mimi_interop.v1',
          'operation_id': OP,
         'runner': {'kind': 'json_schema_and_semantic_cases', 'command': 'python -B -m unittest tools.test_mimi_key_material_claim_contract'},
         'generated_by': 'tools/generate_mimi_key_material_fixture.py',

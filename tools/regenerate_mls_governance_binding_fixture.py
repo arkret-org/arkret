@@ -332,9 +332,6 @@ def build_fixture() -> dict[str, Any]:
     empty = dict(participant, desired_agents=[])
     cases = json_coordinates(cases)
     return {
-        "profile": "ak.vector_group.privacy_security.v1",
-
-
         "runner": {"kind": "named_suite", "entrypoint": "ak.suite.mls.governance_binding_closure.v1"},
         "covers_vectors": [VECTOR_ID, EPOCH_VECTOR_ID],
         "security_evidence": [{
