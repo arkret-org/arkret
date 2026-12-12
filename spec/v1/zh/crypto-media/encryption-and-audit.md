@@ -127,8 +127,14 @@ endpoint 的容量但不因容量被拒绝：[`../sync/client-sync.md` §10.1](.
 
 #### 2.2.1 MLS Group Admin 推导
 
-Realm 的 committer 权限来自 current capability、membership 与 policy。管理权限不由 leaf index、首个 sender、
+除本节纯排除外，Realm 的 committer 权限来自 current capability、membership 与 policy。管理权限不由 leaf index、首个 sender、
 设备在线状态或 UI role 推导。一个 scope 的 committer 权限不扩张到另一个 scope。
+
+普通 Collaboration 的当前有效加入者持有本群合法活跃叶、当期可用 MLS 私态且满足原生签名与准入要求时，可经既有 MlsCommitSubmission 执行 G 已确定的纯排除。Direct 须先满足专属参与人资格。此窄授权不依赖管理角色、预授、额外审批或普通 Commit 能力，不能决定谁失权，也不扩展到个人 Sidecar。普通 Commit 继续执行高风险授权。
+
+G MUST 在接纳事务内以原生已生效排除事实和最新树重算非空待移除叶集合，核验当前提交端、RFC 签名、exact base、key_access_revision 和 CAS。仅接纳逐叶一一相等的 Remove 与提交者必需的 UpdatePath。漏删、重复、误删、Add、重入、额外提案、策略变更或夹带业务一律零效果拒绝。同一基线只接纳一笔，竞争失败者重取获胜树再判断。无合格私态时保留待修复并仅暂停受影响周期的新密文，不得降为明文。
+
+仅可逆 archive 或 freeze 放行此修复及必要验证材料，不解冻、不扩权。治理交接封写、治理双签分叉冻结或不可逆终态优先，均不得执行。成员站离线本身不构成排除事实。
 
 MLS leaf 的归属与 Proposal 的 target MUST 使用完整 ActorId。两者 MUST NOT collapse 到签名 principal：同一
 principal 在不同 Station 上的 Account 是不同 Actor，remove/update 的目标因此 MUST 按完整 ActorId 匹配。

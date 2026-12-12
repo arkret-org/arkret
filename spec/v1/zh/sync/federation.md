@@ -178,6 +178,10 @@ H 在同一耐久事务中核实该范围的复制资格。已有需要安装本
 
 同一 service DID 的 endpoint/record 更新只刷新 transport route，MUST NOT 改变冻结 basis、target identity 或原幂等键。AccountId 的 Station 分量变化意味着另一完整 ActorId，不是旧 intent 的 route 更新；之后同一 principal 以新 AccountId、其它 ActorId 或新 membership Event 重新加入，只能影响新 intent，MUST NOT 复活或重定向旧 intent。多个 frozen members 共享同一 service 时，一个成员退出不影响其它仍完整有效的 basis。
 
+慢站按目标独立重试。仅同一目标、同流、同冻结授权集合且可从共享原件完整重放的连续投递，可只存已确认前缀和未确认区间边界，保留逐项幂等身份。缺口、授权改变、成员世代切换、首次开流或专属 Welcome 必须分段。发送前复核每段授权，只有全部依据失效时才记 cancelled_authority_lost。重启后不得向新加入世代补旧 Welcome。私有材料单独计量、限额和告警，为撤权、去重和本地接纳预留独立容量。
+
+续传须保留连续 StreamCommit 链及必要原件，按本节分别交付有权原件或受限链节点。留存到期前若无法合法替代，继续保留必要原件。禁止以快照代替送达、跨缺口确认或将最新头当作已连续安装。H 的 head_freshness 仅证明已授权项目的最新位置，缺口只暂停依赖该来源的新私人协作，补齐后按中间实际撤权重算准入，不扫描私人流或阻塞其它项目。
+
 durable outbox 必须使用 `ak.peer.events.command.submit.v1` 的 `committed_replication` 分支。每项沿用
 `EventAdmissionSubmission` 与 source-signed `RealmCommit` 结构，但前者只能是 `{event}`；该 Event
 MUST 是完整、逐字不变的 source canonical Event。

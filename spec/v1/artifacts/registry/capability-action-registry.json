@@ -715,7 +715,8 @@
         "ak.mls.commit"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "notes": "Pure exclusion only: an eligible joined active leaf in Collaboration or an eligible Direct participant with current MLS state may execute the exact nonempty authority-determined Remove set and necessary UpdatePath without administrator approval. Verify signatures and compare the latest tree and revision atomically. Reversible archive/freeze allows this repair only, never a sealed handoff, fork hold or terminal state. Ordinary commits remain high risk."
     },
     {
       "action": "ak.mls.genesis",

@@ -296,7 +296,7 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 | **scope 后缀变体** | action 按主体、目标子集或语义相邻的 event 子集细分授权；可映射到一个异名 event，也可映射到多个紧密相关 event | `ak.message.revise.own` → `ak.message.revise`；`ak.call.join` → `{ak.call.create, ak.call.state}` |
 | **操作动词动作（`event_mapping_kind="operation_verb"`）** | action token 命名为操作 / 命令动词，目标可以包含同名字面值；事件候选经 `target_event_kinds` 解析，逐字命中 `actions[]` 规则照常适用，且不带聚合 admin 语义 | `ak.message.redact` → `{ak.message.redact, ak.redaction}` |
 
-`ak.mls.commit` action 只授权提交 `ak.mls.commit` Event。Commit 校验失败是本地 operation outcome，不产生共享诊断 Event。
+`ak.mls.commit` action 只授权提交 `ak.mls.commit` Event。普通提交按高风险动作授权。仅[加密 §2.2.1](../crypto-media/encryption-and-audit.md#221-mls-group-admin-推导)已由治理站确定目标的纯排除依原生成员和叶资格执行，不要求另授管理能力或审批。Commit 校验失败是本地 operation outcome，不产生共享诊断 Event。
 
 `ak.message.redact` → `{ak.message.redact, ak.redaction}` **不是聚合 admin**：registry 把它标为 `event_mapping_kind="operation_verb"`（risk_tier=medium），即上表第四类“操作动词动作”。授权决策、IAM 工具与 audit 解析 MUST 以 registry 的 `event_mapping_kind` 与 `target_event_kinds` 为准。
 

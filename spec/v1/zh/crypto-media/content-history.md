@@ -570,7 +570,7 @@ Genesis及Member Commit继续按通常`0xF1C0`合同验证；后续首笔Member�
 使用恢复例外提交的每个清理 Commit 仍带按其新 base／epoch 更新的 recovery_binding；该例外的 producer 必须是已批准 replacement，
 Remove集合必须精确覆盖库存中该Actor尚存的旧endpoint，禁止删除其它Actor、普通Add／扩权或借机改变policy。
 该窄例外仅允许完成已验证安全收尾，不等于给replacement通用ak.mls.commit管理权。
-其他已有普通 Commit 权限、持有当前私有 MLS 状态的健康成员可在同一群按普通路径签纯 Remove（不带他人的 recovery_binding）。G 核当前授权、原生排除目标、真实 RFC 签名、exact base、完整旧叶集合并保留其他成员，按 CAS 接纳。可在个人清单 prepared 前或替换端失联后独立清理；该结果解除已核清的群安全风险。替换端回归后按现有恢复授权和届时的 exact base 接入。若获权端先已移除旧叶，核实原 Remove 的连续历史、无复活路径及本人接入后实际可备份的新周期；个人清单的 winning_commit 与 root_refs 必须属于同一实际获胜周期，原移除依据仍按原件保留。个人清单引用真实获胜结果和本人备份，不能重复 Remove、冒签恢复或恢复旧准入。没有合格签名者时保持本范围密文暂停。
+普通 Collaboration 或 Direct 中符合[纯排除资格](./encryption-and-audit.md#221-mls-group-admin-推导)的健康成员可在本群签纯 Remove（不带他人的 recovery_binding）。G 核当前授权、原生排除目标、真实 RFC 签名、exact base、完整旧叶集合并保留其他成员，按 CAS 接纳。可在个人清单 prepared 前或替换端失联后独立清理；该结果解除已核清的群安全风险。替换端回归后按现有恢复授权和届时的 exact base 接入。若获权端先已移除旧叶，核实原 Remove 的连续历史、无复活路径及本人接入后实际可备份的新周期；个人清单的 winning_commit 与 root_refs 必须属于同一实际获胜周期，原移除依据仍按原件保留。个人清单引用真实获胜结果和本人备份，不能重复 Remove、冒签恢复或恢复旧准入。没有合格签名者时保持本范围密文暂停。
 
 ## 6. 用户管理Agent与保密边界
 

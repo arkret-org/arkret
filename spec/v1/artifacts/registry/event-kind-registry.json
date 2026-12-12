@@ -3161,7 +3161,7 @@
       "verb_form": "not_applicable",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "MLS commit. governance_binding MUST bind the current key_access_revision.",
+      "payload": "MLS commit. governance_binding MUST bind the current key_access_revision. Pure exclusion only: an eligible joined active leaf in Collaboration or an eligible Direct participant with current MLS state may execute the exact nonempty authority-determined Remove set and necessary UpdatePath without administrator approval. Verify signatures and compare the latest tree and revision atomically. Reversible archive/freeze allows this repair only, never a sealed handoff, fork hold or terminal state. Ordinary commits remain high risk.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/mls_commit_payload",
       "state_writes": [
         {
