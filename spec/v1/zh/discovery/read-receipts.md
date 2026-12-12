@@ -139,10 +139,10 @@ Read Cursor 作为一种持久化的个人状态，MUST 作为加密 account dat
 
 Read cursor schema：`ak.schema.read_cursor.v1`。Read Cursor 是 actor-private 持久状态，存放在加密 account data 或 actor-private stream 中。wire 对象**没有 typed ID 也没有 `updated_at`**：它不是可原地更新的对象，身份是 `(actor_id, realm_id, read_scope)` 三元组，更新时间是承载它的 `ak.read_cursor.advance` 信封 `created_at`（§6.1）。实现 MAY 为本地存储自选 key，该 key 不进入 wire。Read Cursor 按 §6.1 / §6.6 绑定 `(actor_id, realm_id, read_scope, position, hlc, device_id)`：
 
-```json fragment
+```json schema=schemas/read-cursor.schema.json
 {
   "schema": "ak.schema.read_cursor.v1",
-  "actor_id": "ak:did_core:webvh:z2gNJAM6eKtNKMnbxHuqHCnaw",
+  "actor_id": {"kind": "account", "account_id": {"principal_id": "ak:did_core:webvh:z2gNJAM6eKtNKMnbxHuqHCnaw", "station_id": "ak:did_core:webvh:z2gNKp24kd3DKP6GomQnCtCzX"}},
   "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
   "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
   "read_scope": {
@@ -192,9 +192,10 @@ Thread 在 read scope 中的 wire 表达（normative）：Thread **不是一等�
 
 Read Cursor 是 actor-private 状态。最小结构示例：
 
-```json fragment
+```json schema=schemas/read-cursor.schema.json
 {
-  "actor_id": "ak:did_core:webvh:z2gNJAM6eKtNKMnbxHuqHCnaw",
+  "schema": "ak.schema.read_cursor.v1",
+  "actor_id": {"kind": "account", "account_id": {"principal_id": "ak:did_core:webvh:z2gNJAM6eKtNKMnbxHuqHCnaw", "station_id": "ak:did_core:webvh:z2gNKp24kd3DKP6GomQnCtCzX"}},
   "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
   "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
   "read_scope": {
@@ -217,11 +218,11 @@ Read Cursor 对象 MUST NOT 携带 `id`，也 MUST NOT 携带 `updated_at`。没
 Receipt 对谁可见取决于 Realm policy，但它始终只作为 §2.1 的 Signal plaintext 出现。
 schema：`ak.schema.read_receipt.v1`：
 
-```json fragment
+```json schema=schemas/read-receipt.schema.json
 {
   "kind": "ak.receipt.read",
-  "payload_sequence": 41,
-  "actor_id": "ak:did_core:webvh:z2gNJAM6eKtNKMnbxHuqHCnaw",
+  "payload_sequence": "41",
+  "actor_id": {"kind": "account", "account_id": {"principal_id": "ak:did_core:webvh:z2gNJAM6eKtNKMnbxHuqHCnaw", "station_id": "ak:did_core:webvh:z2gNKp24kd3DKP6GomQnCtCzX"}},
   "event_id": "ak:event:AZycRHG_Vh7FL6x4SaV77pX-yi8nr5VSwwO3wMWsBEja",
   "read_scope": {
     "kind": "strand",

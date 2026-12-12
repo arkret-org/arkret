@@ -29,7 +29,7 @@
     },
     "actor_id": {
       "$ref": "./common-ids.schema.json#/$defs/actor_id",
-      "description": "Stable did_core_id of the reader."
+      "description": "Stable complete ActorId of the reader."
     },
     "event_id": {
       "type": "string",

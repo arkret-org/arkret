@@ -196,7 +196,7 @@ membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../g
 - `call_recording_state` / `call_transcript_state`：以 `(call_id, recording_id)` 段键选择该段捕获的许可状态；
 - `call_recording_artifact` / `call_transcript_artifact`：以 `(call_id, recording_id)` 段键选择该段捕获的 ready/failed 结果；
 - `device_authorization`：以 `device_id` 选择该设备在本 principal control Realm 内的当前授权事实，整体置换写入；封闭 value 与被排除的成员（`device_status` / `attested_at` / `authorization_window`）见 [`../crypto-media/device-lifecycle.md` §5.5.1](../crypto-media/device-lifecycle.md)；
-- `device_generation`：单值 selector（除 kind 外无成分，一个 PCR 一份），值只有 `current_device_generation_ref`；初始化由合法 `applet_managed_pcr_genesis` 分支的 `ak.realm.create` 或 human `registration_anchor` 分支的 `ak.device.authorize` 互斥置 `1`，推进只由合法 `ak.device.reanchor` 置 `new_device_generation`。受管 genesis 不产生设备行，普通 delegated authorize／replacement 与 DID resolution／Service epoch 变化不写此 family；历史重建必须包含原 genesis create／Commit，见 [`../crypto-media/device-lifecycle.md` §5.5.4](../crypto-media/device-lifecycle.md)；
+- `device_generation`：PCR singleton，值为 `current_device_generation_ref`。仅注册有序单元中的 `ak.device.authorize`（`authorization_binding_kind="registration_anchor"`）初始化为 `1`，`ak.device.reanchor` 以精确前代推进。Realm Bot／Ghost 由 `ak.realm.actor.create` 初始化独立 `realm_actor_device_generation`，不得创建受管 Account 或 PCR；两族分别按原 Event／Commit 重放。
 - `device_revocation_proposals`：以 `device_id` 选择针对该设备的已接纳撤销提案 keyed set，元素不可变、永不删除；`revocation_pending` / `rejected` / `revoked` 是每个元素与其覆盖 command result 的读侧折叠，不是存储轴，见 [`../crypto-media/device-lifecycle.md` §5.5.3](../crypto-media/device-lifecycle.md)。
 
 selector 的身份字段来自已接纳 Event 的 typed payload，不得由调用方另行声明或由服务端按显示名称猜测。新增领域结果

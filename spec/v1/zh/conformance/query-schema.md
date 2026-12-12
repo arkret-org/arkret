@@ -36,7 +36,7 @@ updated: 2026-11-15
   "filters": [],
   "relation": null,
   "order_by": [],
-  "projection": [],
+  "projection": "collection",
   "cursor": null,
   "limit": 50,
   "wait_for": "ak:cursor:..."
@@ -51,7 +51,7 @@ updated: 2026-11-15
 - `filters`: OPTIONAL，过滤条件。
 - `relation`: OPTIONAL，关系扩展条件。
 - `order_by`: OPTIONAL，排序规则。
-- `projection`: OPTIONAL，返回字段选择。
+- `projection`: OPTIONAL，闭合枚举 `raw | collection | timeline | graph | document | composite`，选择结果形态，不是字段选择数组。
 - `cursor`: OPTIONAL，不透明分页游标。
 - `limit`: OPTIONAL，默认 50，执行方 MAY 限制最大值。
 - `wait_for`: OPTIONAL，顶层 string，读己之所写等待条件(cursor)；以 `query.schema.json` 的顶层 `wait_for` 为准，不使用 `consistency` 包装对象。
@@ -178,3 +178,5 @@ Projection 只减少返回字段，不提升权限。
 - 对高成本 full_text / relation expansion 限流。
 - 不泄露不可见对象是否存在。
 - 在 E2EE Realm 中不得对密文正文做服务器全文搜索；客户端本地搜索只能覆盖本设备已解密且当前 actor 仍有权读取的内容。
+
+完整请求必须显式携带非空且去重的 realm_ids，逐 Realm 验权；本地模板只可由明确且有权的容器补全，验证、签名或执行前必须形成完整对象。省略范围绝不表示全站。项目查询、计数及游标不得隐式并入挂载于同一上下文的 Sidecar 私人结果，私人检索按实际 scope 独立验权后才在客户端合并展示。

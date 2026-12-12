@@ -540,7 +540,7 @@ SHOULD 支持：
 
 ### 15.1 Sender-constrained 会话出示
 
-依据 [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700)（OAuth 2.0 Security BCP, BCP 240）"优先使用 sender-constrained token" 的指导，Arkret v1 production protected endpoint 的会话出示必须是 proof-of-possession（PoP）：`/_arkret/self/*` 使用 `ak.session.grant` + DPoP；高安全 profile 的所有受保护 `ak.self.*` operation 进一步使用会话 `session_public_key` 的 RFC 9421 HTTP Message Signature。受保护的 `ak.self.*` 操作通过 `Authorization: DPoP <session_grant_jws>` 与 `DPoP: <dpop_proof_jws>` 出示会话，必须拒绝使用 `Authorization: Bearer` 的请求（见 [`../sync/api-conventions.md` §3.2](../sync/api-conventions.md)）。
+依据 [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700)（OAuth 2.0 Security BCP, BCP 240）"优先使用 sender-constrained token" 的指导，Arkret v1 production protected endpoint 的会话出示必须是 proof-of-possession（PoP）：`/_arkret/self/*` 使用 `ak.session.grant` + DPoP；高安全 profile 的所有受保护 `ak.self.*` operation 进一步使用会话 `session_public_key` 的 RFC 9421 HTTP Message Signature。受保护的 `ak.self.*` 操作通过 `Authorization: DPoP <session_grant>` 与 `DPoP: <dpop_proof_jws>` 出示会话，必须拒绝使用 `Authorization: Bearer` 的请求（见 [`../sync/api-conventions.md` §3.2](../sync/api-conventions.md)）。
 
 在高安全 deployment profile 下，所有受保护 `ak.self.*` operation 的 sender-constrained 出示必须使用 RFC 9421 HTTP Message Signature 形态并绑定 transcript/body。涉及的 profile 与其 `conformance-profiles.json#profile_requirements` 中的 `additional_requirements.sender_constrained_session_pop_must` 一一对应：
 
@@ -700,7 +700,7 @@ MUST NOT:
 MUST 支持:
 - 复用 `POST /_arkret/gate/account/session-grants` 通过 `proof.proof_kind="agent_key_proof"` 分支
 - 独立 schema branch、独立 proof validator、独立 returned scope：按 owned-agent-authority §2 求交当前原签 key scope、本次 requested session scope、资源 policy 与动作的完整合法授权来源。出生摘要保持身份绑定，不作为终身授权上界。
-- `agent_scope_request` overlay 与签名 SessionGrant claims 内的 closed `scope_details`；HTTP outcome 不复制该授权材料
+- `agent_scope_request` overlay 与issuer 账本 `SessionGrantMetadata` 内的 closed `scope_details`（凭据为随机 32 字节、43 字符规范无填充 Base64URL 不透明秘密；不含可解析 claims）；HTTP outcome 不复制该授权材料
 - key proof 绑定 `challenge` / `audience_id` / `request_canonical_digest` / agent principal（由 `principal_id` + `proof.verification_method` 一致性 enforced）/ `issued_at` / `expires_at`。Wire 不引入独立 `nonce`；challenge 是唯一随机请求标识。首次验证的 300 秒时窗、签名 transcript、冻结 body 与新鲜 HTTP DPoP 分离，遵循 key-management §3.6.1。相同 challenge 不得重复签发，但符合 §6.2 的 completed exact retry 必须返回原凭证；不同 intent 或 holder 的重放必须拒绝。
 - Replay table 覆盖 proof `expires_at` 后的 grace window
 - Session TTL 默认 ≤ 15 分钟,profile 可声明更长但 ≤ 60 分钟
@@ -773,7 +773,7 @@ unknown 区分及共享 Agent producer／executor 门；它不公开 participati
 MUST 支持:
 - `ak.self.actor_private_events.command.submit.v1`（`ak.agent.participation.set`）与 `ak.self.agent.participation.resource.get.v1`。selection 是 controller
   的私有偏好，唯一 authority 是 controller 所属 Account Authority；它不是 Realm 事实，也不经 peer relay。
-  两个 operation 都只允许 controller 访问，并必须同时提供 `Authorization: DPoP <session_grant_jws>` 与 `DPoP: <dpop_proof_jws>`。Agent runtime 不直接读写该私有状态；
+  两个 operation 都只允许 controller 访问，并必须同时提供 `Authorization: DPoP <session_grant>` 与 `DPoP: <dpop_proof_jws>`。Agent runtime 不直接读写该私有状态；
   Account Authority 可在已认证的部署内签发元数据中附带 selection/version 与对应的下一次 replace echo。公开签发响应中的凭据对普通运行时保持不透明。
 - 主人与 Agent 在已验证的 Direct、原 Chat 中回复时，运行时 MAY 使用已有内容会话和该参与者身份提交原签名消息。提交仍须满足签名、动作、目标资源、参与者绑定和 MLS 合同。运行时可以使用已同步的 Grant 与 Policy 作界面预判，材料不足时显示未知。治理站按实际动作的当前事实判定准入，无法取得权威 current 时 MUST 拒绝。主人的私有设置保持其独立读取授权。
 - session overlay MUST 来自 Account Authority 已认证的权威 selection/version，不能来自 runtime 自报；绑定本次完整 Agent/controller AccountId、session 与 target_scope。runtime 保存/refresh 时 MUST 拒绝错绑定、版本回退和较旧会话的迟到响应。replace echo 不授予 runtime 写权限。

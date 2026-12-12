@@ -8196,7 +8196,7 @@
         "verb_form": "base",
         "wire_scope": "durable_event",
         "reducer_input": true,
-        "payload": "Rank-only causal update of the same placement current state as ak.strand.move. The signed basis list_space_id must match the projected list_space_id; concurrent writes select the fixed causal-register (depth,EventId) winner while losing Events remain historical provenance. This ordinary placement never grants scope access.",
+        "payload": "Rank-only update of the same placement as ak.strand.move. Whole-value preimage when supplied must match; only accepted stream_position orders writes. Placement grants no scope access.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/strand_reorder_payload",
         "state_writes": [
           {
@@ -11441,6 +11441,41 @@
           "kind": "account_data_plaintext",
           "selector": "ak.search.index_manifest.v1:<realm_key>",
           "normative_ref": "zh/sync/privacy-preserving-search.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.client_ui_state.v1",
+        "file": "schemas/account-preferences.schema.json",
+        "fragment": "#/$defs/client_ui_state",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.client.ui_state.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.client.ui_state",
+          "normative_ref": "zh/discovery/client-preferences.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.realm_remark.v1",
+        "file": "schemas/account-preferences.schema.json",
+        "fragment": "#/$defs/realm_remark",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.contacts.realm.<realm_id>.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.contacts.realm.<realm_id>",
+          "normative_ref": "zh/discovery/client-preferences.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.push_rules.v1",
+        "file": "schemas/push-rules.schema.json",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.push_rules.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.push_rules",
+          "normative_ref": "zh/discovery/push-notifications.md"
         }
       }
     ]
@@ -21424,7 +21459,7 @@
               "DpopProof": []
             }
           ],
-          "summary": "List consent typed results where the caller is holder or peer.",
+          "summary": "List holder-private consent summaries for the authenticated holder or authorized controller.",
           "responses": {
             "200": {
               "description": "Consent typed results.",
@@ -30290,7 +30325,7 @@
           "consumed_by": [
             "discovery/object-addressing.md §3.3"
           ],
-          "note": "resolve_realm and the namespace-occupancy check both resolve against the current alias projection."
+          "note": "verified issuer allocation plus current Realm alias declaration (public Directory does not resolve aliases) and the namespace-occupancy check both resolve against the current alias projection."
         }
       },
       {

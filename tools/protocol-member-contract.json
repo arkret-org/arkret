@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:53a8ce2e8c37ba28427de1bd7b53a51ff17905d8f07025b93770b5da96294e34",
+  "contract_digest": "sha256:8fee6c7ff288b0c7cfd07e6d288618e80a6c65e7d66bd365daac7f708fffebaa",
   "encoding_profile_digest": "sha256:715f6cdbb27108bba4a2286fe2f834317eab79ab85f0cbb0710c52f300701594",
   "schemas": [
     {
@@ -31,7 +31,7 @@
     },
     {
       "file": "account-preferences.schema.json",
-      "digest": "sha256:6898275069ea77ea5d67d2aabccb903c863915194d700d597e12b2a5907dc8c1"
+      "digest": "sha256:7389e1b95d81f423eb28082c88b6bbe8221653d7b8d9e3086056b7f5d73f4b58"
     },
     {
       "file": "account-state-view.schema.json",
@@ -63,7 +63,7 @@
     },
     {
       "file": "agent-operations.schema.json",
-      "digest": "sha256:f26c3cee4138d97184d0fccd2a072c0c6d59c656039875785070fb571c78fd34"
+      "digest": "sha256:cdef677dbad3254fcc20d8e49c09a8f5ed8e1005f21d78245ffc65264d9e97e6"
     },
     {
       "file": "agent-provision.schema.json",
@@ -207,7 +207,7 @@
     },
     {
       "file": "contact-operations.schema.json",
-      "digest": "sha256:e9bd5892ae1332c92308534e94a7714ebe85d0e4dff1f7976ab0b9933f4b00fc"
+      "digest": "sha256:6f8f82d2d56f6d28c6c532e19a43149799378d3c2990bd20dd5bb8cf6279dbec"
     },
     {
       "file": "contact-remark.schema.json",
@@ -307,7 +307,7 @@
     },
     {
       "file": "event-payload.schema.json",
-      "digest": "sha256:9dfc585d08040f538c84d396605f9e716fa71fce0e5adf4237f9cf0ea170dd99"
+      "digest": "sha256:162e008ba7beef7a87a5a907870f24dc45c8f936c57b21e718967ba61219f70b"
     },
     {
       "file": "exact-current-state-read.schema.json",
@@ -443,7 +443,7 @@
     },
     {
       "file": "mls-roster-authority.schema.json",
-      "digest": "sha256:2b0ed2c5af280c75511344ddbae10265e0bac49363df2263fc362319db661187"
+      "digest": "sha256:0dad53e56ec54e4db1a6a6570c4d47629c242793eca36d632478628c12209d24"
     },
     {
       "file": "mls-welcome-delivery.schema.json",
@@ -506,8 +506,12 @@
       "digest": "sha256:60eb7027573e73728b51833e30abc979c406e39753de15a1e736cc732bc21cb3"
     },
     {
+      "file": "push-rules.schema.json",
+      "digest": "sha256:cc50480c25a0cb7ad9ad67d8dcf858114358b6bce1dd78f9408f3bd2bc9af076"
+    },
+    {
       "file": "query.schema.json",
-      "digest": "sha256:0d702602ff28eb603eb56ef47946ad1c913e39df9dbdc345cc88df4086912c58"
+      "digest": "sha256:46f91ef617c9bd21c002d5d741a5a30959872093e0fc5a774bfd50d62e8f3ddd"
     },
     {
       "file": "read-cursor-operations.schema.json",
@@ -519,7 +523,7 @@
     },
     {
       "file": "read-receipt.schema.json",
-      "digest": "sha256:cd557e19dd48c0e69ae7647a7926a7aaeefcbaa6eeb685120830600813f61835"
+      "digest": "sha256:bdced34020ff06b41ba2d3650664af1979da6d556eebdd3ad670edb1576d6283"
     },
     {
       "file": "realm-actor-material.schema.json",
@@ -705,7 +709,7 @@
   "canonical_registries": [
     {
       "file": "account-data-key-registry.json",
-      "digest": "sha256:52228b7a938af45c32833f3743a67e7ef8d4ab967625a89767bd212b3b186c0f"
+      "digest": "sha256:09a660767d94dbc9554ea3a3218cd91a414d8134977392bab4df9d2dc362ffcf"
     },
     {
       "file": "account-status-replica-decision-table.json",
@@ -745,7 +749,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:906ba00c86f9356344ee839b23bf7cd01a6c8310ea80d9d5aa0a86900e0d64a8"
+      "digest": "sha256:019fd1b58c25e8e86010f2a4454f75d8123fb2d1c4d757501c646eb17c324dad"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -761,7 +765,7 @@
     },
     {
       "file": "error-code-registry.json",
-      "digest": "sha256:1211e2ef8b5f02abedff5d4dccec54337a3356b73ee2d5b98fabbc3080be4d03"
+      "digest": "sha256:c09b277ac0e8ac0824cfbe4d597ffe10bdf4ce43d4132ccff5ab2481215b5800"
     },
     {
       "file": "event-kind-vector-gap-registry.json",
@@ -801,7 +805,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:fe3699fef2417ad3fffca9d84a57dc490260d1824f1618c866fef53c87cccf96"
+      "digest": "sha256:b1801e51991903e9de3c6f96d7b975428766347f673e7ae52a11d11aaa8fae07"
     },
     {
       "file": "operation-clause-registry.json",
@@ -888,5 +892,5 @@
       "digest": "sha256:d65bc4599367188fef84307c1cff25c391e8e7421433882ef9dd2e3170575aae"
     }
   ],
-  "openapi_digest": "sha256:e3b8102f96c55d199c641e63c12159a5a3cfcfe1de57ac797461dd3e1af938df"
+  "openapi_digest": "sha256:5e4f8c84de6f0c7640e3947ac402950f205b9ca9b6d8fe5086f5b1a0f708d0b2"
 }

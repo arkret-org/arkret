@@ -2674,6 +2674,11 @@
           "direction": "consume",
           "operation_id": "ak.self.committed_event.read.scan.v1",
           "binding_kind": "http_json"
+        },
+        {
+          "direction": "consume",
+          "operation_id": "ak.self.account.stream.subscribe.v1",
+          "binding_kind": "http_json"
         }
       ],
       "inherits": [
@@ -2686,18 +2691,28 @@
         "ak.strand.update",
         "ak.strand.move",
         "ak.strand.reorder",
-        "ak.relation.create"
+        "ak.relation.create",
+        "ak.space.create",
+        "ak.space.update",
+        "ak.space.parent",
+        "ak.space.archive",
+        "ak.space.restore",
+        "ak.space.tombstone",
+        "ak.space.rebalance_ranks"
       ],
       "rejected_event_kinds": [],
       "required_schemas": [
         "ak.schema.realm.v1",
         "ak.schema.strand.v1",
-        "ak.schema.relation.v1"
+        "ak.schema.relation.v1",
+        "ak.schema.space.v1"
       ],
       "required_constraint_kinds": [
         "scope_limitation"
       ],
-      "required_fixtures": [],
+      "required_fixtures": [
+        "space-rank-rebalance-fixture.json"
+      ],
       "optional_extensions": [
         "discussion_track",
         "realm_state_snapshot_bootstrap"
@@ -4186,11 +4201,6 @@
         {
           "direction": "provide",
           "operation_id": "ak.edge.applet.read.protocol_metadata.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.self.events.command.submit.v1",
           "binding_kind": "http_json"
         }
       ],

@@ -186,7 +186,7 @@ v1 不定义 monolithic `ak.realm.update` 或 `realm_metadata`。实现 MUST 拒
 - 组织能否控制治理 Station handoff，必须由 Realm authority、capability 与 `ak.realm.governance_station.change` 明确表示；不得从 `owning_organization_ids` 或 `ak.realm.organization` 自动继承。组织关系本身也不能替账号选择 Station。
 - Realm admin 单方面把某个稳定 Organization principal id 写入 `owning_organization_ids`，如果没有对应 active `ak.realm.organization` 组织侧证明，接收方 MUST 把它视为未验证声明。
 
-被授权读取 Realm 的客户端通过 self-surface 操作 `ak.self.realm_organization.read.list.v1`（`GET /_arkret/self/realms/{realm_id}/organizations`，response schema `schemas/realm-organization-operations.schema.json#/$defs/realm_organization_relationship_page`）取回该 Realm 的 `ak.realm.organization` 关系投影（active / revoked / expired，latest-per-`(organization_id, relationship)`，由 reducer 派生 `lifecycle_phase`）以及无验证语句的 `declared_organization_hint_ids`。客户端 MUST 仅在 `lifecycle_phase=verified_active` 时显示官方 / 治理 / 背书状态，并 MUST 把 `declared_organization_hint_ids` 渲染为未验证声明。public discovery 路径（Directory Service 的 `ak.find.directory.read.resolve_realm.v1` / `resolve_organization`）受 anti-enumeration 约束，不替代成员 / admin 侧的本操作。
+被授权读取 Realm 的客户端通过 self-surface 操作 `ak.self.realm_organization.read.list.v1`（`GET /_arkret/self/realms/{realm_id}/organizations`，response schema `schemas/realm-organization-operations.schema.json#/$defs/realm_organization_relationship_page`）取回该 Realm 的 `ak.realm.organization` 关系投影（active / revoked / expired，latest-per-`(organization_id, relationship)`，由 reducer 派生 `lifecycle_phase`）以及无验证语句的 `declared_organization_hint_ids`。客户端 MUST 仅在 `lifecycle_phase=verified_active` 时显示官方 / 治理 / 背书状态，并 MUST 把 `declared_organization_hint_ids` 渲染为未验证声明。公开 Directory 仅提供公开 Realm 元数据三读，不解析组织或 alias；组织证明须由合法的可验发行方原件取得，相关披露受 anti-enumeration 约束，不替代成员 / admin 侧的本操作。
 
 ### 2.4 最小示例
 
@@ -306,7 +306,7 @@ human `purpose="principal_control"` 分支的可构造 genesis 字节、第二 S
 `ak.realm.create` 是 Realm 生命周期的 genesis Event，建立 Realm identity/security core、generation-0 governance Station、终身稳定的 authority root 及下述已登记条件状态。显示内容、policy 与 membership 都由同一原子 bootstrap unit 中各自的 registered facet Event 建立。
 
 
-以下两项是所有 purpose 共有的无条件 registered writes；另有六条 registered condition row。任何实现不得由 create 顺带写 profile 或 member 状态；Agent lifecycle、三个互斥 purpose 的 history-access 初始化与受管 PCR 的 device-generation 初始化仅限下述已登记条件写入。完整集合及条件以机读 registry 为准。
+以下两项是所有 purpose 共有的无条件 registered writes；另有五条 registered condition row。任何实现不得由 create 顺带写 profile 或 member 状态；Agent lifecycle、三个互斥 purpose 的 history-access 初始化仅限下述已登记条件写入。完整集合及条件以机读 registry 为准。
 
 `ak.realm.create` 的 registered writes MUST 由该 Event 的 canonical reducer contract 原子承担。全部 writes 在 [`contract-registry.json`](../../artifacts/registry/contract-registry.json) 的 `ak.realm.create.state_writes[]` 中登记；wire 不重复携带：
 
@@ -332,7 +332,7 @@ human `purpose="principal_control"` 分支的可构造 genesis 字节、第二 S
 6. **条件写入同一 history-access FSM current state**：仅当 `payload.object.purpose == "principal_control"` 时，原子执行 `null -> since_join`。
 7. **条件写入同一 history-access FSM current state**：仅当 `payload.object.purpose == "agent_control"` 时，原子执行 `null -> since_join`。
 
-以上两条无条件写入加六条条件 row 构成 create 的完整 projection；第 5 至 8 条按唯一 `payload.object.purpose` 互斥命中。普通 Collaboration 的 history 初值仍来自显式 bootstrap facet；profile、member 与其它初始 state 由后续 slots 的 registered writes 产生，完整 unit 的所有 writes 在**同一个接纳事务**内一起落下；各条 Event 各自获得同一 Realm stream 上 position 连续的独立 RealmCommit（一条 RealmCommit 恰好接纳一条 Event，见 [`../identity/contact-and-direct-conversation.md` §6.1](../identity/contact-and-direct-conversation.md)），不存在一笔覆盖整个 unit 的 Commit。任一 required write 失败，整个 unit MUST 原子回滚；authority-root 缺失时返回 `realm_authority_root_missing`。
+以上两条无条件写入加五条条件 row 构成 create 的完整 projection；第 5 至 7 条按唯一 `payload.object.purpose` 互斥命中。普通 Collaboration 的 history 初值仍来自显式 bootstrap facet；profile、member 与其它初始 state 由后续 slots 的 registered writes 产生，完整 unit 的所有 writes 在**同一个接纳事务**内一起落下；各条 Event 各自获得同一 Realm stream 上 position 连续的独立 RealmCommit（一条 RealmCommit 恰好接纳一条 Event，见 [`../identity/contact-and-direct-conversation.md` §6.1](../identity/contact-and-direct-conversation.md)），不存在一笔覆盖整个 unit 的 Commit。任一 required write 失败，整个 unit MUST 原子回滚；authority-root 缺失时返回 `realm_authority_root_missing`。
 
 普通 Collaboration 的 create 作者与初始 root controller MUST 满足 [`capabilities.md` §3.2](../authz/capabilities.md#32-首发-grant-的-issuer-自身权限上界normative) 的同一可操作 Human Account Device root 资格；其 joined membership 可由本原子 bootstrap unit 的真实 staged slot 建立。不得仅因 Actor union 能解析就把 owned Agent、RealmActor 或 Service 写为不可操作根，也不得为它们绕过原 AND／Device 用途／root_control_only。专用 PCR、Agent control 与 Direct genesis 的原生 bootstrap 身份／治理资格保持独立，本段不改变那些原合同。
 
@@ -692,7 +692,7 @@ canonical wire 编码，不适用 `tuple/composite` 的 SHA-256 subject；produc
 publisher 与 selector validator MUST 从同一 registry row 得到完全相同的 current state id。解析时必须同时
 验证 Board 与 Strand 两个 typed-ID 分量，不能只截取末尾 Strand，也不能接受 hash subject。
 
-`ak.strand.move` / `ak.strand.reorder` 的执行类别为普通数据。`expected_position` 是**可选的显式 compare-and-set 前置**：存在时 MUST 将完整 `{list_space_id, rank}` 前像与该 position current state 的当前已定位值按 canonical JSON 字节比较；字段缺失、`space_id`／`relation_id` 或其它额外成员均为 `schema_violation`。reorder 使用同一完整前像，不能只比较 rank。当前值为 null 时不存在可匹配的 object 前像，首次放置省略该成员。不等即 `failed_precondition` 且零写入；缺席时该次移动不做并发保护，MUST NOT 被实现补成隐式 CAS。该 position current state 的当前值就是**该 stream 上最后一个被接受的位置写入**，次序只由治理 Station 给出的 `stream_position` 决定；实现 MUST NOT 依据任何客户端可见的深度、HLC、`created_at` 或到达顺序另选 winner。多个并发位置写因此被 Station 串行化为该 stream 上的一串位置，不产生需要人工合并的第二个 UI “冲突列”；被 CAS 拒绝的写没有任何业务效果，客户端重读当前值后重新签发再试。WIP 容量在同一当前值上计算，不得按到达顺序撤销某一已接受的合法写来伪装硬容量保证。
+`ak.strand.move` / `ak.strand.reorder` 的执行类别为普通数据。`expected_position` 是**可选的显式 compare-and-set 前置**：存在时 MUST 将完整 `{list_space_id, rank}` 前像与该 position current state 的当前已定位值按 canonical JSON 字节比较；字段缺失、`space_id`／`relation_id` 或其它额外成员均为 `schema_violation`。reorder 使用同一完整前像，不能只比较 rank。move 的 `expected_position:null` 显式比较当前未定位（从未定位或已清空）值，且禁止 `from_space_id`；首次放置也可省略该成员以明确不比较。reorder 不支持 null 前像。不等即 `failed_precondition` 且零写入；缺席时该次移动不做并发保护，MUST NOT 被实现补成隐式 CAS。该 position current state 的当前值就是**该 stream 上最后一个被接受的位置写入**，次序只由治理 Station 给出的 `stream_position` 决定；实现 MUST NOT 依据任何客户端可见的深度、HLC、`created_at` 或到达顺序另选 winner。多个并发位置写因此被 Station 串行化为该 stream 上的一串位置，不产生需要人工合并的第二个 UI “冲突列”；被 CAS 拒绝的写没有任何业务效果，客户端重读当前值后重新签发再试。WIP 容量在同一当前值上计算，不得按到达顺序撤销某一已接受的合法写来伪装硬容量保证。
 
 `ak.strand.move` payload 是 closed object（未知字段 MUST `schema_violation`）：
 
@@ -701,11 +701,13 @@ publisher 与 selector validator MUST 从同一 registry row 得到完全相同�
 | `board_space_id` | yes | `id:space`（Board） | position edge 的所属 Board；与 `strand_id` 共同构成去重 key。 |
 | `strand_id` | yes | `id:strand` | 被移动的 Strand。 |
 | `from_space_id` | no | `id:space`（List） | 源 List；省略时 reducer 从该 position current state 的当前值推导。 |
-| `target_space_id` | yes | `id:space`（List） | 移动后的目标 List；payload 不得另带 `list_space_id`。 |
-| `rank` | yes | `string` | 目标 List 内 canonical rank。 |
-| `expected_position` | no | `object{list_space_id: id:space, rank: string}` | 可选 CAS 完整前像；两个成员均必填，与当前已定位值形状相同，字段集封闭。 |
+| `target_space_id` | yes | `id:space`（List）或 `null` | 移动后的目标 List；payload 不得另带 `list_space_id`。 |
+| `rank` | conditional | `string` | 非空目标必填；目标为 null 时禁止。 |
+| `expected_position` | no | `null` 或 `object{list_space_id: id:space, rank: string}` | 可选 CAS 完整前像；两个成员均必填，与当前已定位值形状相同，字段集封闭。 |
 
-Strand / Space 的 create payload 均不定义 `initial_relations`。Strand 创建后若要首次放置到 Board/List，producer MUST 在 create receipt 确认 event-derived `strand_id` 后单独提交 `ak.strand.move`；首次 Event 的 position current state 前像是不存在 / `null`，payload 省略 `from_space_id` 与 `expected_position`，并与后续 Event 使用相同的独立授权、可选 CAS 前置与 WIP 后像判定。create 成功而 Event 失败时，已创建的未定位 Strand 仍是合法状态；修正后只重试 Event，不得重建或撤销 Strand。派生 `contains` 仍只由当前 position current state 投影，不得合成 canonical Relation Event。
+Strand / Space 的 create payload 均不定义 `initial_relations`。Strand 创建后若要首次放置到 Board/List，producer MUST 在 create receipt 确认 event-derived `strand_id` 后单独提交 `ak.strand.move`；首次 Event 的 position current state 前像是不存在 / `null`，payload 省略 `from_space_id`，`expected_position:null` 显式比较空位置，省略则不比较，并与后续 Event 使用相同的独立授权、可选 CAS 前置与 WIP 后像判定。create 成功而 Event 失败时，已创建的未定位 Strand 仍是合法状态；修正后只重试 Event，不得重建或撤销 Strand。派生 `contains` 仍只由当前 position current state 投影，不得合成 canonical Relation Event。
+
+显式清空使用 `target_space_id:null`，禁止 `rank`，必带完整非空 `expected_position`；有 `from_space_id` 时须与前像相等。只把本 Board／Strand 位置写成带真实 Commit 版本的 null，释放原列占用，保留讨论及其它看板位置。旧列不可导航时仍须可验证原归属及覆盖该范围的当前权限，照常核 Realm、板和卡片写门，不直写 contains。
 
 Board、List 与 Strand 的实际 `realm_id` MUST 相同；创建、首次 move、后续 move 和 reorder 均无 profile 例外。已可验证的跨 Realm placement MUST `failed_precondition / space_realm_mismatch`；普通 move / reparent MUST NOT 修改 Realm。 跨 Realm 展示可以通过已授权 Relation 和查询聚合完成，但不得把目标 Realm 的读权隐式带入源 Realm。
 

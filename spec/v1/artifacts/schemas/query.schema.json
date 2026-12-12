@@ -259,7 +259,8 @@
           "minItems": 1,
           "items": {
             "$ref": "./common-ids.schema.json#/$defs/realm_id"
-          }
+          },
+          "uniqueItems": true
         },
         "context_ref": {
           "type": "string",
@@ -380,6 +381,9 @@
             }
           }
         }
+      ],
+      "required": [
+        "realm_ids"
       ]
     },
     "search_request_body": {

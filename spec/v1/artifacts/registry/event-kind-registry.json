@@ -7746,7 +7746,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Rank-only causal update of the same placement current state as ak.strand.move. The signed basis list_space_id must match the projected list_space_id; concurrent writes select the fixed causal-register (depth,EventId) winner while losing Events remain historical provenance. This ordinary placement never grants scope access.",
+      "payload": "Rank-only update of the same placement as ak.strand.move. Whole-value preimage when supplied must match; only accepted stream_position orders writes. Placement grants no scope access.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/strand_reorder_payload",
       "state_writes": [
         {

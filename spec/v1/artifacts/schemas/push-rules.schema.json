@@ -1,0 +1,396 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arkret.org/v1/schemas/push-rules.schema.json",
+  "title": "Arkret Push Rules",
+  "description": "Ordered first-match holder-encrypted rules. rule_id is unique in rules. Validate before sealing and after opening, including CAS merges. Explicit evaluation_locus=server maps to unsupported_feature; missing or unknown values map to schema_violation. member_count partially intersecting a disclosed bucket maps to param_invalid. The Station cannot validate or execute encrypted rules.",
+  "type": "object",
+  "required": [
+    "rules"
+  ],
+  "properties": {
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/push_rule"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "push_rule": {
+      "type": "object",
+      "required": [
+        "rule_id",
+        "kind",
+        "enabled",
+        "evaluation_locus",
+        "conditions",
+        "actions"
+      ],
+      "properties": {
+        "rule_id": {
+          "$ref": "./string-profiles.schema.json#/$defs/non_typed_identifier_floor",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "override",
+            "content",
+            "underride"
+          ],
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "push-rules.schema.json#/$defs/push_rule/properties/kind",
+            "owner": "push-rules.schema.json#/$defs/push_rule/properties/kind",
+            "values": [
+              "override",
+              "content",
+              "underride"
+            ]
+          }
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "evaluation_locus": {
+          "const": "client",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "push-rules.schema.json#/$defs/push_rule/properties/evaluation_locus",
+            "owner": "push-rules.schema.json#/$defs/push_rule/properties/evaluation_locus",
+            "values": [
+              "client"
+            ]
+          }
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "field",
+                  "pattern"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "field_match",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/0/properties/kind",
+                      "owner": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/0/properties/kind",
+                      "values": [
+                        "field_match"
+                      ]
+                    }
+                  },
+                  "field": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "pattern": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "pattern"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "contains_keyword",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/1/properties/kind",
+                      "owner": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/1/properties/kind",
+                      "values": [
+                        "contains_keyword"
+                      ]
+                    }
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "mentions_actor",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/2/properties/kind",
+                      "owner": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/2/properties/kind",
+                      "values": [
+                        "mentions_actor"
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "is_direct_message",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/3/properties/kind",
+                      "owner": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/3/properties/kind",
+                      "values": [
+                        "is_direct_message"
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "pattern"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "member_count",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/4/properties/kind",
+                      "owner": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/4/properties/kind",
+                      "values": [
+                        "member_count"
+                      ]
+                    }
+                  },
+                  "pattern": {
+                    "type": "object",
+                    "required": [
+                      "op",
+                      "value"
+                    ],
+                    "properties": {
+                      "op": {
+                        "enum": [
+                          "eq",
+                          "ne",
+                          "lt",
+                          "lte",
+                          "gt",
+                          "gte"
+                        ],
+                        "x-arkret-value-ownership": {
+                          "class": "owned_symbol",
+                          "authority": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/4/properties/pattern/properties/op",
+                          "owner": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/4/properties/pattern/properties/op",
+                          "values": [
+                            "eq",
+                            "ne",
+                            "lt",
+                            "lte",
+                            "gt",
+                            "gte"
+                          ]
+                        }
+                      },
+                      "value": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "pattern"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "strand_track",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/5/properties/kind",
+                      "owner": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/5/properties/kind",
+                      "values": [
+                        "strand_track"
+                      ]
+                    }
+                  },
+                  "pattern": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "pattern"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "watch_state",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/6/properties/kind",
+                      "owner": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/6/properties/kind",
+                      "values": [
+                        "watch_state"
+                      ]
+                    }
+                  },
+                  "pattern": {
+                    "oneOf": [
+                      {
+                        "enum": [
+                          "muted",
+                          "mentions_only",
+                          "participating",
+                          "all"
+                        ],
+                        "x-arkret-value-ownership": {
+                          "class": "owned_symbol",
+                          "authority": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/6/properties/pattern/oneOf/0",
+                          "owner": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/6/properties/pattern/oneOf/0",
+                          "values": [
+                            "muted",
+                            "mentions_only",
+                            "participating",
+                            "all"
+                          ]
+                        }
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "enum": [
+                            "muted",
+                            "mentions_only",
+                            "participating",
+                            "all"
+                          ],
+                          "x-arkret-value-ownership": {
+                            "class": "owned_symbol",
+                            "authority": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/6/properties/pattern/oneOf/1/items",
+                            "owner": "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/6/properties/pattern/oneOf/1/items",
+                            "values": [
+                              "muted",
+                              "mentions_only",
+                              "participating",
+                              "all"
+                            ]
+                          }
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "notify",
+              "dont_notify",
+              "sound_default",
+              "sound_critical",
+              "highlight"
+            ],
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "push-rules.schema.json#/$defs/push_rule/properties/actions/items",
+              "owner": "push-rules.schema.json#/$defs/push_rule/properties/actions/items",
+              "values": [
+                "notify",
+                "dont_notify",
+                "sound_default",
+                "sound_critical",
+                "highlight"
+              ]
+            }
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "not": {
+            "properties": {
+              "actions": {
+                "allOf": [
+                  {
+                    "contains": {
+                      "const": "dont_notify",
+                      "x-arkret-value-ownership": {
+                        "class": "owned_symbol",
+                        "authority": "push-rules.schema.json#/$defs/push_rule/allOf/0/not/properties/actions/allOf/0/contains",
+                        "owner": "push-rules.schema.json#/$defs/push_rule/allOf/0/not/properties/actions/allOf/0/contains",
+                        "values": [
+                          "dont_notify"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "contains": {
+                      "enum": [
+                        "notify",
+                        "sound_default",
+                        "sound_critical",
+                        "highlight"
+                      ],
+                      "x-arkret-value-ownership": {
+                        "class": "owned_symbol",
+                        "authority": "push-rules.schema.json#/$defs/push_rule/allOf/0/not/properties/actions/allOf/1/contains",
+                        "owner": "push-rules.schema.json#/$defs/push_rule/allOf/0/not/properties/actions/allOf/1/contains",
+                        "values": [
+                          "notify",
+                          "sound_default",
+                          "sound_critical",
+                          "highlight"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "required": [
+              "actions"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

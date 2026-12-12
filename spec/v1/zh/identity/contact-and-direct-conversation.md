@@ -264,7 +264,7 @@ current_refresh 是只读分支，required 输入为 kind、fresh idempotency_ke
 
 ## 4. Contact operation surface
 
-所有非 public `ak.self.*` operation 的同一个 OpenAPI security object **MUST** 同时要求 `SessionGrantAuth` 与 `DpopProof`，分别对应 `Authorization: DPoP <session_grant_jws>` 与 `DPoP: <dpop_proof_jws>`；HTTP
+所有非 public `ak.self.*` operation 的同一个 OpenAPI security object **MUST** 同时要求 `SessionGrantAuth` 与 `DpopProof`，分别对应 `Authorization: DPoP <session_grant>` 与 `DPoP: <dpop_proof_jws>`；HTTP
 Message Signature只能额外叠加，不能替代其中任一项。实现 **MUST** 登记并实现下列 closed operation：
 
 | operation | 语义 |
@@ -288,8 +288,8 @@ Message Signature只能额外叠加，不能替代其中任一项。实现 **MUS
 
 **首次接触 message 的封闭约束（normative）**：`ak.contact.requested` 的 `message` 是未获同意文本，本条约束的是
 **投递面**，不是 exact target holder 的可见性。接受前它 **MUST NOT** 进入任何 Strand、message timeline、未读
-计数、消息搜索索引或推送正文；跨服务器投递与一切 non-Contact projection **MUST** 以 stub 替换。它 **只**能经
-`ak.self.contact.read.list.v1` 的 `pending_incoming.request_message` 向 **exact target holder** 呈现完整内容。附言与 `request_event_ref` 必须来自同一已验证 Event；服务器不得用其它内容替换。
+计数、消息搜索索引或推送正文；已认证且目的精确匹配的 Contact peer 命令及必要验证链 **MUST** 承运完整原签字节，禁止截断、归一化或重签；一切 non-Contact projection **MUST** 禁入或以最小 stub 替换。它 **只**能经
+`ak.self.contact.read.list.v1` 的 `pending_incoming.request_message` 向 **exact target holder** 呈现完整内容。附言与 `request_event_ref` 必须来自同一已验证 Event；服务器不得用其它内容替换。省略表示无附言，存在时必须为 1–2000 个 Unicode 码点；prepare、原签载荷、对站验收与待审视图使用同一约束。离开 pending_incoming 立即撤下展示，保留原审计依据，不承诺召回已披露明文。
 
 stub 不是加密措施：`message` 是 digest-covered 明文，requester Station 持有它。Contact 建立前没有共享密钥，v1 不将该字段改为密文。客户端信任自己 Station 的申请投影，并核对回应草稿绑定其所见申请。
 

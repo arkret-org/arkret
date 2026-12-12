@@ -8478,7 +8478,7 @@
             "DpopProof": []
           }
         ],
-        "summary": "List consent typed results where the caller is holder or peer.",
+        "summary": "List holder-private consent summaries for the authenticated holder or authorized controller.",
         "responses": {
           "200": {
             "description": "Consent typed results.",

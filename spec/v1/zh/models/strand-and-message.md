@@ -397,12 +397,12 @@ value shape := { "level": "mentions_only" | "participating" | "all" | "muted",
               | null
 ```
 
-`ak.strand.watch.set` payload（详见 [`artifacts/schemas/event-envelope.schema.json`](../../artifacts/schemas/event-envelope.schema.json) 的 `strand_watch_set_payload`）：
+`ak.strand.watch.set` payload（详见 [`event-payload.schema.json`](../../artifacts/schemas/event-payload.schema.json) 的 `strand_watch_set_payload`）：
 
 | 字段 | 必填 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `strand_id` | yes | `id:strand` | 被订阅的 Strand（current state key 之一）。 |
-| `watcher_actor_id` | yes | `did` | 订阅者 DID（current state key 之一）。MUST 等于 envelope 的完整 `actor_id`（见 §8.4）。 |
+| `watcher_actor_id` | yes | `ActorId` | 订阅者完整账号 ActorId（current state key 之一）。MUST 等于 envelope 的完整 `actor_id`（见 §8.4）。 |
 | `level` | **yes** | `enum / null` | 期望写入的级别；`null` 等价于"清空 current state"（= `mentions_only` 默认行为）。`level=null` 时 `level_public` MUST 省略。 |
 | `level_public` | conditional | `boolean` | Opt-in publication；默认 `false`。仅在 `level` 为非 null 字符串值时允许出现；详见 §8.5。 |
 | `expected_value` | no | `null \| { level, level_public? }` | 编译为 current state `expected_commit_id` precondition（**whole-value compare**）；省略时等价 `expected_commit_id null`，仅允许首次写入，不允许绕过 CAS。 |

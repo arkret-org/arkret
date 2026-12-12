@@ -3771,15 +3771,6 @@
       "status": "active"
     },
     {
-      "code": "pairing_expired",
-      "applies_to": [
-        "auth_decision",
-        "event_envelope"
-      ],
-      "description": "Agent bootstrap pairing window elapsed before the first runtime key authorization completed. Generic list/get views close the open handle and report readiness not_ready with runtime_key_missing; only the pairing poll may return its operation-local runtime_state=pairing_expired diagnostic. Pairing expiry does not create, revoke or rewrite Realm grants. It never applies to previously keyed Agents: an expired replacement handle only clears open fields and pairing_open readiness.",
-      "status": "active"
-    },
-    {
       "code": "partial_auth_state",
       "applies_to": [
         "state_resolution"

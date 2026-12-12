@@ -394,7 +394,7 @@
     },
     "roster_read_response_body": {
       "type": "object",
-      "description": "One governance-signed page containing the longest continuous prefix of 1..8 complete records that fits the 2 MiB canonical JSON response limit. Pages are cut-bound, and next_cursor identifies the next record offset; no caller-selected page size or partial record is permitted. Page boundaries also include the exact self-only signing-key projection budget; either envelope exceeding 2 MiB makes the complete roster unavailable.",
+      "description": "One governance-signed page containing the longest continuous prefix of 1..256 complete records that fits the 2 MiB canonical JSON response limit. Pages are cut-bound, and next_cursor identifies the next record offset; no caller-selected page size or partial record is permitted. Page boundaries also include the exact self-only signing-key projection budget; either envelope exceeding 2 MiB makes the complete roster unavailable.",
       "required": [
         "manifest",
         "page_index",
@@ -413,7 +413,7 @@
         "records": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 8,
+          "maxItems": 256,
           "items": {
             "$ref": "#/$defs/roster_record"
           }
@@ -488,14 +488,14 @@
         },
         "add_signing_keys": {
           "type": "array",
-          "maxItems": 8,
+          "maxItems": 256,
           "items": {
             "$ref": "#/$defs/roster_add_signing_keys"
           }
         },
         "recovery_signing_keys": {
           "type": "array",
-          "maxItems": 8,
+          "maxItems": 256,
           "items": {
             "$ref": "#/$defs/roster_recovery_signing_key"
           },

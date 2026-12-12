@@ -295,7 +295,7 @@
         "consumed_by": [
           "discovery/object-addressing.md §3.3"
         ],
-        "note": "resolve_realm and the namespace-occupancy check both resolve against the current alias projection."
+        "note": "verified issuer allocation plus current Realm alias declaration (public Directory does not resolve aliases) and the namespace-occupancy check both resolve against the current alias projection."
       }
     },
     {

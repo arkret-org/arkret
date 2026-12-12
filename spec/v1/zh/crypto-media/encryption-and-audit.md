@@ -265,12 +265,16 @@ Event ref；其它 epoch 的目标 ref 必须是产生目标 epoch 的 accepted 
 同一 group 的最新 accepted Commit Event。冻结集合的唯一Genesis／历史Add／恢复recovery全序、原来源及self key对应按content-history §9。治理
 Station 在签 manifest 前按完整 canonical JSON 响应的 2 MiB 上限确定页边界：每页取从下一个
 未返回记录开始、peer 页与下述完整 self 公钥投影两者均在该上限内可容纳的最长连续前缀，
-记录数为 1..8；不得截断单条或跳项。self 预算包括 wrapper、manifest 公钥与每条 Add 的
+记录数为 1..256；不得截断单条或跳项。self 预算包括 wrapper、manifest 公钥与每条 Add 的
 `claim_attestation_signing_key` 精确公钥条目；verification method 直接取原签名 kid，公钥均为 43 字符，因此治理 Station 可
 在分页前计算该投影的精确编码大小。Account Station MUST 重验两者上限，不得自行分裂治理页。
-`page_count` 是按该确定性边界得到的页数，不由 `ceil(total_record_count/8)` 推算。计算页边界时须计入
+`page_count` 是按该确定性边界得到的页数，不由 `ceil(total_record_count/256)` 推算。计算页边界时须计入
 最终签名 manifest、`page_index` 与 `next_cursor` 的编码大小；签名后若最终页超限，必须重算并
 重新签名，不能发送超限响应。
+治理站首次签名前按固定群坐标、创世、目标提交、epoch、任期与签发头批量整理并独立验证一次完整有序原件，持久绑定原请求、受权调用者、清单及页计划；续页重核当前和目标切面的读权，不重复构建或验整本。规范记录及签名投影逐项累计准确编码长度，再切最长连续前缀，最终复核真实 peer/self 页各不超过 2,097,152 字节。重启只可从原切面重建同一计划；缺原件、分叉或失权则拒绝，不换清单。
+
+一次客户端安装逐页核原签并跨页维护精确 claim_id 去重，收齐同一清单及完整有序摘要后才安装；本次不可伪造的验证结果只在完整账号、会话、目标、清单及页序一致时复用，避免安装阶段重复验整套名册。具备完整可信状态可沿连续可验握手追赶；缺乏连续关系仍须从创世、历次 Add 与恢复接入核全量，不能裁掉已离群记录。独立恢复材料按完整授权上下文去重、有界调度。历史根可解不代表已有可信 MLS 状态，禁止克隆旧端私态。
+
 `records_digest` 必须是 `sha256:` 加上 `SHA-256(JCS(上述完整有序 roster_record 数组))` 的小写
 十六进制。opaque `cursor` 只标识该已签 manifest 的下一页、下一条记录位置和调用方；治理 Station 须重新检查读取权限，
 按首次签名 manifest 的固定切面续页。普通群头推进不使合法游标失效；每次仍须验证调用者当前与目标切面的读取资格，失权即拒绝。固定原件缺失返回 `revision_unavailable`，不得切换版本或拼接两个版本。

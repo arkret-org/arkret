@@ -55,6 +55,7 @@ Board Space / List Space 作为容器由 `space.kind` 与 `contains` relation �
 
 ```json fragment
 {
+  "realm_ids": ["ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"],
   "object_kinds": [
     "strand"
   ],
@@ -63,10 +64,10 @@ Board Space / List Space 作为容器由 `space.kind` 与 `contains` relation �
   ],
   "filters": [
     {
-      "field": "metadata.fields.stage",
+      "field": "stage",
       "operator": "in",
       "value": [
-        "todo",
+        "draft", "proposed", "planned",
         "in_progress"
       ]
     }
@@ -89,9 +90,10 @@ Board Space / List Space 作为容器由 `space.kind` 与 `contains` relation �
 
 ```json fragment
 {
+  "realm_ids": ["ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"],
     "object_kinds": ["strand"],
     "filters": [
-    { "field": "metadata.fields.stage", "operator": "in", "value": ["todo", "in_progress"] },
+    { "field": "stage", "operator": "in", "value": ["draft", "proposed", "planned", "in_progress"] },
     { "field": "state", "operator": "eq", "value": "active" }
   ],
   "relation": {
@@ -106,6 +108,7 @@ Board Space / List Space 作为容器由 `space.kind` 与 `contains` relation �
 
 ```json fragment
 {
+  "realm_ids": ["ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"],
   "object_kinds": ["message"],
   "filters": [
     { "field": "state", "operator": "eq", "value": "active" },

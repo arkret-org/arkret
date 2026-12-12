@@ -46,7 +46,7 @@ sidebar:
 8. **目录与枚举探测（Enumeration / Membership Probe）**
    利用返回时序、状态码差异推断隐私资源可见性、成员关系或组织结构。
    Directory 只返回仍有效的闭合 public Realm metadata，隐藏、过期、未确认与不存在同形，locator 不授予权限；以 [`discovery/discovery-directory.md` §1–§4／§10](../discovery/discovery-directory.md) 为权威。current-v1 不提供 private-contact discovery／PSI，不存在 PSI 命中位或轮转防护义务。
-   **Consent 首次接触探测**：通过响应差异推断 holder 是否存在、已同意或已收到请求。限速、事务边界与 opaque outcome 以 [`identity/consent-model.md` §6.1／§6.1.1／§6.2](../identity/consent-model.md) 为权威；主动披露的 green-light 只按该文 §6.2.2 生效，不开放 Consent 列表。MIMI identifiers 在认证与 proof 校验后逐项返回 `matched=false`；`request_consent` 仍返回同形 opaque `consent_id`，它既不证明 holder 存在，也不授予权限。provider 不能据此冒充既有用户，身份绑定仍须目标侧 consent proof 或 holder 显式 claim，见 [`extensions/mimi-interop.md` §10](../extensions/mimi-interop.md)。
+   **Consent 首次接触探测**：通过响应差异推断 holder 是否存在、已同意或已收到请求。限速、事务边界与 opaque outcome 以 [`identity/consent-model.md` §6.1／§6.1.1／§6.2](../identity/consent-model.md) 为权威；不定义独立主动披露票据；许可判定按已登记请求和当前用途权威核验，不开放 Consent 列表。MIMI identifiers 在认证与 proof 校验后逐项返回 `matched=false`；`request_consent` 仍返回同形 opaque `consent_id`，它既不证明 holder 存在，也不授予权限。provider 不能据此冒充既有用户，身份绑定仍须目标侧 consent proof 或 holder 显式 claim，见 [`extensions/mimi-interop.md` §10](../extensions/mimi-interop.md)。
 
 9. **队列与存储耗尽（Queue / Storage Exhaustion）**
    借助大对象、分页滑动、深分页、历史清单拉取导致资源占用失控。

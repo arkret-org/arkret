@@ -794,10 +794,7 @@
           "$ref": "#/$defs/event_id"
         },
         "request_message": {
-          "type": "string",
-          "description": "The exact verified request Event message, present only for pending_incoming and only when that Event carries message.",
-          "minLength": 1,
-          "maxLength": 2000
+          "$ref": "#/$defs/contact_request_message"
         },
         "response_event_ref": {
           "$ref": "#/$defs/event_id"
@@ -1531,7 +1528,7 @@
               "$ref": "#/$defs/contact_introduction_evidence"
             },
             "message": {
-              "type": "string"
+              "$ref": "#/$defs/contact_request_message"
             }
           },
           "additionalProperties": false
@@ -5099,6 +5096,12 @@
           }
         }
       ]
+    },
+    "contact_request_message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "Exact original signed request message. Omit for no message; no truncation or normalization. Display only to the exact target while pending_incoming."
     }
   }
 }

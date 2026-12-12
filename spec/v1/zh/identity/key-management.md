@@ -576,7 +576,7 @@ Controller device 必须按 accepted delegation 签署 Agent PCR create/control 
 Realm stream 的 `RealmCommit(position=0)` 或后续 Commit。Station、Account Authority 或其它 service 的
 signature 只能证明接纳顺序，不得替代 Agent/controller producer proof。
 
-Agent 不建立独立的面向用户 Recovery Key，也不得要求用户为每个 Agent 保存另一套 24 词，且不再存在 Agent 24 词／Cold 历史托管或历史恢复协议（已退役 `history_custody`）。Agent DID／PCR 管理连续性来自当前 controller delegation；真实 runtime 独立 pairing 后经 Add／Welcome 加入。对于个人 Sidecar scope，Agent 运行端允许通过 `sidecar_agent_runtime_deposit` 路径提交严格限定为 `scope=sidecar` 的单根 `content_epoch_root` 寄存包，不可访问人类控制链或覆盖核心 `KeyBackup`。历史可解密不授 DID 控制、control authoring 或业务 capability；任何新写仍验证当前 delegation、controller／runtime 状态和目标 Event authorization，不创建新 Account／PCR 或切换逻辑 Station。
+Agent 不建立独立的面向用户 Recovery Key，也不得要求用户为每个 Agent 保存另一套 24 词，且不再存在 Agent 24 词／Cold 历史托管或历史恢复协议（已退役 `history_custody`）。Agent DID／PCR 管理连续性来自当前 controller delegation；真实 runtime 经主人原签运行端授权后在获准业务 scope 经 Add／Welcome 加入。对于个人 Sidecar scope，Agent 运行端允许通过 `sidecar_agent_runtime_deposit` 路径提交严格限定为 `scope=sidecar` 的单根 `content_epoch_root` 寄存包，不可访问人类控制链或覆盖核心 `KeyBackup`。历史可解密不授 DID 控制、control authoring 或业务 capability；任何新写仍验证当前 delegation、controller／runtime 状态和目标 Event authorization，不创建新 Account／PCR 或切换逻辑 Station。
 
 实现 MAY 用 identity sidecar、device registry 或 DID/key-log operation 存储同一状态，但它们必须提供等价的签名、digest、auth dependency 和撤销语义；桥接到 Event Envelope 时仍必须遵守上述 `realm_id` 规则。
 
@@ -1101,7 +1101,7 @@ Account 每次读取并尝试解密 key backup 都 MUST 产出一条对应 unloc
 - **普通每 IP 限速**：`per_ip_unlock_burst=8`、`per_ip_unlock_sustained_per_minute=4`；deployment MAY 收紧。逾限响应 MUST 是 `429 Too Many Requests`，并 SHOULD 在 `Retry-After` 中给出建议。
 - **RecoverySession frozen unlock manifest**：session 原子转为 `verified` 时，Station MUST 以该时点全部 active 且可恢复的 backup object 建立 server-side immutable manifest；每个 exact `backup_id` 与其 series_id/ciphertext_digest 与 canonical response-byte charge 各冻结一次，形成一次独立 allowance，完整 manifest 的 checked-u64 byte budget 等于这些 charge 之和。manifest entry 不计普通 24h 个数桶；manifest 外对象、verified 后才 active 的对象 MUST 拒绝该恢复授权。消费 allowance、扣减 byte budget、保存 canonical request digest/holder 与 immutable result ref MUST 在同一 shared-durable 事务提交，提交后发送 ciphertext。同一仍合法 holder 的 exact replay 返回原对象且不重复扣费；异请求不能复用已消费 entry。失败 proof 不消费 allowance，但计入 session rate/异常审计。双实例、重启和提交后断连不得改变这一规则；历史成功不授予设备或 session 撤销后的读取权。
 - **900 秒内可完成性**：RecoverySession 的默认和最长 TTL 为 `900` 秒。verified 后的 recovery 专用速率按 registry 的 `rate_formula` 从 frozen entry 数、实际 `verified_at`、`expires_at` 与 completion reserve 唯一计算，并按 `recovery_session_id` 而非按单次 unlock 或 IP 计；Station 至少提供该速率，且只有在 byte budget、并发和服务能力能于 reserve 前交付完整 manifest 时才可进入 `verified`。此例外不放宽 fresh device proof、逐 object unlock proof、一次性 allowance、byte budget、并发或审计要求。
-- **认证降级阻断**：`POST /_arkret/self/keys/backups/{backup_id}/unlock` 即便对自己的备份也 MUST 要求 fresh device proof（与 §7.4 fresh challenge 相同绑定：challenge / audience / service_id / 完整 account_id / key_id / 过期时间）。HTTP 会话必须使用 `Authorization: DPoP <session_grant_jws>` 和 `DPoP: <dpop_proof_jws>`。
+- **认证降级阻断**：`POST /_arkret/self/keys/backups/{backup_id}/unlock` 即便对自己的备份也 MUST 要求 fresh device proof（与 §7.4 fresh challenge 相同绑定：challenge / audience / service_id / 完整 account_id / key_id / 过期时间）。HTTP 会话必须使用 `Authorization: DPoP <session_grant>` 和 `DPoP: <dpop_proof_jws>`。
 - **审计记录**：超出阈值或在异常时间窗内的下载 MUST 写入 `ak.audit.accessed`，`access_kind="key_backup_read"`。
 - **跨actor门**：默认envelope.actor_id必须等于caller，不相等不得泄露存在性。个人 Sidecar 寄存的主体仍为主人，按 content-history §3.3、§8.2 核当前主人设备与精确范围；未知／异主统一not_found，不承认managed_principal_binding或管理角色的隐式授权。禁止 Agent 私态备份。
 - **删除验证**：active series 内的非尾部 envelope MUST NOT 被单独删除。删除尾部 envelope MUST 携带 [`high-risk-authority-proof.schema.json`](../../artifacts/schemas/high-risk-authority-proof.schema.json) 的三分支之一（`recovery_unlock` / `device_quorum` / `trusted_recovery_service`），按 §7.8.1 绑定服务端签发的单次 challenge 并签署 canonical delete-intent transcript，然后写入 `access_kind="key_backup_delete"` 审计。普通 `current_device` proof **不是**该 family 的第四分支：仅持普通 device proof 的 caller 只能删除 `expired_at < now` 且不属于 active series 的旧 envelope，或对已被 active-series record 移出 primary source 的旧 series 发起整组 erasure/retention 删除。设备revoke轮换的整组删除必须使用[`security-transactions.md` §3](./security-transactions.md)登记的transaction-bound operation；普通删除 outcome不得作为`erase_confirmation_digest`来源。
@@ -1233,7 +1233,7 @@ v1 的备份枚举数量有限，但 envelope 结构需要支持未来 PQ / hybr
 
 ### 7.11 加密 Realm 创建 / 加入前的 Recovery 前置门（normative）
 
-已激活 MLS 的 Realm（含 PCR 与任何加密协作 Realm）的创建或加入会产生该用户独有的 MLS group secret；若此时账号尚无可用恢复路径，丢失唯一设备即永久丢失这些内容。因此：
+已激活 MLS 的业务 Realm（不含禁止 MLS 的 PCR）的创建或加入会产生该用户独有的 MLS group secret；若此时账号尚无可用恢复路径，丢失唯一设备即永久丢失这些内容。因此：
 
 - 客户端在 `recovery_state` 未配置（`active_policy=null`）时，发起任何 post-bootstrap E2EE Realm 创建/加入前 MUST 完成 recovery-material gate；PCR bootstrap 是唯一豁免。
 - `ak.profile.personal_node.v1` MAY 允许用户在明确告知"丢失本设备将永久丢失该 Realm 内容"后**显式跳过**，并维持 / 标记 `single_point_of_failure=true`、持续提醒；`small_team` 及以上 deployment profile SHOULD 阻断创建 / 加入，直至 recovery policy 配置完成。
@@ -1404,9 +1404,19 @@ Realm Bot／Ghost 的业务历史验签使用 realm_device 最小事实；不披
 
 个人PCR的当前有效24词须是充分本地恢复凭证，不附加backup口令／旧设备／独立在线批准者；BIP39额外passphrase为空。
 启用时校验同词派生的recovery-proof／backup公钥并登记accepted policy；未完成不得宣称恢复配置ready。
-成功接纳PCR原件必须与原件／blob／专用根及coverage耐久绑定，全部历史从genesis保留，不能best-effort或有损retention。
-恢复先原子提交policy unit／generation fence，历史读取不能覆盖current设备目录；各scope旧leaf清理及新备份隔离完成前不得显示完整成功。
+PCR 从 genesis 起的控制 Event、连续 Commit、原授权和历史签名依据必须耐久保留；PCR 没有 MLS、专用内容根或 coverage，已作废展示附件不承担额外强留存。账户包装根及加密值按各自实际用途恢复。
+恢复先原子提交 policy unit／generation fence，正式普通 SessionGrant 签发后立即开放当前授权的账号管理；历史读取不能覆盖 current 设备目录。业务 scope 收尾与整体隔离声明独立，不以外站等待阻断账号。
 已退群／不可逆终止scope按可恢复内容§10.1保留库存并取得窄终态证明，不因此重入或取得新根；普通群聊不适用PCR的强制全历史保证。
 详细格式／carrier／current cut／故障重试及Agent例外统一见[可恢复内容](../crypto-media/content-history.md)。
 
 对 Sidecar scope 的 `content_epoch_root` 寄存，Agent 运行端可通过 `sidecar_agent_runtime_deposit` 提交单根 `content_epoch_root` 寄存包（使用 `sidecar_deposit_backup_unlock_response_body` 解锁），严格限定 `scope=sidecar` 且不得访问人类控制链或覆盖核心 `KeyBackup`。controller 角色本身不授解密权，runtime 不取得 controller 的 24 词或 backup 私钥。
+
+恢复结果按真实权威分面判断，不使用全局 ready 阻断所有操作：
+
+| 故障 | 可继续 | 必须等待或拒绝 | 判定者 |
+| --- | --- | --- | --- |
+| 替换设备及普通会话已接纳，外群失联 | 当前获权账号管理、健康群 | 失联群完整隔离声明 | 原账号站核控制、群治理站核本群 |
+| 备份副本暂不可达 | 控制操作及其它健康 scope | 对应历史读取，显示可重试 | 站点核材料可取性，端侧核解密 |
+| 特定旧密钥已核实永久缺失且无合法来源 | 当前合法新周期操作 | 对应旧内容，禁止伪造空历史 | 持钥客户端逐对象判断 |
+| 当前设备、代次或唯一写权无法证明 | 获准缓存及明确截止点 | 依赖该事实的新控制写 | 原账号站 |
+| 原账号站永久丢失 | 获准本地资料 | 跨站接管原 Human PCR | 原固定治理边界 |

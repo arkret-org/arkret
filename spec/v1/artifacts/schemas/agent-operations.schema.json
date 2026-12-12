@@ -664,11 +664,6 @@
         "provision_event": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
         },
-        "pairing_ttl_ms": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 43200000
-        },
         "controller_station_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id",
           "x-arkret-service-kind": "station",

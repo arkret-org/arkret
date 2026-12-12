@@ -515,34 +515,29 @@ history-ready要求获准全部source的原件与grant已耐久且接收方逐�
 
 ## 5. PCR24词恢复与旧端失效
 
-个人PCR从accepted genesis到恢复cut的全部原件、必要blob、根和producer证据必须持续保管，
-不受普通Realm有损retention／按epoch GC裁剪。当前有效24词为充分本地凭证：BIP39额外passphrase为空，
-按既有隔离KDF重建recovery-proof和backup-HPKE；不需旧设备、旧端account secret、另存文件／口令或在线批准者。
-首次启用必须确认两种公钥来自该24词并登记充分的accepted policy路径；未完成不得表示账号恢复配置完成。
-初始公共控制原件也须完整保管，首条加密PCR写入前必须完成recipient登记及根耐久。
-PCR 私有 Profile 的唯一 typed 槽与精确原件路径见 profiles-presence.md §2.3.1；其 C_item.purpose 固定为 event_body，
-原公开控制字段不伪装为密文，PCR allowlist 不因历史恢复增加业务 Message。
+个人 PCR 从 accepted genesis 到恢复 cut 的连续控制原件、原 Commit 与历史生产者验签依据须持续保管，不受普通业务 retention 裁剪。当前有效 24 词为充分本地凭证：BIP39 额外 passphrase 为空，按既有隔离 KDF 重建 recovery-proof 与 backup-HPKE；不需旧设备、另存口令或在线批准者。首次启用须核两种公钥来自同一组词并登记充分 accepted policy 路径。
+PCR 不启用 MLS，不存在 PCR MLS Genesis、内容根或私有 Profile 密文槽；私有资料属于加密 Account Data，按其实际包装根、值及删除规则恢复。已作废展示附件无额外强制保管义务；控制验签所需原件必须保留。
 
 复用既有policy-authorized RecoveryTransaction两Event原子unit，先推进generation、只授权replacement，
 与session消费及current目录同事务提交，随后旧设备／session／队列／KeyPackage立即按旧代次拒绝。
 基础policy恢复不要求current DID publication／updateKeys，不借unsupported first-device active-series分支。
 下载历史只还原读视图，不能将旧snapshot／device authorize重新安装为current。
 
-完整安全库存必须覆盖所有相关PCR／Realm／Sidecar／Direct的旧endpoint，包括无内容空群，
+完整安全库存覆盖实际已激活且可能残留旧 endpoint 的业务 Realm／加密 Sidecar／Direct，不包含 PCR 或瞬态通话组，包括无内容空群，
 不等于非空root库。Join／Add／consume账本的登记及安全收尾须耐久；枚举与新membership／pairing有并发fence。
 仍有当前参与资格的目标根据已验证的RFC roster实际Remove旧leaf，更新epoch／新根备份，保留其它Actor及合法成员。
 已经失去资格或scope已不可逆终止的目标按§10.1取得removed／terminated窄证明，不重新入群、不领取新根。
 各治理方按 encryption-and-audit §2.5.2 核对本群旧密钥访问风险。个人收尾未确认／不可达时保持 pending，不能以过期缓存完成个人恢复，也不能单凭此状态阻断健康成员。
 跨站rekeyed沿已登记participant／signer材料和Events authority-forward；失权／终止目标沿§10.1登记的self／peer命令取得窄证明与当前交付确认。两条路径均不公开PCR历史、不给服务端私钥。
-最终成功必须同时具有PCR全历史精确读取及完整库存每个scope经独立验证的收尾结果；身份unit completed本身不足。
+账号控制恢复与整体密码隔离分开：RecoveryTransaction 提交成功并取得正式普通 SessionGrant 后，当前设备即可管理账号。完整隔离声明仍须控制原件核验及全部库存逐项收尾；远端 pending 不阻断登录、账号管理或健康群。
 密码隔离保证从全scope收尾ready之后成立，不能谎称网络尚未确认的群已即时完成Remove。
 
 恢复沿原group External Commit接入：仅在`mls_commit_payload.recovery_binding`有效、原Actor当前仍joined、
 replacement授权已接纳、exact current base／epoch及库存digest匹配时允许new_member_commit／ExternalInit。
 §6.1 的 controller endpoint 以其独立原生控制角色及原 accepted leaf 参与事实替代普通 joined 行，
-仅限原 Agent PCR；不能据此建立业务 membership。
+仅按已经登记的实际业务 scope 资格核验，不得在禁止 MLS 的 Agent PCR 中构造握手或业务 membership。
 Human授权ref必须来自已accepted的policy-authorized RecoveryTransaction两Event unit，核reanchor／authorize／generation关系；
-Agent必须来自当前controller批准且完整supersedes的实际pairing授权。普通DeviceAuthorize、普通Add或仅当前membership
+Agent 必须来自当前 controller 原签且完整 supersedes 的运行端密钥授权。普通DeviceAuthorize、普通Add或仅当前membership
 不能授予此恢复例外。新replacement签名pub必须不等于该Actor任何被替换端的旧pub，并有独立fresh PoP。
 未授权外部加入继续拒绝；握手不创造membership。External Commit 仍是 RFC PublicMessage；有旧叶时后续 Remove 不可省略。
 仍含旧叶或旧准入未封住的中间 epoch 禁止业务；若已无旧叶，须按当前获胜树和永久禁入核实，禁止伪造 Remove。所有winning Commit必须耐久签入新GroupInfo／tree refs，客户端在`client_mls_commit_submission.mls_group_state_material`随提交内联携带两份新epoch字节（无需`ak.self.blob.upload.create.v1`权限），existing group-state-material读取
@@ -714,7 +709,7 @@ roster recovery记录保留完整recovery_source，origin_resolution不是当前
 原fact的Event、完整Actor和authorization Event须逐字绑定source／replacement；其实际method须逐字等于原Event.producer_proof.verification_method，并以原fact的公钥独立验证该Event producer原签，
 Human 还须核 DeviceId。Human fact.accepted_at 精确等于设备授权原 Commit.committed_at，须不晚于 source.attested_at；原授权在来源签署时及治理接纳时均有效。换钥时间由覆盖换钥 Event 的 RealmCommit.committed_at 单独证明。Agent runtime fact.accepted_at 仍等于该覆盖 Commit.committed_at。
 
-Human 自己的 principal_control Realm 中，带恢复绑定的 External Commit 与其后由同一 replacement 签署的 Member 清理 Commit 使用同一 Account Device 历史事实形状。归属站仅在核实原生两 Event 恢复单元、当前 Device 和原签、prepared 清单、本站治理资格和该项 RFC 转移后，才在换钥接纳事务冻结该事实及来源并将事实摘要写入覆盖 Commit。原授权时间从其授权原件核对。保留原 PCR 私有读取门；普通 PCR 注册、授权及其它身份恢复操作沿原专用证明合同。
+Human 业务 MLS scope 的恢复握手使用原 Account Device 历史事实合同；PCR 本身禁止 External Commit 与 Member 清理 Commit。PCR 注册、授权、设备重锚与原签 ak.mls.history_recovery 控制进度沿各自原生证明合同，保留 PCR 私有读取门。
 再验原endpoint producer签名及RFC path leaf。
 这不是接受governor manifest代替原作者或origin来源，也不把最小Agent fact单独当作授权。
 Agent私有requested_scope和PCR闭包只在owning Account Station按原native门验证，不向其它成员Station公开；
@@ -986,14 +981,7 @@ own Station按既有本episode三态结果及其分支原生来源完成验收�
 
 ## 11. Coverage的确定性重建（normative）
 
-coverage.genesis_event_ref是该PCR stream的原Realm create Event，区别于root_context中独立MLS Genesis。
-输入必须是同一stream从position0至独立可信cut（含）的完整连续原件，source.EventId唯一，最后source精确等于cut；
-不得跨stream比较位置。entries按position顺序，逐项从原件protection重建root／blob／backup集合，
-每个集合按canonical wire字符串UTF8升序去重；公共控制原件可为空集合。
-按全局ordinal精确每256项切页，只有末页可不足256；所有页用同一个cut／genesis／scope，
-首previous_page_digest=null，其余为前页page_digest。每页backup_refs为本页原件backup引用并集的排序去重结果，
-不是全历史并集或当前active series猜测值。页摘要仍为sha256(JCS(页删除page_digest))，head是末页摘要。
-不得以另一种合法长度分组接受不同head；缓存可按上述唯一算法从原件完全重建，不建立第二套API。
+PCR 控制恢复只核同一流从 position 0 到固定可信 cut 的连续原签、Commit、历史授权及代次，不建立 coverage／coverage_entry、内容根覆盖页或 coverage head。账户加密值、本人包装根与业务 scope 历史分别按其独立合同恢复；本节后续 KeyBackup 与进度载体不授予 PCR MLS 能力。
 
 ### 11.1 内容根备份的唯一HPKE块格式
 

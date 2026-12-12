@@ -51,7 +51,8 @@
       "source_refs": [
         "spec/v1/zh/discovery/client-preferences.md",
         "spec/v1/zh/discovery/push-notifications.md"
-      ]
+      ],
+      "encrypted_value_schema": "schemas/push-rules.schema.json"
     },
     {
       "key_pattern": "ak.notifications.inbox.<notification_id>",
@@ -140,7 +141,8 @@
       "description": "Private client UI state such as sidebar, recent realms (canonical key recent_realms), language, and layout preferences.",
       "source_refs": [
         "spec/v1/zh/discovery/client-preferences.md"
-      ]
+      ],
+      "encrypted_value_schema": "schemas/account-preferences.schema.json#/$defs/client_ui_state"
     },
     {
       "key_pattern": "ak.account.blocklist",
@@ -206,7 +208,8 @@
       "description": "Private local remark, note, tag, and pin metadata for a Realm.",
       "source_refs": [
         "spec/v1/zh/discovery/client-preferences.md"
-      ]
+      ],
+      "encrypted_value_schema": "schemas/account-preferences.schema.json#/$defs/realm_remark"
     },
     {
       "key_pattern": "ak.presence.visibility",

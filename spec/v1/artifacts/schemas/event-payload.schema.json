@@ -3302,7 +3302,7 @@
           "description": "Required digest of the exact private introduction_evidence carried by the request branch of ak.peer.contacts.command.submit.v1. Raw evidence is not written into the contact fact log."
         },
         "message": {
-          "type": "string"
+          "$ref": "./contact-operations.schema.json#/$defs/contact_request_message"
         }
       },
       "additionalProperties": false,
@@ -9617,8 +9617,7 @@
       "required": [
         "board_space_id",
         "strand_id",
-        "target_space_id",
-        "rank"
+        "target_space_id"
       ],
       "properties": {
         "board_space_id": {
@@ -9633,31 +9632,111 @@
           "description": "Source List Space (optional; reducer infers from current active edge if omitted)."
         },
         "target_space_id": {
-          "$ref": "#/$defs/list_space_id",
-          "description": "Target List Space after move. This is the ONLY payload-level field for the destination; the reducer compiles it into the current-value projection value as 'list_space_id' on the current state at ak:result:strand_position:<board_space_id>:<strand_id>. Writers MUST NOT put 'list_space_id' directly on the ak.strand.move payload (additionalProperties=false enforces this) — there is exactly one destination input field on the wire."
+          "oneOf": [
+            {
+              "$ref": "#/$defs/list_space_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Only destination carrier. Reducer projects a non-null target as list_space_id; explicit null clears only this Board/Strand position."
         },
         "rank": {
           "$ref": "#/$defs/rank"
         },
         "expected_position": {
-          "type": "object",
-          "description": "Optional exact whole-value compare-and-set preimage of strand_position. It must equal the placed current value in canonical JSON bytes; omission does not add a CAS. The unplaced first move omits this member.",
-          "required": [
-            "list_space_id",
-            "rank"
-          ],
-          "properties": {
-            "list_space_id": {
-              "$ref": "#/$defs/list_space_id"
+          "oneOf": [
+            {
+              "type": "null"
             },
-            "rank": {
-              "$ref": "#/$defs/rank"
+            {
+              "type": "object",
+              "required": [
+                "list_space_id",
+                "rank"
+              ],
+              "properties": {
+                "list_space_id": {
+                  "$ref": "#/$defs/list_space_id"
+                },
+                "rank": {
+                  "$ref": "#/$defs/rank"
+                }
+              },
+              "additionalProperties": false
             }
-          },
-          "additionalProperties": false
+          ],
+          "description": "Optional exact whole-value CAS. null compares an unplaced value (never placed or cleared); omission does not compare. Any mismatch is failed_precondition. Clear requires a complete non-null preimage."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "target_space_id": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "target_space_id"
+            ]
+          },
+          "then": {
+            "required": [
+              "expected_position"
+            ],
+            "properties": {
+              "expected_position": {
+                "type": "object",
+                "required": [
+                  "list_space_id",
+                  "rank"
+                ],
+                "properties": {
+                  "list_space_id": {
+                    "$ref": "#/$defs/list_space_id"
+                  },
+                  "rank": {
+                    "$ref": "#/$defs/rank"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "not": {
+              "required": [
+                "rank"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "rank"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "expected_position": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "expected_position"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "from_space_id"
+              ]
+            }
+          }
+        }
+      ]
     },
     "strand_patch_payload": {
       "type": "object",
@@ -10035,7 +10114,7 @@
             "muted",
             null
           ],
-          "description": "Watch level. Required. null clears the current state (equivalent to mentions_only / no record); in that case level_public MUST be omitted.",
+          "description": "Required watch level; null clears to present(null) with a real revision and default mentions_only display. level_public must be absent when clearing.",
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
             "authority": "event-payload.schema.json#/$defs/strand_watch_set_payload/properties/level",
@@ -10054,7 +10133,7 @@
           "description": "Opt-in publication of the level value to non-self projection consumers. Default false. muted MUST NOT be exposed even with level_public=true. MUST be omitted when level is null."
         },
         "expected_value": {
-          "description": "Ordinary watch predicate evaluated only against the signed causal basis. null asserts an unwritten basis; a concrete value must match the selected exact base head. It does not serialize independent offline writes or pick a winner.",
+          "description": "Whole-value CAS against current durable value. Omit only for verified never_written. Explicit null matches present(null) after clearing, which retains its real revision; concrete values compare complete field presence including level_public. A mismatch is failed_precondition.",
           "oneOf": [
             {
               "type": "null"

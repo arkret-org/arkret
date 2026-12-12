@@ -23,7 +23,7 @@ updated: 2026-07-03
 
 ### 2.1 Profile 对象
 
-每个 Actor `did_core_id` MAY 关联一个标准化的 `actor_profile` 对象，作为其公开身份信息。Profile 数据由 Actor 签名 Event 发布，并通过 Identity 解析或授权 Directory 被其他节点发现。对象字段以 [`../../artifacts/schemas/actor-profile.schema.json`](../../artifacts/schemas/actor-profile.schema.json) 为准；权限仍以 `principal_id` 指向的稳定主体及其DID 控制证明 / capability 为准。
+每个 Actor `did_core_id` MAY 关联一个标准化的 `actor_profile` 对象，作为其公开身份信息。Profile 数据由 Actor 签名 Event 发布，并通过 Identity 解析或授权投影 被其他节点发现。对象字段以 [`../../artifacts/schemas/actor-profile.schema.json`](../../artifacts/schemas/actor-profile.schema.json) 为准；权限仍以 `principal_id` 指向的稳定主体及其DID 控制证明 / capability 为准。
 
 ```json fragment
 {
@@ -62,7 +62,7 @@ updated: 2026-07-03
 | `actor_id` | ActorId.realm | Realm 主体 | 完整 RealmActorId；只用于 Realm Bot／Ghost。 |
 | `actor_kind` | enum | MUST | `user`、`organization`、`team`、`agent`、`bot`、`service` 或 `integration`；`agent` 只表示 Agent，Applet automation 使用 `bot`（不含 `device`：设备非 actor 主体，见 [`../models/actor.md` §2](../models/actor.md)）。 |
 | `display_name` | string | MUST | 人类可读的显示名；按 `arkret_single_line_display_text` 验证，最大 128 个 Unicode code point，与 Contact `confirmed_display_name` 共用 `display_text_128` 机读 profile。 |
-| `handle` | string | 可选 | 本地或目录展示 handle。经 Directory / projection 披露时同受 §5 handle 披露 gate 约束（不得旁路 handle 搜索披露限制）。 |
+| `handle` | string | 可选 | 本地或目录展示 handle。经授权 projection 披露时同受 §5 handle 披露 gate 约束（不得旁路 handle 搜索披露限制）。 |
 | `agent_slug` | string | 可选 | Agent 的 controller-scoped selector label projection。必须由 `ak.agent.provision` 写入的当前 `agent_selector_claim` typed current 支撑，仅用于已获授权且已知完整 Agent AccountId 的 picker 展示/校验；不得与 controller handle 拼作自由文本寻址；不是全局 handle 或公开目录发现键。 |
 | `avatar_blob_ref` | id:blob | 可选 | 头像图片的 Blob 引用。 |
 | `accountable_principal_ids` | did[] | 可选 | agent / service / 托管账号的责任主体。 |
@@ -324,51 +324,16 @@ accepted device id／verification method、已验证 handle／DID domain 的适�
 
 ### 4.1 搜索接口
 
-Directory Service 或客户端本地联系人索引 MAY 提供用户搜索功能，用于 `@mention` 自动完成和联系人发现。
-
-
-```
-
-{ "query": "alice", "realm_id": "ak:realm:...", "limit": 10 }
-```
-
-Presence / mention 语义补充：
-
-- mention autocomplete SHOULD 在 body 中携带 `realm_id` 与 `intent="mention"`，使 Directory 能按共同 Realm / directory policy 裁剪结果。
-- 普通 mention autocomplete MUST NOT 请求或依赖完整账号身份；只有 contact request / invite / member-add 流程可按 directory §9 的 disclosure 规则请求 exact AccountId。
-- `results[].membership` 若返回，只是与 `realm_id` 相关的展示 hint，不得作为授权、加入资格或投递绑定依据。
-
-响应示例（非完整 schema）：
-
-```json fragment
-{
-  "users": [
-    {
-      "handle": "alice:example.com",
-      "display_name": "Alice Chen",
-      "avatar_blob_ref": "ak:blob:sha256:a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-      "membership": "joined"
-    }
-  ],
-  "has_more": false
-}
-```
-数组字段名是 `users`，不是 `results`（[`api-conventions.md` §7.1](../sync/api-conventions.md) 禁止 `results[]`）；
-每条 user 的字段集以
-[`directory-operations.schema.json#/$defs/user_search_outcome`](../../artifacts/schemas/directory-operations.schema.json)
-为准。`next_cursor` 是 optional，缺省即表示已到末尾，MUST NOT 写成 `null`。
+提及与联系人候选只能来自客户端当前获权的成员、已接受联系人或可验证发行方。公开 Directory 只读公开 Realm 元数据，不提供搜人、Handle 解析或完整账号发现；不得向它发送用户输入身份串、邀请材料或私有证明。普通提及候选不得借展示扩大身份披露。
 
 ### 4.2 搜索范围
 
-- 默认搜索当前 Realm 的成员
-- 可选扩展到同一组织域下的所有已知用户
-- MUST NOT 跨域搜索未授权的外部用户
-- `search-users` 是候选发现接口，不是身份解析接口；需要得到 exact AccountId 时，客户端 MUST 调用 `resolve-handle` 并满足其 claim / audience / requester policy。
+每个候选都须按真实来源核对披露权；membership 展示提示不授予加入、投递或读取资格。需要完整 AccountId 时，只接受获权候选中的原完整账号或可验证发行方绑定；没有证据保持未解析，不猜 Station。
 
 ## 5. v1 规则
 
 - 头像若公开可见，必须使用公开 blob 或公开缩略图；私有或 E2EE Realm 的头像/图标应使用 authenticated media 或加密 blob，服务端不得因头像请求泄露 Realm 存在性。对隐藏（`unlisted` / `invite_only` / `secret` 等不可发现）Realm 的头像 / 图标请求，其失败 MUST 与"资源不存在"**不可区分（含响应形态与时延等同）**，口径对齐 [`../security/server-threat-model.md` §4.4](../security/server-threat-model.md) 的目录防枚举与统一错误形态、[`discovery-directory.md` §3](./discovery-directory.md) 的 `not_found` blinding；不得因头像请求走 authenticated media 完整校验失败与早退不存在产生可观测时序差，从而把媒体请求变成 Realm 存在性枚举侧信道（与 server-threat-model §2 #22 媒体侧信道探测同口径）。
 - Profile 字段 MUST 受 schema 验证。组织可通过 Organization policy 限定 `profile_fields` 的字段名、类型、最大长度、敏感性和披露范围。
-- profile 内 `handle`（§2.2）经 Directory / projection 披露时 MUST 同受 handle 披露 gate 约束——只能披露公开或调用方已获授权的 handle，不得借 profile 投影旁路 handle 搜索（§4.1 与 `discovery-directory.md` §5）的披露限制。
+- profile 内 `handle`（§2.2）经授权 projection 披露时 MUST 同受 handle 披露 gate 约束——只能披露公开或调用方已获授权的 handle，不得借 profile 投影旁路 本章 §4 的候选来源及 issuer 披露限制。
 - Presence 跨域联邦默认 opt-in，必须短 TTL、最小字段、按关系或 Realm policy 授权；不得用 presence 推断 pairwise DID、私有组织成员资格或隐藏 Realm 拓扑。
 - 群组 Profile 是 Realm metadata 的投影；Realm 名称、图标、描述、公告和可发现性必须受 Realm policy、history visibility 和 directory filtering 控制。

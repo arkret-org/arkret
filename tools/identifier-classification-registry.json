@@ -616,6 +616,22 @@
       "reason": "The verified SFU backend track handle is bound to one admitted actor/device/focus and currently published media track. It is never an Arkret object ID, bearer authorization or principal identity.",
       "occurrences": 1,
       "example_path": "event-payload.schema.json#/$defs/call_state_payload/properties/moderation_delta/oneOf/2/properties/track_id"
+    },
+    {
+      "name": "rule_id",
+      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
+      "category": "document_local_symbol",
+      "occurrences": 1,
+      "example_path": "push-rules.schema.json#/$defs/push_rule/properties/rule_id",
+      "reason": "Holder-local name unique within the complete ordered encrypted push rules document; not an authorization identity."
+    },
+    {
+      "name": "target_space_id",
+      "terminal_signature": "[]",
+      "category": "typed_object_id",
+      "occurrences": 1,
+      "example_path": "event-payload.schema.json#/$defs/strand_move_payload/allOf/0/if/properties/target_space_id",
+      "reason": "Null-only refinement of the typed destination union declared on the same payload; no new identifier namespace."
     }
   ]
 }

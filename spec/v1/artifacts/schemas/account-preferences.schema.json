@@ -140,6 +140,128 @@
         }
       },
       "additionalProperties": false
+    },
+    "client_ui_state": {
+      "type": "object",
+      "properties": {
+        "sidebar_collapsed": {
+          "type": "boolean"
+        },
+        "recent_realm_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "./common-ids.schema.json#/$defs/realm_id"
+          },
+          "uniqueItems": true
+        },
+        "language": {
+          "type": "string"
+        },
+        "theme": {
+          "enum": [
+            "light",
+            "dark",
+            "system"
+          ],
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "account-preferences.schema.json#/$defs/client_ui_state/properties/theme",
+            "owner": "account-preferences.schema.json#/$defs/client_ui_state/properties/theme",
+            "values": [
+              "light",
+              "dark",
+              "system"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z0-9-]+(\\.[a-z0-9-]+)+\\.[a-z][a-z0-9_]*$": {
+          "type": "object"
+        }
+      },
+      "description": "Validate final plaintext before sealing, including CAS merges, and after opening. Preserve unknown reverse-domain object extensions across whole-value CAS retries."
+    },
+    "realm_remark": {
+      "type": "object",
+      "required": [
+        "version",
+        "subject",
+        "saved_at"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1,
+          "x-arkret-value-ownership": {
+            "class": "numeric",
+            "authority": "account-preferences.schema.json#/$defs/realm_remark/properties/version",
+            "owner": "account-preferences.schema.json#/$defs/realm_remark/properties/version",
+            "values": [
+              1
+            ]
+          }
+        },
+        "subject": {
+          "type": "object",
+          "required": [
+            "kind",
+            "id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "realm",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "account-preferences.schema.json#/$defs/realm_remark/properties/subject/properties/kind",
+                "owner": "account-preferences.schema.json#/$defs/realm_remark/properties/subject/properties/kind",
+                "values": [
+                  "realm"
+                ]
+              }
+            },
+            "id": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_id"
+            }
+          },
+          "additionalProperties": false
+        },
+        "local_name": {
+          "$ref": "./string-profiles.schema.json#/$defs/display_text_128"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "verified_title_at_save": {
+          "type": "string"
+        },
+        "verified_owning_organization_at_save_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+          }
+        },
+        "saved_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "updated_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Holder-private Realm remark. subject.id must exactly equal the RealmId suffix of ak.contacts.realm.<realm_id>. Verify before sealing and after opening; display snapshots never authorize access."
     }
   }
 }

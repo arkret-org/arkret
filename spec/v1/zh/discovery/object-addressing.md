@@ -48,7 +48,7 @@ web+arkret:realm/<realm>/strand/<strand>/m/<msg>?action=view
 合法前缀（短到长均可单独成址）：
 
 ```
-web+arkret:realm/<realm>                              # Realm（解析委托给 resolve_realm）
+web+arkret:realm/<realm>                              # Realm（明确 RealmId，别名须核 issuer 与当前声明）
 web+arkret:realm/<realm>/strand/<strand>                  # Strand
 web+arkret:realm/<realm>/strand/<strand>/m/<msg>          # Strand discussion track 内某条 Message
 web+arkret:realm/<realm>/strand/<strand>?lt=invite&tok=<token>   # invite link
@@ -56,7 +56,7 @@ web+arkret:realm/<realm>/strand/<strand>?lt=invite&tok=<token>   # invite link
 
 ### 3.1 Path 规则（normative）
 
-- **realm 是身份，进 path；join forwarding 不进 URL query。** realm 脱离 path 则 strand 无法定位（授权 / 解析以 Realm 为根，见 [`models/realm-and-space.md`](../models/realm-and-space.md)）；客户端只向自己的 Station 提交，后者可用的 joined-member forwarding hints 由 `resolve_realm` 返回的 `join_candidates[]` 给出，不写入地址本体。
+- **realm 是身份，进 path；join forwarding 不进 URL query。** realm 脱离 path 则 strand 无法定位（授权 / 解析以 Realm 为根，见 [`models/realm-and-space.md`](../models/realm-and-space.md)）；客户端只向自己的 Station 提交，后者仅使用已获权且可验证的成员站路由来源，不写入地址本体。
 - **Strand / Message 地址 MUST 携带 `realm/<realm>`**；缺少 Realm 根时解析方 MUST fail closed（返回 `not_found`），不得做全网 strand_id 猜测。
 - **`<realm>` 段消歧（normative）**：该段匹配 canonical 44-character Base64URL-no-pad Realm token 时解释为
   `realm_id`，并在重建 `ak:realm:<token>` 后按 id-kind registry 校验保留零高 nibble、digest suite 与 canonical 重编码；否则该段必须匹配
@@ -90,23 +90,25 @@ web+arkret:realm/<realm>/strand/<strand>?lt=invite&tok=<token>   # invite link
 
 | 短地址形态 | 目标类型 | 解析 operation |
 | --- | --- | --- |
-| `@<localpart>:<domain>` | 用户 handle | `resolve_handle`（见 [identity-handles §3](../identity/identity-handles.md)） |
-| `#<localpart>:<domain>` | realm alias | `resolve_realm`（见 [discovery-directory §9](./discovery-directory.md)） |
+| `@<localpart>:<domain>` | 用户 handle | 获权来源的可验 handle claim（见 [identity-handles §3](../identity/identity-handles.md)） |
+| `#<localpart>:<domain>` | realm alias | 可验 issuer 分配与 Realm 当前 alias 声明 |
 
 显示与输入规则：
 
 - **输出（display / share）**：客户端 SHOULD 以带 `#` 形态呈现 realm alias。Handle 的普通显示、复制、可分享短文本与二维码 MUST 使用 canonical `<localpart>:<domain>`，MUST NOT 添加前导 `@`；消息 @mention 语法独立于 Handle 值（见 identity-handles §3.1/§3.8.2）。
-- **输入路由（parse）**：客户端接受带 sigil 输入时，MUST 用 sigil 选择解析命名空间（`#` → `resolve_realm`，`@` → `resolve_handle`），并在解析前 strip sigil 还原 canonical `<localpart>:<domain>`。
+- **输入路由（parse）**：客户端接受带 sigil 输入时，MUST 用 sigil 选择解析命名空间（`#` → Realm alias，`@` → handle），并在解析前 strip sigil 还原 canonical `<localpart>:<domain>`。
 
 输入 sigil **不是 wire 的一部分**：strip 后的 canonical 才进 `resolve_*` 输入、`web+arkret:` path、§4.2 target descriptor、签名 transcript、Directory 缓存键、`handle` / alias 字段。`@` 只属于 mention 或显式输入路由语法，不用于普通 Handle 显示（identity-handles §3.1）。
 
 **无 sigil 裸输入的 default（normative）**：通用输入框 / 搜索框收到无 sigil 的裸 `<localpart>:<domain>` 时，客户端 MUST NOT 静默猜测单一类型，而是：
 
-- MUST 同时对 handle 与 realm alias 两个命名空间发起解析；
-- 命中**唯一**命名空间时直接采用该结果；
+- MUST 在实际获权来源内分别核 handle 与 realm alias；不得向公开 Directory 广播输入；
+- 仅一侧可验证且另一侧已可确定无合法命中时采用该结果；一侧无法核实时保持未解析，不声称全局唯一；
 - 命中**多个**命名空间时 MUST 向用户呈现明确标注类型的消歧选择（Handle vs Realm），不得擅自取其一；Handle 值仍按 canonical 形态显示。
 
-**命名空间不相交，无全局唯一约束（normative）**：handle 与 realm alias 占据**两个不相交的命名空间**，分别由 `resolve_handle` 解析为 holder / principal DID、由 `resolve_realm` 解析为 `ak:realm:<44-char-token>`。协议 **MUST NOT** 要求两命名空间间全局唯一：同一 `<localpart>:<domain>` MAY 同时是一个 handle 与一个 realm alias，由明确的类型上下文与显式输入 sigil 区分，线上字段（自带类型上下文）无歧义。同一 `<domain>` 的 issuer **MAY** 选择在两命名空间间保留 / 对齐同名（本地治理策略），但这不是协议强制约束，实现 MUST NOT 因此在两命名空间间引入跨注册表唯一性检查。
+**命名空间不相交，无全局唯一约束（normative）**：handle 与 realm alias 占据**两个不相交的命名空间**，分别由可验 handle claim 绑定完整账号、由有效 issuer 分配及 Realm 当前声明共同绑定 `ak:realm:<44-char-token>`。协议 **MUST NOT** 要求两命名空间间全局唯一：同一 `<localpart>:<domain>` MAY 同时是一个 handle 与一个 realm alias，由明确的类型上下文与显式输入 sigil 区分，线上字段（自带类型上下文）无歧义。同一 `<domain>` 的 issuer **MAY** 选择在两命名空间间保留 / 对齐同名（本地治理策略），但这不是协议强制约束，实现 MUST NOT 因此在两命名空间间引入跨注册表唯一性检查。
+
+缺少合法来源时允许用户明确输入 RealmId；公开 Directory 的三读只接受 RealmId 精确查询，不解析别名或组织。Applet 专属解析只限其安装和调用角色，不能充当普通客户端解析接口。
 
 **alias 的唯一 wire 承载（normative）**：realm alias 的唯一 wire 承载是专用 facet Event `ak.realm.alias`，它写入 `realm_alias`（`commit-ordered projection`，`state_selector=null`，`execution=security`）。payload 封闭为两种互斥形态：declaration `{"alias": "<localpart>:<domain>"}` 与精确 value tombstone `{"tombstone": true}`（wire schema 见 [`event-payload.schema.json`](../../artifacts/schemas/event-payload.schema.json) 的 `$defs/realm_alias_payload`）。由此推出以下 MUST：
 
@@ -116,7 +118,7 @@ web+arkret:realm/<realm>/strand/<strand>?lt=invite&tok=<token>   # invite link
 - **授权**：`ak.realm.alias` 由同名 action `ak.realm.alias`（`risk_tier=high`）或覆盖它的聚合 `ak.realm.admin` 授权（见 [`../authz/capabilities.md` §5.4](../authz/capabilities.md)）。
 - **issuer authority 绑定**：alias 的 `<domain>` 是签发该 alias 的 authority，治理 Station 对 RealmCommit 的签名并不证明该 domain 的 issuer 批准了这次占用。因此 reducer / registrar MUST 校验 `<domain>` 是该 Realm `trust_domain` 的 authority domain，否则 fail closed（`failed_precondition`，`reason="realm_alias_authority_mismatch"`）。
 - **命名空间占用**：Realm RealmCommit 只确认该 Realm 的 alias 使用意图，不能单独证明跨 Realm 唯一占用。namespace issuer 维护以 `(realm_alias, canonical_alias)` 为键的唯一持久分配账本；所有 worker/副本必须共享一个线性化 CAS/事务边界，禁止各 Realm 各自分配。激活目标必须是该 Realm 已确认的当前 alias 声明，且同 authority slot 为空或已指向完全相同的 Realm/声明 revision。已由另一个 Realm 持有时，namespace 激活拒绝为 `realm_alias_taken`；不追溯改写已确认 Realm 意图。handle 占用不参与这个 key。
-- **解析方向**：alias 的有效解析是唯一 namespace 分配与 Realm 已确认声明的交集：issuer 账本绑定 canonical alias、完整 RealmId 和该声明的 Event revision；Realm 当前声明必须仍选择同一 alias。tombstone、替代声明或释放后不返回旧绑定。`resolve_realm` / `ak.edge.applet.realm.read.resolve.v1` 必须使用 namespace issuer 的已认证结果，Directory 缓存仅是这个结果的投影，不能凭 Realm current state 自行铸造跨 Realm 地址。最终身份比较一律使用稳定 RealmId。
+- **解析方向**：alias 的有效解析是唯一 namespace 分配与 Realm 已确认声明的交集：issuer 账本绑定 canonical alias、完整 RealmId 和该声明的 Event revision；Realm 当前声明必须仍选择同一 alias。tombstone、替代声明或释放后不返回旧绑定。获准使用 `ak.edge.applet.realm.read.resolve.v1` 的专属角色必须使用 namespace issuer 的已认证结果；公开 Directory 不提供 alias 绑定，不能凭 Realm current state 自行铸造跨 Realm 地址。最终身份比较一律使用稳定 RealmId。
 - **PCR 不得有 alias**：`ak.realm.alias` 不在 `ak.profile.principal_control_realm.v1` 的 event-kind allowlist 内，Principal Control Realm 只能按 `realm_id` 寻址（写入 MUST `principal_control_event_kind_forbidden`）。
 
 **分配、重试与释放（normative）**：namespace issuer 只消费已验证的 Realm 确认声明；按完整 Event revision 幂等保存处理结果。登记前持久核对该 Realm 的唯一安全前缀，旧声明不能覆盖较新 release/rename，未完成确认不得激活。释放只消费当前持有 Realm 已确认的 tombstone/rename，原子移除该 exact allocation；不得按 TTL、离线、旧缓存缺席或普通到达时间释放。新声明与释放竞争在同一 namespace 事务串行化。
@@ -213,7 +215,7 @@ preview 必须遵守 effective preview policy；未知、撤销、到期、耗�
 
 ## 7. 规范性引用
 
-- 发现 / 目录 / 三 gate / anti-enumeration / `resolve_realm` / `join_candidates`：[`discovery/discovery-directory.md`](./discovery-directory.md)。
+- 公开 Realm 元数据三读与 anti-enumeration：[`discovery/discovery-directory.md`](./discovery-directory.md)。
 - Realm 为根的授权 / 存在性隐私：[`models/realm-and-space.md`](../models/realm-and-space.md)、[`models/strand-and-message.md`](../models/strand-and-message.md)。
 - Invite token / signed_link 生命周期：[`governance/join-policy.md`](../governance/join-policy.md)。
 - Digest 纪律（JCS + 字段白名单）：[`identity/identity-handles.md` §3.2.1](../identity/identity-handles.md)。

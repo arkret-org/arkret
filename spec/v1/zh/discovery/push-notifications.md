@@ -170,6 +170,7 @@ Gateway 的 role-scoped Describe 只有实际提供并通过上述持久化、�
       "rule_id": "override.mute-realm-x",
       "kind": "override",
       "enabled": true,
+      "evaluation_locus": "client",
       "conditions": [
         { "kind": "field_match", "field": "realm_id", "pattern": "ak:realm:AUXJQDk6Ju_WYm3B2b23k1q5DEwVlFMwJ0UqCPVJz58U..." }
       ],
@@ -179,6 +180,7 @@ Gateway 的 role-scoped Describe 只有实际提供并通过上述持久化、�
       "rule_id": "content.keyword-urgent",
       "kind": "content",
       "enabled": true,
+      "evaluation_locus": "client",
       "conditions": [
         { "kind": "contains_keyword", "pattern": "urgent|紧急|P0" }
       ],
@@ -188,6 +190,7 @@ Gateway 的 role-scoped Describe 只有实际提供并通过上述持久化、�
       "rule_id": "underride.dm",
       "kind": "underride",
       "enabled": true,
+      "evaluation_locus": "client",
       "conditions": [
         { "kind": "field_match", "field": "kind", "pattern": "ak.message.create" },
         { "kind": "is_direct_message" }
@@ -198,6 +201,7 @@ Gateway 的 role-scoped Describe 只有实际提供并通过上述持久化、�
       "rule_id": "underride.mention",
       "kind": "underride",
       "enabled": true,
+      "evaluation_locus": "client",
       "conditions": [
         { "kind": "mentions_actor" }
       ],
@@ -206,6 +210,8 @@ Gateway 的 role-scoped Describe 只有实际提供并通过上述持久化、�
   ]
 }
 ```
+完整加密值按 [`push-rules.schema.json`](../../artifacts/schemas/push-rules.schema.json) 在签名前（含 CAS 合并）及解密后校验；`rules` 允许空，按优先级有序且 `rule_id` 唯一。每项闭合为 `{rule_id,kind,enabled,evaluation_locus,conditions,actions}`。`field_match` 必带非空 field 与字符串 pattern；`contains_keyword` 必带非空 pattern；`mentions_actor`、`is_direct_message` 无附加字段；`member_count.pattern` 为 `{op,value}`，op 仅 `eq | ne | lt | lte | gt | gte`，value 为非负整数；`strand_track.pattern` 为字符串；`watch_state.pattern` 为单个级别或非空唯一级别数组。actions 非空唯一，禁止 notify 与 dont_notify 同时出现，dont_notify 也不能附带声音或高亮。显式 server 求值为 unsupported_feature，缺席或未知位置为 schema_violation；分桶部分相交为 param_invalid。
+
 ### 4.2 规则类型 (kind)
 
 | Kind | 优先级 | 说明 |

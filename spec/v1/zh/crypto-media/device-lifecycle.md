@@ -493,15 +493,15 @@ Arkret v1 没有让远端 verifier 证明 source 已完整披露 PCR 历史的�
 
 PCR-local generation 是一个 Realm 级单值 current state，family 名 `device_generation`，selector 除 kind 外无成分（一个 PCR 一份）。封闭 value 恰为 `current_device_generation_ref` 一个成员。
 
-写入方有三个，**都是已登记的 Event kind**：
+PCR 写入方只有两个，**都是已登记的 Event kind**：
 
 Realm Bot／Ghost 的代际由 ak.realm.actor.create 初始化独立 realm_actor_device_generation=1；不写 PCR singleton，后续 reset／manager.change 原子递增，详见 Realm 主体合同。
 - `ak.device.authorize` 且 `authorization_binding_kind == "registration_anchor"`：置为 `1`。该 Event 是 `pcr_genesis_unit` 的两条成员之一（有序 `[ak.realm.create, ak.device.authorize]`，见 [`../identity/key-management.md`](../identity/key-management.md)），因此「generation 的初始值由 genesis unit 而非任何已登记 Event 写入」**不成立**：写它的正是这条已登记 Event，unit 只是它被原子接纳的方式。登记这一支不会产生「初始值没有写入方」的 family。
 - `ak.device.reanchor`：置为 `payload.new_device_generation`。接纳方 **MUST** 同时要求 `payload.previous_device_generation` 等于当前值，且 `new_device_generation` 是其直接后继。
 
-上述两个初始化分支互斥；`ak.device.reanchor` 仍只适用于已有合法 recovery admission，不因登记受管初始化而授予 Bot／Ghost human recovery。其余 authorize 分支只写各设备的授权实例，不写 generation。受管 Principal 的 DID resolution／key rotation、Service registration epoch 变化、Device replacement／扩 scope、安装撤销或复用均 MUST NOT 隐式初始化、推进或重置 generation。
+注册初始化与重锚推进分离；`ak.device.reanchor` 仍只适用于已有合法 recovery admission，不授予 Bot／Ghost human recovery。其余 authorize 分支只写各设备的授权实例，不写 generation。受管 Principal 的 DID resolution／key rotation、Service registration epoch 变化、Device replacement／扩 scope、安装撤销或复用均 MUST NOT 隐式初始化、推进或重置 generation。
 
-精确重试 MUST 恢复原 accepted outcome，不重执行初始化或把后来 current 改回 `1`；不同 create 仍按既有 create-once／冲突规则拒绝。确定性 reducer MUST 从已接受的 Event／RealmCommit 历史按原 stream 顺序重建这三个 writer 的结果，受管初值的来源必须是原 genesis create／Commit，不能由首 authorize、裸数据库 seed 或当前 DID／Service 坐标补造。读侧同 cut 完整性检查 MUST 识别此 create 来源，并比对最近合法 generation writer 的值与 revision；初始化本身不使任何 Device 成为 active。
+精确重试 MUST 恢复原 accepted outcome，不重执行初始化或把后来 current 改回 `1`；不同 create 仍按既有 create-once／冲突规则拒绝。确定性 reducer MUST 从已接受的 Event／RealmCommit 历史按原 stream 顺序重建这两个 PCR writer 的结果，初值来源必须是注册单元的 authorize／Commit，不能由裸数据库 seed 或当前 DID／Service 坐标补造。读侧同 cut 完整性检查 MUST 识别此注册来源，并比对最近合法 generation writer 的值与 revision；初始化本身不使任何 Device 成为 active。
 
 `keys/query` 响应里的 `device_generation_state`（[`keys-operations.schema.json`](../../artifacts/schemas/keys-operations.schema.json)）只呈现该 result 的 `current_device_generation_ref`；协议没有 generation 级状态成员。
 
@@ -549,7 +549,7 @@ create / rotate / revoke、stale sibling、exact replay 与隐私 GC 的可执�
 
 ## 6. Device List Sync
 
-设备新增、撤销、签名或算法更新只由该 principal 的 Principal Control Realm 上已提交的 `ak.device.authorize`、`ak.device.revoke` 与 `ak.device.reanchor` 表达；权威设备列表折叠这些 Event 写入的授权／撤销事实与 §5.5.4 的 `device_generation` typed current，受管 PCR generation 的初始 writer 是合法 genesis `ak.realm.create`，但它不产生设备行。协议不定义第二个"设备列表更新"Event。它们不进入任一共享 Realm 控制面 RealmCommit coverage；共享 Realm 只能通过 MLS Welcome / Remove、device trust proof 或 explicit membership / KeyPackage event 感知其结果。
+设备新增、撤销、签名或算法更新只由该 principal 的 Principal Control Realm 上已提交的 `ak.device.authorize`、`ak.device.revoke` 与 `ak.device.reanchor` 表达；权威设备列表折叠这些 Event 写入的授权／撤销事实与 §5.5.4 的 `device_generation` typed current，Human PCR generation 的初始 writer 是注册单元中的 `ak.device.authorize`。Realm 受管主体使用独立 `realm_actor_device_generation`，由 `ak.realm.actor.create` 初始化。协议不定义第二个"设备列表更新"Event。它们不进入任一共享 Realm 控制面 RealmCommit coverage；共享 Realm 只能通过 MLS Welcome / Remove、device trust proof 或 explicit membership / KeyPackage event 感知其结果。
 
 Account Subscribe 的聚合提示 `delta.device_lists` 固定为 `{changed: principal_did[], left: principal_did[]}`，只指出哪些 principal 的权威设备列表需要刷新或清除；具体设备行只从上述 typed current（本账号经 account subscribe device list baseline，跨账号经 `ak.self.keys.read.lookup.v1`）读取。实现 MUST NOT 把 `device_id` 写入 `delta.device_lists.changed/left`，也不得把聚合提示当作完整设备清单。
 
@@ -588,7 +588,7 @@ To-device 消息不是长期 Event history。发送方 MUST 设置 `expires_at`�
 
 ```http
 POST /_arkret/self/device-messages
-Authorization: DPoP <session_grant_jws>
+Authorization: DPoP <session_grant>
 DPoP: <dpop_proof_jws>
 Idempotency-Key: <opaque-string>
 Content-Type: application/json
@@ -638,7 +638,7 @@ Content-Type: application/json
 
 ```http
 GET /_arkret/self/device-messages?after=<cursor>&limit=<n>
-Authorization: DPoP <session_grant_jws>
+Authorization: DPoP <session_grant>
 DPoP: <dpop_proof_jws>
 ```
 
@@ -669,7 +669,7 @@ DPoP: <dpop_proof_jws>
 
 ```http
 POST /_arkret/self/device-messages/ack
-Authorization: DPoP <session_grant_jws>
+Authorization: DPoP <session_grant>
 DPoP: <dpop_proof_jws>
 Content-Type: application/json
 ```

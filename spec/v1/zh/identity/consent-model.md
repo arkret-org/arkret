@@ -24,7 +24,7 @@ Consent 的唯一 subject 是 holder 的实际 inception PCR namespace 与完整
 
 每个 concrete scope 最多一项，permissions 按 `invite,voice_call,video_call,presence` 的固定次序排列，最多四项；每项携 `consent_scope` 及可选 `not_before,expires_at,constraints,evidence_ref,reason`，字段含义和 optional 成员存在性均被用户签名覆盖。重复 scope 或非规范次序 MUST 拒绝，不能排序后改写原件。省略 scope 即不许可，空集合是已确认的全部关闭，仍保留真实 revision／来源；不得删除或 GC 成从未写入。到期只影响实际 gate 求值，不写 clock-driven Event。
 
-current revision 与 value 同层，为封闭 `{commit_id,stream_position}`，见 [current-state](../sync/current-state.md)。self list/get 只供展示，get 按 exact peer 返回唯一 summary，不再接受 scope filter 或多匹配任选。summary 的 permission_scopes 包含所有已存条目；不能用这些不含完整窗口／约束的结果签替换。请求待审仍不是许可 current，缺项／空列表不证明从未写入。
+current revision 与 value 同层，为封闭 `{commit_id,stream_position}`，见 [current-state](../sync/current-state.md)。已登记 self list 只向 holder 本人或正式获权 controller 展示按 exact peer 唯一的 summary；v1 不定义独立 summary get。完整签名前态必须使用 §6.3.1 current 读取，peer 不得反查 holder 的 revision 或 permissions。summary 的 permission_scopes 包含所有已存条目；不能用这些不含完整窗口／约束的结果签替换。请求待审仍不是许可 current，缺项／空列表不证明从未写入。
 
 ## 3. 唯一完整替换 Event
 
@@ -88,7 +88,7 @@ holder Station必须在 invite delivery、Contact delivery 与 consent request �
 
 #### 6.2.2 主动披露
 
-holder 可主动签发短期 green-light，绑定 holder、peer、scope、audience、PCR RealmCommit 与 expiry。验证方必须向 current authority确认 freshness；green-light 不包含 Consent value或其它 peer 列表。
+v1 不定义独立主动披露票据。跨主体许可只能经已登记的原生请求、特定用途准入及当前权威核验；自签提示、旧 Commit 或历史授权材料不授予当前权限，也不开放 holder 列表。
 
 ### 6.3 通话首次接触
 

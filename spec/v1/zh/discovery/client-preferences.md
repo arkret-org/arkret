@@ -25,8 +25,8 @@ Account Data 的存储、namespace key、`derive_account_data_key`、value encry
   "kind": "ak.account_data.set",
   "key": "ak.client.ui_state",
   "body": {
-    "mode": "dark",
-    "accent_color": "#FF5733"
+    "theme": "dark",
+    "sidebar_collapsed": false
   }
 }
 ```
@@ -121,17 +121,17 @@ Notification projection 的 `dismissed` / `archived` 跨设备状态使用
 
 **Key:** `ak.client.ui_state`
 
-```json fragment
+```json schema=schemas/account-preferences.schema.json#/$defs/client_ui_state
 {
   "sidebar_collapsed": false,
-  "recent_realms": [
+  "recent_realm_ids": [
     "ak:realm:AdHing2meouJofkXXyApJTyFCo7SNoZHrSjQHaitT3D8",
     "ak:realm:AbFCxTyW_gTLgSNJVZge-vUGLGIA_xSq6UixRuoPDk-W"
   ],
   "language": "zh-CN"
 }
 ```
-> **字段命名（normative）**：该数组承载的是 `ak:realm:` ID，canonical 字段名为 `recent_realms`。客户端 MUST 写入并读取 `recent_realms`；`recent_spaces` 不是 v1 字段名。
+> **字段命名（normative）**：该数组承载的是 `ak:realm:` ID，canonical 字段名为 `recent_realm_ids`。客户端 MUST 写入并读取 `recent_realm_ids`；`recent_spaces` 不是 v1 字段名。
 
 **Realm 内容个人顺序（normative）。** 客户端 MAY 在该 key 的反向域名扩展字段内，按 Realm ID 分别保存 Boards 与 Chats 的 `{对象 ID: 稳定 rank string}` 映射。该顺序只属于完整 AccountId，由账号自己的 Account Station 通过既有加密 account-data、server-revision CAS 与增量同步保存；MUST NOT 作为 Realm 共享 Event 发送给治理 Station。客户端 MUST 在最新解密值上合并相对移动，保留其它 Realm、另一内容类别与其它客户端字段，不能用旧整值覆盖并发偏好。按个人 `(rank, 对象 ID)` 排列已覆盖项，其余有权读取的项继承 Realm 共享默认序；失去读取资格的对象不参与显示、计数或分页。个人覆盖优先于 Realm 默认，按 Realm／类别清除覆盖后恢复当前默认。共享 Boards 使用 Space.rank，共享平铺 Chats 使用 [Strand §9.4.7](../models/strand-and-message.md#947-realm-平铺-chats-的共享默认顺序) 的 chat_rank；Topic 内顺序仍独立。UI 必须明确区分个人和共享调整，普通个人拖动不修改这三个共享字段。
 
@@ -327,7 +327,7 @@ storage key 绑定、显式确认证据与 tag 命名空间是同一客户端另
 
 **Key:** `ak.contacts.realm.<realm_id>`
 
-```json fragment
+```json schema=schemas/account-preferences.schema.json#/$defs/realm_remark
 {
   "version": 1,
   "subject": {
@@ -339,9 +339,9 @@ storage key 绑定、显式确认证据与 tag 命名空间是同一客户端另
   "tags": ["work", "high_signal"],
   "pinned": true,
   "verified_title_at_save": "Engineering",
-  "verified_owning_organization_ids_at_save": ["ak:did_core:webvh:zGUwpRSnyVCLzU7upsm9iSwEv"],
-  "saved_at": "2026-05-08T10:00:00Z",
-  "updated_at": "2026-05-08T10:00:00Z"
+  "verified_owning_organization_at_save_ids": ["ak:did_core:webvh:zGUwpRSnyVCLzU7upsm9iSwEv"],
+  "saved_at": "2026-05-08T10:00:00.000Z",
+  "updated_at": "2026-05-08T10:00:00.000Z"
 }
 ```
 字段：
@@ -356,7 +356,7 @@ storage key 绑定、显式确认证据与 tag 命名空间是同一客户端另
 | `tags` | `string[]` | no | 私有分组标签，命名空间与 §3.1 `ak.tags.realm.<realm_id>.tags` 互通（同名 tag 视为同一分组）；`ak.*` 保留给本规范，`<vendor>.*` 用于客户端扩展。 |
 | `pinned` | `bool` | no | 是否置顶。 |
 | `verified_title_at_save` | `string` | no | 保存或最近一次更新时 Realm 公开 `title` 的快照，用于反"改名混淆"。 |
-| `verified_owning_organization_ids_at_save` | `did_core_id[]` | no | 保存时 `owning_organization_ids` 快照，用于在组织漂移 / takeover 时给出复核提示。 |
+| `verified_owning_organization_at_save_ids` | `did_core_id[]` | no | 保存时 `owning_organization_ids` 快照，用于在组织漂移 / takeover 时给出复核提示。 |
 | `saved_at` | `timestamp` | yes | 首次保存时间。 |
 | `updated_at` | `timestamp` | no | 最近修改时间。 |
 
@@ -366,7 +366,7 @@ storage key 绑定、显式确认证据与 tag 命名空间是同一客户端另
 - `local_name` 与 `note` MUST NOT 通过 invite 文案、mention、quote、forward、directory 投影、shared link preview 或任何 Realm state 字段泄露给其他 Realm 成员；客户端构造邀请、跨端 share sheet、跨 Realm 引用或导出时 MUST 使用 Realm 公开 `title`，不得替换为本地备注。
 - 本地备注 MUST NOT 参与 ACL、capability subject、policy condition、audit attribution、MLS credential 或 federation routing 判定，约束与 §3.6 中本地联系人备注一致。
 - UI 显示本地备注时 SHOULD 同时呈现 Realm 公开 `title` 或 `ak:realm:` token 短摘要（44-character suffix 的前 8 字符），使用户可识别"备注相同但 Realm 不同"的误判；安全敏感 UI（删除 / archive / tombstone Realm、跨 Realm 邀请确认、转账类 applet 调用）MUST 能直接显示完整 `realm_id` 与 `owning_organization_ids`。
-- 当 Realm 公开 `title` 与 `verified_title_at_save` 不一致，或 `owning_organization_ids` 与 `verified_owning_organization_ids_at_save` 不一致时，客户端 SHOULD 在该 Realm 渲染处显示 title changed / organization changed 标记，并提示用户复核备注；该机制与 §3.6 `verified_handle_at_save` 对称。
+- 当 Realm 公开 `title` 与 `verified_title_at_save` 不一致，或 `owning_organization_ids` 与 `verified_owning_organization_at_save_ids` 不一致时，客户端 SHOULD 在该 Realm 渲染处显示 title changed / organization changed 标记，并提示用户复核备注；该机制与 §3.6 `verified_handle_at_save` 对称。
 - 当用户已加入的多个 Realm 的公开 `title` 字符串经 `arkret_display_confusable_v1` 判为碰撞时，UI MUST 优先按 `local_name` 区分；缺少 `local_name` 时 MUST 退化到 `owning_organization_ids` / source Realm / `ak:realm:` 短摘要等附加上下文，不得在仅显示 `title` 的情况下让用户做破坏性或不可逆操作。
 - 客户端 MUST NOT 在未加密的本地缓存、日志、push payload 或崩溃报告中泄露 `local_name` 与 `note`。
 - 删除 Realm 备注 MUST 提交带 `tombstone: true` 的 `ak.account_data.set` 写入 [`../models/account-data.md` §5.3](../models/account-data.md) 定义的有版本 physical-delete tombstone（与 §3.6 联系人备注同一机制），不依赖客户端本地清理，空对象按正常值分支校验。用户离开或被踢出 Realm MAY 触发自动 tombstone（客户端策略，规范不强制）。

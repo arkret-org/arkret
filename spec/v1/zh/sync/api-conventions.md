@@ -201,7 +201,7 @@ ledger、缓存或补偿实现。上述内部实现只有在其可观察的 retr
 HTTP method 选择 MUST 服从资源语义，而不是简单照搬 `operation_id` 的最后一个词：
 
 - `GET` / `HEAD`：只读、无 server-side mutation；可用 path/query 定位资源、projection 或分页读取位置。读取 cursor 不得触发队列删除或 ack。
-- `POST`：提交 command、batch、proof、搜索/复杂查询 body、入队、fanout、创建服务端分配 id 的资源，或执行由签名/admission 决定效果的操作。每个写 operation MUST 在 [`operation-registry.json`](../../artifacts/registry/operation-registry.json) 声明 `idempotency_mechanism` / `retry_safe`；可自动重试的写入必须使用 `Idempotency-Key`、对象 id、request id、canonical hash 或 protocol sequence。确实无法提供稳定 identity 的 operation 只能声明 `none/false`，并 MUST 同时声明 §6 的机读 `uncertain_outcome`，不得让客户端猜测恢复路径。
+- `POST`：提交 command、batch、proof、搜索/复杂查询 body、入队、fanout、创建服务端分配 id 的资源，或执行由签名/admission 决定效果的操作。每个写 operation MUST 在 [`operation-registry.json`](../../artifacts/registry/operation-registry.json) 声明 `idempotency_mechanism` / `retry_safe`；可自动重试的写入必须使用 `Idempotency-Key`、对象 id、request id、canonical hash、protocol sequence 或下述两项 Consent 专属 nonce。确实无法提供稳定 identity 的 operation 只能声明 `none/false`，并 MUST 同时声明 §6 的机读 `uncertain_outcome`，不得让客户端猜测恢复路径。
 - `PUT`：仅用于“客户端对一个已知 URI 表达完整目标表示或当前 slot 值”的创建/替换/设置。重复发送同一 URI 和同一表示 MUST 不产生额外副作用；同一 URI 上不同表示按该 slot 的覆盖、版本或 precondition 规则处理。
 - `DELETE`：删除一个已知 URI 表示的资源、binding 或 slot；重复删除必须有定义良好的幂等结果。
 - `PATCH`：仅在规范显式定义 patch document 语义、冲突检测和幂等边界时使用；否则 partial update 使用 `POST` command 或 `PUT` slot replacement。
@@ -233,6 +233,8 @@ HTTP method 选择 MUST 服从资源语义，而不是简单照搬 `operation_id
 - 拒绝时 SHOULD 返回 `unauthenticated` 或 `param_invalid`，并且不得把 query 中的敏感值写入普通访问日志。
 - `ak.self.blob.command.presign.v1` 是唯一标准 URL bearer 例外：它只能是单 blob、单用途、短时效、只读、可撤销的派生 token，不得等同于用户 session、API key 或长期 capability；完整约束见 [`../crypto-media/media-and-blob.md` §5.4](../crypto-media/media-and-blob.md)。
 - online principal locator 的 `#token=` fragment 同样只是客户端 handoff。`locator_token` MUST 通过 `POST /_arkret/open/invite-locators/resolve` JSON body 提交；不得出现在 URL path 或 query string。详见 [`invite-addressing.md`](./invite-addressing.md)。
+
+`idempotency_mechanism` 闭合集合为 `idempotency_key` / `object_id` / `request_id` / `canonical_hash` / `protocol_sequence` / `nonce` / `none`。`none` 表示无幂等键。`nonce` 仅限登记 `nonce_contract` 的 `ak.peer.consent.command.proxy.v1` 与 `ak.peer.consent.command.publish_effects.v1`；其它请求内的随机挑战或业务字段不构成通用重试机制。同 nonce 异体返回 `duplicate_conflict`。
 
 ### 3.1 认证服务发现
 
@@ -456,7 +458,7 @@ CI（`tools/artifact_pipeline.py check`）MUST 校验仓库内所有出现的字
 
 `retry_safe=true` 且 `idempotency_mechanism != "none"` 的写入请求 MUST 携带或内生由 [`operation-registry.json`](../../artifacts/registry/operation-registry.json) 同行声明的稳定 request identity；`retry_safe=false` 的 operation 仅在其 registry 行声明了对应机制时才使用该机制。少数使用 command binding 但语义为纯计算 / 只读判定的 operation MAY 声明 `none/true`，前提是任何重复执行都不持久化状态、不消费一次性材料且不产生外部副作用。
 
-**机读真相源（normative）**：每个 operation 实际采用哪种幂等机制（§2.5 所列 `idempotency_key` / `object_id` / `request_id` / `canonical_hash` / `protocol_sequence`），以 operation registry 的 `idempotency_mechanism` 字段为准；配套 `retry_safe` 布尔字段声明"逐字节相同的全量重试是否不产生重复副作用"（`true` = 重试返回原 outcome、等价幂等 no-op 或确定性冲突；`false` = 盲目重试可能重复副作用或消费一次性材料）。客户端 MUST NOT 对 `retry_safe=false` 的 operation 在未带外确认首次请求效果的情况下自动重试。
+**机读真相源（normative）**：每个 operation 实际采用哪种幂等机制（§2.5 所列 `idempotency_key` / `object_id` / `request_id` / `canonical_hash` / `protocol_sequence` / `nonce` / `none`），以 operation registry 的 `idempotency_mechanism` 字段为准；配套 `retry_safe` 布尔字段声明"逐字节相同的全量重试是否不产生重复副作用"（`true` = 重试返回原 outcome、等价幂等 no-op 或确定性冲突；`false` = 盲目重试可能重复副作用或消费一次性材料）。客户端 MUST NOT 对 `retry_safe=false` 的 operation 在未带外确认首次请求效果的情况下自动重试。
 
 `canonical_hash` 的默认 identity 是 `sha256:` 加 `canonical_json(完整请求体)` 的小写十六进制摘要，去重作用域是 `(authenticated principal, operation_id, canonical_hash)`。若 operation registry 同行声明 `canonical_hash_input="full_body"`，仍使用上述完整body默认值；其它显式取值 MUST 是 RFC 6901 JSON Pointer；接收方以该 pointer 选中的值计算 identity，同时仍须保存完整请求体的 canonical hash。同一 identity 对应不同完整请求体 MUST 返回 `duplicate_conflict`。因此 pointer 只能指向内容派生且协议定义为稳定身份的字段，不能把可碰撞的客户端标签当成内容摘要。
 
