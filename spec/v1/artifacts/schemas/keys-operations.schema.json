@@ -1413,13 +1413,13 @@
         }
       },
       "additionalProperties": false,
-      "description": "Exact selected subject account and PCR basis. For agent_id list selection, account_id/control_realm_id belong to the Agent, while the authenticated controller and current custody are independently authorized; no caller/subject substitution."
+      "description": "Exact authenticated Account and own PCR basis. No Agent selector."
     },
     "keys_backups_issue_unlock_challenge_request_body": {
       "oneOf": [
         {
           "type": "object",
-          "description": "Exact current-device single-object challenge request. Idempotency binds current caller/device/generation, backup_id, request_id and the complete canonical request including subject/custody/content_history. Identical still-current replay returns identical challenge; changed intent is a conflict, never a widened or rebound challenge. Response echoes all optional scope fields exactly.",
+          "description": "Exact current-device single-object challenge request. Idempotency binds current caller/device/generation, backup_id, request_id and the complete canonical request including optional content_history. Identical still-current replay returns identical challenge; changed intent is a conflict, never a widened or rebound challenge. Response echoes all optional scope fields exactly.",
           "required": [
             "request_id"
           ],
@@ -1427,26 +1427,11 @@
             "request_id": {
               "$ref": "./common-ids.schema.json#/$defs/request_id"
             },
-            "subject_actor_id": {
-              "$ref": "./common-ids.schema.json#/$defs/actor_id"
-            },
-            "custody_authorization_ref": {
-              "$ref": "./common-ids.schema.json#/$defs/event_id",
-              "x-arkret-preimage-commitment": "fixed_event"
-            },
             "content_history": {
               "$ref": "./content-encryption.schema.json#/$defs/history_backup_access"
             }
           },
-          "additionalProperties": false,
-          "dependentRequired": {
-            "subject_actor_id": [
-              "custody_authorization_ref"
-            ],
-            "custody_authorization_ref": [
-              "subject_actor_id"
-            ]
-          }
+          "additionalProperties": false
         },
         {
           "type": "object",
@@ -1660,26 +1645,11 @@
         "ciphertext_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
-        "subject_actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/actor_id"
-        },
-        "custody_authorization_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "x-arkret-preimage-commitment": "fixed_event"
-        },
         "content_history": {
           "$ref": "./content-encryption.schema.json#/$defs/history_backup_access"
         }
       },
-      "additionalProperties": false,
-      "dependentRequired": {
-        "subject_actor_id": [
-          "custody_authorization_ref"
-        ],
-        "custody_authorization_ref": [
-          "subject_actor_id"
-        ]
-      }
+      "additionalProperties": false
     },
     "account_device_event_authorization": {
       "type": "object",
@@ -1893,9 +1863,6 @@
           "type": "object",
           "required": [],
           "properties": {
-            "agent_id": {
-              "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-            },
             "series_id": {
               "$ref": "#/$defs/backup_series_id"
             },
@@ -2907,6 +2874,17 @@
                   "actor_id"
                 ]
               }
+            },
+            {
+              "properties": {
+                "signature_proof": {
+                  "not": {
+                    "required": [
+                      "agent_authorization_event_ref"
+                    ]
+                  }
+                }
+              }
             }
           ]
         },
@@ -3181,7 +3159,7 @@
         }
       ],
       "x-arkret-name-role": "response_body",
-      "description": "Closed response union selected by authenticated role and registered query: original Account/Agent metadata Page, exact native Device current-head response, or current Manager complete archive inventory Page. No client flag may select a more privileged branch; native head is not a Page and has no cursor/has_more."
+      "description": "Self Account page, current native Device head, manager inventory or Sidecar preparation selected by exact authenticated role and query."
     },
     "realm_actor_backup_unlock_challenge": {
       "type": "object",
@@ -3429,7 +3407,7 @@
         }
       ],
       "x-arkret-name-role": "response_body",
-      "description": "Closed issued-challenge response selected by authenticated request role. The Account/Agent branch preserves its original Challenge object. Native Device predecessor and current Manager archive roles use the separately closed native Challenge. Current requester manager/recovery/Device qualification remains separate from target original recipient and complete signed packet digest."
+      "description": "Closed issued-challenge response selected by authenticated request role. The Account branch preserves its original Challenge object. Native Device predecessor and current Manager archive roles use the separately closed native Challenge. Current requester manager/recovery/Device qualification remains separate from target original recipient and complete signed packet digest."
     },
     "sidecar_backup_series_context_response_body": {
       "type": "object",
@@ -3509,7 +3487,14 @@
       ],
       "properties": {
         "backup": {
-          "$ref": "./key-backup.schema.json"
+          "$ref": "./key-backup.schema.json",
+          "properties": {
+            "signature_proof": {
+              "required": [
+                "agent_authorization_event_ref"
+              ]
+            }
+          }
         }
       },
       "additionalProperties": false,

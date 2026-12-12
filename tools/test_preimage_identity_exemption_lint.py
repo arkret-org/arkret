@@ -155,9 +155,9 @@ class PreimageIdentityExemptionLintTest(unittest.TestCase):
         for candidate in (
             ("content-encryption.schema.json", "$.$defs.history_grant.properties", "recipient_key_event_ref"),
             ("content-encryption.schema.json", "$.$defs.endpoint.properties", "authorization_event_ref"),
-            ("key-backup-active-series.schema.json", "$.properties", "custody_authorization_ref"),
         ):
             self.assertIn(candidate, candidates)
+        self.assertNotIn(("key-backup-active-series.schema.json", "$.properties", "custody_authorization_ref"), candidates)
         for name in ("contact_requested_payload", "contact_accepted_payload", "contact_rejected_payload"):
             self.assertIn(("event-payload.schema.json", f"$.$defs.{name}.properties", "predecessor_event_ref"), candidates)
         self.assertFalse(any(key[0] == "approval-signature.schema.json" for key in candidates))

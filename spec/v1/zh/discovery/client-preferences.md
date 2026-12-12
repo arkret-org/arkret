@@ -47,6 +47,8 @@ account data 默认是 holder-private 加密数据，Station sync surface 只存
 
 用户可以给加入的 Realm 打上私有标签（例如“收藏”、“低优先级”、“公司项目”）。
 
+已索引的加密偏好按 [Account Data](../models/account-data.md) 的键登记选择解密值。标签映射 `tags` 与贴图映射 `images` 各在其值中必填，贴图项须有 `blob_ref` 和 `mime_type`。回执覆盖项可缺省。
+
 **Key:** `ak.tags.realm.<realm_id>`
 
 ```json fragment
@@ -83,11 +85,11 @@ canonical IANA timezone、固定 tzdb 及异常值恢复规则见
 
 Notification projection 的 `dismissed` / `archived` 跨设备状态使用
 `ak.notifications.inbox.<notification_id>`。加密 value MUST 绑定同一 `notification_id`、
-`state ∈ {dismissed, archived}`、HLC 与 device tie-break 材料，并按 account-data CAS
+`state ∈ {dismissed, archived}`、`updated_hlc`（encoding §7.1）与决胜用的 `origin_device_id`（DeviceId）四个必填字段，拒绝额外字段，并按 account-data CAS
 重试循环合并；`read` / `unread` 仍由 read cursor 派生，不得写入该 key。
 
-`<notification_id>` MUST 与 account subscribe `notifications.items[].id` 逐字节相等：普通源 Event 通知用
-`ak:notification_projection:<44 字符 token>`。该 key 是 inbox 处置的唯一真源，账号同步通道不携带 `state`，
+`<notification_id>` MUST 与加密值内完整同类 ID 逐字节相等。普通源 Event 还必须与 account subscribe `notifications.items[].id` 逐字节相等，并按 [通知派生规则](./read-receipts.md#63-notification-派生-projection) 重算，仅可使用
+`ak:notification_projection:<44 字符 token>`。ID 登记中的不透明 UUID 仅保留私有键结构含义，不授予签发或交付资格，不得用于普通通知。该 key 是 inbox 处置的唯一真源，账号同步通道不携带 `state`，
 服务端也不得代写或代删该 key；同步通道的 `remove` 只删除本地当前行，是否清理对应 key 由持有者客户端自行决定
 （见 [`../sync/client-sync.md` §3.1.2](../sync/client-sync.md)）。
 

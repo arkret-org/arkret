@@ -381,17 +381,12 @@ def authorize_history_read(proof, challenge, current, source, envelope):
     for field in ("account_id", "requesting_device_id", "backup_id", "series_id", "ciphertext_digest", "challenge_id", "challenge", "audience", "service_id", "content_history"):
         if proof.get(field) != challenge.get(field):
             raise ValueError("challenge intent mismatch")
-    for field in ("subject_actor_id", "custody_authorization_ref"):
-        if proof.get(field) != challenge.get(field):
-            raise ValueError("challenge custody mismatch")
-    target = proof.get("subject_actor_id", current["actor_id"])
-    if target != source["subject_actor_id"] or target != envelope["actor_id"]:
+    if any({"subject_actor_id", "custody_authorization_ref"} & obj.keys() for obj in (proof, challenge)):
+        raise ValueError("cross-account backup selectors are forbidden")
+    if {"custodian_actor_id", "custody_authorization_ref"} & envelope.keys():
+        raise ValueError("retired backup custody fields")
+    if source["subject_actor_id"] != current["actor_id"] or envelope["actor_id"] != current["actor_id"]:
         raise ValueError("wrong subject")
-    if target != current["actor_id"]:
-        if envelope.get("custodian_actor_id") != current["actor_id"] or proof.get("custody_authorization_ref") != current.get("custody_authorization_ref") or envelope.get("custody_authorization_ref") != proof.get("custody_authorization_ref") or current.get("custody_subject_actor_id") != target or not proof.get("custody_authorization_ref"):
-            raise ValueError("no current custody")
-        if any(row["root_context"]["effective_scope"] != source["reference"]["stream_ref"] for row in envelope["contents"]):
-            raise ValueError("custody block includes a foreign scope")
     for field in ("backup_id", "series_id", "ciphertext_digest"):
         if proof[field] != envelope[field]:
             raise ValueError("wrong immutable object")

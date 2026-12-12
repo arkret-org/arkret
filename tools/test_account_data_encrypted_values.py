@@ -1,0 +1,90 @@
+"""Check encrypted values in the original document context and exact key binding."""
+
+import json
+import unittest
+from unittest.mock import patch
+
+from tools.artifact_lint import fixtures
+from tools.artifact_lint.core import ARTIFACTS, Lint, schema_validator
+
+
+def read(name):
+    return json.loads((ARTIFACTS / name).read_text(encoding="utf-8"))
+
+
+KEYS = "registry/account-data-key-registry.json"
+INBOX = "ak.notifications.inbox."
+HLC = "01970e589d21-0001-a13f9c2e"
+TIME = "2026-11-01T10:00:00.000Z"
+
+
+def validator(pattern):
+    row, = [x for x in read(KEYS)["account_data_key_patterns"] if x["key_pattern"] == pattern]
+    filename, marker, fragment = row["encrypted_value_schema"].partition("#")
+    return schema_validator(ARTIFACTS / filename, marker + fragment)
+
+
+class EncryptedAccountDataTest(unittest.TestCase):
+    def test_inbox_is_a_bound_disposition(self):
+        original = read("fixtures/notification-inbox-account-data-fixture.json")["cases"][1]
+        opaque = original["requests"][0]["content"]
+        projection = read("registry/id-kind-registry.json")["notification_projection_identity_contract"]["known_answer"]
+        leaf = validator(INBOX + "<notification_id>")
+
+        def valid(key, value):
+            return leaf.is_valid(value) and key == INBOX + value["notification_id"]
+
+        for identity in (projection["notification_id"], opaque["notification_id"]):
+            key = INBOX + identity
+            for state in ("dismissed", "archived"):
+                value = dict(opaque, notification_id=identity, state=state)
+                self.assertTrue(valid(key, value))
+                other = "ak:notification:0196419b-0000-7000-8000-000000000009"
+                self.assertFalse(valid(INBOX + other, value))
+                for field in value:
+                    self.assertFalse(valid(key, {k: v for k, v in value.items() if k != field}))
+                for fields in (dict(state="read"), dict(state="unread"), dict(updated_hlc="x"),
+                               dict(origin_device_id="x"), dict(preview="private")):
+                    self.assertFalse(valid(key, {**value, **fields}))
+        self.assertFalse(leaf.is_valid(projection["preimage"]))
+        self.assertFalse(leaf.is_valid(dict(opaque, notification_id="ak:strand:" + "A" * 44)))
+
+    def test_productivity_dispatch_matrix(self):
+        strand = "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS"
+        message = dict(strand_id=strand, track_name="discussion", content=dict(kind="ak.content.text", body="hello"))
+        cases = {
+            "ak.reminders.v1:<id>": dict(kind="reminder", target_ref=strand, due_at=TIME),
+            "ak.scheduled_send.v1:<scheduled_send_id>": dict(
+                kind="scheduled_send", scheduled_send_id="ak:scheduled_send:0196419b-0000-7000-8000-000000000002",
+                send_at=TIME, message_payload=message),
+            "ak.snooze.v1:<target_key>": dict(kind="snooze", target_ref=strand, snooze_expires_at=TIME),
+            "ak.saved.v1:<collection_key>:<target_key>": dict(kind="saved_item", collection_title="work", target_ref=strand),
+        }
+        for pattern in cases:
+            leaf = validator(pattern)
+            for key, value in cases.items():
+                with self.subTest(pattern=pattern, key=key):
+                    candidate = dict(value, updated_hlc=HLC)
+                    if key == pattern:
+                        leaf.validate(candidate)
+                    else:
+                        self.assertFalse(leaf.is_valid(candidate))
+
+    def test_reverse_binding_cannot_select_union_or_sibling(self):
+        known = {"event_kinds": {x["event_kind"] for x in read("registry/event-kind-registry.json")["event_kinds"]}}
+        original = fixtures.load_json
+        for fragment in ("", "#/$defs/snooze", "#/$defs/absent", "#/$defs/reminder"):
+            data = read(KEYS)
+            row = next(x for x in data["account_data_key_patterns"] if x["key_pattern"] == "ak.reminders.v1:<id>")
+            row["encrypted_value_schema"] = "schemas/personal-productivity.schema.json" + fragment
+
+            def load(lint, path):
+                return data if path == ARTIFACTS / KEYS else original(lint, path)
+
+            lint = Lint()
+            with patch.object(fixtures, "load_json", load):
+                fixtures.check_account_data_key_registry(lint, known)
+            if fragment == "#/$defs/reminder":
+                self.assertEqual(lint.errors, [])
+            else:
+                self.assertTrue(any("reverse binding" in error for error in lint.errors))

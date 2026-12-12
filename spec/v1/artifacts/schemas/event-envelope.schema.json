@@ -5068,49 +5068,23 @@
             "$ref": "./event-payload.schema.json#/$defs/mls_history_recovery_payload"
           }
         },
-        "if": {
-          "properties": {
-            "payload": {
+        "not": {
+          "anyOf": [
+            {
               "required": [
-                "verified_event_count"
+                "executed_by"
+              ]
+            },
+            {
+              "required": [
+                "authorization_ref"
               ]
             }
-          },
-          "required": [
-            "payload"
           ]
-        },
-        "then": {
-          "required": [
-            "executed_by",
-            "authorization_ref"
-          ],
-          "properties": {
-            "authorization_ref": {
-              "$ref": "#/$defs/did_delegation_ref"
-            }
-          }
-        },
-        "else": {
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "executed_by"
-                ]
-              },
-              {
-                "required": [
-                  "authorization_ref"
-                ]
-              }
-            ]
-          }
         }
       }
     },
     {
-      "$comment": "Agent backup series selection requires both native controller delegation headers and the exact custody pair. Human self-authored selection has neither.",
       "if": {
         "properties": {
           "kind": {
@@ -5130,41 +5104,19 @@
         ]
       },
       "then": {
-        "if": {
-          "required": [
-            "executed_by",
-            "authorization_ref"
-          ]
-        },
-        "then": {
-          "properties": {
-            "payload": {
+        "not": {
+          "anyOf": [
+            {
               "required": [
-                "custodian_actor_id",
-                "custody_authorization_ref"
+                "executed_by"
+              ]
+            },
+            {
+              "required": [
+                "authorization_ref"
               ]
             }
-          }
-        },
-        "else": {
-          "properties": {
-            "payload": {
-              "not": {
-                "anyOf": [
-                  {
-                    "required": [
-                      "custodian_actor_id"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "custody_authorization_ref"
-                    ]
-                  }
-                ]
-              }
-            }
-          }
+          ]
         }
       }
     },

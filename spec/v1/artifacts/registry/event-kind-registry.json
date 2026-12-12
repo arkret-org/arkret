@@ -2810,7 +2810,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "conditional",
-      "payload": "Key backup active series selection for one principal and backup_kind. The signed payload has exactly one source-anchor member: source_commit_ref{realm_commit_id,device_generation_ref}; source_ref and nested CommittedEventRef shapes are invalid. Agent custody selection targets the Agent PCR with actor_id=Agent, executed_by=the exact current custodian and the original native Agent control delegation; current controller Device proof and its PCR source anchor are required. Runtime cannot select a series. Native Realm actor records instead select the private realm_control manager-authorized scope-specific series. The real Event producer is current manager Service, target is payload.actor_id, no executed_by or business authorization_ref, and recovery.enabled does not gate this archive operation.",
+      "payload": "Key backup active series selection for one principal and backup_kind. The signed payload has exactly one source-anchor member: source_commit_ref{realm_commit_id,device_generation_ref}; source_ref and nested CommittedEventRef shapes are invalid. Account selection requires its own current Device and PCR; user-managed Agents have no series. Native Realm actor records instead select the private realm_control manager-authorized scope-specific series. The real Event producer is current manager Service, target is payload.actor_id, no executed_by or business authorization_ref, and recovery.enabled does not gate this archive operation.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/key_backup_active_series_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -2836,7 +2836,7 @@
             }
           },
           "value_schema_ref": "schemas/key-backup-active-series.schema.json",
-          "notes": "identity/key-management.md sections 7.6 and 7.6.1. ActorId and backup_kind select one pointer. Admission verifies signature/device authorization and the exact source_commit_ref{realm_commit_id,device_generation_ref}; it does not accept source_ref, commit_ref or a full CommittedEventRef. Version must be 1 on first write or exactly current+1 afterwards; rollback, gaps and same-version forks fail with zero writes. For Agent custody, the payload actor selects the Agent pointer, while source_commit_ref and device proof refer to the custodian PCR; no Agent device generation is fabricated.",
+          "notes": "identity/key-management.md sections 7.6 and 7.6.1. ActorId and backup_kind select one pointer. Admission verifies signature/device authorization and the exact source_commit_ref{realm_commit_id,device_generation_ref}; it does not accept source_ref, commit_ref or a full CommittedEventRef. Version must be 1 on first write or exactly current+1 afterwards; rollback, gaps and same-version forks fail with zero writes. Only the authenticated Account selects its own pointer.",
           "condition": {
             "kind": "field_equals",
             "field": "payload.actor_id.kind",
@@ -2907,17 +2907,6 @@
             ]
           },
           "admission": "realm_actor_backup"
-        },
-        {
-          "when": {
-            "top_level_fields_present": [
-              "executed_by",
-              "authorization_ref"
-            ],
-            "payload_path": "actor_id.kind",
-            "not_const": "realm"
-          },
-          "admission": "capability_gated"
         },
         {
           "when": {
@@ -8424,7 +8413,7 @@
       "verb_form": "not_applicable",
       "wire_scope": "durable_event",
       "reducer_input": false,
-      "payload": "Signed private PCR recovery progress. The current Agent custodian records verified control history under the existing native delegation. The replacement signs its own restoration and cleanup.",
+      "payload": "Private PCR progress signed only by the exact current replacement endpoint for its own prepared episode. No delegated progress or backup authority.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/mls_history_recovery_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -8433,17 +8422,6 @@
       },
       "admission": "conditional",
       "admission_variants": [
-        {
-          "when": {
-            "top_level_fields_present": [
-              "executed_by",
-              "authorization_ref"
-            ],
-            "payload_path": "replacement.endpoint.kind",
-            "const": "agent_runtime"
-          },
-          "admission": "capability_gated"
-        },
         {
           "when": {
             "top_level_fields_absent": [

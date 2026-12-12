@@ -66,11 +66,7 @@ class RealmActorBackupContractTest(unittest.TestCase):
         self.assertEqual(json.loads(legacy_plain),old["plaintext"])
         legacy_public=Ed25519PrivateKey.from_private_bytes(bytes.fromhex(golden["kat"]["signing_seed_hex"])).public_key()
         legacy_public.verify(unb64(old["envelope"]["signature_proof"]["signature"]),bytes.fromhex(old["signing_hex"]))
-        agent=copy.deepcopy(old["envelope"])
-        agent["custodian_actor_id"]=old["envelope"]["actor_id"]
-        agent["custody_authorization_ref"]=token("event",99)
-        self.assertEqual(backup_aad(agent),backup_aad(old["envelope"]))
-        self.assertNotIn("authorization_binding",json.loads(backup_aad(agent)))
+        self.assertNotIn("authorization_binding",json.loads(backup_aad(old["envelope"])))
 
     def test_archive_key_is_exact_original_native_key_agreement(self):
         public=check_recipient(self.f["recipient"],self.f["native_history"],0)
@@ -174,14 +170,6 @@ class RealmActorBackupContractTest(unittest.TestCase):
         recipient_public=X25519PrivateKey.from_private_bytes(recipient_private).public_key().public_bytes_raw()
         for author in ["account"]:
             template=copy.deepcopy(original)
-            if author=="agent":
-                template.pop("source_commit_ref")
-                template["custodian_actor_id"]=copy.deepcopy(original["actor_id"])
-                template["custody_authorization_ref"]=token("event",89)
-                template["actor_id"]["account_id"]["principal_id"]="ak:did_core:web:agent.example"
-                template["signature_proof"].pop("device_id")
-                template["signature_proof"].pop("device_authorize_event_id")
-                template["signature_proof"]["agent_authorization_event_ref"]=token("event",90)
             for expiry in ["2026-11-09T00:00:00.000Z",None]:
                 packet=copy.deepcopy(template)
                 packet["expires_at"]=expiry

@@ -124,7 +124,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
                 self.inventory, self.entry, self.reader, self.historical, self.route, '2026-11-09T00:05:01.000Z')
         self.assertFalse(late)
         for reader in [{**self.reader, 'episode_current': False},
-                       {**self.reader, 'role': 'agent_custodian', 'custody_current': False}]:
+                       {**self.reader, 'role': 'agent_controller', 'control_authorized': False}]:
             with self.subTest(reader=reader), self.assertRaises(ValueError):
                 m.resume_accepted_retirement(restarted, identity, self.inventory, self.entry, reader)
         with self.assertRaises(ValueError):

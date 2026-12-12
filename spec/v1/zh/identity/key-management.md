@@ -568,7 +568,7 @@ DID 更新或治理 Station handoff。其它 Agent signer-evidence 与 scope dis
 
 该边界的 conformance vector 为 `ak.vector.agent.pcr_separation.v1`。
 
-Agent PCR genesis MUST 使用 `purpose="agent_control"`，MUST NOT 携带 human-only `founding_device_descriptor`（`genesis_salt` 与其它 Realm 一样必填），并遵守共享 PCR profile 与 `history_access=since_join`；PCR scope 由自己的 accepted `ak.mls.genesis` 不可逆激活为 standard RFC 9420；`created_by` 绑定完整 Agent account ActorId，`governance_station_id` 绑定 generation-0 治理 Station。Controller 受托创建或写入 Agent PCR 时，Event `actor_id` 是控制事实所属 Agent 的完整 account ActorId，`executed_by` 是 controller 的完整 account ActorId，`authorization_ref` 是上述 DID delegation 或其可验证 materialized grant；proof verification method 必须属于 controller，不得由服务端伪造 Agent 签名。Agent actor 使用 `service` variant、`executed_by` 或配对 `authorization_ref` 缺失，或缺少 exact Station binding 时，receiver MUST fail closed；对 agent-control genesis 与 `ak.self.agent.pause/resume/deactivate`，该 executor pair 的存在由 event-kind admission 规则（`event-kind-registry.json` 的 admission_variants 及其 Event Envelope schema 锁）强制，不依赖通用 envelope 的可选 `executed_by`。Agent 与 controller 的 principal 分量只从 `actor_id` / `executed_by` 取得，payload 不再携 `agent_id` / `controller_principal_id` 镜像。同一 `principal_id` 在不同 `station_id` 下是不同 Account ActorId，MUST 派生不同 lifecycle current state subject，禁止退化为裸 DidCoreId 或 `composite(DidCoreId)`。Agent PCR 的 MLS group state MUST 由 controller E2EE client 本地生成；服务端只能保存 ciphertext、公开 envelope metadata 与 reducer 所需的承诺/证明，不得生成、托管或解密该 private state。Agent profile、`ak.agent.key.authorize/revoke`、Agent-subject `ak.key_backup.active_series` 与 `ak.self.agent.pause/resume/deactivate` 写入 Agent PCR。Controller-owned `ak.agent.provision` 保持在 controller PCR，并原子投影 Agent provisioning、accountability、selector 与 `principal_control_realm_id` claim 事实；后续独立变更仍可使用通用 accountability/selector Event。该 provision MUST 先于 Agent PCR genesis 成型并在另一次提交中被接受，genesis 的准入由 §3.6.3 的反查绑定，二者 MUST 由同一 Station 承载。Realm-specific capability grant 仍写入所治理 action 所属 Realm。运行端 Claim 属于首次准入材料。
+Agent PCR genesis MUST 使用 `purpose="agent_control"`，MUST NOT 携带 human-only `founding_device_descriptor`（`genesis_salt` 与其它 Realm 一样必填），并遵守共享 PCR profile 与 `history_access=since_join`；Agent PCR 不启用 MLS；`created_by` 绑定完整 Agent account ActorId，`governance_station_id` 绑定 generation-0 治理 Station。Controller 受托创建或写入 Agent PCR 时，Event `actor_id` 是控制事实所属 Agent 的完整 account ActorId，`executed_by` 是 controller 的完整 account ActorId，`authorization_ref` 是上述 DID delegation 或其可验证 materialized grant；proof verification method 必须属于 controller，不得由服务端伪造 Agent 签名。Agent actor 使用 `service` variant、`executed_by` 或配对 `authorization_ref` 缺失，或缺少 exact Station binding 时，receiver MUST fail closed；对 agent-control genesis 与 `ak.self.agent.pause/resume/deactivate`，该 executor pair 的存在由 event-kind admission 规则（`event-kind-registry.json` 的 admission_variants 及其 Event Envelope schema 锁）强制，不依赖通用 envelope 的可选 `executed_by`。Agent 与 controller 的 principal 分量只从 `actor_id` / `executed_by` 取得，payload 不再携 `agent_id` / `controller_principal_id` 镜像。同一 `principal_id` 在不同 `station_id` 下是不同 Account ActorId，MUST 派生不同 lifecycle current state subject，禁止退化为裸 DidCoreId 或 `composite(DidCoreId)`。Agent profile、`ak.agent.key.authorize/revoke`与 `ak.self.agent.pause/resume/deactivate` 写入 Agent PCR。Controller-owned `ak.agent.provision` 保持在 controller PCR，并原子投影 Agent provisioning、accountability、selector 与 `principal_control_realm_id` claim 事实；后续独立变更仍可使用通用 accountability/selector Event。该 provision MUST 先于 Agent PCR genesis 成型并在另一次提交中被接受，genesis 的准入由 §3.6.3 的反查绑定，二者 MUST 由同一 Station 承载。Realm-specific capability grant 仍写入所治理 action 所属 Realm。运行端 Claim 属于首次准入材料。
 
 Agent PCR 的共享写入和其它 Realm 一样，使用 `POST /_arkret/self/events`提交 exact producer-signed Event。
 Controller device 必须按 accepted delegation 签署 Agent PCR create/control Event；治理 Station 验证 exact
@@ -763,7 +763,7 @@ SessionGrant 签发而扩张为日常 Event signer。
 
 ## 7. 密钥备份
 
-Account／Agent 沿原账号与 PCR 合同。Realm Bot／Ghost 仅使用本章§7.5.6／§7.6.2／§7.8.3
+Account 沿原账号与 PCR 合同。Realm Bot／Ghost 仅使用本章§7.5.6／§7.6.2／§7.8.3
 及 [content-history §3.2](../crypto-media/content-history.md#32-realm-botghost-的原生根备份normative) 的独立
 原生分支；不得伪造账号、Human Device、24词恢复凭证、PCR 或 recovery session。
 
@@ -775,7 +775,7 @@ MLS authoring state只能由已验证本地状态、新Add／Welcome或content-h
 
 ### 7.2 Backup Envelope
 
-`ak.schema.key_backup.v1` 是 encrypted, signed, append-only series envelope。Human上传必须用当前accepted device key签署完整metadata与ciphertext digest，并携device_authorize_event_id；Agent-subject上传／原生runtime签名分支和custodian锚按content-history §8.2执行，不能伪造Device。Account Device 的 `source_commit_ref` 整体可选；出现时 MUST 同时携带 `realm_commit_id` 与 `device_generation_ref`，MUST NOT 携带其它成员。`device_generation_ref` 是最小值为 1 的 PCR-local monotonic integer，绝不是 DID `versionId` 或其字符串编码。两个成员 MUST 指向创建时可验证的 PCR checkpoint：`realm_commit_id` MUST 解析为该 PCR control stream 上一条 accepted RealmCommit，`device_generation_ref` MUST 等于该 checkpoint 处 accepted 的 `current_device_generation_ref`。首次 PUT 接纳 MUST 从该 Account 的 accepted authorization 解析实际签名 key，拒绝当前 revoked/fenced device、错误 authorize ref、stale checkpoint、破损 supersedes chain 或 digest mismatch。历史 envelope 的原签名与当前读取资格分别按 §7.4.1 与 §7.6／§7.8 核验；[content-history §8.1](../crypto-media/content-history.md#81-原创建资格与当前领取资格分离) 的窄历史根领取例外保持。
+`ak.schema.key_backup.v1` 是 encrypted, signed, append-only series envelope。Human上传必须用当前accepted device key签署完整metadata与ciphertext digest，并携device_authorize_event_id；Agent runtime 仅按 content-history §3.3 给主人寄存个人 Sidecar 单根，不能伪造Device。Account Device 的 `source_commit_ref` 整体可选；出现时 MUST 同时携带 `realm_commit_id` 与 `device_generation_ref`，MUST NOT 携带其它成员。`device_generation_ref` 是最小值为 1 的 PCR-local monotonic integer，绝不是 DID `versionId` 或其字符串编码。两个成员 MUST 指向创建时可验证的 PCR checkpoint：`realm_commit_id` MUST 解析为该 PCR control stream 上一条 accepted RealmCommit，`device_generation_ref` MUST 等于该 checkpoint 处 accepted 的 `current_device_generation_ref`。首次 PUT 接纳 MUST 从该 Account 的 accepted authorization 解析实际签名 key，拒绝当前 revoked/fenced device、错误 authorize ref、stale checkpoint、破损 supersedes chain 或 digest mismatch。历史 envelope 的原签名与当前读取资格分别按 §7.4.1 与 §7.6／§7.8 核验；[content-history §8.1](../crypto-media/content-history.md#81-原创建资格与当前领取资格分离) 的窄历史根领取例外保持。
 
 Account Device envelope genesis／successor 的公开来源锚类型 MUST 等价于 `KeyBackupSourceCommitRef{realm_commit_id: RealmCommitId, device_generation_ref: u64}`；builder 只接受该 typed value 或整体缺省，不得接受 `source_ref`、内嵌／完整 `CommittedEventRef`、字符串 generation、Seal、frontier digest 或调用方自定义对象。字段出现时 MUST 在签名之前以 `source_commit_ref` 原名进入 envelope，随后由 `RFC8785_JCS(envelope 删除 signature_proof.signature)` 认证；验签后改名、兼容别名或双读均被禁止。successor 仍 MUST 独立从直接 predecessor 生成并校验 `series_sequence + supersedes_id + supersedes_digest`；来源锚不能替代、推导或合并这组 predecessor/CAS 字段。
 
@@ -785,7 +785,7 @@ envelope `contents` 是必填、非空、闭合的明文 item 索引：普通核
 
 1. 从 `contents[].item_kind` 取 UTF-8 字节串，按 unsigned UTF-8 bytewise lexicographic order 排序，并按逐字 byte equality 去重，得到唯一的 `item_kinds` 数组；content 原始顺序和重复 item 不得改变 AAD。
 2. 构造固定 base object：`{schema:"ak.schema.key_backup.v1",actor_id,device_id,backup_kind,backup_version,created_at,item_kinds,recipient_method}`。`device_id` 缺失时 base 中该 key 的值固定为 JSON `null`；`recipient_method` 从 `encryption.recipient_method` 派生。仅当 `encryption.recipient_key_ref` 实际存在时，向 base 加入 `recipient_key_ref`。
-3. 仅 `realm_actor_recovery` 原生分支将完整 `authorization_binding` 以同名成员加入 base；其它分支禁止该成员，原 Account／Agent AAD 不改变。
+3. 仅 `realm_actor_recovery` 原生分支将完整 `authorization_binding` 以同名成员加入 base；其它分支禁止该成员，原 Account AAD 不改变。
 4. 将 `domain_separation.aead_aad_extensions` 的每个 `x_*` 成员逐字合并进 base；extension map 不得包含非 `x_*` 名称，也不得覆盖任何固定成员。
 5. `aead_aad_bytes = RFC8785_JCS(merged_base)`。该字节串同时用于对称 AEAD AAD 与 §7.5.2 HPKE `aad`；无扩展时对空 map 不增加任何成员。
 
@@ -854,8 +854,7 @@ DID 控制权证明 SHOULD 优先使用签名挑战，而不是“能解开某�
 
 #### 7.4.1 备份签名的设备信任根锚定（normative）
 
-本节适用于 Human Account 为自身备份的 Device 签名分支。Agent-subject 的 controller／runtime 与 custodian
-绑定按 [content-history §8.2](../crypto-media/content-history.md#82-同一组标准api中的agent-subjectcontroller-caller)；
+本节适用于 Human Account 为自身备份的 Device 签名分支。Agent 运行端只可按 [content-history §3.3](../crypto-media/content-history.md) 签署主人名下的 Sidecar 单根包；
 Realm Bot／Ghost 按 §7.8.3，不得套用 Human Device 或 PCR 身份。
 
 `signature_proof.verification_method` 必须是 DID URL：其 bare `did` 经已登记 method adapter 投影必须等于
@@ -883,7 +882,7 @@ generation、policy 与 active-series 门仍按各自操作执行；content-hist
 
 ### 7.5 Recipient Method Profiles
 
-`ak.schema.key_backup.v1.encryption.recipient_method` 为 Account／Agent 保留以下三种 envelope 解锁方式；Realm Actor 另有§7.5.6的严格原生分支。每种方式 MUST 按下列 normative 约束实现；服务端遇到本节未定义的 `recipient_method` MUST fail closed。
+`ak.schema.key_backup.v1.encryption.recipient_method` 为 Account 保留以下三种 envelope 解锁方式；Realm Actor 另有§7.5.6的严格原生分支。每种方式 MUST 按下列 normative 约束实现；服务端遇到本节未定义的 `recipient_method` MUST fail closed。
 
 #### 7.5.0 `backup_kind` 与 recipient method（normative）
 
@@ -925,11 +924,11 @@ recovery policy 的 signing entry MUST 内联独立 `backup_hpke` entry：`recov
 - `recipient_key_ref` MUST 命名一个已经在该设备 device-local secret storage（参见 `crypto-media/device-lifecycle.md` §11 `ak.secret_storage.v1`）中存在的 key id（例如 `mls_group_secrets_backup_key`）。
 - 新设备 MUST NOT 通过 `secret_storage_key` envelope 直接 bootstrap：它必须先经 recovery policy 接受 recovery proof，再由用户 recovery secret 派生 backup-HPKE private key以打开 `recovery_public_key` envelope，之后才能拉取 `secret_storage_key` envelope。
 - 这是为了消除"新设备能解 wire envelope"的循环依赖。
-- **AEAD nonce 唯一性（normative）**：`secret_storage_key` 是长期复用的对称 wrap key，因此 `aead.nonce` MUST 在该 `recipient_key_ref` key 的整个生命周期内对每条 envelope 唯一——producer MUST 为每条新 envelope 生成至少 96-bit 的随机 nonce（或在该 key 下严格单调不回绕的 counter），且 MUST NOT 用同一 (`recipient_key_ref` key, `aead.nonce`) 对写第二条 envelope；需要更新内容时 MUST 生成新 `backup_id` 与新 `nonce`，并 SHOULD 轮换底层 wrap key。`nonce` 作为 `encryption.aead` 成员自动进入 §7.2 的完整 envelope 签名转录，并进入 AEAD AAD。该约束与 `passphrase_kdf` 的 `nonce_salt` deterministic derivation（§7.5.1）、`recovery_public_key` 的 HPKE 内部 nonce 派生共同关闭 Account／Agent 三种 `recipient_method` 的 nonce-reuse 面；原生 HPKE 分支同样必须 fresh ephemeral 且禁止复用上下文。
+- **AEAD nonce 唯一性（normative）**：`secret_storage_key` 是长期复用的对称 wrap key，因此 `aead.nonce` MUST 在该 `recipient_key_ref` key 的整个生命周期内对每条 envelope 唯一——producer MUST 为每条新 envelope 生成至少 96-bit 的随机 nonce（或在该 key 下严格单调不回绕的 counter），且 MUST NOT 用同一 (`recipient_key_ref` key, `aead.nonce`) 对写第二条 envelope；需要更新内容时 MUST 生成新 `backup_id` 与新 `nonce`，并 SHOULD 轮换底层 wrap key。`nonce` 作为 `encryption.aead` 成员自动进入 §7.2 的完整 envelope 签名转录，并进入 AEAD AAD。该约束与 `passphrase_kdf` 的 `nonce_salt` deterministic derivation（§7.5.1）、`recovery_public_key` 的 HPKE 内部 nonce 派生共同关闭 Account 三种 `recipient_method` 的 nonce-reuse 面；原生 HPKE 分支同样必须 fresh ephemeral 且禁止复用上下文。
 
 #### 7.5.4 恢复授权因子不是 recipient method
 
-`ak.schema.key_backup.v1.encryption.recipient_method` 的封闭枚举由 §7.5.1–§7.5.3 的 Account／Agent 三项与§7.5.6的 Realm Actor 原生项组成，各分支不得混用。recovery policy 的 `methods[]`（`did_root` / `recovery_unlock` / `device_quorum` / `trusted_recovery_service`）是 policy 层的解锁因子，MUST NOT 出现在 `recipient_method` 位置；`threshold_recovery`、`hardware_wrapped_key`、`device_snapshot_secret` 既不是 v1 recovery method 也不是 v1 recipient method，receiver / validator MUST fail closed。
+`ak.schema.key_backup.v1.encryption.recipient_method` 的封闭枚举由 §7.5.1–§7.5.3 的 Account 三项与§7.5.6的 Realm Actor 原生项组成，各分支不得混用。recovery policy 的 `methods[]`（`did_root` / `recovery_unlock` / `device_quorum` / `trusted_recovery_service`）是 policy 层的解锁因子，MUST NOT 出现在 `recipient_method` 位置；`threshold_recovery`、`hardware_wrapped_key`、`device_snapshot_secret` 既不是 v1 recovery method 也不是 v1 recipient method，receiver / validator MUST fail closed。
 
 - 恢复授权在 policy 层完成后才释放 recovery private key 或 secret-storage root，客户端随后用 `recovery_public_key` 或 `secret_storage_key` 解开 envelope；授权本身不解密任何 envelope。
 - 释放出的 recovery secret、PRK 或任一派生 private key MUST NOT 写入在线持久化存储；上下文在用途结束后立即清除。
@@ -945,7 +944,7 @@ v1 core 不把 `hardware_wrapped_key` 作为 `ak.schema.key_backup.v1.encryption
 #### 7.5.6 `realm_actor_recovery`
 
 仅 `actor_id.kind=realm` 的原生 content_epoch_root 包可使用此 recipient method；两项必须同现。
-反向禁止 Account／Agent 使用本 method 或 authorization_binding。完整 envelope／Device signature 仍按本章 JCS 签署，
+反向禁止 Account 使用本 method 或 authorization_binding。完整 envelope／Device signature 仍按本章 JCS 签署，
 原生 AAD 依§7.2加入完整 authorization_binding，其余原有 HPKE info／suite／AEAD 及完整 plaintext-index 检查继续生效。
 
 recipient 公钥只从当前受验 material 的 next_prepare_input.content_backup_recipient 取得，不能来自本地配置、
@@ -964,7 +963,7 @@ DeviceId／device_authorize_event_id／verification_method／Ed25519 signature�
 并把 exact effective_scope 与元数据、scoped series、完整 Actor 绑定。
 原生 envelope MUST NOT 携 expires_at，含 null 亦拒；原生 metadata 不含 expiry。已首次 PUT 的持久 custody
 不得被通用 expiry 过滤或清理隐藏／移除，原包、来源和最后充分根义务依 content-history §3.2 保留。
-这不改变 Account／Agent 的原 expires_at／expiry 合同。
+这不改变 Account 的原 expires_at／expiry 合同。
 本原生 Device PUT／head-list／unlock-challenge／unlock 恰四个操作是 subject-only non-Event：原 Principal control
 签署 DeviceAuthorize 的 exact scope/action 上界与真实 Device proof 是其有限授权，不要求或铸造 parent／terminal
 child 业务 grant；各当前 Device／manager／registration／install／consent／status／membership／MLS／Policy／quota
@@ -981,9 +980,9 @@ Agent signature、passphrase_kdf、recovery_public_key 及 mixed_secret_storage=
 
 ### 7.6 Backup Series & Freshness
 
-Account／Agent 每个 `(actor_id, backup_kind)` 的 series 使用严格递增 `series_sequence` 与 digest-bound `supersedes_id` 链。Active-series record由Human主体当前accepted device签名；Agent-subject则由显式custodian的当前accepted device签名并携custodian pair（content-history §8.2）。签名输入固定为 `RFC8785_JCS(record 删除 signature_proof.signature)`；闭合 record 的全部实际存在成员自动受认证，不携字段名清单。record 携带其 `device_authorize_event_id`，并以整数 `source_commit_ref.device_generation_ref` 绑定 current generation。服务器在 accepted PCR 状态中验证 pointer 的单调性、签名、generation 与分支，拒绝回滚、fork 和链缺口；**陈旧判据（normative）**：envelope、active-series record 与已冻结的 backup 清单只在 `source_commit_ref.device_generation_ref` 不再等于当前活动 `current_device_generation_ref` 时陈旧（`backup_revision_stale`），或在所绑 series pointer / 清单内容本身改变时失效；**同一 stream 上此后出现更晚的 RealmCommit 本身不使其陈旧**，因此不得以流头前进作废一份已冻结清单。普通客户端使用下述自己Station的当前指针结果，不验证PCR历史或要求列表携completeness/witness evidence。content-history §8.1的current-device、原件保护绑定history-only领取例外不受该创建时generation陈旧判据阻断；普通active读取及所有新写入继续本规则。
+Account 每个 `(actor_id, backup_kind)` 的 series 使用严格递增 `series_sequence` 与 digest-bound `supersedes_id` 链。Active-series record由Human主体当前accepted device签名，不接受 Agent 指针或委托代签。签名输入固定为 `RFC8785_JCS(record 删除 signature_proof.signature)`；闭合 record 的全部实际存在成员自动受认证，不携字段名清单。record 携带其 `device_authorize_event_id`，并以整数 `source_commit_ref.device_generation_ref` 绑定 current generation。服务器在 accepted PCR 状态中验证 pointer 的单调性、签名、generation 与分支，拒绝回滚、fork 和链缺口；**陈旧判据（normative）**：envelope、active-series record 与已冻结的 backup 清单只在 `source_commit_ref.device_generation_ref` 不再等于当前活动 `current_device_generation_ref` 时陈旧（`backup_revision_stale`），或在所绑 series pointer / 清单内容本身改变时失效；**同一 stream 上此后出现更晚的 RealmCommit 本身不使其陈旧**，因此不得以流头前进作废一份已冻结清单。普通客户端使用下述自己Station的当前指针结果，不验证PCR历史或要求列表携completeness/witness evidence。content-history §8.1的current-device、原件保护绑定history-only领取例外不受该创建时generation陈旧判据阻断；普通active读取及所有新写入继续本规则。
 
-Account／Agent active-series signed payload 的来源锚只有一个 canonical wire 形状：顶层成员必须逐字为
+Account active-series signed payload 的来源锚只有一个 canonical wire 形状：顶层成员必须逐字为
 `source_commit_ref`，其闭合值必须逐字为 `{realm_commit_id, device_generation_ref}`。
 `realm_commit_id` 直接采用强类型 `RealmCommitId`；payload 不携 `source_ref`、内层 `commit_ref`，也不携
 `CommittedEventRef` 的 Event、stream 或 position 成员。producer、verifier 与签名转录不得接受别名、双读或
@@ -992,7 +991,7 @@ fail closed。
 
 #### 7.6.1 自己 Station 的 active series 与有界列表
 
-本小节描述 Account／Agent 的普通 metadata 页。Realm Actor 的独立 active state／exact-scope head 回复与
+本小节描述 Account 的普通 metadata 页。Realm Actor 的独立 active state／exact-scope head 回复与
 manager-only 完整库存分支依§7.6.2及 content-history §3.2.5，不能套用本小节的 Account／PCR 成员。
 
 `ak.self.keys.backups.read.list.v1` 的 `KeysBackupsPage` 按 `backups, active_series, next_cursor?, has_more` 排列。
@@ -1035,7 +1034,7 @@ cursor 是自己 Station 签发的 opaque 列表位置，绑定 operation、完�
 Realm Actor 的 active pointer 必须按完整 Actor、exact effective_scope 和 secret_storage 独立；不能以全 Actor
 单一 series 泄漏另一个 Realm actor 的 predecessor。当前 manager Service 在 realm_control 以既有
 ak.key_backup.active_series 原生分支签选；其独立 current family 为 realm_actor_key_backup_active_series，
-按完整 Actor、ScopeRef、backup_kind 的新登记派生合同定位，不改变旧 Account／Agent current-key helper 的 arity。record／原生 Service 签名及 CAS 依 Realm actors §10.9；
+按完整 Actor、ScopeRef、backup_kind 的新登记派生合同定位，不改变旧 Account current-key helper 的 arity。record／原生 Service 签名及 CAS 依 Realm actors §10.9；
 Service 维护必须按 Realm actors §10.9／Applet integration §7.3.1 的 standing-manager 分支，不依赖业务 grant／
 active install；仍核 current registration／manager、exact known scope、recipient／refs／CAS、pending=null，拒任一
 retired／Realm terminal，允许 owner／governance paused 或 identity recovery disabled。此分支不放宽 Device PUT 的
@@ -1047,12 +1046,12 @@ previous_series_ids／inner proof。Device 不得签选 pointer，亦不使用 P
 GET /_arkret/self/keys/backups 的原生 query 必须同时提供完整 realm_actor_id 的两个 deepObject 成员
 realm_actor_id[realm_id]、realm_actor_id[principal_id]，由完整 Realm actor 标识确定所属 Realm。
 按标准 percent encoding 编码括号及值，禁止用任意 JSON query string 替代。
-agent_id 与原生分支互斥；partial、重复、未知参数或混用必须拒绝，不能悄悄忽略。原生只允许 secret_storage。
+agent_id 在所有备份查询中均禁止；partial、重复、未知参数或混用必须拒绝，不能悄悄忽略。原生只允许 secret_storage。
 Device 使用 purpose=series_predecessor，query 必须与签名 metadata 的 Actor／scope 逐字匹配，仅返回当前
 selected series 当前 head 的 metadata；空 series 返回空。禁止 cursor、series_id、previous series、任意旧包或
 跨 scope 枚举；Device 同样禁止 limit／backup_kind 过滤。Manager list 只使用 purpose=archive_inventory，
 依 content-history §3.2.5 列出该完整 Actor 全部 first-PUT、scope series 与历史 recipient 来源；此独立分页分支
-只允许适用的 limit／cursor，禁止 Device／Account／Agent、series_id／backup_kind／agent_id 子集过滤，
+只允许适用的 limit／cursor，禁止 Device／Account、series_id／backup_kind／agent_id 子集过滤，
 不能将库存当业务 scope 授权。manager 的 archive_recovery challenge／unlock 仍逐对象绑定一个 exact scope。
 
 原生 Device 的 realm_actor_backup_series_head_response_body 按 purpose、realm_actor_id、effective_scope、active_series、items 排列，items 最多一项
@@ -1087,7 +1086,7 @@ fresh series 与覆盖就绪，再显式 resume。旧 recipient 仅历史解封�
 
 ### 7.7.1 Backup Unlock Proof 与 Plaintext Keybag（normative）
 
-Account／Agent 每次读取并尝试解密 key backup 都 MUST 产出一条对应 unlock proof；Realm Actor 使用§7.8.3的独立分支。明文 keybag 也 MUST 有固定 schema，避免“能下载密文”被误当作“有权使用解密结果”：
+Account 每次读取并尝试解密 key backup 都 MUST 产出一条对应 unlock proof；Realm Actor 使用§7.8.3的独立分支。明文 keybag 也 MUST 有固定 schema，避免“能下载密文”被误当作“有权使用解密结果”：
 
 - unlock proof MUST validate as `ak.schema.key_backup_unlock_proof.v1`；签名输入为 `RFC8785_JCS(proof 删除 signature_proof.signature)`，闭合分支全部实际存在字段均被认证。公共字段为 `kind/account_id/requesting_device_id/backup_id/backup_kind/series_id/ciphertext_digest/challenge/audience/service_id/issued_at/expires_at/signature_proof`。`kind="current_device"` 仅另携 `challenge_id`，MUST NOT 携独立 nonce，MUST NOT 携 session id，由 exact AccountId 当前 accepted、active、未撤销且 generation 匹配的设备 identity key 签署。`kind="recovery_session"` 仅另携 `recovery_session_id`，由 session 创建时冻结的 `requesting_device_public_key_did` 对应 replacement identity key 签署，MUST NOT 使用恢复因子 key。恢复分支的 challenge、audience/service、有效期与完整 AccountId/device 必须精确匹配该 verified、未过期、未完成、未撤销 session；实际恢复方法只读取其 durable proof_summary，不由 object proof 重报。grant/JKT 必须与冻结 session 相同，不能降级为 bearer 或任意 DID resolver fallback。Completed 后的新设备读取必须走 current_device。
 - 取回完整 ciphertext 的协议操作是 `ak.self.keys.backups.command.unlock.v1`（`POST /_arkret/self/keys/backups/{backup_id}/unlock`）：unlock proof MUST 作为 request body 的 `proof` 字段提交（`keys-operations.schema.json#/$defs/keys_backups_unlock_request_body`），path `backup_id` 与 `proof.backup_id` MUST 一致；实现 MUST NOT 用 header、query string 或私有载体承载该 proof。服务端在返回完整 ciphertext 之前，MUST 校验该 unlock proof 与请求 session、caller、新设备 key、active-series record 和目标 envelope 一致；任一不符 MUST fail closed（`recovery_evidence_unbound` / `backup_revision_stale` / `series_chain_broken` / `signature_invalid`）。
@@ -1104,7 +1103,7 @@ Account／Agent 每次读取并尝试解密 key backup 都 MUST 产出一条对�
 - **900 秒内可完成性**：RecoverySession 的默认和最长 TTL 为 `900` 秒。verified 后的 recovery 专用速率按 registry 的 `rate_formula` 从 frozen entry 数、实际 `verified_at`、`expires_at` 与 completion reserve 唯一计算，并按 `recovery_session_id` 而非按单次 unlock 或 IP 计；Station 至少提供该速率，且只有在 byte budget、并发和服务能力能于 reserve 前交付完整 manifest 时才可进入 `verified`。此例外不放宽 fresh device proof、逐 object unlock proof、一次性 allowance、byte budget、并发或审计要求。
 - **认证降级阻断**：`POST /_arkret/self/keys/backups/{backup_id}/unlock` 即便对自己的备份也 MUST 要求 fresh device proof（与 §7.4 fresh challenge 相同绑定：challenge / audience / service_id / 完整 account_id / key_id / 过期时间）。HTTP 会话必须使用 `Authorization: DPoP <session_grant_jws>` 和 `DPoP: <dpop_proof_jws>`。
 - **审计记录**：超出阈值或在异常时间窗内的下载 MUST 写入 `ak.audit.accessed`，`access_kind="key_backup_read"`。
-- **跨actor门**：默认envelope.actor_id必须等于caller，不相等不得泄露存在性。唯一Agent内容根custody例外按content-history §8.2的原provision、subject／caller、当前Device及scope精确核对；未知／异主统一not_found，不承认managed_principal_binding或管理角色的隐式授权。该例外不允许Agent活跃私态备份。
+- **跨actor门**：默认envelope.actor_id必须等于caller，不相等不得泄露存在性。个人 Sidecar 寄存的主体仍为主人，按 content-history §3.3、§8.2 核当前主人设备与精确范围；未知／异主统一not_found，不承认managed_principal_binding或管理角色的隐式授权。禁止 Agent 私态备份。
 - **删除验证**：active series 内的非尾部 envelope MUST NOT 被单独删除。删除尾部 envelope MUST 携带 [`high-risk-authority-proof.schema.json`](../../artifacts/schemas/high-risk-authority-proof.schema.json) 的三分支之一（`recovery_unlock` / `device_quorum` / `trusted_recovery_service`），按 §7.8.1 绑定服务端签发的单次 challenge 并签署 canonical delete-intent transcript，然后写入 `access_kind="key_backup_delete"` 审计。普通 `current_device` proof **不是**该 family 的第四分支：仅持普通 device proof 的 caller 只能删除 `expired_at < now` 且不属于 active series 的旧 envelope，或对已被 active-series record 移出 primary source 的旧 series 发起整组 erasure/retention 删除。设备revoke轮换的整组删除必须使用[`security-transactions.md` §3](./security-transactions.md)登记的transaction-bound operation；普通删除 outcome不得作为`erase_confirmation_digest`来源。
 
 本轮维持单对象授权边界：有限 exact manifest 的一次身份签名方案尚未闭合 holder、expiry、总预算、逐对象 replay 与客户端意图验证，不能作为部署私有扩权。v1 **不定义 batch unlock**：唯一操作仍是逐 object 的 `ak.self.keys.backups.command.unlock.v1`，每个请求只接受 path 中一个 `backup_id` 及其完整独立 proof。不得发明 collection-level `unlock_batch`、跨对象 proof、partial outcome 或私有批量载体；未来若需要批量协议，必须单独走 AKP。实现 MAY 在 deployment policy 中收紧 registry 允许收紧的阈值；MUST NOT 放宽普通下载上限超过 `64`，也 MUST NOT 把收紧配置用于破坏已进入 verified 的 manifest 在 session 过期前的可完成性。
@@ -1176,7 +1175,7 @@ freshness MUST 由服务端发放，不得接受 caller 自造 nonce：
 
 备份删除与解锁 challenge 的 `request_id` MUST 使用通用 `ak:request:<UUIDv7>`（包括 Realm actor 备份请求），并在响应和签名输入中保持字节一致。服务签发的 `challenge_id` 保持其独立的不透明 base64url 格式。
 
-`ak.self.keys.backups.command.issue_unlock_challenge.v1`（`POST /_arkret/self/keys/backups/{backup_id}/unlock-challenge`）使用`keys-operations.schema.json`登记的closed请求：必带`request_id`，可选`subject_actor_id`／`custody_authorization_ref`及`content_history`严格按content-history §8绑定；返回`keys_backups_unlock_challenge`。服务端从当前caller与immutable备份记录填入完整AccountId、requesting device、backup/series/ciphertext、audience/service、challenge_id、challenge、operation、issued_at/expires_at；TTL ≤ 300秒，challenge为32-byte CSPRNG。不得接受caller自造challenge。相同`(AccountId,device_id,backup_id,request_id)`且完整canonical请求相同的有效未消费issuance返回同一对象；更改subject、custody或history选择必须幂等冲突，原challenge过期或消费不允许重绑请求。相同请求过期后的fresh issuance不复用旧challenge。challenge存储、限额、消费与exact result ledger MUST跨实例耐久。
+`ak.self.keys.backups.command.issue_unlock_challenge.v1`（`POST /_arkret/self/keys/backups/{backup_id}/unlock-challenge`）使用`keys-operations.schema.json`登记的closed请求：必带`request_id`，仅可选`content_history`严格按content-history §8绑定；返回`keys_backups_unlock_challenge`。服务端从当前caller与immutable备份记录填入完整AccountId、requesting device、backup/series/ciphertext、audience/service、challenge_id、challenge、operation、issued_at/expires_at；TTL ≤ 300秒，challenge为32-byte CSPRNG。不得接受caller自造challenge。相同`(AccountId,device_id,backup_id,request_id)`且完整canonical请求相同的有效未消费issuance返回同一对象；更改subject、custody或history选择必须幂等冲突，原challenge过期或消费不允许重绑请求。相同请求过期后的fresh issuance不复用旧challenge。challenge存储、限额、消费与exact result ledger MUST跨实例耐久。
 
 current_device proof 的 challenge_id、challenge、audience、service、account/device、backup/series/digest 逐字匹配服务端记录，`issued_at` 位于签发窗口，`expires_at` 等于签发截止时间；首次消费必须仍在窗口内。恢复分支复用 session.challenge 与 session.expires_at，不额外调用本接口。两分支均只授权一个 exact object，首次消费与结果引用原子提交；exact replay 仍校验当前 holder authority、对象未被撤销/删除、session 未完成且未过期。服务端不能以只发送 HTTP 成功作为耐久边界。
 
@@ -1184,7 +1183,7 @@ current_device proof 的 challenge_id、challenge、audience、service、account
 
 沿用逐对象 unlock-challenge／unlock，不新增 backup resource GET、batch unlock 或 raw-R RPC。
 原生 proof.kind 为 realm_actor_device 或 realm_actor_manager，两者与 current_device／recovery_session 的
-Account 分支、Agent custody 严格互斥。各自绑定完整 Actor、exact effective_scope、manager_ref／recovery_ref／
+Account 分支、Sidecar 寄存领取 严格互斥。各自绑定完整 Actor、exact effective_scope、manager_ref／recovery_ref／
 recipient_ref、backup／series／ciphertext digest、服务端 challenge_id／challenge、audience／service、有效期和真实
 角色签名；Device 的 challenge 必须逐字绑定本次 current requester 原 Device／generation、完整 Actor、exact scope、
 current head 与 packet digest，发放及消费均核 current head，不能以旧 challenge 取并发替换后的旧包。
@@ -1205,7 +1204,7 @@ proof 的 manager_ref／recovery_ref 与当前 requester Device／generation 按
 当前 recipient。目标原包 authorization_binding／admission 的所有历史 refs 逐字冻结，不能改写为当前 refs，也不能以原作者
 历史权威代替当前 requester 权限。
 native Device unlock 的 closed response 为 `{backup,admission}`，Manager archive unlock 则为 `{backup,native_source}`；
-二者严格按已验角色／purpose 选定，不接受混用或 Device 的 fullSource 参数。原 Account／Agent 单独 KeyBackup
+二者严格按已验角色／purpose 选定，不接受混用或 Device 的 fullSource 参数。原 Account 单独 KeyBackup
 形态也不可满足任一 native 请求。Manager 的完整原源只供本 Actor 私密 custody，不授业务历史或明文权。
 
 管理 vault 在本地独立验证原声明、原 first-admission 来源、历史签名、密文 digest、HPKE 与完整索引，再按当前

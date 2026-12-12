@@ -363,7 +363,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         value["create_membership"] = True
         self.invalid(schema, value)
 
-    def test_pcr_grants_have_only_exact_current_agent_custody_self_disclosure(self):
+    def test_pcr_grants_have_only_exact_current_agent_controller_self_disclosure(self):
         profiles = json.loads((ART / "profiles/conformance-profiles.json").read_text(encoding="utf-8"))
         def find(value):
             if isinstance(value, dict):
@@ -623,8 +623,6 @@ class ContentHistoryContractTest(unittest.TestCase):
 
     def test_agent_runtime_backup_signer_is_restricted_to_sidecar_deposit(self):
         value = copy.deepcopy(self.fixture["root_backup"]["envelope"])
-        controller = value["actor_id"]
-        value["actor_id"] = {"kind": "account", "account_id": {**controller["account_id"], "principal_id": "ak:did_core:webvh:z6mkagent"}}
         value.pop("source_commit_ref")
         proof = value["signature_proof"]; proof.pop("device_id"); proof.pop("device_authorize_event_id")
         proof["agent_authorization_event_ref"] = self.fixture["hpke_grant"]["grant"]["recipient_key_event_ref"]
@@ -639,26 +637,22 @@ class ContentHistoryContractTest(unittest.TestCase):
         bad = copy.deepcopy(value); bad["signature_proof"]["device_id"] = self.fixture["kat"]["content_context"]["producer"]["endpoint"]["device_id"]
         self.invalid("key-backup.schema.json", bad)
 
-    def test_controller_subject_intent_is_explicit_and_wrong_controller_denied(self):
+    def test_cross_account_history_is_forbidden_even_with_matching_selectors(self):
         proof, challenge, current, source = self._history_intent()
         envelope = copy.deepcopy(self.fixture["root_backup"]["envelope"])
-        subject = {"kind": "account", "account_id": {**envelope["actor_id"]["account_id"], "principal_id": "ak:did_core:webvh:z6mkagent"}}
-        custody = self.fixture["hpke_grant"]["grant"]["recipient_key_event_ref"]
-        envelope.update({"actor_id": subject, "custodian_actor_id": current["actor_id"], "custody_authorization_ref": custody})
-        source["subject_actor_id"] = subject; current["custody_authorization_ref"] = custody; current["custody_subject_actor_id"] = subject
-        for value in (proof, challenge): value.update({"subject_actor_id": subject, "custody_authorization_ref": custody})
-        proof["signature_proof"].pop("signature")
-        proof["signature_proof"]["signature"] = b64(Ed25519PrivateKey.from_private_bytes(bytes([211]) * 32).sign(jcs(proof)))
-        self.validate("key-backup-unlock-proof.schema.json", proof)
-        self.assertEqual(authorize_history_read(proof, challenge, current, source, envelope), set(proof["content_history"]["root_refs"]))
-        wrong = copy.deepcopy(current); wrong["custody_authorization_ref"] = "ak:event:" + "A" * 44
-        with self.assertRaises(ValueError): authorize_history_read(proof, challenge, wrong, source, envelope)
-        wrong = copy.deepcopy(envelope); wrong["custody_authorization_ref"] = "ak:event:" + "A" * 44
-        with self.assertRaises(ValueError): authorize_history_read(proof, challenge, current, source, wrong)
-        bad = copy.deepcopy(proof); del bad["custody_authorization_ref"]
-        self.invalid("key-backup-unlock-proof.schema.json", bad)
-        bad = copy.deepcopy(proof); bad["kind"] = "recovery_session"; bad["recovery_session_id"] = "ak:recovery_session:019a0000-0000-7000-8000-000000000001"; bad.pop("challenge_id")
-        self.invalid("key-backup-unlock-proof.schema.json", bad)
+        subject = copy.deepcopy(current["actor_id"])
+        subject["account_id"]["principal_id"] = "ak:did_core:webvh:z6mkagent"
+        source["subject_actor_id"] = envelope["actor_id"] = subject
+        with self.assertRaisesRegex(ValueError, "wrong subject"):
+            authorize_history_read(proof, challenge, current, source, envelope)
+        ref = self.fixture["hpke_grant"]["grant"]["recipient_key_event_ref"]
+        for value in (proof, challenge):
+            value.update(subject_actor_id=subject, custody_authorization_ref=ref)
+        self.invalid("key-backup-unlock-proof.schema.json", proof)
+        with self.assertRaisesRegex(ValueError, "cross-account"):
+            authorize_history_read(proof, challenge, current, source, envelope)
+        envelope.update(custodian_actor_id=current["actor_id"], custody_authorization_ref=ref)
+        self.invalid("key-backup.schema.json", envelope)
 
     def _inventory(self):
         k = self.fixture["kat"]; endpoint = k["content_context"]["producer"]
@@ -1142,9 +1136,9 @@ class ScopeRetirementContractTest(unittest.TestCase):
                              ('authorization_event_ref', self.fixture['kat']['root_context']['genesis_event_ref'])]:
             with self.subTest(field=field), self.assertRaises(ValueError):
                 self.consume(reader={**self.reader, field: value})
-        self.consume(reader={**self.reader, 'role': 'agent_custodian', 'custody_current': True})
+        self.consume(reader={**self.reader, 'role': 'agent_controller', 'control_authorized': True})
         with self.assertRaises(ValueError):
-            self.consume(reader={**self.reader, 'role': 'agent_custodian', 'custody_current': False})
+            self.consume(reader={**self.reader, 'role': 'agent_controller', 'control_authorized': False})
 
     def test_full_body_outer_retry_and_inner_intent_settle_once_across_refresh(self):
         from tools.recovery_scope_cleanup import transport_replay, settle_intent

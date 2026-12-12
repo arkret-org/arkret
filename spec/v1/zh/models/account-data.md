@@ -48,6 +48,10 @@ AEAD AAD 是 envelope `aad` 的 canonical JSON，且 MUST 精确包含 `actor_id
 
 ## 4. 文档放置规则
 
+**加密值的结构分派（normative）**。持有者按完整存储键及参数匹配唯一的 `key_pattern`，将 `encrypted_value_schema` 解析为 artifacts 下的文件与可选 `#/$defs/<name>`。两者必须精确命中一个 active schema 登记，且其 `consumer_binding.kind=account_data_plaintext`、`selector` 等于原模式。先加载完整文档，再在该文档上下文中解析片段及其引用。禁止退回共享根、试探其它分支或套用写命令。缺少索引的旧键仍遵守领域合同，不接受任意明文。
+
+首次写入、每次 CAS 重试合并后的最终值均须在加密前验证，读取须在 AEAD 验证解密后、合并或应用前执行相同检查。另核原键参数、身份与派生规则，失败不写入、不应用。物理删除无明文值。Station 和中继不取得明文或密钥，写权、AAD 和版本比较不变。
+
 新的 principal/actor-private data type：基础存储、namespace derivation、value encryption 与 merge primitive 归本文；字段语义放在最接近功能域的消费方文档；机器索引统一写 `account-data-key-registry.json`。消费方 MUST 引用本文，不得重新定义 namespace key、HKDF/AAD transcript、默认存储边界或 §5 的并发写入契约。
 
 ## 5. 并发写入与收敛契约（normative）

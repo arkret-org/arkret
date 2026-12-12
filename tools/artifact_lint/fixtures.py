@@ -2773,6 +2773,13 @@ def check_account_data_key_registry(lint: Lint, known: dict[str, set[str]]) -> N
         lint.fail(path, "account_data_key_patterns must be a non-empty list")
         return
 
+    schema_registry = load_json(lint, ARTIFACTS / "registry" / "schema-registry.json")
+    leaves = {}
+    for entry in (schema_registry or {}).get("schemas", []):
+        if not isinstance(entry, dict) or entry.get("status", "active") != "active":
+            continue
+        address = str(entry.get("file")) + str(entry.get("fragment", ""))
+        leaves.setdefault(address, []).append(entry.get("consumer_binding") or {})
     seen: set[str] = set()
     allowed_status = {"active", "reserved", "deprecated"}
     allowed_storage = {"encrypted_account_data", "local_only", "encrypted_account_data_or_local", "plaintext_account_data"}
@@ -2859,13 +2866,29 @@ def check_account_data_key_registry(lint: Lint, known: dict[str, set[str]]) -> N
                 lint.fail(path, f"{label} station_cas requires plaintext_schema")
 
         encrypted_value_schema = row.get("encrypted_value_schema")
-        if encrypted_value_schema is not None:
-            if row.get("storage") not in {"encrypted_account_data", "encrypted_account_data_or_local"}:
+        encrypted = row.get("storage") in {"encrypted_account_data", "encrypted_account_data_or_local"}
+        pending = {"ak.push_rules", "ak.contacts.realm.<realm_id>", "ak.client.ui_state"}
+        if encrypted and key_pattern not in pending and "encrypted_value_schema" not in row:
+            lint.fail(path, f"{label} missing encrypted_value_schema for {key_pattern}")
+        if "encrypted_value_schema" in row:
+            if not encrypted:
                 lint.fail(path, f"{label}.encrypted_value_schema requires encrypted storage")
-            if not isinstance(encrypted_value_schema, str) or not encrypted_value_schema.startswith("schemas/"):
-                lint.fail(path, f"{label}.encrypted_value_schema must name an artifacts schemas/ file")
-            elif not (ARTIFACTS / encrypted_value_schema).is_file():
-                lint.fail(path, f"{label}.encrypted_value_schema does not exist: {encrypted_value_schema}")
+            if not isinstance(encrypted_value_schema, str) or not re.fullmatch(
+                r"schemas/[a-z0-9-]+[.]schema[.]json(?:#/[$]defs/[a-z0-9_]+)?", encrypted_value_schema
+            ):
+                lint.fail(path, f"{label}.encrypted_value_schema must name a local schema or exact definition")
+            else:
+                bindings = leaves.get(encrypted_value_schema, [])
+                if (len(bindings) != 1 or not isinstance(bindings[0], dict)
+                        or bindings[0].get("kind") != "account_data_plaintext"
+                        or bindings[0].get("selector") != key_pattern):
+                    lint.fail(path, f"{label} needs one exact active reverse binding for {key_pattern}")
+                filename, _, fragment = encrypted_value_schema.partition("#")
+                leaf = load_json(lint, ARTIFACTS / filename)
+                if fragment and isinstance(leaf, dict):
+                    leaf = leaf.get("$defs", {}).get(fragment.split("/")[-1])
+                if not isinstance(leaf, dict) or not leaf:
+                    lint.fail(path, f"{label} unresolved or empty encrypted value schema {encrypted_value_schema}")
 
         source_refs = row.get("source_refs")
         if not isinstance(source_refs, list) or not source_refs:

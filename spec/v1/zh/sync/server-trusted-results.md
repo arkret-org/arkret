@@ -49,7 +49,7 @@ content-history §10.1的scope_retirement_proof及scope_retirement_delivery_atte
 own Station分别核两套原生资格与签名历史，再返回proof_digest绑定的attestor_signing_key和delivery_digest绑定的delivery_signing_key。
 普通客户端从自己的已绑定Station消费，独立核原意图／scope、两个exact摘要、公钥及原签；不以当前群成员资格否决历史终局，也不以旧proof授当前API权。
 本节对这组窄结果明确复用§2的职责分工，不要求普通客户端原生Service verifier，不提供通用key、verified布尔、PCR或业务读取权限。
-两类证明及self投影只对当前subject／明确Agent custodian私密交付；上游终态来源仅公开按请求绑定的摘要，不披露外scope PCR坐标。
+两类证明及self投影只对当前subject／按 content-history §8.2 当前获准的 Agent 控制者设备私密交付；上游终态来源仅公开按请求绑定的摘要，不披露外scope PCR坐标。
 
 ### 2.1 普通客户端消费既有治理结果（normative）
 

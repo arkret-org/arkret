@@ -2369,8 +2369,7 @@
           "ak.agent.key.revoke",
           "ak.self.agent.pause",
           "ak.self.agent.resume",
-          "ak.self.agent.deactivate",
-          "ak.key_backup.active_series"
+          "ak.self.agent.deactivate"
         ],
         "controller_pcr_event_kinds": [
           "ak.agent.provision",
@@ -2380,10 +2379,10 @@
           "agent_runtime_key_claim"
         ],
         "rules": [
-          "Agent PCR events MUST target the Agent DID bound to the Realm; controller execution uses actor_id=Agent DID, executed_by=controller DID, and a verified authorization_ref.",
+          "Agent PCR events MUST target the Agent DID bound to the Realm; controller execution uses actor_id=complete Agent Account actor, executed_by=complete controller Account actor, and a verified authorization_ref.",
           "Initial provisioning MUST use one controller-owned ak.agent.provision Event in the controller PCR and atomically project provision, accountability and selector facts; later standalone accountability/selector changes remain controller-owned and MUST NOT move into the Agent PCR.",
           "Runtime key claims are private Event admission material and MUST NOT be written to any PCR or Collaboration Realm.",
-          "Agent-subject active-series selection is an Agent PCR control Event: actor_id is the complete Agent Account, executed_by the current immutable-provision custodian Account, authorization_ref the verified native Agent control delegation. The signed payload carries the same custodian pair and a real current custodian Device/source anchor; it is not a runtime permission or a Human generation on the Agent."
+          "Agent PCR has no KeyBackup series. A Sidecar deposit is a single root owned by the Human controller, never an Agent series or pointer."
         ]
       },
       "realm_defaults": {
@@ -4467,7 +4466,6 @@
         "ak.agent.action_request",
         "ak.agent.action_approve",
         "ak.agent.action_reject",
-        "ak.key_backup.active_series",
         "ak.capability.grant",
         "ak.capability.revoke"
       ],
@@ -4475,10 +4473,7 @@
       "required_schemas": [
         "ak.schema.actor_profile.v1",
         "ak.schema.agent_provision.v1",
-        "ak.schema.capability.v1",
-        "ak.schema.key_backup.v1",
-        "ak.schema.key_backup_plaintext.v1",
-        "ak.schema.key_backup_active_series.v1"
+        "ak.schema.capability.v1"
       ],
       "required_fixtures": [
         "privacy-security-fixture.json",

@@ -4932,15 +4932,15 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
 
     authorization_policies = policy_ids("authorization_policies")
     anti_enumeration_policies = policy_ids("anti_enumeration_policies")
-    custody_id = "ak.pcr_exposure_policy.current_agent_history_custodian.v1"
-    custody = next((x for x in data.get("authorization_policies", []) if isinstance(x, dict) and x.get("policy_id") == custody_id), {})
-    if custody.get("required_native_facts") != [
-        "accepted_agent_control_genesis", "immutable_provision_history_custody",
+    controller_id = "ak.pcr_exposure_policy.current_agent_controller.v1"
+    controller = next((x for x in data.get("authorization_policies", []) if isinstance(x, dict) and x.get("policy_id") == controller_id), {})
+    if controller.get("required_native_facts") != [
+        "accepted_agent_control_genesis", "accepted_immutable_controller_provision",
         "complete_same_station_subject_and_controller_accounts", "current_controller_binding_and_lifecycle",
-        "current_controller_device_generation_and_lifecycle", "continuous_current_custody_policy",
-        "exact_subject_pcr_and_original_protection_context",
-    ] or custody.get("forbidden_surfaces") != ["human_pcr", "foreign_realm", "peer", "public"]:
-        lint.fail(path, "Agent history custody must retain every exact native qualification and forbidden surface")
+        "current_controller_device_generation_and_lifecycle", "current_native_control_delegation_for_exact_purpose",
+        "exact_subject_pcr_original_and_covering_commit",
+    ] or controller.get("forbidden_surfaces") != ["human_pcr", "foreign_realm", "peer", "public", "key_backup", "business_history"]:
+        lint.fail(path, "Agent PCR controller must retain every exact native qualification and forbidden surface")
 
     profiles = load_json(lint, ARTIFACTS / "profiles" / "conformance-profiles.json")
     allowlist = (
@@ -4952,6 +4952,13 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
     if not isinstance(allowlist, list) or not allowlist:
         lint.fail(path, "PCR allowlist is unavailable; the exposure registry cannot be closed")
         return
+
+    placement = profiles["profile_requirements"]["ak.profile.principal_control_realm.v1"].get("agent_control_event_placement", {})
+    controller_kinds = set(placement.get("agent_pcr_event_kinds", [])) | {
+        "ak.realm.create", "ak.identity.resolution.update", "ak.policy.set", "ak.mls.history_recovery",
+    }
+    if "ak.key_backup.active_series" in controller_kinds:
+        lint.fail(path, "Agent PCR must not select a backup series")
 
     operations = load_json(lint, ARTIFACTS / "registry" / "operation-registry.json")
     operation_ids = {
@@ -4994,22 +5001,25 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
         if not isinstance(exposures, list):
             lint.fail(path, f"{where}.exposures must be a list")
             continue
-        custody_carriers = [x for x in exposures if isinstance(x, dict) and x.get("authorization_policy_id") == custody_id]
-        custody_ops = {"ak.self.committed_event.read.scan.v1", "ak.self.committed_event.resource.get.v1"}
+        controller_carriers = [x for x in exposures if isinstance(x, dict) and x.get("authorization_policy_id") == controller_id]
+        controller_ops = {"ak.self.committed_event.read.scan.v1", "ak.self.committed_event.resource.get.v1"}
         if event_kind == "ak.sidecar.create":
-            if len(exposures) != 2 or {x.get("operation_id") for x in exposures} != custody_ops or any(
+            if len(exposures) != 2 or {x.get("operation_id") for x in exposures} != controller_ops or any(
                 x.get("authorization_policy_id") != "ak.pcr_exposure_policy.current_holder_authorized.v1"
                 or x.get("carrier") != "exact_event" or x.get("surface") != "operation" or x.get("direction") != "response"
                 or x.get("anti_enumeration_policy_id") != "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
                 for x in exposures
             ):
                 lint.fail(path, f"{where} must expose personal Sidecar creation only to the native Human PCR holder")
-        elif len(custody_carriers) != 2 or {x.get("operation_id") for x in custody_carriers} != custody_ops or any(
+        elif event_kind not in controller_kinds:
+            if controller_carriers:
+                lint.fail(path, f"{where} is outside the Agent controller original read set")
+        elif len(controller_carriers) != 2 or {x.get("operation_id") for x in controller_carriers} != controller_ops or any(
             x.get("carrier") != "exact_event" or x.get("surface") != "operation" or x.get("direction") != "response"
             or x.get("anti_enumeration_policy_id") != "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-            for x in custody_carriers
+            for x in controller_carriers
         ):
-            lint.fail(path, f"{where} must retain only the two exact private Agent custody history read carriers")
+            lint.fail(path, f"{where} must retain only the two exact private Agent controller original read carriers")
         if not exposures:
             private_kinds.add(event_kind)
             continue

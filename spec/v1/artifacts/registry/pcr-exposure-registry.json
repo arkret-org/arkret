@@ -10,7 +10,7 @@
     "surface=operation requires an operation_id registered in operation-registry.json and a direction of request or response. surface=did_document carries no operation_id because a DID Document is published outside the operation registry.",
     "Existing self signer-key historical results for a self-submitted Human PCR target expose only query_signing_key: original same-Station self-admission and exact target must bind the authenticated recipient fullAccount to the actual Human producer fullAccount and complete immutable historical authorization/proof. Controller Human Agent PCR genesis additionally binds original accepted provision, complete controllerAccount and original delegation in that same transaction. This does not expose PCR Events/history, grant scan/membership, alter floor, allow sibling/foreign admission, or reconstruct missing facts from current rows.",
     "All carriers intersect the PCR profile pcr_governance_policy derived from verified accepted genesis provenance. Human PCR has no governance-change, handoff Snapshot/import, separated-governor proxy/publication or foreign-current-authority exposure; Human PCR genesis/Commit/current assertion MUST NOT be disclosed through the public authority-bundle operation; indistinguishable not_found applies. User-managed Agent PCR likewise forbids governance change, handoff and separated-governor proxy/publication/foreign current; existing generation-zero minimal authority disclosure remains governed by its own gates. The shared union is not per-subject permission. Unknown provenance fails closed; ordinary client projections do not establish provenance.",
-    "Every admitted PCR kind has two current_agent_history_custodian exact-original self read carriers. This policy is applicable only to independently verified accepted agent_control PCR provenance and immutable provision custody; it never authorizes a Human PCR or a peer/public path. Covering RealmCommits retain their original signatures. Blob and root-backup reads apply the same native subject/custody gate and the narrower original protection context, not general cross-principal access.",
+    "The two exact self scan/get carriers under current_agent_controller apply only to authorized control originals of the verified same-Station agent_control PCR, including original covering RealmCommits. Never infer authorization from a shared PCR kind. No key backup, generic Blob, business or Human PCR access follows.",
     "Only independently verified Organization PCR Genesis additionally exposes its original organization_genesis_signer_fact through the public authority bundle. This includes only necessary complete Org root/governance approval originals and method history plus independently verified Service history or finite Device minimal historical key. All non-Organization bundles omit this entire member; no change private approvals, Human Device PCR originals, ordinary private approvals or additional PCR Events become public."
   ],
   "carrier_kinds": {
@@ -84,27 +84,25 @@
       "description": "Exact accepted C/S managed Account operation source: current authorized owning Service, exact subject and purpose, candidate binding, bounded private audit only; no generic PCR read or source preregistration."
     },
     {
-      "policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-      "description": "Only the currently authorized Human custodian Device of an accepted user-managed Agent provision may read that exact agent_control PCR originals and covering Commits. Verify immutable history_custody, complete controller and Agent Accounts, same logical Station, current device generation/lifecycle, current Agent controller/lifecycle and continuous accepted custody policy before target lookup. This is history-only: no Human PCR, foreign Realm, peer/public carrier, delegated manager, new membership or governance transfer. Revoked controller/runtime/device fails indistinguishable_not_found; possession of a Blob or Event ID is never authority.",
+      "policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+      "description": "Only the current authorized Human controller Device with live native delegation for the exact control purpose may read these accepted Agent PCR originals and covering Commits. Verify every native fact before disclosure on every lookup, continuation and retry. No role, runtime key, identifier or prior cursor substitutes for authority. An unauthorized target is indistinguishable from a missing one.",
       "required_native_facts": [
         "accepted_agent_control_genesis",
-        "immutable_provision_history_custody",
+        "accepted_immutable_controller_provision",
         "complete_same_station_subject_and_controller_accounts",
         "current_controller_binding_and_lifecycle",
         "current_controller_device_generation_and_lifecycle",
-        "continuous_current_custody_policy",
-        "exact_subject_pcr_and_original_protection_context"
+        "current_native_control_delegation_for_exact_purpose",
+        "exact_subject_pcr_original_and_covering_commit"
       ],
       "forbidden_surfaces": [
         "human_pcr",
         "foreign_realm",
         "peer",
-        "public"
+        "public",
+        "key_backup",
+        "business_history"
       ]
-    },
-    {
-      "policy_id": "ak.pcr_exposure_policy.current_sidecar_root_writer.v1",
-      "description": "Only the current consumed Agent leaf authorized to write in its own controller's exact personal Sidecar and explicitly permitted to prepare and PUT a backup receives its immutable provision Event ID. The owning Station rechecks current custody, selected series, recipient and the controller's Sidecar recovery access. Returns only the ID, without the provision or an index into other PCR history."
     }
   ],
   "anti_enumeration_policies": [
@@ -158,7 +156,7 @@
           "json_pointers": [
             "/$defs/stream_scan_response_body/properties/committed_events"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         },
         {
@@ -170,7 +168,7 @@
           "json_pointers": [
             "/$defs/CommittedEventView"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
@@ -211,7 +209,7 @@
           "json_pointers": [
             "/$defs/stream_scan_response_body/properties/committed_events"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         },
         {
@@ -223,7 +221,7 @@
           "json_pointers": [
             "/$defs/CommittedEventView"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
@@ -260,30 +258,6 @@
             "/$defs/realm_authority_handoff_request_body/properties/snapshot"
           ],
           "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.read.scan.v1",
-          "direction": "response",
-          "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
-          "json_pointers": [
-            "/$defs/stream_scan_response_body/properties/committed_events"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.resource.get.v1",
-          "direction": "response",
-          "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
-          "json_pointers": [
-            "/$defs/CommittedEventView"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
@@ -362,30 +336,6 @@
           ],
           "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_effect_publication.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.read.scan.v1",
-          "direction": "response",
-          "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
-          "json_pointers": [
-            "/$defs/stream_scan_response_body/properties/committed_events"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.resource.get.v1",
-          "direction": "response",
-          "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
-          "json_pointers": [
-            "/$defs/CommittedEventView"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
     },
@@ -414,30 +364,6 @@
           ],
           "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.read.scan.v1",
-          "direction": "response",
-          "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
-          "json_pointers": [
-            "/$defs/stream_scan_response_body/properties/committed_events"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.resource.get.v1",
-          "direction": "response",
-          "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
-          "json_pointers": [
-            "/$defs/CommittedEventView"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
     },
@@ -465,30 +391,6 @@
             "/$defs/peer_submit_request_body/properties/event_submission"
           ],
           "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.read.scan.v1",
-          "direction": "response",
-          "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
-          "json_pointers": [
-            "/$defs/stream_scan_response_body/properties/committed_events"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.resource.get.v1",
-          "direction": "response",
-          "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
-          "json_pointers": [
-            "/$defs/CommittedEventView"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
@@ -530,30 +432,6 @@
           ],
           "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.read.scan.v1",
-          "direction": "response",
-          "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
-          "json_pointers": [
-            "/$defs/stream_scan_response_body/properties/committed_events"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.resource.get.v1",
-          "direction": "response",
-          "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
-          "json_pointers": [
-            "/$defs/CommittedEventView"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
     },
@@ -582,30 +460,6 @@
           ],
           "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.read.scan.v1",
-          "direction": "response",
-          "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
-          "json_pointers": [
-            "/$defs/stream_scan_response_body/properties/committed_events"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.resource.get.v1",
-          "direction": "response",
-          "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
-          "json_pointers": [
-            "/$defs/CommittedEventView"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
     },
@@ -633,30 +487,6 @@
             "/$defs/peer_submit_request_body/properties/event_submission"
           ],
           "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.read.scan.v1",
-          "direction": "response",
-          "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
-          "json_pointers": [
-            "/$defs/stream_scan_response_body/properties/committed_events"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.resource.get.v1",
-          "direction": "response",
-          "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
-          "json_pointers": [
-            "/$defs/CommittedEventView"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
@@ -700,30 +530,6 @@
           ],
           "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.read.scan.v1",
-          "direction": "response",
-          "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
-          "json_pointers": [
-            "/$defs/stream_scan_response_body/properties/committed_events"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.resource.get.v1",
-          "direction": "response",
-          "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
-          "json_pointers": [
-            "/$defs/CommittedEventView"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
     },
@@ -764,30 +570,6 @@
             "/$defs/realm_authority_handoff_request_body/properties/snapshot"
           ],
           "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.read.scan.v1",
-          "direction": "response",
-          "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
-          "json_pointers": [
-            "/$defs/stream_scan_response_body/properties/committed_events"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.resource.get.v1",
-          "direction": "response",
-          "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
-          "json_pointers": [
-            "/$defs/CommittedEventView"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
@@ -830,30 +612,6 @@
           ],
           "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.read.scan.v1",
-          "direction": "response",
-          "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
-          "json_pointers": [
-            "/$defs/stream_scan_response_body/properties/committed_events"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.resource.get.v1",
-          "direction": "response",
-          "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
-          "json_pointers": [
-            "/$defs/CommittedEventView"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
     },
@@ -883,30 +641,6 @@
           ],
           "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.read.scan.v1",
-          "direction": "response",
-          "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
-          "json_pointers": [
-            "/$defs/stream_scan_response_body/properties/committed_events"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.resource.get.v1",
-          "direction": "response",
-          "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
-          "json_pointers": [
-            "/$defs/CommittedEventView"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
     },
@@ -935,30 +669,6 @@
             "/$defs/realm_authority_handoff_request_body/properties/snapshot"
           ],
           "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.read.scan.v1",
-          "direction": "response",
-          "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
-          "json_pointers": [
-            "/$defs/stream_scan_response_body/properties/committed_events"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.resource.get.v1",
-          "direction": "response",
-          "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
-          "json_pointers": [
-            "/$defs/CommittedEventView"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
@@ -1012,7 +722,7 @@
           "json_pointers": [
             "/$defs/stream_scan_response_body/properties/committed_events"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         },
         {
@@ -1024,7 +734,7 @@
           "json_pointers": [
             "/$defs/CommittedEventView"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
@@ -1055,30 +765,6 @@
           ],
           "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.read.scan.v1",
-          "direction": "response",
-          "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
-          "json_pointers": [
-            "/$defs/stream_scan_response_body/properties/committed_events"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.resource.get.v1",
-          "direction": "response",
-          "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
-          "json_pointers": [
-            "/$defs/CommittedEventView"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
     },
@@ -1094,7 +780,7 @@
           "json_pointers": [
             "/$defs/stream_scan_response_body/properties/committed_events"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         },
         {
@@ -1106,7 +792,7 @@
           "json_pointers": [
             "/$defs/CommittedEventView"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
@@ -1147,7 +833,7 @@
           "json_pointers": [
             "/$defs/stream_scan_response_body/properties/committed_events"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         },
         {
@@ -1159,7 +845,7 @@
           "json_pointers": [
             "/$defs/CommittedEventView"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
@@ -1212,7 +898,7 @@
           "json_pointers": [
             "/$defs/stream_scan_response_body/properties/committed_events"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         },
         {
@@ -1224,7 +910,7 @@
           "json_pointers": [
             "/$defs/CommittedEventView"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
@@ -1277,7 +963,7 @@
           "json_pointers": [
             "/$defs/stream_scan_response_body/properties/committed_events"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         },
         {
@@ -1289,7 +975,7 @@
           "json_pointers": [
             "/$defs/CommittedEventView"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
@@ -1387,7 +1073,7 @@
           "json_pointers": [
             "/$defs/stream_scan_response_body/properties/committed_events"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         },
         {
@@ -1399,7 +1085,7 @@
           "json_pointers": [
             "/$defs/CommittedEventView"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
@@ -1440,30 +1126,6 @@
           ],
           "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.read.scan.v1",
-          "direction": "response",
-          "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
-          "json_pointers": [
-            "/$defs/stream_scan_response_body/properties/committed_events"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-        },
-        {
-          "carrier": "exact_event",
-          "surface": "operation",
-          "operation_id": "ak.self.committed_event.resource.get.v1",
-          "direction": "response",
-          "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
-          "json_pointers": [
-            "/$defs/CommittedEventView"
-          ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
-          "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
     },
@@ -1503,7 +1165,7 @@
           "json_pointers": [
             "/$defs/stream_scan_response_body/properties/committed_events"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         },
         {
@@ -1515,7 +1177,7 @@
           "json_pointers": [
             "/$defs/CommittedEventView"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
@@ -1556,7 +1218,7 @@
           "json_pointers": [
             "/$defs/stream_scan_response_body/properties/committed_events"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         },
         {
@@ -1568,7 +1230,7 @@
           "json_pointers": [
             "/$defs/CommittedEventView"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]
@@ -1609,7 +1271,7 @@
           "json_pointers": [
             "/$defs/stream_scan_response_body/properties/committed_events"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         },
         {
@@ -1621,7 +1283,7 @@
           "json_pointers": [
             "/$defs/CommittedEventView"
           ],
-          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_history_custodian.v1",
+          "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
           "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
         }
       ]

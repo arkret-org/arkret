@@ -78,8 +78,9 @@ def check_key_backup_active_series_source_anchor(lint: Lint) -> None:
         _fail(lint, ACTIVE_SERIES_SCHEMA, "PCR branch must retain its Device author and exclude native scope/source fields")
     native_shape = {"required": native_fields, "properties": {"actor_id": {"$ref": "./common-ids.schema.json#/$defs/realm_actor"},
                     "signature_proof": {"not": {"anyOf": [{"required": ["device_authorize_event_id"]}]}}},
-                    "not": {"anyOf": [{"required": [name]} for name in ["source_commit_ref", "custodian_actor_id", "custody_authorization_ref"]]}}
-    if _shape(branch.get("then")) != native_shape or active_series.get("additionalProperties") is not False:
+                    "not": {"anyOf": [{"required": [name]} for name in ["source_commit_ref"]]}}
+    if (_shape(branch.get("then")) != native_shape or active_series.get("additionalProperties") is not False
+            or {"custodian_actor_id", "custody_authorization_ref"} & set(properties or {})):
         _fail(lint, ACTIVE_SERIES_SCHEMA, "native branch must require exact scoped source refs and forbid PCR/custody/Device author")
     if isinstance(properties, dict):
         if _shape(properties.get("effective_scope")) != _scope_shape():

@@ -921,7 +921,7 @@
       "current_authorized": true,
       "episode_current": true,
       "inventory_prepared": true,
-      "custody_current": false
+      "control_authorized": false
     },
     "historical_completion_basis": {
       "authorization": {
@@ -2029,7 +2029,7 @@
           "current_authorized": true,
           "episode_current": true,
           "inventory_prepared": true,
-          "custody_current": false
+          "control_authorized": false
         },
         "route": {
           "origin_service_id": "ak:did_core:web:origin.example",
@@ -2529,7 +2529,7 @@
           "current_authorized": true,
           "episode_current": true,
           "inventory_prepared": true,
-          "custody_current": false
+          "control_authorized": false
         },
         "route": {
           "origin_service_id": "ak:did_core:web:origin.example",

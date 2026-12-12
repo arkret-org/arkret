@@ -35,6 +35,8 @@ see_also:
 
 ## 3. Reminders
 
+四种加密值均按 [Account Data](./account-data.md) 的登记验证。按下文键模式依次选择 `personal-productivity.schema.json` 的 `reminder`、`scheduled_send`、`snooze`、`saved_item` 定义，不得用同文件其它分支代替。草稿使用独立登记。
+
 提醒写入 `ak.reminders.v1:<id>`。值必须验证为 `ak.schema.personal_productivity.v1` 中的 reminder plaintext value，并在写入 account-data 前加密。提醒是 holder-private 状态：服务可以按到期时间唤醒 holder 的设备，但不得把提醒内容、目标引用或说明写入共享 Event。
 
 提醒到期后，客户端 MAY 显示本地通知或生成后续共享动作；后续共享动作必须重新通过对应 Event.kind 的授权检查，不能继承提醒本身的私有状态。

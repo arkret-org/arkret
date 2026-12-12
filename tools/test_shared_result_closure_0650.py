@@ -156,7 +156,7 @@ class SharedResultClosure0650Test(unittest.TestCase):
         self.assertEqual([name for name, guard in branches if guard.is_valid(account)], ["self_authored_proof"])
         account.update({"executed_by": copy.deepcopy(identities["alice"]),
                         "authorization_ref": fixture["lineage"]["parent_id"]})
-        self.assertEqual([name for name, guard in branches if guard.is_valid(account)], ["capability_gated"])
+        self.assertEqual([name for name, guard in branches if guard.is_valid(account)], ["deny"])
         account["payload"]["actor_id"] = copy.deepcopy(identities["bot"])
         self.assertEqual([name for name, guard in branches if guard.is_valid(account)], ["deny"])
 

@@ -943,12 +943,6 @@
         }
       },
       "additionalProperties": true
-    },
-    "custodian_actor_id": {
-      "$ref": "./common-ids.schema.json#/$defs/actor_id"
-    },
-    "custody_authorization_ref": {
-      "$ref": "./common-ids.schema.json#/$defs/event_id"
     }
   },
   "allOf": [
@@ -1350,16 +1344,6 @@
             },
             {
               "required": [
-                "custodian_actor_id"
-              ]
-            },
-            {
-              "required": [
-                "custody_authorization_ref"
-              ]
-            },
-            {
-              "required": [
                 "expires_at"
               ]
             }
@@ -1694,6 +1678,10 @@
                 }
               }
             }
+          },
+          "actor_id": {
+            "$ref": "./common-ids.schema.json#/$defs/account_actor",
+            "description": "The Human owner of the exact Sidecar. The Agent runtime is the deposit signer only."
           }
         }
       }
@@ -1747,13 +1735,5 @@
       "description": "Exact native source material supplied by the authenticated current-material next_prepare_input and echoed byte-for-byte. All refs are previously accepted original writers, not this packet, a future active-series Event or a guessed head. device_generation is the native Realm actor generation; no PCR scalar alias is admitted."
     }
   },
-  "dependentRequired": {
-    "custodian_actor_id": [
-      "custody_authorization_ref"
-    ],
-    "custody_authorization_ref": [
-      "custodian_actor_id"
-    ]
-  },
-  "description": "Realm-native root packets contain exactly one current accepted-epoch root of an exact authorized Realm scope. Their native-only AAD appends authorization_binding to the existing canonical base before the existing x_* merge; Account/Agent AAD is unchanged. Local seal/freeze is not PUT acknowledgement; physical first PUT starts last-root custody before any business Event. Core keybag backups (1..=64 items, steady_state_max_core_items=32) enforce Gates A/B/C and reject with account_data_key_not_backed_up, backup_omits_in_use_secret, backup_delete_breaks_live_key_coverage, secret_id_reused_for_different_key, or backup_superseded_by_replacement."
+  "description": "Realm-native root packets contain exactly one current accepted-epoch root of an exact authorized Realm scope. Their native-only AAD appends authorization_binding to the existing canonical base before the existing x_* merge; Account AAD is unchanged. Local seal/freeze is not PUT acknowledgement; physical first PUT starts last-root custody before any business Event. Core keybag backups (1..=64 items, steady_state_max_core_items=32) enforce Gates A/B/C and reject with account_data_key_not_backed_up, backup_omits_in_use_secret, backup_delete_breaks_live_key_coverage, secret_id_reused_for_different_key, or backup_superseded_by_replacement."
 }

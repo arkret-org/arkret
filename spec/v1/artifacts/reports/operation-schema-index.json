@@ -7010,8 +7010,6 @@
         ],
         "properties": [
           "request_id",
-          "subject_actor_id",
-          "custody_authorization_ref",
           "content_history",
           "kind",
           "purpose",
@@ -7029,8 +7027,6 @@
             ],
             "properties": [
               "request_id",
-              "subject_actor_id",
-              "custody_authorization_ref",
               "content_history"
             ],
             "closed": true
@@ -7088,8 +7084,6 @@
           "requesting_device_id",
           "series_id",
           "ciphertext_digest",
-          "subject_actor_id",
-          "custody_authorization_ref",
           "content_history",
           "kind",
           "purpose",
@@ -7136,8 +7130,6 @@
               "requesting_device_id",
               "series_id",
               "ciphertext_digest",
-              "subject_actor_id",
-              "custody_authorization_ref",
               "content_history"
             ],
             "closed": true
@@ -7450,9 +7442,7 @@
           "plaintext_commitment",
           "signature_proof",
           "authorization_binding",
-          "retention",
-          "custodian_actor_id",
-          "custody_authorization_ref"
+          "retention"
         ],
         "closed": true
       },

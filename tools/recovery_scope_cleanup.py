@@ -74,12 +74,12 @@ def canonical_nonce(value):
 
 
 def qualify_reader(inventory, reader):
-    """Current authenticated reader/episode/custody only; no old scope membership."""
+    """Current authenticated reader/episode/control only; no old scope membership."""
     if (not reader['current_authorized'] or not reader['episode_current'] or not reader['inventory_prepared']
             or reader['subject_actor_id'] != inventory['actor_id']
             or reader['authorization_event_ref'] != inventory['authorization_event_ref']
-            or reader['role'] not in {'subject_holder', 'agent_custodian'}
-            or (reader['role'] == 'agent_custodian' and not reader['custody_current'])):
+            or reader['role'] not in {'subject_holder', 'agent_controller'}
+            or (reader['role'] == 'agent_controller' and not reader['control_authorized'])):
         raise ValueError('no current reader authority for this subject and episode')
 
 
@@ -374,7 +374,7 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
                for state, proof in [('removed', removed), ('terminated', terminated)]}
     reader = {'subject_actor_id': inventory['actor_id'], 'authorization_event_ref': inventory['authorization_event_ref'],
               'role': 'subject_holder', 'current_authorized': True, 'episode_current': True,
-              'inventory_prepared': True, 'custody_current': False}
+              'inventory_prepared': True, 'control_authorized': False}
     route = {'origin_service_id': origin_id, 'origin_verification_method': origin_method, 'origin_public_key': public(origin),
              'predecessor_authorization_event_refs': [],
              'origin_native_qualified': True, 'governance_active': True, 'governance_station_id': governor_id,
@@ -482,7 +482,7 @@ def resume_accepted_retirement(ledger, identity, inventory, entry, reader):
     """Reverify the protected original transcript at its durable acceptance time.
 
     The ledger is a protected local-store model, not a caller-supplied portable
-    proof. Current reader/episode/custody remain independent prerequisites.
+    proof. Current reader/episode/control remain independent prerequisites.
     """
     qualify_reader(inventory, reader)
     if identity not in ledger:

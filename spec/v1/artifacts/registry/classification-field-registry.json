@@ -330,6 +330,15 @@
       "round_trip_requirement": "Preserve the WebRTC answer codepoint in the corresponding signaling slot.",
       "dispatch_authority": "external_standard",
       "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "schemas/account-preferences.schema.json",
+      "json_pointer": "/$defs/sticker_collection/properties/images/additionalProperties/properties/mime_type",
+      "external_standard": "IANA Media Types and HTTP Content-Type",
+      "external_field_path": "Content-Type media type",
+      "round_trip_requirement": "Preserve the registered media type token without Arkret taxonomy remapping.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
     }
   ],
   "closed_class_fields": [

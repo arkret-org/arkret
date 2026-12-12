@@ -173,7 +173,7 @@
       "description": "Controller-private decrypted Account Data for per-context Sidecar pin and local collapse state; it does not carry a display mode.",
       "consumer_binding": {
         "kind": "account_data_plaintext",
-        "selector": "account_data key ak.agent.sidecar_view_state.v1:<controller_account_key>:<target_realm_id>:<target_strand_id>",
+        "selector": "ak.agent.sidecar_view_state.v1:<controller_account_key>:<target_realm_id>:<target_strand_id>",
         "normative_ref": "zh/models/private-objects.md"
       }
     },
@@ -428,7 +428,7 @@
       "description": "Closed decrypted plaintext shape of the principal-private ak.contacts.actor.<principal_key> account-data value: holder-authored petname, explicitly confirmed display-name baseline, note, tags, pin, verified handle snapshot and timestamps for one accepted human Contact. Producers validate the final plaintext before encrypting; consumers validate after decrypting. The Station holds no key and never validates it.",
       "consumer_binding": {
         "kind": "account_data_plaintext",
-        "selector": "account_data key ak.contacts.actor.<principal_key>",
+        "selector": "ak.contacts.actor.<principal_key>",
         "normative_ref": "zh/discovery/client-preferences.md"
       }
     },
@@ -636,7 +636,7 @@
       "description": "Encrypted account-data plaintext shape for cross-device draft sync.",
       "consumer_binding": {
         "kind": "account_data_plaintext",
-        "selector": "account_data key ak.draft.v1:<kind>:<target_key>:<slot_key>",
+        "selector": "ak.draft.v1:<kind>:<target_key>:<slot_key>",
         "normative_ref": "zh/models/personal-productivity.md#7-draft-sync"
       }
     },
@@ -703,7 +703,7 @@
       "description": "Encrypted account-data plaintext shape and to-device key message content for principal-private cross-device file transfer.",
       "consumer_binding": {
         "kind": "account_data_plaintext",
-        "selector": "account_data file-transfer kind",
+        "selector": "ak.file_transfer.v1:<transfer_key>",
         "normative_ref": "zh/models/file-transfer.md"
       }
     },
@@ -1007,7 +1007,7 @@
       "schema_id": "ak.schema.notification.v1",
       "file": "schemas/notification.schema.json",
       "consumer_binding": {
-        "kind": "account_data_plaintext",
+        "kind": "client_fragment",
         "selector": "principal-private notification projection",
         "normative_ref": "zh/models/private-objects.md"
       }
@@ -1034,8 +1034,8 @@
       "status": "active",
       "description": "Encrypted account-data value shapes for reminders, scheduled send, snooze, and saved items.",
       "consumer_binding": {
-        "kind": "account_data_plaintext",
-        "selector": "account_data productivity kind",
+        "kind": "dynamic_schema_ref",
+        "selector": "Productivity value union; each storage key selects its own registered fragment",
         "normative_ref": "zh/models/personal-productivity.md"
       }
     },
@@ -1066,7 +1066,7 @@
       "description": "Closed decrypted plaintext shape of the principal-private ak.presence.preference account-data value: pinned manual_state, temporary status_message override and clears_at expiry, enforced client-side across the principal's devices.",
       "consumer_binding": {
         "kind": "account_data_plaintext",
-        "selector": "account_data key ak.presence.preference",
+        "selector": "ak.presence.preference",
         "normative_ref": "zh/discovery/profiles-presence.md"
       }
     },
@@ -1077,7 +1077,7 @@
       "description": "Closed decrypted plaintext shape of the principal-private ak.presence.visibility account-data value. The sending client applies it before encrypted Signal fanout; services MUST NOT require its plaintext or project it into server-readable policy state.",
       "consumer_binding": {
         "kind": "account_data_plaintext",
-        "selector": "account_data key ak.presence.visibility",
+        "selector": "ak.presence.visibility",
         "normative_ref": "zh/discovery/profiles-presence.md"
       }
     },
@@ -1719,6 +1719,114 @@
         "kind": "mls_encrypted_payload",
         "selector": "ak.poll.close envelope content_type=application/vnd.arkret.poll-close+json",
         "normative_ref": "zh/models/content-types.md"
+      }
+    },
+    {
+      "schema_id": "ak.schema.realm_tags.v1",
+      "file": "schemas/account-preferences.schema.json",
+      "fragment": "#/$defs/realm_tags",
+      "status": "active",
+      "description": "Holder-side encrypted Account Data plaintext for ak.tags.realm.<realm_id>.",
+      "consumer_binding": {
+        "kind": "account_data_plaintext",
+        "selector": "ak.tags.realm.<realm_id>",
+        "normative_ref": "zh/discovery/client-preferences.md"
+      }
+    },
+    {
+      "schema_id": "ak.schema.notification_inbox.v1",
+      "file": "schemas/account-preferences.schema.json",
+      "fragment": "#/$defs/notification_inbox",
+      "status": "active",
+      "description": "Holder-side encrypted Account Data plaintext for ak.notifications.inbox.<notification_id>.",
+      "consumer_binding": {
+        "kind": "account_data_plaintext",
+        "selector": "ak.notifications.inbox.<notification_id>",
+        "normative_ref": "zh/discovery/client-preferences.md"
+      }
+    },
+    {
+      "schema_id": "ak.schema.sticker_collection.v1",
+      "file": "schemas/account-preferences.schema.json",
+      "fragment": "#/$defs/sticker_collection",
+      "status": "active",
+      "description": "Holder-side encrypted Account Data plaintext for ak.collections.stickers.",
+      "consumer_binding": {
+        "kind": "account_data_plaintext",
+        "selector": "ak.collections.stickers",
+        "normative_ref": "zh/discovery/client-preferences.md"
+      }
+    },
+    {
+      "schema_id": "ak.schema.read_receipt_preferences.v1",
+      "file": "schemas/account-preferences.schema.json",
+      "fragment": "#/$defs/read_receipt_preferences",
+      "status": "active",
+      "description": "Holder-side encrypted Account Data plaintext for ak.read_receipt.preferences.",
+      "consumer_binding": {
+        "kind": "account_data_plaintext",
+        "selector": "ak.read_receipt.preferences",
+        "normative_ref": "zh/discovery/client-preferences.md"
+      }
+    },
+    {
+      "schema_id": "ak.schema.reminder.v1",
+      "file": "schemas/personal-productivity.schema.json",
+      "fragment": "#/$defs/reminder",
+      "status": "active",
+      "description": "Holder-side encrypted Account Data plaintext for ak.reminders.v1:<id>.",
+      "consumer_binding": {
+        "kind": "account_data_plaintext",
+        "selector": "ak.reminders.v1:<id>",
+        "normative_ref": "zh/models/personal-productivity.md"
+      }
+    },
+    {
+      "schema_id": "ak.schema.scheduled_send.v1",
+      "file": "schemas/personal-productivity.schema.json",
+      "fragment": "#/$defs/scheduled_send",
+      "status": "active",
+      "description": "Holder-side encrypted Account Data plaintext for ak.scheduled_send.v1:<scheduled_send_id>.",
+      "consumer_binding": {
+        "kind": "account_data_plaintext",
+        "selector": "ak.scheduled_send.v1:<scheduled_send_id>",
+        "normative_ref": "zh/models/personal-productivity.md"
+      }
+    },
+    {
+      "schema_id": "ak.schema.snooze.v1",
+      "file": "schemas/personal-productivity.schema.json",
+      "fragment": "#/$defs/snooze",
+      "status": "active",
+      "description": "Holder-side encrypted Account Data plaintext for ak.snooze.v1:<target_key>.",
+      "consumer_binding": {
+        "kind": "account_data_plaintext",
+        "selector": "ak.snooze.v1:<target_key>",
+        "normative_ref": "zh/models/personal-productivity.md"
+      }
+    },
+    {
+      "schema_id": "ak.schema.saved_item.v1",
+      "file": "schemas/personal-productivity.schema.json",
+      "fragment": "#/$defs/saved_item",
+      "status": "active",
+      "description": "Holder-side encrypted Account Data plaintext for ak.saved.v1:<collection_key>:<target_key>.",
+      "consumer_binding": {
+        "kind": "account_data_plaintext",
+        "selector": "ak.saved.v1:<collection_key>:<target_key>",
+        "normative_ref": "zh/models/personal-productivity.md"
+      }
+    },
+    {
+      "schema_id": "ak.schema.encrypted_index_manifest.v1",
+      "file": "schemas/search-service.schema.json",
+      "fragment": "#/$defs/encrypted_index_manifest",
+      "status": "active",
+      "description": "Holder-side encrypted Account Data plaintext for ak.search.index_manifest.v1:<realm_key>.",
+      "consumer_binding": {
+        "kind": "account_data_plaintext",
+        "selector": "ak.search.index_manifest.v1:<realm_key>",
+        "normative_ref": "zh/sync/privacy-preserving-search.md"
       }
     }
   ]

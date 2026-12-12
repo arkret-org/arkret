@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arkret.org/v1/schemas/account-preferences.schema.json",
+  "title": "Account Data client preferences",
+  "description": "Resolve the registered fragment for the exact storage key. The document is a collection of client-side definitions, not a value dispatch union.",
+  "$defs": {
+    "notification_inbox": {
+      "type": "object",
+      "required": [
+        "notification_id",
+        "state",
+        "updated_hlc",
+        "origin_device_id"
+      ],
+      "properties": {
+        "notification_id": {
+          "oneOf": [
+            {
+              "$ref": "./notification.schema.json#/properties/id"
+            },
+            {
+              "type": "string",
+              "pattern": "^ak:notification:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          ],
+          "description": "Keep the complete registered typed ID. Only notification_projection may identify an ordinary source Event. Accepting the opaque ID in a private value does not authorize issuance or delivery."
+        },
+        "state": {
+          "enum": [
+            "dismissed",
+            "archived"
+          ],
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "account-preferences.schema.json#/$defs/notification_inbox/properties/state",
+            "owner": "account-preferences.schema.json#/$defs/notification_inbox/properties/state",
+            "values": [
+              "dismissed",
+              "archived"
+            ]
+          }
+        },
+        "updated_hlc": {
+          "$ref": "./agent-sidecar-exchange-projection.schema.json#/$defs/hlc"
+        },
+        "origin_device_id": {
+          "$ref": "./common-ids.schema.json#/$defs/device_id"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Holder-only disposition. Before sealing and after opening, require the storage key to be exactly ak.notifications.inbox. followed by notification_id. No notification content or read cursor is stored here."
+    },
+    "realm_tags": {
+      "type": "object",
+      "required": [
+        "tags"
+      ],
+      "properties": {
+        "tags": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "order": {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z]{1,128}$"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "sticker_collection": {
+      "type": "object",
+      "required": [
+        "images"
+      ],
+      "properties": {
+        "images": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "blob_ref",
+              "mime_type"
+            ],
+            "properties": {
+              "blob_ref": {
+                "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+              },
+              "mime_type": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "receipt_override": {
+      "type": "object",
+      "properties": {
+        "send": {
+          "type": "boolean"
+        },
+        "display": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "read_receipt_preferences": {
+      "type": "object",
+      "properties": {
+        "default": {
+          "$ref": "#/$defs/receipt_override"
+        },
+        "realms": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "./common-ids.schema.json#/$defs/realm_id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/receipt_override"
+          }
+        },
+        "strands": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^ak:strand:[A-Za-z0-9_-]{44}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/receipt_override"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

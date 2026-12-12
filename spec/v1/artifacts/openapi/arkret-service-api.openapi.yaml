@@ -14511,25 +14511,25 @@ paths:
   /_arkret/self/keys/backups:
     get:
       operationId: ak.self.keys.backups.read.list.v1
-      description: Return the closed role-specific typed list response, with the confirmed active-series state.
-        Account/Agent retain their bounded metadata page; native Device returns a non-paginated current-head response
-        body; current Manager archive inventory remains its separately bounded page. Native mode requires both realm_actor_id
-        components. Device mode selects the Realm of the authenticated Realm actor. It forbids agent_id, partial,
-        duplicate, unknown or mixed native selectors. Managed Device metadata must match the complete actor/scope.
-        Device purpose=series_predecessor returns only the current selected-series head (empty for an empty series),
-        forbids cursor, limit, backup_kind, series_id, previous-series and old-packet enumeration. Head items contain
-        typed native metadata and minimal immutable signed admission, never ciphertext/full native_source or sibling
-        DeviceAuthorize/private scopes. Only exact current-head unlock returns the full original KeyBackup plus
-        minimal admission for append/current-root recognition, not archive keys, raw roots or old Event access.
-        Station independently verifies/retains full original author authority; the Device uses the original key
-        bound by its live own-Station response to verify actual packet Ed, never today's Device key or fresh DID/governance
-        discovery from a receipt signer. Current manager Service list requires purpose=archive_inventory and enumerates
-        the complete subject custody inventory across scopes; Device/Account/Agent cannot use that alternative,
-        which forbids circle_id, series_id and backup_kind subset filters. Native active_series uses its canonical
-        closed native shape, not a dummy Account/PCR. Native head response has at most one metadata item, no cursor/has_more;
-        metadata cannot replace full-envelope signature, digest or AAD verification. Manager inventory alone returns
-        full original encrypted packets and source; its cursor binds full actor/current manager/frozen inventory
-        cut rather than an ordinary Device scope page.
+      description: An Agent may request only the exact Sidecar preparation context with sidecar_id alone. Return
+        the closed role-specific typed list response, with the confirmed active-series state. Account retain their
+        bounded metadata page; native Device returns a non-paginated current-head response body; current Manager
+        archive inventory remains its separately bounded page. Native mode requires both realm_actor_id components.
+        Device mode selects the Realm of the authenticated Realm actor. It forbids partial, duplicate, unknown or
+        mixed native selectors. Managed Device metadata must match the complete actor/scope. Device purpose=series_predecessor
+        returns only the current selected-series head (empty for an empty series), forbids cursor, limit, backup_kind,
+        series_id, previous-series and old-packet enumeration. Head items contain typed native metadata and minimal
+        immutable signed admission, never ciphertext/full native_source or sibling DeviceAuthorize/private scopes.
+        Only exact current-head unlock returns the full original KeyBackup plus minimal admission for append/current-root
+        recognition, not archive keys, raw roots or old Event access. Station independently verifies/retains full
+        original author authority; the Device uses the original key bound by its live own-Station response to verify
+        actual packet Ed, never today's Device key or fresh DID/governance discovery from a receipt signer. Current
+        manager Service list requires purpose=archive_inventory and enumerates the complete subject custody inventory
+        across scopes; Device/Account cannot use that alternative, which forbids circle_id, series_id and backup_kind
+        subset filters. Native active_series uses its canonical closed native shape, not a dummy Account/PCR. Native
+        head response has at most one metadata item, no cursor/has_more; metadata cannot replace full-envelope signature,
+        digest or AAD verification. Manager inventory alone returns full original encrypted packets and source;
+        its cursor binds full actor/current manager/frozen inventory cut rather than an ordinary Device scope page.
       security:
       - SessionGrantAuth: []
         DpopProof: []
@@ -14543,7 +14543,7 @@ paths:
       - in: query
         name: series_id
         required: false
-        description: Filter by backup series for Account/Agent. Native Device series_predecessor and manager archive_inventory
+        description: Filter by backup series for Account. Native Device series_predecessor and manager archive_inventory
           forbid this filter. When present, response metadata is ordered by series_sequence ascending so qualified
           clients can rebuild the chain.
         schema:
@@ -14551,8 +14551,8 @@ paths:
       - in: query
         name: backup_kind
         required: false
-        description: Account/Agent-only backup class filter. Both native Device head and manager archive inventory
-          branches forbid this filter.
+        description: Account-only backup class filter. Both native Device head and manager archive inventory branches
+          forbid this filter.
         schema:
           type: string
           enum: &id008
@@ -14565,29 +14565,21 @@ paths:
       - in: query
         name: cursor
         required: false
-        description: Account/Agent filter-bound or native manager archive-inventory continuation; changed list or
-          active pointers invalidate it. Native Device series_predecessor forbids cursor and returns only the current
-          selected-series head.
+        description: Account filter-bound or native manager archive-inventory continuation; changed list or active
+          pointers invalidate it. Native Device series_predecessor forbids cursor and returns only the current selected-series
+          head.
         schema:
           $ref: ../schemas/keys-operations.schema.json#/$defs/cursor
       - in: query
         name: limit
         required: false
-        description: Account/Agent metadata or native manager archive-inventory page limit; forbidden in native
-          Device head mode.
+        description: Account metadata or native manager archive-inventory page limit; forbidden in native Device
+          head mode.
         schema:
           type: integer
           minimum: 1
           maximum: 200
           default: 50
-      - in: query
-        name: agent_id
-        required: false
-        description: Exact same-Station owned Agent selector; current controller custody is required. The subject
-          AccountId is derived from accepted immutable provision, never from this DID alone. Cursor binds caller
-          and subject independently.
-        schema:
-          $ref: ../schemas/common-ids.schema.json#/$defs/did_core_id
       - in: query
         name: realm_actor_id
         required: false
@@ -14595,8 +14587,8 @@ paths:
         explode: true
         description: Native-only complete RealmActorId. Both realm_actor_id[realm_id] and realm_actor_id[principal_id]
           are required together, with standard percent encoding for brackets and values. A JSON string, either component
-          alone, duplicate/unknown members or agent_id co-occurrence is invalid. Native authentication derives the
-          same exact complete subject independently; current manager-only purpose=archive_inventory uses this complete
+          alone, duplicate/unknown members or mixed selectors is invalid. Native authentication derives the same
+          exact complete subject independently; current manager-only purpose=archive_inventory uses this complete
           subject with no scope/series subset filter.
         schema:
           $ref: ../schemas/common-ids.schema.json#/$defs/realm_actor_id
@@ -14606,7 +14598,7 @@ paths:
         description: 'Native Device requires series_predecessor: only the complete own actor, exact scope and current
           selected-series head; cursor/limit/backup_kind/series_id/previous-series enumeration is forbidden, empty
           series is empty. Native manager may select archive_inventory: complete realm_actor_id is required and
-          Account/Agent/ managed Device, circle_id, series_id and backup_kind filters are forbidden. The typed inventory
+          Account/ managed Device, circle_id, series_id and backup_kind filters are forbidden. The typed inventory
           page includes every first-PUT custody source, scope-series original and historical recipient declaration
           at one frozen private archive cut, with full inventory_digest. Neither branch grants plaintext-root or
           old-Event access.'
@@ -14617,8 +14609,8 @@ paths:
           - archive_inventory
           x-arkret-value-ownership:
             class: owned_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/6/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/6/schema
+            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/5/schema
+            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/5/schema
             values: *id009
       - in: query
         name: sidecar_id
@@ -14691,19 +14683,20 @@ paths:
   /_arkret/self/keys/backups/{backup_id}:
     put:
       operationId: ak.self.keys.backups.resource.replace.v1
-      description: Account uploads retain their existing session/Device policy. The native alternative accepts only
-        the registered realm_actor_recovery root-only envelope from its exact current managed Device. This and the
-        native Device head-list/unlock-challenge/unlock are exactly four subject-only non-Event actions bounded
-        by the Principal-control-signed DeviceAuthorize scopes/action list and actual Device possession/signature.
-        They neither require nor mint a Service parent/terminal-child business grant. All real current Device, generation,
-        exact scope, manager/registration/install/consent/status/membership/MLS/policy/quota gates remain mandatory;
-        actual business Events independently keep every real grant/approval gate. It rechecks native manager/recovery/recipient
-        sources, device_generation, both business gates, exact scope/action, installation, accepted MLS root context
-        and scope-specific active series at the durable accepting cut. Identity recovery.enabled alone is not a
-        PUT gate. Native root envelopes forbid expires_at, including explicit null; native metadata has no expiry.
-        Accepted first-PUT custody must not disappear from generic expiry filtering or background cleanup; original
-        packets/sources/indices/outcomes/coverage remain durable under root-custody rules. Account/Agent expiry
-        contracts stay unchanged. Native ciphertext, original first-admission sources, first-PUT root inventory,
+      description: The only Agent signature branch deposits one personal Sidecar root for its Human owner (content-history
+        section 3.3); it has no active-series authority. Account uploads retain their existing session/Device policy.
+        The native alternative accepts only the registered realm_actor_recovery root-only envelope from its exact
+        current managed Device. This and the native Device head-list/unlock-challenge/unlock are exactly four subject-only
+        non-Event actions bounded by the Principal-control-signed DeviceAuthorize scopes/action list and actual
+        Device possession/signature. They neither require nor mint a Service parent/terminal-child business grant.
+        All real current Device, generation, exact scope, manager/registration/install/consent/status/membership/MLS/policy/quota
+        gates remain mandatory; actual business Events independently keep every real grant/approval gate. It rechecks
+        native manager/recovery/recipient sources, device_generation, both business gates, exact scope/action, installation,
+        accepted MLS root context and scope-specific active series at the durable accepting cut. Identity recovery.enabled
+        alone is not a PUT gate. Native root envelopes forbid expires_at, including explicit null; native metadata
+        has no expiry. Accepted first-PUT custody must not disappear from generic expiry filtering or background
+        cleanup; original packets/sources/indices/outcomes/coverage remain durable under root-custody rules. Account
+        expiry contracts stay unchanged. Native ciphertext, original first-admission sources, first-PUT root inventory,
         series CAS and exact outcome commit atomically before this acknowledgement. A native Device request requires
         the native response branch with minimal immutable signed admission. The Station independently verifies and
         durably retains complete original Device/issuer/governance authority, but returns no full native_source,
@@ -15026,15 +15019,16 @@ paths:
         public_metadata: false
         proof_in_body: true
         proof_field: proof
-        notes: A bearer token alone is insufficient. Account/Agent retain their existing closed proof branches.
-          Native realm_actor_device is limited to series_predecessor under its real current Device, authorization
-          and device_generation; realm_actor_manager is limited to archive_recovery under the current real manager
-          Service. Both bind exact Actor/scope, current requester manager/recovery authority and Device/generation
-          where applicable; recipient_ref is the target packet original accepted recipient declaration, independently
-          historically verified and bound to complete signed envelope_digest, not forced to current recipient. Target
-          authorization_binding remains frozen. Backup/series/ciphertext, fresh single-use challenge, audience/service
-          and time also bind. No Account/PCR substitution, private recipient key, raw root or generic control history
-          is returned; current disclosure and atomic delivery gates apply.
+        notes: A bearer token alone is insufficient. Account proofs are self-only; Sidecar deposits require the
+          eligible owner current Device. Native realm_actor_device is limited to series_predecessor under its real
+          current Device, authorization and device_generation; realm_actor_manager is limited to archive_recovery
+          under the current real manager Service. Both bind exact Actor/scope, current requester manager/recovery
+          authority and Device/generation where applicable; recipient_ref is the target packet original accepted
+          recipient declaration, independently historically verified and bound to complete signed envelope_digest,
+          not forced to current recipient. Target authorization_binding remains frozen. Backup/series/ciphertext,
+          fresh single-use challenge, audience/service and time also bind. No Account/PCR substitution, private
+          recipient key, raw root or generic control history is returned; current disclosure and atomic delivery
+          gates apply.
       parameters:
       - in: path
         name: backup_id
@@ -15049,8 +15043,9 @@ paths:
               $ref: '#/components/schemas/KeysBackupsUnlockRequestBody'
       responses:
         '200':
-          description: Original Account/Agent KeyBackup, native Device current head plus minimal admission, or Manager
-            known archive packet plus full native_source; closed role-bound branches after exact unlock verification
+          description: Original Account KeyBackup, owner-only Sidecar deposit wrapper, native Device current head
+            plus minimal admission, or Manager known archive packet plus full native_source; closed role-bound branches
+            after exact unlock verification
           content:
             application/json:
               schema:
@@ -16215,7 +16210,8 @@ paths:
       summary: Read private recovery preparation from its accepted replacement authorization.
       description: The native identity/pairing result fixes this episode. pending has no inventory ref; prepared
         exposes only the immutable private inventory locator and never attests client history-ready. Current subject
-        or explicit current Agent custodian only. No body, caller-selected key, peer route or episode creation.
+        or current purpose-authorized Agent controller Device only. No body, caller-selected key, peer route or
+        episode creation.
       responses:
         '200':
           description: Current private preparation, pending or prepared.
@@ -16461,14 +16457,15 @@ paths:
       - SessionGrantAuth: []
         DpopProof: []
       summary: Reconcile one departed recovery scope without granting membership or keys.
-      description: The current native subject or explicit Agent custodian selects an exact prepared episode and
-        inventory entry. Full-body outer idempotency is separate from the stable subject/episode/nonce intent. The
-        owning Station durably freezes its derived peer request before sending; exact retries reuse it. Source or
-        route renewal and subsequent polling require a fresh delivery challenge. The unchanged peer delivery contains
-        an immutable historical proof and a fresh current-governor attestation. Self projects proof-digest-bound
-        historical and delivery-digest-bound current keys separately. Current rejoin does not deny an existing terminal;
-        revoked holders, old episodes and unknown targets fail closed. Bare cached proof or expired delivery cannot
-        satisfy a new request. No new membership or keys are granted; full group-chat archive recovery is not guaranteed.
+      description: The current native subject or purpose-authorized Agent controller Device selects an exact prepared
+        episode and inventory entry. Full-body outer idempotency is separate from the stable subject/episode/nonce
+        intent. The owning Station durably freezes its derived peer request before sending; exact retries reuse
+        it. Source or route renewal and subsequent polling require a fresh delivery challenge. The unchanged peer
+        delivery contains an immutable historical proof and a fresh current-governor attestation. Self projects
+        proof-digest-bound historical and delivery-digest-bound current keys separately. Current rejoin does not
+        deny an existing terminal; revoked holders, old episodes and unknown targets fail closed. Bare cached proof
+        or expired delivery cannot satisfy a new request. No new membership or keys are granted; full group-chat
+        archive recovery is not guaranteed.
       parameters: []
       requestBody:
         required: true

@@ -1649,7 +1649,7 @@
         },
         "capture_metadata": {
           "type": "object",
-          "description": "Initial immutable capture evidence. retention.consent_confirmed=true closes the pre-capture consent gate before the FSM enters a capturing state. This wire payload MUST NOT carry recording_start_event_id or transcript_start_event_id: the accepted Event identity is derived only after digesting this payload, and the reducer stamps that identity into the projected result current state. Recording starts freeze the exact current accepted winning MLS state in key_ref; transcript starts retain their existing shape and do not carry this recording-only member.",
+          "description": "Initial immutable capture evidence. retention.consent_confirmed=true closes the pre-capture consent gate before the FSM enters a capturing state. This wire payload MUST NOT carry recording_start_event_id or transcript_start_event_id: the accepted Event identity is derived only after digesting this payload, and the reducer stamps that identity into the projected result current state. Both recording and transcript starts require retention and key_ref. Freeze the accepted winning MLS state for this Call in the same ordinary Realm effective scope and MLS genesis (call-state section 5.3.1).",
           "required": [
             "key_ref",
             "retention"
@@ -1697,7 +1697,7 @@
       ],
       "properties": {
         "initial_state": {
-          "description": "A known lifecycle discriminator. Admission permits scheduled/ringing/connecting only; active or terminal genesis is failed_precondition with call_state_transition_invalid rather than a structural schema violation.",
+          "description": "Required at genesis. Only ringing and connecting are structurally valid. Subsequent transitions are checked against the accepted Call state.",
           "type": "string",
           "enum": [
             "ringing",

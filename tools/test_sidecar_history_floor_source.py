@@ -268,9 +268,7 @@ class OwnedAgentWireTest(unittest.TestCase):
     def test_first_writer_sidecar_packet_is_single_root_and_agent_signed(self):
         packet = json.loads((ARTIFACTS / "fixtures/content-history-fixture.json").read_text("utf-8"))["root_backup"]["envelope"]
         del packet["source_commit_ref"]
-        packet["actor_id"] = {"kind": "account", "account_id": AGENT}
-        packet["custodian_actor_id"] = {"kind": "account", "account_id": CONTROLLER}
-        packet["custody_authorization_ref"] = CREATE["event_id"]
+        packet["actor_id"] = {"kind": "account", "account_id": CONTROLLER}
         proof = packet["signature_proof"]
         del proof["device_id"], proof["device_authorize_event_id"]
         proof["agent_authorization_event_ref"] = JOIN["event_id"]
@@ -286,6 +284,7 @@ class OwnedAgentWireTest(unittest.TestCase):
         validator = schema_validator(ARTIFACTS / "schemas/keys-operations.schema.json",
                                      "#/$defs/keys_backups_list_query")
         validator.validate({"sidecar_id": SIDECAR})
+        self.assertFalse(validator.is_valid({"agent_id": AGENT["principal_id"]}))
         for extra in ({"cursor": "other"}, {"limit": 1}, {"agent_id": AGENT["principal_id"]}):
             self.assertFalse(validator.is_valid({"sidecar_id": SIDECAR, **extra}))
 
@@ -305,6 +304,7 @@ class OwnedAgentWireTest(unittest.TestCase):
                                     "#/$defs/keys_backups_list_response_body")
         response.validate(prepared)
         self.assertFalse(response.is_valid({**prepared, "provision_event": {}}))
+        self.assertFalse(response.is_valid({**prepared, "custody_authorization_ref": CREATE["event_id"]}))
 
         previous = {"supersedes_id": envelope["backup_id"], "supersedes_digest": "sha256:" + "a" * 64}
         self.assertFalse(response.is_valid({**prepared, **previous}))

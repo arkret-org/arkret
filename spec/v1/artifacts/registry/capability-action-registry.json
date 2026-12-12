@@ -533,7 +533,7 @@
       ],
       "profile": "ak.profile.principal_control_realm.v1",
       "root_control_only": true,
-      "notes": "Only the exact current native controller of the target Agent PCR may select its backup series under the immutable provision history_custody binding. Never grantable to Realm members, co-owners or runtime keys. The Human self-authored proof branch remains subject-native. A disjoint native RealmActor branch is non-grantable current-manager maintenance in realm_control, scoped by exact actor/scope/class; it is not Agent custody, PCR or Device write authority. recovery.enabled is not its gate.",
+      "notes": "No delegated or Agent selection. The current Account Device selects its own series by self-authored proof. Native realm_control maintenance is non-grantable and requires the exact current manager Service; recovery.enabled is not its gate.",
       "event_mapping_kind": "same_name"
     },
     {
@@ -749,7 +749,7 @@
       ],
       "profile": "ak.profile.principal_control_realm.v1",
       "event_mapping_kind": "same_name",
-      "notes": "The sole delegated branch is the verified history record signed by the current native controller Device in its Agent PCR under the immutable custody provision. Replacement-authored progress uses its current native endpoint and the immutable recovery episode. Neither branch is grantable to another actor.",
+      "notes": "Non-grantable. Only the exact current replacement endpoint records its own progress. Controller read permission never permits signing for the replacement.",
       "root_control_only": true
     },
     {
@@ -1813,7 +1813,7 @@
       "target_event_kinds": [],
       "profile": null,
       "subject_only": true,
-      "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Existing Account/Agent branches are unchanged.",
+      "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Agent Sidecar deposit follow their independent subject and scope gates.",
       "event_mapping_kind": "non_event_surface"
     },
     {
@@ -1824,7 +1824,7 @@
       "target_event_kinds": [],
       "profile": null,
       "subject_only": true,
-      "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Existing Account/Agent branches are unchanged.",
+      "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Agent Sidecar deposit follow their independent subject and scope gates.",
       "event_mapping_kind": "non_event_surface"
     },
     {
@@ -1835,7 +1835,7 @@
       "target_event_kinds": [],
       "profile": null,
       "subject_only": true,
-      "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Existing Account/Agent branches are unchanged.",
+      "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Agent Sidecar deposit follow their independent subject and scope gates.",
       "event_mapping_kind": "non_event_surface"
     },
     {
@@ -1846,7 +1846,7 @@
       "target_event_kinds": [],
       "profile": null,
       "subject_only": true,
-      "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Existing Account/Agent branches are unchanged.",
+      "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Agent Sidecar deposit follow their independent subject and scope gates.",
       "event_mapping_kind": "non_event_surface"
     },
     {

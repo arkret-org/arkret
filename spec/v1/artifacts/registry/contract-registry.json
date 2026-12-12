@@ -3260,7 +3260,7 @@
         "wire_scope": "durable_event",
         "reducer_input": true,
         "admission": "conditional",
-        "payload": "Key backup active series selection for one principal and backup_kind. The signed payload has exactly one source-anchor member: source_commit_ref{realm_commit_id,device_generation_ref}; source_ref and nested CommittedEventRef shapes are invalid. Agent custody selection targets the Agent PCR with actor_id=Agent, executed_by=the exact current custodian and the original native Agent control delegation; current controller Device proof and its PCR source anchor are required. Runtime cannot select a series. Native Realm actor records instead select the private realm_control manager-authorized scope-specific series. The real Event producer is current manager Service, target is payload.actor_id, no executed_by or business authorization_ref, and recovery.enabled does not gate this archive operation.",
+        "payload": "Key backup active series selection for one principal and backup_kind. The signed payload has exactly one source-anchor member: source_commit_ref{realm_commit_id,device_generation_ref}; source_ref and nested CommittedEventRef shapes are invalid. Account selection requires its own current Device and PCR; user-managed Agents have no series. Native Realm actor records instead select the private realm_control manager-authorized scope-specific series. The real Event producer is current manager Service, target is payload.actor_id, no executed_by or business authorization_ref, and recovery.enabled does not gate this archive operation.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/key_backup_active_series_payload",
         "id_source": "not_an_object_id",
         "effect_ownership": {
@@ -3286,7 +3286,7 @@
               }
             },
             "value_schema_ref": "schemas/key-backup-active-series.schema.json",
-            "notes": "identity/key-management.md sections 7.6 and 7.6.1. ActorId and backup_kind select one pointer. Admission verifies signature/device authorization and the exact source_commit_ref{realm_commit_id,device_generation_ref}; it does not accept source_ref, commit_ref or a full CommittedEventRef. Version must be 1 on first write or exactly current+1 afterwards; rollback, gaps and same-version forks fail with zero writes. For Agent custody, the payload actor selects the Agent pointer, while source_commit_ref and device proof refer to the custodian PCR; no Agent device generation is fabricated.",
+            "notes": "identity/key-management.md sections 7.6 and 7.6.1. ActorId and backup_kind select one pointer. Admission verifies signature/device authorization and the exact source_commit_ref{realm_commit_id,device_generation_ref}; it does not accept source_ref, commit_ref or a full CommittedEventRef. Version must be 1 on first write or exactly current+1 afterwards; rollback, gaps and same-version forks fail with zero writes. Only the authenticated Account selects its own pointer.",
             "condition": {
               "kind": "field_equals",
               "field": "payload.actor_id.kind",
@@ -3357,17 +3357,6 @@
               ]
             },
             "admission": "realm_actor_backup"
-          },
-          {
-            "when": {
-              "top_level_fields_present": [
-                "executed_by",
-                "authorization_ref"
-              ],
-              "payload_path": "actor_id.kind",
-              "not_const": "realm"
-            },
-            "admission": "capability_gated"
           },
           {
             "when": {
@@ -8874,7 +8863,7 @@
         "verb_form": "not_applicable",
         "wire_scope": "durable_event",
         "reducer_input": false,
-        "payload": "Signed private PCR recovery progress. The current Agent custodian records verified control history under the existing native delegation. The replacement signs its own restoration and cleanup.",
+        "payload": "Private PCR progress signed only by the exact current replacement endpoint for its own prepared episode. No delegated progress or backup authority.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/mls_history_recovery_payload",
         "id_source": "not_an_object_id",
         "effect_ownership": {
@@ -8883,17 +8872,6 @@
         },
         "admission": "conditional",
         "admission_variants": [
-          {
-            "when": {
-              "top_level_fields_present": [
-                "executed_by",
-                "authorization_ref"
-              ],
-              "payload_path": "replacement.endpoint.kind",
-              "const": "agent_runtime"
-            },
-            "admission": "capability_gated"
-          },
           {
             "when": {
               "top_level_fields_absent": [
@@ -9809,7 +9787,7 @@
         "description": "Controller-private decrypted Account Data for per-context Sidecar pin and local collapse state; it does not carry a display mode.",
         "consumer_binding": {
           "kind": "account_data_plaintext",
-          "selector": "account_data key ak.agent.sidecar_view_state.v1:<controller_account_key>:<target_realm_id>:<target_strand_id>",
+          "selector": "ak.agent.sidecar_view_state.v1:<controller_account_key>:<target_realm_id>:<target_strand_id>",
           "normative_ref": "zh/models/private-objects.md"
         }
       },
@@ -10064,7 +10042,7 @@
         "description": "Closed decrypted plaintext shape of the principal-private ak.contacts.actor.<principal_key> account-data value: holder-authored petname, explicitly confirmed display-name baseline, note, tags, pin, verified handle snapshot and timestamps for one accepted human Contact. Producers validate the final plaintext before encrypting; consumers validate after decrypting. The Station holds no key and never validates it.",
         "consumer_binding": {
           "kind": "account_data_plaintext",
-          "selector": "account_data key ak.contacts.actor.<principal_key>",
+          "selector": "ak.contacts.actor.<principal_key>",
           "normative_ref": "zh/discovery/client-preferences.md"
         }
       },
@@ -10272,7 +10250,7 @@
         "description": "Encrypted account-data plaintext shape for cross-device draft sync.",
         "consumer_binding": {
           "kind": "account_data_plaintext",
-          "selector": "account_data key ak.draft.v1:<kind>:<target_key>:<slot_key>",
+          "selector": "ak.draft.v1:<kind>:<target_key>:<slot_key>",
           "normative_ref": "zh/models/personal-productivity.md#7-draft-sync"
         }
       },
@@ -10339,7 +10317,7 @@
         "description": "Encrypted account-data plaintext shape and to-device key message content for principal-private cross-device file transfer.",
         "consumer_binding": {
           "kind": "account_data_plaintext",
-          "selector": "account_data file-transfer kind",
+          "selector": "ak.file_transfer.v1:<transfer_key>",
           "normative_ref": "zh/models/file-transfer.md"
         }
       },
@@ -10643,7 +10621,7 @@
         "schema_id": "ak.schema.notification.v1",
         "file": "schemas/notification.schema.json",
         "consumer_binding": {
-          "kind": "account_data_plaintext",
+          "kind": "client_fragment",
           "selector": "principal-private notification projection",
           "normative_ref": "zh/models/private-objects.md"
         }
@@ -10670,8 +10648,8 @@
         "status": "active",
         "description": "Encrypted account-data value shapes for reminders, scheduled send, snooze, and saved items.",
         "consumer_binding": {
-          "kind": "account_data_plaintext",
-          "selector": "account_data productivity kind",
+          "kind": "dynamic_schema_ref",
+          "selector": "Productivity value union; each storage key selects its own registered fragment",
           "normative_ref": "zh/models/personal-productivity.md"
         }
       },
@@ -10702,7 +10680,7 @@
         "description": "Closed decrypted plaintext shape of the principal-private ak.presence.preference account-data value: pinned manual_state, temporary status_message override and clears_at expiry, enforced client-side across the principal's devices.",
         "consumer_binding": {
           "kind": "account_data_plaintext",
-          "selector": "account_data key ak.presence.preference",
+          "selector": "ak.presence.preference",
           "normative_ref": "zh/discovery/profiles-presence.md"
         }
       },
@@ -10713,7 +10691,7 @@
         "description": "Closed decrypted plaintext shape of the principal-private ak.presence.visibility account-data value. The sending client applies it before encrypted Signal fanout; services MUST NOT require its plaintext or project it into server-readable policy state.",
         "consumer_binding": {
           "kind": "account_data_plaintext",
-          "selector": "account_data key ak.presence.visibility",
+          "selector": "ak.presence.visibility",
           "normative_ref": "zh/discovery/profiles-presence.md"
         }
       },
@@ -11355,6 +11333,114 @@
           "kind": "mls_encrypted_payload",
           "selector": "ak.poll.close envelope content_type=application/vnd.arkret.poll-close+json",
           "normative_ref": "zh/models/content-types.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.realm_tags.v1",
+        "file": "schemas/account-preferences.schema.json",
+        "fragment": "#/$defs/realm_tags",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.tags.realm.<realm_id>.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.tags.realm.<realm_id>",
+          "normative_ref": "zh/discovery/client-preferences.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.notification_inbox.v1",
+        "file": "schemas/account-preferences.schema.json",
+        "fragment": "#/$defs/notification_inbox",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.notifications.inbox.<notification_id>.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.notifications.inbox.<notification_id>",
+          "normative_ref": "zh/discovery/client-preferences.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.sticker_collection.v1",
+        "file": "schemas/account-preferences.schema.json",
+        "fragment": "#/$defs/sticker_collection",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.collections.stickers.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.collections.stickers",
+          "normative_ref": "zh/discovery/client-preferences.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.read_receipt_preferences.v1",
+        "file": "schemas/account-preferences.schema.json",
+        "fragment": "#/$defs/read_receipt_preferences",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.read_receipt.preferences.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.read_receipt.preferences",
+          "normative_ref": "zh/discovery/client-preferences.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.reminder.v1",
+        "file": "schemas/personal-productivity.schema.json",
+        "fragment": "#/$defs/reminder",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.reminders.v1:<id>.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.reminders.v1:<id>",
+          "normative_ref": "zh/models/personal-productivity.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.scheduled_send.v1",
+        "file": "schemas/personal-productivity.schema.json",
+        "fragment": "#/$defs/scheduled_send",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.scheduled_send.v1:<scheduled_send_id>.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.scheduled_send.v1:<scheduled_send_id>",
+          "normative_ref": "zh/models/personal-productivity.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.snooze.v1",
+        "file": "schemas/personal-productivity.schema.json",
+        "fragment": "#/$defs/snooze",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.snooze.v1:<target_key>.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.snooze.v1:<target_key>",
+          "normative_ref": "zh/models/personal-productivity.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.saved_item.v1",
+        "file": "schemas/personal-productivity.schema.json",
+        "fragment": "#/$defs/saved_item",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.saved.v1:<collection_key>:<target_key>.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.saved.v1:<collection_key>:<target_key>",
+          "normative_ref": "zh/models/personal-productivity.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.encrypted_index_manifest.v1",
+        "file": "schemas/search-service.schema.json",
+        "fragment": "#/$defs/encrypted_index_manifest",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.search.index_manifest.v1:<realm_key>.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.search.index_manifest.v1:<realm_key>",
+          "normative_ref": "zh/sync/privacy-preserving-search.md"
         }
       }
     ]
@@ -17697,7 +17783,7 @@
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_source",
         "response_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_response_body",
-        "notes": "content-history.md section 10.1. Full-body outer request idempotency plus durable native subject/episode/nonce intent settlement. Stable I excludes signed current destination and fresh delivery challenge. Authenticate the current subject/custodian and origin first; use an existing removed/terminated terminal before any first-finalization membership gate. New terminal requires lost eligibility and actual absence or irreversible termination. The current governor verifies native proof/fence retention or lawful handoff import and signs a short-lived delivery attestation binding the original proof, fresh authorization and challenge. Historical proof, current reader and current delivery have separate verification inputs. Missing import/fence fails closed; a valid signature or a caller boolean does not establish native facts. The pending observation is immutable for its full-body retry and challenge, but native intent settlement may progress; observe again with a fresh challenge. No rejoin, private PCR coordinates, roots, new identity or ordinary group-chat archive guarantee. Same-body outer replay rechecks current authorization and returns the stored still-valid response or deterministic failed_precondition, never updates its bytes. Deterministic first domain failures bind the full-body and challenge outcome; current authentication and source windows precede replay, while temporary native unavailability does not finalize the intent. A pending retirement followed by renewed participation converges only through the normal verified rekeyed path. One durable scope/episode terminal excludes a second retirement after rekeyed and directly releases its own temporary blocker, preserving old observations and the permanent endpoint fence. A protected durable acceptance retains its exact transcript, keys, acceptance time and qualified source/route context; restart rechecks the current reader and episode without imposing a new delivery lease. Unknown scope origins never fall back to ordinary Realm handoff eligibility; fixed Human/managed-Agent PCR and Direct origins remain nonmigratable. Sidecar authority follows its exact native governing Realm. The proof cut is target-local, while a registered cascade may commit an actual upstream terminal source from a different private stream; native causal qualification remains mandatory and no upstream coordinates are disclosed. A qualified request durably reserves subject/episode/nonce to exact I before first domain rejection; the origin enforces this across all governors before signing any source. Reservation alone creates no scope fence or blocker. Fresh challenge cannot change I; a different business intent needs a fresh nonce. Accepted predecessor safety obligations survive replacement loss and source expiry. Only a private native audit CAS with a qualified same-Actor/scope/genesis successor chain, exact safe terminal source, complete predecessor endpoint/admission coverage and retained permanent fences releases that predecessor blocker. It never rewrites old proofs/observations, grants old reader authority, substitutes an old cleanup result or creates a fourth cleanup state. Successor preparation includes all unresolved predecessor scopes and ready checks their settlement. Lawful handoff imports rejected reservations, obligations and satisfaction records as well as terminals. Outward current-scope completion is withheld until all related predecessor obligations are durably settled; use the existing typed response, not a private cross-service boolean receipt. A predecessor native terminal that won first remains immutable and needs no synthetic satisfaction record. The source includes required canonical predecessor_authorization_event_refs: origin attests complete native supersedes/generation causality for these prior same-scope authorizations, frozen with I even after a first domain rejection. The governor verifies the signed statement and its own retained obligations, not private account PCR originals. Changed association under the same I conflicts; unknown or omitted unresolved local predecessors fail closed. No extra endpoint or ordinary-reader disclosure. A predecessor already fulfilled by another episode is verified and reused as its original immutable audit, not rewritten for this successor. Recheck exact intent, signed original causal source, historical method, safe terminal/cut and full coverage, plus current native keeper authority, actual complete retention/import and permanent fences. A map key or old verified flag is insufficient. Missing sources remain unavailable; an explicit different audit candidate still conflicts. Ready and completion share this read predicate, while a terminated source forbids post-terminal rekeying and preserves already lawful earlier history; it never restores present write authority. Exact committed references match independently qualified native originals in all four members; changing Event/stream/position under one Commit ID is invalid. Advertise only when the authenticated route and durable cleanup are operational.",
+        "notes": "content-history.md section 10.1. Full-body outer request idempotency plus durable native subject/episode/nonce intent settlement. Stable I excludes signed current destination and fresh delivery challenge. Authenticate the current subject or purpose-authorized controller and origin first; use an existing removed/terminated terminal before any first-finalization membership gate. New terminal requires lost eligibility and actual absence or irreversible termination. The current governor verifies native proof/fence retention or lawful handoff import and signs a short-lived delivery attestation binding the original proof, fresh authorization and challenge. Historical proof, current reader and current delivery have separate verification inputs. Missing import/fence fails closed; a valid signature or a caller boolean does not establish native facts. The pending observation is immutable for its full-body retry and challenge, but native intent settlement may progress; observe again with a fresh challenge. No rejoin, private PCR coordinates, roots, new identity or ordinary group-chat archive guarantee. Same-body outer replay rechecks current authorization and returns the stored still-valid response or deterministic failed_precondition, never updates its bytes. Deterministic first domain failures bind the full-body and challenge outcome; current authentication and source windows precede replay, while temporary native unavailability does not finalize the intent. A pending retirement followed by renewed participation converges only through the normal verified rekeyed path. One durable scope/episode terminal excludes a second retirement after rekeyed and directly releases its own temporary blocker, preserving old observations and the permanent endpoint fence. A protected durable acceptance retains its exact transcript, keys, acceptance time and qualified source/route context; restart rechecks the current reader and episode without imposing a new delivery lease. Unknown scope origins never fall back to ordinary Realm handoff eligibility; fixed Human/managed-Agent PCR and Direct origins remain nonmigratable. Sidecar authority follows its exact native governing Realm. The proof cut is target-local, while a registered cascade may commit an actual upstream terminal source from a different private stream; native causal qualification remains mandatory and no upstream coordinates are disclosed. A qualified request durably reserves subject/episode/nonce to exact I before first domain rejection; the origin enforces this across all governors before signing any source. Reservation alone creates no scope fence or blocker. Fresh challenge cannot change I; a different business intent needs a fresh nonce. Accepted predecessor safety obligations survive replacement loss and source expiry. Only a private native audit CAS with a qualified same-Actor/scope/genesis successor chain, exact safe terminal source, complete predecessor endpoint/admission coverage and retained permanent fences releases that predecessor blocker. It never rewrites old proofs/observations, grants old reader authority, substitutes an old cleanup result or creates a fourth cleanup state. Successor preparation includes all unresolved predecessor scopes and ready checks their settlement. Lawful handoff imports rejected reservations, obligations and satisfaction records as well as terminals. Outward current-scope completion is withheld until all related predecessor obligations are durably settled; use the existing typed response, not a private cross-service boolean receipt. A predecessor native terminal that won first remains immutable and needs no synthetic satisfaction record. The source includes required canonical predecessor_authorization_event_refs: origin attests complete native supersedes/generation causality for these prior same-scope authorizations, frozen with I even after a first domain rejection. The governor verifies the signed statement and its own retained obligations, not private account PCR originals. Changed association under the same I conflicts; unknown or omitted unresolved local predecessors fail closed. No extra endpoint or ordinary-reader disclosure. A predecessor already fulfilled by another episode is verified and reused as its original immutable audit, not rewritten for this successor. Recheck exact intent, signed original causal source, historical method, safe terminal/cut and full coverage, plus current native keeper authority, actual complete retention/import and permanent fences. A map key or old verified flag is insufficient. Missing sources remain unavailable; an explicit different audit candidate still conflicts. Ready and completion share this read predicate, while a terminated source forbids post-terminal rekeying and preserves already lawful earlier history; it never restores present write authority. Exact committed references match independently qualified native originals in all four members; changing Event/stream/position under one Commit ID is invalid. Advertise only when the authenticated route and durable cleanup are operational.",
         "idempotency_mechanism": "canonical_hash",
         "retry_safe": true,
         "canonical_hash_input": "full_body",
@@ -20975,7 +21061,7 @@
       {
         "operation_id": "ak.self.committed_event.read.scan.v1",
         "http": "POST /_arkret/self/streams/scan",
-        "notes": "Read one authorized Realm or Sidecar stream by continuous stream_position. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Agent PCR original-history reads additionally require the registered current_agent_history_custodian policy and the exact accepted immutable provision; no other cross-principal scope is authorized.",
+        "notes": "Read one authorized Realm or Sidecar stream by continuous stream_position. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Agent PCR original-history reads additionally require the registered current_agent_controller policy, exact accepted provision, current controller Device and purpose-bound native delegation; no other cross-principal scope is authorized.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "schema_resource",
         "request_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_request_body",
@@ -21028,7 +21114,7 @@
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
-        "notes": "Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Agent PCR original-history reads additionally require the registered current_agent_history_custodian policy and the exact accepted immutable provision; no other cross-principal scope is authorized. Exact member Realm Genesis is the narrow bound Full original source defined in server-trusted-results section 5.6; require current membership/Device disclosure and original producer verification, without changing ordinary history floors. For a personal Sidecar, H may return the exact Full controller create referenced in a currently disclosable, live history basis issued to the authenticated Agent. No other PCR Event or scan is authorized by this basis.",
+        "notes": "Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Agent PCR original-history reads additionally require the registered current_agent_controller policy, exact accepted provision, current controller Device and purpose-bound native delegation; no other cross-principal scope is authorized. Exact member Realm Genesis is the narrow bound Full original source defined in server-trusted-results section 5.6; require current membership/Device disclosure and original producer verification, without changing ordinary history floors. For a personal Sidecar, H may return the exact Full controller create referenced in a currently disclosable, live history basis issued to the authenticated Agent. No other PCR Event or scan is authorized by this basis.",
         "auth_requirements": {
           "managed_device_signature": {
             "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
@@ -22694,7 +22780,7 @@
           "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
         },
         "canonical_hash_input": "/proof",
-        "notes": "Exact challenge and proof bind optional subject_actor_id/custody_authorization_ref and content_history. Current-device history-only access to original protected content roots survives generation/policy changes and identity transaction completion; old sessions and revoked callers remain refused. No implicit active-state restoration. Realm-native backup and native predecessor/manager archive roles are closed by realm_actor_contract.content_backup_contract. Never supply a fake Account/PCR or widen another Device/scope; local freeze is not a durable PUT. Native Device receives only the current selected-series exact head; manager requester refs remain current while immutable target original refs stay historical. The Device reply is a closed complete packet/minimal admission pair without sibling authorization scopes; the separately manager-qualified archive reply contains full native_source; Account/Agent reply bytes remain the original KeyBackup.",
+        "notes": "Exact challenge and proof bind the caller’s own Account and optional content_history. Current-device history-only access to original protected content roots survives generation/policy changes and identity transaction completion; old sessions and revoked callers remain refused. No implicit active-state restoration. Realm-native backup and native predecessor/manager archive roles are closed by realm_actor_contract.content_backup_contract. Never supply a fake Account/PCR or widen another Device/scope; local freeze is not a durable PUT. Native Device receives only the current selected-series exact head; manager requester refs remain current while immutable target original refs stay historical. The Device reply is a closed complete packet/minimal admission pair without sibling authorization scopes; the separately manager-qualified archive reply contains full native_source; ordinary Account replies contain the original KeyBackup; only the eligible owner Device receives the Sidecar deposit wrapper.",
         "auth_requirements": {
           "managed_device_signature": {
             "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
@@ -22731,7 +22817,7 @@
             "public_metadata": false,
             "proof_in_body": true,
             "proof_field": "proof",
-            "notes": "A bearer token alone is insufficient. Account/Agent retain their existing closed proof branches. Native realm_actor_device is limited to series_predecessor under its real current Device, authorization and device_generation; realm_actor_manager is limited to archive_recovery under the current real manager Service. Both bind exact Actor/scope, current requester manager/recovery authority and Device/generation where applicable; recipient_ref is the target packet original accepted recipient declaration, independently historically verified and bound to complete signed envelope_digest, not forced to current recipient. Target authorization_binding remains frozen. Backup/series/ciphertext, fresh single-use challenge, audience/service and time also bind. No Account/PCR substitution, private recipient key, raw root or generic control history is returned; current disclosure and atomic delivery gates apply."
+            "notes": "A bearer token alone is insufficient. Account proofs are self-only; Sidecar deposits require the eligible owner current Device. Native realm_actor_device is limited to series_predecessor under its real current Device, authorization and device_generation; realm_actor_manager is limited to archive_recovery under the current real manager Service. Both bind exact Actor/scope, current requester manager/recovery authority and Device/generation where applicable; recipient_ref is the target packet original accepted recipient declaration, independently historically verified and bound to complete signed envelope_digest, not forced to current recipient. Target authorization_binding remains frozen. Backup/series/ciphertext, fresh single-use challenge, audience/service and time also bind. No Account/PCR substitution, private recipient key, raw root or generic control history is returned; current disclosure and atomic delivery gates apply."
           },
           "parameters": [
             {
@@ -22753,7 +22839,7 @@
           },
           "responses": {
             "200": {
-              "description": "Original Account/Agent KeyBackup, native Device current head plus minimal admission, or Manager known archive packet plus full native_source; closed role-bound branches after exact unlock verification",
+              "description": "Original Account KeyBackup, owner-only Sidecar deposit wrapper, native Device current head plus minimal admission, or Manager known archive packet plus full native_source; closed role-bound branches after exact unlock verification",
               "content": {
                 "application/json": {
                   "operation_schema": "response"
@@ -22769,7 +22855,7 @@
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "response_schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_list_response_body",
-        "notes": "Optional owned-Agent query selector selects only an accepted same-Station owned Agent subject. Current controller custody is required; AccountId and PCR in active_series are the selected Agent, never the caller. No arbitrary cross-actor listing. Realm-native backup and native predecessor/manager archive roles are closed by realm_actor_contract.content_backup_contract. Never supply a fake Account/PCR or widen another Device/scope; local freeze is not a durable PUT. Native realm_actor_id uses deepObject/explode=true with both typed realm_id/principal_id components; the authenticated subject fixes its Realm; reject partial, duplicate, unknown and agent_id mixtures. The disjoint archive_inventory query is current-manager Service only, no scope/series/class filter; complete frozen all-scope manifest includes first-PUT packets regardless of Event success and immutable original producer sources. Cursor and digest bind actor/manager/role/full physical cut; no private keys are disclosed. Native Device series_predecessor returns metadata plus minimal immutable admission only, maximum one current head, empty for empty series, no cursor/limit/previous-series/ciphertext. Full original requires exact-head unlock.",
+        "notes": "Account pages are self-only. An Agent may only prepare a single authorized personal Sidecar using sidecar_id alone. No Agent backup inventory or cross-account selector. Realm-native backup and native predecessor/manager archive roles are closed by realm_actor_contract.content_backup_contract. Never supply a fake Account/PCR or widen another Device/scope; local freeze is not a durable PUT. Native realm_actor_id uses deepObject/explode=true with both typed realm_id/principal_id components; the authenticated subject fixes its Realm; reject partial, duplicate, unknown and mixed selectors. The disjoint archive_inventory query is current-manager Service only, no scope/series/class filter; complete frozen all-scope manifest includes first-PUT packets regardless of Event success and immutable original producer sources. Cursor and digest bind actor/manager/role/full physical cut; no private keys are disclosed. Native Device series_predecessor returns metadata plus minimal immutable admission only, maximum one current head, empty for empty series, no cursor/limit/previous-series/ciphertext. Full original requires exact-head unlock.",
         "query_schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_list_query",
         "auth_requirements": {
           "managed_device_signature": {
@@ -22785,7 +22871,7 @@
           }
         },
         "http_binding": {
-          "description": "Return the closed role-specific typed list response, with the confirmed active-series state. Account/Agent retain their bounded metadata page; native Device returns a non-paginated current-head response body; current Manager archive inventory remains its separately bounded page. Native mode requires both realm_actor_id components. Device mode selects the Realm of the authenticated Realm actor. It forbids agent_id, partial, duplicate, unknown or mixed native selectors. Managed Device metadata must match the complete actor/scope. Device purpose=series_predecessor returns only the current selected-series head (empty for an empty series), forbids cursor, limit, backup_kind, series_id, previous-series and old-packet enumeration. Head items contain typed native metadata and minimal immutable signed admission, never ciphertext/full native_source or sibling DeviceAuthorize/private scopes. Only exact current-head unlock returns the full original KeyBackup plus minimal admission for append/current-root recognition, not archive keys, raw roots or old Event access. Station independently verifies/retains full original author authority; the Device uses the original key bound by its live own-Station response to verify actual packet Ed, never today's Device key or fresh DID/governance discovery from a receipt signer. Current manager Service list requires purpose=archive_inventory and enumerates the complete subject custody inventory across scopes; Device/Account/Agent cannot use that alternative, which forbids circle_id, series_id and backup_kind subset filters. Native active_series uses its canonical closed native shape, not a dummy Account/PCR. Native head response has at most one metadata item, no cursor/has_more; metadata cannot replace full-envelope signature, digest or AAD verification. Manager inventory alone returns full original encrypted packets and source; its cursor binds full actor/current manager/frozen inventory cut rather than an ordinary Device scope page.",
+          "description": "An Agent may request only the exact Sidecar preparation context with sidecar_id alone. Return the closed role-specific typed list response, with the confirmed active-series state. Account retain their bounded metadata page; native Device returns a non-paginated current-head response body; current Manager archive inventory remains its separately bounded page. Native mode requires both realm_actor_id components. Device mode selects the Realm of the authenticated Realm actor. It forbids partial, duplicate, unknown or mixed native selectors. Managed Device metadata must match the complete actor/scope. Device purpose=series_predecessor returns only the current selected-series head (empty for an empty series), forbids cursor, limit, backup_kind, series_id, previous-series and old-packet enumeration. Head items contain typed native metadata and minimal immutable signed admission, never ciphertext/full native_source or sibling DeviceAuthorize/private scopes. Only exact current-head unlock returns the full original KeyBackup plus minimal admission for append/current-root recognition, not archive keys, raw roots or old Event access. Station independently verifies/retains full original author authority; the Device uses the original key bound by its live own-Station response to verify actual packet Ed, never today's Device key or fresh DID/governance discovery from a receipt signer. Current manager Service list requires purpose=archive_inventory and enumerates the complete subject custody inventory across scopes; Device/Account cannot use that alternative, which forbids circle_id, series_id and backup_kind subset filters. Native active_series uses its canonical closed native shape, not a dummy Account/PCR. Native head response has at most one metadata item, no cursor/has_more; metadata cannot replace full-envelope signature, digest or AAD verification. Manager inventory alone returns full original encrypted packets and source; its cursor binds full actor/current manager/frozen inventory cut rather than an ordinary Device scope page.",
           "security": [
             {
               "SessionGrantAuth": [],
@@ -22807,7 +22893,7 @@
               "in": "query",
               "name": "series_id",
               "required": false,
-              "description": "Filter by backup series for Account/Agent. Native Device series_predecessor and manager archive_inventory forbid this filter. When present, response metadata is ordered by series_sequence ascending so qualified clients can rebuild the chain.",
+              "description": "Filter by backup series for Account. Native Device series_predecessor and manager archive_inventory forbid this filter. When present, response metadata is ordered by series_sequence ascending so qualified clients can rebuild the chain.",
               "schema": {
                 "openapi_reference": "../schemas/agent-operations.schema.json#/$defs/backup_series_id"
               }
@@ -22816,7 +22902,7 @@
               "in": "query",
               "name": "backup_kind",
               "required": false,
-              "description": "Account/Agent-only backup class filter. Both native Device head and manager archive inventory branches forbid this filter.",
+              "description": "Account-only backup class filter. Both native Device head and manager archive inventory branches forbid this filter.",
               "schema": {
                 "type": "string",
                 "enum": [
@@ -22824,8 +22910,8 @@
                 ],
                 "x-arkret-value-ownership": {
                   "class": "owned_symbol",
-                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/2/schema",
-                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/2/schema",
+                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/1/schema",
+                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/1/schema",
                   "values": [
                     "secret_storage"
                   ]
@@ -22836,7 +22922,7 @@
               "in": "query",
               "name": "cursor",
               "required": false,
-              "description": "Account/Agent filter-bound or native manager archive-inventory continuation; changed list or active pointers invalidate it. Native Device series_predecessor forbids cursor and returns only the current selected-series head.",
+              "description": "Account filter-bound or native manager archive-inventory continuation; changed list or active pointers invalidate it. Native Device series_predecessor forbids cursor and returns only the current selected-series head.",
               "schema": {
                 "openapi_reference": "../schemas/keys-operations.schema.json#/$defs/cursor"
               }
@@ -22845,7 +22931,7 @@
               "in": "query",
               "name": "limit",
               "required": false,
-              "description": "Account/Agent metadata or native manager archive-inventory page limit; forbidden in native Device head mode.",
+              "description": "Account metadata or native manager archive-inventory page limit; forbidden in native Device head mode.",
               "schema": {
                 "type": "integer",
                 "minimum": 1,
@@ -22855,20 +22941,11 @@
             },
             {
               "in": "query",
-              "name": "agent_id",
-              "required": false,
-              "description": "Exact same-Station owned Agent selector; current controller custody is required. The subject AccountId is derived from accepted immutable provision, never from this DID alone. Cursor binds caller and subject independently.",
-              "schema": {
-                "openapi_reference": "../schemas/common-ids.schema.json#/$defs/did_core_id"
-              }
-            },
-            {
-              "in": "query",
               "name": "realm_actor_id",
               "required": false,
               "style": "deepObject",
               "explode": true,
-              "description": "Native-only complete RealmActorId. Both realm_actor_id[realm_id] and realm_actor_id[principal_id] are required together, with standard percent encoding for brackets and values. A JSON string, either component alone, duplicate/unknown members or agent_id co-occurrence is invalid. Native authentication derives the same exact complete subject independently; current manager-only purpose=archive_inventory uses this complete subject with no scope/series subset filter.",
+              "description": "Native-only complete RealmActorId. Both realm_actor_id[realm_id] and realm_actor_id[principal_id] are required together, with standard percent encoding for brackets and values. A JSON string, either component alone, duplicate/unknown members or mixed selectors is invalid. Native authentication derives the same exact complete subject independently; current manager-only purpose=archive_inventory uses this complete subject with no scope/series subset filter.",
               "schema": {
                 "openapi_reference": "../schemas/common-ids.schema.json#/$defs/realm_actor_id"
               }
@@ -22877,7 +22954,7 @@
               "in": "query",
               "name": "purpose",
               "required": false,
-              "description": "Native Device requires series_predecessor: only the complete own actor, exact scope and current selected-series head; cursor/limit/backup_kind/series_id/previous-series enumeration is forbidden, empty series is empty. Native manager may select archive_inventory: complete realm_actor_id is required and Account/Agent/ managed Device, circle_id, series_id and backup_kind filters are forbidden. The typed inventory page includes every first-PUT custody source, scope-series original and historical recipient declaration at one frozen private archive cut, with full inventory_digest. Neither branch grants plaintext-root or old-Event access.",
+              "description": "Native Device requires series_predecessor: only the complete own actor, exact scope and current selected-series head; cursor/limit/backup_kind/series_id/previous-series enumeration is forbidden, empty series is empty. Native manager may select archive_inventory: complete realm_actor_id is required and Account/ managed Device, circle_id, series_id and backup_kind filters are forbidden. The typed inventory page includes every first-PUT custody source, scope-series original and historical recipient declaration at one frozen private archive cut, with full inventory_digest. Neither branch grants plaintext-root or old-Event access.",
               "schema": {
                 "type": "string",
                 "enum": [
@@ -22886,8 +22963,8 @@
                 ],
                 "x-arkret-value-ownership": {
                   "class": "owned_symbol",
-                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/7/schema",
-                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/7/schema",
+                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/6/schema",
+                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/6/schema",
                   "values": [
                     "series_predecessor",
                     "archive_inventory"
@@ -22991,7 +23068,7 @@
           }
         },
         "http_binding": {
-          "description": "Account uploads retain their existing session/Device policy. The native alternative accepts only the registered realm_actor_recovery root-only envelope from its exact current managed Device. This and the native Device head-list/unlock-challenge/unlock are exactly four subject-only non-Event actions bounded by the Principal-control-signed DeviceAuthorize scopes/action list and actual Device possession/signature. They neither require nor mint a Service parent/terminal-child business grant. All real current Device, generation, exact scope, manager/registration/install/consent/status/membership/MLS/policy/quota gates remain mandatory; actual business Events independently keep every real grant/approval gate. It rechecks native manager/recovery/recipient sources, device_generation, both business gates, exact scope/action, installation, accepted MLS root context and scope-specific active series at the durable accepting cut. Identity recovery.enabled alone is not a PUT gate. Native root envelopes forbid expires_at, including explicit null; native metadata has no expiry. Accepted first-PUT custody must not disappear from generic expiry filtering or background cleanup; original packets/sources/indices/outcomes/coverage remain durable under root-custody rules. Account/Agent expiry contracts stay unchanged. Native ciphertext, original first-admission sources, first-PUT root inventory, series CAS and exact outcome commit atomically before this acknowledgement. A native Device request requires the native response branch with minimal immutable signed admission. The Station independently verifies and durably retains complete original Device/issuer/governance authority, but returns no full native_source, sibling DeviceAuthorize, other private scopes or history to the Device. The packet created_at remains its original producer-signed value; admission.accepted_at is the real first durable acceptance clock and never copied from client time. Account reply shape or accepted=true is insufficient. Exact retries preserve original admission/accepted_at and archive revision. Once accepted, an exact retry with still-valid original-requester authentication restores that fixed outcome before new epoch/recipient/business admission gates; actual Credential or original Device-generation invalidation still denies. The receipt envelope digest includes the complete original signature, independently of the existing unsigned supersedes digest. Any full-body/signature difference at the same backup ID is a zero-effect conflict. A local frozen packet is not an acknowledgement; exact retries retain the original packet identity.",
+          "description": "The only Agent signature branch deposits one personal Sidecar root for its Human owner (content-history section 3.3); it has no active-series authority. Account uploads retain their existing session/Device policy. The native alternative accepts only the registered realm_actor_recovery root-only envelope from its exact current managed Device. This and the native Device head-list/unlock-challenge/unlock are exactly four subject-only non-Event actions bounded by the Principal-control-signed DeviceAuthorize scopes/action list and actual Device possession/signature. They neither require nor mint a Service parent/terminal-child business grant. All real current Device, generation, exact scope, manager/registration/install/consent/status/membership/MLS/policy/quota gates remain mandatory; actual business Events independently keep every real grant/approval gate. It rechecks native manager/recovery/recipient sources, device_generation, both business gates, exact scope/action, installation, accepted MLS root context and scope-specific active series at the durable accepting cut. Identity recovery.enabled alone is not a PUT gate. Native root envelopes forbid expires_at, including explicit null; native metadata has no expiry. Accepted first-PUT custody must not disappear from generic expiry filtering or background cleanup; original packets/sources/indices/outcomes/coverage remain durable under root-custody rules. Account expiry contracts stay unchanged. Native ciphertext, original first-admission sources, first-PUT root inventory, series CAS and exact outcome commit atomically before this acknowledgement. A native Device request requires the native response branch with minimal immutable signed admission. The Station independently verifies and durably retains complete original Device/issuer/governance authority, but returns no full native_source, sibling DeviceAuthorize, other private scopes or history to the Device. The packet created_at remains its original producer-signed value; admission.accepted_at is the real first durable acceptance clock and never copied from client time. Account reply shape or accepted=true is insufficient. Exact retries preserve original admission/accepted_at and archive revision. Once accepted, an exact retry with still-valid original-requester authentication restores that fixed outcome before new epoch/recipient/business admission gates; actual Credential or original Device-generation invalidation still denies. The receipt envelope digest includes the complete original signature, independently of the existing unsigned supersedes digest. Any full-body/signature difference at the same backup ID is a zero-effect conflict. A local frozen packet is not an acknowledgement; exact retries retain the original packet identity.",
           "security": [
             {
               "SessionGrantAuth": [],
@@ -23783,7 +23860,7 @@
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_request_body",
         "response_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body",
-        "notes": "content-history.md section 10.1. Full-body outer request idempotency plus durable native subject/episode/nonce intent settlement. Stable I excludes signed current destination and fresh delivery challenge. Authenticate the current subject/custodian and origin first; use an existing removed/terminated terminal before any first-finalization membership gate. New terminal requires lost eligibility and actual absence or irreversible termination. The current governor verifies native proof/fence retention or lawful handoff import and signs a short-lived delivery attestation binding the original proof, fresh authorization and challenge. Historical proof, current reader and current delivery have separate verification inputs. Missing import/fence fails closed; a valid signature or a caller boolean does not establish native facts. The pending observation is immutable for its full-body retry and challenge, but native intent settlement may progress; observe again with a fresh challenge. No rejoin, private PCR coordinates, roots, new identity or ordinary group-chat archive guarantee. Same-body outer replay rechecks current authorization and returns the stored still-valid response or deterministic failed_precondition, never updates its bytes. Self wraps the unchanged peer delivery and separately projects proof-digest-bound historical and delivery-digest-bound current governor keys. Bare cached proof is not a fresh response. Deterministic first domain failures bind the full-body and challenge outcome; current authentication and source windows precede replay, while temporary native unavailability does not finalize the intent. A pending retirement followed by renewed participation converges only through the normal verified rekeyed path. One durable scope/episode terminal excludes a second retirement after rekeyed and directly releases its own temporary blocker, preserving old observations and the permanent endpoint fence. A protected durable acceptance retains its exact transcript, keys, acceptance time and qualified source/route context; restart rechecks the current reader and episode without imposing a new delivery lease. Unknown scope origins never fall back to ordinary Realm handoff eligibility; fixed Human/managed-Agent PCR and Direct origins remain nonmigratable. Sidecar authority follows its exact native governing Realm. The proof cut is target-local, while a registered cascade may commit an actual upstream terminal source from a different private stream; native causal qualification remains mandatory and no upstream coordinates are disclosed. A qualified request durably reserves subject/episode/nonce to exact I before first domain rejection; the origin enforces this across all governors before signing any source. Reservation alone creates no scope fence or blocker. Fresh challenge cannot change I; a different business intent needs a fresh nonce. Accepted predecessor safety obligations survive replacement loss and source expiry. Only a private native audit CAS with a qualified same-Actor/scope/genesis successor chain, exact safe terminal source, complete predecessor endpoint/admission coverage and retained permanent fences releases that predecessor blocker. It never rewrites old proofs/observations, grants old reader authority, substitutes an old cleanup result or creates a fourth cleanup state. Successor preparation includes all unresolved predecessor scopes and ready checks their settlement. Lawful handoff imports rejected reservations, obligations and satisfaction records as well as terminals. Outward current-scope completion is withheld until all related predecessor obligations are durably settled; use the existing typed response, not a private cross-service boolean receipt. A predecessor native terminal that won first remains immutable and needs no synthetic satisfaction record. The source includes required canonical predecessor_authorization_event_refs: origin attests complete native supersedes/generation causality for these prior same-scope authorizations, frozen with I even after a first domain rejection. The governor verifies the signed statement and its own retained obligations, not private account PCR originals. Changed association under the same I conflicts; unknown or omitted unresolved local predecessors fail closed. No extra endpoint or ordinary-reader disclosure. A predecessor already fulfilled by another episode is verified and reused as its original immutable audit, not rewritten for this successor. Recheck exact intent, signed original causal source, historical method, safe terminal/cut and full coverage, plus current native keeper authority, actual complete retention/import and permanent fences. A map key or old verified flag is insufficient. Missing sources remain unavailable; an explicit different audit candidate still conflicts. Ready and completion share this read predicate, while a terminated source forbids post-terminal rekeying and preserves already lawful earlier history; it never restores present write authority. Exact committed references match independently qualified native originals in all four members; changing Event/stream/position under one Commit ID is invalid. Advertise only when the authenticated route and durable cleanup are operational.",
+        "notes": "content-history.md section 10.1. Full-body outer request idempotency plus durable native subject/episode/nonce intent settlement. Stable I excludes signed current destination and fresh delivery challenge. Authenticate the current subject or purpose-authorized controller and origin first; use an existing removed/terminated terminal before any first-finalization membership gate. New terminal requires lost eligibility and actual absence or irreversible termination. The current governor verifies native proof/fence retention or lawful handoff import and signs a short-lived delivery attestation binding the original proof, fresh authorization and challenge. Historical proof, current reader and current delivery have separate verification inputs. Missing import/fence fails closed; a valid signature or a caller boolean does not establish native facts. The pending observation is immutable for its full-body retry and challenge, but native intent settlement may progress; observe again with a fresh challenge. No rejoin, private PCR coordinates, roots, new identity or ordinary group-chat archive guarantee. Same-body outer replay rechecks current authorization and returns the stored still-valid response or deterministic failed_precondition, never updates its bytes. Self wraps the unchanged peer delivery and separately projects proof-digest-bound historical and delivery-digest-bound current governor keys. Bare cached proof is not a fresh response. Deterministic first domain failures bind the full-body and challenge outcome; current authentication and source windows precede replay, while temporary native unavailability does not finalize the intent. A pending retirement followed by renewed participation converges only through the normal verified rekeyed path. One durable scope/episode terminal excludes a second retirement after rekeyed and directly releases its own temporary blocker, preserving old observations and the permanent endpoint fence. A protected durable acceptance retains its exact transcript, keys, acceptance time and qualified source/route context; restart rechecks the current reader and episode without imposing a new delivery lease. Unknown scope origins never fall back to ordinary Realm handoff eligibility; fixed Human/managed-Agent PCR and Direct origins remain nonmigratable. Sidecar authority follows its exact native governing Realm. The proof cut is target-local, while a registered cascade may commit an actual upstream terminal source from a different private stream; native causal qualification remains mandatory and no upstream coordinates are disclosed. A qualified request durably reserves subject/episode/nonce to exact I before first domain rejection; the origin enforces this across all governors before signing any source. Reservation alone creates no scope fence or blocker. Fresh challenge cannot change I; a different business intent needs a fresh nonce. Accepted predecessor safety obligations survive replacement loss and source expiry. Only a private native audit CAS with a qualified same-Actor/scope/genesis successor chain, exact safe terminal source, complete predecessor endpoint/admission coverage and retained permanent fences releases that predecessor blocker. It never rewrites old proofs/observations, grants old reader authority, substitutes an old cleanup result or creates a fourth cleanup state. Successor preparation includes all unresolved predecessor scopes and ready checks their settlement. Lawful handoff imports rejected reservations, obligations and satisfaction records as well as terminals. Outward current-scope completion is withheld until all related predecessor obligations are durably settled; use the existing typed response, not a private cross-service boolean receipt. A predecessor native terminal that won first remains immutable and needs no synthetic satisfaction record. The source includes required canonical predecessor_authorization_event_refs: origin attests complete native supersedes/generation causality for these prior same-scope authorizations, frozen with I even after a first domain rejection. The governor verifies the signed statement and its own retained obligations, not private account PCR originals. Changed association under the same I conflicts; unknown or omitted unresolved local predecessors fail closed. No extra endpoint or ordinary-reader disclosure. A predecessor already fulfilled by another episode is verified and reused as its original immutable audit, not rewritten for this successor. Recheck exact intent, signed original causal source, historical method, safe terminal/cut and full coverage, plus current native keeper authority, actual complete retention/import and permanent fences. A map key or old verified flag is insufficient. Missing sources remain unavailable; an explicit different audit candidate still conflicts. Ready and completion share this read predicate, while a terminated source forbids post-terminal rekeying and preserves already lawful earlier history; it never restores present write authority. Exact committed references match independently qualified native originals in all four members; changing Event/stream/position under one Commit ID is invalid. Advertise only when the authenticated route and durable cleanup are operational.",
         "idempotency_mechanism": "canonical_hash",
         "retry_safe": true,
         "canonical_hash_input": "full_body",
@@ -23803,7 +23880,7 @@
             }
           ],
           "summary": "Reconcile one departed recovery scope without granting membership or keys.",
-          "description": "The current native subject or explicit Agent custodian selects an exact prepared episode and inventory entry. Full-body outer idempotency is separate from the stable subject/episode/nonce intent. The owning Station durably freezes its derived peer request before sending; exact retries reuse it. Source or route renewal and subsequent polling require a fresh delivery challenge. The unchanged peer delivery contains an immutable historical proof and a fresh current-governor attestation. Self projects proof-digest-bound historical and delivery-digest-bound current keys separately. Current rejoin does not deny an existing terminal; revoked holders, old episodes and unknown targets fail closed. Bare cached proof or expired delivery cannot satisfy a new request. No new membership or keys are granted; full group-chat archive recovery is not guaranteed.",
+          "description": "The current native subject or purpose-authorized Agent controller Device selects an exact prepared episode and inventory entry. Full-body outer idempotency is separate from the stable subject/episode/nonce intent. The owning Station durably freezes its derived peer request before sending; exact retries reuse it. Source or route renewal and subsequent polling require a fresh delivery challenge. The unchanged peer delivery contains an immutable historical proof and a fresh current-governor attestation. Self projects proof-digest-bound historical and delivery-digest-bound current keys separately. Current rejoin does not deny an existing terminal; revoked holders, old episodes and unknown targets fail closed. Bare cached proof or expired delivery cannot satisfy a new request. No new membership or keys are granted; full group-chat archive recovery is not guaranteed.",
           "parameters": [],
           "requestBody": {
             "required": true,
@@ -23861,7 +23938,7 @@
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "response_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_preparation",
-        "notes": "Read the current private content-recovery preparation by the original accepted replacement authorization Event. Human recovery terminal admission atomically records the episode/fence intent and fixes its PCR cut; Agent preparation uses the current accepted Agent key replacement covering Commit. Background preparation freezes the complete native admission/claim/consume/outgoing-intent census. This GET neither creates an episode nor selects a replacement key. pending never returns an inventory ref; prepared returns the immutable private canonical inventory Blob, not client plaintext/history-ready evidence. Verify the current native endpoint-bound subject SessionGrant or current explicit Agent history custodian, accepted original identity and endpoint source, same episode and private ACL on resource and every Blob read. Unknown, foreign, old endpoint or old episode selectors are indistinguishable not_found. No identity receipt mutation, recovery-session lifetime dependency, peer/open access or new signing/prepare command. Complete preparation includes all unresolved predecessor scopes and their private obligation associations across successive recoveries, even with no current leaf or membership; already prepared bytes remain immutable and no old reader authority is restored.",
+        "notes": "Read the current private content-recovery preparation by the original accepted replacement authorization Event. Human recovery terminal admission atomically records the episode/fence intent and fixes its PCR cut; Agent preparation uses the current accepted Agent key replacement covering Commit. Background preparation freezes the complete native admission/claim/consume/outgoing-intent census. This GET neither creates an episode nor selects a replacement key. pending never returns an inventory ref; prepared returns the immutable private canonical inventory Blob, not client plaintext/history-ready evidence. Verify the current native endpoint-bound subject SessionGrant or current purpose-authorized Agent controller Device, accepted original identity and endpoint source, same episode and private ACL on resource and every Blob read. Unknown, foreign, old endpoint or old episode selectors are indistinguishable not_found. No identity receipt mutation, recovery-session lifetime dependency, peer/open access or new signing/prepare command. Complete preparation includes all unresolved predecessor scopes and their private obligation associations across successive recoveries, even with no current leaf or membership; already prepared bytes remain immutable and no old reader authority is restored.",
         "http_binding": {
           "parameters": [
             {
@@ -23880,7 +23957,7 @@
             }
           ],
           "summary": "Read private recovery preparation from its accepted replacement authorization.",
-          "description": "The native identity/pairing result fixes this episode. pending has no inventory ref; prepared exposes only the immutable private inventory locator and never attests client history-ready. Current subject or explicit current Agent custodian only. No body, caller-selected key, peer route or episode creation.",
+          "description": "The native identity/pairing result fixes this episode. pending has no inventory ref; prepared exposes only the immutable private inventory locator and never attests client history-ready. Current subject or current purpose-authorized Agent controller Device only. No body, caller-selected key, peer route or episode creation.",
           "responses": {
             "200": {
               "description": "Current private preparation, pending or prepared.",
@@ -27106,7 +27183,7 @@
         ],
         "profile": "ak.profile.principal_control_realm.v1",
         "root_control_only": true,
-        "notes": "Only the exact current native controller of the target Agent PCR may select its backup series under the immutable provision history_custody binding. Never grantable to Realm members, co-owners or runtime keys. The Human self-authored proof branch remains subject-native. A disjoint native RealmActor branch is non-grantable current-manager maintenance in realm_control, scoped by exact actor/scope/class; it is not Agent custody, PCR or Device write authority. recovery.enabled is not its gate.",
+        "notes": "No delegated or Agent selection. The current Account Device selects its own series by self-authored proof. Native realm_control maintenance is non-grantable and requires the exact current manager Service; recovery.enabled is not its gate.",
         "event_mapping_kind": "same_name"
       },
       {
@@ -27322,7 +27399,7 @@
         ],
         "profile": "ak.profile.principal_control_realm.v1",
         "event_mapping_kind": "same_name",
-        "notes": "The sole delegated branch is the verified history record signed by the current native controller Device in its Agent PCR under the immutable custody provision. Replacement-authored progress uses its current native endpoint and the immutable recovery episode. Neither branch is grantable to another actor.",
+        "notes": "Non-grantable. Only the exact current replacement endpoint records its own progress. Controller read permission never permits signing for the replacement.",
         "root_control_only": true
       },
       {
@@ -28386,7 +28463,7 @@
         "target_event_kinds": [],
         "profile": null,
         "subject_only": true,
-        "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Existing Account/Agent branches are unchanged.",
+        "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Agent Sidecar deposit follow their independent subject and scope gates.",
         "event_mapping_kind": "non_event_surface"
       },
       {
@@ -28397,7 +28474,7 @@
         "target_event_kinds": [],
         "profile": null,
         "subject_only": true,
-        "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Existing Account/Agent branches are unchanged.",
+        "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Agent Sidecar deposit follow their independent subject and scope gates.",
         "event_mapping_kind": "non_event_surface"
       },
       {
@@ -28408,7 +28485,7 @@
         "target_event_kinds": [],
         "profile": null,
         "subject_only": true,
-        "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Existing Account/Agent branches are unchanged.",
+        "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Agent Sidecar deposit follow their independent subject and scope gates.",
         "event_mapping_kind": "non_event_surface"
       },
       {
@@ -28419,7 +28496,7 @@
         "target_event_kinds": [],
         "profile": null,
         "subject_only": true,
-        "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Existing Account/Agent branches are unchanged.",
+        "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Agent Sidecar deposit follow their independent subject and scope gates.",
         "event_mapping_kind": "non_event_surface"
       },
       {
@@ -31979,9 +32056,6 @@
     "current_list_title_batch_schema_ref": "schemas/content-encryption.schema.json#/$defs/current_list_title_batch",
     "cleanup_schema_ref": "schemas/content-encryption.schema.json#/$defs/cleanup_inventory",
     "history_backup_access": "current_device_object_bound_original_protection_only",
-    "agent_custody_source": "accepted_immutable_agent_provision",
-    "agent_series_signer": "current_custodian_device_native_authority",
-    "agent_envelope_signer": "current_custodian_device_or_current_native_runtime",
     "coverage_page_size": 256,
     "history_recovery_event_kind": "ak.mls.history_recovery",
     "recovery_source_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_source",

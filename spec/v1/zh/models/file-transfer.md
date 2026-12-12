@@ -50,7 +50,7 @@ transfer_key = derive_account_data_key(transfer_id)
 
 ## 3. Transfer Record
 
-`ak.file_transfer.v1:<transfer_key>` 的 plaintext value 字段顺序与 `ak.schema.file_transfer.v1` 对齐：
+`ak.file_transfer.v1:<transfer_key>` 的加密前及解密后完整值均按 Account Data 键登记校验，plaintext value 字段顺序与 `ak.schema.file_transfer.v1` 对齐：
 
 | 字段 | 必填 | 说明 |
 | --- | --- | --- |
