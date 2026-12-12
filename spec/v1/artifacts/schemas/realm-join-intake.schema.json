@@ -523,6 +523,11 @@
         "action": {
           "type": "string",
           "enum": [
+            "ak.call.join",
+            "ak.call.record",
+            "ak.call.screen_share",
+            "ak.call.signal.send",
+            "ak.call.transcribe",
             "ak.event.read",
             "ak.message.create",
             "ak.message.redact.own",
@@ -540,6 +545,11 @@
             "authority": "realm-join-intake.schema.json#/$defs/owned_agent_content_intent/properties/action",
             "owner": "realm-join-intake.schema.json#/$defs/owned_agent_content_intent/properties/action",
             "values": [
+              "ak.call.join",
+              "ak.call.record",
+              "ak.call.screen_share",
+              "ak.call.signal.send",
+              "ak.call.transcribe",
               "ak.event.read",
               "ak.message.create",
               "ak.message.redact.own",
