@@ -563,7 +563,10 @@ def complete_scope_rekey(terminals, blockers, authorization, result, native):
     """
     entry = authorization['inventory_entry']
     actor_is_agent = authorization['replacement']['endpoint']['kind'] == 'agent_runtime'
-    sidecar = native.get('verified_realm_purpose') == 'sidecar'
+    purpose = native.get('verified_realm_purpose')
+    if actor_is_agent and purpose not in {'collaboration', 'direct_conversation', 'sidecar'}:
+        raise ValueError('missing verified Realm purpose for Agent recovery')
+    sidecar = purpose == 'sidecar'
     backups = result.get('backup_refs')
     must_deposit = not actor_is_agent or (sidecar and native.get('owner_recovery_unlock') is not False)
     if (result.get('state') != 'rekeyed' or result.get('remaining_old_leaf_count') != 0

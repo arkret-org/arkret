@@ -759,10 +759,14 @@ class ContentHistoryContractTest(unittest.TestCase):
         proof = value["signature_proof"]; proof.pop("device_id"); proof.pop("device_authorize_event_id")
         proof["agent_authorization_event_ref"] = self.fixture["hpke_grant"]["grant"]["recipient_key_event_ref"]
         self.validate("key-backup.schema.json", value)
-        self.assertFalse(self.fixture["kat"]["root_context"]["effective_scope"].get("sidecar_id"))
-        value["contents"][0]["root_context"]["effective_scope"] = {"kind": "realm", "realm_id":
-            "ak:realm:" + self.fixture["kat"]["root_context"]["genesis_event_ref"].split(":", 2)[2]}
-        self.validate("key-backup.schema.json", value)
+        from tools.content_history import verify_backup_signer_scope
+        context = value["contents"][0]["root_context"]
+        key = (context["effective_scope"]["realm_id"], context["genesis_event_ref"])
+        for facts in ({}, {key: "collaboration"}, {key: "direct_conversation"},
+                      {(key[0], "different-genesis"): "sidecar"}):
+            with self.assertRaisesRegex(ValueError, "verified Sidecar"):
+                verify_backup_signer_scope(value, facts)
+        verify_backup_signer_scope(value, {key: "sidecar"})
         for field, item in (("source_commit_ref", self.fixture["root_backup"]["envelope"]["source_commit_ref"]), ("device_id", self.fixture["kat"]["content_context"]["producer"]["endpoint"]["device_id"])):
             bad = copy.deepcopy(value); bad[field] = item
             self.invalid("key-backup.schema.json", bad)

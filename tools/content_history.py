@@ -253,6 +253,18 @@ def qualify_history_grant(grant, accepted_request_ref, accepted_request,
                                    request_created_at, now)
 
 
+def verify_backup_signer_scope(envelope, verified_purposes):
+    """Check an Agent deposit against locally verified genesis facts, never wire hints."""
+    if "agent_authorization_event_ref" not in envelope["signature_proof"]:
+        return
+    for item in envelope["contents"]:
+        context = item["root_context"]
+        scope = context["effective_scope"]
+        key = (scope["realm_id"], context["genesis_event_ref"])
+        if scope["kind"] != "realm" or verified_purposes.get(key) != "sidecar":
+            raise ValueError("Agent deposits require verified Sidecar genesis")
+
+
 def coverage_pages(scope, genesis, cut, entries, backup_refs):
     positions = [row["source"]["stream_position"] for row in entries]
     if positions != list(range(cut["stream_position"] + 1)):
