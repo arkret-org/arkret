@@ -146,41 +146,16 @@ def check_schema_root_reachability(lint: Lint) -> None:
         ):
             lint.fail(ROOT_REGISTRY, f"formal_roots[{index}] has no live implementation dispatch")
 
-    compatibility = registry.get("compatibility_review")
-    compatibility_refs = compatibility.get("schema_refs") if isinstance(compatibility, dict) else None
-    if (
-        not isinstance(compatibility, dict)
-        or not isinstance(compatibility.get("owner"), str)
-        or not isinstance(compatibility.get("reason"), str)
-        or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(compatibility.get("review_by", "")))
-        or not isinstance(compatibility_refs, list)
-        or not all(isinstance(item, str) for item in compatibility_refs)
-    ):
-        lint.fail(ROOT_REGISTRY, "compatibility_review must declare owner, reason, review_by and schema_refs")
-        return
-    if len(compatibility_refs) != len(set(compatibility_refs)):
-        lint.fail(ROOT_REGISTRY, "compatibility schema roots must be unique")
-
     base_roots = _machine_roots(documents)
     base_roots.extend(_schema_ref_key(value) for value in formal_refs)
     reached = _reachable(documents, base_roots)
     unreachable = all_defs - reached
-    expected_compatibility: set[tuple[str, str]] = set()
-    for schema_ref in compatibility_refs:
-        try:
-            key = _schema_ref_key(schema_ref)
-            _resolve_pointer(documents[key[0]], key[1])
-            expected_compatibility.add(key)
-        except (ValueError, KeyError, TypeError):
-            lint.fail(ROOT_REGISTRY, f"stale compatibility schema root: {schema_ref}")
 
-    for file_name, fragment in sorted(unreachable - expected_compatibility):
+    if "compatibility_review" in registry:
+        lint.fail(ROOT_REGISTRY, "compatibility_review exemptions are retired and forbidden")
+
+    for file_name, fragment in sorted(unreachable):
         lint.fail(
             SCHEMAS / file_name,
-            f"orphan schema definition {fragment} is unreachable from every protocol owner; connect it to an operation, Event kind, owned schema or registered dated root",
-        )
-    for file_name, fragment in sorted(expected_compatibility - unreachable):
-        lint.fail(
-            ROOT_REGISTRY,
-            f"compatibility root schemas/{file_name}#{fragment} is now reachable and must be removed from the review list",
+            f"orphan schema definition {fragment} is unreachable from every protocol owner; connect it to an operation, Event kind, owned schema or registered formal root",
         )

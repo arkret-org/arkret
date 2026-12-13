@@ -15,7 +15,7 @@
   "properties": {
     "device_message_id": {
       "$ref": "#/$defs/device_message_id",
-      "description": "Sender-assigned stable identity of one logical to-device message. Queue services MUST preserve it byte-for-byte across retries and redelivery. Receivers deduplicate by the exact closed sender identity and device_message_id: (sender_account_id, sender_device_id, device_message_id), (sender_agent_id, device_message_id), or (sender_id, device_message_id)."
+      "description": "Sender-assigned stable identity of one logical to-device message. Queue services MUST preserve it byte-for-byte across retries and redelivery. Receivers deduplicate by the exact closed sender identity and device_message_id: (sender_account_id, sender_device_id, device_message_id), (sender_agent_id, device_message_id), or (sender_station_id, device_message_id)."
     },
     "kind": {
       "type": "string",
@@ -27,7 +27,7 @@
     },
     "sender_device_id": {
       "$ref": "#/$defs/device_id",
-      "description": "Authoring human device. Exactly one sender endpoint branch is present: sender_account_id plus this field, the complete sender_agent_* triple, or sender_id. An Agent runtime has no device identity and MUST NOT be disguised as an ak:device; the restricted Station materializer likewise has a service identity rather than a fake device."
+      "description": "Authoring human device. Exactly one sender endpoint branch is present: sender_account_id plus this field, the complete sender_agent_* triple, or sender_station_id. An Agent runtime has no device identity and MUST NOT be disguised as an ak:device; the restricted Station materializer likewise has a service identity rather than a fake device."
     },
     "sender_agent_id": {
       "$ref": "#/$defs/did_core_id",
@@ -41,9 +41,9 @@
       "$ref": "./common-ids.schema.json#/$defs/event_id",
       "description": "Accepted Agent key authorization Event that anchors sender_agent_verification_method."
     },
-    "sender_id": {
+    "sender_station_id": {
       "$ref": "#/$defs/did_core_id",
-      "description": "Station service identity that internally materialized an actor-private update for the holder. This branch is restricted to actor_private_update_kind, and sender_id MUST equal recipient_account_id.station_id and the Station identity bound to the recipient's current authenticated self/to-device surface. It is not a bearer delegation and cannot be submitted through ak.self.device_messages.command.send.v1."
+      "description": "Station service identity that internally materialized an actor-private update for the holder. This branch is restricted to actor_private_update_kind, and sender_station_id MUST equal recipient_account_id.station_id and the Station identity bound to the recipient's current authenticated self/to-device surface. It is not a bearer delegation and cannot be submitted through ak.self.device_messages.command.send.v1."
     },
     "recipient_account_id": {
       "$ref": "./common-ids.schema.json#/$defs/account_id",
@@ -93,7 +93,7 @@
       }
     },
     {
-      "$comment": "Closed sender endpoint XOR: sender_account_id plus sender_device_id, the complete sender_agent_* triple, or sender_id. Half-filled and mixed branches are rejected.",
+      "$comment": "Closed sender endpoint XOR: sender_account_id plus sender_device_id, the complete sender_agent_* triple, or sender_station_id (restricted to actor_private_update_kind). Half-filled and mixed branches are rejected.",
       "oneOf": [
         {
           "required": [
@@ -119,7 +119,7 @@
               },
               {
                 "required": [
-                  "sender_id"
+                  "sender_station_id"
                 ]
               }
             ]
@@ -145,7 +145,7 @@
               },
               {
                 "required": [
-                  "sender_id"
+                  "sender_station_id"
                 ]
               }
             ]
@@ -153,8 +153,13 @@
         },
         {
           "required": [
-            "sender_id"
+            "sender_station_id"
           ],
+          "properties": {
+            "kind": {
+              "$ref": "#/$defs/actor_private_update_kind"
+            }
+          },
           "not": {
             "anyOf": [
               {
@@ -188,29 +193,14 @@
       ]
     },
     {
-      "$comment": "Only the recipient Station's internal materializer may use the service branch, and only for the closed actor-private update kind set. sender_id equality with recipient_account_id.station_id and authenticated service binding are semantic checks described by the normative prose.",
-      "if": {
-        "required": [
-          "sender_id"
-        ]
-      },
-      "then": {
-        "properties": {
-          "kind": {
-            "$ref": "#/$defs/actor_private_update_kind"
-          }
-        }
-      }
-    },
-    {
       "if": {
         "properties": {
           "kind": {
             "const": "ak.read_cursor.update",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
-              "authority": "device-message.schema.json#/allOf/3/if/properties/kind",
-              "owner": "device-message.schema.json#/allOf/3/if/properties/kind",
+              "authority": "device-message.schema.json#/allOf/2/if/properties/kind",
+              "owner": "device-message.schema.json#/allOf/2/if/properties/kind",
               "values": [
                 "ak.read_cursor.update"
               ]
@@ -225,6 +215,33 @@
         "properties": {
           "content": {
             "$ref": "#/$defs/read_cursor_update_content"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "ak.file_transfer.key.v1",
+            "x-arkret-value-ownership": {
+              "class": "namespaced_symbol",
+              "authority": "device-message.schema.json#/allOf/3/if/properties/kind",
+              "owner": "device-message.schema.json#/allOf/3/if/properties/kind",
+              "values": [
+                "ak.file_transfer.key.v1"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "content": {
+            "$ref": "./file-transfer.schema.json#/$defs/file_transfer_key_content"
           }
         }
       }

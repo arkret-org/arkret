@@ -381,7 +381,7 @@
             "$ref": "./stream-commit.schema.json#/$defs/stream_head",
             "properties": {
               "stream_ref": {
-                "$ref": "./realm-read-operations.schema.json#/$defs/realm_stream_ref"
+                "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
               }
             }
           }

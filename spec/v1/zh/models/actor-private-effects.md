@@ -63,7 +63,7 @@ Station 基线操作包 `ak.operation_bundle.station.http_core_current.v1` 提�
 | --- | --- |
 | `ak.device.push_route` / `ak.agent.participation.set` | `revision` |
 | `ak.account_data.set` | `revision`（至少 1）和 `updated_at`，包括有版本的物理删除 tombstone |
-| `ak.read_cursor.advance` | `marker`，类型为 `read_marker_response_body`，取首次接纳时的胜出游标 |
+| `ak.read_cursor.advance` | `marker`，类型为 `read_cursor_marker`，取首次接纳时的胜出游标 |
 | `ak.agent.action_request`、`ak.agent.action_reject` | 无 |
 
 落后的游标候选仍可接纳为 no-op，响应保留当时的胜出 marker。任一分支的 exact retry MUST 重放首次保存的响应。

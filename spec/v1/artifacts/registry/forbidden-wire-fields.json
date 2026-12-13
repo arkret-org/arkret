@@ -2586,7 +2586,7 @@
       "context": "single_kind_identifier_fields",
       "since_revision": "2026-05-25",
       "rejection_level": "hard_reject",
-      "replacement": "parent_space_id / default_realm_id / retention_policy_id / disclosure_policy_id / rate_limit_policy_id / policy_id",
+      "replacement": "parent_space_id / default_realm_id / retention_policy_id / disclosure_policy_id / rate_limit_policy / policy_id",
       "allowed_contexts": [
         "changelog",
         "negative_test"

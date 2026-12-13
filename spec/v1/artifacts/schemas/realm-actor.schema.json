@@ -24,28 +24,7 @@
       "additionalProperties": false
     },
     "control_scope": {
-      "type": "object",
-      "required": [
-        "kind",
-        "realm_id"
-      ],
-      "properties": {
-        "kind": {
-          "const": "realm_control",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "realm-actor.schema.json#/$defs/control_scope/properties/kind",
-            "owner": "realm-actor.schema.json#/$defs/control_scope/properties/kind",
-            "values": [
-              "realm_control"
-            ]
-          }
-        },
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        }
-      },
-      "additionalProperties": false
+      "$ref": "./stream-commit.schema.json#/$defs/realm_control_stream_ref"
     },
     "create_payload": {
       "type": "object",

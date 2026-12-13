@@ -71,9 +71,6 @@
       "$ref": "./event-envelope.schema.json"
     },
     {
-      "$ref": "#/$defs/EventsSubmitBatchRequestBody"
-    },
-    {
       "$ref": "#/$defs/EffectiveGrantSnapshot"
     },
     {
@@ -1222,7 +1219,7 @@
               "$ref": "#/$defs/EventId"
             },
             "marker": {
-              "$ref": "./read-cursor-operations.schema.json#/$defs/read_marker_response_body"
+              "$ref": "./read-cursor-operations.schema.json#/$defs/read_cursor_marker"
             }
           },
           "additionalProperties": false
@@ -1437,24 +1434,6 @@
           }
         }
       ]
-    },
-    "EventsSubmitBatchRequestBody": {
-      "type": "object",
-      "description": "Legacy-named typed array retained only as the nested prepared_event_unit request in security-transaction.schema.json. It is not an ak.self.events.command.submit.v1 request: that operation accepts only authority-commit-operations.schema.json#/$defs/self_submit_request_body, including its closed ordinary_realm_bootstrap branch. The parent security transaction fixes the recovery unit type, slot count, order and authorization; this array alone grants no generic Event batch admission.",
-      "required": [
-        "events"
-      ],
-      "properties": {
-        "events": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 500,
-          "items": {
-            "$ref": "#/$defs/EventAdmissionSubmission"
-          }
-        }
-      },
-      "additionalProperties": false
     },
     "EffectiveCapabilityGrantView": {
       "type": "object",

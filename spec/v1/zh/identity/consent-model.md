@@ -118,7 +118,6 @@ peer 签名继续唯一引用 `ak.http_signature.scenario.consent_current_read.v
 - `content-digest`（relay request 总是带 body）
 - `source-service-id`、`destination-service-id`
 - `source-trust-domain`、`destination-trust-domain`
-- `destination-service-endpoint-digest`（条件项：经 shared ingress 抵达 destination 时必需）
 <!-- END ak-http-signature-covered-set -->
 
 ### 6.3.2 交接后的私有接受与 hosting 代理（normative）

@@ -221,7 +221,7 @@ success body。`wire_scope=actor_private_event` 的 kind 不经本 operation 接
 `ordinary_realm_bootstrap` 以 UUIDv7 `idempotency_key` 与完整 caller-signed
 `EventAdmissionSubmission[]` 提交；每条 Event 单独取得连续 StreamCommit，成功与
 exact replay 均按原顺序返回同一批完整 source Commit，失败不产生部分成功。
-旧 `service-operation-dtos.schema.json#/$defs/EventsSubmitBatchRequestBody` 只供
+安全事务的 `prepared_event_unit.request` 直接引用收窄到 `event` 字段的 `service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission`，旧批量事件提交包装已退役。
 `security-transaction.schema.json#/$defs/prepared_event_unit` 内嵌使用，不是此
 HTTP operation 的通用 batch 分支。以后若登记独立 Event 的便捷 batch，必须
 另行定义逐项 outcome、无 staged 同批依赖与无整组原子性；本 operation 当前

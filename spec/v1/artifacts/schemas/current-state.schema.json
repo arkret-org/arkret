@@ -5363,7 +5363,7 @@
           "additionalProperties": false
         },
         "source_stream_ref": {
-          "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/0"
+          "$ref": "./stream-commit.schema.json#/$defs/realm_stream_ref"
         },
         "revision": {
           "$ref": "#/$defs/revision"

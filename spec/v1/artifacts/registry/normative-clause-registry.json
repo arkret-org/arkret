@@ -272,7 +272,7 @@
       "status": "active",
       "category": "distributed_write",
       "source_anchor": "spec/v1/zh/sync/client-sync.md#10-to-device-delivery",
-      "section_digest": "sha256:1dbd3ab8c99f3b54c729c0fcd24e994b96fa84ce117efa44f8f95247ace06f3b",
+      "section_digest": "sha256:3a0529cb766ff36fc2fdb57282032dddf2b678d3a0b367150f7ced6f65c0ae69",
       "requirement": "Recipient-private delivery preserves exact DeviceMessageEnvelope and MlsWelcomeDelivery branches in one ordered queue: each kind uses its closed durable deduplication key, unacknowledged items survive content expiry and capacity pressure, full capacity rejects new first admission atomically while a Welcome a member Station stores through committed replication counts toward capacity without being refused, and only explicit ACK confirms durable processing. Deferred items keep capacity while other Realms and DeviceMessages progress. Freeze the continuation chain's actual outputs at token issuance and restore deferred Welcomes beyond prior cursors in Realm order. Invalidation releases capacity without claiming receipt and survives replication and late ACK. Both account delta and list/continuation execute the same home-Station Welcome delivery gate for Human devices and Agent runtimes before emitting Welcome ciphertext (local exact session/endpoint authorization plus the anchored local verified Realm replica cut for current effective membership, current join generation, and applicable owned-Agent delivery policy, under the symmetric G-to-H replication propagation boundary without per-read remote governor RPC). Leave/ban or rejoin Commit installation terminally invalidates prior-generation undelivered Welcomes in the same transaction so cumulative ACK stays intact; re-emitting Welcome ciphertext re-runs the gate while ACK/consume confirmation retries never emit new Welcome bytes. Devices of managed Bots and authorized bridge gateways receive only Welcome, never DeviceMessage; unexpected deliveries cannot be processed, skipped or cumulatively acknowledged.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -837,7 +837,7 @@
       "status": "active",
       "category": "privacy",
       "source_anchor": "spec/v1/zh/crypto-media/webrtc-signaling.md#3b-通话邀请的三层-consent-准入normative",
-      "section_digest": "sha256:870abe5fd354b4e2c1c131f7a79a682521a3feaf489704ab412034e08f09a3dc",
+      "section_digest": "sha256:6ec2fbc61a91bd45c58500904c54600772226c73fe3184351a4fbf02b7f1aac3",
       "requirement": "Producer-signed exact encrypted invitation and per-holder current product/ring/token cuts, unique exact-peer concrete permissions with no OR fallback, revoke races, explicit token lifecycle branches, opaque responses and lawful recovery. Human and user-managed Agent PCRs reject independent handoff; only independently authorized Organization PCRs with existing Consent capability may switch governor.",
       "testability_grade": "vector",
       "evidence_refs": [

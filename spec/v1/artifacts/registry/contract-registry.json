@@ -12502,12 +12502,6 @@
         "binds": "The deployment trust domain the request is addressed to, so a cross-domain transaction cannot be replayed into another deployment."
       },
       {
-        "component": "destination-service-endpoint-digest",
-        "kind": "header",
-        "header": "Destination-Service-Endpoint-Digest",
-        "binds": "The digest of the addressed service endpoint, so a shared-ingress delivery cannot be replayed onto a different endpoint behind the same ingress."
-      },
-      {
         "component": "arkret-managed-device",
         "kind": "header",
         "header": "Arkret-Managed-Device",
@@ -12652,7 +12646,7 @@
       {
         "scenario_id": "ak.http_signature.scenario.signal_relay.v1",
         "label": "Single-hop signal envelope peer relay",
-        "applies_to": "ak.peer.signal.command.relay.v1. It is the service-to-service scenario with the endpoint binding a shared ingress needs; its freshness window is the shared one.",
+        "applies_to": "ak.peer.signal.command.relay.v1. It is the native service-to-service scenario with mandatory dual-domain headers; shared ingress disambiguates via signed destination-service-id and canonical external @target-uri/@authority.",
         "extends": "ak.http_signature.scenario.service_to_service.v1",
         "additional_covered_components": [
           "content-digest",
@@ -12661,12 +12655,7 @@
           "source-trust-domain",
           "destination-trust-domain"
         ],
-        "conditional_covered_components": [
-          {
-            "component": "destination-service-endpoint-digest",
-            "condition": "the destination is reached through a shared ingress"
-          }
-        ],
+        "conditional_covered_components": [],
         "required_headers": [
           "Signature",
           "Signature-Input",
@@ -12944,12 +12933,7 @@
           "source-trust-domain",
           "destination-trust-domain"
         ],
-        "conditional_covered_components": [
-          {
-            "component": "destination-service-endpoint-digest",
-            "condition": "the destination is reached through a shared ingress"
-          }
-        ],
+        "conditional_covered_components": [],
         "required_headers": [
           "Signature",
           "Signature-Input",
@@ -12973,7 +12957,8 @@
         "error_codes": [
           "http_signature_required",
           "http_signature_invalid",
-          "signature_window_invalid"
+          "signature_window_invalid",
+          "cross_domain_replay_rejected"
         ]
       },
       {
@@ -12988,12 +12973,7 @@
           "source-trust-domain",
           "destination-trust-domain"
         ],
-        "conditional_covered_components": [
-          {
-            "component": "destination-service-endpoint-digest",
-            "condition": "the destination is reached through a shared ingress"
-          }
-        ],
+        "conditional_covered_components": [],
         "required_headers": [
           "Signature",
           "Signature-Input",
@@ -33868,5 +33848,14 @@
         ]
       }
     }
+  },
+  "address_link_token_contract": {
+    "claims_schema_ref": "schemas/object-addressing.schema.json#/$defs/signed_address_link_token_claims",
+    "target_descriptor_schema_ref": "schemas/object-addressing.schema.json#/$defs/address_link_target_descriptor",
+    "kind_discriminator_path": "target_descriptor.address_link_kind",
+    "allowed_token_kinds": [
+      "invite",
+      "preview"
+    ]
   }
 }

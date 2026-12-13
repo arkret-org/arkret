@@ -102,6 +102,7 @@ Schema id: `ak.schema.realm.v1`
 | --- | --- | --- | --- | --- |
 | `id` | yes | `id:realm` | 以 `ak:realm:` 开头。 | Realm ID。 |
 | `schema` | yes | `ak.schema.realm.v1` | 固定。 | 对象 schema。 |
+| `purpose` | yes | `enum(collaboration, direct_conversation, principal_control, agent_control, sidecar)` | 只读；逐值复制自已验 `RealmGenesis.purpose`。 | Realm 唯一用途投影；`fields.purpose` 与 `fields.collaboration_role` 均被禁止。 |
 | `title` | yes | `string` | 1..256 UTF-8 chars。 | 人类可读名称；产品 UI MAY 隐藏或弱化它。 |
 | `summary` | no | `string` | SHOULD <= 2048 chars。 | 简短说明。 |
 | `security_class` | no | `enum(standard, high_assurance)` | 默认 `standard`。`high_assurance` MUST 满足 `federation_policy ∈ {closed, restricted, quarantine}`。 | 安全等级标签。 |
@@ -130,7 +131,7 @@ Schema id: `ak.schema.realm.v1`
 | 字段组 | 唯一 canonical carrier |
 | --- | --- |
 | `trust_domain`、`security_class`、`governance_station_id`、`initial_join_rule`、`initial_history_access`、`initial_encryption_backup_strategy`、`initial_discoverability` | `ak.realm.create` 的 closed `ak.schema.realm_genesis.v1` object；这些 generation-0 identity、authority 与初始策略坐标进入 Realm ID preimage。 |
-| `fields.purpose`、`fields.collaboration_role` | `ak.realm.create` 的 closed genesis `purpose`；reducer 按本节映射表确定性投影，无独立作者入口。 |
+| 顶层只读 `purpose` | `ak.realm.create` 的 closed genesis `purpose`；reducer 逐值复制五值枚举，无独立作者入口；`fields.purpose` 与 `fields.collaboration_role` 禁止出现。 |
 | `schema_refs` | genesis reducer 初始化核心 schema；后续唯一作者入口是 `ak.realm.schema` → `realm_schema` 的完整替换。 |
 | `title`、`summary`、`avatar_blob_ref` | `ak.realm.profile` → `realm_profile`。 |
 | `default_discoverability` | `ak.realm.discovery`。 |
@@ -147,17 +148,7 @@ Schema id: `ak.schema.realm.v1`
 
 **结构角色只由签名 genesis `purpose` 决定（normative）**：Realm 类别的唯一 authority 是已验证的 closed `ak.schema.realm_genesis.v1` 的 `purpose`（见 [§2.5](#25-akrealmcreate-reducer-bootstrapnormative)）。`schema_refs` **MUST NOT** 承载结构角色 profile；两条写入路径（genesis 与 `ak.realm.schema`）的接受面因此完全对称，都只接受已注册 `ak.schema.*.vN`。receiver MUST NOT 从 `schema_refs`、`fields`、私有 active-profile 集合、`ServiceDescribe` 或任何可编辑投影反推 Realm 类别；判定前 MUST 先验证 genesis 及其接受记录。
 
-genesis `purpose` 到 materialized 字段的投影是完全确定的，MUST 逐字相等；两个投影字段只读，不得由 producer 写入或 patch：
-
-| genesis `purpose` | materialized `fields.purpose` | materialized `fields.collaboration_role` |
-| --- | --- | --- |
-| `collaboration` | 无 | 无 |
-| `direct_conversation` | 无 | `direct_conversation` |
-| `sidecar` | 无 | `sidecar` |
-| `principal_control` | `principal_control` | 无 |
-| `agent_control` | `agent_control` | 无 |
-
-genesis 的五值 `purpose` 枚举与 materialized `fields.purpose` 的两值枚举**不是同一个枚举**；普通 Collaboration 不发明新的 `fields.purpose` 取值，也不得仅凭字段缺省就认定类别。
+genesis `purpose` 确定性投影到物化 `Realm` 的顶层只读 `purpose`（五值逐字相等：`collaboration`、`direct_conversation`、`principal_control`、`agent_control`、`sidecar`）。普通协作也显式输出。`fields.purpose` 与 `fields.collaboration_role` 禁止出现（含 `null`、等值与冲突值），也不得通过扩展、profile 或 policy bundle 注入。
 
 **核心 schema 与激活集合（normative）**：materialized Realm 的 `schema_refs` 必填，由 genesis reducer 初始化为唯一已注册核心 schema `["ak.schema.realm.v1"]`。不存在 `ak.realm.schema` facet 时，有效集合就是该核心 schema，**不得为未注册 schema 发明默认值**。`ak.realm.schema.payload.value.schema_refs` 是后续激活集合的唯一作者入口，采用**完整替换**语义：每次更新 MUST 显式包含核心 schema，其它成员 MUST 是已注册 `ak.schema.*.vN`；未知 / 未注册 id 与缺核心 schema 均 fail closed。materialized `schema_refs` MUST 与当前 accepted `realm_schema` 集合精确一致，不存在 genesis 集合与 facet 集合的不透明 union。
 
@@ -166,7 +157,7 @@ genesis 的五值 `purpose` 枚举与 materialized `fields.purpose` 的两值枚
 v1 不定义 monolithic `ak.realm.update` 或 `realm_metadata`。实现 MUST 拒绝这些形态，
 所有实现只读写上述唯一 carrier，不得把完整 Realm create object 缓存为第二真相源。
 
-`owning_organization_ids`、`fields`、`policy_id`、`preview_policy_id`、`default_strand_id` 与 `retention_policy_id` 不构成遗漏的自由写入面：它们分别由已接受的 `ak.realm.organization` 关系、registered extension projection、`ak.policy.set`、`ak.realm.preview_policy`、`ak.realm.set_default_strand` 与 retention Policy 投影。`fields.purpose` 与 `fields.collaboration_role` 是其中的特例：它们不是 extension 字段，而是上述映射表从签名 genesis `purpose` 确定性投影的只读字段，`ak.realm.create` 之外无作者入口。producer MUST NOT 在 profile 或 policy bundle 中重复声明这些 query 字段。
+`owning_organization_ids`、`fields`、`policy_id`、`preview_policy_id`、`default_strand_id` 与 `retention_policy_id` 不构成遗漏的自由写入面：它们分别由已接受的 `ak.realm.organization` 关系、registered extension projection、`ak.policy.set`、`ak.realm.preview_policy`、`ak.realm.set_default_strand` 与 retention Policy 投影。`fields` 禁止包含 `purpose` 或 `collaboration_role`；Realm 用途唯一由签名 genesis `purpose` 投影至物化 `Realm` 顶层只读 `purpose`。producer MUST NOT 在 profile 或 policy bundle 中重复声明这些 query 字段。
 
 跨字段约束（normative）：`history_access` 只有 `since_join` 与 `all_history_for_current_members`。治理Station可在两种history_access值下接纳首个MLS Genesis，必须执行content-history.md的材料耐久及交付规则；激活后任何放宽历史范围的更新均以 `failed_precondition` 拒绝。
 
@@ -196,6 +187,7 @@ v1 不定义 monolithic `ak.realm.update` 或 `realm_metadata`。实现 MUST 拒
 {
   "id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
   "schema": "ak.schema.realm.v1",
+  "purpose": "collaboration",
   "title": "Launch Plan Confidential Realm",
   "trust_domain": "ak:trust_domain:did.webvh.acme.example",
   "schema_refs": [
@@ -346,7 +338,7 @@ human `purpose="principal_control"` 分支的可构造 genesis 字节、第二 S
 完整 `EventAdmissionSubmission[]`；每项保留原 caller-signed Event bytes，所需
 `approval_signatures` 仍只在该项唯一的 transport sidecar，不进入 Event preimage。
 这不是 caller 可任意选择成员的通用原子 batch，也不授权跨 Realm 或
-Sidecar stream 的共同 position／事务。旧 `EventsSubmitBatchRequestBody` 不属于
+Sidecar stream 的共同 position／事务。旧批量事件提交包装已退役，不属于
 此 self operation 的请求合同。
 
 **state_writes[] 的覆盖度（normative）**：`state_writes[]` 是「某个 Event kind 写哪些 current state、顺序如何、条件是什么」的唯一机读合同，由 `tools/artifact_lint:result_write_contracts` 校验。**当前它只在部分 Event kind 上登记**（见 `contract-registry.json` 的 `event_kind_registry.registry_rules`，其中记录了确切的已覆盖 / 未覆盖计数）；其余 reducer-input kind 的 registered writes 目前只存在于正文。规范正文 **MUST NOT** 对尚未登记的 kind 引用其 `state_writes[]`——引用一个不存在的登记项，正是这个数组被引入来消除的缺陷。扩大覆盖面时同时收缩该注记，**MUST NOT** 把规则改写成看起来已经完整。
@@ -554,7 +546,7 @@ Direct Conversation Realm MUST：
 - 从已接受原 genesis 的 purpose=direct_conversation 固定终身治理 Station 与 generation 0，禁止跨 Station governance change／handoff；规则覆盖所有阶段且不能通过可变 profile、owner grant 或双站签名绕过。普通 generation-0 authority bundle、历史验签及同 Station 身份的 endpoint／key／部署变化保留，不新增在线探测或恢复机制。
 
 - 在 founding unit 之后提交该 scope 唯一的 `ak.mls.genesis`；其 accepted StreamCommit 把 Realm scope 不可逆激活为 standard RFC 9420，之后不存在明文内容写入分支。
-- genesis `purpose="direct_conversation"`；reducer 据此投影只读的 `fields.collaboration_role="direct_conversation"`（[§2.3.A](#23a-字段-carrier-inventorynormative)）。`schema_refs` 不承载该角色，`ak.profile.direct_conversation_realm.v1` 的适用条件是该 genesis `purpose`。不得复用 `fields.purpose="direct_message"`，因为 `fields.purpose` 已用于身份控制类 Realm。
+- genesis `purpose="direct_conversation"`；reducer 据此投影只读的顶层 `purpose="direct_conversation"`（[§2.3.A](#23a-字段-carrier-inventorynormative)）。`schema_refs` 不承载该角色，`ak.profile.direct_conversation_realm.v1` 的适用条件是该 genesis `purpose`。`fields.purpose` 与 `fields.collaboration_role` 均被 schema 显式禁止。
 - `found` 且可发送时 active member count 等于 2；任一 participant 离开、被移除或其它 gate 失败时，同一稳定 DM 投影为 `suspended`，恢复时仍使用原 Realm。向 DM Realm 加第三人 MUST 被拒绝。binding 或 membership 投影不能解析为恰好两个 distinct principal participant 时，新写入 MUST fail closed，reason 为 `direct_conversation_member_count_invalid`；既有稳定会话投影为 `suspended` 而不是被替换。升级多人聊天必须创建新的普通 Realm / Strand，再用 Relation 或 Message 引用旧 DM 内容。
 - `default_join_rule` 为 `closed` 或等价 fail-closed policy。**这里必须区分三件事（normative）**：（a）**bootstrap peer join**——Realm bootstrap batch 内由 creator 写入的第二个成员（pair 的另一方）是 DM Realm 成立的必要步骤，MUST 被接受；它走 authorized-writer 分支（creator 在同批 genesis unit 内使用 staged authority-root proof 取得的 effective `ak.realm.owner`，见 [§2.5](#25-akrealmcreate-reducer-bootstrapnormative)），属于 [`../governance/join-policy.md` §4](../governance/join-policy.md) `closed` 行的封闭豁免列表第 3 项。（b）**pair 外 invite/join**——候选 Actor 不属于 immutable pair 时，MUST 先以 `direct_conversation_third_party_member_forbidden` 拒绝；即使同一请求也是 invite，也不得改报 invite reason。（c）**pair 内 active-DM invite**——候选属于 immutable pair、但请求仍试图走 invite flow 时，MUST 以 `direct_conversation_invite_forbidden` 拒绝。实现 MUST NOT 把（a）当成（b）或（c）拒掉，否则 1:1 私聊永远只有 1 个成员，违反“active member count 等于 2”。
 - 稳定 binding 后允许 [Contact／Direct Conversation §8.3.1](../identity/contact-and-direct-conversation.md#831-chat-与平铺-topic-的结构动作normative) 登记的 root Topic Space(kind=topic)、Strand.topic 唯一分类与额外普通 discussion Strand；逐目标 participant evaluator 必须完整通过。其它 Space kinds、parent 拓扑、field_access 与 bootstrap 结构扩展均拒绝，不改变 binding 指定的默认 main Strand。

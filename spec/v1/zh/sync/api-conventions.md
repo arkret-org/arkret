@@ -625,7 +625,7 @@ X-Arkret-Wait-For: <cursor>
 
 核心协议不定义全网统一的固定请求数下限；不同 sovereign、public federation、high-assurance 或离线 profile 可以有不同容量与滥用模型。但任何可被客户端或联邦对端调用的服务，MUST 通过 describe endpoint 暴露当前有效的限流配置，使对端能做自适应重试。
 
-限流配置 MUST 使用 `rate_limit_policy` 内联对象，或使用 `rate_limit_policy_id` 指向可缓存、可验证的同等策略对象。策略至少包含：
+限流配置 MUST 使用必填的闭合内联 `rate_limit_policy` 对象（已删除 `rate_limit_policy_id`）。策略至少包含：
 
 - `policy_tag`（发布者作用域内的不透明策略标记，只做精确字符串相等比较；日期形与数字形字符串均保持不透明，不做大小排序）。
 - `entries[]`，每项绑定 `endpoint` 或 `operation_id`。
@@ -634,7 +634,7 @@ X-Arkret-Wait-For: <cursor>
 - 重试提示：`retry_after_ms`、`backoff_hint` 或 `next_retry_at` 的语义。
 - `effective_at` / `expires_at` 或缓存 TTL。若这些时间界限未知，客户端 MUST 把该策略视为最多缓存 60 秒，并按默认退避重试：首次重试间隔 ≥ 1,000 ms，随后指数倍增（factor=2）到 ≥ 60,000 ms 上限，加入 0-20% jitter，且同一 `(endpoint, scope)` 在 5 分钟内最多重试 5 次。
 
-公开 describe MAY 只返回 coarse policy，避免暴露内部防滥用细节；认证后的 describe SHOULD 返回调用方当前可见的精确有效策略。ServiceDescribe MUST 携带 `rate_limit_policy` 或 `rate_limit_policy_id`；若服务除了通用滥用防护外没有可预期的端点级限流，也必须返回显式空策略（例如 `rate_limit_policy.entries=[]`），不得同时省略二者。一旦可能返回 `rate_limited`，describe 中的策略信息至少 MUST 暴露：受影响的 `endpoint` 或 `operation_id`、`rate_limit_scope` 类别、窗口字段（`window_ms` 与 `max_request_count` / `max_bytes` / `max_event_count_per_batch` / `max_body_bytes` 之一）或明确的重试提示字段（`retry_after_ms` / `backoff_hint` / `next_retry_at` 之一）。若安全原因只能返回 coarse policy，服务端仍 MUST 在每次 `rate_limited` 响应中返回可执行的 `retry_after_ms` 或 HTTP `Retry-After`。
+公开 describe MAY 只返回 coarse policy，避免暴露内部防滥用细节；认证后的 describe SHOULD 返回调用方当前可见的精确有效策略。ServiceDescribe MUST 携带必填的闭合内联 `rate_limit_policy`（含非空 `policy_tag` 与 `entries` 数组）；若服务除了通用滥用防护外没有可预期的端点级限流，也必须返回显式空数组（`entries: []`），不得以空对象、缺省或 `null` 代替。一旦可能返回 `rate_limited`，describe 中的策略信息至少 MUST 暴露：受影响的 `endpoint` 或 `operation_id`、`rate_limit_scope` 类别、窗口字段（`window_ms` 与 `max_request_count` / `max_bytes` / `max_event_count_per_batch` / `max_body_bytes` 之一）或明确的重试提示字段（`retry_after_ms` / `backoff_hint` / `next_retry_at` 之一）。仅 `burst_request_count` 不能充当基本额度。若安全原因只能返回 coarse policy，服务端仍 MUST 在每次 `rate_limited` 响应中返回可执行的 `retry_after_ms` 或 HTTP `Retry-After`。
 
 触发限流时 MUST 返回 `rate_limited`，并 SHOULD 附带：
 
@@ -706,7 +706,7 @@ Access-Control-Expose-Headers: Retry-After, Content-Digest, Digest, Content-Disp
 - `max_body_bytes`
 - `limits`
 - `rate_limit_policy`
-- `rate_limit_policy_id`
+- `rate_limit_policy`
 
 客户端 MUST 根据 feature discovery 决定是否启用可选能力，不得假设所有节点都支持完整协议。
 

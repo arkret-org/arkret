@@ -230,7 +230,43 @@
           "description": "Complete signed KeyBackup envelopes in canonical ascending backup_id order, with distinct IDs. Each envelope's backup_id and ciphertext_digest MUST equal the corresponding binding.new_backups entry; signatures and ciphertext digests MUST be verified."
         },
         "active_series_unit": {
-          "$ref": "#/$defs/prepared_event_unit"
+          "allOf": [
+            {
+              "$ref": "#/$defs/prepared_event_unit"
+            },
+            {
+              "properties": {
+                "request": {
+                  "properties": {
+                    "event": {
+                      "properties": {
+                        "kind": {
+                          "const": "ak.key_backup.active_series",
+                          "x-arkret-value-ownership": {
+                            "class": "namespaced_symbol",
+                            "authority": "security-transaction.schema.json#/$defs/backup_rotation_plan/properties/active_series_unit/allOf/1/properties/request/properties/event/properties/kind",
+                            "owner": "security-transaction.schema.json#/$defs/backup_rotation_plan/properties/active_series_unit/allOf/1/properties/request/properties/event/properties/kind",
+                            "values": [
+                              "ak.key_backup.active_series"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "event"
+                  ]
+                }
+              },
+              "required": [
+                "request"
+              ]
+            }
+          ]
         }
       },
       "additionalProperties": false
@@ -362,15 +398,55 @@
     },
     "prepared_event_unit": {
       "type": "object",
-      "description": "SecurityRotation prepared Event unit only. Its exact typed request/canonical digest is frozen in the Rotation plan; caller-controlled operation/route/audience or arbitrary steps are forbidden.",
+      "description": "SecurityRotation prepared Event unit only. Its exact single-event submission and canonical digest are frozen in the Rotation plan; caller-controlled operation/route/audience, batch wrappers or arbitrary steps are forbidden.",
       "required": [
         "request",
         "request_digest"
       ],
       "properties": {
         "request": {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventsSubmitBatchRequestBody",
-          "description": "Exact nested two-Event recovery unit shape. The parent security transaction fixes its operation, slot order and authority; this array is not an ordinary self Event-submit batch."
+          "allOf": [
+            {
+              "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+            },
+            {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "approval_signatures"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "mls_join_admission_receipt"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "membership_compensation_delegation"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "mls_group_state_material"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "recovery_policy_approval"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "agent_runtime_key_claim"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "description": "Exact single-event submission narrowed to the event field only. The parent security transaction slot fixes the allowed event kind and authority."
         },
         "request_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
@@ -514,7 +590,43 @@
       ],
       "properties": {
         "revoke_unit": {
-          "$ref": "#/$defs/prepared_event_unit"
+          "allOf": [
+            {
+              "$ref": "#/$defs/prepared_event_unit"
+            },
+            {
+              "properties": {
+                "request": {
+                  "properties": {
+                    "event": {
+                      "properties": {
+                        "kind": {
+                          "const": "ak.device.revoke",
+                          "x-arkret-value-ownership": {
+                            "class": "namespaced_symbol",
+                            "authority": "security-transaction.schema.json#/$defs/security_rotation_plan/properties/revoke_unit/allOf/1/properties/request/properties/event/properties/kind",
+                            "owner": "security-transaction.schema.json#/$defs/security_rotation_plan/properties/revoke_unit/allOf/1/properties/request/properties/event/properties/kind",
+                            "values": [
+                              "ak.device.revoke"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "event"
+                  ]
+                }
+              },
+              "required": [
+                "request"
+              ]
+            }
+          ]
         },
         "new_secret_commitment": {
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"

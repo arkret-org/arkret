@@ -429,7 +429,6 @@ request 是闭合对象：
 - `content-digest`（relay request 总是带 body）
 - `source-service-id`、`destination-service-id`
 - `source-trust-domain`、`destination-trust-domain`
-- `destination-service-endpoint-digest`（条件项：经 shared ingress 抵达 destination 时必需）
 <!-- END ak-http-signature-covered-set -->
 
 本 operation 的时效窗口是共享的 `ak.http_signature.freshness.v1`，与其余签名场景同一份；

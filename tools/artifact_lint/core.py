@@ -269,7 +269,7 @@ FORBIDDEN_NAMING_ALIAS_KEYS = {
     "metadata_encryption_profile": "metadata_encryption_floor",
     "retention_policy_ref": "retention_policy_id",
     "disclosure_policy_ref": "disclosure_policy_id",
-    "rate_limit_policy_ref": "rate_limit_policy_id",
+    "rate_limit_policy_ref": "rate_limit_policy",
     "policy_ref": "policy_id for Policy objects, or policy_event_ref for policy-revision Event references",
     "allowed_strand_refs": "allowed_strand_ids",
     "denied_strand_refs": "denied_strand_ids",

@@ -412,7 +412,7 @@
     "call_scope_ref": {
       "oneOf": [
         {
-          "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/0"
+          "$ref": "./stream-commit.schema.json#/$defs/realm_stream_ref"
         }
       ]
     },

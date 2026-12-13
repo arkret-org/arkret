@@ -132,7 +132,6 @@ sender 向自身 Station 提交 exact `{invitation,envelope}`；认证主体 **M
 - `content-digest`（relay request 总是带 body）
 - `source-service-id`、`destination-service-id`
 - `source-trust-domain`、`destination-trust-domain`
-- `destination-service-endpoint-digest`（条件项：经 shared ingress 抵达 destination 时必需）
 <!-- END ak-http-signature-covered-set -->
 
 两个 send／relay operation 对合法形状与受权来源一律返回闭合 `{"status":"deferred"}`，不披露 holder existence、Consent、限速结果、产品送达／响铃。schema／producer authentication／来源权限错误可按已有错误合同拒绝，但不得以 holder 或 Consent 相关错误区分正常投递与静默拒绝。无 Consent 的 call invite **MUST NOT** 进入响铃／push；本通话接口不提供 quarantine 的自动产品 fallback。

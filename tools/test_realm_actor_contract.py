@@ -195,7 +195,7 @@ class RealmActorContractTests(unittest.TestCase):
         self.assertFalse(validator.is_valid({**envelope, "sender_actor_id": actor()}))
         self.assertFalse(validator.is_valid({**envelope, "recipient_actor_id": actor()}))
         station = {k: v for k, v in envelope.items() if not k.startswith("sender_")}
-        station.update(sender_id=account["station_id"], kind="ak.account_data.update")
+        station.update(sender_station_id=account["station_id"], kind="ak.account_data.update")
         validator.validate(station)
         agent = {k: v for k, v in envelope.items() if not k.startswith("sender_")}
         agent.update(sender_agent_id="ak:did_core:webvh:zAgent", sender_agent_verification_method="did:webvh:zAgent:agent.example#runtime",

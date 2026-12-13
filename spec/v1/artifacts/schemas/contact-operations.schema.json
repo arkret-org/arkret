@@ -814,10 +814,6 @@
         "bidirectional_scopes": {
           "$ref": "#/$defs/contact_scopes"
         },
-        "effective_scopes": {
-          "$ref": "#/$defs/contact_scopes",
-          "description": "Optional shorthand. When present, MUST equal bidirectional_scopes."
-        },
         "direct_conversation": {
           "$ref": "#/$defs/direct_conversation_summary"
         },

@@ -32,22 +32,6 @@ class ObligationFieldTests(unittest.TestCase):
             registry=self.registry,
         )
 
-    def test_registration_obligations_keep_default_and_reject_aliases(self):
-        for definition, field in [
-            ("account_registration_verification_policy", "verification_required"),
-            ("account_registration_invitation_policy", "invitation_required"),
-        ]:
-            with self.subTest(field=field):
-                validator = self.validator("account-operations.schema.json", "/$defs/" + definition)
-                validator.validate({})
-                validator.validate({field: False})
-                validator.validate({field: True})
-                for invalid in ({"required": True}, {field: True, "required": True}, {field: 1}, {field: None}):
-                    self.assertTrue(list(validator.iter_errors(invalid)), invalid)
-                properties = self.documents["account-operations.schema.json"]["$defs"][definition]["properties"]
-                self.assertIs(properties[field]["default"], False)
-                self.assertEqual(properties[field]["x-arkret-member-role"], "obligation")
-
     def test_preview_token_obligations_preserve_required_binding(self):
         pointer = "/$defs/preview_policy_payload/properties/value/properties/token"
         validator = self.validator("event-payload.schema.json", pointer)

@@ -140,12 +140,6 @@ class ScopedIdentifierHandleTests(unittest.TestCase):
             with self.subTest(case=name):
                 action_validator.validate(action_id)
 
-    def test_rate_limit_policy_reuses_the_existing_policy_kind(self):
-        validator = self.validator("service-describe.schema.json", "/properties/rate_limit_policy_id")
-        validator.validate("ak:policy:01904100-0000-7000-8000-000000000001")
-        for invalid in ("", "default-policy", "ak:space:01904100-0000-7000-8000-000000000001", None):
-            self.assertTrue(list(validator.iter_errors(invalid)), invalid)
-
     def test_preexisting_opaque_and_local_roles_have_actual_upper_bounds(self):
         self.assertEqual(len(PREEXISTING_BOUND_OWNERS), 12)
         for file_name, pointer in PREEXISTING_BOUND_OWNERS:

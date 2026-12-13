@@ -355,7 +355,7 @@ glare 分支不存在 responder；`requests[0]` 是 §2 按完整 `request_event
 2. 按 §5.2/§5.3 求出唯一创世治理站 `G_0 = founder(contact_round).account_id.station_id`；
 3. 对 `human↔human` 与 `Agent↔第三方` 分支，`created_by == actor_id ∈ {p0, p1}` 且 `ak.realm.create.payload.object.governance_station_id == G_0`（`controller↔自己的 owned Agent` 分支保持 `created_by == actor_id == controller`）；
 4. payload 的 `pair_key` 等于从 round 的 `sorted_pair_member_ids` 与 trust domain 重算之值；
-5. Realm profile 为 `ak.profile.direct_conversation_realm.v1`，`collaboration_role="direct_conversation"`，effective participants 恰为该 pair；
+5. Realm profile 为 `ak.profile.direct_conversation_realm.v1`，顶层只读 `purpose="direct_conversation"`，effective participants 恰为该 pair；
 6. §6.2 的固定 baseline 投影全部命中；
 7. 该 `realm_id` 无对象身份冲突。
 

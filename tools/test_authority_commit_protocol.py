@@ -210,7 +210,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
                     else {"$ref": "./stream-commit.schema.json#/$defs/stream_ref"}
                 )
                 if name == "current_scope_read_receipt_policy":
-                    expected_stream["$ref"] += "/oneOf/0"
+                    expected_stream = {"$ref": "./stream-commit.schema.json#/$defs/realm_stream_ref"}
                 if name == "current_applet_registration":
                     expected_stream["properties"] = {"kind": {"const": "realm"}}
                 self.assertEqual(
@@ -446,15 +446,19 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
                     self.assertTrue(declared.isdisjoint(rule["match"]["values"]))
 
     def test_realm_and_sidecar_are_independent_streams(self):
-        stream = read("schemas/stream-commit.schema.json")["$defs"]["stream_ref"]
+        schema = read("schemas/stream-commit.schema.json")["$defs"]
+        stream = schema["stream_ref"]
         branches = stream["oneOf"]
         self.assertEqual(
-            [branch["properties"]["kind"]["const"] for branch in branches],
-            ["realm", "realm_control"],
+            [branch["$ref"] for branch in branches],
+            ["#/$defs/realm_stream_ref", "#/$defs/realm_control_stream_ref"],
         )
-        required = [set(branch["required"]) for branch in branches]
-        self.assertEqual(required[0], {"kind", "realm_id"})
-        self.assertEqual(required[1], {"kind", "realm_id"})
+        realm_branch = schema["realm_stream_ref"]
+        control_branch = schema["realm_control_stream_ref"]
+        self.assertEqual(realm_branch["properties"]["kind"]["const"], "realm")
+        self.assertEqual(control_branch["properties"]["kind"]["const"], "realm_control")
+        self.assertEqual(set(realm_branch["required"]), {"kind", "realm_id"})
+        self.assertEqual(set(control_branch["required"]), {"kind", "realm_id"})
 
     def test_predecessor_is_commit_owned_not_event_owned(self):
         event = read("schemas/event-envelope.schema.json")

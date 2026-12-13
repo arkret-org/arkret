@@ -5,9 +5,6 @@
   "description": "Derived Read Cursor list and winning marker DTOs. The marker is returned by an accepted signed ak.read_cursor.advance through ak.self.actor_private_events.command.submit.v1, or read in the list. updated_at is the winning Event envelope created_at. See spec/v1/zh/discovery/read-receipts.md.",
   "anyOf": [
     {
-      "$ref": "#/$defs/read_marker_response_body"
-    },
-    {
       "$ref": "#/$defs/read_cursor_page"
     }
   ],
@@ -15,7 +12,7 @@
     "device_id": {
       "$ref": "./account-operations.schema.json#/$defs/device_id"
     },
-    "read_marker_response_body": {
+    "read_cursor_marker": {
       "type": "object",
       "required": [
         "realm_id",
@@ -46,8 +43,7 @@
           "description": "Derived, not caller-supplied: the envelope created_at of the ak.read_cursor.advance Event that currently wins the causal-first merge for this (actor_id, realm_id, read_scope). The cursor object itself carries no updated_at."
         }
       },
-      "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
+      "additionalProperties": false
     },
     "read_cursor_page": {
       "type": "object",
@@ -59,7 +55,7 @@
         "markers": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/read_marker_response_body"
+            "$ref": "#/$defs/read_cursor_marker"
           },
           "maxItems": 200
         },

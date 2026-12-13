@@ -465,7 +465,7 @@
             "canonical_payload_bytes",
             "derived_plaintext"
           ],
-          "retained_stub_digest": "sha256:141a21c93a000395eaf3bf84cc41b86f9a2a252cf2c880c1d65029ac0b51e0a9",
+          "retained_stub_digest": "sha256:114d1afb0b55eae9fcb421ad1f37d767efc8fc44fddf3e94e9bd3fdc05c3235e",
           "retained_stub": {
             "stub_schema": "ak.schema.erasure_verification_stub.v1",
             "trigger": {
@@ -480,7 +480,6 @@
               "storage_boundary": "canonical_log_minimization",
               "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v"
             },
-            "event_digest": "sha256:55e1b55dbbe657751ac5c17203918579058c6bfddf391356b5a55b5d0c484a91",
             "redaction_authorization_ref": "ak:event:AcVVEibvnVimp5bR79tEvSHK7IVPLHvRdRcmGTQMHEIl",
             "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
             "completed_at": "2026-04-26T00:05:00.000Z"
@@ -491,8 +490,8 @@
           "proofs": [
             {
               "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
-              "payload_digest": "sha256:4af5ece31347746b6736131b637fb4f8a130e16a7b2819b5122b55a836fe274d",
-              "signature": "zupC0peScSAmuFw3fDbKzittcJltdN7ouEswJODUas9ejixS-mRTKhVRZpFml1cP-JqbAkoXAqHAWZoDGZx5Ag"
+              "payload_digest": "sha256:7fe1cd523a872bd4b97bb7b5ef8207cd72954259271bc5d4584cf3a10df0ac25",
+              "signature": "hwWKU8a88lbd1HT3bPdHAWNdUqQgoGezeaJwm_N8qQflnRMRXYIhQkY6R1nNWMBU8tpwc0NERlPFou8yLeV_Cg"
             }
           ]
         },
@@ -507,7 +506,7 @@
           },
           "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
-          "public_key_base64url": "gUZkDwJJOvT7xU_jM4jnXcLJN64LdyfMKyr7G3UZmj4",
+          "public_key_base64url": "AnZqGysKjPw2HwBCKy2QaFcsL4KA1apZ4w2Jvnj5fMQ",
           "storage_boundary": "canonical_log_minimization"
         },
         "input": {
@@ -566,7 +565,6 @@
               "storage_boundary": "canonical_log_minimization",
               "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v"
             },
-            "event_digest": "sha256:55e1b55dbbe657751ac5c17203918579058c6bfddf391356b5a55b5d0c484a91",
             "redaction_authorization_ref": "ak:event:AcVVEibvnVimp5bR79tEvSHK7IVPLHvRdRcmGTQMHEIl",
             "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
             "completed_at": "2026-04-26T00:05:00.000Z"
@@ -593,7 +591,7 @@
           },
           "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
-          "public_key_base64url": "gUZkDwJJOvT7xU_jM4jnXcLJN64LdyfMKyr7G3UZmj4",
+          "public_key_base64url": "AnZqGysKjPw2HwBCKy2QaFcsL4KA1apZ4w2Jvnj5fMQ",
           "storage_boundary": "canonical_log_minimization"
         },
         "input": {
@@ -635,7 +633,7 @@
             "canonical_payload_bytes",
             "derived_plaintext"
           ],
-          "retained_stub_digest": "sha256:141a21c93a000395eaf3bf84cc41b86f9a2a252cf2c880c1d65029ac0b51e0a9",
+          "retained_stub_digest": "sha256:114d1afb0b55eae9fcb421ad1f37d767efc8fc44fddf3e94e9bd3fdc05c3235e",
           "retained_stub": {
             "stub_schema": "ak.schema.erasure_verification_stub.v1",
             "trigger": {
@@ -650,7 +648,6 @@
               "storage_boundary": "canonical_log_minimization",
               "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v"
             },
-            "event_digest": "sha256:55e1b55dbbe657751ac5c17203918579058c6bfddf391356b5a55b5d0c484a91",
             "redaction_authorization_ref": "ak:event:AcVVEibvnVimp5bR79tEvSHK7IVPLHvRdRcmGTQMHEIl",
             "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
             "completed_at": "2026-04-26T00:05:00.000Z"
@@ -677,7 +674,7 @@
           },
           "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
-          "public_key_base64url": "gUZkDwJJOvT7xU_jM4jnXcLJN64LdyfMKyr7G3UZmj4",
+          "public_key_base64url": "AnZqGysKjPw2HwBCKy2QaFcsL4KA1apZ4w2Jvnj5fMQ",
           "storage_boundary": "blob_store"
         },
         "input": {
@@ -718,7 +715,7 @@
             "canonical_payload_bytes",
             "derived_plaintext"
           ],
-          "retained_stub_digest": "sha256:141a21c93a000395eaf3bf84cc41b86f9a2a252cf2c880c1d65029ac0b51e0a9",
+          "retained_stub_digest": "sha256:114d1afb0b55eae9fcb421ad1f37d767efc8fc44fddf3e94e9bd3fdc05c3235e",
           "retained_stub": {
             "stub_schema": "ak.schema.erasure_verification_stub.v1",
             "trigger": {
@@ -733,7 +730,6 @@
               "storage_boundary": "canonical_log_minimization",
               "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v"
             },
-            "event_digest": "sha256:55e1b55dbbe657751ac5c17203918579058c6bfddf391356b5a55b5d0c484a91",
             "redaction_authorization_ref": "ak:event:AcVVEibvnVimp5bR79tEvSHK7IVPLHvRdRcmGTQMHEIl",
             "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
             "completed_at": "2026-04-26T00:05:00.000Z"
@@ -760,7 +756,7 @@
           },
           "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "verification_method": null,
-          "public_key_base64url": "gUZkDwJJOvT7xU_jM4jnXcLJN64LdyfMKyr7G3UZmj4",
+          "public_key_base64url": "AnZqGysKjPw2HwBCKy2QaFcsL4KA1apZ4w2Jvnj5fMQ",
           "storage_boundary": "canonical_log_minimization"
         },
         "input": {
@@ -802,7 +798,7 @@
             "canonical_payload_bytes",
             "derived_plaintext"
           ],
-          "retained_stub_digest": "sha256:141a21c93a000395eaf3bf84cc41b86f9a2a252cf2c880c1d65029ac0b51e0a9",
+          "retained_stub_digest": "sha256:114d1afb0b55eae9fcb421ad1f37d767efc8fc44fddf3e94e9bd3fdc05c3235e",
           "retained_stub": {
             "stub_schema": "ak.schema.erasure_verification_stub.v1",
             "trigger": {
@@ -817,7 +813,6 @@
               "storage_boundary": "canonical_log_minimization",
               "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v"
             },
-            "event_digest": "sha256:55e1b55dbbe657751ac5c17203918579058c6bfddf391356b5a55b5d0c484a91",
             "redaction_authorization_ref": "ak:event:AcVVEibvnVimp5bR79tEvSHK7IVPLHvRdRcmGTQMHEIl",
             "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
             "completed_at": "2026-04-26T00:05:00.000Z"
@@ -844,7 +839,7 @@
           },
           "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
-          "public_key_base64url": "gUZkDwJJOvT7xU_jM4jnXcLJN64LdyfMKyr7G3UZmj4",
+          "public_key_base64url": "AnZqGysKjPw2HwBCKy2QaFcsL4KA1apZ4w2Jvnj5fMQ",
           "storage_boundary": "canonical_log_minimization"
         },
         "input": {

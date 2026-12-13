@@ -55,6 +55,10 @@
         "supported_operation_bundles": [
           "ak.operation_bundle.station.http_core_current.v1"
         ],
+        "rate_limit_policy": {
+          "policy_tag": "default",
+          "entries": []
+        },
         "transport_bindings": [
           {
             "kind": "http_json",

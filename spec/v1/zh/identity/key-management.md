@@ -443,7 +443,7 @@ Agent PCR 的 `realm_id` 按 [Realm §2.5.0](../models/realm-and-space.md#250-re
 5. **另一次提交 genesis create**。该 create MUST 在一次**独立的提交**中送出，MUST NOT 与 provision 同属
    一个原子 unit 或同一 ordered submit batch。v1 没有 Agent provision/genesis 的通用同批提交载体；
    `ak.self.events.command.submit.v1` 的 closed `self_submit_request_body` 不接受 `events[]`，封闭的
-   `ordinary_realm_bootstrap` 也不得承载 Agent PCR。把安全事务内部的 `EventsSubmitBatchRequestBody`
+   `ordinary_realm_bootstrap` 也不得承载 Agent PCR。把安全事务内部的单条 `EventAdmissionSubmission`
    误送 self submit MUST 按未知/错误载体返回 `schema_violation` 且零写入，不能报成已执行的批内授权
    或 `event_id_digest_mismatch`。两条正常独立冻结的 Event 仍为上文单向可构造；是否存在未登记载体
    不是内容寻址失败的判据。真正原像不匹配继续按 encoding 的原 digest 检查拒绝。

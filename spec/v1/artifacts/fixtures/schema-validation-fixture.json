@@ -51,7 +51,10 @@
         },
         "limits": {},
         "plaintext_visibility": {},
-        "rate_limit_policy": {},
+        "rate_limit_policy": {
+          "policy_tag": "default",
+          "entries": []
+        },
         "verified_profiles": [],
         "interop_surfaces": [],
         "development_mode": false,

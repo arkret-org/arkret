@@ -114,7 +114,7 @@ Arkret 命名空间与分隔符约定（normative）：`.` 与 `:` 表达不同�
   | `ak.contact.requested` | Contact round 已进入请求状态的通告。 |
   | `ak.direct_conversation.bound` | 四 Event founding unit 已建立绑定的事实通告。 |
 
-- **Facet 值设置事件的命名形态（normative）**：写入单个 Realm 配置切面的 event kind 使用**裸名词形态** `ak.<scope>.<facet>`（如 `ak.realm.join_rule`、`ak.realm.history_access`、`ak.member.state`、`ak.call.state`），不追加 `.set`。`.set` 后缀**只保留**给两种情形：(a) 需要与同名 patch 路径区分（`ak.<kind>.stage.set` 对应 `stage` 字段，而 `ak.<kind>.update` 的 patch 路径 MUST NOT 触及 `stage`）；(b) 需要独立 capability 切分（`ak.strand.watch.set` / `ak.policy.set` / `ak.account_data.set` / `ak.rsvp.set`）。两种形态都是 canonical，选择依据 MUST 是上述判据而非作者偏好；新增 facet event 默认取裸名词形态。
+- **Facet 值设置事件的命名形态（normative）**：写入单个 Realm 配置切面的 event kind 使用**裸名词形态** `ak.<scope>.<facet>`（如 `ak.realm.join_rule`、`ak.realm.history_access`、`ak.member.state`、`ak.call.state`），不追加 `.set`。`.set` 后缀**只保留**给两种情形：(a) 需要与同名 patch 路径区分（`ak.<kind>.stage.set` 对应 `stage` 字段，而 `ak.<kind>.update` 的 patch 路径 MUST NOT 触及 `stage`）；(b) 需要独立 capability 切分（`ak.strand.watch.set` / `ak.policy.set` / `ak.account_data.set` / `ak.rsvp.set`）。两种形态都是 canonical，选择依据 MUST 是上述判据而非作者偏好；新增 facet event 默认取裸名词形态。新增 `.set` 事件 **MUST** 在正式登记中提供可核的职责说明以举证适用 (a) 或 (b)。
 - Capability action 命名约定：
   - **`ak.<entity>.<verb>` 是默认形态**，对应 `target_event_kinds` 中的一个或多个 reducer-input event kind。新增 action 默认 MUST 与被授权 event kind 同名；只有 [`authz/capabilities.md` §5.0](../authz/capabilities.md#50-action--event-kind-偏离类别normative-reference) 登记的偏离类别允许不同名。授权、IAM 工具、SDK 生成和 audit 解析 MUST 读取 capability-action-registry 的 `target_event_kinds`，不得从 action 字符串拆解推断 event kind。
   - **通用 `ak.object.<verb>`**（如 `ak.object.read` / `ak.object.archive` / `ak.object.restore` / `ak.object.stage.set`) 只允许在 Realm-wide admin 或跨实体审计 grant 中使用 (`match_scope` 不限定单一实体 ID); 对单一实体的常规授权 MUST 使用专属 `ak.<entity>.<verb>` (例如 `ak.strand.archive`)。这是为了让 grant author 在最小作用域内表达意图, 同时保留 admin 路径使用通用 action 的能力。
@@ -845,14 +845,14 @@ suite-tagged 完整 digest token，此外 `ak:trust_domain:` 是 deployment-scop
 
 ### 6.1 Policy 对象 vs 内联配置的字段命名约定（normative）
 
-实现者经常困惑：同一个对象上既有 `<axis>_profile` / `<axis>_policy` 这样的内联枚举字段（如 `federation_policy`），又有 `<axis>_policy_id` 这样指向独立 Policy 对象的字段（如 `policy_id`、`retention_policy_id`、`disclosure_policy_id`、`rate_limit_policy_id`）。这是有意区分，规则如下：
+实现者经常困惑：同一个对象上既有 `<axis>_profile` / `<axis>_policy` 这样的内联配置字段（如 `federation_policy`、`rate_limit_policy`），又有 `<axis>_policy_id` 这样指向独立 Policy 对象的字段（如 `policy_id`、`retention_policy_id`、`disclosure_policy_id`）。这是有意区分，规则如下：
 
 - **`<axis>_profile`**：v1 协议级**固定选项**（create-locked 或 reducer-enforced 收敛），值是封闭 enum 字符串（`"mls_rfc9420"` / `"quorum"` / ...）。schema 内联约束，无需引用独立对象。Event／StreamCommit 的 content-address suite 不是 profile 字段，而是 current-v1 全局固定合同。
-- **`<axis>_policy`**：v1 协议级**软策略字段**，值仍是 enum 字符串（`"open"` / `"restricted"` / `"closed"` / `"quarantine"` 等），但描述运行时执行策略，与其他 current state state 有交互。同样内联，不通过引用对象。
+- **`<axis>_policy`**：仅允许闭合枚举字符串（`"open"` / `"restricted"` / `"closed"` / `"quarantine"` 等），或没有独立 Policy 身份与生命周期的闭合值对象（如 `rate_limit_policy`）。复用 schema 类型不等于共享策略实例。
 - **`<axis>_policy_id`**：指向独立 Policy 对象（`ak:policy:<uuid>`）的 ID，pattern `^ak:policy:[0-9a-f]{8}-...`。Policy 对象自身有 schema 与版本，可以被多个对象共享、被 governance event 修订。独立对象用于：(a) 跨对象复用、(b) 大体积或频繁变更、(c) 需要独立审计 / 签名链。
 - **`_floor` 不构成通用加密／隐私策略轴**：Realm 的 MLS 由自己的 Genesis 激活，Sidecar 固定独立 MLS；Space 只表达 placement 谓词。已登记 `readable_floor` 等历史读取下界按其专章定义，不能据后缀推导其它 floor 字段或策略传播；设置矩阵见 [`scope-settings.md`](../governance/scope-settings.md)。
 
-判定流程：写新字段时若是**封闭 enum**（值集已知、协议级固定）用 `_profile` 或 `_policy`；若是**指向 Policy 对象**用 `_policy_id`；不得在同一对象上同时定义 `xxx_policy` 与 `xxx_policy_id` 表示同一个轴。若字段引用的是"授权该决策的 policy revision Event"，使用带 event 语义的 `_ref` 名称，例如 `policy_event_ref`，不得与 `policy_id` 混用。
+判定流程：写新字段时若是**封闭 enum**或**无独立策略身份和生命周期的闭合值对象**用 `_profile` 或 `_policy`；若是**具有独立 Policy 身份的共享实例**用 `_policy_id`；禁止在同一对象作用域为同一策略轴并列定义 `xxx_policy` 与 `xxx_policy_id`，包括借互斥分支（`oneOf`/`anyOf`）规避。若字段引用的是"授权该决策的 policy revision Event"，使用带明确 event 语义的 `_ref` 名称，例如 `policy_event_ref`，不得与 `policy_id` 混用。不同用途的审计证据引用不按后缀误判为策略选择器。
 
 公共字段示例：
 

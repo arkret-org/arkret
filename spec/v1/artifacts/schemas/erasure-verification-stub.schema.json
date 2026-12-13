@@ -30,10 +30,6 @@
     "scope": {
       "$ref": "#/$defs/scope"
     },
-    "event_digest": {
-      "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
-      "description": "Optional redundant digest for an Event subject; it is permitted only when subject.kind is event and MUST be absent for every other subject kind. Its suite and all 32 digest octets MUST exactly match the suite wire code and digest carried by subject.subject_ref. If omitted, the suite and digest are recovered from the Event ID. This field and the Event ID preserve consistency evidence; neither independently verifies erased canonical Event bytes."
-    },
     "retained_digests": {
       "type": "array",
       "items": {
@@ -82,44 +78,6 @@
     }
   },
   "additionalProperties": false,
-  "allOf": [
-    {
-      "if": {
-        "not": {
-          "properties": {
-            "subject": {
-              "properties": {
-                "kind": {
-                  "const": "event",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "erasure-verification-stub.schema.json#/allOf/0/if/not/properties/subject/properties/kind",
-                    "owner": "erasure-verification-stub.schema.json#/allOf/0/if/not/properties/subject/properties/kind",
-                    "values": [
-                      "event"
-                    ]
-                  }
-                }
-              },
-              "required": [
-                "kind"
-              ]
-            }
-          },
-          "required": [
-            "subject"
-          ]
-        }
-      },
-      "then": {
-        "not": {
-          "required": [
-            "event_digest"
-          ]
-        }
-      }
-    }
-  ],
   "$defs": {
     "trigger": {
       "oneOf": [

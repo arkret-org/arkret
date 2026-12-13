@@ -20,6 +20,14 @@
       "pattern": "^ak:realm:[A-Za-z0-9_-]{44}$",
       "description": "Retyped ak.realm.create Event token. It therefore carries the same fixed current-v1 0x01/SHA-256 content-address identity and is not selected by Realm state."
     },
+    "strand_id": {
+      "type": "string",
+      "pattern": "^ak:strand:[A-Za-z0-9_-]{44}$"
+    },
+    "message_id": {
+      "type": "string",
+      "pattern": "^ak:message:[A-Za-z0-9_-]{44}$"
+    },
     "stream_commit_id": {
       "type": "string",
       "pattern": "^ak:stream_commit:[A-Za-z0-9_-]{44}$",

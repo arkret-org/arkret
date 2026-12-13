@@ -103,56 +103,62 @@
   ],
   "additionalProperties": false,
   "$defs": {
+    "realm_stream_ref": {
+      "type": "object",
+      "required": [
+        "kind",
+        "realm_id"
+      ],
+      "properties": {
+        "kind": {
+          "const": "realm",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "stream-commit.schema.json#/$defs/realm_stream_ref/properties/kind",
+            "owner": "stream-commit.schema.json#/$defs/realm_stream_ref/properties/kind",
+            "values": [
+              "realm"
+            ]
+          }
+        },
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "realm_control_stream_ref": {
+      "type": "object",
+      "required": [
+        "kind",
+        "realm_id"
+      ],
+      "properties": {
+        "kind": {
+          "const": "realm_control",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "stream-commit.schema.json#/$defs/realm_control_stream_ref/properties/kind",
+            "owner": "stream-commit.schema.json#/$defs/realm_control_stream_ref/properties/kind",
+            "values": [
+              "realm_control"
+            ]
+          }
+        },
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        }
+      },
+      "additionalProperties": false
+    },
     "stream_ref": {
       "description": "Closed independent stream selector: Realm (including Sidecar) or private realm_control. realm_control is not a business, membership, capability or MLS scope.",
       "oneOf": [
         {
-          "type": "object",
-          "required": [
-            "kind",
-            "realm_id"
-          ],
-          "properties": {
-            "kind": {
-              "const": "realm",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "stream-commit.schema.json#/$defs/stream_ref/oneOf/0/properties/kind",
-                "owner": "stream-commit.schema.json#/$defs/stream_ref/oneOf/0/properties/kind",
-                "values": [
-                  "realm"
-                ]
-              }
-            },
-            "realm_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_id"
-            }
-          },
-          "additionalProperties": false
+          "$ref": "#/$defs/realm_stream_ref"
         },
         {
-          "type": "object",
-          "required": [
-            "kind",
-            "realm_id"
-          ],
-          "properties": {
-            "kind": {
-              "const": "realm_control",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "stream-commit.schema.json#/$defs/stream_ref/oneOf/1/properties/kind",
-                "owner": "stream-commit.schema.json#/$defs/stream_ref/oneOf/1/properties/kind",
-                "values": [
-                  "realm_control"
-                ]
-              }
-            },
-            "realm_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_id"
-            }
-          },
-          "additionalProperties": false
+          "$ref": "#/$defs/realm_control_stream_ref"
         }
       ]
     },

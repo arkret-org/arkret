@@ -19,6 +19,7 @@
     "authentication_metadata",
     "limits",
     "plaintext_visibility",
+    "rate_limit_policy",
     "verified_profiles",
     "interop_surfaces",
     "development_mode",
@@ -289,13 +290,13 @@
       "$ref": "./invite-receive-policy.schema.json#/$defs/receive_policy_constraints",
       "description": "Deployment/admin upper bound for subject-private invite/contact receive policies. Stations SHOULD expose this in describe so clients can show which user reachability preferences are capped by server policy."
     },
-    "rate_limit_policy_id": {
-      "$ref": "./policy.schema.json#/properties/id",
-      "description": "Identifier for a cacheable, verifiable rate-limit policy object with the same minimum fields as rate_limit_policy. See zh/sync/api-conventions.md §8."
-    },
     "rate_limit_policy": {
       "type": "object",
-      "description": "Inline rate-limit policy. If the service can return rate_limited, entries[] MUST expose at least endpoint or operation_id, rate_limit_scope, a window/limit tuple or a retry hint; an empty entries[] explicitly means no predictable endpoint-level rate limit beyond generic abuse protection.",
+      "description": "Closed inline rate-limit policy. If the service can return rate_limited, entries[] MUST expose at least endpoint or operation_id, rate_limit_scope, a window/limit tuple or a retry hint; an empty entries[] explicitly means no predictable endpoint-level rate limit beyond generic abuse protection.",
+      "required": [
+        "policy_tag",
+        "entries"
+      ],
       "properties": {
         "policy_tag": {
           "type": "string",
@@ -306,6 +307,9 @@
           "type": "array",
           "items": {
             "type": "object",
+            "required": [
+              "rate_limit_scope"
+            ],
             "properties": {
               "endpoint": {
                 "type": "string",
@@ -384,7 +388,69 @@
                 "$ref": "./time.schema.json#/$defs/timestamp"
               }
             },
-            "additionalProperties": true
+            "allOf": [
+              {
+                "anyOf": [
+                  {
+                    "required": [
+                      "endpoint"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "operation_id"
+                    ]
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "required": [
+                      "window_ms"
+                    ],
+                    "anyOf": [
+                      {
+                        "required": [
+                          "max_request_count"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "max_bytes"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "max_event_count_per_batch"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "max_body_bytes"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "required": [
+                      "retry_after_ms"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "backoff_hint"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "next_retry_at"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "additionalProperties": false
           }
         },
         "effective_at": {
@@ -399,7 +465,7 @@
           "maximum": 9007199254740991
         }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "egress_network_policy": {
       "type": "object",
@@ -934,18 +1000,6 @@
           "calendar_tzdb_versions"
         ]
       }
-    }
-  ],
-  "anyOf": [
-    {
-      "required": [
-        "rate_limit_policy"
-      ]
-    },
-    {
-      "required": [
-        "rate_limit_policy_id"
-      ]
     }
   ],
   "$defs": {

@@ -5,6 +5,7 @@
   "type": "object",
   "required": [
     "schema",
+    "purpose",
     "title",
     "trust_domain",
     "schema_refs",
@@ -53,6 +54,11 @@
           "ak.schema.realm.v1"
         ]
       }
+    },
+    "purpose": {
+      "$ref": "./realm-genesis.schema.json#/properties/purpose",
+      "readOnly": true,
+      "description": "Immutable read-only projection copied verbatim from the verified signed RealmGenesis.purpose."
     },
     "title": {
       "$ref": "string-profiles.schema.json#/$defs/display_text_256"
@@ -112,42 +118,20 @@
     },
     "fields": {
       "type": "object",
-      "description": "Product/profile fields. purpose and collaboration_role are reducer-managed read-only projections of the signed genesis purpose and MUST equal it (zh/models/realm-and-space.md section 2.3); they are schema constrained below so a producer cannot mint a Realm class here. Other product fields remain extension-defined.",
-      "properties": {
-        "purpose": {
-          "type": "string",
-          "enum": [
-            "principal_control",
-            "agent_control"
-          ],
-          "description": "Projection of genesis purpose for the three identity-control classes. genesis purpose=collaboration and purpose=direct_conversation project no value here. Authorization MUST verify the genesis, never this field.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "realm.schema.json#/properties/fields/properties/purpose",
-            "owner": "realm.schema.json#/properties/fields/properties/purpose",
-            "values": [
-              "principal_control",
-              "agent_control"
+      "description": "Extension-defined product/profile fields. purpose and collaboration_role are forbidden here; the sole Realm purpose authority is the verified signed genesis projected to top-level purpose.",
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "purpose"
+            ]
+          },
+          {
+            "required": [
+              "collaboration_role"
             ]
           }
-        },
-        "collaboration_role": {
-          "type": "string",
-          "enum": [
-            "direct_conversation",
-            "sidecar"
-          ],
-          "description": "Projection of direct_conversation or sidecar genesis. No other purpose projects this field, and authorization MUST verify the genesis rather than this projection.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "realm.schema.json#/properties/fields/properties/collaboration_role",
-            "owner": "realm.schema.json#/properties/fields/properties/collaboration_role",
-            "values": [
-              "direct_conversation",
-              "sidecar"
-            ]
-          }
-        }
+        ]
       },
       "additionalProperties": true
     },
@@ -301,24 +285,6 @@
       "$ref": "#/$defs/timestamp"
     }
   },
-  "allOf": [
-    {
-      "$comment": "Principal Control and Direct Conversation are mutually exclusive Realm roles.",
-      "not": {
-        "properties": {
-          "fields": {
-            "required": [
-              "purpose",
-              "collaboration_role"
-            ]
-          }
-        },
-        "required": [
-          "fields"
-        ]
-      }
-    }
-  ],
   "$defs": {
     "did_core_id": {
       "$ref": "./common-ids.schema.json#/$defs/did_core_id"

@@ -1,5 +1,5 @@
 {
-  "description": "Formal non-wire schema roots plus dated compatibility roots that predate the orphan-def gate. Compatibility entries are not reusable exemptions: additions fail lint and each retained entry is re-reviewed as one group.",
+  "description": "Formal non-wire schema roots. Every retained definition must have a registered owner and live implementation dispatch.",
   "formal_roots": [
     {
       "schema_ref": "schemas/content-encryption.schema.json#/$defs/content_context",
@@ -21,21 +21,13 @@
       "registry_path": "registry/contract-registry.json#/content_encryption_contract/cleanup_schema_ref",
       "implementation_path": "tools/content_history.py",
       "implementation_symbol": "cleanup_digest"
+    },
+    {
+      "schema_ref": "schemas/object-addressing.schema.json#/$defs/signed_address_link_token_claims",
+      "kind": "canonical_preimage",
+      "registry_path": "registry/contract-registry.json#/address_link_token_contract/claims_schema_ref",
+      "implementation_path": "tools/address_link_token.py",
+      "implementation_symbol": "validate_address_link_token_claims"
     }
-  ],
-  "compatibility_review": {
-    "owner": "schema_registry_maintenance",
-    "reason": "Pre-existing standalone operation, conformance, local-cache or compatibility entrypoints outside the 2026-08-23 eight-def adjudication. New entries are forbidden; each item must be connected or deleted at the next review.",
-    "review_by": "2026-09-30",
-    "schema_refs": [
-      "schemas/account-operations.schema.json#/$defs/account_registration_policy",
-      "schemas/account-operations.schema.json#/$defs/account_registration_invitation_policy",
-      "schemas/account-operations.schema.json#/$defs/account_registration_rate_limit_policy",
-      "schemas/account-operations.schema.json#/$defs/account_registration_verification_policy",
-      "schemas/file-transfer.schema.json#/$defs/file_transfer_key_message",
-      "schemas/file-transfer.schema.json#/$defs/key_envelope",
-      "schemas/object-addressing.schema.json#/$defs/address_link_kind",
-      "schemas/object-addressing.schema.json#/$defs/signed_address_link_token_claims"
-    ]
-  }
+  ]
 }
