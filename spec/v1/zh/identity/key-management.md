@@ -71,7 +71,7 @@ Human 的 PCR、设备／恢复策略、identity-resolution successor 与 KeyPac
 
 ### 3.1 Identity Root Key
 
-本节普通账号 root 的冷持有、禁止服务器托管及 PCR 签名白名单保持不变。Applet Realm Bot／Ghost 的独立 DID 更新 key 按 [Realm 主体§10](../extensions/realm-actors.md) 由 Applet 隔离保管，仅签原生日志；其日常 control／Device key 与 native update key 分离，不沿用 Human PCR root Event 权限。
+本节普通账号 root 的冷持有、禁止服务器托管及 PCR 签名白名单保持不变。Applet 的 Bot 和受管网关的独立 DID 更新 key 按 [Realm 主体§10](../extensions/realm-actors.md) 由 Applet 隔离保管，仅签原生日志；其日常 control／Device key 与 native update key 分离，不沿用 Human PCR root Event 权限。
 
 identity root key 表示 DID method 的初始与后继更新控制材料。对 Arkret v1 默认的 `did:webvh` principal，entry i 的 `updateKeys[0]` 是 `root_i` 公钥，`nextKeyHashes[0]` 是 `root_{i+1}` 公钥的哈希；它们不是同一把 key 的两个表示位置。pre-rotation 启用时，entry i+1 的 controller proof MUST 由 entry i+1 中当前 active 的 `root_{i+1}` 签发，并验证其公钥命中 entry i 的 `nextKeyHashes` 承诺。
 
@@ -765,8 +765,8 @@ SessionGrant 签发而扩张为日常 Event signer。
 
 ## 7. 密钥备份
 
-Account 沿原账号与 PCR 合同。Realm Bot／Ghost 仅使用本章§7.5.6／§7.6.2／§7.8.3
-及 [content-history §3.2](../crypto-media/content-history.md#32-realm-botghost-的原生根备份normative) 的独立
+Account 沿原账号与 PCR 合同。轻量 Ghost 无独立密钥、备份或恢复入口。Bot 与受管网关仅使用本章§7.5.6／§7.6.2／§7.8.3
+及 [content-history §3.2](../crypto-media/content-history.md#32-realm-bot-或桥接网关的原生根备份normative) 的独立
 原生分支；不得伪造账号、Human Device、24词恢复凭证、PCR 或 recovery session。
 
 ### 7.1 备份内容
@@ -859,7 +859,7 @@ DID 控制权证明 SHOULD 优先使用签名挑战，而不是“能解开某�
 #### 7.4.1 备份签名的设备信任根锚定（normative）
 
 本节适用于 Human Account 为自身备份的 Device 签名分支。Agent 运行端只可按 [content-history §3.3](../crypto-media/content-history.md) 签署主人名下的 Sidecar 单根包或单段捕获包；
-Realm Bot／Ghost 按 §7.8.3，不得套用 Human Device 或 PCR 身份。
+Bot 与受管网关按 §7.8.3，不得套用 Human Device 或 PCR 身份。
 
 `signature_proof.verification_method` 必须是 DID URL：其 bare `did` 经已登记 method adapter 投影必须等于
 `actor_id.signing_principal_id()`，fragment 必须等于 `device_id`；不得把完整 `actor_id` 或其 principal
@@ -1402,7 +1402,7 @@ key authorization/lifecycle/generation 的确认性可由合法 PCR 治理结果
 
 Foreign Human Device 合法 Full 普通业务验签仅可取得 server-trusted-results 的最小account_device_historical_signer_fact（key、原授权四坐标/revision/PCRgeneration/源时点）；此窄metadata例外不许可下载/重放PCR/controlstream、PCR Event/Commit正文、predecessors、完整授权链、恢复材料或其它device目录，也不得成为普通backup读取前置。现exact current holder NativeAudit职责/访问门保持独立；目录/current-query不得携forward event_authorization，普通客户端只消费own-Station合法结果并独立真Ed验签，不持Service/PCRnative verifier或新browserkey。
 
-Realm Bot／Ghost 的业务历史验签使用 realm_device 最小事实；不披露 realm_control 原件或位置，获准私有审计例外见 [Realm Bot／Ghost](../extensions/realm-actors.md)。
+Bot 和受管网关的业务历史验签使用 realm_device 最小事实；Ghost 代发按原签 Event 核对完整 Ghost 与实际网关的代表关系；不披露 realm_control 原件或位置，获准私有审计例外见 [Realm Bot／Ghost](../extensions/realm-actors.md)。
 
 ## 12. 强制完整PCR内容恢复
 

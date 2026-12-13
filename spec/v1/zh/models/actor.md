@@ -35,7 +35,7 @@ Actor Profile 可声明以下展示分类（`actor_kind`）：
 Actor MAY 有对应的 `actor_profile` 对象，便于在协作图中被 mention、assign 或展示。
 
 所有 Station 承载 Actor 的完整身份统一为 `ActorId.account{account_id:{principal_id,station_id}}`，
-包括 user、Agent、organization/team 账号。Applet Bot／Ghost 使用完整
+包括 user、Agent、organization/team 账号。轻量 Ghost 使用 `ActorId.ghost{realm_ghost_id:{realm_id,ghost_id}}`。Applet Bot 和受管网关使用完整
 `ActorId.realm{realm_actor_id:{realm_id,principal_id}}`，由所属 Realm 的当前治理 Station 管理私有控制流。服务以自身身份直接行动时使用
 `ActorId.service{service_id}`。Profile `actor_kind` 是非权威展示分类；controller、provisioning、registration、
 credential 与 lifecycle 才是各自独立验证的安全事实。任何一项都不得成为同一 principal/station pair 的另一身份分支，也不得仅因 account 分支或 Profile 分类授予权限。
@@ -65,7 +65,7 @@ Schema id: `ak.schema.actor_profile.v1`
 | `schema` | yes | `ak.schema.actor_profile.v1` | const。 | Schema ID。 |
 | `realm_id` | no | `id:realm` | 全局 profile 可省略。 | 所属 Realm。 |
 | `principal_id` | 普通主体 | `did_core_id` | 权限仍以经DID 证明的稳定主体与 capability 为准。 | Principal 的稳定业务身份。 |
-| `actor_id` | Realm 主体 | `ActorId.realm` | 与 principal_id 互斥；绑定所属 Realm；不可 patch。 | Bot／Ghost 完整身份。 |
+| `actor_id` | Realm 主体 | `ActorId.realm` | 与 principal_id 互斥；绑定所属 Realm；不可 patch。 | Bot 或受管网关完整身份。 |
 | `actor_kind` | yes | `enum(user, organization, team, agent, bot, service, integration)` | 不含 `device`：设备非 actor 主体，见 §2 与 device-lifecycle §4。仅用于 Profile 展示、发现与 compose-time 分类；不得作为 Event 授权、签名归属或审计问责的权威来源。 | Actor Profile 分类。 |
 | `display_name` | yes | `string` | 1..128 chars。 | 展示名。 |
 | `handle` | no | `string` | 必须通过 handle 双向验证后展示为 verified。 | 可读 handle。 |
@@ -82,12 +82,12 @@ Schema id: `ak.schema.actor_profile.v1`
 
 `principal_id` 是授权、签名和审计归属的稳定 `did_core_id`；`actor_kind` 只是该 Profile 在协作图中的展示、发现和 compose-time 分类。Profile 值与已验证 provisioning / registration / installation / ActorId 分支或 accountability 冲突时，安全判断 MUST 使用后者并 fail closed；不得以 Profile 扩权或改写历史 Event 归属。
 
-- **设备不是 actor 主体（normative）**：`actor_kind` 不含 `device`，设备没有自己的 DID。普通账号设备的协作行动 MUST 以所属账号的完整 account `ActorId`（包含 `principal_id` 与 `station_id`）作为 `actor_id`；Realm Bot／Ghost 设备使用所属主体完整 realm ActorId；设备身份通过 proof `verification_method`、`device_id`（`ak:device:<uuid>`）、`ak.device.authorize` 或 session grant 表达。设备 `did:key` 不得代替主体独立 DID；完整 realm ActorId 包含 kind 和 RealmActorId，不能降为裸 principal。
+- **设备不是 actor 主体（normative）**：`actor_kind` 不含 `device`，设备没有自己的 DID。普通账号设备的协作行动 MUST 以所属账号的完整 account `ActorId`（包含 `principal_id` 与 `station_id`）作为 `actor_id`；Bot 与受管网关设备使用所属主体完整 realm ActorId；代表 Ghost 的业务 Event 由网关设备签署，外层 actor_id 为 Ghost，executed_by 为网关；设备身份通过 proof `verification_method`、`device_id`（`ak:device:<uuid>`）、`ak.device.authorize` 或 session grant 表达。设备 `did:key` 不得代替主体独立 DID；完整 realm ActorId 包含 kind 和 RealmActorId，不能降为裸 principal。
 - `team`、`agent`、`bot`、`service` 和 `integration` MAY 使用独立 DID，也 MAY 由 `accountable_principal_ids` 指向控制/责任 principal；它们不会因为 `accountable_principal_ids` 自动继承权限。
-- **Actor 分类边界（normative）**：`Agent` 是唯一的 Agent 概念；其 Actor Profile 使用 `actor_kind="agent"`，但 Agent 身份 MUST 由 controller 发起的 `ak.self.agent.command.provision.v1`、独立 DID document、指向 controller 的 `ak.identity.accountability_grant` 与 `ak.agent.key.authorize` runtime key 共同证明。协议不存在“普通设备 Agent”“托管 Agent”或 Agent 的 native/ghost 子类。Applet 创建或托管的自动化 Actor Profile 使用 `actor_kind="bot"`，不得使用 `agent`，但其安全身份来自 Applet registration/install/provisioning。Device 只是 principal endpoint，既不是 Actor 也不是 Agent。Ghost Actor 是外部主体镜像的 provenance，不是 `actor_kind`；外部账号/集成镜像 Profile 使用 `integration`，外部 Bot 镜像 Profile 使用 `bot`，不得使用 `agent`。Applet 自身直接行动时由 `ActorId.service` 与 registration 证明，Profile 可分类为 `service`。Realm policy MUST 分别控制 Agent、Bot 与 Applet/Ghost provenance，不得把 Profile 字面值当作单一 "automation allowed" 授权开关：
+- **Actor 分类边界（normative）**：`Agent` 是唯一的 Agent 概念；其 Actor Profile 使用 `actor_kind="agent"`，但 Agent 身份 MUST 由 controller 发起的 `ak.self.agent.command.provision.v1`、独立 DID document、指向 controller 的 `ak.identity.accountability_grant` 与 `ak.agent.key.authorize` runtime key 共同证明。协议不存在“普通设备 Agent”“托管 Agent”或 Agent 的 native/ghost 子类。Applet 创建或托管的自动化 Actor Profile 使用 `actor_kind="bot"`，不得使用 `agent`，但其安全身份来自 Applet registration/install/provisioning。Device 只是 principal endpoint，既不是 Actor 也不是 Agent。Ghost Actor 是外部主体镜像的 provenance，不是 `actor_kind`；即使外部用户是机器人，Ghost 也不建立受管 Bot 或普通账号 Profile。Applet 自身直接行动时由 `ActorId.service` 与 registration 证明，Profile 可分类为 `service`。Realm policy MUST 分别控制 Agent、Bot 与 Applet/Ghost provenance，不得把 Profile 字面值当作单一 "automation allowed" 授权开关：
   - **Agent**：可被 mention / grant / revoke / pause / deactivate；只走 Agent provisioning、runtime key、Sidecar 与 exact controller membership binding。未登记的 cascade 提交不得被当作可调用能力。
   - **Bot**：Applet 管辖的自动化 principal；其 lifecycle 与授权根来自 Applet registration/install/provisioning，MUST NOT 进入 Agent provisioning、Sidecar 或 controller membership cascade。
-  - **Ghost Actor**：Applet 对外部主体的 Realm 内镜像，使用独立 DID 与完整 realm ActorId；创建来源、当前管理 Service、控制方法、双暂停门和 Device 代际独立核验。Profile 不携普通账号的 accountability/handle/agent_slug。具体合同见 [Realm Bot／Ghost](../extensions/realm-actors.md)。
+  - **Ghost Actor**：Applet 对外部主体的 Realm 内镜像，仅使用完整 `ActorId.ghost`。核对创建原件、已接纳的资料更新与当前状态，不签发独立 DID、Device 或 MLS 叶。具体合同见 [Realm Bot／Ghost](../extensions/realm-actors.md)。
 - **Agent 三轴正交（normative）**：Agent 通用 list/get 恰好暴露 lifecycle、readiness、presence。lifecycle (`active|paused|deactivated`) 只表达 controller intent；generic readiness (`ready|not_ready`) 的 closed blockers 只从主体级 durable runtime key 派生，唯一缺钥 blocker 为 `runtime_key_missing`，不得复制 backup、session、KeyPackage、target grant/membership/reply/MLS facts；presence (`online|offline|unknown` + expiry/refresh) 只表达短时可达性。target-specific 事实只进入对应 operation 或 SDK local plan。现行 Runtime Claim、授权替换与暂停按各自原生合同核验，不增加配对状态轴。
 - **Realm membership 从属性（normative）**：Agent 的 canonical Realm membership 是独立、caller-signed 的 `ak.member.state`；它的 effective membership 还必须与 controller 当前状态做确定性 AND。Agent 的 `join` payload MUST 携 `agent_controller_binding`，逐字绑定 controller 的 exact `AccountId` 与当前 accepted controller `join` Event ID（该 Event ID 就是 membership generation ref）。在 controller/Agent 私聊完整原子 founding unit 内，允许按 [私聊 §6.1](../identity/contact-and-direct-conversation.md) 显式引用同批前序 controller join，整批 accepted 才生效；字段不得省略或由 receiver 推导。只有 `agent_member_result == join`、controller 当前 current state 仍由该 exact join Event 建立且为 `join`、Agent lifecycle 为 `active`、provision/accountability 绑定仍有效时，Agent 才是 effective member。controller 后续 rejoin 产生新的 join Event ID，旧 Agent join 永远不能自动复活。
 - controller 已是 active member 时，MAY 直接把自己控制且 lifecycle 为 `active` 的 Agent 从 `leave` 转为 `join`；该动作是 controller 对受控 principal 的显式授权，不是发给 Agent Runtime 的邀请，因此 MUST NOT 创建 pending invite、MUST NOT 要求 Agent opt-in，也 MUST NOT 走 `ak.invite.accept`。Reducer MUST 校验 active provisioning state、`ak.identity.accountability_grant`、Realm Agent policy、join policy 与 E2EE/MLS admission；仅凭 `accountable_principal_ids` 字面声明不得放行。普通成员不得用此路径加入其他 controller 的 Agent 或任意第三方 principal。
@@ -137,7 +137,7 @@ Schema id: `ak.schema.actor_profile.v1`
 
 因此 reducer **MUST** 校验:
 
-Applet Realm Bot／Ghost 的管理来源由私有控制流的 identity／manager current 证明，不使用 accountability grant。普通账号与个人 Agent 的以下 accountability 合同保持不变。
+Bot 和受管网关的管理来源由私有控制流的 identity／manager current 证明，Ghost 的归属由创建原件及其唯一映射证明，不使用 accountability grant。普通账号与个人 Agent 的以下 accountability 合同保持不变。
 
 1. 写入 / 更新 `Actor Profile.accountable_principal_ids[]` 的 Event 提交时，reducer MUST 对数组中**每个** DID 检查是否存在已 committed 的问责记录，其 `issuer_id = <该 DID>`、`subject_id = profile.principal_id`、`grant_status = "active"`、`not_before <= now`，且若声明了 `expires_at` 则 `now <= expires_at`。**该记录有两个已登记来源，MUST 同时接受**（见下面的「问责记录只有一条，来源有两个」）：独立的 `ak.identity.accountability_grant`，以及 `ak.agent.provision` 的原子问责投影。MUST NOT 只搜索通用 kind。判定时刻 `now` 是接纳该 profile Event 的 StreamCommit 的 `committed_at`（治理 Station 在分配该 Commit 的同一接纳事务内读取问责记录，并锁住所依赖的记录行，使并发撤销排在该 Commit 之前或之后）；Event 的 `created_at` 不参与该判定，因此预签的 profile Event 不能在问责撤销后借旧时间被接纳。问责记录除上述 Applet closed creation exception 外只在 **issuer 的 Principal Control Realm** 中查找（两个来源都只写入那里，见下文）；issuer 的 PCR 不由接纳该 profile 的同一治理 Station 治理时，该 Station 读不到记录，结果即 `accountability_grant_missing`。同一 `(issuer, subject)` 的多个 exact-set 记录中任一满足条件即可。
 2. 任一 DID 条目不存在对应 active grant 时，reducer MUST 以 `failed_precondition`

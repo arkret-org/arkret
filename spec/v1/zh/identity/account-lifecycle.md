@@ -20,8 +20,8 @@ Arkret 身份由稳定 principal `did_core_id` 表示，并由当前 `did` 提�
 
 `AccountId={principal_id,station_id}` 是 Station 账号的统一身份，包括人类、Organization 和个人 Agent。
 AccountId 不代表人类登录资格，也不授予权限；各类账号按其独立生命周期与授权合同验证。
-Applet 的 Realm Bot／Ghost 使用 `ActorId.realm`，既无 AccountId，也不进入本文件的账号恢复／注销／迁移流程。
-完整 ActorId 有 account、service、realm 三个闭合分支，见 [Realm Bot／Ghost](../extensions/realm-actors.md)。
+Applet 的 Bot 与受管网关使用 `ActorId.realm`，轻量 Ghost 使用 `ActorId.ghost`。这些主体均无 AccountId，也不进入本文件的账号恢复／注销／迁移流程。
+完整 ActorId 有 account、service、realm、ghost 四个闭合分支，见 [Realm Bot／Ghost](../extensions/realm-actors.md)。
 普通账号的显示分类即使为 bot／integration，也不得据此获得 Realm 受管主体身份。
 
 

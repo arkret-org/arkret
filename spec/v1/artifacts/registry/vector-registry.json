@@ -440,7 +440,7 @@
       "applies_to_fixtures": [
         "applet-managed-actor-fixture.json"
       ],
-      "description": "Applet-managed Bot/Ghost creation uses an exact account ActorId, independently verified method evidence, immutable provision/PCR anchors, fixed atomic units, DID namespace matching, ordinary PCR rotation and a generic registration/grant/revoke write fence.",
+      "description": "Managed Bot creation binds a complete Realm ActorId to verified WebVH evidence, an authorized installation and the accepted realm_control creation. Control, Device lifecycle and revocation follow the owning Realm. Lightweight Ghost creation uses a separate Service-signed event.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/applet-managed-actor-fixture.json"
       ]

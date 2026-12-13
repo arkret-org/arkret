@@ -740,7 +740,7 @@ Agent 不要求拥有公开 handle。v1 仅允许已授权 picker 从已知完�
 
 - `kind`（必填）：`const("mention")` 节点判别器。
 - `subject_account_id`（普通账号分支必填）：被 mention 主体的完整 `AccountId`（`principal_id` + `station_id`）。授权、通知路由、audit attribution、阅读侧渲染查找一律以此为准，比较 MUST 覆盖两个分量。
-- `subject_actor_id`（Realm Bot／Ghost 分支必填）：完整 realm ActorId；与 subject_account_id 互斥，禁止 handle／Agent selector 审计字段。目标必须属于消息所在 Realm；只用获准 Profile 显示名或带降级标识的历史名称，不进入全局 handle 查找。
+- `subject_actor_id`（Realm Bot／Ghost 分支必填）：Bot 的完整 `ActorId.realm` 或 Ghost 的完整 `ActorId.ghost`；与 subject_account_id 互斥，禁止 handle／Agent selector 审计字段。目标必须属于消息所在 Realm；只用获准的 Bot Profile 显示名、Ghost 资料显示名或带降级标识的历史名称，不进入全局 handle 查找。
 - `display_name_at_time`（可选）：发送时刻 subject 的 display name 快照；persistent snapshot 语义，写入后不再随 subject 改名而变化（反冒充护栏）。
 - `handle_at_time`（可选）：发送时刻的 canonical handle string；**仅** audit / debug / 全文搜索用途，**MUST NOT** 作为阅读侧主显示路径的当前 handle 来源。
 - `controller_subject_account_id`（可选）：已知目标 picker 所验证 controller 的完整 `AccountId` 快照；仅 audit / debug / fallback metadata，MUST NOT 替代 `subject_account_id`。
@@ -763,7 +763,7 @@ Agent 不要求拥有公开 handle。v1 仅允许已授权 picker 从已知完�
 - `level=muted`、个人 blocklist、DND 与更高优先级 `dont_notify` push rule MUST 覆盖 direct mention。
 
 **Realm Bot／Ghost 分支（normative）**：Applet 的原生 Device 消费者 MUST 从现有获准内容流取得已验证 Message 原件，
-E2EE 下先完成 MLS 身份验证与解密，再以 `subject_actor_id` 的完整身份判断是否提及自己；目标 MUST 属于消息 Realm。
+E2EE 下先完成 MLS 身份验证与解密，再以 `subject_actor_id` 的完整身份判断是否提及该 Bot 或获准代表的 Ghost；目标 MUST 属于消息 Realm。Ghost 提及只由实际获准的网关设备处理，仍按被提及的完整 Ghost 身份区分。
 读取和交付仍核原消息访问资格及当前安装、主体、Device、scope 与权限门。该分支 **MUST NOT** 生成
 普通 `ak.schema.notification.v1` 对象、`ak:notification_projection:*`、Account subscribe 通知行或伪造 AccountId。
 它不新增通知操作、权限、审批或服务端通知收件箱；普通 Account／个人 Agent 通知合同不变。

@@ -223,7 +223,7 @@ account delta，两个分支都可从同一队列的 list 补拉。Agent runtime
 按 `(recipient_actor_id, recipient_endpoint.verification_method, current agent_key_authorize_event_id)`
 绑定队列与 token；不能借用 controller 的 account/device 队列、session 或 synthetic device_id。
 
-Realm Bot／Ghost 的受管 Device 仅通过其原生身份使用 list／ACK，队列只承载 `mls_welcome`，
+Realm Bot 或桥接网关的受管 Device 仅通过其原生身份使用 list／ACK，队列只承载 `mls_welcome`，
 不承载 DeviceMessage，也不走 account delta。收到非 Welcome 分支必须拒绝处理并停止累计 ACK 于该项之前；
 不得丢弃该项后确认更后位置。完整身份、scope 与当前交付门见
 [`realm-actors.md` §5](../extensions/realm-actors.md#5-devicehttp-与业务身份)。
@@ -272,7 +272,7 @@ Human device 与 Agent runtime，不因请求入口不同而豁免：
    Welcome）；普通协作 Realm 内的自有 Agent 还 MUST 核验 controller 在本地副本中仍为 `effective joined`
    且已复制的当前 `policy_kind="agent"` 不禁止 `deliver`／`read`。个人 Sidecar 保持同 H 本地治理合同
    （[`../models/sidecar.md` §6.1](../models/sidecar.md#61-私有握手历史与排队投递normative)），不引入外站依赖；Realm
-   Bot／Ghost 保持 [`../extensions/realm-actors.md` §5](../extensions/realm-actors.md#5-devicehttp-与业务身份) 原生分支。
+   Bot 或桥接网关保持 [`../extensions/realm-actors.md` §5](../extensions/realm-actors.md#5-devicehttp-与业务身份) 原生分支。
 3. **按端点与 Realm 隔离暂缓。** H 给每个原签对象保留不可变的端点、去重身份、原入队序及原件绑定，另用端点内单调的可见投递位点排序。下表定义 Welcome 在服务端的耐久行为，状态和位点都不在 wire 中公开。
 
    | 状态 | 行为 | 占用端点队列容量 |

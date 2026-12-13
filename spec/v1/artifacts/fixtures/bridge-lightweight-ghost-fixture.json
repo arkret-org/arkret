@@ -17,7 +17,51 @@
       "expected": {
         "decision": "accept",
         "actor_id_kind": "ghost",
-        "executed_by_kind": "realm"
+        "executed_by_kind": "realm",
+        "lookup_response": {
+          "exists": true,
+          "actor_id": {
+            "kind": "ghost",
+            "realm_ghost_id": {
+              "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+              "ghost_id": "ak:ghost:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+            }
+          },
+          "external_ref": {
+            "protocol": "slack",
+            "instance_id": "T123",
+            "external_id": "U123"
+          }
+        },
+        "gateway_leaves": 1,
+        "ghost_leaves": 0,
+        "producer_device_id": "ak:device:01904100-0000-7000-8000-000000000044"
+      },
+      "creation_input": "lightweight-ghost-admission-audit-fixture.json#/create_input",
+      "user_query": {
+        "applet_id": "ak:applet:0195be74-0000-7000-8000-000000000001",
+        "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+        "protocol": "slack",
+        "instance_id": "T123",
+        "external_id": "U123"
+      },
+      "message_attribution": {
+        "actor_id": {
+          "kind": "ghost",
+          "realm_ghost_id": {
+            "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+            "ghost_id": "ak:ghost:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+          }
+        },
+        "executed_by": {
+          "kind": "realm",
+          "realm_actor_id": {
+            "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+            "principal_id": "ak:did_core:webvh:z6mkfixturegateway"
+          }
+        },
+        "applet_id": "ak:applet:0195be74-0000-7000-8000-000000000001",
+        "authorization_ref": "ak:grant:AQYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYG"
       }
     },
     {
@@ -27,6 +71,13 @@
       "expected": {
         "decision": "reject",
         "commits": 0
+      },
+      "actor_id": {
+        "kind": "ghost",
+        "realm_ghost_id": {
+          "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+          "ghost_id": "ak:ghost:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+        }
       }
     },
     {
@@ -34,7 +85,36 @@
       "ghost_status": "active",
       "expected": {
         "decision": "accept",
-        "commits": 1
+        "commits": 1,
+        "gateway_leaves": 1,
+        "ghost_leaves": 0,
+        "mls_epoch_advanced": false,
+        "producer_device_id": "ak:device:01904100-0000-7000-8000-000000000044"
+      },
+      "create_event_id": "ak:event:AQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUF",
+      "external_ref": {
+        "protocol": "slack",
+        "instance_id": "T123",
+        "external_user_id": "U124"
+      },
+      "display_name": "Bao",
+      "message_attribution": {
+        "actor_id": {
+          "kind": "ghost",
+          "realm_ghost_id": {
+            "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+            "ghost_id": "ak:ghost:AQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUF"
+          }
+        },
+        "executed_by": {
+          "kind": "realm",
+          "realm_actor_id": {
+            "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
+            "principal_id": "ak:did_core:webvh:z6mkfixturegateway"
+          }
+        },
+        "applet_id": "ak:applet:0195be74-0000-7000-8000-000000000001",
+        "authorization_ref": "ak:grant:AQYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYG"
       }
     },
     {
@@ -56,8 +136,19 @@
       ],
       "expected": {
         "ghost_id_preserved": true,
-        "ban_status_inherited": true
+        "ban_status_inherited": true,
+        "old_gateway_authority_inherited": false
+      }
+    },
+    {
+      "case": "uninstall_bridge_after_two_ghosts",
+      "expected": {
+        "gateway_leaves_removed": 1,
+        "ghost_leaves_removed": 0,
+        "mls_epoch_advanced": true,
+        "historical_attribution_preserved": true
       }
     }
-  ]
+  ],
+  "description": "Model cases in one encrypted Realm. The winning roster contains the authorized installation gateway device for Slack T123 channel C1. Each message_attribution projects the signed envelope for that channel. The creation Service and the channel sender have separate grants."
 }

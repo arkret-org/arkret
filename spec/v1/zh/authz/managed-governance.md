@@ -18,7 +18,7 @@ updated: 2026-11-15
 
 Agent selector **MUST** 使用 accepted ownership 的完整 controller／Agent AccountId。
 Applet selector 是 `all`、`applet`（精确 AppletId 的全部 Service）、完整请求人 Actor、exact `(applet_id,service_id,effective_scope)` installation，或经 accepted
-Realm actor create 验证的完整 Bot／Ghost Actor。Profile、同 DID host、URL、显示名和裸 principal **MUST NOT** 替代这些事实。
+Realm actor create 验证的完整受管主体（含网关）。Profile、同 DID host、URL、显示名和裸 principal **MUST NOT** 替代这些事实。
 requester 的 actor_id 必须是当次真实认证请求人（安装／调用人为完整 Account，创建为 exact Service），不能倒用安装者；requester 只对安装、创建申请与调用人的决策匹配；持续交付 **MUST NOT** 因无法确定当次请求人而跳过 installation／managed actor 规则。
 
 同一 Policy 内只取当前操作、动作、资源与主体全部匹配的规则；最高 priority 的匹配规则组决定结果，
@@ -69,7 +69,7 @@ require_review，须用可直接执行的 allow／deny／quarantine 或动作自
 Agent join 与 publish 用完整已 producer 签署的 `ak.member.state`／`ak.agent.interaction.set` Event 作为候选，
 通过原 Event admission 的 `approval_signatures` 消费批准。两个治理 action 标签 `ak.agent.join`、`ak.agent.publish`
 只选择该审批门，不把 subject-only join 或 controller-only 模式改变成持 grant 即可代写。
-Bot／Ghost 本人加入 Realm 使用其 Device 原签的 `ak.member.state`。管理操作为 join，治理 action 为 `ak.applet.join`。机器动作映射的 `applet_managed_self_join` 上下文检查只适用于受管主体本人加入。Station 还须独立验证 Realm 加入规则、安装和 Device 授权。
+Bot 或获准的受管网关本人加入 Realm 使用其 Device 原签的 `ak.member.state`。管理操作为 join，治理 action 为 `ak.applet.join`。机器动作映射的 `applet_managed_self_join` 上下文检查只适用于受管主体本人加入。Station 还须独立验证 Realm 加入规则、安装和 Device 授权。不得要求被代表的 Ghost 签署加入或为其分配设备、MLS 叶。
 Applet 服务发布使用受管主体在 realm_control 的控制方法原签 `ak.profile.create`／`ak.profile.update`，以 `profile_fields.applet_interaction={effective_scope,mode:"public"|"private"}` 表达本 scope 意图；
 对应管理发布 action `ak.applet.publish`。该 reserved profile 成员必须通过闭合类型核验，不能由普通展示字段或缺值推断 public。
 private 或未写入不开放公开服务；private 切换不要求 publish 审批，serve 仍是持续上界。Service 可为自己的 accepted 受管主体申请审批，不能代主体控制方法签 Profile，不能代 Device 签 join Event。
@@ -80,7 +80,7 @@ Bot 和轻量 Ghost 分别批准完整 Service 原签 `ak.realm.actor.create` �
 
 申请通过 `ak.self.management_review.command.request.v1`；查询通过 `ak.self.management_review.read.status.v1`；
 批准／拒绝／取消通过 `ak.self.management_review.command.decide.v1`。请求人 **MUST** 是当前合法 controller
-（Agent join／publish），或 exact installed Applet Service（Bot／Ghost创建、本人 join／服务发布）。Service 请求沿正式 RFC 9421 Service
+（Agent join／publish），或 exact installed Applet Service（Bot／Ghost 创建、受管主体本人 join／服务发布）。Service 请求沿正式 RFC 9421 Service
 认证，个人请求沿自身 SessionGrant 认证；不得由 Bot 冒充 Service或以 运行密钥授权 批准替代 Realm 审批。
 
 Station **MUST** 在返回 pending 前耐久固定 request id、候选 canonical digest、请求人、scope、management operation、
@@ -106,14 +106,14 @@ pending/approved 本身没有业务效果，**MUST NOT** 产生 membership、Wel
 ## 4. Applet 授权来源与持续上界
 
 Applet Service 的业务 parent subject 与 child issuer **MUST** 是逐字段相同的 `ActorId.service`；
-Bot／Ghost 是独立 `ActorId.realm`，不得再构造 Service 同 principal 的 Account 来绕过类型相等。
+Bot 和受管网关使用 `ActorId.realm`，被代表的 Ghost 使用 `ActorId.ghost`，不得再构造 Service 同 principal 的 Account 来绕过类型相等。
 合法 Realm issuer 给 Service 的创建 grant 与业务 parent 是分别审批的许可；创建 action、问责、provision、URL、
 namespace、requested_scopes 与 `applet_authority` 绑定均不是业务转授权。
 
 业务 parent **MUST** 有明确普通 `authority_control`，批准本 Applet 可接收下放的 `allowed_managed_actor_roles`，
 实际业务 actions/resources、期限、quota和审批要求；其 `applet_authority` 绑定 exact Applet／Service／registration epoch。
 Service 通过 `ak.edge.applet.command.transaction.v1` 的既有 Event admission 原签 terminal child；Event.actor_id 与 grant issuer 都为该 Service，不携 executed_by。
-child subject **MUST** 是 accepted provision 属于本 Applet 的具体 Bot／Ghost完整 realm ActorId，并在批准 role与实际 scope内。
+child subject **MUST** 是 accepted provision 属于本 Applet 的具体 Bot 或受管网关的完整 realm ActorId，并在批准 role与实际 scope内。
 `issuer_authority_refs.kind=grant` 指向真实有效parent；depth、roots、逐动作／资源贡献、全部约束收窄沿普通 lineage合同计算。
 child **MUST** 显式 `max_authority_depth=0`、`authority_regrant_allowed=false`；Service不能授予第三方或另一Applet的主体。
 
@@ -122,7 +122,7 @@ child **MUST** 显式 `max_authority_depth=0`、`authority_regrant_allowed=false
 Grant／Revoke 的原 Event.scope_ref、covering Commit.stream_ref 与 Grant current source MUST 为所属 Realm。普通业务 Event 仍 exact 匹配上述 tuple.scope，所有约束和 actual action/resource 贡献独立核验。
 
 
-parent 与 child 各 **MUST** 恰有一条 allow、grant_local 的 `applet_authority`。parent 的 `executed_by` **MUST** 等于其 Service subject（亦为 child issuer）；child 的 `executed_by` **MUST** 等于其完整 Bot／Ghost realm ActorId subject。两条绑定的 `applet_id`、`registration_epoch` **MUST** 相同；accepted provision 另外证明该主体的不可变 Applet／角色／所属 Realm 与当前 manager Service，不能靠 namespace 或同 principal 推断。child 复制 Service executor、缺失／重复绑定、混入其它 Applet／epoch／Station 均拒绝。
+parent 与 child 各 **MUST** 恰有一条 allow、grant_local 的 `applet_authority`。parent 的 `executed_by` **MUST** 等于其 Service subject（亦为 child issuer）；child 的 `executed_by` **MUST** 等于其完整受管主体 realm ActorId subject。两条绑定的 `applet_id`、`registration_epoch` **MUST** 相同；accepted provision 另外证明该主体的不可变 Applet／角色／所属 Realm 与当前 manager Service，不能靠 namespace 或同 principal 推断。child 复制 Service executor、缺失／重复绑定、混入其它 Applet／epoch／Station 均拒绝。
 
 这是普通约束收窄中有且仅有的受管 terminal executor 重绑定：仅将上述已验证 Service parent 的绑定 executor 换成其已批准具体 realm ActorId，不能删掉绑定、保留第二条 Service 绑定或扩大任何其它约束。普通 authority_control、动作／资源／期限、所有 deny／review／quarantine 与共享 ancestor quota 继续原收窄／持续上界；本规则不授权一般 delegation，也不使 terminal child 可再转授。持续 parent 求值使用其 Service 主体事实，child 执行使用其真实 Realm actor producer 事实；不能以一个求值上下文替代两者。Service→Realm actor child 不授权 Service 借用它签 Account 的业务 Event，subject_only 本人同意仍要求该 Account 原签。
 
@@ -161,7 +161,7 @@ membership/history、grant及治理。撤销scope A不使scope B合法路径自�
 此例外只读取精确 signer／resolution／Device 授权和控制所需原文，不提供群资料，不允许创建、扩 scope 或恢复业务。
 Devicescope扩展须主体自己通过普通replacement authorize及完整possession transcript原签；Service HTTP key不能代签。
 
-只在真实Bot／Ghost Device具备合法MLS状态时取得群内容，Applet Service不成为群内容接收主体。
+只在真实 Bot 或受管网关 Device 具备合法MLS状态时取得群内容，Applet Service不成为群内容接收主体。
 future delivery fence不等待MLS Remove；密码学移除仍由合法committer推进epoch，不承诺擦除已交付内容／secret。
 新交付／附件／持续subscription／notification／epoch材料与远端供给 **MUST** 每次过current屏障，缓存不能保持旧allow。
 
@@ -190,11 +190,11 @@ management ApprovalSignature 的 context.request_id 必须命中同一可见 pen
 
 误合入的 client-pull、Service 同 core Applet Account 与专用 invocation/result/relay 合同已撤回；
 不保留可选 transport、exchange/cancel、专用消息块／proof domain 或 invoke capability。业务使用实际动作授权，
-内容使用具体 Bot／Ghost Device 的原生 MLS／Blob 通道。AK-NC-083／084／085 仅保留失效编号记录，不构成有效协议要求。
+内容使用具体 Bot 或受管网关 Device 的原生 MLS／Blob 通道。AK-NC-083／084／085 仅保留失效编号记录，不构成有效协议要求。
 
 ## 7. Realm 主体来源与审批恢复
 
-治理方在同一 Realm 接纳事务读取 identity、manager、双 gate、Device 与业务 current；不向账号 Station 请求 Bot／Ghost 来源。
+治理方在同一 Realm 接纳事务读取 identity、manager、双 gate、Device 与业务 current；不向账号 Station 请求 Bot／Ghost 来源。Ghost 代发还须按 [Realm 主体 §1.1](../extensions/realm-actors.md#11-ghost-actor-与共享安装级单-mls-叶子) 核对完整 Ghost 身份、当前状态、安装与网关绑定及频道授权。网关的业务 child 不替代这些检查，Ghost 不作为持钥 child。
 普通 Account 管理员沿自身原有身份认证与治理 grant 验证，权限不能由 Applet 标签替代。
 exact 材料只按 [Realm 主体 §8](../extensions/realm-actors.md#8-exact-控制材料与历史验签) 披露。
 治理交接必须迁入审批签名、nonce、原候选、终态结果和未完成恢复 intent；未消费且权威依据改变的批准 superseded。

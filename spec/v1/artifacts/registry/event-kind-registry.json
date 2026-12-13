@@ -4189,7 +4189,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "realm_actor_control",
-      "payload": "Realm-owned Applet Bot/Ghost control.update; private control stream only.",
+      "payload": "Realm-owned Applet Bot or managed bridge gateway control.update; private control stream only.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_actor_control_update_payload",
       "id_source": "not_an_object_id",
       "state_writes": [
@@ -4236,7 +4236,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "realm_actor_creation",
-      "payload": "Realm-owned Applet Bot/Ghost create; private control stream only.",
+      "payload": "Realm-owned Applet Bot or managed bridge gateway create; private control stream only.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_actor_create_payload",
       "id_source": "not_an_object_id",
       "state_writes": [
@@ -4471,7 +4471,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "realm_actor_control",
-      "payload": "Realm-owned Applet Bot/Ghost devices.reset; private control stream only.",
+      "payload": "Realm-owned Applet Bot or managed bridge gateway devices.reset; private control stream only.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_actor_devices_reset_payload",
       "id_source": "not_an_object_id",
       "state_writes": [
@@ -4514,7 +4514,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "realm_actor_control",
-      "payload": "Realm-owned Applet Bot/Ghost manager.change; private control stream only.",
+      "payload": "Realm-owned Applet Bot or managed bridge gateway manager.change; private control stream only.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_actor_manager_change_payload",
       "id_source": "not_an_object_id",
       "state_writes": [
@@ -4831,7 +4831,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "conditional",
-      "payload": "Realm-owned Applet Bot/Ghost status.set; private control stream only.",
+      "payload": "Realm-owned Applet Bot or managed bridge gateway status.set; private control stream only.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_actor_status_set_payload",
       "id_source": "not_an_object_id",
       "state_writes": [

@@ -723,7 +723,7 @@ MUST 支持:
 - Canonical constraint vocabulary:`allowed_tracks` / `allowed_strand_ids` / `allowed_data_labels` / `allowed_endpoints` / `rate_limit` / `approval_required` / `controller_approval_required` / `accountability_required`
 - Reply-as-agent 与 act-on-behalf wire(`actor_id` / `executed_by` / `authorization_ref`)与双重署名渲染
 - act-on-behalf 默认 fresh approval 粒度 `(action, target_strand)` + 短期 temporal window
-- Realm policy 必须分别控制 Agent、Bot 与 Applet/Ghost provenance；不得把 Actor Profile `actor_kind` 当作授权来源，Bot 或 Ghost Actor 的 Profile 也不得使用 `actor_kind="agent"`
+- Realm policy 必须分别控制 Agent、Bot 与 Applet/Ghost provenance；不得把 Actor Profile `actor_kind` 当作授权来源，受管 Bot 的 Profile 不得使用 `actor_kind="agent"`。轻量 Ghost 不持有 Actor Profile
 
 MUST NOT:
 - 让 agent 自动继承 controller 在 Realm 内的最大权限
@@ -836,7 +836,7 @@ MUST NOT：
 - resolve actor endpoint
 - resolve realm endpoint
 - protocol metadata endpoint
-- Ghost Actor accountability metadata
+- Ghost 创建来源、完整身份、当前状态与实际网关代发证据
 - portal Realm metadata
 - external event deduplication
 - bridge error event
@@ -955,7 +955,7 @@ Applet Service / Bridge profile MUST 额外提供：
 - registration signature vector
 - namespace conflict vector
 - duplicate transaction vector
-- Ghost Actor mapping vector
+- Ghost 映射向量，覆盖创建与查询逐字对应、两个 Ghost 共用一个网关叶、单独暂停、换桥及卸载清理
 - portal Realm mapping vector
 - unauthorized write rejection vector
 

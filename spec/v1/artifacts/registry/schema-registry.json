@@ -268,7 +268,7 @@
       "description": "Station-signed, expiry-bounded provision_bot authoring request.",
       "consumer_binding": {
         "kind": "standalone_schema_alias",
-        "selector": "Applet install or Ghost preview and unified managed-actor author request",
+        "selector": "Bot provisioning preview and managed Bot authoring request",
         "normative_ref": "zh/extensions/applet-integration.md"
       }
     },
@@ -1164,7 +1164,7 @@
       "schema_id": "ak.schema.realm_actor_create.v1",
       "file": "schemas/realm-actor.schema.json",
       "status": "active",
-      "description": "Realm-owned Applet Bot/Ghost private identity/control contract.",
+      "description": "Realm-owned Applet Bot or managed bridge gateway private identity/control contract.",
       "consumer_binding": {
         "kind": "standalone_schema_alias",
         "selector": "ak.realm.actor.create",
@@ -1175,7 +1175,7 @@
       "schema_id": "ak.schema.realm_actor_material.v1",
       "file": "schemas/realm-actor-material.schema.json",
       "status": "active",
-      "description": "Realm-owned Applet Bot/Ghost private identity/control contract.",
+      "description": "Realm-owned Applet Bot or managed bridge gateway private identity/control contract.",
       "consumer_binding": {
         "kind": "standalone_schema_alias",
         "selector": "ak.self.realm_actor.read.material.v1",

@@ -284,7 +284,7 @@ class ManagedGovernanceTests(unittest.TestCase):
     def test_shared_parent_quota_does_not_reset_with_child_or_device(self):
         maximum, consumed = 2, 0
         outcomes = []
-        for actor, device in [("bot_a", "one"), ("ghost", "two"), ("new_bot", "new_device")]:
+        for actor, device in [("bot_a", "one"), ("bridge_gateway", "two"), ("new_bot", "new_device")]:
             accepted = consumed < maximum
             if accepted:
                 consumed += 1

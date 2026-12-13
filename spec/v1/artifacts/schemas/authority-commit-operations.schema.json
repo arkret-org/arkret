@@ -3519,7 +3519,7 @@
     },
     "account_device_historical_signer_fact": {
       "type": "object",
-      "description": "Minimal immutable original Account Device signer source, binding the complete Account actor, Device, actual verification method, key and original accepted time. Applet Realm Bot/Ghost devices use realm_device_historical_signer_fact instead. Native provenance is verified at acceptance, never inferred from proof shape. No current permission, verified flag or private PCR bytes.",
+      "description": "Minimal immutable original Account Device signer source, binding the complete Account actor, Device, actual verification method, key and original accepted time. Applet Realm Bot or managed bridge gateway devices use realm_device_historical_signer_fact instead. Native provenance is verified at acceptance, never inferred from proof shape. No current permission, verified flag or private PCR bytes.",
       "required": [
         "event_id",
         "actor",

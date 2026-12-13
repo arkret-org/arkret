@@ -1357,14 +1357,12 @@ paths:
         name: external_id
         required: true
         schema:
-          type: string
-          minLength: 1
+          $ref: ../schemas/string-profiles.schema.json#/$defs/bounded_non_typed_identifier
       - in: query
         name: instance_id
         required: true
         schema:
-          type: string
-          minLength: 1
+          $ref: ../schemas/string-profiles.schema.json#/$defs/bounded_non_typed_identifier
       responses:
         '200':
           description: Applet third-party user mapping
@@ -17073,11 +17071,11 @@ paths:
                 $ref: '#/components/schemas/Problem'
       description: Select one native stream. Return a Realm snapshot for authorized Realm recovery or the exact
         private history snapshot from H. For private history the only head and floor identify the selected stream.
-        Verify current access before disclosure.  Applet-managed Bot/Ghost Devices may use the registered applet_managed_device
-        HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation.
-        Existing SessionGrant paths are unchanged. A signed snapshot is a derived result without a stream position
-        of its own. After tombstone at T, freeze business coverage at T and verify the continuous authorized audit
-        tail to the actual head separately.
+        Verify current access before disclosure.  Applet-managed Bot or managed bridge gateway Devices may use the
+        registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device,
+        scope and current installation. Existing SessionGrant paths are unchanged. A signed snapshot is a derived
+        result without a stream position of its own. After tombstone at T, freeze business coverage at T and verify
+        the continuous authorized audit tail to the actual head separately.
   /_arkret/self/realm-state-snapshot/{snapshot_id}:
     get:
       operationId: ak.self.realm_state_snapshot.read.by_ref.v1
@@ -17099,11 +17097,11 @@ paths:
         lifetime; a missing basis before publication permits per-stream preview_only. An unavailable basis after
         publication rejects the frame. Personal Sidecar by-ref rechecks the issued account and native private scope,
         including the original enrollment for an Agent. Response IDs MUST exactly match request IDs; never regenerate,
-        resign or substitute current head. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device
-        HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation.
-        Existing SessionGrant paths are unchanged. A signed snapshot is a derived result without a stream position
-        of its own. After tombstone at T, freeze business coverage at T and verify the continuous authorized audit
-        tail to the actual head separately.
+        resign or substitute current head. Applet-managed Bot or managed bridge gateway Devices may use the registered
+        applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and
+        current installation. Existing SessionGrant paths are unchanged. A signed snapshot is a derived result without
+        a stream position of its own. After tombstone at T, freeze business coverage at T and verify the continuous
+        authorized audit tail to the actual head separately.
       parameters:
       - name: snapshot_id
         in: path

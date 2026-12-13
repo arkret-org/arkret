@@ -598,7 +598,7 @@ Station 永久停止服务时，其 Account 与 PCR 不提供跨 Station 延续�
 
 | 字段 | 出现对象 | 含义 |
 | --- | --- | --- |
-| `actor_id` | Event Envelope、membership 与通用 actor-scoped 状态 | 完整 ActorId closed union；account 分支携带 exact AccountId（包括人类与个人 Agent），service 分支携带 `service_id`，realm 分支携带 Applet Bot／Ghost 的完整 RealmActorId。不得用并列 `actor_kind` 或裸 DID 补足语义。 |
+| `actor_id` | Event Envelope、membership 与通用 actor-scoped 状态 | 完整 ActorId closed union；account 分支携带 exact AccountId（包括人类与个人 Agent），service 分支携带 `service_id`，realm 分支携带 Bot 或受管网关的完整 RealmActorId，ghost 分支携带完整 realm_ghost_id。不得用并列 `actor_kind` 或裸 DID 补足语义。 |
 | `watcher_actor_id` / `target_actor_id` / `writer_actor_id` | Event payload、Audit payload | 带角色限定的 ActorId；字段名说明角色，值形态仍使用同一个 closed union。若专属 schema 明确只允许某一 DID-core 角色，必须使用该专属角色名而不是泛化 `actor_id`。 |
 | `principal_id` | Actor Profile | Profile 对应的密码学 principal `did_core_id`；不是完整账号身份，不产生跨 Station 权限关系。账号授权使用完整 AccountId / ActorId。 |
 | `created_by` / `updated_by` | 所有 Materialized Object | 创建 / 最近更新该对象的完整 ActorId，由 reducer 从 Event `actor_id` 原样派生；不得只保存其中的 principal DID。Realm 的 `created_by` 还承担 genesis member bootstrap 的 authorizing actor 语义。 |

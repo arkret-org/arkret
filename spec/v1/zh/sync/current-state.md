@@ -197,7 +197,7 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
 - `call_recording_state` / `call_transcript_state`：以 `(call_id, recording_id)` 段键选择该段捕获的许可状态；
 - `call_recording_artifact` / `call_transcript_artifact`：以 `(call_id, recording_id)` 段键选择该段捕获的 ready/failed 结果；
 - `device_authorization`：以 `device_id` 选择该设备在本 principal control Realm 内的当前授权事实，整体置换写入；封闭 value 与被排除的成员（`device_status` / `attested_at` / `authorization_window`）见 [`../crypto-media/device-lifecycle.md` §5.5.1](../crypto-media/device-lifecycle.md)；
-- `device_generation`：PCR singleton，值为 `current_device_generation_ref`。仅注册有序单元中的 `ak.device.authorize`（`authorization_binding_kind="registration_anchor"`）初始化为 `1`，`ak.device.reanchor` 以精确前代推进。Realm Bot／Ghost 由 `ak.realm.actor.create` 初始化独立 `realm_actor_device_generation`，不得创建受管 Account 或 PCR；两族分别按原 Event／Commit 重放。
+- `device_generation`：PCR singleton，值为 `current_device_generation_ref`。仅注册有序单元中的 `ak.device.authorize`（`authorization_binding_kind="registration_anchor"`）初始化为 `1`，`ak.device.reanchor` 以精确前代推进。Realm Bot 或桥接网关由 `ak.realm.actor.create` 初始化独立 `realm_actor_device_generation`，不得创建受管 Account 或 PCR；两族分别按原 Event／Commit 重放。
 - `device_revocation_proposals`：以 `device_id` 选择针对该设备的已接纳撤销提案 keyed set，元素不可变、永不删除；`revocation_pending` / `rejected` / `revoked` 是每个元素与其覆盖 command result 的读侧折叠，不是存储轴，见 [`../crypto-media/device-lifecycle.md` §5.5.3](../crypto-media/device-lifecycle.md)。
 
 selector 的身份字段来自已接纳 Event 的 typed payload，不得由调用方另行声明或由服务端按显示名称猜测。新增领域结果
@@ -331,7 +331,7 @@ value 闭合为 `{method, joined_at, preceded_by_knock}`。只取该目标在 J 
 | knock_admitted | 已授权的成员写入者从本人敲门准入 | true | admitted_by_actor_id |
 | self_join | 从 leave 自著加入且有肯定准入依据 | false | 无 |
 
-受管 Bot 或 Ghost 自著仍取完整 Realm Actor。执行代理不改变已证明的授权主体，不推断自然人操作。自动门不签署加入。未登记方法不得默认自主加入。
+受管 Bot 或桥接网关自著仍取完整 Realm Actor。轻量 Ghost 不自行签署加入。执行代理不改变已证明的授权主体，不推断自然人操作。自动门不签署加入。未登记方法不得默认自主加入。
 
 **按次披露。** H 从原生 Human Account Device 会话核设备、账号状态及操作范围。Agent runtime、受管设备、代理和链接持有人无此入口。G 同切面核读者和目标当前有效成员资格、目标可见性、群状态、限制与策略。本人要求完整 Actor 相等，控制人查 Agent 仍属他人。查他人另按能力章核 `ak.realm.member_origin.read`。按账号、群和来源站执行预算及异常频率限制，禁止导出、反查和跨读者合并。日志、遥测、错误、推送与群流不得泄露关系，受控访问只沿既有审计规则记录。
 
@@ -420,4 +420,4 @@ current governance Station。
 
 当前结果不授予写权限。每次提交仍由治理 Station针对当前 capability、成员资格、policy、领域 revision 与 MLS 约束重新校验。
 
-Applet 受管 Bot／Ghost 的持续同身份恢复由当前管理 Service、accepted recovery policy 与 DID 原生后继共同授权，见 [Realm 主体§10](../extensions/realm-actors.md)。普通创建许可不授予任意映射接管；恢复不重复申请创建，不产生新身份，恢复 current／pending／终态和安全收尾随原 Realm 交接。
+Applet 受管 Bot 或桥接网关的持续同身份恢复由当前管理 Service、accepted recovery policy 与 DID 原生后继共同授权，见 [Realm 主体§10](../extensions/realm-actors.md)。普通创建许可不授予任意映射接管；恢复不重复申请创建，不产生新身份，恢复 current／pending／终态和安全收尾随原 Realm 交接。

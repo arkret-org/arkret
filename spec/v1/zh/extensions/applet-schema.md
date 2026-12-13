@@ -154,9 +154,9 @@ Widget declaration 的字段顺序与 schema 一致：`schema`、`widget_origin`
 ### 1a.1 Realm Bot／Ghost creation anchor
 
 `ak.schema.realm_actor_create.v1` 以 [realm-actor schema](../../artifacts/schemas/realm-actor.schema.json)
-为唯一候选结构。独立 DID 控制签名与 Service 原签 create Event 分别验证；成功后由所属 Realm 的
-realm_control Commit 建立身份。完整 realm ActorId 是唯一主体键；Bot 禁止 external_ref，Ghost 必须提供。
-创建不附赠 Device、Profile、成员、grant 或 MLS。字段、原生 DID 证据与 current 定义见 [Realm 主体](./realm-actors.md)。
+为受管 Bot 的唯一候选结构。独立 DID 控制签名与 Service 原签 create Event 分别验证；成功后由所属 Realm 的
+realm_control Commit 建立身份。完整 realm ActorId 是受管 Bot 的唯一主体键，禁止 external_ref。轻量 Ghost 由 Bridge Service 原签 `ak.realm.ghost.create` 建立，必须提供 `external_ref`，按完整 `realm_ghost_id` 归属。
+Bot 创建不附赠 Device、Profile、成员、grant 或 MLS。Ghost 资料取创建原件及已接纳的资料更新，状态由创建初始化并按已接纳的状态变更维护。字段、原生 DID 证据与 current 定义见 [Realm 主体](./realm-actors.md)。
 
 ## 1b. Applet Install Operation Objects
 
@@ -170,7 +170,7 @@ outcome只确认service registration、actual grants、scope effects与rejection
 Service可用已登记authority material读取面取得自己的parent及current；不需要先成为群成员或领取AppletSessionGrant。
 
 managed author 请求只消费 provision_bot。basis 携完整 effective_scope、accepted registration／
-creation authority／epoch evidence、目标 Station、Applet／Service、package 与标准 `request_id`（`ak:request:<uuidv7>`）。轻量 Ghost 直接签署其具名 Event，见 [Realm 主体 §3.1](./realm-actors.md#31-轻量-ghost-创建接纳normative)。
+creation authority／epoch evidence、目标 Station、Applet／Service、package 与标准 `request_id`（`ak:request:<uuidv7>`）。Bridge Service 直接签署轻量 Ghost 的创建 Event，见 [Realm 主体 §3.1](./realm-actors.md#31-轻量-ghost-创建接纳normative)。
 Station request proof绑定exactbasis、current governance identity、issued_at/expires_at，期限≤5minutes；
 Service 返回唯一原签 create_event，其中候选的控制签名与外层 Service 签名独立验证；`provision_bot` 返回的 `create_event.payload.request_id` 与 creation transcript `request_id` **MUST** 与 `basis.request_id` 逐字相等，禁止派生或换号。Service 一旦在预览有效期内生成并落盘原签 `create_event`，后续冷热重放即使原 `authoring_request.expires_at` 已过或治理换任，仍逐字节返回同一 `create_event`；仅当崩溃发生在候选签名落盘前且预览已过期时，才以同一持久化 `request_id` 重新请求 preview 刷新时窗后再签唯一候选。创立单元、runtimecompletion、current复验、审批及重试按
 [Applet integration §9.1、§18](./applet-integration.md)和[managed governance](../authz/managed-governance.md)执行。
@@ -283,11 +283,10 @@ GET /_arkret/edge/applet/actors/{actor_id}
     "kind": "realm",
     "realm_actor_id": {
       "realm_id": "ak:realm:Adoyg50aOV537gzxNy87EOdUlHiIujznqwZcMLSGFmzg",
-      "principal_id": "ak:did_core:webvh:z5GhostU123Scid"
+      "principal_id": "ak:did_core:webvh:z5BridgeGatewayScid"
     }
   },
-  "display_name": "Alice",
-  "external_ref": {}
+  "display_name": "Slack Bridge"
 }
 ```
 ## 5. Query Realm

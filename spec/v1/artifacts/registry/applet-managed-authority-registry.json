@@ -344,7 +344,8 @@
   "realm_mentions": {
     "normative_source": "zh/models/strand-and-message.md#942-普通-mention-的通知派生",
     "target_field": "subject_actor_id",
-    "target_identity": "complete_realm_actor_in_message_realm",
+    "target_identity": "complete_realm_or_ghost_actor_in_message_realm",
+    "ghost_recipient": "authorized_installation_gateway_device_only",
     "delivery": "authorized_native_device_content_stream",
     "verify_original_before_processing": true,
     "verify_mls_before_processing_encrypted_content": true,

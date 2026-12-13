@@ -139,7 +139,7 @@
     }
   },
   "title": "Arkret Notification",
-  "description": "Account notification carrier, including personal Agent accounts. Realm Bot/Ghost mentions are processed through their authorized native Device content stream and MUST NOT produce this carrier or an Account notification projection.",
+  "description": "Account notification carrier, including personal Agent accounts. Mentions of a managed Bot or a lightweight Ghost reach only the authorized native Device of the Bot or the bound bridge gateway, respectively, and MUST NOT produce this carrier or an Account notification projection.",
   "type": "object",
   "required": [
     "id",

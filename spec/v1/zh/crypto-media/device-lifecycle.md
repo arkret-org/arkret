@@ -164,7 +164,7 @@ stage 请求携带 proof / gate 缺 staged request / stage 泄露 principal 或 
 
 ### 2.2 设备吊销
 
-以下 SecurityRotationTransaction 是普通 Account 分支。Realm Bot／Ghost 的 revoke 使用所属 realm_control 和完整 actor_id 的 proposal／terminal 记录；Applet runtime 在提交前持久保存 exact revoke Event、受影响 MLS 群组、预留轮换材料及步骤结果，以该 EventId 为唯一计划键。治理方保存原 proposal／命令结果与 removal intent；pending 不擦除不可恢复材料，terminal rejected 恢复允许状态，accepted 后按原计划幂等完成收尾。未知结果仅恢复原 intent，不重新生成计划。该 runtime 私有计划不调用只接受 AccountId／人类 session 的 SecurityRotationTransaction API，不把 Applet 私钥交给 Station。
+以下 SecurityRotationTransaction 是普通 Account 分支。Realm Bot 或桥接网关的 revoke 使用所属 realm_control 和完整 actor_id 的 proposal／terminal 记录；Applet runtime 在提交前持久保存 exact revoke Event、受影响 MLS 群组、预留轮换材料及步骤结果，以该 EventId 为唯一计划键。治理方保存原 proposal／命令结果与 removal intent；pending 不擦除不可恢复材料，terminal rejected 恢复允许状态，accepted 后按原计划幂等完成收尾。未知结果仅恢复原 intent，不重新生成计划。该 runtime 私有计划不调用只接受 AccountId／人类 session 的 SecurityRotationTransaction API，不把 Applet 私钥交给 Station。
 
 Realm 分支 MUST 通过既有私有材料 outcome 的 `device_revoke` 分支读取原请求的 pending／accepted／rejected，
 逐项验证原 proposal、设备、授权实例、代次和外层签名，详见 [Realm actors §8](../extensions/realm-actors.md#8-exact-控制材料与历史验签)。
@@ -286,7 +286,7 @@ identity root 只单向承诺两条 Event 的 payload digest，不承诺 Event i
 - `registration_anchor`：PCR genesis 的第二条 authorize；domain `ak.device_authorize_possession_proof.v1`，见 §5.2.1。
 - `pcr_recovery`：PCR-policy recovery unit 的第二条 authorize（包含 policy 显式选择 did_root factor 的情况）；domain `ak.device_authorize_recovery_possession_proof.v1`，并绑定 recovery session/policy/generation。
 - `accepted_device`：已有 accepted device 批准新设备；domain `ak.device_authorize_accepted_device_possession_proof.v1`，见 §5.2.2。
-- `realm_managed_delegation`：Realm Bot／Ghost 在所属 Realm 的私有控制流中授权有限 Device；domain `ak.device_authorize_realm_actor_possession_proof.v1`，见 §5.2.3 与 §15。
+- `realm_managed_delegation`：Realm Bot 或桥接网关在所属 Realm 的私有控制流中授权有限 Device；domain `ak.device_authorize_realm_actor_possession_proof.v1`，见 §5.2.3 与 §15。
 
 四个 domain 都登记在 [`proof-context-registry.json`](../../artifacts/registry/proof-context-registry.json)。verifier MUST 先从 payload 的 `authorization_binding_kind` 选定 domain 与成员集合，MUST NOT 尝试其它 domain，也 MUST NOT 接受跨 binding kind 复用的 transcript。
 
@@ -359,7 +359,7 @@ transcript 的 `account_id` 取自待签 Event 的完整 account `actor_id`，�
 
 #### 5.2.3 Realm actor Device possession transcript（normative）
 
-Realm Bot／Ghost 使用 `realm_managed_delegation`，完整 PoP 成员、raw Ed25519 分域、
+Realm Bot 或桥接网关使用 `realm_managed_delegation`，完整 PoP 成员、raw Ed25519 分域、
 control／Device CAS 和有限 scope 按 [Realm actors §5](../extensions/realm-actors.md#5-devicehttp-与业务身份)。
 它不是 Account PoP 的另一个 account_id 输入，不创建 PCR，也不进入 Human recovery。
 主体控制方法签原 Event；Device 签精确 PoP；Service 或已有 Device 不得代签新设备授权。
@@ -495,11 +495,11 @@ PCR-local generation 是一个 Realm 级单值 current state，family 名 `devic
 
 PCR 写入方只有两个，**都是已登记的 Event kind**：
 
-Realm Bot／Ghost 的代际由 ak.realm.actor.create 初始化独立 realm_actor_device_generation=1；不写 PCR singleton，后续 reset／manager.change 原子递增，详见 Realm 主体合同。
+Realm Bot 或桥接网关的代际由 ak.realm.actor.create 初始化独立 realm_actor_device_generation=1；不写 PCR singleton，后续 reset／manager.change 原子递增，详见 Realm 主体合同。
 - `ak.device.authorize` 且 `authorization_binding_kind == "registration_anchor"`：置为 `1`。该 Event 是 `pcr_genesis_unit` 的两条成员之一（有序 `[ak.realm.create, ak.device.authorize]`，见 [`../identity/key-management.md`](../identity/key-management.md)），因此「generation 的初始值由 genesis unit 而非任何已登记 Event 写入」**不成立**：写它的正是这条已登记 Event，unit 只是它被原子接纳的方式。登记这一支不会产生「初始值没有写入方」的 family。
 - `ak.device.reanchor`：置为 `payload.new_device_generation`。接纳方 **MUST** 同时要求 `payload.previous_device_generation` 等于当前值，且 `new_device_generation` 是其直接后继。
 
-注册初始化与重锚推进分离；`ak.device.reanchor` 仍只适用于已有合法 recovery admission，不授予 Bot／Ghost human recovery。其余 authorize 分支只写各设备的授权实例，不写 generation。受管 Principal 的 DID resolution／key rotation、Service registration epoch 变化、Device replacement／扩 scope、安装撤销或复用均 MUST NOT 隐式初始化、推进或重置 generation。
+注册初始化与重锚推进分离；`ak.device.reanchor` 仍只适用于已有合法 recovery admission，不授予 Bot 或桥接网关 human recovery。其余 authorize 分支只写各设备的授权实例，不写 generation。受管 Principal 的 DID resolution／key rotation、Service registration epoch 变化、Device replacement／扩 scope、安装撤销或复用均 MUST NOT 隐式初始化、推进或重置 generation。
 
 精确重试 MUST 恢复原 accepted outcome，不重执行初始化或把后来 current 改回 `1`；不同 create 仍按既有 create-once／冲突规则拒绝。确定性 reducer MUST 从已接受的 Event／StreamCommit 历史按原 stream 顺序重建这两个 PCR writer 的结果，初值来源必须是注册单元的 authorize／Commit，不能由裸数据库 seed 或当前 DID／Service 坐标补造。读侧同 cut 完整性检查 MUST 识别此注册来源，并比对最近合法 generation writer 的值与 revision；初始化本身不使任何 Device 成为 active。
 
@@ -661,7 +661,7 @@ DPoP: <dpop_proof_jws>
 | `limited` | `boolean` | optional | 是否因 limit 被截断。 |
 | `lost` | `boolean` | optional | 仅当自该 endpoint 上次确认位置以来有持久证据证明历史缺口或故障时 SHOULD 置 `true`；正常 TTL／容量不得丢弃任一类未确认投递，满队列须在入队前拒绝。客户端见 `true` MUST 重建 MLS／密钥就绪状态。 |
 
-上述联合按真实接收端分支取值。Realm Bot／Ghost 的受管 Device 只允许 `mls_welcome`，
+上述联合按真实接收端分支取值。Realm Bot 或桥接网关的受管 Device 只允许 `mls_welcome`，
 不具有 DeviceMessage sender／recipient 分支或 send 操作资格；未知或 `device_message` 项不得处理、跳过或累计 ACK。
 普通 Account／个人 Agent 的原有联合与发送合同保持不变，详见 [`realm-actors.md` §5](../extensions/realm-actors.md#5-devicehttp-与业务身份)。
 
@@ -805,7 +805,7 @@ Realm requester 分支的来源必须是该 Realm 经完整 authority bundle／�
 Realm Device、授权实例／generation、当前安装／grant、双 gate 与实际 Realm scope。
 MLS 执行仍只按既有 `ak.mls.commit`、membership 与 policy 规则；本分支不新增 Bot 专用权限、审批或角色。
 它不授予成员准入、目标设备授权或任何管理权。目标仍仅限普通 Account Device selectors，不开放 Realm
-Bot／Ghost 设备目录、私有控制流或 Contact／call 用途，不转发设备凭据。
+Bot 或桥接网关设备目录、私有控制流或 Contact／call 用途，不转发设备凭据。
 
 **Owner-transfer successor 的有限当前来源（normative）**：`purpose="realm_owner_transfer_acceptance"` 仍使用本 operation／请求／响应。它额外 required closed `owner_transfer_acceptance={intent,acceptance}`，两项分别为 `realm_owner_transfer_acceptance_transcript` 和原 successor detached signature；其它 purpose 必须省略此对象。本用途只接受 `requester_account_id`、同目标 `relationship_basis={kind:"realm_membership",realm_id}` 及恰一个完整 successor Account／一个 Device selector。intent.actor_id 必须是该 exact requester Account；intent.scope_ref、intent.payload_without_successor_acceptance.realm_id 与 relationship Realm 必须一致，目标必须逐字等于 patch.controller_actor_id，Device 必须等于原 acceptance.verification_method fragment。Contact、Realm requester、批量 selector、别名 principal 或错 Station 均不得进入此用途。
 
@@ -899,7 +899,7 @@ origin MUST 在同一锁定 PCR cut 验完整 producer Event／本人 Device 签
 
 #### 8.2.2.1 Realm actor 业务来源（normative）
 
-Realm Bot／Ghost 的身份、Device 与业务治理位于同一所属 Realm，首次接纳直达当前治理方。
+Realm Bot 或桥接网关的身份、Device 与业务治理位于同一所属 Realm，首次接纳直达当前治理方。
 其来源是本 Realm 控制流的真实 accepted control／Device 状态，不再附 foreign Account managed provenance。
 业务复制与历史验签只携原 Commit 固定的最小 realm_device fact，不披露混合控制流坐标。
 详见 [Realm actors §8](../extensions/realm-actors.md#8-exact-控制材料与历史验签)。
@@ -1054,7 +1054,7 @@ lookup 前拒绝。不确定结果按 §9.2.3 使用相同请求号与完整原�
 - KeyPackage claim MUST 对 closed requester identity 与 closed target identity 做限速；human 分支使用完整 `AccountId`，Agent 分支使用其唯一 branch identity。默认窗口为 60s 内最多 5 次 claim 尝试。超过限额时对外仍使用反枚举响应（`claim_failed` 或通用 rate-limited envelope，不泄露目标存在性）；服务端内部审计 reason 记录为 `keypackage_claim_rate_limited`。
 - claim record MUST 由 Station / Device Key Server 按 §9.2.5 的具体履行与终态义务保留，用于重试、诊断和滥用审计；不得长期保留可关联 private Realm / MLS group 的明文目标信息。
 
-**Realm actor 领取和交接分支（normative）**：Realm Bot／Ghost 的 target_actor_id／requester_actor_id、
+**Realm actor 领取和交接分支（normative）**：Realm Bot 或桥接网关的 target_actor_id／requester_actor_id、
 realm_device 请求者签名、领取时受签 claim_authority_ref、两份历史 Station closure 与完整移交 ledger，
 按 [Realm actors §11](../extensions/realm-actors.md#11-mls-领取与跨治理交接续跑) 执行。
 下列固定 Account Station／recipient_id 等于本站规则只适用其 Account／Agent 分支；Realm durable receipt
@@ -1472,14 +1472,14 @@ history/pre-rotation 验证仍须完成；即使它验证成功，两条 Event �
 
 ## 15. Applet Device Delegation
 
-Applet Realm Bot／Ghost 设备授权、替换、撤销、generation reset 与 MLS 使用按
+Applet Realm Bot 或桥接网关设备授权、替换、撤销、generation reset 与 MLS 使用按
 [Realm actors §5](../extensions/realm-actors.md#5-devicehttp-与业务身份)。只接受主体当前控制方法，
 不允许 Device 再授权 Device；不使用 Account SessionGrant／PCR recovery。
 治理交接保持完整主体和设备身份，接受条件由新治理方导入后的完整私态继续验证。
 
 ## Foreign Account Device event authorization source (Normative)
 
-本节只定义 Human Account Device 的 `authority_forward` 来源；Realm Bot／Ghost 直接由所属治理方核验私有控制状态，不使用此来源，逐角色遵守 §8.2.2 原生授权与职责；目录、current keys/query 与其它 producer MUST NOT 携 `event_authorization`。使用现 account-device-signer-evidence schema 的 `forward_account_device_signer_evidence`，根仍为 device_projection_attestation/service_resolution；现目录定义保持 closed，不复制 PCR 原件。
+本节只定义 Human Account Device 的 `authority_forward` 来源；Realm Bot 或桥接网关直接由所属治理方核验私有控制状态，不使用此来源，逐角色遵守 §8.2.2 原生授权与职责；目录、current keys/query 与其它 producer MUST NOT 携 `event_authorization`。使用现 account-device-signer-evidence schema 的 `forward_account_device_signer_evidence`，根仍为 device_projection_attestation/service_resolution；现目录定义保持 closed，不复制 PCR 原件。
 
 forward-only attestation core 在 authorization_window 后 MUST 携 required closed `event_authorization`，顺序 event_id、verification_method、destination_service_id、forward_body_digest、authorization_ref、revision、governance_generation、accepted_at。origin MUST 在本地 PCR 同一锁定授权 cut 取得完整 Account/device/method/key、原 accepted authorize 四坐标、该 cut current revision Commit 与 PCR治理generation、原授权窗口及原授权 Commit.committed_at。accepted_at MUST NOT 取业务目标 Commit、Event.created_at、attested_at 或后来 current 的时间。业务 Event 此时未提交，MUST NOT 造业务 CommitId/position。
 
@@ -1494,7 +1494,7 @@ origin签发/持久化 MUST 对同cut revision、授权原件、完整 Account/k
 
 ## 16. Applet受限设备的无session认证与scope资格
 
-Bot/Ghost设备请求认证 **MUST** 按 [Applet integration §18](../extensions/applet-integration.md) 的applet_managed_device HTTP签名、closed metadata和operation allowlist执行。泛称device proof不构成其它self operation的认证例外。设备creation provenance不等于全局liveness：每个业务scope独立验证active installation与原签设备scope，撤创建scope不自动撤其它合法scope。普通authorize扩scope须replacement Event/完整possession transcript，Service不得代签；human/Agent SessionGrant合同保持。
+Bot 或桥接网关的设备请求认证 **MUST** 按 [Applet integration §18](../extensions/applet-integration.md) 的applet_managed_device HTTP签名、closed metadata和operation allowlist执行。泛称device proof不构成其它self operation的认证例外。设备creation provenance不等于全局liveness：每个业务scope独立验证active installation与原签设备scope，撤创建scope不自动撤其它合法scope。普通authorize扩scope须replacement Event/完整possession transcript，Service不得代签；human/Agent SessionGrant合同保持。
 
 <!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.applet_managed_device.v1 -->
 
@@ -1524,7 +1524,7 @@ Realm 的 Strand、Message、附件及 MLS 材料按各自已接纳的原始 Rea
 公开 signer／历史依赖仍须绑定本次合法业务所需的最小引用，不授予私有 PCR 全流。
 未知、缺失、冲突或无法权威确定的归属 MUST fail closed，不按 Realm 默认补全。
 
-**首次 Blob 用途建立**：Realm Bot／Ghost 首次上传时尚无引用该 Blob 的 accepted 消息。
+**首次 Blob 用途建立**：Realm Bot 或桥接网关首次上传时尚无引用该 Blob 的 accepted 消息。
 仅在此创建阶段，已签 `metadata.effective_scope` MUST 解释为拟创建目标；治理方 MUST 独立解析
 accepted Realm，核上传 body 的 owning Realm 与已签范围一致，并在同一授权 cut 核当前成员、
 原签 scope／上传 action、Device 实例／generation／期限、当前安装、E2EE 同意、管理 Policy 与配额。
@@ -1580,14 +1580,14 @@ membership/history、Policy 和各持有人 quota 仍独立完整求值。
 
 ## 17. Realm actor 管理材料
 
-Realm Bot／Ghost 的 current、控制原件及 exact 结果只通过
+Realm Bot 或桥接网关的 current、控制原件及 exact 结果只通过
 [Realm actor material](../extensions/realm-actors.md#8-exact-控制材料与历史验签)披露。
 不存在跨 Applet Account Station 的 source 包或 Device scope confirmation。
 原管理 Service 身份可作材料读取认证，不可替代主体控制方法或 Device 原签。
 
 ### Realm 主体恢复的 generation 与安全收尾
 
-受管 Bot／Ghost 的 recovery.begin 按 [Realm 主体§10](../extensions/realm-actors.md) 在同一接受事务写入 owner paused、generation successor、pending 原件和完整旧 generation 设备／leaf 安全收尾库存。所有业务与交付入口立即 fence 旧代次；generation 本身不是 MLS Remove。治理方记录原授权实例、目标 group／leaf、proposal 与 terminal 引用，由实际有权 MLS 参与方提交真实 Remove／Update／Commit；完成前相应 group 不得宣告恢复 ready。不得复用已永久撤销 DeviceId、跳过新 PoP 或通过恢复解锁旧历史。当前 manager 可 exact 续跑，本人 Human SecurityRotationTransaction API 不适用于此分支。
+受管 Bot 或桥接网关的 recovery.begin 按 [Realm 主体§10](../extensions/realm-actors.md) 在同一接受事务写入 owner paused、generation successor、pending 原件和完整旧 generation 设备／leaf 安全收尾库存。所有业务与交付入口立即 fence 旧代次；generation 本身不是 MLS Remove。治理方记录原授权实例、目标 group／leaf、proposal 与 terminal 引用，由实际有权 MLS 参与方提交真实 Remove／Update／Commit；完成前相应 group 不得宣告恢复 ready。不得复用已永久撤销 DeviceId、跳过新 PoP 或通过恢复解锁旧历史。当前 manager 可 exact 续跑，本人 Human SecurityRotationTransaction API 不适用于此分支。
 
 ### 14.3 完整内容恢复结果
 

@@ -196,7 +196,7 @@ Commit Event 的 `actor_id`；Add 的目标 ActorId 和 leaf signature key 必�
 Event ref 和 ordinal 构成新 provenance。PSK 无 leaf target，不得为它伪造目标。以上冻结与
 Event／StreamCommit／public group current 在同一接纳事务完成；拒绝时四者均不写入。
 
-**Realm actor 的明确分支（normative）**：本节下列 Account Station 与 `claim_attestation` 规则适用于 Account／Agent。Realm Bot／Ghost 按 [Realm actors §11](../extensions/realm-actors.md#11-mls-领取与跨治理交接续跑) 验证 `claim_issuer_resolution`、原领取 `claim_authority_ref`、Add 的实际治理权威及合法连续交接；完整原件和私有 ledger 未实际导入不得续跑。普通客户端仍验证治理 `roster_manifest` 与原签 `claim_attestation` 两份精确历史公钥和原签，不执行方法历史验证。
+**Realm actor 的明确分支（normative）**：本节下列 Account Station 与 `claim_attestation` 规则适用于 Account／Agent。Realm Bot 或桥接网关按 [Realm actors §11](../extensions/realm-actors.md#11-mls-领取与跨治理交接续跑) 验证 `claim_issuer_resolution`、原领取 `claim_authority_ref`、Add 的实际治理权威及合法连续交接；完整原件和私有 ledger 未实际导入不得续跑。普通客户端仍验证治理 `roster_manifest` 与原签 `claim_attestation` 两份精确历史公钥和原签，不执行方法历史验证。
 
 **接纳时冻结的完整 leaf authority 取证（normative）**：接收方不得用 RFC `BasicCredential.identity`、leaf
 位置或自己的 KeyPackage claim 推断其它已占用 leaf 的 endpoint 授权。为消除“远端 Add 已接纳后收件站永久离线或竞态撤权导致全群名册永久 `revision_unavailable`”的故障耦合，并使治理 Station 在三站分离拓扑下也能在接纳前独立核验重新入群的领取原件，v1 不采用接纳后异步回传证明（不登记接纳后 Add 证明操作）：
@@ -638,7 +638,7 @@ plaintext的服务必须由客户端显式选择并在客户端侧取得内容�
 
 ## 4. 受控账号与 Agent
 
-Agent、Bot与Ghost使用自己的受限 endpoint key和KeyPackage。controller可以授权或撤销 runtime key，但不得取得或合成
+Agent、Bot 与桥接网关使用自己的受限 endpoint key 和 KeyPackage。轻量 Ghost 不持钥。controller可以授权或撤销 runtime key，但不得取得或合成
 Agent MLS private state。controller需要代表 Agent执行 Commit时，producer proof仍必须满足 Agent delegation合同。
 Controller 在原 Agent PCR 建立的是自己的 Human endpoint 私态，窄资格、资源 Actor 与 actual_signer 的区分
 以及首根顺序见 content-history.md §6.1；不得全局把普通 Agent scope 的 credential 改为 controller。
@@ -709,7 +709,7 @@ signature key，并验证该 leaf 的 RFC 自签名；任一不符以 `failed_pr
 后来的成员须按 exact accepted Genesis Event／Commit 和历史签名 key 独立重验该绑定；
 缺 `creator_leaf_authority` 的旧 Genesis 不得被静默推断或由 current keys lookup 补齐。
 
-**MLS 状态的 public material 内联交付与跨站转发（normative）**：Genesis 或 Commit 引用的 GroupInfo 与 ratchet tree 不通过 `ak.self.blob.upload.create.v1` 预上传，而是由客户端在调用 `ak.self.events.command.submit.v1` 时随请求单轨必带内联 `mls_group_state_material`（`{group_info_base64url, ratchet_tree_base64url}`，两份 unpadded base64url 原始字节）：单 Event 分支仅 `ak.mls.genesis` 必带（其余全部 Event kind 禁带），MLS 分支每份 `client_mls_commit_submission`（包括普通 Member、日常 `self-update`、获准的恢复 External Commit 与后继 Member Remove 清理 Commit，以及同站受管 Bot／Ghost 提交）均必带。producer 的 Account Station 不是治理 Station 时，它在接纳 self submit 进入转发队列前先验证调用方提交资格、原签 producer 及恢复 episode，再校验两份内联字节的规范编码并按 `group_info_ref`／`ratchet_tree_ref` 各自内嵌的 digest suite 重算核对，不符以 `digest_mismatch` 零写入拒绝，缺失或越支携带以 `schema_violation` 零写入拒绝，不得转发未通过核验的请求；随后 `ak.peer.events.command.submit.v1` 的 `authority_forward` 在顶层 `event_submission` 或 `mls_submission` 旁必带同一 `mls_group_state_material`（内层 `event_submission`／`mls_submission`、其它 Event、`atomic` 及 `committed_replication` 分支一律禁带）。同站接纳直接核验客户端内联材料，执行完全相同的字节、RFC 及耐久验证。
+**MLS 状态的 public material 内联交付与跨站转发（normative）**：Genesis 或 Commit 引用的 GroupInfo 与 ratchet tree 不通过 `ak.self.blob.upload.create.v1` 预上传，而是由客户端在调用 `ak.self.events.command.submit.v1` 时随请求单轨必带内联 `mls_group_state_material`（`{group_info_base64url, ratchet_tree_base64url}`，两份 unpadded base64url 原始字节）：单 Event 分支仅 `ak.mls.genesis` 必带（其余全部 Event kind 禁带），MLS 分支每份 `client_mls_commit_submission`（包括普通 Member、日常 `self-update`、获准的恢复 External Commit 与后继 Member Remove 清理 Commit，以及同站受管 Bot 或桥接网关提交）均必带。producer 的 Account Station 不是治理 Station 时，它在接纳 self submit 进入转发队列前先验证调用方提交资格、原签 producer 及恢复 episode，再校验两份内联字节的规范编码并按 `group_info_ref`／`ratchet_tree_ref` 各自内嵌的 digest suite 重算核对，不符以 `digest_mismatch` 零写入拒绝，缺失或越支携带以 `schema_violation` 零写入拒绝，不得转发未通过核验的请求；随后 `ak.peer.events.command.submit.v1` 的 `authority_forward` 在顶层 `event_submission` 或 `mls_submission` 旁必带同一 `mls_group_state_material`（内层 `event_submission`／`mls_submission`、其它 Event、`atomic` 及 `committed_replication` 分支一律禁带）。同站接纳直接核验客户端内联材料，执行完全相同的字节、RFC 及耐久验证。
 两个成员各自至多 5592406 个 unpadded base64url 字符，即解码后每份至多 4194304 bytes，两份解码后的字节合计至多 8388608 bytes。
 成员均取上限时，局部材料形状合法。完整客户端提交与转发请求均适用 scalability-constraints §2.1 的独立预算：签名 Event 至多 1 MiB，
 非流式 HTTP content 至多 16 MiB。含编码材料、Event 与全部证明的完整外层请求按 RFC 8785 规范化后，UTF-8 长度至多 8,388,608 字节。

@@ -119,7 +119,7 @@
     },
     "actor_id": {
       "x-arkret-composite-identifier": true,
-      "description": "Closed complete actor identity: account binds a principal permanently to one Station; service acts as itself; realm binds an Applet Bot/Ghost permanently to one owning Realm. Full tagged-object equality is required. No authority is inferred from a discriminator, shared principal, key, route or DID controller.",
+      "description": "Closed complete actor identity: account binds a principal permanently to one Station; service acts as itself; realm binds a managed Bot or bridge gateway to one owning Realm; ghost identifies a keyless external user by Realm and creation-derived Ghost ID. Full tagged-object equality is required. No authority is inferred from a discriminator, shared principal, key, route or DID controller.",
       "oneOf": [
         {
           "type": "object",
@@ -308,7 +308,7 @@
       },
       "additionalProperties": false,
       "x-arkret-composite-identifier": true,
-      "description": "Stable Realm-owned Bot/Ghost identity. Both components are required for equality; governance handoff does not change either. No Station binding or AccountId is implied."
+      "description": "Stable Realm-owned Bot or bridge gateway identity. Both components are required for equality; governance handoff does not change either. No Station binding or AccountId is implied."
     },
     "account_actor": {
       "allOf": [

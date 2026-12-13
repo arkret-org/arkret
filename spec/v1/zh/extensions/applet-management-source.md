@@ -16,7 +16,7 @@ updated: 2026-10-21
 [Realm actors](./realm-actors.md)。普通成员仍以自己的 Account／Device 证明操作者身份，
 目标 Realm 当前治理 Station 独立验证其管理权限。操作者所属 Station 不承载新 Bot／Ghost 的账号权威。
 
-Applet runtime 持有主体 DID／Device 私钥并生成候选；治理 Station 接受原签 Event、管理控制流、
+Applet runtime 为 Bot 与受管网关保管 DID／Device 私钥并生成候选。轻量 Ghost 创建由获准的 Bridge Service 原签，不生成主体密钥；治理 Station 接受原签 Event、管理控制流、
 保留审批与结果。Applet 不必兼任 Station。治理方不得伪造主体、生成代签 Device，或中转私钥。
 
 能力发现 MUST 按上述职责使用真实服务角色。独立 Applet 使用 `service_kind=applet_service`，
@@ -81,11 +81,11 @@ peer 响应复用原 outcome，账号站交付前 MUST 再核本人的当前会�
 ## 3. 自动 Ghost 与按操作审批
 
 治理方可授持续自动 Ghost 创建许可，约束 external protocol／instance、scope、聚合 quota、有效期及当前 Service 安装。
-每个 create 仍核许可、完整主体签名与 tuple 唯一性；不因此要求每个 Ghost 都另点确认。
-require_review 才创建审批；deny 零写。管理员主动 Bot 配置与 Applet 自动创建使用同一候选和接纳合同。
+每个 create 仍核许可、Bridge Service 原签与 tuple 唯一性；不因此要求每个 Ghost 都另点确认。
+require_review 才创建审批；deny 零写。管理员主动 Bot 配置与 Applet 自动创建 Bot 使用同一候选和接纳合同。
 
-review target 固定完整原签 Event；create 是 Service Event 内含独立候选，join／publish 是实际主体 Device
-的原签 Event。外层 approval 不回填到 Event 中。首次登记创建 review 须在 `authoring_request.expires_at` 与 `create_event.payload.expires_at` 均未过期时完成；登记后按 [managed-governance §3](../authz/managed-governance.md#3-可执行审批与申请生命周期) 由 review 自身 TTL／`max_age_ms` 与治理依据控制有效期，最终消费仍同事务重验全部当前权限、安装／epoch、批准人资格与 quota。新批准不能解除撤权、换掉候选或让 requester 自批。
+review target 固定完整原签 Event；Ghost 创建固定 Bridge Service 原签 Event，Bot 创建固定内含独立候选的 Service Event，join／publish 是实际主体 Device
+的原签 Event。外层 approval 不回填到 Event 中。首次登记 Bot 创建 review 须在 `authoring_request.expires_at` 与 `create_event.payload.expires_at` 均未过期时完成；登记后按 [managed-governance §3](../authz/managed-governance.md#3-可执行审批与申请生命周期) 由 review 自身 TTL／`max_age_ms` 与治理依据控制有效期，最终消费仍同事务重验全部当前权限、安装／epoch、批准人资格与 quota。新批准不能解除撤权、换掉候选或让 requester 自批。
 current registration、scope、权限或 Policy basis 改变时，未消费批准按既有 superseded 规则处理；
 刷新传输 nonce 不能延长原意图／review TTL。已接受 exact 重试只恢复原结果。
 
@@ -108,4 +108,4 @@ handoff 按 [Realm actors §9](./realm-actors.md#9-治理交接与验收)迁入�
 
 `ak.vector.applet.management_source.v1` 继续覆盖配置签名、审批、重试、自动 Ghost 与候选/接纳分离；主体原生控制由 Realm actor 专项向量覆盖。
 
-Applet 受管 Bot／Ghost 的持续同身份恢复由当前管理 Service、accepted recovery policy 与 DID 原生后继共同授权，见 [Realm 主体§10](../extensions/realm-actors.md)。普通创建许可不授予任意映射接管；恢复不重复申请创建，不产生新身份，恢复 current／pending／终态和安全收尾随原 Realm 交接。
+Applet 受管 Bot 或桥接网关的持续同身份恢复由当前管理 Service、accepted recovery policy 与 DID 原生后继共同授权，见 [Realm 主体§10](../extensions/realm-actors.md)。普通创建许可不授予任意映射接管；恢复不重复申请创建，不产生新身份，恢复 current／pending／终态和安全收尾随原 Realm 交接。

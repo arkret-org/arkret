@@ -51,7 +51,7 @@ see_also:
 | Organization Governance | 组织治理 | 组织成员资格、控制策略、密钥、恢复与授权委派规则。 |
 | Handle | 人类可读地址 | 面向用户的可读入口，统一 canonical handle `user:domain`。账号解析结果在授权披露时是 exact AccountId；handle 不是协议主体、membership grant 或授权主键。 |
 | AccountId | 完整账号身份 | Closed canonical JSON `{principal_id, station_id}`；不同 Station 上即使 principal 相同也是永远独立的账号，不因 principal 相同产生任何权限关系，也不能跨 Station 迁移或复活。相等性与授权不得退化为裸 `principal_id`；见 [账号隔离铁律](../models/common-fields.md#42-主体引用字段)。 |
-| ActorId | 完整 Actor 身份 | Closed union：account 分支携 AccountId（包括人类、Agent、Ghost 与 integration），service 分支携 `service_id`；不同分支永不相等。 |
+| ActorId | 完整 Actor 身份 | 闭合联合。account、service、realm、ghost 分别携 AccountId、ServiceId、RealmActorId、RealmGhostId。比较包含分支和完整标识。 |
 | Connection Identifier | 连接标识角色 | 外部体系字符串（邮箱、手机号、通讯录用户名、外部账号 ID 等）在**发现 / 邀请 / consent 阶段**所扮演的角色；可见性默认关系私有，不得自动写入 DID Document、Realm history 或 grant subject。同一字符串经 holder 显式 disclosure 后可升格为 Handle。区分点是 holder 意图与可见性，不在字符串形态。 |
 | Administrative Identifier | 管理标识角色 | 外部体系字符串（组织账号、计费账号、员工编号等）作为**组织本地管理标识**所扮演的角色；不出协议线，不得作为协议主体、grant subject 或 Event actor。 |
 | Display Name | 显示名 | UI 展示用名称，可变且不可用于 ACL、grant、审计归因或发送者验证。 |
@@ -59,7 +59,7 @@ see_also:
 | Collaboration Realm | 协作 Realm（角色） | Realm 的一种用途，承载多方业务协作状态（Strand / Message / Space / Relation 等）。与 Principal Control Realm 互补。按是否含跨信任域成员再分 Internal / External 两类。 |
 | Internal Collaboration Realm | 域内协作 Realm | Collaboration Realm 的一种：`federation_policy ∈ {closed, restricted}` 且成员仅来自本部署 trust domain。组织主网络上的普通项目 / 团队 Realm 默认属于此类。 |
 | External Collaboration Realm | 跨域协作 Realm | Collaboration Realm 的一种：含跨信任域成员（external Organization DID / external principal）。Sovereign deployment 中其 policy 受 `ak.profile.sovereign_deployment.v1` 进一步约束（allowlist federation、独立 enclave、E2EE、deny-default applet/agent；见 [`sync/sovereign-deployment.md` §4](../sync/sovereign-deployment.md)）。 |
-| RealmActorId | Realm 受管主体标识 | Applet Bot／Ghost 的 RealmId＋独立 DID core；不随治理 Station 改变，不具有独立 PCR。 |
+| RealmActorId | Realm 受管主体标识 | 受管 Bot（含获准的桥接网关） 的 RealmId＋独立 DID core；不随治理 Station 改变，不具有独立 PCR。 |
 | Principal Control Realm | 主体控制 Realm（PCR） | Realm 的另一用途：与某 principal DID 1:1 绑定，承载该 principal 的身份基础设施事件（device / session / KeyPackage / recovery / profile / consent）。schema 层仍是 `ak.schema.realm.v1`；类别由签名 genesis `purpose` 唯一决定（human / organization PCR 为 `principal_control`，Agent PCR 为 `agent_control`），materialized `fields.purpose` 只是该 purpose 的只读投影；事件类型 allowlist 使它与一般 Collaboration Realm 进一步区分。详见 [`identity/key-management.md` §4.1](../identity/key-management.md)。 |
 | Trust Domain | 信任域 | deployment / sovereign replay boundary，wire 形态为 `ak:trust_domain:<scope>`。它在 service describe、Realm create 和跨域 proof transcript 中绑定接收上下文；定义见 [`../identity/identity-did.md` §3.6](../identity/identity-did.md#36-trust-domain)。 |
 | Official Realm | 官方边界 | 由组织或 policy 明确确认的 Realm；它是治理 / 安全声明，不等同于用户可见的 Space。 |
@@ -162,7 +162,7 @@ see_also:
 | Agent | 个人 Agent（canonical） | Controller 主动 provision、拥有独立 DID/PCR、accountability 与 Agent Runtime key 的一等 principal；Actor Profile 可分类为 `actor_kind=agent`，但安全身份来自 provisioning 与 accountability。Arkret 不再定义 Native/普通/托管等 Agent 子类；`Native Personal Agent` 与 `Personal Agent` 仅是历史称呼，新增 normative 文本 MUST 使用 **Agent**。详见 [`actor.md` §3.3](../models/actor.md)。 |
 | Bot | Applet Bot（canonical） | Applet 创建或托管的自动化 Actor；Actor Profile 分类为 `actor_kind=bot`。Bot 的 lifecycle 与授权根来自 Applet registration/install/provisioning，不得以 Profile `actor_kind=agent` 冒充 Agent，也不进入 Agent provisioning、Sidecar 或 controller membership cascade。 |
 | Agent Runtime | Agent 运行时 | 执行 Agent 业务逻辑的进程或容器；持有运行私钥，依据 controller 原签并已接纳的 `ak.agent.key.authorize` 与原生激活结果使用该密钥。Agent Runtime 是部署单元，不是 protocol principal；它代表的 principal 只能是 Agent。Applet Bot 使用 Applet runtime/registration 路径，不称 Agent Runtime。 |
-| Ghost Actor | 幽灵 actor | 外部网络主体在 Arkret 中的 Applet-managed 镜像 provenance，不是独立 `actor_kind`，也不是 Agent 子类。Ghost Actor 必须使用可审计的独立 Actor DID（`actor_id` 不带 DID URL fragment）；外部账号/集成镜像的 Actor Profile 使用 `actor_kind=integration`，外部 Bot 镜像使用 `actor_kind=bot`，不得使用 `agent`。其安全来源由 Applet provisioning/registration、`accountable_principal_ids` 与 capability 证明，Profile 分类不扩权。 |
+| Ghost Actor | 幽灵 actor | 外部用户在 Realm 的无密钥映射。完整身份为 `{kind:"ghost",realm_ghost_id:{realm_id,ghost_id}}`，资料与状态以创建和已接纳的 Ghost 更新为准。业务由获准网关代发，Ghost 无独立 DID、Device 或 MLS 叶。 |
 | Member | 成员 | 已加入某 Realm 的 actor；具体由 membership current state `member_state` 中 `state=active` 的条目定义。Member 是 actor 在某个 security boundary 内的 membership 状态，不是独立主体类型。 |
 | Subject | 授权对象 | Capability grant 的授予对象；`subject` 字段值是 DID（具体 principal）或机器 registry 明确登记的 condition selector（如 role / federated trust scope）。Actor Profile `actor_kind` 不是授权 selector。具体使用约束见 [`common-fields.md` §4.1](../models/common-fields.md#41-did-适用边界)。 |
 | participant | _local-context only_ | 不是通用术语。仅允许在 SFU stream binding、Mermaid sequence 图、call participant_id 等明确局部上下文出现；prose normative 段落 MUST 使用 actor / member / subject 视语义选用，不得用 `participant` 表达通用主体语义。 |

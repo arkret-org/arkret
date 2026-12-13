@@ -84,7 +84,7 @@ exact retry重发完全相同原件；改变正文、epoch、scope、endpoint或
 取，日常设备／runtime不持久保管backup私钥或助记词。普通DID root轮换不改变backup key。
 
 含登记 Epoch Content AEAD 槽的持久业务 Event 与换端 External Commit + Remove 后的 scope_cleanup.rekeyed 都须承诺当前 MLS epoch 的真实非空 root_refs。接纳者按已验证实际生产者与 effective_scope 逐项核验必填 backup_refs，违背任一方向均零写入拒绝。
-- Human Account Device 和所属加密 Realm 的 Managed Bot／Ghost Device 必须提供非空引用、充分实物与适用来源证明。
+- Human Account Device 和所属加密 Realm 的 Managed Bot 或桥接网关 Device 必须提供非空引用、充分实物与适用来源证明。
 - 自有 Agent 在普通 Collaboration Realm 或任意 Direct（包括主人或第三方与 Agent 的对话）必须提交 []。Agent 无自身冷备份仓，禁止空包或借用主人核心及 Sidecar 的 backup_id。同群在线 Human 同步到该 epoch 时仍独立将 R 备份到自己的 KeyBackup。
 - 同站 H 管理的加密个人 Sidecar 中，自有 Agent 在主人启用 recovery_unlock 时须以 sidecar_agent_runtime_deposit 寄存单根或复用已覆盖根，引用非空。仅明确未启用时允许 []。明文 Sidecar 不合成 MLS 引用，个人 Sidecar 不进入 authority_forward 或 MIMI。
 - 通话握手、会中信令和纯捕获产物不计聊天根或跨站来源。call_capture_segment_key 与聊天根不得互代，段包不得进入 backup_refs、content_backup_sources 或 scope_cleanup。空数组例外不放宽受托捕获启动条件。
@@ -151,7 +151,9 @@ Human／用户管理Agent不因此取得更换逻辑Station的能力；同Statio
 独立字节向量`ak.vector.crypto.content_backup_source.v1`覆盖原件／service签名、完整槽绑定及拒绝分支；
 它不证明根包原生PUT、Service当前资格或故障后的物理耐久，后者须独立真实服务验收。
 
-### 3.2 Realm Bot／Ghost 的原生根备份（normative）
+### 3.2 Realm Bot 或桥接网关的原生根备份（normative）
+
+桥接代发仅由实际持钥的受管网关按本节备份和恢复，不为其代表的轻量 Ghost 分别建立备份。
 
 本节是完整 Realm Actor 的独立首次根发布合同，不要求先存在 Human 的备份、业务 Event 或其它主体的 seed。
 沿用 `secret_storage`／`content_epoch_root`、既有 KeyBackup 操作与 v1，不创建 Account、PCR、SessionGrant、

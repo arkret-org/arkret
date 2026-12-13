@@ -12,28 +12,13 @@
       ],
       "properties": {
         "protocol": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+          "$ref": "./realm-ghost.schema.json#/$defs/ghost_external_ref/properties/protocol"
         },
         "instance_id": {
-          "allOf": [
-            {
-              "$ref": "./account-operations.schema.json#/$defs/non_empty_string"
-            },
-            {
-              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
-            }
-          ]
+          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
         },
         "external_id": {
-          "allOf": [
-            {
-              "$ref": "./account-operations.schema.json#/$defs/non_empty_string"
-            },
-            {
-              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
-            }
-          ]
+          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
         }
       },
       "additionalProperties": false

@@ -310,7 +310,10 @@
     },
     "executed_by": {
       "$ref": "./common-ids.schema.json#/$defs/actor_id",
-      "description": "Optional complete identity of the actual executor for a delegated write. This covers both an agent/applet/service acting for a controller actor and a controller acting under explicit managed-principal delegation to write an Agent principal's control state. actor_id is always the principal of record; executed_by is the principal that issued and signed the wire write. When present, MUST appear together with authorization_ref. Applet delegated writes also MUST carry applet_id. Enters canonical event bytes, event digest, and E2EE AAD. Receivers MUST verify that the proof verification method and admission evidence map to the exact executed_by variant (not actor_id) and MUST NOT synthesize an actor_id signature."
+      "description": "Optional complete identity of the actual executor for a delegated write. This covers both an agent/applet/service acting for a controller actor and a controller acting under explicit managed-principal delegation to write an Agent principal's control state. actor_id is always the principal of record; executed_by is the principal that issued and signed the wire write. When present, MUST appear together with authorization_ref. Applet delegated writes also MUST carry applet_id. Enters canonical event bytes, event digest, and E2EE AAD. Receivers MUST verify that the proof verification method and admission evidence map to the exact executed_by variant (not actor_id) and MUST NOT synthesize an actor_id signature.",
+      "not": {
+        "$ref": "./common-ids.schema.json#/$defs/ghost_actor"
+      }
     },
     "authorization_ref": {
       "oneOf": [
@@ -5967,6 +5970,30 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "actor_id": {
+            "$ref": "./common-ids.schema.json#/$defs/ghost_actor"
+          }
+        },
+        "required": [
+          "actor_id"
+        ]
+      },
+      "then": {
+        "required": [
+          "executed_by",
+          "applet_id",
+          "authorization_ref"
+        ],
+        "properties": {
+          "executed_by": {
+            "$ref": "./common-ids.schema.json#/$defs/realm_actor"
           }
         }
       }

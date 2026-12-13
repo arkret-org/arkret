@@ -32,26 +32,10 @@
           "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
         },
         "instance_id": {
-          "allOf": [
-            {
-              "$ref": "./string-profiles.schema.json#/$defs/non_typed_identifier_floor"
-            },
-            {
-              "minLength": 1,
-              "maxLength": 256
-            }
-          ]
+          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
         },
         "external_user_id": {
-          "allOf": [
-            {
-              "$ref": "./string-profiles.schema.json#/$defs/non_typed_identifier_floor"
-            },
-            {
-              "minLength": 1,
-              "maxLength": 256
-            }
-          ]
+          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
         }
       },
       "additionalProperties": false

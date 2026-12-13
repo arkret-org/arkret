@@ -3,7 +3,7 @@
   "$id": "https://arkret.org/v1/schemas/applet-device-authentication.schema.json",
   "title": "Arkret Applet Managed Device Authentication",
   "type": "object",
-  "description": "base64url_no_pad(JCS) metadata for an accepted Realm Bot/Ghost Device HTTP signature. Exact full actor, current generation, Device bounds and current installation are checked at the owning Realm current governor; no AccountId or SessionGrant is inferred.",
+  "description": "base64url_no_pad(JCS) metadata for an accepted Realm Bot or managed bridge gateway Device HTTP signature. Exact full actor, current generation, Device bounds and current installation are checked at the owning Realm current governor; no AccountId or SessionGrant is inferred.",
   "required": [
     "actor_id",
     "device_id",

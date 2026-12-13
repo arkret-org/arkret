@@ -320,7 +320,7 @@ closed schema 正反例见 `ak.vector.signer_key.human_current_privacy.v1` 与 `
 ## Account Device historical signer delivery (Normative)
 
 本节的 `account_device_historical_signer_fact` 只用于普通 Human Account Device，按真实 PCR 授权验证。
-Realm Bot／Ghost Device 使用独立 `realm_device` fact，按 [Realm Bot／Ghost §8](../extensions/realm-actors.md#8-exact-控制材料与历史验签)
+Realm Bot 或桥接网关 Device 使用独立 `realm_device` fact，按 [Realm Bot 或桥接网关 §8](../extensions/realm-actors.md#8-exact-控制材料与历史验签)
 从所属治理方冻结原接受事实；不借用 Account、PCR、origin Station 或 foreign Account forwarding 来源。
 Agent runtime key、Service key 与注册／恢复专用分支保持独立。
 

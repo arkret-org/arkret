@@ -23,23 +23,23 @@ MLS credential **MUST** 使用完整带 kind 的 ActorId，不得降为裸 DID c
 AccountId 仍永久绑定 `principal_id, station_id`；RealmActorId 永久绑定 RealmId 与独立主体 DID core。
 治理交接改变当前治理 Station，**MUST NOT** 改变 RealmId、RealmActorId、主体 DID、DeviceId 或 MLS 身份。
 
-每个主体持有独立 did:webvh。创建时 **MUST** 方法原生验证完整 WebVH inception／连续日志／witness，
+下文的受管主体指 Managed Bot，包括明确获准担任 Bridge 网关的受管主体。各受管主体持有独立 did:webvh。创建时 **MUST** 方法原生验证完整 WebVH inception／连续日志／witness，
 控制方法 **MUST** 为 DID Document 声明、且与 active updateKeys／nextKeyHashes 分离的方法；原生 update key 只能签 DID 日志，不能签本合同控制 Event、Device 或业务。
 校验 `project(initial_resolution.did) == actor_id.realm_actor_id.principal_id`，并保留完整原 DID、
 方法证据和原始签名。不得从 core 反拼 DID，不得以 Service 声明、namespace 命中或自带公钥验签替代身份权威。
 Applet **MUST** 安排 DID 文档与完整原生日志的托管，并保管主体控制密钥、Device 私钥与私有 MLS 状态；可使用公共运行时、独立托管组件或 Station 的托管设施，但不要求成为 Station。治理 Station 管理授权、accepted 控制状态与公开验证材料，不强制承担原始 HTTP 托管。受管 WebVH 的 inception **MUST** 设置 portable=true，后继 **MUST** 保持该有效能力；这只保障 Applet 的合法托管迁址，不是 Realm 治理交接前置。
 治理方或管理员有权暂停主体，不因此取得主体私钥或代签权。
 
-Bot／Ghost 的 SCID **MUST** 独立于 Service 和 controller；托管 host/path 与管理 Service 的地址独立，
+受管主体的 SCID **MUST** 独立于 Service 和 controller；托管 host/path 与管理 Service 的地址独立，
 不要求同域、额外路径分段或 actors namespace 匹配，不产生受管 DID 地址空间的排他占用。原生 URL、安全网络目标、完整连续日志、持钥证明与创建授权仍全部验证。
-Bot／Ghost 的 AppletId、初始角色和创建来源不可改；当前管理 Service 是独立状态。
+受管主体的 AppletId、初始角色和创建来源不可改；当前管理 Service 是独立状态。
 同 core 合法密钥／定位更新保持身份；换 core 创建新主体。退役身份保留占用，不得重新创建复活。
 
-主体只参加自己的 Realm。同 Applet 在另一 Realm 创建另一个完整主体。
+受管主体只参加自己的 Realm。Ghost 仅在其创建 Realm 内表示外部用户，不独立入群。同 Applet 在另一 Realm 创建另一个完整主体。
 不得加入个人 PCR、个人 Agent 控制 Realm、固定参与者 DirectConversation 或个人 Sidecar。
 不得为解决依赖读取而放开父 Realm；使用既有获准 exact 依赖读取。
 
-对 Realm Bot／Ghost 的 mention 使用同 Realm 的完整 `subject_actor_id`，由 Applet 的获准原生 Device
+对 Realm Bot／Ghost 的 mention 使用同 Realm 的完整 `subject_actor_id`，由 Bot 自身或代表该 Ghost 的获准网关 Device
 内容流消费者在验证原件并完成必要的 MLS 解密后处理，按完整接收 ActorId、source EventId 和用途耐久去重。
 不生成普通 Account Notification、不借 Account subscribe、不拼造账号或增加操作／权限。
 mention 不授予实际执行权；未知外部执行结果不得重做，详细边界见
@@ -47,11 +47,15 @@ mention 不授予实际执行权；未知外部执行结果不得重做，详细
 
 ### 1.1 Ghost Actor 与共享安装级单 MLS 叶子
 
-外部聊天平台（微信、Slack、Telegram、Discord 等）的无密钥桥接发言者（**Ghost**）不铸造 `did:webvh`、不注册独立 Device、不占用独立 MLS 叶子，统一采用轻量事件派生模型：
+**身份与资料。** 外部用户即使是机器人，也只用 `{kind:"ghost",realm_ghost_id:{realm_id,ghost_id}}` 表示。治理站按 §3.1 接纳 Bridge Service 原签的 `ak.realm.ghost.create`，由创建 EventId 换前缀派生 `ghost_id = retype("ak:ghost:", event.event_id)`。创建原件及已接纳的 `ak.realm.ghost.profile.update` 决定资料，`ak.realm.ghost.status.set` 更新按完整 `realm_ghost_id` 选择的 `realm_ghost_status`。初始状态为 `active`，可单独暂停（`paused`），退役（`retired`）不可逆。展示、提及和 §8.2 具名审计均使用完整身份，不得用网关 Profile、Realm principal 或命名空间命中推断归属。
 
-1. **事件派生身份与 `ActorId(kind="ghost")`**：获准安装的 Bridge Applet Service 在 `realm_control` 流提交 `ak.realm.ghost.create`（携带 `applet_id`、`authorization_ref`、闭合 `external_ref: {protocol, instance_id, external_user_id}` 及 `display_name` / `avatar_blob_ref`），由治理站派生 `ghost_id = retype("ak:ghost:", event.event_id)` 与 `realm_ghost_id: {realm_id, ghost_id}`；`ActorId` 第四闭合分支为 `{kind: "ghost", realm_ghost_id: {realm_id, ghost_id}}`。
-2. **用户级唯一映射与跨桥接器无缝封禁继承**：治理站在创建事务内建立以 `(realm_id, protocol, instance_id, external_user_id) -> ghost_id` 为唯一键的映射（不含 `applet_id`），并初始化单值当前状态家族 `realm_ghost_status`（selector 为完整 `realm_ghost_id`，`status ∈ {"active", "paused", "retired"}`，`"retired"` 不可逆）。资料更新走 `ak.realm.ghost.profile.update`，群管理员独立暂停或封禁走 `ak.realm.ghost.status.set`。更换或迁移 Bridge 服务时自动继承原 `ghost_id` 与封禁黑名单；频道级代发授权精确绑定五元组 `(realm_id, effective_scope, protocol, instance_id, external_channel_id)`。
-3. **E2EE 单安装级 MLS 叶子与 `epoch_content_aead.v1` 绑定**：每个获准 Bridge 安装实例在目标加密 scope 内仅注册 1 个受管网关主体/设备（`BridgeGatewayRealmActor` + 唯一 1 个 MLS Ratchet Tree 叶子）；持久消息走 `ak.encryption.epoch_content_aead.v1` 逐条抽取 32 字节随机 `content_key_salt`。外层 Event 携 `actor_id = GhostActorId`、`executed_by = BridgeGatewayActorId`、`applet_id` 与 `authorization_ref`；接收端从 `mls_roster_authority` 网关叶子确定性重建 `C_item.producer`，并校验覆盖完整外层 `outer_event`（含 `actor_id = GhostActorId`）的 AAD、`producer_proof` 与治理站冻结进 `producer_signer_fact_digest` 的 `represented_ghost_id` / `authorization_ref`。卸载或切断桥接器时仅需 `Remove` 该唯一网关叶子即可瞬间断流。
+**唯一映射。** 治理站在创建事务中以 `(realm_id, protocol, instance_id, external_user_id)` 唯一绑定 Ghost，键不含 Applet 或 Service。换桥必须沿用原映射、状态和历史归因，不继承旧网关凭据或授权。创建及当前状态的 `external_ref` 只用 `external_user_id`，第三方用户精确查询及命中响应的 `external_ref` 只用 `external_id`。同一 `protocol`、`instance_id` 下两者逐字对应，禁止别名、双写、类型转换、裁剪或大小写折叠。上述载体中的实例和用户标识以及创建 Grant 命名空间中的实例均须为长度 1 至 256 的字符串，禁止 `ak:` 前缀。精确查询仍须独立验证披露资格；本规则不改变 location 查询。
+
+**持钥与入群。** 不得为单个 Ghost 签发 DID／SCID、控制或恢复密钥、Device、会话、KeyPackage、Welcome、设备队列或 MLS 叶。每个获准 Bridge 安装在每个目标加密作用域仅使用一个明确授权的受管网关主体、一台设备和一个活跃叶。须验证该安装与网关的确切绑定，不能凭 Bot 身份、Service 签名或相同 AppletId 推断。独立 E2EE 加入授权、入群证明、Device 持钥证明、MLS Add、Welcome 与消费、队列和恢复均针对该网关，沿用受管主体分支。不得要求 Ghost 本人签署加入或将其显示为独立持钥成员。
+
+**代发与验签。** 业务 Event 的 `actor_id` 为完整 Ghost，`executed_by` 为实际网关的完整 Realm ActorId，另绑定 `applet_id` 和 `authorization_ref`。治理站在接纳时核验当前安装、Ghost 活跃状态、真实网关端点及精确绑定 `(realm_id, effective_scope, protocol, instance_id, external_channel_id)` 的代发授权。加密持久消息按 `ak.encryption.epoch_content_aead.v1` 逐条抽取 32 字节随机 `content_key_salt`。接收端从获胜的 `mls_roster_authority` 网关叶重建 `C_item.producer`，验证覆盖完整 `outer_event` 的 AAD 和 `producer_proof` 原签。按 §8 用 `producer_signer_fact_digest` 核对实际网关 Device 的历史签名事实，按原签 Event 的 `actor_id`、`executed_by`、`applet_id`、`authorization_ref` 核对代表关系。授权、来源或代表关系不能确定时必须拒绝。
+
+**撤销。** 单个 Ghost 暂停或退役立即阻断该身份的新代发，保留其他合法 Ghost 的代发和历史归因。安装撤销或网关失权立即阻断该路径，在实际持钥范围移除网关叶并换钥，不为每个 Ghost 分别生成 Remove。已交付的密文和密钥不能因此收回。
 
 ## 2. 私有控制流
 
@@ -73,7 +77,7 @@ Device 业务授权、Sidecar 创建或通用 capability 的 effective scope。
 
 ## 3. 接纳、权限与审批
 
-新增 Event 的 payload 与签名 transcript 见 [realm-actor schema](../../artifacts/schemas/realm-actor.schema.json)。
+受管主体 Event 的 payload 与签名 transcript 见 [realm-actor schema](../../artifacts/schemas/realm-actor.schema.json)。轻量 Ghost 的创建、资料和状态按 [realm-ghost schema](../../artifacts/schemas/realm-ghost.schema.json) 和 §1.1、§3.1 执行。
 治理方 **MUST** 从 kind、完整 actor、真实签署方法与 scope 选择唯一接纳分支；零匹配或多匹配拒绝。
 
 | Event | 实际 producer | 接纳与效果 |
@@ -107,7 +111,7 @@ closed `{kind:"realm_actor",actor_id}` resource，必须同时匹配完整 actor
 管理员名称、membership、持有同 key 或相同 AppletId 不自行授权；Bot／Ghost 不成为独立审批批准人。
 审计许可只授具名目标的必要材料，不能枚举本流其它主体。
 
-governance 与 owner 各有 active／paused／retired 独立 gate，独立 CAS。
+受管主体的 governance 与 owner 各有 active／paused／retired 独立 gate，独立 CAS。
 任一 retired 是不可逆终态；否则任一 paused 阻断业务；owner resume 不能解除 governance pause。
 两个 active 仍需当前 manager、安装、grant、Device、成员与 Policy 全部有效。
 卸载或 paused 后允许合法控制更新、撤销和安全收尾；不因此恢复业务、新设备权限或 grant。
@@ -129,7 +133,7 @@ payload 的 applet_id 和 authorization_ref MUST 分别等于 envelope 对应值
 `{kind:"realm_control",realm_id}` 与 Grant 安装的 Realm 一致，外部身份的 protocol 和
 instance_id 必须分别与 namespace 精确相等。Event 由 Service 自身签发，MUST NOT 携
 `executed_by`；Grant 约束内仍必须携该字段。账号、Bot、Ghost、网关 Device 原签均不能代替 Service。
-不要求旧 RealmActor 候选、DID 控制者证明或独立设备。此创建动作不授代发、资料更新或状态管理。
+不得要求 Ghost 提供受管主体候选、DID 控制者证明或独立设备。此创建动作不授代发、资料更新或状态管理。
 
 接纳时重核当前安装、registration 实例、Grant／依赖、期限、适用 Policy 和配额。无有效安装按
 Applet 入口的 `applet_registration_unauthorized`／`applet_revoked` 区分；Grant、命名空间或执行主体
@@ -146,9 +150,9 @@ Policy。缺少或无效的材料按既有审批失败规则拒绝。原 Applet 
 
 ## 4. Current、CAS 与派生
 
-所有新 row 都是 `selector,source_stream_ref,revision,value`，source_stream_ref 必须是所属 Realm 的
+受管主体的控制状态与 §1.1 的 Ghost 状态分别按对应身份选择。所有新 row 都是 `selector,source_stream_ref,revision,value`，source_stream_ref 必须是所属 Realm 的
 realm_control；revision 复用 `{commit_id,stream_position}`，来自原接受 Commit，不是整流最新 head。
-每个 selector **MUST** 携带完整 realm actor；多主体流不得使用 PCR 的单主体 selector。
+下表的受管主体 selector **MUST** 携带完整 realm actor；多主体流不得使用 PCR 的单主体 selector。
 
 | family | 额外 selector | value／writer |
 | --- | --- | --- |
@@ -219,7 +223,7 @@ control 来源的完整 CommittedEventRef，不能从两字段 revision 猜 Even
 
 KeyPackage claim／consume、Welcome、MLS sender／receiver、Welcome 收件队列、receipt、
 历史 signer 查询及 credential 都 **MUST** 支持明确 realm actor 分支，和 Account／Agent 分支互斥。
-Realm Bot／Ghost 的受管设备收件队列 **MUST** 只承载 `delivery_kind="mls_welcome"`，
+Bot 与受管网关的设备收件队列 **MUST** 只承载 `delivery_kind="mls_welcome"`，
 沿用现有 list、opaque cursor、耐久处理及累计 ACK。它们不是 DeviceMessage 的发送方或接收方，
 不得调用 `ak.self.device_messages.command.send.v1`；该操作不在受管设备白名单中。
 若受管设备收到 `device_message` 或其它未登记分支，**MUST** 拒绝处理且不得 ACK 覆盖该项，
@@ -414,7 +418,7 @@ Applet transaction 成功或部分成功回执以 `committed_event_refs` 指向�
 
 ## 9. 治理交接与验收
 
-单 Realm handoff 必须迁入已初始化控制流的完整 head、Event／Commit、全部 current、原 DID evidence、fact、
+单 Realm handoff 必须保留 §1.1 的唯一映射、资料和状态及各自来源，迁入已初始化控制流的完整 head、Event／Commit、全部 current、原 DID evidence、fact、
 manager／双 gates／generation／recovery current、恢复 pending／原生计划／终态 ledger、pending 安全事务、去重／quota／tuple／nonce／outcome ledger、
 Device／MLS 队列、claim 与 cursor，以及 Realm Device 的不可变 Blob 上传用途绑定（完整 BlobRef、
 exact ScopeRef、实际上传 Actor、原 Device／authorization 实例、接受时间，见
@@ -444,7 +448,7 @@ schema 验证只证明结构；真实签名 KAT、跨字段接纳、事务效果
 
 ## 10. Applet 同身份密钥重置（normative）
 
-本节只适用于本合同 Realm Bot／Ghost，所有准入、CAS、原生验证、原子效果与禁止项均为 **MUST**／**MUST NOT** 要求。普通 Account／Organization／个人 Agent 的 DID、PCR 和恢复不改。创建明确授权持续恢复，不逐次人工审批；恢复不改变身份、历史作者、外部 tuple、ProfileId 或成员记录，不复活已撤权限。
+本节只适用于持独立 DID 的 Bot 与受管网关，Ghost 的映射和状态沿用 §1.1，所有准入、CAS、原生验证、原子效果与禁止项均为 **MUST**／**MUST NOT** 要求。普通 Account／Organization／个人 Agent 的 DID、PCR 和恢复不改。创建明确授权持续恢复，不逐次人工审批；恢复不改变身份、历史作者、ProfileId 或成员记录，不复活已撤权限。
 
 ### 10.1 独立 DID 的恢复权如何落实
 
@@ -729,14 +733,14 @@ manager.change 原子安装 fresh future recipient、manager 和新 Device gener
 private MLS state。Account／Agent 固定原 Station 的规则不变。各独立 Service 只沿已登记网络操作交付精确材料，
 不得连接对方数据库、共享私钥或把本地 verified 标记当对端凭证；实际来源不支持或无法证实时保持不可用。
 
-验收必须实际覆盖独立 Bot／Ghost 首次 PUT→真实 ACK→journal→业务发送、Realm 隔离、无效角色／引用／
+验收必须实际覆盖独立 Bot 与受管网关首次 PUT→真实 ACK→journal→业务发送、Realm 隔离、无效角色／引用／
 签名／代次／recipient 零效果、同包并发和丢响应重启、identity recovery disabled 的合法 PUT、pending／撤权竞态、
 最后充分根拒删、完整及缺项 manager archive 转交、fresh scoped series 后显式 resume、旧 manager 拒绝、
 合法 Realm handoff 的实际完整导入，以及新 Device 的 history-only 恢复；schema／reference tests 不代替真实链路。
 
 ## 11. MLS 领取与跨治理交接续跑
 
-本节只补充 Realm Bot／Ghost 的 Device 分支。普通 Account／Agent 的账号所属 Station、领取／入群证明
+本节只补充 Bot 与受管网关的 Device 分支。普通 Account／Agent 的账号所属 Station、领取／入群证明
 与 consume 规则保持原合同。本节是 device-lifecycle §9、encryption-and-audit §2.2 中固定账号 Station
 规则的明确 Realm actor 分支；不能把“固定账号站”检查直接应用到 Realm actor，也不能全局删除该检查。
 

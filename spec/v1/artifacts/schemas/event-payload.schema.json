@@ -5685,7 +5685,7 @@
         },
         "member_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id",
-          "description": "Exact member identity. Station-hosted Human and user-managed Agent principals use the AccountId-bearing account variant; Applet Realm Bot/Ghost principals use the complete RealmActorId-bearing realm variant; directly authoring services use the service variant."
+          "description": "Exact member identity. Station-hosted Human and user-managed Agent principals use the AccountId-bearing account variant; Applet Realm Bot or managed bridge gateway principals use the complete RealmActorId-bearing realm variant; directly authoring services use the service variant."
         },
         "membership": {
           "$ref": "#/$defs/membership_state"
@@ -5855,7 +5855,14 @@
           "description": "Authoritative mention target as the complete AccountId, principal and Station component both. For Agent selectors this is the agent account, not the controller account. Equality is byte-for-byte over both components: the same principal hosted by another Station is a different subject and MUST NOT match (zh/identity/identity-handles.md §3.8, zh/discovery/discovery-directory.md §9)."
         },
         "subject_actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+            },
+            {
+              "$ref": "./common-ids.schema.json#/$defs/ghost_actor"
+            }
+          ]
         },
         "display_name_at_time": {
           "type": "string"

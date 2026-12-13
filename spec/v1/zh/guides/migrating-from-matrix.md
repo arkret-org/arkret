@@ -50,7 +50,7 @@ Arkret Applet 的差异不是简单“更强”，而是粒度不同：
 - Applet 不因 namespace 自动获得权限；写入授权仍由 capability 表达。
 - 同一个 Applet 可以被不同 Realm 用不同 capability、不同可见性、不同对象范围启用。
 - 不同用户或组织可以在自己控制的 Realm 中启用不同 Applet，并受 Realm policy 和授权约束（规范见 [`extensions/applet-integration.md`](../extensions/applet-integration.md)）。
-- Applet 可作为 bot、bridge、Ghost Actor controller、portal Realm manager、delegated agent / device 参与审计链。
+- Applet 可作为 bot、bridge、Ghost 映射管理方、portal Realm manager、delegated agent / device 参与审计链。
 
 因此 Arkret 的优势是 **Realm / principal / capability 级别的可组合授权与审计**，不是无条件允许任何用户随意给任何 Realm 安装 Applet。
 
@@ -151,7 +151,7 @@ Matrix pusher 把 (user, device, push token) 映射作为 push gateway 可见标
 
 - **Session key（`ak.session.grant`）**：浏览器、OIDC、SSO、远程执行环境的短期会话密钥。其 audience / origin / service / scope / 过期时间绑定和 DID control state 复验由 key-management 与 account lifecycle 章节定义。
 - **Agent key**：AI agent / bot / CI / automation 的一等密钥类型，带 scope、`expires_at`、accountable actor 绑定；高风险动作可由 proposal / approval 约束。Matrix bot 复用 user / appservice token，没有这一层 scope/审计结构。
-- **Applet delegated device key**：Applet 代表 Ghost Actor 或桥接用户参与 E2EE 时，使用受限的 delegated device 密钥；`device_id` 标记 `applet_id`，capability 限定 Realm / 协议 / 动作 / 有效期，delegated device 不签发新的人类 device。to-device 权限只覆盖其 namespace 内 actor。Matrix appservice 的 ghost user 没有 device-level 委托语义。
+- **桥接加密会话**。每个获准的 Bridge 安装在每个目标加密作用域使用一个获授权的受管网关、一台 Device 和一个活跃 MLS 叶。由网关持钥并接收 Welcome。外部用户映射为轻量 Ghost，业务保留完整 Ghost `actor_id`、网关 `executed_by`、`applet_id` 与 `authorization_ref`。
 - **冷 Identity Root 代际**：DID method 层的逐代控制密钥。`root_0` 只签客户端构造的 DID entry 0 controller proof、PCR genesis 与全设备丢失时的 re-anchor。root、device key 与 DPoP key 材料必须分离，recovery secret / root seed 不上传、不进入 `secret_storage` wire backup；日常 Event 只由已授权 device key 签名。
 
 #### 4.5.8 验证 / 登录 / 设备授权的语义解耦

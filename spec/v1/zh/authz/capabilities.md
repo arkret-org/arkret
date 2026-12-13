@@ -711,7 +711,7 @@ wire 上不存在"这是不是一次转授"的语义位——ref 的类型就是
 
 违反窗口项 reducer MUST 返回 `failed_precondition` reason=`authority_expiry_widening`；违反 actions / resources / constraints 越界返回 `schema_violation`。
 
-受管 Service parent→本 Applet 已批准具体 Bot／Ghost terminal child 的 `applet_authority.executed_by` 唯一重绑定按 [managed-governance §4](./managed-governance.md) 校验。它不要求 Realm actor child 继续携带 Service executor，不豁免其余约束收窄、真实 parent refs 或当前 Service 上界；普通 grant/delegation 不得复用此例外。
+受管 Service parent→本 Applet 已批准具体 Bot 或受管网关 terminal child 的 `applet_authority.executed_by` 唯一重绑定按 [managed-governance §4](./managed-governance.md) 校验。它不要求 Realm actor child 继续携带 Service executor，不豁免其余约束收窄、真实 parent refs 或当前 Service 上界；普通 grant/delegation 不得复用此例外。
 
 签发时的这组校验是 hygiene；**实际授权以求值时的 refs 存活判定为准**（见上文"求值时机"），两者并存不矛盾。
 
@@ -972,4 +972,4 @@ Arkret v1 固定：
 Arkret 使用已确认的 grant Event 及精确委托证据作为可携带授权。grant/revoke 的变更有唯一安全顺序，使用既有 grant 的普通数据可离线并发。传播中的撤销通过作用域、授权实例和关闭集合收敛；短 TTL 不能消除网络分区的取舍。
 
 
-Applet业务下放 **MUST** 使用真实Service ActorId parent→本Appletaccepted Bot／Ghost terminal child的普通grant链；ordinary authority_control的allowed_managed_actor_roles明确批准角色，创建grant／问责／namespace不构成业务parent。持续Applet上界、scope撤销与精细审批按 [managed governance](../authz/managed-governance.md) 执行。
+Applet业务下放 **MUST** 使用真实Service ActorId parent→本Appletaccepted Bot 或受管网关 terminal child的普通grant链；ordinary authority_control的allowed_managed_actor_roles明确批准角色，创建grant／问责／namespace不构成业务parent。持续Applet上界、scope撤销与精细审批按 [managed governance](../authz/managed-governance.md) 执行。
