@@ -11,7 +11,7 @@
       "semantic_outcome",
       "expected_reason_code"
     ],
-    "specification_revision": "a2d3b2870e2efe6b757c91da277ac3863cd4a7cb",
+    "specification_revision": "41d28c56dc12d2185f156e580f37c48e8061c6ef",
     "sdk_artifact_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
     "contract_digest": "sha256:2cf78f395c99d2b4eaf6eace9cf9e617395655fa2aefdcd8975ffedd2e931e21"
   },
@@ -32,7 +32,7 @@
           "uri": "oci://registry.example/arkret-rust-sdk@sha256:2222222222222222222222222222222222222222222222222222222222222222",
           "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
         },
-        "specification_revision": "a2d3b2870e2efe6b757c91da277ac3863cd4a7cb",
+        "specification_revision": "41d28c56dc12d2185f156e580f37c48e8061c6ef",
         "contract_digest": "sha256:2cf78f395c99d2b4eaf6eace9cf9e617395655fa2aefdcd8975ffedd2e931e21",
         "issued_at": "2026-07-11T00:00:00.000Z",
         "issuer": {
@@ -57,7 +57,7 @@
         ],
         "proof": {
           "kid": "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd#z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd",
-          "signature": "1IKeh98uRRixXuxY2f231ADtX9sz924Nznx-XFjRYQyKr-txcRbTBfTFF79kcjOixynfDVCMnKXtv_xedpoODw",
+          "signature": "5WUdx8YkJ_lsXTtzjfXn2Dt_Y_XrczXk3xuYDHXcY0klRUjRpCmfd5SeOC_cZpMu48jVMNpkqX8k-KwDfh_FCQ",
           "signature_algorithm": "Ed25519"
         }
       }
@@ -123,7 +123,7 @@
           "uri": "urn:arkret:sdk:test",
           "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
         },
-        "specification_revision": "a2d3b2870e2efe6b757c91da277ac3863cd4a7cb",
+        "specification_revision": "41d28c56dc12d2185f156e580f37c48e8061c6ef",
         "contract_digest": "sha256:2cf78f395c99d2b4eaf6eace9cf9e617395655fa2aefdcd8975ffedd2e931e21",
         "issued_at": "2026-07-11T00:00:00.000Z",
         "issuer": {
@@ -144,7 +144,7 @@
         ],
         "proof": {
           "kid": "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd#z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd",
-          "signature": "GNsg3oqn4c8w9Iitqgs8GzCy6UyrRXH-OO8SVIYk9fJB8NmCYNWCkYTpgj7Ifys9ouqvZdq3-NdOI7eFNCcKDg",
+          "signature": "bjkJtBlZR71lM2VxZUGEEwPQ-zW2KSt1ratBCJcr7JaDnTGjwou8rY64LZ7NWuI7_yBWbdgwQl2XwR9-wU95Dg",
           "signature_algorithm": "Ed25519"
         }
       }
@@ -166,7 +166,7 @@
           "uri": "urn:arkret:sdk:test",
           "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
         },
-        "specification_revision": "a2d3b2870e2efe6b757c91da277ac3863cd4a7cb",
+        "specification_revision": "41d28c56dc12d2185f156e580f37c48e8061c6ef",
         "contract_digest": "sha256:2cf78f395c99d2b4eaf6eace9cf9e617395655fa2aefdcd8975ffedd2e931e21",
         "issued_at": "2026-07-11T00:00:00.000Z",
         "issuer": {
@@ -209,7 +209,7 @@
           "uri": "oci://registry.example/arkret-rust-sdk@sha256:2222222222222222222222222222222222222222222222222222222222222222",
           "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
         },
-        "specification_revision": "a2d3b2870e2efe6b757c91da277ac3863cd4a7cb",
+        "specification_revision": "41d28c56dc12d2185f156e580f37c48e8061c6ef",
         "contract_digest": "sha256:2cf78f395c99d2b4eaf6eace9cf9e617395655fa2aefdcd8975ffedd2e931e21",
         "issued_at": "2026-07-11T00:00:00.000Z",
         "issuer": {
@@ -231,7 +231,7 @@
         ],
         "proof": {
           "kid": "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd#z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd",
-          "signature": "rVWv7gZXbUv9u8QDcczfaOSSfGhFGDxAp6dE39dHU9zRp154Zqqmv-ZjNutEuX3bL394098NOjD9yIOohCMsAw",
+          "signature": "9xkVk0Ug0NG_eMhsfepGdH3h0m5yxBaQNmiV12wl_uNIuHL3RkIRNwQJ_WQgHgzEzKShHVdS0Psj0A93NdQGBw",
           "signature_algorithm": "Ed25519"
         }
       },
@@ -250,7 +250,7 @@
           "uri": "oci://registry.example/arkret-rust-sdk@sha256:2222222222222222222222222222222222222222222222222222222222222222",
           "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
         },
-        "specification_revision": "a2d3b2870e2efe6b757c91da277ac3863cd4a7cb",
+        "specification_revision": "41d28c56dc12d2185f156e580f37c48e8061c6ef",
         "contract_digest": "sha256:2cf78f395c99d2b4eaf6eace9cf9e617395655fa2aefdcd8975ffedd2e931e21",
         "issued_at": "2026-07-11T00:00:00.000Z",
         "issuer": {
@@ -275,7 +275,7 @@
         ],
         "proof": {
           "kid": "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd#z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd",
-          "signature": "yJRwdxxCaAGseQ_C-Xir_6BkrytQlYtvJ50gSA6tWU6h5F9xPOpViu28j5ocdLFrKo6_2AiRpxS9ZbbwLbYTAA",
+          "signature": "3YL39dg56xjWLWmSTU32R-RuDr-HxVy_sschkoccTMxUKjdotR22PCrnIsbGQR1ZMvVCbWZCZAPjCkEhuvYmAg",
           "signature_algorithm": "Ed25519"
         }
       },
@@ -293,7 +293,7 @@
           "uri": "oci://registry.example/arkret-rust-sdk@sha256:2222222222222222222222222222222222222222222222222222222222222222",
           "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
         },
-        "specification_revision": "a2d3b2870e2efe6b757c91da277ac3863cd4a7cb",
+        "specification_revision": "41d28c56dc12d2185f156e580f37c48e8061c6ef",
         "contract_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
         "issued_at": "2026-07-11T00:00:00.000Z",
         "issuer": {
@@ -318,7 +318,7 @@
         ],
         "proof": {
           "kid": "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd#z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd",
-          "signature": "oad0AUzWxTv5S9RzNq3_SbMdSYEADDHlLlYf12JOr0DcY_u1fOqDmpJ2beTp_J1alk-joM_S-AGRwYsuSWpbDg",
+          "signature": "bcuWZEcFQJokEKGueYHLRnOnoOo4ARVk8e36b-FD24lyuLqjX6YPNHcyPQ8R4uVBPctB9Imw1Zv4t1xrxXjjDA",
           "signature_algorithm": "Ed25519"
         }
       },
@@ -383,7 +383,7 @@
           "uri": "oci://registry.example/arkret-rust-sdk@sha256:2222222222222222222222222222222222222222222222222222222222222222",
           "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
         },
-        "specification_revision": "a2d3b2870e2efe6b757c91da277ac3863cd4a7cb",
+        "specification_revision": "41d28c56dc12d2185f156e580f37c48e8061c6ef",
         "contract_digest": "sha256:2cf78f395c99d2b4eaf6eace9cf9e617395655fa2aefdcd8975ffedd2e931e21",
         "issued_at": "2026-07-11T00:00:00.000Z",
         "issuer": {
@@ -408,7 +408,7 @@
         ],
         "proof": {
           "kid": "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd#z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd",
-          "signature": "ER9HYyKENONXqjbW7HnNZvB7EGTXLntVIZWq7X32UQD0hBRFHsPB0vSObtvaCmul-zu3ZBKbHD2Wp35q6qWfDQ",
+          "signature": "XDtVM_g3Sm-1Fy6ohH5kTsYbbQsqBBWicEKKpPOz8C-jcEykEOP5Bn1DfLh1-LVrVicvONzqobOXnSjv-guJCA",
           "signature_algorithm": "Ed25519"
         }
       },
@@ -427,7 +427,7 @@
           "uri": "oci://registry.example/arkret-rust-sdk@sha256:2222222222222222222222222222222222222222222222222222222222222222",
           "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
         },
-        "specification_revision": "a2d3b2870e2efe6b757c91da277ac3863cd4a7cb",
+        "specification_revision": "41d28c56dc12d2185f156e580f37c48e8061c6ef",
         "contract_digest": "sha256:2cf78f395c99d2b4eaf6eace9cf9e617395655fa2aefdcd8975ffedd2e931e21",
         "issued_at": "2026-07-11T00:00:00.000Z",
         "issuer": {
@@ -453,7 +453,7 @@
         ],
         "proof": {
           "kid": "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd#z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd",
-          "signature": "BeuLe075gsEe0gYf7Dp3nk8j-kz8uOlOOUGSSyTUT_BcJGaQyvl_ia-Kl7yeA_d_bkrgRU01JMZDjT9rpVKfBw",
+          "signature": "G5zaiFHqkHh4kW1osIVAblvykndrJXZEZuzP65j3DjIvkca_60sqywdPexysl44FPRTPm7JzY--OZ-gEp00JAA",
           "signature_algorithm": "Ed25519"
         }
       },
