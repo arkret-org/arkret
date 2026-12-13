@@ -544,11 +544,11 @@ class RealmActorContractTests(unittest.TestCase):
 
     def test_ghost_lookup_requires_full_realm_namespace(self):
         query = {"applet_id":"ak:applet:0195be74-0000-7000-8000-000000000001","realm_id":token("realm"),"protocol":"example","instance_id":"network","external_id":"user"}
-        validator = self.validator("applet-edge-operations","#/$defs/applet_ghost_resolve_query")
+        validator = self.validator("applet-edge-operations","#/$defs/applet_ghost_lookup_query")
         validator.validate(query)
         for field in query:
             missing = dict(query);missing.pop(field);self.assertFalse(validator.is_valid(missing))
-        response = self.validator("applet-edge-operations","#/$defs/applet_ghost_resolve_response_body")
+        response = self.validator("applet-edge-operations","#/$defs/applet_ghost_lookup_response_body")
         response.validate({"exists":False})
         ghost = {"kind": "ghost", "realm_ghost_id": {"realm_id": query["realm_id"], "ghost_id": token("ghost")}}
         hit = {"exists": True, "actor_id": ghost, "status": "active",

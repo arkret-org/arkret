@@ -953,7 +953,7 @@
       "http": "GET /_arkret/edge/applet/ghosts/resolve",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
-      "response_schema_ref": "schemas/applet-edge-operations.schema.json#/$defs/applet_ghost_resolve_response_body",
+      "response_schema_ref": "schemas/applet-edge-operations.schema.json#/$defs/applet_ghost_lookup_response_body",
       "notes": "Authenticated installed Bridge Service to current governing Station. Require explicit exact ghost_lookup_namespaces on the active Service grant and current registration. Match query external_id to external_user_id without conversion. No listing or audit. Return verified mapping and status, qualified absence only, not_found for no disclosure and unavailable for incomplete evidence.",
       "http_binding": {
         "security": [

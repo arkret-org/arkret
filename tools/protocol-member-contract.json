@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:ce6d84623469397885fc9fb1440f266f18b907b4e4e88906fc600f75465a9364",
+  "contract_digest": "sha256:0b12ed8d9dd60de6d9d492497a17b78bdaf299a3d953a26177d668aee3ea7ef8",
   "encoding_profile_digest": "sha256:7f076f10c4caa1efe2cefbca067ab784e7b442bd5ab4ca42081ccbd06c0a4ef6",
   "schemas": [
     {
@@ -91,7 +91,7 @@
     },
     {
       "file": "applet-edge-operations.schema.json",
-      "digest": "sha256:af22b38e374da33bd35690637592f741a6cff8348c6df6214aff3046d6445b66"
+      "digest": "sha256:b2480331edcf8bc1a158b083c4ef6c20491d379346da5fd56b93d888c9ca2011"
     },
     {
       "file": "applet-install-authoring.schema.json",
@@ -749,7 +749,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:928999c782ab963fe208be02bae8295a20a01e25b2f8180a612b0e6b9aaaf1c5"
+      "digest": "sha256:80638db940e18012f303872169cfad1bad652eae6cb126499d94cdf27ac58f25"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -892,5 +892,5 @@
       "digest": "sha256:2436058c91bd2a33dff87a14a23ce55f7037771664847de2dd32a86ea1442ab5"
     }
   ],
-  "openapi_digest": "sha256:f68e268a47457ddc53a8091adc17b1fcd0da447a0cc4e9c465393064961eb6cd"
+  "openapi_digest": "sha256:2cd0522b3efc2dadd07dc64192d976189580e8d1828445f0413c6988989f28a6"
 }
