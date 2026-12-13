@@ -615,30 +615,131 @@
             "contains": {
               "required": [
                 "ghost_lookup_namespaces"
-              ]
+              ],
+              "properties": {
+                "effect": {
+                  "const": "allow",
+                  "x-arkret-value-ownership": {
+                    "class": "owned_symbol",
+                    "owner": "capability-grant.schema.json#/allOf/3/then/properties/constraints/contains/properties/effect",
+                    "authority": "capability-grant.schema.json#/allOf/3/then/properties/constraints/contains/properties/effect",
+                    "values": [
+                      "allow"
+                    ]
+                  }
+                },
+                "constraint_subkind": {
+                  "const": "applet_authority",
+                  "x-arkret-value-ownership": {
+                    "class": "owned_symbol",
+                    "owner": "capability-grant.schema.json#/allOf/3/then/properties/constraints/contains/properties/constraint_subkind",
+                    "authority": "capability-grant.schema.json#/allOf/3/then/properties/constraints/contains/properties/constraint_subkind",
+                    "values": [
+                      "applet_authority"
+                    ]
+                  }
+                }
+              }
             },
             "maxContains": 1,
-            "not": {
-              "contains": {
+            "minContains": 1,
+            "allOf": [
+              {
+                "contains": {
+                  "required": [
+                    "constraint_kind"
+                  ],
+                  "properties": {
+                    "constraint_kind": {
+                      "const": "authority_control",
+                      "x-arkret-value-ownership": {
+                        "class": "owned_symbol",
+                        "owner": "capability-grant.schema.json#/allOf/3/then/properties/constraints/allOf/0/contains/properties/constraint_kind",
+                        "authority": "capability-grant.schema.json#/allOf/3/then/properties/constraints/allOf/0/contains/properties/constraint_kind",
+                        "values": [
+                          "authority_control"
+                        ]
+                      }
+                    }
+                  },
+                  "not": {
+                    "required": [
+                      "constraint_subkind"
+                    ]
+                  }
+                },
+                "minContains": 0,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "required": [
+                    "constraint_subkind"
+                  ],
+                  "properties": {
+                    "constraint_subkind": {
+                      "const": "applet_authority",
+                      "x-arkret-value-ownership": {
+                        "class": "owned_symbol",
+                        "owner": "capability-grant.schema.json#/allOf/3/then/properties/constraints/allOf/1/contains/properties/constraint_subkind",
+                        "authority": "capability-grant.schema.json#/allOf/3/then/properties/constraints/allOf/1/contains/properties/constraint_subkind",
+                        "values": [
+                          "applet_authority"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            ],
+            "items": {
+              "if": {
+                "$ref": "./capability-grant.schema.json#/allOf/3/then/properties/constraints/allOf/0/contains"
+              },
+              "then": {
                 "required": [
-                  "constraint_kind"
+                  "max_authority_depth"
                 ],
                 "properties": {
-                  "constraint_kind": {
-                    "const": "authority_control",
+                  "effect": {
+                    "const": "allow",
                     "x-arkret-value-ownership": {
                       "class": "owned_symbol",
-                      "owner": "capability-grant.schema.json#/allOf/3/then/properties/constraints/not/contains/properties/constraint_kind",
-                      "authority": "capability-grant.schema.json#/allOf/3/then/properties/constraints/not/contains/properties/constraint_kind",
+                      "owner": "capability-grant.schema.json#/allOf/3/then/properties/constraints/items/then/properties/effect",
+                      "authority": "capability-grant.schema.json#/allOf/3/then/properties/constraints/items/then/properties/effect",
                       "values": [
-                        "authority_control"
+                        "allow"
+                      ]
+                    }
+                  },
+                  "max_authority_depth": {
+                    "const": 0,
+                    "x-arkret-value-ownership": {
+                      "class": "numeric",
+                      "owner": "capability-grant.schema.json#/allOf/3/then/properties/constraints/items/then/properties/max_authority_depth",
+                      "authority": "capability-grant.schema.json#/allOf/3/then/properties/constraints/items/then/properties/max_authority_depth",
+                      "values": [
+                        0
+                      ]
+                    }
+                  },
+                  "authority_regrant_allowed": {
+                    "const": false,
+                    "x-arkret-value-ownership": {
+                      "class": "numeric",
+                      "owner": "capability-grant.schema.json#/allOf/3/then/properties/constraints/items/then/properties/authority_regrant_allowed",
+                      "authority": "capability-grant.schema.json#/allOf/3/then/properties/constraints/items/then/properties/authority_regrant_allowed",
+                      "values": [
+                        false
                       ]
                     }
                   }
                 },
                 "not": {
                   "required": [
-                    "constraint_subkind"
+                    "allowed_managed_actor_roles"
                   ]
                 }
               }

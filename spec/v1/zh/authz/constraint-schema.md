@@ -442,6 +442,10 @@ fail closed。这些规则与 [`capabilities.md` §10.1](./capabilities.md) 的�
 - `authority_regrant_allowed=true` 时允许继续再授权，深度仍受 §10.1
   `max_authority_depth ≤ parent - 1` 与 §10.2 已接纳前态与深度上限 4 治理。
 
+普通控制的 max_authority_depth=0 在所有分支均禁止签发，包括向受管主体签发。任何包含 ak.realm.ghost.resolve 的 Grant 无论是否带普通控制也不得作来源。对已核实的此类来源，先于动作覆盖求值返回 failed_precondition（authority_regrant_denied）。不得通过另一条有效来源抵消。
+
+签发 Ghost 读取时，每个管理员来源都必须有普通控制。任一控制剩余深度有限或未显式允许再授权时，子授权必须有上述显式终端控制。仅当所有控制都显式允许再授权且均未指定剩余深度时才可省略，仍须遵守总深度上限、作用域、路径及有效期。深度耗尽的来源本身始终拒绝。
+
 **`authority_scope`（三值）**：取值 ∈ `{narrowing_only, same_scope, custom}`，reducer 校验规则：
 
 | 值 | 校验规则 |

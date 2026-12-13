@@ -71,7 +71,7 @@ Event canonical bytes、operation canonical body、HTTP wire bytes 是三个独�
 
 #### 2.1.8 实现顺序（normative）
 
-先限 transport bytes，再有界解析，随后 schema、canonical ID、producer proof、authority admission。
+先执行头部、编码和长度边界并有界计数。RFC 9421 签名操作按照 [服务 HTTP §8.2](../sync/service-http-binding.md) 在业务 Schema 前核验摘要、规范字节和传输签名。普通 JSON 仍按有界解析与 JCS 计数处理。随后检查业务 Schema、canonical ID、producer proof 和 authority admission。
 
 #### 2.1.9 错误语义（normative）
 

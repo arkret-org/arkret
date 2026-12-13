@@ -51,6 +51,26 @@ def writes_by_kind() -> dict[str, list[dict]]:
 
 
 class CapabilityGrantLifecycleTest(unittest.TestCase):
+    def test_lookup_terminal_control_is_optional_but_unique_and_inert(self):
+        from tools.artifact_lint.call_current import schema_validator
+        validator = schema_validator(SCHEMAS / "capability-grant.schema.json", "#/allOf/3")
+        binding = dict(constraint_kind="authority_control", constraint_subkind="applet_authority",
+                       effect="allow", ghost_lookup_namespaces=[dict(protocol="matrix", instance_id="one")])
+        terminal = dict(constraint_kind="authority_control", max_authority_depth=0, effect="allow")
+
+        def accepts(*constraints):
+            return validator.is_valid(dict(actions=["ak.realm.ghost.resolve"], constraints=list(constraints)))
+
+        self.assertTrue(accepts(binding))
+        self.assertTrue(accepts(binding, terminal, dict(constraint_kind="temporal", effect="allow")))
+        self.assertTrue(accepts(binding, dict(terminal, authority_regrant_allowed=False)))
+        self.assertFalse(accepts(binding, terminal, terminal))
+        self.assertFalse(accepts(binding, binding))
+        self.assertFalse(accepts(terminal))
+        for extra in (dict(max_authority_depth=1), dict(authority_regrant_allowed=True),
+                      dict(allowed_managed_actor_roles=["bot"]), dict(effect="deny")):
+            self.assertFalse(accepts(binding, dict(terminal, **extra)))
+
     def test_owner_can_grant_only_the_exact_native_bridge_error_exception(self) -> None:
         from tools.artifact_pipeline import capability_action_derivations
 

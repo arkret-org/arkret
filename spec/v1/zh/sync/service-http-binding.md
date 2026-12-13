@@ -481,9 +481,9 @@ MLS private bytes 保持端到端加密；Station 只处理公开 transition 和
 
 ## 8. HTTP Message Signature
 
-Arkret 的 RFC 9421 HTTP Message Signature 有五个签名场景：一般 Station-to-Station 服务签名、
+Arkret 的 RFC 9421 HTTP Message Signature 有九个签名场景：一般 Station-to-Station 服务签名、
 单跳 signal envelope peer relay、Applet transaction push 的逐次投递来源签名、客户端会话 PoP 出示，
-以及 MIMI provider-to-provider 服务签名。五者共用同一份 canonical 合同——[`contract-registry.json`](../../artifacts/registry/contract-registry.json)
+MIMI provider-to-provider 服务签名、受管设备、呼叫邀请、同意状态读取和 Realm 主体控制。九者共用同一份 canonical 合同——[`contract-registry.json`](../../artifacts/registry/contract-registry.json)
 的 `http_signature_contract_registry`。共同覆盖基线、各场景扩展项与其触发条件、必需 signature
 parameters 与时效窗口数值都**只在那里编辑**；本页与其它正文、conformance profile、向量描述都是它的
 投影，MUST NOT 各自维护自己的覆盖集数组或窗口常量。本节是这些投影的唯一正文归宿，
@@ -499,7 +499,7 @@ parameters 与时效窗口数值都**只在那里编辑**；本页与其它正�
 - `created` / `expires` 是 RFC 9421 signature parameters，不是覆盖项成员，MUST NOT 被写进覆盖集。
 - RFC 9421 的有序组件列表仍用于构造基串并写入审计记录；本页给出的是**集合**语义，
   MUST NOT 被读成对顺序的额外协议要求。需要限定顺序时 MUST 另有明确合同。
-- 五个场景共有的必需项由 canonical 合同的 `common_contract` 持有，并已逐条展开进下面
+- 九个场景共有的必需项由 canonical 合同的 `common_contract` 持有，并已逐条展开进下面
   每个场景块；本页不另列一份摘要清单，避免出现第二份可独立漂移的副本。
   签名覆盖的 `@method` 与 `@target-uri` 唯一确定接收方用于授权、幂等和审计的操作 ID。
 
@@ -518,7 +518,7 @@ parameters 与时效窗口数值都**只在那里编辑**；本页与其它正�
 
 条件项的触发条件本身是合同的一部分：条件成立时该项就是必需项，漏签与漏签无条件项同罪。
 
-其余四个场景在各自正文声明同形的覆盖集块，并同样由门禁逐项比对 canonical 合同：
+各场景的适用操作、条件覆盖项及正文引用以场景登记为准。以下四项另有覆盖集块：
 单跳 signal relay 见 [`signal.md` §4.2](./signal.md)，
 Applet transaction push 见 [`../extensions/applet-integration.md` §7.3.1](../extensions/applet-integration.md)，
 客户端会话 PoP 见 [`api-conventions.md` §3.2](./api-conventions.md)，
@@ -526,7 +526,7 @@ MIMI provider-to-provider 见 [`../extensions/mimi-interop.md` §5](../extension
 跨部署 KeyPackage claim 的外层服务签名是本场景的一个实例，见
 [`../crypto-media/device-lifecycle.md` §9.2.1](../crypto-media/device-lifecycle.md)。
 
-五个场景的时效窗口是同一份，见 §8.3；canonical 合同**不提供**逐 operation 收紧机制。
+九个场景的时效窗口是同一份，见 §8.3；canonical 合同**不提供**逐 operation 收紧机制。
 新的窗口 MUST 登记为自己的场景，MUST NOT 只写在某一页正文里。
 
 ### 8.2 Peer signature 与 content-digest（normative）
@@ -552,12 +552,17 @@ MUST NOT 替代任何一层内层 proof，也 MUST NOT 成为 Event authority。
 
 无 body 的请求 MUST NOT 伪造 `Content-Digest` member；此时 `content-digest` 不是适用必需项。
 
-签名路由不得由通用 JSON 中间件抢先返回业务 422。以下优先级仅适用于 Bot 预览 ak.self.applet.bot.command.prepare.v1，其他场景保留各自认证组合（含客户端 PoP 的 DPoP）。先执行 [API §2.3.1](./api-conventions.md) 的头部与无需正文的认证边界。Content-Encoding（含 identity）在长度检查和读取前返回 415 unsupported_content_encoding。其后超限返回 413 payload_too_large。需正文的服务签名按以下顺序校验：缺 Signature 或 Signature-Input 返回 401 http_signature_required，混用互斥认证头返回 401 unauthenticated，必需服务头、目的站、摘要头缺失或签名结构与覆盖集错误返回 401 http_signature_invalid，时间参数按 §8.3 返回 401 signature_window_invalid，摘要格式或字节不匹配、非规范 JSON（含非 NFC、流首 BOM、键或值中原样或转义 U+FEFF）、签名无效返回 401 http_signature_invalid。
+**接收顺序。** 九个场景均先确定已开放的方法、路径及操作，执行头部边界。非流式 JSON 禁止 Content-Encoding（含 identity），返回 415 unsupported_content_encoding，优先于长度检查和读取。声明超限或有界流式计数超限立即停止并返回 413 payload_too_large。签名 JSON 必须逐字节规范，适用的更小操作上限也直接约束原始字节。不得先无界缓存。无正文操作不造摘要，流、Blob 与非签名操作保留各自合同。
+
+1. 共享 self 操作只允许一种主体。Authorization 或 DPoP、Source-Service-ID、Arkret-Managed-Device、Arkret-Realm-Actor-Control 各为一组选择器，混组或共享入口无主体返回 401 unauthenticated。签名头不是独立主体。MIMI 的 Provider-ID 与服务头按同一场景绑定。专用操作只接受其登记凭据。
+2. 会话先验证 DPoP 与授权，复用同一次权威内省的 session_public_key。无效会话返回 401 unauthenticated，权威依赖暂不可达返回 503 temporarily_unavailable。仅默认配置且两个签名头均未出现时可走普通会话路径。任一头出现或配置强制 PoP 时必须完整验签，不得降级。
+3. 签名路径缺 Signature 或 Signature-Input 返回 401 http_signature_required。检查单值、必需头、目的、签名结构、算法与场景覆盖集，错误返回 401 http_signature_invalid。时间参数按 §8.3 返回 401 signature_window_invalid。以上检查不依赖业务正文。随后按本节核原始摘要与规范 JSON，语法损坏、重复键、乱序、多余空白、非规范数字、非 NFC、流首 BOM、键值中原样或转义 U+FEFF 均返回 401 http_signature_invalid。通用 JSON 中间件不得抢先返回业务 400 或 422。
+4. 除前述会话认证外，摘要和规范字节通过后才可按受签头、签名参数和既有可信绑定取钥。禁止从未认证正文选择密钥或查安装。权威依赖暂不可达返回 503 temporarily_unavailable，确证密钥无效或验签失败通常返回 401 http_signature_invalid。唯一的操作级例外是 [联邦提交](./federation.md) ak.peer.events.command.submit.v1，当前签名方法已撤销、无法解析、未获授权或密码学验签失败沿用 signature_invalid。该例外不改变缺签名、时间窗、摘要和规范字节错误的优先级，也不允许从历史幂等结果恢复权限。按场景核已认证主体的交叉绑定及披露资格，再校验业务 Schema（422 schema_violation）、重算 ID、验证内层 proof、授权及业务幂等。Bot 预览按 [Applet §7](../extensions/applet-integration.md) 先核作用域和 Service 再查安装。传输失败不得占用业务槽或修改业务状态。
 
 ### 8.3 时效窗口与重放（normative）
 
 `created` / `expires` 的判据由 canonical 合同的 `ak.http_signature.freshness.v1` 持有，
-**五个签名场景无一例外地共用这一份**。令 `now` 为接收方本次校验使用的当前 Unix 秒：
+**九个签名场景无一例外地共用这一份**。令 `now` 为接收方本次校验使用的当前 Unix 秒：
 
 <!-- BEGIN ak-http-signature-freshness ak.http_signature.freshness.v1 -->
 - `created` 与 `expires` MUST 同时存在且为整数 UNIX 秒；缺失或类型不合法即失败。

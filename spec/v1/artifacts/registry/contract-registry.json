@@ -12845,7 +12845,16 @@
           "zh/extensions/mimi-interop.md"
         ],
         "machine_projections": [],
-        "operations": [],
+        "operations": [
+          "ak.open.mimi.command.notify.v1",
+          "ak.open.mimi.command.proxy_download.v1",
+          "ak.open.mimi.command.request_consent.v1",
+          "ak.open.mimi.command.submit_message.v1",
+          "ak.open.mimi.command.update_consent.v1",
+          "ak.open.mimi.command.update_room.v1",
+          "ak.open.mimi.exchange.request_key_material.v1",
+          "ak.open.mimi.read.identifiers.v1"
+        ],
         "vectors": [
           "ak.vector.mimi.identifier_query_source_signature.v1"
         ],
@@ -14128,7 +14137,7 @@
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "response_schema_ref": "schemas/applet-edge-operations.schema.json#/$defs/applet_ghost_lookup_response_body",
-        "notes": "Authenticated installed Bridge Service to current governing Station. Require explicit exact ghost_lookup_namespaces on the active Service grant and current registration. Match query external_id to external_user_id without conversion. No listing or audit. Return verified mapping and status, qualified absence only, not_found for no disclosure and unavailable for incomplete evidence. Require ak.realm.ghost.resolve on one independently sufficient direct Service grant. No ordinary authority_control.",
+        "notes": "Authenticated installed Bridge Service to current governing Station. Require explicit exact ghost_lookup_namespaces on the active Service grant and current registration. Match query external_id to external_user_id without conversion. No listing or audit. Return verified mapping and status, qualified absence only, not_found for no disclosure and unavailable for incomplete evidence. Require ak.realm.ghost.resolve on one independently sufficient direct Service grant. At most one ordinary allow authority_control, depth zero, no regrant or managed roles. Require it for finite or non-regranting admin parents.",
         "auth_requirements": {
           "service_signature": {
             "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
@@ -16247,6 +16256,14 @@
           "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
         },
         "notes": "Authenticated provider refresh hint only. Require the current accepted room binding and its hub or local receiver source; routing cannot select an unrelated room or provider. accepted=true requires insertion into an actual local consumer or bounded cross-process relay queue, not an audit entry or a configured-but-full queue. Existing live readers independently recheck their current session, complete Account and scope before reading canonical originals. The hint never creates an Event, Signal, message delivery claim or durable business outcome; origin_provider_id, kind, fanout_ref and delivery_hint cannot authorize reads. No accepted queue means accepted=false with optional retry_after_ms. Native acceptance must observe an authorized consumer and unchanged canonical originals, not merely a successful response.",
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.mimi_provider.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
+        },
         "http_binding": {
           "security": [
             {
@@ -16306,6 +16323,14 @@
           "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
         },
         "notes": "",
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.mimi_provider.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
+        },
         "http_binding": {
           "parameters": [],
           "security": [
@@ -16353,6 +16378,14 @@
           "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
         },
         "notes": "",
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.mimi_provider.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
+        },
         "http_binding": {
           "parameters": [],
           "security": [
@@ -16414,6 +16447,14 @@
           "event_kind_source": "$request.event_submission.event.kind"
         },
         "notes": "Forwards one original-signed participant Event (ak.message.create/revise/redact, ak.reaction.add/remove, or ak.relation.create/update/tombstone) over MIMI room transport and atomically persists a facade-signed content_mapping_receipt in the same acceptance transaction. Facade message synthesis and mimi_provenance do not exist. sender_endpoint distinguishes Account/Realm Device from Agent Runtime; cross-Station submissions carry producer_device_evidence or producer_agent_evidence accordingly, plus content_backup_source if and only if the Human Account Device Event carries registered EpochContentAead slots. Observer role is rejected before durable state, receipt or fanout. MIMI group identity is checked against verified RFC 9420 public group material and the sole group-id derivation from current accepted MlsGroupValue.effective_scope.",
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.mimi_provider.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
+        },
         "http_binding": {
           "security": [
             {
@@ -16477,6 +16518,14 @@
         "durable_effect": {
           "kind": "event_log",
           "event_kind_source": "$request.consent_event.event.kind"
+        },
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.mimi_provider.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
         },
         "http_binding": {
           "parameters": [],
@@ -16547,6 +16596,14 @@
           ]
         },
         "notes": "",
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.mimi_provider.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
+        },
         "http_binding": {
           "security": [
             {
@@ -16606,6 +16663,14 @@
         },
         "notes": "MIMI adapter for the existing destination-authority claim transaction, not a provider-only authorization branch. The provider MUST be the authorized source Station, with Provider-ID and Source-Service-ID equal to service_binding.source_id and Destination-Service-ID equal to service_binding.destination_id. Forward the exact native participant-authorized canonical body and return the native command state with its original signed claim_outcome. Use the shared source/request-id/digest ledger across the MIMI and native paths; changing endpoint never allocates a second claim. Require a current accepted MIMI room binding matching intended_scope and mls_group_id, mimi.content.v1 in required_capabilities, and no last-resort material. Idempotency-Key equals claim_request_id. Recovery uses exact command replay or the existing peer claim query under the original source identity. Welcome and consume use the original claim_id, ledger and native durable-receipt rules. No MIMI-specific request/outcome payload proof or claim authority is defined.",
         "outward_disclosure_policy_id": "ak.outward_disclosure.target_private_claim.v1",
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.mimi_provider.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
+        },
         "http_binding": {
           "parameters": [
             {
@@ -16672,6 +16737,14 @@
         "request_schema_ref": "schemas/mimi-operations.schema.json#/$defs/mimi_identifier_query_request_body",
         "response_schema_ref": "schemas/mimi-operations.schema.json#/$defs/mimi_identifier_query_response_body",
         "notes": "",
+        "auth_requirements": {
+          "service_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.mimi_provider.v1",
+            "standard": "RFC 9421 HTTP Message Signature",
+            "bearer_only_allowed": false,
+            "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+          }
+        },
         "http_binding": {
           "parameters": [],
           "security": [

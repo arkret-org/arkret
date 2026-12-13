@@ -314,7 +314,7 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 
 **C. 限定词位置**：作用域限定词 MUST 作为**后缀**出现（`.own` / `.others`，见 §5.0 的 action 后缀约定）。`ak.member.compensate.leave` / `ak.member.compensate.remove` 把限定词放在动词之前，属**已登记的历史例外**——`compensate` 在此是补偿事务的语义前缀而非作用域限定词；新增作用域限定 MUST 用后缀形态。
 
-**Ghost 精确读取。** ak.realm.ghost.resolve 是 Bridge 专用高风险非事件动作。按 profile 的 non_event_grant_authority_rules 核 ak.realm.admin 签发上界、当前登记申请和精确安装范围。actions 仅含该动作，subject 与 executed_by 均为当前 Service Actor。同一 applet_authority 绑定 applet_id、registration_epoch、执行者及非空 ghost_lookup_namespaces。其它动作禁止携带该列表。禁止另带普通 authority_control，违反形状返回 schema_violation。禁止作为任何子授权来源，引用返回 failed_precondition（authority_regrant_denied）。创建、安装、审计、代发与读取各自独立。
+**Ghost 精确读取。** ak.realm.ghost.resolve 是 Bridge 专用高风险非事件动作。按 profile 的 non_event_grant_authority_rules 核 ak.realm.admin 签发上界、当前登记申请和精确安装范围。actions 仅含该动作，subject 与 executed_by 均为当前 Service Actor。同一 applet_authority 绑定 applet_id、registration_epoch、执行者及非空 ghost_lookup_namespaces。其它动作禁止携带该列表。恰好一条 applet_authority。可另带至多一条普通 authority_control，仅允许 effect=allow、显式 max_authority_depth=0、authority_regrant_allowed 为 false 或省略，禁止 allowed_managed_actor_roles。其它时间、配额等限制仍生效。违反形状返回 schema_violation。必须以显式管理员 Grant 为来源，禁止 realm_root 或 owner 替代。按 [约束 §7.4](./constraint-schema.md) 逐个检查父授权。禁止作为任何子授权来源，引用返回 failed_precondition（authority_regrant_denied）。创建、安装、审计、代发与读取各自独立。
 
 **D. 动宾分隔符**：同一动作的宾语 MUST 用点分层级表达（`ak.object.stage.set`），MUST NOT 用下划线把动宾粘成一段。`ak.object.read_content` / `read_history` / `read_metadata` 是**已登记的历史例外**（三者是 read 的三个封闭投影档位，不是 `read` 动作的三个宾语）；新增 action MUST NOT 沿用下划线动宾形态。
 
