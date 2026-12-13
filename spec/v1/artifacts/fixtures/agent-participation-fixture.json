@@ -566,6 +566,38 @@
         "effective participation is the bitwise meet of the current governance/deployment ceiling and controller selection",
         "participation is an additional action gate and never materializes a capability grant"
       ]
+    },
+    {
+      "name": "participation_set_private_event",
+      "vector_id": "ak.vector.agent.participation_set_private_event.v1",
+      "kind": "participation_set_private_event",
+      "signer": "controller",
+      "operation_id": "ak.self.actor_private_events.command.submit.v1",
+      "event_kind": "ak.agent.participation.set",
+      "payload": {
+        "agent_id": "ak:did_core:web:agent.example",
+        "target_scope": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
+        },
+        "selection": {
+          "message_creation_allowed": true,
+          "reaction_addition_allowed": true,
+          "reaction_removal_allowed": false,
+          "third_party_mention_delivery_allowed": true,
+          "acting_on_behalf_allowed": false
+        },
+        "expected_server_revision": 0
+      },
+      "expected": {
+        "revision": 1,
+        "private_writes": 1,
+        "stream_commits": 0
+      },
+      "assertions": [
+        "Use the controller and signing context in actor-private-events-submit-fixture.json#/world.",
+        "The receipt binds accepted_event_id to the signed Event. An exact retry returns the original revision."
+      ]
     }
   ],
   "interaction_contract": {

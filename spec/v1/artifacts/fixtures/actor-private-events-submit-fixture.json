@@ -41,7 +41,7 @@
   "decision_points": [
     {
       "id": "submit_surface",
-      "requirement": "All five actor-private kinds are admitted only through ak.self.actor_private_events.command.submit.v1; each outcome is closed and no StreamCommit is produced.",
+      "requirement": "All registered actor-private kinds are admitted only through ak.self.actor_private_events.command.submit.v1; each outcome is closed and no StreamCommit is produced.",
       "accept": [
         "/cases/0/variants/0",
         "/cases/1/variants/0",
