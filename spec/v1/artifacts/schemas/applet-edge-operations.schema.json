@@ -26,10 +26,10 @@
       "$ref": "#/$defs/third_party_query"
     },
     {
-      "$ref": "#/$defs/applet_third_party_user_lookup_response_body"
+      "$ref": "#/$defs/applet_ghost_resolve_response_body"
     },
     {
-      "$ref": "#/$defs/third_party_user_query"
+      "$ref": "#/$defs/applet_ghost_resolve_query"
     }
   ],
   "$defs": {
@@ -431,7 +431,7 @@
       },
       "additionalProperties": false
     },
-    "applet_third_party_user_lookup_response_body": {
+    "applet_ghost_resolve_response_body": {
       "type": "object",
       "required": [
         "exists"
@@ -459,8 +459,8 @@
                 "const": true,
                 "x-arkret-value-ownership": {
                   "class": "numeric",
-                  "authority": "applet-edge-operations.schema.json#/$defs/applet_third_party_user_lookup_response_body/allOf/0/if/properties/exists",
-                  "owner": "applet-edge-operations.schema.json#/$defs/applet_third_party_user_lookup_response_body/allOf/0/if/properties/exists",
+                  "authority": "applet-edge-operations.schema.json#/$defs/applet_ghost_resolve_response_body/allOf/0/if/properties/exists",
+                  "owner": "applet-edge-operations.schema.json#/$defs/applet_ghost_resolve_response_body/allOf/0/if/properties/exists",
                   "values": [
                     true
                   ]
@@ -612,7 +612,7 @@
       "additionalProperties": false,
       "x-arkret-max-canonical-bytes": 16777216
     },
-    "third_party_user_query": {
+    "applet_ghost_resolve_query": {
       "type": "object",
       "required": [
         "applet_id",

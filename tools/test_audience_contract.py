@@ -94,7 +94,7 @@ class AudienceContractTest(unittest.TestCase):
         self.assertFalse(solo.is_valid(dict(expected_audience_revision="1", desired_agents=[])))
 
     def test_ghost_lookup_discloses_status_only_on_hit(self):
-        check = validator("applet-edge-operations", "#/$defs/applet_third_party_user_lookup_response_body")
+        check = validator("applet-edge-operations", "#/$defs/applet_ghost_resolve_response_body")
         ref = dict(protocol="chat", instance_id="west", external_id="user")
         actor = dict(kind="ghost", realm_ghost_id=dict(realm_id=token("realm"), ghost_id=token("ghost")))
         hit = dict(exists=True, actor_id=actor, external_ref=ref)
