@@ -35,6 +35,53 @@ class AudienceContractTest(unittest.TestCase):
                             dict(purpose="collaboration"), dict(sidecar_id=token("realm"))):
                 self.assertFalse(validate.is_valid({**private, **changed}))
 
+    def test_ensure_is_a_closed_pair_with_one_primary_discussion(self):
+        fixture = json.loads((ART / "fixtures/realm-actor-content-backup-fixture.json").read_text(
+            encoding="utf-8"))
+        create = fixture["native_source"]["governance_history"]["genesis"]["event"]
+        create["payload"]["object"].update(purpose="sidecar", initial_join_rule="closed",
+            initial_discoverability="invite_only", source_realm_id=token("realm"),
+            encryption_mode="mls_required")
+        realm = create["event_id"].replace("ak:event:", "ak:realm:")
+        discussion = dict(is_primary=True)
+        obj = dict(schema="ak.schema.strand.v1", realm_id=realm, created_by=create["actor_id"],
+                   created_at=create["created_at"], tracks=dict(discussion=discussion))
+        main = dict(create, event_id=token("event", 8), kind="ak.strand.create",
+                    scope_ref=dict(kind="realm", realm_id=realm), payload=dict(object=obj))
+        request = dict(idempotency_key="retry", create_event=create, main_strand_event=main)
+        check = validator("principal-operations", "#/$defs/sidecar_ensure_request_body")
+        check.validate(request)
+        for key in request:
+            self.assertFalse(check.is_valid({k: v for k, v in request.items() if k != key}))
+        self.assertFalse(check.is_valid(dict(request, join_event=create)))
+        self.assertFalse(check.is_valid(dict(request, main_strand_event=create)))
+        for track in ({}, dict(is_primary=True, enabled=False), dict(is_primary=True, metadata={})):
+            obj["tracks"]["discussion"] = track
+            self.assertFalse(check.is_valid(request))
+
+    def test_local_request_distinguishes_native_and_anchored(self):
+        check = validator("message-authoring", "#/$defs/message_authoring_intent")
+        content = dict(kind="plaintext", content=dict(kind="ak.content.text", body="hello"))
+        intent = dict(strand_id=token("strand"), track_name="discussion", content=content)
+        check.validate(intent)
+        context = dict(source_hlc="000000000000-0000-00000000", client_order_key="request",
+                       addressed_agent_ids=["ak:did_core:web:agent.example"])
+        binding = dict(schema="ak.schema.sidecar_event_exchange_binding.v1", role="request",
+                       exchange_id="a" * 22, request_context=context)
+        request = dict(intent, sidecar_exchange_binding=binding)
+        check.validate(request)
+        context["source_checkpoint_anchor_id"] = token("event")
+        self.assertFalse(check.is_valid(request))
+        context["source_track_ref"] = dict(realm_id=token("realm", 2), strand_id=token("strand", 2),
+                                           track_name="discussion")
+        check.validate(request)
+        ref = dict(request_event_id=token("event"))
+        check.validate(dict(intent, sidecar_exchange_ref=ref))
+        self.assertFalse(check.is_valid(dict(request, sidecar_exchange_ref=ref)))
+        self.assertFalse(check.is_valid(dict(intent, sidecar_exchange_ref=ref, reply_to_id=token("message"))))
+        content["metadata"] = dict(sidecar_exchange_binding=binding)
+        self.assertFalse(check.is_valid(request))
+
     def test_private_control_selects_real_strand(self):
         check = validator("exact-current-state-read", "#/$defs/sidecar_exact_selector")
         selector = dict(kind="sidecar_exchange_controls", strand_id=token("strand"))

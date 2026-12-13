@@ -63,7 +63,9 @@ Schema id：`ak.schema.sidecar.v1`。
 
 ### 3.2 后续 Event scope
 
-后续签名及流均用 `{kind:"realm",realm_id:S}`。通话组按本 Realm 作为 parent_scope。M 只含 Strand 必需字段和唯一启用的主 discussion，标题由客户端本地化。禁止覆盖默认指针、改写、移动、删除或归档 M。主人可对额外 discussion Strand 创建、改名、排序、归档、恢复，按已有修订校验并发。Agent 无结构管理权。所有讨论共用本 Realm 受众与组。禁止普通 Watch、Assignment、Topic、Board 和其他 track。无明确目标用 M，有目标核本 S 活动讨论，不得借默认值纠正非法目标。
+本地发送意图在顶层接收互斥的 sidecar_exchange_binding 或 sidecar_exchange_ref。禁止在输入的 content.metadata 内重复或另行提供。构造原签时仅在私人明文 metadata 或经认证的 encrypted_metadata 所保护的明文内放入该项，核对本地冻结输入与实际内容一致，不得把顶层输入直接复制到公开信封。
+
+后续签名及流均用 `{kind:"realm",realm_id:S}`。通话组按本 Realm 作为 parent_scope。M 只含 Strand 必需字段和唯一启用的主 discussion。该 track 必带 is_primary=true，enabled 省略或为 true，禁止其他字段，标题由客户端本地化。禁止覆盖默认指针、改写、移动、删除或归档 M。主人可对额外 discussion Strand 创建、改名、排序、归档、恢复，按已有修订校验并发。Agent 无结构管理权。所有讨论共用本 Realm 受众与组。禁止普通 Watch、Assignment、Topic、Board 和其他 track。无明确目标用 M，有目标核本 S 活动讨论，不得借默认值纠正非法目标。
 
 ## 4. Context attach：映射，不创建对象
 

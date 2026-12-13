@@ -58,7 +58,21 @@
               "$ref": "./event-payload.schema.json#/$defs/content_block"
             },
             "metadata": {
-              "$ref": "./event-payload.schema.json#/$defs/message_metadata"
+              "$ref": "./event-payload.schema.json#/$defs/message_metadata",
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "sidecar_exchange_ref"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "sidecar_exchange_binding"
+                    ]
+                  }
+                ]
+              }
             }
           },
           "additionalProperties": false

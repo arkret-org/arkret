@@ -844,8 +844,23 @@
                                   true
                                 ]
                               }
+                            },
+                            "enabled": {
+                              "const": true,
+                              "x-arkret-value-ownership": {
+                                "class": "numeric",
+                                "authority": "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/payload/properties/object/properties/tracks/properties/discussion/properties/enabled",
+                                "owner": "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/payload/properties/object/properties/tracks/properties/discussion/properties/enabled",
+                                "values": [
+                                  true
+                                ]
+                              }
                             }
-                          }
+                          },
+                          "required": [
+                            "is_primary"
+                          ],
+                          "additionalProperties": false
                         }
                       }
                     }
