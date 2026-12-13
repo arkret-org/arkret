@@ -1014,6 +1014,12 @@
         },
         "plaintext_control": {
           "$ref": "./sidecar-exchange-control.schema.json"
+        },
+        "participant_authority_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+        },
+        "audience_revision": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         }
       },
       "additionalProperties": false,
@@ -1028,7 +1034,34 @@
             "encrypted_payload"
           ]
         }
-      ]
+      ],
+      "if": {
+        "required": [
+          "plaintext_control"
+        ]
+      },
+      "then": {
+        "required": [
+          "participant_authority_digest",
+          "audience_revision"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "participant_authority_digest"
+              ]
+            },
+            {
+              "required": [
+                "audience_revision"
+              ]
+            }
+          ]
+        }
+      }
     },
     "agent_slug": {
       "$ref": "string-profiles.schema.json#/$defs/agent_slug",
@@ -5987,6 +6020,39 @@
               }
             }
           ]
+        },
+        {
+          "if": {
+            "required": [
+              "encrypted_content"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "participant_authority_digest"
+                  ]
+                },
+                {
+                  "required": [
+                    "audience_revision"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "dependentRequired": {
+              "participant_authority_digest": [
+                "audience_revision"
+              ],
+              "audience_revision": [
+                "participant_authority_digest"
+              ]
+            }
+          }
         }
       ],
       "properties": {
@@ -6037,6 +6103,12 @@
             "$ref": "#/$defs/poll_response_head"
           },
           "description": "Each entry binds a poll to the exact response Event being superseded."
+        },
+        "participant_authority_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+        },
+        "audience_revision": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         }
       },
       "additionalProperties": false
@@ -6314,6 +6386,39 @@
               }
             }
           ]
+        },
+        {
+          "if": {
+            "required": [
+              "encrypted_content"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "participant_authority_digest"
+                  ]
+                },
+                {
+                  "required": [
+                    "audience_revision"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "dependentRequired": {
+              "participant_authority_digest": [
+                "audience_revision"
+              ],
+              "audience_revision": [
+                "participant_authority_digest"
+              ]
+            }
+          }
         }
       ],
       "properties": {
@@ -6348,6 +6453,12 @@
         },
         "reason": {
           "type": "string"
+        },
+        "participant_authority_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+        },
+        "audience_revision": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         }
       },
       "additionalProperties": false
@@ -6575,7 +6686,17 @@
           "$ref": "./content-encryption.schema.json#/$defs/recovery_binding"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-removal-only": {
+        "remove_set": "exact_nonempty_authorized_leaf_set",
+        "duplicate_remove": false,
+        "group_context_extensions_count": 1,
+        "replace_extension": "0xF1C0",
+        "preserve_other_extensions_in_order": true,
+        "additional_proposals": false,
+        "update_path_required": true,
+        "applies_to_external_commit": false
+      }
     },
     "mls_genesis_creator_leaf_authority": {
       "type": "object",

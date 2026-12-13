@@ -13,7 +13,7 @@ from tools.content_history import b64, jcs, unb64
 
 INTENT_FIELDS = {'replacement', 'inventory_digest', 'inventory_entry', 'nonce_base64url'}
 SOURCE_FIELDS = INTENT_FIELDS | {'destination_service_id', 'delivery_challenge_base64url',
-                                 'predecessor_authorization_event_refs',
+                                 'predecessor_authorization_event_refs', 'superseded_endpoints',
                                  'verification_method', 'attested_at', 'expires_at', 'signature'}
 
 
@@ -95,6 +95,13 @@ def qualify_source(attestation, inventory, entry, reader, route, now):
     if set(attestation) != SOURCE_FIELDS:
         raise ValueError('source is not closed')
     verify_signature(attestation, route['origin_public_key'], source=True)
+    targets = attestation['superseded_endpoints']
+    replacement = attestation['replacement']
+    if (not isinstance(targets, list) or targets != route['superseded_endpoints']
+            or any(not isinstance(t, dict) or set(t) != {'endpoint', 'authorization_event_ref'}
+                   or t['authorization_event_ref'] == replacement['authorization_event_ref'] for t in targets)
+            or list(map(jcs, targets)) != sorted(set(map(jcs, targets)))):
+        raise ValueError('invalid superseded endpoint census')
     predecessors = attestation['predecessor_authorization_event_refs']
     if (predecessors != sorted(set(predecessors), key=lambda ref: ref.encode('utf-8'))
             or attestation['replacement']['authorization_event_ref'] in predecessors
@@ -142,6 +149,7 @@ def verify_retirement(result, attestation, inventory, entry, historical):
             or not historical['native_source_complete'] or historical['eligible_at_completion']
             or not historical['episode_fenced'] or historical['pending_admission_count'] != 0
             or request_intent(original) != request_intent(attestation)
+            or original['superseded_endpoints'] != attestation['superseded_endpoints']
             or original['predecessor_authorization_event_refs'] != attestation['predecessor_authorization_event_refs']
             or original['destination_service_id'] != historical['governance_station_id']):
         raise ValueError('original finalization authority or intent mismatch')
@@ -247,17 +255,21 @@ def reserve_intent(ledger, authorization):
     if identity in ledger:
         row = ledger[identity]
         if (row['request_digest'] != intent or row['intent_bytes'] != intent_bytes
+                or row['superseded_endpoints'] != authorization['superseded_endpoints']
                 or row['predecessor_authorization_event_refs'] != predecessors):
             raise ValueError('duplicate_conflict')
     else:
         ledger[identity] = {'request_digest': intent, 'intent_bytes': intent_bytes,
-                            'predecessor_authorization_event_refs': predecessors, 'cleanup': None}
+                            'predecessor_authorization_event_refs': predecessors,
+                            'superseded_endpoints': copy.deepcopy(authorization['superseded_endpoints']), 'cleanup': None}
     return ledger[identity]
 
 
 def settle_intent(ledger, authorization, first_eligible, candidate):
     """Native-model inner CAS; a domain rejection retains the reserved I."""
     row = reserve_intent(ledger, authorization)
+    # Caller has qualified the source and serialized admission on this scope.
+    row.setdefault('fenced_instances', copy.deepcopy(row['superseded_endpoints']))
     if row['cleanup'] is not None:
         return copy.deepcopy(row['cleanup'])
     if first_eligible:
@@ -345,7 +357,7 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
                  'authorization_event_ref': replacement['authorization_event_ref'], 'pcr_cut': pcr_cut, 'entries': [entry]}
     authorization = sign({'replacement': replacement, 'inventory_digest': inventory_digest(inventory),
                           'inventory_entry': entry, 'destination_service_id': governor_id,
-                          'predecessor_authorization_event_refs': [],
+                          'predecessor_authorization_event_refs': [], 'superseded_endpoints': [],
                           'nonce_base64url': b64(bytes([93]) * 32), 'delivery_challenge_base64url': b64(bytes([94]) * 32),
                           'verification_method': origin_method, 'attested_at': '2026-11-09T00:00:00.000Z',
                           'expires_at': '2026-11-09T00:05:00.000Z'}, origin, source=True)
@@ -376,7 +388,7 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
               'role': 'subject_holder', 'current_authorized': True, 'episode_current': True,
               'inventory_prepared': True, 'control_authorized': False}
     route = {'origin_service_id': origin_id, 'origin_verification_method': origin_method, 'origin_public_key': public(origin),
-             'predecessor_authorization_event_refs': [],
+             'predecessor_authorization_event_refs': [], 'superseded_endpoints': [],
              'origin_native_qualified': True, 'governance_active': True, 'governance_station_id': governor_id,
              'scope_authority': scope_authority, 'handoff_native_qualified': False,
              'governance_generation': 0, 'governor_verification_method': governor_method, 'governor_public_key': public(governor),

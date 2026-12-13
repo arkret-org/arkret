@@ -30,6 +30,29 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         key = m.Ed25519PrivateKey.from_private_bytes(bytes.fromhex(self.f['origin_signing_seed_hex']))
         return m.sign({**self.authorization, 'delivery_challenge_base64url': m.b64(bytes([challenge]) * 32)}, key, source=True)
 
+    def test_verified_census_fences_before_participation_result(self):
+        old = {'endpoint': self.authorization['replacement']['endpoint'],
+               'authorization_event_ref': self.entry['genesis_event_ref']}
+        key = m.Ed25519PrivateKey.from_private_bytes(bytes.fromhex(self.f['origin_signing_seed_hex']))
+        source = m.sign({**self.authorization, 'superseded_endpoints': [old]}, key, source=True)
+        route = {**self.route, 'superseded_endpoints': [old]}
+        m.qualify_source(source, self.inventory, self.entry, self.reader, route, '2026-11-09T00:00:03.000Z')
+        ledger = {}
+        row = m.reserve_intent(ledger, source)
+        self.assertNotIn('fenced_instances', row)
+        with self.assertRaises(m.FirstFinalizationRejected):
+            m.settle_intent(ledger, source, True, None)
+        self.assertEqual(row['fenced_instances'], [old])
+        self.assertIsNone(row['cleanup'])
+        self.assertEqual(m.request_digest(source), m.request_digest(self.authorization))
+        with self.assertRaisesRegex(ValueError, 'duplicate_conflict'):
+            m.reserve_intent(ledger, self.authorization)
+        for invalid in ([old, old], [self.authorization['replacement']]):
+            bad = m.sign({**source, 'superseded_endpoints': invalid}, key, source=True)
+            with self.assertRaises(ValueError):
+                m.qualify_source(bad, self.inventory, self.entry, self.reader,
+                                 {**route, 'superseded_endpoints': invalid}, '2026-11-09T00:00:03.000Z')
+
     def test_first_domain_failure_is_an_immutable_outer_and_challenge_outcome(self):
         outer, inner, observations, calls = {}, {}, {}, []
 

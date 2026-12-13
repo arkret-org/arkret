@@ -159,6 +159,7 @@ class RealmActorContractTests(unittest.TestCase):
             'ak.self.keys.keypackages.read.claim.v1',
             'ak.self.keys.keypackages.upload.create.v1',
             'ak.self.mls.read.group_state_material.v1',
+            'ak.self.mls.read.removal_targets.v1',
             'ak.self.mls.read.roster_authority.v1',
             'ak.self.realm_actor.read.material.v1',
             'ak.self.realm_state_snapshot.read.by_ref.v1',
@@ -547,6 +548,12 @@ class RealmActorContractTests(unittest.TestCase):
             missing = dict(query);missing.pop(field);self.assertFalse(validator.is_valid(missing))
         response = self.validator("applet-edge-operations","#/$defs/applet_third_party_user_lookup_response_body")
         response.validate({"exists":False})
+        ghost = {"kind": "ghost", "realm_ghost_id": {"realm_id": query["realm_id"], "ghost_id": token("ghost")}}
+        hit = {"exists": True, "actor_id": ghost,
+               "external_ref": {k: query[k] for k in ("protocol", "instance_id", "external_id")}}
+        response.validate(hit)
+        self.assertFalse(response.is_valid({**hit, "actor_id": actor()}))
+        self.assertFalse(response.is_valid({**hit, "exists": False}))
         self.assertFalse(response.is_valid({"exists":False,"actor_id":actor()}))
         self.assertFalse(response.is_valid({"exists":True}))
 

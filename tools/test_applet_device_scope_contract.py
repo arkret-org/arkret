@@ -31,7 +31,10 @@ class AppletDeviceScopeContractTest(unittest.TestCase):
         contract = json.loads((ART / 'registry/applet-managed-authority-registry.json').read_text(encoding='utf-8'))['device_authentication']
         rules = contract['operation_scope_rules']
         self.assertEqual([r['operation_id'] for r in rules], contract['operations'])
-        self.assertEqual(len(rules), 26)
+        self.assertEqual(len(rules), 27)
+        repair = next(r for r in rules if r['operation_id'] == 'ak.self.mls.read.removal_targets.v1')
+        self.assertEqual(repair['actions'], ['ak.event.read'])
+        self.assertEqual(repair['mode'], 'all_actions')
         native_backups = {
             'ak.self.keys.backups.resource.replace.v1',
             'ak.self.keys.backups.read.list.v1',

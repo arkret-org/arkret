@@ -170,7 +170,7 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
 - `space_parent`：以 `space_id` 选择一个 Space 的结构父，值为单成员对象 `{parent_space_id}`（成员可空，null 即 root），**值本身不是裸 null**——本 family 的 compare-and-set 是对已存字段的谓词，裸 null 没有字段可比
   （见 [`../models/realm-and-space.md` §3.5](../models/realm-and-space.md)）；
 - `message_reactions`：用 `payload.target_ref` 选中同一 effective scope 内的目标 Message。治理方按 Commit 顺序归约（`commit-ordered projection`），维护当前有效的 `{actor_id,key,source}` 条目；移除最后一项后仍保留带该次 revision 的空行。收敛、排序与快照规则见 [Strand §9.8.3](../models/strand-and-message.md#983-reaction-的-authority-order-收敛authoritative)。
-- `mls_group`：以 Realm `scope_ref` 选择 MLS group；
+- `mls_group`：以精确 `scope_ref` 选择聊天或通话组，须等于值内的 `effective_scope`。通话以父域和 CallId 区分，`source_stream_ref` 仍取父流。受限修复目标另按[纯排除读取](../crypto-media/encryption-and-audit.md)原签交付，不写入共享状态；
 - `realm_authority_root`：singleton，值为 `current-state.schema.json` 的封闭 `realm_authority_root_value`（由各写入方的 `value_schema_ref` 以 JSON Pointer 指向；它没有、也 MUST NOT 有自己的 `ak.schema.*` id，见上节末段与 [`realm-and-space.md` §2.5.1](../models/realm-and-space.md)）；
 - `agent_key`：以 `(agent_id, agent_key_id)` 选择一把 Agent 签名 key 的 registered authorization 投影；
 - `agent_status`：以 `agent_id` 选择该 Agent 的 lifecycle 值；

@@ -887,7 +887,13 @@
       "sidecar_write_grant_without_effective",
       "sidecar_write_grant_after_desired_loss",
       "sidecar_material_not_a_write_grant_operation",
-      "project_grant_cannot_authorize_private_reply"
+      "project_grant_cannot_authorize_private_reply",
+      "plaintext_confirm_readonly",
+      "plaintext_confirm_old_reference",
+      "plaintext_confirm_key_missing",
+      "plaintext_confirm_after_upgrade",
+      "plaintext_first_read",
+      "plaintext_read_before_confirmation"
     ],
     "cases": [
       {
@@ -1880,6 +1886,163 @@
             }
           ],
           "phase": "payload"
+        },
+        "expected": "deny"
+      },
+      {
+        "name": "plaintext_confirm_readonly",
+        "input": {
+          "resource_profile": "sidecar",
+          "action": "ak.sidecar.endpoint.confirm",
+          "paths": [
+            {
+              "kind": "sidecar_endpoint_confirmation",
+              "actions": [
+                "ak.sidecar.endpoint.confirm"
+              ],
+              "resources": [
+                "A"
+              ],
+              "complete": true,
+              "active": true
+            }
+          ],
+          "phase": "bootstrap",
+          "plaintext": true,
+          "reply_allowed": false,
+          "effective": false,
+          "mls_ready": false,
+          "history_visible": false
+        },
+        "expected": "allow"
+      },
+      {
+        "name": "plaintext_confirm_old_reference",
+        "input": {
+          "resource_profile": "sidecar",
+          "action": "ak.sidecar.endpoint.confirm",
+          "paths": [
+            {
+              "kind": "sidecar_endpoint_confirmation",
+              "actions": [
+                "ak.sidecar.endpoint.confirm"
+              ],
+              "resources": [
+                "A"
+              ],
+              "complete": true,
+              "active": true
+            }
+          ],
+          "phase": "bootstrap",
+          "plaintext": true,
+          "reply_allowed": false,
+          "effective": false,
+          "mls_ready": false,
+          "history_visible": false,
+          "accepted_lineage": false
+        },
+        "expected": "deny"
+      },
+      {
+        "name": "plaintext_confirm_key_missing",
+        "input": {
+          "resource_profile": "sidecar",
+          "action": "ak.sidecar.endpoint.confirm",
+          "paths": [
+            {
+              "kind": "sidecar_endpoint_confirmation",
+              "actions": [
+                "ak.sidecar.endpoint.confirm"
+              ],
+              "resources": [
+                "A"
+              ],
+              "complete": true,
+              "active": true
+            }
+          ],
+          "phase": "bootstrap",
+          "plaintext": true,
+          "reply_allowed": false,
+          "effective": false,
+          "mls_ready": false,
+          "history_visible": false,
+          "key_allows": false
+        },
+        "expected": "deny"
+      },
+      {
+        "name": "plaintext_confirm_after_upgrade",
+        "input": {
+          "resource_profile": "sidecar",
+          "action": "ak.sidecar.endpoint.confirm",
+          "paths": [
+            {
+              "kind": "sidecar_endpoint_confirmation",
+              "actions": [
+                "ak.sidecar.endpoint.confirm"
+              ],
+              "resources": [
+                "A"
+              ],
+              "complete": true,
+              "active": true
+            }
+          ],
+          "phase": "bootstrap",
+          "plaintext": false,
+          "reply_allowed": false,
+          "effective": false,
+          "mls_ready": false,
+          "history_visible": false
+        },
+        "expected": "deny"
+      },
+      {
+        "name": "plaintext_first_read",
+        "input": {
+          "resource_profile": "sidecar",
+          "paths": [
+            {
+              "kind": "sidecar_read",
+              "actions": [
+                "ak.event.read"
+              ],
+              "resources": [
+                "A"
+              ],
+              "complete": true,
+              "active": true
+            }
+          ],
+          "phase": "payload",
+          "plaintext": true,
+          "mls_ready": false
+        },
+        "expected": "allow"
+      },
+      {
+        "name": "plaintext_read_before_confirmation",
+        "input": {
+          "resource_profile": "sidecar",
+          "paths": [
+            {
+              "kind": "sidecar_read",
+              "actions": [
+                "ak.event.read"
+              ],
+              "resources": [
+                "A"
+              ],
+              "complete": true,
+              "active": true
+            }
+          ],
+          "phase": "payload",
+          "plaintext": true,
+          "mls_ready": false,
+          "effective": false
         },
         "expected": "deny"
       }

@@ -73,7 +73,8 @@
       "membership_read",
       "direct_participant",
       "sidecar_read",
-      "sidecar_private_reply"
+      "sidecar_private_reply",
+      "sidecar_endpoint_confirmation"
     ],
     "read_actions": [
       "ak.event.read",
@@ -115,7 +116,8 @@
       "exact_replay_keeps_original_credential": true
     },
     "material_read_action": "ak.event.read",
-    "keypackage_ledger_gate": "service_exact_endpoint_and_profile_not_content_write"
+    "keypackage_ledger_gate": "service_exact_endpoint_and_profile_not_content_write",
+    "plaintext_confirmation_action": "ak.sidecar.endpoint.confirm"
   },
   "session_human_approval_contract": {
     "vector_id": "ak.vector.agent_auth.human_approval_required.v1",

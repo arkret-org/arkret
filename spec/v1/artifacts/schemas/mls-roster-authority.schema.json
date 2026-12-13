@@ -775,6 +775,170 @@
         }
       },
       "additionalProperties": false
+    },
+    "mls_removal_targets_read_request_body": {
+      "type": "object",
+      "required": [
+        "effective_scope",
+        "genesis_event_ref",
+        "current_mls_commit_event_ref",
+        "caller_actor_id",
+        "endpoint",
+        "authorization_event_ref"
+      ],
+      "properties": {
+        "effective_scope": {
+          "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope"
+        },
+        "genesis_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
+        },
+        "current_mls_commit_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
+        },
+        "caller_actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/actor_id"
+        },
+        "endpoint": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+        },
+        "authorization_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
+        },
+        "recovery_authorization_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Exact authenticated repair endpoint. Only replacement recovery uses recovery_authorization_event_ref, required for that branch and forbidden for ordinary removal. No private authorization census.",
+      "oneOf": [
+        {
+          "not": {
+            "required": [
+              "recovery_authorization_event_ref"
+            ]
+          }
+        },
+        {
+          "required": [
+            "recovery_authorization_event_ref"
+          ],
+          "properties": {
+            "effective_scope": {
+              "$ref": "./event-payload.schema.json#/$defs/effective_scope"
+            }
+          }
+        }
+      ]
+    },
+    "mls_removal_targets_read_response_body": {
+      "type": "object",
+      "required": [
+        "effective_scope",
+        "genesis_event_ref",
+        "current_mls_commit_event_ref",
+        "caller_actor_id",
+        "endpoint",
+        "authorization_event_ref",
+        "public_tree_ref",
+        "epoch",
+        "current_key_access_revision",
+        "covered_key_access_revision",
+        "removal_leaf_indices",
+        "governance_station_id",
+        "governance_generation",
+        "issued_at",
+        "expires_at",
+        "signature"
+      ],
+      "properties": {
+        "effective_scope": {
+          "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope"
+        },
+        "genesis_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
+        },
+        "current_mls_commit_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
+        },
+        "caller_actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/actor_id"
+        },
+        "endpoint": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+        },
+        "authorization_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
+        },
+        "recovery_authorization_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
+        },
+        "public_tree_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+        },
+        "epoch": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "current_key_access_revision": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "covered_key_access_revision": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "removal_leaf_indices": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "governance_station_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "governance_generation": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "issued_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "signature": {
+          "$ref": "./keypackage-operations.schema.json#/$defs/signature"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Exact authenticated repair endpoint. Only replacement recovery uses recovery_authorization_event_ref, required for that branch and forbidden for ordinary removal. No private authorization census.",
+      "oneOf": [
+        {
+          "not": {
+            "required": [
+              "recovery_authorization_event_ref"
+            ]
+          }
+        },
+        {
+          "required": [
+            "recovery_authorization_event_ref"
+          ],
+          "properties": {
+            "effective_scope": {
+              "$ref": "./event-payload.schema.json#/$defs/effective_scope"
+            }
+          }
+        }
+      ]
     }
   }
 }

@@ -7665,6 +7665,98 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /_arkret/peer/mls/removal-targets:
+    post:
+      operationId: ak.peer.mls.read.removal_targets.v1
+      parameters: []
+      security:
+      - HttpMessageSignature: []
+        SourceServiceId: []
+        DestinationServiceId: []
+        SourceTrustDomain: []
+        DestinationTrustDomain: []
+        ContentDigest: []
+      summary: Read the authorized MLS removal targets.
+      description: Restricted read of the current governor-signed exact removal indices for an authenticated retained
+        endpoint eligible to submit this repair. Verify original endpoint, exact winning tree, current revision
+        and recovery branch. No replication-only access or private evidence. See encryption-and-audit §2.2.1.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_request_body
+      responses:
+        '200':
+          description: Complete signed projection for one current endpoint.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_response_body
+        '404':
+          description: Unknown or ineligible endpoint or group (not_found).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Current winning evidence unavailable (revision_unavailable).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '400':
+          description: Possible registered errors include json_invalid.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include signature_invalid, unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Possible registered errors include capability_denied.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Possible registered errors include payload_too_large.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Possible registered errors include unsupported_content_encoding.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Possible registered errors include schema_violation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Possible registered errors include rate_limited.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              schema:
+                type: string
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /_arkret/peer/mls/roster-authority/query:
     post:
       operationId: ak.peer.mls.read.roster_authority.v1
@@ -16334,6 +16426,98 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /_arkret/self/mls/removal-targets/query:
+    post:
+      operationId: ak.self.mls.read.removal_targets.v1
+      parameters: []
+      security:
+      - SessionGrantAuth: []
+        DpopProof: []
+      - HttpMessageSignature: []
+        ManagedDeviceMetadata: []
+        DestinationServiceId: []
+      summary: Read the authorized MLS removal targets.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_request_body
+      responses:
+        '200':
+          description: Complete signed projection for one current endpoint.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_response_body
+        '404':
+          description: Unknown or ineligible endpoint or group (not_found).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Current winning evidence unavailable (revision_unavailable).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '400':
+          description: Possible registered errors include json_invalid.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
+            signature_invalid, soft_logged_out, unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Possible registered errors include account_suspended, capability_denied.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Possible registered errors include payload_too_large.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Possible registered errors include unsupported_content_encoding.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Possible registered errors include schema_violation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Possible registered errors include rate_limited.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              schema:
+                type: string
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      description: Restricted read of the current governor-signed exact removal indices for an authenticated retained
+        endpoint eligible to submit this repair. Verify original endpoint, exact winning tree, current revision
+        and recovery branch. No replication-only access or private evidence. See encryption-and-audit §2.2.1.
   /_arkret/self/mls/roster-authority/query:
     post:
       operationId: ak.self.mls.read.roster_authority.v1

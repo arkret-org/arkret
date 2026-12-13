@@ -132,9 +132,17 @@ endpoint 的容量但不因容量被拒绝：[`../sync/client-sync.md` §10.1](.
 
 普通 Collaboration 的当前有效加入者持有本群合法活跃叶、当期可用 MLS 私态且满足原生签名与准入要求时，可经既有 MlsCommitSubmission 执行 G 已确定的纯排除。Direct 须先满足专属参与人资格。此窄授权不依赖管理角色、预授、额外审批或普通 Commit 能力，不能决定谁失权，也不扩展到个人 Sidecar。普通 Commit 继续执行高风险授权。
 
-G MUST 在接纳事务内以原生已生效排除事实和最新树重算非空待移除叶集合，核验当前提交端、RFC 签名、exact base、key_access_revision 和 CAS。仅接纳逐叶一一相等的 Remove 与提交者必需的 UpdatePath。漏删、重复、误删、Add、重入、额外提案、策略变更或夹带业务一律零效果拒绝。同一基线只接纳一笔，竞争失败者重取获胜树再判断。无合格私态时保留待修复并仅暂停受影响周期的新密文，不得降为明文。
+G MUST 在接纳事务内以原生已生效排除事实和最新树重算非空待移除叶集合，核验当前提交端、RFC 签名、exact base、key_access_revision 和 CAS。纯排除 Member Commit 的已解析提案队列 MUST 恰有 N 条互异且与目标逐叶一一相等的 Remove（N > 0），以及唯一一条 GroupContextExtensions，仅按 §2.5.1 刷新 `0xF1C0`，其余扩展的顺序、类型和字节必须与获胜基线完全相同。提案总数为 N+1，提交者必需的 UpdatePath 单独验证。普通清理、可逆冻结期修复及恢复后首笔 Member 清理均适用，恢复 External Commit 本身仍逐字继承扩展并使用 authenticated_data。漏删、重复、误删、Add、重入、额外提案、策略变更或夹带业务一律零效果拒绝。同一基线只接纳一笔，竞争失败者重取获胜树再判断。无合格私态时保留待修复并仅暂停受影响周期的新密文，不得降为明文。
 
 仅可逆 archive 或 freeze 放行此修复及必要验证材料，不解冻、不扩权。治理交接封写、治理双签分叉冻结或不可逆终态优先，均不得执行。成员站离线本身不构成排除事实。
+
+**定向读取纯排除目标（normative）。** `ak.self.mls.read.removal_targets.v1` 经当前认证的准确端点发起。归属站以 `ak.peer.mls.read.removal_targets.v1` 向当前治理站转取并证明已认证的调用者、端点和授权实例，治理站核来源站资格及该绑定。同站本地执行相同检查，个人 Sidecar 仅由 H 处理。两者均按 `mls-roster-authority.schema.json` 的 `mls_removal_targets_read_request_body` 和 `mls_removal_targets_read_response_body`。不得接受无调用者的复制请求。读取和交付时均核当前权限，不能凭父流订阅、同账号其他设备或先前投影取得结果。
+
+普通分支禁止携带 `recovery_authorization_event_ref`。Collaboration 和 Direct 按上述各自资格，个人 Sidecar 仅按该流已有清理权限，通话按 [Call 生命周期](./call-state.md) 的合法留存端资格。恢复例外分支请求与响应均须携带该引用，逐字匹配本人本次 replacement 授权，仅在已入树后返回本人被替换的旧叶。不得披露他人恢复授权、失权原因、私有清单或设备目录。两分支都拒绝待移除端。不得借局部清理解除其他排除义务。
+
+治理站在同一原生切面核精确作用域、创世、获胜基线、树、epoch 与两项持钥修订，原样绑定请求各项。按本分支全部已生效排除事实与当前非空叶的授权来源求交，`removal_leaf_indices` 为 uint32 升序无重复的完整集合，多次失权须合并。仅领取未入树者单独封禁。已证无目标才返回空数组，空数组不解除发送屏障。无权或未知返回 `not_found`，合法端基线过期、缺证或矛盾返回 `revision_unavailable`，不得返回部分集合。
+
+治理站以在 `issued_at` 有效的服务 assertionMethod 作 Ed25519 原签，字节为 `UTF8("ak.mls.removal_targets.v1\n") || JCS(response 删除 signature)`。须满足 `issued_at <= now < expires_at` 且窗口不超过 60 秒。提交端验签、当前治理任期、完整请求绑定、修订与本地获胜树后构造 Remove。投影不得进入共享 current、快照、名册或共享缓存。换端、换权、任期、修订或基线变化均重取。G 接纳时仍独立重算目标并执行权限、签名和 CAS 核验，失败不回显目标，获胜后按新树重新派生。
 
 MLS leaf 的归属与 Proposal 的 target MUST 使用完整 ActorId。两者 MUST NOT collapse 到签名 principal：同一
 principal 在不同 Station 上的 Account 是不同 Actor，remove/update 的目标因此 MUST 按完整 ActorId 匹配。

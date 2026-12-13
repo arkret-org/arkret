@@ -71,7 +71,7 @@ Station MUST 通过 `realm_list.items` 和 `realm_list_changes` 仅披露该账�
 
 每一页及后续交付 MUST 重验当前凭据和披露范围，HTTP 与 WebSocket 执行同一规则。省略、清空、扩大或替换详情 filter 均不得提高权限。其他账号 channel、Realm 详情及业务内容分别按其原授权输出。controller 私有审批、草稿、Sidecar 视图和 human device 队列 MUST 对该 Agent 保密。不得用该订阅交付 Agent Welcome 或推进设备 ACK；领取与确认沿用 §10 的 endpoint 队列。
 
-Agent 凭据另获目标 Sidecar 历史读取权限、且端点在 H 已完成本次启用的 MLS consume 时，可在 self 窗口明确选择这条 Sidecar stream。H 仅交付该目标的获准私有历史和 [Snapshot §4.1](../conformance/realm-state-snapshot-schema.md#41-exact-历史原件与当前披露权限) 的依据。成员列表、通配或空 filter 不授予此能力。逐页、续传及实际交付均须复核同一 Agent 端点和启用世代。
+Agent 凭据另获目标 Sidecar 历史读取权限、且端点在 H 已按当前保护方式生效（明文完成本端确认，加密完成本次启用的 MLS consume）时，可在 self 窗口明确选择这条 Sidecar stream。H 仅交付该目标的获准私有历史和 [Snapshot §4.1](../conformance/realm-state-snapshot-schema.md#41-exact-历史原件与当前披露权限) 的依据。成员列表、通配或空 filter 不授予此能力。逐页、续传及实际交付均须复核同一 Agent 端点和启用世代。
 
 运行时以同一冻结快照完成分页，按 revision 合并增量；断线沿 §2.2 的 cursor 恢复。离线期间已加入又退出的 Realm 不得凭旧 join 进入后续取材。运行时可用发现的 Realm ID 申请限定内容会话；每次 Welcome 领取、consume 和首条业务写入仍分别执行 [Sidecar](../models/sidecar.md) 的当前校验。无需主人或创建 Realm 的客户端同时在线。
 
@@ -113,7 +113,7 @@ Agent signer material 按需返回并绑定 exact Agent、controller、account �
 
 普通协作 Realm 只有一条内容流。已知目标 Realm 的客户端从受权且已验证的快照取得该流的可读起点与 head 后，直接扫描或订阅该流。用于发现个人 Sidecar 等独立流的枚举仍按下述规则执行。
 
-Realm 内的流从 `ak.self.realm.read.streams.v1` 分页发现。主人从 `ak.self.sidecar.read.list.v1` 按本地资格分页列出私人流。Agent 只能发现自己已获准的流。仅在主人完成明文整组确认后，H 可向目标 Agent 的已认证服务会话发送 `sidecar_admissions[]`，每条只携私人流 ID 与准入世代。接入提示不推进流位置，不附历史、其他读者、上下文或主人清单。每帧最多 64 条，按账号游标继续，交付前重验。
+Realm 内的流从 `ak.self.realm.read.streams.v1` 分页发现。主人从 `ak.self.sidecar.read.list.v1` 按本地资格分页列出私人流。Agent 只能发现自己已获准的流。仅在主人完成明文整组确认后，H 可向目标 Agent 的已认证服务会话发送 `sidecar_admissions[]`，每条依次必带 `sidecar_id`、`source_realm_id`、`admission_generation` 与当前整组确认的 `audience_event_ref`。同代重签须刷新，换端或全新会话可重取当前全部有效提示。接入提示不推进流位置，不附历史、其他读者、上下文或主人清单。每帧最多 64 条，按账号游标继续，交付前重验。 已生效端的受众原签依据按 [Sidecar §5](../models/sidecar.md) 定向同步，接入提示不充当业务发送依据。
 
 账号 filter 的 `stream_refs` 与 committed-events 订阅的同名参数均按完整 StreamRef 去重，每窗至多 64 条。HTTP events 查询逐项重复，值是单个引用的 JCS 百分号编码，WebSocket 原生传对象数组。账号 `realm_ids` 只限定至多 16 个 Realm 详情。选择私人流无需选中任何 Realm，尤其不要求主人 PCR 或来源项目。未显式选中的私人流不出窗口。仅有 Actor 过滤时不隐式选择私人流，两个条件并用时取交集。隐藏和不存在的流在分页、控制帧及错误上不可区分。
 

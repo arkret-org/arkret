@@ -2450,6 +2450,52 @@
                 }
               }
             }
+          },
+          {
+            "if": {
+              "properties": {
+                "scope_ref": {
+                  "required": [
+                    "sidecar_id"
+                  ]
+                },
+                "payload": {
+                  "required": [
+                    "content"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "payload": {
+                  "required": [
+                    "participant_authority_digest",
+                    "audience_revision"
+                  ]
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "payload": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "participant_authority_digest"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "audience_revision"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
           }
         ]
       }
@@ -2533,6 +2579,52 @@
                   "required": [
                     "content"
                   ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "scope_ref": {
+                  "required": [
+                    "sidecar_id"
+                  ]
+                },
+                "payload": {
+                  "required": [
+                    "content"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "payload": {
+                  "required": [
+                    "participant_authority_digest",
+                    "audience_revision"
+                  ]
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "payload": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "participant_authority_digest"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "audience_revision"
+                        ]
+                      }
+                    ]
+                  }
                 }
               }
             }

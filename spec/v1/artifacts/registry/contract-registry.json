@@ -12880,6 +12880,7 @@
           "ak.self.keys.keypackages.read.claim.v1",
           "ak.self.keys.keypackages.upload.create.v1",
           "ak.self.mls.read.group_state_material.v1",
+          "ak.self.mls.read.removal_targets.v1",
           "ak.self.mls.read.roster_authority.v1",
           "ak.self.signer_keys.read.resolve.v1",
           "ak.self.current_state.read.exact.v1",
@@ -13269,6 +13270,7 @@
           "ak.peer.erasure_receipt.command.submit.v1",
           "ak.peer.erasure_receipt.resource.get.v1",
           "ak.peer.mls.read.group_state_material.v1",
+          "ak.peer.mls.read.removal_targets.v1",
           "ak.peer.mls.read.roster_authority.v1",
           "ak.peer.committed_event.read.scan.v1",
           "ak.peer.invites.command.submit.v1",
@@ -13334,6 +13336,7 @@
         "surface": "realm_read",
         "operations": [
           "ak.self.mls.read.group_state_material.v1",
+          "ak.self.mls.read.removal_targets.v1",
           "ak.self.mls.read.roster_authority.v1",
           "ak.self.mls.command.reconcile_recovery_scope.v1"
         ],
@@ -14107,7 +14110,7 @@
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "response_schema_ref": "schemas/applet-edge-operations.schema.json#/$defs/applet_third_party_user_lookup_response_body",
-        "notes": "Exact private Ghost lookup keyed by applet_id, realm_id, protocol, instance_id and external_id; query shape is schemas/applet-edge-operations.schema.json#/$defs/third_party_user_query. Source Service must be the verified current governor of that Realm, with the exact Applet installation and disclosure right. Returned Realm actor must match the same tuple and owning Realm; Applet response is not authority to create or rebind it. No wildcard, cross-Realm lookup or list enumeration. Authenticated sources without exact disclosure rights and obsolete managers receive uniform not_found, never exists=false. Only qualified genuine absence may return exists=false; unavailable native material remains unavailable.",
+        "notes": "Exact private Ghost lookup keyed by applet_id, realm_id, protocol, instance_id and external_id; query shape is schemas/applet-edge-operations.schema.json#/$defs/third_party_user_query. Source Service must be the verified current governor of that Realm, with the exact Applet installation and disclosure right. Returned ActorId.ghost (ghost_actor) must match the same tuple and owning Realm; Applet response is not authority to create or rebind it. No wildcard, cross-Realm lookup or list enumeration. Authenticated sources without exact disclosure rights and obsolete managers receive uniform not_found, never exists=false. Only qualified genuine absence may return exists=false; unavailable native material remains unavailable.",
         "http_binding": {
           "security": [
             {
@@ -18158,6 +18161,68 @@
             },
             "422": {
               "description": "The public material digest does not match its content address (digest_mismatch).",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "openapi_reference": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "operation_id": "ak.peer.mls.read.removal_targets.v1",
+        "http": "POST /_arkret/peer/mls/removal-targets",
+        "notes": "Restricted read of the current governor-signed exact removal indices for an authenticated retained endpoint eligible to submit this repair. Verify original endpoint, exact winning tree, current revision and recovery branch. No replication-only access or private evidence. See encryption-and-audit §2.2.1.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "schema_resource",
+        "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_request_body",
+        "response_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_response_body",
+        "http_binding": {
+          "parameters": [],
+          "security": [
+            {
+              "HttpMessageSignature": [],
+              "SourceServiceId": [],
+              "DestinationServiceId": [],
+              "SourceTrustDomain": [],
+              "DestinationTrustDomain": [],
+              "ContentDigest": []
+            }
+          ],
+          "summary": "Read the authorized MLS removal targets.",
+          "description": "Restricted read of the current governor-signed exact removal indices for an authenticated retained endpoint eligible to submit this repair. Verify original endpoint, exact winning tree, current revision and recovery branch. No replication-only access or private evidence. See encryption-and-audit §2.2.1.",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "operation_schema": "request"
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Complete signed projection for one current endpoint.",
+              "content": {
+                "application/json": {
+                  "operation_schema": "response"
+                }
+              }
+            },
+            "404": {
+              "description": "Unknown or ineligible endpoint or group (not_found).",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "openapi_reference": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Current winning evidence unavailable (revision_unavailable).",
               "content": {
                 "application/problem+json": {
                   "schema": {
@@ -24262,6 +24327,76 @@
         }
       },
       {
+        "operation_id": "ak.self.mls.read.removal_targets.v1",
+        "http": "POST /_arkret/self/mls/removal-targets/query",
+        "notes": "Restricted read of the current governor-signed exact removal indices for an authenticated retained endpoint eligible to submit this repair. Verify original endpoint, exact winning tree, current revision and recovery branch. No replication-only access or private evidence. See encryption-and-audit §2.2.1.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "schema_resource",
+        "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_request_body",
+        "response_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_response_body",
+        "auth_requirements": {
+          "managed_device_signature": {
+            "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
+            "alternative_to_session_grant": true,
+            "contract": "Accepted Realm actor/Device and exact scope only; closed metadata and nonce follow the registered scenario. No Service or generic self authority."
+          }
+        },
+        "http_binding": {
+          "parameters": [],
+          "security": [
+            {
+              "SessionGrantAuth": [],
+              "DpopProof": []
+            },
+            {
+              "HttpMessageSignature": [],
+              "ManagedDeviceMetadata": [],
+              "DestinationServiceId": []
+            }
+          ],
+          "summary": "Read the authorized MLS removal targets.",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "operation_schema": "request"
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Complete signed projection for one current endpoint.",
+              "content": {
+                "application/json": {
+                  "operation_schema": "response"
+                }
+              }
+            },
+            "404": {
+              "description": "Unknown or ineligible endpoint or group (not_found).",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "openapi_reference": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Current winning evidence unavailable (revision_unavailable).",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "openapi_reference": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            }
+          },
+          "description": "Restricted read of the current governor-signed exact removal indices for an authenticated retained endpoint eligible to submit this repair. Verify original endpoint, exact winning tree, current revision and recovery branch. No replication-only access or private evidence. See encryption-and-audit §2.2.1."
+        }
+      },
+      {
         "operation_id": "ak.self.mls.read.roster_authority.v1",
         "http": "POST /_arkret/self/mls/roster-authority/query",
         "notes": "Authenticated own Account Station binds the exact session Actor, request selectors and current/target authorization, verifies governance authority and each Add record's frozen method-native claim_issuer_resolution and original claim_attestation signature at claimed_at, then returns the unchanged governance roster page plus purpose-bound public keys. Ordinary clients independently verify manifest, each recipient claim_attestation signature, claim_id uniqueness across the roster, ordered digest and RFC leaf/Proposal bindings without a method-history verifier or live resolver. This self-only result is non-portable, has no verified boolean and grants no reusable authorization or current route. Both peer page and exact self projection including key material fit the 2 MiB canonical response limit; governance computes the longest continuous 1..256-record prefix fitting both. Applet-managed Bot/Ghost Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Ordinary Collaboration only: installation_nonce requests the signed current installation excerpt with the original signed full manifest; full_manifest_digest pins the full read. Only after independent Account Station verification of the full ordered history and exact selection may the self result convey an excerpt. Both response budgets and authorization cuts apply on every page. See encryption-and-audit section 2.2.2.",
@@ -26266,6 +26401,10 @@
             "binding_kind": "http_json"
           },
           {
+            "operation_id": "ak.peer.mls.read.removal_targets.v1",
+            "binding_kind": "http_json"
+          },
+          {
             "operation_id": "ak.peer.mls.read.roster_authority.v1",
             "binding_kind": "http_json"
           },
@@ -26507,6 +26646,10 @@
           },
           {
             "operation_id": "ak.self.mls.read.group_state_material.v1",
+            "binding_kind": "http_json"
+          },
+          {
+            "operation_id": "ak.self.mls.read.removal_targets.v1",
             "binding_kind": "http_json"
           },
           {
@@ -27084,6 +27227,17 @@
         "required_constraints": [],
         "target_event_kinds": [
           "ak.sidecar.exchange.control"
+        ],
+        "profile": "ak.profile.sidecar.v1",
+        "event_mapping_kind": "same_name"
+      },
+      {
+        "action": "ak.sidecar.endpoint.confirm",
+        "category": "general",
+        "risk_tier": "low",
+        "required_constraints": [],
+        "target_event_kinds": [
+          "ak.sidecar.endpoint.confirm"
         ],
         "profile": "ak.profile.sidecar.v1",
         "event_mapping_kind": "same_name"

@@ -52,6 +52,7 @@ realm_membership_cannot_replace_direct_participant
 direct_verified_interval_without_origin_poll
 project_grant_cannot_authorize_private_reply sidecar_explicit_write_grant sidecar_write_grant_without_effective
 sidecar_write_grant_after_desired_loss sidecar_material_not_a_write_grant_operation
+plaintext_confirm_readonly plaintext_confirm_old_reference plaintext_confirm_key_missing plaintext_confirm_after_upgrade plaintext_first_read plaintext_read_before_confirmation
 '''.split())
 
 
@@ -67,6 +68,9 @@ def path_allows(path, case):
     if profile == 'sidecar':
         if case.get('desired') is not True:
             return False
+        if case['action'] == 'ak.sidecar.endpoint.confirm':
+            return (kind == 'sidecar_endpoint_confirmation' and case.get('plaintext') is True
+                    and case.get('accepted_lineage') is True and case['phase'] in ('issue', 'refresh', 'bootstrap'))
         if case['action'] in READ_ACTIONS:
             return kind == 'sidecar_read'
         return kind == 'sidecar_private_reply' and case['action'] == 'ak.message.create'
@@ -111,6 +115,8 @@ def decide(case):
         return 'deny'
     if case.get('resource_profile') == 'sidecar' and case.get('exact_endpoint') is not True:
         return 'deny'
+    if phase == 'bootstrap' and case.get('action') == 'ak.sidecar.endpoint.confirm':
+        return 'allow' if case.get('resource_profile') == 'sidecar' else 'deny'
     if phase in ('bootstrap', 'future_material'):
         if case.get('resource_profile') != 'sidecar' or case.get('accepted_lineage') is not True or case.get('action') != 'ak.event.read':
             return 'deny'
@@ -121,7 +127,7 @@ def decide(case):
         )):
             return 'deny'
     if phase == 'payload':
-        if case.get('mls_ready') is not True:
+        if case.get('mls_ready') is not True and not (case.get('resource_profile') == 'sidecar' and case.get('plaintext') is True):
             return 'deny'
         if case.get('resource_profile') == 'sidecar' and case.get('effective') is not True:
             return 'deny'
@@ -135,7 +141,8 @@ def check_agent_session_content(lint: Lint) -> None:
     exact_fields = {
         'vector_id': VECTOR,
         'fixture_ref': 'fixtures/agent-vectors-fixture.json#/session_content_authority_contract',
-        'authority_paths': ['capability_grant', 'membership_read', 'direct_participant', 'sidecar_read', 'sidecar_private_reply'],
+        'authority_paths': ['capability_grant', 'membership_read', 'direct_participant', 'sidecar_read', 'sidecar_private_reply', 'sidecar_endpoint_confirmation'],
+        'plaintext_confirmation_action': 'ak.sidecar.endpoint.confirm',
         'read_actions': READ_ACTIONS,
         'issuance_operation': 'ak.gate.account.command.issue_session_grant.v1',
         'refresh_operation': 'ak.gate.account.command.refresh_session_grant.v1',

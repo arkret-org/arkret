@@ -1081,6 +1081,7 @@
         "inventory_entry",
         "destination_service_id",
         "predecessor_authorization_event_refs",
+        "superseded_endpoints",
         "nonce_base64url",
         "delivery_challenge_base64url",
         "verification_method",
@@ -1111,6 +1112,28 @@
           "uniqueItems": true,
           "description": "Canonical UTF-8 sorted exact prior recovery authorization refs for this Actor/scope, frozen with the prepared intent association. The qualified origin attests native full supersedes/generation causality to this replacement. Empty only when the complete census has no unresolved predecessor association. No private PCR originals or positions."
         },
+        "superseded_endpoints": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "required": [
+              "endpoint",
+              "authorization_event_ref"
+            ],
+            "properties": {
+              "endpoint": {
+                "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+              },
+              "authorization_event_ref": {
+                "$ref": "./common-ids.schema.json#/$defs/event_id",
+                "x-arkret-preimage-commitment": "fixed_event"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Private origin census at the inventory PCR cut. Strict ascending unsigned JCS bytes. Frozen with I outside its digest, signed only for the exact destination. Excludes replacement and retained grants."
+        },
         "nonce_base64url": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
@@ -1135,7 +1158,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Native current origin authorization. Stable I contains exactly replacement, inventory_digest, inventory_entry and nonce_base64url. Current destination, delivery challenge, method, validity and signature are signed but excluded from I. They are included in the full outer request hash; no nonce-only canonical hash is permitted. After current/native qualification, subject/episode/nonce durably reserves exact I even when first domain eligibility rejects; fresh delivery challenge cannot rebind I. Origin reservation is global across destinations and precedes source signing. Reservation alone installs no scope safety effect. The origin-signed predecessor_authorization_event_refs is a frozen native association to I, excluded from its four-field digest but immutable across observations. The governor associates only retained exact same-Actor/scope/genesis obligations; no unsigned or caller-provided causal relation is accepted."
+      "description": "Native current origin authorization. Stable I contains exactly replacement, inventory_digest, inventory_entry and nonce_base64url. Current destination, delivery challenge, method, validity and signature are signed but excluded from I. They are included in the full outer request hash; no nonce-only canonical hash is permitted. After current/native qualification, subject/episode/nonce durably reserves exact I even when first domain eligibility rejects; fresh delivery challenge cannot rebind I. Origin reservation is global across destinations and precedes source signing. Reservation alone installs no scope safety effect. The origin-signed predecessor_authorization_event_refs is a frozen native association to I, excluded from its four-field digest but immutable across observations. The governor associates only retained exact same-Actor/scope/genesis obligations; no unsigned or caller-provided causal relation is accepted. Accepting verified supersession evidence durably fences these exact instances under the scope lock before the participation result, independently of reservation or retirement eligibility."
     },
     "recovery_scope_cleanup_source": {
       "type": "object",

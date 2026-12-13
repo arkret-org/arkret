@@ -90,9 +90,17 @@ H 使用已合法取得的普通位置引用；首次打开、切换或恢复私
 
 `ak.sidecar.permission.set` 由主人对单个完整 Agent 账号、双方项目 join EventId 与 `admission_generation` 全量替换。`expected_commit_id` 首次为 null，后续等于同世代上一次权限提交的 StreamCommitId。H 在同一事务比较并更新，冲突零写入。回复、主动发起、录音及转写许可分别默认关闭。`allowed_call_media` 的 audio、video、screen 只限定主动发起的上界，禁止发起时三项全关。接听或入会另验主人对本次 call_id 的定向邀请。动作改变不推进准入世代，也不赋予项目读写权。
 
-明文流仅向目标 Agent 的服务会话提示 `sidecar_id` 与 `admission_generation`。目标运行端取得本流限定会话后，用当前授权密钥签署 `ak.sidecar.endpoint.confirm`，绑定本端 EndpointId、授权原件、整组确认原件和本次准入世代。H 重核后以此次提交位置原子固定生效点和历史下界。换端或重新准入重新确认。加密流按 §6.1 完成 Add、Welcome 和耐久 consume 后才可读。两种方式均须核实际端点、会话范围、授权实例和下界，按该下界裁剪原件、附件、搜索、快照、引用、控制状态及模型上下文。
+明文流仅向目标 Agent 的服务会话提示 `sidecar_id`、`source_realm_id`、`admission_generation` 与 `audience_event_ref`。目标运行端取得本流限定会话后，用当前授权密钥签署 `ak.sidecar.endpoint.confirm`，绑定本端 EndpointId、授权原件、整组确认原件和本次准入世代。H 重核后以此次提交位置原子固定生效点和历史下界。换端或重新准入重新确认。加密流按 §6.1 完成 Add、Welcome 和耐久 consume 后才可读。两种方式均须核实际端点、会话范围、授权实例和下界，按该下界裁剪原件、附件、搜索、快照、引用、控制状态及模型上下文。
 
 H 对每次准入变化保存本地原签依据，绑定创世、上游位置、前后摘要、单调序号、本流 `key_access_revision`、保护下限和生效位置。失权先原子阻断会话、队列、快照、附件、供钥、媒体与 ICE／SFU 续租。成员失去聊天持钥资格时推进本流访问修订。同一 Agent 只换运行密钥时立即阻断旧端。已 Add 未消费及离线持钥端都计入潜在读者，真实 Remove 和换钥前封锁新业务密文。失权后即使仅因暂停再恢复也递增准入世代，重设下界和权限，加密流须新 Add 与新 epoch。重启先恢复失权、下界、保护及确认记录，补拉按中间每次失权处理。
+
+**明文业务原签（normative）。** 明文 Sidecar 的 `ak.message.create`、`ak.message.revise` 和 `ak.sidecar.exchange.control` 的 plaintext_control 表示必须在原签 payload 内同时携带 `participant_authority_digest` 与 `audience_revision`。禁止只放入 metadata 或交互绑定。密文、其他作用域、准入、权限及减损事件禁带这对业务字段。整组确认仍按 §6 签署其自身的目标摘要。
+
+摘要按 §6 计算，取本次确认覆盖且连续有效的当前名单和准入世代。纯减员立即剔除失权者，不按寻址子集、在线状态或原确认旧名单计算。`audience_revision` 是 H 本流已有准入变化单调序号的 uint64 十进制表示。创世为 0，扩员、减员、失权再入、相关加入原件或准入世代更替、保护下限或模式变化与原签依据同事务逐次推进。补拉不得合并中间变化，重启不得回退，溢出拒绝。单纯重签、重放、提示刷新以及仅调整回复、呼叫、录音或转写的 `ak.sidecar.permission.set` 不推进。动作本身仍必须核对最新许可。
+
+H 通过 SidecarView 及获权端点的 `sidecar_windows[]` 提供 `audience_state`。初始、重连和每次切面变化均须交付当前值，包括无新业务事件的变化。仅供主人设备及已生效运行端，禁止额外附带读者名单。`encryption_mode` 表示当前保护要求，`confirmation_pending` 覆盖尚未确认的扩员或保护升级。H 以 `issued_at` 的服务 assertionMethod 对 `UTF8("ak.sidecar.audience_state.v1\n") || JCS(audience_state 删除 signature)` 作 Ed25519 原签。验签、归属站、流或连续性不明时重新取材，禁止降级或回退序号。
+
+生产者从请求、草稿或任务建立时固定该切面。H 在首次接纳事务核对授权、当前明文许可、无待确认变化、摘要和序号逐字相等。任一失配零效果拒绝。即使名单从 B 扩到 B、C 后又只剩 B，也不得复用旧请求。回复、修订、排队及迟到输出不得自动重签。已接纳事件在原鉴权及幂等门内按完全相同 EventId 与字节仅返回原结果。密文沿用 MLS 基线与准入屏障。通话分别核邀请、准入世代、名册和通话组修订，不推定 call 组携带聊天摘要。
 
 ## 6. 原生 MLS 绑定
 

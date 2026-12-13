@@ -107,10 +107,10 @@ Actor 是不同 actor，生命周期与治理路径完全分离：
 
 | 维度 | Agent | Applet-managed Bot / Ghost Actor |
 | --- | --- | --- |
-| 创建路径 | 主人设备生成 did:key 出生锚，先提交主人 PCR 的 `ak.agent.provision`，再提交绑定同一出生承诺的 Agent PCR genesis。genesis 接纳后才可见。首次 key 授权、Profile 与其他业务子状态分别提交。 | 先安装独立 Service；再由 Service 原签 `ak.realm.actor.create`，候选主体以独立控制方法证明持钥，治理站原子接纳到所属 Realm 的 `realm_control`；没有 Account／PCR 聚合，Profile、Device、成员和业务 child 均独立建立 |
+| 创建路径 | 主人设备生成 did:key 出生锚，先提交主人 PCR 的 `ak.agent.provision`，再提交绑定同一出生承诺的 Agent PCR genesis。genesis 接纳后才可见。首次 key 授权、Profile 与其他业务子状态分别提交。 | 安装后，Service 原签 `ak.realm.actor.create` 建立 Bot，候选主体独立证明持钥。轻量 Ghost 由 `ak.realm.ghost.create` 建立，仅绑定外部 tuple，不建立个人 Device 或 PCR。 |
 | Actor Profile `actor_kind` | `agent` | Bot 为 `bot`；外部账号/集成 Ghost 为 `integration`；外部 Bot Ghost 为 `bot`；不得为 `agent`；仅作分类，安全 provenance 仍由对应 provisioning / registration 证明 |
-| `accountable_principal_ids` | 指向 controller principal，显式 `ak.identity.accountability_grant` | Realm Profile 不得携此字段；不可变创建来源由 `realm.actor.create` 证明，当前管理关系由 `realm_actor_manager` 证明，不使用账号 accountability grant |
-| Runtime credential | Runtime 本地生成 key 并出具目标绑定 PoP；主人设备通过 `ak.self.events.command.submit.v1` 原签并提交 `ak.agent.key.authorize` | Service 管理调用使用自己的 RFC 9421 签名；主体控制操作使用当前 accepted control 方法；业务与 E2EE 使用主体独立 Device 和 §16 的 Realm 身份 HTTP 分支；widget 另用 §17 的 scoped token |
+| `accountable_principal_ids` | 指向 controller principal，显式 `ak.identity.accountability_grant` | Realm Profile 不得携此字段。按各自创建原件及当前管理关系核验，不使用账号 accountability grant。 |
+| Runtime credential | Runtime 本地生成 key 并出具目标绑定 PoP；主人设备通过 `ak.self.events.command.submit.v1` 原签并提交 `ak.agent.key.authorize` | 管理调用使用 Service 签名。Bot 使用独立控制方法和 Device，轻量 Ghost 由受管桥接网关代发，widget 另用 §17 的 scoped token。 |
 | Session 路径 | `POST /_arkret/gate/account/session-grants` + `proof.proof_kind="agent_key_proof"` | Realm Bot／Ghost 无 SessionGrant，不借普通 Account 或个人 Agent 登录；Service、control 与 Device 凭据互斥，各按实际操作验独立权限，业务仍核当前安装、grant、双 gate 与 Device generation |
 | 撤销 | 经 `ak.self.events.command.submit.v1` 提交 `ak.self.agent.pause` / 单一 `ak.self.agent.deactivate` lifecycle Event；terminal parent gate 使 child authority ineffective，cleanup 非前置 | 安装／业务 grant 撤销阻断对应 scope 的新业务；owner／governance gate、Device 撤销、代次重置与独立恢复许可分别执行；不因卸载抹掉身份或历史，也不隐式恢复业务 |
 | Realm policy | Realm policy MUST 单独允许 Agent（`ak.profile.agent_provisioning.v1`） | Realm policy MUST 单独允许 Applet base Bot-only（`ak.profile.applet_service.v1`）；Ghost Actor / portal bridge 需额外声明 `ak.profile.applet_bridge.v1` |
@@ -198,7 +198,7 @@ Applet 进入某个 Realm 的 capability MUST 由该 Realm owner、Realm admin �
 - `applet_id` MUST 稳定。
 - `service_id` MUST 是稳定 service `did_core_id`；注册时提供的 `did` 必须经 adapter 投影到它，当前endpoint通过method验证的DID服务入口取得并绑定package的HTTPS base_url。
 - `controller_principal_id` MUST 是 controller `did_core_id`；复制到 registration 的 package proof VM 的 bare `did` 必须经 adapter 投影到它并通过签名验证。
-- Realm 主体归属只从 accepted realm.actor.create 和 current manager 验证；registration不钉住默认Bot，Service不能成为同主体Bot。
+- 归属须核 Bot 的 `ak.realm.actor.create` 或轻量 Ghost 的 `ak.realm.ghost.create`，并核当前管理关系；registration不钉住默认Bot，Service不能成为同主体Bot。
 - `claimed_profiles` MUST 从已验证 package 原样复制到 durable registration，至少包含
   `ak.profile.applet_service.v1`；profile-bound authority 只读取 accepted Event，不得读取
   preview/package cache。
@@ -267,7 +267,7 @@ Namespace 用于决定：
 Namespace 不等于 capability。  
 Namespace 命中只表示“这个 Applet 是该名称空间的处理方”。
 
-**Namespace 命中不是归属证明（normative）**：namespace 命中只是**路由与排他判据**，**MUST NOT** 被解释为归属证明或授权。managed actor（Bot / Ghost）的归属由已接受的 `ak.realm.actor.create` 证据建立（§9.1）；凡该证据可达的判定点，实现 MUST 展开并校验该证据，MUST NOT 以 pattern 命中替代。
+**Namespace 命中不是归属证明（normative）**：namespace 命中只是**路由与排他判据**，**MUST NOT** 被解释为归属证明或授权。Bot 的归属由已接受的 `ak.realm.actor.create` 建立，轻量 Ghost 的归属由已接受的 `ak.realm.ghost.create` 建立（§9.1）；凡该证据可达的判定点，实现 MUST 展开并校验该证据，MUST NOT 以 pattern 命中替代。
 
 namespace 仅用于路由候选和 exclusive 冲突检测，不证明主体已创建或已获授权。治理方从自己的私有控制流核验完整 RealmActorId 与当前 manager；获准业务接收方只取得必要历史 signer fact，不以 namespace 替代原件与当前授权。
 
@@ -364,7 +364,7 @@ Base URL 来自 registration 的 `base_url`。
 | `ak.edge.applet.actor.read.resolve.v1` | edge（节点→Applet） | `path.actor_id: percent-encoded RFC 8785 JCS(ActorId)` | 无 | `exists: boolean`; `actor_id: ActorId?`; `display_name: string?`; `external_ref: object?` | path 解码后必须是 closed ActorId，受管分支按 accepted creation／current manager 路由，仅其当前治理 Station 可查；普通账号不使用此受管查询，不得只比较 principal。 |
 | `ak.edge.applet.realm.read.resolve.v1` | edge（节点→Applet） | `path.realm_id_or_alias: string` | 无 | `exists: boolean`; `realm_id: id?`; `title: string?`; `external_ref: object?` | 必须命中 portal namespace 或授权查询。 |
 | `ak.edge.applet.read.protocol_metadata.v1` | edge（节点→Applet） | `path.protocol: string` | 无 | `protocol: string`; `display_name: string`; `icon_blob_ref: string?`; `field_definitions: object`; `instances: object[]?`（entry: `instance_id`, `display_name`） | instance list 可要求授权。 |
-| `ak.edge.applet.third_party_users.read.list.v1` | edge（节点→Applet） | `query.applet_id: applet_id`; `query.realm_id: realm_id`; `query.protocol: string`; `query.instance_id: string`; `query.external_id: string`（全部必填） | 无 | `exists: boolean`; `actor_id: ActorId.realm`／`external_ref`（exists=true 必填，false 禁带） | 查询仅限当前治理方获准读取的 exact Realm／Applet／tuple；返回值必须匹配所属 Realm 与已接受映射，不能凭 Applet 返回值创建／重绑身份，不提供枚举。 |
+| `ak.edge.applet.third_party_users.read.list.v1` | edge（节点→Applet） | `query.applet_id: applet_id`; `query.realm_id: realm_id`; `query.protocol: string`; `query.instance_id: string`; `query.external_id: string`（全部必填） | 无 | `exists: boolean`; `actor_id: ActorId.ghost`／`external_ref`（exists=true 必填，false 禁带） | 查询仅限当前治理方获准读取的 exact Realm／Applet／tuple；返回值必须匹配所属 Realm 与已接受映射，不能凭 Applet 返回值创建／重绑身份，不提供枚举。 精确用户查询把 `external_id` 对应到 `external_user_id`。命中时返回 `{kind:"ghost",realm_ghost_id:{realm_id,ghost_id}}` 及相同 tuple，禁止以 Bot 或网关代替。无披露权、旧管理方或不可见统一返回 `not_found`。仅有权确认不存在映射时返回 `exists=false`，原生依据缺失返回 `unavailable`。 |
 | `ak.edge.applet.third_party_locations.read.list.v1` | edge（节点→Applet） | `query.protocol: string`; 外部 ID query 字段 | 无 | `realm_id: id?`; `exists: boolean`; `external_ref: object?` | 查询字段必须在 portal namespace 内。 |
 | `ak.self.applet.install.command.prepare.v1` | self（管理员→Station） | `applet_package`; `authoring_request_basis`（唯一内嵌 caller-signed registration/grant Events） | 无 | `{plan}`（契约 `applet-install-authoring.schema.json`） | Station 重算 plan，不产生 managed authoring request；registration epoch evidence 只在 registration Event manifest，不属于 package digest / proof。 |
 | `ak.edge.applet.managed_actor.command.author.v1` | edge（客户端→Applet service） | `authoring_request` | 无 | `create_event` | 统一消费 `purpose=provision_bot`；返回一个 Service 原签创建 Event。 |

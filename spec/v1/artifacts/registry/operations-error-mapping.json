@@ -773,6 +773,16 @@
       "codes": []
     },
     {
+      "operation_id": "ak.peer.mls.read.removal_targets.v1",
+      "http_alias": "POST /_arkret/peer/mls/removal-targets",
+      "operation_specific": [
+        "revision_unavailable",
+        "not_found"
+      ],
+      "description": "Unknown or unauthorized targets are not_found. Missing or stale winning evidence is revision_unavailable for an eligible endpoint.",
+      "codes": []
+    },
+    {
       "operation_id": "ak.peer.mls.read.roster_authority.v1",
       "http_alias": "POST /_arkret/peer/mls/roster-authority/query",
       "operation_specific": [
@@ -1805,6 +1815,16 @@
         "not_found"
       ],
       "description": "The authenticated exact Actor must be current and target-cut authorized. Unknown and unauthorized selectors are not_found; authorized missing or inconsistent public material is uniformly revision_unavailable and never partial.",
+      "codes": []
+    },
+    {
+      "operation_id": "ak.self.mls.read.removal_targets.v1",
+      "http_alias": "POST /_arkret/self/mls/removal-targets/query",
+      "operation_specific": [
+        "revision_unavailable",
+        "not_found"
+      ],
+      "description": "Unknown or unauthorized targets are not_found. Missing or stale winning evidence is revision_unavailable for an eligible endpoint.",
       "codes": []
     },
     {

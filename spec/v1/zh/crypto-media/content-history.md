@@ -581,7 +581,7 @@ Genesis及Member Commit继续按通常`0xF1C0`合同验证；后续首笔Member�
 使用恢复例外提交的每个清理 Commit 仍带按其新 base／epoch 更新的 recovery_binding；该例外的 producer 必须是已批准 replacement，
 Remove集合必须精确覆盖库存中该Actor尚存的旧endpoint，禁止删除其它Actor、普通Add／扩权或借机改变policy。
 该窄例外仅允许完成已验证安全收尾，不等于给replacement通用ak.mls.commit管理权。
-普通 Collaboration 或 Direct 中符合[纯排除资格](./encryption-and-audit.md#221-mls-group-admin-推导)的健康成员可在本群签纯 Remove（不带他人的 recovery_binding）。G 核当前授权、原生排除目标、真实 RFC 签名、exact base、完整旧叶集合并保留其他成员，按 CAS 接纳。可在个人清单 prepared 前或替换端失联后独立清理；该结果解除已核清的群安全风险。替换端回归后按现有恢复授权和届时的 exact base 接入。若获权端先已移除旧叶，核实原 Remove 的连续历史、无复活路径及本人接入后实际可备份的新周期；个人清单的 winning_commit 与 root_refs 必须属于同一实际获胜周期，原移除依据仍按原件保留。个人清单引用真实获胜结果和本人备份，不能重复 Remove、冒签恢复或恢复旧准入。没有合格签名者时保持本范围密文暂停。
+普通 Collaboration 或 Direct 中符合[纯排除资格](./encryption-and-audit.md#221-mls-group-admin-推导)的健康成员可在本群签纯 Remove（不带他人的 recovery_binding）。G 核当前授权、原生排除目标、真实 RFC 签名、exact base、完整旧叶集合并保留其他成员，按 CAS 接纳。只要 G 已从独立原生依据核实精确排除事实，即可在个人清单 prepared 前或替换端失联后独立清理。仅凭跨站恢复替换关系才能确定的目标，须先接纳下述私有原签清单。获权提交端按 encryption-and-audit §2.2.1 定向取得索引，不读取私有替换关系；该结果解除已核清的群安全风险。替换端回归后按现有恢复授权和届时的 exact base 接入。若获权端先已移除旧叶，核实原 Remove 的连续历史、无复活路径及本人接入后实际可备份的新周期；个人清单的 winning_commit 与 root_refs 必须属于同一实际获胜周期，原移除依据仍按原件保留。个人清单引用真实获胜结果和本人备份，不能重复 Remove、冒签恢复或恢复旧准入。没有合格签名者时保持本范围密文暂停。
 
 ## 6. 用户管理Agent与保密边界
 
@@ -829,7 +829,7 @@ MUST 在own Station与governor各自原生账本固定唯一nonce及完整I；�
 发送closed recovery_scope_cleanup_source：仅attestation及完整冻结origin_resolution。客户端禁止自报来源。
 own Station在首次peer发送前，须将派生的完整peer body及其self请求／内层身份／challenge绑定原子耐久；
 崩溃重启或self exact retry复用原签来源，不重新签发同challenge。未发送的过期来源也不能原地改签，须明确失败后由fresh challenge发起新观察。
-attestation字段顺序为replacement、inventory_digest、inventory_entry、destination_service_id、predecessor_authorization_event_refs、nonce_base64url、
+attestation字段顺序为replacement、inventory_digest、inventory_entry、destination_service_id、predecessor_authorization_event_refs、superseded_endpoints、nonce_base64url、
 delivery_challenge_base64url、verification_method、attested_at、expires_at、signature。
 来源由replacement.actor_id.account_id.station_id的原生保管Station签发；§6.1绑定实际Human replacement，不按资源Agent猜Actor。
 predecessor_authorization_event_refs为本Actor在该exact scope／genesis关联的未完成前序恢复授权Event ref集合，按canonical字符串UTF8升序唯一；
@@ -841,6 +841,10 @@ predecessor_authorization_event_refs为本Actor在该exact scope／genesis关联
 这些引用只在受认证的own Station与该目标governor间流转，不进入普通roster、self终态证明或公开日志。
 即使Actor仍有参与资格、窄retirement命令返回failed_precondition，已验证的该source与最小绑定也须保管；
 后继正常rekeyed在发布完成前使用它核前序关联。没有这份具名签名来源时不得用裸bool或新时间替代跨站因果资格。
+
+**精确替换范围（normative）。** H 在同一 `pcr_cut`、完整 Actor、`effective_scope`、`genesis_event_ref` 锁序下，按原生代次及替换链核全准入、领取、消费、在途 Add 和外发意图。`superseded_endpoints` 逐项为 `{endpoint,authorization_event_ref}`，按完整项 JCS 无符号 UTF-8 字节严格升序唯一。纳入全部被替换的普通授权、仅领取或在途授权、已结清及未结清的前次恢复旧授权，不纳入本次 replacement 或未被替换的合法端，包括新代次新增端。完整证明无实例才可为空。缺证保持准备中，禁止截断。此集合与前序关联分别冻结，同 I、同 episode 条目的 fresh 观察不得换绑，冲突为 `duplicate_conflict`。它不进入 I 摘要或库存，受完整来源签名与请求哈希保护。仅在受认证的 H 和目标 G 之间交付，禁止写入 `recovery_source_attestation`、名册、修复投影、self 终态证明或公开日志。
+
+继续参与者也须经上述 reconcile 留存来源。G 核过来源角色、历史方法、时窗、目标站、精确实例、库存和幂等一致性后，在原群锁内对照叶来源及准入账本，**接纳替换事实与逐实例永久封禁必须同事务耐久，先于参与资格结果，不得等待 External Commit**。仅预留 I 无此效果。先获胜的 Add 计入实际树清理，后到的 claim、Add、Welcome 及其他再入均受 fence 阻断。缺证或冲突不能签发安全终局。按 encryption-and-audit §2.5.2 同锁重算发送条件，仍有旧叶或准入未核清时维持屏障。仅领取未入树者不得伪造 Remove。原观察、原终局重读不得重新执行效果。重启和合法治理交接激活前必须恢复或导入原签清单、关联、封禁、待决义务和终局账本。
 
 核原Human recovery unit或Agent完整supersedes／activation、原scope参与账本及当前请求资格；只携本entry，不携其它scope库存、
 PCR cut／原件或Agent私有requested scope。signature为标准Ed25519 service形状，kid等于verification_method，
@@ -863,7 +867,7 @@ Sidecar只含本人及同H自有Agent，其摘要不是本节恢复权限、fenc
 同锁先核本challenge已绑定的来源及观察：异来源为duplicate_conflict且零新增效果；已有观察按后述缓存规则返回，
 即使内层已完成，也不得把旧pending改为终局。以下结算只适用于尚无观察的新challenge，不能先执行效果再发现challenge冲突。
 已有终局则取原proof，绝不重新执行首次成员资格、Remove、换根或临时业务屏障；原Actor后来合法重新入群仍可续读。向外完成交付仍须通过下述关联前序义务满足门。
-没有终局时才检查本次首次签发的有效参与资格：仍有资格为failed_precondition，零新增收尾效果；该Actor应走§5。
+没有终局时才检查本次首次签发的有效参与资格：仍有资格为failed_precondition，不新增失权收尾义务或终局，已核实替换事实与永久封禁不回滚；该Actor应走§5。
 失权者登记episode对被替换endpoint的单调fence和待决义务，完整对账已签发／claim／consume／outgoing admission及winning结果。
 集合来自原生恢复资格和完整账本，不得用旧叶索引或裸公钥代替完整来源；fence拦截包括尚未过期来源在内的旧授权再次Add。
 核当前RFC tree的原endpoint provenance，保留其它Actor及未被supersede的合法endpoint。旧leaf仍在或相关准入未确认时仅返回
@@ -942,7 +946,7 @@ endpoint fence始终保留，以上变化不推进key_access_revision，不增�
 重开旧授权、改写旧I、原观察或首次proof完成前序义务。原生worker仅维护已受理的安全义务，不借此新增Remove／Commit作者权限。
 它可用依法已接纳的正常rekeyed结果或原生removed／terminated终局满足前序义务；没有安全结果仍保持pending／明确不可用。
 
-G 依完整主体、effective_scope 与 genesis_event_ref 锁定原群。H 按原生代次或 supersedes 关系证明替换范围，签署完整 predecessor_authorization_event_refs。G 按已验证来源逐项核对原请求、旧授权、领取、消费、外发结果、竞争准入与实际树。签名关联只在获准的 H、G 间使用，不公开进名册。不得以最大代次、时间、叶序号、当前零叶或除新机外全删替代枚举。旧位置已复用时保留合法新成员和未被替换的另一端。
+G 依完整主体、effective_scope 与 genesis_event_ref 锁定原群。H 按原生代次或 supersedes 关系证明替换范围，分别签署完整 superseded_endpoints 与 predecessor_authorization_event_refs。G 按已验证来源逐项核对原请求、旧授权、领取、消费、外发结果、竞争准入与实际树。签名关联只在获准的 H、G 间使用，不公开进名册。不得以最大代次、时间、叶序号、当前零叶或除新机外全删替代枚举。旧位置已复用时保留合法新成员和未被替换的另一端。
 
 本次终局与覆盖证据同事务耐久。逐项绑定原请求、已验替换关系、实际排除的完整端点和准入路径以及获胜 Commit 或原证明截点。在该切面永久封住被替换授权的迟到 claim、Add、恢复和其它再入路径。只核销同切面已证覆盖的前序义务，未覆盖风险继续阻断本项，保留其它主体与群的独立状态。禁止在后来安全的树上追补早期终局。无需历次恢复先后达到 ready，不另建逐次满足记录链。原终局及覆盖依据已存在时按原件核验复用，完全相同请求只读返回，冲突 duplicate_conflict。保留原始去重、签名、封禁和必要的历史依据，重启及合法交接后仍须能验证。终止后禁止新换钥，不抹除先前已验结果。
 

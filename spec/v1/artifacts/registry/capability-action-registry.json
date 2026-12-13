@@ -218,6 +218,17 @@
       "event_mapping_kind": "same_name"
     },
     {
+      "action": "ak.sidecar.endpoint.confirm",
+      "category": "general",
+      "risk_tier": "low",
+      "required_constraints": [],
+      "target_event_kinds": [
+        "ak.sidecar.endpoint.confirm"
+      ],
+      "profile": "ak.profile.sidecar.v1",
+      "event_mapping_kind": "same_name"
+    },
+    {
       "action": "ak.sidecar.write",
       "category": "general",
       "risk_tier": "low",

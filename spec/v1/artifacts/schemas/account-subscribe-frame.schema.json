@@ -115,14 +115,23 @@
         "type": "object",
         "required": [
           "sidecar_id",
-          "admission_generation"
+          "source_realm_id",
+          "admission_generation",
+          "audience_event_ref"
         ],
         "properties": {
           "sidecar_id": {
             "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
           },
+          "source_realm_id": {
+            "$ref": "./common-ids.schema.json#/$defs/realm_id"
+          },
           "admission_generation": {
             "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+          },
+          "audience_event_ref": {
+            "$ref": "./common-ids.schema.json#/$defs/event_id",
+            "x-arkret-preimage-commitment": "fixed_event"
           }
         },
         "additionalProperties": false
@@ -1722,6 +1731,9 @@
         },
         "event_states": {
           "$ref": "#/$defs/realm_sync_entry/properties/event_states"
+        },
+        "audience_state": {
+          "$ref": "./agent-operations.schema.json#/$defs/sidecar_audience_state"
         }
       },
       "additionalProperties": false

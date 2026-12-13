@@ -455,6 +455,31 @@
         }
       ],
       "description": "EndpointId is stable within the exact Actor. It identifies the native device or Agent runtime method only. The accepted authorization Event, its active generation, effective rights and current public key must be verified separately at the required cut."
+    },
+    "ghost_actor": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/actor_id"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "ghost",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "common-ids.schema.json#/$defs/ghost_actor/allOf/1/properties/kind",
+                "owner": "common-ids.schema.json#/$defs/ghost_actor/allOf/1/properties/kind",
+                "values": [
+                  "ghost"
+                ]
+              }
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      ]
     }
   }
 }

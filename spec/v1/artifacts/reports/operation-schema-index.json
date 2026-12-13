@@ -3346,6 +3346,68 @@
       }
     },
     {
+      "operation_id": "ak.peer.mls.read.removal_targets.v1",
+      "success_shape_kind": "schema_resource",
+      "request": {
+        "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_request_body",
+        "schema_kind": "oneOf",
+        "required": [],
+        "properties": [
+          "effective_scope"
+        ],
+        "closed": false,
+        "variants": [
+          {
+            "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_request_body",
+            "schema_kind": null,
+            "required": [],
+            "properties": [],
+            "closed": false
+          },
+          {
+            "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_request_body",
+            "schema_kind": null,
+            "required": [
+              "recovery_authorization_event_ref"
+            ],
+            "properties": [
+              "effective_scope"
+            ],
+            "closed": false
+          }
+        ]
+      },
+      "response": {
+        "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_response_body",
+        "schema_kind": "oneOf",
+        "required": [],
+        "properties": [
+          "effective_scope"
+        ],
+        "closed": false,
+        "variants": [
+          {
+            "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_response_body",
+            "schema_kind": null,
+            "required": [],
+            "properties": [],
+            "closed": false
+          },
+          {
+            "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_response_body",
+            "schema_kind": null,
+            "required": [
+              "recovery_authorization_event_ref"
+            ],
+            "properties": [
+              "effective_scope"
+            ],
+            "closed": false
+          }
+        ]
+      }
+    },
+    {
       "operation_id": "ak.peer.mls.read.roster_authority.v1",
       "success_shape_kind": "typed_response",
       "request": {
@@ -4936,14 +4998,16 @@
           "sidecar",
           "access_readiness",
           "participant_authority",
-          "effective_endpoints"
+          "effective_endpoints",
+          "audience_state"
         ],
         "properties": [
           "sidecar",
           "mls_context",
           "access_readiness",
           "participant_authority",
-          "effective_endpoints"
+          "effective_endpoints",
+          "audience_state"
         ],
         "closed": true
       }
@@ -8145,6 +8209,68 @@
           "ratchet_tree_base64url"
         ],
         "closed": true
+      }
+    },
+    {
+      "operation_id": "ak.self.mls.read.removal_targets.v1",
+      "success_shape_kind": "schema_resource",
+      "request": {
+        "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_request_body",
+        "schema_kind": "oneOf",
+        "required": [],
+        "properties": [
+          "effective_scope"
+        ],
+        "closed": false,
+        "variants": [
+          {
+            "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_request_body",
+            "schema_kind": null,
+            "required": [],
+            "properties": [],
+            "closed": false
+          },
+          {
+            "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_request_body",
+            "schema_kind": null,
+            "required": [
+              "recovery_authorization_event_ref"
+            ],
+            "properties": [
+              "effective_scope"
+            ],
+            "closed": false
+          }
+        ]
+      },
+      "response": {
+        "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_response_body",
+        "schema_kind": "oneOf",
+        "required": [],
+        "properties": [
+          "effective_scope"
+        ],
+        "closed": false,
+        "variants": [
+          {
+            "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_response_body",
+            "schema_kind": null,
+            "required": [],
+            "properties": [],
+            "closed": false
+          },
+          {
+            "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_response_body",
+            "schema_kind": null,
+            "required": [
+              "recovery_authorization_event_ref"
+            ],
+            "properties": [
+              "effective_scope"
+            ],
+            "closed": false
+          }
+        ]
       }
     },
     {
