@@ -584,6 +584,81 @@
     },
     {
       "$ref": "#/$defs/member_origin_binding"
+    },
+    {
+      "if": {
+        "properties": {
+          "actions": {
+            "contains": {
+              "const": "ak.realm.ghost.resolve",
+              "x-arkret-value-ownership": {
+                "class": "namespaced_symbol",
+                "owner": "capability-grant.schema.json#/allOf/3/if/properties/actions/contains",
+                "authority": "capability-grant.schema.json#/allOf/3/if/properties/actions/contains",
+                "values": [
+                  "ak.realm.ghost.resolve"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "constraints"
+        ],
+        "properties": {
+          "actions": {
+            "maxItems": 1
+          },
+          "constraints": {
+            "contains": {
+              "required": [
+                "ghost_lookup_namespaces"
+              ]
+            },
+            "maxContains": 1,
+            "not": {
+              "contains": {
+                "required": [
+                  "constraint_kind"
+                ],
+                "properties": {
+                  "constraint_kind": {
+                    "const": "authority_control",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "owner": "capability-grant.schema.json#/allOf/3/then/properties/constraints/not/contains/properties/constraint_kind",
+                      "authority": "capability-grant.schema.json#/allOf/3/then/properties/constraints/not/contains/properties/constraint_kind",
+                      "values": [
+                        "authority_control"
+                      ]
+                    }
+                  }
+                },
+                "not": {
+                  "required": [
+                    "constraint_subkind"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "constraints": {
+            "not": {
+              "contains": {
+                "required": [
+                  "ghost_lookup_namespaces"
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "patternProperties": {

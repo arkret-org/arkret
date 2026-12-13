@@ -374,6 +374,8 @@ Base URL 来自 registration 的 `base_url`。
 `POST /_arkret/self/applets/{applet_id}/bots/provision/prepare` 只从路径取得 `applet_id`。正文按表中顺序携带三个必填成员和可选显示名，禁止其他字段。即使只有一个 Service，也必须显式提交 `service_id`，并与验签来源、目标范围内当前安装的 Service 一致。成功响应只含表列成员。预览不建立身份、Device、成员关系或 MLS 叶子。
 调用方分配的 `ak:request:<uuidv7>` 必须逐字贯穿预览依据、Applet 原签候选与持钥证明。治理站独立接纳创建时按 Realm、Applet 和请求 ID 去重，不按 Service 分区。同键不同候选字节拒绝为 `duplicate_conflict`，精确重试仍核当前披露权。
 
+**Bot 预览。** 先执行 [服务 HTTP §8.2](../sync/service-http-binding.md)。验签后 effective_scope 或 service_id 缺失、形状非法返回 422 schema_violation。service_id 与已认证来源不一致返回 401 http_signature_invalid。按路径 Applet、已认证来源及精确作用域定位安装，无有效安装返回 403 applet_registration_unauthorized，登记 key_ref 与签名 keyid 不符返回 401 http_signature_invalid。随后验证闭合请求与 display_text_256，失败返回 422 schema_violation。拒绝不写预览、不占 request_id、不扣业务配额、不改审批与登记。防重放、审计和限流照常执行。可用新签名和原 request_id 合法重试。
+
 ### 7.1 Ping
 
 ```text
@@ -661,6 +663,8 @@ GET /_arkret/edge/applet/protocols/{protocol}
 ```
 ### 7.7 Third-Party Lookup
 
+Ghost GET 由 Station 提供、Bridge 消费。使用 service_to_service，覆盖完整查询和目的站，空 GET 禁带 Content-Digest。传输认证失败按签名合同拒绝。
+
 ```text
 GET /_arkret/edge/applet/ghosts/resolve?applet_id=ak%3Aapplet%3A01904100-0000-7000-8000-000000000001&realm_id=ak%3Arealm%3AAcDBmaLJmexYp8de9kbZez_sjHqo3WTTKGdS8F_Tamb6&protocol=slack&instance_id=T123&external_id=U123
 ```
@@ -775,6 +779,8 @@ Ghost Actor MUST 与原生人类 Actor 在协议层可区分。
 当前 Bridge Service 在目标 Realm 的 `realm_control` 原签 `ak.realm.ghost.create`，禁止携带 `executed_by`。治理站按 [Realm 主体 §3.1](./realm-actors.md#31-轻量-ghost-创建接纳normative) 核对安装、登记代次、Service、精确 Grant、命名空间、审批及配额，同事务建立唯一映射与初始状态。创建权不授予业务代发、资料更新或状态管理。
 
 **精确映射与披露。** 当前安装的 Bridge Service 经 RFC 9421 对治理站发起 §7 的单元组 GET，覆盖实际目的站、路径及全部 query。治理站 MUST 验签、当前 Service、Applet、登记世代、安装、Realm、配额及限流。只有直接授予该 Service 且在有效作用域的 `applet_authority.ghost_lookup_namespaces` 明确包含精确 protocol 和 instance_id 时才允许解析。创建、安装、代发或审计均不隐含披露权。以 external_id 逐字匹配 external_user_id，从同一已核 realm_control 切面读取唯一映射及状态。命中返回完整 Ghost Actor、同元组和 active、paused 或 retired；确证缺失只返回 exists=false。无权或旧桥 not_found，材料暂缺 unavailable。禁止通配、翻页、审计原件和旧安装资料。客户端提交和换桥无需旧桥回执，暂停或退役仍命中但不得代发。解析不授权写入，交付前重核。
+
+披露必须由单条独立满足全部条件的 ak.realm.ghost.resolve Grant 授权，见 [能力 §5.2](../authz/capabilities.md)。Bridge 可仅申请读取。逐条核当前登记、安装、Service、精确 Realm、时间、撤权、策略、配额及完整二元组，不得跨条拼接。交付前重核，撤销一条不影响其余独立覆盖。已认证但无披露权返回 404 not_found，证据暂缺返回 503 temporarily_unavailable，仅已授权且确证缺失才返回 200 和 {"exists":false}。
 
 **外部频道。** 每条允许的 Ghost 业务代发都须在顶层原签 external_ref 携带 protocol、instance_id 和 location_id，后者为唯一外部频道标识。实例和频道为 1 至 256 字符，不得以 ak: 起头，逐字比较，禁止 network_id 别名，可附已登记 event_id 去重。门户 location 查询不改。Service parent 与实际网关 terminal child 的 applet_authority 均须在 allowed_channel_bindings 含同一完整 (protocol, instance_id, location_id, strand_id) 项，child 只能取 parent 子集。禁止拆开匹配、跨 Grant 拼接、以 Portal 映射、创建权限或持钥替代。创建时核目标讨论，修订、撤回及 Reaction 由目标原件解析真实讨论并核同一来源频道，缺证拒绝。首次接纳及联邦接收按 applet_installation_authority 核授权实例和代表关系，撤销即时阻断新动作，历史按接纳依据验证。客户端核外层原签、网关叶及可披露的历史依据，不索取管理私件。频道声明本身不能证明外部系统真实发生过事件。
 

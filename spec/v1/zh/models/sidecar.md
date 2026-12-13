@@ -87,6 +87,8 @@ H 使用已合法取得的普通位置引用；首次需要项目投影时独立
 
 主人设备须先展示完整目标名单和保护方式，再以 `ak.sidecar.audience.confirm` 签署 §6 原像、摘要与保护方式。已激活时同时绑定唯一 Genesis，明文时省略。H 逐项与当前切面比较。无人时允许独用。首次纳入 Agent、扩员、任一入会或准入世代更替、升级保护均须重新确认。待确认期间保留个人草稿，暂停新消息和新呼叫，不向新增者发提示、Welcome、历史或正文。纯减员立即生效，原确认只覆盖连续有效者。任何读者或保护变化都中止旧请求，旧草稿、排队任务和迟到输出不得自动扩大范围或重签。
 
+每份整组确认原签 expected_audience_revision，取自同一视图的 audience_state.audience_revision。H 先验原签及回执披露资格，精确重试已接纳 Event 仅返回原 StreamCommit，不再触发切换。新确认与准入变化同锁，先比较当前修订，不等返回 cas_conflict。独用确认使用 begin 推进后的修订，普通确认不因签名本身重复推进。
+
 `ak.sidecar.permission.set` 由主人对单个完整 Agent 账号、双方项目 join EventId 与 `admission_generation` 全量替换。`expected_commit_id` 首次为 null，后续等于同世代上一次权限提交的 StreamCommitId。H 在同一事务比较并更新，冲突零写入。回复、主动发起、录音及转写许可分别默认关闭。`allowed_call_media` 的 audio、video、screen 只限定主动发起的上界，禁止发起时三项全关。接听或入会另验主人对本次 call_id 的定向邀请。动作改变不推进准入世代，也不赋予项目读写权。
 
 明文流仅向目标 Agent 的服务会话提示 `realm_id`、`source_realm_id`、`admission_generation` 与 `audience_event_ref`。目标运行端取得本流限定会话后，用当前授权密钥签署 `ak.sidecar.endpoint.confirm`，绑定本端 EndpointId、授权原件、整组确认原件和本次准入世代。H 重核后以此次提交位置原子固定生效点和历史下界。换端或重新准入重新确认。加密流按 §6.1 完成 Add、Welcome 和耐久 consume 后才可读。两种方式均须核实际端点、会话范围、授权实例和下界，按该下界裁剪原件、附件、搜索、快照、引用、控制状态及模型上下文。
@@ -152,6 +154,12 @@ H 为各获准主体签发私有历史依据。主人的历史可在同 H 的已
 2. 仅允许本人执行必要撤权和组维护，不要求仍在 R。原明文或未激活组按创世策略单叶激活。已激活组移除全部非本人叶及失效端点，包含待消费和离线叶，刷新 0xF1C0，完成 UpdatePath 换钥。无待移除叶仍须用单一 GroupContextExtensions 及 UpdatePath 提交新一轮，不得空造 Remove 或夹带 Add。目标摘要绑定本次 begin。
 3. 主人以 `ak.sidecar.audience.confirm` 的 solo 分支签入该原像、摘要、mls_required、genesis_event_ref 与已接纳 epoch。H 核当前 begin、S、组、最新 epoch 和只剩合法本人设备后才解除冻结。仅本人设备可用私人讨论、写消息及管理结构，禁止 Agent、项目读写和自动带入资料。失败仅可编辑草稿或读合法历史。
 4. 仅主人显式申请 project 整组确认才可恢复协作。先核同 R 当前加入与新鲜度，冻结并推进修订，按 project 原像重建治理绑定和当前准入。完成确认、换钥、按需 Add、Welcome 和耐久 consume 后才开放。项目终止永不恢复。新端只有必要的创世和目标结构证明，不能从 current、引用、标题、搜索、快照、密钥或模型取回下界前的独用内容。
+
+**恢复候选。** 仅已生效独用、无未结切换、本人设备及本地私有资格有效且 R 仍允许协作时，H 在主人 SidecarView 返回 project_resume_candidate。须证明主人在同一 R 当前加入、项目头在 60 秒内、任期与连续链有效，冻结、归档、封写、终止、失鲜或缺证时省略。候选的 expected_audience_revision、solo_intent_event_ref、genesis_event_ref 分别等于该视图当前修订、独用原件和 MLS Genesis。encryption_mode 固定 mls_required。participant_authority 与 participant_authority_digest 仅按 §6 project 分支计算，含当前主人加入和各合格 Agent 的当前加入与下一准入世代，允许空名单。读取不消耗世代、不改当前原像、修订、组或队列，不向 Agent 披露候选。
+
+主人核对上述绑定、展示完整名单和保护方式后原签 project 确认，不携带独用引用或 epoch。H 在修订比较后同锁重核上述全部条件、原像、摘要、保护和 Genesis。失配返回 failed_precondition，不冻结、不写入，重新读取并请主人确认。成功同事务持久化确认原件与世代、冻结业务并推进一次修订。重启沿原件续办，禁止自动回退、重签或降级。主人提交刷新 0xF1C0 的 GroupContextExtensions 和 UpdatePath，有目标才 Add 并逐端投递 Welcome，空名单仍推进 epoch。开放前重核资格并完成全部耐久消费。新世代动作权限全关，历史下界不得早于本次恢复完成点。
+
+续办失鲜暂停，失权立即阻断并清除潜在持钥叶、换钥，按 §5 重判整组确认。目标已无法完成时允许主人按当前修订原签新的独用 begin，同事务封闭失败的恢复并执行步骤 1 至 3。这是步骤 1 并发禁令的唯一例外。旧消费或续办不得再解冻。
 
 ## 8. Private view 与显式发布
 

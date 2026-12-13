@@ -206,6 +206,31 @@ class OwnedAgentWireTest(unittest.TestCase):
         validator.validate(private)
         self.assertFalse(validator.is_valid({**private, "sidecar_backup_strategy": "unknown"}))
 
+    def test_project_resume_candidate_and_signed_revision(self):
+        candidate = schema_validator(ARTIFACTS / "schemas/agent-operations.schema.json",
+                                     "#/$defs/sidecar_project_resume_view")
+        confirm = schema_validator(ARTIFACTS / "schemas/event-payload.schema.json",
+                                   "#/$defs/sidecar_audience_confirm_payload")
+        base = dict(domain="ak.sidecar.participant_authority.v1", realm_id=SIDECAR,
+                    source_realm_id=REALM, controller_account_id=CONTROLLER)
+        project = dict(base, mode="project", controller_join_event_ref=JOIN["event_id"], desired_agents=[])
+        solo = dict(base, mode="solo", solo_intent_event_ref=CREATE["event_id"])
+        payload = dict(participant_authority=project, participant_authority_digest="sha256:" + "a" * 64,
+                       encryption_mode="mls_required", genesis_event_ref=CREATE["event_id"],
+                       expected_audience_revision="3")
+        view = dict(payload, solo_intent_event_ref=CREATE["event_id"])
+        candidate.validate(view)
+        confirm.validate(payload)
+        confirm.validate(dict(payload, participant_authority=solo, epoch="2"))
+        self.assertFalse(confirm.is_valid(view))
+        self.assertFalse(confirm.is_valid(dict(payload, epoch="2")))
+        self.assertFalse(candidate.is_valid(dict(view, participant_authority=solo)))
+        self.assertFalse(candidate.is_valid(dict(view, encryption_mode="plaintext_allowed")))
+        for validator, value in ((candidate, view), (confirm, payload)):
+            self.assertFalse(validator.is_valid(dict(value, expected_audience_revision=3)))
+            self.assertFalse(validator.is_valid({k: v for k, v in value.items()
+                                                 if k != "expected_audience_revision"}))
+
     def test_owner_replaces_the_complete_agent_permission(self):
         check = schema_validator(ARTIFACTS / "schemas/event-payload.schema.json", "#/$defs/sidecar_permission_set_payload")
         check.validate({"agent_account_id": AGENT, "admission_generation": "1",

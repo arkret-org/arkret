@@ -129,7 +129,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#2-http-传输与编码",
-      "section_digest": "sha256:8d00fda1c9a4c76f6531d3b2529e0b8c5139f7ecdef337e21f50a1c041162ccc",
+      "section_digest": "sha256:e08255990b2a0b89f2ad946b3bbefa9aabcfc8aa96b734e5c5836e0a230bb370",
       "requirement": "Transport encoding bounds: Content-Encoding is forbidden on non-streaming JSON operations and every size limit MUST be enforced before the body is fully buffered or parsed.",
       "testability_grade": "vector",
       "evidence_refs": [

@@ -3017,6 +3017,9 @@
               "$ref": "./capability-grant.schema.json#/allOf/1"
             },
             {
+              "$ref": "./capability-grant.schema.json#/allOf/3"
+            },
+            {
               "$ref": "./capability-grant.schema.json#/$defs/member_origin_binding"
             }
           ]
@@ -11418,11 +11421,15 @@
     "sidecar_audience_confirm_payload": {
       "type": "object",
       "required": [
+        "expected_audience_revision",
         "participant_authority",
         "participant_authority_digest",
         "encryption_mode"
       ],
       "properties": {
+        "expected_audience_revision": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
         "participant_authority": {
           "$ref": "./agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage"
         },

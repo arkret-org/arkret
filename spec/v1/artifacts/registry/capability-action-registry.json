@@ -1528,6 +1528,27 @@
       "notes": "Exact Realm installation grant to the authenticated Bridge Service Actor. Verify current applet/service/epoch, external protocol and instance, Policy, time and quota. Only this action authorizes lightweight Ghost creation; owner/admin Event coverage does not substitute for the grant."
     },
     {
+      "action": "ak.realm.ghost.resolve",
+      "category": "management",
+      "risk_tier": "high",
+      "required_constraints": [
+        "applet_id",
+        "executed_by",
+        "registration_epoch",
+        "ghost_lookup_namespaces"
+      ],
+      "target_event_kinds": [],
+      "profile": "ak.profile.applet_bridge.v1",
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": [
+        "active_applet_registration_exact",
+        "ghost_lookup_direct_service_grant",
+        "ghost_lookup_exact_namespace_and_scope",
+        "ghost_lookup_current_disclosure_and_quota"
+      ],
+      "notes": "Only a direct single-action grant to the current Bridge Service authorizes the exact Ghost tuple GET. No regrant, enumeration, audit or write."
+    },
+    {
       "action": "ak.realm.ghost.audit",
       "category": "management",
       "risk_tier": "high",

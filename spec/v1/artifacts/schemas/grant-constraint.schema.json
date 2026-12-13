@@ -1003,7 +1003,8 @@
       },
       "uniqueItems": true,
       "minItems": 1,
-      "maxItems": 256
+      "maxItems": 256,
+      "description": "Exact protocol and instance pairs on a direct single-action ak.realm.ghost.resolve grant only. Match one complete pair without combining grants."
     }
   },
   "allOf": [

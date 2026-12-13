@@ -4085,7 +4085,7 @@
       "applies_to_fixtures": [
         "realm-actor-signature-kat-fixture.json"
       ],
-      "description": "ak.realm.actor.create, ak.realm.actor.control.update, ak.realm.actor.status.set, ak.realm.actor.devices.reset, ak.realm.actor.manager.change, ak.realm.actor.recovery.begin, ak.realm.actor.control.reset and ak.realm.actor.recovery.set: closed schemas, five detached-signature KATs, bounded real native SCID/hash/pre-rotation/proof/witness verification, typed CAS, dual gates, same-identity recovery with prepare/finish fences and revocation/supersession, native management transfer and complete private handoff reference model. No production SUT, network resolver or database transaction claim. Realm claim/requester closed branches, two distinct Station signature KATs and immutable claim/consume continuation ledger model; real authority-chain and multistation acceptance remain named implementation obligations.",
+      "description": "ak.realm.actor.create, ak.realm.actor.control.update, ak.realm.actor.status.set, ak.realm.actor.devices.reset, ak.realm.actor.manager.change, ak.realm.actor.recovery.begin, ak.realm.actor.control.reset and ak.realm.actor.recovery.set: closed schemas, five detached-signature KATs, bounded real native SCID/hash/pre-rotation/proof/witness verification, typed CAS, dual gates, same-identity recovery with prepare/finish fences and revocation/supersession, native management transfer and complete private handoff reference model. No production SUT, network resolver or database transaction claim. Realm claim/requester closed branches, two distinct Station signature KATs and immutable claim/consume continuation ledger model; real authority-chain and multistation acceptance remain named implementation obligations. Check signed Bot preview precedence for noncanonical bytes, identity and installation errors, invalid display text and fresh-signature retry.",
       "source_refs": [
         "spec/v1/zh/extensions/realm-actors.md",
         "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json"
@@ -4790,7 +4790,7 @@
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: An enrolled and otherwise eligible owned Agent without a published KeyPackage is in desired_agent_ids but outside effective access with access_readiness=key_material_pending and no plaintext branch; it gains only post-join epoch keys through the Sidecar Welcome, and once deactivated or withdrawn from this Sidecar by the controller it leaves the derived desired set, addressing and delivery stop immediately, a durable MLS removal obligation is created, and its later proofs, writes and queries fail closed. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: An enrolled and otherwise eligible owned Agent without a published KeyPackage is in desired_agent_ids but outside effective access with access_readiness=key_material_pending and no plaintext branch; it gains only post-join epoch keys through the Sidecar Welcome, and once deactivated or withdrawn from this Sidecar by the controller it leaves the derived desired set, addressing and delivery stop immediately, a durable MLS removal obligation is created, and its later proofs, writes and queries fail closed. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json. Check read-only solo resume, revision races, exact replay, stale roster, empty MLS rotation, durable continuation and termination before consume.",
       "source_refs": [
         "spec/v1/zh/models/sidecar.md"
       ]
@@ -5313,7 +5313,7 @@
       "applies_to_fixtures": [
         "lightweight-ghost-admission-audit-fixture.json"
       ],
-      "description": "Exact Bridge Ghost Grant issuance and creation admission, including standing and reviewed paths, replay, quota and real control-stream receipt.",
+      "description": "Exact Bridge Ghost Grant issuance and creation admission, including standing and reviewed paths, replay, quota and real control-stream receipt. Check resolve-only grants, independent revocation, complete tuple matching, query authentication, hidden denial and unavailable evidence.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/lightweight-ghost-admission-audit-fixture.json"
       ]

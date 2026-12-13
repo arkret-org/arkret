@@ -314,6 +314,8 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 
 **C. 限定词位置**：作用域限定词 MUST 作为**后缀**出现（`.own` / `.others`，见 §5.0 的 action 后缀约定）。`ak.member.compensate.leave` / `ak.member.compensate.remove` 把限定词放在动词之前，属**已登记的历史例外**——`compensate` 在此是补偿事务的语义前缀而非作用域限定词；新增作用域限定 MUST 用后缀形态。
 
+**Ghost 精确读取。** ak.realm.ghost.resolve 是 Bridge 专用高风险非事件动作。按 profile 的 non_event_grant_authority_rules 核 ak.realm.admin 签发上界、当前登记申请和精确安装范围。actions 仅含该动作，subject 与 executed_by 均为当前 Service Actor。同一 applet_authority 绑定 applet_id、registration_epoch、执行者及非空 ghost_lookup_namespaces。其它动作禁止携带该列表。禁止另带普通 authority_control，违反形状返回 schema_violation。禁止作为任何子授权来源，引用返回 failed_precondition（authority_regrant_denied）。创建、安装、审计、代发与读取各自独立。
+
 **D. 动宾分隔符**：同一动作的宾语 MUST 用点分层级表达（`ak.object.stage.set`），MUST NOT 用下划线把动宾粘成一段。`ak.object.read_content` / `read_history` / `read_metadata` 是**已登记的历史例外**（三者是 read 的三个封闭投影档位，不是 `read` 动作的三个宾语）；新增 action MUST NOT 沿用下划线动宾形态。
 
 **E. 聚合动作职责**：`ak.realm.owner` 描述所有权职责，`ak.realm.admin` 描述普通 Realm 治理职责，`ak.policy.manage` 描述策略子域职责。命名不表示严格包含或风险顺序。必须分别按 grant 的完整动作、冻结语义下的 `target_event_kinds`、可转授上界 `grant_authority_actions` 与资源约束进行判断；事件候选不能作为子授权凭证。仅持有 `ak.realm.admin` 时，不能按名称推导 `ak.policy.manage`，也不能把 `ak.policy.set` 或 `ak.policy.action` 加入 admin 的事件候选集。

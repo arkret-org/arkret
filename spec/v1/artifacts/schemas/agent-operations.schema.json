@@ -1067,6 +1067,9 @@
         },
         "main_strand_id": {
           "$ref": "./event-payload.schema.json#/$defs/strand_id"
+        },
+        "project_resume_candidate": {
+          "$ref": "#/$defs/sidecar_project_resume_view"
         }
       },
       "additionalProperties": false,
@@ -1695,6 +1698,52 @@
         },
         "signature": {
           "$ref": "./keypackage-operations.schema.json#/$defs/signature"
+        }
+      },
+      "additionalProperties": false
+    },
+    "sidecar_project_resume_view": {
+      "type": "object",
+      "required": [
+        "expected_audience_revision",
+        "solo_intent_event_ref",
+        "participant_authority",
+        "participant_authority_digest",
+        "encryption_mode",
+        "genesis_event_ref"
+      ],
+      "properties": {
+        "expected_audience_revision": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "solo_intent_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
+        },
+        "participant_authority": {
+          "$ref": "#/$defs/sidecar_participant_authority_preimage",
+          "required": [
+            "desired_agents",
+            "controller_join_event_ref"
+          ]
+        },
+        "participant_authority_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+        },
+        "encryption_mode": {
+          "const": "mls_required",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "owner": "agent-operations.schema.json#/$defs/sidecar_project_resume_view/properties/encryption_mode",
+            "authority": "agent-operations.schema.json#/$defs/sidecar_project_resume_view/properties/encryption_mode",
+            "values": [
+              "mls_required"
+            ]
+          }
+        },
+        "genesis_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
         }
       },
       "additionalProperties": false

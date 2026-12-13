@@ -204,6 +204,8 @@ capability action registry 中真实可达的 carrier operation；v1 固定为 `
 reason code；allow cache 与 policy decision cache 中依赖 G 或 C 的条目 MUST 在同一 reducer 事务内失效；
 历史 E 保留审计事实，MUST NOT 被重算成另一个结论；后续 snapshot 与导出不得把 G 当作当前有效授权。已 revoked 的 `grant_id` 是终态：同 id 的 re-add 或 re-grant MUST NOT 使它复活，新授权只能是新的 `grant_id`。
 
+只授读取可命中三种状态和确证缺失。拒绝混合动作、错挂列表、转授、篡改查询和跨条拼接。重叠授权撤一条仍命中，撤最后一条隐藏，缺证不可报缺失。
+
 `ak.vector.capability.applet_bridge_ghost_creation_authority.v1` MUST 证明：profile 声明的 Ghost 创建 grant
 authority 只允许 Realm admin 对 active bridge registration 签发的 exact `ak.realm.ghost.create` grant；
 owner 捷径与任何绑定漂移 MUST 拒绝。
@@ -610,6 +612,8 @@ SFU service DID 不在 `plaintext_visible_services`、以及未显示必需的�
 
 `ak.vector.sidecar.eligibility_states.v1` 核对项目名单、可接入端及实际读者。分别按明文接入原件、MLS 实际消费建立下界。减员先阻断，恢复资格时推进世代、重设授权和下界。
 
+无缓存设备重复读取候选不耗世代。两设备同修订竞争仅一胜，精确重放返回原回执，旧未接纳签名冲突。名单漂移不冻结。覆盖空名单换钥、崩溃续办、Add 后终止转独用与迟到消费隔离。
+
 `ak.vector.sidecar.mls_bootstrap_binding.v1` 核对完整账号有序名单、双入会与世代，签名原件与 MLS 治理绑定一致。单叶激活、整组确认、Add、Welcome、consume 依次完成。
 只有一个 genesis 通过标准 Event 准入与 CAS 成为 canonical 胜者，服务端不得生成 MLS 私有状态、伪造
 GroupInfo 或 ratchet-tree 摘要、也不得提供绕过 Event proof 的 bootstrap 端点；全部 binding 变异 MUST fail closed，
@@ -767,6 +771,8 @@ HTTP／PG 验收须由工程执行，不以 fixture 存在或规范门禁通过�
 
 `ak.vector.applet.management_source.v1` 对应 applet-management-source-fixture.json，执行正文闭包、closed载体、
 真实配置 Ed25519 domain／原像反变异与 MR／CR 协议模型。主体四个 detached 签名、Device PoP、控制流、双门、身份隔离及管理交接由 ak.vector.realm_actor.contract.v1 覆盖；这些参考测试不声明生产或真实双站 MLS 通过。
+
+Bot 预览以非 NFC、原样或转义 U+FEFF、流首 BOM、乱序键分别组合缺签名、过窗、摘要错误和正确原始签名，按 §8.2 核 401 子码。规范请求以非法显示名叠加绑定缺失、身份冲突、安装失效及密钥不符分别核 422、401、403、401。合法安装下空白、换行、双向控制符及 257 码点返回 422，同请求号换签重试成功。
 
 ## 用户分享的 Realm 邀请链接
 

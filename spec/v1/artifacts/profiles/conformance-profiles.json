@@ -4361,7 +4361,8 @@
         "ak.schema.realm_ghost.v1"
       ],
       "required_capability_actions": [
-        "ak.realm.ghost.create"
+        "ak.realm.ghost.create",
+        "ak.realm.ghost.resolve"
       ],
       "required_fixtures": [
         "lightweight-ghost-admission-audit-fixture.json"
@@ -4386,6 +4387,21 @@
           "issuer_action": "ak.realm.admin",
           "issuer_owner_authority_allowed": false,
           "grantable_action": "ak.realm.ghost.create",
+          "required_registration_event_kind": "ak.applet.registration",
+          "required_claimed_profile": "ak.profile.applet_bridge.v1",
+          "required_constraint_kind": "authority_control",
+          "required_constraint_subkind": "applet_authority",
+          "subject_binding": "registration.service_id",
+          "scope_binding": "grant.resource_exact_installation_effective_scope",
+          "epoch_binding": "constraint.registration_epoch_exact_registration",
+          "requested_action_binding": "grant.action_in_registration.requested_scopes"
+        }
+      ],
+      "non_event_grant_authority_rules": [
+        {
+          "issuer_action": "ak.realm.admin",
+          "issuer_owner_authority_allowed": false,
+          "grantable_action": "ak.realm.ghost.resolve",
           "required_registration_event_kind": "ak.applet.registration",
           "required_claimed_profile": "ak.profile.applet_bridge.v1",
           "required_constraint_kind": "authority_control",

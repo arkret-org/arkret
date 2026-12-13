@@ -49,7 +49,7 @@ mention 不授予实际执行权；未知外部执行结果不得重做，详细
 
 **身份与资料。** 外部用户即使是机器人，也只用 `{kind:"ghost",realm_ghost_id:{realm_id,ghost_id}}` 表示。治理站按 §3.1 接纳 Bridge Service 原签的 `ak.realm.ghost.create`，由创建 EventId 换前缀派生 `ghost_id = retype("ak:ghost:", event.event_id)`。创建原件及已接纳的 `ak.realm.ghost.profile.update` 决定资料，`ak.realm.ghost.status.set` 更新按完整 `realm_ghost_id` 选择的 `realm_ghost_status`。初始状态为 `active`，可单独暂停（`paused`），退役（`retired`）不可逆。展示、提及和 §8.2 具名审计均使用完整身份，不得用网关 Profile、Realm principal 或命名空间命中推断归属。
 
-**显示名。** Bot 预览的可选 display_name 和签名请求、Ghost 创建、资料更新和当前状态统一按 display_text_256 验证。省略保持省略。签发或占用请求槽前对非 NFC、全空白、换行、控制符、BOM、禁止的双向控制符或超过 256 码点返回 422 schema_violation，不裁剪、不自动规范化。
+**显示名。** Bot 预览的可选 display_name 和签名请求、Ghost 创建、资料更新和当前状态统一按 display_text_256 验证。省略保持省略。非 NFC、U+FEFF、空串、全空白、换行、控制符、禁止的双向控制符及超过 256 码点均非法。Bot 构造端本地拒绝且不发送。Bot 签名预览的非规范字节按 [服务 HTTP §8.2](../sync/service-http-binding.md) 返回 401 http_signature_invalid，只有通过前置认证和安装门的显示名违规才在签发或占用请求槽前返回 422 schema_violation。其它入口按各自传输门和业务 Schema 拒绝，不裁剪、不自动规范化。
 
 **唯一映射。** 治理站在创建事务中以 `(realm_id, protocol, instance_id, external_user_id)` 唯一绑定 Ghost，键不含 Applet 或 Service。换桥必须沿用原映射、状态和历史归因，不继承旧网关凭据或授权。创建及当前状态的 `external_ref` 只用 `external_user_id`，第三方用户精确查询及命中响应的 `external_ref` 只用 `external_id`。同一 `protocol`、`instance_id` 下两者逐字对应，禁止别名、双写、类型转换、裁剪或大小写折叠。上述载体中的实例和用户标识以及创建 Grant 命名空间中的实例均须为长度 1 至 256 的字符串，禁止 `ak:` 前缀。精确查询仍须独立验证披露资格；本规则不改变 location 查询。
 

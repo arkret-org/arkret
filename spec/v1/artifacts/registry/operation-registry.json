@@ -954,7 +954,14 @@
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "response_schema_ref": "schemas/applet-edge-operations.schema.json#/$defs/applet_ghost_lookup_response_body",
-      "notes": "Authenticated installed Bridge Service to current governing Station. Require explicit exact ghost_lookup_namespaces on the active Service grant and current registration. Match query external_id to external_user_id without conversion. No listing or audit. Return verified mapping and status, qualified absence only, not_found for no disclosure and unavailable for incomplete evidence.",
+      "notes": "Authenticated installed Bridge Service to current governing Station. Require explicit exact ghost_lookup_namespaces on the active Service grant and current registration. Match query external_id to external_user_id without conversion. No listing or audit. Return verified mapping and status, qualified absence only, not_found for no disclosure and unavailable for incomplete evidence. Require ak.realm.ghost.resolve on one independently sufficient direct Service grant. No ordinary authority_control.",
+      "auth_requirements": {
+        "service_signature": {
+          "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
+          "standard": "RFC 9421 HTTP Message Signature",
+          "bearer_only_allowed": false
+        }
+      },
       "http_binding": {
         "security": [
           {

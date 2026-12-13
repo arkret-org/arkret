@@ -552,6 +552,8 @@ MUST NOT 替代任何一层内层 proof，也 MUST NOT 成为 Event authority。
 
 无 body 的请求 MUST NOT 伪造 `Content-Digest` member；此时 `content-digest` 不是适用必需项。
 
+签名路由不得由通用 JSON 中间件抢先返回业务 422。以下优先级仅适用于 Bot 预览 ak.self.applet.bot.command.prepare.v1，其他场景保留各自认证组合（含客户端 PoP 的 DPoP）。先执行 [API §2.3.1](./api-conventions.md) 的头部与无需正文的认证边界。Content-Encoding（含 identity）在长度检查和读取前返回 415 unsupported_content_encoding。其后超限返回 413 payload_too_large。需正文的服务签名按以下顺序校验：缺 Signature 或 Signature-Input 返回 401 http_signature_required，混用互斥认证头返回 401 unauthenticated，必需服务头、目的站、摘要头缺失或签名结构与覆盖集错误返回 401 http_signature_invalid，时间参数按 §8.3 返回 401 signature_window_invalid，摘要格式或字节不匹配、非规范 JSON（含非 NFC、流首 BOM、键或值中原样或转义 U+FEFF）、签名无效返回 401 http_signature_invalid。
+
 ### 8.3 时效窗口与重放（normative）
 
 `created` / `expires` 的判据由 canonical 合同的 `ak.http_signature.freshness.v1` 持有，
