@@ -114,14 +114,14 @@
       "items": {
         "type": "object",
         "required": [
-          "sidecar_id",
+          "realm_id",
           "source_realm_id",
           "admission_generation",
           "audience_event_ref"
         ],
         "properties": {
-          "sidecar_id": {
-            "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+          "realm_id": {
+            "$ref": "./common-ids.schema.json#/$defs/realm_id"
           },
           "source_realm_id": {
             "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -553,7 +553,7 @@
               "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/0"
             },
             {
-              "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/2"
+              "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/1"
             }
           ]
         },
@@ -1613,7 +1613,7 @@
       ],
       "properties": {
         "stream_ref": {
-          "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/1"
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/0"
         },
         "head_commit_ref": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",

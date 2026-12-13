@@ -336,16 +336,11 @@
         },
         "membership_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
-          "description": "StreamCommit of the member's own join that opened the caller's held stream, or re-anchored it after the caller had no joined hosted member left: ak.member.state{join}, ak.invite.accept for a directed Invite, or ak.realm_invite_link.accept for an invite link on the exact Realm stream. For the narrow Sidecar history_stream_ref use, this is the exact Agent current parent-Realm join Commit; it need not be the first hosted member that originally opened H's Realm replica. G verifies that original and current join generation directly."
+          "description": "StreamCommit of the member's own join that opened the caller's held stream, or re-anchored it after the caller had no joined hosted member left: ak.member.state{join}, ak.invite.accept for a directed Invite, or ak.realm_invite_link.accept for an invite link on the exact Realm stream. Sidecar streams are never accepted as peer Realm join evidence."
         },
         "history_stream_ref": {
           "$ref": "./stream-commit.schema.json#/$defs/stream_ref",
-          "description": "One project stream covered by the actual current membership. Sidecar history remains private to the owning Station.",
-          "not": {
-            "required": [
-              "sidecar_id"
-            ]
-          }
+          "description": "One project stream covered by the actual current membership. Sidecar history remains private to the owning Station."
         },
         "content_intent": {
           "$ref": "#/$defs/owned_agent_content_intent"
@@ -565,12 +560,7 @@
           }
         },
         "effective_scope": {
-          "$ref": "./event-payload.schema.json#/$defs/effective_scope",
-          "not": {
-            "required": [
-              "sidecar_id"
-            ]
-          }
+          "$ref": "./event-payload.schema.json#/$defs/effective_scope"
         },
         "request_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"

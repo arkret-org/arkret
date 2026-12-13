@@ -589,8 +589,8 @@ def check_event_admission_paths(lint: Lint) -> None:
             operation = "ak.self.security_transaction.command.create.v1"
             body = operations.get(operation, {}).get("request_schema_ref")
             carrier = bool(body and "pcr_recovery" in native)
-        elif kind.startswith("ak.sidecar.") and kind != "ak.sidecar.create":
-            scope = "sidecar"
+        elif kind.startswith("ak.sidecar."):
+            scope = "realm"
         elif kind.startswith("ak.realm.actor.") and kind != "ak.realm.actor.create":
             scope = "realm_control"
         op = operations.get(operation, {})

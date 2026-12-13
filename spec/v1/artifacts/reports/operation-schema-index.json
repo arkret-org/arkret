@@ -295,7 +295,7 @@
       }
     },
     {
-      "operation_id": "ak.edge.applet.third_party_users.read.list.v1",
+      "operation_id": "ak.edge.applet.ghost.read.resolve.v1",
       "success_shape_kind": "typed_response",
       "response": {
         "schema_ref": "schemas/applet-edge-operations.schema.json#/$defs/applet_third_party_user_lookup_response_body",
@@ -306,7 +306,8 @@
         "properties": [
           "exists",
           "actor_id",
-          "external_ref"
+          "external_ref",
+          "status"
         ],
         "closed": true
       }
@@ -4919,12 +4920,12 @@
         "required": [
           "idempotency_key",
           "create_event",
-          "context_attach_event"
+          "main_strand_event"
         ],
         "properties": [
           "idempotency_key",
           "create_event",
-          "context_attach_event"
+          "main_strand_event"
         ],
         "closed": true
       },
@@ -4999,7 +5000,8 @@
           "access_readiness",
           "participant_authority",
           "effective_endpoints",
-          "audience_state"
+          "audience_state",
+          "main_strand_id"
         ],
         "properties": [
           "sidecar",
@@ -5007,7 +5009,8 @@
           "access_readiness",
           "participant_authority",
           "effective_endpoints",
-          "audience_state"
+          "audience_state",
+          "main_strand_id"
         ],
         "closed": true
       }
@@ -7291,7 +7294,7 @@
           "archive_revision",
           "inventory_digest",
           "entries",
-          "sidecar_id",
+          "realm_id",
           "root_context",
           "series_id",
           "series_sequence",
@@ -7367,7 +7370,7 @@
             "schema_ref": "schemas/keys-operations.schema.json#/$defs/sidecar_backup_series_context_response_body",
             "schema_kind": "object",
             "required": [
-              "sidecar_id",
+              "realm_id",
               "root_context",
               "series_id",
               "series_sequence",
@@ -7375,7 +7378,7 @@
               "backup_hpke"
             ],
             "properties": [
-              "sidecar_id",
+              "realm_id",
               "root_context",
               "series_id",
               "series_sequence",
@@ -7391,7 +7394,7 @@
             "schema_ref": "schemas/keys-operations.schema.json#/$defs/sidecar_capture_series_context_response_body",
             "schema_kind": "object",
             "required": [
-              "sidecar_id",
+              "realm_id",
               "start_event_ref",
               "series_id",
               "series_sequence",
@@ -7399,7 +7402,7 @@
               "backup_hpke"
             ],
             "properties": [
-              "sidecar_id",
+              "realm_id",
               "start_event_ref",
               "series_id",
               "series_sequence",
@@ -8616,6 +8619,7 @@
         "schema_kind": "object",
         "required": [
           "snapshot_id",
+          "realm_id",
           "governance_generation",
           "purpose",
           "visible_stream_heads",
@@ -8647,6 +8651,7 @@
         "schema_kind": "object",
         "required": [
           "snapshot_id",
+          "realm_id",
           "governance_generation",
           "purpose",
           "visible_stream_heads",

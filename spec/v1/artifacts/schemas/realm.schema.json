@@ -134,15 +134,17 @@
         "collaboration_role": {
           "type": "string",
           "enum": [
-            "direct_conversation"
+            "direct_conversation",
+            "sidecar"
           ],
-          "description": "Projection of genesis purpose=direct_conversation. No other genesis purpose projects this field, and authorization MUST verify the genesis rather than this projection.",
+          "description": "Projection of direct_conversation or sidecar genesis. No other purpose projects this field, and authorization MUST verify the genesis rather than this projection.",
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
             "authority": "realm.schema.json#/properties/fields/properties/collaboration_role",
             "owner": "realm.schema.json#/properties/fields/properties/collaboration_role",
             "values": [
-              "direct_conversation"
+              "direct_conversation",
+              "sidecar"
             ]
           }
         }

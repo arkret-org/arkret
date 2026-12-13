@@ -705,8 +705,8 @@
             "pattern": "^[0-9a-f]{64}$",
             "description": "64-hex key identifier required only when item_kind is mls_account_secret; forbidden on all other item kinds."
           },
-          "sidecar_id": {
-            "$ref": "./content-encryption.schema.json#/$defs/call_capture_segment_key/properties/sidecar_id"
+          "realm_id": {
+            "$ref": "./content-encryption.schema.json#/$defs/call_capture_segment_key/properties/realm_id"
           },
           "call_id": {
             "$ref": "./content-encryption.schema.json#/$defs/call_capture_segment_key/properties/call_id"
@@ -861,7 +861,7 @@
             "then": {
               "required": [
                 "item_kind",
-                "sidecar_id",
+                "realm_id",
                 "call_id",
                 "recording_id",
                 "capture_kind",
@@ -901,7 +901,7 @@
                 "anyOf": [
                   {
                     "required": [
-                      "sidecar_id"
+                      "realm_id"
                     ]
                   },
                   {
@@ -1533,13 +1533,13 @@
                     "effective_scope": {
                       "properties": {
                         "kind": {
-                          "const": "sidecar",
+                          "const": "realm",
                           "x-arkret-value-ownership": {
                             "class": "owned_symbol",
                             "authority": "key-backup.schema.json#/allOf/7/if/properties/contents/contains/properties/root_context/properties/effective_scope/properties/kind",
                             "owner": "key-backup.schema.json#/allOf/7/if/properties/contents/contains/properties/root_context/properties/effective_scope/properties/kind",
                             "values": [
-                              "sidecar"
+                              "realm"
                             ]
                           }
                         }
@@ -1582,13 +1582,13 @@
                     "effective_scope": {
                       "properties": {
                         "kind": {
-                          "const": "sidecar",
+                          "const": "realm",
                           "x-arkret-value-ownership": {
                             "class": "owned_symbol",
                             "authority": "key-backup.schema.json#/allOf/7/then/properties/contents/items/properties/root_context/properties/effective_scope/properties/kind",
                             "owner": "key-backup.schema.json#/allOf/7/then/properties/contents/items/properties/root_context/properties/effective_scope/properties/kind",
                             "values": [
-                              "sidecar"
+                              "realm"
                             ]
                           }
                         }

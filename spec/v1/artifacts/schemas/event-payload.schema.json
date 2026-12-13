@@ -1001,13 +1001,13 @@
     },
     "sidecar_exchange_control_payload": {
       "type": "object",
-      "description": "Owner-only. Use plaintext_control for plaintext, encrypted_payload after activation. Bind the attached context of the signed Sidecar scope.",
+      "description": "Partition controls by verified private Realm and target Strand. Preserve independent Event dots. Validate request and exchange after decryption.",
       "required": [
-        "source_context_ref"
+        "strand_id"
       ],
       "properties": {
-        "source_context_ref": {
-          "$ref": "#/$defs/sidecar_context_attach_payload/properties/source_context_ref"
+        "strand_id": {
+          "$ref": "#/$defs/strand_id"
         },
         "encrypted_payload": {
           "$ref": "#/$defs/encrypted_envelope"
@@ -1933,7 +1933,7 @@
                         "const": "ringing",
                         "x-arkret-value-ownership": {
                           "class": "owned_symbol",
-                          "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/properties/from",
+                          "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/0/properties/from",
                           "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/0/properties/from",
                           "values": [
                             "ringing"
@@ -1944,7 +1944,7 @@
                         "const": "missed",
                         "x-arkret-value-ownership": {
                           "class": "owned_symbol",
-                          "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/properties/to",
+                          "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/0/properties/to",
                           "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/0/properties/to",
                           "values": [
                             "missed"
@@ -1966,7 +1966,7 @@
                         "const": "connecting",
                         "x-arkret-value-ownership": {
                           "class": "owned_symbol",
-                          "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/properties/from",
+                          "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/1/properties/from",
                           "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/1/properties/from",
                           "values": [
                             "connecting"
@@ -1977,7 +1977,7 @@
                         "const": "failed",
                         "x-arkret-value-ownership": {
                           "class": "owned_symbol",
-                          "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/properties/to",
+                          "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/1/properties/to",
                           "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/1/properties/to",
                           "values": [
                             "failed"
@@ -1999,7 +1999,7 @@
                         "const": "active",
                         "x-arkret-value-ownership": {
                           "class": "owned_symbol",
-                          "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/properties/from",
+                          "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/2/properties/from",
                           "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/2/properties/from",
                           "values": [
                             "active"
@@ -2010,7 +2010,7 @@
                         "const": "ended",
                         "x-arkret-value-ownership": {
                           "class": "owned_symbol",
-                          "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/properties/to",
+                          "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/2/properties/to",
                           "owner": "event-payload.schema.json#/$defs/call_state_payload/properties/state_transition/allOf/1/then/oneOf/2/properties/to",
                           "values": [
                             "ended"
@@ -4703,30 +4703,6 @@
             }
           },
           "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "kind",
-            "sidecar_id"
-          ],
-          "properties": {
-            "kind": {
-              "const": "sidecar",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "event-payload.schema.json#/$defs/effective_scope/oneOf/1/properties/kind",
-                "owner": "event-payload.schema.json#/$defs/effective_scope/oneOf/1/properties/kind",
-                "values": [
-                  "sidecar"
-                ]
-              }
-            },
-            "sidecar_id": {
-              "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
-            }
-          },
-          "additionalProperties": false
         }
       ]
     },
@@ -5946,7 +5922,7 @@
           "encrypted_metadata"
         ]
       },
-      "description": "Payload for ak.message.create. If content/encrypted_content contains an audience_mention AST node (for example @all or @here), reducer admission and notification dispatch MUST additionally enforce ak.message.mention.broadcast plus the audience policy / max_recipient / rate-limit rules in zh/models/strand-and-message.md §9.4.3. @here maps to audience=\"strand_engaged\" and is not presence-filtered. Require strand_id and track_name together in a Realm or Direct, and omit both in a Sidecar. The signed Event scope determines the branch.",
+      "description": "Payload for ak.message.create. If content/encrypted_content contains an audience_mention AST node (for example @all or @here), reducer admission and notification dispatch MUST additionally enforce ak.message.mention.broadcast plus the audience policy / max_recipient / rate-limit rules in zh/models/strand-and-message.md §9.4.3. @here maps to audience=\"strand_engaged\" and is not presence-filtered. All discussion messages name a real Strand and track in their verified Realm.",
       "allOf": [
         {
           "oneOf": [
@@ -6003,32 +5979,6 @@
           }
         },
         {
-          "oneOf": [
-            {
-              "required": [
-                "strand_id",
-                "track_name"
-              ]
-            },
-            {
-              "not": {
-                "anyOf": [
-                  {
-                    "required": [
-                      "strand_id"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "track_name"
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
           "if": {
             "required": [
               "encrypted_content"
@@ -6057,6 +6007,32 @@
               ],
               "audience_revision": [
                 "participant_authority_digest"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "metadata"
+            ],
+            "properties": {
+              "metadata": {
+                "required": [
+                  "sidecar_exchange_ref"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "content",
+              "participant_authority_digest",
+              "audience_revision"
+            ],
+            "not": {
+              "required": [
+                "reply_to_id"
               ]
             }
           }
@@ -6118,7 +6094,11 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "required": [
+        "strand_id",
+        "track_name"
+      ]
     },
     "message_encrypted_content": {
       "allOf": [
@@ -6179,6 +6159,19 @@
         "sidecar_exchange_binding": {
           "$ref": "./sidecar-event-exchange-binding.schema.json",
           "description": "Exchange binding for the verified Sidecar scope only. Carry in plaintext metadata when plaintext is allowed and MLS inactive, otherwise only within authenticated encrypted metadata."
+        },
+        "sidecar_exchange_ref": {
+          "type": "object",
+          "required": [
+            "request_event_id"
+          ],
+          "properties": {
+            "request_event_id": {
+              "$ref": "./common-ids.schema.json#/$defs/event_id",
+              "x-arkret-preimage-commitment": "fixed_event"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "not": {
@@ -6276,7 +6269,17 @@
           }
         ]
       },
-      "additionalProperties": true
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "sidecar_exchange_ref",
+              "sidecar_exchange_binding"
+            ]
+          }
+        }
+      ]
     },
     "message_metadata_fields": {
       "type": "object",
@@ -6762,10 +6765,6 @@
         "created_at": {
           "$ref": "#/$defs/timestamp",
           "description": "The single frozen Genesis authoring timestamp. MUST equal the outer Event.created_at exactly. Cross-field equality is semantic admission, registered by ak.mls.genesis genesis_timestamp_contract in the canonical contract registry; JSON Schema shape validation alone is insufficient."
-        },
-        "encryption_backup_strategy": {
-          "$ref": "./content-encryption.schema.json#/$defs/encryption_backup_strategy",
-          "description": "Required only to upgrade an initially plaintext personal Sidecar. Verify the accepted create Event before admission."
         }
       },
       "allOf": [
@@ -6812,26 +6811,6 @@
               }
             }
           }
-        },
-        {
-          "if": {
-            "required": [
-              "encryption_backup_strategy"
-            ]
-          },
-          "then": {
-            "properties": {
-              "governance_binding": {
-                "properties": {
-                  "effective_scope": {
-                    "required": [
-                      "sidecar_id"
-                    ]
-                  }
-                }
-              }
-            }
-          }
         }
       ],
       "additionalProperties": false,
@@ -6841,7 +6820,6 @@
         "comparison": "canonical_timestamp_string_equality",
         "effective_scope_kinds": [
           "realm",
-          "sidecar",
           "call"
         ],
         "check_phase": "before_any_accepted_effect",
@@ -6914,32 +6892,21 @@
               "effective_scope": {
                 "properties": {
                   "kind": {
-                    "const": "sidecar",
+                    "const": "call",
                     "x-arkret-value-ownership": {
                       "class": "owned_symbol",
                       "authority": "event-payload.schema.json#/$defs/mls_governance_binding/allOf/0/if/properties/effective_scope/properties/kind",
                       "owner": "event-payload.schema.json#/$defs/mls_governance_binding/allOf/0/if/properties/effective_scope/properties/kind",
                       "values": [
-                        "sidecar"
+                        "call"
                       ]
                     }
                   }
-                },
-                "required": [
-                  "kind"
-                ]
+                }
               }
-            },
-            "required": [
-              "effective_scope"
-            ]
+            }
           },
           "then": {
-            "required": [
-              "participant_authority_digest"
-            ]
-          },
-          "else": {
             "not": {
               "anyOf": [
                 {
@@ -9142,71 +9109,6 @@
       ],
       "additionalProperties": false
     },
-    "sidecar_create_payload": {
-      "type": "object",
-      "description": "Owner-signed protection choice for one independent personal Sidecar. An allowed plaintext selection defers the strategy to the irreversible MLS activation in that stream.",
-      "properties": {
-        "source_realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "encryption_mode": {
-          "type": "string",
-          "enum": [
-            "mls_required",
-            "plaintext_allowed"
-          ],
-          "default": "mls_required",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "event-payload.schema.json#/$defs/sidecar_create_payload/properties/encryption_mode",
-            "owner": "event-payload.schema.json#/$defs/sidecar_create_payload/properties/encryption_mode",
-            "values": [
-              "mls_required",
-              "plaintext_allowed"
-            ]
-          }
-        },
-        "encryption_backup_strategy": {
-          "$ref": "./content-encryption.schema.json#/$defs/encryption_backup_strategy"
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "source_realm_id",
-        "encryption_mode"
-      ],
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "encryption_mode": {
-                "const": "mls_required",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "event-payload.schema.json#/$defs/sidecar_create_payload/allOf/0/if/properties/encryption_mode",
-                  "owner": "event-payload.schema.json#/$defs/sidecar_create_payload/allOf/0/if/properties/encryption_mode",
-                  "values": [
-                    "mls_required"
-                  ]
-                }
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "encryption_backup_strategy"
-            ]
-          },
-          "else": {
-            "not": {
-              "required": [
-                "encryption_backup_strategy"
-              ]
-            }
-          }
-        }
-      ]
-    },
     "signature_material": {
       "oneOf": [
         {
@@ -9999,9 +9901,23 @@
               }
             }
           ]
+        },
+        "participant_authority_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+        },
+        "audience_revision": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "dependentRequired": {
+        "participant_authority_digest": [
+          "audience_revision"
+        ],
+        "audience_revision": [
+          "participant_authority_digest"
+        ]
+      }
     },
     "strand_id": {
       "$ref": "./agent-operations.schema.json#/$defs/strand_id"
@@ -10261,6 +10177,12 @@
             }
           ],
           "description": "Required for either synthesis content path. The exact synthesis revision used by the author, or null only for authoritative never-written. Independent of the full Strand object digest."
+        },
+        "participant_authority_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+        },
+        "audience_revision": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         }
       },
       "additionalProperties": false,
@@ -10332,7 +10254,15 @@
             }
           }
         }
-      ]
+      ],
+      "dependentRequired": {
+        "participant_authority_digest": [
+          "audience_revision"
+        ],
+        "audience_revision": [
+          "participant_authority_digest"
+        ]
+      }
     },
     "strand_reorder_payload": {
       "type": "object",
@@ -11333,22 +11263,6 @@
       "oneOf": [
         {
           "$ref": "#/$defs/effective_scope/oneOf/0"
-        },
-        {
-          "type": "object",
-          "required": [
-            "kind",
-            "sidecar_id"
-          ],
-          "properties": {
-            "kind": {
-              "$ref": "#/$defs/effective_scope/oneOf/1/properties/kind"
-            },
-            "sidecar_id": {
-              "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
-            }
-          },
-          "additionalProperties": false
         }
       ],
       "description": "One ordinary collaboration or Direct Realm, or one independent Sidecar. Verify the actual stream and current access. Excludes PCR, realm_control and call groups."
@@ -11495,14 +11409,103 @@
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "encryption_mode": {
-          "$ref": "#/$defs/sidecar_create_payload/properties/encryption_mode"
+          "$ref": "./realm-genesis.schema.json#/properties/encryption_mode"
         },
         "genesis_event_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
+        },
+        "epoch": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "participant_authority": {
+                "properties": {
+                  "mode": {
+                    "const": "solo",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "event-payload.schema.json#/$defs/sidecar_audience_confirm_payload/allOf/0/if/properties/participant_authority/properties/mode",
+                      "owner": "event-payload.schema.json#/$defs/sidecar_audience_confirm_payload/allOf/0/if/properties/participant_authority/properties/mode",
+                      "values": [
+                        "solo"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "epoch",
+              "genesis_event_ref"
+            ],
+            "properties": {
+              "encryption_mode": {
+                "const": "mls_required",
+                "x-arkret-value-ownership": {
+                  "class": "owned_symbol",
+                  "authority": "event-payload.schema.json#/$defs/sidecar_audience_confirm_payload/allOf/0/then/properties/encryption_mode",
+                  "owner": "event-payload.schema.json#/$defs/sidecar_audience_confirm_payload/allOf/0/then/properties/encryption_mode",
+                  "values": [
+                    "mls_required"
+                  ]
+                }
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "epoch"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "encryption_mode": {
+                "const": "mls_required",
+                "x-arkret-value-ownership": {
+                  "class": "owned_symbol",
+                  "authority": "event-payload.schema.json#/$defs/sidecar_audience_confirm_payload/allOf/1/if/properties/encryption_mode",
+                  "owner": "event-payload.schema.json#/$defs/sidecar_audience_confirm_payload/allOf/1/if/properties/encryption_mode",
+                  "values": [
+                    "mls_required"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "genesis_event_ref"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "genesis_event_ref"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "sidecar_permission_set_payload": {
       "type": "object",
@@ -11661,7 +11664,7 @@
       "additionalProperties": false
     },
     "call_mls_scope": {
-      "$ref": "./event-envelope.schema.json#/$defs/scope_ref/oneOf/5"
+      "$ref": "./event-envelope.schema.json#/$defs/scope_ref/oneOf/3"
     },
     "mls_effective_scope": {
       "oneOf": [
@@ -11672,6 +11675,18 @@
           "$ref": "#/$defs/call_mls_scope"
         }
       ]
+    },
+    "sidecar_solo_begin_payload": {
+      "type": "object",
+      "required": [
+        "expected_audience_revision"
+      ],
+      "properties": {
+        "expected_audience_revision": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "x-arkret-public-handshake-contract": {
@@ -11684,11 +11699,15 @@
     "application_and_welcome_protection": "unchanged",
     "replacement_provenance": "consumed_remove_add_not_tuple_equality",
     "sidecar_policy": "separate_contract",
-    "handshake_disclosure": "no_additional_disclosure"
+    "handshake_disclosure": "no_additional_disclosure",
+    "verified_realm_purposes": [
+      "collaboration",
+      "direct_conversation"
+    ]
   },
   "x-arkret-sidecar-handshake-contract": {
     "effective_scope_kinds": [
-      "sidecar"
+      "realm"
     ],
     "proposal_wire_format": "mls_public_message",
     "commit_wire_format": "mls_public_message",
@@ -11704,6 +11723,9 @@
     "membership_cut": "governance_acceptance",
     "remote_native_recomputation": "forbidden",
     "private_pcr_disclosure": "forbidden",
-    "membership_history_source": "original_mls_acceptance_provenance"
+    "membership_history_source": "original_mls_acceptance_provenance",
+    "verified_realm_purposes": [
+      "sidecar"
+    ]
   }
 }

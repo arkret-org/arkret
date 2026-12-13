@@ -493,32 +493,6 @@
         }
       ]
     },
-    "sidecar_context_attach_event": {
-      "allOf": [
-        {
-          "$ref": "#/$defs/signed_event"
-        },
-        {
-          "type": "object",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "const": "ak.sidecar.context.attach",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "principal-operations.schema.json#/$defs/sidecar_context_attach_event/allOf/1/properties/kind",
-                "owner": "principal-operations.schema.json#/$defs/sidecar_context_attach_event/allOf/1/properties/kind",
-                "values": [
-                  "ak.sidecar.context.attach"
-                ]
-              }
-            }
-          }
-        }
-      ]
-    },
     "sidecar_stream_head": {
       "type": "object",
       "required": [
@@ -552,14 +526,33 @@
           ],
           "properties": {
             "kind": {
-              "const": "ak.sidecar.create",
+              "const": "ak.realm.create",
               "x-arkret-value-ownership": {
                 "class": "namespaced_symbol",
                 "authority": "principal-operations.schema.json#/$defs/sidecar_create_event/allOf/1/properties/kind",
                 "owner": "principal-operations.schema.json#/$defs/sidecar_create_event/allOf/1/properties/kind",
                 "values": [
-                  "ak.sidecar.create"
+                  "ak.realm.create"
                 ]
+              }
+            },
+            "payload": {
+              "properties": {
+                "object": {
+                  "properties": {
+                    "purpose": {
+                      "const": "sidecar",
+                      "x-arkret-value-ownership": {
+                        "class": "owned_symbol",
+                        "authority": "principal-operations.schema.json#/$defs/sidecar_create_event/allOf/1/properties/payload/properties/object/properties/purpose",
+                        "owner": "principal-operations.schema.json#/$defs/sidecar_create_event/allOf/1/properties/payload/properties/object/properties/purpose",
+                        "values": [
+                          "sidecar"
+                        ]
+                      }
+                    }
+                  }
+                }
               }
             }
           }
@@ -634,7 +627,7 @@
       "required": [
         "idempotency_key",
         "create_event",
-        "context_attach_event"
+        "main_strand_event"
       ],
       "properties": {
         "idempotency_key": {
@@ -643,8 +636,8 @@
         "create_event": {
           "$ref": "#/$defs/sidecar_create_event"
         },
-        "context_attach_event": {
-          "$ref": "#/$defs/sidecar_context_attach_event"
+        "main_strand_event": {
+          "$ref": "#/$defs/sidecar_main_strand_event"
         }
       },
       "additionalProperties": false
@@ -785,6 +778,85 @@
     "contact_operation_id": {
       "$ref": "#/$defs/operation_handle",
       "description": "Pairs one Contact prepare with its exact commit and opaque reservation handle."
+    },
+    "sidecar_main_strand_event": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/signed_event"
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "ak.strand.create",
+              "x-arkret-value-ownership": {
+                "class": "namespaced_symbol",
+                "authority": "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/kind",
+                "owner": "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/kind",
+                "values": [
+                  "ak.strand.create"
+                ]
+              }
+            },
+            "payload": {
+              "properties": {
+                "object": {
+                  "propertyNames": {
+                    "enum": [
+                      "realm_id",
+                      "schema",
+                      "created_by",
+                      "created_at",
+                      "tracks"
+                    ],
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/payload/properties/object/propertyNames",
+                      "owner": "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/payload/properties/object/propertyNames",
+                      "values": [
+                        "realm_id",
+                        "schema",
+                        "created_by",
+                        "created_at",
+                        "tracks"
+                      ]
+                    }
+                  },
+                  "properties": {
+                    "tracks": {
+                      "required": [
+                        "discussion"
+                      ],
+                      "maxProperties": 1,
+                      "properties": {
+                        "discussion": {
+                          "properties": {
+                            "is_primary": {
+                              "const": true,
+                              "x-arkret-value-ownership": {
+                                "class": "numeric",
+                                "authority": "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/payload/properties/object/properties/tracks/properties/discussion/properties/is_primary",
+                                "owner": "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/payload/properties/object/properties/tracks/properties/discussion/properties/is_primary",
+                                "values": [
+                                  true
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "maxProperties": 1
+            }
+          }
+        }
+      ]
     }
   }
 }

@@ -160,8 +160,8 @@
     {
       "name": "sidecar_stream_tail_is_independent",
       "stream_ref": {
-        "kind": "sidecar",
-        "sidecar_id": "ak:sidecar:AUD2WOhX-Xh47vBHtRJPMRfXRQXGiOWQqOrJGJnE8CaI"
+        "kind": "realm",
+        "realm_id": "ak:realm:AUD2WOhX-Xh47vBHtRJPMRfXRQXGiOWQqOrJGJnE8CaI"
       },
       "commits": [
         {
@@ -269,8 +269,8 @@
           "step": 0,
           "action": "deliver_incremental",
           "stream_ref": {
-            "kind": "sidecar",
-            "sidecar_id": "ak:sidecar:AUD2WOhX-Xh47vBHtRJPMRfXRQXGiOWQqOrJGJnE8CaI"
+            "kind": "realm",
+            "realm_id": "ak:realm:AUD2WOhX-Xh47vBHtRJPMRfXRQXGiOWQqOrJGJnE8CaI"
           },
           "stream_position": 1
         },
@@ -296,8 +296,8 @@
           "step": 0,
           "action": "deliver_incremental",
           "stream_ref": {
-            "kind": "sidecar",
-            "sidecar_id": "ak:sidecar:AUD2WOhX-Xh47vBHtRJPMRfXRQXGiOWQqOrJGJnE8CaI"
+            "kind": "realm",
+            "realm_id": "ak:realm:AUD2WOhX-Xh47vBHtRJPMRfXRQXGiOWQqOrJGJnE8CaI"
           },
           "stream_position": 2
         },
@@ -318,8 +318,8 @@
           "step": 0,
           "action": "deliver_incremental",
           "stream_ref": {
-            "kind": "sidecar",
-            "sidecar_id": "ak:sidecar:AUD2WOhX-Xh47vBHtRJPMRfXRQXGiOWQqOrJGJnE8CaI"
+            "kind": "realm",
+            "realm_id": "ak:realm:AUD2WOhX-Xh47vBHtRJPMRfXRQXGiOWQqOrJGJnE8CaI"
           },
           "stream_position": 1
         },
@@ -423,8 +423,8 @@
       "stored_cursor": "ak:cursor:sidecar-prior-verified-cut",
       "server_outcome": "stream_tail_missing",
       "affected_stream_ref": {
-        "kind": "sidecar",
-        "sidecar_id": "ak:sidecar:AUD2WOhX-Xh47vBHtRJPMRfXRQXGiOWQqOrJGJnE8CaI"
+        "kind": "realm",
+        "realm_id": "ak:realm:AUD2WOhX-Xh47vBHtRJPMRfXRQXGiOWQqOrJGJnE8CaI"
       },
       "expected": "resume",
       "recovered_streams": [

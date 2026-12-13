@@ -48,7 +48,7 @@ sidebar:
 
 ## 4. 会议状态事件
 
-**合法作用域（normative）**。`CallScopeRef` 为 `{kind:"realm",realm_id}` 或 `{kind:"sidecar",sidecar_id}`。前者仅限普通协作群与 Direct 的业务流，后者仅限已激活 MLS 的个人私有流。治理站在接纳时由原流核实父域，排除 PCR、创世占位及控制流。`ak.call.create`、`ak.call.state`、`ak.call.recording.start` 的 `scope_ref` 必须与权威流一致。后继事件、捕获、邀请与凭证以已接受的创世为准。私有流未激活返回 `mls_activation_required`，主人单叶创世后仍须至少一个目标完成当前世代名单确认、Add、Welcome 与 consume。目标未进入 effective 时邀请以 `failed_precondition` 拒绝，不产生副作用。
+**合法作用域（normative）**。`CallScopeRef` 为 `{kind:"realm",realm_id}` ，限普通协作群、Direct 或已激活 MLS 的 Sidecar Realm。治理站在接纳时由原流核实父域，排除 PCR、创世占位及控制流。`ak.call.create`、`ak.call.state`、`ak.call.recording.start` 的 `scope_ref` 必须与权威流一致。后继事件、捕获、邀请与凭证以已接受的创世为准。私有流未激活返回 `mls_activation_required`，主人单叶创世后仍须至少一个目标完成当前世代名单确认、Add、Welcome 与 consume。目标未进入 effective 时邀请以 `failed_precondition` 拒绝，不产生副作用。
 
 在合并视图中，呼叫私人 Agent 只用该 Sidecar，项目群呼叫只用所选项目。两者禁止隐式回退、桥接或泄露私人活动。Sidecar 由 H 在治理世代 0 独占处理，按入账时间负责 60 秒响铃、120 秒连接及 120 秒空会超时，以本站原生服务签名推进。来源项目 G 不参与该通话。Calendar 软引用不变。
 

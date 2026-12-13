@@ -361,8 +361,8 @@
           "type": "object",
           "required": [
             "kind",
-            "sidecar_id",
-            "source_context_ref"
+            "realm_id",
+            "strand_id"
           ],
           "properties": {
             "kind": {
@@ -376,11 +376,11 @@
                 ]
               }
             },
-            "sidecar_id": {
-              "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+            "realm_id": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_id"
             },
-            "source_context_ref": {
-              "$ref": "./event-payload.schema.json#/$defs/sidecar_context_attach_payload/properties/source_context_ref"
+            "strand_id": {
+              "$ref": "./event-payload.schema.json#/$defs/strand_id"
             }
           },
           "additionalProperties": false
@@ -2260,7 +2260,7 @@
                     "const": "pending",
                     "x-arkret-value-ownership": {
                       "class": "owned_symbol",
-                      "authority": "current-state.schema.json#/$defs/call_capture_result_status",
+                      "authority": "current-state.schema.json#/$defs/current_call_transcript_artifact/properties/value/allOf/0/if/properties/status",
                       "owner": "current-state.schema.json#/$defs/current_call_transcript_artifact/properties/value/allOf/0/if/properties/status",
                       "values": [
                         "pending"
@@ -2304,7 +2304,7 @@
                     "const": "ready",
                     "x-arkret-value-ownership": {
                       "class": "owned_symbol",
-                      "authority": "current-state.schema.json#/$defs/call_capture_result_status",
+                      "authority": "current-state.schema.json#/$defs/current_call_transcript_artifact/properties/value/allOf/1/if/properties/status",
                       "owner": "current-state.schema.json#/$defs/current_call_transcript_artifact/properties/value/allOf/1/if/properties/status",
                       "values": [
                         "ready"
@@ -2340,7 +2340,7 @@
                     "const": "failed",
                     "x-arkret-value-ownership": {
                       "class": "owned_symbol",
-                      "authority": "current-state.schema.json#/$defs/call_capture_result_status",
+                      "authority": "current-state.schema.json#/$defs/current_call_transcript_artifact/properties/value/allOf/2/if/properties/status",
                       "owner": "current-state.schema.json#/$defs/current_call_transcript_artifact/properties/value/allOf/2/if/properties/status",
                       "values": [
                         "failed"
@@ -4787,7 +4787,7 @@
           "type": "object",
           "required": [
             "kind",
-            "sidecar_id",
+            "realm_id",
             "source_context_ref"
           ],
           "properties": {
@@ -4802,8 +4802,8 @@
                 ]
               }
             },
-            "sidecar_id": {
-              "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+            "realm_id": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_id"
             },
             "source_context_ref": {
               "$ref": "./event-payload.schema.json#/$defs/sidecar_context_attach_payload/properties/source_context_ref"
@@ -4837,7 +4837,7 @@
           "type": "object",
           "required": [
             "kind",
-            "sidecar_id"
+            "realm_id"
           ],
           "properties": {
             "kind": {
@@ -4851,8 +4851,8 @@
                 ]
               }
             },
-            "sidecar_id": {
-              "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+            "realm_id": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_id"
             }
           },
           "additionalProperties": false

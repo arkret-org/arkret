@@ -43,7 +43,7 @@
                         "const": "ak.mls.commit",
                         "x-arkret-value-ownership": {
                           "class": "namespaced_symbol",
-                          "authority": "mls-commit-submission.schema.json#/properties/commit_event/allOf/1/properties/kind",
+                          "authority": "mls-commit-submission.schema.json#/$defs/submit_request_body/oneOf/0/allOf/1/properties/event/properties/kind/not",
                           "owner": "authority-commit-operations.schema.json#/$defs/submit_request_body/oneOf/0/allOf/1/properties/event/properties/kind/not",
                           "values": [
                             "ak.mls.commit"
@@ -181,7 +181,7 @@
                         "const": "ak.mls.commit",
                         "x-arkret-value-ownership": {
                           "class": "namespaced_symbol",
-                          "authority": "mls-commit-submission.schema.json#/properties/commit_event/allOf/1/properties/kind",
+                          "authority": "mls-commit-submission.schema.json#/$defs/self_submit_request_body/oneOf/0/allOf/1/properties/event/properties/kind/not",
                           "owner": "authority-commit-operations.schema.json#/$defs/self_submit_request_body/oneOf/0/allOf/1/properties/event/properties/kind/not",
                           "values": [
                             "ak.mls.commit"
@@ -269,7 +269,7 @@
                                 "const": "ak.schema.recovery_policy.v1",
                                 "x-arkret-value-ownership": {
                                   "class": "namespaced_symbol",
-                                  "authority": "recovery-policy.schema.json#/properties/schema",
+                                  "authority": "recovery-policy.schema.json#/$defs/self_submit_request_body/oneOf/0/allOf/3/if/properties/event/properties/payload/properties/value/properties/schema",
                                   "owner": "authority-commit-operations.schema.json#/$defs/self_submit_request_body/oneOf/0/allOf/3/if/properties/event/properties/payload/properties/value/properties/schema",
                                   "values": [
                                     "ak.schema.recovery_policy.v1"
@@ -384,7 +384,7 @@
                         "const": "ak.mls.commit",
                         "x-arkret-value-ownership": {
                           "class": "namespaced_symbol",
-                          "authority": "mls-commit-submission.schema.json#/properties/commit_event/allOf/1/properties/kind",
+                          "authority": "mls-commit-submission.schema.json#/$defs/peer_submit_request_body/properties/event_submission/allOf/1/properties/event/properties/kind/not",
                           "owner": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/properties/event_submission/allOf/1/properties/event/properties/kind/not",
                           "values": [
                             "ak.mls.commit"
@@ -4144,22 +4144,10 @@
       "allOf": [
         {
           "properties": {
-            "stream_ref": {
-              "not": {
-                "required": [
-                  "sidecar_id"
-                ]
-              }
-            },
+            "stream_ref": {},
             "scan": {
               "properties": {
-                "stream_ref": {
-                  "not": {
-                    "required": [
-                      "sidecar_id"
-                    ]
-                  }
-                }
+                "stream_ref": {}
               }
             }
           }

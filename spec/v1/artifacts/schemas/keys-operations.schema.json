@@ -935,7 +935,7 @@
                     "const": "mls_join_reservation",
                     "x-arkret-value-ownership": {
                       "class": "owned_symbol",
-                      "authority": "keys-operations.schema.json#/$defs/peer_keys_relationship_basis/oneOf/2/properties/kind",
+                      "authority": "keys-operations.schema.json#/$defs/peer_keys_query_request_body/allOf/2/if/properties/relationship_basis/properties/kind",
                       "owner": "keys-operations.schema.json#/$defs/peer_keys_query_request_body/allOf/2/if/properties/relationship_basis/properties/kind",
                       "values": [
                         "mls_join_reservation"
@@ -958,7 +958,7 @@
                 "const": "mls_group_admission",
                 "x-arkret-value-ownership": {
                   "class": "owned_symbol",
-                  "authority": "keys-operations.schema.json#/$defs/peer_keys_query_request_body/allOf/0/then/properties/purpose",
+                  "authority": "keys-operations.schema.json#/$defs/peer_keys_query_request_body/allOf/2/then/properties/purpose",
                   "owner": "keys-operations.schema.json#/$defs/peer_keys_query_request_body/allOf/2/then/properties/purpose",
                   "values": [
                     "mls_group_admission"
@@ -1941,11 +1941,11 @@
         {
           "type": "object",
           "required": [
-            "sidecar_id"
+            "realm_id"
           ],
           "properties": {
-            "sidecar_id": {
-              "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+            "realm_id": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_id"
             }
           },
           "additionalProperties": false
@@ -1953,12 +1953,12 @@
         {
           "type": "object",
           "required": [
-            "sidecar_id",
+            "realm_id",
             "start_event_ref"
           ],
           "properties": {
-            "sidecar_id": {
-              "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+            "realm_id": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_id"
             },
             "start_event_ref": {
               "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -2991,7 +2991,7 @@
                   "const": "realm",
                   "x-arkret-value-ownership": {
                     "class": "owned_symbol",
-                    "authority": "keys-operations.schema.json#/$defs/realm_actor_content_backup_admission/properties/effective_scope/oneOf/0/properties/kind",
+                    "authority": "keys-operations.schema.json#/$defs/realm_actor_content_backup_admission_signature_input/properties/effective_scope/oneOf/0/properties/kind",
                     "owner": "keys-operations.schema.json#/$defs/realm_actor_content_backup_admission_signature_input/properties/effective_scope/oneOf/0/properties/kind",
                     "values": [
                       "realm"
@@ -3431,7 +3431,7 @@
     "sidecar_backup_series_context_response_body": {
       "type": "object",
       "required": [
-        "sidecar_id",
+        "realm_id",
         "root_context",
         "series_id",
         "series_sequence",
@@ -3439,8 +3439,8 @@
         "backup_hpke"
       ],
       "properties": {
-        "sidecar_id": {
-          "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
         "root_context": {
           "$ref": "./content-encryption.schema.json#/$defs/root_context"
@@ -3604,7 +3604,7 @@
     "sidecar_capture_series_context_response_body": {
       "type": "object",
       "required": [
-        "sidecar_id",
+        "realm_id",
         "start_event_ref",
         "series_id",
         "series_sequence",
@@ -3612,8 +3612,8 @@
         "backup_hpke"
       ],
       "properties": {
-        "sidecar_id": {
-          "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
         "start_event_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"

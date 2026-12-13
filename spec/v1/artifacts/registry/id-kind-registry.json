@@ -639,18 +639,6 @@
       ]
     },
     {
-      "kind": "sidecar",
-      "category": "core_object",
-      "status": "active",
-      "wire_form": "ak:sidecar:<44-char-event-token>",
-      "description": "Sidecar object ID — controller-owned private AI workspace, singleton per (controller_account_id, source_realm_id), with controller-authorized owned-Agent access at the controller Account Station. See zh/models/sidecar.md.",
-      "id_form": "event_derived",
-      "identity_authority": "event",
-      "genesis_event_kinds": [
-        "ak.sidecar.create"
-      ]
-    },
-    {
       "kind": "space",
       "category": "core_object",
       "status": "active",

@@ -114,8 +114,8 @@
       "codes": []
     },
     {
-      "operation_id": "ak.edge.applet.third_party_users.read.list.v1",
-      "http_alias": "GET /_arkret/edge/applet/third-party/users",
+      "operation_id": "ak.edge.applet.ghost.read.resolve.v1",
+      "http_alias": "GET /_arkret/edge/applet/ghosts/resolve",
       "operation_specific": [
         "not_found"
       ],
@@ -1149,7 +1149,7 @@
         "failed_precondition",
         "snapshot_capacity_exceeded"
       ],
-      "description": "Idempotent ensure: the protocol identity key is `(realm_id, controller_account_id)` for the Sidecar; `(sidecar_id, normalized_source_context_ref)` deduplicates context mappings without creating another protocol object. `agent_id` is not part of either key. Clients MUST NOT supply Idempotency-Key. sidecar_create_denied is a deliberately generic existence-privacy precondition.",
+      "description": "Idempotent ensure: the protocol identity key is `(realm_id, controller_account_id)` for the Sidecar; `(realm_id, normalized_source_context_ref)` deduplicates context mappings without creating another protocol object. `agent_id` is not part of either key. Clients MUST NOT supply Idempotency-Key. sidecar_create_denied is a deliberately generic existence-privacy precondition.",
       "codes": []
     },
     {
@@ -1166,7 +1166,7 @@
     },
     {
       "operation_id": "ak.self.sidecar.resource.get.v1",
-      "http_alias": "GET /_arkret/self/sidecars/{sidecar_id}",
+      "http_alias": "GET /_arkret/self/sidecars/{realm_id}",
       "operation_specific": [
         "not_found"
       ],

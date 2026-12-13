@@ -33,7 +33,8 @@
         "collaboration",
         "direct_conversation",
         "principal_control",
-        "agent_control"
+        "agent_control",
+        "sidecar"
       ],
       "x-arkret-value-ownership": {
         "class": "owned_symbol",
@@ -43,7 +44,8 @@
           "collaboration",
           "direct_conversation",
           "principal_control",
-          "agent_control"
+          "agent_control",
+          "sidecar"
         ]
       }
     },
@@ -82,6 +84,26 @@
     },
     "initial_discoverability": {
       "$ref": "./realm.schema.json#/properties/default_discoverability"
+    },
+    "source_realm_id": {
+      "$ref": "./common-ids.schema.json#/$defs/realm_id"
+    },
+    "encryption_mode": {
+      "type": "string",
+      "enum": [
+        "mls_required",
+        "plaintext_allowed"
+      ],
+      "default": "mls_required",
+      "x-arkret-value-ownership": {
+        "class": "owned_symbol",
+        "authority": "realm-genesis.schema.json#/properties/encryption_mode",
+        "owner": "realm-genesis.schema.json#/properties/encryption_mode",
+        "values": [
+          "mls_required",
+          "plaintext_allowed"
+        ]
+      }
     }
   },
   "allOf": [
@@ -96,13 +118,15 @@
               "values": [
                 "agent_control",
                 "collaboration",
-                "direct_conversation"
+                "direct_conversation",
+                "sidecar"
               ]
             },
             "enum": [
               "agent_control",
               "collaboration",
-              "direct_conversation"
+              "direct_conversation",
+              "sidecar"
             ]
           }
         },
@@ -219,6 +243,80 @@
         }
       },
       "description": "Agent PCR genesis commits the already accepted did:webvh inception head. The later PCR service binding update is continuous from this head and does not participate in the create Event preimage."
+    },
+    {
+      "if": {
+        "properties": {
+          "purpose": {
+            "const": "sidecar",
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "realm-genesis.schema.json#/allOf/4/if/properties/purpose",
+              "owner": "realm-genesis.schema.json#/allOf/4/if/properties/purpose",
+              "values": [
+                "sidecar"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "source_realm_id",
+          "encryption_mode"
+        ],
+        "properties": {
+          "initial_join_rule": {
+            "const": "closed",
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "realm-genesis.schema.json#/allOf/4/then/properties/initial_join_rule",
+              "owner": "realm-genesis.schema.json#/allOf/4/then/properties/initial_join_rule",
+              "values": [
+                "closed"
+              ]
+            }
+          },
+          "initial_history_access": {
+            "const": "since_join",
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "realm-genesis.schema.json#/allOf/4/then/properties/initial_history_access",
+              "owner": "realm-genesis.schema.json#/allOf/4/then/properties/initial_history_access",
+              "values": [
+                "since_join"
+              ]
+            }
+          },
+          "initial_discoverability": {
+            "const": "invite_only",
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "realm-genesis.schema.json#/allOf/4/then/properties/initial_discoverability",
+              "owner": "realm-genesis.schema.json#/allOf/4/then/properties/initial_discoverability",
+              "values": [
+                "invite_only"
+              ]
+            }
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "source_realm_id"
+              ]
+            },
+            {
+              "required": [
+                "encryption_mode"
+              ]
+            }
+          ]
+        }
+      }
     }
   ],
   "additionalProperties": false,

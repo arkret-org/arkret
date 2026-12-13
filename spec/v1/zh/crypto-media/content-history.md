@@ -24,9 +24,9 @@ encrypted envelope必带`encryption_scheme`；`content_type`只标识解密后�
 Realm genesis必带`initial_encryption_backup_strategy`，参与原Event ID preimage；Realm query的
 `encryption_backup_strategy`从该原签值投影。当前唯一active策略为
 `ak.encryption_backup.epoch_content_roots.v1`，create-locked。该字段不自动激活MLS。
-个人 Sidecar 独立选择策略。强制加密时 `backup_strategy_ref` 指向本流已接纳的原签 `ak.sidecar.create`，从明文升级时指向首次激活的原签 `ak.mls.genesis`。后续不可变更。不得读取主人 PCR 或来源项目创世来补齐策略，也不得继承其 secret、epoch 或历史权限。
+Sidecar 与其它 Realm 同样只从该 Realm 创世读取策略，不继承来源项目或主人 PCR。明文期间不启动备份，升级激活不追加策略。
 
-H 核验上述原签声明后，在本地已授权端点的 MLS roster manifest 中签署 `sidecar_backup_strategy`。端点核验 H、Sidecar、目标 MLS 原件和 epoch，依据本流最小创世锚点中的模式选用 create 的 Event ID 或已验 manifest 的 `genesis_event_ref`。持有原签声明时须比对策略值。后加入者不因此取得下界前的业务历史。不得由 realm_id 反推策略原件，或因此开放主人控制流。Realm 的 manifest 不携带此字段。
+H 向获权端提供验证策略所需的最小创世证明。所有 Realm 的 roster manifest 均不重复声明策略，后入端仍受本世代历史下界限制。
 
 未知、reserved、未实现的scheme／strategy及其不匹配组合MUST拒绝，不得忽略字段或静默降级。
 未来策略／格式用新的稳定v1 ID登记closed schema、KDF、能力、授权／耐久语义及正反向向量后激活，
@@ -442,7 +442,7 @@ Device sibling head 正例必须核独立原签且拒完整授权／其它主体
 每一新 accepted epoch，已 effective 的 Agent MAY 作为首个实际业务作者。若已从自己的合法内容入口取得同一 epoch 的完整业务原件，可核对当前 R、完整 root_context、root_ref 与原签保护引用后复用。实际发言仍使用自己的 producer、fresh salt、AAD 和签名。没有可读原件时用以下原生入口；无需主人先发消息。
 
 * **聊天根的来源与主体。** 仅适用于 accepted 私人 Sidecar、具备当前业务写权的实际 Agent 端点，通过 `sidecar_agent_runtime_deposit` 路径提交严格限定为 `scope=sidecar` 的单根 `content_epoch_root` 寄存包（使用 `sidecar_deposit_backup_unlock_response_body` 解锁）。该路径不可访问人类控制链、不可覆盖核心 `KeyBackup`，且仅限当前主人已选定有效恢复 recipient 的个人 Sidecar；pending、普通 Realm、其它主人的 scope 或 PCR 根不能使用本分支。
-* **聊天根首次准备。** Agent 用自己的活跃会话调用现有备份列表，只传 `sidecar_id`。H 逐次核验 accepted create、当前双方成员、实际已消费的 MLS 叶、业务写权、备份准备和 PUT 权限，以及主人的恢复资格。H 按完整主人 Account 与 Sidecar 独立维护追加序列，不改主人的 active-series 指针。仅按 `sidecar_backup_series_context_response_body` 返回当前精确根上下文、稳定序列与下一序号、非首包前驱 ID 和摘要、当前恢复策略引用和选定的充分 `backup_hpke`。只有当前可写聊天的运行端能准备和提交聊天根。H 按已接纳的 `recovery_unlock.keys[]` 优先级选定主目标 `backup_hpke`。仅检查该完整主人与本 Sidecar 下已接纳的 `content_epoch_root` 寄存包或其主序列已接纳替代包。须完整匹配当前 `root_context`、有效 `recovery_policy_ref`，且实际 `encryption.recipient_key_ref` 与本次 `backup_hpke.key_agreement_ref` 逐字一致并对应同一把 X25519 公钥。策略重叠期间仅封给旧公钥的包不覆盖新目标。满足时 `current_epoch_covered_backup` 只含该包的 `{backup_id, root_ref}`，否则省略。此项不适用于录音或转写。不得返回 provision ID、前驱密文、主人库存或控制链。无合格 recipient 则拒绝。
+* **聊天根首次准备。** Agent 用自己的活跃会话调用现有备份列表，只传 `realm_id`。H 逐次核验 accepted create、当前双方成员、实际已消费的 MLS 叶、业务写权、备份准备和 PUT 权限，以及主人的恢复资格。H 按完整主人 Account 与 Sidecar 独立维护追加序列，不改主人的 active-series 指针。仅按 `sidecar_backup_series_context_response_body` 返回当前精确根上下文、稳定序列与下一序号、非首包前驱 ID 和摘要、当前恢复策略引用和选定的充分 `backup_hpke`。只有当前可写聊天的运行端能准备和提交聊天根。H 按已接纳的 `recovery_unlock.keys[]` 优先级选定主目标 `backup_hpke`。仅检查该完整主人与本 Sidecar 下已接纳的 `content_epoch_root` 寄存包或其主序列已接纳替代包。须完整匹配当前 `root_context`、有效 `recovery_policy_ref`，且实际 `encryption.recipient_key_ref` 与本次 `backup_hpke.key_agreement_ref` 逐字一致并对应同一把 X25519 公钥。策略重叠期间仅封给旧公钥的包不覆盖新目标。满足时 `current_epoch_covered_backup` 只含该包的 `{backup_id, root_ref}`，否则省略。此项不适用于录音或转写。不得返回 provision ID、前驱密文、主人库存或控制链。无合格 recipient 则拒绝。
 * **签名与归属。** 运行端用合法持有的 R 核对 context 和 root_ref，按 §11.1 密封一根。包的 `actor_id` 是主人完整 Account Actor，实际签名者是 Agent。`sidecar_agent_runtime_deposit` 指 KeyBackup 中必带 `signature_proof.agent_authorization_event_ref` 的分支，沿用 verification_method、signature_algorithm 与 signature，禁止设备字段、source_commit_ref 或托管字段。H 从原授权确定实际 Agent，独立验证原签、当前授权实例、主人绑定、Sidecar、当前 Genesis／epoch、选定 recipient 与前驱 CAS。首次 PUT 原子保留原签来源及包、主人、序列、根和策略的绑定。并发首次 PUT 收到 HTTP 409 时重新准备。仅当响应包含 `current_epoch_covered_backup` 且其 `root_ref` 与运行端从本次当前 MLS epoch 独立派生的引用逐字一致，才免 PUT 并采用 `protection.backup_refs = [current_epoch_covered_backup.backup_id]`。否则使用新前驱与选定的 `backup_hpke` 重新封装提交。不得使用冲突前的上下文，不授 runtime 常规列表或 unlock 权。
 
 个人 Sidecar 首份内容根的准备与 PUT 由 H 依据本次原签、当前获准的业务写动作、确切 Sidecar、Genesis／epoch 与接收端核准。重试和每次交付重核当前授权。该私有备份上下文不得用于站际签发、复制或项目历史恢复。
@@ -453,7 +453,7 @@ Device sibling head 正例必须核独立原签且拒完整授权／其它主体
 
 **个人通话的单段寄存。** 同一 `sidecar_agent_runtime_deposit` 入口按下列两种用途互斥取材。聊天根沿用上文。捕获段不授予聊天写权，只有捕获许可而没有回复权的实际参会 Agent 仍能完成本段。仅有聊天写权不能寄存通话密钥。两种准备及 PUT 均须本流已激活 MLS，纯明文未激活时返回 `mls_activation_required`。
 
-1. 运行端按原会话调用备份准备接口，仅传 `{sidecar_id,start_event_ref}`。H 从已接纳的原签 Start 解析完整主人、私人流、通话、捕获类型、段号、确切生产者及原获胜通话组。核对请求端点和实际验签公钥、有效会话、当前准入世代及原段相应捕获许可、原授权仍有效、项目新鲜度、结果 pending 和可用恢复接收者。只返回 `sidecar_capture_series_context_response_body`，不披露主人库存、其他段、聊天根或控制链。缺少有效接收者时不允许 Agent 启动该段。
+1. 运行端按原会话调用备份准备接口，仅传 `{realm_id,start_event_ref}`。H 从已接纳的原签 Start 解析完整主人、私人流、通话、捕获类型、段号、确切生产者及原获胜通话组。核对请求端点和实际验签公钥、有效会话、当前准入世代及原段相应捕获许可、原授权仍有效、项目新鲜度、结果 pending 和可用恢复接收者。只返回 `sidecar_capture_series_context_response_body`，不披露主人库存、其他段、聊天根或控制链。缺少有效接收者时不允许 Agent 启动该段。
 2. [密钥管理 §7.2](../identity/key-management.md) 定义单段封装。首次 PUT 在同一事务重核上述事实和完整前驱，按本节固定原签依据。只能提交本人原段，不能代交给另一端点。正常停段后在[通话收尾期](./call-state.md#5-录制与转写)内按 Start 的原组状态封存，即使已换代也不改用最新密钥。已失权、换端、重新入会或准入世代变化不能恢复旧段提交权。
 3. 精确重试取原结果。前驱冲突只重取该段准备，恢复公钥变化时须对新目标重封或核验同段的有效替代包。H 在接受 ready 前复核选定公钥与该段有效寄存包完全匹配。重试不延长收尾期限。不可恢复的寄存失败只能以 storage_failed 收尾。段包不出现于 `current_epoch_covered_backup`、`protection.backup_refs` 或聊天换钥证明。
 4. 主人凭当前恢复资格按原包或人类设备替代包分流领取，先验签，再解封并逐项核对索引、Start、Stop、获准读取的 ready 及生产者原签。按原 Start 的通话组状态核实周期和用途标签，再验证 BlobRef 和每段 AEAD。只需原始取材依据和本段 DEK，毋须读取 Agent PCR 或重建通话 MLS 私态。寄存本身不发布产物，不扩大可见范围，不绕过保留或删除。非参会 Agent 无读取权。扩大到聊天或来源项目须由主人核对新增读者后本人新签。

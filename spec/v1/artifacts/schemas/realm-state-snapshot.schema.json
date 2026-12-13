@@ -7,6 +7,7 @@
   "type": "object",
   "required": [
     "snapshot_id",
+    "realm_id",
     "governance_generation",
     "purpose",
     "visible_stream_heads",
@@ -151,17 +152,10 @@
     },
     {
       "if": {
-        "required": [
-          "history_basis"
-        ],
         "properties": {
-          "history_basis": {
-            "properties": {
-              "stream_ref": {
-                "required": [
-                  "sidecar_id"
-                ]
-              }
+          "current_state_entries": {
+            "contains": {
+              "$ref": "./current-state.schema.json#/$defs/current_sidecar"
             }
           }
         }
@@ -184,7 +178,7 @@
             "items": {
               "properties": {
                 "source_stream_ref": {
-                  "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/1"
+                  "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/0"
                 }
               }
             }
@@ -196,7 +190,7 @@
               "properties": {
                 "stream_ref": {
                   "required": [
-                    "sidecar_id"
+                    "realm_id"
                   ]
                 }
               }
@@ -213,7 +207,7 @@
                   "properties": {
                     "stream_ref": {
                       "required": [
-                        "sidecar_id"
+                        "realm_id"
                       ]
                     }
                   }
@@ -226,31 +220,6 @@
           "governance_generation": {
             "type": "string",
             "pattern": "^0$"
-          }
-        },
-        "not": {
-          "required": [
-            "realm_id"
-          ]
-        }
-      },
-      "else": {
-        "required": [
-          "realm_id"
-        ],
-        "properties": {
-          "visible_stream_heads": {
-            "items": {
-              "properties": {
-                "stream_ref": {
-                  "not": {
-                    "required": [
-                      "sidecar_id"
-                    ]
-                  }
-                }
-              }
-            }
           }
         }
       }

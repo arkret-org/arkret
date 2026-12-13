@@ -2,14 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/sidecar-exchange-projection.schema.json",
   "title": "Arkret Sidecar Exchange Projection",
-  "description": "Disposable controller-device-local cache for one source-routed native Sidecar exchange. Every field is a deterministic fold of accepted Sidecar-scoped Events. This object is not wire truth, is not Account Data, is never merged across devices, and may always be deleted and rebuilt.",
+  "description": "Disposable controller-device-local cache for a native or project-routed private Realm exchange. Every field is a deterministic fold of accepted Sidecar-scoped Events. This object is not wire truth, is not Account Data, is never merged across devices, and may always be deleted and rebuilt.",
   "type": "object",
   "required": [
     "schema",
     "controller_account_id",
-    "sidecar_id",
+    "realm_id",
     "exchange_id",
-    "source_track_ref",
     "source_hlc",
     "client_order_key",
     "addressed_agent_ids",
@@ -19,7 +18,8 @@
     "private_request_event_id",
     "user_facing_response_event_ids",
     "status",
-    "folded_checkpoint"
+    "folded_checkpoint",
+    "strand_id"
   ],
   "properties": {
     "schema": {
@@ -36,8 +36,8 @@
     "controller_account_id": {
       "$ref": "./common-ids.schema.json#/$defs/account_id"
     },
-    "sidecar_id": {
-      "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+    "realm_id": {
+      "$ref": "./common-ids.schema.json#/$defs/realm_id"
     },
     "exchange_id": {
       "$ref": "#/$defs/exchange_id"
@@ -117,6 +117,9 @@
     },
     "folded_checkpoint": {
       "$ref": "#/$defs/folded_checkpoint"
+    },
+    "strand_id": {
+      "$ref": "./event-payload.schema.json#/$defs/strand_id"
     }
   },
   "allOf": [
@@ -348,5 +351,10 @@
       "additionalProperties": false
     }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "dependentRequired": {
+    "source_checkpoint_anchor_id": [
+      "source_track_ref"
+    ]
+  }
 }

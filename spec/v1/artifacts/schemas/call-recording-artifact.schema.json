@@ -413,9 +413,6 @@
       "oneOf": [
         {
           "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/0"
-        },
-        {
-          "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/1"
         }
       ]
     },
@@ -511,22 +508,6 @@
               }
             }
           }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "scope_ref": {
-            "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref/oneOf/1"
-          }
-        }
-      },
-      "then": {
-        "not": {
-          "required": [
-            "recording_initiator_capability_ref"
-          ]
         }
       }
     }

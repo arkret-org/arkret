@@ -16,11 +16,11 @@ class AudienceContractTest(unittest.TestCase):
             encoding="utf-8"))["scope_retirement"]["authorization"]
         self.endpoint = self.source["replacement"]
         self.fields = dict(participant_authority_digest="sha256:" + "a" * 64, audience_revision="17")
-        self.scope = dict(kind="sidecar", sidecar_id=token("sidecar"))
+        self.scope = dict(kind="realm", realm_id=token("realm", 2))
 
     def test_admission_and_business_are_separate(self):
         hints = validator("account-subscribe-frame", "#/properties/sidecar_admissions")
-        row = dict(sidecar_id=token("sidecar"), source_realm_id=token("realm"),
+        row = dict(realm_id=token("realm", 2), source_realm_id=token("realm"),
                    admission_generation="1", audience_event_ref=token("event"))
         hints.validate([row])
         for k in row:
@@ -37,10 +37,10 @@ class AudienceContractTest(unittest.TestCase):
                        exchange_id="b" * 22, request_event_id=token("event", 8),
                        basis_event_ids=[token("event", 8)], response_event_ids=[])
         for kind, payload in [
-            ("ak.message.create", dict(content=content)),
+            ("ak.message.create", dict(content=content, strand_id=token("strand"), track_name="discussion")),
             ("ak.message.revise", dict(content=content, message_id=token("message"))),
             ("ak.sidecar.exchange.control", dict(plaintext_control=control,
-             source_context_ref=dict(kind="strand", strand_id=token("strand")))),
+             strand_id=token("strand"))),
         ]:
             event = dict(event_id=token("event"), kind=kind, actor_id=self.endpoint["actor_id"],
                          scope_ref=self.scope, created_at=now, producer_proof=proof,
@@ -52,9 +52,9 @@ class AudienceContractTest(unittest.TestCase):
                 self.assertFalse(check.is_valid({**event, "payload": bad}))
             if kind == "ak.message.create":
                 realm = {**event, "scope_ref": dict(kind="realm", realm_id=token("realm"))}
-                regular = dict(**payload, strand_id=token("strand"), track_name="discussion")
+                regular = dict(payload)
                 check.validate({**realm, "payload": regular})
-                self.assertFalse(check.is_valid({**realm, "payload": {**regular, **self.fields}}))
+                self.assertFalse(check.is_valid({**realm, "payload": dict(content=content)}))
 
     def test_projection_closed_and_call_never_uses_recovery(self):
         request = validator("mls-roster-authority", "#/$defs/mls_removal_targets_read_request_body")

@@ -230,7 +230,7 @@ Signal 把来源授权、联邦准入与端到端身份分成三层，MUST NOT �
 | recipient 自己 Station 的 authenticated self 投递 | 发出每个 exact envelope 前完成 current signer/device/Agent、撤销、fence、expiry、成员与 action gate，输出绑定收件账号及连接代际的 delivery_authority；不可用则不投递。 |
 | recipient 客户端 | 核对本连接 exact delivery_authority、producer signature、exact scope/group/epoch/winning state、active leaf 的完整 ActorId/device/key/authorization transition binding、AAD、AEAD、plaintext schema 与 replay/high-water；全部通过后才能展示或产生业务副作用。 |
 
-信封仅按签名的 `scope_ref` 寻址。Realm 使用 `{kind:"realm", realm_id}`，Sidecar 使用 `{kind:"sidecar", sidecar_id}`。两者均逐项核对 `authority_commit_id` 属于该流，签名和 AAD 取同一份完整坐标。Sidecar 的发送和投递均由创世绑定的 H 核验本流资格，不经过项目站或 peer relay。
+信封仅按签名的 `scope_ref` 寻址。Realm 使用 `{kind:"realm", realm_id}`，Sidecar 使用 `{kind:"realm",realm_id}`。两者均逐项核对 `authority_commit_id` 属于该流，签名和 AAD 取同一份完整坐标。Sidecar 的发送和投递均由创世绑定的 H 核验本流资格，不经过项目站或 peer relay。
 
 外层治理检查包括 sender actor 在已验签的 StreamCommit 位置具备发送资格且当前仍有成员资格、`signal_class=moderation` 的对应 action，以及
 已登记加密 scheme/ciphersuite、current epoch/winning state ref 和 §2 TTL；AAD 不上 wire，由 recipient 按 §1 的 header
@@ -571,7 +571,7 @@ MUST 生成新的 Event/Message identity，不得猜测或复用旧 identity。
 `ak.typing` 与 `ak.message.stream` 的每种明文帧均携带闭合 `target_ref`，仅在端侧解密后解析。按外层签名的 `scope_ref` 选择且仅选择以下一个分支。
 
 - Realm（含 Direct）使用 `{kind:"strand", strand_id}`，该 Strand 必须属于本 Realm。
-- Sidecar 使用 `{kind:"sidecar_context", source_context_ref}`，内层的 `{kind:"strand", strand_id}` 或 `{kind:"relation", relation_id}` 必须与本流已接纳的 `ak.sidecar.context.attach` 精确相符。来源项目的可读权不能替代私人流的写入和展示资格。缺少同帧资格和关联依据时不得显示。
+- Sidecar 原生预览使用私人 Strand 目标，项目侧写只落在主讨论 M，使用 `{kind:"sidecar_context", source_context_ref}`，内层的 `{kind:"strand", strand_id}` 或 `{kind:"relation", relation_id}` 必须与本流已接纳的 `ak.sidecar.context.attach` 精确相符。来源项目的可读权不能替代私人流的写入和展示资格。缺少同帧资格和关联依据时不得显示。
 
 `ak.schema.signal_message_stream.v1` identity 固定 discussion family，plaintext frame 不携
 `track_name`。Realm 分支的 sender MUST 同时持有 `ak.message.stream.send` 和目标
@@ -666,7 +666,7 @@ receiver 只有在以下条件全部成立时才把 durable final 绑定并替�
    必须得到同一个 raw-key digest。same-key re-authorization 可改变 authorize Event ref，但两侧仍须
    分别通过 current/historical authority；正式换 key 不得继承旧 preview/attempt，必须使用新
    Event/Message identity；
-4. preview 与 final 的 `scope_ref` 及路由上下文逐项一致。Realm 核对同一 Strand 与 discussion track。Sidecar 核对同一私人流、已关联的完整 `source_context_ref` 及同一发送端公钥摘要。两种分支都须满足上述消息身份与签署条件。
+4. preview 与 final 的 `scope_ref` 及路由上下文逐项一致。Realm 核对同一 Strand 与 discussion track。Sidecar 核对同一私人流、真实 Strand 及同一发送端公钥摘要。原生预览使用 strand 目标，项目侧写另核主讨论 M 与已关联的完整 `source_context_ref`。两种分支都须满足上述消息身份与签署条件。
 
 final 正文可以与最后 preview 不同；receiver 直接以 final 为准，差异不是协议错误。preview
 不增加 hash commitment，也不承诺一定出现 final。收到合格 final 后，receiver MUST 终止该

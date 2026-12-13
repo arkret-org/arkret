@@ -38,7 +38,6 @@ DID 的使用边界见 [common-fields.md §4.1](./common-fields.md#41-did-适用
 | Typed ID | 对象 | 说明 | 详情 |
 | --- | --- | --- | --- |
 | `ak:realm:` | Realm | security / sync / auth / E2EE 边界 | [realm-and-space.md](./realm-and-space.md) |
-| `ak:sidecar:` | Sidecar | controller 的个人 AI 私有工作区；Event-derived ID，native scope，参与者由 controller + 当前 Realm 内的 active owned Agents 派生 | [sidecar.md](./sidecar.md) |
 | `ak:space:` | Space | 产品结构容器与导航节点（project / folder / board / list / section ...），通过 `realm_id` 解析安全边界 | [realm-and-space.md](./realm-and-space.md) |
 | `ak:strand:` | Strand | 统一协作主对象（task / decision / incident / channel ...） | [strand-and-message.md](./strand-and-message.md) |
 | `ak:message:` | Message | Strand `discussion` track 时间线消息 | [strand-and-message.md](./strand-and-message.md) |
@@ -116,7 +115,7 @@ flowchart TB
 
 - 实线箭头是结构归属或容纳关系；虚线是引用 / 投影 / scope 窄化。
 - `ak:realm:` 是 federation/identity 硬边界——federation、policy、capability registry、Realm-default MLS 都以它为根。`ak:space:` 永远不是边界，Space metadata 由 `realm_id` 指向的 home Realm 授权。
-- `ak:sidecar:` 标识主人在其归属 Station 上管理的个人工作区；来源项目提供上下文。
+- `ak:realm:` 标识主人在其归属 Station 上管理的个人工作区；来源项目提供上下文。
 - `ak:relation:` 是一等对象，跨对象语义 MUST 通过 Relation 表达，不藏在字段里。
 - Discussion 和其他 Track 使用 Strand 的 Realm。需要独立访问域时创建单独的 Realm。
 

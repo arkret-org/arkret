@@ -445,6 +445,9 @@
         },
         "external_ref": {
           "$ref": "./realm-actor.schema.json#/$defs/ghost_external_tuple"
+        },
+        "status": {
+          "$ref": "./realm-ghost.schema.json#/$defs/realm_ghost_status"
         }
       },
       "additionalProperties": false,
@@ -471,7 +474,8 @@
           "then": {
             "required": [
               "actor_id",
-              "external_ref"
+              "external_ref",
+              "status"
             ]
           },
           "else": {
@@ -485,6 +489,11 @@
                 {
                   "required": [
                     "external_ref"
+                  ]
+                },
+                {
+                  "required": [
+                    "status"
                   ]
                 }
               ]

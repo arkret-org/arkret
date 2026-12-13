@@ -4340,6 +4340,11 @@
           "direction": "provide",
           "operation_id": "ak.edge.applet.read.protocol_metadata.v1",
           "binding_kind": "http_json"
+        },
+        {
+          "direction": "consume",
+          "operation_id": "ak.edge.applet.ghost.read.resolve.v1",
+          "binding_kind": "http_json"
         }
       ],
       "inherits": [
@@ -4365,8 +4370,7 @@
         "ak.vector.capability.applet_bridge_ghost_creation_authority.v1"
       ],
       "optional_extensions": [
-        "third_party_locations",
-        "third_party_users"
+        "third_party_locations"
       ],
       "feature_discovery": {
         "required": [
@@ -4762,7 +4766,12 @@
         "ak.profile.agent_provisioning.v1"
       ],
       "required_event_kinds": [
-        "ak.sidecar.create",
+        "ak.realm.create",
+        "ak.strand.create",
+        "ak.strand.update",
+        "ak.strand.archive",
+        "ak.strand.restore",
+        "ak.sidecar.solo.begin",
         "ak.sidecar.context.attach",
         "ak.message.create",
         "ak.sidecar.exchange.control",
@@ -4792,7 +4801,7 @@
       "feature_discovery": {
         "required": [
           "sidecar_singleton_identity",
-          "event_derived_sidecar_identity",
+          "event_derived_realm_identity",
           "native_sidecar_scope",
           "ownership_derived_participants",
           "owned_effective_access_separation",

@@ -565,7 +565,7 @@ HTTP/JSON binding 的 cursor purpose 位置一致性如下：`purpose=stream` �
 
 服务端 MAY 对 `limit` 设置上限。超过上限时 SHOULD 使用最大允许值或返回 `param_invalid`。
 
-四个本人列表统一使用条数与字节双界：sidecars 默认 50／最大 100；account-data、read-cursors、consent/results 默认 100／最大 200。排序分别为 sidecar_id、key、完整 scope 加 track、完整 peer ActorId 的 canonical JSON，均按无符号 UTF-8 字节升序。首次读取固定一致 cut；cursor 绑定完整账号／设备授权实例、operation、含 limit 的完整查询与该 cut。每页仍复核当前披露授权，不能拼接新 cut 的条目或值；cut 过期／丢失返回 cursor_expired，由客户端明确从首页重读。完整 canonical 页含 cursor 不超过 8 MiB，has_more 当且仅当 next_cursor 存在；末页省略 cursor。首版无 key_prefix。AccountSubscribe 基线完整性继续按其独立同步合同核验，分页不替代基线屏障。逐通知归档键和离散状态保持原语义，不能用数量门槛或时间水位顺带归档未处理项。
+四个本人列表统一使用条数与字节双界：sidecars 默认 50／最大 100；account-data、read-cursors、consent/results 默认 100／最大 200。排序分别为 realm_id、key、完整 scope 加 track、完整 peer ActorId 的 canonical JSON，均按无符号 UTF-8 字节升序。首次读取固定一致 cut；cursor 绑定完整账号／设备授权实例、operation、含 limit 的完整查询与该 cut。每页仍复核当前披露授权，不能拼接新 cut 的条目或值；cut 过期／丢失返回 cursor_expired，由客户端明确从首页重读。完整 canonical 页含 cursor 不超过 8 MiB，has_more 当且仅当 next_cursor 存在；末页省略 cursor。首版无 key_prefix。AccountSubscribe 基线完整性继续按其独立同步合同核验，分页不替代基线屏障。逐通知归档键和离散状态保持原语义，不能用数量门槛或时间水位顺带归档未处理项。
 
 ### 7.2 单 stream 扫描用位置，不用 cursor（normative）
 

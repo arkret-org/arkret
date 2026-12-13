@@ -373,38 +373,9 @@
               "maxLength": 86
             }
           }
-        },
-        "sidecar_backup_strategy": {
-          "$ref": "./content-encryption.schema.json#/$defs/encryption_backup_strategy",
-          "description": "Immutable strategy from the accepted personal Sidecar create or, for a plaintext upgrade, its own accepted MLS genesis. Verify the exact signed source in this stream."
         }
       },
       "additionalProperties": false,
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "effective_scope": {
-                "required": [
-                  "sidecar_id"
-                ]
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "sidecar_backup_strategy"
-            ]
-          },
-          "else": {
-            "not": {
-              "required": [
-                "sidecar_backup_strategy"
-              ]
-            }
-          }
-        }
-      ],
       "x-arkret-signature-domain": "ak.mls_roster_authority_manifest.v1"
     },
     "roster_read_response_body": {

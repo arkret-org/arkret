@@ -28,15 +28,6 @@
     "active_record_uniqueness": "one active record per (effective_scope, operation) per local authoring vault, enforced by a partial unique constraint or an equivalent atomic compare-and-swap",
     "protocol_mutual_exclusion": "the single accepted ak.mls.genesis slot of the same effective scope"
   },
-  "scope_kind_applicability": {
-    "applicable_scope_kinds": [
-      "realm"
-    ],
-    "excluded_scope_kinds": [
-      "sidecar"
-    ],
-    "rule": "effective_scope.kind=\"sidecar\" keeps the independent handshake profile of zh/crypto-media/encryption-and-audit.md section 2.5.1; this transaction does not change the Sidecar contract. A conforming client MUST NOT open, resume or key this record on a sidecar scope, and a Sidecar handshake MUST NOT be read as an instance of this state machine."
-  },
   "proposal_carrier_contract": {
     "schema_ref": "schemas/event-payload.schema.json#/$defs/mls_genesis_binding_proposal_carrier",
     "binding_schema_ref": "schemas/event-payload.schema.json#/$defs/mls_governance_binding",
@@ -467,5 +458,17 @@
   },
   "conformance_vector_ids": [
     "ak.vector.mls.creator_bootstrap_recovery.v1"
-  ]
+  ],
+  "realm_purpose_applicability": {
+    "applicable_realm_purposes": [
+      "collaboration",
+      "direct_conversation"
+    ],
+    "excluded_realm_purposes": [
+      "principal_control",
+      "agent_control",
+      "sidecar"
+    ],
+    "rule": "Use verified Realm purpose. Control Realms are excluded. A sidecar Realm uses the independent handshake in zh/crypto-media/encryption-and-audit.md section 2.5.1 and MUST NOT open or resume this transaction."
+  }
 }

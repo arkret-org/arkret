@@ -651,7 +651,7 @@ creator 设备只从该 genesis Event 唯一 producer proof 的 `verification_me
 
 `ak.vector.sidecar.existence_privacy.v1` MUST 证明：以既非 controller、也不属于其 owned Agent 的调用方视角——
 账号 Event 流与扫描对目标 Realm 返回零条引用 Sidecar native scope 的 Event；不存在可用于枚举 Sidecar 或
-来源上下文映射的协议 Relation；Realm directory 对 `sidecar_id` 与 controller 映射零命中；
+来源上下文映射的协议 Relation；Realm directory 对 `realm_id` 与 controller 映射零命中；
 Sidecar 内 Event 不触发来源 Strand 参与者的通知；来源项目的提交记录中不得出现 Sidecar 原件、其引用或可关联的占位承诺。
 
 `ak.vector.sidecar.explicit_publish.v1` MUST 证明：只有显式的 controller 确认才创建一条被 allowlist 允许的

@@ -472,7 +472,7 @@ signature／audience／请求字节错误保持既有通用认证及预算错误
 
 `watcher_actor_id` MUST 等于 Event 的完整 `actor_id`，且必须是本人有效账号。跨主体写入以 `failed_precondition` / `watch_must_be_self` 零写入拒绝。管理员权限、审计权限与 Agent 委派不能替代本人选择。Realm 治理站继续在同一 current cut 核成员、scope 读取权及原 whole-value CAS。
 
-私人 Sidecar 不建立 Strand。挂载到项目 Strand 或 Relation 不继承或改写项目 Watch，也不得合成 Strand ID。私人消息、通话与已读操作不产生公开关注行。
+私人 Realm 的真实 Strand 仅按 Sidecar §3 管理。挂载到项目 Strand 或 Relation 不继承或改写项目 Watch，也不得合成 Strand ID。私人消息、通话与已读操作不产生公开关注行。
 
 ### 8.5 投影脱敏（normative）
 
@@ -560,9 +560,9 @@ bytes 是完整 hash collision evidence，按整组 quarantine 处理；新 `eve
 
 未加密消息的 `content` MUST 是 `content-types.md` 定义的 Content Block。Event wire 上，`ak.message.create` / `ak.message.revise` 的正文位于 Event Envelope 的 `payload.content`，E2EE 对偶位于 `payload.encrypted_content`；物化 Message 对象的字段名分别是顶层 `content` / `encrypted_content`。`strand_id` 等字段只表达归属或目标（Message 主键是顶层 `id`，不是 `message_id`）；物化 Message 对象的回复关系不走标量字段，由 `replies_to` 关系表达（`ak.message.create` payload 可携带 `reply_to_id` 作为唯一不可变的父指针，reducer 仅据此投影 `replies_to`，禁止直接写关系或修订换父）。Message 的用户可读扩展 metadata 使用 `metadata` / `encrypted_metadata`。
 
-创建 payload 按原签 scope_ref 选择。普通 Realm 及 Direct 同时要求 strand_id 和 track_name。个人 Sidecar 省略两者，不从挂载推导轨道。
+创建 payload 按原签 scope_ref 选择。普通、Direct 和 Sidecar 讨论都必须有本 Realm 的 strand_id 和 track_name=discussion，授权依据按可信创世分派，禁止用项目挂载充当私人目标。
 
-父消息必须在同一 effective_scope 严格早于本次接纳，发送人当前可读且可引用。普通 Realm 与 Direct 的双方 strand_id 必填且相等。私人回复要求同一 sidecar_id，核准入世代、历史下界与获权挂载，source_context_ref 只定位来源，挂载 Relation 不产生私人 Strand。项目与私人流不得互为父子，资料引用单独验权，对外发布须主人确认并另签新消息。验证失败不泄露父消息是否存在。
+父消息必须在同一 effective_scope 严格早于本次接纳，发送人当前可读且可引用。所有讨论的双方 strand_id 必填且相等。私人回复另核准入世代、历史下界及适用的来源挂载，source_context_ref 只定位来源，挂载 Relation 不产生私人 Strand。项目与私人流不得互为父子，资料引用单独验权，对外发布须主人确认并另签新消息。验证失败不泄露父消息是否存在。
 
 无父指针才是根。已读、订阅及通知沿创建指针逐级求同一根，缺前驱时暂不归根。撤回、隔离或失权后隐藏不可见部分，不重选首条可见消息为根，不泄露隐藏根标识、摘要或计数。
 

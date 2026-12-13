@@ -128,8 +128,10 @@ def contract_errors(contract, operations, typed):
     for supply in message.get("input_supply", []):
         if not set(supply.get("source_operations", [])) <= op_ids:
             errors.append("Local authoring supply names an unregistered read")
-    if len(message.get("input_supply", [])) != 5:
-        errors.append("Local authoring must close all five input groups")
+    if {item.get("input") for item in message.get("input_supply", [])} != {
+            "actor_account_device", "realm_strand_effective_scope_and_config", "direct_conversation_ref",
+            "delegated_sidecar_refs", "payload_time_ciphertext_aad", "sidecar_audience_and_target"}:
+        errors.append("Local authoring must close all six input groups")
     branches = message.get("branches", [])
     if {row.get("kind") for row in branches} != {
             "realm_default", "sidecar", "direct_participant", "direct_provisional_founder", "delegated_or_agent"}:

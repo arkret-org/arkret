@@ -7,7 +7,7 @@
   "required": [
     "schema",
     "controller_account_id",
-    "sidecar_id",
+    "realm_id",
     "context_ref",
     "updated_hlc",
     "origin_device_id"
@@ -27,8 +27,8 @@
     "controller_account_id": {
       "$ref": "./common-ids.schema.json#/$defs/account_id"
     },
-    "sidecar_id": {
-      "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+    "realm_id": {
+      "$ref": "./common-ids.schema.json#/$defs/realm_id"
     },
     "context_ref": {
       "$ref": "#/$defs/strand_context_ref"

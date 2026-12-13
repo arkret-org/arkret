@@ -479,8 +479,8 @@ RFC 9420 GroupContext extension `0xF1C0` 使用 deterministic CBOR 编码唯一�
 }
 ```
 
-`effective_scope.kind=sidecar` 时必须携带该摘要（原像及职责见
-[`../models/sidecar.md` §6](../models/sidecar.md)）；Realm 携带它即 `schema_violation`。
+静态 JSON 及 deterministic CBOR 解码允许 Realm 具有或省略摘要，Call 禁带。接纳、重放与消费 MUST 依据已验证 Realm 创世双向检查。仅 `purpose=sidecar` 的 Realm 必须携带该摘要（原像及职责见
+[`../models/sidecar.md` §6](../models/sidecar.md)）；缺失或其他用途携带它即 `schema_violation`。
 不存在 authority 引用数组或其兼容分支。三个整数都限于 `0..2^64-1`。外层 map 的
 deterministic-CBOR key 编码字节顺序逐字等于 schema `map_key_order`：`next_epoch`、`previous_epoch`、
 `effective_scope`、`key_access_revision`、`base_group_state_ref`、
@@ -740,7 +740,7 @@ origin 与 outgoing intent 耐久冻结 exact 物料，终局未知仅重放原�
 durable 记录，其逻辑键是 `(owner_actor_id, effective_scope, operation)`，`operation` 固定为 `mls_genesis`。
 `owner_actor_id` MUST 是完整 ActorId（普通人类创建者含 `station_id`），`effective_scope` MUST 是 §5.1 的
 canonical typed scope，不能是页面路由、展示用 Realm 名或裸字符串别名。该 transaction 只适用于
-`effective_scope.kind` 为 `realm`；`sidecar` scope 按 §2.2.2 第 7 项保持独立握手契约，客户端 MUST NOT
+`effective_scope.kind` 为 `realm` 且用途为 collaboration 或 direct_conversation；`sidecar` 用途 按 §2.2.2 第 7 项保持独立握手契约，客户端 MUST NOT
 为 sidecar scope 打开该记录。`creator_device_id` 与 `creator_signer_method` 是记录的不可变字段但**不进逻辑键**，
 因此同一账号的重载或第二个窗口找到同一条记录，而另一台设备不会静默开出第二次 Genesis。
 

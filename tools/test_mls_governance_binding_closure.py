@@ -152,12 +152,12 @@ class MlsGovernanceBindingClosureTest(unittest.TestCase):
 
     def test_sidecar_preimage_cannot_drop_incarnation_or_add_a_business_cap(self) -> None:
         def drop_agents(value):
-            value["$defs"]["sidecar_participant_authority_preimage"]["required"].remove("desired_agents")
+            value["$defs"]["sidecar_participant_authority_preimage"]["else"]["required"].remove("desired_agents")
         def drop_join(value):
             value["$defs"]["sidecar_participant_authority_preimage"]["properties"]["desired_agents"]["items"]["required"].remove("agent_join_event_ref")
         for mutate in (drop_agents, drop_join):
             with self.subTest(mutation=mutate.__name__):
-                self.assertTrue(any("six incarnation" in error for error in self._run(AGENT_SCHEMA, mutate)))
+                self.assertTrue(any("distinct project" in error for error in self._run(AGENT_SCHEMA, mutate)))
         def cap(value):
             value["$defs"]["sidecar_participant_authority_preimage"]["properties"]["desired_agents"]["maxItems"] = 64
         self.assertTrue(any("business count cap" in error for error in self._run(AGENT_SCHEMA, cap)))
@@ -193,11 +193,11 @@ class MlsGovernanceBindingClosureTest(unittest.TestCase):
         self.assertEqual(decoded, binding)
         self.assertEqual(len(decoded), 6)
 
-    def test_schema_must_forbid_sidecar_members_outside_sidecar(self) -> None:
+    def test_call_schema_must_forbid_sidecar_digest(self) -> None:
         def mutate(value):
-            del value["$defs"]["mls_governance_binding"]["allOf"][0]["else"]
+            del value["$defs"]["mls_governance_binding"]["allOf"][0]["then"]
 
-        self.assertTrue(any("forbid them" in error for error in self._run(SCHEMA, mutate)))
+        self.assertTrue(any("Call must reject" in error for error in self._run(SCHEMA, mutate)))
 
     def test_decoder_limits_must_match_the_gate(self) -> None:
         def mutate(value):

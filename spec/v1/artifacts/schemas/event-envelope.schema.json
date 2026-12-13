@@ -137,10 +137,10 @@
         "ak.self.agent.resume",
         "ak.sidecar.audience.confirm",
         "ak.sidecar.context.attach",
-        "ak.sidecar.create",
         "ak.sidecar.endpoint.confirm",
         "ak.sidecar.exchange.control",
         "ak.sidecar.permission.set",
+        "ak.sidecar.solo.begin",
         "ak.space.archive",
         "ak.space.create",
         "ak.space.parent",
@@ -277,10 +277,10 @@
           "ak.self.agent.resume",
           "ak.sidecar.audience.confirm",
           "ak.sidecar.context.attach",
-          "ak.sidecar.create",
           "ak.sidecar.endpoint.confirm",
           "ak.sidecar.exchange.control",
           "ak.sidecar.permission.set",
+          "ak.sidecar.solo.begin",
           "ak.space.archive",
           "ak.space.create",
           "ak.space.parent",
@@ -302,7 +302,7 @@
     },
     "scope_ref": {
       "$ref": "#/$defs/scope_ref",
-      "description": "Producer-signed closed scope. Only creation may use the corresponding genesis selector. Sidecar IDs derive from the creation Event, independently of the owner PCR. Each subsequent private Event carries sidecar_id here."
+      "description": "Producer-signed closed scope. Only creation may use the corresponding genesis selector. Private Realm IDs derive from the Realm creation Event, independently of the owner PCR. Each subsequent private Event carries realm_id here."
     },
     "actor_id": {
       "$ref": "./common-ids.schema.json#/$defs/actor_id",
@@ -961,7 +961,7 @@
             "$ref": "./event-payload.schema.json#/$defs/sidecar_exchange_control_payload"
           },
           "scope_ref": {
-            "$ref": "#/$defs/scope_ref/oneOf/1"
+            "$ref": "#/$defs/scope_ref/oneOf/0"
           }
         }
       }
@@ -1216,7 +1216,7 @@
                               ],
                               "x-arkret-value-ownership": {
                                 "class": "owned_symbol",
-                                "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/recording_transition/properties/to",
+                                "authority": "event-payload.schema.json#/allOf/21/then/allOf/0/if/anyOf/0/properties/payload/properties/recording_transition/properties/to",
                                 "owner": "event-envelope.schema.json#/allOf/21/then/allOf/0/if/anyOf/0/properties/payload/properties/recording_transition/properties/to",
                                 "values": [
                                   "ready",
@@ -1252,7 +1252,7 @@
                               ],
                               "x-arkret-value-ownership": {
                                 "class": "owned_symbol",
-                                "authority": "event-payload.schema.json#/$defs/call_state_payload/properties/transcript_transition/properties/to",
+                                "authority": "event-payload.schema.json#/allOf/21/then/allOf/0/if/anyOf/1/properties/payload/properties/transcript_transition/properties/to",
                                 "owner": "event-envelope.schema.json#/allOf/21/then/allOf/0/if/anyOf/1/properties/payload/properties/transcript_transition/properties/to",
                                 "values": [
                                   "ready",
@@ -2382,45 +2382,9 @@
         "properties": {
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/message_create_payload"
-          }
-        },
-        "if": {
-          "properties": {
-            "scope_ref": {
-              "required": [
-                "sidecar_id"
-              ]
-            }
-          }
-        },
-        "then": {
-          "properties": {
-            "payload": {
-              "not": {
-                "anyOf": [
-                  {
-                    "required": [
-                      "strand_id"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "track_name"
-                    ]
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "else": {
-          "properties": {
-            "payload": {
-              "required": [
-                "strand_id",
-                "track_name"
-              ]
-            }
+          },
+          "scope_ref": {
+            "$ref": "#/$defs/scope_ref/oneOf/0"
           }
         },
         "allOf": [
@@ -2444,58 +2408,14 @@
             "then": {
               "properties": {
                 "scope_ref": {
-                  "$ref": "#/$defs/scope_ref/oneOf/1"
+                  "$ref": "#/$defs/scope_ref/oneOf/0"
                 },
                 "payload": {
                   "required": [
-                    "content"
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "properties": {
-                "scope_ref": {
-                  "required": [
-                    "sidecar_id"
-                  ]
-                },
-                "payload": {
-                  "required": [
-                    "content"
-                  ]
-                }
-              }
-            },
-            "then": {
-              "properties": {
-                "payload": {
-                  "required": [
+                    "content",
                     "participant_authority_digest",
                     "audience_revision"
                   ]
-                }
-              }
-            },
-            "else": {
-              "properties": {
-                "payload": {
-                  "not": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "participant_authority_digest"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "audience_revision"
-                        ]
-                      }
-                    ]
-                  }
                 }
               }
             }
@@ -2553,6 +2473,9 @@
         "properties": {
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/message_revise_payload"
+          },
+          "scope_ref": {
+            "$ref": "#/$defs/scope_ref/oneOf/0"
           }
         },
         "allOf": [
@@ -2576,58 +2499,14 @@
             "then": {
               "properties": {
                 "scope_ref": {
-                  "$ref": "#/$defs/scope_ref/oneOf/1"
+                  "$ref": "#/$defs/scope_ref/oneOf/0"
                 },
                 "payload": {
                   "required": [
-                    "content"
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "properties": {
-                "scope_ref": {
-                  "required": [
-                    "sidecar_id"
-                  ]
-                },
-                "payload": {
-                  "required": [
-                    "content"
-                  ]
-                }
-              }
-            },
-            "then": {
-              "properties": {
-                "payload": {
-                  "required": [
+                    "content",
                     "participant_authority_digest",
                     "audience_revision"
                   ]
-                }
-              }
-            },
-            "else": {
-              "properties": {
-                "payload": {
-                  "not": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "participant_authority_digest"
-                        ]
-                      },
-                      {
-                        "required": [
-                          "audience_revision"
-                        ]
-                      }
-                    ]
-                  }
                 }
               }
             }
@@ -4013,7 +3892,7 @@
             "$ref": "./event-payload.schema.json#/$defs/sidecar_context_attach_payload"
           },
           "scope_ref": {
-            "$ref": "#/$defs/scope_ref/oneOf/1"
+            "$ref": "#/$defs/scope_ref/oneOf/0"
           }
         }
       }
@@ -4022,13 +3901,13 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.sidecar.create",
+            "const": "ak.sidecar.solo.begin",
             "x-arkret-value-ownership": {
               "class": "namespaced_symbol",
               "authority": "event-envelope.schema.json#/allOf/99/if/properties/kind",
               "owner": "event-envelope.schema.json#/allOf/99/if/properties/kind",
               "values": [
-                "ak.sidecar.create"
+                "ak.sidecar.solo.begin"
               ]
             }
           }
@@ -4040,10 +3919,10 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/sidecar_create_payload"
+            "$ref": "./event-payload.schema.json#/$defs/sidecar_solo_begin_payload"
           },
           "scope_ref": {
-            "$ref": "#/$defs/scope_ref/oneOf/4"
+            "$ref": "#/$defs/scope_ref/oneOf/0"
           }
         }
       }
@@ -5589,7 +5468,7 @@
             "$ref": "./event-payload.schema.json#/$defs/sidecar_audience_confirm_payload"
           },
           "scope_ref": {
-            "$ref": "#/$defs/scope_ref/oneOf/1"
+            "$ref": "#/$defs/scope_ref/oneOf/0"
           }
         }
       }
@@ -5862,7 +5741,7 @@
             "$ref": "./event-payload.schema.json#/$defs/sidecar_permission_set_payload"
           },
           "scope_ref": {
-            "$ref": "#/$defs/scope_ref/oneOf/1"
+            "$ref": "#/$defs/scope_ref/oneOf/0"
           }
         }
       }
@@ -5892,32 +5771,41 @@
             "$ref": "./event-payload.schema.json#/$defs/sidecar_endpoint_confirm_payload"
           },
           "scope_ref": {
-            "$ref": "#/$defs/scope_ref/oneOf/1"
+            "$ref": "#/$defs/scope_ref/oneOf/0"
           }
         }
       }
     },
     {
       "if": {
-        "properties": {
-          "scope_ref": {
-            "$ref": "#/$defs/scope_ref/oneOf/4"
-          }
-        }
-      },
-      "then": {
         "properties": {
           "kind": {
             "$ref": "#/allOf/99/if/properties/kind"
           }
         }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "executed_by"
+              ]
+            },
+            {
+              "required": [
+                "authorization_ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
       "if": {
         "properties": {
           "scope_ref": {
-            "$ref": "#/$defs/scope_ref/oneOf/5"
+            "$ref": "#/$defs/scope_ref/oneOf/3"
           }
         }
       },
@@ -5994,6 +5882,50 @@
         "properties": {
           "executed_by": {
             "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "actor_id": {
+            "$ref": "./common-ids.schema.json#/$defs/ghost_actor"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "external_ref",
+          "executed_by",
+          "authorization_ref",
+          "applet_id"
+        ],
+        "properties": {
+          "external_ref": {
+            "type": "object",
+            "required": [
+              "protocol",
+              "instance_id",
+              "location_id"
+            ],
+            "properties": {
+              "protocol": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+              },
+              "instance_id": {
+                "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
+              },
+              "location_id": {
+                "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
+              },
+              "event_id": {
+                "$ref": "#/$defs/external_ref/properties/event_id",
+                "x-arkret-preimage-commitment": "fixed_event"
+              }
+            },
+            "additionalProperties": false
           }
         }
       }
@@ -6090,31 +6022,6 @@
         {
           "type": "object",
           "required": [
-            "kind",
-            "sidecar_id"
-          ],
-          "properties": {
-            "kind": {
-              "const": "sidecar",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "event-envelope.schema.json#/$defs/scope_ref/oneOf/1/properties/kind",
-                "owner": "event-envelope.schema.json#/$defs/scope_ref/oneOf/1/properties/kind",
-                "values": [
-                  "sidecar"
-                ]
-              }
-            },
-            "sidecar_id": {
-              "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
-            }
-          },
-          "additionalProperties": false,
-          "description": "Private stream governed by the home Station, with an owner-confirmed audience derived from current project admissions."
-        },
-        {
-          "type": "object",
-          "required": [
             "kind"
           ],
           "properties": {
@@ -6122,8 +6029,8 @@
               "const": "realm_genesis",
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "event-envelope.schema.json#/$defs/scope_ref/oneOf/2/properties/kind",
-                "owner": "event-envelope.schema.json#/$defs/scope_ref/oneOf/2/properties/kind",
+                "authority": "event-envelope.schema.json#/$defs/scope_ref/oneOf/1/properties/kind",
+                "owner": "event-envelope.schema.json#/$defs/scope_ref/oneOf/1/properties/kind",
                 "values": [
                   "realm_genesis"
                 ]
@@ -6144,8 +6051,8 @@
               "const": "realm_control",
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "event-envelope.schema.json#/$defs/scope_ref/oneOf/3/properties/kind",
-                "owner": "event-envelope.schema.json#/$defs/scope_ref/oneOf/3/properties/kind",
+                "authority": "event-envelope.schema.json#/$defs/scope_ref/oneOf/2/properties/kind",
+                "owner": "event-envelope.schema.json#/$defs/scope_ref/oneOf/2/properties/kind",
                 "values": [
                   "realm_control"
                 ]
@@ -6153,26 +6060,6 @@
             },
             "realm_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_id"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "const": "sidecar_genesis",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "event-envelope.schema.json#/$defs/scope_ref/oneOf/4/properties/kind",
-                "owner": "event-envelope.schema.json#/$defs/scope_ref/oneOf/4/properties/kind",
-                "values": [
-                  "sidecar_genesis"
-                ]
-              }
             }
           },
           "additionalProperties": false
@@ -6189,8 +6076,8 @@
               "const": "call",
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "event-envelope.schema.json#/$defs/scope_ref/oneOf/5/properties/kind",
-                "owner": "event-envelope.schema.json#/$defs/scope_ref/oneOf/5/properties/kind",
+                "authority": "event-envelope.schema.json#/$defs/scope_ref/oneOf/3/properties/kind",
+                "owner": "event-envelope.schema.json#/$defs/scope_ref/oneOf/3/properties/kind",
                 "values": [
                   "call"
                 ]
@@ -6267,7 +6154,7 @@
     "membership_compensation_delegation_ref": {
       "type": "string",
       "pattern": "^ak:membership_compensation_delegation:sha256:[0-9a-f]{64}$",
-      "description": "Content-addressed accepted-at membership compensation delegation. It is valid only for ak.member.state leave/remove submitted with the matching closed Event submission transport-only membership_compensation_evidence carrier and registered single-use evaluator. This carrier is not an ak:sidecar: Sidecar object and has no participant semantics. The lowercase hex suffix is the sole wire carrier of the delegation digest (encoding.md 4.0.1)."
+      "description": "Content-addressed accepted-at membership compensation delegation. It is valid only for ak.member.state leave/remove submitted with the matching closed Event submission transport-only membership_compensation_evidence carrier and registered single-use evaluator. This carrier is not a private workspace and has no participant semantics. The lowercase hex suffix is the sole wire carrier of the delegation digest (encoding.md 4.0.1)."
     },
     "semantic_ref": {
       "description": "Closed business-reference union. authorized_by names a stable GrantId; all other roles name an immutable Event. Commit continuity is carried only by StreamCommit.previous_commit_ref.",
@@ -6638,10 +6525,10 @@
                 "ak.self.agent.resume",
                 "ak.sidecar.audience.confirm",
                 "ak.sidecar.context.attach",
-                "ak.sidecar.create",
                 "ak.sidecar.endpoint.confirm",
                 "ak.sidecar.exchange.control",
                 "ak.sidecar.permission.set",
+                "ak.sidecar.solo.begin",
                 "ak.space.archive",
                 "ak.space.create",
                 "ak.space.parent",
@@ -6772,10 +6659,10 @@
                   "ak.self.agent.resume",
                   "ak.sidecar.audience.confirm",
                   "ak.sidecar.context.attach",
-                  "ak.sidecar.create",
                   "ak.sidecar.endpoint.confirm",
                   "ak.sidecar.exchange.control",
                   "ak.sidecar.permission.set",
+                  "ak.sidecar.solo.begin",
                   "ak.space.archive",
                   "ak.space.create",
                   "ak.space.parent",
@@ -6921,10 +6808,10 @@
             "ak.self.agent.resume",
             "ak.sidecar.audience.confirm",
             "ak.sidecar.context.attach",
-            "ak.sidecar.create",
             "ak.sidecar.endpoint.confirm",
             "ak.sidecar.exchange.control",
             "ak.sidecar.permission.set",
+            "ak.sidecar.solo.begin",
             "ak.space.archive",
             "ak.space.create",
             "ak.space.parent",
@@ -7061,10 +6948,10 @@
               "ak.self.agent.resume",
               "ak.sidecar.audience.confirm",
               "ak.sidecar.context.attach",
-              "ak.sidecar.create",
               "ak.sidecar.endpoint.confirm",
               "ak.sidecar.exchange.control",
               "ak.sidecar.permission.set",
+              "ak.sidecar.solo.begin",
               "ak.space.archive",
               "ak.space.create",
               "ak.space.parent",

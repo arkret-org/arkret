@@ -280,11 +280,10 @@ class MlsCreatorBootstrapTransactionLintTest(unittest.TestCase):
 
     def test_sidecar_scope_not_excluded_fails(self) -> None:
         def mutate(registry):
-            registry["scope_kind_applicability"]["applicable_scope_kinds"] = [
-                "realm",
-                "sidecar",
+            registry["realm_purpose_applicability"]["applicable_realm_purposes"] = [
+                "collaboration", "direct_conversation", "principal_control", "agent_control", "sidecar",
             ]
-            registry["scope_kind_applicability"]["excluded_scope_kinds"] = []
+            registry["realm_purpose_applicability"]["excluded_realm_purposes"] = []
 
         errors = self._run(mutate_registry=mutate)
         self.assertTrue(
@@ -294,12 +293,12 @@ class MlsCreatorBootstrapTransactionLintTest(unittest.TestCase):
 
     def test_silent_scope_kind_fails(self) -> None:
         def mutate(registry):
-            registry["scope_kind_applicability"]["excluded_scope_kinds"] = []
-            registry["scope_kind_applicability"]["applicable_scope_kinds"] = ["realm"]
+            registry["realm_purpose_applicability"]["excluded_realm_purposes"] = []
+            registry["realm_purpose_applicability"]["applicable_realm_purposes"] = ["collaboration"]
 
         errors = self._run(mutate_registry=mutate)
         self.assertTrue(
-            any("every registered effective_scope kind" in error for error in errors),
+            any("every registered Realm purpose" in error for error in errors),
             errors,
         )
 

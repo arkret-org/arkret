@@ -20,7 +20,7 @@ UINT64_MAX = (1 << 64) - 1
 
 REALM_ID = "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
 OTHER_REALM_ID = "ak:realm:ATh7OWLLpUdTVYsKdp6rkClScUpjYJlF1Y3byjeyHS8J"
-SIDECAR_ID = "ak:sidecar:AZUfzdx1qBOtCsg2CGmS3QLP7vlDe_kxRx0pxdxefWTa"
+PRIVATE_REALM_ID = "ak:realm:AZUfzdx1qBOtCsg2CGmS3QLP7vlDe_kxRx0pxdxefWTa"
 BASE_REF = "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq"
 OTHER_BASE_REF = "ak:event:AbhX3-n_FG8scl_4zkFai8VRhqvIwjOeWHvA8D3mQ9V7"
 SIDECAR_MEMBERS = ("participant_authority_digest",)
@@ -33,7 +33,8 @@ def _fixture_event_ref(label: str) -> str:
 
 PARTICIPANT_AUTHORITY_PREIMAGE = {
     "domain": "ak.sidecar.participant_authority.v1",
-    "sidecar_id": SIDECAR_ID,
+    "mode": "project",
+    "realm_id": PRIVATE_REALM_ID,
     "source_realm_id": REALM_ID,
     "controller_join_event_ref": _fixture_event_ref("sidecar/controller/join"),
     "controller_account_id": {
@@ -94,7 +95,7 @@ def realm_scope() -> dict[str, str]:
 
 
 def sidecar_scope() -> dict[str, str]:
-    return {"kind": "sidecar", "sidecar_id": SIDECAR_ID}
+    return {"kind": "realm", "realm_id": PRIVATE_REALM_ID}
 
 
 def binding(scope: dict[str, str], *, base: str | None = BASE_REF,
@@ -106,7 +107,7 @@ def binding(scope: dict[str, str], *, base: str | None = BASE_REF,
         "next_epoch": next_,
         "key_access_revision": revision,
     }
-    if scope["kind"] == "sidecar":
+    if scope == sidecar_scope():
         value["participant_authority_digest"] = PARTICIPANT_AUTHORITY_DIGEST
     return value
 

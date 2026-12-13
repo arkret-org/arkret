@@ -92,35 +92,8 @@
         }
       },
       "additionalProperties": false,
-      "description": "Producer-signed directional relation for one exact encrypted invitation and one holder. It is transient, not a Signal ID, Consent ledger, Call creator inference or participant authorization. scope_ref must match the ordinary Realm scope of the accepted CallCreate. Realm purpose and the accepted authority stream are checked semantically.",
-      "x-arkret-signature-domain": "ak.call.invitation.v1",
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "scope_ref": {
-                "$ref": "./stream-commit.schema.json#/$defs/stream_ref/oneOf/0"
-              }
-            }
-          },
-          "then": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "holder_admission_generation"
-                  ]
-                },
-                {
-                  "required": [
-                    "inviter_admission_generation"
-                  ]
-                }
-              ]
-            }
-          }
-        }
-      ]
+      "description": "Directional invitation bound to the accepted parent Realm. Require admission generations for private Agent endpoints and forbid them outside verified Sidecar Realms.",
+      "x-arkret-signature-domain": "ak.call.invitation.v1"
     },
     "send_request_body": {
       "type": "object",

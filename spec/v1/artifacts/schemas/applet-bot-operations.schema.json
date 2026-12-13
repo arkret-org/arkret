@@ -30,7 +30,7 @@
           "$ref": "./realm-join-intake.schema.json#/$defs/request_id"
         },
         "display_name": {
-          "$ref": "./account-operations.schema.json#/$defs/non_empty_string"
+          "$ref": "./string-profiles.schema.json#/$defs/display_text_256"
         }
       },
       "additionalProperties": false

@@ -1,8 +1,9 @@
 {
   "description": "Closed inventory of schema field names intentionally mentioned by operation notes outside their request/response body schema closure, including registered HTTP parameters and separately retained objects. Each exact operation/name pair must remain exercised; no entry changes a wire name or its canonical schema.",
   "operations": {
-    "ak.edge.applet.third_party_users.read.list.v1": [
-      "applet_id"
+    "ak.edge.applet.ghost.read.resolve.v1": [
+      "external_user_id",
+      "ghost_lookup_namespaces"
     ],
     "ak.gate.account.command.finalize_device_pairing.v1": [
       "account_handoff_grant",

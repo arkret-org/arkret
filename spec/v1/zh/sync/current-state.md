@@ -108,9 +108,9 @@ membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../g
   `expected_state_digest` 对折叠后的当前覆写作 CAS（摘要输入见本节下文）；
 - `agent_action_approval`：以 `approval_id` 选择一条 controller 对 exact 预写 Event 的不可变确认；
   `(controller ActorId, approval_nonce)` 是一次性分配，exact replay 返回原结果，换字节复用 nonce 必须零写入拒绝；
-- `sidecar_exchange_controls` 按本流及已有上下文定位。原签控制按原保护方式验证，认证密文先解密，再按 exchange_id、basis_event_ids 与 action 折叠。
+- `sidecar_exchange_controls` 按本流及私人 Strand 定位。原签控制按原保护方式验证，认证密文先解密，再按 exchange_id、basis_event_ids 与 action 折叠。
 
-self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义、关联或交互控制。定义只传 kind，后两者再传 `source_context_ref`。由该流导出 Sidecar ID。H 在同一切面核对端点、准入世代和下界。失权、不可见或未知流统一隐藏。已获准且确知从未写入时才可给 never_written。present 与 never_written 从 `effective_stream_head.stream_ref` 取得唯一流坐标。逐项核结果来源、修订及 selector，私人流任期固定 0。peer 只处理 Realm 的既有 selector，私人流不转发。
+self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义、关联或交互控制。定义只传 kind，关联再传 `source_context_ref`，交互控制再传私人 `strand_id`。由该流导出 私人 RealmId。H 在同一切面核对端点、准入世代和下界。失权、不可见或未知流统一隐藏。已获准且确知从未写入时才可给 never_written。present 与 never_written 从 `effective_stream_head.stream_ref` 取得唯一流坐标。逐项核结果来源、修订及 selector，私人流任期固定 0。peer 只处理 Realm 的既有 selector，私人流不转发。
 
 `ak.peer.current_state.read.exact.v1` 将原 `requester_account_id` 与同一 self selector 送到当前 G。H 认证原会话；G 要求完整账号的 station_id 等于已验 Source-Service-ID，并独立按各类 selector 的当前披露门在同一治理任期／stream cut 读取。除下述无流头的 member_cleanup_basis 专项外，只有原签发人的 owned_agent grant 沿既有退群后精确撤权读取例外；受管 Applet 设备仍直接访问 G。对带流头的答复，H 独立解析并核 G 的当前权威、同 Realm／stream、generation、selector 和 revision 不超 head，再复核原 session／device 与交付权限。超时、换任期、缺覆盖或缺项均为 revision_unavailable，不能推出 never_written；越权、不可见与未知目标统一 not_found。
 
@@ -135,9 +135,10 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
 - `realm_search_policy`：Realm singleton，完整置换搜索 profile、服务 allowlist、数据类别与泄漏等级；
 - `rsvp`：以 `(event_ref, canonical occurrence, responder_actor_id)` 选择一个响应，值为完整 `rsvp_entry`；
 - `schema_definition`：以稳定 JSON Schema `$id` 选择 create-once 定义；exact replay 幂等，异字节复用同 id 拒绝；
-- `sidecar`：以 Event-derived `sidecar_id` 选择 native Sidecar 物化值；create 同时占用
+- `sidecar`：以 Event-derived `realm_id` 选择私人 Realm 的 Sidecar 投影；create 同时占用
   `(controller_account_id, source_realm_id)` singleton，禁止第二个 live Sidecar；
-- `sidecar_context`：以 `(sidecar_id, canonical source_context_ref)` 选择版本化 UI context attach；
+- `sidecar_exchange_controls` 按私人 realm_id 和真实 strand_id 选择带独立 Event dot 的集合，不以密文内部值索引。
+- `sidecar_context`：以 `(realm_id, canonical source_context_ref)` 选择版本化 UI context attach；
 - `strand_watch`：以 `(strand_id, watcher_actor_id)` 选择 watch current value；值是
   `null` 或 `{level, level_public?}`，`expected_value` 只作 whole-value CAS，不进入结果；
 - `strand`：以 `strand_id` 选择 Strand；

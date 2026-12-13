@@ -5608,7 +5608,7 @@ def _deterministic_member_order() -> list[str]:
     return [name for _, name in sorted((_cbor_text(name), name) for name in members)]
 
 
-def _binding_member_violation(value: Any) -> str | None:
+def _binding_member_violation(value: Any, private_realm: str) -> str | None:
     """Scope-bound member set of a decoded binding.
 
     Five members are shared by every scope; only the participant digest is
@@ -5625,7 +5625,7 @@ def _binding_member_violation(value: Any) -> str | None:
     if set(BINDING_MEMBERS) - members:
         return "missing_member"
     scope = value.get("effective_scope")
-    is_sidecar = isinstance(scope, dict) and scope.get("kind") == "sidecar"
+    is_sidecar = isinstance(scope, dict) and scope.get("kind") == "realm" and scope.get("realm_id") == private_realm
     present = members & set(SIDECAR_BINDING_MEMBERS)
     if is_sidecar and present != set(SIDECAR_BINDING_MEMBERS):
         return "sidecar_member_missing"
@@ -5751,11 +5751,13 @@ def _check_sidecar_participant_authority(lint: Lint, path: Path, data: dict[str,
     schema_path = ARTIFACTS / "schemas/agent-operations.schema.json"
     document = load_json(lint, schema_path)
     schema = (document or {}).get("$defs", {}).get("sidecar_participant_authority_preimage", {})
-    members = ["domain", "sidecar_id", "source_realm_id", "controller_account_id", "controller_join_event_ref", "desired_agents"]
+    members = ["domain", "realm_id", "source_realm_id", "controller_account_id", "controller_join_event_ref", "desired_agents", "mode", "solo_intent_event_ref"]
     properties = schema.get("properties", {})
     agents = properties.get("desired_agents", {})
     item = agents.get("items", {})
-    if (schema.get("required") != members or list(properties) != members
+    if (schema.get("required") != members[:4] + ["mode"] or list(properties) != members
+            or schema.get("else", {}).get("required") != ["desired_agents", "controller_join_event_ref"]
+            or schema.get("then", {}).get("required") != ["solo_intent_event_ref"]
             or schema.get("additionalProperties") is not False
             or properties.get("domain", {}).get("const") != "ak.sidecar.participant_authority.v1"
             or properties.get("controller_account_id", {}).get("$ref") != "./common-ids.schema.json#/$defs/account_id"
@@ -5763,7 +5765,7 @@ def _check_sidecar_participant_authority(lint: Lint, path: Path, data: dict[str,
             or item.get("required") != ["agent_account_id", "agent_join_event_ref", "admission_generation"]
             or list(item.get("properties", {})) != ["agent_account_id", "agent_join_event_ref", "admission_generation"]
             or item.get("additionalProperties") is not False):
-        lint.fail(schema_path, "Sidecar participant preimage must retain only its six incarnation-bound members, without a business count cap")
+        lint.fail(schema_path, "Sidecar participant preimage must retain the distinct project and solo branches, without a business count cap")
     context = (document or {}).get("$defs", {}).get("sidecar_mls_context", {})
     if "authority_stream_head" in context.get("properties", {}):
         lint.fail(schema_path, "Sidecar view must not retain the removed authority reference array")
@@ -5871,6 +5873,7 @@ def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
     }
     if {item.get("name") for item in accepted if isinstance(item, dict)} != accepted_names:
         lint.fail(path, f"accepted samples must be exactly {sorted(accepted_names)}")
+    private_realm = json.loads(data["participant_authority"]["samples"][0]["preimage_utf8"])["realm_id"]
     seen_scope_kinds: set[str] = set()
     for index, sample in enumerate(accepted):
         if not isinstance(sample, dict):
@@ -5882,11 +5885,11 @@ def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
             lint.fail(path, f"accepted[{index}] is not deterministic: {failure}")
         elif {key: str(value) if key in ("previous_epoch", "next_epoch", "key_access_revision") else value for key,value in decoded.items()} != binding:
             lint.fail(path, f"accepted[{index}] does not decode to its stated binding")
-        if not isinstance(binding, dict) or _binding_member_violation(binding) is not None:
+        if not isinstance(binding, dict) or _binding_member_violation(binding, private_realm) is not None:
             lint.fail(
                 path,
                 f"accepted[{index}] is not the five shared members plus exactly the "
-                f"Sidecar-only members its scope requires: {_binding_member_violation(binding)}",
+                f"Sidecar-only members its scope requires: {_binding_member_violation(binding, private_realm)}",
             )
             continue
         check_json_instance_against_schema(
@@ -5898,7 +5901,7 @@ def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
         )
         scope = binding.get("effective_scope")
         if isinstance(scope, dict) and isinstance(scope.get("kind"), str):
-            seen_scope_kinds.add(scope["kind"])
+            seen_scope_kinds.add("sidecar" if scope.get("realm_id") == private_realm else scope["kind"])
         for field in ("previous_epoch", "next_epoch", "key_access_revision"):
             value = binding.get(field)
             if not isinstance(value, str) or re.fullmatch(r"0|[1-9][0-9]*", value) is None or int(value) > MLS_BINDING_UINT64_MAX:
@@ -5918,7 +5921,7 @@ def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
         "non_sidecar_carries_sidecar_member",
         "authority_stream_head_forbidden",
     }
-    schema_expressible_violations = member_set_violations
+    schema_expressible_violations = member_set_violations - {"sidecar_member_missing", "non_sidecar_carries_sidecar_member"}
     seen: set[str] = set()
     for index, sample in enumerate(samples):
         if not isinstance(sample, dict):
@@ -5943,11 +5946,11 @@ def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
                     f"{label} is meant to be a well-formed encoding of the wrong "
                     f"member set, but it does not decode: {failure}",
                 )
-            elif _binding_member_violation(decoded) != name:
+            elif _binding_member_violation(decoded, private_realm) != name:
                 lint.fail(
                     path,
                     f"{label} claims {name} but the member-set check reports "
-                    f"{_binding_member_violation(decoded) or 'a valid binding'}",
+                    f"{_binding_member_violation(decoded, private_realm) or 'a valid binding'}",
                 )
             elif not isinstance(expected, dict) or expected.get("reason") != "schema_violation":
                 lint.fail(path, f"{label} must be rejected as schema_violation")
@@ -6042,7 +6045,8 @@ def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
     schema_path = ARTIFACTS / "schemas" / "event-payload.schema.json"
     schema = load_json(lint, schema_path)
     expected_sidecar_handshake = {
-        "effective_scope_kinds": ["sidecar"],
+        "effective_scope_kinds": ["realm"],
+        "verified_realm_purposes": ["sidecar"],
         "proposal_wire_format": "mls_public_message",
         "commit_wire_format": "mls_public_message",
         "secret_mac_verification_role": "member",
@@ -6081,24 +6085,16 @@ def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
                 lint.fail(schema_path, f"mls_governance_binding.{field} must be uint64")
         if "authority_stream_head" in binding_schema.get("properties", {}):
             lint.fail(schema_path, "Sidecar must not reintroduce its removed reference array")
-        sidecar_rule = next(
-            (
-                rule for rule in binding_schema.get("allOf", [])
-                if isinstance(rule, dict)
-                and rule.get("then", {}).get("required") == list(SIDECAR_BINDING_MEMBERS)
-            ),
-            None,
-        )
-        if sidecar_rule is None or sidecar_rule.get("if", {}).get("properties", {}).get(
-            "effective_scope", {}
-        ).get("properties", {}).get("kind", {}).get("const") != "sidecar" or sidecar_rule.get(
-            "else"
-        ) != {"not": {"anyOf": [{"required": [member]} for member in SIDECAR_BINDING_MEMBERS]}}:
-            lint.fail(
-                schema_path,
-                "mls_governance_binding must require the Sidecar digest for the sidecar scope "
-                "and forbid them for every other scope",
-            )
+        expected_rule = {
+            "if": {"properties": {"effective_scope": {"properties": {"kind": {"const": "call"}}}}},
+            "then": {"not": {"anyOf": [{"required": [member]} for member in SIDECAR_BINDING_MEMBERS]}},
+        }
+        if not any(rule.get("then") == expected_rule["then"] and rule.get("if", {}).get("properties", {}).get(
+                "effective_scope", {}).get("properties", {}).get("kind", {}).get("const") == "call"
+                for rule in binding_schema.get("allOf", [])):
+            lint.fail(schema_path, "Call must reject the private participant digest")
+        if schema["x-arkret-public-handshake-contract"].get("verified_realm_purposes") != ["collaboration", "direct_conversation"]:
+            lint.fail(schema_path, "Public handshake requires verified business Realm purposes")
 
     proposal_schema = definitions.get("mls_genesis_binding_proposal_carrier")
     required_carrier = ["event_kind", "proposal_kind", "sender_actor_id", "target_scope", "proposed_group_genesis_binding"]
@@ -7825,13 +7821,13 @@ MLS_CREATOR_BOOTSTRAP_AMENDMENT_KEYS = (
     "exit_rule",
 )
 
-MLS_CREATOR_BOOTSTRAP_SCOPE_KIND_KEYS = (
-    "applicable_scope_kinds",
-    "excluded_scope_kinds",
+MLS_CREATOR_BOOTSTRAP_REALM_PURPOSE_KEYS = (
+    "applicable_realm_purposes",
+    "excluded_realm_purposes",
     "rule",
 )
 
-MLS_CREATOR_BOOTSTRAP_SCOPE_KINDS = ("realm", "sidecar")
+MLS_CREATOR_BOOTSTRAP_REALM_PURPOSES = ("collaboration", "direct_conversation", "principal_control", "agent_control", "sidecar")
 
 MLS_CREATOR_BOOTSTRAP_TRANSITION_KEYS = (
     "transition_id",
@@ -7877,7 +7873,7 @@ MLS_CREATOR_BOOTSTRAP_SCENARIOS = (
 )
 
 
-def check_mls_creator_bootstrap_scope_kinds(
+def check_mls_creator_bootstrap_realm_purposes(
     lint: Lint, registry_path: Path, registry: dict[str, Any]
 ) -> None:
     """Refuse a creator bootstrap registry that stays silent about Sidecar scopes.
@@ -7888,49 +7884,49 @@ def check_mls_creator_bootstrap_scope_kinds(
     stated positively and the excluded kind is named.
     """
 
-    block = registry.get("scope_kind_applicability")
+    block = registry.get("realm_purpose_applicability")
     if not isinstance(block, dict):
-        lint.fail(registry_path, "scope_kind_applicability must be an object")
+        lint.fail(registry_path, "realm_purpose_applicability must be an object")
         return
-    if tuple(block.keys()) != MLS_CREATOR_BOOTSTRAP_SCOPE_KIND_KEYS:
+    if tuple(block.keys()) != MLS_CREATOR_BOOTSTRAP_REALM_PURPOSE_KEYS:
         lint.fail(
             registry_path,
-            "scope_kind_applicability must declare exactly "
-            f"{list(MLS_CREATOR_BOOTSTRAP_SCOPE_KIND_KEYS)} in that order",
+            "realm_purpose_applicability must declare exactly "
+            f"{list(MLS_CREATOR_BOOTSTRAP_REALM_PURPOSE_KEYS)} in that order",
         )
         return
-    applicable = block["applicable_scope_kinds"]
-    excluded = block["excluded_scope_kinds"]
-    for key, value in (("applicable_scope_kinds", applicable), ("excluded_scope_kinds", excluded)):
+    applicable = block["applicable_realm_purposes"]
+    excluded = block["excluded_realm_purposes"]
+    for key, value in (("applicable_realm_purposes", applicable), ("excluded_realm_purposes", excluded)):
         if not isinstance(value, list) or len(set(value)) != len(value):
             lint.fail(
                 registry_path,
-                f"scope_kind_applicability.{key} must be a duplicate-free array",
+                f"realm_purpose_applicability.{key} must be a duplicate-free array",
             )
             return
     if not applicable:
-        lint.fail(registry_path, "scope_kind_applicability.applicable_scope_kinds must be non-empty")
+        lint.fail(registry_path, "realm_purpose_applicability.applicable_realm_purposes must be non-empty")
         return
-    unknown = sorted((set(applicable) | set(excluded)) - set(MLS_CREATOR_BOOTSTRAP_SCOPE_KINDS))
+    unknown = sorted((set(applicable) | set(excluded)) - set(MLS_CREATOR_BOOTSTRAP_REALM_PURPOSES))
     if unknown:
-        lint.fail(registry_path, f"scope_kind_applicability names unregistered scope kinds: {unknown}")
+        lint.fail(registry_path, f"realm_purpose_applicability names unregistered scope kinds: {unknown}")
     if set(applicable) & set(excluded):
         lint.fail(registry_path, "a scope kind cannot be both applicable and excluded")
-    if set(applicable) | set(excluded) != set(MLS_CREATOR_BOOTSTRAP_SCOPE_KINDS):
+    if set(applicable) | set(excluded) != set(MLS_CREATOR_BOOTSTRAP_REALM_PURPOSES):
         lint.fail(
             registry_path,
-            "scope_kind_applicability must take a position on every registered effective_scope kind "
-            f"{list(MLS_CREATOR_BOOTSTRAP_SCOPE_KINDS)}",
+            "realm_purpose_applicability must take a position on every registered Realm purpose "
+            f"{list(MLS_CREATOR_BOOTSTRAP_REALM_PURPOSES)}",
         )
-    if "sidecar" not in excluded:
+    if set(excluded) != {"principal_control", "agent_control", "sidecar"}:
         lint.fail(
             registry_path,
-            "sidecar MUST be excluded: encryption-and-audit.md section 2.5.1 keeps its independent "
+            "control Realms and sidecar MUST be excluded: encryption-and-audit.md section 2.5.1 keeps its independent "
             "handshake profile and this transaction does not change the Sidecar contract",
         )
     rule = block["rule"]
     if not isinstance(rule, str) or "sidecar" not in rule:
-        lint.fail(registry_path, "scope_kind_applicability.rule must state the Sidecar exclusion")
+        lint.fail(registry_path, "realm_purpose_applicability.rule must state the Sidecar exclusion")
 
 
 def check_mls_creator_bootstrap_amendment(
@@ -8052,7 +8048,7 @@ def check_mls_genesis_timestamp_cases(lint: Lint, fixture: dict) -> None:
     required = {
         "event_field": "created_at", "payload_field": "created_at",
         "comparison": "canonical_timestamp_string_equality",
-        "effective_scope_kinds": ["realm", "sidecar", "call"],
+        "effective_scope_kinds": ["realm", "call"],
         "check_phase": "before_any_accepted_effect",
         "mismatch_error_code": "failed_precondition", "mismatch_reason_code": None,
         "mismatch_accepted_effects": [],
@@ -8092,6 +8088,8 @@ def check_mls_genesis_timestamp_cases(lint: Lint, fixture: dict) -> None:
                 raise ValueError("case must exercise equality or a one-millisecond difference")
             if event["producer_proof"]["created_at"] == outer or case["committed_at"] == outer:
                 raise ValueError("case must exercise independent proof and commit clocks")
+            if scope == "realm":
+                scope = case["verified_realm_purpose"]
             if (scope, delta) in coverage:
                 raise ValueError("duplicate timestamp predicate coverage")
             coverage.add((scope, delta))
@@ -8107,7 +8105,7 @@ def check_mls_genesis_timestamp_cases(lint: Lint, fixture: dict) -> None:
                 raise ValueError("expected timestamp admission/winner outcome does not recompute")
         except (KeyError, TypeError, ValueError) as exc:
             lint.fail(MLS_CREATOR_BOOTSTRAP_FIXTURE_PATH, f"Genesis timestamp case {case.get('name')!r}: {exc}")
-    required_coverage = {(scope, delta) for scope in contract["effective_scope_kinds"] for delta in (0, -0.001, 0.001)}
+    required_coverage = {(scope, delta) for scope in ("collaboration", "sidecar", "call") for delta in (0, -0.001, 0.001)}
     if coverage != required_coverage:
         lint.fail(MLS_CREATOR_BOOTSTRAP_FIXTURE_PATH, "Genesis timestamp cases must cover equality and both one-millisecond directions in every scope")
 
@@ -8222,7 +8220,7 @@ def check_mls_creator_bootstrap_transaction(lint: Lint) -> None:
         if state_id not in state_rows:
             lint.fail(registry_path, f"the ruled progress chain requires state {state_id!r}")
 
-    check_mls_creator_bootstrap_scope_kinds(lint, registry_path, registry)
+    check_mls_creator_bootstrap_realm_purposes(lint, registry_path, registry)
     amendable_state = check_mls_creator_bootstrap_amendment(
         lint, registry_path, registry, state_rows
     )

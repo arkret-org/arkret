@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/sidecar-event-exchange-binding.schema.json",
   "title": "Arkret Sidecar Event Exchange Binding",
-  "description": "Closed typed binding that ties one native-Sidecar-scoped Message event to one source-routed exchange. It is legal only inside authorized plaintext metadata or authenticated encrypted metadata of an event whose scope_ref.kind is sidecar. It is the only normative way to declare an explicit user-facing response; invalid or absent bindings are non-echo. See zh/models/sidecar.md.",
+  "description": "Closed binding for a project-routed or native exchange in a verified private Realm. Plaintext metadata only when authorized, otherwise authenticated encrypted metadata. Echo only verified user-facing responses.",
   "type": "object",
   "required": [
     "schema",
@@ -24,7 +24,7 @@
     "exchange_id": {
       "type": "string",
       "pattern": "^[A-Za-z0-9._~=-]{22,128}$",
-      "description": "Opaque controller-private idempotency identity copied verbatim from the request binding. It is not a Sidecar locator and MUST NOT appear in shared events, plaintext metadata, publish output, push previews, notifications, public telemetry, account-data keys, or any public/shared surface."
+      "description": "Controller-private idempotency identity. Confined to this private Realm. Never publish to shared surfaces, notifications or telemetry."
     },
     "role": {
       "type": "string",
@@ -268,7 +268,6 @@
       "type": "object",
       "description": "Write-once exchange identity carried only on role=request. It is the single durable source of the projection's write-once fields: any controller device rebuilding the projection copies these values verbatim, so cross-device bit-identity is anchored to the accepted request event instead of device-local state. Forbidden on response/internal roles.",
       "required": [
-        "source_track_ref",
         "source_hlc",
         "client_order_key",
         "addressed_agent_ids"
@@ -340,7 +339,12 @@
           }
         }
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "dependentRequired": {
+        "source_checkpoint_anchor_id": [
+          "source_track_ref"
+        ]
+      }
     }
   },
   "additionalProperties": false

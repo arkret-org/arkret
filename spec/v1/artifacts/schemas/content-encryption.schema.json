@@ -1567,7 +1567,7 @@
       "type": "object",
       "required": [
         "item_kind",
-        "sidecar_id",
+        "realm_id",
         "call_id",
         "recording_id",
         "capture_kind",
@@ -1587,8 +1587,8 @@
             ]
           }
         },
-        "sidecar_id": {
-          "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
         "call_id": {
           "$ref": "./call-recording-artifact.schema.json#/$defs/call_id"

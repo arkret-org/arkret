@@ -10,9 +10,6 @@ def canonical_mls_group_id(scope: dict) -> str:
     fields = {"kind", "realm_id"}
     if kind == "realm":
         key = scope.get("realm_id")
-    elif kind == "sidecar":
-        fields = {"kind", "sidecar_id"}
-        key = scope.get("sidecar_id")
     else:
         raise ValueError("claim requires an executable MLS scope")
     if set(scope) != fields or not isinstance(key, str):

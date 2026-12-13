@@ -125,7 +125,7 @@ v1 在窗口引用发布前签发独立 `purpose="stream_history"` 原件；签�
 
 **selector 完备性（normative）**。治理方从签发切面物化目标流所有当时可披露的 typed rows，每个 selector 恰一次。签名承诺完整物化，不提供额外遗漏证明。必要且可披露的跨流来源须解析为原 accepted Event 与 Commit 四坐标，排序去重后与窗口及 `history_basis.accepted_dependency_refs` 逐项一致。head 与 floor 恰覆盖目标和有连续读取权的必要来源。目标 head 等于 anchor，所有行及来源均取同一切面。必要依据未齐只能预览，不得补入较晚的原件。
 
-**个人 Sidecar 创建依据。** head 和 by-ref 均用唯一的 `stream_ref` 查询，按 JCS 序列化后百分号编码。H 只在本流签发 `purpose="stream_history"`，任期为 `"0"`，流身份由 `history_basis.stream_ref` 指定。主人设备与有效 Agent 各自的 heads、floors 都只含本流一项。全部行取本流。唯一的定义行指向本流位置 0 的创建 Commit。`accepted_dependency_refs` 为空。按创建 Event 的同一 token 恢复 SidecarId，核主人、签名、H、位置及定义。后加入者仅按 [验签规则](../sync/server-trusted-results.md) 取得最小创世锚点，不披露早于其下界的业务原件，不新增 PCR 读取权。
+**个人 Sidecar 创建依据。** head 和 by-ref 均用唯一的 `stream_ref` 查询，按 JCS 序列化后百分号编码。H 只在本流签发 `purpose="stream_history"`，任期为 `"0"`，流身份由 `history_basis.stream_ref` 指定。主人设备与有效 Agent 各自的 heads、floors 都只含本流一项。全部行取本流。唯一的定义行指向本流位置 0 的创建 Commit。`accepted_dependency_refs` 为空。按创建 Event 的同一 token 恢复 私人 RealmId，核主人、签名、H、位置及定义。后加入者仅按 [验签规则](../sync/server-trusted-results.md) 取得最小创世锚点，不披露早于其下界的业务原件，不新增 PCR 读取权。
 
 H 在窗口有效期内保留原始依据。签发与每次领取均重核完整账号、当前端点、原准入世代、目标下界、所含各行和原签取材的披露资格。失权、换代、错配或依据不可用时拒绝整份快照。主人历史和 Agent 本次下界分别裁剪。来源项目和账号的状态变化不得改写已签切面。
 

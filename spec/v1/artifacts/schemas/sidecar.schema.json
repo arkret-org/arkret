@@ -15,7 +15,7 @@
   ],
   "properties": {
     "id": {
-      "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+      "$ref": "./common-ids.schema.json#/$defs/realm_id"
     },
     "schema": {
       "const": "ak.schema.sidecar.v1",
@@ -62,7 +62,7 @@
       "$ref": "#/$defs/timestamp"
     },
     "encryption_mode": {
-      "$ref": "./event-payload.schema.json#/$defs/sidecar_create_payload/properties/encryption_mode"
+      "$ref": "./realm-genesis.schema.json#/properties/encryption_mode"
     }
   },
   "allOf": [

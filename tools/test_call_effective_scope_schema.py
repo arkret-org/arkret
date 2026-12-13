@@ -51,7 +51,7 @@ class CallEffectiveScopeSchemaTest(unittest.TestCase):
                     self.assertFalse(self.events.is_valid({**event, "scope_ref": rejected}))
 
     def test_private_call_parent_and_runtime_lease(self):
-        scope = {"kind": "sidecar", "sidecar_id": "ak:sidecar:" + "A" * 44}
+        scope = {"kind": "realm", "realm_id": "ak:realm:" + "A" * 44}
         for kind in ("ak.call.create", "ak.call.state", "ak.call.recording.start"):
             event = next(row for row in objects(self.fixture)
                          if row.get("kind") == kind and self.events.is_valid(row))
@@ -85,7 +85,7 @@ class CallEffectiveScopeSchemaTest(unittest.TestCase):
     def test_generic_signal_scope_is_not_narrowed_by_hidden_call_kind(self):
         env = signal_tests.SignalEnvelopeSchemaTest().envelope()
         sidecar = copy.deepcopy(env)
-        sidecar["scope_ref"] = {"kind": "sidecar", "sidecar_id": "ak:sidecar:" + "A" * 44}
+        sidecar["scope_ref"] = {"kind": "realm", "realm_id": "ak:realm:" + "A" * 44}
         self.signal.validate(env)
         self.signal.validate(sidecar)
         self.assertFalse(self.signal.is_valid({**env, "kind": "ak.call.signal"}))

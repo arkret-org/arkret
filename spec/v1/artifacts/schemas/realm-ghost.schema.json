@@ -79,9 +79,7 @@
           "$ref": "#/$defs/ghost_external_ref"
         },
         "display_name": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "./string-profiles.schema.json#/$defs/display_text_256"
         },
         "avatar_blob_ref": {
           "$ref": "./common-ids.schema.json#/$defs/blob_ref"
@@ -111,9 +109,7 @@
           "$ref": "#/$defs/ghost_external_ref"
         },
         "display_name": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "./string-profiles.schema.json#/$defs/display_text_256"
         },
         "avatar_blob_ref": {
           "$ref": "./common-ids.schema.json#/$defs/blob_ref"
@@ -132,9 +128,7 @@
           "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
         },
         "display_name": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "./string-profiles.schema.json#/$defs/display_text_256"
         },
         "avatar_blob_ref": {
           "oneOf": [

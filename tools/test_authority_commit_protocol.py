@@ -262,9 +262,10 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
         streams = fixture["independent_streams"]
         self.assertEqual(
             [stream["stream_ref"]["kind"] for stream in streams],
-            ["realm", "realm", "sidecar"],
+            ["realm", "realm", "realm"],
         )
         self.assertNotEqual(streams[0]["stream_ref"]["realm_id"], streams[1]["stream_ref"]["realm_id"])
+        self.assertEqual(len({item["stream_ref"]["realm_id"] for item in streams}), 3)
         for stream in streams:
             commits = stream["commits"]
             self.assertEqual(commits[0]["stream_position"], 0)
@@ -449,11 +450,11 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
         branches = stream["oneOf"]
         self.assertEqual(
             [branch["properties"]["kind"]["const"] for branch in branches],
-            ["realm", "sidecar", "realm_control"],
+            ["realm", "realm_control"],
         )
         required = [set(branch["required"]) for branch in branches]
         self.assertEqual(required[0], {"kind", "realm_id"})
-        self.assertEqual(required[1], {"kind", "sidecar_id"})
+        self.assertEqual(required[1], {"kind", "realm_id"})
 
     def test_predecessor_is_commit_owned_not_event_owned(self):
         event = read("schemas/event-envelope.schema.json")

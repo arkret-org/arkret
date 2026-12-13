@@ -74,11 +74,11 @@ Schema id: `ak.schema.notification.v1`
 | `id` | yes | `id:notification_projection` | 从接收者和确切 source Event 派生并重算。 | 通知投影身份。 |
 | `schema` | yes | `ak.schema.notification.v1` |  | Schema ID。 |
 | `actor_id` | yes | `ActorId` | 接收者的完整 account ActorId。 | 通知主体；不得只保留 principal 分量或从当前 Station 补齐 AccountId。 |
-| `scope_ref` | yes | `object` | 与源事件所属聊天流一致。 | 普通与 Direct 取 Realm，个人流取 Sidecar。 |
+| `scope_ref` | yes | `object` | 与源事件所属聊天流一致。 | 各用途均取所属 Realm。 |
 | `source_event_id` | yes | `id:event` | 绑定确切来源 Event。 | 已接纳的来源 Event。 |
 | `source_ref` | no | `id:(message\|strand\\|relation\|blob)` | 只允许在 `source_event_id` 分支出现。取值形如 `ak:(message\|strand\\|relation\|blob):…`，union 枚举即此 5 类。render-only hint;reducer MUST 以 `source_event_id` 为权威。**子集差异（informative）**：本字段允许的 kind 子集与 Relation 端点（[`relation.md` §1](./relation.md)，端点另允许 `realm` / `space` / `actor_profile` / `event` / DID）、Read Cursor `read_scope`（§2.2，scope 限 `realm` / `space` / `strand` / `thread`）各自不同；差异由各自语义决定（Notification 渲染目标 = 可被通知指向的内容对象；Relation 端点 = 可连边的图节点；Read Cursor scope = 可定位已读位置的时间线容器）。三处实现 MUST 按各自 schema 校验字段形状，同时以 [`id-kind-registry.json`](../../artifacts/registry/id-kind-registry.json) 的 `referenceability` 作为 kind 子集的机读真相源；本字段对应 `notification_source` 类别。 | 可选 canonical 对象引用，供客户端直接渲染通知目标。 |
-| `strand_id` | no | `id:strand` |  | 普通与 Direct 可带 Strand 上下文，私人流省略。 |
-| `track_name` | no | `string` | `^[a-z][a-z0-9_]{0,63}$`。 | 来源 Strand 上的 track key，私人流省略。 |
+| `strand_id` | no | `id:strand` |  | 可带来源 Strand 上下文，私人流使用私人 Strand。 |
+| `track_name` | no | `string` | `^[a-z][a-z0-9_]{0,63}$`。 | 来源 Strand 上的 track key。 |
 | `notification_kind` | yes | `enum(message, mention, reply, assignment, schedule, invite, reaction, policy, call, applet, agent, moderation, system)` |  | 通知类型。 |
 | `priority` | yes | `enum(low, normal, high, urgent)` |  | 优先级。 |
 | `state` | yes | `enum(unread, read, dismissed, archived)` | Notification projection-state 例外；表示 inbox/read 状态，不表示 canonical object 物理 lifecycle。 | 通知状态。 |
@@ -157,7 +157,7 @@ Read marker 与个人通知偏好、列宽 / 折叠等本地状态都属于 **ac
 私密提案与控制者视图状态使用不同的载体：
 
 - **Sidecar 私密提案**：复用既有个人 Sidecar 的标准 MLS Message、scope 权限与离线恢复。它保持普通消息，不创建独立草稿 AccountData 键或自动多设备导入状态机。
-- **`ak.sidecar.view_state.v1`**：controller-private context view state，使用 `ak.schema.sidecar_view_state.v1` plaintext。令 `controller_account_key = derive_account_data_key(RFC8785_JCS(controller_account_id))`，其中派生 primitive 严格复用 [`account-data.md` §2](./account-data.md)；Key pattern 为 `ak.sidecar.view_state.v1:<controller_account_key>:<target_realm_id>:<target_strand_id>`。不得把结构化 AccountId 的 JSON 直接插入冒号分隔 key；同 principal、异 Station 必须产生不同 `controller_account_key`。该 value 只保存 pin/局部折叠与跨设备 HLC；原 Strand 与 Sidecar 固定合并展示，不保存或接受 `display_mode` 字段。它引用 `sidecar_id`，但不得产生 shared Strand durable 写入；局部折叠不得成为阅读自己的私密消息必须切换模式或执行 publish 的条件（[`sidecar.md` §8](./sidecar.md)）。
+- **`ak.sidecar.view_state.v1`**：controller-private context view state，使用 `ak.schema.sidecar_view_state.v1` plaintext。令 `controller_account_key = derive_account_data_key(RFC8785_JCS(controller_account_id))`，其中派生 primitive 严格复用 [`account-data.md` §2](./account-data.md)；Key pattern 为 `ak.sidecar.view_state.v1:<controller_account_key>:<target_realm_id>:<target_strand_id>`。不得把结构化 AccountId 的 JSON 直接插入冒号分隔 key；同 principal、异 Station 必须产生不同 `controller_account_key`。该 value 只保存 pin/局部折叠与跨设备 HLC；原 Strand 与 Sidecar 固定合并展示，不保存或接受 `display_mode` 字段。它引用 `realm_id`，但不得产生 shared Strand durable 写入；局部折叠不得成为阅读自己的私密消息必须切换模式或执行 publish 的条件（[`sidecar.md` §8](./sidecar.md)）。
 
 仅视图状态使用专用 Account Data 键。`account-data-key-registry.json` MUST 登记完整 key pattern、加密值的解密后 schema 文件及 holder 约束；客户端据此验证归属、key/content binding 与 closed schema，Station 不读取密文内容。
 
@@ -198,7 +198,7 @@ closed `{target_scope, selection, revision}`，`selection` 五位恰为
 - `ak.self.account.stream.subscribe.v1` 只能把 controller-owned approval draft / Sidecar view state 返回给 controller principal 的授权 session。Agent runtime MUST NOT 接收上述 controller-owned encrypted account data：其 value 以 controller account secret 派生密钥加密（[`account-data.md`](./account-data.md) §3），不同 principal 的 account secret 强制隔离，不存在也不得新增向 Agent runtime 分发该 secret 的机制。Agent runtime 所需的 Sidecar exchange identity 只经 Event 内的 exchange binding 传递（runtime 从 `role=request` binding 取得 `exchange_id`，不存在 Account Data projection 读写路径），判据见 [`../conformance/conformance-vectors.md` §11.10.3](../conformance/conformance-vectors.md)。
 - 若服务端存储明文，该 deployment MUST 把"明文可见服务"写入 profile / policy 并向 controller 披露；默认语义 SHOULD 是服务端只保存 encrypted account data。
 - Draft 发布到目标 Strand 时,shared event MAY 通过 `semantic_refs[].role="draft_source"` 携带 opaque digest,但明文 draft id、private metadata、scratchpad、private prompt 或历史版本 MUST NOT 泄露到共享历史。
-- Sidecar 发布到目标 Strand 时，MUST NOT 泄露 `sidecar_id`、private Event id、MLS material、private messages、scratchpad 或 draft history。
+- Sidecar 发布到目标 Strand 时，MUST NOT 泄露 `realm_id`、private Event id、MLS material、private messages、scratchpad 或 draft history。
 
 ## 5. 规范性引用
 

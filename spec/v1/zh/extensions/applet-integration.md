@@ -362,7 +362,7 @@ Base URL 来自 registration 的 `base_url`。
 | `ak.edge.applet.actor.read.resolve.v1` | edge（节点→Applet） | `path.actor_id: percent-encoded RFC 8785 JCS(ActorId.realm)` | 无 | `exists: boolean`; `actor_id: ActorId.realm?`; `display_name: string?`; `external_ref: object?` | path 解码后必须是 闭合的 ActorId.realm，受管分支按 accepted creation／current manager 路由，仅其当前治理 Station 可查；普通账号不使用此受管查询，不得只比较 principal。 |
 | `ak.edge.applet.realm.read.resolve.v1` | edge（节点→Applet） | `path.realm_id_or_alias: string` | 无 | `exists: boolean`; `realm_id: id?`; `title: string?`; `external_ref: object?` | 必须命中 portal namespace 或授权查询。 |
 | `ak.edge.applet.read.protocol_metadata.v1` | edge（节点→Applet） | `path.protocol: string` | 无 | `protocol: string`; `display_name: string`; `icon_blob_ref: string?`; `field_definitions: object`; `instances: object[]?`（entry: `instance_id`, `display_name`） | instance list 可要求授权。 |
-| `ak.edge.applet.third_party_users.read.list.v1` | edge（节点→Applet） | `query.applet_id: applet_id`; `query.realm_id: realm_id`; `query.protocol: string`; `query.instance_id: string`; `query.external_id: string`（全部必填） | 无 | `exists: boolean`; `actor_id: ActorId.ghost`／`external_ref`（exists=true 必填，false 禁带） | 查询仅限当前治理方获准读取的 exact Realm／Applet／tuple；返回值必须匹配所属 Realm 与已接受映射，不能凭 Applet 返回值创建／重绑身份，不提供枚举。查询与命中响应的 `external_id` 按 §9 对应创建的 `external_user_id`。命中时返回 `{kind:"ghost",realm_ghost_id:{realm_id,ghost_id}}` 及相同 tuple，禁止以 Bot 或网关代替。无披露权、旧管理方或不可见统一返回 `not_found`。仅有权确认不存在映射时返回 `exists=false`，原生依据缺失返回 `unavailable`。 |
+| `ak.edge.applet.ghost.read.resolve.v1` | edge（Bridge Service→治理站） | query.applet_id、realm_id、protocol、instance_id、external_id 均必填 | 无 | exists，命中必带 actor_id、external_ref 和 status | 按 §9 从本 Realm 控制流验证唯一映射，禁止列表与反向审计。 |
 | `ak.edge.applet.third_party_locations.read.list.v1` | edge（节点→Applet） | `query.protocol: string`; 外部 ID query 字段 | 无 | `realm_id: id?`; `exists: boolean`; `external_ref: object?` | 查询字段必须在 portal namespace 内。 |
 | `ak.self.applet.install.command.prepare.v1` | self（管理员→Station） | `applet_package`; `authoring_request_basis`（唯一内嵌 caller-signed registration/grant Events） | 无 | `{plan}`（契约 `applet-install-authoring.schema.json`） | Station 重算 plan，不产生 managed authoring request；registration epoch evidence 只在 registration Event manifest，不属于 package digest / proof。 |
 | `ak.edge.applet.managed_actor.command.author.v1` | edge（客户端→Applet service） | `authoring_request` | 无 | `create_event` | 统一消费 `purpose=provision_bot`；返回一个 Service 原签创建 Event。 |
@@ -574,7 +574,7 @@ request digest、audience、nonce、当前治理链和所持 key。不得把 Ser
 控制更新、卸载后的维护、原结果恢复及 manager 转交分别按 Realm actors §5–8 执行。
 治理换任沿原 RealmId 取得当前治理方，不再查询另一个 Bot／Ghost Account Station 或 PCR。
 
-Realm／portal alias 解析、外部协议元数据、外部用户映射和外部 location 查询同样只属于 Applet Service 操作包，不属于 Station 操作包或 Coland Station 部署原型。治理 Station MUST 按已选定的精确 Applet／Service 安装调用该 Applet；MUST NOT 扫描全部安装、广播查询或取首条匹配。Applet 继续按本节已有来源签名、目标 Service、安装／namespace 和当前治理边界回答；外部用户映射还须核对完整 tuple 与 accepted current manager。未声明的可选适配能力按 §15 返回 `unsupported_feature`，不得伪造映射。
+Realm／portal alias 解析、外部协议元数据及 location 查询由治理站选定唯一已安装 Applet 调用，禁止广播和取首个匹配。Ghost 身份映射由治理站提供，Applet 不签发映射。未声明的可选适配能力返回 unsupported_feature。
 
 ### 7.4 Query Actor
 
@@ -662,7 +662,7 @@ GET /_arkret/edge/applet/protocols/{protocol}
 ### 7.7 Third-Party Lookup
 
 ```text
-GET /_arkret/edge/applet/third-party/users?applet_id=ak%3Aapplet%3A01904100-0000-7000-8000-000000000001&realm_id=ak%3Arealm%3AAcDBmaLJmexYp8de9kbZez_sjHqo3WTTKGdS8F_Tamb6&protocol=slack&instance_id=T123&external_id=U123
+GET /_arkret/edge/applet/ghosts/resolve?applet_id=ak%3Aapplet%3A01904100-0000-7000-8000-000000000001&realm_id=ak%3Arealm%3AAcDBmaLJmexYp8de9kbZez_sjHqo3WTTKGdS8F_Tamb6&protocol=slack&instance_id=T123&external_id=U123
 ```
 
 ```text
@@ -733,7 +733,8 @@ manager／registration／known scope／recipient 原件／refs／CAS／pending=n
   "authorization_ref": "ak:grant:AU1_A5a8MMz_OdxEleQlWPFn-ljdJteaJv3ZZ9APkcrZ",
   "external_ref": {
     "protocol": "slack",
-    "network_id": "T123",
+    "instance_id": "T123",
+    "location_id": "C456",
     "event_id": "1714040000.000100"
   },
   "created_at": "2026-04-26T00:00:01.000Z",
@@ -772,6 +773,10 @@ Ghost Actor MUST 与原生人类 Actor 在协议层可区分。
 ### 9.1 Ghost Actor Provisioning（normative）
 
 当前 Bridge Service 在目标 Realm 的 `realm_control` 原签 `ak.realm.ghost.create`，禁止携带 `executed_by`。治理站按 [Realm 主体 §3.1](./realm-actors.md#31-轻量-ghost-创建接纳normative) 核对安装、登记代次、Service、精确 Grant、命名空间、审批及配额，同事务建立唯一映射与初始状态。创建权不授予业务代发、资料更新或状态管理。
+
+**精确映射与披露。** 当前安装的 Bridge Service 经 RFC 9421 对治理站发起 §7 的单元组 GET，覆盖实际目的站、路径及全部 query。治理站 MUST 验签、当前 Service、Applet、登记世代、安装、Realm、配额及限流。只有直接授予该 Service 且在有效作用域的 `applet_authority.ghost_lookup_namespaces` 明确包含精确 protocol 和 instance_id 时才允许解析。创建、安装、代发或审计均不隐含披露权。以 external_id 逐字匹配 external_user_id，从同一已核 realm_control 切面读取唯一映射及状态。命中返回完整 Ghost Actor、同元组和 active、paused 或 retired；确证缺失只返回 exists=false。无权或旧桥 not_found，材料暂缺 unavailable。禁止通配、翻页、审计原件和旧安装资料。客户端提交和换桥无需旧桥回执，暂停或退役仍命中但不得代发。解析不授权写入，交付前重核。
+
+**外部频道。** 每条允许的 Ghost 业务代发都须在顶层原签 external_ref 携带 protocol、instance_id 和 location_id，后者为唯一外部频道标识。实例和频道为 1 至 256 字符，不得以 ak: 起头，逐字比较，禁止 network_id 别名，可附已登记 event_id 去重。门户 location 查询不改。Service parent 与实际网关 terminal child 的 applet_authority 均须在 allowed_channel_bindings 含同一完整 (protocol, instance_id, location_id, strand_id) 项，child 只能取 parent 子集。禁止拆开匹配、跨 Grant 拼接、以 Portal 映射、创建权限或持钥替代。创建时核目标讨论，修订、撤回及 Reaction 由目标原件解析真实讨论并核同一来源频道，缺证拒绝。首次接纳及联邦接收按 applet_installation_authority 核授权实例和代表关系，撤销即时阻断新动作，历史按接纳依据验证。客户端核外层原签、网关叶及可披露的历史依据，不索取管理私件。频道声明本身不能证明外部系统真实发生过事件。
 
 网关代发时外层 `actor_id` 指向 Ghost，`executed_by` 指向实际网关，绑定 `applet_id` 和 `authorization_ref`。接纳时须验证当前安装与网关的精确绑定、目标 Realm、实际作用域、协议、实例、外部频道授权、Ghost 活跃状态与网关端点。任意 Bot、Service 签名或同名 Applet 均不能替代网关资格。缺少授权或来源依据即拒绝。
 

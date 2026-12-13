@@ -29,7 +29,7 @@ Extension。一个实现通过 Kernel conformance，不表示它实现了完整�
 Kernel 仅包含下列安全原语：
 
 1. Principal、Device、Service identity 与 proof；
-2. Realm 与 `realm | sidecar` `scope_ref` 原生安全作用域，以及 Realm 与 Sidecar 各自的创世例外；
+2. Realm 业务域和 realm_genesis 创世分支，含私人 Sidecar Realm；
 3. authority-commit state-changing Event、StreamCommit、governance Station、stream head 与闭集 projection 词表；
 4. signed durable Event；
 5. MLS scope/epoch binding；
@@ -97,13 +97,10 @@ accepted governance basis 求出的 capability 引用。current state family、s
 或：
 
 ```json illustrative
-{"kind":"sidecar","sidecar_id":"ak:sidecar:..."}
-```
-```json illustrative
 {"kind":"realm_control","realm_id":"ak:realm:..."}
 ```
 
-`{"kind":"sidecar_genesis"}` 仅用于主人签署的 ak.sidecar.create，后续私人流使用从该签名 Event 派生的 Sidecar ID。
+Sidecar 与其他 Realm 都以 realm_genesis 建立，按可信创世 purpose 分派。
 
 `{"kind":"call","parent_scope":CallScopeRef,"call_id":CallId}` 仅供通话组的 ak.mls.genesis 与 ak.mls.commit 及组内加密信令使用。治理绑定中的完整作用域必须等于事件作用域，提交、定位和订阅沿用 parent_scope 所在的唯一权威流。
 
@@ -114,7 +111,7 @@ Realm genesis Event；它不是普通 durable scope，也不得用于后续 Real
 Sidecar 的领域 Event kinds 仍归 Extension；Kernel 只认识签名 Event Envelope、authority-commit/StreamCommit、MLS/AAD、
 delivery/query 所需的原生安全 scope 形状，不解释 Sidecar 领域 reducer。
 
-Event Envelope 的流定位只取生产者原签的一个闭合引用。Realm 与控制流从该引用取 RealmId，私人流只从该引用取 SidecarId。两类创世分别按原签事件派生新流身份。所有原像、校验和投递均使用同一来源。
+Event Envelope 的流定位只取生产者原签的一个闭合引用。各用途统一取 RealmId，按原签 ak.realm.create 事件派生新流身份。所有原像、校验和投递均使用同一来源。
 
 字段名固定为 `scope_ref`。它是 signed producer fact，不是 reducer 盖章字段。reducer MUST
 从 schema-validated payload、已接受的对象引用及治理状态独立派生 Realm 或 Sidecar 安全作用域，并逐字段比较；

@@ -1013,7 +1013,8 @@
         "access_readiness",
         "participant_authority",
         "effective_endpoints",
-        "audience_state"
+        "audience_state",
+        "main_strand_id"
       ],
       "properties": {
         "sidecar": {
@@ -1063,6 +1064,9 @@
         },
         "audience_state": {
           "$ref": "#/$defs/sidecar_audience_state"
+        },
+        "main_strand_id": {
+          "$ref": "./event-payload.schema.json#/$defs/strand_id"
         }
       },
       "additionalProperties": false,
@@ -1254,11 +1258,10 @@
       "description": "Complete eligible owned-Agent set in unsigned JCS AccountId byte order for this project membership and local admission generation.",
       "required": [
         "domain",
-        "sidecar_id",
+        "realm_id",
         "source_realm_id",
         "controller_account_id",
-        "controller_join_event_ref",
-        "desired_agents"
+        "mode"
       ],
       "properties": {
         "domain": {
@@ -1272,8 +1275,8 @@
             ]
           }
         },
-        "sidecar_id": {
-          "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
         "source_realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -1309,9 +1312,77 @@
             },
             "additionalProperties": false
           }
+        },
+        "mode": {
+          "enum": [
+            "project",
+            "solo"
+          ],
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage/properties/mode",
+            "owner": "agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage/properties/mode",
+            "values": [
+              "project",
+              "solo"
+            ]
+          }
+        },
+        "solo_intent_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "solo",
+            "x-arkret-value-ownership": {
+              "class": "owned_symbol",
+              "authority": "agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage/if/properties/mode",
+              "owner": "agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage/if/properties/mode",
+              "values": [
+                "solo"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "solo_intent_event_ref"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "desired_agents"
+              ]
+            },
+            {
+              "required": [
+                "controller_join_event_ref"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "desired_agents",
+          "controller_join_event_ref"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "solo_intent_event_ref"
+              ]
+            }
+          ]
+        }
+      }
     },
     "agent_runtime_claim_public_key": {
       "description": "Raw runtime claim public key. The controller assigns the verification method during authorization.",
@@ -1591,7 +1662,7 @@
     "sidecar_audience_state": {
       "type": "object",
       "required": [
-        "sidecar_id",
+        "realm_id",
         "participant_authority_digest",
         "audience_revision",
         "encryption_mode",
@@ -1601,8 +1672,8 @@
         "signature"
       ],
       "properties": {
-        "sidecar_id": {
-          "$ref": "./common-ids.schema.json#/$defs/sidecar_id"
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
         "participant_authority_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
@@ -1611,7 +1682,7 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "encryption_mode": {
-          "$ref": "./event-payload.schema.json#/$defs/sidecar_create_payload/properties/encryption_mode"
+          "$ref": "./realm-genesis.schema.json#/properties/encryption_mode"
         },
         "confirmation_pending": {
           "type": "boolean"

@@ -233,12 +233,12 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
             self.assertIn('already finalized as rekeyed', row['description'])
 
     def test_sidecar_uses_its_fixed_home_station(self):
-        target = {'kind': 'sidecar',
-                  'sidecar_id': 'ak:sidecar:' + m.b64(b'\x01' + bytes([221]) * 32)}
+        target = {'kind': 'realm',
+                  'realm_id': 'ak:realm:' + m.b64(b'\x01' + bytes([221]) * 32)}
         entry = {**self.entry, 'effective_scope': target,
                  'genesis_event_ref': 'ak:event:' + m.b64(b'\x01' + bytes([223]) * 32)}
         f = m.fixture(self.inventory['replacement'], entry, self.inventory['pcr_cut'],
-                      terminal_source_ref=self.inventory['pcr_cut'])
+                      scope_kind='personal_sidecar', terminal_source_ref=self.inventory['pcr_cut'])
         after = f
         self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body',
                       after['self_deliveries']['removed'])
@@ -247,21 +247,21 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
             '2026-11-09T00:00:03.000Z')
         self.assertEqual(f['inventory']['pcr_cut'], self.inventory['pcr_cut'])
         wrong = copy.deepcopy(after['current_delivery'])
-        wrong['scope_authority']['effective_scope']['sidecar_id'] = 'ak:sidecar:' + m.b64(bytes([1]) * 33)
+        wrong['scope_authority']['effective_scope']['realm_id'] = 'ak:realm:' + m.b64(bytes([1]) * 33)
         with self.assertRaisesRegex(ValueError, 'no exact accepted native origin'):
             m.qualify_source(after['authorization'], f['inventory'], entry, f['reader_authority'], wrong,
                              '2026-11-09T00:00:03.000Z')
 
 
     def test_upstream_terminal_sources_are_native_qualified_and_remain_private(self):
-        target = {'kind': 'sidecar',
-                  'sidecar_id': 'ak:sidecar:' + m.b64(b'\x01' + bytes([224]) * 32)}
+        target = {'kind': 'realm',
+                  'realm_id': 'ak:realm:' + m.b64(b'\x01' + bytes([224]) * 32)}
         entry = {**self.entry, 'effective_scope': target,
                  'genesis_event_ref': 'ak:event:' + m.b64(b'\x01' + bytes([225]) * 32)}
         upstream = copy.deepcopy(self.historical['scope_cut'])
         upstream['event_id'] = 'ak:event:' + m.b64(b'\x01' + bytes([226]) * 32)
         upstream['commit_id'] = 'ak:stream_commit:' + m.b64(b'\x01' + bytes([229]) * 32)
-        f = m.fixture(self.inventory['replacement'], entry, self.inventory['pcr_cut'], terminal_source_ref=upstream)
+        f = m.fixture(self.inventory['replacement'], entry, self.inventory['pcr_cut'], scope_kind='personal_sidecar', terminal_source_ref=upstream)
         response = f['self_deliveries']['terminated']
         self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body', response)
         proof = m.verify_self_retirement(response, f['authorization'], f['inventory'], entry, f['reader_authority'],

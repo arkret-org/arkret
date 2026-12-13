@@ -340,14 +340,13 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
     origin_id = replacement['actor_id']['account_id']['station_id']
     origin_method = 'did:web:origin.example#retirement'
     governor_id, governor_method = 'ak:did_core:web:governor.example', 'did:web:governor.example#retirement'
-    if entry['effective_scope']['kind'] == 'sidecar':
-        scope_kind = 'personal_sidecar'
+    if scope_kind == 'personal_sidecar':
         governor_id, governor_method = origin_id, 'did:web:origin.example#scope-retirement'
     scope_cut = {**copy.deepcopy(pcr_cut), 'stream_ref': copy.deepcopy(entry['effective_scope']),
                  'event_id': entry['genesis_event_ref'],
                  'commit_id': 'ak:stream_commit:' + b64(b'\x01' + bytes([211]) * 32), 'stream_position': 17}
     if terminal_source_ref is None:
-        if entry['effective_scope']['kind'] == 'sidecar':
+        if scope_kind == 'personal_sidecar':
             raise ValueError('Sidecar terminal requires its actual upstream source')
         terminal_source_ref = scope_cut
     scope_authority = {'kind': scope_kind, 'native_source_complete': True,
@@ -448,8 +447,8 @@ def qualify_scope_governance(inventory, entry, facts):
         raise ValueError('scope has no exact accepted native origin')
     kind = origin['kind']
     scope = entry['effective_scope']
-    if scope['kind'] == 'sidecar':
-        if kind != 'personal_sidecar' or not scope.get('sidecar_id'):
+    if kind == 'personal_sidecar':
+        if scope['kind'] != 'realm' or not scope.get('realm_id') or scope == inventory['pcr_cut']['stream_ref']:
             raise ValueError('unknown native scope origin')
     elif (scope['kind'] != 'realm' or not scope.get('realm_id')
           or scope == inventory['pcr_cut']['stream_ref']
@@ -564,7 +563,7 @@ def complete_scope_rekey(terminals, blockers, authorization, result, native):
     """
     entry = authorization['inventory_entry']
     actor_is_agent = authorization['replacement']['endpoint']['kind'] == 'agent_runtime'
-    sidecar = entry['effective_scope']['kind'] == 'sidecar'
+    sidecar = native.get('verified_realm_purpose') == 'sidecar'
     backups = result.get('backup_refs')
     must_deposit = not actor_is_agent or (sidecar and native.get('owner_recovery_unlock') is not False)
     if (result.get('state') != 'rekeyed' or result.get('remaining_old_leaf_count') != 0

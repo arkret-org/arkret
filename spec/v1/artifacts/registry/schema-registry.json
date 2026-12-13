@@ -142,7 +142,7 @@
       "schema_id": "ak.schema.sidecar.v1",
       "file": "schemas/sidecar.schema.json",
       "status": "active",
-      "description": "Controller-owned private AI workspace with native Sidecar scope and ownership-derived Agent access. Its participant set is fixed by its controller binding. See zh/models/sidecar.md."
+      "description": "Controller-owned private AI workspace with private Realm scope and ownership-derived Agent access. Its participant set is fixed by its controller binding. See zh/models/sidecar.md."
     },
     {
       "schema_id": "ak.schema.sidecar_event_exchange_binding.v1",

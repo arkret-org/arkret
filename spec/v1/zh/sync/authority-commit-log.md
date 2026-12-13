@@ -47,9 +47,9 @@ Event 不指向“上一个 Event”。producer 可能离线签名，且多个 p
 
 一条 `StreamCommit` 恰好接纳一条 Event：`event_ref` 与 `stream_position` 都是单值。多条 Event 的原子性是**事务级**的——治理 Station 在同一个接纳事务内接纳整组 Event，并为每条各自签发同一 stream 上连续的 StreamCommit；不存在覆盖多条 Event 的单张 Commit。
 
-`StreamCommit` 的唯一流定位符是 `stream_ref`。普通 Realm 为 `{kind:"realm",realm_id}`，私有控制流为 `{kind:"realm_control",realm_id}`，个人 Sidecar 为 `{kind:"sidecar",sidecar_id}`。Commit 顶层不再携带 realm_id。不能用来源项目、主人 PCR、裸位置或任期代替流。Sidecar 流由归属站 H 按独立流号签发，治理任期固定为 `"0"`，项目治理交接不变更该流的签发权。跨流引用核完整提交、位置、所属流和原签权威。
+`StreamCommit` 的唯一流定位符是 `stream_ref`。普通 Realm 为 `{kind:"realm",realm_id}`，私有控制流为 `{kind:"realm_control",realm_id}`，个人 Sidecar 使用自身的 Realm 流。Commit 顶层不再携带 realm_id。不能用来源项目、主人 PCR、裸位置或任期代替流。Sidecar 流由归属站 H 按独立流号签发，治理任期固定为 `"0"`，项目治理交接不变更该流的签发权。跨流引用核完整提交、位置、所属流和原签权威。
 
-Sidecar 的位置 0 必须接纳本流唯一的 `ak.sidecar.create`。该位置的 `authority_ref == event_ref`，且本流每条提交均以该创建 Event ID 为 `authority_ref`，逐项核对 `retype(authority_ref, "sidecar") == stream_ref.sidecar_id`。验证方从已验证的创世依据确定完整主人与 H，按签发时有效的 H 服务签名键验签。H 的服务密钥轮换不改变创世引用或任期。后入组者的历史下界晚于 0 时，仅披露核验身份与签名所需的创世锚，不扩大业务历史读取范围。
+Sidecar Realm 位置 0 为本人签署的 `ak.realm.create`，位置 1 为同批主讨论创建。提交以本 Realm 创世 EventId 为 authority_ref，按 H 当时有效服务密钥验签，任期恒为 0。换钥不改变权威。后入端仅披露核验创世、讨论及签名所需证明，不得扩大业务历史。
 
 每个 `StreamCommit` 必须携带 `stream_ref`、`stream_position` 与 `previous_commit_ref`：
 
@@ -163,7 +163,7 @@ Recovery／SecurityRotation 是 durable workflow，不能包装成单笔「全�
 3. position 连续且 predecessor 等于本地 head；
 4. `event_ref` 对应 exact Event ID；
 5. Event producer proof 正确；
-6. `stream_ref` 必须是按 Event 的有效作用域与种类派生的确切流，Sidecar 仅取该流的 sidecar_id。
+6. `stream_ref` 必须是按 Event 的有效作用域与种类派生的确切流，Sidecar 仅取本 Realm 的 realm_id。
 
 向原申请人确认一次本人敲门、普通本人 leave 或重激活本人 cleanup 时，适用[治理结果 §2.1](./server-trusted-results.md)的精确提交合同。该结果不构成对获准 stream 的读取或安装，不能作为第 3 项的前驱；已有本人已锚定成员区间的终止仍须完成上述验证及安装。
 

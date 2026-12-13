@@ -254,22 +254,6 @@
           }
         }
       }
-    },
-    {
-      "if": {
-        "properties": {
-          "scope_ref": {
-            "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref/oneOf/1"
-          }
-        }
-      },
-      "then": {
-        "not": {
-          "required": [
-            "transcript_initiator_capability_ref"
-          ]
-        }
-      }
     }
   ]
 }

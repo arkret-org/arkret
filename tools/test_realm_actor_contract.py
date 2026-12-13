@@ -244,14 +244,16 @@ class RealmActorContractTests(unittest.TestCase):
         exclusive = {
             ("ak.edge.applet.realm.read.resolve.v1", "http_json"),
             ("ak.edge.applet.read.protocol_metadata.v1", "http_json"),
-            ("ak.edge.applet.third_party_users.read.list.v1", "http_json"),
             ("ak.edge.applet.third_party_locations.read.list.v1", "http_json"),
             ("ak.edge.applet.actor.read.resolve.v1", "http_json"),
             ("ak.edge.applet.managed_actor.command.author.v1", "http_json"),
             ("ak.edge.applet.configuration.command.execute.v1", "http_json"),
         }
         self.assertTrue(exclusive.isdisjoint(members(station)))
-        self.assertEqual(members(station) | exclusive, members(applet))
+        resolve = ("ak.edge.applet.ghost.read.resolve.v1", "http_json")
+        self.assertIn(resolve, members(station))
+        self.assertNotIn(resolve, members(applet))
+        self.assertEqual((members(station) - {resolve}) | exclusive, members(applet))
         self.assertIn(("ak.edge.applet.command.transaction.v1", "http_json"), members(station))
         self.assertIn(("ak.self.applet.configuration.command.submit.v1", "http_json"),
                       members(bundles["ak.operation_bundle.station.applet_install.v1"]))
@@ -549,7 +551,7 @@ class RealmActorContractTests(unittest.TestCase):
         response = self.validator("applet-edge-operations","#/$defs/applet_third_party_user_lookup_response_body")
         response.validate({"exists":False})
         ghost = {"kind": "ghost", "realm_ghost_id": {"realm_id": query["realm_id"], "ghost_id": token("ghost")}}
-        hit = {"exists": True, "actor_id": ghost,
+        hit = {"exists": True, "actor_id": ghost, "status": "active",
                "external_ref": {k: query[k] for k in ("protocol", "instance_id", "external_id")}}
         response.validate(hit)
         self.assertFalse(response.is_valid({**hit, "actor_id": actor()}))

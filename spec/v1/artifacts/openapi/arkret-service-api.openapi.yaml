@@ -1044,6 +1044,93 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /_arkret/edge/applet/ghosts/resolve:
+    get:
+      operationId: ak.edge.applet.ghost.read.resolve.v1
+      security:
+      - HttpMessageSignature: []
+        SourceServiceId: []
+        DestinationServiceId: []
+      parameters:
+      - in: query
+        name: applet_id
+        required: true
+        schema:
+          $ref: ../schemas/common-ids.schema.json#/$defs/applet_id
+      - in: query
+        name: realm_id
+        required: true
+        schema:
+          $ref: ../schemas/common-ids.schema.json#/$defs/realm_id
+      - in: query
+        name: protocol
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z][a-z0-9_.-]{0,63}$
+      - in: query
+        name: external_id
+        required: true
+        schema:
+          $ref: ../schemas/string-profiles.schema.json#/$defs/bounded_non_typed_identifier
+      - in: query
+        name: instance_id
+        required: true
+        schema:
+          $ref: ../schemas/string-profiles.schema.json#/$defs/bounded_non_typed_identifier
+      responses:
+        '200':
+          description: Authoritative exact Ghost mapping and status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppletThirdPartyUserLookupResponseBody'
+        '400':
+          description: Possible registered errors include query_invalid.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include signature_invalid, unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Possible registered errors include capability_denied.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Possible registered errors include not_found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Possible registered errors include rate_limited.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              schema:
+                type: string
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Possible registered errors include service_unavailable, temporarily_unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /_arkret/edge/applet/managed-actors/author:
     post:
       operationId: ak.edge.applet.managed_actor.command.author.v1
@@ -1303,93 +1390,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '429':
-          description: Possible registered errors include rate_limited.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-          headers:
-            Retry-After:
-              schema:
-                type: string
-        '500':
-          description: Possible registered errors include internal_error.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Possible registered errors include service_unavailable, temporarily_unavailable.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-  /_arkret/edge/applet/third-party/users:
-    get:
-      operationId: ak.edge.applet.third_party_users.read.list.v1
-      security:
-      - HttpMessageSignature: []
-        SourceServiceId: []
-        DestinationServiceId: []
-      parameters:
-      - in: query
-        name: applet_id
-        required: true
-        schema:
-          $ref: ../schemas/common-ids.schema.json#/$defs/applet_id
-      - in: query
-        name: realm_id
-        required: true
-        schema:
-          $ref: ../schemas/common-ids.schema.json#/$defs/realm_id
-      - in: query
-        name: protocol
-        required: true
-        schema:
-          type: string
-          pattern: ^[a-z][a-z0-9_.-]{0,63}$
-      - in: query
-        name: external_id
-        required: true
-        schema:
-          $ref: ../schemas/string-profiles.schema.json#/$defs/bounded_non_typed_identifier
-      - in: query
-        name: instance_id
-        required: true
-        schema:
-          $ref: ../schemas/string-profiles.schema.json#/$defs/bounded_non_typed_identifier
-      responses:
-        '200':
-          description: Applet third-party user mapping
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AppletThirdPartyUserLookupResponseBody'
-        '400':
-          description: Possible registered errors include query_invalid.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '401':
-          description: Possible registered errors include signature_invalid, unauthenticated.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '403':
-          description: Possible registered errors include capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '404':
-          description: Possible registered errors include not_found.
           content:
             application/problem+json:
               schema:
@@ -14383,8 +14383,8 @@ paths:
   /_arkret/self/keys/backups:
     get:
       operationId: ak.self.keys.backups.read.list.v1
-      description: An Agent may request only the exact Sidecar preparation context with sidecar_id alone for chat
-        or sidecar_id plus start_event_ref for its own capture segment. Return the closed role-specific typed list
+      description: An Agent may request only the exact Sidecar preparation context with realm_id alone for chat
+        or realm_id plus start_event_ref for its own capture segment. Return the closed role-specific typed list
         response, with the confirmed active-series state. Account retain their bounded metadata page; native Device
         returns a non-paginated current-head response body; current Manager archive inventory remains its separately
         bounded page. Native mode requires both realm_actor_id components. Device mode selects the Realm of the
@@ -14486,12 +14486,12 @@ paths:
             owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/5/schema
             values: *id009
       - in: query
-        name: sidecar_id
+        name: realm_id
         required: false
         description: Agent first-use preparation for one effective personal Sidecar. Exclusive of every other query
           parameter.
         schema:
-          $ref: ../schemas/common-ids.schema.json#/$defs/sidecar_id
+          $ref: ../schemas/common-ids.schema.json#/$defs/realm_id
       responses:
         '200':
           description: Exact-scope encrypted backup metadata page or the disjoint current-manager complete native
@@ -18586,8 +18586,8 @@ paths:
     post:
       operationId: ak.self.sidecar.command.ensure.v1
       parameters: []
-      description: One owner-signed creation Event and its first context attach. The home Station atomically commits
-        both, replays the receipt for the identical pair, or returns the authoritative existing view without writing.
+      description: Atomically accept owner-signed Sidecar Realm genesis and main discussion Strand. Exact retries
+        replay the pair. Existing returns the winning private view without writing.
       security:
       - SessionGrantAuth: []
         DpopProof: []
@@ -18672,7 +18672,7 @@ paths:
       x-arkret-idempotency-carrier:
         kind: body
         json_pointer: /idempotency_key
-  /_arkret/self/sidecars/{sidecar_id}:
+  /_arkret/self/sidecars/{realm_id}:
     get:
       operationId: ak.self.sidecar.resource.get.v1
       description: Owner view of the exact local Sidecar. Missing and concealed streams are indistinguishable.
@@ -18681,10 +18681,10 @@ paths:
         DpopProof: []
       parameters:
       - in: path
-        name: sidecar_id
+        name: realm_id
         required: true
         schema:
-          $ref: ../schemas/common-ids.schema.json#/$defs/sidecar_id
+          $ref: ../schemas/common-ids.schema.json#/$defs/realm_id
       responses:
         '200':
           description: Sidecar view

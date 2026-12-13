@@ -20,10 +20,10 @@ H, G = "ak:did_core:web:home.example", "ak:did_core:web:station.example"
 AGENT = {"principal_id": "ak:did_core:web:agent.example", "station_id": H}
 CONTROLLER = {"principal_id": "ak:did_core:web:controller.example", "station_id": H}
 REALM = typed_id("realm", {"fixture": "realm"})
-SIDECAR = typed_id("event", {"fixture": "sidecar_create"}).replace("ak:event:", "ak:sidecar:")
+SIDECAR = typed_id("event", {"fixture": "sidecar_create"}).replace("ak:event:", "ak:realm:")
 G_VM = "did:web:station.example#notary-fixture"
 PARENT = {"kind": "realm", "realm_id": REALM}
-STREAM = {"kind": "sidecar", "sidecar_id": SIDECAR}
+STREAM = {"kind": "realm", "realm_id": SIDECAR}
 
 
 def coordinate(label, position):
@@ -135,13 +135,13 @@ class PersonalSidecarSnapshotSchemaTest(unittest.TestCase):
         validate = schema_validator(ARTIFACTS / "schemas/realm-state-snapshot.schema.json", "")
         snapshot = signed_basis()
         basis = snapshot["history_basis"]
-        del snapshot["realm_id"]
         basis.update(stream_ref=STREAM, accepted_dependency_refs=[])
         snapshot["visible_stream_heads"][0]["stream_ref"] = STREAM
         floor = snapshot["retention_and_history_floor"]["stream_floors"][0]
         floor["stream_ref"] = STREAM
+        snapshot["realm_id"] = SIDECAR
         snapshot["current_state_entries"] = [{
-            "selector": {"kind": "sidecar", "sidecar_id": SIDECAR},
+            "selector": {"kind": "sidecar", "realm_id": SIDECAR},
             "source_stream_ref": STREAM,
             "revision": {"commit_id": CREATE["commit_id"], "stream_position": 0},
             "value": {"schema": "ak.schema.sidecar.v1", "id": SIDECAR, "encryption_mode": "mls_required",
@@ -183,7 +183,7 @@ def content_exchange():
 
 
 class OwnedAgentWireTest(unittest.TestCase):
-    def test_only_home_sidecar_rosters_carry_the_backup_strategy(self):
+    def test_all_realms_bind_backup_strategy_at_genesis(self):
         validator = schema_validator(ARTIFACTS / "schemas/mls-roster-authority.schema.json", "#/$defs/roster_manifest")
         fixture = json.loads((ARTIFACTS / "fixtures/mls-roster-client-roles-fixture.json").read_text(encoding="utf-8"))
         def manifest(tree):
@@ -201,9 +201,9 @@ class OwnedAgentWireTest(unittest.TestCase):
         private.pop("realm_id", None)
         strategy = {"sidecar_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1"}
         validator.validate(normal)
-        validator.validate({**private, **strategy})
+        self.assertFalse(validator.is_valid({**private, **strategy}))
         self.assertFalse(validator.is_valid({**normal, **strategy}))
-        self.assertFalse(validator.is_valid(private))
+        validator.validate(private)
         self.assertFalse(validator.is_valid({**private, "sidecar_backup_strategy": "unknown"}))
 
     def test_owner_replaces_the_complete_agent_permission(self):
@@ -245,12 +245,18 @@ class OwnedAgentWireTest(unittest.TestCase):
         for branch, body in (("request", request), ("response", response)):
             validator = schema_validator(schema, f"#/$defs/peer_bootstrap_{branch}_body")
             validator.validate(body)
+            def project_admits(value):
+                return (validator.is_valid(value)
+                        and value["content_intent"]["effective_scope"] == PARENT
+                        and value["realm_id"] == PARENT["realm_id"])
             for overrides in ({"effective_scope": dict(STREAM)}, {"backup_root_context": {}}):
-                self.assertFalse(validator.is_valid(dict(body, content_intent=dict(body["content_intent"], **overrides))))
+                self.assertFalse(project_admits(dict(body, content_intent=dict(body["content_intent"], **overrides))))
         selector = dict(REQUEST, history_stream_ref=PARENT)
         validator = schema_validator(schema, "#/$defs/peer_bootstrap_request_body")
         validator.validate(selector)
-        self.assertFalse(validator.is_valid(dict(selector, history_stream_ref=STREAM)))
+        private = dict(selector, history_stream_ref=STREAM)
+        validator.validate(private)
+        self.assertNotEqual(private["history_stream_ref"]["realm_id"], private["realm_id"])
 
     def test_first_writer_sidecar_packet_is_single_root_and_agent_signed(self):
         packet = json.loads((ARTIFACTS / "fixtures/content-history-fixture.json").read_text("utf-8"))["root_backup"]["envelope"]
@@ -260,7 +266,7 @@ class OwnedAgentWireTest(unittest.TestCase):
         del proof["device_id"], proof["device_authorize_event_id"]
         proof["agent_authorization_event_ref"] = JOIN["event_id"]
         item = packet["contents"][0]
-        item["root_context"]["effective_scope"] = {"kind": "sidecar", "sidecar_id": SIDECAR}
+        item["root_context"]["effective_scope"] = {"kind": "realm", "realm_id": SIDECAR}
         validator = schema_validator(ARTIFACTS / "schemas/key-backup.schema.json", "#")
         validator.validate(packet)
         self.assertFalse(validator.is_valid({**packet, "contents": [item, item]}))
@@ -270,10 +276,10 @@ class OwnedAgentWireTest(unittest.TestCase):
     def test_first_writer_preparation_selects_only_one_sidecar(self):
         validator = schema_validator(ARTIFACTS / "schemas/keys-operations.schema.json",
                                      "#/$defs/keys_backups_list_query")
-        validator.validate({"sidecar_id": SIDECAR})
+        validator.validate({"realm_id": SIDECAR})
         self.assertFalse(validator.is_valid({"agent_id": AGENT["principal_id"]}))
         for extra in ({"cursor": "other"}, {"limit": 1}, {"agent_id": AGENT["principal_id"]}):
-            self.assertFalse(validator.is_valid({"sidecar_id": SIDECAR, **extra}))
+            self.assertFalse(validator.is_valid({"realm_id": SIDECAR, **extra}))
 
         histories = json.loads((ARTIFACTS / "fixtures/content-history-fixture.json").read_text("utf-8"))
         envelope = histories["root_backup"]["envelope"]
@@ -281,9 +287,9 @@ class OwnedAgentWireTest(unittest.TestCase):
         policy = next(case["instance"] for case in backups["schema_validation_cases"]
                       if case["name"] == "recovery_policy_recovery_unlock_distinct_signing_and_hpke_keys_valid")
         context = dict(envelope["contents"][0]["root_context"],
-                       effective_scope={"kind": "sidecar", "sidecar_id": SIDECAR})
+                       effective_scope={"kind": "realm", "realm_id": SIDECAR})
         prepared = {
-            "sidecar_id": SIDECAR, "root_context": context, "series_id": envelope["series_id"],
+            "realm_id": SIDECAR, "root_context": context, "series_id": envelope["series_id"],
             "series_sequence": 0, "recovery_policy_ref": envelope["recovery_policy_ref"],
             "backup_hpke": policy["methods"][0]["keys"][0]["backup_hpke"],
         }

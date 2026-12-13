@@ -29,7 +29,7 @@ see_also:
 
 ## 2. Client Encrypted Index
 
-客户端加密索引只写 `ak.search.index_manifest.v1:<scope_key>`，后缀为 `derive_account_data_key(RFC8785_JCS(["ak.search.index_manifest.v1", scope_ref]))`。完整清单只携一个 scope_ref，普通协作与 Direct 用 {kind:"realm", realm_id}，已激活聊天 MLS 的私人流用 {kind:"sidecar", sidecar_id}。禁止 PCR、realm_control 及通话组。解密后 MUST 重算并逐字核对存储键。每个分片仅携不透明 shard_key 与上传回执原样返回的 blob_ref。不得从明文词项、对象或消息 ID 直接派生 shard_key。按 BlobRef 标明的 SHA-256 或 BLAKE3 校验实收密文，认证解密后重验同流、历史下界与源内容当前可见性。
+客户端加密索引只写 `ak.search.index_manifest.v1:<scope_key>`，后缀为 `derive_account_data_key(RFC8785_JCS(["ak.search.index_manifest.v1", scope_ref]))`。完整清单只携一个 scope_ref，普通协作与 Direct 用 {kind:"realm", realm_id}，已激活聊天 MLS 的私人流用 {kind:"realm",realm_id}。禁止 PCR、realm_control 及通话组。解密后 MUST 重算并逐字核对存储键。每个分片仅携不透明 shard_key 与上传回执原样返回的 blob_ref。不得从明文词项、对象或消息 ID 直接派生 shard_key。按 BlobRef 标明的 SHA-256 或 BLAKE3 校验实收密文，认证解密后重验同流、历史下界与源内容当前可见性。
 
 私人明文索引留在归属站 H，升级后旧索引停止收录，历史按原读取下界裁剪。游标绑定实际流、准入世代与索引代次，世代变化拒绝旧游标和越界分片。项目查询、计数和分页不并入私人命中；录音、转写和纪要另验段读权。
 

@@ -455,7 +455,8 @@
         "mismatch_reason_code": null,
         "mismatch_accepted_effects": [],
         "timestamp_eligible_as_accepted_winner": true
-      }
+      },
+      "verified_realm_purpose": "collaboration"
     },
     {
       "name": "realm_outer_one_ms_later",
@@ -481,7 +482,8 @@
         "mismatch_reason_code": null,
         "mismatch_accepted_effects": [],
         "timestamp_eligible_as_accepted_winner": false
-      }
+      },
+      "verified_realm_purpose": "collaboration"
     },
     {
       "name": "realm_payload_one_ms_later",
@@ -507,7 +509,8 @@
         "mismatch_reason_code": null,
         "mismatch_accepted_effects": [],
         "timestamp_eligible_as_accepted_winner": false
-      }
+      },
+      "verified_realm_purpose": "collaboration"
     },
     {
       "name": "sidecar_equal",
@@ -518,7 +521,7 @@
           "created_at": "2026-10-02T12:41:42.285Z",
           "governance_binding": {
             "effective_scope": {
-              "kind": "sidecar"
+              "kind": "realm"
             }
           }
         },
@@ -533,7 +536,8 @@
         "mismatch_reason_code": null,
         "mismatch_accepted_effects": [],
         "timestamp_eligible_as_accepted_winner": true
-      }
+      },
+      "verified_realm_purpose": "sidecar"
     },
     {
       "name": "sidecar_outer_one_ms_later",
@@ -544,7 +548,7 @@
           "created_at": "2026-10-02T12:41:42.285Z",
           "governance_binding": {
             "effective_scope": {
-              "kind": "sidecar"
+              "kind": "realm"
             }
           }
         },
@@ -559,7 +563,8 @@
         "mismatch_reason_code": null,
         "mismatch_accepted_effects": [],
         "timestamp_eligible_as_accepted_winner": false
-      }
+      },
+      "verified_realm_purpose": "sidecar"
     },
     {
       "name": "sidecar_payload_one_ms_later",
@@ -570,7 +575,7 @@
           "created_at": "2026-10-02T12:41:42.286Z",
           "governance_binding": {
             "effective_scope": {
-              "kind": "sidecar"
+              "kind": "realm"
             }
           }
         },
@@ -585,7 +590,8 @@
         "mismatch_reason_code": null,
         "mismatch_accepted_effects": [],
         "timestamp_eligible_as_accepted_winner": false
-      }
+      },
+      "verified_realm_purpose": "sidecar"
     },
     {
       "name": "call_equal",

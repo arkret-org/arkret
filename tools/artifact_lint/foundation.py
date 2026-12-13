@@ -2255,7 +2255,7 @@ def check_protocol_layer_registry(lint: Lint) -> None:
             for branch in branches
             if isinstance(branch, dict)
         }
-        expected_scope_kinds = {"realm", "sidecar", "realm_genesis", "realm_control", "sidecar_genesis", "call"}
+        expected_scope_kinds = {"realm", "realm_genesis", "realm_control", "call"}
         if scope_kinds != expected_scope_kinds:
             lint.fail(
                 envelope_path,

@@ -230,8 +230,8 @@
       "status": "active",
       "profile": "ak.profile.sidecar.v1",
       "wire_ref": "ak.authority.sidecar_home_bootstrap.v1",
-      "binding_event_kind": "ak.sidecar.create",
-      "binding_ref_role": "controller_signed_sidecar_genesis",
+      "binding_event_kind": "ak.realm.create",
+      "binding_ref_role": "controller_signed_private_realm_genesis",
       "action_allowlist": [
         "ak.sidecar.ensure"
       ],
@@ -239,8 +239,8 @@
         "controller_current_and_exact",
         "controller_human_pcr_current",
         "verified_source_project_admission_and_protection",
-        "first_ensure_exact_create_then_context_attach",
-        "native_sidecar_scope_reserved"
+        "exact_realm_create_then_main_strand",
+        "sidecar_purpose_and_home_station"
       ],
       "revocation_model": "one_shot_controller_home_bootstrap",
       "authority_generation_independent": false,

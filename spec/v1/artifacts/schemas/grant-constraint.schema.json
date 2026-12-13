@@ -964,6 +964,46 @@
     "grantee_join_commit_id": {
       "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
       "description": "Exact current join commit of the Human grantee at issuance and use. Only for ak.realm.member_origin.read."
+    },
+    "allowed_channel_bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "protocol",
+          "instance_id",
+          "location_id",
+          "strand_id"
+        ],
+        "properties": {
+          "protocol": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+          },
+          "instance_id": {
+            "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
+          },
+          "location_id": {
+            "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
+          },
+          "strand_id": {
+            "$ref": "./event-payload.schema.json#/$defs/strand_id"
+          }
+        },
+        "additionalProperties": false
+      },
+      "uniqueItems": true,
+      "minItems": 1,
+      "maxItems": 256
+    },
+    "ghost_lookup_namespaces": {
+      "type": "array",
+      "items": {
+        "$ref": "./realm-ghost.schema.json#/$defs/ghost_external_namespace"
+      },
+      "uniqueItems": true,
+      "minItems": 1,
+      "maxItems": 256
     }
   },
   "allOf": [
@@ -1076,6 +1116,16 @@
           {
             "required": [
               "ghost_external_namespace"
+            ]
+          },
+          {
+            "required": [
+              "allowed_channel_bindings"
+            ]
+          },
+          {
+            "required": [
+              "ghost_lookup_namespaces"
             ]
           }
         ]
@@ -1422,7 +1472,7 @@
             "const": "scope_limitation",
             "x-arkret-value-ownership": {
               "owner": "grant-constraint.schema.json#/allOf/15/then/properties/constraint_kind",
-              "authority": "grant-constraint.schema.json#/properties/constraint_kind",
+              "authority": "grant-constraint.schema.json#/allOf/15/then/properties/constraint_kind",
               "values": [
                 "scope_limitation"
               ],
@@ -1433,7 +1483,7 @@
             "const": "allow",
             "x-arkret-value-ownership": {
               "owner": "grant-constraint.schema.json#/allOf/15/then/properties/effect",
-              "authority": "grant-constraint.schema.json#/properties/effect",
+              "authority": "grant-constraint.schema.json#/allOf/15/then/properties/effect",
               "values": [
                 "allow"
               ],
@@ -1444,7 +1494,7 @@
             "const": "realm_state",
             "x-arkret-value-ownership": {
               "owner": "grant-constraint.schema.json#/allOf/15/then/properties/evaluation_class",
-              "authority": "grant-constraint.schema.json#/properties/evaluation_class",
+              "authority": "grant-constraint.schema.json#/allOf/15/then/properties/evaluation_class",
               "values": [
                 "realm_state"
               ],

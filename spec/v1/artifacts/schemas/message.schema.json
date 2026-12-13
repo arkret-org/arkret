@@ -554,6 +554,9 @@
         "sidecar_exchange_binding": {
           "$ref": "./sidecar-event-exchange-binding.schema.json",
           "description": "Exchange binding for the verified Sidecar scope only. Carry in plaintext metadata when plaintext is allowed and MLS inactive, otherwise only within authenticated encrypted metadata."
+        },
+        "sidecar_exchange_ref": {
+          "$ref": "./event-payload.schema.json#/$defs/message_metadata/properties/sidecar_exchange_ref"
         }
       },
       "not": {
@@ -651,7 +654,17 @@
           }
         ]
       },
-      "additionalProperties": true
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "sidecar_exchange_ref",
+              "sidecar_exchange_binding"
+            ]
+          }
+        }
+      ]
     },
     "metadata_fields": {
       "type": "object",
@@ -950,7 +963,7 @@
         "properties": {
           "effective_scope": {
             "required": [
-              "sidecar_id"
+              "realm_id"
             ]
           }
         },

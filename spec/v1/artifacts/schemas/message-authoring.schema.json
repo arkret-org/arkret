@@ -126,9 +126,33 @@
         },
         "reply_to_id": {
           "$ref": "./event-payload.schema.json#/$defs/message_create_payload/properties/reply_to_id"
+        },
+        "sidecar_exchange_ref": {
+          "$ref": "./event-payload.schema.json#/$defs/message_metadata/properties/sidecar_exchange_ref"
+        },
+        "sidecar_exchange_binding": {
+          "$ref": "./sidecar-event-exchange-binding.schema.json"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "sidecar_exchange_ref",
+              "sidecar_exchange_binding"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "sidecar_exchange_ref",
+              "reply_to_id"
+            ]
+          }
+        }
+      ]
     }
   }
 }

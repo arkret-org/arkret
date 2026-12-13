@@ -738,8 +738,8 @@ MUST 支持：
 
 - 创世和首条上下文关联单轮连续提交，唯一键为完整主人账号与来源项目。既有流返回权威视图，强保护预期禁止静默降级。
 - 从项目双入会与 H 的运行端授权派生完整名单，按准入世代确认、替换权限并建立端点历史下界。明文需本人确认，加密需持久消费 Welcome。
-- Sidecar MLS 直接绑定 `sidecar_id` 和 participant authority revisions。不同
-  `sidecar_id` 的 MLS group 与有效访问独立求值；一个 Realm/Sidecar 的 membership 或 MLS reconciliation
+- Sidecar MLS 直接绑定 `realm_id` 和 participant authority revisions。不同
+  `realm_id` 的 MLS group 与有效访问独立求值；一个 Realm/Sidecar 的 membership 或 MLS reconciliation
   MUST NOT 改变另一个 Realm/Sidecar 的 desired/effective 集合、投递或 future epoch key。
 - Sidecar-private view 可寄宿普通 Strand shell，但不得改变 shared history、计数、未读、搜索、通知或权限。
 - 显式 publish 由 controller 确认并创建一条新的普通 Event，不复制 private envelope 或 identifier。

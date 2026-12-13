@@ -299,7 +299,7 @@
         "ak.edge.applet.realm.read.resolve.v1",
         "ak.edge.applet.read.protocol_metadata.v1",
         "ak.edge.applet.managed_actor.command.author.v1",
-        "ak.edge.applet.third_party_users.read.list.v1",
+        "ak.edge.applet.ghost.read.resolve.v1",
         "ak.edge.applet.third_party_locations.read.list.v1",
         "ak.edge.applet.configuration.command.execute.v1"
       ],
@@ -949,12 +949,12 @@
       }
     },
     {
-      "operation_id": "ak.edge.applet.third_party_users.read.list.v1",
-      "http": "GET /_arkret/edge/applet/third-party/users",
+      "operation_id": "ak.edge.applet.ghost.read.resolve.v1",
+      "http": "GET /_arkret/edge/applet/ghosts/resolve",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "response_schema_ref": "schemas/applet-edge-operations.schema.json#/$defs/applet_third_party_user_lookup_response_body",
-      "notes": "Exact private Ghost lookup keyed by applet_id, realm_id, protocol, instance_id and external_id; query shape is schemas/applet-edge-operations.schema.json#/$defs/third_party_user_query. Source Service must be the verified current governor of that Realm, with the exact Applet installation and disclosure right. Returned ActorId.ghost (ghost_actor) must match the same tuple and owning Realm; Applet response is not authority to create or rebind it. No wildcard, cross-Realm lookup or list enumeration. Authenticated sources without exact disclosure rights and obsolete managers receive uniform not_found, never exists=false. Only qualified genuine absence may return exists=false; unavailable native material remains unavailable.",
+      "notes": "Authenticated installed Bridge Service to current governing Station. Require explicit exact ghost_lookup_namespaces on the active Service grant and current registration. Match query external_id to external_user_id without conversion. No listing or audit. Return verified mapping and status, qualified absence only, not_found for no disclosure and unavailable for incomplete evidence.",
       "http_binding": {
         "security": [
           {
@@ -1008,7 +1008,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Applet third-party user mapping",
+            "description": "Authoritative exact Ghost mapping and status",
             "content": {
               "application/json": {
                 "operation_schema": "response"
@@ -5278,7 +5278,7 @@
     {
       "operation_id": "ak.peer.realm_join.read.bootstrap.v1",
       "http": "POST /_arkret/peer/realm-joins/bootstrap",
-      "notes": "Authenticated member Station supplies request_id, realm_id, complete member_account_id and its accepted current opening membership_commit_id. The source rechecks the same current member at the accepted cut and returns a fresh nonce-bound authority bundle, one original signed Snapshot and its visible heads. Omission of history_stream_ref requests full_recovery for complete bootstrap. Optional history_stream_ref requests an independent stream_history original bound to that exact Account and target; the receiver archives its original bytes and verifies necessary accepted dependencies, never installs it as complete current/bootstrap. Existing request and response byte limits remain; no paging, chunks or new operation is introduced. The response producer_signer_fact is the original durable fact for authority_bundle.genesis_event, present exactly when its genesis_commit has producer_signer_fact_digest. The member Station independently verifies and atomically retains that exact original and fact with the bootstrap anchor; this grants no pre-join business history, replay head movement or public PCR disclosure. The exact Sidecar history_stream_ref also serves the distinct-owning-H/governor-G effective Agent history-floor use in sidecar section 6.1: the authenticated owning H asserts only its own current native/endpoint/effective/read-ceiling checks for this exact Agent and Sidecar; G independently checks its current controller and Agent join generations, binding, management policy and fence, then directly signs from its accepted MLS originals and private membership basis. No full_recovery success, H-known floor, copied native ledger, new operation or field is required. The complete signed narrow object binds Account, target anchor, current join dependency, governance generation, heads and floors; the receiver verifies the whole original and same-stream chain from its signed floor to head. Pending recipients stay on their exact Add/Welcome/claim handshake, never this business-row read. Original controller history and ordinary Agent bootstrap remain unchanged. Historical floor is neither a current delivery lease nor a substitute for the applicable final delivery barrier. Unauthorized or unavailable sources disclose no snapshot, floor, private basis or business row. The mutually exclusive content_intent request returns only a current bounded session ceiling for the exact owning Station request.",
+      "notes": "Authenticated member Station supplies request_id, realm_id, complete member_account_id and its accepted current opening membership_commit_id. The source rechecks the same current member at the accepted cut and returns a fresh nonce-bound authority bundle, one original signed Snapshot and its visible heads. Omission of history_stream_ref requests full_recovery for complete bootstrap. Optional history_stream_ref requests an independent stream_history original bound to that exact Account and target; the receiver archives its original bytes and verifies necessary accepted dependencies, never installs it as complete current/bootstrap. Existing request and response byte limits remain; no paging, chunks or new operation is introduced. The response producer_signer_fact is the original durable fact for authority_bundle.genesis_event, present exactly when its genesis_commit has producer_signer_fact_digest. The member Station independently verifies and atomically retains that exact original and fact with the bootstrap anchor; this grants no pre-join business history, replay head movement or public PCR disclosure. The Station must reject any private Realm as a peer bootstrap target or history source. Private history and its minimum creation evidence remain on the owner Station. The mutually exclusive content_intent request returns only a current bounded session ceiling for the exact owning Station request.",
       "body_class": "non_streaming_json",
       "max_items": 64,
       "success_shape_kind": "typed_response",
@@ -7051,7 +7051,7 @@
     {
       "operation_id": "ak.self.sidecar.command.ensure.v1",
       "http": "POST /_arkret/self/sidecars/ensure",
-      "notes": "One owner-signed creation Event and its first context attach. The home Station atomically commits both, replays the receipt for the identical pair, or returns the authoritative existing view without writing.",
+      "notes": "Atomically accept owner-signed Sidecar Realm genesis and main discussion Strand. Exact retries replay the pair. Existing returns the winning private view without writing.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
@@ -7061,13 +7061,13 @@
       "durable_effect": {
         "kind": "event_log",
         "event_kinds": [
-          "ak.sidecar.create",
-          "ak.sidecar.context.attach"
+          "ak.realm.create",
+          "ak.strand.create"
         ]
       },
       "http_binding": {
         "parameters": [],
-        "description": "One owner-signed creation Event and its first context attach. The home Station atomically commits both, replays the receipt for the identical pair, or returns the authoritative existing view without writing.",
+        "description": "Atomically accept owner-signed Sidecar Realm genesis and main discussion Strand. Exact retries replay the pair. Existing returns the winning private view without writing.",
         "security": [
           {
             "SessionGrantAuth": [],
@@ -7156,7 +7156,7 @@
     },
     {
       "operation_id": "ak.self.sidecar.resource.get.v1",
-      "http": "GET /_arkret/self/sidecars/{sidecar_id}",
+      "http": "GET /_arkret/self/sidecars/{realm_id}",
       "notes": "Owner view of the exact local Sidecar. Missing and concealed streams are indistinguishable.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
@@ -7172,10 +7172,10 @@
         "parameters": [
           {
             "in": "path",
-            "name": "sidecar_id",
+            "name": "realm_id",
             "required": true,
             "schema": {
-              "openapi_reference": "../schemas/common-ids.schema.json#/$defs/sidecar_id"
+              "openapi_reference": "../schemas/common-ids.schema.json#/$defs/realm_id"
             }
           }
         ],
@@ -10054,7 +10054,7 @@
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "response_schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_list_response_body",
-      "notes": "Account pages are self-only. An Agent may only prepare a single authorized personal Sidecar using sidecar_id alone for a chat root or sidecar_id plus start_event_ref for its own capture segment. No Agent backup inventory or cross-account selector. Realm-native backup and native predecessor/manager archive roles are closed by realm_actor_contract.content_backup_contract. Never supply a fake Account/PCR or widen another Device/scope; local freeze is not a durable PUT. Native realm_actor_id uses deepObject/explode=true with both typed realm_id/principal_id components; the authenticated subject fixes its Realm; reject partial, duplicate, unknown and mixed selectors. The disjoint archive_inventory query is current-manager Service only, no scope/series/class filter; complete frozen all-scope manifest includes first-PUT packets regardless of Event success and immutable original producer sources. Cursor and digest bind actor/manager/role/full physical cut; no private keys are disclosed. Native Device series_predecessor returns metadata plus minimal immutable admission only, maximum one current head, empty for empty series, no cursor/limit/previous-series/ciphertext. Full original requires exact-head unlock. For an authorized Agent chat writer, disclose current_epoch_covered_backup only as backup_id and root_ref of a matching accepted chat root or replacement for the selected primary public key. Recheck after a concurrent PUT conflict.",
+      "notes": "Account pages are self-only. An Agent may only prepare a single authorized personal Sidecar using realm_id alone for a chat root or realm_id plus start_event_ref for its own capture segment. No Agent backup inventory or cross-account selector. Realm-native backup and native predecessor/manager archive roles are closed by realm_actor_contract.content_backup_contract. Never supply a fake Account/PCR or widen another Device/scope; local freeze is not a durable PUT. Native realm_actor_id uses deepObject/explode=true with both typed realm_id/principal_id components; the authenticated subject fixes its Realm; reject partial, duplicate, unknown and mixed selectors. The disjoint archive_inventory query is current-manager Service only, no scope/series/class filter; complete frozen all-scope manifest includes first-PUT packets regardless of Event success and immutable original producer sources. Cursor and digest bind actor/manager/role/full physical cut; no private keys are disclosed. Native Device series_predecessor returns metadata plus minimal immutable admission only, maximum one current head, empty for empty series, no cursor/limit/previous-series/ciphertext. Full original requires exact-head unlock. For an authorized Agent chat writer, disclose current_epoch_covered_backup only as backup_id and root_ref of a matching accepted chat root or replacement for the selected primary public key. Recheck after a concurrent PUT conflict.",
       "query_schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_list_query",
       "auth_requirements": {
         "managed_device_signature": {
@@ -10070,7 +10070,7 @@
         }
       },
       "http_binding": {
-        "description": "An Agent may request only the exact Sidecar preparation context with sidecar_id alone for chat or sidecar_id plus start_event_ref for its own capture segment. Return the closed role-specific typed list response, with the confirmed active-series state. Account retain their bounded metadata page; native Device returns a non-paginated current-head response body; current Manager archive inventory remains its separately bounded page. Native mode requires both realm_actor_id components. Device mode selects the Realm of the authenticated Realm actor. It forbids partial, duplicate, unknown or mixed native selectors. Managed Device metadata must match the complete actor/scope. Device purpose=series_predecessor returns only the current selected-series head (empty for an empty series), forbids cursor, limit, backup_kind, series_id, previous-series and old-packet enumeration. Head items contain typed native metadata and minimal immutable signed admission, never ciphertext/full native_source or sibling DeviceAuthorize/private scopes. Only exact current-head unlock returns the full original KeyBackup plus minimal admission for append/current-root recognition, not archive keys, raw roots or old Event access. Station independently verifies/retains full original author authority; the Device uses the original key bound by its live own-Station response to verify actual packet Ed, never today's Device key or fresh DID/governance discovery from a receipt signer. Current manager Service list requires purpose=archive_inventory and enumerates the complete subject custody inventory across scopes; Device/Account cannot use that alternative, which forbids circle_id, series_id and backup_kind subset filters. Native active_series uses its canonical closed native shape, not a dummy Account/PCR. Native head response has at most one metadata item, no cursor/has_more; metadata cannot replace full-envelope signature, digest or AAD verification. Manager inventory alone returns full original encrypted packets and source; its cursor binds full actor/current manager/frozen inventory cut rather than an ordinary Device scope page.",
+        "description": "An Agent may request only the exact Sidecar preparation context with realm_id alone for chat or realm_id plus start_event_ref for its own capture segment. Return the closed role-specific typed list response, with the confirmed active-series state. Account retain their bounded metadata page; native Device returns a non-paginated current-head response body; current Manager archive inventory remains its separately bounded page. Native mode requires both realm_actor_id components. Device mode selects the Realm of the authenticated Realm actor. It forbids partial, duplicate, unknown or mixed native selectors. Managed Device metadata must match the complete actor/scope. Device purpose=series_predecessor returns only the current selected-series head (empty for an empty series), forbids cursor, limit, backup_kind, series_id, previous-series and old-packet enumeration. Head items contain typed native metadata and minimal immutable signed admission, never ciphertext/full native_source or sibling DeviceAuthorize/private scopes. Only exact current-head unlock returns the full original KeyBackup plus minimal admission for append/current-root recognition, not archive keys, raw roots or old Event access. Station independently verifies/retains full original author authority; the Device uses the original key bound by its live own-Station response to verify actual packet Ed, never today's Device key or fresh DID/governance discovery from a receipt signer. Current manager Service list requires purpose=archive_inventory and enumerates the complete subject custody inventory across scopes; Device/Account cannot use that alternative, which forbids circle_id, series_id and backup_kind subset filters. Native active_series uses its canonical closed native shape, not a dummy Account/PCR. Native head response has at most one metadata item, no cursor/has_more; metadata cannot replace full-envelope signature, digest or AAD verification. Manager inventory alone returns full original encrypted packets and source; its cursor binds full actor/current manager/frozen inventory cut rather than an ordinary Device scope page.",
         "security": [
           {
             "SessionGrantAuth": [],
@@ -10173,11 +10173,11 @@
           },
           {
             "in": "query",
-            "name": "sidecar_id",
+            "name": "realm_id",
             "required": false,
             "description": "Agent first-use preparation for one effective personal Sidecar. Exclusive of every other query parameter.",
             "schema": {
-              "openapi_reference": "../schemas/common-ids.schema.json#/$defs/sidecar_id"
+              "openapi_reference": "../schemas/common-ids.schema.json#/$defs/realm_id"
             }
           }
         ],
@@ -12890,10 +12890,6 @@
         {
           "operation_id": "ak.edge.applet.third_party_locations.read.list.v1",
           "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.edge.applet.third_party_users.read.list.v1",
-          "binding_kind": "http_json"
         }
       ]
     },
@@ -13133,6 +13129,10 @@
       "members": [
         {
           "operation_id": "ak.edge.applet.command.transaction.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.edge.applet.ghost.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {

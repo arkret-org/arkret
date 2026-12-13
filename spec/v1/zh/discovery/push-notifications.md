@@ -212,7 +212,7 @@ Gateway 的 role-scoped Describe 只有实际提供并通过上述持久化、�
 ```
 完整加密值按 [`push-rules.schema.json`](../../artifacts/schemas/push-rules.schema.json) 在签名前（含 CAS 合并）及解密后校验；`rules` 允许空，按优先级有序且 `rule_id` 唯一。每项闭合为 `{rule_id,kind,enabled,evaluation_locus,conditions,actions}`。`field_match` 必带非空 field 与字符串 pattern；`contains_keyword` 必带非空 pattern；`mentions_actor`、`is_direct_message` 无附加字段；`member_count.pattern` 为 `{op,value}`，op 仅 `eq | ne | lt | lte | gt | gte`，value 为非负整数；`strand_track.pattern` 为字符串；`watch_state.pattern` 为单个级别或非空唯一级别数组。actions 非空唯一，禁止 notify 与 dont_notify 同时出现，dont_notify 也不能附带声音或高亮。显式 server 求值为 unsupported_feature，缺席或未知位置为 schema_violation；分桶部分相交为 param_invalid。
 
-信封字段按已验证的 scope_ref 分派。私人流只在获权端本地匹配 scope_ref.sidecar_id，挂载项目的 strand_track 和 watch_state 对私人事件不命中。项目与私人消息即使同屏展示也分开求值，不向项目或外部网关披露私密正文、路由或匹配结果。
+信封字段按已验证的 scope_ref 分派。私人流只在获权端本地匹配 scope_ref.realm_id，挂载项目的 strand_track 和 watch_state 对私人事件不命中。项目与私人消息即使同屏展示也分开求值，不向项目或外部网关披露私密正文、路由或匹配结果。
 
 ### 4.2 规则类型 (kind)
 
@@ -530,7 +530,7 @@ POST /_arkret/edge/push/notify
 
 - exact replay MUST 返回与首次相同的 `outcomes[]`（同 `device_id` 同 `gateway_status`）；
 - 以认证源、目标网关、操作与键隔离，绑定完整规范 body。同键异体 MUST 在任何新增接管前返回 `duplicate_conflict`（HTTP 409）；结果未知用原键原体重试，首次 accepted 不得改为 duplicate。仅明确未接管且携合法 retry_after_ms 的设备可退避后以新键再试。
-- 每台设备分别核对本机注册与 §1 的 HMAC target，分属不同 target 的设备分请求发送。多设备响应守恒示例不证明实际路由。私人唤醒不得携带 Sidecar ID、挂载、提示词、会议信令或录音引用。重放收据不恢复读权，响铃接管不授予入会或通话密钥。
+- 每台设备分别核对本机注册与 §1 的 HMAC target，分属不同 target 的设备分请求发送。多设备响应守恒示例不证明实际路由。私人唤醒不得携带 私人 RealmId、挂载、提示词、会议信令或录音引用。重放收据不恢复读权，响铃接管不授予入会或通话密钥。
 - 已 durable 接管的 device MUST NOT 因 provider 仍 pending 而要求调用方再次提交。
 
 守恒、展开、责任分层与幂等的可执行向量为 `ak.vector.push.notify_outcome_conservation.v1`（见 [`../conformance/conformance-vectors.md` §10.12.1](../conformance/conformance-vectors.md) 与 [`push-notify-outcome-fixture.json`](../../artifacts/fixtures/push-notify-outcome-fixture.json)）。其中"遗漏 / 重复 / 未请求 device / 回显不符"四条负例通过 JSON Schema 但 MUST 被 verifier 判为 `schema_violation`——守恒是 JSON Schema 无法表达的跨字段不变式。

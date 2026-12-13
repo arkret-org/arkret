@@ -49,11 +49,13 @@ mention 不授予实际执行权；未知外部执行结果不得重做，详细
 
 **身份与资料。** 外部用户即使是机器人，也只用 `{kind:"ghost",realm_ghost_id:{realm_id,ghost_id}}` 表示。治理站按 §3.1 接纳 Bridge Service 原签的 `ak.realm.ghost.create`，由创建 EventId 换前缀派生 `ghost_id = retype("ak:ghost:", event.event_id)`。创建原件及已接纳的 `ak.realm.ghost.profile.update` 决定资料，`ak.realm.ghost.status.set` 更新按完整 `realm_ghost_id` 选择的 `realm_ghost_status`。初始状态为 `active`，可单独暂停（`paused`），退役（`retired`）不可逆。展示、提及和 §8.2 具名审计均使用完整身份，不得用网关 Profile、Realm principal 或命名空间命中推断归属。
 
+**显示名。** Bot 预览的可选 display_name 和签名请求、Ghost 创建、资料更新和当前状态统一按 display_text_256 验证。省略保持省略。签发或占用请求槽前对非 NFC、全空白、换行、控制符、BOM、禁止的双向控制符或超过 256 码点返回 422 schema_violation，不裁剪、不自动规范化。
+
 **唯一映射。** 治理站在创建事务中以 `(realm_id, protocol, instance_id, external_user_id)` 唯一绑定 Ghost，键不含 Applet 或 Service。换桥必须沿用原映射、状态和历史归因，不继承旧网关凭据或授权。创建及当前状态的 `external_ref` 只用 `external_user_id`，第三方用户精确查询及命中响应的 `external_ref` 只用 `external_id`。同一 `protocol`、`instance_id` 下两者逐字对应，禁止别名、双写、类型转换、裁剪或大小写折叠。上述载体中的实例和用户标识以及创建 Grant 命名空间中的实例均须为长度 1 至 256 的字符串，禁止 `ak:` 前缀。精确查询仍须独立验证披露资格；本规则不改变 location 查询。
 
 **持钥与入群。** 不得为单个 Ghost 签发 DID／SCID、控制或恢复密钥、Device、会话、KeyPackage、Welcome、设备队列或 MLS 叶。每个获准 Bridge 安装在每个目标加密作用域仅使用一个明确授权的受管网关主体、一台设备和一个活跃叶。须验证该安装与网关的确切绑定，不能凭 Bot 身份、Service 签名或相同 AppletId 推断。独立 E2EE 加入授权、入群证明、Device 持钥证明、MLS Add、Welcome 与消费、队列和恢复均针对该网关，沿用受管主体分支。不得要求 Ghost 本人签署加入或将其显示为独立持钥成员。
 
-**代发与验签。** 业务 Event 的 `actor_id` 为完整 Ghost，`executed_by` 为实际网关的完整 Realm ActorId，另绑定 `applet_id` 和 `authorization_ref`。治理站在接纳时核验当前安装、Ghost 活跃状态、真实网关端点及精确绑定 `(realm_id, effective_scope, protocol, instance_id, external_channel_id)` 的代发授权。加密持久消息按 `ak.encryption.epoch_content_aead.v1` 逐条抽取 32 字节随机 `content_key_salt`。接收端从获胜的 `mls_roster_authority` 网关叶重建 `C_item.producer`，验证覆盖完整 `outer_event` 的 AAD 和 `producer_proof` 原签。按 §8 用 `producer_signer_fact_digest` 核对实际网关 Device 的历史签名事实，按原签 Event 的 `actor_id`、`executed_by`、`applet_id`、`authorization_ref` 核对代表关系。授权、来源或代表关系不能确定时必须拒绝。
+**代发与验签。** 业务 Event 的 `actor_id` 为完整 Ghost，`executed_by` 为实际网关的完整 Realm ActorId，另绑定 `applet_id` 和 `authorization_ref`。治理站在接纳时核验当前安装、Ghost 活跃状态、真实网关端点及精确绑定 `(realm_id, effective_scope, protocol, instance_id, location_id, strand_id)` 的代发授权。加密持久消息按 `ak.encryption.epoch_content_aead.v1` 逐条抽取 32 字节随机 `content_key_salt`。接收端从获胜的 `mls_roster_authority` 网关叶重建 `C_item.producer`，验证覆盖完整 `outer_event` 的 AAD 和 `producer_proof` 原签。按 §8 用 `producer_signer_fact_digest` 核对实际网关 Device 的历史签名事实，按原签 Event 的 `actor_id`、`executed_by`、`applet_id`、`authorization_ref` 核对代表关系。授权、来源或代表关系不能确定时必须拒绝。
 
 **撤销。** 单个 Ghost 暂停或退役立即阻断该身份的新代发，保留其他合法 Ghost 的代发和历史归因。安装撤销或网关失权立即阻断该路径，在实际持钥范围移除网关叶并换钥，不为每个 Ghost 分别生成 Remove。已交付的密文和密钥不能因此收回。
 

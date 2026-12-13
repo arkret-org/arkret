@@ -13,11 +13,7 @@ updated: 2026-11-27
 
 ## 1. 对象边界
 
-个人 Sidecar 是一个用户与其自有 Agent 共用的私有事件流。每个完整的 `(controller_account_id, source_realm_id)` 只保留一个对象。来源项目和其中的 Strand／Relation 只定位客户端里的讨论位置。用户归属 Station H 是创建、排序、签收、MLS 接纳、队列投递、备份与恢复的唯一权威。
-
-H 在私人流的第 0 位接纳创世，治理世代恒为 0。PCR 只证明账号、端点、归属及恢复资格。创建、私聊和通话不推进 PCR 或来源项目的 head。项目治理交接只变更 H 核验项目事实的权威 G。
-
-个人私聊从 H 接纳的 create 和首次关联开始。G 签署的项目引用保持原始签名与来源流绑定；H 不得改签或导入项目快照来初始化个人流。
+个人 Sidecar 是用途永久锁定为 `sidecar` 的独立 Realm S。主人账号站 H 独占治理、排序、签收、MLS 准入、同步、备份与恢复，任期恒为 0。S 和普通来源项目 R 平级。只有 S 保存指向 R 的引用。G 提供来源事实，不接收私人活动。创建、使用和通话不推进 R 或主人 PCR。R 交接不改变 H。即使 H 与 G 同站也不得泄露 S 的存在。
 
 项目资料和项目动作按其实际来源授权。客户端或工具打开原文、附件、查询或调用项目工具时，须按实际执行者、动作和资源取得 G 当前授权。自动把原文、摘要或工具输出持久写入 Sidecar，还须有来源允许复制并持久保留给全部实际及潜在接收端的依据；缺少此依据时仅保留可重新鉴权的引用。私聊正文与定位符不得作为项目读取凭证发送给 G。H 与 G 即使为同一逻辑 Station，也分别执行这两套检查。
 
@@ -26,8 +22,7 @@ H 在私人流的第 0 位接纳创世，治理世代恒为 0。PCR 只证明账
 定位 `{controller, agent}` 的独立双成员 Direct Conversation Realm；尚不存在时由 controller 按
 [contact-and-direct-conversation.md §5.4](../identity/contact-and-direct-conversation.md#54-create-判别与授权)
 的 `direct_conversation_agent_genesis` 分支创建。resolve 只是查询入口，MUST NOT 承载 create phase。
-该入口不得调用 Sidecar ensure，也不得要求当前 Realm/Strand context；Sidecar 只用于既有 Realm/Strand
-内的 context-routed 私有协作。
+该入口不得调用 Sidecar ensure，也不得要求当前 Realm/Strand context；Sidecar 只从普通来源项目显式建立，建立后可脱离来源讨论独立使用。
 
 来源项目决定主人及其自有 Agent 的成员资格。H 以同一项目切面和本站有效授权裁定私人流准入。
 
@@ -35,11 +30,13 @@ H 在私人流的第 0 位接纳创世，治理世代恒为 0。PCR 只证明账
 
 ## 2. Sidecar 对象与身份
 
+接纳、回放、恢复和展示均须沿 RealmId 核验创世用途。结构校验不能证明用途，缺少可信创世依据时不得放行。私人准入、双受众绑定、交互引用及控制仅可用于 S，按本流加密模式核对明文或 MLS 分支。Agent 运行端签署的主人备份存入仅可用于 S，通话邀请中的私人准入世代仅可绑定 S 的有效 Agent。查询逐次核对主人或获准端点的角色和可见下界。普通 Realm 即使带有同形字段也不得取得上述权限。
+
 Schema id：`ak.schema.sidecar.v1`。
 
 | 字段 | 必填 | 类型 | 约束 |
 | --- | --- | --- | --- |
-| `id` | yes | `id:sidecar` | Event-derived 44 字符 token；`retype(create_event.event_id,"sidecar")` |
+| `id` | yes | `id:realm` | S 的创世 EventId 重定类型为 RealmId |
 | `schema` | yes | const | `ak.schema.sidecar.v1` |
 | `source_realm_id` | yes | `id:realm` | 主人原签 create payload 的来源项目，create-locked |
 | `controller_account_id` | yes | `AccountId` | create actor 的完整 AccountId，create-locked |
@@ -52,29 +49,29 @@ Schema id：`ak.schema.sidecar.v1`。
 成员列表、管理员、title、summary、directory visibility、join rule 与 history visibility
 均不是 Sidecar 字段。
 
-主人设备 MUST 原签明确的 `encryption_mode`。默认签入 `encryption_mode="mls_required"`，此时同时签入 `encryption_backup_strategy`，独立 MLS 激活前只保留本地草稿，禁止明文业务和通话。来源保护状态未知、超过 60 秒或要求冲突时拒绝创建及新协作。仅来源已证未激活 MLS、部署允许且主人确认 H 可读后，才可显式选择 `plaintext_allowed`，此时省略策略，不建空组、不发 Welcome、不进入 MLS 恢复库存。
+本表是只读投影，创世物化后由本 Realm 的 lifecycle 和主人账号资格派生。Realm 终态或主人不可逆终止为 tombstoned，其次暂停为 suspended，其余 active。来源暂失只影响协作，不改此状态。独用切换、等待确认及密钥就绪独立判断。禁止独立写 Sidecar state、普通 owner.transfer、authority.reset、handoff、邀请、join、grant、目录、预览、公开枚举、联邦复制及 Applet 控制流。所有单项和批量入口、快照、Signal、查询、通知和站际接收先验创世及当前披露资格，未知拒绝，不得以缺少投影推定普通项目。只有本章及交叉引用明确允许的动作可用。
 
-若 H 获知项目激活 MLS，立即锁定加密下限，封锁明文新事件、待传附件与旧预签 URL。无论被要求升级或主人主动升级，均由主人设备的单叶 `ak.mls.genesis` 携带策略，一次事务不可逆激活。H 按原签 create 核验，仅从明文升级时必带策略，已于创建时确定策略或非个人 Sidecar 禁止重复声明。旧明文按原下界读取。策略绑定见[内容历史 §1](../crypto-media/content-history.md#1-两个独立选择器)。
+创世始终签入唯一 `initial_encryption_backup_strategy`，声明本身不激活 MLS。另签 `encryption_mode`，默认 mls_required。来源保护未知、超 60 秒或冲突拒绝首次创建。仅已证来源未启用、部署允许且主人确认 H 可读时允许 plaintext_allowed。要求加密时激活前禁止业务。来源升级立即封锁明文、待传附件及旧预签 URL。主人单叶 `ak.mls.genesis` 激活后不可降级，不重签策略，明文旧历史保持原下界。
 
 ## 3. 创建与原生 scope
 
-### 3.1 `ak.sidecar.create`
+### 3.1 私人 Realm 创世
 
-主人当前设备签署 `scope_ref={kind:"sidecar_genesis"}` 的创建 Event。payload 只含 `source_realm_id`、`encryption_mode` 和 §2 要求的可选备份策略。主人从自己的完整 Account Actor 派生。只允许有资格的普通协作项目作为来源。
+仅主人设备明确打开 S、确认建私人讨论或实际发送私人请求时调用 ensure。预览、输入 mention、加入和恢复读取不得创建。仅允许当前加入普通 Collaboration R 的主人。H 验证原签、账号、本地资格、项目证据、保护下限，按完整账号与 R 原子保留唯一键，终态不释放。禁止递归创建。
 
-本地计算 `sidecar_id = retype(create_event.event_id, "sidecar")`，再按 §4 签署首条关联。H 检查原签、项目和本地资格、保护下限、唯一键及关联对象，在一个事务中将两条原件连续提交到同一流的位置 0、1。任一失败均不占位。终态也保留唯一键。重返项目沿用同一流。
+两件均由同一主人设备原签。位置 0 为 `ak.realm.create`，使用 `realm_genesis`，标准 salt、H、用途 sidecar、source_realm_id、保护与备份策略，基础进入、历史、发现分别锁定为 closed、since_join、invite_only。禁止邀请。位置 1 为 `ak.strand.create`，作用域和对象指向首件派生的 S。仅该组合可使用同批创世权威免既有 basis。主人由创世确立，无额外 join、Agent、grant 或挂载。H 同事务签发连续提交并绑定第二件派生的 `main_strand_id` M，任一失败全无效果。禁止客户端指定结果 ID、普通 bootstrap 或通用提交绕过。
 
 ### 3.2 后续 Event scope
 
-所有后续原件的已签作用域均为 `{"kind":"sidecar","sidecar_id":"ak:sidecar:..."}`。从创世解析 H 和主人。不得另填顶层 Realm、以 PCR 或来源项目代替私人流，或通过载荷覆盖该作用域。
+后续签名及流均用 `{kind:"realm",realm_id:S}`。通话组按本 Realm 作为 parent_scope。M 只含 Strand 必需字段和唯一启用的主 discussion，标题由客户端本地化。禁止覆盖默认指针、改写、移动、删除或归档 M。主人可对额外 discussion Strand 创建、改名、排序、归档、恢复，按已有修订校验并发。Agent 无结构管理权。所有讨论共用本 Realm 受众与组。禁止普通 Watch、Assignment、Topic、Board 和其他 track。无明确目标用 M，有目标核本 S 活动讨论，不得借默认值纠正非法目标。
 
 ## 4. Context attach：映射，不创建对象
 
 主人用 `ak.sidecar.context.attach` 签署 `source_context_ref`、`version` 和适用时的 `predecessor_event_ref`。Strand 使用 `{kind:"strand",strand_id}`。身份取自原件的 `scope_ref`。
-Relation context 使用 `{kind:"relation",relation_id}`。同一 `(sidecar_id, source_context_ref)` 的首次 attach
+Relation context 使用 `{kind:"relation",relation_id}`。同一 `(realm_id, source_context_ref)` 的首次 attach
 使用 `version=1` 且不带 predecessor；后续版本必须逐次递增并引用 current head。
 
-H 使用已合法取得的普通位置引用；首次打开、切换或恢复私聊不得触发项目查询、订阅、预取、回执或补发。引用不能证明对来源正文的读取权。context attach 只控制 private view 放置位置。它不得：
+H 使用已合法取得的普通位置引用；首次需要项目投影时独立提交 attach，纯私人操作不需要关联。首次打开、切换或恢复私聊不得触发项目查询、订阅、预取、回执或补发。引用不能证明对来源正文的读取权。context attach 只控制 private view 放置位置。它不得：
 
 - 把 Sidecar Event 写入普通 Strand timeline；
 - 改变普通 Strand 的计数、未读、搜索、通知或 history；
@@ -90,13 +87,13 @@ H 使用已合法取得的普通位置引用；首次打开、切换或恢复私
 
 `ak.sidecar.permission.set` 由主人对单个完整 Agent 账号、双方项目 join EventId 与 `admission_generation` 全量替换。`expected_commit_id` 首次为 null，后续等于同世代上一次权限提交的 StreamCommitId。H 在同一事务比较并更新，冲突零写入。回复、主动发起、录音及转写许可分别默认关闭。`allowed_call_media` 的 audio、video、screen 只限定主动发起的上界，禁止发起时三项全关。接听或入会另验主人对本次 call_id 的定向邀请。动作改变不推进准入世代，也不赋予项目读写权。
 
-明文流仅向目标 Agent 的服务会话提示 `sidecar_id`、`source_realm_id`、`admission_generation` 与 `audience_event_ref`。目标运行端取得本流限定会话后，用当前授权密钥签署 `ak.sidecar.endpoint.confirm`，绑定本端 EndpointId、授权原件、整组确认原件和本次准入世代。H 重核后以此次提交位置原子固定生效点和历史下界。换端或重新准入重新确认。加密流按 §6.1 完成 Add、Welcome 和耐久 consume 后才可读。两种方式均须核实际端点、会话范围、授权实例和下界，按该下界裁剪原件、附件、搜索、快照、引用、控制状态及模型上下文。
+明文流仅向目标 Agent 的服务会话提示 `realm_id`、`source_realm_id`、`admission_generation` 与 `audience_event_ref`。目标运行端取得本流限定会话后，用当前授权密钥签署 `ak.sidecar.endpoint.confirm`，绑定本端 EndpointId、授权原件、整组确认原件和本次准入世代。H 重核后以此次提交位置原子固定生效点和历史下界。换端或重新准入重新确认。加密流按 §6.1 完成 Add、Welcome 和耐久 consume 后才可读。两种方式均须核实际端点、会话范围、授权实例和下界，按该下界裁剪原件、附件、搜索、快照、引用、控制状态及模型上下文。
 
 H 对每次准入变化保存本地原签依据，绑定创世、上游位置、前后摘要、单调序号、本流 `key_access_revision`、保护下限和生效位置。失权先原子阻断会话、队列、快照、附件、供钥、媒体与 ICE／SFU 续租。成员失去聊天持钥资格时推进本流访问修订。同一 Agent 只换运行密钥时立即阻断旧端。已 Add 未消费及离线持钥端都计入潜在读者，真实 Remove 和换钥前封锁新业务密文。失权后即使仅因暂停再恢复也递增准入世代，重设下界和权限，加密流须新 Add 与新 epoch。重启先恢复失权、下界、保护及确认记录，补拉按中间每次失权处理。
 
-**明文业务原签（normative）。** 明文 Sidecar 的 `ak.message.create`、`ak.message.revise` 和 `ak.sidecar.exchange.control` 的 plaintext_control 表示必须在原签 payload 内同时携带 `participant_authority_digest` 与 `audience_revision`。禁止只放入 metadata 或交互绑定。密文、其他作用域、准入、权限及减损事件禁带这对业务字段。整组确认仍按 §6 签署其自身的目标摘要。
+**明文业务原签（normative）。** 明文 Sidecar 的 `ak.message.create`、`ak.message.revise` 、额外 `ak.strand.create`、`ak.strand.update` 和 `ak.sidecar.exchange.control` 的 plaintext_control 表示必须在原签 payload 内同时携带 `participant_authority_digest` 与 `audience_revision`。禁止只放入 metadata 或交互绑定。密文、创世主讨论、其他作用域、准入、权限及减损事件禁带这对业务字段。整组确认仍按 §6 签署其自身的目标摘要。
 
-摘要按 §6 计算，取本次确认覆盖且连续有效的当前名单和准入世代。纯减员立即剔除失权者，不按寻址子集、在线状态或原确认旧名单计算。`audience_revision` 是 H 本流已有准入变化单调序号的 uint64 十进制表示。创世为 0，扩员、减员、失权再入、相关加入原件或准入世代更替、保护下限或模式变化与原签依据同事务逐次推进。补拉不得合并中间变化，重启不得回退，溢出拒绝。单纯重签、重放、提示刷新以及仅调整回复、呼叫、录音或转写的 `ak.sidecar.permission.set` 不推进。动作本身仍必须核对最新许可。
+摘要按 §6 计算，取本次确认覆盖且连续有效的当前名单和准入世代，纯减员立即剔除。audience_revision 是 H 本 Realm 准入变化单调序号的 uint64 十进制表示。创世为 0，扩员、减员、失权再入、加入原件或准入世代更替、保护或协作模式变化均同事务逐次推进，补拉不得合并，重启不得回退，溢出拒绝。单纯重签、重放、刷新或调整动作许可不推进，动作仍核最新许可。
 
 H 通过 SidecarView 及获权端点的 `sidecar_windows[]` 提供 `audience_state`。初始、重连和每次切面变化均须交付当前值，包括无新业务事件的变化。仅供主人设备及已生效运行端，禁止额外附带读者名单。`encryption_mode` 表示当前保护要求，`confirmation_pending` 覆盖尚未确认的扩员或保护升级。H 以 `issued_at` 的服务 assertionMethod 对 `UTF8("ak.sidecar.audience_state.v1\n") || JCS(audience_state 删除 signature)` 作 Ed25519 原签。验签、归属站、流或连续性不明时重新取材，禁止降级或回退序号。
 
@@ -104,8 +101,8 @@ H 通过 SidecarView 及获权端点的 `sidecar_windows[]` 提供 `audience_sta
 
 ## 6. 原生 MLS 绑定
 
-启用加密的 Sidecar 拥有独立 MLS group，但该 group 直接绑定 `sidecar_id`。
-不存在 controller-global Sidecar MLS group：不同 `sidecar_id` 的 Add/Remove/Update、Welcome、epoch、future
+启用加密的 Sidecar 拥有独立 MLS group，但该 group 直接绑定 `realm_id`。
+不存在 controller-global Sidecar MLS group：不同 `realm_id` 的 Add/Remove/Update、Welcome、epoch、future
 epoch key 与 reconciliation 状态彼此隔离，任何一项都不得跨 Sidecar 复用或传播。
 
 **独立受限握手合同（normative）**：Sidecar Proposal／Commit 的 wire 输入 MUST 是完整 RFC 9420
@@ -126,12 +123,12 @@ provenance MUST 继续经过本 Sidecar 既有当前及目标 accepted cut 的�
 加密保护，不新增 Principal／Account／Device／Realm 外 locator 披露。不适用 Realm 的 creator-bootstrap
 transaction；独立 group、stream、epoch 和下面的参与者签名绑定不变。
 
-`participant_authority_digest` 为 `agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage` 的 JCS 字节按既定 SHA-256 算法所得。域为 `ak.sidecar.participant_authority.v1`。其余五项为私人流 ID、来源项目 ID、完整主人账号、主人当前项目 join 原件及 `desired_agents`。每项为完整 Agent 账号、当前项目 join 原件及十进制准入世代。按完整 AccountId 的 JCS 无符号字节序升序去重，可为空。签名 Event、MLS 握手和 GroupContext 治理绑定使用同一摘要。历史依据按原接纳切面保留。
+`participant_authority_digest` 是 agent-operations.schema.json 的 sidecar_participant_authority_preimage 经 JCS 和 SHA-256 计算的摘要。域为 `ak.sidecar.participant_authority.v1`。共同签入 mode、私人 realm_id、source_realm_id、完整 controller_account_id。project 必带主人本次 controller_join_event_ref 和 desired_agents，禁带独用引用。每项为完整 Agent 账号、当前加入 EventId 与十进制准入世代，按完整 AccountId 的 JCS 字节升序去重，可为空。solo 只追加 solo_intent_event_ref 指向本次已接受 begin，禁止项目加入与名单。签名、确认、MLS 及验证使用相同原像和已接纳切面，不得从当前名单重建历史。
 
 未激活且允许明文时，H 可读消息、附件与交互控制，须提示用户，包括 H 与 G 同运营方的情形。项目权限不能用于读取私人内容。明文也需传输认证、生产者原签、私有存储隔离、历史裁剪与留存删除。激活后只接受认证密文。两种表示互斥。密文行动提案、Signal、流式预览、语音视频和密钥寄存依赖本流 MLS，未激活时返回 `mls_activation_required`。
 ### 6.1 私有握手、历史与排队投递（normative）
 
-主人设备以单个主人叶完成 `ak.mls.genesis` 时 epoch 为 0，尚无有效 Agent。确认本次保护下的整组名单后，主人在 H 以 `intended_scope={kind:"sidecar",sidecar_id}` 领取对应世代的 KeyPackage，提交本组 Add 与逐端 Welcome。H 不代持私钥。
+主人设备以单个主人叶完成 `ak.mls.genesis` 时 epoch 为 0，尚无有效 Agent。确认本次保护下的整组名单后，主人在 H 以 `intended_scope={kind:"realm",realm_id}` 领取对应世代的 KeyPackage，提交本组 Add 与逐端 Welcome。H 不代持私钥。
 
 首次 Welcome 由 H 依本地真实会话和当前准入世代投递。H 同时核对原 Add、其原签 Welcome、claim、接收端及当前授权密钥。领取和 consume 前允许端点尚未 effective。业务历史要求该端点已 effective。每次实际发送队列字节前重核当前会话、端点和资格；撤权后已经排队的内容也不得交付。
 
@@ -145,9 +142,20 @@ H 为各获准主体签发私有历史依据。主人的历史可在同 H 的已
 
 主人账号有效且本地私有资格满足时可继续使用；账号暂停或实际 key 不可用时暂停相应供给。主人账号不可逆终止时结束私有工作区。项目治理交接自旧站封写起暂停依赖来源的协作，依[权威日志 §8](../sync/authority-commit-log.md#8-治理-station-更换)重验后恢复。项目退群、暂停或终止时停止依赖来源的新协作。保留曾合法持有的私人历史和草稿，重新打开项目引用须按当时权限。不可逆终态的 singleton 继续保留。
 
+### 7.1 主人独用
+
+已有 S 的主人可在正常、退群、冻结、归档、来源失鲜或终止时转独用。本人账号、设备与密钥资格仍须有效。来源中断不是空名单。仅暂停依赖来源的协作，独用不开放项目内容或工具。按以下顺序执行。
+
+1. 本人设备通过 self Event 原签 `ak.sidecar.solo.begin`，提交 expected_audience_revision。H 以当前修订 CAS，禁止并发未结切换。原子冻结业务、推进修订、停用全部 Agent 世代和权限、关闭会话、队列、附件、供钥、旧上传与媒体续租。精确重放返回原结果。未完成不得回退，重启从该原件继续。
+2. 仅允许本人执行必要撤权和组维护，不要求仍在 R。原明文或未激活组按创世策略单叶激活。已激活组移除全部非本人叶及失效端点，包含待消费和离线叶，刷新 0xF1C0，完成 UpdatePath 换钥。无待移除叶仍须用单一 GroupContextExtensions 及 UpdatePath 提交新一轮，不得空造 Remove 或夹带 Add。目标摘要绑定本次 begin。
+3. 主人以 `ak.sidecar.audience.confirm` 的 solo 分支签入该原像、摘要、mls_required、genesis_event_ref 与已接纳 epoch。H 核当前 begin、S、组、最新 epoch 和只剩合法本人设备后才解除冻结。仅本人设备可用私人讨论、写消息及管理结构，禁止 Agent、项目读写和自动带入资料。失败仅可编辑草稿或读合法历史。
+4. 仅主人显式申请 project 整组确认才可恢复协作。先核同 R 当前加入与新鲜度，冻结并推进修订，按 project 原像重建治理绑定和当前准入。完成确认、换钥、按需 Add、Welcome 和耐久 consume 后才开放。项目终止永不恢复。新端只有必要的创世和目标结构证明，不能从 current、引用、标题、搜索、快照、密钥或模型取回下界前的独用内容。
+
 ## 8. Private view 与显式发布
 
-`ak.sidecar.exchange.control` 仅主人可写。H 核对本流已关联的来源上下文和原签。`sidecar_exchange_controls` 以 `(envelope.scope_ref.sidecar_id, canonical_json(payload.source_context_ref))` 定位，按 canonical Event dot 保存原件。允许明文时只取 `plaintext_control`，加密后只取 `encrypted_payload`。原有明文保留原授权边界。每一项只出现一种表示。
+`ak.sidecar.exchange.control` 仅主人可写。H 验签并核外层 strand_id 属于 S。按 `(envelope.scope_ref.realm_id, payload.strand_id)` 分区，以 Event dot 保存全部原件，禁止分区内相互覆盖。允许明文时只用 plaintext_control，加密后只用 encrypted_payload。H 不读取密文内的请求、交互或来源建立索引。
+
+每个请求在自身所属讨论内绑定 Exchange。项目请求发往 M，发送端先完成 attach，再冻结 source_track_ref、可选的来源创建 Event 锚点、source_hlc 和 client_order_key，空讨论锚在起点。原生请求用 M 或指定私人讨论，省略来源和锚点。两类请求均保留寻址和协调者规则。端点验签解密后核请求、回复、控制同 S、同 Strand、同 Exchange，逐项核原件、来源与有效挂载。缺证时不执行、不回显、不调用工具，不自动降级为原生请求。合法私人历史仍可在 S 阅读。锚点撤回可合法定位时保留位置，缺页等待，失权停止投影。相同锚点按 source_hlc、client_order_key、请求 EventId 逐字升序，组内按 S 提交位置。来源分组只读当前获权标题，不建镜像。
 
 获准端按原保护方式验签和必要的解密，再按 `exchange_id`、`basis_event_ids`、`action` 折叠协调者改派与终态。仅已验证的请求和回复可成为依据。错主体、上下文、认证、因果覆盖或状态迁移均不得部分应用。读取侧折叠不改写已提交原件。
 
@@ -162,17 +170,14 @@ pin／折叠只调整局部呈现，不改变该默认阅读入口。读取自�
 包括同一 source Strand 的其它成员；共享历史、通知、未读与搜索 MUST NOT 因该投影产生私密内容或
 Sidecar 存在差异。controller 本人看到请求／回复不创建普通 Event，也不构成显式发布。
 
-v1 exchange profile 固定 source-track routed origin 与 coordinator completion policy；
-`ak.schema.sidecar_exchange_projection.v1` cache 不携 `origin` / `completion_policy`，request-role
-`ak.schema.sidecar_event_exchange_binding.v1` 也不回显 `completion_policy`。consumer 直接从各自
-schema identity 注入这些值，不能把省略解释为可选择其它 origin 或 completion policy。
+独立私人工作空间与公共讨论内固定合并呈现并存。S 内无 mention 仍写本人讨论。整理到另一讨论时在目标中另签引用消息，metadata 的 `sidecar_exchange_ref` 只含同 S 的 request_event_id。与 reply_to_id 和交互绑定互斥，加密时仅在认证密文内。引用可多处存在，撤回仅影响本引用。引用不触发 Agent，展开和模型输入须逐次验证原请求及历史下界，不可读时只显示占位。
 
 真正发布到普通 Strand 必须由 controller 对最终 allowlist payload 显式确认，并创建一条新的普通
 Strand Event：
 
 - 新 Event 有自己的 Event ID、签名、scope 与 authorization；
 - 不复制 private Event envelope；
-- 不泄漏 `sidecar_id`、private Event ID、MLS material、Agent scratchpad/tool output、exchange/control plaintext；
+- 不泄漏 `realm_id`、private Event ID、MLS material、Agent scratchpad/tool output、exchange/control plaintext；
 - 失败或重试不得产生部分 shared durable output。
 
 
@@ -180,7 +185,7 @@ Strand Event：
 
 以下是 v1 客户端发送合同；本地发送意图与 [Agent 交互模式](./agent-interaction.md) 的 Realm current 分离。
 只有已绑定完整 AccountId 的 mention 才计入直接目标；普通 ``me/slug` 字符串不触发 Sidecar。
-原 Strand 的固定合并历史只决定阅读呈现，不决定下一条消息的发送 scope。客户端 MUST 对每份草稿、
+以下普通路由只适用于来源项目输入框。原 Strand 的固定合并历史只决定阅读呈现，不决定下一条消息的发送 scope。客户端 MUST 对每份草稿、
 每次发送与重试重新读取当前有效 token 绑定及模式／权限：当前消息没有 Agent mention 时使用原
 Strand；只有当前消息明确绑定主人的私人 Agent 时才选择 Sidecar；公开 Agent 使用原 Strand。
 旧 Sidecar session、以前的 addressed targets、last verified request、已显示的私密回复和恢复出来的
@@ -258,7 +263,7 @@ MUST NOT 被伪装为已验证或当前结果。恢复提示只影响未就绪�
 
 ## 9. Ensure 与读取
 
-`POST /_arkret/self/sidecars/ensure` 一次提交 `idempotency_key`、`create_event`、`context_attach_event`。新建返回 committed 与两条有序提交引用。同主体相同请求精确重试可返回 duplicate 和原引用，同键变更请求冲突。另一设备已创建时零写入并返回 existing 与权威 SidecarView。期望加密而现有流尚为明文时保留本地草稿，提示并先激活，禁止自动关联或发送。现有流已要求加密时按加密流程处理。保护一致后，新上下文走普通 `POST /_arkret/self/events`。
+`POST /_arkret/self/sidecars/ensure` 一次提交 `idempotency_key`、`create_event`、`main_strand_event`。请求首次持久化 salt、幂等键与完整签名两件，重启不重建。新建返回 committed 与两条有序提交引用。同主体相同请求精确重试可返回 duplicate 和原引用，同键变更请求冲突。另一设备已创建时零写入并返回 existing 与权威 SidecarView。期望加密而现有流尚为明文时保留本地草稿，提示并先激活，禁止自动关联或发送。现有流已要求加密时按加密流程处理。保护一致后，胜方绑定核实后新上下文走普通 `POST /_arkret/self/events`。
 
 主人用 `GET /_arkret/self/sidecars` 按 `source_realm_id` 可选过滤，按 ID 读取单个视图。视图披露本次目标依据、实际端点和准备状态，激活后才有 MLS 上下文。未授权与不存在不可区分。Agent 不枚举主人私有流。
 ## 10. 验收不变量

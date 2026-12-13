@@ -20,10 +20,10 @@ VECTOR = "ak.vector.crypto.content_history.v1"
 SOURCE_VECTOR = "ak.vector.crypto.content_backup_source.v1"
 
 
-def segment_deposits(sidecar_id, agent, signer, deposit, frozen, bag, recipient, base_info, base_aad):
+def segment_deposits(realm_id, agent, signer, deposit, frozen, bag, recipient, base_info, base_aad):
     from tools.call_recording_codec import seal
     from tools.generate_call_current_fixture import capture_fixture, event, typed_id
-    scope = {"kind": "sidecar", "sidecar_id": sidecar_id}
+    scope = {"kind": "realm", "realm_id": realm_id}
     call = typed_id("call", {"fixture": "sidecar media", "parent_scope": scope})
     producer = {"kind": "participant_endpoint", "actor_id": agent["actor_id"], "endpoint": agent["endpoint"]}
     participant = scope, agent["actor_id"], agent["endpoint"]["verification_method"], signer
@@ -58,7 +58,7 @@ def segment_deposits(sidecar_id, agent, signer, deposit, frozen, bag, recipient,
         ready = event({"call_id": call, axis: {"recording_id": segment, "from": "stopped", "to": "ready",
                        "expected_commit_id": typed_id("stream_commit", {"start": start["event_id"]}),
                        "capture_metadata": {"artifact": artifact}}}, position + 2, participant=participant)
-        item = {"item_kind": "call_capture_segment_key", "sidecar_id": sidecar_id, "call_id": call,
+        item = {"item_kind": "call_capture_segment_key", "realm_id": realm_id, "call_id": call,
                 "recording_id": segment, "capture_kind": kind, "start_event_ref": start["event_id"],
                 "call_group_state_ref": source["group_state_event_ref"]}
         packet = copy.deepcopy(deposit)
@@ -286,7 +286,7 @@ def build(include_sources=False):
     backup_signature_transcript = jcs(backup)
     backup["signature_proof"]["signature"] = b64(signer.sign(backup_signature_transcript))
     # A separate owner deposit is delivered with the immutable original runtime key.
-    sidecar = {"kind": "sidecar", "sidecar_id": "ak:sidecar:" + event_ref.split(":", 2)[2]}
+    sidecar = {"kind": "realm", "realm_id": "ak:realm:" + event_ref.split(":", 2)[2]}
     deposit_context = {**coordinate, "effective_scope": sidecar}
     deposit_root = content_root(bytes([143]) * 32, deposit_context)
     item = {**root_item, "root_context": deposit_context, "root_ref": root_ref(deposit_root, deposit_context),
@@ -346,7 +346,7 @@ def build(include_sources=False):
                 {"operation": "read", "deposited": True, "published": False, "result": "pending"},
                 {"operation": "read", "deposited": True, "published": True, "result": "open_segment"}
             ],
-            "sidecar_capture_deposits": segment_deposits(sidecar["sidecar_id"], agent, agent_signer, deposit, frozen,
+            "sidecar_capture_deposits": segment_deposits(sidecar["realm_id"], agent, agent_signer, deposit, frozen,
                                                           bag, recipient_public, backup_info, backup_aad),
             "sidecar_deposit": {"response": {"backup": deposit, "deposit_signer_key": frozen},
                                 "info_hex": deposit_info.hex(), "aad_hex": backup_aad.hex(),

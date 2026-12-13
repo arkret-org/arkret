@@ -432,7 +432,7 @@ VALUE_PROJECTION_DERIVATIONS = {
     # Neither coordinate exists in the deliberately empty payload, so naming
     # the derivations is the only way a whole-value projection can remain
     # replayable without inventing an author-controlled mirror.
-    "sidecar_id_from_event_id",
+    "realm_id_from_event_id",
     "sidecar_controller_account_from_actor",
     # The Agent AccountId an `ak.agent.provision` selector projection binds:
     # principal component from the signed `payload.agent_id`, station
@@ -561,7 +561,7 @@ FIELD_PATH_RE = re.compile(
 # declarations that ever read it were cell subjects, and the typed reducer
 # subjects that replaced them derive object identity from the Event itself
 # rather than by naming an envelope field.
-ENVELOPE_SUBJECT_SOURCES = ("envelope.actor_id", "envelope.actor_id.kind", "envelope.scope_ref.sidecar_id")
+ENVELOPE_SUBJECT_SOURCES = ("envelope.actor_id", "envelope.actor_id.kind", "envelope.scope_ref.realm_id")
 
 
 # Envelope fields §9.5.1 names as explicitly forbidden. Called out separately
@@ -1621,6 +1621,14 @@ def schema_format_checker() -> Any:
             return False
         datetime.fromisoformat(value.removesuffix("Z") + ("+00:00" if value.endswith("Z") else ""))
         return True
+
+    @format_checker.checks("arkret-single-line-display-text")
+    def single_line_display_text(value: Any) -> bool:
+        if not isinstance(value, str):
+            return True
+        return (unicodedata.is_normalized("NFC", value) and bool(value.strip())
+                and not any(unicodedata.category(ch) in {"Cc", "Cs", "Zl", "Zp"}
+                            for ch in value))
 
     return format_checker
 

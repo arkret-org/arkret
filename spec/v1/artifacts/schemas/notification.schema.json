@@ -106,36 +106,7 @@
           "$ref": "#/$defs/timestamp"
         }
       },
-      "additionalProperties": false,
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "scope_ref": {
-                "required": [
-                  "sidecar_id"
-                ]
-              }
-            }
-          },
-          "then": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "strand_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "track_name"
-                  ]
-                }
-              ]
-            }
-          }
-        }
-      ]
+      "additionalProperties": false
     }
   },
   "title": "Arkret Notification",
@@ -259,34 +230,5 @@
       "$ref": "#/$defs/timestamp"
     }
   },
-  "additionalProperties": false,
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "scope_ref": {
-            "required": [
-              "sidecar_id"
-            ]
-          }
-        }
-      },
-      "then": {
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "strand_id"
-              ]
-            },
-            {
-              "required": [
-                "track_name"
-              ]
-            }
-          ]
-        }
-      }
-    }
-  ]
+  "additionalProperties": false
 }
