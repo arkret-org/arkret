@@ -18,6 +18,59 @@ class AudienceContractTest(unittest.TestCase):
         self.fields = dict(participant_authority_digest="sha256:" + "a" * 64, audience_revision="17")
         self.scope = dict(kind="realm", realm_id=token("realm", 2))
 
+    def test_private_genesis_requires_backup_and_closed_policy(self):
+        fixture = json.loads((ART / "fixtures/realm-actor-content-backup-fixture.json").read_text(
+            encoding="utf-8"))
+        base = fixture["native_source"]["governance_history"]["genesis"]["event"]["payload"]["object"]
+        validate = validator("realm-genesis")
+        validate.validate(base)
+        for mode in ("plaintext_allowed", "mls_required"):
+            private = dict(base, purpose="sidecar", initial_join_rule="closed",
+                           initial_discoverability="invite_only", source_realm_id=token("realm"),
+                           encryption_mode=mode)
+            validate.validate(private)
+            for key in ("initial_encryption_backup_strategy", "source_realm_id", "encryption_mode"):
+                self.assertFalse(validate.is_valid({k: v for k, v in private.items() if k != key}))
+            for changed in (dict(initial_join_rule="invite"), dict(initial_discoverability="listed"),
+                            dict(purpose="collaboration"), dict(sidecar_id=token("realm"))):
+                self.assertFalse(validate.is_valid({**private, **changed}))
+
+    def test_private_control_selects_real_strand(self):
+        check = validator("exact-current-state-read", "#/$defs/sidecar_exact_selector")
+        selector = dict(kind="sidecar_exchange_controls", strand_id=token("strand"))
+        check.validate(selector)
+        source = dict(kind="strand", strand_id=token("strand", 2))
+        self.assertFalse(check.is_valid(dict(selector, source_context_ref=source)))
+        self.assertFalse(check.is_valid(dict(kind=selector["kind"], source_context_ref=source)))
+        solo = validator("event-payload", "#/$defs/sidecar_solo_begin_payload")
+        solo.validate(dict(expected_audience_revision="1"))
+        self.assertFalse(solo.is_valid(dict(expected_audience_revision="1", desired_agents=[])))
+
+    def test_ghost_lookup_discloses_status_only_on_hit(self):
+        check = validator("applet-edge-operations", "#/$defs/applet_third_party_user_lookup_response_body")
+        ref = dict(protocol="chat", instance_id="west", external_id="user")
+        actor = dict(kind="ghost", realm_ghost_id=dict(realm_id=token("realm"), ghost_id=token("ghost")))
+        hit = dict(exists=True, actor_id=actor, external_ref=ref)
+        check.validate(dict(exists=False))
+        self.assertFalse(check.is_valid(hit))
+        for status in ("active", "paused", "retired"):
+            check.validate(dict(hit, status=status))
+            self.assertFalse(check.is_valid(dict(exists=False, status=status)))
+
+    def test_channel_bindings_are_closed_tuples(self):
+        check = validator("grant-constraint", "#/properties/allowed_channel_bindings")
+        row = dict(protocol="chat", instance_id="west", location_id="news", strand_id=token("strand"))
+        check.validate([row])
+        for key in row:
+            self.assertFalse(check.is_valid([{k: v for k, v in row.items() if k != key}]))
+        self.assertFalse(check.is_valid([row, row]))
+
+    def test_display_name_is_already_prepared(self):
+        check = validator("string-profiles", "#/$defs/display_text_256")
+        check.validate("é" * 256)
+        for invalid in ("e\u0301", " ", "a\n", "a\u2028b", "a" * 257):
+            self.assertFalse(check.is_valid(invalid))
+
     def test_admission_and_business_are_separate(self):
         hints = validator("account-subscribe-frame", "#/properties/sidecar_admissions")
         row = dict(realm_id=token("realm", 2), source_realm_id=token("realm"),
