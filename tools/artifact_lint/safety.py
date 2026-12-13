@@ -553,7 +553,7 @@ def _load_field_order_rules(lint: Lint) -> dict[str, Any]:
 def check_field_order(lint: Lint) -> None:
     """Canonical field ordering gate (models/common-fields.md §3.2; C-BET-03).
 
-    Rules are loaded from the declarative ``tools/field-order-rules.json`` config
+    Rules are loaded from the declarative ``tools/data/naming/field-order-rules.json`` config
     and applied recursively to every object's ``properties`` in all schema files
     (and to the relative order of ``required`` entries against ``properties``).
 

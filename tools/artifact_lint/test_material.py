@@ -23,7 +23,7 @@ verified the signature failed the case the specification calls valid.
 
 from __future__ import annotations
 
-from tools.reference_json import jcs_text
+from tools.generators.lib.reference_json import jcs_text
 
 from .core import (
     ARTIFACTS,

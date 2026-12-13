@@ -34,7 +34,7 @@ from typing import Any
 
 from .core import ARTIFACTS, SPEC_ROOT, TOOLS_ROOT, Lint, load_json
 
-REASON_CODE_PRODUCER_BASELINE_PATH = TOOLS_ROOT / "config" / "reason-code-producer-baseline.json"
+REASON_CODE_PRODUCER_BASELINE_PATH = TOOLS_ROOT / "data" / "exemptions" / "reason-code-producer-baseline.json"
 ERROR_CODE_REGISTRY_RELATIVE = Path("registry") / "error-code-registry.json"
 _ARTIFACT_SUFFIXES = {".json", ".yaml", ".yml"}
 _TOKEN_RE = re.compile(r"[A-Za-z0-9_]+")
@@ -364,7 +364,7 @@ def check_reason_code_producer_paths(
 
 
 def baseline_document(codes: list[str], removed_rows: list[dict[str, str]]) -> dict[str, Any]:
-    """Shape of ``tools/config/reason-code-producer-baseline.json`` (used to (re)generate it)."""
+    """Shape of ``tools/data/exemptions/reason-code-producer-baseline.json`` (used to (re)generate it)."""
     return {
 
         "description": (

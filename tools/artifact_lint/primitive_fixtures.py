@@ -1,6 +1,6 @@
 """Close named primitive inputs, byte encodings, digests and signatures."""
 from .core import ARTIFACTS, Lint, load_json
-from ..regenerate_named_primitive_fixtures import NAMES, build
+from tools.generators.regenerate_named_primitive_fixtures import NAMES, build
 
 
 def check_named_primitive_fixtures(lint: Lint) -> None:

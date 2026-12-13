@@ -1,6 +1,6 @@
 """Expose the canonical artifact metadata contract to direct lint invocations."""
 
-from tools.check_artifact_metadata import check
+from tools.checks.check_artifact_metadata import check
 
 from .core import Lint, ROOT
 

@@ -598,7 +598,7 @@ Agent PCR 不启用 MLS 组加密，也不依赖 `history_custody` 或 PCR 私�
 ## 7. 验收与实现声明
 
 正式shape／KDF／签名／AEAD向量和mutation gate见`content-history-fixture.json`及
-`tools/test_content_history_contract.py`。这些验证协议字节和负例，不替代独立Station、真实PCR全原件、
+`tools/checks/check_content_history_contract.py`。这些验证协议字节和负例，不替代独立Station、真实PCR全原件、
 存储故障、generation／跨scope屏障和客户端重启恢复E2E。实现未完成不得宣称产品支持。
 
 消息context的protection以原签认证root_refs、blob_refs、backup_refs；接纳前核对所有依赖耐久，负有备份义务时 root索引须在KeyBackup公开contents中与解密条目一致。缺依赖零提交。附件按media-and-blob §3.0从同一R派生；grant以source_event_ref＋content_path精确选择正文或附件。

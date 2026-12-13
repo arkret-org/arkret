@@ -1,0 +1,33 @@
+{
+  "description": "Formal non-wire schema roots. Every retained definition must have a registered owner and live implementation dispatch.",
+  "formal_roots": [
+    {
+      "schema_ref": "schemas/content-encryption.schema.json#/$defs/content_context",
+      "kind": "canonical_preimage",
+      "registry_path": "registry/contract-registry.json#/content_encryption_contract/kdf_context_schema_ref",
+      "implementation_path": "tools/generators/lib/content_history.py",
+      "implementation_symbol": "content_key"
+    },
+    {
+      "schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_inventory",
+      "kind": "canonical_preimage",
+      "registry_path": "registry/contract-registry.json#/content_encryption_contract/inventory_schema_ref",
+      "implementation_path": "tools/generators/lib/content_history.py",
+      "implementation_symbol": "inventory_digest"
+    },
+    {
+      "schema_ref": "schemas/content-encryption.schema.json#/$defs/cleanup_inventory",
+      "kind": "canonical_preimage",
+      "registry_path": "registry/contract-registry.json#/content_encryption_contract/cleanup_schema_ref",
+      "implementation_path": "tools/generators/lib/content_history.py",
+      "implementation_symbol": "cleanup_digest"
+    },
+    {
+      "schema_ref": "schemas/object-addressing.schema.json#/$defs/signed_address_link_token_claims",
+      "kind": "canonical_preimage",
+      "registry_path": "registry/contract-registry.json#/address_link_token_contract/claims_schema_ref",
+      "implementation_path": "tools/generators/lib/address_link_token.py",
+      "implementation_symbol": "validate_address_link_token_claims"
+    }
+  ]
+}

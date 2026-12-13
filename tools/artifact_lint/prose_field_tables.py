@@ -24,11 +24,11 @@ the prose table has to mirror.
 
 from __future__ import annotations
 
-from .core import ARTIFACTS, Any, Lint, Path, SPEC_ROOT, TOOLS_ROOT, load_json, re
+from .core import ARTIFACTS, Any, Lint, Path, ROOT, SPEC_ROOT, TOOLS_ROOT, load_json, re
 from .schema_members import explicit_properties, locate
 
-REGISTRY_PATH = TOOLS_ROOT / "prose-field-table-registry.json"
-OPERATION_NOTE_EXEMPTIONS_PATH = TOOLS_ROOT / "config" / "operation-note-field-exemptions.json"
+REGISTRY_PATH = ROOT / "tools/data/registries/prose-field-table-registry.json"
+OPERATION_NOTE_EXEMPTIONS_PATH = ROOT / "tools/data/exemptions/operation-note-field-exemptions.json"
 OPERATION_REGISTRY_PATH = ARTIFACTS / "registry" / "operation-registry.json"
 
 SCHEMAS = ARTIFACTS / "schemas"

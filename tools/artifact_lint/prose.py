@@ -115,7 +115,7 @@ def check_naming_predicates(lint: Lint) -> None:
         return
     if rules_data.get("baseline") != []:
         lint.fail(NAMING_RULES_PATH, "naming convention baseline must be empty at closure")
-    if rules_data.get("evidence_material_audit") != "tools/evidence-material-audit.json":
+    if rules_data.get("evidence_material_audit") != "tools/data/registries/evidence-material-audit.json":
         lint.fail(NAMING_RULES_PATH, "NC-EVIDENCE-001 must point to the exact-path evidence audit")
     if rules_data.get("canonical_lexeme_registry") != (
         "spec/v1/artifacts/registry/canonical-lexeme-registry.json"

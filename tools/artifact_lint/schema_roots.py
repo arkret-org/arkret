@@ -8,7 +8,7 @@ from urllib.parse import unquote
 from .core import ARTIFACTS, Any, Lint, json, load_json, re
 
 
-ROOT_REGISTRY = ARTIFACTS.parents[2] / "tools" / "schema-root-registry.json"
+ROOT_REGISTRY = ARTIFACTS.parents[2] / "tools/data/registries/schema-root-registry.json"
 SCHEMAS = ARTIFACTS / "schemas"
 SCHEMA_REF_RE = re.compile(r"(?:\.\./)?schemas/([^#\s\"']+\.json)(?:#([^\s\"']+))?")
 

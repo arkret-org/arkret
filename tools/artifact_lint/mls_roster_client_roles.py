@@ -12,7 +12,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from .core import ARTIFACTS, Lint, load_json
 
 try:
-    from ..mls_scope import verify_claim_scope
+    from tools.generators.lib.mls_scope import verify_claim_scope
 except ImportError:
     from mls_scope import verify_claim_scope
 

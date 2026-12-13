@@ -25,4 +25,4 @@ jobs:
           mkdir -p artifacts/fixture-digests
           curl --fail --location "$COTEST_FIXTURE_DIGEST_URL" --output artifacts/fixture-digests/reference.json
       - name: Check fixture digests
-        run: python tools/check_fixture_digests.py --reference artifacts/fixture-digests/reference.json
+        run: python tools/checks/check_fixture_digests.py --reference artifacts/fixture-digests/reference.json

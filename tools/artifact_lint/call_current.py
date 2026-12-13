@@ -14,8 +14,8 @@ from referencing import Registry, Resource
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from .core import ARTIFACTS, Lint, load_json
-from tools.call_recording_codec import b64u, open_recording, run_codec_case, seal, unb64u
-from tools.generate_call_current_fixture import (
+from tools.generators.lib.call_recording_codec import b64u, open_recording, run_codec_case, seal, unb64u
+from tools.generators.generate_call_current_fixture import (
     ACTOR, OTHER, VECTOR, build_fixture, call_write_indices, jcs, project, revision,
     sign_snapshot, source, target, typed_id,
 )

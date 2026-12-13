@@ -14,7 +14,7 @@ import hashlib
 import json
 from typing import Any
 
-from tools.reference_json import jcs_text as _jcs
+from tools.generators.lib.reference_json import jcs_text as _jcs
 
 from .core import ARTIFACTS, Lint, load_json
 from .proof_context_schemas import EVENT_KIND_REGISTRY
@@ -180,7 +180,7 @@ def _check_family_row(lint: Lint, row: Any, expected: dict[str, Any]) -> None:
         _fail(lint, f"family {family!r} must reject a typed-parameter mismatch before hashing")
 
     if family == "realm_actor_key_backup_active_series":
-        from tools.realm_actor_backup_contract import derive_native_series_current_key
+        from tools.generators.lib.realm_actor_backup_contract import derive_native_series_current_key
         try:
             _, typed_output = derive_native_series_current_key(*values)
             if typed_output != output:

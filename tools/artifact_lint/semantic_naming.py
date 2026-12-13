@@ -346,7 +346,7 @@ def http_problem_response_errors(document: dict) -> list[str]:
 
 def check_semantic_naming(lint: Lint) -> None:
     try:
-        from tools.public_type_duplicates import check as check_duplicates
+        from tools.checks.check_public_type_duplicates import check as check_duplicates
     except ImportError:
         from public_type_duplicates import check as check_duplicates
     for error in check_duplicates(ROOT):
@@ -470,9 +470,9 @@ def check_semantic_naming(lint: Lint) -> None:
 
 def check_protocol_member_contract(lint: Lint) -> None:
     try:
-        from ..protocol_member_contract import check
+        from tools.checks.check_protocol_member_contract import check
     except ImportError:
         from protocol_member_contract import check
     from .core import ROOT
     for error in check(ROOT):
-        lint.fail(ROOT / "tools/protocol-member-contract.json", error)
+        lint.fail(ROOT / "tools/data/registries/protocol-member-contract.json", error)

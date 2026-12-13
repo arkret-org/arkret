@@ -184,7 +184,7 @@
       "file": "registry/event-kind-vector-gap-registry.json",
       "kind": "event_kind_vector_gap_registry",
       "source_role": "canonical",
-      "description": "Explicit checked backlog of active Event kinds without directly searchable fixture/vector evidence. Consumed by tools/check_event_kind_vector_gaps.py."
+      "description": "Explicit checked backlog of active Event kinds without directly searchable fixture/vector evidence. Consumed by tools/checks/check_event_kind_vector_gaps.py."
     },
     {
       "name": "event_kinds",
@@ -336,7 +336,7 @@
       "file": "registry/payload-validator-profile-registry.json",
       "kind": "payload_validator_profile_registry",
       "source_role": "canonical",
-      "description": "Executable validator profiles for Event payload documents that cannot be represented as a finite closed schema family. The only v1 profile validates ak.schema.define.value as JSON Schema 2020-12 and takes schema identity solely from value.$id. Consumed by tools/check_payload_validator_profiles.py."
+      "description": "Executable validator profiles for Event payload documents that cannot be represented as a finite closed schema family. The only v1 profile validates ak.schema.define.value as JSON Schema 2020-12 and takes schema identity solely from value.$id. Consumed by tools/checks/check_payload_validator_profiles.py."
     },
     {
       "name": "pcr_exposures",

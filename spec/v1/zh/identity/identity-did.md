@@ -635,7 +635,7 @@ attested projection，私有 resolver row、内联 DID Document 与 core→DID �
 上述两个 history position 字段不得由实现自由命名或省略。`did:webvh:1.0` 的 `method_history_head` 是当前已验证 log entry 的 RFC 8785 JCS SHA-256，`version_id` 是同一 entry 的 method-native `versionId`；`did:web:1` 使用当前已验证 DID Document 的 RFC 8785 JCS SHA-256，并以同一摘要构造 `synthetic-jcs-sha256:<hex>`；`did:key:1` 使用 canonical `did` UTF-8 字节的 SHA-256，并以同一摘要构造 `synthetic-did-sha256:<hex>`。算法与字符串格式以 `contract-registry.json` 的 active adapter row 为唯一权威。
 
 任何 conformance fixture 中出现的 `resolution_commitment` 都必须登记到
-`tools/resolution-commitment-pointer-registry.json` 的精确 JSON Pointer；canonical JSON 字符串内部的
+`tools/data/registries/resolution-commitment-pointer-registry.json` 的精确 JSON Pointer；canonical JSON 字符串内部的
 commitment 使用同一登记表的双层 pointer。门禁按 active adapter 从已验证 entry/document/key expansion
 重算 `did`、`method_history_head` 与 `version_id`，三者任一自报常量、未登记实例或占位跳过均不合规。
 

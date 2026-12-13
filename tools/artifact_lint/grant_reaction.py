@@ -5,12 +5,12 @@ from __future__ import annotations
 import copy
 import json
 
-from tools.generate_reaction_current_fixture import (
+from tools.generators.generate_reaction_current_fixture import (
     ANCHOR, REALM, STREAM, TARGET, VECTOR, apply, build_fixture, jcs, revision,
     sign_snapshot, typed_id,
 )
-from tools.grant_lineage import run_case as run_grant_case
-from tools.regenerate_detached_object_signature_kat import KEY_A_SEED, OLD_VM, make_signature
+from tools.generators.lib.grant_lineage import run_case as run_grant_case
+from tools.generators.regenerate_detached_object_signature_kat import KEY_A_SEED, OLD_VM, make_signature
 from .call_current import schema_validator, verify_detached, verify_producer
 from .core import ARTIFACTS, Lint, load_contract_json, load_json
 

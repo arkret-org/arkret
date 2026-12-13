@@ -1592,7 +1592,7 @@ def check_delegated_write_admission_envelope_lock(lint: Lint) -> None:
                 "every non-otherwise branch requires top_level_fields_present "
                 f"{sorted(DELEGATED_WRITE_ENVELOPE_FIELDS)} and whose final otherwise branch denies",
             )
-    from tools.event_admission_contract import OVERLAY_FILE, OVERLAY_REFERENCE, admission_overlay, schema_definitions
+    from tools.pipeline.event_admission_contract import OVERLAY_FILE, OVERLAY_REFERENCE, admission_overlay, schema_definitions
 
     try:
         expected = schema_definitions(load_json(lint, ARTIFACTS / "registry" / "contract-registry.json")["event_kind_registry"])
@@ -2331,7 +2331,7 @@ def check_request_material_supply_closure(lint: Lint) -> None:
 
 
 OPERATION_ID_REFERENCE_LEDGER_PATH = (
-    ROOT / "tools" / "config" / "artifact-operation-id-reference-exemptions.json"
+    ROOT / "tools/data/exemptions/artifact-operation-id-reference-exemptions.json"
 )
 
 
@@ -2473,7 +2473,7 @@ def check_artifact_operation_id_references(lint: Lint) -> None:
                 f"names operation id {token} which operation-registry.json does "
                 "not list; a runner cannot reach it, so either register the "
                 "operation, name the registered one, or record the row in "
-                "tools/config/artifact-operation-id-reference-exemptions.json",
+                "tools/data/exemptions/artifact-operation-id-reference-exemptions.json",
             )
     for key in sorted(ledger):
         row = ledger[key]

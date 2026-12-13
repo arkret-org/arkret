@@ -6,7 +6,7 @@ import hmac
 import textwrap
 
 try:
-    from ..mls_scope import verify_claim_scope
+    from tools.generators.lib.mls_scope import verify_claim_scope
 except ImportError:
     from mls_scope import verify_claim_scope
 
@@ -624,7 +624,7 @@ def check_did_webvh_witness_fixture(lint: Lint) -> None:
 
 def check_resolution_commitment_coverage(lint: Lint) -> None:
     """Require every fixture resolution tuple to be pointer-covered and adapter-recomputed."""
-    registry_path = ROOT / "tools/resolution-commitment-pointer-registry.json"
+    registry_path = ROOT / "tools/data/registries/resolution-commitment-pointer-registry.json"
     vector_path = ARTIFACTS / "fixtures/resolution-commitment-fixture.json"
     registry = load_json(lint, registry_path)
     fixture = load_json(lint, vector_path)
@@ -722,7 +722,7 @@ def check_resolution_commitment_coverage(lint: Lint) -> None:
 
     for evidence_id, row in vectors.items():
         if row.get("adapter_version") == "did:key:1":
-            from tools.regenerate_resolution_commitments import agent_vector
+            from tools.generators.regenerate_resolution_commitments import agent_vector
             if row != agent_vector():
                 lint.fail(vector_path, f"{evidence_id} does not recompute from its did:key birth anchor")
             continue
@@ -732,7 +732,7 @@ def check_resolution_commitment_coverage(lint: Lint) -> None:
             lint.fail(vector_path, f"{evidence_id} must carry verified_entry and commitment")
             continue
         if "native_history_ref" in row:
-            from tools.realm_actor_contract import verify_native_recovery
+            from tools.generators.lib.realm_actor_contract import verify_native_recovery
             try:
                 ref = row["native_history_ref"]
                 filename, separator, pointer = ref.partition("#")
@@ -3556,7 +3556,7 @@ def check_fixture_content_addressed_sibling_digests(lint: Lint) -> None:
 
 
 FIXTURE_SCHEMA_INSTANCE_BINDING_PATH = (
-    ROOT / "tools" / "fixture-schema-instance-binding-registry.json"
+    ROOT / "tools" / "data/registries/fixture-schema-instance-binding-registry.json"
 )
 
 
@@ -4749,7 +4749,7 @@ def _realm_create_admission_branches(lint: Lint, path: Path) -> tuple[list, list
     """
     if Draft202012Validator is None:
         return None
-    from tools.event_admission_contract import predicate_schema, selected_branches
+    from tools.pipeline.event_admission_contract import predicate_schema, selected_branches
 
     registry = load_json(lint, ARTIFACTS / "registry" / "contract-registry.json")
     if not isinstance(registry, dict):

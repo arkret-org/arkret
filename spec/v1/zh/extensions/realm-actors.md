@@ -446,7 +446,7 @@ schema 验证只证明结构；真实签名 KAT、跨字段接纳、事务效果
 - `content-digest`（有 body 时）、`idempotency-key`（操作使用时）
 <!-- END ak-http-signature-covered-set -->
 
-`ak.vector.realm_actor.contract.v1` 的真实签名 KAT、原生日志链与参考验收由 tools/test_realm_actor_contract.py 执行；不替代生产联合验收。
+`ak.vector.realm_actor.contract.v1` 的真实签名 KAT、原生日志链与参考验收由 tools/checks/check_realm_actor_contract.py 执行；不替代生产联合验收。
 
 ## 10. Applet 同身份密钥重置（normative）
 

@@ -32,7 +32,7 @@ def check_account_status_issuer_genesis(lint: Lint) -> None:
             or record_shape.get("additionalProperties") is not False):
         lint.fail(SCHEMA_PATH, "account_status_record must reject retired effective_at")
     try:
-        from tools.regenerate_controller_gate_basis_fixture import refresh_ledger
+        from tools.generators.regenerate_controller_gate_basis_fixture import refresh_ledger
         if refresh_ledger(data) != data:
             lint.fail(FIXTURE_PATH, "account status ledger identity/proof/reference transcript drift")
     except Exception as error:
@@ -86,7 +86,7 @@ def check_account_status_issuer_genesis(lint: Lint) -> None:
 
     # The same canonical ledger vector also closes the private Gate source role.
     try:
-        from tools.regenerate_controller_gate_basis_fixture import build, verify_case, default_allowed
+        from tools.generators.regenerate_controller_gate_basis_fixture import build, verify_case, default_allowed
         contract = data.get("controller_gate_basis_contract")
         if contract != build(data):
             raise ValueError("controller Gate basis transcript drift")

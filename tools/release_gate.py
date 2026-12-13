@@ -20,12 +20,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-try:
-    from .release_metadata import current_release_tag
-    from .release_tool_manifest import registered_runners
-except ImportError:  # Direct script execution: python tools/release_gate.py
-    from release_metadata import current_release_tag
-    from release_tool_manifest import registered_runners
+if str(Path(__file__).resolve().parents[1]) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools.pipeline.release_metadata import current_release_tag
+from tools.pipeline.release_tool_manifest import registered_runners
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -107,7 +105,7 @@ def main(argv: list[str]) -> int:
     command_builders = {
         "artifact_pipeline": lambda: [sys.executable, "tools/artifact_pipeline.py", "check", *(["--strict"] if strict else [])],
         "crossref": lambda: ["node", "site/scripts/crossref-check.mjs"],
-        "tool_self_tests": lambda: [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tools", "-t", ".", "-p", "test_*.py"],
+        "tool_self_tests": lambda: [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tools/tests", "-t", ".", "-p", "test_*.py"],
     }
     try:
         registered = registered_runners(

@@ -2,9 +2,9 @@
   "runner": {
     "kind": "named_suite",
     "entrypoint": "ak.suite.realm_actor.content_backup.v1",
-    "in_tree_checker": "tools/test_realm_actor_backup_contract.py"
+    "in_tree_checker": "tools/checks/check_realm_actor_backup_contract.py"
   },
-  "generated_by": "tools/regenerate_realm_actor_backup_fixture.py",
+  "generated_by": "tools/generators/regenerate_realm_actor_backup_fixture.py",
   "covers_vectors": [
     "ak.vector.realm_actor.content_backup.v1"
   ],

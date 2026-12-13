@@ -823,13 +823,13 @@ Agent 的 Sidecar 私密提案与既有 action_request／action_reject 不产生
 #### 9.2.8 字节 KAT（normative）
 
 [`approval-signature-kat-fixture.json`](../../artifacts/fixtures/approval-signature-kat-fixture.json)
-是本节的**可执行**依据，由 [`tools/check_approval_signature_kat.py`](../../../../tools/check_approval_signature_kat.py)
+是本节的**可执行**依据，由 [`tools/checks/check_approval_signature_kat.py`](../../../../tools/checks/check_approval_signature_kat.py)
 在 `artifact_pipeline check` 内重算并**真实做 Ed25519 验签**。实现 MUST 能重现它的三条接纳向量，
 并 MUST 拒绝它的每一条否例。
 
 该 KAT 的范围是下表已有 grant／Realm governance 的 Event 与 self-submit operation 原像，
 不宣称验证 management ledger 或 Bot／Ghost creation 的生产消费。四支 context、creation carrier
-的 closed 分派及管理原子性参考决策由 [`tools/test_managed_governance_contract.py`](../../../../tools/test_managed_governance_contract.py)
+的 closed 分派及管理原子性参考决策由 [`tools/checks/check_managed_governance_contract.py`](../../../../tools/checks/check_managed_governance_contract.py)
 与 carrier eligibility 门禁共同验证；实现还须执行 SDK 管理签名正反例及真实 Station 接纳事务。
 
 | 向量 | 覆盖 |

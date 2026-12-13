@@ -1,0 +1,1264 @@
+{
+  "description": "Inventory of every normative naming clause of common-fields.md and the enforcement that actually decides it. The audit unit is a stable rule_id plus a normative anchor (section heading plus a verbatim quote), NOT a hand-counted axis number: the prose keeps evolving, and an axis count drifts the moment a clause is split or merged. rule_id values that also appear in naming-convention-rules.json denote the same rule; the other identifiers were assigned here for clauses the prose never numbered, and they are new identifiers rather than a continuation of any earlier manual inventory. `enforcement_kind` is what a row claims and the lint verifies: named predicates must be in the executed predicate table, named functions must be defined in tools/artifact_lint and reachable in the static call graph from a check that runs from the artifact-lint main entry, and named registries and tests must exist. `prose_only` and `uncovered` may not name executable enforcement, may not claim full coverage, and must state why the residual risk is accepted; neither is a default fallback.",
+  "enforcement_kinds": {
+    "predicate": "An executable name predicate decides the clause. It is either a registered rule of naming-convention-rules.json or a closed table inside the named check function.",
+    "registry_closure": "A registry is the single truth and the check closes the wire/prose surface against it.",
+    "schema_type": "The resolved JSON Schema terminal type decides the clause; the check reads the type rather than the name.",
+    "prose_only": "No mechanical enforcement exists and the clause is knowingly left to human review.",
+    "uncovered": "No mechanical enforcement exists and the gap is tracked as an open protocol issue, not accepted."
+  },
+  "coverage_levels": {
+    "full": "Every occurrence of the clause on the declared surfaces is decided mechanically.",
+    "partial": "Some occurrences are decided mechanically and the remainder needs human judgement or a registry that is not yet complete."
+  },
+  "rules": [
+    {
+      "rule_id": "NC-BOOL-001",
+      "title": "Permission booleans end _allowed, obligation booleans end _required",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.0.1",
+        "quote": "**R1 布尔许可与义务**"
+      },
+      "applies_to": [
+        "wire_property"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [
+          "NC-BOOL-001"
+        ],
+        "functions": [
+          "prose.py:check_naming_predicates"
+        ],
+        "registries": [
+          "tools/data/naming/naming-convention-rules.json"
+        ]
+      },
+      "entry_points": [
+        "naming_predicates"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "Every boolean occurrence is visited and forbidden prefixes or bare obligation/permission words are rejected. Declared semantic member roles enforce positive suffixes. Whether an undeclared boolean represents permission, obligation, fact, capability or request intent still needs semantic review; spelling alone cannot decide that role."
+    },
+    {
+      "rule_id": "NC-COUNT-001",
+      "title": "Counts use _count and byte sizes use _bytes",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.0.1",
+        "quote": "**R2 计数与长度**"
+      },
+      "applies_to": [
+        "wire_property",
+        "registry_semantic_field",
+        "fixture_assertion_field"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [
+          "NC-COUNT-001"
+        ],
+        "functions": [
+          "prose.py:check_naming_predicates"
+        ],
+        "registries": [
+          "tools/data/naming/naming-convention-rules.json"
+        ]
+      },
+      "entry_points": [
+        "naming_predicates"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "Forbidden length/size spellings are checked everywhere reached by the naming predicates; explicit member-role count annotations also check positive suffixes. Whether an unannotated integer means a count, capacity, duration, generation or reference still requires schema/profile semantic review."
+    },
+    {
+      "rule_id": "NC-ENUM-001",
+      "title": "Arkret-owned symbolic enum literals are snake_case",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.0.1",
+        "quote": "**R3 符号枚举值**"
+      },
+      "applies_to": [
+        "symbolic_enum_value"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [
+          "NC-ENUM-001"
+        ],
+        "functions": [
+          "prose.py:check_naming_predicates",
+          "semantic_naming.py:check_semantic_naming",
+          "forbidden_wire.py:vocabulary_errors"
+        ],
+        "registries": [
+          "tools/data/naming/naming-convention-rules.json"
+        ]
+      },
+      "entry_points": [
+        "naming_predicates",
+        "semantic_naming",
+        "forbidden_wire_contexts"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py",
+        "tools/checks/check_semantic_naming.py",
+        "tools/checks/check_forbidden_wire_contexts.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "Every discovered schema enum/const is checked against its exact owner and classified literal grammar, including registered byte literals and reviewed numeric ranges. Ownership metadata, profile purpose and external-authority semantics still require review; discovery and lexical success do not prove that classification is correct."
+    },
+    {
+      "rule_id": "NC-TYPE-001",
+      "title": "Type names fold acronyms and reflect positively declared semantic roles",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.0.1",
+        "quote": "**R4 类型名**"
+      },
+      "applies_to": [
+        "json_schema_defs_key",
+        "openapi_schema_component",
+        "conceptual_type_name"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [
+          "NC-TYPE-001"
+        ],
+        "functions": [
+          "prose.py:check_naming_predicates",
+          "semantic_naming.py:check_semantic_naming",
+          "semantic_naming.py:check_protocol_member_contract"
+        ],
+        "registries": [
+          "tools/data/naming/naming-convention-rules.json"
+        ]
+      },
+      "entry_points": [
+        "naming_predicates",
+        "semantic_naming",
+        "protocol_member_contract"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py",
+        "tools/checks/check_semantic_naming.py",
+        "tools/checks/check_public_type_duplicates_suite.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "Ownership, canonical identity, independent purpose, primary domain role and carrier/collection obligations must be reviewed in the order specified by common-fields 2.0.2. Lexical and declared-role constraints, unknown annotations and canonical alias guards are mechanical; metadata and matching shapes cannot prove a semantic selection or keep an obsolete exception valid."
+    },
+    {
+      "rule_id": "NC-CODE-001",
+      "title": "Machine reasons use reason_code and protocol errors use error_code",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.0.1",
+        "quote": "**R5 机器原因码**"
+      },
+      "applies_to": [
+        "wire_property"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [
+          "NC-CODE-001"
+        ],
+        "functions": [
+          "prose.py:check_naming_predicates"
+        ],
+        "registries": [
+          "tools/data/naming/naming-convention-rules.json"
+        ]
+      },
+      "entry_points": [
+        "naming_predicates"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "The predicate rejects adjudicated failure_code/rejection_code aliases. Distinguishing a machine reason from a protocol error or human explanation requires semantic review of each owning contract."
+    },
+    {
+      "rule_id": "NC-LEXEME-001",
+      "title": "Arkret-owned contract names use complete canonical words and omit redundant product qualification",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.0.1",
+        "quote": "**R9 canonical 领域词、缩写与命名域限定**"
+      },
+      "applies_to": [
+        "wire_property",
+        "json_schema_defs_key",
+        "openapi_schema_component",
+        "symbolic_enum_value",
+        "registry_symbol",
+        "fixture_wire_specimen",
+        "normative_json_example",
+        "public_sdk_api"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [
+          "NC-LEXEME-001"
+        ],
+        "functions": [
+          "prose.py:check_naming_predicates"
+        ],
+        "registries": [
+          "spec/v1/artifacts/registry/canonical-lexeme-registry.json",
+          "tools/data/naming/naming-convention-rules.json"
+        ]
+      },
+      "entry_points": [
+        "naming_predicates"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "The canonical lexeme registry closes known aliases and exact exceptions. No spelling predicate can prove that every word is unabbreviated or that a product prefix is semantically necessary; novel stems require human review."
+    },
+    {
+      "rule_id": "NC-EVIDENCE-001",
+      "title": "evidence names a container spanning at least two material families",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.0.1",
+        "quote": "**R6 证据材料名词**"
+      },
+      "applies_to": [
+        "wire_property",
+        "conceptual_type_name"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [
+          "NC-EVIDENCE-001"
+        ],
+        "functions": [
+          "prose.py:check_naming_predicates"
+        ],
+        "registries": [
+          "tools/data/registries/evidence-material-audit.json"
+        ]
+      },
+      "entry_points": [
+        "naming_predicates"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "The predicate only rejects singular-material stems; whether a given container really spans two families is adjudicated per occurrence in evidence-material-audit.json, and that judgement itself is human even though its closure against the schemas is mechanical."
+    },
+    {
+      "rule_id": "NC-ARTIFACT-001",
+      "title": "Artifact filenames are kebab-case and provenance matches the data flow",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.0.1",
+        "quote": "**R7 artifact 文件与 provenance**"
+      },
+      "applies_to": [
+        "artifact_filename",
+        "artifact_provenance"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [
+          "NC-ARTIFACT-001"
+        ],
+        "functions": [
+          "prose.py:check_naming_predicates",
+          "metadata.py:check_artifact_metadata"
+        ],
+        "registries": [
+          "tools/data/naming/naming-convention-rules.json",
+          "spec/v1/artifacts/registry/registry-manifest.json"
+        ]
+      },
+      "entry_points": [
+        "naming_predicates",
+        "artifact_metadata"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py",
+        "tools/tests/pipeline/test_artifact_metadata.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "All artifact filenames receive strict lexical checks and registered derivations are checked for drift. Choosing a semantic artifact category and proving the actual source ownership or data-flow direction still requires independent review."
+    },
+    {
+      "rule_id": "NC-SET-001",
+      "title": "Allowlist and denylist collections use allowed_ and denied_",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.0.1",
+        "quote": "**R8 集合前缀**"
+      },
+      "applies_to": [
+        "wire_property",
+        "fixture_wire_specimen"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [
+          "NC-SET-001"
+        ],
+        "functions": [
+          "prose.py:check_naming_predicates"
+        ],
+        "registries": [
+          "tools/data/naming/naming-convention-rules.json"
+        ]
+      },
+      "entry_points": [
+        "naming_predicates"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "The predicate rejects forbidden prefixes and allowlist/denylist suffix aliases. Whether an otherwise named collection expresses admission, support, acceptance or advertisement requires semantic review; the spelling alone cannot establish that role."
+    },
+    {
+      "rule_id": "NC-HASH-001",
+      "title": "Hash vocabulary: digest for bytes, algorithm for selectors, never hash",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.0.1",
+        "quote": "**既有 hash 词汇判据**"
+      },
+      "applies_to": [
+        "wire_property",
+        "json_schema_defs_key",
+        "conceptual_type_name"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [
+          "NC-HASH-001"
+        ],
+        "functions": [
+          "prose.py:check_naming_predicates"
+        ],
+        "registries": [
+          "tools/data/naming/naming-convention-rules.json"
+        ]
+      },
+      "entry_points": [
+        "naming_predicates"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "Forbidden hash-word spellings are checked on declared schema fields, type definitions and OpenAPI components. Whether an arbitrary byte value is a digest, Merkle root or algorithm selector requires semantic review."
+    },
+    {
+      "rule_id": "NC-CLASSIFICATION-001",
+      "title": "kind / type / class / tier are four mutually exclusive classification axes",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.0.1",
+        "quote": "**四轴分类后缀**"
+      },
+      "applies_to": [
+        "wire_property",
+        "registry_semantic_field"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [
+          "NC-CLASSIFICATION-001"
+        ],
+        "functions": [
+          "prose.py:check_naming_predicates",
+          "schemas.py:check_classification_context_paths"
+        ],
+        "registries": [
+          "spec/v1/artifacts/registry/classification-field-registry.json"
+        ]
+      },
+      "entry_points": [
+        "naming_predicates",
+        "classification_contexts"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "The predicate only rejects double-axis suffixes such as _kind_type; the per-field axis decision and the external anchor for every `type` path live in classification-field-registry.json."
+    },
+    {
+      "rule_id": "NC-SIZE-001",
+      "title": "Byte-size fields use the _bytes suffix and never a bare size",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "3.0.1",
+        "quote": "表示字节数的字段 MUST 使用 `_bytes` 后缀"
+      },
+      "applies_to": [
+        "wire_property"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [
+          "NC-COUNT-001"
+        ],
+        "functions": [
+          "prose.py:check_naming_predicates"
+        ],
+        "registries": []
+      },
+      "entry_points": [
+        "naming_predicates"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "The NC-COUNT-001 predicate rejects the forbidden _size / _len / _length spellings, which is the whole enforceable half; whether a numeric field means bytes rather than elements is a semantic judgement no name predicate can make."
+    },
+    {
+      "rule_id": "NC-ALIAS-001",
+      "title": "Projection rows reuse canonical field names instead of inventing aliases",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.",
+        "quote": "Projection row 若表达 canonical object 的同一概念"
+      },
+      "applies_to": [
+        "wire_property",
+        "projection_row",
+        "prose_json_example"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [
+          "NC-IDROLE-001"
+        ],
+        "functions": [
+          "prose.py:check_naming_predicates"
+        ],
+        "registries": []
+      },
+      "entry_points": [
+        "naming_predicates"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "check_key sweeps every JSON artifact and every declared JSON example against the closed FORBIDDEN_NAMING_ALIAS_KEYS table, so a known alias cannot come back; a newly invented alias is only caught once it is added to that table."
+    },
+    {
+      "rule_id": "NC-TIMEBOUND-001",
+      "title": "Validity bounds are not_before and expires_at",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.",
+        "quote": "时间边界命名约定：有效期下界统一使用 `not_before`"
+      },
+      "applies_to": [
+        "wire_property",
+        "prose_json_example"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [
+          "NC-IDROLE-001"
+        ],
+        "functions": [
+          "prose.py:check_naming_predicates"
+        ],
+        "registries": []
+      },
+      "entry_points": [
+        "naming_predicates"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "valid_from, valid_until, not_after, cache_valid_until and retention_until are rejected by the alias table. Ordinary date-time members use _at; not_before, calendar recurrence until and exact externally owned literals retain their registered contracts. Selecting validity, freshness or process-time semantics still requires independent review; this alias predicate does not prove every timestamp member's semantic role."
+    },
+    {
+      "rule_id": "NC-SIGNER-001",
+      "title": "verification_method, key_id and sender_actor_id are the signing-role names",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.",
+        "quote": "签名 proof 中表示签名 key DID URL 的字段统一为 `verification_method`"
+      },
+      "applies_to": [
+        "wire_property",
+        "prose_json_example"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "prose.py:check_naming_predicates"
+        ],
+        "registries": []
+      },
+      "entry_points": [
+        "naming_predicates"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "signed_by, sender and sender_display_name are rejected by the alias table; whether a given signature field should carry a role prefix is not decided mechanically."
+    },
+    {
+      "rule_id": "NC-IDROLE-001",
+      "title": "Arkret-owned identifier fields use role plus representation suffix",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.1.3",
+        "quote": "Arkret-owned identifier 字段由三个不可互相替代的轴组成"
+      },
+      "applies_to": [
+        "wire_property",
+        "registry_semantic_field",
+        "prose_json_example"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "naming_contracts.py:check_identifier_role_suffix_contracts"
+        ],
+        "registries": [
+          "tools/data/naming/identifier-role-suffix-registry.json"
+        ]
+      },
+      "entry_points": [
+        "identifier_role_suffixes"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py",
+        "tools/tests/contracts/test_external_property_ownership.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "Resolved carrier suffixes, cardinality and registered role grammar are checked mechanically. Whether the semantic role, subject class and external-owner claim match the actual protocol responsibility requires independent review."
+    },
+    {
+      "rule_id": "NC-COLLECTION-001",
+      "title": "Object collections use the shortest unambiguous plural role and named pagination structure",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.1.4",
+        "quote": "Arkret-owned 对象集合 MUST 使用其 lexical context 内最短且无歧义的复数语义角色"
+      },
+      "applies_to": [
+        "wire_property",
+        "object_collection",
+        "pagination_object"
+      ],
+      "enforcement_kind": "registry_closure",
+      "enforced_by": {
+        "predicates": [
+          "NC-COLLECTION-001"
+        ],
+        "functions": [
+          "naming_contracts.py:check_collection_field_contracts"
+        ],
+        "registries": [
+          "tools/data/naming/collection-naming-registry.json"
+        ]
+      },
+      "entry_points": [
+        "collection_field_contracts"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "The resolved-terminal walker mechanically rejects singular object-array roles, closes every collective or mass-noun exception by exact path, and pins registered pagination object structure. Choosing the shortest unambiguous domain plural remains semantic review: Entry, Row, View, Preview, Projection and Descriptor are ordinary words whose necessity cannot be inferred from the referenced type token."
+    },
+    {
+      "rule_id": "NC-NAMESPACE-001",
+      "title": "`ak.` names registry symbols and `ak:` names typed instances",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.",
+        "quote": "因此，看到 `ak:` 先按"
+      },
+      "applies_to": [
+        "wire_property",
+        "typed_id_wire_form",
+        "registry_symbol",
+        "normative_prose"
+      ],
+      "enforcement_kind": "registry_closure",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "foundation.py:check_id_form_wire_schema_alignment",
+          "prose.py:check_typed_id_prose_consistency"
+        ],
+        "registries": [
+          "spec/v1/artifacts/registry/id-kind-registry.json"
+        ]
+      },
+      "entry_points": [
+        "id_form_wire_schema",
+        "typed_id_prose"
+      ],
+      "tests": [
+        "tools/tests/lint/test_lint_artifacts_runtime.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "Typed-ID forms and registered symbol spellings receive mechanical checks. Namespace ownership and precise primitive-label versus catalog-symbol boundaries remain subject to registry and preimage review."
+    },
+    {
+      "rule_id": "NC-IDKIND-001",
+      "title": "ID kind slugs and wire prefixes are complete snake_case words",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.",
+        "quote": "ID kind 与 wire prefix 必须使用完整 snake_case 名称"
+      },
+      "applies_to": [
+        "typed_id_wire_form",
+        "registry_semantic_field"
+      ],
+      "enforcement_kind": "registry_closure",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "foundation.py:check_id_form_wire_schema_alignment"
+        ],
+        "registries": [
+          "spec/v1/artifacts/registry/id-kind-registry.json"
+        ]
+      },
+      "entry_points": [
+        "id_form_wire_schema"
+      ],
+      "tests": [
+        "tools/tests/lint/test_lint_artifacts_runtime.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "The lexical half is closed: the kind slug must match [a-z0-9_]+ and the generated `ak:{kind}:` wire form must be the one the schemas use. Whether a complete word was abbreviated (`msg` for `message`) is a semantic judgement and stays human."
+    },
+    {
+      "rule_id": "NC-TYPEDID-001",
+      "title": "Typed IDs appear in full on the wire and in signed material",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.",
+        "quote": "`id:<kind>` 在 wire、canonical object、fixture、签名和跨服务引用中 MUST 使用完整 typed ID"
+      },
+      "applies_to": [
+        "wire_property",
+        "signed_transcript_field"
+      ],
+      "enforcement_kind": "schema_type",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "schemas.py:check_stable_identity_fields_use_core_id",
+          "schemas.py:check_did_boundary_allowlist"
+        ],
+        "registries": [
+          "tools/data/exemptions/did-boundary-allowlist.json",
+          "spec/v1/artifacts/registry/id-kind-registry.json"
+        ]
+      },
+      "entry_points": [
+        "stable_identity_ids",
+        "did_boundary_allowlist"
+      ],
+      "tests": [
+        "tools/tests/lint/test_lint_artifacts_runtime.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "Wire schemas are closed against the registered forms and every DID field is allowlisted per path. The storage and configuration boundaries the clause also governs (database columns, environment variables) are outside this repository and are not checked here."
+    },
+    {
+      "rule_id": "NC-IDENTIFIER-001",
+      "title": "Every identifier field belongs to exactly one value category",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.1",
+        "quote": "**Identifier value category 表（normative，有限且互斥）**"
+      },
+      "applies_to": [
+        "wire_property"
+      ],
+      "enforcement_kind": "schema_type",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "naming_contracts.py:check_identifier_value_categories",
+          "naming_contracts.py:check_typed_id_namespace_disjointness"
+        ],
+        "registries": [
+          "tools/data/naming/identifier-classification-registry.json",
+          "spec/v1/artifacts/registry/id-kind-registry.json"
+        ]
+      },
+      "entry_points": [
+        "identifier_categories"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py",
+        "tools/tests/lint/test_wire_lexical_closure_lint.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "Terminal classification and ak: namespace disjointness fail closed. Exact signatures and representative paths close the manual registry against source drift, but grouped (name, terminal_signature) rows cannot prove every occurrence has the right semantic scope or authority. The reviewed canonical inventory has no pending categories; this is an audit conclusion, not automatic semantic coverage."
+    },
+    {
+      "rule_id": "NC-IDSUFFIX-001",
+      "title": "A single concrete kind carries its full kind slug in the field name",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.1.1",
+        "quote": "单一具体 kind MUST 在字段名中出现 kind slug"
+      },
+      "applies_to": [
+        "wire_property"
+      ],
+      "enforcement_kind": "schema_type",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "object_target_naming.py:check_object_target_naming",
+          "object_target_naming.py:object_target_name_errors"
+        ],
+        "registries": [
+          "spec/v1/artifacts/registry/contract-registry.json"
+        ]
+      },
+      "entry_points": [
+        "object_target_naming"
+      ],
+      "tests": [
+        "tools/tests/lint/test_object_target_naming.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "Executable coverage derives ordinary operation-target roles from canonical typed state selectors and resolves the canonical payload terminal before event-local refinements. Single-kind targets require the full kind slug and _id; the shared object_ref contract and explicit multi-kind terminals require _ref. Event/Commit/proof roles are outside the ordinary materialized-object category. Other wire fields and semantic reference exceptions outside this target role still require individual review under common-fields.md 2.1.1/2.1.2; this gate does not claim all identifier or reference naming is mechanically decidable."
+    },
+    {
+      "rule_id": "NC-REF-001",
+      "title": "_ref and _refs are reserved for reference material",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.1.2",
+        "quote": "`_ref` / `_refs` 只用于 reference material"
+      },
+      "applies_to": [
+        "wire_property"
+      ],
+      "enforcement_kind": "schema_type",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "object_target_naming.py:check_object_target_naming",
+          "object_target_naming.py:object_target_name_errors"
+        ],
+        "registries": [
+          "spec/v1/artifacts/registry/contract-registry.json"
+        ]
+      },
+      "entry_points": [
+        "object_target_naming"
+      ],
+      "tests": [
+        "tools/tests/lint/test_object_target_naming.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "Executable coverage derives ordinary operation-target roles from canonical typed state selectors and resolves the canonical payload terminal before event-local refinements. Single-kind targets require the full kind slug and _id; the shared object_ref contract and explicit multi-kind terminals require _ref. Event/Commit/proof roles are outside the ordinary materialized-object category. Other wire fields and semantic reference exceptions outside this target role still require individual review under common-fields.md 2.1.1/2.1.2; this gate does not claim all identifier or reference naming is mechanically decidable."
+    },
+    {
+      "rule_id": "NC-SCOPE-001",
+      "title": "Bare scope is the object's own boundary; references use a domain prefix",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.",
+        "quote": "`scope` 命名约定：当 scope 是该对象自身的边界字段时"
+      },
+      "applies_to": [
+        "wire_property"
+      ],
+      "enforcement_kind": "schema_type",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "schemas.py:check_wire_schema_no_bare_scope"
+        ],
+        "registries": []
+      },
+      "entry_points": [
+        "wire_scope"
+      ],
+      "tests": [
+        "tools/tests/lint/test_lint_artifacts_runtime.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "Bare `scope` is rejected on the guarded wire schemas outside the registered self-boundary objects; choosing the right domain prefix among read_scope, match_scope, claim_scope and the rest is not decided mechanically."
+    },
+    {
+      "rule_id": "NC-LIFECYCLE-001",
+      "title": "state, status and stage name three different axes",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.",
+        "quote": "`state` / `status` / `stage` 命名约定"
+      },
+      "applies_to": [
+        "wire_property",
+        "state_enum"
+      ],
+      "enforcement_kind": "registry_closure",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "prose.py:check_naming_predicates"
+        ],
+        "registries": []
+      },
+      "entry_points": [
+        "naming_predicates"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "Existing canonical owners determine state/status field names; independent review decides whether a new main state or separate process report is needed, its authority and its distinction from an existing axis. Field spelling does not prove a shared FSM or legal transitions."
+    },
+    {
+      "rule_id": "NC-ACTION-001",
+      "title": "Capability actions are ak.<entity>.<verb> bound to target_event_kinds",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.",
+        "quote": "Capability action 命名约定"
+      },
+      "applies_to": [
+        "capability_action_symbol",
+        "registry_semantic_field"
+      ],
+      "enforcement_kind": "registry_closure",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "bindings.py:check_capability_action_event_mapping"
+        ],
+        "registries": [
+          "spec/v1/artifacts/registry/capability-action-registry.json"
+        ]
+      },
+      "entry_points": [
+        "capability_mapping"
+      ],
+      "tests": [
+        "tools/tests/lint/test_lint_artifacts_runtime.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "Every action maps to registered target_event_kinds, so no consumer has to split the action string. Whether a new action was entitled to differ in name from the event kind it authorizes is decided by the registered deviation categories, which are reviewed by hand."
+    },
+    {
+      "rule_id": "NC-FIELDORDER-001",
+      "title": "Schema property order follows the content / lifecycle / audit clusters",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "3.2",
+        "quote": "本表是 §3 / §3.1 之外的**顺序**约定"
+      },
+      "applies_to": [
+        "json_schema_property_order",
+        "openapi_schema_component"
+      ],
+      "enforcement_kind": "registry_closure",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "safety.py:check_field_order"
+        ],
+        "registries": [
+          "tools/data/naming/field-order-rules.json"
+        ]
+      },
+      "entry_points": [
+        "field_order"
+      ],
+      "tests": [
+        "tools/tests/lint/test_lint_artifacts_runtime.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "Registered field groups and structural order constraints are checked. The completeness and semantic clustering of groups, including newly introduced fields, still require contract review."
+    },
+    {
+      "rule_id": "NC-SYMBOLLIT-001",
+      "title": "Security-domain separation labels are registry-registered ak.* literals",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.",
+        "quote": "需要安全域分离的固定字符串 label 使用所属 primitive registry"
+      },
+      "applies_to": [
+        "exporter_label",
+        "registry_symbol"
+      ],
+      "enforcement_kind": "registry_closure",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "safety.py:check_exporter_label_registry"
+        ],
+        "registries": [
+          "spec/v1/artifacts/registry/exporter-label-registry.json"
+        ]
+      },
+      "entry_points": [
+        "exporter_labels"
+      ],
+      "tests": [
+        "tools/tests/lint/test_lint_artifacts_runtime.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "MLS-Exporter labels are closed against their registry with the exact context field shape. The MLS GroupContext extension name `mls_governance_binding` is a single fixed literal that the exporter registry does not own, and no separate closure exists for it."
+    },
+    {
+      "rule_id": "NC-TEXTFIELD-001",
+      "title": "summary, description, title, display_name and name have distinct roles",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.",
+        "quote": "`summary` / `description` 命名约定"
+      },
+      "applies_to": [
+        "wire_property"
+      ],
+      "enforcement_kind": "prose_only",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [],
+        "registries": []
+      },
+      "entry_points": [],
+      "tests": [],
+      "coverage_level": "partial",
+      "manual_review_reason": "Whether a string field is a short preview, a long explanation, a human-readable name or an external protocol label is a content judgement, and OpenAPI itself uses `summary` and `description` as keywords, so a name-level sweep would fire on the specification format rather than on Arkret fields. Review accepts this because a wrong choice affects presentation only and cannot change what a receiver validates.",
+      "manual_review_owner": "spec review of every new text field"
+    },
+    {
+      "rule_id": "NC-AUDIT-001",
+      "title": "Object authorship names and the two registered creator_* fields",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.",
+        "quote": "`created_by` / `creator_*` 命名约定"
+      },
+      "applies_to": [
+        "wire_property"
+      ],
+      "enforcement_kind": "schema_type",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "naming_contracts.py:check_audit_field_contracts"
+        ],
+        "registries": []
+      },
+      "entry_points": [
+        "audit_field_contracts"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_semantic_coverage.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "creator_* definitions are restricted mechanically to the two registered original owners and created_by/updated_by must expose a non-null branch. Whether a field represents authorship versus another actor role still requires semantic review."
+    },
+    {
+      "rule_id": "NC-AUDIENCE-001",
+      "title": "recipient_id and audience are not interchangeable",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.",
+        "quote": "`recipient_id` 与 `audience` 不可互换"
+      },
+      "applies_to": [
+        "wire_property",
+        "signed_transcript_field"
+      ],
+      "enforcement_kind": "prose_only",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [],
+        "registries": []
+      },
+      "entry_points": [],
+      "tests": [],
+      "coverage_level": "partial",
+      "manual_review_reason": "A delivery or receipt target and a cryptographic audience may share the same stable Service identity carrier. Their surrounding delivery/proof contracts decide the role, historical binding and current route; names and terminal types alone cannot. Independent review verifies each owner, and domain KATs verify its binding, without treating an immutable historical recipient as a current HTTP route.",
+      "manual_review_owner": "spec review of proof and delivery fields"
+    },
+    {
+      "rule_id": "NC-POLICYFIELD-001",
+      "title": "Inline <axis>_profile / <axis>_policy versus referenced <axis>_policy_id",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "6.1",
+        "quote": "Policy 对象 vs 内联配置的字段命名约定"
+      },
+      "applies_to": [
+        "wire_property"
+      ],
+      "enforcement_kind": "schema_type",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "naming_contracts.py:check_policy_field_contracts"
+        ],
+        "registries": []
+      },
+      "entry_points": [
+        "policy_field_contracts"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_semantic_coverage.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "Same-axis suffix conflicts across $ref, allOf, oneOf, anyOf, and conditional branches are rejected within one object scope. Whether a brand-new setting belongs inline or as a referenced Policy object still requires modelling review."
+    },
+    {
+      "rule_id": "NC-FACETEVENT-001",
+      "title": "Facet-setting events use the bare noun form unless .set is justified",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.",
+        "quote": "**Facet 值设置事件的命名形态（normative）**"
+      },
+      "applies_to": [
+        "event_kind_symbol"
+      ],
+      "enforcement_kind": "registry_closure",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "naming_contracts.py:check_facet_set_event_evidence"
+        ],
+        "registries": [
+          "spec/v1/artifacts/registry/event-kind-registry.json"
+        ]
+      },
+      "entry_points": [
+        "facet_set_event_evidence"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_semantic_coverage.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "Every .set event kind must carry a non-empty responsibility description in the Event registry. Whether the justification merits .set versus the bare noun form remains a human review judgement."
+    },
+    {
+      "rule_id": "NC-EVENTVERB-001",
+      "title": "Event kind verbs are the bare form unless a past participle is registered",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.",
+        "quote": "登记终段形态 `verb_form`"
+      },
+      "applies_to": [
+        "event_kind_symbol",
+        "registry_semantic_field"
+      ],
+      "enforcement_kind": "registry_closure",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "foundation.py:check_event_kind_verb_form_registration"
+        ],
+        "registries": [
+          "spec/v1/artifacts/registry/contract-registry.json"
+        ]
+      },
+      "entry_points": [
+        "event_kind_verb_form"
+      ],
+      "tests": [
+        "tools/tests/lint/test_event_kind_verb_form_lint.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "Every active event kind must declare verb_form, and a past participle must carry its rationale, so the registration cannot be skipped. Whether the declared verb_form matches the English morphology of the kind's final segment is still read by a human when the kind is proposed."
+    },
+    {
+      "rule_id": "NC-FIELDCASE-001",
+      "title": "Wire object field names are snake_case",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.",
+        "quote": "JSON object，字段名必须 snake_case"
+      },
+      "applies_to": [
+        "wire_property"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [
+          "NC-FIELDCASE-001"
+        ],
+        "functions": [
+          "naming_contracts.py:check_wire_property_name_case",
+          "naming_contracts.py:check_openapi_wire_property_name_case"
+        ],
+        "registries": [
+          "tools/data/naming/naming-convention-rules.json"
+        ]
+      },
+      "entry_points": [
+        "identifier_categories",
+        "openapi_property_case"
+      ],
+      "tests": [
+        "tools/tests/contracts/test_openapi_property_case.py",
+        "tools/tests/lint/test_schema_position_boundaries.py",
+        "tools/tests/lint/test_wire_lexical_closure_lint.py",
+        "tools/tests/lint/test_naming_gate_lint.py",
+        "tools/tests/contracts/test_external_property_ownership.py"
+      ],
+      "coverage_level": "full",
+      "residual_gap": "All declared schema property names receive lexical checks and exact-owner external-marker validation. This mechanical coverage does not independently establish the truth of an external ownership claim."
+    },
+    {
+      "rule_id": "NC-DURATION-001",
+      "title": "Arkret-owned fixed elapsed durations use bounded JSON integer milliseconds (*_ms)",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "3.0.2",
+        "quote": "Arkret 自有的固定经过时长 wire 字段 MUST 统一使用 JSON 整数毫秒，成员名 MUST 以 `_ms` 结尾"
+      },
+      "applies_to": [
+        "wire_property"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "naming_contracts.py:check_duration_field_units"
+        ],
+        "registries": []
+      },
+      "entry_points": [
+        "duration_field_units"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py"
+      ],
+      "coverage_level": "full",
+      "residual_gap": ""
+    },
+    {
+      "rule_id": "NC-SLUG-001",
+      "title": "An object's own slug is bare; other objects reference <entity>_slug",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "3.0.3",
+        "quote": "对象自身的 canonical slug 字段 MUST 使用裸名 `slug`"
+      },
+      "applies_to": [
+        "wire_property"
+      ],
+      "enforcement_kind": "registry_closure",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "naming_contracts.py:check_slug_field_closure"
+        ],
+        "registries": [
+          "tools/data/naming/slug-field-registry.json"
+        ]
+      },
+      "entry_points": [
+        "slug_field_closure"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_gate_lint.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "The slug field registry pins every bare `slug` occurrence to a declared owning context and the check closes the wire surface in both directions: a bare slug outside a registered context fails, a registered context whose pointer stops resolving fails, and a reference name must be `<entity>_slug` (with an optional role/time qualifier) for an entity that has a registered owning context. Whether a context genuinely is the owning object of its entity is the human judgement recorded per registry row, the same epistemic status as the identifier classification registry."
+    },
+    {
+      "rule_id": "NC-HTTP-001",
+      "title": "HTTP binding 命名合同",
+      "normative_anchor": {
+        "file": "spec/v1/zh/sync/api-conventions.md",
+        "section": "2.4.3",
+        "quote": "HTTP binding 命名合同"
+      },
+      "applies_to": [
+        "http_path",
+        "path_parameter",
+        "query_parameter",
+        "http_header",
+        "operation_id"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "http_naming.py:check_http_naming"
+        ],
+        "registries": [
+          "spec/v1/artifacts/registry/operation-registry.json"
+        ]
+      },
+      "entry_points": [
+        "http_naming"
+      ],
+      "tests": [
+        "tools/tests/lint/test_http_naming.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "All declared machine bindings are enumerated and their lexical forms, uniqueness and authority links checked; semantic action choice and whether a literal belongs to an external standard remain human review. Prose candidates are inventoried separately and are not counted as machine-decided semantics."
+    },
+    {
+      "rule_id": "NC-METADATA-001",
+      "title": "Fixed Arkret registry and OpenAPI extension members use snake_case",
+      "normative_anchor": {
+        "file": "spec/v1/zh/models/common-fields.md",
+        "section": "2.0",
+        "quote": "固定元数据名称"
+      },
+      "applies_to": [
+        "registry_metadata_property",
+        "openapi_extension_property"
+      ],
+      "enforcement_kind": "predicate",
+      "enforced_by": {
+        "predicates": [],
+        "functions": [
+          "naming.py:registry_metadata_key_errors",
+          "http_naming.py:http_naming_errors"
+        ],
+        "registries": []
+      },
+      "entry_points": [
+        "naming_predicates",
+        "http_naming"
+      ],
+      "tests": [
+        "tools/tests/contracts/test_structural_vocabulary.py",
+        "tools/tests/lint/test_http_naming.py"
+      ],
+      "coverage_level": "partial",
+      "residual_gap": "The fixed-key predicate covers named native-custody and operation-authentication metadata owners. At actual OpenAPI positions, the HTTP predicate checks immediate extension members and recursively checks the declared fixed authentication/security extension objects; enum values, external literals and other value grammars are not metadata keys. Other registry objects and dynamic key domains remain subject to inventory and independent ownership review."
+    }
+  ]
+}

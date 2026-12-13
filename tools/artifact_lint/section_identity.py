@@ -49,9 +49,9 @@ HTML_ANCHOR_RE = re.compile(
 
 POINTER_MARKER = "引用别名（normative pointer）"
 
-LEDGER_PATH = ROOT / "tools" / "prose-section-identity-ledger.json"
+LEDGER_PATH = ROOT / "tools" / "data/registries/prose-section-identity-ledger.json"
 NORMATIVE_TITLE_INVENTORY_PATH = (
-    ROOT / "tools" / "normative-title-inventory.json"
+    ROOT / "tools" / "data/registries/normative-title-inventory.json"
 )
 
 

@@ -1,7 +1,7 @@
 """Native root custody KAT/schema gate, without a runtime durability claim."""
 from __future__ import annotations
 
-from tools.realm_actor_backup_contract import (
+from tools.generators.lib.realm_actor_backup_contract import (
     fixture, canonical, digest, unb64, backup_aad, backup_info, envelope_bytes,
     open_backup, verify_native_receipt, verify_inventory, open_handover,
     verify_confirmation, verify_device_put_response, verify, check_recipient, execute_decision_cases,

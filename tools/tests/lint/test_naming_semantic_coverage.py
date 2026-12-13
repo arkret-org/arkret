@@ -1,0 +1,180 @@
+"""Unit tests for 1909 semantic naming coverage checks."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from tools.artifact_lint import naming_contracts
+from tools.artifact_lint.core import Lint
+from tools.checks import check_naming_coverage
+
+
+class NamingSemanticCoverageTests(unittest.TestCase):
+    def test_coverage_report_counts_are_mutually_exclusive(self) -> None:
+        contract = check_naming_coverage.measure_rule_contract()
+        self.assertTrue(contract["available"])
+        total = (
+            contract["full_coverage"]
+            + contract["partial_coverage"]
+            + contract["prose_only_count"]
+            + contract["uncovered_count"]
+        )
+        self.assertEqual(total, contract["rules"])
+        self.assertEqual(contract["uncovered_count"], 0)
+        self.assertEqual(
+            contract["prose_only"],
+            ["NC-AUDIENCE-001", "NC-TEXTFIELD-001"],
+        )
+
+    def test_policy_field_conflict_across_ref_and_allof_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            schemas = root / "schemas"
+            schemas.mkdir(parents=True)
+            (schemas / "base.schema.json").write_text(
+                json.dumps({
+                    "$defs": {
+                        "base": {
+                            "type": "object",
+                            "properties": {
+                                "retention_policy_id": {"type": "string"},
+                            },
+                        }
+                    }
+                }),
+                encoding="utf-8",
+            )
+            (schemas / "child.schema.json").write_text(
+                json.dumps({
+                    "$defs": {
+                        "child": {
+                            "allOf": [{"$ref": "base.schema.json#/$defs/base"}],
+                            "properties": {
+                                "retention_profile": {"type": "string"},
+                            },
+                        }
+                    }
+                }),
+                encoding="utf-8",
+            )
+            lint = Lint()
+            with mock.patch.object(naming_contracts, "ARTIFACTS", root):
+                naming_contracts.check_policy_field_contracts(lint)
+            self.assertTrue(
+                any("NC-POLICYFIELD-001" in e and "retention" in e for e in lint.errors),
+                lint.errors,
+            )
+
+    def test_independent_policy_axes_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            schemas = root / "schemas"
+            schemas.mkdir(parents=True)
+            (schemas / "ok.schema.json").write_text(
+                json.dumps({
+                    "$defs": {
+                        "obj": {
+                            "type": "object",
+                            "properties": {
+                                "rate_limit_policy_id": {"type": "string"},
+                                "retention_profile": {"type": "string"},
+                            },
+                        }
+                    }
+                }),
+                encoding="utf-8",
+            )
+            lint = Lint()
+            with mock.patch.object(naming_contracts, "ARTIFACTS", root):
+                naming_contracts.check_policy_field_contracts(lint)
+            self.assertEqual(lint.errors, [])
+
+    def test_misplaced_creator_field_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            schemas = root / "schemas"
+            schemas.mkdir(parents=True)
+            (schemas / "bad.schema.json").write_text(
+                json.dumps({
+                    "$defs": {
+                        "other": {
+                            "type": "object",
+                            "properties": {
+                                "creator_actor_id": {"type": "string"},
+                            },
+                        }
+                    }
+                }),
+                encoding="utf-8",
+            )
+            lint = Lint()
+            with mock.patch.object(naming_contracts, "ARTIFACTS", root):
+                naming_contracts.check_audit_field_contracts(lint)
+            self.assertTrue(
+                any("NC-AUDIT-001" in e and "creator_actor_id" in e for e in lint.errors),
+                lint.errors,
+            )
+
+    def test_nullable_created_by_with_identity_branch_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            schemas = root / "schemas"
+            schemas.mkdir(parents=True)
+            (schemas / "ok.schema.json").write_text(
+                json.dumps({
+                    "$defs": {
+                        "view": {
+                            "type": "object",
+                            "properties": {
+                                "created_by": {
+                                    "oneOf": [
+                                        {"type": "null"},
+                                        {"type": "string"},
+                                    ]
+                                }
+                            },
+                        }
+                    }
+                }),
+                encoding="utf-8",
+            )
+            lint = Lint()
+            with mock.patch.object(naming_contracts, "ARTIFACTS", root):
+                naming_contracts.check_audit_field_contracts(lint)
+            self.assertEqual(lint.errors, [])
+
+    def test_set_event_without_payload_description_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reg_dir = root / "registry"
+            reg_dir.mkdir(parents=True)
+            (reg_dir / "event-kind-registry.json").write_text(
+                json.dumps({
+                    "event_kinds": [
+                        {"event_kind": "ak.example.flag.set", "payload": ""},
+                    ]
+                }),
+                encoding="utf-8",
+            )
+            lint = Lint()
+            with mock.patch.object(naming_contracts, "ARTIFACTS", root):
+                naming_contracts.check_facet_set_event_evidence(lint)
+            self.assertTrue(
+                any("NC-FACETEVENT-001" in e and "ak.example.flag.set" in e for e in lint.errors),
+                lint.errors,
+            )
+
+    def test_live_checks_pass_on_current_spec(self) -> None:
+        lint = Lint()
+        naming_contracts.check_policy_field_contracts(lint)
+        naming_contracts.check_audit_field_contracts(lint)
+        naming_contracts.check_facet_set_event_evidence(lint)
+        self.assertEqual(lint.errors, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

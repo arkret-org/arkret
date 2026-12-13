@@ -2,12 +2,12 @@
   "runner": {
     "kind": "named_suite",
     "entrypoint": "ak.suite.applet.management_source.v1",
-    "in_tree_checker": "tools/test_applet_management_source.py"
+    "in_tree_checker": "tools/checks/check_applet_management_source.py"
   },
   "covers_vectors": [
     "ak.vector.applet.management_source.v1"
   ],
-  "generated_by": "tools/regenerate_applet_management_source_fixture.py",
+  "generated_by": "tools/generators/regenerate_applet_management_source_fixture.py",
   "description": "Executable reference models plus real deterministic Ed25519 outer transcript KATs. Referenced IDs and creation refs are shape material, not proof of accepted native Events. Native Realm actor create/Commit/current verification and all production MR/CR live runs remain required; no SUT or complete native signature-chain claim. Source binding tests are separate from whole-source cryptographic/native acceptance.",
   "governance_delivery_kats": {
     "boundary": "Cryptographic reference KAT with explicit qualified historical source/key inputs; original Device/registration refs are explicit qualified reference inputs, not proof of native DID-history, storage admission, current-key freshness, effect-once or SUT.",

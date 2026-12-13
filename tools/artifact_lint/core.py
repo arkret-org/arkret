@@ -349,14 +349,14 @@ FORBIDDEN_NAMING_ALIAS_KEYS = {
 
 
 
-NAMING_RULES_PATH = TOOLS_ROOT / "naming-convention-rules.json"
+NAMING_RULES_PATH = ROOT / "tools/data/naming/naming-convention-rules.json"
 
 
 CANONICAL_LEXEME_REGISTRY_PATH = ARTIFACTS / "registry" / "canonical-lexeme-registry.json"
 
-EVIDENCE_MATERIAL_AUDIT_PATH = TOOLS_ROOT / "evidence-material-audit.json"
+EVIDENCE_MATERIAL_AUDIT_PATH = ROOT / "tools/data/registries/evidence-material-audit.json"
 
-COMMON_OBJECT_FIELD_MATRIX_PATH = TOOLS_ROOT / "common-object-field-matrix.json"
+COMMON_OBJECT_FIELD_MATRIX_PATH = ROOT / "tools/data/naming/common-object-field-matrix.json"
 
 NAMING_RULE_MARKER_RE = re.compile(r"rule_id:\s*([A-Z0-9-]+)")
 
@@ -930,7 +930,7 @@ ONE_OF_REFERENCE_RE = re.compile(
 
 
 
-FIELD_ORDER_RULES_PATH = TOOLS_ROOT / "field-order-rules.json"
+FIELD_ORDER_RULES_PATH = ROOT / "tools/data/naming/field-order-rules.json"
 
 
 

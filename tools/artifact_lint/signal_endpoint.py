@@ -7,7 +7,7 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDFExpand
 from jsonschema import ValidationError
 
 from .core import ARTIFACTS, load_json
-from ..signal_endpoint import CONTEXT_ENCODING, CONTEXT_SCHEMA, FIELDS, sender_domain
+from tools.generators.lib.signal_endpoint import CONTEXT_ENCODING, CONTEXT_SCHEMA, FIELDS, sender_domain
 
 
 def label_info(label, context, length):

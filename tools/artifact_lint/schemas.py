@@ -241,7 +241,7 @@ _NAMESPACE_DID_PATTERN_POINTERS: set[str] = set()
 def check_did_boundary_allowlist(lint: Lint) -> None:
     """Keep DID use at explicit registration, resolution, or method-evidence boundaries."""
 
-    allowlist_path = ROOT / "tools" / "config" / "did-boundary-allowlist.json"
+    allowlist_path = ROOT / "tools/data/exemptions/did-boundary-allowlist.json"
     allowlist = load_json(lint, allowlist_path)
     if not isinstance(allowlist, dict):
         return
@@ -328,7 +328,7 @@ def check_did_boundary_allowlist(lint: Lint) -> None:
     for pointer in sorted(_NAMESPACE_DID_PATTERN_POINTERS - namespace_did_patterns):
         lint.fail(allowlist_path, f"stale namespace DID pattern entry: {pointer}")
 
-    from tools.generate_did_representation_report import build_report
+    from tools.generators.generate_did_representation_report import build_report
 
     report_path = allowlist_path
     expected_report = build_report()
@@ -459,7 +459,7 @@ def ensure_cross_file_pointer(
 
 
 def check_event_reference_inventory(lint: Lint) -> None:
-    from tools.gen_event_reference_inventory import build_inventory
+    from tools.checks.check_event_reference_inventory import build_inventory
 
     path = ARTIFACTS / "schemas"
     rows = build_inventory()["fields"]
@@ -689,7 +689,7 @@ def check_security_transaction_schema_closure(lint: Lint) -> None:
     fixture_path = ARTIFACTS / "fixtures" / "security-transaction-resilience-fixture.json"
     fixture = load_json(lint, fixture_path)
     if isinstance(fixture, dict):
-        from tools.recovery_commit_kat import check_fixture
+        from tools.generators.lib.recovery_commit_kat import check_fixture
         for error in check_fixture(fixture):
             lint.fail(fixture_path, error)
         cases = {row.get("name") for row in fixture.get("schema_validation_cases", []) if isinstance(row, dict)}

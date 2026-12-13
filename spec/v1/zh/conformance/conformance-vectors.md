@@ -16,7 +16,7 @@ see_also:
 ## 1. 当前基线
 
 Authority-commit 基线由 `ak.vector.authority_commit.independent_streams.v1` 覆盖，机器样例位于
-`artifacts/fixtures/authority-commit-fixture.json`，并由 `tools/test_authority_commit_protocol.py` 执行。
+`artifacts/fixtures/authority-commit-fixture.json`，并由 `tools/checks/check_authority_commit_protocol.py` 执行。
 
 该向量必须证明：
 
@@ -129,7 +129,7 @@ DID route 只是 authority locator 信号；权威身份仍由 genesis 和 old�
 本节逐条定义 [`vector-registry.json`](../../artifacts/registry/vector-registry.json) 登记的一致性向量。
 每条给出该向量 MUST 证明的判定点；适用面、profile、状态与正文依据以 registry 行为准。`status=active` 的向量
 MUST 由 `spec/v1/artifacts/fixtures/` 下的 fixture 以 `vector_id`／`negative_cases_vector_id`／`name`／`covers_vectors`
-可追溯地承载，`tools/check_vector_registry_traceability.py` 与 Cotest strict vector registry gate 执行同一判定；
+可追溯地承载，`tools/checks/check_vector_registry_traceability.py` 与 Cotest strict vector registry gate 执行同一判定；
 尚无 fixture 的现行义务登记为 `reserved`，registry 行写明原因与激活条件，其判定点仍按本节定义，但在激活前
 不构成认证证据，任何实现不得声称已通过。
 `normative-clause-registry.json` 的 `coverage_scope.executable_fixture_categories` 列出的条款类别中，

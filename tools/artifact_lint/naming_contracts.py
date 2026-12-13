@@ -5,7 +5,7 @@ property" is not the same statement as "every normative naming clause is
 enforced":
 
 1. ``check_naming_rule_coverage_matrix`` reads
-   ``tools/naming-rule-coverage-matrix.json`` and proves, per rule, that the
+   ``tools/data/naming/naming-rule-coverage-matrix.json`` and proves, per rule, that the
    enforcement it claims is real: the named predicate is in the executed
    predicate table, the named functions are defined in this package, the named
    registries exist, and the function is reachable in the static call graph from
@@ -18,7 +18,7 @@ enforced":
    own are never written down: duplicating an obvious ``$ref`` into a hand-kept
    table just creates a second truth that drifts. Only occurrences the type
    system cannot decide enter
-   ``tools/identifier-classification-registry.json``, and that registry is
+   ``tools/data/naming/identifier-classification-registry.json``, and that registry is
    closed in both directions against the category table in
    ``common-fields.md`` 2.1.
 """
@@ -62,12 +62,12 @@ from .naming import (
     terminal_excludes_typed_id_namespace,
 )
 
-NAMING_COVERAGE_MATRIX_PATH = TOOLS_ROOT / "naming-rule-coverage-matrix.json"
-IDENTIFIER_CLASSIFICATION_PATH = TOOLS_ROOT / "identifier-classification-registry.json"
-SLUG_FIELD_REGISTRY_PATH = TOOLS_ROOT / "slug-field-registry.json"
-ROLE_SUFFIX_REGISTRY_PATH = TOOLS_ROOT / "identifier-role-suffix-registry.json"
-COLLECTION_NAMING_REGISTRY_PATH = TOOLS_ROOT / "collection-naming-registry.json"
-NAMING_RULES_FILE = TOOLS_ROOT / "naming-convention-rules.json"
+NAMING_COVERAGE_MATRIX_PATH = ROOT / "tools/data/naming/naming-rule-coverage-matrix.json"
+IDENTIFIER_CLASSIFICATION_PATH = ROOT / "tools/data/naming/identifier-classification-registry.json"
+SLUG_FIELD_REGISTRY_PATH = ROOT / "tools/data/naming/slug-field-registry.json"
+ROLE_SUFFIX_REGISTRY_PATH = ROOT / "tools/data/naming/identifier-role-suffix-registry.json"
+COLLECTION_NAMING_REGISTRY_PATH = ROOT / "tools/data/naming/collection-naming-registry.json"
+NAMING_RULES_FILE = ROOT / "tools/data/naming/naming-convention-rules.json"
 ID_KIND_REGISTRY_PATH = ARTIFACTS / "registry" / "id-kind-registry.json"
 COMMON_FIELDS_PATH = SPEC_ROOT / "zh" / "models" / "common-fields.md"
 SCHEMA_DIR = ARTIFACTS / "schemas"
@@ -2526,7 +2526,7 @@ def check_slug_field_closure(lint: Lint) -> None:
     3.0.3 splits slug fields into the owning object's bare ``slug`` (shared by
     the DTOs that create, update or project that one object) and every other
     context's ``<entity>_slug``. The split is decidable once each schema
-    declares which side it is on; ``tools/slug-field-registry.json`` is that
+    declares which side it is on; ``tools/data/naming/slug-field-registry.json`` is that
     declaration, and this check closes the wire surface against it in both
     directions so the registry cannot drift from the schemas in either
     direction.
@@ -2745,3 +2745,167 @@ def check_current_state_naming(lint: Lint) -> None:
                     walk(value)
 
         walk(other)
+
+
+CREATOR_ORIGINAL_OWNERS = frozenset({
+    ("event-payload.schema.json", "#/$defs/mls_genesis_payload/properties/creator_leaf_authority"),
+    ("realm-invite-link.schema.json", "#/$defs/definition_value/properties/creator_actor_id"),
+})
+
+POLICY_SUFFIXES = ("_policy_id", "_policy", "_profile")
+
+
+def _resolve_local_schema_ref(
+    documents: dict[str, Any], current_file: str, ref: str
+) -> tuple[str, dict[str, Any]] | None:
+    target, sep, fragment = ref.partition("#")
+    target_file = current_file if not target else Path(target).name
+    doc = documents.get(target_file)
+    if not isinstance(doc, dict):
+        return None
+    node: Any = doc
+    if sep:
+        for token in fragment.split("/"):
+            if not token:
+                continue
+            token = token.replace("~1", "/").replace("~0", "~")
+            if isinstance(node, dict) and token in node:
+                node = node[token]
+            else:
+                return None
+    return (target_file, node) if isinstance(node, dict) else None
+
+
+def _effective_object_properties(
+    documents: dict[str, Any],
+    current_file: str,
+    node: dict[str, Any],
+    visited: frozenset[tuple[str, str]] = frozenset(),
+) -> dict[str, Any]:
+    props: dict[str, Any] = {}
+    ref = node.get("$ref")
+    if isinstance(ref, str):
+        resolved = _resolve_local_schema_ref(documents, current_file, ref)
+        if resolved is not None:
+            rfile, rnode = resolved
+            key = (rfile, ref)
+            if key not in visited:
+                props.update(_effective_object_properties(documents, rfile, rnode, visited | {key}))
+    direct = node.get("properties")
+    if isinstance(direct, dict):
+        props.update(direct)
+    for sub in node.get("allOf") or []:
+        if isinstance(sub, dict):
+            props.update(_effective_object_properties(documents, current_file, sub, visited))
+    return props
+
+
+def _policy_axis_conflicts(props: dict[str, Any]) -> list[tuple[str, list[str]]]:
+    axes: dict[str, set[str]] = {}
+    for name in props:
+        for suffix in POLICY_SUFFIXES:
+            if name.endswith(suffix) and len(name) > len(suffix):
+                axes.setdefault(name[:-len(suffix)], set()).add(suffix)
+                break
+    return [(axis, sorted(sufs)) for axis, sufs in sorted(axes.items()) if len(sufs) > 1]
+
+
+def check_policy_field_contracts(lint: Lint) -> None:
+    """NC-POLICYFIELD-001: reject same-axis policy suffix conflicts within one object scope."""
+    documents: dict[str, Any] = {}
+    for path in sorted((ARTIFACTS / "schemas").glob("*.json")):
+        data = load_json(lint, path)
+        if isinstance(data, dict):
+            documents[path.name] = data
+
+    for fname, doc in sorted(documents.items()):
+        schema_path = ARTIFACTS / "schemas" / fname
+
+        def walk(node: Any, ptr: str, inherited: dict[str, Any]) -> None:
+            if not isinstance(node, dict):
+                return
+            is_object = "properties" in node or "allOf" in node or "$ref" in node
+            if is_object:
+                local_props = _effective_object_properties(documents, fname, node)
+                if local_props:
+                    merged = {**inherited, **local_props} if inherited and "properties" in node and "allOf" in node else local_props
+                    for axis, suffixes in _policy_axis_conflicts(merged):
+                        lint.fail(
+                            schema_path,
+                            f"NC-POLICYFIELD-001 {ptr}: policy axis '{axis}' mixes conflicting forms {suffixes}",
+                        )
+            for branch_key in ("oneOf", "anyOf"):
+                branches = node.get(branch_key)
+                if isinstance(branches, list):
+                    for idx, branch in enumerate(branches):
+                        if isinstance(branch, dict):
+                            walk(branch, f"{ptr}/{branch_key}/{idx}", inherited)
+            for cond_key in ("then", "else"):
+                if isinstance(node.get(cond_key), dict):
+                    base_props = _effective_object_properties(documents, fname, node)
+                    walk(node[cond_key], f"{ptr}/{cond_key}", {**inherited, **base_props})
+            for key, value in node.items():
+                if key in ("oneOf", "anyOf", "then", "else"):
+                    continue
+                if isinstance(value, dict):
+                    walk(value, f"{ptr}/{key}", {})
+                elif isinstance(value, list):
+                    for idx, item in enumerate(value):
+                        walk(item, f"{ptr}/{key}/{idx}", {})
+
+        walk(doc, "#", {})
+
+
+def check_audit_field_contracts(lint: Lint) -> None:
+    """NC-AUDIT-001: restrict creator_* definitions to the two registered owners."""
+    for path in sorted((ARTIFACTS / "schemas").glob("*.json")):
+        data = load_json(lint, path)
+        if not isinstance(data, dict):
+            continue
+
+        def walk(node: Any, ptr: str) -> None:
+            if isinstance(node, dict):
+                props = node.get("properties")
+                if isinstance(props, dict):
+                    for name, schema in props.items():
+                        full_ptr = f"{ptr}/properties/{name}"
+                        if name.startswith("creator_") and (path.name, full_ptr) not in CREATOR_ORIGINAL_OWNERS:
+                            lint.fail(
+                                path,
+                                f"NC-AUDIT-001 {full_ptr}: misplaced creator_* field; only registered original owners are allowed",
+                            )
+                        if name in ("created_by", "updated_by") and isinstance(schema, dict):
+                            branches = schema.get("oneOf") or schema.get("anyOf")
+                            if isinstance(branches, list):
+                                non_null = [b for b in branches if isinstance(b, dict) and b.get("type") != "null"]
+                                if not non_null:
+                                    lint.fail(
+                                        path,
+                                        f"NC-AUDIT-001 {full_ptr}: authorship field has no non-null identity branch",
+                                    )
+                for key, value in node.items():
+                    walk(value, f"{ptr}/{key}")
+            elif isinstance(node, list):
+                for idx, item in enumerate(node):
+                    walk(item, f"{ptr}/{idx}")
+
+        walk(data, "#")
+
+
+def check_facet_set_event_evidence(lint: Lint) -> None:
+    """NC-FACETEVENT-001: require every .set event kind to document its responsibility."""
+    registry_path = ARTIFACTS / "registry" / "event-kind-registry.json"
+    registry = load_json(lint, registry_path)
+    if not isinstance(registry, dict):
+        return
+    for row in registry.get("event_kinds", []):
+        if not isinstance(row, dict):
+            continue
+        kind = row.get("event_kind")
+        if isinstance(kind, str) and kind.endswith(".set"):
+            payload = row.get("payload")
+            if not isinstance(payload, str) or not payload.strip():
+                lint.fail(
+                    registry_path,
+                    f"NC-FACETEVENT-001: event kind '{kind}' uses .set without a non-empty responsibility description in payload",
+                )

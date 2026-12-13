@@ -1583,6 +1583,6 @@
       "future_epoch_recovery": "conditional_on_effective_unknown_secret_update",
       "historical_confidentiality_restored": false
     },
-    "runner": "python -m tools.test_residual_simplification"
+    "runner": "python -m tools.tests.lint.test_residual_simplification"
   }
 }

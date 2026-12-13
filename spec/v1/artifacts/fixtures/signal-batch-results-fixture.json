@@ -2,7 +2,7 @@
   "description": "Closed wire response and index/cardinality binding; structurally valid envelopes use synthetic proof bytes.",
   "runner": {
     "kind": "json_schema_and_semantic_cases",
-    "command": "python -B -m unittest tools.test_ghost_admission_and_signal_receipts"
+    "command": "python -B -m unittest tools.tests.contracts.test_ghost_admission_and_signal_receipts"
   },
   "covers_vectors": [
     "ak.vector.signal.batch_results.v1"

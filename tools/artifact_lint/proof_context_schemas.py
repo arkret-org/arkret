@@ -1230,7 +1230,7 @@ def validate_owner_transfer_reference(sample: dict) -> dict:
 
 
 def run_owner_transfer_case(original: dict, name: str) -> str:
-    from tools.regenerate_detached_object_signature_kat import (
+    from tools.generators.regenerate_detached_object_signature_kat import (
         KEY_A_SEED, OWNER_TRANSFER_AUTHOR_VM, make_signature, owner_transfer_intent,
         public_key, sign_owner_transfer_event,
     )
@@ -1387,7 +1387,7 @@ def run_owner_transfer_transport_case(original: dict, name: str) -> str:
 
 
 def check_owner_transfer_acceptance_reference(lint: Lint, fixture: dict, registry: dict) -> None:
-    from tools.regenerate_detached_object_signature_kat import OWNER_TRANSFER_CASES, owner_transfer_fixture
+    from tools.generators.regenerate_detached_object_signature_kat import OWNER_TRANSFER_CASES, owner_transfer_fixture
     sample = fixture.get("owner_transfer")
     if not isinstance(sample, dict):
         lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, "owner-transfer independent acceptance KAT is missing")
@@ -1427,7 +1427,7 @@ def check_owner_transfer_acceptance_reference(lint: Lint, fixture: dict, registr
             raise ValueError("owner-transfer immutable accepted source archive binding")
     except (ValueError,KeyError,TypeError,InvalidSignature) as error:
         lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE,str(error))
-    from tools.regenerate_detached_object_signature_kat import OWNER_TRANSFER_TRANSPORT_CASES
+    from tools.generators.regenerate_detached_object_signature_kat import OWNER_TRANSFER_TRANSPORT_CASES
     if sample.get("transport",{}).get("cases") != [{"name":name,"expected_result":result} for name,result in OWNER_TRANSFER_TRANSPORT_CASES]:
         lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE,"owner-transfer registered source replay matrix drift")
     for name,expected in OWNER_TRANSFER_TRANSPORT_CASES:
@@ -3765,7 +3765,7 @@ def check_every_state_family_has_a_writer(lint: Lint) -> None:
 
 
 
-ASSERTED_FAMILY_EXEMPTIONS = TOOLS_ROOT / "config" / "asserted-result-family-exemptions.json"
+ASSERTED_FAMILY_EXEMPTIONS = TOOLS_ROOT / "data" / "exemptions" / "asserted-result-family-exemptions.json"
 EVENT_PAYLOAD_SCHEMA = ARTIFACTS / "schemas" / "event-payload.schema.json"
 _ASSERTED_FAMILY_RE = re.compile(
     r"\b([a-z][a-z0-9]*(?:_[a-z0-9]+)+) current state\b"
@@ -3850,7 +3850,7 @@ def check_asserted_state_families_are_registered(lint: Lint) -> None:
     language parser.  Correctness continues to come from the registered writer,
     selector, schema and maintenance gates.
 
-    ``tools/config/asserted-result-family-exemptions.json`` is a ratchet in the same
+    ``tools/data/exemptions/asserted-result-family-exemptions.json`` is a ratchet in the same
     shape as the proof-context anchor ledger: entries may only be removed, and an
     exempted name that becomes registered is itself an error.
     """
@@ -3914,7 +3914,7 @@ def check_asserted_state_families_are_registered(lint: Lint) -> None:
             "state_writes[] row on its writer and a line in the "
             "zh/sync/current-state.md section 2 list) or rewrites the sentence to "
             "stop asserting one. Record a deliberate lag in "
-            "tools/config/asserted-result-family-exemptions.json with a reason",
+            "tools/data/exemptions/asserted-result-family-exemptions.json with a reason",
         )
 
     for family in sorted(set(exemptions) - set(asserted)):

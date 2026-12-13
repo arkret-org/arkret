@@ -2,7 +2,7 @@
   "runner": {
     "kind": "named_suite",
     "entrypoint": "ak.suite.state.registered_atomic_units.v1",
-    "in_tree_checker": "tools/test_registered_atomic_units.py"
+    "in_tree_checker": "tools/tests/contracts/test_registered_atomic_units.py"
   },
   "covers_vectors": [
     "ak.vector.state.registered_atomic_units.v1"

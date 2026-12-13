@@ -3346,7 +3346,7 @@ def check_typed_id_prefix_registry_closure(lint: Lint) -> None:
             )
 
 
-FIXTURE_TYPED_ID_EXEMPTION_PATH = ROOT / "tools" / "fixture-typed-id-exemption-registry.json"
+FIXTURE_TYPED_ID_EXEMPTION_PATH = ROOT / "tools" / "data/registries/fixture-typed-id-exemption-registry.json"
 FIXTURE_TYPED_ID_POSITIONS = ("value", "object_key", "embedded_json_string")
 TYPED_ID_VALUE_RE = re.compile(r"ak:([A-Za-z0-9_-]+):")
 EMBEDDED_JSON_STRING_RE = re.compile(r'"(ak:[A-Za-z0-9_-]+:[^"\\]*)"')
@@ -3581,7 +3581,7 @@ def check_typed_id_fixture_value_closure(lint: Lint) -> None:
     value instead of per value space. Every concrete typed ID a fixture ships
     MUST carry a registered prefix and MUST be spelled by a registered form for
     that prefix, unless the exact path is registered in
-    ``tools/fixture-typed-id-exemption-registry.json``.
+    ``tools/data/registries/fixture-typed-id-exemption-registry.json``.
     """
     registry_path = ARTIFACTS / "registry" / "id-kind-registry.json"
     registry = load_json(lint, registry_path)
@@ -3630,7 +3630,7 @@ def check_typed_id_fixture_value_closure(lint: Lint) -> None:
                 f"{pointer} ships ak:{segment} value {value!r}; it is not any wire form "
                 "registered for that prefix, and a conformance vector MUST NOT publish a "
                 "typed ID the registry never declared. Correct the value, or register the "
-                "exact path in tools/fixture-typed-id-exemption-registry.json",
+                "exact path in tools/data/registries/fixture-typed-id-exemption-registry.json",
             )
 
     for key in sorted(set(exemptions) - used):
@@ -3706,7 +3706,7 @@ def check_typed_id_fixture_positive_content_address_suites(
     (`expect_valid: false`, `semantic_outcome: "reject"`, `expected_result:
     "reject…"`) is a negative vector and stays out of scope, as does a
     `rejected_form(s)` branch (the fixture pass's NEGATIVE_TOKEN_PATH_SEGMENTS)
-    and an exact pointer registered in tools/fixture-typed-id-exemption-registry.json.
+    and an exact pointer registered in tools/data/registries/fixture-typed-id-exemption-registry.json.
     """
     suite_path = ARTIFACTS / "registry" / "digest-suite-registry.json"
     suites = load_json(lint, suite_path)

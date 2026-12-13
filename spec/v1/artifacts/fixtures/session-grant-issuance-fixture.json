@@ -7,7 +7,7 @@
     "ak.vector.auth.session_grant_issuer_record.v1",
     "ak.vector.session_grant.accepted_device_possession.v1"
   ],
-  "generated_by": "tools/regenerate_session_grant_fixture.py",
+  "generated_by": "tools/generators/regenerate_session_grant_fixture.py",
   "identity_contract_ref": "registry/id-kind-registry.json#/issuer_record_identity_contract",
   "model_scope": "Executable conformance reference; fixed public test entropy is never production randomness or native PCR authority.",
   "canonical_public_jwk": "{\"crv\":\"Ed25519\",\"kty\":\"OKP\",\"x\":\"Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc\"}",
