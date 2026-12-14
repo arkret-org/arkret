@@ -562,12 +562,7 @@ Organization principal 的 control stream 遵守同一 PCR 规则，但它没有
 
 用户管理的 Agent 由已接受的 did:key 出生锚、原主人 PCR 的 provision 与本 Agent PCR genesis 绑定到同一完整 Account 和原账号站。外部消费者以自己已登记的授权来源验证这三项衔接，不以公开 DID service entry 代替。发行方按 §3.6.1 消费原账号站的闭合 issuer 投影。
 
-[Contact §2](./contact-and-direct-conversation.md#2-contact-写链回执与-contact-round) 五类历史 carrier 是已登记的
-exact-Event source projection 消费：源 Station 仍在其 command 确认路径履行上述完整 Agent/controller/key/grant
-与私有 scope 校验，接收方验证公开 create-locked Agent DID 绑定、完整 Account/Station、source 历史签名及
-`producer_signer` 所绑定原 Event 的实际 producer 签名。该接收方不执行新的 Agent 控制命令，不因此取得私有
-requested_scope 或 PCR history；不得把此窄投影复用于 generic Control admission、其它 Event、runtime session、
-DID 更新或治理 Station handoff。其它 Agent signer-evidence 与 scope disclosure 消费继续按原适用操作验证。
+[Contact §2](./contact-and-direct-conversation.md#2-contact-写链回执与-contact-round) 五类历史 carrier 是已登记的 exact-Event source projection 消费：源 Station 在其 command 确认路径完整履行同站完整账号、出生绑定（已接纳 `ak.agent.provision` 与同站 Agent PCR genesis）、当前控制状态、对应运行钥／主人设备密钥、授权与私有 scope 校验，并只冻结该确切 Event 实际验过的 producer（不得从 `created_at` 推定当时有权）。接收方独立确定合法源 Station，按证明时点验证源 Station 历史签名、原件绑定与各载体一致性，并核对完整同站 Account/Station、Agent `did:key` 出生身份投影（`runtime` 用 `direct` 核方法基址并以源绑定的实际运行公钥验签，禁止用出生钥替代运行钥；`controller-device` 用 `delegated` 以 `delegated_actor_did` 核 Agent 身份、`executed_by` 核同站完整主人账号并以源绑定的主人设备密钥验签）：控制关系由受信源站对该原 Event 的签名确认担保，不要求公开 Agent DID 历史，也不读取私有 PCR 或私有 `requested_scope`。该接收方不执行新的 Agent 控制命令；不得把此窄投影复用于 generic Control admission、其它 Event、runtime session、DID 更新或治理 Station handoff。其它 Agent signer-evidence 与 scope disclosure 消费继续按原适用操作验证。
 
 
 该边界的 conformance vector 为 `ak.vector.agent.pcr_separation.v1`。

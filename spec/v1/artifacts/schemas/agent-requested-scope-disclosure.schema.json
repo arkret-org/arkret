@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/agent-requested-scope-disclosure.schema.json",
   "title": "Arkret Agent Requested Scope Disclosure",
-  "description": "Controller-signed, verifier-bound private disclosure of an Agent's immutable requested_scope. This object is authorization evidence, not a grant. It MUST travel only over an authenticated confidential presentation/operation channel and MUST NOT be written to a public DID Document, durable Realm Event, public registry, pairing code, or notification. The verifier consumes request_id/challenge once, validates the short presentation window, verifies a current controller proof, recomputes the requested-scope commitment against the accepted-at Agent DID commitment, and then applies the Agent ceiling subset rules. After successful one-time admission, an implementation MAY retain the object only as encrypted verifier-private evidence keyed by the recomputed digest, verifier_id and audience.",
+  "description": "Controller-signed, verifier-bound private disclosure of an Agent's immutable birth requested_scope. This object proves only that the presented requested_scope matches the owning Station's verified birth commitment (complete same-Station Agent and controller Accounts, accepted ak.agent.provision, Agent PCR genesis, and birth signature over requested_scope_digest, consumed only through an authorized registered source; never a public DID Document, self-reported digest, borrowed issuer-only projection, or service-local row). It grants no business action, never enters SessionGrant issuance, does not cap later controller-signed ak.agent.key.authorize expansions, and never revives narrowed or revoked permissions. It MUST travel only over an authenticated confidential presentation/operation channel and MUST NOT be written to a public DID Document, durable Realm Event, public registry, pairing code, or notification. The verifier validates a current controller proof, exact verifier_id/audience, single-use (verifier_id, request_id, challenge), and <=300s presentation window, then recomputes the domain-separated requested-scope digest against the verified birth commitment. After successful one-time admission, an implementation MAY retain the object only as encrypted verifier-private evidence keyed by agent_id, requested_scope_digest, verifier_id and audience, and MUST revalidate when identity or control state changes.",
   "type": "object",
   "required": [
     "schema",
@@ -42,7 +42,7 @@
     },
     "requested_scope": {
       "$ref": "./event-payload.schema.json#/$defs/agent_key_scope",
-      "description": "Complete immutable initial birth scope, disclosed only to the bound verifier to verify the original provision/DID commitment. It grants no action and is not a parent ceiling for later controller-signed keys."
+      "description": "Complete immutable initial birth scope, disclosed only to the bound verifier to verify match against the owning Station's verified birth commitment (accepted ak.agent.provision, Agent PCR genesis, and birth signature over requested_scope_digest; never published in a DID Document). It grants no action, never enters SessionGrant issuance, is not a parent ceiling for later controller-signed keys, and cannot revive narrowed or revoked permissions."
     },
     "verifier_id": {
       "$ref": "./common-ids.schema.json#/$defs/did_core_id",

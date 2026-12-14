@@ -200,13 +200,49 @@ def check_producer_vectors(fixture: dict) -> None:
                 raise SystemExit(case["name"] + ": round does not bind complete signed receipt")
 
 
+B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+
+
+def b58_decode(text: str) -> bytes:
+    number = 0
+    for ch in text:
+        idx = B58_ALPHABET.find(ch)
+        if idx < 0:
+            raise ValueError(f"invalid base58 character: {ch!r}")
+        number = number * 58 + idx
+    raw = number.to_bytes((number.bit_length() + 7) // 8, "big") if number else b""
+    leading = len(text) - len(text.lstrip("1"))
+    return b"\x00" * leading + raw
+
+
+def decode_did_key_ed25519_raw32(did: str) -> tuple[str, bytes]:
+    if not did.startswith("did:key:z"):
+        raise ValueError(f"not a did:key multibase Ed25519 DID: {did}")
+    multikey = did.removeprefix("did:key:")
+    decoded = b58_decode(multikey[1:])
+    if len(decoded) != 34 or decoded[:2] != b"\xed\x01":
+        raise ValueError(f"did:key multicodec prefix is not Ed25519 raw32: {did}")
+    return ("ak:did_core:key:" + multikey, decoded[2:])
+
+
+def project_did_core(did: str) -> str:
+    if did.startswith("did:key:z"):
+        core_id, _ = decode_did_key_ed25519_raw32(did)
+        return core_id
+    parts = did.split(":")
+    if len(parts) >= 4 and parts[:2] == ["did", "webvh"] and parts[2]:
+        return "ak:did_core:webvh:" + parts[2]
+    raise ValueError(f"unsupported DID locator in Contact KAT: {did}")
+
+
 def rebuild_delegated_actor_vectors(fixture: dict) -> None:
     """Add independent source-transcript vectors without rewriting round inputs."""
     direct = fixture["producer_signer_kat"]["cases"][0]["signed_object"]
     core = direct["core"]
     account = core["holder"]["account_id"]
-    agent_did = "did:webvh:z6mkfixtureagent:agents.example:assistant"
-    agent_account = {"principal_id": "ak:did_core:webvh:z6mkfixtureagent", "station_id": account["station_id"]}
+    agent_did = "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+    agent_core_id, _ = decode_did_key_ed25519_raw32(agent_did)
+    agent_account = {"principal_id": agent_core_id, "station_id": account["station_id"]}
     agent = {"kind": "agent", "actor_id": {"kind": "account", "account_id": agent_account}, "controller_account_id": account}
     rows = []
     for branch in ("human", "agent_runtime", "agent_controller_device"):
@@ -224,9 +260,25 @@ def rebuild_delegated_actor_vectors(fixture: dict) -> None:
         rows.append({"name": branch, "event_identity": identity, "signed_request_receipt": signed,
                      "canonical_unsigned": canonical_json({k:v for k,v in signed.items() if k != "signature"})})
     fixture["delegated_actor_locator_kat"] = {
-        "scope": "Closed producer branches, actual peer-carrier conditional schema, locator core binding and original source signature coverage only. Event identity inputs are not full Event proofs; native Agent history authentication, source admission custody and offline direction recovery require production SDK/server tests.",
+        "scope": "Closed producer branches, actual five-carrier conditional schema, did:key birth identity projection, birth-key substitution prohibition, and original source Station exact-Event signature coverage without public Agent DID history or private PCR reads. Event identity inputs are synthetic conformance projections; live HTTP/PG source admission custody, cross-event reuse rejection, revocation checks, and offline direction recovery are covered by SDK/server tests.",
         "cases": rows,
-        "negative_cases": ["controller_missing_locator", "human_with_locator", "runtime_with_locator", "human_with_executor", "null_locator", "core_instead_of_did", "wrong_agent_principal", "changed_locator_with_original_signature", "unregistered_descriptor_member", "wrong_controller_station", "wrong_executor_account", "wrong_actor_account"],
+        "negative_cases": [
+            "controller_missing_locator",
+            "human_with_locator",
+            "runtime_with_locator",
+            "human_with_executor",
+            "runtime_birth_key_substituted_for_runtime_key",
+            "runtime_default_birth_fragment_rejected",
+            "runtime_wrong_method_base_did",
+            "null_locator",
+            "core_instead_of_did",
+            "wrong_agent_principal",
+            "changed_locator_with_original_signature",
+            "unregistered_descriptor_member",
+            "wrong_controller_station",
+            "wrong_executor_account",
+            "wrong_actor_account",
+        ],
     }
 
 
@@ -271,14 +323,30 @@ def check_delegated_actor_vectors(fixture: dict) -> None:
                 partial[kind + "_receipt"] = {"producer_signer": core["producer_signer"], "request_receipt": {"core": {"peer": core["holder"]}}}
             else: partial["lineage"] = {"issuer": core["holder"], "producer_signer": core["producer_signer"]}
             conditional.validate(partial)
-        locator = core["producer_signer"].get("delegated_actor_did")
-        if locator is not None:
-            # These fixtures exercise the registered WebVH core projection only.
-            parts = locator.split(":")
-            if len(parts) < 4 or parts[:2] != ["did", "webvh"]:
-                raise ValueError("invalid complete WebVH locator")
-            if "ak:did_core:webvh:" + parts[2] != identity["actor_id"]["account_id"]["principal_id"]:
-                raise ValueError("locator does not project to the exact Agent actor")
+        producer_signer = core["producer_signer"]
+        method_did, sep, fragment = producer_signer["verification_method"].partition("#")
+        if not sep or not fragment or "#" in fragment:
+            raise ValueError("producer verification_method must carry a single local key fragment")
+        locator = producer_signer.get("delegated_actor_did")
+        if "executed_by" in identity:
+            if locator is None:
+                raise ValueError("delegated branch requires delegated_actor_did")
+            if project_did_core(locator) != identity["actor_id"]["account_id"]["principal_id"]:
+                raise ValueError("delegated_actor_did does not project to the exact Agent actor")
+            if project_did_core(method_did) != identity["executed_by"]["account_id"]["principal_id"]:
+                raise ValueError("controller-device verification_method does not project to executed_by")
+        else:
+            if locator is not None:
+                raise ValueError("direct branch forbids delegated_actor_did")
+            if project_did_core(method_did) != identity["actor_id"]["account_id"]["principal_id"]:
+                raise ValueError("direct verification_method base DID does not project to Event.actor_id")
+            if holder["kind"] == "agent":
+                _, birth_raw32 = decode_did_key_ed25519_raw32(method_did)
+                multikey = method_did.removeprefix("did:key:")
+                if fragment == multikey:
+                    raise ValueError("Agent runtime forbids repeating the default birth multibase fragment")
+                if unb64u(producer_signer["public_key_base64url"]) == birth_raw32:
+                    raise ValueError("Agent runtime forbids substituting the did:key birth key for the runtime key")
         if digest(core, CORE_DOMAIN) != signed["receipt_digest"]:
             raise ValueError("changed signed receipt core")
         transcript = canonical_json({k:v for k,v in signed.items() if k != "signature"}).encode()
@@ -296,13 +364,17 @@ def check_delegated_actor_vectors(fixture: dict) -> None:
         row = deepcopy(rows[branch])
         descriptor = row["signed_request_receipt"]["core"]["producer_signer"]
         locator = rows["agent_controller_device"]["signed_request_receipt"]["core"]["producer_signer"]["delegated_actor_did"]
+        _, birth_raw32 = decode_did_key_ed25519_raw32(locator)
         if name == "controller_missing_locator": del descriptor["delegated_actor_did"]
         elif name in {"human_with_locator", "runtime_with_locator"}: descriptor["delegated_actor_did"] = locator
         elif name == "human_with_executor": row["event_identity"]["executed_by"] = row["event_identity"]["actor_id"]
+        elif name == "runtime_birth_key_substituted_for_runtime_key": descriptor["public_key_base64url"] = b64u(birth_raw32)
+        elif name == "runtime_default_birth_fragment_rejected": descriptor["verification_method"] = locator + "#" + locator.removeprefix("did:key:")
+        elif name == "runtime_wrong_method_base_did": descriptor["verification_method"] = "did:key:z6MkrJVnaZkeFzdQyMZu1cgjg7k1pZZ6pvBQ7XJPt4swbTQ2#runtime-key"
         elif name == "null_locator": descriptor["delegated_actor_did"] = None
-        elif name == "core_instead_of_did": descriptor["delegated_actor_did"] = "ak:did_core:webvh:z6mkfixtureagent"
-        elif name == "wrong_agent_principal": descriptor["delegated_actor_did"] = "did:webvh:z6mkother:agents.example"
-        elif name == "changed_locator_with_original_signature": descriptor["delegated_actor_did"] = locator + ":elsewhere"
+        elif name == "core_instead_of_did": descriptor["delegated_actor_did"] = "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+        elif name == "wrong_agent_principal": descriptor["delegated_actor_did"] = "did:key:z6MkrJVnaZkeFzdQyMZu1cgjg7k1pZZ6pvBQ7XJPt4swbTQ2"
+        elif name == "changed_locator_with_original_signature": descriptor["delegated_actor_did"] = "did:key:z6MkrJVnaZkeFzdQyMZu1cgjg7k1pZZ6pvBQ7XJPt4swbTQ2"
         elif name == "unregistered_descriptor_member": descriptor["actor_did"] = locator
         elif name == "wrong_controller_station": row["signed_request_receipt"]["core"]["holder"]["controller_account_id"]["station_id"] = "ak:did_core:webvh:z6mkotherstation"
         elif name == "wrong_executor_account": row["event_identity"]["executed_by"]["account_id"]["principal_id"] = "ak:did_core:webvh:z6mkothercontroller"

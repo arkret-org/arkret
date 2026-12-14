@@ -111,7 +111,7 @@
         "*"
       ],
       "stale_behavior": "synchronous_refresh_or_fail_closed",
-      "description": "Ongoing DID delegation/controller authority for organization, Agent and service roles; never inferred for a human PCR action.",
+      "description": "Ongoing DID delegation/controller authority restricted to the registered organization and service operations; never automatically enabled by subject role and never inferred for a human or user-managed Agent PCR action (Realm Bot remains a distinct Realm actor).",
       "defined_in": "zh/identity/did-usage-and-verification.md",
       "schema_ref": "schemas/did-binding-contracts.schema.json#/$defs/freshness_profile"
     }

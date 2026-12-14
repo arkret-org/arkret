@@ -531,7 +531,7 @@
     ]
   },
   "delegated_actor_locator_kat": {
-    "scope": "Closed producer branches, actual peer-carrier conditional schema, locator core binding and original source signature coverage only. Event identity inputs are not full Event proofs; native Agent history authentication, source admission custody and offline direction recovery require production SDK/server tests.",
+    "scope": "Closed producer branches, actual five-carrier conditional schema, did:key birth identity projection, birth-key substitution prohibition, and original source Station exact-Event signature coverage without public Agent DID history or private PCR reads. Event identity inputs are synthetic conformance projections; live HTTP/PG source admission custody, cross-event reuse rejection, revocation checks, and offline direction recovery are covered by SDK/server tests.",
     "cases": [
       {
         "name": "human",
@@ -586,7 +586,7 @@
           "actor_id": {
             "kind": "account",
             "account_id": {
-              "principal_id": "ak:did_core:webvh:z6mkfixtureagent",
+              "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
               "station_id": "ak:did_core:webvh:z6mkfixturestationa"
             }
           }
@@ -599,7 +599,7 @@
               "actor_id": {
                 "kind": "account",
                 "account_id": {
-                  "principal_id": "ak:did_core:webvh:z6mkfixtureagent",
+                  "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
                   "station_id": "ak:did_core:webvh:z6mkfixturestationa"
                 }
               },
@@ -618,21 +618,21 @@
             "version": 1,
             "request_event_ref": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
             "producer_signer": {
-              "verification_method": "did:webvh:z6mkfixtureagent:agents.example:assistant#runtime-key",
+              "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-key",
               "public_key_base64url": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
             },
             "source_checkpoint": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
             "accepted_at": "2026-08-31T03:59:00.000Z",
             "issuer_id": "ak:did_core:webvh:z6mkfixturestationa"
           },
-          "receipt_digest": "sha256:815493bebaca3014219c34850768fce603f94e24071fc9f4c24ac542a1b78326",
+          "receipt_digest": "sha256:3590499a2b7d06235d98dc06a1de8d33cac0b1b1875d5eeb3f9a709f7e5968a3",
           "signature": {
             "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
             "created_at": "2026-08-31T03:59:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..keEMQiRxWBRAY1VJYFlcIuBXiLsfOSZpWj9IRC6fTvfnaObYREn-3byNdvYN3fP8wI3uuMK1A0N3w_CokT6gAQ"
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..B0zEhaCArGYbwQGX-fREV9kHCREm1musUN0Ad3Tp5ERBgC7TXlSgOKPSeJ9Fbn4M5RuuyApR2JcU_WwWYgQtBA"
           }
         },
-        "canonical_unsigned": "{\"core\":{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"holder\":{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixtureagent\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},\"controller_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"agent\"},\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationa\",\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixtureagent:agents.example:assistant#runtime-key\"},\"request_event_ref\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"source_checkpoint\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"trust_domain_id\":\"ak:trust_domain:fixture\",\"version\":1},\"receipt_digest\":\"sha256:815493bebaca3014219c34850768fce603f94e24071fc9f4c24ac542a1b78326\"}"
+        "canonical_unsigned": "{\"core\":{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"holder\":{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},\"controller_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"agent\"},\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationa\",\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-key\"},\"request_event_ref\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"source_checkpoint\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"trust_domain_id\":\"ak:trust_domain:fixture\",\"version\":1},\"receipt_digest\":\"sha256:3590499a2b7d06235d98dc06a1de8d33cac0b1b1875d5eeb3f9a709f7e5968a3\"}"
       },
       {
         "name": "agent_controller_device",
@@ -640,7 +640,7 @@
           "actor_id": {
             "kind": "account",
             "account_id": {
-              "principal_id": "ak:did_core:webvh:z6mkfixtureagent",
+              "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
               "station_id": "ak:did_core:webvh:z6mkfixturestationa"
             }
           },
@@ -660,7 +660,7 @@
               "actor_id": {
                 "kind": "account",
                 "account_id": {
-                  "principal_id": "ak:did_core:webvh:z6mkfixtureagent",
+                  "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
                   "station_id": "ak:did_core:webvh:z6mkfixturestationa"
                 }
               },
@@ -681,20 +681,20 @@
             "producer_signer": {
               "verification_method": "did:webvh:z6mkfixturealice:alice.example#device-fixture",
               "public_key_base64url": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
-              "delegated_actor_did": "did:webvh:z6mkfixtureagent:agents.example:assistant"
+              "delegated_actor_did": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
             },
             "source_checkpoint": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
             "accepted_at": "2026-08-31T03:59:00.000Z",
             "issuer_id": "ak:did_core:webvh:z6mkfixturestationa"
           },
-          "receipt_digest": "sha256:238d0548c98deb72fe1963c09fadd1578b7edf798b2089578867d28d55ceaca2",
+          "receipt_digest": "sha256:b526465cac61808d4f29f256cece00c9afba2be0aa0b32e88897c03505107725",
           "signature": {
             "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
             "created_at": "2026-08-31T03:59:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..s-x5lbVcbD2xI4xPuGPGViFK-e8KYoeVtJdJxoQwlJry8IL2paJfcSma-knOQr7mn7zLc2BJWwQnPgXbCFAmDg"
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..EoX5aiobv2Rlp1hc7w6A6aN8c0QptXCV579L8pVetK60uPZ1VCxSIrpOvNxEYv6FzPze4D0K6MM6y11DAKUHAQ"
           }
         },
-        "canonical_unsigned": "{\"core\":{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"holder\":{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixtureagent\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},\"controller_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"agent\"},\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationa\",\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"producer_signer\":{\"delegated_actor_did\":\"did:webvh:z6mkfixtureagent:agents.example:assistant\",\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturealice:alice.example#device-fixture\"},\"request_event_ref\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"source_checkpoint\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"trust_domain_id\":\"ak:trust_domain:fixture\",\"version\":1},\"receipt_digest\":\"sha256:238d0548c98deb72fe1963c09fadd1578b7edf798b2089578867d28d55ceaca2\"}"
+        "canonical_unsigned": "{\"core\":{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"holder\":{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},\"controller_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"agent\"},\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationa\",\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"producer_signer\":{\"delegated_actor_did\":\"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturealice:alice.example#device-fixture\"},\"request_event_ref\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"source_checkpoint\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"trust_domain_id\":\"ak:trust_domain:fixture\",\"version\":1},\"receipt_digest\":\"sha256:b526465cac61808d4f29f256cece00c9afba2be0aa0b32e88897c03505107725\"}"
       }
     ],
     "negative_cases": [
@@ -702,6 +702,9 @@
       "human_with_locator",
       "runtime_with_locator",
       "human_with_executor",
+      "runtime_birth_key_substituted_for_runtime_key",
+      "runtime_default_birth_fragment_rejected",
+      "runtime_wrong_method_base_did",
       "null_locator",
       "core_instead_of_did",
       "wrong_agent_principal",

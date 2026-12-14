@@ -93,7 +93,7 @@
         "epoch_id",
         "endpoint"
       ],
-      "context_encoding": "RFC 8785 JCS of the selected complete sender context in the winning call MLS epoch. For direct, add actor_id. For focus, add focus_id and participant_id. Empty Context is forbidden.",
+      "context_encoding": "RFC 8785 JCS of the selected closed oneOf sender context in the winning Call MLS epoch (`schemas/media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context`), with `epoch_id` encoded as `uint64_decimal`. Direct SFrame without a focus uses the six-field `direct` branch (`mode`, `scope_ref`, `call_id`, `epoch_id`, `actor_id`, `endpoint`); SFU, MCU, or a committed focus uses the seven-field `focus` branch (`mode`, `scope_ref`, `call_id`, `focus_id`, `epoch_id`, `participant_id`, `endpoint`). The shared `context_fields` list alone is not a complete exportable object, branch switching within one epoch is forbidden, and empty Context is forbidden.",
       "output_bytes": 32,
       "applies_to_profiles": [
         "ak.profile.webrtc_media.v1",
@@ -105,7 +105,8 @@
       "forbid_reuse_with": [
         "ak.rtc-recording-key/v1",
         "ak.rtc-transcript-key/v1"
-      ]
+      ],
+      "context_schema_ref": "schemas/media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context"
     },
     {
       "label": "ak.rtc-recording-key/v1",

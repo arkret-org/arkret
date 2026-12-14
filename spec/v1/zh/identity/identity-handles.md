@@ -876,7 +876,7 @@ grant subject = alice@google.com
 
 ## 16. Agent requested-scope 私有披露（normative）
 
-Agent 的 immutable 出生 scope（requested_scope）只以域分离 digest 出现在公开 DID Document 与历史中。verifier-bound 私有披露用于核对原出生承诺，不作为以后新 key authorization 的终身 ceiling；实际会话／执行范围按当前主人原签 key authorization 核验。
+Agent 的不可变出生 scope（`requested_scope`）只以域分离摘要 `requested_scope_digest` 绑定在原账号站已核准的出生承诺中（完整同站 Agent 与主人 Account、原已接纳 `ak.agent.provision`、对应同站 Agent PCR genesis 及出生签名对 `requested_scope_digest` 的绑定）；自有 Agent 不创建公开 DID 历史、不在公开 DID Document 发布该摘要，也不把服务本地记录当作权威来源。verifier-bound 私有披露仅用于证明所出示的 `requested_scope` 原文与该出生承诺一致，不赋予任何业务权限、不进入 `SessionGrant` 签发请求，也不作为后续新 key authorization 的终身父 ceiling；当前执行上界取确切已接纳且仍有效的主人原签 `ak.agent.key.authorize`（不得借出生范围恢复已收窄或已撤销的权限）。
 
 v1 不定义通用 credential presentation Event：本章是 Arkret wire 上唯一的私有披露路径。其载体是 [`agent-requested-scope-disclosure.schema.json`](../../artifacts/schemas/agent-requested-scope-disclosure.schema.json) 的闭合对象，只经认证机密通道一次性出示，不产生 durable Event、current state 或 account data；它是授权证据，不授予任何 action 或 resource，也不是把 scope 发布为 credential registry 或 Realm fact。
 
@@ -891,13 +891,13 @@ Authorizing verifier MUST 经认证机密通道发出一次性私有 challenge �
 | `challenge` | 不可预测，至少 16 字符。 |
 | `request_id` | 唯一 `ak:request:<uuidv7>`，在 `verifier_id` 处单次使用。 |
 | 接收窗口 | `expires_at - issued_at` MUST NOT 超过 300 秒。 |
-| claim 绑定 | `agent_id` 与 Agent DID accepted-at `requested_scope_digest`。 |
+| claim 绑定 | `agent_id`、同站主人身份与经本操作已登记且获准证据核实的原账号站出生绑定 `requested_scope_digest`（无合法来源的 verifier MUST 拒绝，禁止转借 `issuer` 专属读取权或相信自报摘要）。 |
 
 请求与响应 MUST NOT 出现在公开 DID URL、公开 Blob、Realm plaintext Event、durable Event、pairing code 或通知中。
 
 ### 16.2 响应面
 
-Controller wallet 的响应 MUST 是 `ak.schema.agent_requested_scope_disclosure.v1` 闭合对象，并携带 controller 当前 proof。Controller proof、disclosure digest 与 accepted-at DID commitment 的重算与验证规则见 [`key-management.md` §4.1](./key-management.md) 与 [`../authz/capabilities.md` §9.1](../authz/capabilities.md)。
+Controller wallet 的响应 MUST 是 `ak.schema.agent_requested_scope_disclosure.v1` 闭合对象，并携带 controller 当前 proof。Verifier MUST 先验证当前主人证明、精确 `verifier_id`／`audience`、单次 `(verifier_id, request_id, challenge)` 与不超过 300 秒窗口，再按原域分离算法重算摘要并与已核准的原账号站出生绑定 `requested_scope_digest` 比对（见 [`key-management.md` §3.6.1](./key-management.md#361-agent-runtime-授权与-sessionnormative) 与 [`../authz/capabilities.md` §9.1](../authz/capabilities.md)）。
 
 只有本节的已认证私有披露响应使用该 schema selector。Agent SessionGrant 签发使用 [`key-management.md` §3.6.1](./key-management.md#361-agent-runtime-授权与-sessionnormative) 的原账号站验证结果，签发请求不携带此 wallet 响应。
 
@@ -918,7 +918,7 @@ Transport MUST 是下列之一，或安全性等价的 authenticated confidentia
 
 Verifier MUST 原子消费 `(verifier_id, request_id, challenge)`。同一 wire presentation 重放、错 verifier / audience、过期或超出 300 秒窗口全部 fail closed。
 
-成功接收后 MAY 把披露保存为加密的 verifier-private evidence，缓存键 MUST 至少包含 `(agent_id, requested_scope_digest, verifier_id, audience)`；accepted-at DID 或 controller lifecycle 变化时 MUST 重新验证或 fail closed。该缓存只属于 verifier 私域，MUST NOT 被另一 verifier 当作其自己的 presentation，也 MUST NOT 写回公开 DID、Realm plaintext、durable Event、pairing code 或通知。实现 MUST NOT 因披露本身"不授予能力"而放宽上述隐私检查，也 MUST NOT 退回 service-local Agent row 作为权威来源。
+成功接收后 MAY 把披露保存为加密的 verifier-private evidence，缓存键 MUST 至少包含 `(agent_id, requested_scope_digest, verifier_id, audience)`；Agent 身份绑定、控制关系或 controller lifecycle 变化时 MUST 重新验证或 fail closed。该缓存只属于 verifier 私域，MUST NOT 被另一 verifier 当作其自己的 presentation，也 MUST NOT 写回公开 DID、Realm plaintext、durable Event、pairing code 或通知。实现 MUST NOT 因披露本身"不授予能力"而放宽上述隐私检查，也 MUST NOT 相信自报摘要、转借 `issuer` 专属投影或退回 service-local Agent row 作为权威来源。
 
 ## 17. v1 互操作要求
 

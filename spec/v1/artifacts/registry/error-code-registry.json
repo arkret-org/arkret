@@ -3679,7 +3679,7 @@
       "applies_to": [
         "state_resolution"
       ],
-      "description": "Sub-reason for failed_precondition when a Strand, Message or Blob content or metadata write, or a plaintext ak.rsvp.set entry.response, is submitted to a scope whose ak.mls.genesis is already accepted. See zh/models/realm-and-space.md section 2.5.1, zh/models/calendar-event.md section 8.2 and zh/crypto-media/encryption-and-audit.md.",
+      "description": "Sub-reason for failed_precondition when a Strand, Message or Blob content or metadata write, or a plaintext ak.rsvp.set entry.response, is submitted to a scope whose ak.mls.genesis is already accepted. Never reused for the opposite pre-genesis encrypted_response rejection. See zh/models/realm-and-space.md section 2.5.1, zh/models/calendar-event.md section 8.2 and zh/crypto-media/encryption-and-audit.md.",
       "status": "active"
     },
     {

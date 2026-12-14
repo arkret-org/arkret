@@ -689,6 +689,7 @@
       "value": "did:webvh:z6mkfixture:media.example#key-1",
       "role": "deployment_like_example",
       "sources": [
+        "spec/v1/artifacts/fixtures/media-binding-fixture.json",
         "spec/v1/zh/crypto-media/bindings/arkret-native.md",
         "spec/v1/zh/crypto-media/media-service-binding.md"
       ]
@@ -771,20 +772,6 @@
         "spec/v1/artifacts/fixtures/keypackage-lifecycle-fixture.json",
         "spec/v1/artifacts/registry/contract-registry.json",
         "spec/v1/artifacts/registry/event-kind-registry.json"
-      ]
-    },
-    {
-      "value": "did:webvh:z6mkfixtureagent:agents.example:assistant",
-      "role": "test_material",
-      "sources": [
-        "spec/v1/artifacts/fixtures/contact-round-kat.json"
-      ]
-    },
-    {
-      "value": "did:webvh:z6mkfixtureagent:agents.example:assistant#runtime-key",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/artifacts/fixtures/contact-round-kat.json"
       ]
     },
     {

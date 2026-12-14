@@ -1339,19 +1339,39 @@
     {
       "name": "rsvp_admission_basis_not_typed_event_id_rejected",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
-      "precondition": "entry.schedule_basis_refs holds one item that is not a well-formed ak:event: typed id (shape admission, decidable without resolving anything)",
-      "action": "submit ak.rsvp.set",
+      "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and accepted same-Realm schedule revision, except entry.schedule_basis_refs holds one bare sha256 digest instead of an ak:event: typed id (shape admission, decidable without resolving anything).",
+      "action": "submit ak.rsvp.set carrying [sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+      "input": {
+        "schedule_basis_refs": [
+          "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ],
+        "known_same_realm_calendar_events": [
+          "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA"
+        ],
+        "writes_calendar_subtree": true
+      },
       "semantic_outcome": "reject",
-      "expected_reason_code": "rsvp_basis_malformed"
+      "expected_reason_code": "rsvp_basis_malformed",
+      "expected_writes": 0
     },
     {
       "name": "rsvp_admission_basis_pending_dependency",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
-      "precondition": "basis passes shape admission but one referenced Event has not arrived",
+      "precondition": "basis passes shape admission with one well-formed ak:event: typed id, but the referenced Event has not arrived yet",
       "action": "submit ak.rsvp.set",
+      "input": {
+        "schedule_basis_refs": [
+          "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBC"
+        ],
+        "known_same_realm_calendar_events": [
+          "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA"
+        ],
+        "writes_calendar_subtree": true
+      },
       "semantic_outcome": "defer",
-      "expected_projection": "target admission only reads the referenced Events plaintext envelope; the RSVP stays pending until they arrive and is never accepted as if the basis resolved",
-      "expected_reason_code": "dependency_missing"
+      "expected_projection": "target admission only reads the referenced Event plaintext envelope; the RSVP stays pending until it arrives and is never accepted as if the basis resolved",
+      "expected_reason_code": "dependency_missing",
+      "expected_writes": 0
     },
     {
       "name": "rsvp_admission_missing_target_is_not_an_oracle",
@@ -1378,21 +1398,140 @@
       "expected_projection": "no membership is created, history access is unchanged, and the actor receives no notification or push wakeup"
     },
     {
-      "name": "rsvp_privacy_plaintext_branch_rejected_under_e2ee_floor",
+      "name": "rsvp_privacy_plaintext_branch_rejected_after_mls_genesis",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
-      "precondition": "The actor can respond to an active Calendar Strand. The Realm policy and ServiceDescribe both allow the rsvp_response plaintext data class, but the effective scope has an accepted ak.mls.genesis.",
+      "precondition": "The actor can respond to an active Calendar Strand. The Realm policy and ServiceDescribe both allow the rsvp_response plaintext data class, and the target Strand effective scope has a confirmed accepted ak.mls.genesis at the admission cut.",
       "action": "Submit a schema-valid ak.rsvp.set with occurrence=null, one valid schedule basis and entry.response in plaintext.",
+      "input": {
+        "evaluation_mode": "live_admission",
+        "mls_genesis_state": "accepted",
+        "branch": "response",
+        "realm_allows_rsvp_response": true,
+        "service_allows_rsvp_response": true
+      },
       "semantic_outcome": "reject",
       "expected_error_code": "failed_precondition",
-      "expected_reason_code": "mls_activation_required"
+      "expected_reason_code": "mls_activation_required",
+      "expected_writes": 0
+    },
+    {
+      "name": "rsvp_privacy_encrypted_branch_rejected_before_mls_genesis",
+      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "precondition": "The actor can respond to an active Calendar Strand with a valid target and single ak:event: basis, and the target Strand effective scope is confirmed to have no accepted ak.mls.genesis at the admission cut.",
+      "action": "Submit a shape-valid ak.rsvp.set carrying entry.encrypted_response.",
+      "input": {
+        "evaluation_mode": "live_admission",
+        "mls_genesis_state": "unactivated",
+        "branch": "encrypted_response",
+        "envelope_binds_target_scope_accepted_epoch": false,
+        "realm_allows_rsvp_response": true,
+        "service_allows_rsvp_response": true
+      },
+      "semantic_outcome": "reject",
+      "expected_error_code": "failed_precondition",
+      "forbid_reason_code": "mls_activation_required",
+      "expected_writes": 0,
+      "expected_projection": "Before ak.mls.genesis no accepted epoch content root exists for the effective scope; admission rejects with failed_precondition, zero Event/Commit/projection writes, and never reuses the opposite-direction mls_activation_required reason code."
+    },
+    {
+      "name": "rsvp_privacy_encrypted_branch_accepted_after_mls_genesis",
+      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "precondition": "The target Strand effective scope has a confirmed accepted ak.mls.genesis at the admission cut, and entry.encrypted_response binds an accepted epoch of that effective scope with content_type application/vnd.arkret.calendar-rsvp-response+json.",
+      "action": "Submit ak.rsvp.set carrying entry.encrypted_response.",
+      "input": {
+        "evaluation_mode": "live_admission",
+        "mls_genesis_state": "accepted",
+        "branch": "encrypted_response",
+        "envelope_binds_target_scope_accepted_epoch": true,
+        "content_type": "application/vnd.arkret.calendar-rsvp-response+json"
+      },
+      "semantic_outcome": "accept",
+      "expected_writes": 1,
+      "expected_projection": "Server admission verifies scope activation, envelope epoch context binding, and pinned content_type without decrypting RSVP plaintext."
+    },
+    {
+      "name": "rsvp_privacy_foreign_scope_epoch_rejected",
+      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "precondition": "The target Strand effective scope has a confirmed accepted ak.mls.genesis, but entry.encrypted_response borrows an MLS epoch from a different Realm or scope.",
+      "action": "Submit ak.rsvp.set carrying the foreign-scope entry.encrypted_response.",
+      "input": {
+        "evaluation_mode": "live_admission",
+        "mls_genesis_state": "accepted",
+        "branch": "encrypted_response",
+        "envelope_binds_target_scope_accepted_epoch": false,
+        "content_type": "application/vnd.arkret.calendar-rsvp-response+json"
+      },
+      "semantic_outcome": "reject",
+      "expected_error_code": "failed_precondition",
+      "expected_writes": 0,
+      "expected_projection": "Encrypted RSVP envelopes must bind an accepted epoch of the target Strand effective scope; borrowed foreign-scope epochs fail closed with zero writes."
+    },
+    {
+      "name": "rsvp_privacy_unknown_activation_state_defers",
+      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "precondition": "Target Strand effective scope ak.mls.genesis activation state cannot yet be confirmed at the admission cut.",
+      "action": "Submit ak.rsvp.set carrying either response or encrypted_response.",
+      "input": {
+        "evaluation_mode": "live_admission",
+        "mls_genesis_state": "unknown",
+        "branch": "response",
+        "realm_allows_rsvp_response": true,
+        "service_allows_rsvp_response": true
+      },
+      "semantic_outcome": "defer",
+      "expected_reason_code": "dependency_missing",
+      "expected_writes": 0,
+      "expected_projection": "Unconfirmed scope activation follows dependency deferral and never presumes the scope is unactivated."
+    },
+    {
+      "name": "rsvp_privacy_concurrent_genesis_revalidates_at_admission_cut",
+      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "precondition": "Authoring client constructs a dual-authorized plaintext ak.rsvp.set before genesis, but a concurrent ak.mls.genesis is accepted on the target effective scope before this RSVP reaches its serialized admission cut.",
+      "action": "Evaluate ak.rsvp.set at the post-genesis admission cut.",
+      "input": {
+        "evaluation_mode": "live_admission",
+        "mls_genesis_state": "accepted",
+        "authored_before_genesis": true,
+        "branch": "response",
+        "realm_allows_rsvp_response": true,
+        "service_allows_rsvp_response": true
+      },
+      "semantic_outcome": "reject",
+      "expected_error_code": "failed_precondition",
+      "expected_reason_code": "mls_activation_required",
+      "expected_writes": 0,
+      "expected_projection": "New submissions revalidate against the serialized admission cut; losing the race to ak.mls.genesis rejects plaintext with zero writes."
+    },
+    {
+      "name": "rsvp_privacy_historical_pre_genesis_plaintext_replays_at_original_cut",
+      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "precondition": "A dual-authorized plaintext ak.rsvp.set was durably accepted when the target effective scope had no accepted ak.mls.genesis, and the scope later accepts ak.mls.genesis.",
+      "action": "Replay the historical stream including the pre-genesis plaintext RSVP and subsequent ak.mls.genesis.",
+      "input": {
+        "evaluation_mode": "historical_replay",
+        "original_cut_mls_genesis_state": "unactivated",
+        "current_mls_genesis_state": "accepted",
+        "branch": "response",
+        "realm_allows_rsvp_response": true,
+        "service_allows_rsvp_response": true
+      },
+      "semantic_outcome": "accept",
+      "expected_writes": 1,
+      "expected_projection": "Historical replay evaluates against the original acceptance-cut facts and never retroactively rejects pre-genesis legal plaintext."
     },
     {
       "name": "rsvp_privacy_no_silent_plaintext_downgrade",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The effective scope has an accepted ak.mls.genesis but the authoring client has no scope encryption key.",
       "action": "attempt ak.rsvp.set",
+      "input": {
+        "evaluation_mode": "client_authoring",
+        "mls_genesis_state": "accepted",
+        "client_has_scope_key": false
+      },
       "semantic_outcome": "reject",
-      "expected_reason_code": "unsupported_feature"
+      "expected_reason_code": "unsupported_feature",
+      "expected_writes": 0
     },
     {
       "name": "rsvp_privacy_routing_metadata_is_disclosed",
@@ -1405,27 +1544,81 @@
     {
       "name": "rsvp_admission_basis_validity_is_projection_only",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
-      "precondition": "basis passes shape and target admission, but decryption later shows the referenced update did not touch the calendar subtree, or the set is not the checkpoint the responder observed",
+      "precondition": "basis passes shape and target admission with a single valid ak:event: typed id on the same Calendar Strand, while decryption later shows the referenced update did not touch the calendar subtree",
       "action": "Compare admission of the same RSVP with the same public inputs, including response branch, accepted scope activation and authorization, with and without access to the schedule plaintext.",
+      "input": {
+        "schedule_basis_refs": [
+          "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBB"
+        ],
+        "known_same_realm_calendar_events": [
+          "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA",
+          "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBB"
+        ],
+        "writes_calendar_subtree": false
+      },
       "semantic_outcome": "accept",
+      "expected_writes": 1,
       "expected_projection": "Both accept. Whether the decrypted schedule validates this basis affects only the authorized projection as unresolved_basis or stale."
     },
     {
       "name": "rsvp_admission_basis_multiple_refs_rejected",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
-      "precondition": "entry.schedule_basis_refs holds two distinct well-formed ak:event: typed ids where the contract fixes exactly one",
-      "action": "submit ak.rsvp.set carrying two schedule_basis_refs items",
+      "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and visible accepted same-Realm schedule revisions, except entry.schedule_basis_refs holds two distinct well-formed ak:event: typed ids in ascending lexical order.",
+      "action": "submit ak.rsvp.set carrying [ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA, ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBB]",
+      "input": {
+        "schedule_basis_refs": [
+          "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA",
+          "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBB"
+        ],
+        "known_same_realm_calendar_events": [
+          "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA",
+          "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBB"
+        ],
+        "writes_calendar_subtree": true
+      },
       "semantic_outcome": "reject",
       "expected_reason_code": "rsvp_basis_malformed",
-      "expected_projection": "Exactly one observed schedule revision is the whole contract, so a second item is rejected at shape admission rather than silently truncated; accepting it would fork both the accepted set and the signed canonical bytes across implementations"
+      "expected_writes": 0,
+      "expected_projection": "Exactly one observed schedule revision is the whole contract, so two valid EventIds in ascending order are rejected at shape admission with zero writes and never enter pending."
     },
     {
-      "name": "rsvp_admission_basis_sorted_ascending_accepted",
+      "name": "rsvp_admission_basis_multiple_refs_descending_also_rejected",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
-      "precondition": "the same two digests as the previous case",
-      "action": "submit ak.rsvp.set carrying [sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb]",
+      "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and the same two visible accepted same-Realm schedule revisions in descending lexical order.",
+      "action": "submit ak.rsvp.set carrying [ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBB, ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA]",
+      "input": {
+        "schedule_basis_refs": [
+          "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBB",
+          "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA"
+        ],
+        "known_same_realm_calendar_events": [
+          "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA",
+          "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBB"
+        ],
+        "writes_calendar_subtree": true
+      },
+      "semantic_outcome": "reject",
+      "expected_reason_code": "rsvp_basis_malformed",
+      "expected_writes": 0,
+      "expected_projection": "Two valid EventIds fail shape admission regardless of permutation; no ascending-sort multi-head DAG rule exists."
+    },
+    {
+      "name": "rsvp_admission_single_typed_basis_ref_accepted",
+      "vector_id": "ak.vector.calendar.rsvp_admission.v1",
+      "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and visible accepted same-Realm schedule revision, with entry.schedule_basis_refs carrying exactly that single valid ak:event: typed id.",
+      "action": "submit ak.rsvp.set carrying [ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA]",
+      "input": {
+        "schedule_basis_refs": [
+          "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA"
+        ],
+        "known_same_realm_calendar_events": [
+          "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA"
+        ],
+        "writes_calendar_subtree": true
+      },
       "semantic_outcome": "accept",
-      "expected_projection": "the ascending ordering is the only accepted permutation, so the pair forms an executable positive/negative couple rather than an unenforced prose rule"
+      "expected_writes": 1,
+      "expected_projection": "Single well-formed ak:event: typed id referencing an arrived same-Realm target Strand Event passes shape and target admission and commits set(payload.entry)."
     },
     {
       "name": "rsvp_admission_invalid_timed_gregorian_date_rejected",
@@ -1439,37 +1632,69 @@
     {
       "name": "rsvp_privacy_plaintext_branch_requires_dual_authorization",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
-      "precondition": "The effective scope has no accepted ak.mls.genesis and both the Realm policy plaintext_data_class enum and the service plaintext_visibility.data_classes declare rsvp_response.",
+      "precondition": "The effective scope is confirmed to have no accepted ak.mls.genesis at the admission cut and both the Realm policy plaintext_data_class enum and the service plaintext_visibility.data_classes declare rsvp_response.",
       "action": "submit ak.rsvp.set carrying entry.response in plaintext",
+      "input": {
+        "evaluation_mode": "live_admission",
+        "mls_genesis_state": "unactivated",
+        "branch": "response",
+        "realm_allows_rsvp_response": true,
+        "service_allows_rsvp_response": true
+      },
       "semantic_outcome": "accept",
+      "expected_writes": 1,
       "expected_projection": "plaintext RSVP is legal only under this combination; the Realm grant and the service declaration are two independent gates and neither alone authorizes it"
     },
     {
       "name": "rsvp_privacy_plaintext_branch_realm_only_rejected",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
-      "precondition": "Realm policy declares rsvp_response but the receiving service does not",
+      "precondition": "The effective scope has no accepted ak.mls.genesis; Realm policy declares rsvp_response but the receiving service does not.",
       "action": "submit ak.rsvp.set carrying entry.response in plaintext",
+      "input": {
+        "evaluation_mode": "live_admission",
+        "mls_genesis_state": "unactivated",
+        "branch": "response",
+        "realm_allows_rsvp_response": true,
+        "service_allows_rsvp_response": false
+      },
       "semantic_outcome": "reject",
       "expected_reason_code": "unsupported_feature",
-      "expected_projection": "the service has no declared plaintext data class for this payload path and MUST NOT read it"
+      "expected_writes": 0,
+      "expected_projection": "the service has no declared plaintext data class for this payload path and MUST NOT read or persist it"
     },
     {
       "name": "rsvp_privacy_plaintext_branch_service_only_rejected",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
-      "precondition": "the service declares rsvp_response but the Realm policy enum does not grant it",
+      "precondition": "The effective scope has no accepted ak.mls.genesis; the service declares rsvp_response but the Realm policy enum does not grant it.",
       "action": "submit ak.rsvp.set carrying entry.response in plaintext",
+      "input": {
+        "evaluation_mode": "live_admission",
+        "mls_genesis_state": "unactivated",
+        "branch": "response",
+        "realm_allows_rsvp_response": false,
+        "service_allows_rsvp_response": true
+      },
       "semantic_outcome": "reject",
       "expected_reason_code": "unsupported_feature",
-      "expected_projection": "a service declaration cannot manufacture Realm authorization; this is the combination the closure review flagged as previously unreachable"
+      "expected_writes": 0,
+      "expected_projection": "a service declaration cannot manufacture Realm authorization; rejected with zero writes"
     },
     {
       "name": "rsvp_privacy_plaintext_branch_undeclared_rejected",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
-      "precondition": "neither side declares rsvp_response",
+      "precondition": "The effective scope has no accepted ak.mls.genesis and neither side declares rsvp_response.",
       "action": "submit ak.rsvp.set carrying entry.response in plaintext",
+      "input": {
+        "evaluation_mode": "live_admission",
+        "mls_genesis_state": "unactivated",
+        "branch": "response",
+        "realm_allows_rsvp_response": false,
+        "service_allows_rsvp_response": false
+      },
       "semantic_outcome": "reject",
       "expected_reason_code": "unsupported_feature",
-      "expected_projection": "default posture: plaintext RSVP is refused unless explicitly authorized on both axes"
+      "expected_writes": 0,
+      "expected_projection": "default posture: plaintext RSVP is refused with zero writes unless explicitly authorized on both axes"
     }
   ],
   "executable_reduction_cases": [

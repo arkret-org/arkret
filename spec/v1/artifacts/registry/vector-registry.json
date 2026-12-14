@@ -326,7 +326,7 @@
       "applies_to_fixtures": [
         "agent-vectors-fixture.json"
       ],
-      "description": "The public Agent DID history contains only the requested_scope commitment digest; complete scope disclosure is controller-signed, verifier/audience/challenge-bound, short-window private evidence, and public-copy, mismatch, stale, wrong-audience, and replay variants fail closed.",
+      "description": "An owned Agent creates no public DID history or published requested_scope digest; the verifier binds requested_scope_digest from the owning Station's verified birth commitment (complete same-Station Agent and controller Accounts, accepted ak.agent.provision, Agent PCR genesis, and birth signature) via an authorized registered source, verifies the controller-signed, verifier/audience/challenge-bound <=300s private disclosure once without granting business authority or capping later controller-signed key expansions, and fails closed on missing source, self-reported digest, wrong Station, public/durable leakage, wrong audience, replay, or narrowed/revoked key revival.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/agent-vectors-fixture.json"
       ]
@@ -1020,7 +1020,7 @@
       "applies_to_fixtures": [
         "calendar-rsvp-fixture.json"
       ],
-      "description": "The RSVP response branch follows the effective scope encryption floor: plaintext is refused under an e2ee floor, permitted only with the declared rsvp_response data class otherwise, never silently downgraded, and the routing-visible metadata set is disclosed explicitly.",
+      "description": "The RSVP response branch is mutually exclusive by the target Strand effective scope's confirmed accepted ak.mls.genesis state at the admission cut: before genesis, plaintext response requires both Realm policy and ServiceDescribe to allow rsvp_response (missing either returns unsupported_feature) while encrypted_response fails closed with failed_precondition, zero writes, and without reusing mls_activation_required; after genesis, plaintext response fails closed with failed_precondition (mls_activation_required) while encrypted_response must bind an accepted epoch of that effective scope under ak.encryption.epoch_content_aead.v1, with no silent downgrade, historical replay at the original acceptance cut, and explicit routing-visible metadata disclosure.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/calendar-rsvp-fixture.json"
       ]
@@ -3337,7 +3337,7 @@
       "applies_to_fixtures": [
         "media-binding-fixture.json"
       ],
-      "description": "SFrame frame keys derive from the ak.rtc-frame-key/v1 exporter label over the canonical six-field context, any context change changes the derived key, and backend cloud key escrow is rejected.",
+      "description": "SFrame frame keys derive only from the winning Call MLS epoch via ak.rtc-frame-key/v1 over the closed direct six-field or focus seven-field RFC 8785 JCS Context with uint64_decimal epoch_id; shared-field partial contexts, cross-branch mixes, invalid epoch encodings, same-epoch branch switches, wrong scope/epoch sources, and backend cloud key escrow fail closed with e2ee_key_source_unauthorised.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/media-binding-fixture.json",
         "spec/v1/zh/crypto-media/media-service-binding.md"
@@ -3377,7 +3377,7 @@
       "applies_to_fixtures": [
         "media-binding-fixture.json"
       ],
-      "description": "A media participant_binding carries all nine required tuple fields with an Ed25519 signature over the canonical seven-field signing input, and any scheme mismatch fails validation.",
+      "description": "A wire participant_binding object carries exactly `{expires_at, issuer_kid, signature}`, whose Ed25519 signature covers `ak.media.participant_binding.v1 || 0x00 || canonical_json({actor_id, call_id, endpoint, expires_at, focus_id, issuer_kid, media, participant_id, scope_ref})` reconstructed from the enclosing Call and frozen call_roster entry; any scheme mismatch or field substitution fails validation.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/media-binding-fixture.json",
         "spec/v1/zh/crypto-media/media-service-binding.md"

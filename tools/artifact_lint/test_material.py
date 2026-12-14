@@ -554,19 +554,39 @@ def _decode_did_key(value: str) -> tuple[str | None, str | None]:
 def check_did_key_artifact_values(lint: Lint) -> None:
     """Decode every fixture did:key value; only the named malformed case may be invalid."""
 
+    def _is_valid_agent_runtime_method(value: str) -> bool:
+        base, sep, selector = value.partition("#")
+        codec, error = _decode_did_key(base)
+        return bool(
+            sep
+            and not error
+            and codec == "Ed25519"
+            and selector != base.removeprefix("did:key:")
+            and re.fullmatch(r"(?!ak:)[a-zA-Z0-9._:-]{1,256}", selector)
+        )
+
     def visit(path: Path, node: Any, pointer: str, allowed_invalid_prefix: str | None) -> None:
         if isinstance(node, dict):
             for key, value in node.items():
                 token = str(key).replace("~", "~0").replace("/", "~1")
-                # EndpointId selects an Agent PCR key. Only its bare DID encodes
-                # a birth key. Self-certifying proof URLs keep their own rule.
-                if (key == "verification_method" and node.get("kind") == "agent_runtime"
-                        and set(node) == {"kind", "verification_method"}
-                        and isinstance(value, str) and value.startswith("did:key:")):
-                    base, _, selector = value.partition("#")
-                    codec, error = _decode_did_key(base)
-                    if (error or codec != "Ed25519" or selector == base.removeprefix("did:key:")
-                            or not re.fullmatch(r"(?!ak:)[a-zA-Z0-9._:-]{1,256}", selector)):
+                # EndpointId and direct Agent-runtime ContactProducerSigner select an
+                # Agent PCR key under the birth did:key base. Self-certifying proof
+                # URLs keep their own repeated-multibase fragment rule.
+                is_agent_endpoint = (
+                    node.get("kind") == "agent_runtime"
+                    and set(node) == {"kind", "verification_method"}
+                )
+                is_agent_direct_contact_signer = set(node) == {
+                    "verification_method",
+                    "public_key_base64url",
+                }
+                if (
+                    key == "verification_method"
+                    and (is_agent_endpoint or is_agent_direct_contact_signer)
+                    and isinstance(value, str)
+                    and value.startswith("did:key:")
+                ):
+                    if not _is_valid_agent_runtime_method(value):
                         lint.fail(path, f"{pointer}/{token}: invalid Agent birth DID or runtime key selector")
                     continue
                 visit(path, value, f"{pointer}/{token}", allowed_invalid_prefix)
@@ -584,6 +604,13 @@ def check_did_key_artifact_values(lint: Lint) -> None:
         for value in candidates:
             _, error = _decode_did_key(value)
             if error is None:
+                continue
+            if (
+                error == "did:key URL fragment does not repeat the multibase value"
+                and ('"kind":"agent_runtime"' in node or ('"kind":"agent"' in node and '"producer_signer":' in node))
+                and f'"verification_method":"{value}"' in node
+                and _is_valid_agent_runtime_method(value)
+            ):
                 continue
             if allowed_invalid_prefix is not None and pointer.startswith(allowed_invalid_prefix):
                 continue

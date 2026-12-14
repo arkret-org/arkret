@@ -155,39 +155,18 @@ algorithm/key-kind。source 只能冻结该确切已确认 Event 实际通过 pr
 稍后的当前设备目录替换旧 key，也不能用自己的 service key 代替。同一 Event 同时出现在 receipt、
 lineage 或 self outcome 时，各处 descriptor 必须逐字相同。
 
-接收方先验证 expected source 的历史签名及 receipt/lineage 对 exact Event 的绑定，再要求唯一原 Event proof
-的 `verification_method` 与 descriptor 逐字一致。实际 producer 唯一取 `executed_by`（若有），否则取
-`actor_id`；method DID 经已登记 adapter 验证后必须投影为该 producer 的 principal。原 JWS 的 binding actor
-始终为 `Event.actor_id`，禁止改成 executor。human 不得携 `executed_by`；Agent runtime 必须由 Agent 自己
-签名；controller-device 分支的 executor 必须逐字等于该 Agent 的完整 controller AccountId。每个分支均以
-source 认证的 exact key 验原签名，拒绝算法替换、同 key 跨 Account、method 替换、未确认 source 事实和把
-另一 Event 的 descriptor 移用到此 Event。
+源 Station 在确认 Contact 命令时，MUST 完整校验同站完整账号、出生绑定（对自有 Agent 为已接纳 `ak.agent.provision` 与对应同站 Agent PCR genesis）、当前控制状态、实际对应密钥、授权及私有 scope，并且**只冻结该确切 Event 实际验过的 producer 方法与公钥**；源 Station 的历史签名承诺该确切 Event 在确认时已通过全部上述检查，MUST NOT 从 producer 自填的 `created_at` 反推当时有权，也 MUST NOT 在稍后 completion 时从今日设备或密钥目录替换旧公钥。
 
-Agent participant 必须先固定其完整 account ActorId；其 Station 与 controller AccountId 的 Station 相同，
-再从完整已验证 Agent DID native history 确认 controller principal 与 create-locked PCR/delegation tuple。
-runtime method 定位 Agent DID。controller-device 分支从原 source-signed `producer_signer.delegated_actor_did`
-取得完整公开 Agent DID locator，再使用既有 DID method history 读取/验证，重算其 core 必须等于原
-`Event.actor_id` 的 principal；不得把它解释为 executor DID、授权断言或私有 PCR 材料。source MUST 在
-原 Event admission 时从其已验证 Agent native identity/create-locked binding 取得并与 producer key 一同
-耐久冻结该 locator；不得由 core 拼 host/path、使用调用方未经验证的字符串、或在 completion 时从稍后的
-当前目录替换。所有 enclosing carrier 与只读/恢复消费者 MUST 复核上述分支 iff 条件，以及 actor、executor、
-controller 完整 Account/Station 与公开历史的绑定；同一 Event 的各个 descriptor 必须逐字相同。
-没有这些独立材料时保持非授权 pending；不得从
-待验 receipt 的 issuer 或未认证 peer 的 controller 反过来选择受信 source。公开 DID 的 requested-scope
-commitment 不是业务许可：完整私有 grant/key/scope 的本地执行校验由源 Station 在该 exact command 确认时
-完成；此处只消费它对该 Event 的窄投影，不要求向 Contact 接收方公开 Agent PCR、governance-Station history 或完整私有 scope。
-接收方以原 Event 的 `created_at` 验证公开 Agent/controller/PCR 的历史身份绑定；完整 native history 仍须认证，
-但该历史点之后的 binding 变更不得追溯抹除此前已确认事实。源 Station 独立负责真实 command 确认时的完整
-授权有效性，producer 自填的旧 `created_at` 不产生新 live 许可。后续失效与收窄按已知 fence/关闭证据处理。
-lineage 的签名时刻只定位 source assertion key，不充当未携带的 command 确认时间，也不要求延后签发时
-原 holder 仍有当前授权；保留旧事实不等于允许它绕过当前撤销。
+接收方独立确定合法来源 Station（不得从待验 receipt 的 `issuer` 或未认证 peer 的 controller 反推受信 source），按证明签发时点验证源 Station 历史签名（既有 Station 历史验签合同不变）、receipt/lineage 对确切原件的绑定、唯一原 Event proof 的 `verification_method` 与各载体 descriptor 的逐字一致性，以及原 Event 的实际 producer 签名：
 
-该材料只在上述五类 Contact 历史 carrier 中补全原 producer 验签，不授权另一 Event、generic Control
-admission、DID 更新、governance-Station handoff 或普通消息新 live。必须保留原 Event bytes 与正常 `expected_commit_id`，不得改签 Event，
-不得把普通消息或其它 Control Event 放进此例外。已签的 source
-receipt/lineage 同时绑定该 Event 与其 key，是此 carrier 的取材合同，不要求先有 Contact 或共同 Realm，
-不触发关系门控设备查询，也不扩张 `account_device` 历史响应分支的权限。同站与跨站均耐久保留完整原件，
-重放只重验原证据，不以新的查询 TTL 取代历史授权关闭规则。
+- 原 JWS 的 binding actor 始终为 `Event.actor_id`，禁止改成 executor；
+- **Human 分支**：原 Event 不得携 `executed_by`，使用 `direct`（禁止 `delegated_actor_did`），`verification_method` 的 bare DID 经已登记 adapter 投影等于 `Event.actor_id` 的 principal，以源站绑定的实际人类设备公钥验原签；
+- **Agent `runtime` 分支**：原 Event 不携 `executed_by`，MUST 使用 `direct`（禁止 `delegated_actor_did`）；`verification_method` 的方法基址核对自有 Agent 的 `did:key` 出生 DID 及其向完整 `Event.actor_id` principal 的投影（片段为本地运行钥 `key_id`，禁止使用重复出生 multibase 的默认自证片段），原 Event 签名以源站绑定的**实际运行公钥**验证，**严禁从 `did:key` 出生锚解出出生公钥替代运行公钥**；
+- **Agent `controller-device` 分支**：原 Event 携 `executed_by`，MUST 使用 `delegated`；`executed_by` 必须逐字等于与该 Agent 同站的完整主人 `AccountId`，`verification_method` 基址投影到该主人 principal，原 Event 签名以源站绑定的主人设备公钥验证；`producer_signer.delegated_actor_did` **只用于核对 Agent 出生 DID 向 `Event.actor_id` principal 的身份投影**（源站在原 Event 准入时从已核准出生绑定耐久冻结，不得由 core 反拼、接受未验证字符串或稍后替换），不得解释为 executor DID 或授权断言。Agent 与主人的控制委托关系由受信源站对该确切原 Event 的签名确认担保；**严禁要求公开 Agent DID 历史，也严禁要求接收方读取私有 PCR**。
+
+缺少独立来源站证据时 MUST 保持非授权 pending；错站、错主人、分支不匹配、跨事件移用 descriptor、出生钥冒充运行钥、方法或算法替换、或签名不符均 MUST 拒绝。历史重放只重验当时冻结的原证据，不查今日设备或当前运行钥目录替换旧钥，也不授予任何新命令权限；后续撤权与收窄继续按既有当前撤权检查、已知 fence 与关闭证据执行。
+
+该材料只在上述五类 Contact 历史 carrier 中补全原 producer 验签，不授权另一 Event、generic Control admission、DID 更新、governance-Station handoff 或普通消息新 live。必须保留原 Event bytes 与正常 `expected_commit_id`，不得改签 Event，不得把普通消息或其它 Control Event 放进此例外。已签的 source receipt/lineage 同时绑定该 Event 与其 key，是此 carrier 的取材合同，不要求先有 Contact 或共同 Realm，不触发关系门控设备查询，也不扩张 `account_device` 历史响应分支的权限。同站与跨站均耐久保留完整原件，重放只重验原证据，不以新的查询 TTL 取代历史授权关闭规则。
 
 `accepted_at` 是源业务 slot 的真实确认线性化时刻，不是稍后 completion 签发时刻，也不机械复制任意 StreamCommit
 时间。源事务必须在同一确切 slot 观察点固定 receipt core；normal 分支的 absence core `observed_at`、其

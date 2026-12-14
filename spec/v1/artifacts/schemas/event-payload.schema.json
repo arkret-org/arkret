@@ -8846,7 +8846,7 @@
       "additionalProperties": false
     },
     "rsvp_encrypted_response": {
-      "description": "Encrypted RSVP response envelope. The content_type is pinned so a receiver can route the ciphertext to exactly one decrypted schema; the plaintext MUST validate against rsvp_response.",
+      "description": "Encrypted RSVP response envelope reusing content-history.md section 2 (`ak.encryption.epoch_content_aead.v1` epoch content root and per-item derivation bound to the target Strand effective_scope, accepted ak.mls.genesis, winning group state, epoch, producer, and original Event AAD). Admissible only when the target Strand effective scope already has an accepted ak.mls.genesis at the admission cut; before genesis it MUST be rejected at semantic admission with failed_precondition (zero writes, without reusing mls_activation_required). The content_type is pinned so a receiver can route the ciphertext to exactly one decrypted schema; the plaintext MUST validate against rsvp_response.",
       "allOf": [
         {
           "$ref": "#/$defs/encrypted_envelope"
@@ -8891,11 +8891,11 @@
         },
         "response": {
           "$ref": "#/$defs/rsvp_response",
-          "description": "Plaintext response branch. Only admissible while the target Strand scope has no accepted ak.mls.genesis and the receiving service declares the rsvp_response plaintext data class; after activation it MUST be rejected with mls_activation_required."
+          "description": "Plaintext response branch. Admissible at the admission cut only while the target Strand effective scope is confirmed to have no accepted ak.mls.genesis and both the Realm policy plaintext_data_class enum and ServiceDescribe plaintext_visibility.data_classes explicitly allow rsvp_response (missing either side fails with unsupported_feature). Once the effective scope has an accepted ak.mls.genesis, new plaintext writes MUST be rejected with failed_precondition and reason_code=mls_activation_required; historical pre-genesis accepted plaintext replays at its original acceptance cut."
         },
         "encrypted_response": {
           "$ref": "#/$defs/rsvp_encrypted_response",
-          "description": "Encrypted response branch; content_type is pinned to application/vnd.arkret.calendar-rsvp-response+json and the decrypted plaintext MUST validate against rsvp_response. Required once the target Strand scope has an accepted ak.mls.genesis."
+          "description": "Encrypted response branch; content_type is pinned to application/vnd.arkret.calendar-rsvp-response+json and the decrypted plaintext MUST validate against rsvp_response. Required once the target Strand effective scope has an accepted ak.mls.genesis (bound to that scope's accepted epoch via ak.encryption.epoch_content_aead.v1), and rejected with failed_precondition (zero writes, without mls_activation_required) while the effective scope has no accepted ak.mls.genesis."
         }
       },
       "oneOf": [

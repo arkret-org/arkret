@@ -4455,7 +4455,7 @@
           "$ref": "#/$defs/contact_delegated_producer_signer"
         }
       ],
-      "description": "Exact-Event source-signed producer projection. Closed direct and delegated branches are distinguished by delegated_actor_did presence, with no new wire tag. Enclosing carrier validation MUST select delegated if and only if the original Event is a legal Agent controller-device Event with executed_by; human and Agent runtime use direct. Method/raw32 authenticate the original producer, while delegated_actor_did only locates the independently verified Agent public identity. No reusable authorization, new endpoint or private PCR disclosure is created."
+      "description": "Exact-Event source-signed producer projection. Closed direct and delegated branches are distinguished by delegated_actor_did presence, with no new wire tag. Enclosing carrier validation MUST select delegated if and only if the original Event is a legal Agent controller-device Event with executed_by; human and Agent runtime use direct. The independently determined source Station commits by its historical signature that the exact Event passed full account, birth-binding (accepted provision + Agent PCR genesis), controller, key, and scope checks at command confirmation. Method/raw32 authenticate the original producer (for Agent runtime, the source-bound runtime key under the birth did:key base, never substituting the birth key), while delegated_actor_did verifies only the Agent identity projection without requiring public Agent DID history or private PCR reads. No reusable authorization, new endpoint or private PCR disclosure is created."
     },
     "contact_direct_producer_signer": {
       "type": "object",
@@ -4477,7 +4477,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Closed direct producer branch for human-device and Agent-runtime Contact Events. The original Event has no executed_by; its producer method already locates its Actor DID. No delegated_actor_did is permitted."
+      "description": "Closed direct producer branch for human-device and Agent-runtime Contact Events. The original Event has no executed_by; its verification_method base DID projects directly to Event.actor_id (for an owned Agent runtime, its immutable birth did:key with a local runtime key_id fragment, verified with the source-bound runtime raw32 public key and never the birth public key). No delegated_actor_did is permitted."
     },
     "contact_delegated_producer_signer": {
       "type": "object",
@@ -4500,11 +4500,11 @@
         },
         "delegated_actor_did": {
           "$ref": "./common-ids.schema.json#/$defs/did",
-          "description": "Complete public DID locator of the exact Agent Event actor, frozen from the source-verified native identity binding when the original Event has executed_by. It is not the executor DID, a core-derived locator, or authorization."
+          "description": "Complete DID of the exact Agent Event actor (its immutable did:key birth DID for an owned Agent), frozen by the source Station from the verified birth binding when the original Event has executed_by. Verifies only that its core projection equals Event.actor_id.account_id.principal_id; it is not the executor DID, a core-derived locator, a DID-history requirement, or authorization."
         }
       },
       "additionalProperties": false,
-      "description": "Closed delegated producer branch, required exactly for a legal Agent controller-device Contact Event with executed_by. The receiver verifies the original producer signature and separately validates this complete Agent DID history against exact actor/controller/Station and the create-locked tuple."
+      "description": "Closed delegated producer branch, required exactly for a legal Agent controller-device Contact Event with executed_by equal to the same-Station full controller AccountId. The receiver verifies the independently determined source Station historical signature, verifies that delegated_actor_did projects to Event.actor_id without requiring public Agent DID history or private PCR reads, and verifies the original Event signature with the source-bound controller-device key; controller authority over that exact Event is vouched by the trusted source Station confirmation."
     },
     "contact_peer_endpoint": {
       "type": "object",

@@ -438,18 +438,22 @@
         ]
       },
       "negative_cases": [
+        "missing_verified_birth_source_rejected",
+        "self_reported_digest_without_birth_binding_rejected",
+        "wrong_station_birth_binding_rejected",
         "public_service_endpoint_contains_requested_scope",
         "requested_scope_digest_mismatch",
         "verifier_or_audience_mismatch",
         "presentation_window_exceeds_300_seconds",
         "consumed_challenge_replay",
-        "disclosure_copied_to_durable_or_public_history"
+        "disclosure_copied_to_durable_or_public_history",
+        "revoked_or_narrowed_key_revived_via_birth_scope_rejected"
       ],
       "assertions": [
-        "the public did:webvh history never contains the complete requested_scope, resource selectors, or constraints",
-        "the disclosure validates against agent-requested-scope-disclosure.schema.json and its controller proof payload_digest",
-        "the verifier consumes request_id and challenge once per accepted intent and rejects cross-intent replay, wrong audience, stale proof, and digest mismatch; exact retry reads or recovers the same durable command",
-        "retaining an accepted disclosure is optional; any retained evidence is encrypted and verifier-private with a cache key including agent, digest, verifier, and audience, while a non-retaining verifier must not persist the raw disclosure"
+        "an owned Agent creates no public DID history or published requested_scope digest; the verifier obtains requested_scope_digest only from the owning Station verified birth commitment (same-Station Agent and controller Accounts, accepted ak.agent.provision, Agent PCR genesis, and birth signature) via an authorized registered source and rejects missing sources, borrowed issuer-only reads, wrong-Station bindings, self-reported digests, or raw scope leakage",
+        "the disclosure validates against agent-requested-scope-disclosure.schema.json and its current controller proof payload_digest without entering SessionGrant issuance",
+        "the verifier consumes (verifier_id, request_id, challenge) once within at most 300 seconds and rejects replay, wrong verifier or audience, stale proof, and digest mismatch",
+        "the birth requested_scope disclosure grants no business authority, does not cap later controller-signed ak.agent.key.authorize expansions issued under a fresh key and session, cannot revive narrowed or revoked permissions, and any optional retained evidence remains encrypted and verifier-private keyed by agent_id, requested_scope_digest, verifier_id, and audience with revalidation on identity or control state change"
       ]
     },
     {

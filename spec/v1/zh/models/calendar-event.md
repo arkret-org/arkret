@@ -178,17 +178,23 @@ Envelope 在 E2EE 下同样是明文，因此 target admission 不构成解密�
 
 ### 8.2 response 与隐私
 
-`response` / `encrypted_response` 是 oneOf 互斥、必居其一的两个分支，其合法性由目标 Strand scope **是否已有 accepted `ak.mls.genesis` 唯一判定**：
+`response` / `encrypted_response` 是 Schema `oneOf` 互斥、必居其一的两个分支（Schema 保留 `oneOf`，作用域激活状态由语义准入层核验）。在写入已通过通用权限、目标业务开放与形状检查的前提下，两分支的合法性按同一接纳截点（admission cut）目标 Strand 有效作用域（`effective_scope`）**已确认的 `ak.mls.genesis` 状态唯一双向互斥判定**：
 
-- 该 scope 已激活（存在 accepted `ak.mls.genesis`）时只接受 `encrypted_response`。有权提交的 `ak.rsvp.set` 若形状合法却携带明文 `entry.response`，服务端 MUST 返回 `failed_precondition`，`reason_code=mls_activation_required`，不提交 Event。该判定与 [Realm 加密激活规则](./realm-and-space.md#251-bootstrap-步骤) 相同；
-- 该 scope 尚未激活时两分支均可，但明文 response 需要**双重授权**，缺任一侧 MUST 返回 `unsupported_feature`：Realm policy 侧在 `event-payload.schema.json#/$defs/plaintext_data_class` 的封闭枚举中授予 `rsvp_response`，服务侧在 ServiceDescribe 的 `plaintext_visibility.data_classes` 中声明同一 `rsvp_response`。只有 ServiceDescribe 单侧声明不构成合法授权；
-- 在已激活 scope 中无法取得加密密钥的发送端 MUST 以 `unsupported_feature` 拒绝构造回应，MUST NOT 改发明文。
+| 接纳截点已确认的作用域状态 | `entry.response`（明文） | `entry.encrypted_response`（密文） |
+| --- | --- | --- |
+| **无已接纳 `ak.mls.genesis`** | 仅当 Realm policy（`event-payload.schema.json#/$defs/plaintext_data_class`）与服务 `ServiceDescribe`（`plaintext_visibility.data_classes`）**均明确允许 `rsvp_response`** 时可接纳；缺任一侧 MUST 返回 `unsupported_feature`，零写入 | MUST 返回 `failed_precondition`，零写入（无 Event、无 Commit、无投影写入），且 **MUST NOT** 复用方向相反的 `mls_activation_required` |
+| **已有已接纳 `ak.mls.genesis`** | MUST 返回 `failed_precondition`，`reason_code=mls_activation_required`，零写入（与 [Realm 加密激活规则](./realm-and-space.md#251-bootstrap-步骤) 一致） | 仅允许绑定本有效作用域合法已接纳周期的既有内容信封，继续校验加密上下文与固定 `content_type` |
 
-实现 MUST NOT 用 Calendar 专属开关绕过目标 scope 自身的 MLS 激活状态；v1 不存在"Realm policy 例外允许 plaintext RSVP comment"这一说法。
+补充约束（normative）：
+
+- **状态未确认时不得推定未激活**：目标有效作用域的 `ak.mls.genesis` 激活状态在接纳截点尚无法确认时，MUST 沿用依赖未决处理（`dependency_missing` / pending），不得推定为未激活而放行明文或无根密文；
+- **缺钥禁止降级**：在已有已接纳 `ak.mls.genesis`（有密文要求）的作用域中，无法取得本有效作用域加密密钥的发送端 MUST 以 `unsupported_feature` 停止构造回应，MUST NOT 改发明文；
+- **并发与历史重放**：新写（含与 `ak.mls.genesis` 并发竞争的提交）按实际串行接纳截点的状态重验；历史重放按原接纳截点的事实重放，MUST NOT 追溯拒绝创世前已合法接纳的明文 RSVP；服务端 admission 只核验分支、权限、作用域激活状态与信封上下文，不解密 RSVP 判定；
+- 实现 MUST NOT 引入独立于 `ak.mls.genesis` 的加密策略档位或 Calendar 专属开关绕过目标有效作用域自身的 MLS 激活状态；v1 不存在"Realm policy 例外允许已激活作用域写入 plaintext RSVP comment"这一说法。
 
 明文分支的 `response` 与 `encrypted_response` 解密后的 plaintext 共用同一封闭 schema `rsvp_response`：`{status, comment?}`。`status` 是封闭集 `accepted | declined | tentative`，未知值 MUST `schema_violation`；`comment` 若出现 MUST 复用 `arkret_short_text`、非空、最多 2000 code points，空回应通过省略字段表达。**`status` 与 `comment` 始终共享同一个加密边界**，"status 明文 + comment 密文"不是合法形态。
 
-`encrypted_response` MUST 使用目标 Strand effective scope 的既有 encryption profile / key epoch。其 `content_type` 由 schema 以 `const` 固定为 `application/vnd.arkret.calendar-rsvp-response+json`（`event-payload.schema.json#/$defs/rsvp_encrypted_response`），使 receiver 能把该 ciphertext 唯一路由到 `rsvp_response` 一个解密 schema；携带其它 `content_type` MUST `schema_violation`。MUST NOT 为 RSVP 引入服务端可读的旁路 key。
+`encrypted_response` MUST 复用 [`../crypto-media/content-history.md` §2](../crypto-media/content-history.md) 的 `ak.encryption.epoch_content_aead.v1` 周期内容根与逐项内容密钥派生，绑定原有效作用域（`effective_scope`）、已接纳 `ak.mls.genesis`、获胜组状态、周期（epoch）、producer 与原 Event AAD；MUST NOT 借用他域周期，MUST NOT 直接使用周期根加密，也 MUST NOT 以今日最新周期重解历史密文。其 `content_type` 由 schema 以 `const` 固定为 `application/vnd.arkret.calendar-rsvp-response+json`（`event-payload.schema.json#/$defs/rsvp_encrypted_response`），使 receiver 能把该 ciphertext 唯一路由到 `rsvp_response` 一个解密 schema；携带其它 `content_type` MUST `schema_violation`。MUST NOT 为 RSVP 引入服务端可读的旁路 key。
 
 `event_ref`、`occurrence`、`schedule_basis_refs`、responder actor 与 ciphertext size 仍是 routing-visible metadata，MUST 进入 privacy disclosure 与对应向量。实现 MUST NOT 用 `strand_content`、`profile_private_field` 或自由文本 notes 覆盖 RSVP 语义。
 
@@ -212,7 +218,7 @@ registry 为该 current state write 登记 `state_projection = set(payload.entry
 - capability resource MUST 覆盖该精确 Strand / effective scope。**attendee 身份不自动授予 `ak.rsvp.set`**：持有显式 capability 才是授权真源；反之，持有精确 capability 的非 attendee 允许 RSVP，因为 attendees 是 schedule 数据而非授权真源。产品若只允许 attendees 回应，应通过 grant materialization / profile policy 实现，MUST NOT 在 reducer 中暗加身份判断；
 - `occurrence` MUST 过 canonical 语法校验（纯语法，不需要 schedule）；
 - `entry.schedule_basis_refs` 按 §8.1 的三层表处理——shape admission 直接拒绝，target admission 在引用 Event 未到达时 `dependency_missing` pending，basis 有效性不进 admission；
-- 读取目标 scope 的已接纳 MLS 激活状态，按 §8.2 检查明文或加密分支；该步骤只看分支、权限与 scope 状态，无需解密 RSVP。
+- 在同一接纳截点读取目标有效作用域已确认的 `ak.mls.genesis` 状态，按 §8.2 的双向互斥表检查 `response` 或 `encrypted_response`（状态无法确认时保持依赖未决而不推定未激活；新写按接纳截点重验，历史重放按原接纳事实重放，拒绝路径零 Event／Commit／投影写入；服务端只核验分支、权限、作用域激活状态与信封上下文，无需解密 RSVP）。
 - target 不存在、不可见、跨 Realm、非 Calendar、非 active 与 capability denied 的**对外**错误 MUST 服从既有反枚举策略；内部 reason code 可以更细，但 MUST NOT 形成 target existence oracle。
 
 下列判定**明确不属于服务端 admission**，因为它们都需要 Calendar 子树明文：
