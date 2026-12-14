@@ -1696,6 +1696,93 @@
         "level": "all"
       },
       "expected": "failed_precondition"
+    },
+    {
+      "name": "never_written_explicit_null_rejected",
+      "has_current": false,
+      "expected_present": true,
+      "expected_value": null,
+      "expected": "failed_precondition"
+    },
+    {
+      "name": "clear_set_clear_second_clear_matches_concrete_value",
+      "has_current": true,
+      "current_value": {
+        "level": "mentions_only"
+      },
+      "expected_present": true,
+      "expected_value": {
+        "level": "mentions_only"
+      },
+      "target_value": null,
+      "expected": "accepted"
+    },
+    {
+      "name": "aba_business_value_round_trip_accepted",
+      "has_current": true,
+      "current_value": {
+        "level": "muted"
+      },
+      "expected_present": true,
+      "expected_value": {
+        "level": "muted"
+      },
+      "target_value": {
+        "level": "all",
+        "level_public": true
+      },
+      "expected": "accepted"
+    },
+    {
+      "name": "indeterminate_pre_state_returns_revision_unavailable",
+      "pre_state_confirmed": false,
+      "has_current": true,
+      "current_value": {
+        "level": "all"
+      },
+      "expected_present": true,
+      "expected_value": {
+        "level": "all"
+      },
+      "expected": "revision_unavailable"
+    },
+    {
+      "name": "same_value_new_event_advances_commit_unlike_exact_replay",
+      "has_current": true,
+      "current_value": {
+        "level": "all",
+        "level_public": true
+      },
+      "expected_present": true,
+      "expected_value": {
+        "level": "all",
+        "level_public": true
+      },
+      "target_value": {
+        "level": "all",
+        "level_public": true
+      },
+      "exact_replay": false,
+      "expected": "accepted"
+    },
+    {
+      "name": "exact_event_id_replay_returns_duplicate_zero_commits",
+      "has_current": true,
+      "current_value": {
+        "level": "all",
+        "level_public": true
+      },
+      "expected_present": true,
+      "expected_value": {
+        "level": "all",
+        "level_public": true
+      },
+      "target_value": {
+        "level": "all",
+        "level_public": true
+      },
+      "exact_replay": true,
+      "expected": "duplicate"
     }
   ],
   "cross_station_basis": {

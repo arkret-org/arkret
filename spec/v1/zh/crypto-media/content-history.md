@@ -283,7 +283,7 @@ recipient_ref 五字段；完整 Actor／exact Scope／class 在 selector，sour
 完整已签 record、previous_series_ids 或 inner proof。Device 仍须 current，且 pending 必须为 null。`purpose=event` 保持原有权限，仅允许本 Device 自己的
 exact authorize 原件；本次不开放 recipient 声明、create／reset／manager.change、series 或 begin 的控制 Event 原件。
 Station 必须独立完整验证原声明／DID／series、current reset→exact accepted begin 与同一 current cut，再供给公共
-current 投影与 typed 输入；不得把 create 原件中的 creation_scope／external_ref 或其它有限 scope 外资料下发 Device。
+current 投影与 typed 输入；不得把 create 原件中的 creation_scope 或其它有限 scope 外资料下发 Device。
 Device 不自行回放 control／Actor DID／governance 历史，也不能从 metadata 或嵌套值推导 Event 坐标。
 只有两个 selector 在同一 cut 完整且 Device／代次／current series 均有效时，响应才可携非 null 的
 next_prepare_input={authorization_binding,content_backup_recipient,active_series_id}；Device 逐字 echo，不自行拼装引用。

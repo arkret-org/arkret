@@ -444,7 +444,7 @@
           "$ref": "./common-ids.schema.json#/$defs/ghost_actor"
         },
         "external_ref": {
-          "$ref": "./realm-actor.schema.json#/$defs/ghost_external_tuple"
+          "$ref": "./realm-ghost.schema.json#/$defs/ghost_external_tuple"
         },
         "status": {
           "$ref": "./realm-ghost.schema.json#/$defs/realm_ghost_status"

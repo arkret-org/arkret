@@ -169,7 +169,7 @@ Device 逐字 echo 该正式输入，不能从
 嵌套 Event 猜坐标或自行重命名、拼装引用；否则无可 author 容器并沿既有不可用合同处理。Station 负责 current
 reset→exact accepted begin 的来源验证，日常 Device 不回放控制历史。Device 的 purpose=event 仅保留自身 exact
 DeviceAuthorize，不能读取 current recipient／series、create／reset／manager.change／begin 的完整控制 Event，
-防止其 creation_scope／external_ref 等超出有限 scope 的资料泄漏。公共 metadata／typed 输入不冒充嵌套 Event
+防止其 creation_scope 等超出有限 scope 的资料泄漏。公共 metadata／typed 输入不冒充嵌套 Event
 历史来源，不授 Actor DID／governance／signer 网络发现权。Nonce、request epoch、audience、签名和 reader 生命周期
 全部保留；该容器不授 writer 资格，也不返回任何 secret。Manager full archive/source 仍保完整原件。
 
@@ -732,11 +732,11 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.self.agent.read.list.v1` | `GET /_arkret/self/agents` | - | `cursor` (query), `limit` (query) | response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_page |
 | `ak.self.agent.resource.get.v1` | `GET /_arkret/self/agents/{agent_id}` | `agent_id` (path) | - | response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_get_response_body |
 | `ak.self.applet.authority.read.material.v1` | `POST /_arkret/self/applets/{applet_id}/authority/material` | `applet_id` (path) | - | request_schema_ref=schemas/applet-authority-material.schema.json#/$defs/applet_authority_material_request_body; response_schema_ref=schemas/applet-authority-material.schema.json#/$defs/response_body |
-| `ak.self.applet.bot.command.prepare.v1` | `POST /_arkret/self/applets/{applet_id}/bots/provision/prepare` | `applet_id` (path) | - | request_schema_ref=schemas/applet-bot-operations.schema.json#/$defs/bot_preview_request_body; response_schema_ref=schemas/applet-bot-operations.schema.json#/$defs/bot_preview_response_body |
+| `ak.self.applet.bot.command.prepare.v1` | `POST /_arkret/self/applets/{applet_id}/bots/provision/prepare` | `applet_id` (path) | - | request_schema_ref=schemas/applet-bot-operations.schema.json#/$defs/bot_prepare_request_body; response_schema_ref=schemas/applet-bot-operations.schema.json#/$defs/bot_prepare_response_body |
 | `ak.self.applet.command.install.v1` | `POST /_arkret/self/applets/install` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_install_request_body; response_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_install_response_body |
 | `ak.self.applet.command.revoke.v1` | `POST /_arkret/self/applets/{applet_id}/revoke` | `applet_id` (path), `Idempotency-Key` (header) | - | request_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_revoke_request_body; response_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_revoke_response_body |
 | `ak.self.applet.configuration.command.submit.v1` | `POST /_arkret/self/applets/{applet_id}/configuration` | `applet_id` (path) | - | request_schema_ref=schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_request_body; response_schema_ref=schemas/applet-configuration-operations.schema.json#/$defs/response_body |
-| `ak.self.applet.install.command.prepare.v1` | `POST /_arkret/self/applets/install/prepare` | - | - | request_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_install_preview_request_body; response_schema_ref=schemas/applet-install-authoring.schema.json#/$defs/install_preview_response_body |
+| `ak.self.applet.install.command.prepare.v1` | `POST /_arkret/self/applets/install/prepare` | - | - | request_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_install_prepare_request_body; response_schema_ref=schemas/applet-install-authoring.schema.json#/$defs/install_prepare_response_body |
 | `ak.self.applet.revoke.command.preview.v1` | `POST /_arkret/self/applets/{applet_id}/revoke/preview` | `applet_id` (path) | - | request_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_revoke_preview_request_body; response_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_revoke_preview_response_body |
 | `ak.self.authz.grants.read.effective.v1` | `GET /_arkret/self/authz/effective-grants` | `realm_id` (query) | `subject_actor_id` (query), `evaluation_at` (query) | response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/EffectiveGrantSnapshot |
 | `ak.self.blob.command.presign.v1` | `POST /_arkret/self/blob/presign` | - | - | request_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/BlobPresignRequestBody; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/BlobPresignResponseBody |

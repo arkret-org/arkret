@@ -5,10 +5,10 @@
   "description": "Closed request/response DTOs for ak.self.applet.install.command.prepare.v1, ak.self.applet.command.install.v1, and ak.self.applet.command.revoke.v1. The InstallPlan body itself is defined in applet-install-plan.schema.json.",
   "oneOf": [
     {
-      "$ref": "#/$defs/applet_install_preview_request_body"
+      "$ref": "#/$defs/applet_install_prepare_request_body"
     },
     {
-      "$ref": "./applet-install-authoring.schema.json#/$defs/install_preview_response_body"
+      "$ref": "./applet-install-authoring.schema.json#/$defs/install_prepare_response_body"
     },
     {
       "$ref": "./applet-install-authoring.schema.json#/$defs/author_request_body"
@@ -76,7 +76,7 @@
       },
       "additionalProperties": false
     },
-    "applet_install_preview_request_body": {
+    "applet_install_prepare_request_body": {
       "type": "object",
       "required": [
         "applet_package",

@@ -996,7 +996,7 @@
       "applies_to_fixtures": [
         "calendar-rsvp-fixture.json"
       ],
-      "description": "The instance winner overrides the series fallback without unioning the two cells, the fixed causal-register rank converges independently of arrival order and HLC, and a missing key projects encrypted_unresolved instead of fabricating a status.",
+      "description": "The instance current state overrides the series fallback without unioning the two typed current states, single-authority stream_position ordering converges independently of arrival order and created_at without merging distinct Events whose plaintexts or ciphertexts match, and a missing key projects encrypted_unresolved instead of fabricating a status.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/calendar-rsvp-fixture.json"
       ]
@@ -1044,7 +1044,7 @@
       "applies_to_fixtures": [
         "calendar-rsvp-fixture.json"
       ],
-      "description": "Identity-affecting schedule edits orphan instance RSVPs and mark series RSVPs needs_reconfirmation, non-calendar updates are not schedule revisions, and concurrent schedule writes select one deterministic causal-register winner without a resolution Event.",
+      "description": "Identity-affecting schedule edits orphan instance RSVPs and mark series RSVPs needs_reconfirmation, non-calendar updates such as title-only edits preserve the schedule revision source, explicit equal-value schedule writes still advance schedule_revision_source, and concurrent schedule writes reduce deterministically by stream_position on the same authority stream (including after quarantine and lift) without a resolution Event.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/calendar-rsvp-fixture.json"
       ]
@@ -5508,7 +5508,7 @@
       "applies_to_fixtures": [
         "release-blocking-event-behavior-fixture.json"
       ],
-      "description": "Executable authority, anti-dangling and whole-value CAS behavior for ak.realm.set_default_strand over two projected Strands, unprojected and tombstoned targets, omitted expected_default_strand_id on non-null state, and unauthorized signers.",
+      "description": "Executable authority, anti-dangling, active clearing (strand_id: null), ABA, redaction clearing, revision_unavailable, and business-value precondition behavior for ak.realm.set_default_strand over projected active Strands, unprojected/archived/redacted non-null targets, cleared vs never-written guards, covering Commit advancement on same-value and null-to-null writes versus zero-commit exact replay, and unauthorized signers.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json",
         "spec/v1/zh/conformance/conformance-vectors.md"
@@ -5521,7 +5521,7 @@
       "applies_to_fixtures": [
         "release-blocking-event-behavior-fixture.json"
       ],
-      "description": "Executable transition, reducer-derived stage_changed_at, same-value idempotent no-op, non-active and terminal rejection, expected_stage CAS and forbidden-field rejection behavior for ak.strand.stage.set.",
+      "description": "Executable transition, reducer-derived stage_changed_at, ABA and non-stage revision-advancement acceptance, same-value self-transition advancing covering Commit and audit fields versus zero-commit exact replay, revision_unavailable on indeterminate pre-state, explicit-null and forbidden-field schema_violation, non-active and terminal rejection, and expected_stage business-value guard behavior for ak.strand.stage.set.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json",
         "spec/v1/zh/conformance/conformance-vectors.md"

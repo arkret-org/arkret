@@ -6031,7 +6031,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Sets / changes the Realm's authoritative default discussion Strand pointer. payload = {realm_id, strand_id}; reducer projects payload.strand_id into the Realm projection default_strand_id (single authoritative pointer; avoids multi-default dirty state). Reducer MUST verify the referenced strand_id already exists in this Realm (a projected, non-tombstoned Strand); a dangling reference MUST be rejected with failed_precondition. Strand-side is_default is a derived marker (strand_id == realm.default_strand_id), never independent storage; clients discover the default Strand deterministically from the Realm projection default_strand_id or the Strand projection is_default, NOT from any shared-token implementation detail. Authorization is the standard Realm-admin gate (hold ak.realm.admin, or the same-name action ak.realm.set_default_strand).",
+      "payload": "Sets, changes, or actively clears the Realm's authoritative default discussion Strand pointer. payload = {realm_id, strand_id, expected_default_strand_id?, reason?}; strand_id is required and takes either a projected active StrandId in this Realm or explicit JSON null to clear the default pointer (omitting strand_id is schema_violation). Reducer evaluates expected_default_strand_id and strand_id separately under the same transaction lock: indeterminate prior state fails with revision_unavailable; omitting expected_default_strand_id matches only confirmed never-written; explicit null matches never-written or cleared; a non-null StrandId must equal the current pointer. For non-null strand_id, the target MUST be an already projected active Strand in this Realm (unprojected, archived, or redacted targets reject with failed_precondition); archiving an already-selected default Strand retains the pointer and allows clearing to null without allowing archived re-selection. Every accepted new event produces a StreamCommit and advances pointer revision, including same-value and null-to-null writes; exact Event replay returns the original outcome with zero new Commits. Strand-side is_default is a derived marker (strand_id == realm.default_strand_id), never independent storage. Authorization is the standard Realm-admin gate (hold ak.realm.admin, or the same-name action ak.realm.set_default_strand).",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_set_default_strand_payload",
       "state_writes": [
         {
@@ -6050,7 +6050,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_set_default_strand_value",
-          "notes": "Compare expected_default_strand_id against the locked pointer by value. Only never-written permits omission. Explicit null also matches a cleared pointer. A matching same-value set advances revision. Only active local targets may be selected."
+          "notes": "Evaluate expected_default_strand_id and strand_id separately under lock. Indeterminate prior state fails with revision_unavailable. Only never-written permits omitting expected_default_strand_id; explicit null matches never-written or cleared; non-null matches the current pointer. Non-null strand_id requires a projected active local Strand; explicit null actively clears the pointer. Every accepted new event (including same-value and null-to-null) produces a Commit and advances revision; exact replay does not."
         }
       ],
       "id_source": "not_an_object_id",
@@ -8044,7 +8044,7 @@
             "created_at"
           ],
           "value_schema_ref": "schemas/strand.schema.json",
-          "notes": "zh/models/strand-and-message.md section 3.2 and zh/models/common-fields.md section 5.3. expected_stage is a pre-state guard and is not stored. An actual accepted transition derives stage_changed_at from Event created_at; a same-value exact retry preserves it. Archived or redacted targets and failed guards have zero side effects. Compare expected_stage by value under lock before same-value handling. Omit only for an unset stage."
+          "notes": "zh/models/strand-and-message.md section 3.2 and zh/models/common-fields.md section 5.3. expected_stage is a pre-state business-value guard and is not stored; omit only when stage is uninitialized (explicit null is schema_violation, indeterminate prior state is revision_unavailable). Compare expected_stage by value under lock before same-value handling, allowing ABA and non-stage Strand updates that advanced revision. An actual stage change derives stage_changed_at from Event created_at; a same-value self-transition produces a new StreamCommit, advances Strand revision and updates general audit fields (updated_at, updated_by) while preserving stage_changed_at (whereas exact EventId replay returns duplicate with zero new Commits). Archived or redacted targets and failed guards have zero side effects."
         },
         {
           "state_family": "calendar_schedule_source",

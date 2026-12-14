@@ -98,6 +98,10 @@ def evaluate_read(value: dict) -> str:
 
 
 def evaluate_cas(value: dict) -> str:
+    if value.get("exact_replay"):
+        return "duplicate"
+    if not value.get("pre_state_confirmed", True):
+        return "revision_unavailable"
     if value["has_current"] != value["expected_present"]:
         return "failed_precondition"
     if value["has_current"] and value["current_value"] != value["expected_value"]:
@@ -139,7 +143,17 @@ def contract_errors(catalog: dict, fixture: dict) -> list[str]:
         if evaluate_cas(case) != case["expected"]:
             errors.append("Watch whole-value CAS verdict drift: " + case["name"])
     cas_names = {case["name"] for case in fixture.get("submit_cas_cases", [])}
-    if not {"written_clear_omission_rejected", "whole_public_flag_mismatch_rejected", "read_then_concurrent_write_rejected_at_submit"}.issubset(cas_names):
+    if not {
+        "written_clear_omission_rejected",
+        "whole_public_flag_mismatch_rejected",
+        "read_then_concurrent_write_rejected_at_submit",
+        "never_written_explicit_null_rejected",
+        "clear_set_clear_second_clear_matches_concrete_value",
+        "aba_business_value_round_trip_accepted",
+        "indeterminate_pre_state_returns_revision_unavailable",
+        "same_value_new_event_advances_commit_unlike_exact_replay",
+        "exact_event_id_replay_returns_duplicate_zero_commits",
+    }.issubset(cas_names):
         errors.append("Watch submit-time CAS vector coverage is incomplete")
     return errors
 

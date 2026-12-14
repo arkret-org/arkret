@@ -458,9 +458,9 @@
       "runner": "cotest::conformance::agent_vectors::run_agent_pcr_separation_vector",
       "assertions": [
         "the accepted provision and genesis bind a distinct same-Station Agent PCR",
-        "agent PCR genesis created_by equals the agent DID, governance_station_id names the generation-0 governance Station, and the Realm carries no encryption profile, content scheme or encryption floor until its first accepted ak.mls.genesis",
-        "controller-authored agent PCR events use actor_id equal to agent DID, executed_by equal to controller DID, and a verified authorization_ref",
-        "delegated admission fails when the accepted-at delegation purpose or resource scope does not cover the target Event kind and Agent PCR",
+        "agent PCR genesis created_by equals the complete Agent account ActorId (principal_id plus station_id), governance_station_id names the generation-0 governance Station, and the Realm carries no encryption profile, content scheme or encryption floor until its first accepted ak.mls.genesis",
+        "controller-authored owned-agent PCR events use complete account ActorIds for actor_id (Agent) and executed_by (controller), with authorization_ref pinned to ak.authority.owned_agent_birth_anchor.v1 on genesis ak.realm.create(purpose=agent_control) and to the accepted pcr_genesis_event.event_id on all subsequent delegated control, profile and lifecycle events",
+        "genesis admission fails closed without a prior accepted ak.agent.provision in the same-Station controller PCR matching principal_control_realm_id, and subsequent control admission fails closed when authorization_ref does not equal the accepted Agent PCR genesis EventId",
         "agent profile, key authorization and lifecycle events land in the agent PCR",
         "one agent provision Event and its accountability and selector projections land in the controller PCR",
         "runtime key claims are first-admission material and appear in neither PCR history",

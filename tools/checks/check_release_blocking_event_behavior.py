@@ -1,5 +1,6 @@
 """Run state-transition and disclosure vectors from verified admission pre-state."""
 
+import copy
 import json
 import unittest
 
@@ -8,14 +9,18 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from tools.checks.check_payload_validator_profiles import validate_schema_definition
-from tools.generators.lib.content_history import unb64
-from tools.generators.generate_mimi_key_material_fixture import digest, jcs
 from tools.checks.check_mls_join_finality_contract import ART, fixture
+from tools.checks.check_payload_validator_profiles import validate_schema_definition
+from tools.generators.generate_mimi_key_material_fixture import digest, jcs
+from tools.generators.lib.content_history import unb64
 
 
 def accepted(**observed):
     return dict(decision='accept', commits=1, **observed)
+
+
+def duplicated(**observed):
+    return dict(decision='duplicate', commits=0, **observed)
 
 
 def rejected(stage, error_code=None, **observed):
@@ -130,28 +135,51 @@ def schema_definition(pre, payload, checks):
                     instance_valid=Draft202012Validator(definitions[selector]).is_valid(checks['instance']))
 
 
-def realm_set_default_strand(pre, payload):
-    pointer = pre.get('default_strand_id')
+def default_strand_snapshot(pre, default_id=None, covering_commit_id=None):
+    pointer = pre.get('default_strand_id') if default_id is ... else default_id
+    commit_id = pre.get('covering_commit_id') if covering_commit_id is ... else covering_commit_id
     projected = pre['projected_strands']
     active_ids = sorted(sid for sid, status in projected.items() if status != 'redacted')
+    return dict(
+        covering_commit_id=commit_id,
+        current=dict(default_strand_id=pointer),
+        derived_is_default={sid: sid == pointer for sid in active_ids},
+    )
 
-    def observed(default_id):
-        return dict(
-            current=dict(default_strand_id=default_id),
-            derived_is_default={sid: sid == default_id for sid in active_ids},
-        )
 
+def realm_set_default_strand(pre, payload, checks):
+    pointer = pre.get('default_strand_id')
+    covering = pre.get('covering_commit_id')
+    projected = pre['projected_strands']
+    before = default_strand_snapshot(pre, pointer, covering)
+
+    if checks.get('event_id') and checks['event_id'] in pre.get('accepted_event_ids', ()):
+        return duplicated(**before)
     if pre['admitting_station_id'] != pre['authority_id'] or pre['signer_id'] not in pre['authorized_signers']:
-        return rejected('authority', 'capability_denied', **observed(pointer))
+        return rejected('authority', 'capability_denied', **before)
+    if not pre.get('pre_state_confirmed', True):
+        return rejected('precondition', 'revision_unavailable', **before)
     if payload['realm_id'] != pre['realm_id']:
-        return rejected('precondition', 'failed_precondition', **observed(pointer))
-    expected_pointer = payload.get('expected_default_strand_id')
-    if expected_pointer != pointer or (pre.get('cleared') and 'expected_default_strand_id' not in payload):
-        return rejected('precondition', 'failed_precondition', **observed(pointer))
+        return rejected('precondition', 'failed_precondition', **before)
+
+    never_written = pointer is None and covering is None and not pre.get('cleared', False)
+    if 'expected_default_strand_id' not in payload:
+        if not never_written:
+            return rejected('precondition', 'failed_precondition', **before)
+    elif payload['expected_default_strand_id'] is None:
+        if pointer is not None:
+            return rejected('precondition', 'failed_precondition', **before)
+    elif payload['expected_default_strand_id'] != pointer:
+        return rejected('precondition', 'failed_precondition', **before)
+
     target = payload['strand_id']
-    if target not in projected or projected[target] != 'active':
-        return rejected('precondition', 'failed_precondition', **observed(pointer))
-    return accepted(**observed(target))
+    if target is not None and (target not in projected or projected[target] != 'active'):
+        return rejected('precondition', 'failed_precondition', **before)
+
+    next_commit = checks['next_commit_id']
+    if next_commit == covering:
+        raise AssertionError('accepted new event must advance covering_commit_id')
+    return accepted(**default_strand_snapshot(pre, target, next_commit))
 
 
 def strand_stage_snapshot(pre):
@@ -159,6 +187,7 @@ def strand_stage_snapshot(pre):
     if 'stage' in pre:
         current.update(stage=pre['stage'], stage_changed_at=pre['stage_changed_at'])
     return dict(
+        covering_commit_id=pre['covering_commit_id'],
         current=current,
         audit_change_count=pre['audit_change_count'],
         audit_recorded=False,
@@ -167,34 +196,92 @@ def strand_stage_snapshot(pre):
 
 def strand_stage_set(pre, payload, checks):
     before = strand_stage_snapshot(pre)
+    if checks.get('event_id') and checks['event_id'] in pre.get('accepted_event_ids', ()):
+        return duplicated(**before)
     if pre['admitting_station_id'] != pre['authority_id'] or pre['signer_id'] not in pre['authorized_signers']:
         return rejected('authority', 'capability_denied', **before)
+    if not pre.get('pre_state_confirmed', True):
+        return rejected('precondition', 'revision_unavailable', **before)
     if payload['strand_id'] != pre['strand_id']:
         return rejected('precondition', 'failed_precondition', **before)
     if pre['state'] == 'redacted':
         return rejected('precondition', 'failed_precondition', reason_code='strand_already_terminal', **before)
     if pre['state'] != 'active':
         return rejected('precondition', 'failed_precondition', reason_code='strand_not_active', **before)
-    if payload.get('expected_stage') != pre.get('stage'):
+    if ('expected_stage' in payload) != ('stage' in pre) or payload.get('expected_stage') != pre.get('stage'):
         return rejected('precondition', 'failed_precondition', **before)
-    if payload['stage'] == pre.get('stage'):
-        return accepted(**before)
+
+    next_commit = checks['next_commit_id']
+    if next_commit == pre['covering_commit_id']:
+        raise AssertionError('accepted new stage event must advance covering_commit_id')
+    changed_at = pre['stage_changed_at'] if payload['stage'] == pre.get('stage') else checks['event_created_at']
     return accepted(
-        current=dict(state=pre['state'], stage=payload['stage'], stage_changed_at=checks['event_created_at']),
+        covering_commit_id=next_commit,
+        current=dict(state=pre['state'], stage=payload['stage'], stage_changed_at=changed_at),
         audit_change_count=pre['audit_change_count'] + 1,
         audit_recorded=True,
     )
 
 
+def strand_watch_snapshot(covering_commit_id, watch_value):
+    return dict(
+        covering_commit_id=covering_commit_id,
+        current=dict(
+            status='never_written' if covering_commit_id is None else 'current',
+            value=copy.deepcopy(watch_value),
+        ),
+    )
+
+
+def strand_watch_set(pre, payload, checks):
+    covering = pre.get('covering_commit_id')
+    current_value = pre.get('watch_value')
+    before = strand_watch_snapshot(covering, current_value)
+
+    if checks.get('event_id') and checks['event_id'] in pre.get('accepted_event_ids', ()):
+        return duplicated(**before)
+    if (pre['admitting_station_id'] != pre['authority_id']
+            or payload['watcher_actor_id'] != pre['actor_id']
+            or not pre.get('scope_readable', True)):
+        return rejected('authority', 'capability_denied', **before)
+    if not pre.get('pre_state_confirmed', True):
+        return rejected('precondition', 'revision_unavailable', **before)
+    if payload['strand_id'] != pre['strand_id']:
+        return rejected('precondition', 'failed_precondition', **before)
+
+    if covering is None:
+        if 'expected_value' in payload:
+            return rejected('precondition', 'failed_precondition', **before)
+    else:
+        if 'expected_value' not in payload or payload['expected_value'] != current_value:
+            return rejected('precondition', 'failed_precondition', **before)
+
+    next_commit = checks['next_commit_id']
+    if next_commit == covering:
+        raise AssertionError('accepted new watch event must advance covering_commit_id')
+    if payload['level'] is None:
+        new_value = None
+    else:
+        new_value = dict(level=payload['level'])
+        if 'level_public' in payload:
+            new_value['level_public'] = payload['level_public']
+    return accepted(**strand_watch_snapshot(next_commit, new_value))
+
+
 def schema_rejected(kind, pre):
+    if kind == 'ak.realm.set_default_strand':
+        return rejected('payload_schema', 'schema_violation', **default_strand_snapshot(pre, ..., ...))
     if kind == 'ak.strand.stage.set':
         return rejected('payload_schema', 'schema_violation', **strand_stage_snapshot(pre))
+    if kind == 'ak.strand.watch.set':
+        return rejected('payload_schema', 'schema_violation',
+                        **strand_watch_snapshot(pre.get('covering_commit_id'), pre.get('watch_value')))
     return rejected('payload_schema', 'schema_violation', current=None, preview_fields={})
 
 
 class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
     def test_default_redaction_sequences(self):
-        rows = json.loads((ART / 'registry/event-kind-registry.json').read_text())['event_kinds']
+        rows = json.loads((ART / 'registry/event-kind-registry.json').read_text(encoding='utf-8'))['event_kinds']
         writes = next(r['state_writes'] for r in rows if r['event_kind'] == 'ak.redaction')
         clear = next(w for w in writes if w['state_family'] == 'realm_set_default_strand')
         self.assertEqual(clear['condition'], {'kind': 'matches_default_strand', 'field': 'payload.target_ref'})
@@ -206,17 +293,132 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                 pointer, revision = None, 2
             self.assertEqual((pointer, revision), (case['expected'], case['revision']))
 
+    def test_supplemental_race_and_revision_isolation_sequences(self):
+        supplemental = fixture('release-blocking-event-behavior')['strand_supplemental_sequences']
+
+        for seq in supplemental['default_strand_race_sequences']:
+            with self.subTest(sequence=seq['name']):
+                pointer = seq['initial']['default_strand_id']
+                pointer_commit = seq['initial']['pointer_covering_commit_id']
+                projected = copy.deepcopy(seq['initial']['projected_strands'])
+                for step in seq['steps']:
+                    if step['kind'] == 'ak.realm.set_default_strand':
+                        pre = dict(
+                            authority_id='ak:did_core:webvh:z6mkfixturecolandexample',
+                            signer_id='ak:did_core:webvh:z6mkfixturecolandexample',
+                            admitting_station_id='ak:did_core:webvh:z6mkfixturecolandexample',
+                            authorized_signers=['ak:did_core:webvh:z6mkfixturecolandexample'],
+                            realm_id='ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P',
+                            default_strand_id=pointer,
+                            covering_commit_id=pointer_commit,
+                            projected_strands=copy.deepcopy(projected),
+                            cleared=pointer is None and pointer_commit is not None,
+                        )
+                        payload = dict(
+                            realm_id='ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P',
+                            strand_id=step['strand_id'],
+                        )
+                        if 'expected_default_strand_id' in step:
+                            payload['expected_default_strand_id'] = step['expected_default_strand_id']
+                        outcome = realm_set_default_strand(
+                            pre, payload, dict(event_id=step['event_id'], next_commit_id=step['next_commit_id'])
+                        )
+                        pointer = outcome['current']['default_strand_id']
+                        pointer_commit = outcome['covering_commit_id']
+                        observed = dict(
+                            decision=outcome['decision'],
+                            commits=outcome['commits'],
+                            default_strand_id=pointer,
+                            pointer_covering_commit_id=pointer_commit,
+                            projected_strands=copy.deepcopy(projected),
+                        )
+                        if 'error_code' in outcome:
+                            observed['error_code'] = outcome['error_code']
+                    else:
+                        self.assertEqual(step['kind'], 'ak.redaction')
+                        target_ref = step['target_ref']
+                        projected[target_ref] = 'redacted'
+                        if pointer is not None and pointer == target_ref:
+                            pointer = None
+                            pointer_commit = step['next_commit_id']
+                        observed = dict(
+                            decision='accept',
+                            commits=1,
+                            default_strand_id=pointer,
+                            pointer_covering_commit_id=pointer_commit,
+                            projected_strands=copy.deepcopy(projected),
+                        )
+                    self.assertEqual(observed, step['expected'])
+
+        for seq in supplemental['strand_revision_isolation_sequences']:
+            with self.subTest(sequence=seq['name']):
+                state = copy.deepcopy(seq['initial'])
+                for step in seq['steps']:
+                    if step['kind'] == 'ak.strand.stage.set':
+                        pre = dict(
+                            authority_id='ak:did_core:webvh:z6mkfixturecolandexample',
+                            signer_id='ak:did_core:webvh:z6mkfixturecolandexample',
+                            admitting_station_id='ak:did_core:webvh:z6mkfixturecolandexample',
+                            authorized_signers=['ak:did_core:webvh:z6mkfixturecolandexample'],
+                            realm_id='ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P',
+                            strand_id='ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR',
+                            covering_commit_id=state['strand_covering_commit_id'],
+                            state='active',
+                            stage=state['stage'],
+                            stage_changed_at=state['stage_changed_at'],
+                            audit_change_count=state['audit_change_count'],
+                        )
+                        payload = dict(
+                            strand_id='ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR',
+                            stage=step['stage'],
+                            expected_stage=step['expected_stage'],
+                        )
+                        res = strand_stage_set(
+                            pre,
+                            payload,
+                            dict(
+                                event_id=step['event_id'],
+                                next_commit_id=step['next_commit_id'],
+                                event_created_at=step['event_created_at'],
+                            ),
+                        )
+                        if res['decision'] == 'accept':
+                            state['strand_covering_commit_id'] = res['covering_commit_id']
+                            state['stage'] = res['current']['stage']
+                            state['stage_changed_at'] = res['current']['stage_changed_at']
+                            state['audit_change_count'] = res['audit_change_count']
+                        observed = dict(decision=res['decision'], commits=res['commits'], **copy.deepcopy(state))
+                    elif step['kind'] == 'ak.strand.update.title_only':
+                        state['strand_covering_commit_id'] = step['next_commit_id']
+                        state['audit_change_count'] += 1
+                        observed = dict(decision='accept', commits=1, **copy.deepcopy(state))
+                    else:
+                        self.assertEqual(step['kind'], 'ak.strand.synthesis.set')
+                        if step['expected_synthesis_commit_id'] != state['synthesis_commit_id']:
+                            observed = dict(
+                                decision='reject',
+                                error_code='cas_conflict',
+                                commits=0,
+                                **copy.deepcopy(state),
+                            )
+                        else:
+                            state['strand_covering_commit_id'] = step['next_commit_id']
+                            state['synthesis_commit_id'] = step['next_commit_id']
+                            state['audit_change_count'] += 1
+                            observed = dict(decision='accept', commits=1, **copy.deepcopy(state))
+                    self.assertEqual(observed, step['expected'])
+
     def test_event_behavior(self):
-        vectors = fixture('release-blocking-event-behavior')['cases']
+        vectors = copy.deepcopy(fixture('release-blocking-event-behavior')['cases'])
         defs = {row['event_kind']: row['payload_schema_ref'] for row in
-                json.loads((ART / 'registry/event-kind-registry.json').read_text())['event_kinds']}
+                json.loads((ART / 'registry/event-kind-registry.json').read_text(encoding='utf-8'))['event_kinds']}
         documents = [json.loads(path.read_text(encoding='utf-8')) for path in (ART / 'schemas').glob('*.json')]
         registry = Registry().with_resources((doc['$id'], Resource.from_contents(doc)) for doc in documents)
         default_strand_value_validator = Draft202012Validator(
             {'$ref': 'https://arkret.org/v1/schemas/current-state.schema.json#/$defs/realm_set_default_strand_value'},
             registry=registry,
         )
-        schema_kat = json.loads((ART / 'fixtures/schema-definition-validator-kat.json').read_text())
+        schema_kat = json.loads((ART / 'fixtures/schema-definition-validator-kat.json').read_text(encoding='utf-8'))
         definitions = {case['name']: case['payload'] for case in schema_kat['cases']}
         vectors['ak.schema.define'] = schema_kat['admission_cases']
 
@@ -224,11 +426,14 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
             return next(row for row in fixture(name)['cases'] if row.get('name') == case_name)
 
         for kind, cases in vectors.items():
-            self.assertEqual({case['expected']['decision'] for case in cases}, {'accept', 'reject'})
+            decisions = {case['expected']['decision'] for case in cases}
+            self.assertTrue({'accept', 'reject'}.issubset(decisions))
+            self.assertTrue(decisions.issubset({'accept', 'reject', 'duplicate'}))
             validator = Draft202012Validator({'$ref': 'https://arkret.org/v1/' + defs[kind]}, registry=registry)
             for index, case in enumerate(cases):
                 with self.subTest(kind=kind, index=index):
                     pre, payload, checks = case['pre_state'], case['payload'], case['input']
+                    pre_before = copy.deepcopy(pre)
                     if kind == 'ak.schema.define':
                         payload = definitions[checks['definition_case']]
                     if not validator.is_valid(payload):
@@ -249,34 +454,52 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                     elif kind == 'ak.realm.preview_policy':
                         result = preview_policy(payload, checks)
                     elif kind == 'ak.realm.set_default_strand':
-                        result = realm_set_default_strand(pre, payload)
+                        result = realm_set_default_strand(pre, payload, checks)
                         self.assertTrue(default_strand_value_validator.is_valid(result['current']))
+                        self.assertEqual(pre['projected_strands'], pre_before['projected_strands'])
                     elif kind == 'ak.strand.stage.set':
                         result = strand_stage_set(pre, payload, checks)
+                    elif kind == 'ak.strand.watch.set':
+                        result = strand_watch_set(pre, payload, checks)
                     else:
                         self.assertEqual(kind, 'ak.schema.define')
                         result = schema_definition(pre, payload, checks)
                     self.assertEqual(result, case['expected'])
+                    if result['decision'] in ('reject', 'duplicate'):
+                        self.assertEqual(result['commits'], 0)
+                        if 'covering_commit_id' in pre_before:
+                            self.assertEqual(result.get('covering_commit_id'), pre_before['covering_commit_id'])
 
         default_cases = vectors['ak.realm.set_default_strand']
         self.assertIsNone(default_cases[0]['pre_state']['default_strand_id'])
+        self.assertIsNone(default_cases[0]['pre_state']['covering_commit_id'])
         self.assertEqual(default_cases[1]['pre_state']['default_strand_id'],
                          default_cases[0]['expected']['current']['default_strand_id'])
-        self.assertEqual(default_cases[2]['pre_state']['default_strand_id'],
-                         default_cases[1]['expected']['current']['default_strand_id'])
-        self.assertEqual(default_cases[3]['pre_state']['default_strand_id'],
-                         default_cases[1]['expected']['current']['default_strand_id'])
+        self.assertEqual(default_cases[1]['pre_state']['covering_commit_id'],
+                         default_cases[0]['expected']['covering_commit_id'])
+        self.assertTrue(any(
+            case['payload'].get('strand_id') is None and case['expected']['decision'] == 'accept'
+            for case in default_cases
+        ))
+        self.assertTrue(any(
+            case['expected'].get('error_code') == 'revision_unavailable'
+            for case in default_cases
+        ))
+        self.assertTrue(any(case['expected']['decision'] == 'duplicate' for case in default_cases))
 
         stage_cases = vectors['ak.strand.stage.set']
         self.assertEqual(stage_cases[1]['pre_state']['stage'], stage_cases[0]['expected']['current']['stage'])
         self.assertEqual(stage_cases[1]['pre_state']['stage_changed_at'],
                          stage_cases[0]['expected']['current']['stage_changed_at'])
-        self.assertEqual(stage_cases[1]['pre_state']['audit_change_count'],
-                         stage_cases[0]['expected']['audit_change_count'])
+        self.assertEqual(stage_cases[1]['expected']['current']['stage_changed_at'],
+                         stage_cases[1]['pre_state']['stage_changed_at'])
+        self.assertEqual(stage_cases[1]['expected']['audit_change_count'],
+                         stage_cases[1]['pre_state']['audit_change_count'] + 1)
+        self.assertNotEqual(stage_cases[1]['expected']['covering_commit_id'],
+                            stage_cases[1]['pre_state']['covering_commit_id'])
 
-        initial = next(case for case in stage_cases if 'stage' not in case['pre_state'])
+        initial = next(case for case in stage_cases if 'stage' not in case['pre_state'] and 'expected_stage' not in case['payload'])
         self.assertNotIn('stage_changed_at', initial['pre_state'])
-        self.assertNotIn('expected_stage', initial['payload'])
         for key, value in initial['expected']['current'].items():
             self.assertEqual(stage_cases[0]['pre_state'][key], value)
         self.assertEqual(stage_cases[0]['pre_state']['audit_change_count'], initial['expected']['audit_change_count'])
@@ -288,3 +511,11 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
             and case['pre_state']['state'] == 'active'
         }
         self.assertEqual(missing_guards, {True, False})
+
+        watch_cases = vectors['ak.strand.watch.set']
+        self.assertTrue(any(case['expected'].get('error_code') == 'revision_unavailable' for case in watch_cases))
+        self.assertTrue(any(case['expected']['decision'] == 'duplicate' for case in watch_cases))
+
+
+if __name__ == '__main__':
+    unittest.main()

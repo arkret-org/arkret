@@ -60,7 +60,7 @@ sidebar:
 
 **通话组生命周期（normative）**。以 `{kind:"call",parent_scope,call_id}` 独立定位临时 MLS 组。通话握手复用 parent_scope 的权威流与订阅，在同一事务中复核名册、通话状态、`call_key_access_revision` 和获胜组状态。按完整加密作用域隔离聊天和每通电话，分别维护组状态。订阅父流不授予参会、信令、租约或产物权限。
 
-1. 发起端提交 ringing 创世和本腿 join，接受后建立只含本腿的 epoch 0。定向邀请只用父域 MLS 保护，响铃不分发媒体秘密。受邀端可在入组前用父域拒接。
+1. 发起端提交 ringing 创世和本腿 join，接受后建立只含本腿的 epoch 0。对 SFU／MCU 通话，仅创建者的精确创建发起端在 `ringing`、名册从未入册且通话组从未创世时可凭有效 `join_context.kind="voluntary"` 取得首腿引导 `participant_binding`（[`media-service-binding.md` §3／§8.2](./media-service-binding.md)）；治理站按 Call 串行重验绑定、端点与首腿资格，只有唯一获胜的首条已接纳 join 可建立仅含本腿的通话组 epoch 0，未获胜、失效或终态的绑定不得继续生效，精确重放按原幂等合同返回，已有过名册写入的通话（含名册清空后）不得再解释为从未入册，且在通话组创世完成前零媒体放行。定向邀请只用父域 MLS 保护，响铃不分发媒体秘密。受邀端可在入组前用父域拒接。
 2. 治理站按 `(call_id, actor_id)` 串行验证邀请摘要、有效窗口和准入世代，只有首个有效端点入册，其余返回 `call_already_answered`。首次接听同一条 join 把 ringing 变为 connecting。已有 connecting 或 active 通话中途加人仅提交 join，不携状态转换。
 3. 仅当前活跃的精确名册端点可领取 `call_participation`、进入 Add 和接收 Welcome。获胜端安装后才允许在通话组内传递首次 offer 与后续会中信令。拒接者、其他设备以及未参会聊天成员不得获取媒体秘密。
 4. 修订从 0 开始。已持钥者离会、被踢、整钥撤销或替换、失去 join 或 signal.send、停用、项目失权或超出新鲜度窗口时，治理站立即推进修订、撤租并停止受控转发。仅缩减媒体种类或捕获权限不推进持钥修订。获知失权的端点立即停止旧周期的媒体、会中信令与新捕获，切断旧段。治理站在 Remove 覆盖修订前拒绝普通 Add 和新开段。一对一失去对端直接结束，多人通话须安装获胜 Remove、轮换密钥并获有效租约后才恢复。
@@ -321,7 +321,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 1. 通话为 `active`，用户已明确确认，`visible_notice` 和 `consent_confirmed` 均为 true。
 2. `capture_producer` 与产物 `produced_by` 使用同一闭合类型。端侧分支 `{kind:"participant_endpoint", actor_id, endpoint}` 必须精确匹配 Start 原签账号及实际端点。该端点本次已入册、已在本次通话的获胜 MLS 状态占有有效叶且媒体租约有效。同一账号的其他设备不能替代。服务分支 `{kind:"media_service", service_id}` 仅适用于允许服务解密且真实指派该服务的普通群。服务执行还须满足媒体绑定、功能声明和原发起者授权。Direct、Sidecar、无受权服务或禁止服务解密时只用端侧分支。
 3. 普通群以 Start 的 `authorization_ref` 选择原 GrantId，分别核 `ak.call.record` 与 `ak.call.transcribe`，按原授权执行确认、配额与拒绝规则。产物的对应 initiator capability ref 逐字复用原授权。Direct 核对等参与者与关系门。Sidecar 核主人原生权，或核 Agent 当次有效准入世代、项目资格、主人签署的 `recording_allowed` 或 `transcription_allowed` 及运行端相应动作。后两类省略 GrantId。Agent 开始捕获时若主人无有效恢复接收公钥，以 `failed_precondition` 零写入拒绝。
-4. Start 的 `capture_metadata.key_ref` 指向通话专属 MLS 组的最新获胜状态，已覆盖当前 `call_key_access_revision`、本次入册和所有应完成的 Add／Remove。处于换钥屏障内不得启动。
+4. Start 无首腿引导例外。`capture_metadata.key_ref` MUST 精确指向本 Call 通话专属 MLS 组（`{kind:"call", parent_scope, call_id}`）的当前有效获胜状态，满足名册、有效租约、本次入册及所有应完成的 Add／Remove 与授权条件，不得借用父群聊天组或同父流另一通电话的周期。权威确认本 Call 通话组尚未创世（不存在）时 MUST 以 `failed_precondition` 零写入拒绝；本通话组尚未覆盖当前 `call_key_access_revision`，或服务分支在已启用聊天 MLS 的父域上遇到父域覆盖落后时，MUST 以 `mls_governance_binding_stale` 零写入拒绝；前态未决按不可用合同拒绝。处于任一适用换钥屏障内不得启动。
 
 启动录制：
 
@@ -398,7 +398,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 
 #### 5.3.1 Start 来源与 epoch
 
-Start 签署的 `capture_metadata.key_ref={algorithm:"MLS",group_state_ref}` 复用 Blob 的组状态引用。先按原引用核 EventId 或其等价摘要，再把它解析到 `{kind:"call", parent_scope, call_id}` 对应的唯一获胜 Genesis／Commit。组的父作用域逐项等于 Start 的 `scope_ref`，其周期等于该通话的获胜 `epoch_id`。不得借用聊天组或同父流另一通电话的周期。
+Start 签署的 `capture_metadata.key_ref={algorithm:"MLS",group_state_ref}` 复用 Blob 的组状态引用。先按原引用核 EventId 或其等价摘要，再把它解析到 `{kind:"call", parent_scope, call_id}` 对应的唯一获胜 Genesis／Commit。组的父作用域逐项等于 Start 的 `scope_ref`，其周期等于该通话的当前获胜 `epoch_id`。权威确认该通话组不存在时以 `failed_precondition` 零写入拒绝，任一适用 MLS 轴覆盖落后时以 `mls_governance_binding_stale` 零写入拒绝；不得借用父域聊天组或同父流另一通电话的周期。
 
 pending 复制 Start 的 key_ref 和 retention，附完整 Start EventId。产物保留原 key_ref 的原签表示、生产者与 Start。接收者从该状态重建原组、周期和签名来源，后续换代不改写旧段。
 

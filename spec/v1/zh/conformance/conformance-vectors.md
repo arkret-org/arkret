@@ -595,9 +595,9 @@ criticality 判定、`unsupported_feature` producer、canonical bytes 与 preser
 ### 3.15 媒体
 
 `ak.vector.webrtc.media_plaintext_downgrade.v1` MUST 证明：Realm policy 未授权媒体服务解密、
-SFU service DID 不在 `plaintext_visible_services`、以及未显示必需的明文告警却试图加入解密型会议，
-三种情况 MUST 全部拒绝 join 与 media key 发布；前两种的稳定失败原因是已登记的
-`media_plaintext_service_not_authorised`，第三种 MUST 以等价的稳定 reason code 拒绝 join。
+SFU service DID 不在 `plaintext_visible_services`、未显示必需的明文告警，以及适用父域聊天 MLS 或本通话专属 MLS 覆盖屏障未满足（除精确创建者原发起端对已接纳 `ringing`、名册从未入册且通话组从未创世通话的 `voluntary` 首腿令牌引导外）却试图兑换令牌、放行媒体或启动服务采集时，
+MUST 全部拒绝并保持零媒体放行与零写入；前两种的稳定失败原因是已登记的
+`media_plaintext_service_not_authorised`，第三种为 `media_plaintext_warning_required`，MLS 覆盖落后或非引导缺组令牌请求为 `mls_governance_binding_stale`，服务采集确认通话组不存在或借用父群／跨通话密钥为 `failed_precondition`，且首腿引导在通话组创世完成前零媒体交付。
 
 以下后端执行向量共用 [media-backend-execution-fixture.json](../../artifacts/fixtures/media-backend-execution-fixture.json)。fixture 定义实际媒体和时序的预期效果，交付和并发通过实现合规测试观察。
 
@@ -819,5 +819,5 @@ fixture签名／schema及显式native模型输入不冒称真实RFC、原生事�
 - 处置决定折叠和精确解除分别使用 `ak.vector.moderation.decision_behavior.v1` 与 `ak.vector.moderation.decision.lift_behavior.v1`。单笔结案 `ak.moderation.review.resolve` 由 `ak.vector.moderation.review.resolve_behavior.v1` 覆盖同目标双候选、完整待审集合与独立禁令。
 - 预览受众与字段投影使用 `ak.vector.realm.preview_policy_behavior.v1`。
 - 定义接纳、占用保护与精确选择使用 `ak.vector.schema.define_behavior.v1`。
-- 默认 Strand 选择 `ak.realm.set_default_strand` 由 `ak.vector.realm.set_default_strand_behavior.v1` 覆盖同 Realm 两个已投影有效 Strand 依次设置后的单一指针与派生 `is_default`、未投影与已 redacted 或 archived 目标的 `failed_precondition` 拒写、非空态省略 `expected_default_strand_id` 拒写及未授权写入拒绝。
-- 业务阶段变更 `ak.strand.stage.set` 由 `ak.vector.strand.stage.set_behavior.v1` 覆盖首次设置时省略 `expected_stage`、已有阶段时省略该字段（含同值重设）或传入失配值均返回 `failed_precondition`、active Strand 从 `done` 回到 `in_progress` 且 `stage_changed_at` 取事件 `created_at`、前置条件匹配时同值重设保持时间与审计计数不变、archived Strand 拒绝（`failed_precondition` / `strand_not_active`）、redacted 终态拒绝（`strand_already_terminal`）与禁用原因字段的 `schema_violation`。
+- 默认 Strand 选择 `ak.realm.set_default_strand` 由 `ak.vector.realm.set_default_strand_behavior.v1` 覆盖同 Realm 两个已投影 `active` Strand 依次设置与 `A → B → A`、显式 `strand_id: null` 主动清空（含清空已归档默认目标及 `null → null` 推进修订）、主动清空与 `ak.redaction` 条件清空衔接、未投影与已 `redacted` 或 `archived` 非空目标的 `failed_precondition` 拒写、已清空态或非空态省略 `expected_default_strand_id` 拒写、权威前态未决返回 `revision_unavailable`、同值新事件推进 covering Commit 对比精确重放零新提交，以及未授权写入拒绝。
+- 业务阶段变更 `ak.strand.stage.set` 由 `ak.vector.strand.stage.set_behavior.v1` 覆盖首次初始化省略 `expected_stage`（显式 `null` 返回 `schema_violation`）、阶段 `A → B → A`、仅标题或纪要更新推进 Strand `revision` 后匹配 `expected_stage` 仍被接纳、已有阶段时省略或失配 `expected_stage` 返回 `failed_precondition`、权威前态未决返回 `revision_unavailable`、前置条件匹配的同值新事件产生新 Commit 并更新对象修订与通用审计字段而保留 `stage_changed_at`（对比精确重放零新提交）、`archived` Strand 拒绝（`failed_precondition` / `strand_not_active`）、`redacted` 终态拒绝（`strand_already_terminal`）与禁用原因字段的 `schema_violation`。

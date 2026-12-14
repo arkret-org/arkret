@@ -3,26 +3,6 @@
   "$id": "https://arkret.org/v1/schemas/realm-actor.schema.json",
   "title": "Arkret Realm Actor Control",
   "$defs": {
-    "ghost_external_tuple": {
-      "type": "object",
-      "required": [
-        "protocol",
-        "instance_id",
-        "external_id"
-      ],
-      "properties": {
-        "protocol": {
-          "$ref": "./realm-ghost.schema.json#/$defs/ghost_external_ref/properties/protocol"
-        },
-        "instance_id": {
-          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
-        },
-        "external_id": {
-          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
-        }
-      },
-      "additionalProperties": false
-    },
     "control_scope": {
       "$ref": "./stream-commit.schema.json#/$defs/realm_control_stream_ref"
     },
@@ -100,9 +80,6 @@
         },
         "expires_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "external_ref": {
-          "$ref": "#/$defs/ghost_external_tuple"
         },
         "control_signature": {
           "$ref": "./detached-object-signature.schema.json#/$defs/realm_actor_creation_signature"
@@ -220,9 +197,6 @@
         },
         "expires_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "external_ref": {
-          "$ref": "#/$defs/ghost_external_tuple"
         },
         "recovery": {
           "type": "object",

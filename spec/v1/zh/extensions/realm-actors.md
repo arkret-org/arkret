@@ -684,7 +684,7 @@ recipient_ref 五字段，selector 绑定完整 Actor／exact Scope／class，so
 purpose=event 保持原权限，只披露本 Device 自己的 exact authorize 原件；本次不增加 current recipient 声明／
 series 或 create／reset／manager.change／begin 控制 Event 的读取权。Station 在供给前独立验完整声明／DID／series
 和 reset→accepted begin，同 cut 后只给上述公共 current／bound next_prepare_input；Device 不自行回放，也不由
-metadata／嵌套值推导 Event 坐标。此 typed 供给不冒充完整历史原件，不能泄漏 creation_scope／external_ref 或
+metadata／嵌套值推导 Event 坐标。此 typed 供给不冒充完整历史原件，不能泄漏 creation_scope 或
 其它 scope 资料。manager 仍走其已认证当前管理关系的完整库存／原件分支，不因此缩减原始保管与验证义务。
 Material 的 nonce、audience、治理任期、签名、request digest、过期及 reader 生命周期门全部保留，响应不含私钥。
 

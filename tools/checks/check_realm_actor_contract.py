@@ -73,7 +73,7 @@ class RealmActorContractTests(unittest.TestCase):
         plan = json.loads((ART / "fixtures/applet-revoke-saga-fixture.json").read_text(encoding="utf-8"))["preview_plan_digest_kat"]
         changed = dict(plan["revoke_plan"], service_id="ak:did_core:webvh:zOther")
         self.assertNotEqual(plan["expected_revoke_plan_digest"], digest(changed))
-        for name, definition in [("applet-install-operations", "applet_revoke_request_body"), ("applet-install-operations", "applet_revoke_preview_request_body"), ("applet-configuration-operations", "intent"), ("applet-bot-operations", "bot_preview_request_body")]:
+        for name, definition in [("applet-install-operations", "applet_revoke_request_body"), ("applet-install-operations", "applet_revoke_preview_request_body"), ("applet-configuration-operations", "intent"), ("applet-bot-operations", "bot_prepare_request_body")]:
             schema = json.loads((ART / f"schemas/{name}.schema.json").read_text(encoding="utf-8"))["$defs"][definition]
             self.assertIn("service_id", schema["required"])
 
@@ -558,6 +558,82 @@ class RealmActorContractTests(unittest.TestCase):
         self.assertFalse(response.is_valid({**hit, "exists": False}))
         self.assertFalse(response.is_valid({"exists":False,"actor_id":actor()}))
         self.assertFalse(response.is_valid({"exists":True}))
+
+    def test_bot_create_forbids_external_ref_with_zero_side_effects(self):
+        case = signature_fixture()["cases"][0]
+        candidate = copy.deepcopy(case["candidate"])
+        create_validator = self.validator("realm-actor", "#/$defs/create_payload")
+        transcript_validator = self.validator("realm-actor", "#/$defs/creation_transcript")
+        create_validator.validate(candidate)
+        transcript = {k: v for k, v in candidate.items() if k != "control_signature"}
+        transcript_validator.validate(transcript)
+        public_key = base64.urlsafe_b64decode(case["public_key_base64url"] + "==")
+        self.assertTrue(verify(case["context"], transcript, candidate["control_signature"], public_key))
+
+        injected_ref = {"protocol": "slack", "instance_id": "team-1", "external_id": "U12345"}
+        bad_payload = {**candidate, "external_ref": injected_ref}
+        bad_transcript = {**transcript, "external_ref": injected_ref}
+        self.assertFalse(create_validator.is_valid(bad_payload))
+        self.assertFalse(transcript_validator.is_valid(bad_transcript))
+
+        model = ControlModel(candidate["creation_scope"]["realm_id"])
+        before = model.export()
+        admitted = (
+            model.create(candidate["actor_id"], candidate["request_id"], digest(bad_payload), verified=True, allowed=True)
+            if create_validator.is_valid(bad_payload)
+            else ("rejected", "schema_violation")
+        )
+        self.assertEqual(admitted, ("rejected", "schema_violation"))
+        self.assertEqual(model.export(), before)
+
+    def test_applet_install_bundle_merger_and_describe_routing_consistency(self):
+        catalog = json.loads((ART / "registry/contract-registry.json").read_text(encoding="utf-8"))
+        surfaces = {row["surface"]: row for row in catalog["operation_registry"]["surface_groups"]}
+        self.assertNotIn("applet_ghost", surfaces)
+        self.assertEqual(surfaces["applet_install"]["surface_class"], "extension")
+        self.assertIn("ak.self.applet.bot.command.prepare.v1", surfaces["applet_install"]["operations"])
+
+        bundles = {row["operation_bundle_id"]: row for row in catalog["operation_registry"]["operation_bundles"]}
+        self.assertNotIn("ak.operation_bundle.station.applet_ghost.v1", bundles)
+        install_bundle_ops = {m["operation_id"] for m in bundles["ak.operation_bundle.station.applet_install.v1"]["members"]}
+        applet_bundle_ops = {m["operation_id"] for m in bundles["ak.operation_bundle.station.applet.v1"]["members"]}
+        self.assertIn("ak.self.applet.bot.command.prepare.v1", install_bundle_ops)
+        self.assertIn("ak.self.applet.install.command.prepare.v1", install_bundle_ops)
+        self.assertIn("ak.edge.applet.ghost.read.resolve.v1", applet_bundle_ops)
+
+        def evaluate_deployment(implemented_ops: set[str], ghost_resolve_authorized: bool):
+            advertised_bundles = {
+                bid
+                for bid, bundle in bundles.items()
+                if bundle["service_kind"] == "station"
+                and {m["operation_id"] for m in bundle["members"]}.issubset(implemented_ops)
+            }
+            bot_prepare_routed = "ak.self.applet.bot.command.prepare.v1" in implemented_ops
+            ghost_resolve_outcome = (
+                "not_implemented"
+                if "ak.edge.applet.ghost.read.resolve.v1" not in implemented_ops
+                else ("authorized" if ghost_resolve_authorized else "capability_denied")
+            )
+            return advertised_bundles, bot_prepare_routed, ghost_resolve_outcome
+
+        # 1. Bot management enabled only (full applet_install implemented, no Ghost resolve grant)
+        adv_1, bot_1, ghost_1 = evaluate_deployment(install_bundle_ops, ghost_resolve_authorized=False)
+        self.assertEqual(adv_1, {"ak.operation_bundle.station.applet_install.v1"})
+        self.assertTrue(bot_1)
+        self.assertEqual(ghost_1, "not_implemented")
+
+        # 2. Incomplete bundle implementation (missing ak.self.applet.bot.command.prepare.v1)
+        incomplete_ops = install_bundle_ops - {"ak.self.applet.bot.command.prepare.v1"}
+        adv_2, bot_2, _ = evaluate_deployment(incomplete_ops, ghost_resolve_authorized=False)
+        self.assertNotIn("ak.operation_bundle.station.applet_install.v1", adv_2)
+        self.assertFalse(bot_2)
+
+        # 3. Applet bridge surface deployed without Ghost resolve grant
+        adv_3, bot_3, ghost_3 = evaluate_deployment(install_bundle_ops | applet_bundle_ops, ghost_resolve_authorized=False)
+        self.assertIn("ak.operation_bundle.station.applet_install.v1", adv_3)
+        self.assertIn("ak.operation_bundle.station.applet.v1", adv_3)
+        self.assertTrue(bot_3)
+        self.assertEqual(ghost_3, "capability_denied")
 
     def test_kr_native_scid_chain_prerotation_signatures_and_witness(self):
         vector = native_recovery_fixture()

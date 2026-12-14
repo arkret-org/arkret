@@ -1138,7 +1138,7 @@ def check_applet_install_epoch_evidence_carrier(lint: Lint) -> None:
         )
 
     for definition_name in (
-        "applet_install_preview_request_body",
+        "applet_install_prepare_request_body",
         "applet_install_request_body",
     ):
         request = definitions.get(definition_name)
@@ -1163,7 +1163,7 @@ def check_applet_install_epoch_evidence_carrier(lint: Lint) -> None:
             "requested_at",
             "requested_expires_at",
         }
-        if definition_name == "applet_install_preview_request_body":
+        if definition_name == "applet_install_prepare_request_body":
             forbidden.add("plan_digest")
         mirrored = sorted(forbidden.intersection(properties))
         if mirrored:

@@ -1351,6 +1351,7 @@
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "default_strand_id": null,
+          "covering_commit_id": null,
           "projected_strands": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
@@ -1361,10 +1362,14 @@
             "ak:did_core:webvh:z6mkfixturecolandexample"
           ]
         },
-        "input": {},
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA",
+          "next_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+        },
         "expected": {
           "decision": "accept",
           "commits": 1,
+          "covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "current": {
             "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
           },
@@ -1385,6 +1390,7 @@
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "projected_strands": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
@@ -1395,10 +1401,14 @@
             "ak:did_core:webvh:z6mkfixturecolandexample"
           ]
         },
-        "input": {},
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB",
+          "next_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm"
+        },
         "expected": {
           "decision": "accept",
           "commits": 1,
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
           "current": {
             "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS"
           },
@@ -1419,6 +1429,7 @@
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
           "projected_strands": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
@@ -1429,12 +1440,16 @@
             "ak:did_core:webvh:z6mkfixturecolandexample"
           ]
         },
-        "input": {},
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+          "next_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn"
+        },
         "expected": {
           "decision": "reject",
           "stage": "precondition",
           "error_code": "failed_precondition",
           "commits": 0,
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
           "current": {
             "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS"
           },
@@ -1455,6 +1470,7 @@
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
           "projected_strands": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
@@ -1465,12 +1481,16 @@
             "ak:did_core:webvh:z6mkfixturecolandexample"
           ]
         },
-        "input": {},
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+          "next_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn"
+        },
         "expected": {
           "decision": "reject",
           "stage": "precondition",
           "error_code": "failed_precondition",
           "commits": 0,
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
           "current": {
             "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS"
           },
@@ -1490,6 +1510,7 @@
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
           "projected_strands": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
@@ -1500,12 +1521,16 @@
             "ak:did_core:webvh:z6mkfixturecolandexample"
           ]
         },
-        "input": {},
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+          "next_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn"
+        },
         "expected": {
           "decision": "reject",
           "stage": "precondition",
           "error_code": "failed_precondition",
           "commits": 0,
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
           "current": {
             "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS"
           },
@@ -1526,6 +1551,7 @@
           "signer_id": "ak:did_core:webvh:z6mkfixtureprincipalexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
           "projected_strands": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
@@ -1536,12 +1562,16 @@
             "ak:did_core:webvh:z6mkfixturecolandexample"
           ]
         },
-        "input": {},
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+          "next_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn"
+        },
         "expected": {
           "decision": "reject",
           "stage": "authority",
           "error_code": "capability_denied",
           "commits": 0,
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
           "current": {
             "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS"
           },
@@ -1561,6 +1591,7 @@
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "default_strand_id": null,
+          "covering_commit_id": null,
           "projected_strands": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "archived",
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
@@ -1571,19 +1602,23 @@
             "ak:did_core:webvh:z6mkfixturecolandexample"
           ]
         },
-        "input": {},
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+          "next_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+        },
         "expected": {
           "decision": "reject",
           "stage": "precondition",
+          "error_code": "failed_precondition",
           "commits": 0,
+          "covering_commit_id": null,
           "current": {
             "default_strand_id": null
           },
           "derived_is_default": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": false,
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": false
-          },
-          "error_code": "failed_precondition"
+          }
         }
       },
       {
@@ -1596,6 +1631,7 @@
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "default_strand_id": null,
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
           "projected_strands": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
@@ -1607,19 +1643,23 @@
           ],
           "cleared": true
         },
-        "input": {},
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+          "next_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn"
+        },
         "expected": {
           "decision": "reject",
           "stage": "precondition",
+          "error_code": "failed_precondition",
           "commits": 0,
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
           "current": {
             "default_strand_id": null
           },
           "derived_is_default": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": false,
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": false
-          },
-          "error_code": "failed_precondition"
+          }
         }
       },
       {
@@ -1633,6 +1673,7 @@
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "default_strand_id": null,
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
           "projected_strands": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
@@ -1644,10 +1685,14 @@
           ],
           "cleared": true
         },
-        "input": {},
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+          "next_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn"
+        },
         "expected": {
           "decision": "accept",
           "commits": 1,
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
           "current": {
             "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
           },
@@ -1661,13 +1706,14 @@
         "payload": {
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
-          "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+          "expected_default_strand_id": null
         },
         "pre_state": {
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-          "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "default_strand_id": null,
+          "covering_commit_id": null,
           "projected_strands": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
@@ -1678,10 +1724,14 @@
             "ak:did_core:webvh:z6mkfixturecolandexample"
           ]
         },
-        "input": {},
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA",
+          "next_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+        },
         "expected": {
           "decision": "accept",
           "commits": 1,
+          "covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "current": {
             "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
           },
@@ -1694,7 +1744,7 @@
       {
         "payload": {
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "strand_id": null,
           "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
         },
         "pre_state": {
@@ -1702,6 +1752,85 @@
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "redacted"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB",
+          "next_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
+          "current": {
+            "default_strand_id": null
+          },
+          "derived_is_default": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": false,
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": false
+          }
+        }
+      },
+      {
+        "payload": {
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": null,
+          "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "archived",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "redacted"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB",
+          "next_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
+          "current": {
+            "default_strand_id": null
+          },
+          "derived_is_default": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": false,
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": false
+          }
+        }
+      },
+      {
+        "payload": {
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": null,
+          "expected_default_strand_id": null
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "default_strand_id": null,
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
           "projected_strands": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
@@ -1711,16 +1840,187 @@
           "authorized_signers": [
             "ak:did_core:webvh:z6mkfixturecolandexample"
           ],
+          "cleared": true
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+          "next_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
+          "current": {
+            "default_strand_id": null
+          },
+          "derived_is_default": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": false,
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": false
+          }
+        }
+      },
+      {
+        "payload": {
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "redacted"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+          "next_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm"
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "payload_schema",
+          "error_code": "schema_violation",
+          "commits": 0,
+          "covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "current": {
+            "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+          },
+          "derived_is_default": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": true,
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": false
+          }
+        }
+      },
+      {
+        "payload": {
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",
+          "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "redacted"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ],
+          "pre_state_confirmed": false
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+          "next_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm"
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "precondition",
+          "error_code": "revision_unavailable",
+          "commits": 0,
+          "covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "current": {
+            "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+          },
+          "derived_is_default": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": true,
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": false
+          }
+        }
+      },
+      {
+        "payload": {
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "redacted"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ],
+          "accepted_event_ids": [
+            "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
+          ],
           "pointer_history": [
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
           ]
         },
-        "input": {},
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7",
+          "next_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo"
+        },
         "expected": {
           "decision": "accept",
           "commits": 1,
+          "covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+          "current": {
+            "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+          },
+          "derived_is_default": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": true,
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": false
+          }
+        }
+      },
+      {
+        "payload": {
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "redacted"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ],
+          "accepted_event_ids": [
+            "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7"
+          ]
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7",
+          "next_commit_id": "ak:stream_commit:ASkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkp"
+        },
+        "expected": {
+          "decision": "duplicate",
+          "commits": 0,
+          "covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
           "current": {
             "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
           },
@@ -1743,21 +2043,25 @@
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "state": "active",
-          "stage": "done",
-          "stage_changed_at": "2026-04-26T00:00:00.000Z",
           "audit_change_count": 1,
           "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "authorized_signers": [
             "ak:did_core:webvh:z6mkfixturecolandexample"
-          ]
+          ],
+          "stage": "done",
+          "stage_changed_at": "2026-04-26T00:00:00.000Z"
         },
         "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB",
+          "next_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
           "event_created_at": "2026-04-26T01:00:00.000Z"
         },
         "expected": {
           "decision": "accept",
           "commits": 1,
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
           "current": {
             "state": "active",
             "stage": "in_progress",
@@ -1778,28 +2082,32 @@
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
           "state": "active",
-          "stage": "in_progress",
-          "stage_changed_at": "2026-04-26T01:00:00.000Z",
           "audit_change_count": 2,
           "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "authorized_signers": [
             "ak:did_core:webvh:z6mkfixturecolandexample"
-          ]
+          ],
+          "stage": "in_progress",
+          "stage_changed_at": "2026-04-26T01:00:00.000Z"
         },
         "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+          "next_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
           "event_created_at": "2026-04-26T02:00:00.000Z"
         },
         "expected": {
           "decision": "accept",
           "commits": 1,
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
           "current": {
             "state": "active",
             "stage": "in_progress",
             "stage_changed_at": "2026-04-26T01:00:00.000Z"
           },
-          "audit_change_count": 2,
-          "audit_recorded": false
+          "audit_change_count": 3,
+          "audit_recorded": true
         }
       },
       {
@@ -1813,16 +2121,58 @@
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
-          "state": "archived",
+          "covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+          "state": "active",
+          "audit_change_count": 4,
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ],
           "stage": "in_progress",
-          "stage_changed_at": "2026-04-26T01:00:00.000Z",
+          "stage_changed_at": "2026-04-26T01:00:00.000Z"
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB8",
+          "next_commit_id": "ak:stream_commit:ASkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkp",
+          "event_created_at": "2026-04-26T02:30:00.000Z"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "covering_commit_id": "ak:stream_commit:ASkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkp",
+          "current": {
+            "state": "active",
+            "stage": "done",
+            "stage_changed_at": "2026-04-26T02:30:00.000Z"
+          },
+          "audit_change_count": 5,
+          "audit_recorded": true
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "stage": "done",
+          "expected_stage": "in_progress"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
+          "state": "archived",
           "audit_change_count": 2,
           "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "authorized_signers": [
             "ak:did_core:webvh:z6mkfixturecolandexample"
-          ]
+          ],
+          "stage": "in_progress",
+          "stage_changed_at": "2026-04-26T01:00:00.000Z"
         },
         "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7",
+          "next_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
           "event_created_at": "2026-04-26T03:00:00.000Z"
         },
         "expected": {
@@ -1831,6 +2181,7 @@
           "error_code": "failed_precondition",
           "reason_code": "strand_not_active",
           "commits": 0,
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
           "current": {
             "state": "archived",
             "stage": "in_progress",
@@ -1851,16 +2202,19 @@
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
           "state": "redacted",
-          "stage": "in_progress",
-          "stage_changed_at": "2026-04-26T01:00:00.000Z",
           "audit_change_count": 2,
           "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "authorized_signers": [
             "ak:did_core:webvh:z6mkfixturecolandexample"
-          ]
+          ],
+          "stage": "in_progress",
+          "stage_changed_at": "2026-04-26T01:00:00.000Z"
         },
         "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7",
+          "next_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
           "event_created_at": "2026-04-26T03:00:00.000Z"
         },
         "expected": {
@@ -1869,6 +2223,7 @@
           "error_code": "failed_precondition",
           "reason_code": "strand_already_terminal",
           "commits": 0,
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
           "current": {
             "state": "redacted",
             "stage": "in_progress",
@@ -1889,16 +2244,19 @@
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
           "state": "active",
-          "stage": "in_progress",
-          "stage_changed_at": "2026-04-26T01:00:00.000Z",
           "audit_change_count": 2,
           "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "authorized_signers": [
             "ak:did_core:webvh:z6mkfixturecolandexample"
-          ]
+          ],
+          "stage": "in_progress",
+          "stage_changed_at": "2026-04-26T01:00:00.000Z"
         },
         "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7",
+          "next_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
           "event_created_at": "2026-04-26T03:00:00.000Z"
         },
         "expected": {
@@ -1906,6 +2264,7 @@
           "stage": "precondition",
           "error_code": "failed_precondition",
           "commits": 0,
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
           "current": {
             "state": "active",
             "stage": "in_progress",
@@ -1927,16 +2286,19 @@
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
           "state": "active",
-          "stage": "in_progress",
-          "stage_changed_at": "2026-04-26T01:00:00.000Z",
           "audit_change_count": 2,
           "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "authorized_signers": [
             "ak:did_core:webvh:z6mkfixturecolandexample"
-          ]
+          ],
+          "stage": "in_progress",
+          "stage_changed_at": "2026-04-26T01:00:00.000Z"
         },
         "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7",
+          "next_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
           "event_created_at": "2026-04-26T03:00:00.000Z"
         },
         "expected": {
@@ -1944,12 +2306,50 @@
           "stage": "payload_schema",
           "error_code": "schema_violation",
           "commits": 0,
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
           "current": {
             "state": "active",
             "stage": "in_progress",
             "stage_changed_at": "2026-04-26T01:00:00.000Z"
           },
           "audit_change_count": 2,
+          "audit_recorded": false
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "stage": "done",
+          "expected_stage": null
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "state": "active",
+          "audit_change_count": 0,
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA",
+          "next_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
+          "event_created_at": "2026-04-26T00:00:00.000Z"
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "payload_schema",
+          "error_code": "schema_violation",
+          "commits": 0,
+          "covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "current": {
+            "state": "active"
+          },
+          "audit_change_count": 0,
           "audit_recorded": false
         }
       },
@@ -1963,16 +2363,19 @@
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
           "state": "active",
-          "stage": "in_progress",
-          "stage_changed_at": "2026-04-26T01:00:00.000Z",
           "audit_change_count": 2,
           "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "authorized_signers": [
             "ak:did_core:webvh:z6mkfixturecolandexample"
-          ]
+          ],
+          "stage": "in_progress",
+          "stage_changed_at": "2026-04-26T01:00:00.000Z"
         },
         "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7",
+          "next_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
           "event_created_at": "2026-04-26T03:00:00.000Z"
         },
         "expected": {
@@ -1980,6 +2383,7 @@
           "stage": "precondition",
           "error_code": "failed_precondition",
           "commits": 0,
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
           "current": {
             "state": "active",
             "stage": "in_progress",
@@ -1999,16 +2403,19 @@
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
           "state": "active",
-          "stage": "in_progress",
-          "stage_changed_at": "2026-04-26T01:00:00.000Z",
           "audit_change_count": 2,
           "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "authorized_signers": [
             "ak:did_core:webvh:z6mkfixturecolandexample"
-          ]
+          ],
+          "stage": "in_progress",
+          "stage_changed_at": "2026-04-26T01:00:00.000Z"
         },
         "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7",
+          "next_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
           "event_created_at": "2026-04-26T03:00:00.000Z"
         },
         "expected": {
@@ -2016,12 +2423,97 @@
           "stage": "precondition",
           "error_code": "failed_precondition",
           "commits": 0,
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
           "current": {
             "state": "active",
             "stage": "in_progress",
             "stage_changed_at": "2026-04-26T01:00:00.000Z"
           },
           "audit_change_count": 2,
+          "audit_recorded": false
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "stage": "done",
+          "expected_stage": "in_progress"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
+          "state": "active",
+          "audit_change_count": 2,
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ],
+          "stage": "in_progress",
+          "stage_changed_at": "2026-04-26T01:00:00.000Z",
+          "pre_state_confirmed": false
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7",
+          "next_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+          "event_created_at": "2026-04-26T03:00:00.000Z"
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "precondition",
+          "error_code": "revision_unavailable",
+          "commits": 0,
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
+          "current": {
+            "state": "active",
+            "stage": "in_progress",
+            "stage_changed_at": "2026-04-26T01:00:00.000Z"
+          },
+          "audit_change_count": 2,
+          "audit_recorded": false
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "stage": "in_progress",
+          "expected_stage": "in_progress"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
+          "state": "active",
+          "audit_change_count": 3,
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ],
+          "stage": "in_progress",
+          "stage_changed_at": "2026-04-26T01:00:00.000Z",
+          "accepted_event_ids": [
+            "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6"
+          ]
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+          "next_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+          "event_created_at": "2026-04-26T02:00:00.000Z"
+        },
+        "expected": {
+          "decision": "duplicate",
+          "commits": 0,
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
+          "current": {
+            "state": "active",
+            "stage": "in_progress",
+            "stage_changed_at": "2026-04-26T01:00:00.000Z"
+          },
+          "audit_change_count": 3,
           "audit_recorded": false
         }
       },
@@ -2035,6 +2527,7 @@
           "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "covering_commit_id": "ak:stream_commit:ASkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkp",
           "state": "active",
           "audit_change_count": 0,
           "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
@@ -2043,11 +2536,14 @@
           ]
         },
         "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA",
+          "next_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "event_created_at": "2026-04-26T00:00:00.000Z"
         },
         "expected": {
           "decision": "accept",
           "commits": 1,
+          "covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "current": {
             "state": "active",
             "stage": "done",
@@ -2055,6 +2551,666 @@
           },
           "audit_change_count": 1,
           "audit_recorded": true
+        }
+      }
+    ],
+    "ak.strand.watch.set": [
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "level": "all",
+          "level_public": true
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "covering_commit_id": null,
+          "watch_value": null,
+          "scope_readable": true
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA",
+          "next_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "current": {
+            "status": "current",
+            "value": {
+              "level": "all",
+              "level_public": true
+            }
+          }
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "level": "all",
+          "expected_value": null
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "covering_commit_id": null,
+          "watch_value": null,
+          "scope_readable": true
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA",
+          "next_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "precondition",
+          "error_code": "failed_precondition",
+          "commits": 0,
+          "covering_commit_id": null,
+          "current": {
+            "status": "never_written",
+            "value": null
+          }
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "level": null,
+          "expected_value": {
+            "level": "all",
+            "level_public": true
+          }
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "watch_value": {
+            "level": "all",
+            "level_public": true
+          },
+          "scope_readable": true
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB",
+          "next_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
+          "current": {
+            "status": "current",
+            "value": null
+          }
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "level": "muted"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
+          "watch_value": null,
+          "scope_readable": true
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+          "next_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn"
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "precondition",
+          "error_code": "failed_precondition",
+          "commits": 0,
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
+          "current": {
+            "status": "current",
+            "value": null
+          }
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "level": "muted",
+          "expected_value": null
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
+          "watch_value": null,
+          "scope_readable": true
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+          "next_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
+          "current": {
+            "status": "current",
+            "value": {
+              "level": "muted"
+            }
+          }
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "level": "all",
+          "level_public": true,
+          "expected_value": {
+            "level": "muted"
+          }
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
+          "watch_value": {
+            "level": "muted"
+          },
+          "scope_readable": true
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7",
+          "next_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+          "current": {
+            "status": "current",
+            "value": {
+              "level": "all",
+              "level_public": true
+            }
+          }
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "level": null,
+          "expected_value": {
+            "level": "all",
+            "level_public": true
+          }
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+          "watch_value": {
+            "level": "all",
+            "level_public": true
+          },
+          "scope_readable": true
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB8",
+          "next_commit_id": "ak:stream_commit:ASkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkp"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "covering_commit_id": "ak:stream_commit:ASkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkp",
+          "current": {
+            "status": "current",
+            "value": null
+          }
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "level": "muted",
+          "expected_value": {
+            "level": "all"
+          }
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+          "watch_value": {
+            "level": "all",
+            "level_public": true
+          },
+          "scope_readable": true
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB8",
+          "next_commit_id": "ak:stream_commit:ASkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkp"
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "precondition",
+          "error_code": "failed_precondition",
+          "commits": 0,
+          "covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+          "current": {
+            "status": "current",
+            "value": {
+              "level": "all",
+              "level_public": true
+            }
+          }
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "level": null,
+          "level_public": false,
+          "expected_value": {
+            "level": "all",
+            "level_public": true
+          }
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+          "watch_value": {
+            "level": "all",
+            "level_public": true
+          },
+          "scope_readable": true
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB8",
+          "next_commit_id": "ak:stream_commit:ASkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkp"
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "payload_schema",
+          "error_code": "schema_violation",
+          "commits": 0,
+          "covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+          "current": {
+            "status": "current",
+            "value": {
+              "level": "all",
+              "level_public": true
+            }
+          }
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "level": "muted",
+          "expected_value": {
+            "level": "all",
+            "level_public": true
+          }
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:governor.example"
+            }
+          },
+          "covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+          "watch_value": {
+            "level": "all",
+            "level_public": true
+          },
+          "scope_readable": true
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB8",
+          "next_commit_id": "ak:stream_commit:ASkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkp"
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "authority",
+          "error_code": "capability_denied",
+          "commits": 0,
+          "covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+          "current": {
+            "status": "current",
+            "value": {
+              "level": "all",
+              "level_public": true
+            }
+          }
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "level": "muted",
+          "expected_value": {
+            "level": "all",
+            "level_public": true
+          }
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+          "watch_value": {
+            "level": "all",
+            "level_public": true
+          },
+          "scope_readable": true,
+          "pre_state_confirmed": false
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB8",
+          "next_commit_id": "ak:stream_commit:ASkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkp"
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "precondition",
+          "error_code": "revision_unavailable",
+          "commits": 0,
+          "covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+          "current": {
+            "status": "current",
+            "value": {
+              "level": "all",
+              "level_public": true
+            }
+          }
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "level": "all",
+          "level_public": true,
+          "expected_value": {
+            "level": "all",
+            "level_public": true
+          }
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+          "watch_value": {
+            "level": "all",
+            "level_public": true
+          },
+          "scope_readable": true,
+          "accepted_event_ids": [
+            "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7"
+          ]
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB9",
+          "next_commit_id": "ak:stream_commit:ASoqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioq"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "covering_commit_id": "ak:stream_commit:ASoqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioq",
+          "current": {
+            "status": "current",
+            "value": {
+              "level": "all",
+              "level_public": true
+            }
+          }
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "level": "all",
+          "level_public": true,
+          "expected_value": {
+            "level": "all",
+            "level_public": true
+          }
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:webvh:z6mkfixturecolandexample"
+            }
+          },
+          "covering_commit_id": "ak:stream_commit:ASoqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioq",
+          "watch_value": {
+            "level": "all",
+            "level_public": true
+          },
+          "scope_readable": true,
+          "accepted_event_ids": [
+            "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB9"
+          ]
+        },
+        "input": {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB9",
+          "next_commit_id": "ak:stream_commit:ASkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkp"
+        },
+        "expected": {
+          "decision": "duplicate",
+          "commits": 0,
+          "covering_commit_id": "ak:stream_commit:ASoqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioq",
+          "current": {
+            "status": "current",
+            "value": {
+              "level": "all",
+              "level_public": true
+            }
+          }
         }
       }
     ]
@@ -2078,5 +3234,212 @@
       "expected": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
       "revision": 1
     }
-  ]
+  ],
+  "strand_supplemental_sequences": {
+    "default_strand_race_sequences": [
+      {
+        "name": "active_clear_before_redaction_leaves_pointer_revision_at_clear_commit",
+        "initial": {
+          "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "pointer_covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active"
+          }
+        },
+        "steps": [
+          {
+            "kind": "ak.realm.set_default_strand",
+            "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB",
+            "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+            "strand_id": null,
+            "next_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
+            "expected": {
+              "decision": "accept",
+              "commits": 1,
+              "default_strand_id": null,
+              "pointer_covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
+              "projected_strands": {
+                "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
+                "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active"
+              }
+            }
+          },
+          {
+            "kind": "ak.redaction",
+            "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+            "target_ref": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+            "next_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
+            "expected": {
+              "decision": "accept",
+              "commits": 1,
+              "default_strand_id": null,
+              "pointer_covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
+              "projected_strands": {
+                "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "redacted",
+                "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "redaction_before_active_clear_atomically_clears_and_rejects_stale_clear_with_zero_side_effects",
+        "initial": {
+          "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "pointer_covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active"
+          }
+        },
+        "steps": [
+          {
+            "kind": "ak.redaction",
+            "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB",
+            "target_ref": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+            "next_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
+            "expected": {
+              "decision": "accept",
+              "commits": 1,
+              "default_strand_id": null,
+              "pointer_covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
+              "projected_strands": {
+                "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "redacted",
+                "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active"
+              }
+            }
+          },
+          {
+            "kind": "ak.realm.set_default_strand",
+            "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+            "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+            "strand_id": null,
+            "next_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
+            "expected": {
+              "decision": "reject",
+              "error_code": "failed_precondition",
+              "commits": 0,
+              "default_strand_id": null,
+              "pointer_covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
+              "projected_strands": {
+                "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "redacted",
+                "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active"
+              }
+            }
+          },
+          {
+            "kind": "ak.realm.set_default_strand",
+            "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7",
+            "expected_default_strand_id": null,
+            "strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",
+            "next_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+            "expected": {
+              "decision": "accept",
+              "commits": 1,
+              "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",
+              "pointer_covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+              "projected_strands": {
+                "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "redacted",
+                "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "strand_revision_isolation_sequences": [
+      {
+        "name": "title_and_synthesis_commits_advance_strand_revision_while_stage_aba_and_synthesis_cas_each_keep_their_contract",
+        "initial": {
+          "strand_covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "stage": "done",
+          "stage_changed_at": "2026-04-26T00:00:00.000Z",
+          "synthesis_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+          "audit_change_count": 1
+        },
+        "steps": [
+          {
+            "kind": "ak.strand.stage.set",
+            "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB",
+            "expected_stage": "done",
+            "stage": "in_progress",
+            "event_created_at": "2026-04-26T01:00:00.000Z",
+            "next_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
+            "expected": {
+              "decision": "accept",
+              "commits": 1,
+              "strand_covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
+              "stage": "in_progress",
+              "stage_changed_at": "2026-04-26T01:00:00.000Z",
+              "synthesis_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+              "audit_change_count": 2
+            }
+          },
+          {
+            "kind": "ak.strand.update.title_only",
+            "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+            "next_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
+            "expected": {
+              "decision": "accept",
+              "commits": 1,
+              "strand_covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
+              "stage": "in_progress",
+              "stage_changed_at": "2026-04-26T01:00:00.000Z",
+              "synthesis_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+              "audit_change_count": 3
+            }
+          },
+          {
+            "kind": "ak.strand.synthesis.set",
+            "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7",
+            "expected_synthesis_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+            "next_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+            "expected": {
+              "decision": "accept",
+              "commits": 1,
+              "strand_covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+              "stage": "in_progress",
+              "stage_changed_at": "2026-04-26T01:00:00.000Z",
+              "synthesis_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+              "audit_change_count": 4
+            }
+          },
+          {
+            "kind": "ak.strand.synthesis.set",
+            "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB8",
+            "expected_synthesis_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+            "next_commit_id": "ak:stream_commit:ASkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkp",
+            "expected": {
+              "decision": "reject",
+              "error_code": "cas_conflict",
+              "commits": 0,
+              "strand_covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+              "stage": "in_progress",
+              "stage_changed_at": "2026-04-26T01:00:00.000Z",
+              "synthesis_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+              "audit_change_count": 4
+            }
+          },
+          {
+            "kind": "ak.strand.stage.set",
+            "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB9",
+            "expected_stage": "in_progress",
+            "stage": "done",
+            "event_created_at": "2026-04-26T02:00:00.000Z",
+            "next_commit_id": "ak:stream_commit:ASoqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioq",
+            "expected": {
+              "decision": "accept",
+              "commits": 1,
+              "strand_covering_commit_id": "ak:stream_commit:ASoqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioq",
+              "stage": "done",
+              "stage_changed_at": "2026-04-26T02:00:00.000Z",
+              "synthesis_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
+              "audit_change_count": 5
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

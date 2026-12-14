@@ -57,7 +57,7 @@
       "schema_id": "ak.schema.account_state_view.v1",
       "file": "schemas/account-state-view.schema.json",
       "status": "active",
-      "description": "Server-trusted typed current current state results, deterministic causal-register sources, versioned removal and exact baseline coverage."
+      "description": "Server-trusted typed current-state projections ordered by stream_position, versioned removal and exact baseline coverage."
     },
     {
       "schema_id": "ak.schema.account_status_record.v1",

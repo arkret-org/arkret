@@ -203,6 +203,27 @@
         }
       },
       "additionalProperties": false
+    },
+    "ghost_external_tuple": {
+      "type": "object",
+      "description": "Closed exact Ghost lookup tuple used by ak.edge.applet.ghost.read.resolve.v1 hit responses. Lookup uses external_id, whereas Ghost creation uses external_user_id; alias cross-reads are forbidden.",
+      "required": [
+        "protocol",
+        "instance_id",
+        "external_id"
+      ],
+      "properties": {
+        "protocol": {
+          "$ref": "#/$defs/ghost_external_ref/properties/protocol"
+        },
+        "instance_id": {
+          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
+        },
+        "external_id": {
+          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

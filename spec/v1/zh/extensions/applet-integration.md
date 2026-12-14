@@ -1054,7 +1054,7 @@ Device head／unlock／PUT ACK 只供最小 signed admission；完整原授权�
 不能将 sibling DeviceAuthorize 内其它私密授权材料 随 predecessor 下发。
 公共 current 供给仅为本 Actor recovery＋exact scope series 两项及合格 bound next_prepare_input；Device 逐字 echo。
 event 读取仍只保留本 Device exact authorize 原件，不增加 recipient／series／create／reset／manager.change／begin
-控制原件权限。Station 独立验完整原声明和同 cut 来源，不能为 Device 准备备份而泄漏 creation_scope／external_ref
+控制原件权限。Station 独立验完整原声明和同 cut 来源，不能为 Device 准备备份而泄漏 creation_scope
 或要求 Device 回放 Actor DID／governance；metadata／typed 输入不冒充嵌套 Event 的历史证据。
 合法 PUT 成功只来自原生耐久事务，不可用 frozen packet、Human seed 或本地 journal 代替；
 identity recovery.enabled=false 不单独阻断其它当前业务门均成立的 PUT。

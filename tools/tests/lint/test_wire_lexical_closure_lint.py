@@ -66,22 +66,38 @@ def run_closure() -> Lint:
     return lint
 
 
+from unittest import mock
+
 class MutationHarness(unittest.TestCase):
     def errors_with(self, path: Path, mutate) -> list[str]:
-        """Apply a mutation, run the closure, always restore the original bytes."""
+        """Apply an in-memory virtual mutation and run the closure without touching disk."""
 
-        original = path.read_bytes()
-        document = json.loads(original.decode("utf-8"))
+        target = path.resolve()
+        original_bytes = target.read_bytes()
+        document = json.loads(original_bytes.decode("utf-8"))
         mutate(document)
+        mutated_text = json.dumps(document, ensure_ascii=False, indent=2) + "\n"
+        mutated_bytes = mutated_text.encode("utf-8")
+        real_read_text = Path.read_text
+        real_read_bytes = Path.read_bytes
+
+        def virtual_read_text(candidate: Path, *args, **kwargs) -> str:
+            if candidate.resolve() == target:
+                return mutated_text
+            return real_read_text(candidate, *args, **kwargs)
+
+        def virtual_read_bytes(candidate: Path) -> bytes:
+            if candidate.resolve() == target:
+                return mutated_bytes
+            return real_read_bytes(candidate)
+
         try:
-            path.write_text(
-                json.dumps(document, ensure_ascii=False, indent=2) + "\n",
-                encoding="utf-8",
-                newline="\n",
-            )
-            return run_closure().errors
+            with (
+                mock.patch.object(Path, "read_text", virtual_read_text),
+                mock.patch.object(Path, "read_bytes", virtual_read_bytes),
+            ):
+                return run_closure().errors
         finally:
-            path.write_bytes(original)
             drop_reader_caches()
 
     def assertAnyContains(self, errors: list[str], needle: str) -> None:

@@ -6506,7 +6506,7 @@
         "verb_form": "base",
         "wire_scope": "durable_event",
         "reducer_input": true,
-        "payload": "Sets / changes the Realm's authoritative default discussion Strand pointer. payload = {realm_id, strand_id}; reducer projects payload.strand_id into the Realm projection default_strand_id (single authoritative pointer; avoids multi-default dirty state). Reducer MUST verify the referenced strand_id already exists in this Realm (a projected, non-tombstoned Strand); a dangling reference MUST be rejected with failed_precondition. Strand-side is_default is a derived marker (strand_id == realm.default_strand_id), never independent storage; clients discover the default Strand deterministically from the Realm projection default_strand_id or the Strand projection is_default, NOT from any shared-token implementation detail. Authorization is the standard Realm-admin gate (hold ak.realm.admin, or the same-name action ak.realm.set_default_strand).",
+        "payload": "Sets, changes, or actively clears the Realm's authoritative default discussion Strand pointer. payload = {realm_id, strand_id, expected_default_strand_id?, reason?}; strand_id is required and takes either a projected active StrandId in this Realm or explicit JSON null to clear the default pointer (omitting strand_id is schema_violation). Reducer evaluates expected_default_strand_id and strand_id separately under the same transaction lock: indeterminate prior state fails with revision_unavailable; omitting expected_default_strand_id matches only confirmed never-written; explicit null matches never-written or cleared; a non-null StrandId must equal the current pointer. For non-null strand_id, the target MUST be an already projected active Strand in this Realm (unprojected, archived, or redacted targets reject with failed_precondition); archiving an already-selected default Strand retains the pointer and allows clearing to null without allowing archived re-selection. Every accepted new event produces a StreamCommit and advances pointer revision, including same-value and null-to-null writes; exact Event replay returns the original outcome with zero new Commits. Strand-side is_default is a derived marker (strand_id == realm.default_strand_id), never independent storage. Authorization is the standard Realm-admin gate (hold ak.realm.admin, or the same-name action ak.realm.set_default_strand).",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_set_default_strand_payload",
         "state_writes": [
           {
@@ -6525,7 +6525,7 @@
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_set_default_strand_value",
-            "notes": "Compare expected_default_strand_id against the locked pointer by value. Only never-written permits omission. Explicit null also matches a cleared pointer. A matching same-value set advances revision. Only active local targets may be selected."
+            "notes": "Evaluate expected_default_strand_id and strand_id separately under lock. Indeterminate prior state fails with revision_unavailable. Only never-written permits omitting expected_default_strand_id; explicit null matches never-written or cleared; non-null matches the current pointer. Non-null strand_id requires a projected active local Strand; explicit null actively clears the pointer. Every accepted new event (including same-value and null-to-null) produces a Commit and advances revision; exact replay does not."
           }
         ],
         "id_source": "not_an_object_id",
@@ -8519,7 +8519,7 @@
               "created_at"
             ],
             "value_schema_ref": "schemas/strand.schema.json",
-            "notes": "zh/models/strand-and-message.md section 3.2 and zh/models/common-fields.md section 5.3. expected_stage is a pre-state guard and is not stored. An actual accepted transition derives stage_changed_at from Event created_at; a same-value exact retry preserves it. Archived or redacted targets and failed guards have zero side effects. Compare expected_stage by value under lock before same-value handling. Omit only for an unset stage."
+            "notes": "zh/models/strand-and-message.md section 3.2 and zh/models/common-fields.md section 5.3. expected_stage is a pre-state business-value guard and is not stored; omit only when stage is uninitialized (explicit null is schema_violation, indeterminate prior state is revision_unavailable). Compare expected_stage by value under lock before same-value handling, allowing ABA and non-stage Strand updates that advanced revision. An actual stage change derives stage_changed_at from Event created_at; a same-value self-transition produces a new StreamCommit, advances Strand revision and updates general audit fields (updated_at, updated_by) while preserving stage_changed_at (whereas exact EventId replay returns duplicate with zero new Commits). Archived or redacted targets and failed guards have zero side effects."
           },
           {
             "state_family": "calendar_schedule_source",
@@ -9850,7 +9850,7 @@
         "schema_id": "ak.schema.account_state_view.v1",
         "file": "schemas/account-state-view.schema.json",
         "status": "active",
-        "description": "Server-trusted typed current current state results, deterministic causal-register sources, versioned removal and exact baseline coverage."
+        "description": "Server-trusted typed current-state projections ordered by stream_position, versioned removal and exact baseline coverage."
       },
       {
         "schema_id": "ak.schema.account_status_record.v1",
@@ -13508,6 +13508,7 @@
         "surface": "applet_install",
         "operations": [
           "ak.self.applet.install.command.prepare.v1",
+          "ak.self.applet.bot.command.prepare.v1",
           "ak.self.applet.command.install.v1",
           "ak.self.applet.revoke.command.preview.v1",
           "ak.self.applet.command.revoke.v1",
@@ -13518,13 +13519,6 @@
           "ak.peer.applet.configuration.command.submit.v1"
         ],
         "surface_class": "extension"
-      },
-      {
-        "surface": "applet_ghost",
-        "operations": [
-          "ak.self.applet.bot.command.prepare.v1"
-        ],
-        "surface_class": "interop_bridge"
       },
       {
         "surface": "mimi_interop",
@@ -20488,8 +20482,8 @@
         "idempotency_mechanism": "canonical_hash",
         "canonical_hash_input": "full_body",
         "retry_safe": true,
-        "request_schema_ref": "schemas/applet-bot-operations.schema.json#/$defs/bot_preview_request_body",
-        "response_schema_ref": "schemas/applet-bot-operations.schema.json#/$defs/bot_preview_response_body",
+        "request_schema_ref": "schemas/applet-bot-operations.schema.json#/$defs/bot_prepare_request_body",
+        "response_schema_ref": "schemas/applet-bot-operations.schema.json#/$defs/bot_prepare_response_body",
         "durable_effect": {
           "kind": "none",
           "rationale": "No Event is admitted, but the Station durably records the current subject generation and exact signed request before returning"
@@ -20734,8 +20728,8 @@
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "none",
         "retry_safe": true,
-        "request_schema_ref": "schemas/applet-install-operations.schema.json#/$defs/applet_install_preview_request_body",
-        "response_schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/install_preview_response_body",
+        "request_schema_ref": "schemas/applet-install-operations.schema.json#/$defs/applet_install_prepare_request_body",
+        "response_schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/install_prepare_response_body",
         "durable_effect": {
           "kind": "none",
           "rationale": "No Event is admitted, but the Station atomically persists the branch-subject winner, exact unsigned payload, exact signed request, and superseded generations before returning"
@@ -21414,7 +21408,7 @@
               }
             },
             "409": {
-              "description": "`focus_mismatch` — requested `focus_id` differs from the\nalready-committed `ak.call.state.session_focus`; clients MUST\nre-target the established focus rather than retrying; or\n`mls_governance_binding_stale` — the current MLS group has not yet\ncovered its current key_access_revision; or\n`media_plaintext_service_not_authorised` for SFUs negotiating\ndecryption role without `plaintext_visible_services` entry.\n",
+              "description": "`focus_mismatch` — requested `focus_id` differs from the\nalready-committed `ak.call.state.session_focus`; clients MUST\nre-target the established focus rather than retrying; or\n`mls_governance_binding_stale` — an activated parent-scope chat MLS\ngroup or (outside exact creator-endpoint voluntary first-leg\nbootstrap) the Call-dedicated MLS group is uncreated or has not yet\ncovered its current key_access_revision; or\n`media_plaintext_service_not_authorised` for SFUs negotiating\ndecryption role without `plaintext_visible_services` entry.\n",
               "content": {
                 "application/problem+json": {
                   "schema": {
@@ -24697,7 +24691,7 @@
           "kind": "none",
           "rationale": "Read-only authorized exact material."
         },
-        "notes": "Exact target-only private Realm actor current/Event/original outcome material. Same-cut values are signed with request digest, nonce, authenticated audience and current governance tenure. See extensions/realm-actors.md section 8. No list, wildcard or business permission is granted. Managed Device authentication is restricted to its own full actor and exact signed metadata scope. For purpose=current it may request only public realm_actor_recovery and exact-scope realm_actor_key_backup_active_series selectors together, with pending=null and current original Device authorization/generation; only a complete same-cut qualified result may carry non-null next_prepare_input{authorization_binding,content_backup_recipient,active_series_id} for exact echo. For purpose=event it may read only its own exact Device authorization original, preserving the old narrow permission. Current recipient declarations (including creation_scope/external_ref), series Event originals and their DID/governance sources are not Device-readable. Station independently validates them before supplying bound typed next_prepare_input; Device has no need to read/replay them. Station internally verifies reset-to-exact-accepted-begin closure without disclosing begin or requiring Device control-history replay. No other current/history/control enumeration, arbitrary recipient/series, sibling authorization original or private archive source is granted. Controller authentication requires a current accepted method. Realm actor recovery uses current manager Service authentication and accepted standing recovery authority; begin/finish never require the lost control key or a business grant. Exact lifecycle outcomes remain separate from immutable Event acceptance. See extensions/realm-actors.md section 10. Real Accounts use their own Account Station, with exact audit authority; foreign governance is reached only through ak.peer.realm_actor.read.material.v1 and final local credential delivery validation. Unknown or invisible targets and authenticated callers without exact disclosure/audit rights return uniform not_found. Credential and signature failures retain their universal errors; missing native originals remain unavailable rather than an empty success.",
+        "notes": "Exact target-only private Realm actor current/Event/original outcome material. Same-cut values are signed with request digest, nonce, authenticated audience and current governance tenure. See extensions/realm-actors.md section 8. No list, wildcard or business permission is granted. Managed Device authentication is restricted to its own full actor and exact signed metadata scope. For purpose=current it may request only public realm_actor_recovery and exact-scope realm_actor_key_backup_active_series selectors together, with pending=null and current original Device authorization/generation; only a complete same-cut qualified result may carry non-null next_prepare_input{authorization_binding,content_backup_recipient,active_series_id} for exact echo. For purpose=event it may read only its own exact Device authorization original, preserving the old narrow permission. Current recipient declarations (including creation_scope), series Event originals and their DID/governance sources are not Device-readable. Station independently validates them before supplying bound typed next_prepare_input; Device has no need to read/replay them. Station internally verifies reset-to-exact-accepted-begin closure without disclosing begin or requiring Device control-history replay. No other current/history/control enumeration, arbitrary recipient/series, sibling authorization original or private archive source is granted. Controller authentication requires a current accepted method. Realm actor recovery uses current manager Service authentication and accepted standing recovery authority; begin/finish never require the lost control key or a business grant. Exact lifecycle outcomes remain separate from immutable Event acceptance. See extensions/realm-actors.md section 10. Real Accounts use their own Account Station, with exact audit authority; foreign governance is reached only through ak.peer.realm_actor.read.material.v1 and final local credential delivery validation. Unknown or invisible targets and authenticated callers without exact disclosure/audit rights return uniform not_found. Credential and signature failures retain their universal errors; missing native originals remain unavailable rather than an empty success.",
         "auth_requirements": {
           "service_signature": {
             "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
@@ -24731,7 +24725,7 @@
         },
         "max_canonical_body_bytes": 4194304,
         "http_binding": {
-          "description": "Preserve existing exact native material roles. For native backup preparation a managed Device may read only its own public recovery/recipient and one exact-scope active-series current selection. That native series current value has only active_series_id, series_pointer_version, manager_ref, recovery_ref and recipient_ref; its selector binds full actor/exact scope/class and original source/revision remain intact. Full record/previous_series_ids/inner proof are not disclosed to Device. Require pending=null and the same live Device authorization/generation. Only a complete same-cut result may return the optional non-null closed next_prepare_input containing authorization_binding, content_backup_recipient and active_series_id for byte-exact echo. Device Event reads retain only its own exact DeviceAuthorize; this adds no recipient/series/create/reset/manager-change/begin control original reads. The Station independently verifies complete declaration/DID/series/current-reset-to-exact-begin closure at the same current cut; it does not disclose creation_scope/external_ref or other out-of-scope control information. Public metadata/typed next input is an authenticated bound supply, not nested Event historical evidence or permission for client Actor-DID/governance/receipt-signer network discovery. Manager archive/source retains its complete immutable originals. No archive private key, inferred Event coordinates or raw root is supplied.",
+          "description": "Preserve existing exact native material roles. For native backup preparation a managed Device may read only its own public recovery/recipient and one exact-scope active-series current selection. That native series current value has only active_series_id, series_pointer_version, manager_ref, recovery_ref and recipient_ref; its selector binds full actor/exact scope/class and original source/revision remain intact. Full record/previous_series_ids/inner proof are not disclosed to Device. Require pending=null and the same live Device authorization/generation. Only a complete same-cut result may return the optional non-null closed next_prepare_input containing authorization_binding, content_backup_recipient and active_series_id for byte-exact echo. Device Event reads retain only its own exact DeviceAuthorize; this adds no recipient/series/create/reset/manager-change/begin control original reads. The Station independently verifies complete declaration/DID/series/current-reset-to-exact-begin closure at the same current cut; it does not disclose creation_scope or other out-of-scope control information. Public metadata/typed next input is an authenticated bound supply, not nested Event historical evidence or permission for client Actor-DID/governance/receipt-signer network discovery. Manager archive/source retains its complete immutable originals. No archive private key, inferred Event coordinates or raw root is supplied.",
           "parameters": [],
           "security": [
             {
@@ -26328,19 +26322,6 @@
         ]
       },
       {
-        "operation_bundle_id": "ak.operation_bundle.station.applet_ghost.v1",
-        "service_kind": "station",
-        "deployment_evidence": [
-          "ak.deployment_prototype.coland_station.v1#applet_ghost"
-        ],
-        "members": [
-          {
-            "operation_id": "ak.self.applet.bot.command.prepare.v1",
-            "binding_kind": "http_json"
-          }
-        ]
-      },
-      {
         "operation_bundle_id": "ak.operation_bundle.station.applet_install.v1",
         "service_kind": "station",
         "deployment_evidence": [
@@ -26357,6 +26338,10 @@
           },
           {
             "operation_id": "ak.self.applet.authority.read.material.v1",
+            "binding_kind": "http_json"
+          },
+          {
+            "operation_id": "ak.self.applet.bot.command.prepare.v1",
             "binding_kind": "http_json"
           },
           {
@@ -31917,7 +31902,7 @@
         "reset_begin_closure": "Station_only_independently_verifies_exact_accepted_begin_before_supplying_next_prepare_input_no_Device_begin_enumeration",
         "general_control_history": false,
         "current_recipient_or_series_original_disclosed": false,
-        "creation_scope_external_ref_did_and_other_private_fields_disclosed": false
+        "creation_scope_did_and_other_private_fields_disclosed": false
       },
       "current_put_gates": [
         "manager_and_original_registration",
@@ -32974,11 +32959,11 @@
           "AppletActorView": {
             "openapi_reference": "../schemas/applet-edge-operations.schema.json#/$defs/applet_actor_view"
           },
-          "AppletInstallPreviewRequestBody": {
-            "openapi_reference": "../schemas/applet-install-operations.schema.json#/$defs/applet_install_preview_request_body"
+          "AppletInstallPrepareRequestBody": {
+            "openapi_reference": "../schemas/applet-install-operations.schema.json#/$defs/applet_install_prepare_request_body"
           },
-          "AppletInstallPreviewResponseBody": {
-            "openapi_reference": "../schemas/applet-install-authoring.schema.json#/$defs/install_preview_response_body"
+          "AppletInstallPrepareResponseBody": {
+            "openapi_reference": "../schemas/applet-install-authoring.schema.json#/$defs/install_prepare_response_body"
           },
           "AppletInstallRequestBody": {
             "openapi_reference": "../schemas/applet-install-operations.schema.json#/$defs/applet_install_request_body"

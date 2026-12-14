@@ -1046,7 +1046,7 @@
           }
         }
       },
-      "instance_note": "The wire array is retained for compatibility of the payload shape but maxItems=1 enforces the deterministic schedule winner; any extra basis ref is schema-invalid."
+      "instance_note": "The wire array carries the single observed schedule revision EventId (minItems=1, maxItems=1) under single-authority stream_position ordering; any extra basis ref is schema-invalid."
     },
     {
       "name": "rsvp_admission_occurrence_without_zone_rejected",
@@ -1225,15 +1225,15 @@
     {
       "name": "schedule_revision_concurrent_writes_choose_one_winner",
       "vector_id": "ak.vector.calendar.schedule_revision.v1",
-      "precondition": "two concurrent accepted schedule updates produce different canonical calendar bytes",
-      "action": "compute the schedule current-value projection and author ak.rsvp.set against its winner",
+      "precondition": "two accepted schedule updates on the same authoritative stream produce different canonical calendar bytes",
+      "action": "compute the schedule current-value projection and author ak.rsvp.set against its current source",
       "semantic_outcome": "accept",
-      "expected_projection": "exactly one schedule_revision_source wins by fixed (depth,EventId) rank; schedule_basis_refs contains only that source and no resolution Event is required"
+      "expected_projection": "the Governing Station serializes accepted writes by stream_position so the highest stream_position eligible schedule write is the unique schedule_revision_source; schedule_basis_refs contains only that source and no resolution Event is required"
     },
     {
       "name": "schedule_revision_unreadable_winner_blocks_local_authoring",
       "vector_id": "ak.vector.calendar.schedule_revision.v1",
-      "precondition": "the deterministic schedule winner is encrypted and the authoring client lacks a valid scope key",
+      "precondition": "the current schedule revision is encrypted and the authoring client lacks a valid scope key",
       "action": "authoring client attempts to construct ak.rsvp.set",
       "semantic_outcome": "reject",
       "expected_reason_code": "calendar_schedule_unavailable",
@@ -1242,10 +1242,10 @@
     {
       "name": "schedule_revision_equal_value_writes_still_choose_one_identity",
       "vector_id": "ak.vector.calendar.schedule_revision.v1",
-      "precondition": "two concurrent writes decrypt to identical canonical calendar bytes",
+      "precondition": "two accepted schedule writes on the same authoritative stream decrypt to identical canonical calendar bytes",
       "action": "compute schedule_revision_source",
       "semantic_outcome": "accept",
-      "expected_projection": "one source identity wins by fixed (depth,EventId) rank; equal plaintext does not merge Event identities"
+      "expected_projection": "the later accepted write by stream_position becomes schedule_revision_source; equal plaintext does not merge Event identities"
     },
     {
       "name": "schedule_revision_non_calendar_update_is_not_a_revision",
@@ -1290,10 +1290,10 @@
     {
       "name": "rsvp_effective_projection_causal_successor_dominates",
       "vector_id": "ak.vector.calendar.rsvp_effective_projection.v1",
-      "precondition": "the same responder rewrites an earlier RSVP while observing it",
-      "action": "join the current-value projection current state in either arrival order",
+      "precondition": "the same responder rewrites an earlier RSVP on the authoritative stream",
+      "action": "reduce the typed RSVP current state in either arrival order",
       "semantic_outcome": "accept",
-      "expected_projection": "the causal successor is the unique winner and the result is independent of arrival order, HLC and created_at"
+      "expected_projection": "the accepted write with the higher stream_position on that stream is the unique current state value, independent of arrival order, HLC and created_at"
     },
     {
       "name": "rsvp_effective_projection_missing_key_is_not_a_status",
@@ -1306,10 +1306,10 @@
     {
       "name": "rsvp_effective_projection_ciphertext_difference_is_not_conflict",
       "vector_id": "ak.vector.calendar.rsvp_effective_projection.v1",
-      "precondition": "two concurrent writes whose plaintext responses and basis are identical",
-      "action": "compute the current-value projection winner after decryption",
+      "precondition": "two accepted RSVP writes for the same responder and target whose plaintext responses and basis are identical",
+      "action": "reduce the typed RSVP current state after decryption",
       "semantic_outcome": "accept",
-      "expected_projection": "one source identity wins by fixed (depth,EventId) rank; equal plaintext does not merge identities or create conflict"
+      "expected_projection": "the later accepted write by stream_position on the authoritative stream is the unique current state value; equal plaintext or distinct ciphertext neither merges Event identities nor creates conflict"
     },
     {
       "name": "rsvp_admission_non_attendee_with_capability_accepted",
@@ -1470,6 +1470,729 @@
       "semantic_outcome": "reject",
       "expected_reason_code": "unsupported_feature",
       "expected_projection": "default posture: plaintext RSVP is refused unless explicitly authorized on both axes"
+    }
+  ],
+  "executable_reduction_cases": [
+    {
+      "name": "reverse_delivery_and_write_scope_filter_reduce_by_stream_position",
+      "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+      "target_write_scope": {
+        "kind": "realm",
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+      },
+      "authoritative_stream_ref": {
+        "kind": "realm",
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+      },
+      "quarantined_event_ids": [],
+      "delivered_commits": [
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB8",
+          "kind": "ak.strand.update",
+          "target_strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 15,
+          "writes_calendar_subtree": true,
+          "schedule": {
+            "start": "2026-06-25T10:00:00",
+            "end": "2026-06-25T11:00:00",
+            "timezone": "America/Los_Angeles",
+            "all_day": false,
+            "recurring": true
+          }
+        },
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB9",
+          "kind": "ak.strand.update",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P"
+          },
+          "stream_position": 99,
+          "writes_calendar_subtree": true,
+          "schedule": {
+            "start": "2026-06-29T10:00:00",
+            "end": "2026-06-29T11:00:00",
+            "timezone": "America/Los_Angeles",
+            "all_day": false,
+            "recurring": true
+          }
+        },
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB",
+          "kind": "ak.strand.update",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 9,
+          "writes_calendar_subtree": true,
+          "schedule": {
+            "start": "2026-06-22T09:00:00",
+            "end": "2026-06-22T10:30:00",
+            "timezone": "America/Los_Angeles",
+            "all_day": false,
+            "recurring": true
+          }
+        },
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7",
+          "kind": "ak.rsvp.set",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 11,
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "occurrence": null,
+          "schedule_basis_refs": [
+            "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
+          ],
+          "status": "accepted",
+          "ciphertext_tag": "ct-v2"
+        },
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+          "kind": "ak.rsvp.set",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 5,
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "occurrence": null,
+          "schedule_basis_refs": [
+            "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
+          ],
+          "status": "declined",
+          "ciphertext_tag": "ct-v1"
+        },
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA",
+          "kind": "ak.strand.create",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 2,
+          "writes_calendar_subtree": true,
+          "schedule": {
+            "start": "2026-06-22T09:00:00",
+            "end": "2026-06-22T10:00:00",
+            "timezone": "America/Los_Angeles",
+            "all_day": false,
+            "recurring": true
+          }
+        }
+      ],
+      "expected": {
+        "decision": "ok",
+        "schedule_revision_source": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB",
+        "schedule_stream_position": 9,
+        "strand_stream_position": 9,
+        "rsvp_partitions": [
+          {
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:web:alice.example",
+                "station_id": "ak:did_core:web:station.example"
+              }
+            },
+            "occurrence": null,
+            "winner_event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7",
+            "winner_stream_position": 11,
+            "status": "accepted",
+            "basis_state": "effective_needs_reconfirmation"
+          }
+        ]
+      }
+    },
+    {
+      "name": "same_value_schedule_write_and_title_update_preserve_or_advance_source_accurately",
+      "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+      "target_write_scope": {
+        "kind": "realm",
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+      },
+      "authoritative_stream_ref": {
+        "kind": "realm",
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+      },
+      "quarantined_event_ids": [],
+      "delivered_commits": [
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA",
+          "kind": "ak.strand.create",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 1,
+          "writes_calendar_subtree": true,
+          "schedule": {
+            "start": "2026-06-22T09:00:00",
+            "end": "2026-06-22T10:00:00",
+            "timezone": "America/Los_Angeles",
+            "all_day": false,
+            "recurring": true
+          }
+        },
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+          "kind": "ak.rsvp.set",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 3,
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "occurrence": "2026-06-22T09:00:00[America/Los_Angeles]",
+          "schedule_basis_refs": [
+            "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
+          ],
+          "status": "accepted",
+          "ciphertext_tag": "ct-a1"
+        },
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB",
+          "kind": "ak.strand.update",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 6,
+          "writes_calendar_subtree": true,
+          "schedule": {
+            "start": "2026-06-22T09:00:00",
+            "end": "2026-06-22T10:00:00",
+            "timezone": "America/Los_Angeles",
+            "all_day": false,
+            "recurring": true
+          }
+        },
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7",
+          "kind": "ak.strand.update",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 10,
+          "writes_calendar_subtree": false,
+          "title_only": true
+        }
+      ],
+      "expected": {
+        "decision": "ok",
+        "schedule_revision_source": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB",
+        "schedule_stream_position": 6,
+        "strand_stream_position": 10,
+        "rsvp_partitions": [
+          {
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:web:alice.example",
+                "station_id": "ak:did_core:web:station.example"
+              }
+            },
+            "occurrence": "2026-06-22T09:00:00[America/Los_Angeles]",
+            "winner_event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+            "winner_stream_position": 3,
+            "status": "accepted",
+            "basis_state": "current"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rsvp_partitions_by_full_responder_and_target_never_merge_equal_plaintext_or_distinct_ciphertext",
+      "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+      "target_write_scope": {
+        "kind": "realm",
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+      },
+      "authoritative_stream_ref": {
+        "kind": "realm",
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+      },
+      "quarantined_event_ids": [],
+      "delivered_commits": [
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA",
+          "kind": "ak.strand.create",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 1,
+          "writes_calendar_subtree": true,
+          "schedule": {
+            "start": "2026-06-22T09:00:00",
+            "end": "2026-06-22T10:00:00",
+            "timezone": "America/Los_Angeles",
+            "all_day": false,
+            "recurring": true
+          }
+        },
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+          "kind": "ak.rsvp.set",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 4,
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "occurrence": null,
+          "schedule_basis_refs": [
+            "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
+          ],
+          "status": "accepted",
+          "ciphertext_tag": "ct-nonce-1"
+        },
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7",
+          "kind": "ak.rsvp.set",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 7,
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "occurrence": null,
+          "schedule_basis_refs": [
+            "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
+          ],
+          "status": "accepted",
+          "ciphertext_tag": "ct-nonce-2"
+        },
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB8",
+          "kind": "ak.rsvp.set",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 8,
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:governor.example"
+            }
+          },
+          "occurrence": null,
+          "schedule_basis_refs": [
+            "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
+          ],
+          "status": "declined",
+          "ciphertext_tag": "ct-other-station"
+        },
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB9",
+          "kind": "ak.rsvp.set",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 9,
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "occurrence": "2026-06-22T09:00:00[America/Los_Angeles]",
+          "schedule_basis_refs": [
+            "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
+          ],
+          "status": "tentative",
+          "ciphertext_tag": "ct-instance"
+        }
+      ],
+      "expected": {
+        "decision": "ok",
+        "schedule_revision_source": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA",
+        "schedule_stream_position": 1,
+        "strand_stream_position": 1,
+        "rsvp_partitions": [
+          {
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:web:alice.example",
+                "station_id": "ak:did_core:web:governor.example"
+              }
+            },
+            "occurrence": null,
+            "winner_event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB8",
+            "winner_stream_position": 8,
+            "status": "declined",
+            "basis_state": "current"
+          },
+          {
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:web:alice.example",
+                "station_id": "ak:did_core:web:station.example"
+              }
+            },
+            "occurrence": null,
+            "winner_event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7",
+            "winner_stream_position": 7,
+            "status": "accepted",
+            "basis_state": "current"
+          },
+          {
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:web:alice.example",
+                "station_id": "ak:did_core:web:station.example"
+              }
+            },
+            "occurrence": "2026-06-22T09:00:00[America/Los_Angeles]",
+            "winner_event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB9",
+            "winner_stream_position": 9,
+            "status": "tentative",
+            "basis_state": "current"
+          }
+        ]
+      }
+    },
+    {
+      "name": "quarantine_and_lift_recompute_exact_schedule_and_rsvp_sources",
+      "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+      "target_write_scope": {
+        "kind": "realm",
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+      },
+      "authoritative_stream_ref": {
+        "kind": "realm",
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+      },
+      "quarantined_event_ids": [
+        "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB",
+        "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrCA"
+      ],
+      "delivered_commits": [
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA",
+          "kind": "ak.strand.create",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 2,
+          "writes_calendar_subtree": true,
+          "schedule": {
+            "start": "2026-06-22T09:00:00",
+            "end": "2026-06-22T10:00:00",
+            "timezone": "America/Los_Angeles",
+            "all_day": false,
+            "recurring": true
+          }
+        },
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+          "kind": "ak.rsvp.set",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 4,
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "occurrence": "2026-06-22T09:00:00[America/Los_Angeles]",
+          "schedule_basis_refs": [
+            "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
+          ],
+          "status": "accepted",
+          "ciphertext_tag": "ct-base"
+        },
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB",
+          "kind": "ak.strand.update",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 8,
+          "writes_calendar_subtree": true,
+          "schedule": {
+            "start": "2026-06-23T09:00:00",
+            "end": "2026-06-23T10:00:00",
+            "timezone": "America/Los_Angeles",
+            "all_day": false,
+            "recurring": true
+          }
+        },
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrCA",
+          "kind": "ak.rsvp.set",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 12,
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "occurrence": "2026-06-22T09:00:00[America/Los_Angeles]",
+          "schedule_basis_refs": [
+            "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
+          ],
+          "status": "declined",
+          "ciphertext_tag": "ct-quarantined"
+        }
+      ],
+      "expected": {
+        "decision": "ok",
+        "schedule_revision_source": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA",
+        "schedule_stream_position": 2,
+        "strand_stream_position": 2,
+        "rsvp_partitions": [
+          {
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:web:alice.example",
+                "station_id": "ak:did_core:web:station.example"
+              }
+            },
+            "occurrence": "2026-06-22T09:00:00[America/Los_Angeles]",
+            "winner_event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
+            "winner_stream_position": 4,
+            "status": "accepted",
+            "basis_state": "current"
+          }
+        ]
+      },
+      "expected_after_quarantine_lift": {
+        "decision": "ok",
+        "schedule_revision_source": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB",
+        "schedule_stream_position": 8,
+        "strand_stream_position": 8,
+        "rsvp_partitions": [
+          {
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:web:alice.example",
+                "station_id": "ak:did_core:web:station.example"
+              }
+            },
+            "occurrence": "2026-06-22T09:00:00[America/Los_Angeles]",
+            "winner_event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrCA",
+            "winner_stream_position": 12,
+            "status": "declined",
+            "basis_state": "stale_orphaned"
+          }
+        ]
+      }
+    },
+    {
+      "name": "cross_stream_positions_cannot_be_sorted_directly",
+      "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+      "target_write_scope": {
+        "kind": "realm",
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+      },
+      "authoritative_stream_ref": {
+        "kind": "realm",
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+      },
+      "quarantined_event_ids": [],
+      "delivered_commits": [
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA",
+          "kind": "ak.strand.create",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 2,
+          "writes_calendar_subtree": true,
+          "schedule": {
+            "start": "2026-06-22T09:00:00",
+            "end": "2026-06-22T10:00:00",
+            "timezone": "America/Los_Angeles",
+            "all_day": false,
+            "recurring": true
+          }
+        },
+        {
+          "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrCB",
+          "kind": "ak.strand.update",
+          "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+          "write_scope": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_ref": {
+            "kind": "strand",
+            "strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS"
+          },
+          "stream_position": 50,
+          "writes_calendar_subtree": true,
+          "schedule": {
+            "start": "2026-06-24T09:00:00",
+            "end": "2026-06-24T10:00:00",
+            "timezone": "America/Los_Angeles",
+            "all_day": false,
+            "recurring": true
+          }
+        }
+      ],
+      "expected": {
+        "decision": "reject",
+        "reason_code": "cross_stream_ordering_forbidden"
+      }
     }
   ]
 }

@@ -196,8 +196,10 @@ Content-Type: application/json
 - Realm policy 允许该 `focus_id`（即 focus 出现在当前 `ak.realm.media_service.foci[]` 中）。
 - 如果 `call_focus` 已存在 `session_focus`，请求的 `focus_id` 必须与其完全一致；不一致 MUST 返回 `focus_mismatch`。
 - call state 允许新 participant；且按分层 predicate 校验该 `(actor_id, endpoint)`：actor 在 `scope_ref` 的 Realm membership 为 `join`、account status 不为 `suspended` / `deactivated` / `erasure_pending`、`endpoint` 的 device grant 未 revoked。
-- `ak.realm.media_service` 与 token request 使用同一 current accepted policy projection；stale endpoint 返回 `media_service_binding_uncovered`。若服务将解密媒体，另要求 current MLS group 已覆盖其 current `key_access_revision`（不处于 `epoch_update_required`）；未覆盖返回 `mls_governance_binding_stale`。
-- 如果 backend 将解密媒体（`media_service_decryption_allowed=true`），完整执行 §8.2 的三层校验。
+- `ak.realm.media_service` 与 token request 使用同一 current accepted policy projection；stale endpoint 返回 `media_service_binding_uncovered`。
+- 如果 backend 将解密媒体（`media_service_decryption_allowed=true`），在最终释放令牌的同一稳定权威切面 MUST 完整执行 §8.2 的授权、警示、父域撤权屏障与通话专属 MLS 组检查（两者分轴独立，任何一方已覆盖都不能证明另一方已覆盖）：
+  - **父域检查（`scope_ref`）**：已启用聊天 MLS 的父域 MUST 已覆盖当前 `key_access_revision`（不处于换钥屏障），落后返回 `mls_governance_binding_stale`；仅当权威确认父域从未启用聊天 MLS 且允许明文时方可跳过父域 MLS 检查；缺行、未同步或前态未决按适用的不可用合同拒绝，不得视作明文或首次。
+  - **通话组检查（`{kind:"call", parent_scope, call_id}`）与首腿引导**：仅当目标为已接纳的 `ringing` 通话、名册从未入册、通话专属 MLS 组从未创世、完整认证 `ActorId` 等于通话创建者且认证端点与创建发起端一致、且携带有效的 `join_context.kind="voluntary"` 主动意图证明时，构成**首腿引导**，此时且仅在此时豁免签发绑定的通话组存在性（邀请、刷新、同账号另一端或名册清空重入均不适用；引导响应本身不授予发布、订阅、取帧密钥、解密或采集权限）。其余一切非引导请求均要求该 Call 的通话专属 MLS 组已存在且已覆盖当前 `call_key_access_revision`，组未创世或覆盖落后统一返回 `mls_governance_binding_stale`；新腿入册后经 Add、Welcome 与当前周期完成入组，通话组已创世且已覆盖当前修订时不得把新腿自身入组完成作为首次领取入册绑定的前提。
 
 ### 3.1 签名 domain label 分离（normative）
 
@@ -342,15 +344,17 @@ Conformance vectors for the full media binding framework：
 
 ### 8.2 治理绑定（normative）
 
-**三层关系**: `ak.realm.media_service` declares SFU existence; `plaintext_visible_services` grants decryption authority; Event kind `ak.realm.policy_bundle` 的 payload path `media_service_decryption_allowed=true` carries the boolean toggle — 三者 MUST 同时成立才能让 media service 解密。
+**独立分轴与三时点模型**：`ak.realm.media_service` declares SFU existence; `plaintext_visible_services` grants decryption authority; Event kind `ak.realm.policy_bundle` 的 payload path `media_service_decryption_allowed=true` carries the boolean toggle — 三者与适用的父域／通话组 MLS 屏障 MUST 同时成立才能让 media service 解密。**父域（`scope_ref`）负责成员与撤权屏障，通话专属 MLS 组（`{kind:"call", parent_scope, call_id}`）负责通话密钥；任何一方的覆盖版本都不能证明另一方已覆盖。签发参与者绑定、名册接纳和实际放行媒体／采集启动是三个不同的时点**，成员移除、换钥或授权变化与本次操作串行，不得沿用早先预检结果。纯转发（不引入服务解密权限）不执行服务解密专属门禁，通话自身的 SFrame、成员资格、终态与密钥隔离规则仍执行。
 
-`media_service_decryption_allowed=true` **不**是一个可单独由 SFU 服务自报或客户端配置的开关。它 MUST 同时满足下列约束，否则客户端 MUST 拒绝加入会议、SFU MUST 拒绝媒体协商：
+`media_service_decryption_allowed=true` **不**是一个可单独由 SFU 服务自报或客户端配置的开关。对需要服务解密的请求，在最终释放令牌、实际允许媒体和接纳采集启动各自的稳定权威切面，MUST 同时复核当前授权、服务身份、有效期、策略、`media_plaintext` 与下列 MLS 状态，否则客户端 MUST 拒绝加入会议、SFU MUST 拒绝放行媒体：
 
 1. **进入 `ak.realm.policy_bundle`**：`media_service_decryption_allowed=true` MUST 由一条 `ak.realm.policy_bundle` 显式写入，受 capability `ak.policy.manage` 控制；当前 accepted bundle 未包含该开关时 MUST 视为未开启。
 2. **进入 `plaintext_visible_services`**：解密媒体的 SFU / MCU service DID MUST 在 Realm policy 的 `plaintext_visible_services[]`（或等价 media plaintext service policy）中显式列出，且该条目的机器可判定 `data_classes[]` MUST 包含 `media_plaintext`。自由文本 `purposes` 只作解释，MUST NOT 单独授权明文。仅出现在 `media_services[]`、仅在 `purposes` 中声称媒体处理用途，或未获 `media_plaintext` data class 的服务 MUST 被视为禁止解密媒体的 SFU；其试图协商解密角色时 MUST 返回 `media_plaintext_service_not_authorised`。
-3. **MLS current 覆盖**：成员在 join 前 MUST 核对自己 Station 返回的 current MLS group 已覆盖其 current `key_access_revision`，且 frame key 只从该 current epoch 派生；前两条规则的授权只取自当前 accepted policy projection，不进入 `key_access_revision`。group 尚未覆盖时 MUST 触发 `mls_governance_binding_stale` 并拒绝媒体协商（不能依赖 SFU 单方面声明）。
+3. **父域与通话专属 MLS 组独立覆盖**：前两条规则的策略授权只取自当前 accepted policy projection，不进入 `key_access_revision`。在各自权威切面 MUST 分别核验：
+   - **父域撤权屏障**：已启用聊天 MLS 的父域 MUST 已覆盖其当前 `key_access_revision`；只有权威确认父域从未启用聊天 MLS 且允许明文时才可跳过父域 MLS 检查；缺行、未同步或无法确认前态按适用的不可用合同拒绝，不得视作明文或首次；父域覆盖落后返回 `mls_governance_binding_stale`。
+   - **通话专属组覆盖、首腿引导与实际媒体放行**：在令牌签发切面，仅 §3 定义的创建者原发起端 `ringing` 首次主动建会（首腿引导）可豁免通话组尚未创世；任何非引导令牌请求（含第二腿、邀请、刷新、同主体另一端点、名册清空重入）均要求本 Call 的 `{kind:"call", parent_scope, call_id}` 组已创世且覆盖当前 `call_key_access_revision`，组未创世或覆盖落后返回 `mls_governance_binding_stale`（刷新另须命中活跃的精确绑定且不得扩权）。**首腿引导响应本身不授予发布、订阅、取帧密钥、解密或采集权限**：媒体后端在实际放行媒体或取帧密钥前 MUST 验证对应活跃腿、有效租约以及已创世且已覆盖当前修订的本通话 MLS 组，通话组未完成创世或处于换钥屏障时 MUST 零媒体放行；frame key 只从本通话当前获准周期导出。服务录制或转写 Start 无引导例外（见 [`call-state.md` §5](./call-state.md#5-录制与转写)）：权威确认通话组不存在时以 `failed_precondition` 零写入拒绝，任一适用 MLS 轴落后以 `mls_governance_binding_stale` 零写入拒绝，不得借用父群或同父域另一通电话的周期。
 4. **Downgrade 攻击拒绝**：从 `media_service_decryption_allowed=false` 切换到 `true`（或反向）MUST 走 `ak.realm.policy_bundle` 正常路径并伴随客户端 UI 显著二次确认；UI 未展示警示或用户未完成二次确认时 MUST 在发放 join token / media key 前拒绝（`media_plaintext_warning_required`）。不允许 SFU 直接以 OOB 控制信号宣告自己已"获得解密权"。该切换不推进 `key_access_revision`：SFU 不是 MLS leaf，只取得按 §8.1 绑定 call／focus／participant 的 frame key；切换 accepted 前客户端沿用旧 policy 视图并禁止按 OOB 字段提前授权。
-**Conformance negative vector** `ak.vector.webrtc.media_plaintext_downgrade.v1` 必须覆盖：(a) 当前 accepted policy 未授权 `media_service_decryption_allowed` ⇒ 拒绝加入；(b) SFU 未列入 `plaintext_visible_services` 而协商解密 ⇒ 拒绝媒体；(c) UI 未显示警示 ⇒ 拒绝加入。
+**Conformance negative vector** `ak.vector.webrtc.media_plaintext_downgrade.v1` 必须覆盖：(a) 当前 accepted policy 未授权 `media_service_decryption_allowed` ⇒ 拒绝加入；(b) SFU 未列入 `plaintext_visible_services` 而协商解密 ⇒ 拒绝媒体；(c) UI 未显示警示 ⇒ 拒绝加入；(d) 父域聊天 MLS 与通话专属 MLS 独立覆盖、首腿引导资格（错端／邀请／刷新／空名册重入／第二腿抢跑均拒绝）、引导后建组前零媒体交付，以及服务采集缺组 `failed_precondition` 与跨轴落后 `mls_governance_binding_stale` 零写入拒绝。
 
 实际效果：SFU / MCU 不能在 MLS transcript 之外单独变更为可解密媒体的一方。任何看起来“切换成功”但未被当前 accepted policy 授权的状态都是 attack，必须 fail closed。
 

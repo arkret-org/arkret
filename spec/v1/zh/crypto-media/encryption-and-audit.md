@@ -554,8 +554,8 @@ Station 在转发前按 §8.2.2 判定。该判定先于 `epoch_update_required`
 但本次发送冻结的 `epoch`、`group_state_ref` 或 `key_access_revision` 与 current `mls_group` result 不符，
 MUST 返回顶层 `epoch_mismatch`（HTTP 409）。客户端 MUST 获取并验证 current public group result 与连续 MLS
 transition，在取得对应本地 private state 后重新加密，本地构造新的 signed Event 并 submit（先按终局规则恢复可能已接纳的旧 Event）；不得把旧 ciphertext 改绑到新
-epoch，也不得在原请求的 exact retry 中重新加密。`mls_governance_binding_stale` 只用于解密媒体服务的 join／token
-在 current group 尚未覆盖 current `key_access_revision` 时（[`media-service-binding.md` §8.2](./media-service-binding.md)），
+epoch，也不得在原请求的 exact retry 中重新加密。`mls_governance_binding_stale` 用于解密媒体服务的令牌签发、入会或采集启动
+在适用父域聊天 MLS 组或本通话专属 MLS 组尚未覆盖各自当前 `key_access_revision`（或非首腿引导令牌请求时通话专属组尚未创世）的场景（[`media-service-binding.md` §3／§8.2](./media-service-binding.md)、[`call-state.md` §5](./call-state.md)），
 不表示本次请求引用了被取代的 epoch。上述 current send gate 不适用于已接受历史
 Event 的重放或 peer committed replication；这些材料依其 accepted historical binding 验证。
 任一 active、获权客户端可以从 current public state 和 desired roster 构造 repair Commit；同一 base 上只有第一个

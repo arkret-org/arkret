@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/applet-install-authoring.schema.json",
   "title": "Arkret Applet Managed-Actor Authoring DTOs",
-  "description": "The single closed Station preview to Applet authoring carrier for provision_bot. No install-only operation, branch-specific bundle aliases, or derived request identifier exists.",
+  "description": "The single closed Station prepare to Applet authoring carrier for provision_bot. No install-only operation, branch-specific bundle aliases, or derived request identifier exists.",
   "oneOf": [
     {
       "$ref": "#/$defs/install_authoring_request_basis"
@@ -11,7 +11,7 @@
       "$ref": "#/$defs/authoring_request"
     },
     {
-      "$ref": "#/$defs/install_preview_response_body"
+      "$ref": "#/$defs/install_prepare_response_body"
     },
     {
       "$ref": "#/$defs/author_request_body"
@@ -408,7 +408,7 @@
       ],
       "additionalProperties": false
     },
-    "install_preview_response_body": {
+    "install_prepare_response_body": {
       "type": "object",
       "required": [
         "plan"

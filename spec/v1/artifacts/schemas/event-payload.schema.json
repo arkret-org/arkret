@@ -8628,7 +8628,7 @@
     },
     "realm_set_default_strand_payload": {
       "type": "object",
-      "description": "Select a projected active Strand in the same Realm. Compare the locked pointer by value before every set. Mismatch or ineligible target fails with failed_precondition. Accepted same-value sets advance revision.",
+      "description": "Select a projected active Strand in the same Realm, or pass explicit null in strand_id to clear the default pointer. Evaluate expected_default_strand_id and strand_id separately under the same transaction lock. Indeterminate prior state fails with revision_unavailable; guard mismatch or ineligible non-null target fails with failed_precondition. Every accepted new event produces a Commit and advances pointer revision, including same-value and null-to-null writes; exact Event replay returns the original outcome without a new Commit.",
       "required": [
         "realm_id",
         "strand_id"
@@ -8638,7 +8638,15 @@
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
         "strand_id": {
-          "$ref": "#/$defs/strand_id"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/strand_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Required target pointer. A non-null StrandId must resolve to an already projected active Strand in the same Realm; explicit null actively clears default_strand_id without redacting any Strand."
         },
         "expected_default_strand_id": {
           "oneOf": [
@@ -8649,7 +8657,7 @@
               "type": "null"
             }
           ],
-          "description": "Omission matches only verified never-written. Explicit null matches never-written or cleared. A StrandId matches the current pointer, including after ABA."
+          "description": "Omission matches only verified never-written. Explicit null matches never-written or cleared; clients observing a null projection without proof of never-written MUST explicitly sign null. A non-null StrandId matches the current pointer, including when clearing a non-null pointer or after ABA."
         },
         "reason": {
           "type": "string"

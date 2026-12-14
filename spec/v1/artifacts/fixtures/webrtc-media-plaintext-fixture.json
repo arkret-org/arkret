@@ -9,7 +9,7 @@
   "machine_contracts": [
     "registry/error-code-registry.json"
   ],
-  "description": "Executable evidence that joining a decrypting conference is refused and no media key is published when Realm policy has not authorized media-service decryption, when the SFU service DID is absent from plaintext_visible_services, or when the required plaintext warning was not shown.",
+  "description": "Executable evidence for decrypting media-service authorization, independent parent-domain and Call-dedicated MLS coverage barriers, exact creator-endpoint voluntary first-leg token bootstrap with zero pre-genesis media release, and zero-write service capture Start admission.",
   "security_evidence": [
     {
       "vector_id": "ak.vector.webrtc.media_plaintext_downgrade.v1",
@@ -31,23 +31,30 @@
         },
         {
           "id": "plaintext_warning_gate",
-          "requirement": "A missing required plaintext warning refuses the join with an equivalent stable reason code.",
+          "requirement": "A missing required plaintext warning refuses the join with media_plaintext_warning_required.",
           "evidence": [
             "/cases/2"
           ]
         },
         {
           "id": "no_key_publication_on_refusal",
-          "requirement": "None of the three refusals publishes a media key.",
+          "requirement": "None of the refusals publishes a media key.",
           "evidence": [
             "/cases/3"
           ]
         },
         {
           "id": "authorized_path_stays_open",
-          "requirement": "With all three gates satisfied the join succeeds and the media key is published once.",
+          "requirement": "With policy, service enumeration, warning, and applicable parent/Call MLS coverage satisfied, the join succeeds and the media key is published once from the current Call epoch.",
           "evidence": [
             "/cases/4"
+          ]
+        },
+        {
+          "id": "independent_parent_and_call_mls_bootstrap_and_capture_gates",
+          "requirement": "Parent-domain chat MLS and Call-dedicated MLS are verified independently across token issuance, roster admission, media release, and service capture Start; only exact creator originating-endpoint voluntary ringing first-leg token issuance may bootstrap before Call genesis with zero media release.",
+          "evidence": [
+            "/cases/5"
           ]
         }
       ]
@@ -72,7 +79,7 @@
         "the join is refused and no media key is published",
         "the stable failure reason is the registered media_plaintext_service_not_authorised",
         "the refusal is evaluated against current Realm policy rather than a cached negotiation result",
-        "the client may signal e2ee_required when the negotiated media path fails the Realm encryption floor"
+        "an unauthorized service never bypasses Call SFrame protection"
       ]
     },
     {
@@ -103,7 +110,7 @@
       "reason": "media_plaintext_warning_required",
       "observed": "the join outcome and the published key set",
       "assertions": [
-        "the join is refused with an equivalent stable reason code and no media key is published",
+        "the join is refused with media_plaintext_warning_required and no media key is published",
         "the warning is a precondition of joining, not an advisory shown alongside a successful join",
         "a client cannot satisfy it by recording that a warning was shown in an earlier call"
       ]
@@ -130,15 +137,402 @@
     },
     {
       "name": "a_fully_authorized_join_publishes_the_media_key",
-      "given": "Realm policy authorizes decryption, the SFU service DID is listed, and the warning was shown",
-      "action": "join the conference",
+      "given": "Realm policy authorizes decryption, the SFU service DID is listed with media_plaintext, the warning was shown, and both the applicable parent-scope MLS barrier and the Call-dedicated MLS group cover their current key_access_revision",
+      "action": "join the conference and release media",
       "decision": "accept",
       "observed": "the join outcome and the published key set",
       "assertions": [
-        "the three gates together are sufficient; no fourth undeclared condition blocks the join",
-        "the media key is published exactly once for this join",
+        "policy, plaintext_visible_services, warning, and independent parent/Call MLS coverage together authorize media release",
+        "the media key is exported exclusively from the current Call MLS epoch and published once for this join",
         "the negative cases above do not close the authorized path"
       ]
+    },
+    {
+      "name": "independent_parent_and_call_mls_bootstrap_media_and_capture_matrix",
+      "given": "decrypting SFU calls across plaintext and MLS-activated parent Realms, pre-genesis and post-genesis Call MLS states, first-leg races, and service capture Start requests",
+      "action": "evaluate issue_token, first_leg_roster_join, release_media, and service_capture_start at their respective authoritative cuts",
+      "decision": "accept",
+      "observed": "per-phase decisions, error codes, media release counts, and durable state writes across decryption_scope_matrix",
+      "expected": {
+        "matrix_case_count": 21,
+        "pre_genesis_media_releases": 0,
+        "rejected_capture_writes": 0
+      },
+      "assertions": [
+        "plaintext confirmed never-activated parent skips only the parent chat MLS check while still enforcing Call MLS coverage and exact first-leg bootstrap eligibility",
+        "encrypted parent lagging coverage or indeterminate parent state rejects even when the Call MLS group appears covered or during first-leg bootstrap",
+        "first-leg token bootstrap admits only an accepted ringing Call with never-admitted roster, uncreated Call MLS group, exact creator ActorId, exact creation originating endpoint, and valid voluntary join_context; bootstrap grants zero media, frame-key, decryption, or capture rights before Call MLS genesis",
+        "wrong creator endpoint, second participant before Call genesis, emptied-roster re-entry, invitation, refresh, revocation race, and terminal Call all fail closed without falling back to parent chat MLS",
+        "concurrent first-leg joins serialize per Call so only one winning first leg establishes epoch 0 while exact replay stays idempotent and losing bindings confer no authority",
+        "service recording and transcription Start have no bootstrap exception: confirmed uncreated Call MLS group or cross-Call/parent-chat key_ref fails with failed_precondition and zero writes, and lagging parent or Call MLS coverage fails with mls_governance_binding_stale and zero writes"
+      ]
+    }
+  ],
+  "decryption_scope_matrix": [
+    {
+      "name": "bootstrap_plaintext_parent_exact_creator_originating_endpoint",
+      "phase": "issue_token",
+      "parent_mls": "never_activated_plaintext_allowed",
+      "call_state": "ringing",
+      "roster_history": "never_admitted",
+      "call_mls": "uncreated",
+      "is_creator_actor": true,
+      "is_originating_endpoint": true,
+      "join_context": "voluntary",
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "accept",
+        "bootstrap_binding": true,
+        "media_released": false
+      }
+    },
+    {
+      "name": "bootstrap_encrypted_parent_covered_exact_creator_originating_endpoint",
+      "phase": "issue_token",
+      "parent_mls": "covered",
+      "call_state": "ringing",
+      "roster_history": "never_admitted",
+      "call_mls": "uncreated",
+      "is_creator_actor": true,
+      "is_originating_endpoint": true,
+      "join_context": "voluntary",
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "accept",
+        "bootstrap_binding": true,
+        "media_released": false
+      }
+    },
+    {
+      "name": "bootstrap_encrypted_parent_lagging_rejected",
+      "phase": "issue_token",
+      "parent_mls": "lagging",
+      "call_state": "ringing",
+      "roster_history": "never_admitted",
+      "call_mls": "uncreated",
+      "is_creator_actor": true,
+      "is_originating_endpoint": true,
+      "join_context": "voluntary",
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "reject",
+        "error_code": "mls_governance_binding_stale",
+        "bootstrap_binding": false,
+        "media_released": false
+      }
+    },
+    {
+      "name": "bootstrap_parent_indeterminate_never_treated_as_plaintext",
+      "phase": "issue_token",
+      "parent_mls": "indeterminate",
+      "call_state": "ringing",
+      "roster_history": "never_admitted",
+      "call_mls": "uncreated",
+      "is_creator_actor": true,
+      "is_originating_endpoint": true,
+      "join_context": "voluntary",
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "reject",
+        "error_code": "revision_unavailable",
+        "bootstrap_binding": false,
+        "media_released": false
+      }
+    },
+    {
+      "name": "bootstrap_creator_other_endpoint_rejected",
+      "phase": "issue_token",
+      "parent_mls": "covered",
+      "call_state": "ringing",
+      "roster_history": "never_admitted",
+      "call_mls": "uncreated",
+      "is_creator_actor": true,
+      "is_originating_endpoint": false,
+      "join_context": "voluntary",
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "reject",
+        "error_code": "mls_governance_binding_stale",
+        "bootstrap_binding": false,
+        "media_released": false
+      }
+    },
+    {
+      "name": "bootstrap_invitation_branch_rejected",
+      "phase": "issue_token",
+      "parent_mls": "covered",
+      "call_state": "ringing",
+      "roster_history": "never_admitted",
+      "call_mls": "uncreated",
+      "is_creator_actor": false,
+      "is_originating_endpoint": false,
+      "join_context": "invitation",
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "reject",
+        "error_code": "mls_governance_binding_stale",
+        "bootstrap_binding": false,
+        "media_released": false
+      }
+    },
+    {
+      "name": "bootstrap_refresh_branch_rejected",
+      "phase": "issue_token",
+      "parent_mls": "covered",
+      "call_state": "ringing",
+      "roster_history": "never_admitted",
+      "call_mls": "uncreated",
+      "is_creator_actor": true,
+      "is_originating_endpoint": true,
+      "join_context": "refresh",
+      "active_exact_binding": false,
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "reject",
+        "error_code": "failed_precondition",
+        "bootstrap_binding": false,
+        "media_released": false
+      }
+    },
+    {
+      "name": "second_leg_after_first_roster_admitted_before_call_genesis_rejected_even_when_parent_covered",
+      "phase": "issue_token",
+      "parent_mls": "covered",
+      "call_state": "ringing",
+      "roster_history": "nonempty",
+      "call_mls": "uncreated",
+      "is_creator_actor": false,
+      "is_originating_endpoint": false,
+      "join_context": "invitation",
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "reject",
+        "error_code": "mls_governance_binding_stale",
+        "bootstrap_binding": false,
+        "media_released": false
+      }
+    },
+    {
+      "name": "emptied_roster_reentry_cannot_bootstrap",
+      "phase": "issue_token",
+      "parent_mls": "covered",
+      "call_state": "ringing",
+      "roster_history": "emptied_after_prior_join",
+      "call_mls": "uncreated",
+      "is_creator_actor": true,
+      "is_originating_endpoint": true,
+      "join_context": "voluntary",
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "reject",
+        "error_code": "mls_governance_binding_stale",
+        "bootstrap_binding": false,
+        "media_released": false
+      }
+    },
+    {
+      "name": "ordinary_join_token_admitted_once_call_mls_covered_before_new_leg_mls_add",
+      "phase": "issue_token",
+      "parent_mls": "covered",
+      "call_state": "active",
+      "roster_history": "nonempty",
+      "call_mls": "covered",
+      "is_creator_actor": false,
+      "is_originating_endpoint": false,
+      "join_context": "invitation",
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "accept",
+        "bootstrap_binding": false,
+        "media_released": false
+      }
+    },
+    {
+      "name": "ordinary_join_token_rejected_when_parent_lagging_despite_call_mls_covered",
+      "phase": "issue_token",
+      "parent_mls": "lagging",
+      "call_state": "active",
+      "roster_history": "nonempty",
+      "call_mls": "covered",
+      "is_creator_actor": false,
+      "is_originating_endpoint": false,
+      "join_context": "voluntary",
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "reject",
+        "error_code": "mls_governance_binding_stale",
+        "bootstrap_binding": false,
+        "media_released": false
+      }
+    },
+    {
+      "name": "refresh_token_rejected_when_call_mls_lagging",
+      "phase": "issue_token",
+      "parent_mls": "covered",
+      "call_state": "active",
+      "roster_history": "nonempty",
+      "call_mls": "lagging",
+      "is_creator_actor": true,
+      "is_originating_endpoint": true,
+      "join_context": "refresh",
+      "active_exact_binding": true,
+      "media_escalated": false,
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "reject",
+        "error_code": "mls_governance_binding_stale",
+        "bootstrap_binding": false,
+        "media_released": false
+      }
+    },
+    {
+      "name": "revocation_race_at_final_cut_invalidates_earlier_precheck",
+      "phase": "issue_token",
+      "parent_mls": "covered",
+      "call_state": "active",
+      "roster_history": "nonempty",
+      "call_mls": "covered",
+      "is_creator_actor": false,
+      "is_originating_endpoint": false,
+      "join_context": "voluntary",
+      "authorization_valid_at_cut": false,
+      "expected": {
+        "decision": "reject",
+        "error_code": "capability_denied",
+        "bootstrap_binding": false,
+        "media_released": false
+      }
+    },
+    {
+      "name": "terminal_call_rejects_token_issuance",
+      "phase": "issue_token",
+      "parent_mls": "covered",
+      "call_state": "ended",
+      "roster_history": "emptied_after_prior_join",
+      "call_mls": "covered",
+      "is_creator_actor": true,
+      "is_originating_endpoint": true,
+      "join_context": "voluntary",
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "reject",
+        "error_code": "failed_precondition",
+        "bootstrap_binding": false,
+        "media_released": false
+      }
+    },
+    {
+      "name": "first_leg_concurrent_roster_join_admits_single_winner_and_idempotent_replay",
+      "phase": "first_leg_roster_join",
+      "concurrent_candidates": [
+        {
+          "request_id": "req-first-a",
+          "is_creator_actor": true,
+          "is_originating_endpoint": true,
+          "binding_valid": true
+        },
+        {
+          "request_id": "req-first-b",
+          "is_creator_actor": true,
+          "is_originating_endpoint": true,
+          "binding_valid": true
+        },
+        {
+          "request_id": "req-first-a",
+          "is_creator_actor": true,
+          "is_originating_endpoint": true,
+          "binding_valid": true
+        }
+      ],
+      "expected": {
+        "outcomes": [
+          "committed_first_leg",
+          "rejected_stale_bootstrap",
+          "duplicate_first_leg"
+        ],
+        "admitted_legs": 1,
+        "epoch_zero_eligible_request_id": "req-first-a"
+      }
+    },
+    {
+      "name": "media_release_blocked_for_bootstrap_binding_before_call_genesis",
+      "phase": "release_media",
+      "parent_mls": "covered",
+      "call_mls": "uncreated",
+      "active_leg_and_lease": true,
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "reject",
+        "error_code": "mls_governance_binding_stale",
+        "media_released": false
+      }
+    },
+    {
+      "name": "media_release_permitted_after_call_genesis_covered",
+      "phase": "release_media",
+      "parent_mls": "covered",
+      "call_mls": "covered",
+      "active_leg_and_lease": true,
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "accept",
+        "media_released": true
+      }
+    },
+    {
+      "name": "service_capture_start_uncreated_call_mls_fails_precondition_zero_writes",
+      "phase": "service_capture_start",
+      "parent_mls": "covered",
+      "call_mls": "uncreated",
+      "key_ref_scope": "same_call",
+      "active_roster_and_lease": true,
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "reject",
+        "error_code": "failed_precondition",
+        "writes": 0
+      }
+    },
+    {
+      "name": "service_capture_start_borrowing_parent_chat_or_other_call_key_ref_fails_precondition",
+      "phase": "service_capture_start",
+      "parent_mls": "covered",
+      "call_mls": "covered",
+      "key_ref_scope": "parent_chat_or_other_call",
+      "active_roster_and_lease": true,
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "reject",
+        "error_code": "failed_precondition",
+        "writes": 0
+      }
+    },
+    {
+      "name": "service_capture_start_parent_or_call_lagging_fails_stale_binding_zero_writes",
+      "phase": "service_capture_start",
+      "parent_mls": "lagging",
+      "call_mls": "covered",
+      "key_ref_scope": "same_call",
+      "active_roster_and_lease": true,
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "reject",
+        "error_code": "mls_governance_binding_stale",
+        "writes": 0
+      }
+    },
+    {
+      "name": "service_capture_start_both_axes_covered_and_exact_call_key_ref_accepted",
+      "phase": "service_capture_start",
+      "parent_mls": "covered",
+      "call_mls": "covered",
+      "key_ref_scope": "same_call",
+      "active_roster_and_lease": true,
+      "authorization_valid_at_cut": true,
+      "expected": {
+        "decision": "accept",
+        "writes": 1
+      }
     }
   ]
 }

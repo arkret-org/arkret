@@ -55,7 +55,7 @@ class AppletInstallEpochEvidenceCarrierLintTest(unittest.TestCase):
 
     def test_preview_evidence_mirror_fails(self) -> None:
         def mutate(schema):
-            schema["$defs"]["applet_install_preview_request_body"]["properties"][
+            schema["$defs"]["applet_install_prepare_request_body"]["properties"][
                 "registration_epoch_evidence"
             ] = {"type": "object"}
 

@@ -390,7 +390,7 @@ Arkret 自有的固定经过时长 wire 字段 MUST 统一使用 JSON 整数毫�
 2. 零值语义与缺省行为按各字段合同逐项登记：要求正时长的字段 MUST 声明 `minimum >= 1` 并拒绝 `0`；允许 `0` 的字段（如立即到期的 `max_duration_ms` / `max_session_duration_ms`、零冷却 `cooldown_ms`、可为零的 `duration_ms` / `retry_after_ms` / `reconnect_after_ms` / `index_retention_ms` / `token_rotation_cadence_ms`）显式声明 `minimum: 0`；未显式声明 `default` 的可选字段按所在领域合同解释缺省行为。
 3. 固定时长一律按经过毫秒数（UTC 线性经过时间）比较，MUST NOT 按日历月份（如 30 天）或年份（如 365 天）折算。各领域既有时间起点、是否必填与截止比较语义（含等号或不含等号）保持不变。
 4. 基于时间戳加减固定时长（例如 `anchor + duration_ms`）时，实现 MUST 校验结果时间戳是否在协议可表示范围内（RFC 3339 合法时间范围及实现时间类型边界）；发生溢出时 MUST 按该操作的校验错误处理（授权求值中为 `unknown` / fail closed，写操作或策略校验中拒绝接纳），不得静默截断或回绕。
-5. 原生字段只保留唯一的 `_ms` 表示；旧字段名（如 `*_seconds`、`min_interval_since_leave`、`max_proof_age`、`max_duration`、`max_session_duration`、`expires_after`、`message_edit_window`、`message_redact_window`、`period`、`timeout`、`claim_max_age`、`key_rotation_period`、`max_key_age`）属于未注册成员，closed schema MUST 拒绝。
+5. 原生字段只保留唯一的 `_ms` 表示；非 `_ms` 形式的时长成员名（如 `*_seconds`、`min_interval_since_leave`、`max_proof_age`、`max_duration`、`max_session_duration`、`expires_after`、`message_edit_window`、`message_redact_window`、`period`、`timeout`、`claim_max_age`、`key_rotation_period`、`max_key_age`）均属未注册成员，closed schema MUST 拒绝。
 
 时长名词按语义区分：`ttl` 表示对象或凭据存活期；`timeout` 表示等待无响应后的放弃；`window` 表示允许动作发生的相对窗口；`period` 表示固定轮换或配额窗口周期；`cooldown` 表示拒绝、离开或关闭后的最短重试间隔；`age` / `staleness` 表示已存在材料相对当前时间的新鲜度上限。
 
@@ -750,7 +750,7 @@ Realm 没有 materialized `state` 字段（§5.1 表末），因此 `ak.realm.ar
 1. **物理终态优先**:对象 `state ∈ {redacted, tombstoned, deleted}` 时,`ak.<kind>.stage.set` MUST 返回 `failed_precondition`,`reason="<kind>_already_terminal"`。
 2. **non-active 拒写**:对象 `state=archived` 时,`ak.<kind>.stage.set` MUST 返回 `failed_precondition`,`reason="<kind>_not_active"`(与 §5.1 update on non-active 同语义);想推进 stage 必须先 `ak.<kind>.restore`。
 3. **`stage_changed_at` reducer-derived**:reducer **MUST** 忽略 wire payload 中 actor-supplied 的 `stage_changed_at`,以触发 event 的 `created_at` 覆盖。
-4. **same-value self-transition no-op**:`ak.<kind>.stage.set` 把 `stage` 设为与当前相同值时,reducer **不更新** `stage_changed_at`,且不计入审计变更(与 §5.1 `ak.<kind>.archive` 在 same-state 时 fail 的规则**不同** —— stage 是软进度字段，允许 idempotent no-op)。
+4. **same-value self-transition**：新事件通过 `ak.<kind>.stage.set` 把 `stage` 设为与当前相同值时，reducer MUST 先在接纳事务锁内比较 `expected_stage`，匹配后产生新 `StreamCommit`、推进该对象的 `revision` 并按通用规则更新 `updated_at` / `updated_by` 等对象审计字段，但**保留**原有的 `stage_changed_at` 不变（与 §5.1 `ak.<kind>.archive` 在 same-state 时失败的规则**不同**）；仅同一 `EventId` 的精确重放才按 `duplicate` 返回原接纳结果且不新增 Commit。
 5. **stage 变更不携带 reason 字段**:`ak.<kind>.stage.set` payload **不**定义 reason / note / explanation 字段。需要解释时 SHOULD 在该对象的 discussion track 发 Message 并通过 Relation `references` 指向本次 stage event;事件日志本身的 `created_by` / `created_at` 已经是审计归属真源。reserved-name guard:对象顶层与 `fields.*` 上 `stage_reason` / `stage_note` / `stage_explanation` / `stage_comment` MUST 被 forbidden-wire-fields 拒绝。
 6. **`ak.<kind>.update` 禁写 stage**:patch path `stage` / `stage_changed_at` MUST 被 forbidden-wire-fields 拒绝(单源:stage 变更只能走 `ak.<kind>.stage.set`)。
 

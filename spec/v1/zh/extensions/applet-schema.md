@@ -164,7 +164,7 @@ Service安装与Bot／Ghost创建已分离。唯一wire源是[install operations
 [install plan](../../artifacts/schemas/applet-install-plan.schema.json)、[managed authoring](../../artifacts/schemas/applet-install-authoring.schema.json)、
 [Bot operations](../../artifacts/schemas/applet-bot-operations.schema.json)及[Realm ghost](../../artifacts/schemas/realm-ghost.schema.json)。
 
-install preview request携package与管理员basis，basis唯一内嵌registration/grant完整原签Events，返回plan。
+install prepare request携package与管理员basis，basis唯一内嵌registration/grant完整原签Events，返回plan。
 commit携同样对象、plan_digest与幂等header；没有默认Bot、managed bundle或reuse分支。
 outcome只确认service registration、actual grants、scope effects与rejections，不返回虚构的Bot/PCRanchors。
 Service可用已登记authority material读取面取得自己的parent及current；不需要先成为群成员或领取AppletSessionGrant。

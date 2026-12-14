@@ -3031,7 +3031,7 @@
     },
     "realm_set_default_strand_value": {
       "type": "object",
-      "description": "The registered value shape of realm_set_default_strand. models/strand-and-message.md section 2 makes the authoritative current value the Realm projection field default_strand_id and normalizes absent and explicit null to one null before a whole-value comparison, so the value is the one-member object carrying that field rather than a bare pointer: only a member can be absent.",
+      "description": "The registered value shape of realm_set_default_strand. models/strand-and-message.md section 2.1 stores the authoritative current pointer in the one-member object {default_strand_id} with explicit JSON null when cleared. Admission evaluates expected_default_strand_id under lock before evaluating strand_id: omission matches only verified never-written, explicit null matches never-written or cleared, and a non-null StrandId must equal the current pointer.",
       "required": [
         "default_strand_id"
       ],
