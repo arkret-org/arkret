@@ -42,9 +42,10 @@ OPERATION_ID = "ak.edge.applet.command.transaction.v1"
 VECTOR_ID = "ak.vector.applet.transaction_delivery_authentication_record_digest.v1"
 DIRECTIONS = {"node_to_applet", "applet_to_arkret_inbound"}
 
-# §7.3.1: "MUST NOT 追加 Signature bytes、原始 Signature-Input 字符串、webhook
-# 认证配置或请求摘要等本节未列出的成员".  The closed member set already excludes
-# them; naming them makes the failure say which prohibition was broken.
+# `applet-integration.md` §7.3.1: MUST NOT append Signature bytes, raw
+# Signature-Input strings, webhook auth config, request digests, or any other
+# unlisted members.  The closed member set already excludes them; naming them
+# makes the failure say which prohibition was broken.
 FORBIDDEN_MEMBERS = {
     "signature",
     "signature_bytes",
