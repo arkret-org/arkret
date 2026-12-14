@@ -5500,6 +5500,32 @@
         "spec/v1/artifacts/fixtures/final-conformance-closure-fixture.json",
         "spec/v1/zh/crypto-media/device-lifecycle.md"
       ]
+    },
+    {
+      "vector_id": "ak.vector.realm.set_default_strand_behavior.v1",
+      "status": "active",
+      "domain": "realm",
+      "applies_to_fixtures": [
+        "release-blocking-event-behavior-fixture.json"
+      ],
+      "description": "Executable authority, anti-dangling and whole-value CAS behavior for ak.realm.set_default_strand over two projected Strands, unprojected and tombstoned targets, omitted expected_default_strand_id on non-null state, and unauthorized signers.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json",
+        "spec/v1/zh/conformance/conformance-vectors.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.strand.stage.set_behavior.v1",
+      "status": "active",
+      "domain": "strand",
+      "applies_to_fixtures": [
+        "release-blocking-event-behavior-fixture.json"
+      ],
+      "description": "Executable transition, reducer-derived stage_changed_at, same-value idempotent no-op, non-active and terminal rejection, expected_stage CAS and forbidden-field rejection behavior for ak.strand.stage.set.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json",
+        "spec/v1/zh/conformance/conformance-vectors.md"
+      ]
     }
   ]
 }

@@ -13,16 +13,5 @@
       "last_two_segments_topic"
     ]
   },
-  "uncovered_event_kinds": [
-    {
-      "event_kind": "ak.realm.set_default_strand",
-      "priority": "normal",
-      "rationale": "Default Strand selection lacks a directly searchable vector."
-    },
-    {
-      "event_kind": "ak.strand.stage.set",
-      "priority": "normal",
-      "rationale": "Strand stage transition lacks a directly searchable vector."
-    }
-  ]
+  "uncovered_event_kinds": []
 }

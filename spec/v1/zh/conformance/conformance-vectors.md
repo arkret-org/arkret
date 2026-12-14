@@ -812,10 +812,12 @@ fixture签名／schema及显式native模型输入不冒称真实RFC、原生事�
 
 ### 规范事件接纳、归约与投影
 
-[事件行为向量](../../artifacts/fixtures/release-blocking-event-behavior-fixture.json)从已验证前态执行正反例，覆盖明文服务名单的替换与独立披露门、擦除回执的证据与目标流绑定、处置决定的折叠与精确解除、预览受众和字段边界、Schema 定义接纳与按完整 ID 选择校验器。每个拒绝用例固定失败阶段和零 Commit，已登记的错误码或 verifier 原因随用例给出。
+[事件行为向量](../../artifacts/fixtures/release-blocking-event-behavior-fixture.json)从已验证前态执行正反例，覆盖明文服务名单的替换与独立披露门、擦除回执的证据与目标流绑定、处置决定的折叠与精确解除、预览受众和字段边界、Schema 定义接纳与按完整 ID 选择校验器、默认 Strand 选择与防悬空 CAS，以及 Strand 业务阶段变更、同值幂等与生命周期门禁。每个拒绝用例固定失败阶段和零 Commit，已登记的错误码或 verifier 原因随用例给出。
 
 - 明文服务名单与独立披露门使用 `ak.vector.realm.plaintext_visible_services_behavior.v1`。
 - 擦除回执证明与目标流绑定使用 `ak.vector.audit.erasure_receipt_behavior.v1`。
 - 处置决定折叠和精确解除分别使用 `ak.vector.moderation.decision_behavior.v1` 与 `ak.vector.moderation.decision.lift_behavior.v1`。单笔结案 `ak.moderation.review.resolve` 由 `ak.vector.moderation.review.resolve_behavior.v1` 覆盖同目标双候选、完整待审集合与独立禁令。
 - 预览受众与字段投影使用 `ak.vector.realm.preview_policy_behavior.v1`。
 - 定义接纳、占用保护与精确选择使用 `ak.vector.schema.define_behavior.v1`。
+- 默认 Strand 选择 `ak.realm.set_default_strand` 由 `ak.vector.realm.set_default_strand_behavior.v1` 覆盖同 Realm 两个已投影有效 Strand 依次设置后的单一指针与派生 `is_default`、未投影与已 tombstoned 目标的 `failed_precondition` 拒写、非空态省略 `expected_default_strand_id` 拒写及未授权写入拒绝。
+- 业务阶段变更 `ak.strand.stage.set` 由 `ak.vector.strand.stage.set_behavior.v1` 覆盖 active Strand 从 `done` 回到 `in_progress` 且 `stage_changed_at` 取事件 `created_at`、同值重设保持时间与审计计数不变、archived Strand 拒绝（`failed_precondition` / `strand_not_active`）、redacted 终态拒绝（`strand_already_terminal`）、`expected_stage` 失配与禁用原因字段的 `schema_violation`。

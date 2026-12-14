@@ -130,6 +130,67 @@ def schema_definition(pre, payload, checks):
                     instance_valid=Draft202012Validator(definitions[selector]).is_valid(checks['instance']))
 
 
+def realm_set_default_strand(pre, payload):
+    pointer = pre.get('default_strand_id')
+    projected = pre['projected_strands']
+    active_ids = sorted(sid for sid, status in projected.items() if status not in ('tombstoned', 'redacted'))
+
+    def observed(default_id):
+        return dict(
+            current=dict(default_strand_id=default_id),
+            derived_is_default={sid: sid == default_id for sid in active_ids},
+        )
+
+    if pre['admitting_station_id'] != pre['authority_id'] or pre['signer_id'] not in pre['authorized_signers']:
+        return rejected('authority', 'capability_denied', **observed(pointer))
+    if payload['realm_id'] != pre['realm_id']:
+        return rejected('precondition', 'failed_precondition', **observed(pointer))
+    expected_pointer = payload.get('expected_default_strand_id')
+    if expected_pointer != pointer:
+        return rejected('precondition', 'failed_precondition', **observed(pointer))
+    target = payload['strand_id']
+    if target not in projected or projected[target] in ('tombstoned', 'redacted'):
+        return rejected('precondition', 'failed_precondition', **observed(pointer))
+    return accepted(**observed(target))
+
+
+def strand_stage_set(pre, payload, checks):
+    before = dict(
+        current=dict(state=pre['state'], stage=pre['stage'], stage_changed_at=pre['stage_changed_at']),
+        audit_change_count=pre['audit_change_count'],
+        audit_recorded=False,
+    )
+    if pre['admitting_station_id'] != pre['authority_id'] or pre['signer_id'] not in pre['authorized_signers']:
+        return rejected('authority', 'capability_denied', **before)
+    if payload['strand_id'] != pre['strand_id']:
+        return rejected('precondition', 'failed_precondition', **before)
+    if pre['state'] in ('redacted', 'tombstoned', 'deleted'):
+        return rejected('precondition', 'failed_precondition', reason_code='strand_already_terminal', **before)
+    if pre['state'] != 'active':
+        return rejected('precondition', 'failed_precondition', reason_code='strand_not_active', **before)
+    if 'expected_stage' in payload and payload['expected_stage'] != pre['stage']:
+        return rejected('precondition', 'failed_precondition', **before)
+    if payload['stage'] == pre['stage']:
+        return accepted(**before)
+    return accepted(
+        current=dict(state=pre['state'], stage=payload['stage'], stage_changed_at=checks['event_created_at']),
+        audit_change_count=pre['audit_change_count'] + 1,
+        audit_recorded=True,
+    )
+
+
+def schema_rejected(kind, pre):
+    if kind == 'ak.strand.stage.set':
+        return rejected(
+            'payload_schema',
+            'schema_violation',
+            current=dict(state=pre['state'], stage=pre['stage'], stage_changed_at=pre['stage_changed_at']),
+            audit_change_count=pre['audit_change_count'],
+            audit_recorded=False,
+        )
+    return rejected('payload_schema', 'schema_violation', current=None, preview_fields={})
+
+
 class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
     def test_event_behavior(self):
         vectors = fixture('release-blocking-event-behavior')['cases']
@@ -137,6 +198,10 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                 json.loads((ART / 'registry/event-kind-registry.json').read_text())['event_kinds']}
         documents = [json.loads(path.read_text(encoding='utf-8')) for path in (ART / 'schemas').glob('*.json')]
         registry = Registry().with_resources((doc['$id'], Resource.from_contents(doc)) for doc in documents)
+        default_strand_value_validator = Draft202012Validator(
+            {'$ref': 'https://arkret.org/v1/schemas/current-state.schema.json#/$defs/realm_set_default_strand_value'},
+            registry=registry,
+        )
         schema_kat = json.loads((ART / 'fixtures/schema-definition-validator-kat.json').read_text())
         definitions = {case['name']: case['payload'] for case in schema_kat['cases']}
         vectors['ak.schema.define'] = schema_kat['admission_cases']
@@ -153,7 +218,7 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                     if kind == 'ak.schema.define':
                         payload = definitions[checks['definition_case']]
                     if not validator.is_valid(payload):
-                        result = rejected('payload_schema', 'schema_violation', current=None, preview_fields={})
+                        result = schema_rejected(kind, pre)
                     elif kind == 'ak.realm.plaintext_visible_services':
                         result = plaintext_services(pre, payload, checks)
                         if checks.get('media_rejection_case'):
@@ -169,7 +234,28 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                         result = moderation(kind, pre, payload, checks)
                     elif kind == 'ak.realm.preview_policy':
                         result = preview_policy(payload, checks)
+                    elif kind == 'ak.realm.set_default_strand':
+                        result = realm_set_default_strand(pre, payload)
+                        self.assertTrue(default_strand_value_validator.is_valid(result['current']))
+                    elif kind == 'ak.strand.stage.set':
+                        result = strand_stage_set(pre, payload, checks)
                     else:
                         self.assertEqual(kind, 'ak.schema.define')
                         result = schema_definition(pre, payload, checks)
                     self.assertEqual(result, case['expected'])
+
+        default_cases = vectors['ak.realm.set_default_strand']
+        self.assertIsNone(default_cases[0]['pre_state']['default_strand_id'])
+        self.assertEqual(default_cases[1]['pre_state']['default_strand_id'],
+                         default_cases[0]['expected']['current']['default_strand_id'])
+        self.assertEqual(default_cases[2]['pre_state']['default_strand_id'],
+                         default_cases[1]['expected']['current']['default_strand_id'])
+        self.assertEqual(default_cases[3]['pre_state']['default_strand_id'],
+                         default_cases[1]['expected']['current']['default_strand_id'])
+
+        stage_cases = vectors['ak.strand.stage.set']
+        self.assertEqual(stage_cases[1]['pre_state']['stage'], stage_cases[0]['expected']['current']['stage'])
+        self.assertEqual(stage_cases[1]['pre_state']['stage_changed_at'],
+                         stage_cases[0]['expected']['current']['stage_changed_at'])
+        self.assertEqual(stage_cases[1]['pre_state']['audit_change_count'],
+                         stage_cases[0]['expected']['audit_change_count'])

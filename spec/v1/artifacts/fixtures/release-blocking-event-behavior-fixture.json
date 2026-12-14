@@ -9,7 +9,9 @@
     "ak.vector.moderation.decision_behavior.v1",
     "ak.vector.moderation.decision.lift_behavior.v1",
     "ak.vector.realm.preview_policy_behavior.v1",
-    "ak.vector.moderation.review.resolve_behavior.v1"
+    "ak.vector.moderation.review.resolve_behavior.v1",
+    "ak.vector.realm.set_default_strand_behavior.v1",
+    "ak.vector.strand.stage.set_behavior.v1"
   ],
   "cases": {
     "ak.realm.plaintext_visible_services": [
@@ -1335,6 +1337,437 @@
             "ak:event:AVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ": "hard_deny"
           },
           "effective": "hard_deny"
+        }
+      }
+    ],
+    "ak.realm.set_default_strand": [
+      {
+        "payload": {
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "default_strand_id": null,
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "tombstoned"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {},
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "current": {
+            "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+          },
+          "derived_is_default": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": true,
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": false
+          }
+        }
+      },
+      {
+        "payload": {
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",
+          "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "tombstoned"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {},
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "current": {
+            "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS"
+          },
+          "derived_is_default": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": false,
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": true
+          }
+        }
+      },
+      {
+        "payload": {
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVNTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NT",
+          "expected_default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "tombstoned"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {},
+        "expected": {
+          "decision": "reject",
+          "stage": "precondition",
+          "error_code": "failed_precondition",
+          "commits": 0,
+          "current": {
+            "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS"
+          },
+          "derived_is_default": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": false,
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": true
+          }
+        }
+      },
+      {
+        "payload": {
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU",
+          "expected_default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "tombstoned"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {},
+        "expected": {
+          "decision": "reject",
+          "stage": "precondition",
+          "error_code": "failed_precondition",
+          "commits": 0,
+          "current": {
+            "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS"
+          },
+          "derived_is_default": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": false,
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": true
+          }
+        }
+      },
+      {
+        "payload": {
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "tombstoned"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {},
+        "expected": {
+          "decision": "reject",
+          "stage": "precondition",
+          "error_code": "failed_precondition",
+          "commits": 0,
+          "current": {
+            "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS"
+          },
+          "derived_is_default": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": false,
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": true
+          }
+        }
+      },
+      {
+        "payload": {
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "expected_default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixtureprincipalexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "tombstoned"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {},
+        "expected": {
+          "decision": "reject",
+          "stage": "authority",
+          "error_code": "capability_denied",
+          "commits": 0,
+          "current": {
+            "default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS"
+          },
+          "derived_is_default": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": false,
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": true
+          }
+        }
+      }
+    ],
+    "ak.strand.stage.set": [
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "stage": "in_progress",
+          "expected_stage": "done"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "state": "active",
+          "stage": "done",
+          "stage_changed_at": "2026-04-26T00:00:00.000Z",
+          "audit_change_count": 1,
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "event_created_at": "2026-04-26T01:00:00.000Z"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "current": {
+            "state": "active",
+            "stage": "in_progress",
+            "stage_changed_at": "2026-04-26T01:00:00.000Z"
+          },
+          "audit_change_count": 2,
+          "audit_recorded": true
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "stage": "in_progress"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "state": "active",
+          "stage": "in_progress",
+          "stage_changed_at": "2026-04-26T01:00:00.000Z",
+          "audit_change_count": 2,
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "event_created_at": "2026-04-26T02:00:00.000Z"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "current": {
+            "state": "active",
+            "stage": "in_progress",
+            "stage_changed_at": "2026-04-26T01:00:00.000Z"
+          },
+          "audit_change_count": 2,
+          "audit_recorded": false
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "stage": "done"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "state": "archived",
+          "stage": "in_progress",
+          "stage_changed_at": "2026-04-26T01:00:00.000Z",
+          "audit_change_count": 2,
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "event_created_at": "2026-04-26T03:00:00.000Z"
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "precondition",
+          "error_code": "failed_precondition",
+          "reason_code": "strand_not_active",
+          "commits": 0,
+          "current": {
+            "state": "archived",
+            "stage": "in_progress",
+            "stage_changed_at": "2026-04-26T01:00:00.000Z"
+          },
+          "audit_change_count": 2,
+          "audit_recorded": false
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "stage": "done"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "state": "redacted",
+          "stage": "in_progress",
+          "stage_changed_at": "2026-04-26T01:00:00.000Z",
+          "audit_change_count": 2,
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "event_created_at": "2026-04-26T03:00:00.000Z"
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "precondition",
+          "error_code": "failed_precondition",
+          "reason_code": "strand_already_terminal",
+          "commits": 0,
+          "current": {
+            "state": "redacted",
+            "stage": "in_progress",
+            "stage_changed_at": "2026-04-26T01:00:00.000Z"
+          },
+          "audit_change_count": 2,
+          "audit_recorded": false
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "stage": "done",
+          "expected_stage": "planned"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "state": "active",
+          "stage": "in_progress",
+          "stage_changed_at": "2026-04-26T01:00:00.000Z",
+          "audit_change_count": 2,
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "event_created_at": "2026-04-26T03:00:00.000Z"
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "precondition",
+          "error_code": "failed_precondition",
+          "commits": 0,
+          "current": {
+            "state": "active",
+            "stage": "in_progress",
+            "stage_changed_at": "2026-04-26T01:00:00.000Z"
+          },
+          "audit_change_count": 2,
+          "audit_recorded": false
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "stage": "done",
+          "stage_reason": "explanation belongs in discussion"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "state": "active",
+          "stage": "in_progress",
+          "stage_changed_at": "2026-04-26T01:00:00.000Z",
+          "audit_change_count": 2,
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "event_created_at": "2026-04-26T03:00:00.000Z"
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "payload_schema",
+          "error_code": "schema_violation",
+          "commits": 0,
+          "current": {
+            "state": "active",
+            "stage": "in_progress",
+            "stage_changed_at": "2026-04-26T01:00:00.000Z"
+          },
+          "audit_change_count": 2,
+          "audit_recorded": false
         }
       }
     ]
