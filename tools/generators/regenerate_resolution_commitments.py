@@ -60,6 +60,10 @@ def build_vector(evidence_id: str, host: str, version_time: str) -> dict[str, An
     key = Ed25519PrivateKey.from_private_bytes(SEED)
     public = key.public_key().public_bytes_raw()
     multikey = "z" + b58(b"\xed\x01" + public)
+    # Commit a distinct future key, never the already active controller key.
+    future_seed = hashlib.sha256(SEED + host.encode("utf-8")).digest()
+    future_public = Ed25519PrivateKey.from_private_bytes(future_seed).public_key().public_bytes_raw()
+    future_multikey = "z" + b58(b"\xed\x01" + future_public)
     preliminary = {
         "versionId": "{SCID}",
         "versionTime": version_time,
@@ -67,7 +71,7 @@ def build_vector(evidence_id: str, host: str, version_time: str) -> dict[str, An
             "method": "did:webvh:1.0",
             "scid": "{SCID}",
             "updateKeys": [multikey],
-            "nextKeyHashes": [multihash(multikey.encode("utf-8"))],
+            "nextKeyHashes": [multihash(future_multikey.encode("utf-8"))],
         },
         "state": {
             "id": f"did:webvh:{{SCID}}:{host}",
@@ -87,15 +91,18 @@ def build_vector(evidence_id: str, host: str, version_time: str) -> dict[str, An
     entry_hash_input["versionId"] = scid
     version_id = "1-" + multihash(canonical(entry_hash_input).encode("utf-8"))
     entry["versionId"] = version_id
-    entry["proof"] = [
-        {
-            "type": "DataIntegrityProof",
-            "cryptosuite": "eddsa-jcs-2022",
-            "verificationMethod": f"did:key:{multikey}#{multikey}",
-            "proofPurpose": "authentication",
-            "proofValue": "z" + b58(key.sign(canonical(entry_hash_input).encode("utf-8"))),
-        }
-    ]
+    proof = {
+        "type": "DataIntegrityProof",
+        "cryptosuite": "eddsa-jcs-2022",
+        "verificationMethod": f"did:key:{multikey}#{multikey}",
+        "proofPurpose": "assertionMethod",
+    }
+    # eddsa-jcs-2022 signs the proof configuration and the finalized log entry.
+    signing_input = hashlib.sha256(canonical(proof).encode("utf-8")).digest() + hashlib.sha256(
+        canonical(entry).encode("utf-8")
+    ).digest()
+    proof["proofValue"] = "z" + b58(key.sign(signing_input))
+    entry["proof"] = [proof]
     did = entry["state"]["id"]
     return {
         "evidence_id": evidence_id,
@@ -300,6 +307,11 @@ def main() -> None:
         ("websocket-binding-fixture.json", "websocket_service", documents["websocket-binding-fixture.json"]["bundle_closure_cases"][0]["instance"]),
     ):
         container["service_id"] = vectors[vector_id]["projected_core_id"]
+
+    for case in documents["push-target-boundary-fixture.json"]["schema_validation_cases"]:
+        instance = case["instance"]
+        if instance.get("service_resolution") == vectors["schema_service"]["commitment"]:
+            instance["service_id"] = vectors["schema_service"]["projected_core_id"]
 
     def publish(path: Path, document: Any) -> None:
         expected = json.dumps(document, ensure_ascii=False, indent=2) + "\n"

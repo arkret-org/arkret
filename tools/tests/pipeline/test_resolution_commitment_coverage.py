@@ -111,6 +111,21 @@ class ResolutionCommitmentCoverageTest(unittest.TestCase):
         row["evidence_id"]="agent_inception"
         self.assertTrue(any("differs from evidence agent_inception" in error for error in self.run_gate()))
 
+    def test_service_entries_sign_final_versions_and_commit_fresh_keys(self) -> None:
+        from tools.generators.lib.realm_actor_contract import multihash, native_verify
+
+        services = {row["evidence_id"]: row for row in self.vector["vectors"] if "preliminary_entry" in row}
+        self.assertEqual(set(services), {"calendar_service", "schema_service", "websocket_service"})
+        for name, row in services.items():
+            with self.subTest(service=name):
+                document = copy.deepcopy(row["verified_entry"])
+                proof, = document.pop("proof")
+                active, = document["parameters"]["updateKeys"]
+                native_verify(document, proof, active)
+                upcoming = document["parameters"]["nextKeyHashes"]
+                self.assertTrue(upcoming)
+                self.assertNotIn(multihash(active.encode("utf-8")), upcoming)
+
     def test_runner_and_generator_are_wired(self) -> None:
         runner = (ROOT / "tools/artifact_lint/runner.py").read_text(encoding="utf-8")
         generator = (ROOT / "tools/generators/regenerate_resolution_commitments.py").read_text(encoding="utf-8")

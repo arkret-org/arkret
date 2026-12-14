@@ -289,7 +289,7 @@
       "derivation_ref": "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json#/native_history/log_entries/2/state/verificationMethod/0/id"
     },
     {
-      "value": "did:webvh:QmS1gUenXyfWpb5krKbJbiZ93L1yJ6wJFBrf8zNNste4v9:server.example",
+      "value": "did:webvh:QmbvVNKEr2dz7rC6Tc4EaVeAWFSNBrfn1eDw8cQUmALVXJ:server.example",
       "role": "derived_positive",
       "sources": [
         "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json",
@@ -298,14 +298,14 @@
       "derivation_ref": "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json#/vectors/4/commitment/did"
     },
     {
-      "value": "did:webvh:QmS1gUenXyfWpb5krKbJbiZ93L1yJ6wJFBrf8zNNste4v9:server.example#update-key-1",
+      "value": "did:webvh:QmbvVNKEr2dz7rC6Tc4EaVeAWFSNBrfn1eDw8cQUmALVXJ:server.example#update-key-1",
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
       ]
     },
     {
-      "value": "did:webvh:QmU4gpEX74wmnUp5pJLotgBtQ6xhXfRM2HWcZabaztjaif:alice.example.net",
+      "value": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net",
       "role": "derived_positive",
       "sources": [
         "spec/v1/artifacts/fixtures/push-target-boundary-fixture.json",
@@ -316,28 +316,28 @@
       "derivation_ref": "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json#/vectors/3/commitment/did"
     },
     {
-      "value": "did:webvh:QmU4gpEX74wmnUp5pJLotgBtQ6xhXfRM2HWcZabaztjaif:alice.example.net#ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbb",
+      "value": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net#ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbb",
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/detached-object-signature-kat-fixture.json"
       ]
     },
     {
-      "value": "did:webvh:QmU4gpEX74wmnUp5pJLotgBtQ6xhXfRM2HWcZabaztjaif:alice.example.net#ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbc",
+      "value": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net#ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbc",
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/detached-object-signature-kat-fixture.json"
       ]
     },
     {
-      "value": "did:webvh:QmU4gpEX74wmnUp5pJLotgBtQ6xhXfRM2HWcZabaztjaif:alice.example.net#ak:device:019ba000-0000-7000-8000-000000000001",
+      "value": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net#ak:device:019ba000-0000-7000-8000-000000000001",
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/security-transaction-resilience-fixture.json"
       ]
     },
     {
-      "value": "did:webvh:QmU4gpEX74wmnUp5pJLotgBtQ6xhXfRM2HWcZabaztjaif:alice.example.net#update-key-1",
+      "value": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net#update-key-1",
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
@@ -393,7 +393,7 @@
       ]
     },
     {
-      "value": "did:webvh:QmdL2wUSB2bBcAfyZW5cALsi13ofujgSaNvLgwcQfbD9aq:server-alpha.example",
+      "value": "did:webvh:QmR2En5YThTN8iHHkHs17TQk1Gh6YgCM3LCUqHe1sdTmH5:server-alpha.example",
       "role": "derived_positive",
       "sources": [
         "spec/v1/artifacts/fixtures/calendar-notification-fixture.json",
@@ -402,7 +402,7 @@
       "derivation_ref": "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json#/vectors/2/commitment/did"
     },
     {
-      "value": "did:webvh:QmdL2wUSB2bBcAfyZW5cALsi13ofujgSaNvLgwcQfbD9aq:server-alpha.example#update-key-1",
+      "value": "did:webvh:QmR2En5YThTN8iHHkHs17TQk1Gh6YgCM3LCUqHe1sdTmH5:server-alpha.example#update-key-1",
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
