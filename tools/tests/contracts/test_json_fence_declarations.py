@@ -49,7 +49,7 @@ class JsonFenceDeclarationMutationTest(unittest.TestCase):
         lint = Lint()
         prose.check_json_fence_declarations(lint)
         self.assertEqual(lint.errors, [])
-        source = (Path(__file__).parent / "artifact_lint" / "runner.py").read_text(encoding="utf-8")
+        source = (Path(__file__).resolve().parents[2] / "artifact_lint" / "runner.py").read_text(encoding="utf-8")
         self.assertIn("check_json_fence_declarations(lint)", source)
 
     def test_every_schema_declared_fence_validates_as_declared(self) -> None:

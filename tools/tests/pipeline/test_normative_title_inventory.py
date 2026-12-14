@@ -39,7 +39,7 @@ class NormativeTitleInventoryTest(unittest.TestCase):
             prose = zh / "probe.md"
             prose.write_text(page, encoding="utf-8", newline="\n")
             inventory_path = root / "tools" / "data/registries/normative-title-inventory.json"
-            inventory_path.parent.mkdir()
+            inventory_path.parent.mkdir(parents=True, exist_ok=True)
             if rows is None:
                 rows = [
                     {
@@ -99,7 +99,7 @@ class NormativeTitleInventoryTest(unittest.TestCase):
         self.assertTrue(any("missing" in error for error in errors), errors)
 
     def test_runner_wires_the_gate(self) -> None:
-        source = (Path(__file__).parent / "artifact_lint" / "runner.py").read_text(
+        source = (Path(__file__).resolve().parents[2] / "artifact_lint" / "runner.py").read_text(
             encoding="utf-8"
         )
         self.assertIn("check_normative_title_inventory(lint)", source)

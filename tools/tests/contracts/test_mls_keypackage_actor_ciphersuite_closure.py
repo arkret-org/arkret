@@ -162,7 +162,7 @@ class MlsKeypackageActorCiphersuiteClosureTest(unittest.TestCase):
         self.assert_rejected(self.run_gate(), "exactly one active MLS ciphersuite")
 
     def test_runner_invokes_gate(self) -> None:
-        source = (Path(__file__).resolve().parent / "artifact_lint" / "runner.py").read_text(encoding="utf-8")
+        source = (Path(__file__).resolve().parents[2] / "artifact_lint" / "runner.py").read_text(encoding="utf-8")
         self.assertIn("check_mls_keypackage_actor_ciphersuite_closure(lint)", source)
 
 

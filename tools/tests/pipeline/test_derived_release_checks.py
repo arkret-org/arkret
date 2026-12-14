@@ -10,11 +10,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from . import gen_event_reference_inventory as event_refs
-from . import gen_operation_completeness_report as completeness
-from . import gen_operation_string_field_classification as strings
-from . import gen_property_presence_manifest as presence
-from . import gen_schema_consumer_coverage as coverage
+from tools.checks import check_event_reference_inventory as event_refs
+from tools.checks import check_operation_completeness as completeness
+from tools.checks import check_operation_string_classification as strings
+from tools.checks import check_property_presence as presence
+from tools.checks import check_schema_consumer_coverage as coverage
 from tools.pipeline.refresh_normative_clause_digests import refresh
 from tools.artifact_lint import schemas
 from tools.artifact_lint.core import Lint

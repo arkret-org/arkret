@@ -21,7 +21,7 @@ import ast
 import unittest
 from pathlib import Path
 
-PACKAGE = Path(__file__).resolve().parent / "artifact_lint"
+PACKAGE = Path(__file__).resolve().parents[2] / "artifact_lint"
 CHECK_PREFIX = "check_"
 
 

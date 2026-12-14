@@ -1,6 +1,6 @@
 """The single DID service extension cannot exempt unrelated type fields."""
 import unittest
-from .artifact_pipeline import classification_discipline_errors
+from tools.artifact_pipeline import classification_discipline_errors
 
 
 class ExternalTypeProfileTest(unittest.TestCase):

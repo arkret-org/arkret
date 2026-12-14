@@ -13,15 +13,15 @@ from unittest.mock import Mock, patch
 
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-import artifact_pipeline
-import tools.checks.check_operation_closure_locks as check_operation_closure_locks
-
-
-TOOLS = Path(__file__).resolve().parent
+TOOLS = Path(__file__).resolve().parents[2]
 ROOT = TOOLS.parent
 ARTIFACTS = ROOT / "spec" / "v1" / "artifacts"
+
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import tools.artifact_pipeline as artifact_pipeline
+import tools.checks.check_operation_closure_locks as check_operation_closure_locks
 
 
 def call_arguments(source: str, opener: str) -> list[str]:

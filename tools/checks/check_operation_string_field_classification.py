@@ -44,7 +44,7 @@ class OperationStringFieldClassificationTests(unittest.TestCase):
                 (middle_path, middle),
                 (leaf_path, leaf),
             ):
-                path.write_text(json.dumps(document), encoding="utf-8")
+                path.write_text(json.dumps(document), encoding="utf-8", newline="\n")
 
             constraints = classification.effective_constraints(
                 source_path,
@@ -67,8 +67,8 @@ class OperationStringFieldClassificationTests(unittest.TestCase):
             second_path = root / "second.json"
             first = {"$defs": {"status": {"$ref": "second.json#/$defs/status"}}}
             second = {"$defs": {"status": {"$ref": "first.json#/$defs/status"}}}
-            first_path.write_text(json.dumps(first), encoding="utf-8")
-            second_path.write_text(json.dumps(second), encoding="utf-8")
+            first_path.write_text(json.dumps(first), encoding="utf-8", newline="\n")
+            second_path.write_text(json.dumps(second), encoding="utf-8", newline="\n")
 
             constraints = classification.effective_constraints(
                 first_path,

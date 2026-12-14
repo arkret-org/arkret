@@ -25,11 +25,11 @@ class SemanticNamingTests(unittest.TestCase):
             artifacts = Path(temporary)
             (artifacts / 'schemas').mkdir()
             (artifacts / 'openapi').mkdir()
-            (artifacts / 'openapi/api.yaml').write_text(yaml.safe_dump(document), encoding='utf-8')
+            (artifacts / 'openapi/api.yaml').write_text(yaml.safe_dump(document), encoding='utf-8', newline='\n')
             nested = {'$id': 'https://example.org/root', '$defs': {'Nested': {
                 '$id': 'nested', '$defs': {'Counter': {'type': 'integer', 'x-arkret-member-role': 'count'}},
                 'properties': {'bad_name': {'$ref': '#/$defs/Counter'}}}}}
-            (artifacts / 'schemas/one.schema.json').write_text(json.dumps(nested), encoding='utf-8')
+            (artifacts / 'schemas/one.schema.json').write_text(json.dumps(nested), encoding='utf-8', newline='\n')
             lint = Lint()
             with patch.object(semantic_naming, 'ARTIFACTS', artifacts):
                 semantic_naming.check_semantic_naming(lint)
@@ -345,15 +345,15 @@ class SemanticNamingTests(unittest.TestCase):
                 (artifacts / folder).mkdir(parents=True)
             encoding = root / 'spec/v1/zh/conformance/encoding.md'
             encoding.parent.mkdir(parents=True)
-            encoding.write_text('Canonical encoding', encoding='utf-8')
-            (artifacts / 'openapi/arkret-service-api.openapi.yaml').write_text('openapi: 3.1.0\n', encoding='utf-8')
+            encoding.write_text('Canonical encoding', encoding='utf-8', newline='\n')
+            (artifacts / 'openapi/arkret-service-api.openapi.yaml').write_text('openapi: 3.1.0\n', encoding='utf-8', newline='\n')
             schema = artifacts / 'schemas/value.schema.json'
-            schema.write_text(json.dumps({'type': 'object', 'properties': {'value': {'type': 'string'}}}), encoding='utf-8')
+            schema.write_text(json.dumps({'type': 'object', 'properties': {'value': {'type': 'string'}}}), encoding='utf-8', newline='\n')
             (artifacts / 'registry/registry-manifest.json').write_text(
-                json.dumps({'registries': []}), encoding='utf-8')
+                json.dumps({'registries': []}), encoding='utf-8', newline='\n')
             reference = root / REFERENCE
             reference.parent.mkdir(parents=True)
-            reference.write_text(json.dumps(derive(root)), encoding='utf-8')
+            reference.write_text(json.dumps(derive(root)), encoding='utf-8', newline='\n')
             commands = [
                 ['init', '-q'], ['config', 'user.name', 'Contract Test'],
                 ['config', 'user.email', 'contract@example.invalid'],
@@ -366,8 +366,8 @@ class SemanticNamingTests(unittest.TestCase):
             subprocess.run(['git', 'clone', '--depth', '1', root.as_uri(), str(shallow)],
                            check=True, capture_output=True)
             self.assertTrue(any('full Git history and tags' in error for error in check(shallow)))
-            schema.write_text(json.dumps({'type': 'object', 'properties': {'renamed': {'type': 'string'}}}), encoding='utf-8')
-            reference.write_text(json.dumps(derive(root)), encoding='utf-8')
+            schema.write_text(json.dumps({'type': 'object', 'properties': {'renamed': {'type': 'string'}}}), encoding='utf-8', newline='\n')
+            reference.write_text(json.dumps(derive(root)), encoding='utf-8', newline='\n')
             self.assertTrue(any('v1.2.3 is immutable' in error for error in check(root)))
 
     def test_contract_preserves_real_wire_version_members(self):
