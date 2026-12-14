@@ -1591,7 +1591,8 @@
       {
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
-          "stage": "in_progress"
+          "stage": "in_progress",
+          "expected_stage": "in_progress"
         },
         "pre_state": {
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
@@ -1625,7 +1626,8 @@
       {
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
-          "stage": "done"
+          "stage": "done",
+          "expected_stage": "in_progress"
         },
         "pre_state": {
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
@@ -1662,7 +1664,8 @@
       {
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
-          "stage": "done"
+          "stage": "done",
+          "expected_stage": "in_progress"
         },
         "pre_state": {
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
@@ -1737,7 +1740,8 @@
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "stage": "done",
-          "stage_reason": "explanation belongs in discussion"
+          "stage_reason": "explanation belongs in discussion",
+          "expected_stage": "in_progress"
         },
         "pre_state": {
           "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
@@ -1768,6 +1772,110 @@
           },
           "audit_change_count": 2,
           "audit_recorded": false
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "stage": "done"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "state": "active",
+          "stage": "in_progress",
+          "stage_changed_at": "2026-04-26T01:00:00.000Z",
+          "audit_change_count": 2,
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "event_created_at": "2026-04-26T03:00:00.000Z"
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "precondition",
+          "error_code": "failed_precondition",
+          "commits": 0,
+          "current": {
+            "state": "active",
+            "stage": "in_progress",
+            "stage_changed_at": "2026-04-26T01:00:00.000Z"
+          },
+          "audit_change_count": 2,
+          "audit_recorded": false
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "stage": "in_progress"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "state": "active",
+          "stage": "in_progress",
+          "stage_changed_at": "2026-04-26T01:00:00.000Z",
+          "audit_change_count": 2,
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "event_created_at": "2026-04-26T03:00:00.000Z"
+        },
+        "expected": {
+          "decision": "reject",
+          "stage": "precondition",
+          "error_code": "failed_precondition",
+          "commits": 0,
+          "current": {
+            "state": "active",
+            "stage": "in_progress",
+            "stage_changed_at": "2026-04-26T01:00:00.000Z"
+          },
+          "audit_change_count": 2,
+          "audit_recorded": false
+        }
+      },
+      {
+        "payload": {
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "stage": "done"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "state": "active",
+          "audit_change_count": 0,
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {
+          "event_created_at": "2026-04-26T00:00:00.000Z"
+        },
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "current": {
+            "state": "active",
+            "stage": "done",
+            "stage_changed_at": "2026-04-26T00:00:00.000Z"
+          },
+          "audit_change_count": 1,
+          "audit_recorded": true
         }
       }
     ]

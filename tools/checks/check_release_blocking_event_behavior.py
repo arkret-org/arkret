@@ -154,12 +154,19 @@ def realm_set_default_strand(pre, payload):
     return accepted(**observed(target))
 
 
-def strand_stage_set(pre, payload, checks):
-    before = dict(
-        current=dict(state=pre['state'], stage=pre['stage'], stage_changed_at=pre['stage_changed_at']),
+def strand_stage_snapshot(pre):
+    current = dict(state=pre['state'])
+    if 'stage' in pre:
+        current.update(stage=pre['stage'], stage_changed_at=pre['stage_changed_at'])
+    return dict(
+        current=current,
         audit_change_count=pre['audit_change_count'],
         audit_recorded=False,
     )
+
+
+def strand_stage_set(pre, payload, checks):
+    before = strand_stage_snapshot(pre)
     if pre['admitting_station_id'] != pre['authority_id'] or pre['signer_id'] not in pre['authorized_signers']:
         return rejected('authority', 'capability_denied', **before)
     if payload['strand_id'] != pre['strand_id']:
@@ -168,9 +175,9 @@ def strand_stage_set(pre, payload, checks):
         return rejected('precondition', 'failed_precondition', reason_code='strand_already_terminal', **before)
     if pre['state'] != 'active':
         return rejected('precondition', 'failed_precondition', reason_code='strand_not_active', **before)
-    if 'expected_stage' in payload and payload['expected_stage'] != pre['stage']:
+    if payload.get('expected_stage') != pre.get('stage'):
         return rejected('precondition', 'failed_precondition', **before)
-    if payload['stage'] == pre['stage']:
+    if payload['stage'] == pre.get('stage'):
         return accepted(**before)
     return accepted(
         current=dict(state=pre['state'], stage=payload['stage'], stage_changed_at=checks['event_created_at']),
@@ -181,13 +188,7 @@ def strand_stage_set(pre, payload, checks):
 
 def schema_rejected(kind, pre):
     if kind == 'ak.strand.stage.set':
-        return rejected(
-            'payload_schema',
-            'schema_violation',
-            current=dict(state=pre['state'], stage=pre['stage'], stage_changed_at=pre['stage_changed_at']),
-            audit_change_count=pre['audit_change_count'],
-            audit_recorded=False,
-        )
+        return rejected('payload_schema', 'schema_violation', **strand_stage_snapshot(pre))
     return rejected('payload_schema', 'schema_violation', current=None, preview_fields={})
 
 
@@ -259,3 +260,18 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                          stage_cases[0]['expected']['current']['stage_changed_at'])
         self.assertEqual(stage_cases[1]['pre_state']['audit_change_count'],
                          stage_cases[0]['expected']['audit_change_count'])
+
+        initial = next(case for case in stage_cases if 'stage' not in case['pre_state'])
+        self.assertNotIn('stage_changed_at', initial['pre_state'])
+        self.assertNotIn('expected_stage', initial['payload'])
+        for key, value in initial['expected']['current'].items():
+            self.assertEqual(stage_cases[0]['pre_state'][key], value)
+        self.assertEqual(stage_cases[0]['pre_state']['audit_change_count'], initial['expected']['audit_change_count'])
+        missing_guards = {
+            case['payload']['stage'] == case['pre_state']['stage']
+            for case in stage_cases
+            if 'stage' in case['pre_state'] and 'expected_stage' not in case['payload']
+            and case['expected'].get('error_code') == 'failed_precondition'
+            and case['pre_state']['state'] == 'active'
+        }
+        self.assertEqual(missing_guards, {True, False})
