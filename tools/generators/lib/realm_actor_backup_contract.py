@@ -336,7 +336,7 @@ def fixture():
     device_public = Ed25519PrivateKey.from_private_bytes(device_seed).public_key().public_bytes_raw()
     kid = "did:key:z" + base58(b"\xed\x01" + device_public)
     kid += "#" + kid.removeprefix("did:key:")
-    parameters = "(" + " ".join('"' + name + '"' for name in components) + ");created=1794096000;expires=1794096300;keyid=\"" + kid + "\";alg=\"ed25519\""
+    parameters = "(" + " ".join('"' + name + '"' for name in components) + ");created=1794096000;expires=1794096300;nonce=\"AAECAwQFBgcICQoLDA0ODw\";keyid=\"" + kid + "\";alg=\"ed25519\""
     uri = "https://governor.example/_arkret/self/keys/backups/" + packet["backup_id"]
     http = http_base("PUT", uri, headers, parameters)
     from tools.generators.lib.realm_actor_contract import signature_fixture

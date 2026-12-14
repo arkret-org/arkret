@@ -462,11 +462,13 @@ provision"，反查证明"某条 accepted provision 恰好声明了我"）。`de
 索引**兜底：同一部署内任意两条 accepted provision MUST NOT 声明同一 `principal_control_realm_id`，冲突
 MUST 零写入拒绝。两层合起来使"一个 realm id 至多一条 provision 声明"成立。
 
+prepare、provision、结果与 key_state 均不得携带 DID URL 控制委托。主人以自身身份在主人 PCR 提交声明，声明不能授权后继控制事件。只有创世已接纳后才能以创世 EventId 引用授权。
+
 **四个投影的家族名、subject 与 value（normative）**：一次 accepted reducer transaction 原子写入的四个 current state 各自封闭且最小，家族名与 subject 逐条固定如下。它们是**一个整体**：`ak.agent.provision.state_writes[]` MUST 同时登记这四行，按 [`../models/realm-and-space.md` §2.5.1](../models/realm-and-space.md) 的完整性规则，只登记其中一部分就是把这个 kind 描述错。
 
 | # | 投影 | family | subject | value |
 | --- | --- | --- | --- | --- |
-| 1 | provisioning 事实 | `agent_provisioning` | `composite(payload.agent_id)` | `{controller_principal_id, principal_control_realm_id, controller_authorization_ref, requested_scope_digest}` |
+| 1 | provisioning 事实 | `agent_provisioning` | `composite(payload.agent_id)` | `{controller_principal_id, principal_control_realm_id, requested_scope_digest}` |
 | 2 | 问责背书 | `identity_accountability` | `(issuer principal, subject principal, 归一化 exact scope set)` | [`../models/actor.md` §3.3.1](../models/actor.md) 的六成员 canonical 业务值 |
 | 3 | selector 绑定 | `agent_selector_claim` | `(controller principal, agent_slug)`，不含 Station | [`../models/actor.md` §3.3](../models/actor.md) |
 | 4 | realm-id 声明 | `agent_pcr_genesis_declaration` | `composite(payload.principal_control_realm_id)` | `{agent_id}` |

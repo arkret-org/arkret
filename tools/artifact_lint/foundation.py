@@ -392,6 +392,7 @@ def lint_cell_write_condition(lint: Lint, path: Path, ref: str, condition: objec
     allowed_kinds = {
         "field_present",
         "field_absent",
+        "matches_default_strand",
         "field_equals",
         "any_field_present",
         "critical_ref_role_exact_count",
@@ -417,6 +418,8 @@ def lint_cell_write_condition(lint: Lint, path: Path, ref: str, condition: objec
                 path,
                 f"{where} must be an explicitly sourced payload path: {candidate!r}",
             )
+    if condition_kind == "matches_default_strand" and condition.get("field") != "payload.target_ref":
+        lint.fail(path, f"{ref} requires payload.target_ref")
     if condition_kind == "any_field_present":
         unknown = set(condition) - {"kind", "fields"}
         if unknown:

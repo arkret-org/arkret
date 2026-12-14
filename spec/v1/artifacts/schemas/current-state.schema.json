@@ -3492,7 +3492,6 @@
       "required": [
         "controller_principal_id",
         "principal_control_realm_id",
-        "controller_authorization_ref",
         "requested_scope_digest"
       ],
       "properties": {
@@ -3503,9 +3502,6 @@
         "principal_control_realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id",
           "description": "The forward-declared Agent PCR. Until its ak.realm.create is accepted this names a Realm that does not exist yet; that is the registered class C preimage exemption of zh/conformance/encoding.md §3.1 and not an inconsistency."
-        },
-        "controller_authorization_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "requested_scope_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"

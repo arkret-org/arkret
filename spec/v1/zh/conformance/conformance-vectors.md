@@ -819,5 +819,5 @@ fixture签名／schema及显式native模型输入不冒称真实RFC、原生事�
 - 处置决定折叠和精确解除分别使用 `ak.vector.moderation.decision_behavior.v1` 与 `ak.vector.moderation.decision.lift_behavior.v1`。单笔结案 `ak.moderation.review.resolve` 由 `ak.vector.moderation.review.resolve_behavior.v1` 覆盖同目标双候选、完整待审集合与独立禁令。
 - 预览受众与字段投影使用 `ak.vector.realm.preview_policy_behavior.v1`。
 - 定义接纳、占用保护与精确选择使用 `ak.vector.schema.define_behavior.v1`。
-- 默认 Strand 选择 `ak.realm.set_default_strand` 由 `ak.vector.realm.set_default_strand_behavior.v1` 覆盖同 Realm 两个已投影有效 Strand 依次设置后的单一指针与派生 `is_default`、未投影与已 tombstoned 目标的 `failed_precondition` 拒写、非空态省略 `expected_default_strand_id` 拒写及未授权写入拒绝。
+- 默认 Strand 选择 `ak.realm.set_default_strand` 由 `ak.vector.realm.set_default_strand_behavior.v1` 覆盖同 Realm 两个已投影有效 Strand 依次设置后的单一指针与派生 `is_default`、未投影与已 redacted 或 archived 目标的 `failed_precondition` 拒写、非空态省略 `expected_default_strand_id` 拒写及未授权写入拒绝。
 - 业务阶段变更 `ak.strand.stage.set` 由 `ak.vector.strand.stage.set_behavior.v1` 覆盖首次设置时省略 `expected_stage`、已有阶段时省略该字段（含同值重设）或传入失配值均返回 `failed_precondition`、active Strand 从 `done` 回到 `in_progress` 且 `stage_changed_at` 取事件 `created_at`、前置条件匹配时同值重设保持时间与审计计数不变、archived Strand 拒绝（`failed_precondition` / `strand_not_active`）、redacted 终态拒绝（`strand_already_terminal`）与禁用原因字段的 `schema_violation`。

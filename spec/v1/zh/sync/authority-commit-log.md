@@ -108,7 +108,9 @@ Account Station 对本地提交只可报告 `queued`、`forwarding`、`committed
 
 共享状态按同一 stream 的 Commit position 顺序执行 typed reducer。协议不提供 current state key、通用 CRDT、deterministic projection、rank、dot、通用 predicate 或 state-root DSL。
 
-默认后提交的合法 typed Event 覆盖同一 target 的旧 current。确需避免覆盖的 kind 必须在自己的 payload 中定义已登记的 `expected_commit_id`（具名多目标 guard 按各自名称），只与锁定 exact current row 的 covering Commit ID 相等比较。读侧 revision 仍为 `{commit_id, stream_position}`，Commit ID 的内容地址已唯一绑定 position；写条件不重复该坐标。比较失败时整个请求 rejected，不产生 Commit。account-private 面按 key 计数的 `expected_server_revision` 是另一个东西，不要与它混用。
+阶段、默认 Strand 和 Watch 的签名业务值前置条件 MUST 在接纳事务锁定权威结果后比较，允许 A→B→A 和无关字段变化。不得把值转换为客户端观察过的版本。前态未决返回 `revision_unavailable`，失配返回 `failed_precondition`，均零提交且投影不变。纪要等签入精确版本的条件仍比较指定槽版本。
+
+默认后提交的合法 typed Event 覆盖同一 target 的旧 current。确需按精确版本避免覆盖的 kind 必须在自己的 payload 中定义已登记的 `expected_commit_id`（具名多目标 guard 按各自名称），只与锁定 exact current row 的 covering Commit ID 相等比较。读侧 revision 仍为 `{commit_id, stream_position}`，Commit ID 的内容地址已唯一绑定 position；写条件不重复该坐标。比较失败时整个请求 rejected，不产生 Commit。account-private 面按 key 计数的 `expected_server_revision` 是另一个东西，不要与它混用。
 
 跨 stream 不提供原子提交。跨 Realm/Sidecar 工作流使用 exact committed ref、幂等 saga 和明确补偿 Event。
 

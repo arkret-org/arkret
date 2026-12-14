@@ -1463,10 +1463,6 @@
                     "field": "payload.principal_control_realm_id"
                   },
                   {
-                    "name": "controller_authorization_ref",
-                    "field": "payload.controller_authorization_ref"
-                  },
-                  {
                     "name": "requested_scope_digest",
                     "field": "payload.requested_scope_digest"
                   }
@@ -6529,7 +6525,7 @@
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_set_default_strand_value",
-            "notes": "models/strand-and-message.md section 2 names the family and the current-value projection and makes default_strand_id a single pointer whose current value is the last accepted write on the stream. The same section normalizes absent and explicit null to one null before a whole-value comparison, so the projected value is the one-member object carrying default_strand_id and the wire name payload.strand_id is renamed to it exactly here. payload.strand_id is required, so every accepted write sets a non-null pointer; the canonical explicit-null form is the family initial state, not an effect this kind can produce. The anti-dangling check and the expected_default_strand_id to expected_commit_id compilation are admission rules outside the projection grammar."
+            "notes": "Compare expected_default_strand_id against the locked pointer by value. Only never-written permits omission. Explicit null also matches a cleared pointer. A matching same-value set advances revision. Only active local targets may be selected."
           }
         ],
         "id_source": "not_an_object_id",
@@ -6806,6 +6802,28 @@
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/object_redaction_value",
             "notes": "models/event-and-patch.md section 4.2.4: target_ref is the single target carrier and its lexical space covers both object targets and ak:event: targets, so the subject is well defined without a coalesce. The two spellings of one event-derived token land on two independent subjects of this family that never merge, and a reducer MUST NOT canonicalize the ak:event: spelling into the derived object's typed id; answering whether a piece of content is still there therefore means reading both subjects. The projection is keyed_set_add for the same reason as the Message row."
+          },
+          {
+            "state_family": "realm_set_default_strand",
+            "state_selector": null,
+            "condition": {
+              "kind": "matches_default_strand",
+              "field": "payload.target_ref"
+            },
+            "state_projection": {
+              "kind": "set",
+              "value_projection": {
+                "kind": "object",
+                "members": [
+                  {
+                    "name": "default_strand_id",
+                    "literal": null
+                  }
+                ]
+              }
+            },
+            "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_set_default_strand_value",
+            "notes": "Only a Realm-stream Strand object redaction matching the locked non-null Realm default clears the pointer at this Commit. Event targets never match."
           }
         ],
         "effect_ownership": {
@@ -8501,7 +8519,7 @@
               "created_at"
             ],
             "value_schema_ref": "schemas/strand.schema.json",
-            "notes": "zh/models/strand-and-message.md section 3.2 and zh/models/common-fields.md section 5.3. expected_stage is a pre-state guard and is not stored. An actual accepted transition derives stage_changed_at from Event created_at; a same-value exact retry preserves it. Archived or redacted targets and failed guards have zero side effects."
+            "notes": "zh/models/strand-and-message.md section 3.2 and zh/models/common-fields.md section 5.3. expected_stage is a pre-state guard and is not stored. An actual accepted transition derives stage_changed_at from Event created_at; a same-value exact retry preserves it. Archived or redacted targets and failed guards have zero side effects. Compare expected_stage by value under lock before same-value handling. Omit only for an unset stage."
           },
           {
             "state_family": "calendar_schedule_source",
@@ -12525,7 +12543,8 @@
         "created",
         "expires",
         "keyid",
-        "alg"
+        "alg",
+        "nonce"
       ],
       "covered_set_semantics": "minimum",
       "freshness_profile_id": "ak.http_signature.freshness.v1",
@@ -12555,6 +12574,19 @@
             "ak.peer.signal.command.relay.v1"
           ],
           "note": "The boundary evidence is bound to operations that actually resolve this profile, not to a profile nobody calls. Two per-operation tightenings were removed in favour of this one window; restoring one, or dropping an operation's scenario binding, changes what these operations resolve and turns this gate red."
+        },
+        "nonce": {
+          "required": true,
+          "encoding": "base64url_unpadded",
+          "random_bytes": 16,
+          "replay_key": [
+            "authenticated_signer",
+            "resolved_key_id",
+            "nonce"
+          ],
+          "scope": "atomic across all replicas of the destination service after verification and before business idempotency",
+          "retain_through_inclusive": "min(expires - 1, created + created_skew_seconds)",
+          "error_code": "http_signature_invalid"
         }
       },
       {
@@ -12597,7 +12629,7 @@
           },
           {
             "component": "idempotency-key",
-            "condition": "the request participates in idempotency or replay keying"
+            "condition": "the request participates in business idempotency or business replay keying, excluding transport nonce checks"
           }
         ],
         "required_headers": [
@@ -12731,7 +12763,7 @@
           },
           {
             "component": "idempotency-key",
-            "condition": "the request participates in idempotency or replay keying"
+            "condition": "the request participates in business idempotency or business replay keying, excluding transport nonce checks"
           },
           {
             "component": "x-arkret-wait-for",

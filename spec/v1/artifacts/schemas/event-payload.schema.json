@@ -8628,7 +8628,7 @@
     },
     "realm_set_default_strand_payload": {
       "type": "object",
-      "description": "Payload for ak.realm.set_default_strand. Sets / changes the Realm's authoritative default discussion Strand pointer. Reducer projects strand_id into the Realm projection default_strand_id (single authoritative pointer; avoids multi-default dirty state). Reducer MUST verify strand_id references a projected, non-tombstoned Strand in this Realm; a dangling reference MUST be rejected with failed_precondition. The Strand projection is_default is a derived marker (strand_id == realm.default_strand_id), never independent storage. expected_default_strand_id compiles to a current state expected_commit_id precondition for optimistic concurrency (CAS). Absent and explicit null are normalized to the same null value before comparison, so omission asserts expected_commit_id null and is only valid while the current state is still in its initial no-default state; once a default is set the field MUST be present, otherwise the reducer MUST reject with failed_precondition and MUST NOT overwrite unconditionally.",
+      "description": "Select a projected active Strand in the same Realm. Compare the locked pointer by value before every set. Mismatch or ineligible target fails with failed_precondition. Accepted same-value sets advance revision.",
       "required": [
         "realm_id",
         "strand_id"
@@ -8649,7 +8649,7 @@
               "type": "null"
             }
           ],
-          "description": "Optimistic-concurrency guard compared as a whole value after absent and explicit null are normalized to null. The reducer accepts the write only if the Realm's current default_strand_id equals this value (null asserts no default is currently set). Omission therefore asserts expected_commit_id null and MUST fail once a default exists. Mismatch MUST be rejected (failed_precondition)."
+          "description": "Omission matches only verified never-written. Explicit null matches never-written or cleared. A StrandId matches the current pointer, including after ABA."
         },
         "reason": {
           "type": "string"
@@ -10395,7 +10395,8 @@
               "cancelled",
               "superseded"
             ]
-          }
+          },
+          "description": "Compare only the locked stage before any same-value handling. Omit exactly when stage is unset. Unrelated edits and ABA do not invalidate a match."
         }
       },
       "not": {

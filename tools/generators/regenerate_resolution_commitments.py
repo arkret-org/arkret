@@ -239,16 +239,12 @@ def main() -> None:
 
     agent = documents["agent-vectors-fixture.json"]
     outcome = agent["schema_validation_cases"][0]["instance"]
-    old_agent_did = outcome["controller_authorization_ref"].split("#")[0]
+    old_agent_did = outcome["did"]
     old_agent_core = outcome["agent_id"]
     agent = replace(agent, old_agent_did, vectors["agent_inception"]["commitment"]["did"])
     agent = replace(agent, old_agent_core, vectors["agent_inception"]["projected_core_id"])
-    did = vectors["agent_inception"]["commitment"]["did"]
-    authorization = did + "#" + did.split(":")[-1]
     for case in agent["schema_validation_cases"]:
         outcome = case["instance"]
-        if "controller_authorization_ref" in outcome:
-            outcome["controller_authorization_ref"] = authorization
         if "initial_resolution" in outcome:
             outcome["did"] = outcome["initial_resolution"]["did"]
             if "agent_account_id" in outcome:
@@ -273,7 +269,7 @@ def main() -> None:
         old_agent_did, vectors["agent_inception"]["commitment"]["did"]
     ).replace(old_agent_core, vectors["agent_inception"]["projected_core_id"])
     genesis = json.loads(first["digest_preimage_canonical_bytes_utf8"])
-    genesis["authorization_ref"] = authorization
+    genesis["authorization_ref"] = "ak.authority.owned_agent_birth_anchor.v1"
     first["digest_preimage_canonical_bytes_utf8"] = canonical(genesis)
     recalc_event_case(first)
     second = by_name["agent_provision_declares_the_frozen_genesis_realm_id"]
@@ -281,7 +277,6 @@ def main() -> None:
         old_agent_did, vectors["agent_inception"]["commitment"]["did"]
     ).replace(old_agent_core, vectors["agent_inception"]["projected_core_id"])
     declaration = json.loads(second["digest_preimage_canonical_bytes_utf8"])
-    declaration["payload"]["controller_authorization_ref"] = authorization
     declaration["payload"]["requested_scope_digest"] = new_requested_digest
     second["digest_preimage_canonical_bytes_utf8"] = canonical(declaration)
     old_declared = second["declared_principal_control_realm_id"]

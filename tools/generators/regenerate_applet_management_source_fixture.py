@@ -86,7 +86,7 @@ def governance_delivery_kats():
         exact_content_digest='sha-256=:'+base64.b64encode(hashlib.sha256(exact_content).digest()).decode()+':'
         components={'@method':'POST','@target-uri':'https://governor.example/_arkret/edge/applet/transactions','@authority':'governor.example','content-digest':exact_content_digest,'source-service-id':service['service_id'],'destination-service-id':'ak:did_core:webvh:z6mkfixturegovernor','idempotency-key':key}
         expires=created+60
-        params='('+' '.join('"'+x+'"' for x in covered)+');created='+str(created)+';expires='+str(expires)+';keyid="'+vm+'";alg="ed25519"'
+        params='('+' '.join('"'+x+'"' for x in covered)+');created='+str(created)+';expires='+str(expires)+';nonce="'+b64(hashlib.sha256(name.encode()).digest()[:16])+'";keyid="'+vm+'";alg="ed25519"'
         base='\n'.join('"'+k+'": '+components[k] for k in covered)+'\n"@signature-params": '+params
         public=Ed25519PrivateKey.from_private_bytes(seed).public_key().public_bytes(Encoding.Raw,PublicFormat.Raw)
         record={'operation_id':'ak.edge.applet.command.transaction.v1','direction':'applet_to_arkret_inbound','source_id':service['service_id'],'destination_id':components['destination-service-id'],'signature_label':'sig1','verification_method':vm,'verification_key_digest':'sha256:'+hashlib.sha256(public).hexdigest(),'signature_algorithm':'ed25519','registration_epoch':epoch,'idempotency_key':key,'content_digest':exact_content_digest,'covered_components':covered,'created':created,'expires':expires}

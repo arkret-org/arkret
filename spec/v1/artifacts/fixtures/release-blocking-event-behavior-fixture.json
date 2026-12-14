@@ -1354,7 +1354,7 @@
           "projected_strands": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
-            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "tombstoned"
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "redacted"
           },
           "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "authorized_signers": [
@@ -1388,7 +1388,7 @@
           "projected_strands": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
-            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "tombstoned"
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "redacted"
           },
           "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "authorized_signers": [
@@ -1422,7 +1422,7 @@
           "projected_strands": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
-            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "tombstoned"
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "redacted"
           },
           "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "authorized_signers": [
@@ -1458,7 +1458,7 @@
           "projected_strands": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
-            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "tombstoned"
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "redacted"
           },
           "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "authorized_signers": [
@@ -1493,7 +1493,7 @@
           "projected_strands": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
-            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "tombstoned"
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "redacted"
           },
           "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "authorized_signers": [
@@ -1529,7 +1529,7 @@
           "projected_strands": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
-            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "tombstoned"
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "redacted"
           },
           "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
           "authorized_signers": [
@@ -1548,6 +1548,185 @@
           "derived_is_default": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": false,
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": true
+          }
+        }
+      },
+      {
+        "payload": {
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "default_strand_id": null,
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "archived",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "redacted"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {},
+        "expected": {
+          "decision": "reject",
+          "stage": "precondition",
+          "commits": 0,
+          "current": {
+            "default_strand_id": null
+          },
+          "derived_is_default": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": false,
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": false
+          },
+          "error_code": "failed_precondition"
+        }
+      },
+      {
+        "payload": {
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "default_strand_id": null,
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "redacted"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ],
+          "cleared": true
+        },
+        "input": {},
+        "expected": {
+          "decision": "reject",
+          "stage": "precondition",
+          "commits": 0,
+          "current": {
+            "default_strand_id": null
+          },
+          "derived_is_default": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": false,
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": false
+          },
+          "error_code": "failed_precondition"
+        }
+      },
+      {
+        "payload": {
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "expected_default_strand_id": null
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "default_strand_id": null,
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "redacted"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ],
+          "cleared": true
+        },
+        "input": {},
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "current": {
+            "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+          },
+          "derived_is_default": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": true,
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": false
+          }
+        }
+      },
+      {
+        "payload": {
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "redacted"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ]
+        },
+        "input": {},
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "current": {
+            "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+          },
+          "derived_is_default": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": true,
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": false
+          }
+        }
+      },
+      {
+        "payload": {
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+        },
+        "pre_state": {
+          "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "signer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
+          "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "projected_strands": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "active",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active",
+            "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU": "redacted"
+          },
+          "admitting_station_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+          "authorized_signers": [
+            "ak:did_core:webvh:z6mkfixturecolandexample"
+          ],
+          "pointer_history": [
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+          ]
+        },
+        "input": {},
+        "expected": {
+          "decision": "accept",
+          "commits": 1,
+          "current": {
+            "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
+          },
+          "derived_is_default": {
+            "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": true,
+            "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": false
           }
         }
       }
@@ -1879,5 +2058,25 @@
         }
       }
     ]
-  }
+  },
+  "default_redaction_sequences": [
+    {
+      "initial": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+      "target": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+      "expected": null,
+      "revision": 2
+    },
+    {
+      "initial": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",
+      "target": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+      "expected": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",
+      "revision": 1
+    },
+    {
+      "initial": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+      "target": "ak:event:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+      "expected": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+      "revision": 1
+    }
+  ]
 }

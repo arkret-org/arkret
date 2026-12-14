@@ -406,7 +406,6 @@
         "agent_id",
         "controller_account_id",
         "principal_control_realm_id",
-        "controller_authorization_ref",
         "requested_scope",
         "control_commit_id"
       ],
@@ -419,9 +418,6 @@
         },
         "principal_control_realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "controller_authorization_ref": {
-          "$ref": "#/$defs/did_url"
         },
         "requested_scope": {
           "$ref": "#/$defs/agent_key_scope",
@@ -748,8 +744,7 @@
         "status",
         "agent_id",
         "did",
-        "initial_resolution",
-        "controller_authorization_ref"
+        "initial_resolution"
       ],
       "properties": {
         "status": {
@@ -790,9 +785,6 @@
         "allocation_handle": {
           "$ref": "./principal-operations.schema.json#/$defs/opaque_id",
           "description": "Service-signed opaque allocation binding returned only by prepare and presented unchanged by commit."
-        },
-        "controller_authorization_ref": {
-          "$ref": "#/$defs/did_url"
         },
         "agent_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id"

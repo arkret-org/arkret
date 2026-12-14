@@ -133,7 +133,7 @@ def schema_definition(pre, payload, checks):
 def realm_set_default_strand(pre, payload):
     pointer = pre.get('default_strand_id')
     projected = pre['projected_strands']
-    active_ids = sorted(sid for sid, status in projected.items() if status not in ('tombstoned', 'redacted'))
+    active_ids = sorted(sid for sid, status in projected.items() if status != 'redacted')
 
     def observed(default_id):
         return dict(
@@ -146,10 +146,10 @@ def realm_set_default_strand(pre, payload):
     if payload['realm_id'] != pre['realm_id']:
         return rejected('precondition', 'failed_precondition', **observed(pointer))
     expected_pointer = payload.get('expected_default_strand_id')
-    if expected_pointer != pointer:
+    if expected_pointer != pointer or (pre.get('cleared') and 'expected_default_strand_id' not in payload):
         return rejected('precondition', 'failed_precondition', **observed(pointer))
     target = payload['strand_id']
-    if target not in projected or projected[target] in ('tombstoned', 'redacted'):
+    if target not in projected or projected[target] != 'active':
         return rejected('precondition', 'failed_precondition', **observed(pointer))
     return accepted(**observed(target))
 
@@ -171,7 +171,7 @@ def strand_stage_set(pre, payload, checks):
         return rejected('authority', 'capability_denied', **before)
     if payload['strand_id'] != pre['strand_id']:
         return rejected('precondition', 'failed_precondition', **before)
-    if pre['state'] in ('redacted', 'tombstoned', 'deleted'):
+    if pre['state'] == 'redacted':
         return rejected('precondition', 'failed_precondition', reason_code='strand_already_terminal', **before)
     if pre['state'] != 'active':
         return rejected('precondition', 'failed_precondition', reason_code='strand_not_active', **before)
@@ -193,6 +193,19 @@ def schema_rejected(kind, pre):
 
 
 class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
+    def test_default_redaction_sequences(self):
+        rows = json.loads((ART / 'registry/event-kind-registry.json').read_text())['event_kinds']
+        writes = next(r['state_writes'] for r in rows if r['event_kind'] == 'ak.redaction')
+        clear = next(w for w in writes if w['state_family'] == 'realm_set_default_strand')
+        self.assertEqual(clear['condition'], {'kind': 'matches_default_strand', 'field': 'payload.target_ref'})
+        self.assertEqual(clear['state_projection']['value_projection']['members'],
+                         [{'name': 'default_strand_id', 'literal': None}])
+        for case in fixture('release-blocking-event-behavior')['default_redaction_sequences']:
+            pointer, revision = case['initial'], 1
+            if pointer is not None and case['target'] == pointer:
+                pointer, revision = None, 2
+            self.assertEqual((pointer, revision), (case['expected'], case['revision']))
+
     def test_event_behavior(self):
         vectors = fixture('release-blocking-event-behavior')['cases']
         defs = {row['event_kind']: row['payload_schema_ref'] for row in

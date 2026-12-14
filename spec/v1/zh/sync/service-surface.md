@@ -326,7 +326,7 @@ Agent 继续使用自身 producer key、controller authorization 和 Account Sta
 
 ## 13. 传输安全与密文
 
-所有 service-to-service 请求验证 service identity、TLS、HTTP Message Signature、audience、nonce/expiry 和 replay。Transport protection 不替代 producer proof、StreamCommit 或 MLS。
+所有 service-to-service 请求验证 service identity、TLS、HTTP Message Signature、audience、逐次新签的 nonce、expiry 和跨副本 replay（按 service-http-binding §8.3）。Transport protection 不替代 producer proof、StreamCommit 或 MLS。
 
 ## 14. 防滥用与配额机制 (Anti-Spam & Quota)
 

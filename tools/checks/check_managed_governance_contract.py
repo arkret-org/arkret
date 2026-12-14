@@ -311,6 +311,25 @@ class ManagedGovernanceTests(unittest.TestCase):
         self.assertFalse(rejected.decide("candidate", True))
         self.assertFalse(rejected.accept("candidate", "cut"))
 
+    def test_signed_delivery_nonce_and_replay_boundary(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        case = self.fixture["device_request"]
+        signer = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(case["test_seed_hex"]))
+        public = Ed25519PublicKey.from_public_bytes(decode(case["public_key_base64url"]))
+        base = case["signature_base_utf8"]
+        nonce = "EBESExQVFhcYGRobHB0eHw"
+        self.assertIn('nonce="' + nonce + '"', base)
+        ledger = {}
+        for token, now, accepted in [(nonce, -30, True), ("AAECAwQFBgcICQoLDA0ODw", -30, True),
+                                     (nonce, 0, False), (nonce, 30, False)]:
+            message = base.replace(nonce, token).encode()
+            signature = signer.sign(message)
+            public.verify(signature, message)
+            key = (case["components"]["@authority"], case["public_key_base64url"], token)
+            self.assertEqual(ledger.get(key, -31) < now, accepted)
+            if accepted:
+                ledger[key] = min(60 - 1, 30)
+
     def test_device_metadata_rfc9421_kat_and_mutations(self):
         case = self.fixture["device_request"]
         validator = self.validator("applet-device-authentication.schema.json")

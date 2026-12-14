@@ -496,7 +496,7 @@ parameters 与时效窗口数值都**只在那里编辑**；本页与其它正�
 
 - 覆盖集是**下界，不是闭集**：实现 MAY 额外覆盖其它组件；缺任何一个适用必需项 MUST 验签失败，
   返回 `http_signature_invalid`。
-- `created` / `expires` 是 RFC 9421 signature parameters，不是覆盖项成员，MUST NOT 被写进覆盖集。
+- `created` / `expires` / `nonce` 是 RFC 9421 signature parameters，不是覆盖项成员，MUST NOT 被写进覆盖集。
 - RFC 9421 的有序组件列表仍用于构造基串并写入审计记录；本页给出的是**集合**语义，
   MUST NOT 被读成对顺序的额外协议要求。需要限定顺序时 MUST 另有明确合同。
 - 九个场景共有的必需项由 canonical 合同的 `common_contract` 持有，并已逐条展开进下面
@@ -513,7 +513,7 @@ parameters 与时效窗口数值都**只在那里编辑**；本页与其它正�
 - `content-digest`（条件项：**请求带 body 时**必需）
 - `source-trust-domain`、`destination-trust-domain`（条件项：**跨 trust domain 的 transaction**
   必需，使一份签名不能被重放进另一个部署）
-- `idempotency-key`（条件项：**该请求参与幂等 / replay key 时**必需）
+- `idempotency-key`（条件项：**该请求参与业务幂等或业务重放判定时，不含传输 nonce 检查**必需）
 <!-- END ak-http-signature-covered-set -->
 
 条件项的触发条件本身是合同的一部分：条件成立时该项就是必需项，漏签与漏签无条件项同罪。
@@ -560,6 +560,8 @@ MUST NOT 替代任何一层内层 proof，也 MUST NOT 成为 Event authority。
 4. 除前述会话认证外，摘要和规范字节通过后才可按受签头、签名参数和既有可信绑定取钥。禁止从未认证正文选择密钥或查安装。权威依赖暂不可达返回 503 temporarily_unavailable，确证密钥无效或验签失败通常返回 401 http_signature_invalid。唯一的操作级例外是 [联邦提交](./federation.md) ak.peer.events.command.submit.v1，当前签名方法已撤销、无法解析、未获授权或密码学验签失败沿用 signature_invalid。该例外不改变缺签名、时间窗、摘要和规范字节错误的优先级，也不允许从历史幂等结果恢复权限。按场景核已认证主体的交叉绑定及披露资格，再校验业务 Schema（422 schema_violation）、重算 ID、验证内层 proof、授权及业务幂等。Bot 预览按 [Applet §7](../extensions/applet-integration.md) 先核作用域和 Service 再查安装。传输失败不得占用业务槽或修改业务状态。
 
 ### 8.3 时效窗口与重放（normative）
+
+九场景每次投递 MUST 新生成 16 字节密码学随机数，以无填充规范 base64url 编成唯一的带引号 `nonce` 参数。缺失、重复参数或解码再编码不一致按 §8.2 结构错误处理。验签和主体绑定成功后、业务幂等前，目的服务所有副本按认证签名主体、解析后的密钥标识与 nonce 原子占用，至少保留至 `min(expires - 1, created + 30)` 该整数秒结束。重复投递返回 401 `http_signature_invalid`，联邦提交的密码学例外不适用。存储未决返回 503 `temporarily_unavailable`，不得执行业务。重试保留业务键和原正文，重新签名。内层挑战不能替代该参数。
 
 `created` / `expires` 的判据由 canonical 合同的 `ak.http_signature.freshness.v1` 持有，
 **九个签名场景无一例外地共用这一份**。令 `now` 为接收方本次校验使用的当前 Unix 秒：
