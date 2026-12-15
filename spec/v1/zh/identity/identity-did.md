@@ -112,7 +112,7 @@ DID Document SHOULD 只承载：
 
 DID Document MUST NOT 被用作跨组织身份画像。邮箱、跨组织 handle、第三方账号和隐私敏感属性应通过 claim / presentation 按需证明。
 
-Agent 的完整 `requested_scope`（包括 resource selector 与 mandatory constraint）属于隐私敏感授权意图，MUST NOT 写入当前 DID Document 或可解析的 DID version history。`ArkretPrincipalControlRealm.serviceEndpoint` 只保留域分离 `requested_scope_digest`；需要核对出生身份承诺的 verifier 按 [`key-management.md` §4.1](./key-management.md) 取得 controller-signed 私有披露。
+自有 Agent 以不可变 `did:key` 为出生锚，不得创建公开 DID 历史，也不得在公开 DID Document 发布 `requested_scope` 或 `requested_scope_digest`。Agent 的完整 `requested_scope`（包括 resource selector 与 mandatory constraint）属于隐私敏感授权意图，其域分离 `requested_scope_digest` 唯一由原账号站已核准的出生绑定（主人 PCR `ak.agent.provision`、同站 Agent PCR genesis 与出生签名）固定；需要核对出生身份承诺的受权方按 [`identity-handles.md` §16](./identity-handles.md#16-agent-requested-scope-私有披露normative) 与 [`../authz/capabilities.md` §9.1](../authz/capabilities.md#91-agent-授权预设展开normative) 验证挑战绑定的 controller-signed 私有披露。
 
 `metadata.primary_handle` 是 v1 唯一允许的 Arkret DID Document metadata 槽位：它 MAY 出现在 holder 自己控制的 DID Document 中，值 MUST 是 canonical handle 字符串或缺省。该字段只是 holder 的 primary handle 偏好指针，不是 handle claim、身份画像或可枚举 handle 列表；verifier MUST 按 [`identity-handles.md` §3.2.1](./identity-handles.md) 先验证 signed handle claim set，且仅当该值命中 verified candidates 时才可把它作为 holder-flagged 输入。
 
@@ -1030,14 +1030,12 @@ bootstrap-only delegation 不授予 change；完整私有原件与审计仍须�
 | `type` | 适用 DID 主体 | 用途 | 引用规范 |
 | --- | --- | --- | --- |
 | `ArkretGovernanceService` | Organization | 组织治理 endpoint | 本节示例 |
-| `ArkretService` + `service_kind="station"` | Principal / Organization / Agent | service bootstrap / discoverable Station hint（非强制投递入口） | §3.7 / `ServiceDidEndpoint` |
-| `ArkretManagedPrincipalController` | Agent | entry 0 中 create-locked controller delegation | `key-management.md` §4.1 |
-| `ArkretPrincipalControlRealm` | Agent | entry 1 中 create-locked PCR 四元组反向指针 | `key-management.md` §4.1 |
+| `ArkretService` + `service_kind="station"` | Principal / Organization / Service | service bootstrap / discoverable Station hint（非强制投递入口） | §3.7 / `ServiceDidEndpoint` |
 
 本表的机器真相源是
 [`did-document-contract-registry.json`](../../artifacts/registry/did-document-contract-registry.json)。
-接收方只接受 registry 登记的 DID service type。specialized organization/Agent type 不得替代 service bootstrap 的
-`ArkretService + service_kind`。
+接收方只接受 registry 登记的 DID service type。specialized organization type 不得替代 service bootstrap 的
+`ArkretService + service_kind`；旧的自有 Agent 公开 DID service 类型（`ArkretManagedPrincipalController`、`ArkretPrincipalControlRealm`）已退役并 MUST 被拒绝。
 
 自己 Station 为客户端解析组织控制或准备组织操作时，MUST 验证：
 

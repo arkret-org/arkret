@@ -37,7 +37,7 @@ see_also:
 
 ## 3. Blind Index
 
-Blind index 使用 keyed HMAC token。Posting 必须只以 `effective_scope` 表达上述同一流，绑定 `effective_scope`、`epoch`、`index_generation` 和 `blind_tokens[]`；服务端返回的只是候选 ref 集合。客户端 MUST 把所有结果视为 untrusted candidate，并重新验证可见性和内容匹配。
+Blind index 使用 keyed HMAC token。Posting 必须只以 `effective_scope` 表达上述同一流，绑定 `effective_scope`、该有效作用域原获胜 MLS 组周期 `epoch`（`decimal-integers.schema.json#/$defs/uint64_decimal` 规范十进制字符串，禁止数字／字符串双收、浮点中转与跨周期重用）、独立的整数代次 `index_generation` 和 `blind_tokens[]`；同一周期在查询、索引绑定与令牌输入中保持一致，服务端返回的只是候选 ref 集合。客户端 MUST 把所有结果视为 untrusted candidate，并重新验证可见性和内容匹配。
 
 服务端在返回候选前 MUST 执行 current-auth 与 history filter。撤权、history visibility 收紧、redaction、message expiry 或 MLS epoch rotate 后的 stale posting MUST fail closed：可以漏召回，不得越权召回。该不变量由 `ak.vector.search.blind_index_stale_posting_fail_closed.v1` 覆盖。
 

@@ -557,6 +557,7 @@
         "next_position": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 9007199254740991,
           "description": "Next stream_position this stream expects, i.e. head stream_position + 1. Positions are never compared across streams."
         },
         "limited": {
@@ -591,6 +592,7 @@
             "anchor_position": {
               "type": "integer",
               "minimum": 0,
+              "maximum": 9007199254740991,
               "description": "stream_position of anchor_commit_ref on THIS stream; the basis state is valid after every Commit of THIS stream through this position. A window that starts at the caller readable floor Commit (floor > 0) has no Commit of the caller readable range before it and therefore carries no basis: that stream is preview_only. Positions are never compared across streams."
             },
             "anchor_commit_ref": {
@@ -950,11 +952,13 @@
         "joined_member_count": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 9007199254740991,
           "x-arkret-member-role": "count"
         },
         "invited_member_count": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 9007199254740991,
           "description": "Count of caller-private pending Invite inbox entries associated with this Realm. This is not derived from ak.member.state, does not imply membership, and MUST NOT create roster rows.",
           "x-arkret-member-role": "count"
         },
@@ -975,11 +979,13 @@
         "notification_count": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 9007199254740991,
           "x-arkret-member-role": "count"
         },
         "highlight_count": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 9007199254740991,
           "x-arkret-member-role": "count"
         }
       },

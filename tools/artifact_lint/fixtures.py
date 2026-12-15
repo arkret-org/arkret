@@ -3069,6 +3069,9 @@ def check_reaction_routing_cross_sender_equality(lint: Lint, path: Path, data: d
     if not all(isinstance(value, dict) for value in (inputs, expected, cross_sender)):
         lint.fail(path, "reaction routing HMAC KAT input/expected must be objects")
         return
+    if not isinstance(inputs.get("target_ref"), str) or not inputs["target_ref"].startswith("ak:message:"):
+        lint.fail(path, "reaction routing HMAC KAT target_ref must be a canonical ak:message: MessageId")
+        return
     if (
         cross_sender.get("sender_a") == cross_sender.get("sender_b")
         or not all(isinstance(cross_sender.get(field), str) for field in ("sender_a", "sender_b"))
@@ -6307,7 +6310,7 @@ def check_encrypted_envelope_digest_vector(lint: Lint) -> None:
         lint.fail(
             fixture_path,
             "Encrypted Envelope vector must declare encryption_context_members.required as "
-            "[epoch, group_state_ref, content_key_salt, root_ref, key_commitment]",
+            "[epoch, group_state_ref, content_key_salt, root_ref, key_commitment, protection]",
         )
     elif context_members.get("registered_optional") != ["routing_context"]:
         lint.fail(
@@ -6315,20 +6318,37 @@ def check_encrypted_envelope_digest_vector(lint: Lint) -> None:
             "Encrypted Envelope encryption_context_members.registered_optional must be exactly "
             "the registered routing context",
         )
-    header = vector.get("reconstructed_header")
-    sources = header.get("sources_in_order") if isinstance(header, dict) else None
-    if not isinstance(sources, list) or len(sources) != 5:
+    elif "encryption_scheme" not in (context_members.get("forbidden_members") or []):
         lint.fail(
             fixture_path,
-            "Encrypted Envelope vector must declare reconstructed_header.sources_in_order as the "
-            "five sources the receiver rebuilds the closed header from; a shorter list is a "
-            "shorter AAD transcript",
+            "Encrypted Envelope encryption_context_members.forbidden_members must forbid inner "
+            "encryption_scheme duplication",
+        )
+    if "the content scheme" in (closed.get("absent_from_wire") or []):
+        lint.fail(
+            fixture_path,
+            "Encrypted Envelope closed_envelope.absent_from_wire must not claim the content scheme "
+            "is absent from wire while wire_members requires encryption_scheme",
+        )
+    header = vector.get("reconstructed_header")
+    sources = header.get("sources_in_order") if isinstance(header, dict) else None
+    if (
+        not isinstance(header, dict)
+        or header.get("aad_formula") != "RFC8785_JCS({outer_event: E, envelope: M, content_context: C_item})"
+        or not isinstance(sources, list)
+        or len(sources) != 3
+    ):
+        lint.fail(
+            fixture_path,
+            "Encrypted Envelope vector must declare reconstructed_header.aad_formula as "
+            "RFC8785_JCS({outer_event: E, envelope: M, content_context: C_item}) with the three "
+            "exact AAD components (E, M, C_item)",
         )
     if not isinstance(header, dict) or not header.get("assembly_rules"):
         lint.fail(
             fixture_path,
-            "Encrypted Envelope reconstructed_header must state the assembly rules, including that "
-            "the header never travels on the wire",
+            "Encrypted Envelope reconstructed_header must state the assembly rules, including JCS "
+            "normalization, historical accepted reconstruction, and refusing wire copies",
         )
     cases = vector.get("cases")
     if not isinstance(cases, list) or not cases:

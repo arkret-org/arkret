@@ -600,7 +600,7 @@ Space 是 v1 标准协作容器中唯一把顶层 `kind` 用作产品 / 容器�
 
 ### 3.2.1 Space metadata 的 MLS 载体（normative）
 
-Space 的用户 metadata 明文形状为 `space.schema.json#/$defs/space_metadata`：必填 `title`，可选 `summary`、`labels`、`fields`、`avatar_blob_ref`，字段集封闭，依次沿用上表约束。未激活 scope MLS 时以这些顶层字段表示；一旦该 scope 的 `ak.mls.genesis` accepted，create 与 update MUST 使用唯一完整 `encrypted_metadata: EncryptedEnvelope`，解密 plaintext MUST 符合该形状，purpose 为既有 `metadata`，按冻结外层 Event 的 kind／scope／event identity 构造 AAD，复用同一 Realm 的 RFC 9420 application message。MUST NOT 往 title 塞 ciphertext、加密整条结构 Event、保留旧用户明文镜像或回退 plaintext。
+Space 的用户 metadata 明文形状为 `space.schema.json#/$defs/space_metadata`：必填 `title`，可选 `summary`、`labels`、`fields`、`avatar_blob_ref`，字段集封闭，依次沿用上表约束。未激活 scope MLS 时以这些顶层字段表示；一旦该 scope 的 `ak.mls.genesis` accepted，create 与 update MUST 使用唯一完整 `encrypted_metadata: EncryptedEnvelope`，采用已登记的 `ak.encryption.epoch_content_aead.v1` 信封与独立 32 字节随机 `content_key_salt`，解密 plaintext MUST 符合 `space_metadata` 形状，`content_context.purpose` 固定为 `event_body`（按原 `content_type` 及外层绑定区分业务，不得使用未登记的 `metadata` purpose 或原始 MLS `PrivateMessage` 应用密文），AAD 按 [`../crypto-media/content-history.md` §2](../crypto-media/content-history.md#2-精确kdf与原件绑定) 精确取 `JCS({outer_event:E,envelope:M,content_context:C_item})`（`E` 从冻结外层 Event 移除 `event_id,payload,producer_proof`，禁止把加密后才形成的 `EventId` 作为先决输入）。MUST NOT 往 title 塞 ciphertext、加密整条结构 Event、保留旧用户明文镜像或回退 plaintext。
 
 `id/schema/realm_id/parent_space_id/kind/rank/schema_refs/state` 与审计字段仍为结构／路由字段；Station 无需解密即可验证 authority、拓扑、lifecycle 与 CAS。encrypted 分支禁止顶层 title／summary／labels／avatar；顶层 fields 仅允许已登记机器政策 `max_active_strand_count/active_strand_count_enforcement`，用户扩展 fields 在密文 plaintext 内，且不得重述这些机器政策或 rank。DM 分类的更窄 participant 合同禁止这些机器政策与 schema 扩展。
 

@@ -289,22 +289,6 @@
       "derivation_ref": "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json#/native_history/log_entries/2/state/verificationMethod/0/id"
     },
     {
-      "value": "did:webvh:QmbvVNKEr2dz7rC6Tc4EaVeAWFSNBrfn1eDw8cQUmALVXJ:server.example",
-      "role": "derived_positive",
-      "sources": [
-        "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json",
-        "spec/v1/artifacts/fixtures/websocket-binding-fixture.json"
-      ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json#/vectors/4/commitment/did"
-    },
-    {
-      "value": "did:webvh:QmbvVNKEr2dz7rC6Tc4EaVeAWFSNBrfn1eDw8cQUmALVXJ:server.example#update-key-1",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
-      ]
-    },
-    {
       "value": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net",
       "role": "derived_positive",
       "sources": [
@@ -338,6 +322,22 @@
     },
     {
       "value": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net#update-key-1",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:QmR2En5YThTN8iHHkHs17TQk1Gh6YgCM3LCUqHe1sdTmH5:server-alpha.example",
+      "role": "derived_positive",
+      "sources": [
+        "spec/v1/artifacts/fixtures/calendar-notification-fixture.json",
+        "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
+      ],
+      "derivation_ref": "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json#/vectors/2/commitment/did"
+    },
+    {
+      "value": "did:webvh:QmR2En5YThTN8iHHkHs17TQk1Gh6YgCM3LCUqHe1sdTmH5:server-alpha.example#update-key-1",
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
@@ -393,16 +393,16 @@
       ]
     },
     {
-      "value": "did:webvh:QmR2En5YThTN8iHHkHs17TQk1Gh6YgCM3LCUqHe1sdTmH5:server-alpha.example",
+      "value": "did:webvh:QmbvVNKEr2dz7rC6Tc4EaVeAWFSNBrfn1eDw8cQUmALVXJ:server.example",
       "role": "derived_positive",
       "sources": [
-        "spec/v1/artifacts/fixtures/calendar-notification-fixture.json",
-        "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
+        "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json",
+        "spec/v1/artifacts/fixtures/websocket-binding-fixture.json"
       ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json#/vectors/2/commitment/did"
+      "derivation_ref": "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json#/vectors/4/commitment/did"
     },
     {
-      "value": "did:webvh:QmR2En5YThTN8iHHkHs17TQk1Gh6YgCM3LCUqHe1sdTmH5:server-alpha.example#update-key-1",
+      "value": "did:webvh:QmbvVNKEr2dz7rC6Tc4EaVeAWFSNBrfn1eDw8cQUmALVXJ:server.example#update-key-1",
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
@@ -536,21 +536,6 @@
     },
     {
       "value": "did:webvh:z6mkagent:agent.example#runtime-1",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/artifacts/fixtures/agent-mls-keypackage-authorization-fixture.json",
-        "spec/v1/artifacts/fixtures/session-grant-issuance-fixture.json"
-      ]
-    },
-    {
-      "value": "did:webvh:z6mkagent:agent.example#runtime-2",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/artifacts/fixtures/agent-mls-keypackage-authorization-fixture.json"
-      ]
-    },
-    {
-      "value": "did:webvh:z6mkagent:agent.example#runtime-forged",
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/agent-mls-keypackage-authorization-fixture.json"
@@ -763,23 +748,6 @@
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/realm-organization-fixture.json"
-      ]
-    },
-    {
-      "value": "did:webvh:z6mkfixtureagent:agent.example#runtime-1",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/artifacts/fixtures/keypackage-lifecycle-fixture.json",
-        "spec/v1/artifacts/registry/contract-registry.json",
-        "spec/v1/artifacts/registry/event-kind-registry.json"
-      ]
-    },
-    {
-      "value": "did:webvh:z6mkfixtureagentexample:agent.example#runtime-1",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/artifacts/fixtures/keypackage-write-transcript-fixture.json",
-        "spec/v1/artifacts/fixtures/recovery-transcript-fixture.json"
       ]
     },
     {

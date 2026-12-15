@@ -117,9 +117,9 @@ Matrix 的 Olm / Megolm 生态成熟、部署广泛、客户端实现经验丰�
 
 | Matrix | Arkret | 说明 |
 | --- | --- | --- |
-| Megolm outbound session（per-sender ratchet） | MLS exporter / application key per epoch | Arkret 没有 per-sender Megolm session；群组密钥状态由 MLS group state、epoch、KeyPackage 演进。 |
+| Megolm outbound session（per-sender ratchet） | MLS exporter 周期内容根（`ak.epoch-content-root-v1`）+ 逐项 AEAD 密钥 | Arkret 没有 per-sender Megolm session；群组密钥状态由 MLS group state、epoch、KeyPackage 演进，持久业务内容与加密 Space metadata 通过 `ak.encryption.epoch_content_aead.v1` 封装。 |
 | Megolm inbound session 缓存 | MLS group state + epoch material 写入 `mls_epoch_result`、`key_schedule_result` 与 active key-access-revision projection | epoch 与 key-access checkpoint 由 MLS transcript 和 reducer projection 共同绑定。 |
-| Megolm Ed25519 签名（per-message） | MLS application message 内嵌签名 + MLS transcript | 完整性来自 MLS 标准；不再额外维护 per-message Megolm 签名链。 |
+| Megolm Ed25519 签名（per-message） | 外层 Event `producer_proof` + 原接纳 MLS 叶公钥绑定 + `key_commitment` 与精确 AAD | 完整性来自外层签名原件、原接纳 MLS 组结果及 `JCS({outer_event, envelope, content_context})` AAD；持久业务内容不使用原始 MLS `PrivateMessage`，也不维护 per-message Megolm 签名链。 |
 
 #### 4.5.4 设备授权与信任视图
 

@@ -123,7 +123,9 @@
       "description": "Required when a managed default is require_review: only these review-capable operations use that default; nonselected operations default deny unless an explicit rule matches."
     },
     "priority": {
-      "type": "integer"
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
     },
     "not_before": {
       "$ref": "#/$defs/timestamp"
@@ -220,6 +222,8 @@
         },
         "priority": {
           "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991,
           "default": 0,
           "description": "Rule evaluation priority. Higher values are evaluated first; omitted means 0."
         },
@@ -1208,6 +1212,7 @@
         "min_approver_count": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 9007199254740991,
           "x-arkret-member-role": "count"
         },
         "max_age_ms": {

@@ -3,8 +3,8 @@
     "normalized_document_schema_ref is the sole owner of the document_digest preimage; raw resolver bytes use raw_document_digest and no third DID-document digest name is permitted",
     "Every W3C DID Document member normatively consumed by Arkret MUST appear in known_members and MUST survive projection into normalized_document_schema_ref",
     "Unknown extension members are retained losslessly in sorted extension rows; duplicate or conflicting properties, ids, relationship entries, metadata keys or extension names fail closed before digesting",
-    "ArkretService plus service_kind is the only service-identity bootstrap shape. ArkretStation and ArkretDirectory are not registered aliases and MUST be rejected as Arkret service types",
-    "Specialized organization and Agent service types remain distinct from service bootstrap and use only their registered endpoint shapes"
+    "ArkretService plus service_kind is the only service-identity bootstrap shape. ArkretStation, ArkretDirectory, ArkretManagedPrincipalController and ArkretPrincipalControlRealm are not registered Arkret service types and MUST be rejected",
+    "Specialized organization service types remain distinct from service bootstrap and use only their registered endpoint shapes"
   ],
   "normalized_document_schema_ref": "schemas/did-binding-contracts.schema.json#/$defs/normalized_did_document",
   "document_digest_owner": {
@@ -23,7 +23,6 @@
       "subjects": [
         "human",
         "organization",
-        "agent",
         "service"
       ],
       "normative_consumer": "public_handle_reverse_binding",
@@ -35,8 +34,7 @@
       "projection_member": "metadata.primary_handle",
       "subjects": [
         "human",
-        "organization",
-        "agent"
+        "organization"
       ],
       "normative_consumer": "primary_handle_selection",
       "reverse_binding": true,
@@ -48,7 +46,6 @@
       "subjects": [
         "human",
         "organization",
-        "agent",
         "service"
       ],
       "normative_consumer": "registered_arkret_service_entries",
@@ -70,8 +67,7 @@
     {
       "type": "ArkretService",
       "subjects": [
-        "service",
-        "agent"
+        "service"
       ],
       "service_endpoint_shape": "absolute_http_or_https_url",
       "required_extension_members": [
@@ -90,26 +86,6 @@
       "required_extension_members": [],
       "reverse_binding": true,
       "owner": "zh/identity/identity-did.md#8-organization-principal-ownership"
-    },
-    {
-      "type": "ArkretManagedPrincipalController",
-      "subjects": [
-        "agent"
-      ],
-      "service_endpoint_shape": "closed_object:{controller_did:did,authorization_ref:did_url,purposes:string[]}",
-      "required_extension_members": [],
-      "reverse_binding": true,
-      "owner": "zh/identity/key-management.md#41-principal-control-event-stream"
-    },
-    {
-      "type": "ArkretPrincipalControlRealm",
-      "subjects": [
-        "agent"
-      ],
-      "service_endpoint_shape": "closed_object:{realm_id,controller_did,authorization_ref,requested_scope_digest}",
-      "required_extension_members": [],
-      "reverse_binding": true,
-      "owner": "zh/identity/key-management.md#41-principal-control-event-stream"
     }
   ]
 }

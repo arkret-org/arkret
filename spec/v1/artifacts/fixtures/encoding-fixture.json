@@ -40,7 +40,7 @@
       "decision_points": [
         {
           "id": "envelope_is_the_closed_five_member_wire",
-          "requirement": "Every encrypted envelope is the closed {version, content_type, encryption_context, ciphertext}: scope, mls_group_id, Event kind, content scheme, AEAD algorithm and any AAD digest are reconstructed and never duplicated on the wire, and a fifth member makes the envelope invalid rather than selecting another content scheme.",
+          "requirement": "Every encrypted envelope is the closed {version, content_type, encryption_scheme, encryption_context, ciphertext}: scope, mls_group_id, Event kind, AEAD algorithm and any AAD digest or reconstructed content_context copy are never duplicated on the wire, and omitting encryption_scheme or adding a sixth member makes the envelope invalid rather than selecting another content scheme.",
           "evidence": [
             "/vectors/10/closed_envelope",
             "/vectors/10/cases/1"
@@ -48,7 +48,7 @@
         },
         {
           "id": "encryption_context_is_closed_to_the_registered_members",
-          "requirement": "encryption_context is limited to epoch, group_state_ref and the registered routing context; a counter, scheme, algorithm, scope, group id, AAD digest member or a null placeholder is rejected rather than reinterpreted.",
+          "requirement": "encryption_context requires epoch, group_state_ref, content_key_salt, root_ref, key_commitment and protection, plus the registered routing_context for reaction Events only; omitting protection or adding a counter, inner encryption_scheme/scheme copy, algorithm, scope, group id, AAD digest member or a null placeholder is rejected rather than reinterpreted.",
           "evidence": [
             "/vectors/10/encryption_context_members",
             "/vectors/10/cases/2"
@@ -56,7 +56,7 @@
         },
         {
           "id": "digest_covers_the_wire_projection_and_never_the_plaintext",
-          "requirement": "The envelope digest preimage is the canonical {version, content_type, encryption_context} projection followed by the decoded ciphertext bytes, and implementations never hash the plaintext payload.",
+          "requirement": "The envelope digest preimage is the RFC 8785 JCS bytes of the complete envelope M without ciphertext ({version, content_type, encryption_scheme, encryption_context}) followed by the decoded raw ciphertext bytes, and implementations never hash the plaintext payload.",
           "evidence": [
             "/vectors/10/digest_input_rule",
             "/vectors/10/expected_digest",
@@ -64,8 +64,8 @@
           ]
         },
         {
-          "id": "receiver_rebuilds_the_header_from_all_five_local_sources",
-          "requirement": "The receiver reconstructs the exact closed pre-encryption header from the outer signed Event, the effective scope, the Event kind, its own verified current public group result and the sender leaf; substituting any one of the five yields a different AAD and fails verification.",
+          "id": "receiver_rebuilds_aad_from_historical_outer_event_and_accepted_context",
+          "requirement": "The receiver constructs AAD as RFC 8785 JCS({outer_event: E, envelope: M, content_context: C_item}), where E removes event_id, payload and producer_proof from the frozen signed outer Event, M removes ciphertext from the five-field envelope, and C_item is rebuilt from the original historical accepted MLS group result and original accepted producer facts; JSON object member permutations normalize under JCS without false tamper failure, while substituting any source or using today's state for historical decoding fails verification.",
           "evidence": [
             "/vectors/10/reconstructed_header",
             "/vectors/10/cases/0"
@@ -73,7 +73,7 @@
         },
         {
           "id": "a_copy_carried_alongside_the_envelope_is_never_trusted",
-          "requirement": "A copy of the header carried alongside the envelope is refused on the member set before any AEAD open, and is not consulted even when it is byte-identical to the rebuilt header.",
+          "requirement": "Any sixth top-level member or inner copy of outer_event, content_context or encryption_scheme carried alongside or inside the envelope is refused on the closed member set before any AEAD open, and is not consulted even when byte-identical to reconstructed inputs.",
           "evidence": [
             "/vectors/10/cases/1"
           ]
@@ -94,7 +94,7 @@
         },
         {
           "id": "encryption_context_mismatch_fails_closed",
-          "requirement": "An encryption_context the receiver's own verified current public group result does not produce fails with epoch_mismatch, and current time, current UI state or another stream head never substitute for that revision.",
+          "requirement": "An encryption_context that disagrees with the verified accepted MLS group result for the evaluation cut (current accepted group result on new write admission, original historical accepted group result on historical decoding) fails with epoch_mismatch; current wall-clock time, current UI state, today's live group/endpoint state during historical replay, or another stream head never substitute for that revision.",
           "evidence": [
             "/vectors/10/cases/5"
           ]
@@ -440,10 +440,9 @@
           "the effective scope",
           "mls_group_id",
           "the Event kind",
-          "the content scheme",
           "the AEAD algorithm",
           "any AAD digest",
-          "any copy of the closed header the sender assembled before encrypting"
+          "any copy of outer_event or reconstructed content_context"
         ]
       },
       "encryption_context_members": {
@@ -466,6 +465,7 @@
         "forbidden_members": [
           "counter",
           "scheme",
+          "encryption_scheme",
           "algorithm",
           "scope",
           "mls_group_id",
@@ -475,47 +475,46 @@
         "forbidden_member_outcome": "envelope_invalid"
       },
       "reconstructed_header": {
+        "aad_formula": "RFC8785_JCS({outer_event: E, envelope: M, content_context: C_item})",
         "sources_in_order": [
-          "the frozen outer signed Event",
-          "the effective scope",
-          "the Event kind",
-          "the receiver's own verified current public group result",
-          "the sender leaf"
+          "E: the frozen signed outer Event without event_id, payload and producer_proof",
+          "M: the five-field EncryptedEnvelope without ciphertext",
+          "C_item: content_context rebuilt from the original historical accepted MLS group result and original accepted producer facts"
         ],
         "assembly_rules": [
-          "the sender assembles the closed header from those five sources before encrypting and treats it as immutable afterwards",
-          "the header is the single origin of the AAD transcript: members, order and canonical encoding are fixed",
-          "a missing member, an extra member, a null placeholder or a reordering produces a different AAD and MUST therefore be rejected",
-          "the header never travels on the wire; the receiver rebuilds it verbatim and MUST NOT trust any copy carried alongside the envelope"
+          "the sender freezes outer_event E (without event_id, payload, producer_proof), envelope metadata M (without ciphertext) and content_context C_item before sealing under RFC8785_JCS({outer_event: E, envelope: M, content_context: C_item})",
+          "JSON object member permutations normalize under RFC 8785 JCS and MUST NOT be treated as tamper, whereas any missing member, extra member, null placeholder or value change alters the canonical JCS bytes and MUST be rejected",
+          "historical verification reconstructs C_item from the original historical accepted MLS group result and original accepted producer facts rather than today's current endpoint or latest epoch, while new write admission requires the current accepted group result",
+          "C_item and outer_event copies never travel inside or alongside the envelope; the receiver rebuilds them from verified records and MUST NOT trust any wire copy"
         ],
-        "aad_digest_source": "the canonical encoding of the rebuilt closed header",
-        "ciphertext_digest_source": "the raw bytes of the envelope's ciphertext member"
+        "aad_digest_source": "RFC 8785 JCS bytes of {outer_event: E, envelope: M, content_context: C_item}",
+        "ciphertext_digest_source": "RFC 8785 JCS(M) concatenated with the decoded raw bytes of the envelope's ciphertext member"
       },
       "cases": [
         {
           "name": "closed_header_is_rebuilt_locally_not_read_from_wire",
-          "given": "a well-formed envelope carrying exactly the five wire members, whose sender assembled the closed header from the five sources before encrypting",
-          "action": "verify and decrypt the application message",
+          "given": "a well-formed envelope carrying exactly the five wire members {version, content_type, encryption_scheme, encryption_context, ciphertext} with all six required encryption_context members, sealed under RFC8785_JCS({outer_event: E, envelope: M, content_context: C_item})",
+          "action": "verify and decrypt the application message, including under JSON object member permutation and after later group epoch rotation",
           "expected": {
             "outcome": "accepted",
+            "aad_formula": "RFC8785_JCS({outer_event: E, envelope: M, content_context: C_item})",
             "header_rebuilt_from": [
-              "the frozen outer signed Event",
-              "the effective scope",
-              "the Event kind",
-              "the receiver's own verified current public group result",
-              "the sender leaf"
+              "E: the frozen signed outer Event without event_id, payload and producer_proof",
+              "M: the five-field EncryptedEnvelope without ciphertext",
+              "C_item: content_context rebuilt from the original historical accepted MLS group result and original accepted producer facts"
             ],
-            "wire_members_consulted_for_the_header": []
+            "jcs_member_permutation_equivalent": true,
+            "wire_members_consulted_for_c_item_beyond_envelope_metadata": []
           },
           "assertions": [
-            "the receiver MUST rebuild the closed header from all five local sources; the header itself is not on the wire, so there is nothing to read it from",
-            "substituting any one of the five sources -- another scope, another Event kind, another public group revision or another sender leaf -- yields a different AAD and MUST make verification fail rather than succeed on a shorter transcript",
-            "acceptance is evidence only because the rebuilt header equalled the sender's: the same ciphertext MUST NOT verify under a header rebuilt from different sources"
+            "the receiver MUST construct AAD as RFC8785_JCS({outer_event: E, envelope: M, content_context: C_item}) using original historical accepted MLS group and producer facts",
+            "JSON object member reordering normalizes to identical RFC 8785 JCS bytes and MUST be accepted, whereas substituting another scope, Event kind, historical group revision or producer fact yields different AAD bytes and fails verification",
+            "historical replay after later epoch rotation continues to verify against the original accepted epoch and producer facts rather than failing against today's latest epoch"
           ]
         },
         {
           "name": "header_copy_carried_alongside_the_envelope_is_refused",
-          "given": "the same envelope plus a fifth member repeating the sender's own closed header, byte-identical to what the receiver would rebuild",
+          "given": "an envelope omitting encryption_scheme (four members), or the five-member envelope plus a sixth member repeating outer_event or content_context byte-identically",
           "action": "validate the envelope",
           "expected": {
             "outcome": "reject",
@@ -524,14 +523,14 @@
             "other_content_scheme_selected": false
           },
           "assertions": [
-            "the envelope schema is closed, so a fifth member makes the envelope invalid rather than selecting another content scheme",
-            "the copy MUST NOT be consulted even when it is byte-identical to the rebuilt header; a receiver that accepts the envelope by reading the copy has skipped the reconstruction the clause requires",
-            "rejection happens on the member set, before any AEAD open, so a copy cannot become trusted by being correct"
+            "the envelope schema is closed to {version, content_type, encryption_scheme, encryption_context, ciphertext}: omitting encryption_scheme or adding a sixth member fails schema validation rather than selecting another content scheme",
+            "any extra copy MUST NOT be consulted even when byte-identical to reconstructed data",
+            "rejection happens on the closed member set before any key commitment check or AEAD open"
           ]
         },
         {
           "name": "extra_or_null_encryption_context_member_is_refused_not_reinterpreted",
-          "given": "envelopes whose encryption_context adds counter, scheme, algorithm, scope, mls_group_id or aad_digest, and one that carries group_state_ref as null",
+          "given": "envelopes whose encryption_context omits protection, or adds counter, scheme, encryption_scheme, algorithm, scope, mls_group_id or aad_digest, or carries group_state_ref as null",
           "action": "validate the envelope",
           "expected": {
             "outcome": "reject",
@@ -539,15 +538,19 @@
             "admitted_members": [
               "epoch",
               "group_state_ref",
+              "content_key_salt",
+              "root_ref",
+              "key_commitment",
+              "protection",
               "routing_context"
             ],
             "other_content_scheme_selected": false,
             "null_placeholder_treated_as_absent": false
           },
           "assertions": [
-            "encryption_context is closed to epoch, group_state_ref and the registered routing_context; every other member MUST be rejected",
-            "an added member MUST NOT be read as selecting a second content scheme, an algorithm or a group: v1 has one content scheme and the others are reconstructed",
-            "a null placeholder is a different member set, not an absent member, so it produces a different AAD and MUST be rejected rather than normalised away",
+            "encryption_context requires all six members (epoch, group_state_ref, content_key_salt, root_ref, key_commitment, protection) plus optional routing_context for reaction Events only; omitting protection or adding any other member MUST be rejected",
+            "an inner encryption_scheme or scheme duplicate inside encryption_context MUST be rejected rather than tolerated or used to select a scheme",
+            "a null placeholder is rejected by the closed member schema rather than normalized as absent",
             "routing_context is admitted only for a registered reaction outer Event kind; it is forbidden on every other kind and grants no read or write authority"
           ]
         },
@@ -603,16 +606,17 @@
           "covers_decision_points": [
             "AK-SDK-009/envelope_context_mismatch_fails_closed_without_partial_write"
           ],
-          "given": "an envelope whose encryption_context names an epoch and group_state_ref that the receiver's own verified current public group result does not produce",
-          "action": "cross-check encryption_context against the verified group result",
+          "given": "an envelope whose encryption_context names an epoch and group_state_ref that disagree with the verified accepted MLS group result for the evaluation cut (current accepted group result on new write admission, or original historical accepted group result on historical decoding)",
+          "action": "cross-check encryption_context against the verified accepted group result for that cut",
           "expected": {
             "outcome": "reject",
             "reason": "epoch_mismatch",
             "http_status": 409,
-            "compared_against": "the receiver's own verified current public group result",
+            "compared_against": "the verified accepted MLS group result for the evaluation cut (current on new write admission, original historical on replay/read)",
             "substitutes_refused": [
               "the current wall-clock time",
               "the current UI state",
+              "today's live group or endpoint state when decoding historical events",
               "another stream head"
             ],
             "partial_write": false,

@@ -79,7 +79,8 @@
         },
         "size_bytes": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "received_at": {
           "$ref": "#/$defs/timestamp"
@@ -108,7 +109,8 @@
         },
         "size_bytes": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "scope_ref": {
           "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
@@ -173,7 +175,8 @@
         },
         "size_bytes": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "media_type": {
           "$ref": "#/$defs/media_type"

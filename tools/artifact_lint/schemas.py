@@ -706,7 +706,10 @@ def check_security_transaction_schema_closure(lint: Lint) -> None:
     if isinstance(security_transaction_continue_request_body, dict) and "allOf" in security_transaction_continue_request_body:
         lint.fail(path, "$defs/security_transaction_continue_request_body must not encode kind-blind terminal indexes in allOf")
     accepted_count = continue_properties.get("expected_accepted_step_count", {})
-    if isinstance(accepted_count, dict) and any(key in accepted_count for key in ("maximum", "enum")):
+    if isinstance(accepted_count, dict) and (
+        "enum" in accepted_count
+        or ("maximum" in accepted_count and accepted_count.get("maximum") != JSON_MAX_SAFE_INTEGER)
+    ):
         lint.fail(path, "$defs/security_transaction_continue_request_body accepted-step CAS must not encode kind-blind maximum or terminal indexes")
     if "expected_next_step" in continue_required or "expected_next_step" in continue_properties:
         lint.fail(path, "$defs/security_transaction_continue_request_body must not accept a derived expected_next_step")
@@ -4275,15 +4278,18 @@ def check_did_and_device_constraints(lint: Lint) -> None:
     expected_types = {
         "ArkretService",
         "ArkretGovernanceService",
-        "ArkretManagedPrincipalController",
-        "ArkretPrincipalControlRealm",
     }
     if registered_types != expected_types:
         lint.fail(
             document_contract_path,
             f"Arkret DID service type closure mismatch: expected {sorted(expected_types)!r}, got {sorted(registered_types)!r}",
         )
-    rejected_service_types = ("ArkretStation", "ArkretDirectory")
+    rejected_service_types = (
+        "ArkretStation",
+        "ArkretDirectory",
+        "ArkretManagedPrincipalController",
+        "ArkretPrincipalControlRealm",
+    )
     for forbidden_type in rejected_service_types:
         if forbidden_type in registered_types:
             lint.fail(document_contract_path, f"legacy service type {forbidden_type} must not be registered")
@@ -4955,3 +4961,95 @@ def check_did_method_adapter_evidence_kind_routing(lint: Lint) -> None:
                 f"active adapter {method} method_evidence_kind {kind!r} has no "
                 "$defs/method_history_evidence branch",
             )
+
+
+JSON_MAX_SAFE_INTEGER = 9007199254740991
+JSON_MIN_SAFE_INTEGER = -9007199254740991
+
+
+def integer_node_bounds_errors(node: dict[str, Any], pointer: str) -> list[str]:
+    declared_type = node.get("type")
+    is_integer = declared_type == "integer" or (
+        isinstance(declared_type, list) and "integer" in declared_type
+    )
+    if not is_integer:
+        return []
+    errors: list[str] = []
+    literals: list[int] | None = None
+    if "const" in node and isinstance(node["const"], int) and not isinstance(node["const"], bool):
+        literals = [node["const"]]
+    elif isinstance(node.get("enum"), list):
+        int_literals = [
+            v for v in node["enum"] if isinstance(v, int) and not isinstance(v, bool)
+        ]
+        if int_literals:
+            literals = int_literals
+
+    lo: int | None = None
+    hi: int | None = None
+    if literals is not None:
+        lo = min(literals)
+        hi = max(literals)
+    if "minimum" in node:
+        val = node["minimum"]
+        if not isinstance(val, int) or isinstance(val, bool):
+            errors.append(f"{pointer or '/'}: integer minimum must be an exact integer")
+        else:
+            lo = val if lo is None else max(lo, val)
+    if "exclusiveMinimum" in node:
+        val = node["exclusiveMinimum"]
+        if not isinstance(val, int) or isinstance(val, bool):
+            errors.append(f"{pointer or '/'}: integer exclusiveMinimum must be an exact integer")
+        else:
+            lo = (val + 1) if lo is None else max(lo, val + 1)
+    if "maximum" in node:
+        val = node["maximum"]
+        if not isinstance(val, int) or isinstance(val, bool):
+            errors.append(f"{pointer or '/'}: integer maximum must be an exact integer")
+        else:
+            hi = val if hi is None else min(hi, val)
+    if "exclusiveMaximum" in node:
+        val = node["exclusiveMaximum"]
+        if not isinstance(val, int) or isinstance(val, bool):
+            errors.append(f"{pointer or '/'}: integer exclusiveMaximum must be an exact integer")
+        else:
+            hi = (val - 1) if hi is None else min(hi, val - 1)
+
+    if lo is None or hi is None:
+        errors.append(
+            f"{pointer or '/'}: integer schema must declare explicit lower and upper bounds "
+            f"within [{JSON_MIN_SAFE_INTEGER}, {JSON_MAX_SAFE_INTEGER}]"
+        )
+        return errors
+    if lo > hi:
+        errors.append(f"{pointer or '/'}: integer lower bound {lo} exceeds upper bound {hi}")
+    if lo < JSON_MIN_SAFE_INTEGER or hi > JSON_MAX_SAFE_INTEGER:
+        errors.append(
+            f"{pointer or '/'}: integer bounds [{lo}, {hi}] exceed JSON safe integer range "
+            f"[{JSON_MIN_SAFE_INTEGER}, {JSON_MAX_SAFE_INTEGER}]; full 64-bit domains must use decimal-integers.schema.json"
+        )
+    return errors
+
+
+def check_integer_safe_bounds(lint: Lint) -> None:
+    """Require every own integer schema node in schemas and OpenAPI to declare safe bounds."""
+    targets = sorted((ARTIFACTS / "schemas").glob("*.json")) + sorted(
+        (ARTIFACTS / "openapi").glob("*.yaml")
+    )
+    for path in targets:
+        document = load_yaml(lint, path) if path.suffix == ".yaml" else load_json(lint, path)
+        if not isinstance(document, dict):
+            continue
+
+        def visit(node: Any, pointer: str) -> None:
+            if isinstance(node, dict):
+                for err in integer_node_bounds_errors(node, pointer):
+                    lint.fail(path, err)
+                for key, child in node.items():
+                    escaped = str(key).replace("~", "~0").replace("/", "~1")
+                    visit(child, f"{pointer}/{escaped}")
+            elif isinstance(node, list):
+                for idx, child in enumerate(node):
+                    visit(child, f"{pointer}/{idx}")
+
+        visit(document, "")

@@ -61,6 +61,7 @@
     "series_sequence": {
       "type": "integer",
       "minimum": 0,
+      "maximum": 9007199254740991,
       "description": "0-based, strictly monotonically increasing sequence number within (actor_id, series_id). Genesis envelope of a series MUST set 0. Receivers MUST reject envelopes whose sequence does not strictly exceed the previously accepted sequence in the same series. This predecessor/CAS axis is independent of the optional source_commit_ref checkpoint."
     },
     "supersedes_id": {
@@ -111,7 +112,8 @@
         },
         "policy_revision": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         }
       },
       "additionalProperties": false
@@ -193,15 +195,18 @@
               "properties": {
                 "memory_kib": {
                   "type": "integer",
-                  "minimum": 65536
+                  "minimum": 65536,
+                  "maximum": 4294967295
                 },
                 "iterations": {
                   "type": "integer",
-                  "minimum": 3
+                  "minimum": 3,
+                  "maximum": 4294967295
                 },
                 "parallelism": {
                   "type": "integer",
-                  "minimum": 1
+                  "minimum": 1,
+                  "maximum": 16777215
                 },
                 "digest_algorithm": {
                   "type": "string",
@@ -280,15 +285,18 @@
                     "properties": {
                       "memory_kib": {
                         "type": "integer",
-                        "minimum": 65536
+                        "minimum": 65536,
+                        "maximum": 4294967295
                       },
                       "iterations": {
                         "type": "integer",
-                        "minimum": 3
+                        "minimum": 3,
+                        "maximum": 4294967295
                       },
                       "parallelism": {
                         "type": "integer",
-                        "minimum": 1
+                        "minimum": 1,
+                        "maximum": 16777215
                       }
                     }
                   }
@@ -342,7 +350,8 @@
                     "properties": {
                       "iterations": {
                         "type": "integer",
-                        "minimum": 600000
+                        "minimum": 600000,
+                        "maximum": 4294967295
                       },
                       "digest_algorithm": {
                         "type": "string",
@@ -1113,15 +1122,18 @@
                     "properties": {
                       "memory_kib": {
                         "type": "integer",
-                        "minimum": 262144
+                        "minimum": 262144,
+                        "maximum": 4294967295
                       },
                       "iterations": {
                         "type": "integer",
-                        "minimum": 4
+                        "minimum": 4,
+                        "maximum": 4294967295
                       },
                       "parallelism": {
                         "type": "integer",
-                        "minimum": 1
+                        "minimum": 1,
+                        "maximum": 16777215
                       }
                     }
                   }
@@ -1179,7 +1191,8 @@
         "properties": {
           "series_sequence": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -1870,7 +1883,8 @@
         },
         "device_generation": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         }
       },
       "additionalProperties": false,

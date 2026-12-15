@@ -674,6 +674,7 @@
         "accepted_count": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 4294967295,
           "x-arkret-member-role": "count",
           "description": "Number of KeyPackages accepted by this upload attempt; not a boolean or a delivery guarantee."
         },
@@ -3671,7 +3672,7 @@
                   "const": "ak.member.state",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/46/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/44/if/properties/kind",
                     "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/0/properties/kind",
                     "values": [
                       "ak.member.state"
@@ -3708,7 +3709,7 @@
                   "const": "ak.invite.accept",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/40/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/38/if/properties/kind",
                     "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/1/properties/kind",
                     "values": [
                       "ak.invite.accept"
@@ -3727,7 +3728,7 @@
                   "const": "ak.realm_invite_link.accept",
                   "x-arkret-value-ownership": {
                     "class": "namespaced_symbol",
-                    "authority": "event-envelope.schema.json#/allOf/146/if/properties/kind",
+                    "authority": "event-envelope.schema.json#/allOf/134/if/properties/kind",
                     "owner": "keypackage-operations.schema.json#/$defs/mls_join_member_event/allOf/1/oneOf/2/properties/kind",
                     "values": [
                       "ak.realm_invite_link.accept"

@@ -6,7 +6,7 @@ import copy
 import json
 
 from tools.generators.generate_reaction_current_fixture import (
-    ANCHOR, REALM, STREAM, TARGET, VECTOR, apply, build_fixture, jcs, revision,
+    ACTOR, ANCHOR, OTHER, REALM, STREAM, TARGET, VECTOR, apply, build_fixture, event, jcs, revision,
     sign_snapshot, typed_id,
 )
 from tools.generators.lib.grant_lineage import run_case as run_grant_case
@@ -210,6 +210,97 @@ def run_reaction_case(fixture, name):
             model.install(fixture["checkpoints"][3])
             sources = [entry["source"]["stream_position"] for entry in model.entries]
             return "accept" if min(sources) < 4 and all(set(entry) == {"actor_id", "key", "source"} for entry in model.entries) else "reject"
+        elif name == "exact_self_remove_across_window_and_epoch_keeps_other_entries":
+            model.install(snapshot)
+            exact_rows = copy.deepcopy(fixture["exact_removal_rows"])
+            for r in exact_rows[:4]:
+                model.receive(r)
+            remaining_pairs = [(entry["actor_id"], entry["key"]) for entry in model.entries]
+            expected_pairs = [
+                (OTHER, exact_rows[2]["event"]["payload"]["key"]),
+                (ACTOR, exact_rows[1]["event"]["payload"]["key"]),
+            ]
+            return "accept" if (
+                remaining_pairs == expected_pairs
+                and model.current_revision == revision(exact_rows[3]["commit"])
+            ) else "reject"
+        elif name == "exact_self_remove_wrong_station_or_other_author_source_stale":
+            exact_rows = copy.deepcopy(fixture["exact_removal_rows"])
+            entries = []
+            for r in exact_rows[:3]:
+                entries = apply(entries, r)
+            # ACTOR attempts exact self-remove (no reaction_actor_id) referencing OTHER's source EventId -> revision_stale, zero writes.
+            bad_ev = event(
+                ACTOR,
+                "remove",
+                99,
+                key=exact_rows[2]["event"]["payload"]["key"],
+                extra_payload={"expected_reaction_event_id": exact_rows[2]["event"]["event_id"]},
+            )
+            before = copy.deepcopy(entries)
+            try:
+                apply(entries, {"event": bad_ev}, capabilities={"ak.reaction.remove"})
+            except ValueError as err:
+                return str(err) if entries == before else "reject"
+            return "reject"
+        elif name == "exact_self_remove_concurrent_readd_stale":
+            exact_rows = copy.deepcopy(fixture["exact_removal_rows"])
+            entries = []
+            for r in exact_rows[:3]:
+                entries = apply(entries, r)
+            # Concurrent re-add replaces ACTOR's tag_hour_0 source EventId before stale exact self-remove arrives.
+            readd_ev = event(ACTOR, "add", 50, key=exact_rows[0]["event"]["payload"]["key"])
+            readd_core = {
+                "stream_ref": STREAM,
+                "stream_position": 50,
+                "previous_commit_ref": exact_rows[2]["commit"]["commit_id"],
+                "event_ref": readd_ev["event_id"],
+                "governance_generation": "0",
+                "authority_ref": exact_rows[0]["commit"]["authority_ref"],
+                "committed_at": readd_ev["created_at"],
+            }
+            readd_commit = {"commit_id": typed_id("stream_commit", readd_core), **readd_core}
+            entries = apply(entries, {"event": readd_ev, "commit": readd_commit})
+            before = copy.deepcopy(entries)
+            try:
+                apply(entries, exact_rows[3], capabilities={"ak.reaction.remove"})
+            except ValueError as err:
+                return str(err) if entries == before else "reject"
+            return "reject"
+        elif name == "explicit_reaction_actor_id_even_self_requires_remove_others":
+            exact_rows = copy.deepcopy(fixture["exact_removal_rows"])
+            entries = apply([], exact_rows[0])
+            explicit_self_ev = event(
+                ACTOR,
+                "remove",
+                60,
+                key=exact_rows[0]["event"]["payload"]["key"],
+                extra_payload={
+                    "reaction_actor_id": ACTOR,
+                    "expected_reaction_event_id": exact_rows[0]["event"]["event_id"],
+                },
+            )
+            before = copy.deepcopy(entries)
+            try:
+                apply(
+                    entries,
+                    {"event": explicit_self_ev},
+                    capabilities={"ak.reaction.remove"},
+                )
+            except ValueError as err:
+                return str(err) if entries == before else "reject"
+            return "reject"
+        elif name == "exact_moderation_remove_deletes_only_targeted_entry":
+            model.install(snapshot)
+            exact_rows = copy.deepcopy(fixture["exact_removal_rows"])
+            for r in exact_rows:
+                model.receive(r)
+            return "accept" if (
+                len(model.entries) == 1
+                and model.entries[0]["actor_id"] == ACTOR
+                and model.entries[0]["key"] == exact_rows[1]["event"]["payload"]["key"]
+                and model.current_revision == revision(exact_rows[-1]["commit"])
+            ) else "reject"
         else:
             raise ValueError("unknown reference case")
     except Exception as exc:
@@ -230,12 +321,17 @@ def check_grant_reaction(lint: Lint):
         fixture = load_json(lint, REACTION_FIXTURE)
         if fixture != build_fixture():
             raise ValueError("Reaction fixture differs from deterministic crypto output")
-        for row in fixture["original_rows"]:
+        for row in fixture["original_rows"] + fixture["exact_removal_rows"]:
             schema_validator(ARTIFACTS / "schemas/event-envelope.schema.json", "").validate(row["event"])
-            schema_validator(ARTIFACTS / "schemas/event-payload.schema.json", "#/$defs/reaction_payload").validate(row["event"]["payload"])
+            payload_def = (
+                "#/$defs/reaction_remove_payload"
+                if row["event"]["kind"] == "ak.reaction.remove"
+                else "#/$defs/reaction_payload"
+            )
+            schema_validator(ARTIFACTS / "schemas/event-payload.schema.json", payload_def).validate(row["event"]["payload"])
             schema_validator(ARTIFACTS / "schemas/stream-commit.schema.json", "").validate(row["commit"])
             verified_row(row, fixture["test_keys"])
-        for snapshot in fixture["checkpoints"]:
+        for snapshot in fixture["checkpoints"] + fixture["exact_removal_checkpoints"]:
             schema_validator(ARTIFACTS / "schemas/realm-state-snapshot.schema.json", "").validate(snapshot)
             ReactionReference(fixture["test_keys"]).install(snapshot)
         for case in fixture["cases"]:

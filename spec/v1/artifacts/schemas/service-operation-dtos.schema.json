@@ -701,6 +701,7 @@
         "pruned_count": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 9007199254740991,
           "description": "Count of identities newly confirmed by this ACK. Previously confirmed and permanently invalidated objects count zero; their terminal outcome is preserved.",
           "x-arkret-member-role": "count"
         }
@@ -883,6 +884,7 @@
         "sequence": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 9007199254740991,
           "description": "New method sequence number when available."
         },
         "operation_ref": {
@@ -918,6 +920,7 @@
         "sequence": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 9007199254740991,
           "description": "Optional method sequence number when the DID method exposes one."
         },
         "previous_event_digest": {
@@ -1130,7 +1133,8 @@
             },
             "revision": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 1,
+              "maximum": 9007199254740991
             }
           },
           "additionalProperties": false
@@ -1247,8 +1251,21 @@
               "$ref": "#/$defs/EventId"
             },
             "revision": {
-              "type": "integer",
-              "minimum": 1
+              "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal",
+              "not": {
+                "enum": [
+                  "0"
+                ],
+                "x-arkret-value-ownership": {
+                  "class": "decimal_text",
+                  "authority": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody/oneOf/4/properties/revision/not",
+                  "owner": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody/oneOf/4/properties/revision/not",
+                  "values": [
+                    "0"
+                  ]
+                }
+              },
+              "description": "Accepted positive signed-64 decimal server revision (\"1\"..\"9223372036854775807\") for this (controller_account_id, agent_id, target_scope) entry."
             }
           },
           "additionalProperties": false
@@ -1597,7 +1614,9 @@
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "sequence": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "method_evidence": {
           "$ref": "#/$defs/IdentityMethodEvidence"
@@ -1854,6 +1873,7 @@
         "min_signature_count": {
           "type": "integer",
           "minimum": 2,
+          "maximum": 4294967295,
           "description": "Required when proof_kind=governance_quorum and forbidden otherwise. The number of distinct valid governance signatures the organization's own policy demands. proofs[] MUST contain at least this many entries signed by distinct verification methods; JSON Schema cannot compare the two, so the receiver MUST enforce it and fail closed when short.",
           "x-arkret-member-role": "count"
         },
@@ -2171,6 +2191,7 @@
         "registration_generation": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 9007199254740991,
           "description": "Monotonic generation of the binding for this stable organization did_core_id, starting at 1. A same-core did refresh does not create a different organization identity; terminal registration states remain per generation."
         },
         "version_id": {
@@ -2378,6 +2399,7 @@
         "total_count": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 9007199254740991,
           "x-arkret-member-role": "count"
         },
         "next_cursor": {
@@ -2517,6 +2539,7 @@
         "total_count": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 9007199254740991,
           "x-arkret-member-role": "count"
         },
         "next_cursor": {
@@ -3909,6 +3932,7 @@
             "dispatched_recipient_count": {
               "type": "integer",
               "minimum": 0,
+              "maximum": 9007199254740991,
               "description": "Optional implementation hint for fanout recipients queued locally.",
               "x-arkret-member-role": "count"
             }

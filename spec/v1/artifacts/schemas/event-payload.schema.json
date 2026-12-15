@@ -63,6 +63,7 @@
         "expected_server_revision": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 9007199254740991,
           "description": "Compare-and-set precondition against the accepted per-key revision. A mismatch MUST be rejected with cas_conflict and MUST NOT be stored; the revision counter is a high-water mark that never goes backwards, so a stale offline retry cannot resurrect a superseded value. This is the Station-maintained monotone per-key counter of the server_revision_cas merge on the account-private face. It is a different mechanism from the shared face’s scalar expected_commit_id (StreamCommitId) and carries a different name so the two can never be compared against each other."
         }
       },
@@ -577,10 +578,19 @@
           "$ref": "./principal-operations.schema.json#/$defs/participation_bits"
         },
         "expected_server_revision": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9223372036854775806,
-          "description": "Expected current server revision for (controller_account_id, agent_id, target_scope); 0 for initial write."
+          "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal",
+          "not": {
+            "const": "9223372036854775807",
+            "x-arkret-value-ownership": {
+              "class": "decimal_text",
+              "authority": "event-payload.schema.json#/$defs/agent_participation_set_payload/properties/expected_server_revision/not",
+              "owner": "event-payload.schema.json#/$defs/agent_participation_set_payload/properties/expected_server_revision/not",
+              "values": [
+                "9223372036854775807"
+              ]
+            }
+          },
+          "description": "Expected current server revision for (controller_account_id, agent_id, target_scope) as canonical nonnegative signed-64 decimal text: \"0\" for initial write and \"1\"..\"9223372036854775806\" echoed verbatim from next_replace_input.expected_server_revision."
         }
       },
       "additionalProperties": false
@@ -3858,6 +3868,7 @@
             "line_count": {
               "type": "integer",
               "minimum": 0,
+              "maximum": 9007199254740991,
               "x-arkret-member-role": "count"
             },
             "blob_ref": {
@@ -3868,6 +3879,7 @@
             "size_bytes": {
               "type": "integer",
               "minimum": 0,
+              "maximum": 9007199254740991,
               "description": "Normalized full UTF-8 body bytes. The >256 KiB rule and the narrow Event-overflow exception are normative validator rules (zh/models/content-types.md section 4.1.4), not a schema minimum."
             },
             "media_type": {
@@ -3934,6 +3946,7 @@
             "line_count": {
               "type": "integer",
               "minimum": 0,
+              "maximum": 9007199254740991,
               "x-arkret-member-role": "count"
             },
             "attachment": {
@@ -3999,6 +4012,7 @@
                     "size_bytes": {
                       "type": "integer",
                       "minimum": 0,
+                      "maximum": 9007199254740991,
                       "description": "Normalized full UTF-8 plaintext body bytes. The segment count is derived as max(1, ceil(size_bytes / segment_bytes)) and never carried on wire. The >256 KiB rule and narrow Event-overflow exception are normative validator rules."
                     },
                     "media_type": {
@@ -4355,6 +4369,7 @@
         "expected_server_revision": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 9007199254740991,
           "description": "This is the Station-maintained monotone per-key counter of the server_revision_cas merge on the account-private face. It is a different mechanism from the shared face’s scalar expected_commit_id (StreamCommitId) and carries a different name so the two can never be compared against each other."
         }
       },
@@ -4397,6 +4412,7 @@
         "expected_server_revision": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 9007199254740991,
           "description": "This is the Station-maintained monotone per-key counter of the server_revision_cas merge on the account-private face. It is a different mechanism from the shared face’s scalar expected_commit_id (StreamCommitId) and carries a different name so the two can never be compared against each other."
         }
       },
@@ -4441,7 +4457,8 @@
         },
         "recovery_policy_revision": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "recovery_session_id": {
           "type": "string",
@@ -4449,11 +4466,13 @@
         },
         "previous_device_generation": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "new_device_generation": {
           "type": "integer",
           "minimum": 2,
+          "maximum": 9007199254740991,
           "description": "Must be the immediate monotonic successor of previous_device_generation."
         },
         "did_root_evidence_digest": {
@@ -6574,6 +6593,7 @@
         "policy_revision": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 9007199254740991,
           "description": "Accepted ak.realm.policy_bundle revision this MIMI room binding projects. The facade compares it against the Realm's current committed policy revision and rejects a stale projection."
         },
         "status": {
@@ -7493,6 +7513,7 @@
         "min_approver_count": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 9007199254740991,
           "x-arkret-member-role": "count"
         },
         "policy_scope": {
@@ -7924,6 +7945,23 @@
             ]
           },
           "then": {
+            "properties": {
+              "target_ref": {
+                "$ref": "./common-ids.schema.json#/$defs/message_id"
+              },
+              "key": {
+                "pattern": "^[A-Za-z0-9_-]{43}$"
+              },
+              "encrypted_payload": {
+                "properties": {
+                  "encryption_context": {
+                    "required": [
+                      "routing_context"
+                    ]
+                  }
+                }
+              }
+            },
             "not": {
               "required": [
                 "annotation"
@@ -7949,7 +7987,35 @@
         },
         "encrypted_payload": {
           "$ref": "#/$defs/encrypted_envelope",
-          "description": "Encrypted canonical reaction key and optional annotation. Its plaintext follows the registered encrypted payload shape. The outer key is the routing tag; annotation is omitted outside. Accepted current uses only active public actor/key/source metadata and does not imply that this ciphertext was decrypted or verified."
+          "description": "Encrypted canonical reaction key and optional annotation; decrypted JSON validates against the closed reaction encrypted-payload plaintext definition (with remove-add Event hints forbidden on ak.reaction.add). Requires closed routing metadata on the encrypted envelope whose target reference equals the outer ak:message: MessageId and whose keyed-HMAC tag equals the outer 43-char base64url key; annotation is omitted outside. Accepted current uses only active public actor/key/source metadata and does not imply that this ciphertext was decrypted or verified."
+        }
+      },
+      "additionalProperties": false
+    },
+    "reaction_encrypted_payload_plaintext": {
+      "type": "object",
+      "description": "Closed plaintext JSON carried inside encrypted_payload of ak.reaction.add and ciphertext-carrying ak.reaction.remove (models/strand-and-message.md section 9.8.1). key MUST be a single NFC Unicode emoji cluster or registered short tag and MUST NOT repeat the outer HMAC routing tag; remove_add_event_ids is an optional client convergence hint permitted only on ak.reaction.remove and forbidden on ak.reaction.add.",
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "annotation": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "remove_add_event_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "./common-ids.schema.json#/$defs/event_id"
+          }
         }
       },
       "additionalProperties": false
@@ -8511,6 +8577,7 @@
         "policy_revision": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 9007199254740991,
           "description": "Strictly monotonic bundle revision; rollback or gaps are rejected."
         },
         "federation_policy": {
@@ -9098,7 +9165,8 @@
         },
         "version": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "predecessor_event_ref": {
           "$ref": "#/$defs/event_ref",
@@ -9703,6 +9771,7 @@
                     "absolute_count": {
                       "type": "integer",
                       "minimum": 2,
+                      "maximum": 9007199254740991,
                       "x-arkret-member-role": "count"
                     },
                     "ratio_basis_points": {
@@ -11172,7 +11241,7 @@
     },
     "reaction_remove_payload": {
       "type": "object",
-      "description": "Remove an exact own reaction, or with explicit ak.reaction.remove.others authorization one exact reaction by its full original actor and accepted add Event. No persistent ban; later re-add remains valid.",
+      "description": "Three mutually exclusive ak.reaction.remove shapes: (1) neither reaction_actor_id nor expected_reaction_event_id -> ordinary key-based own removal (carrying routing_context + encrypted_payload in E2EE scopes); (2) ONLY expected_reaction_event_id -> exact self-removal for the signed Event.actor_id using ak.reaction.remove, copying target_ref and outer key verbatim from the active entry without annotation, encrypted_payload or old keys (revision_stale with zero writes if stale); (3) BOTH reaction_actor_id and expected_reaction_event_id -> exact moderation removal requiring ak.reaction.remove.others even if reaction_actor_id equals Event.actor_id, without annotation or encrypted_payload. No persistent ban; later re-add remains valid.",
       "required": [
         "target_ref",
         "key"
@@ -11185,6 +11254,23 @@
             ]
           },
           "then": {
+            "properties": {
+              "target_ref": {
+                "$ref": "./common-ids.schema.json#/$defs/message_id"
+              },
+              "key": {
+                "pattern": "^[A-Za-z0-9_-]{43}$"
+              },
+              "encrypted_payload": {
+                "properties": {
+                  "encryption_context": {
+                    "required": [
+                      "routing_context"
+                    ]
+                  }
+                }
+              }
+            },
             "not": {
               "required": [
                 "annotation"
@@ -11201,17 +11287,19 @@
           "then": {
             "required": [
               "expected_reaction_event_id"
-            ],
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "expected_reaction_event_id"
+            ]
+          },
+          "then": {
             "properties": {
               "annotation": false,
               "encrypted_payload": false
-            }
-          },
-          "else": {
-            "not": {
-              "required": [
-                "expected_reaction_event_id"
-              ]
             }
           }
         }
@@ -11224,7 +11312,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "description": "Reaction key. Plaintext scopes SHOULD use a single Unicode emoji cluster or registered short tag. End-to-end-encrypted scopes MUST carry the v1 keyed-HMAC routing tag here and carry the equivalent base64url tag in encrypted_payload.encryption_context.routing_context. The exact standard MLS derivation is routing_root[N] = MLS-Exporter(\"ak.reaction-routing-root-v1\", canonical_effective_scope_key_bytes(effective_scope), KDF.Nh), then ExpandWithLabel(routing_root[N], \"ak.reaction-routing-v1\", JCS({effective_scope,target_ref,routing_window}), 32), followed by HMAC-SHA256 over NFC(canonical_emoji). routing_window is derived from outer Event.created_at and does not require an hourly MLS Commit. See zh/crypto-media/encryption-and-audit.md §2.8. The canonical emoji travels only in encrypted_payload. For the exact moderated-removal branch, copy the active original add key unchanged, including its original opaque routing tag; this branch carries no new reaction content or encrypted_payload."
+          "description": "Reaction key. Plaintext scopes SHOULD use a single Unicode emoji cluster or registered short tag. End-to-end-encrypted ordinary key-based removal MUST carry the v1 43-char unpadded base64url keyed-HMAC routing tag here and in encrypted_payload.encryption_context.routing_context.routing_tag. Exact self-removal (expected_reaction_event_id only) and exact moderation removal (reaction_actor_id + expected_reaction_event_id) copy the active original add key unchanged (including its original opaque routing tag across routing windows or MLS epochs) and carry neither annotation nor encrypted_payload."
         },
         "annotation": {
           "type": "string",

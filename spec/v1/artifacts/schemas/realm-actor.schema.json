@@ -357,11 +357,13 @@
         },
         "expected_generation": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "new_generation": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         }
       },
       "additionalProperties": false
@@ -396,11 +398,13 @@
         },
         "expected_generation": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "new_generation": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "new_service_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -470,11 +474,13 @@
         },
         "expected_generation": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "new_generation": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "new_service_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -597,11 +603,13 @@
         },
         "expected_generation": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "new_generation": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "replaces_recovery_ref": {
           "oneOf": [
@@ -695,11 +703,13 @@
             },
             "expected_generation": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 1,
+              "maximum": 9007199254740991
             },
             "new_generation": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 1,
+              "maximum": 9007199254740991
             },
             "replaces_recovery_ref": {
               "oneOf": [
@@ -817,7 +827,8 @@
         },
         "device_generation_ref": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         }
       },
       "additionalProperties": false

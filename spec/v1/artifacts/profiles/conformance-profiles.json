@@ -1909,7 +1909,7 @@
   "profile_requirements": {
     "ak.profile.direct_conversation_realm.v1": {
       "role": "admin",
-      "description": "Fail-closed Realm role profile for one stable two-principal Direct Conversation. The role is identified only by schema_refs containing this profile together with fields.collaboration_role=direct_conversation.",
+      "description": "Fail-closed Realm role profile for one stable two-principal Direct Conversation. The role comes solely from accepted genesis purpose=direct_conversation (projected verbatim to read-only top-level Realm.purpose); initial schema_refs contains only ak.schema.realm.v1 and MUST NOT carry profile IDs or banned fields.collaboration_role / fields.purpose.",
       "enforcement_phases": [
         "build",
         "conformance"
@@ -2075,8 +2075,8 @@
         ]
       },
       "binding_invariants": [
-        "schema_refs MUST contain ak.profile.direct_conversation_realm.v1 and fields.collaboration_role MUST equal direct_conversation; either marker without the other is schema_violation.",
-        "The Realm scope is plaintext until its single ak.mls.genesis is accepted; that accepted StreamCommit irreversibly activates standard RFC 9420 for the scope and every later content write MUST be an MLS application message.",
+        "The Direct Conversation role comes solely from accepted genesis purpose=direct_conversation and projects verbatim to read-only top-level Realm.purpose. Initial schema_refs MUST contain only ak.schema.realm.v1 (later replaced only by whole-set registered schemas via ak.realm.schema without altering role), and schema_refs MUST NOT carry ak.profile.direct_conversation_realm.v1 or any profile ID; fields.collaboration_role and fields.purpose (including equal values or null) MUST be rejected as schema_violation.",
+        "Direct Conversation has no pre-genesis ordinary plaintext message window (contact-and-direct-conversation.md section 7): the founding unit establishes the Realm, and its single accepted ak.mls.genesis StreamCommit irreversibly activates standard RFC 9420 group management and exporter roots for the scope. Every persistent application content and Space metadata write in the activated scope MUST use the registered ak.encryption.epoch_content_aead.v1 EncryptedEnvelope bound to the outer signed Event; raw MLS PrivateMessage application ciphertext and plaintext downgrades MUST be rejected.",
         "Exactly the two ActorIds in the immutable binding may be Realm principal members; any third-party join or invite MUST be rejected.",
         "Stable participants may author only the closed Chat/flat Topic structural actions of participant_authority.structural_contract; all other Space kinds, non-root Topic topologies, plaintext metadata and bootstrap extensions fail closed.",
         "The canonical main Strand MUST be active, belong to the Realm, and expose an active primary discussion track.",
@@ -2393,12 +2393,12 @@
         "history_access": "since_join"
       },
       "binding_invariants": [
-        "realm_id MUST equal the principal_control_realm_id resolved for the principal DID.",
-        "fields.purpose MUST be principal_control for human/organization PCRs, agent_control for Agent PCRs; schema_refs MUST contain ak.profile.principal_control_realm.v1 in both cases.",
+        "For Human and Organization PCRs, realm_id MUST equal the principal_control_realm_id bound to the principal; for a user-managed Agent PCR (immutable did:key birth anchor with no public DID history or DID Document service entry), realm_id MUST equal the forward-declared principal_control_realm_id cross-verified on the original Account Station against the controller's accepted ak.agent.provision, the exact Agent PCR genesis and the birth signature.",
+        "The PCR role comes solely from accepted genesis purpose (principal_control for Human and Organization PCRs, agent_control for user-managed Agent PCRs) and projects verbatim to read-only top-level Realm.purpose. Initial schema_refs MUST contain only ak.schema.realm.v1 (later replaced only by whole-set registered schemas via ak.realm.schema without altering role), and schema_refs MUST NOT carry ak.profile.principal_control_realm.v1 or any profile ID; fields.purpose and fields.collaboration_role (including equal values or null) MUST be rejected as schema_violation.",
         "Within a Principal Control Realm, ak.policy.set is admitted only for ak.self.events.command.submit.v1 with a one-time Account Authority approval with canonical payload {policy_id,value}, value.schema=ak.schema.recovery_policy.v1, equal policy ids, and no state/reason; admitting another policy family or bypassing Event, lease, reducer, allowlist, or StreamCommit processing is non-conformant.",
         "Control events MUST bind principal_id / device_id / session grant audience to the same principal DID or an explicitly trusted recovery/session issuer.",
-        "An Agent principal_control_realm_id and immutable requested_scope commitment MUST be verified from the unique ArkretPrincipalControlRealm DID service entry at accepted-at; the public entry fixes only realm_id, controller_did, authorization_ref and the domain-separated requested_scope_digest. The complete scope MUST come from a controller-signed verifier/audience/challenge-bound private disclosure whose digest matches that commitment. Implementation-private deterministic derivation or a service-local Agent row is not protocol evidence.",
-        "Agent PCR genesis created_by MUST equal the Agent DID and governance_station_id MUST name the generation-0 governance Station; a controller authoring under delegation MUST be recorded as executed_by and MUST NOT synthesize an Agent signature.",
+        "A user-managed Agent has no public DID history and no Arkret DID Document service entry: its principal_control_realm_id and immutable requested_scope_digest MUST be cross-verified on the original Account Station from the same-Station complete Agent and controller AccountIds, the controller PCR's accepted ak.agent.provision (reverse-looked-up by declared principal_control_realm_id and atomically projecting the four provisioning results), the exact Agent PCR genesis and the Agent birth signature. Whenever birth commitment verification is authorized, the complete requested_scope MUST come from a controller-signed verifier/audience/challenge-bound private disclosure (identity-handles.md section 16, capabilities.md section 9.1) whose domain-separated digest matches that birth commitment; retired public DID service entries or implementation-private derivation MUST NOT substitute.",
+        "Agent PCR genesis actor_id MUST be the complete Agent Account ActorId on the generation-0 Account/governance Station (projected verbatim to Realm.created_by as the full ActorId, never a bare DID), governance_station_id MUST equal that Station, and a controller authoring under delegation MUST be recorded as executed_by (complete controller Account ActorId) and MUST NOT synthesize an Agent signature.",
         "An Agent PCR genesis carries no anchor ref: delegated_pcr_genesis is selected by payload.object.purpose alone, and admission MUST instead reverse-look-up an already accepted ak.agent.provision in the controller PCR whose payload.principal_control_realm_id equals retype(this genesis event_id). No match means zero writes. The genesis MUST arrive in a submission separate from that provision, because a same-unit or same-batch pair is the unconstructible shape encoding.md §3.1 forbids. The Agent PCR and its controller PCR MUST be hosted by the same Station, since the reverse look-up and the realm-id claim uniqueness are both local decisions.",
         "A PCR MUST NOT carry a Realm alias. ak.realm.alias is absent from realm_event_kind_policy.allowed_event_kinds, so a PCR is addressable only by realm_id; a human-readable alias on an identity-infrastructure control stream would publish the principal's control Realm under a guessable name.",
         "realm_event_kind_policy.allowed_event_kinds is closed in both directions: every kind whose normative prose requires a PCR write MUST appear in it, and every listed kind MUST have such prose. ak.identity.resolution.update is the only post-genesis successor of the create-locked identity_resolution current state, and ak.contact.scope.update is the only directional Contact scope fact; both commit in the holder PCR and both are listed. The pcr-exposure-registry.json event-kind set MUST equal this allowlist, so an admitted kind can never lack a declared outward-exposure decision.",
@@ -4548,6 +4548,11 @@
           "direction": "provide",
           "operation_id": "ak.self.device_messages.command.ack.v1",
           "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.agent.resource.get.v1",
+          "binding_kind": "http_json"
         }
       ],
       "required_event_kinds": [],
@@ -4583,6 +4588,16 @@
         {
           "direction": "provide",
           "operation_id": "ak.self.agent.command.provision.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.agent.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.agent.resource.get.v1",
           "binding_kind": "http_json"
         },
         {
@@ -4652,18 +4667,19 @@
       "required_features": [],
       "feature_discovery": {
         "required": [
-          "pending_runtime_key_status",
-          "pairing_request",
           "agent_slug_selector",
+          "target_bound_runtime_key_pop",
+          "same_key_renewal_omits_claim",
           "runtime_key_binding_conflict_cas",
+          "runtime_key_missing_readiness",
+          "role_scoped_agent_read_projections",
           "agent_requested_scope_birth_commitment",
-          "agent_requested_scope_did_commitment",
           "provision_no_realm_grant",
           "executed_by_attribution",
           "verified_actor_executor_provenance",
           "sidecar_exposure_disclosure"
         ],
-        "unsupported_optional": "fail closed; do not return long-lived bearer or private key"
+        "unsupported_optional": "fail closed; do not return long-lived bearer or private key, do not revive Agent pairing endpoints, and do not expose issuer private projection to runtime_self"
       }
     },
     "ak.profile.agent_auth.v1": {
@@ -5370,7 +5386,7 @@
         "participant_binding_must": "ak.call.state.roster_delta join participant_binding MUST be verified by both reducer (on event acceptance) and client (on backend ParticipantConnected event). Failure surfaces as participant_binding_invalid (reducer) or participant_id_unrecognised (client).",
         "e2ee_key_source_must": "Client binding adapter MUST derive frame keys from the winning Call MLS epoch via Arkret MLS-Exporter label ak.rtc-frame-key/v1 (KDF.Nh=32 bytes) over the RFC 8785 JCS closed oneOf Context (`schemas/media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context`) with `epoch_id` encoded as `uint64_decimal`: six-field `{mode:\"direct\", scope_ref, call_id, epoch_id, actor_id, endpoint}` when direct SFrame is enabled without a committed focus, or seven-field `{mode:\"focus\", scope_ref, call_id, focus_id, epoch_id, participant_id, endpoint}` for SFU, MCU, or a committed focus where sender identity is cross-checked against the verified call_roster entry and participant_binding. Empty Context, shared-field partial objects, cross-branch mixes, non-canonical epoch_id encodings, same-epoch branch switches, non-winning or foreign-scope epochs, and backend cloud key escrow MUST be rejected with e2ee_key_source_unauthorised.",
         "recording_pipeline_must": "Backend-generated recording artifacts MUST strand through Arkret authenticated blob upload (media-and-blob.md) with recording_initiator_capability_ref. Direct backend-to-storage paths are forbidden (recording_artifact_pipeline_bypassed).",
-        "recording_key_source_must": "Recording artifact encryption keys MUST derive from Arkret MLS-Exporter label ak.rtc-recording-key/v1 with Context=canonical_json({realm_id, call_id, focus_id, recording_id, media_service_id, recording_start_event_id}) and 32 output bytes. The SFrame label ak.rtc-frame-key/v1 and empty Context MUST be rejected for recording artifacts."
+        "recording_key_source_must": "Recording artifact encryption keys MUST derive 32 bytes from the original Start-bound winning Call MLS epoch via Arkret MLS-Exporter label ak.rtc-recording-key/v1 over the RFC 8785 JCS closed oneOf Context (schemas/call-recording-artifact.schema.json#/$defs/recording_encryption/properties/context): six-field service branch {scope_ref, call_id, focus_id, recording_id, media_service_id, recording_start_event_id} matching the exact assigned media service and focus (forbidden for personal Sidecar, which grants no service decryption permission), or seven-field participant branch {scope_ref, call_id, epoch_id, recording_id, producer_actor_id, producer_endpoint, recording_start_event_id} with epoch_id encoded as uint64_decimal matching the full original participating actor and endpoint. Flattening scope_ref to realm_id or malformed branch shapes fail schema validation; historical verification stays pinned to the original Start epoch rather than switching to the latest epoch; unauthorised key sources, empty Context, cross-purpose label reuse (ak.rtc-frame-key/v1 or ak.rtc-transcript-key/v1, which keeps its own label and transcript_start_event_id), and backend KMS-generated keys MUST be rejected with e2ee_key_source_unauthorised."
       }
     },
     "ak.profile.media_service_binding.livekit.v1": {

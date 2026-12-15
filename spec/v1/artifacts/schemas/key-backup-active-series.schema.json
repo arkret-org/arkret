@@ -38,6 +38,7 @@
     "series_pointer_version": {
       "type": "integer",
       "minimum": 1,
+      "maximum": 9007199254740991,
       "description": "Strictly monotonic per (actor_id, backup_kind). The first record is 1 and every successor is previous+1; receivers reject rollback, gaps and same-version forks."
     },
     "previous_series_ids": {

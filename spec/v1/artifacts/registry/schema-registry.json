@@ -1722,6 +1722,18 @@
       }
     },
     {
+      "schema_id": "ak.schema.reaction_encrypted_payload_plaintext.v1",
+      "file": "schemas/event-payload.schema.json",
+      "fragment": "#/$defs/reaction_encrypted_payload_plaintext",
+      "status": "active",
+      "description": "Closed authenticated plaintext of an E2EE Reaction add or encrypted self-remove.",
+      "consumer_binding": {
+        "kind": "mls_encrypted_payload",
+        "selector": "ak.reaction.add and ciphertext-carrying ak.reaction.remove envelope content_type=application/json",
+        "normative_ref": "zh/models/strand-and-message.md"
+      }
+    },
+    {
       "schema_id": "ak.schema.realm_tags.v1",
       "file": "schemas/account-preferences.schema.json",
       "fragment": "#/$defs/realm_tags",

@@ -302,6 +302,64 @@ def registered_literal_values(node: dict, owner: str, path, document: dict, load
     return [target] if isinstance(target, (str, int, float, bool)) or target is None else None
 
 
+def schema_authority_errors(node: dict, owner: str, path, document: dict, loader) -> list[str]:
+    metadata = node.get("x-arkret-value-ownership")
+    if not isinstance(metadata, dict):
+        return []
+    kind = metadata.get("class")
+    authority = metadata.get("authority")
+    values = metadata.get("values")
+    if not isinstance(kind, str) or not isinstance(authority, str) or not isinstance(values, list):
+        return []
+    if kind in {"external_literal", "registered_literal"}:
+        return []
+    if "#" not in authority:
+        return [f"enum authority must be a schema/OpenAPI RFC 6901 pointer: {authority!r}"]
+    if authority == owner:
+        return []
+    file_name, fragment = authority.split("#", 1)
+    if fragment != "" and not fragment.startswith("/"):
+        return [f"enum authority fragment must start with '/': {authority!r}"]
+    if file_name == "":
+        target_path = path
+    elif "/" not in file_name:
+        if (path.parent / file_name).is_file():
+            target_path = (path.parent / file_name).resolve()
+        elif (ARTIFACTS / "schemas" / file_name).is_file():
+            target_path = (ARTIFACTS / "schemas" / file_name).resolve()
+        elif (ARTIFACTS / "openapi" / file_name).is_file():
+            target_path = (ARTIFACTS / "openapi" / file_name).resolve()
+        else:
+            return [f"enum authority file does not exist: {authority!r}"]
+    else:
+        candidate = (path.parent / file_name).resolve()
+        if not candidate.is_relative_to(ARTIFACTS.resolve()) or not candidate.is_file():
+            return [f"enum authority file does not exist under artifacts: {authority!r}"]
+        target_path = candidate
+    target_doc = document if target_path == path.resolve() else loader(target_path)
+    if not isinstance(target_doc, dict):
+        return [f"enum authority document is not a JSON/YAML object: {authority!r}"]
+    try:
+        target = resolve_json_pointer(target_doc, "#" + fragment)
+    except (KeyError, IndexError, TypeError, ValueError) as error:
+        return [f"enum authority pointer does not resolve ({authority}): {error}"]
+    if not isinstance(target, dict) or ("enum" not in target and "const" not in target):
+        return [f"enum authority target is not an enum/const declaration: {authority}"]
+    target_values = target["enum"] if "enum" in target else [target["const"]]
+    if not isinstance(target_values, list):
+        return [f"enum authority target enum is malformed: {authority}"]
+    owner_tokens = {json.dumps(v, sort_keys=True) for v in values}
+    authority_tokens = {json.dumps(v, sort_keys=True) for v in target_values}
+    if not owner_tokens <= authority_tokens:
+        return [f"enum values are not a subset of authority {authority}: {values!r} vs {target_values!r}"]
+    target_meta = target.get("x-arkret-value-ownership")
+    target_kind = target_meta.get("class") if isinstance(target_meta, dict) else None
+    if target_kind is not None and target_kind != kind:
+        if not (kind == "owned_symbol" and target_kind == "selector_grammar"):
+            return [f"enum ownership class {kind!r} disagrees with authority {authority} class {target_kind!r}"]
+    return []
+
+
 def capture_member_reference_errors(text: str) -> list[str]:
     errors = []
     for legacy in ('recording_transition.result', 'transcript_transition.result',
@@ -444,10 +502,12 @@ def check_semantic_naming(lint: Lint) -> None:
                 for error in type_role_errors(pointer.rsplit("/",1)[-1],role_shape(node)):
                     lint.fail(path,f"{pointer}: {error}")
             owner = path.name+'#'+pointer
-            registered = registered_literal_values(node, owner, path, document,
-                                                  lambda target: load_json(lint, target))
+            doc_loader = lambda target: load_yaml(lint, target) if target.suffix == ".yaml" else load_json(lint, target)
+            registered = registered_literal_values(node, owner, path, document, doc_loader)
             for error in enum_errors(node,owner,registered):
                 lint.fail(path,f"{pointer}: {error}")
+            for error in schema_authority_errors(node, owner, path, document, doc_loader):
+                lint.fail(path, f"{pointer}: {error}")
         for pointer, node in schema_nodes:
             if not isinstance(node, dict) or not isinstance(node.get("properties"), dict):
                 continue

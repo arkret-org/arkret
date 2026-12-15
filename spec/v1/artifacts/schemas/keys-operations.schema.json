@@ -503,7 +503,8 @@
         },
         "series_sequence": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "supersedes_id": {
           "oneOf": [
@@ -1383,7 +1384,8 @@
             },
             "series_pointer_version": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 1,
+              "maximum": 9007199254740991
             }
           },
           "additionalProperties": false
@@ -2039,7 +2041,8 @@
         },
         "device_generation": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "device_public_key_base64url": {
           "type": "string",
@@ -2330,7 +2333,8 @@
         },
         "archive_revision": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "entries": {
           "type": "array",
@@ -2374,7 +2378,8 @@
         },
         "archive_revision": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "inventory_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
@@ -2560,7 +2565,8 @@
         },
         "archive_revision": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "expires_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
@@ -2744,7 +2750,8 @@
         },
         "series_sequence": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "supersedes_id": {
           "oneOf": [
@@ -3014,7 +3021,8 @@
         },
         "device_generation": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "device_public_key_base64url": {
           "type": "string",
@@ -3076,7 +3084,8 @@
         },
         "archive_revision": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "expires_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
@@ -3330,7 +3339,8 @@
         },
         "device_generation": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "envelope_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
@@ -3450,7 +3460,8 @@
         },
         "series_sequence": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "supersedes_id": {
           "$ref": "#/$defs/backup_id"
@@ -3623,7 +3634,8 @@
         },
         "series_sequence": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "supersedes_id": {
           "$ref": "#/$defs/backup_id"

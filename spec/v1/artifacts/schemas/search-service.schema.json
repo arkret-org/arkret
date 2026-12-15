@@ -28,7 +28,8 @@
         },
         "index_generation": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "shards": {
           "type": "array",
@@ -74,12 +75,13 @@
           "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
         },
         "epoch": {
-          "type": "integer",
-          "minimum": 0
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
+          "description": "Accepted winning MLS group epoch for effective_scope, encoded as canonical uint64 decimal text; distinct from integer index_generation."
         },
         "index_generation": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "blind_tokens": {
           "type": "array",

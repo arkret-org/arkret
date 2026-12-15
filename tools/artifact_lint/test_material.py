@@ -569,23 +569,46 @@ def check_did_key_artifact_values(lint: Lint) -> None:
         if isinstance(node, dict):
             for key, value in node.items():
                 token = str(key).replace("~", "~0").replace("/", "~1")
-                # EndpointId and direct Agent-runtime ContactProducerSigner select an
-                # Agent PCR key under the birth did:key base. Self-certifying proof
-                # URLs keep their own repeated-multibase fragment rule.
-                is_agent_endpoint = (
-                    node.get("kind") == "agent_runtime"
-                    and set(node) == {"kind", "verification_method"}
-                )
+                # EndpointId, Agent runtime holder/proof/claim/KeyPackage bindings, and
+                # direct Agent-runtime ContactProducerSigner select an Agent PCR key under
+                # the birth did:key base. Self-certifying proof URLs keep their own
+                # repeated-multibase fragment rule.
+                is_agent_endpoint = node.get("kind") == "agent_runtime"
+                is_agent_proof = node.get("proof_kind") == "agent_key_proof"
                 is_agent_direct_contact_signer = set(node) == {
                     "verification_method",
                     "public_key_base64url",
                 }
+                is_agent_method_field = key in {
+                    "agent_verification_method",
+                    "recipient_agent_verification_method",
+                    "target_agent_verification_method",
+                    "current_verification_method",
+                } or (
+                    key == "leaf_signature_key" and "agent_id" in node
+                ) or (
+                    key == "kid" and ("private_key_seed" in node or "signature_algorithm" in node)
+                )
                 if (
-                    key == "verification_method"
-                    and (is_agent_endpoint or is_agent_direct_contact_signer)
+                    (
+                        (key == "verification_method" and (is_agent_endpoint or is_agent_proof or is_agent_direct_contact_signer))
+                        or is_agent_method_field
+                    )
                     and isinstance(value, str)
                     and value.startswith("did:key:")
                 ):
+                    if (
+                        key in {"current_verification_method", "leaf_signature_key"}
+                        and node.get("expected", {}).get("decision") == "rejected"
+                        and _decode_did_key(value)[1] is None
+                    ):
+                        continue
+                    if (
+                        key == "kid"
+                        and ("private_key_seed" in node or "signature_algorithm" in node)
+                        and _decode_did_key(value)[1] is None
+                    ):
+                        continue
                     if not _is_valid_agent_runtime_method(value):
                         lint.fail(path, f"{pointer}/{token}: invalid Agent birth DID or runtime key selector")
                     continue
@@ -607,8 +630,19 @@ def check_did_key_artifact_values(lint: Lint) -> None:
                 continue
             if (
                 error == "did:key URL fragment does not repeat the multibase value"
-                and ('"kind":"agent_runtime"' in node or ('"kind":"agent"' in node and '"producer_signer":' in node))
-                and f'"verification_method":"{value}"' in node
+                and any(
+                    marker in node
+                    for marker in (
+                        '"kind":"agent_runtime"',
+                        '"proof_kind":"agent_key_proof"',
+                        '"target_agent_verification_method":',
+                        '"agent_verification_method":',
+                        '"recipient_agent_verification_method":',
+                        '"recipient_agent_id":',
+                        '"producer_signer":',
+                    )
+                )
+                and f'"{value}"' in node
                 and _is_valid_agent_runtime_method(value)
             ):
                 continue

@@ -1238,7 +1238,8 @@
         },
         "governance_generation": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "scope_cut": {
           "$ref": "#/$defs/recovery_chat_commit_ref"
@@ -1510,7 +1511,8 @@
         },
         "governance_generation": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "nonce_base64url": {
           "type": "string",

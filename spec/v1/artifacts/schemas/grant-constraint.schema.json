@@ -627,7 +627,8 @@
     },
     "blob_max_bytes": {
       "type": "integer",
-      "minimum": 0
+      "minimum": 0,
+      "maximum": 9007199254740991
     },
     "blob_presign_max_ttl_ms": {
       "type": "integer",
@@ -637,16 +638,19 @@
     },
     "max_total_blob_bytes": {
       "type": "integer",
-      "minimum": 0
+      "minimum": 0,
+      "maximum": 9007199254740991
     },
     "max_artifact_bytes": {
       "type": "integer",
       "minimum": 0,
+      "maximum": 9007199254740991,
       "description": "Maximum artifact size in bytes for applet / agent / export operations."
     },
     "max_operation_count": {
       "type": "integer",
       "minimum": 0,
+      "maximum": 9007199254740991,
       "description": "Maximum number of distinct accepted idempotency identities in one UTC epoch-aligned fixed period. Enforcement is a linearizable check-and-reserve at one logical quota authority shared by every node in the enforcing service; per-node duplicated budgets and overshoot are forbidden.",
       "x-arkret-member-role": "count"
     },
@@ -659,6 +663,7 @@
     "burst_operation_count": {
       "type": "integer",
       "minimum": 0,
+      "maximum": 9007199254740991,
       "description": "Optional token-bucket capacity at the same logical quota authority, capped by max_operation_count and refilled at max_operation_count/period_ms. It never increases the fixed-window total budget.",
       "x-arkret-member-role": "count"
     },
@@ -686,6 +691,7 @@
     "max_resource_count": {
       "type": "integer",
       "minimum": 0,
+      "maximum": 9007199254740991,
       "x-arkret-member-role": "count"
     },
     "resource_kind": {
@@ -766,7 +772,8 @@
         },
         {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         }
       ],
       "default": "unanimous",

@@ -123,7 +123,12 @@
         "TTL bound checks MUST validate issued_at and expires_at well-formedness first, then issued_at <= expires_at, then issued_at not in the future beyond clock skew, then expires_at - issued_at against the per-purpose cap, so a corrupt issued_at cannot bypass the cap"
       ],
       "decoded_body_size_controls": {
-        "rule": "Fill _pad with ASCII x until the canonical UTF-8 JSON body reaches decoded_bytes. Encode as an unpadded ak:cursor: token. At issued_at check the service decoder and, independently, account-subscribe-frame.schema.json#/$defs/cursor_value on the full wire string.",
+        "rule": "Fill _pad with ASCII x until the canonical UTF-8 JSON body reaches decoded_bytes (4096 UTF-8 byte ceiling -> at most 5462 unpadded base64url chars -> at most 5472 wire chars with ak:cursor:). Encode as an unpadded ak:cursor: token. At issued_at check the service decoder and, independently, both subscribe_frame_schema_refs (each referencing shared cursor_schema_ref common-ids.schema.json#/$defs/cursor) on the full wire string; passing lexical/length bounds never implies semantic cursor validity.",
+        "cursor_schema_ref": "common-ids.schema.json#/$defs/cursor",
+        "subscribe_frame_schema_refs": [
+          "account-subscribe-frame.schema.json#/properties/cursor",
+          "committed-event-subscribe-frame.schema.json#/properties/cursor"
+        ],
         "base_body": {
           "v": "1",
           "purpose": "stream",

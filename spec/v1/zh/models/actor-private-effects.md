@@ -61,7 +61,8 @@ Station 基线操作包 `ak.operation_bundle.station.http_core_current.v1` 提�
 
 | Event | 附加响应字段 |
 | --- | --- |
-| `ak.device.push_route` / `ak.agent.participation.set` | `revision` |
+| `ak.device.push_route` | `revision`（安全正整数 `1..9007199254740991`） |
+| `ak.agent.participation.set` | `revision`（规范正有符号 64 位十进制字符串 `"1".."9223372036854775807"`，与 `agent_participation_view.revision` 同域；首次写 `expected_server_revision="0"`，后续原样回送 `next_replace_input.expected_server_revision` 直至 `"9223372036854775806"`，达 `"9223372036854775807"` 时读取视图省略 `next_replace_input` 且禁止继续递增） |
 | `ak.account_data.set` | `revision`（至少 1）和 `updated_at`，包括有版本的物理删除 tombstone |
 | `ak.read_cursor.advance` | `marker`，类型为 `read_cursor_marker`，取首次接纳时的胜出游标 |
 | `ak.agent.action_request`、`ak.agent.action_reject` | 无 |

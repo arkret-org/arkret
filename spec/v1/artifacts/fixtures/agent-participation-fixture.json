@@ -587,16 +587,17 @@
           "third_party_mention_delivery_allowed": true,
           "acting_on_behalf_allowed": false
         },
-        "expected_server_revision": 0
+        "expected_server_revision": "0"
       },
       "expected": {
-        "revision": 1,
+        "revision": "1",
         "private_writes": 1,
         "stream_commits": 0
       },
       "assertions": [
         "Use the controller and signing context in actor-private-events-submit-fixture.json#/world.",
-        "The receipt binds accepted_event_id to the signed Event. An exact retry returns the original revision."
+        "The receipt binds accepted_event_id to the signed Event and returns canonical decimal text revision \"1\"..\"9223372036854775807\"; an exact retry returns the original revision.",
+        "next_replace_input.expected_server_revision echoes verbatim into the next ak.agent.participation.set payload up to \"9223372036854775806\", and is omitted once revision reaches \"9223372036854775807\" where further increments fail closed."
       ]
     }
   ],

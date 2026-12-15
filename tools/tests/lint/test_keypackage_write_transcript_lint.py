@@ -85,15 +85,15 @@ class KeyPackageWriteTranscriptLintTest(unittest.TestCase):
             receipt = case["unsigned_request"][
                 "recipient_durable_receipt"
             ]
-            receipt["recipient_account_id"]["principal_id"] = (
-                "did:webvh:z6mkfixtureagentexample:agent.example"
+            receipt["recipient_agent_id"] = (
+                "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
             )
             self._resign(fixture, case)
 
         errors = self._lint_mutation(mutate)
         self.assertTrue(
             any(
-                "recipient_account_id" in error and "does not match" in error
+                "recipient_agent_id" in error and "does not match" in error
                 for error in errors
             ),
             errors,

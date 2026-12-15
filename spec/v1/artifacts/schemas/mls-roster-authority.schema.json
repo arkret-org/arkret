@@ -229,7 +229,8 @@
         },
         "commit_stream_position": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "epoch": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
@@ -250,6 +251,7 @@
         "consumed_proposal_ordinal": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 4294967295,
           "description": "Zero-based index of this inline Add in the accepted Commit PublicMessage's ProposalOrRef vector, counting every consumed Proposal kind."
         },
         "sender_actor_id": {

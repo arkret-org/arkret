@@ -7,7 +7,7 @@
     "unknown_values": "preserve but treat as unsupported; an unknown value never satisfies claim admission, a group floor, or sender authorization",
     "claim_rule": "required_capabilities MUST contain active registered values and be a subset of both the signed LeafNode keypackage_capabilities extension and the outer claim record capabilities",
     "group_rule": "required_keypackage_capabilities GroupContext values MUST be active registered rows and every current or added LeafNode keypackage_capabilities value set MUST be a superset",
-    "sender_rule": "an application capability may be used in an MLS application message only when it is present in the current required_keypackage_capabilities GroupContext extension"
+    "sender_rule": "an application capability may be used in encrypted application content for the group only when it is present in the current required_keypackage_capabilities GroupContext extension"
   },
   "capabilities": [
     {

@@ -6,7 +6,8 @@
   "$defs": {
     "pcr_generation_ref": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "maximum": 9007199254740991
     },
     "issue_recovery_completion_grant_response_body": {
       "type": "object",

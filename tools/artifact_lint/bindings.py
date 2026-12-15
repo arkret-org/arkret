@@ -879,7 +879,7 @@ def check_openapi_core_selector_constraints(lint: Lint) -> None:
                 for position_name in ("after_position", "before_position"):
                     position_schema = properties.get(position_name)
                     if not isinstance(position_schema, dict) or position_schema.get("oneOf") != [
-                        {"type": "integer", "minimum": 0},
+                        {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
                         {"type": "null"},
                     ]:
                         lint.fail(

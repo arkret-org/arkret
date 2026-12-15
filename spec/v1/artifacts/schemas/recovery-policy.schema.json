@@ -37,6 +37,7 @@
     "policy_revision": {
       "type": "integer",
       "minimum": 1,
+      "maximum": 9007199254740991,
       "description": "Monotonically increasing integer revision scoped by the exact account_id's accepted recovery policy history. Continues incrementing even when a new policy_id supersedes a previous policy; receivers MUST reject a publish whose policy_revision is not strictly greater than the currently accepted policy."
     },
     "supersedes_id": {
@@ -313,7 +314,8 @@
         },
         "policy_revision": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         }
       },
       "additionalProperties": false
@@ -339,7 +341,8 @@
         },
         "policy_revision": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "acceptance_basis_ref": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
@@ -525,6 +528,7 @@
             "min_device_count": {
               "type": "integer",
               "minimum": 2,
+              "maximum": 4294967295,
               "x-arkret-member-role": "count"
             },
             "member_ids": {

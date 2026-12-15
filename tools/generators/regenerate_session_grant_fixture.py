@@ -27,6 +27,9 @@ PRINCIPAL = "ak:did_core:webvh:z6mkfixture"
 DEVICE = "ak:device:019a0000-0000-7000-8000-000000000001"
 EVENT = "ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g"
 RECORD = "ak:session_grant:019a0000-0000-7000-8000-000000000011"
+AGENT_BIRTH_CORE = "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+AGENT_RUNTIME_METHOD = "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1"
+AGENT_RUNTIME_SEED = bytes(range(0, 32))
 SEED = bytes(range(32, 64))
 DEVICE_SEED = bytes(range(64, 96))
 NOW = "2026-08-08T12:00:00.000Z"
@@ -74,10 +77,10 @@ def build_fixture(previous: dict) -> dict:
     recovery["expires_at"] = "2026-08-08T12:15:00.000Z"
     agent = copy.deepcopy(base)
     agent["id"] = RECORD[:-2] + "13"
-    agent["account_id"]["principal_id"] = "ak:did_core:webvh:z6mkagent"
+    agent["account_id"]["principal_id"] = AGENT_BIRTH_CORE
     agent.pop("device_binding")
     agent.pop("device_id")
-    agent["holder_binding"] = {"kind": "agent_runtime", "agent_id": agent["account_id"]["principal_id"], "agent_key_authorization_ref": EVENT, "verification_method": "did:webvh:z6mkagent:agent.example#runtime-1"}
+    agent["holder_binding"] = {"kind": "agent_runtime", "agent_id": agent["account_id"]["principal_id"], "agent_key_authorization_ref": EVENT, "verification_method": AGENT_RUNTIME_METHOD}
     agent["proof_kind"] = "agent_key_proof"
     agent["scope_details"] = {
         "controller_principal_id": PRINCIPAL, "agent_key_authorization_ref": EVENT,
@@ -154,6 +157,29 @@ def build_fixture(previous: dict) -> dict:
         {"name": "known_request_result_gc_fails_closed", "steps": [issue_step(expect="success"), {"op": "forget_outcome", "issuer_id": ISSUER_A, "request_id": "request-1"}, issue_step(expect="session_grant_replay_indeterminate", expect_draws=1)]},
         {"name": "superseded_credential_not_normal_authority", "steps": [issue_step(expect="success"), refresh_step(expect="success"), {"op": "introspect", "vector": "issuer_a_standard", "expect": "superseded"}]},
     ]
+    agent_initial_proof = copy.deepcopy(previous["agent_initial_proof"])
+    agent_runtime_key = Ed25519PrivateKey.from_private_bytes(AGENT_RUNTIME_SEED)
+    agent_runtime_public = b64u(
+        agent_runtime_key.public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw
+        )
+    )
+    agent_request_unsigned = copy.deepcopy(agent_initial_proof["request"])
+    agent_request_unsigned["principal_id"] = AGENT_BIRTH_CORE
+    agent_proof_unsigned = agent_request_unsigned["proof"]
+    agent_proof_unsigned["verification_method"] = AGENT_RUNTIME_METHOD
+    agent_proof_unsigned.pop("signature", None)
+    agent_proof_unsigned.pop("request_canonical_digest", None)
+    agent_request_canonical = jcs_text(agent_request_unsigned)
+    agent_request_digest = "sha256:" + hashlib.sha256(agent_request_canonical.encode()).hexdigest()
+    agent_proof_unsigned["request_canonical_digest"] = agent_request_digest
+    agent_proof_canonical = jcs_text(agent_proof_unsigned)
+    agent_proof_unsigned["signature"] = b64u(agent_runtime_key.sign(agent_proof_canonical.encode()))
+    agent_initial_proof["request"] = agent_request_unsigned
+    agent_initial_proof["runtime_public_key_b64u"] = agent_runtime_public
+    agent_initial_proof["request_canonical_bytes_utf8"] = agent_request_canonical
+    agent_initial_proof["proof_canonical_bytes_utf8"] = agent_proof_canonical
+    agent_initial_proof["request_digest"] = agent_request_digest
     return {
         "runner": {"kind": "named_suite", "entrypoint": "ak.suite.auth.session_grant_issuer_record.v1"},
         "covers_vectors": ["ak.vector.auth.session_grant_issuer_record.v1", "ak.vector.session_grant.accepted_device_possession.v1"],
@@ -182,7 +208,7 @@ def build_fixture(previous: dict) -> dict:
         ],
         "dpop_kat": {"public_test_seed_hex": SEED.hex(), "session_grant": secret, "method": "GET", "uri": "https://station.example/_arkret/self/account", "iat": 1786190400, "jti": "opaque-kat-dpop-1", "nonce": "server-dpop-nonce", "proof_jwt": dpop, "expected_ath": ath(secret)},
         "accepted_device_possession": {"public_test_seed_hex": DEVICE_SEED.hex(), "public_key_b64u": device_public, "intent": possession_intent, "proof": proof, "signing_input_utf8": proof_input.decode()},
-        "agent_initial_proof": copy.deepcopy(previous["agent_initial_proof"]),
+        "agent_initial_proof": agent_initial_proof,
     }
 
 

@@ -43,8 +43,8 @@
           ]
         },
         {
-          "id": "activated_scope_accepts_only_rfc9420_ciphertext",
-          "requirement": "An activated scope accepts only RFC 9420 application ciphertext, so there is no second admitted content shape to downgrade into.",
+          "id": "activated_scope_accepts_only_epoch_content_aead_envelopes",
+          "requirement": "An activated scope accepts persistent application content and encrypted Space metadata only in the registered ak.encryption.epoch_content_aead.v1 EncryptedEnvelope bound to the outer signed Event; raw MLS PrivateMessage application ciphertext and plaintext downgrades are rejected.",
           "evidence": [
             "/cases/1"
           ]
@@ -88,7 +88,7 @@
         }
       ],
       "assertions": [
-        "an accepted ak.mls.genesis activates the scope for standard RFC 9420",
+        "an accepted ak.mls.genesis activates the scope for standard RFC 9420 group management and exporter roots",
         "a second ak.mls.genesis for an activated scope fails with mls_activation_irreversible",
         "no Event, policy field or reducer path returns an activated scope to plaintext"
       ]
@@ -115,9 +115,9 @@
         }
       ],
       "assertions": [
-        "plaintext content writes are accepted before the scope is activated",
+        "plaintext content writes are accepted before the scope is activated in scopes that allow pre-genesis plaintext",
         "a plaintext content write into an activated scope fails with mls_activation_required",
-        "the activated scope accepts only RFC 9420 application ciphertext"
+        "the activated scope accepts persistent application content and Space metadata only in the registered ak.encryption.epoch_content_aead.v1 EncryptedEnvelope, rejecting raw MLS PrivateMessage ciphertext and plaintext downgrades"
       ]
     },
     {

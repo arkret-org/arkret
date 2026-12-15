@@ -48,7 +48,7 @@
       ],
       "properties": {
         "target_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id"
+          "$ref": "./common-ids.schema.json#/$defs/message_id"
         },
         "routing_tag": {
           "type": "string",
@@ -56,7 +56,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Present only for a registered reaction outer Event kind. The reaction kind and routing_window=floor(unix_ms(outer.created_at)/3600000) are derived inputs to AAD/KDF and never wire fields. All non-reaction kinds forbid routing_context."
+      "description": "Required on encrypted ak.reaction.add and ciphertext-carrying ak.reaction.remove envelopes, and forbidden on every non-reaction Event kind (exact self-remove and moderation remove carry no encrypted_payload). target_ref is the outer ak:message: MessageId verbatim before any other target kind is registered, routing_tag equals the outer payload.key 43-char unpadded base64url HMAC-SHA256 tag, and the reaction kind plus routing_window=floor(unix_ms(outer.created_at)/3600000) are derived AAD/KDF inputs rather than wire fields."
     },
     "epoch_content_encryption_context": {
       "type": "object",

@@ -112,9 +112,9 @@
           "kind": "realm",
           "realm_id": "ak:realm:AQpwDm7ZXVTjUWCnaqcmxxZ49Y8CpzFJ-vLzmvCjBXfw"
         },
-        "target_ref": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
+        "target_ref": "ak:message:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
         "routing_window": 496448,
-        "routing_context_canonical_json": "{\"effective_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AQpwDm7ZXVTjUWCnaqcmxxZ49Y8CpzFJ-vLzmvCjBXfw\"},\"routing_window\":496448,\"target_ref\":\"ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix\"}",
+        "routing_context_canonical_json": "{\"effective_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AQpwDm7ZXVTjUWCnaqcmxxZ49Y8CpzFJ-vLzmvCjBXfw\"},\"routing_window\":496448,\"target_ref\":\"ak:message:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix\"}",
         "emoji_cases": [
           {
             "source_codepoints": [
@@ -139,17 +139,17 @@
         ]
       },
       "expected": {
-        "routing_hmac_key_hex": "1c40aa88a9bb62ebc6311deba830256552e0311f83f65a6b18fa0501537e92ee",
+        "routing_hmac_key_hex": "53561476c2094dfce318dbae3024688b2696b956d9126a7a73b60f6f538258b6",
         "tags_hex": [
-          "2fbbd107c5273c48dc8b04b92f71c650104244f7a2b5eb864e12a6f24707c1a8",
-          "2fbbd107c5273c48dc8b04b92f71c650104244f7a2b5eb864e12a6f24707c1a8",
-          "9bb1116c79381ded0677a0fc578395f06355f0ed2201006fd0caba736806bab1"
+          "4096d79b214775dbceda9cfc27446c6e9d4aa44c4868cc40da5116ec2e53bc64",
+          "4096d79b214775dbceda9cfc27446c6e9d4aa44c4868cc40da5116ec2e53bc64",
+          "3afdc5f53c5b0e8c78fd8470294b992b37a2f4c4dbc07e499cfaf542929c1420"
         ],
         "cross_sender_equality": {
           "sender_a": "actor-a",
           "sender_b": "actor-b",
           "same_scope_target_window_epoch_and_emoji": true,
-          "tag_hex_for_both": "9bb1116c79381ded0677a0fc578395f06355f0ed2201006fd0caba736806bab1"
+          "tag_hex_for_both": "3afdc5f53c5b0e8c78fd8470294b992b37a2f4c4dbc07e499cfaf542929c1420"
         },
         "negative_mutations": [
           "skip_NFC",

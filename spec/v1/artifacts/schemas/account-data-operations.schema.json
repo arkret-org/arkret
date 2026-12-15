@@ -28,6 +28,7 @@
     "revision": {
       "type": "integer",
       "minimum": 0,
+      "maximum": 9007199254740991,
       "description": "Monotonic per-key revision counter. 0 means the key has never been written. Each accepted write or delete stores expected_server_revision + 1. The counter is a high-water mark: it MUST NOT go backwards, not even after a tombstone is garbage-collected, so a stale offline write can never resurrect a superseded value."
     },
     "account_data_entry": {

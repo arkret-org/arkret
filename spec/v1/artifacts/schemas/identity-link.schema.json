@@ -76,7 +76,8 @@
     },
     "mls_leaf_index": {
       "type": "integer",
-      "minimum": 0
+      "minimum": 0,
+      "maximum": 4294967295
     },
     "mls_epoch": {
       "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -253,7 +254,8 @@
         },
         "mls_leaf_index": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 4294967295
         },
         "mls_epoch": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"

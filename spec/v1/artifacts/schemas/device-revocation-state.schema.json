@@ -172,6 +172,7 @@
         "acceptance_sequence": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 9007199254740991,
           "description": "Monotonic sequence assigned by the origin Station in the same atomic commit as accepted_at and the pending index."
         },
         "actor_id": {

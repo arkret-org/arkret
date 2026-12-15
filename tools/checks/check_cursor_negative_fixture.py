@@ -17,14 +17,34 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.artifact_lint.core import resolve_json_pointer
 FIXTURE = ROOT / "spec" / "v1" / "artifacts" / "fixtures" / "cursor-negative-fixture.json"
 PREFIX = "ak:cursor:"
-CURSOR_SCHEMA = ROOT / "spec/v1/artifacts/schemas/cursor.schema.json"
+SCHEMAS_DIR = ROOT / "spec/v1/artifacts/schemas"
+CURSOR_SCHEMA = SCHEMAS_DIR / "cursor.schema.json"
 MAX_DECODED_BODY_BYTES = json.loads(CURSOR_SCHEMA.read_text(encoding="utf-8"))["x-arkret-max-canonical-bytes"]
 MAX_ENCODED_BODY_CHARS = (MAX_DECODED_BODY_BYTES * 8 + 5) // 6
+MAX_WIRE_CHARS = len(PREFIX) + MAX_ENCODED_BODY_CHARS
 VECTOR_ID = "ak.vector.encoding.reject_invalid_cursor.core.v1"
 CASE_ID = "oversized_token"
 BASE64URL_RE = re.compile(r"[A-Za-z0-9_-]+")
+
+
+def resolve_schema_ref(ref: str) -> tuple[dict[str, Any], Any]:
+    if not isinstance(ref, str) or "#" not in ref:
+        raise ValueError(f"schema reference must contain '#': {ref!r}")
+    file_name, fragment = ref.split("#", 1)
+    if not file_name or "/" in file_name or not fragment.startswith("/"):
+        raise ValueError(f"invalid schema reference: {ref!r}")
+    schema_path = SCHEMAS_DIR / file_name
+    if not schema_path.is_file():
+        raise ValueError(f"missing referenced schema file: {file_name}")
+    schema_doc = json.loads(schema_path.read_text(encoding="utf-8"))
+    target = resolve_json_pointer(schema_doc, "#" + fragment)
+    return schema_doc, target
 
 
 def validation_errors(document: Any) -> list[str]:
@@ -40,6 +60,36 @@ def validation_errors(document: Any) -> list[str]:
     )
     if vector is None:
         return [f"missing vector {VECTOR_ID}"]
+    controls = vector.get("decoded_body_size_controls")
+    if not isinstance(controls, dict):
+        errors.append("missing decoded_body_size_controls")
+    else:
+        cursor_ref = controls.get("cursor_schema_ref")
+        try:
+            _, cursor_target = resolve_schema_ref(cursor_ref)
+        except (KeyError, IndexError, TypeError, ValueError) as error:
+            errors.append(f"invalid cursor_schema_ref {cursor_ref!r}: {error}")
+            cursor_target = None
+        else:
+            if not isinstance(cursor_target, dict) or cursor_target.get("maxLength") != MAX_WIRE_CHARS:
+                errors.append(
+                    f"cursor_schema_ref {cursor_ref!r} must resolve to maxLength={MAX_WIRE_CHARS}"
+                )
+        frame_refs = controls.get("subscribe_frame_schema_refs")
+        if not isinstance(frame_refs, list) or len(frame_refs) < 2:
+            errors.append("subscribe_frame_schema_refs must list both subscribe frame cursor properties")
+        else:
+            expected_local_ref = f"./{cursor_ref}" if isinstance(cursor_ref, str) else None
+            for frame_ref in frame_refs:
+                try:
+                    _, frame_target = resolve_schema_ref(frame_ref)
+                except (KeyError, IndexError, TypeError, ValueError) as error:
+                    errors.append(f"invalid subscribe_frame_schema_refs entry {frame_ref!r}: {error}")
+                else:
+                    if not isinstance(frame_target, dict) or frame_target.get("$ref") != expected_local_ref:
+                        errors.append(
+                            f"subscribe_frame_schema_refs entry {frame_ref!r} must $ref {expected_local_ref!r}"
+                        )
     cases = vector.get("cases")
     case = next(
         (

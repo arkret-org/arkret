@@ -588,7 +588,8 @@
         },
         "lease_fence": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "dpop_jkt": {
           "$ref": "#/$defs/dpop_jkt",
@@ -775,7 +776,8 @@
         },
         "fence": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "state": {
           "type": "string",
@@ -1071,7 +1073,8 @@
         },
         "lease_fence": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "did": {
           "$ref": "#/$defs/did",
@@ -1278,7 +1281,8 @@
         },
         "lease_fence": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "dpop_jkt": {
           "$ref": "#/$defs/dpop_jkt"
@@ -1341,7 +1345,8 @@
         },
         "lease_fence": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "did": {
           "$ref": "#/$defs/did"
@@ -1518,6 +1523,7 @@
         "lease_fence": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 9007199254740991,
           "description": "Required in both registration branches; identifies the account initialization lease/fence."
         },
         "operation_status": {
@@ -1910,11 +1916,13 @@
         "binding_version": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 9007199254740991,
           "description": "Monotonic Account Authority-local account-to-principal binding generation."
         },
         "status_sequence": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "previous_account_status_record_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_status_record_id"
@@ -2083,7 +2091,8 @@
         },
         "status_sequence": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "receiver_id": {
           "$ref": "#/$defs/did_core_id"
@@ -2127,7 +2136,8 @@
         },
         "from_status_sequence": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "limit": {
           "type": "integer",
@@ -2167,7 +2177,8 @@
         },
         "next_status_sequence": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         }
       },
       "additionalProperties": false,
@@ -2207,7 +2218,8 @@
         },
         "status_sequence": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id"
@@ -2217,11 +2229,13 @@
         },
         "current_status_sequence": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "required_status_sequence": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "barrier_cursor": {
           "$ref": "./cursor.schema.json"
@@ -2249,6 +2263,7 @@
         "pending_destination_count": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 9007199254740991,
           "x-arkret-member-role": "count"
         },
         "receipt": {
@@ -2315,6 +2330,7 @@
         "revoked_count": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 9007199254740991,
           "x-arkret-member-role": "count"
         },
         "revoked_session_grant_ids": {
@@ -2351,7 +2367,8 @@
         },
         "lease_fence": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "principal_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -2490,7 +2507,8 @@
         },
         "lease_fence": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "principal_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -2622,7 +2640,8 @@
         },
         "lease_fence": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "did": {
           "$ref": "#/$defs/did"

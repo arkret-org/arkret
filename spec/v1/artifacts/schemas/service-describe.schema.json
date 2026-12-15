@@ -181,6 +181,7 @@
         "blob_max_bytes": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 9007199254740991,
           "description": "Maximum ciphertext size in bytes for a single uploaded Blob object. Required when basic Blob upload operations are supported."
         },
         "unreferenced_blob_ttl_ms": {
@@ -198,11 +199,13 @@
         "resumable_upload_max_bytes": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 9007199254740991,
           "description": "Optional maximum total bytes for a single tus resumable upload; falls back to blob_max_bytes when omitted."
         },
         "resumable_upload_min_chunk_bytes": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 9007199254740991,
           "description": "Optional minimum non-final PATCH chunk size in bytes for tus resumable uploads."
         },
         "signal_session_max_ttl_ms": {
@@ -354,26 +357,31 @@
               "max_request_count": {
                 "type": "integer",
                 "minimum": 1,
+                "maximum": 4294967295,
                 "x-arkret-member-role": "count"
               },
               "burst_request_count": {
                 "type": "integer",
                 "minimum": 0,
+                "maximum": 4294967295,
                 "x-arkret-member-role": "count",
                 "description": "Optional HTTP request token-bucket capacity in requests for this rate-limit entry."
               },
               "max_bytes": {
                 "type": "integer",
-                "minimum": 1
+                "minimum": 1,
+                "maximum": 9007199254740991
               },
               "max_event_count_per_batch": {
                 "type": "integer",
                 "minimum": 1,
+                "maximum": 4294967295,
                 "x-arkret-member-role": "count"
               },
               "max_body_bytes": {
                 "type": "integer",
-                "minimum": 1
+                "minimum": 1,
+                "maximum": 9007199254740991
               },
               "retry_after_ms": {
                 "type": "integer",
@@ -480,7 +488,8 @@
       "properties": {
         "version": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 4294967295
         },
         "private_network_default": {
           "type": "string",

@@ -186,6 +186,7 @@
         "status_sequence": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 9007199254740991,
           "description": "status_sequence of the exact record projected, so the caller can order and re-check it."
         },
         "account_status_record_id": {

@@ -610,12 +610,7 @@ AAD只绑定 exact signed Event与其引用的 public group revision。客户端
 
 ### 2.8 Reaction routing window
 
-encrypted reaction可携带已登记的最小 routing context，使 Station在不解密正文时路由到目标 Event。routing token必须
-绑定 target、scope、MLS epoch 与有界时间窗；它不授予读取或写入权限。v1 的 key context 不含 sender：同一
-MLS epoch、target、scope、routing window 和真实 emoji 的不同 sender 产生相同 tag，以便 `(target_ref, key)`
-跨 actor 聚合 reaction `members[]`／`count`。Station 因此可观察同窗同 target 的等值聚类与频率，客户端与
-高隐私部署 MUST NOT 宣称此 tag 按 sender 隔离或隐藏该关联性；Event 的签名 `actor_id` 与权限验证仍须
-独立执行，不能从 tag 推断或授予 sender 身份。
+加密 `ak.reaction.add` 及携带 `encrypted_payload` 的普通按键 `ak.reaction.remove` **MUST** 在 `encryption_context` 中携带闭合 `routing_context = {target_ref, routing_tag}`（精确自行撤回与审核删除不携带 `encrypted_payload`），使 Station 在不解密正文时路由到目标 `ak:message:` Message。未登记其它表态目标前，`routing_context.target_ref` 按 `common-ids.schema.json#/$defs/message_id` 校验且 MUST 与外层 `payload.target_ref` 及 KDF 输入逐字一致，禁止隐式改型为 `ak:event:`。`routing_window = floor(unix_ms(outer.created_at) / 3600000)` 由原签 `Event.created_at` 导出；外层 `payload.key` 与 `routing_context.routing_tag` MUST 同为同一 `HMAC-SHA256(ExpandWithLabel(routing_root, "ak.reaction-routing-v1", JCS({effective_scope, target_ref, routing_window}), 32), UTF8(NFC(canonical_emoji)))` 的 43 字符无填充 Base64URL。它不授予读取或写入权限。v1 的 key context 不含 sender：同一 MLS epoch、target、scope、routing window 和真实 emoji 的不同 sender 产生相同 tag，以便 `(target_ref, key)` 跨 actor 聚合 reaction `members[]`／`count`。Station 因此可观察同窗同 target 的等值聚类与频率，客户端与高隐私部署 MUST NOT 宣称此 tag 按 sender 隔离或隐藏该关联性；Event 的签名 `actor_id` 与权限验证仍须独立执行，不能从 tag 推断或授予 sender 身份。
 
 ### 2.9 内容 scheme
 

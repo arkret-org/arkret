@@ -877,7 +877,8 @@
         },
         "stream_position": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         }
       },
       "additionalProperties": false
@@ -899,6 +900,7 @@
         "controller_epoch": {
           "type": "integer",
           "minimum": 0,
+          "maximum": 9007199254740991,
           "description": "Increments only on a root controller rotation. Genesis is 0."
         },
         "authority_generation": {
@@ -3497,7 +3499,7 @@
       "properties": {
         "controller_principal_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id",
-          "description": "The managed-principal controller. The create-locked ArkretPrincipalControlRealm serviceEndpoint spells the same DID as controller_did; entry 1 admission compares the two, so this member is that comparison's registered left-hand side."
+          "description": "The controller principal DID bound at birth; same-Station Agent PCR genesis admission reverse-looks-up principal_control_realm_id and cross-verifies that the delegating executed_by controller Account on that Station matches this controller_principal_id without any public DID service entry."
         },
         "principal_control_realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id",
@@ -6318,7 +6320,8 @@
         },
         "series_pointer_version": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "manager_ref": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"

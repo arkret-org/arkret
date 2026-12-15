@@ -62,7 +62,7 @@ key；`verification_method` 必须属于该 exact service identity。验证方�
 仅按自报 `verification_method` 选 key。
 
 - `stream_ref` 必须由 Event 的 effective scope 和注册 kind 派生，caller 不得选择；
-- 每条 stream 的 position 从 0 开始严格加一；
+- 每条 stream 的 position 从 0 开始严格加一，`stream_position` 是闭合的 JSON 安全整数 `0..9007199254740991`（见 [规范编码 §2](../conformance/encoding.md#2-canonical-json)）；入站在任何浮点转换和签名规范化前 MUST 拒绝越界，分配下一个位置时 MUST 先检查完整单条提交或 §5.1 原子多提交单元所需的连续区间均不超过 `9007199254740991`，位置耗尽时拒绝且零写入，不得四舍五入、回绕、重置或改用双表示；
 - 同一条 `stream_ref` 上 `stream_position > 0` 时，`committed_at >= previous_commit.committed_at`（单调不减，含治理交接 handoff 承接前驱下界）；
 - position 0 的 `previous_commit_ref` 必须为 null；
 - 其它 position 必须引用同一 stream 的 position - 1 Commit；

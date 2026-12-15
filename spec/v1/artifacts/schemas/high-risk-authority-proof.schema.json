@@ -97,6 +97,7 @@
         "min_device_count": {
           "type": "integer",
           "minimum": 2,
+          "maximum": 4294967295,
           "description": "The quorum threshold the issuer claims to satisfy. MUST equal the principal's currently accepted recovery_policy device-quorum min_device_count; receivers MUST cross-check per description rule (d).",
           "x-arkret-member-role": "count"
         },

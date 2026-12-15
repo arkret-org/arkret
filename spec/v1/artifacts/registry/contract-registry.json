@@ -747,22 +747,22 @@
           ],
           "kat": {
             "arguments": {
-              "agent_id": "ak:did_core:webvh:z6mkfixtureagent",
-              "key_id": "did:webvh:z6mkfixtureagent:agent.example#runtime-1"
+              "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "key_id": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1"
             },
             "normalized_components": [
-              "ak:did_core:webvh:z6mkfixtureagent",
-              "did:webvh:z6mkfixtureagent:agent.example#runtime-1"
+              "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1"
             ],
-            "preimage_utf8": "ak.current_key.agent_key.v1\n[\"ak:did_core:webvh:z6mkfixtureagent\",\"did:webvh:z6mkfixtureagent:agent.example#runtime-1\"]",
-            "expected_output": "PfgyVkXhI1H9x4sv9t1SYQ-_HMqFNm0iiOtE_s_cODU",
+            "preimage_utf8": "ak.current_key.agent_key.v1\n[\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1\"]",
+            "expected_output": "FGVryBRC-d00UQWhYMklAIwHXiowTLDt_K6pptVYXoM",
             "negative_cases": {
               "reordered_components": {
-                "expected_output": "81mRszOIXlPY523kSrncRmktgEbQ0_5JpdP65ml0PCc"
+                "expected_output": "Aqt-nwQAPc-Vx3v_jxYeV7_KG5iYWWnC6XUmbD8s9F0"
               },
               "wrong_family_domain": {
                 "domain": "ak.current_key.wrong_family.v1",
-                "expected_output": "qCsEjY2f2RJ9gYyWeMkdl_NGuuJrDAtDE7oNCaGKV2Y"
+                "expected_output": "-V_5Z3AsY6NblROl4dImeAQG2JRFZnn_LRSt8FG6HHo"
               },
               "extra_component": {
                 "disposition": "reject_before_hash"
@@ -1436,7 +1436,7 @@
         "admission_checks": [
           "payload.created_at equals envelope.created_at byte-for-byte; the accountability projection derives not_before from the envelope, so two signed times must not disagree",
           "payload.accountability_scope normalizes to the same string set the current state subject digests, so this projection and a later ak.identity.accountability_grant address one current state",
-          "payload.controller_principal_id equals the principal component of envelope.actor_id; the create-locked ArkretPrincipalControlRealm serviceEndpoint compares its controller_did against the member this payload carries, so an unbound member would let one controller create-lock an Agent to another controller's DID"
+          "payload.controller_principal_id equals the principal component of envelope.actor_id; same-Station Agent PCR genesis admission cross-binds that stored member against its controller executed_by account, so an unbound member would let one controller declare an Agent bound to another controller's principal"
         ],
         "payload": "Controller-authored Agent provisioning fact. One Event proof binds the allocated Agent DID, the forward-declared Agent PCR realm id, controller delegation, immutable requested-scope digest, accountability scope and selector. Admission atomically projects the agent_provisioning, identity_accountability, agent_selector_claim and agent_pcr_genesis_declaration typed results; no nested payload proof or partial two-Event state is valid. The declared Agent PCR genesis arrives in a later separate submission whose admission reverse-looks-up the realm-id declaration.",
         "payload_schema_ref": "schemas/agent-provision.schema.json",
@@ -1573,7 +1573,7 @@
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_pcr_genesis_declaration_value",
-            "notes": "One of the FOUR typed current state one accepted ak.agent.provision writes in a single reducer transaction; identity/key-management.md section 3.6.3 forbids exposing a partially completed state, so any required write failing rolls the whole set back. The forward declaration of an Agent PCR that does not exist yet -- the named class C preimage exemption of conformance/encoding.md §3.1. The subject is the declared realm id and the value is the one-member index naming the Agent, because both readers start from a realm id and nothing else: genesis admission holds retype(create.event_id) and DID entry 1 admission holds serviceEndpoint.realm_id. They resolve the Agent here and then read the remaining create-locked members from agent_provisioning keyed by it, so no member of the create-locked four-tuple lives in two families. A second provision declaring a realm id an accepted provision already claims MUST be rejected with zero writes (agent_pcr_genesis_declaration_conflict); this family covers one controller PCR and the Station's local uniqueness index covers the rest. The genesis carries no ref back to its provision, so a missing row MUST fail closed with agent_pcr_genesis_declaration_missing and materialize neither the Realm nor the agent_status transition."
+            "notes": "One of the FOUR typed current state one accepted ak.agent.provision writes in a single reducer transaction; identity/key-management.md section 3.6.3 forbids exposing a partially completed state, so any required write failing rolls the whole set back. The forward declaration of an Agent PCR that does not exist yet -- the named class C preimage exemption of conformance/encoding.md §3.1. The subject is the declared realm id and the value is the one-member index naming the Agent, because same-Station Agent PCR genesis admission starts from retype(create.event_id) alone without a backward Event ref: it resolves the Agent here and then reads the remaining create-locked members from agent_provisioning keyed by that Agent, so no member of the create-locked four-tuple lives in two families. A second provision declaring a realm id an accepted provision already claims MUST be rejected with zero writes (agent_pcr_genesis_declaration_conflict); this family covers one controller PCR and the Station's local uniqueness index covers the rest. The genesis carries no ref back to its provision, so a missing row MUST fail closed with agent_pcr_genesis_declaration_missing and materialize neither the Realm nor the agent_status transition."
           }
         ],
         "id_source": "reference",
@@ -4512,7 +4512,7 @@
         "verb_form": "base",
         "wire_scope": "durable_event",
         "reducer_input": true,
-        "payload": "Remove own reaction, or explicitly authorized exact moderation removal by full original actor/key and original accepted add Event. Changed source conflicts; a later add remains independent.",
+        "payload": "Three mutually exclusive removal shapes: ordinary key-based own removal (no reference fields), exact self-removal across routing windows or MLS epochs (expected_reaction_event_id only, bound to signed Event.actor_id under ak.reaction.remove without encrypted_payload), or explicitly authorized exact moderation removal (reaction_actor_id + expected_reaction_event_id requiring ak.reaction.remove.others even if reaction_actor_id == Event.actor_id). Stale or mismatched active source fails with revision_stale and zero writes; later re-add remains independent.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/reaction_remove_payload",
         "state_writes": [
           {
@@ -4536,7 +4536,7 @@
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/message_reactions_value",
-            "notes": "models/strand-and-message.md section 9.8.3. The registered receiver derivation reaction_effective_entries computes the complete active map from frozen current, the signed Event and its actual Commit: add replaces its full actor/key, remove deletes it, and an empty row retains its true revision. Only verified contiguous stream input after a complete Snapshot/checkpoint can mutate current; history scans are read-only. The current carries no assertion history, remove tombstone, annotation or encrypted payload. Active accepted source metadata is not a historical read permit or a signer-key selector. An explicit reaction_actor_id branch requires ak.reaction.remove.others at the target scope and expected_reaction_event_id equal to the active add source; derive deletion for that exact actor/key only, preserve moderator Event audit and permit later author re-add."
+            "notes": "models/strand-and-message.md section 9.8.3. The registered receiver derivation reaction_effective_entries computes the complete active map from frozen current, the signed Event and its actual Commit: add replaces its full actor/key, ordinary key-based remove deletes the signer's exact key, exact self-remove (expected_reaction_event_id only, without reaction_actor_id/annotation/encrypted_payload) requires ak.reaction.remove and deletes only the signer's own active entry whose source.event_id equals expected_reaction_event_id (across routing windows or MLS epochs without historical keys), and explicit reaction_actor_id + expected_reaction_event_id moderation remove requires ak.reaction.remove.others at the target scope (even when reaction_actor_id == Event.actor_id) and deletes only that exact actor/key entry; both exact branches fail with revision_stale and zero writes when the active source is absent or changed, preserve audit and permit later re-add. Empty rows retain their true revision; only verified contiguous stream input after a complete Snapshot/checkpoint can mutate current; history scans are read-only."
           }
         ],
         "id_source": "reference",
@@ -9352,13 +9352,13 @@
             {
               "target": "revision",
               "source": "payload.expected_server_revision",
-              "rule": "increment exactly once from 0 on initial write"
+              "rule": "exact signed-64 decimal integer increment by 1 from \"0\" on initial write up to \"9223372036854775807\" (no float conversion; exhausted at \"9223372036854775807\" where next_replace_input is omitted and further increments fail closed)"
             }
           ],
           "concurrency": {
             "kind": "server_revision_cas",
-            "precondition": "payload.expected_server_revision equals current revision (0 if unwritten)",
-            "accepted_write": "atomically replace selection and increment revision",
+            "precondition": "payload.expected_server_revision (canonical nonnegative_int64_decimal \"0\"..\"9223372036854775806\") equals current revision (\"0\" if unwritten); once current revision reaches \"9223372036854775807\" no further replacement is admitted",
+            "accepted_write": "atomically replace selection and increment decimal revision in exact signed-64 integer arithmetic",
             "conflict": "stale or skipped revision returns cas_conflict with current_revision and current selection"
           },
           "exact_retry": {
@@ -11512,6 +11512,18 @@
           "kind": "mls_encrypted_payload",
           "selector": "ak.poll.close envelope content_type=application/vnd.arkret.poll-close+json",
           "normative_ref": "zh/models/content-types.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.reaction_encrypted_payload_plaintext.v1",
+        "file": "schemas/event-payload.schema.json",
+        "fragment": "#/$defs/reaction_encrypted_payload_plaintext",
+        "status": "active",
+        "description": "Closed authenticated plaintext of an E2EE Reaction add or encrypted self-remove.",
+        "consumer_binding": {
+          "kind": "mls_encrypted_payload",
+          "selector": "ak.reaction.add and ciphertext-carrying ak.reaction.remove envelope content_type=application/json",
+          "normative_ref": "zh/models/strand-and-message.md"
         }
       },
       {
@@ -14905,7 +14917,8 @@
                           },
                           "retry_after_ms": {
                             "type": "integer",
-                            "minimum": 1
+                            "minimum": 1,
+                            "maximum": 9007199254740991
                           },
                           "reason_code": {
                             "type": "string",
@@ -14979,7 +14992,8 @@
                           },
                           "retry_after_ms": {
                             "type": "integer",
-                            "minimum": 1
+                            "minimum": 1,
+                            "maximum": 9007199254740991
                           },
                           "reason_code": {
                             "type": "string",
@@ -15081,7 +15095,8 @@
                       },
                       "retry_after_ms": {
                         "type": "integer",
-                        "minimum": 1
+                        "minimum": 1,
+                        "maximum": 9007199254740991
                       },
                       "reason_code": {
                         "type": "string",
@@ -15408,7 +15423,8 @@
                           },
                           "retry_after_ms": {
                             "type": "integer",
-                            "minimum": 1
+                            "minimum": 1,
+                            "maximum": 9007199254740991
                           },
                           "reason_code": {
                             "type": "string",
@@ -15482,7 +15498,8 @@
                           },
                           "retry_after_ms": {
                             "type": "integer",
-                            "minimum": 1
+                            "minimum": 1,
+                            "maximum": 9007199254740991
                           },
                           "reason_code": {
                             "type": "string",
@@ -15584,7 +15601,8 @@
                       },
                       "retry_after_ms": {
                         "type": "integer",
-                        "minimum": 1
+                        "minimum": 1,
+                        "maximum": 9007199254740991
                       },
                       "reason_code": {
                         "type": "string",
@@ -15849,7 +15867,8 @@
                       },
                       "retry_after_ms": {
                         "type": "integer",
-                        "minimum": 1
+                        "minimum": 1,
+                        "maximum": 9007199254740991
                       },
                       "reason_code": {
                         "type": "string",
@@ -21016,7 +21035,8 @@
                 "Content-Length": {
                   "schema": {
                     "type": "integer",
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 9007199254740991
                   }
                 },
                 "Digest": {
@@ -21063,7 +21083,8 @@
                 "Content-Length": {
                   "schema": {
                     "type": "integer",
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 9007199254740991
                   }
                 },
                 "Digest": {
@@ -21176,7 +21197,8 @@
                 "Content-Length": {
                   "schema": {
                     "type": "integer",
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 9007199254740991
                   }
                 },
                 "Accept-Ranges": {
@@ -22470,7 +22492,8 @@
               "description": "Maximum number of queued device messages to return; the server MAY enforce an upper bound.",
               "schema": {
                 "type": "integer",
-                "minimum": 1
+                "minimum": 1,
+                "maximum": 9007199254740991
               }
             }
           ],
@@ -29428,8 +29451,8 @@
       "normalized_document_schema_ref is the sole owner of the document_digest preimage; raw resolver bytes use raw_document_digest and no third DID-document digest name is permitted",
       "Every W3C DID Document member normatively consumed by Arkret MUST appear in known_members and MUST survive projection into normalized_document_schema_ref",
       "Unknown extension members are retained losslessly in sorted extension rows; duplicate or conflicting properties, ids, relationship entries, metadata keys or extension names fail closed before digesting",
-      "ArkretService plus service_kind is the only service-identity bootstrap shape. ArkretStation and ArkretDirectory are not registered aliases and MUST be rejected as Arkret service types",
-      "Specialized organization and Agent service types remain distinct from service bootstrap and use only their registered endpoint shapes"
+      "ArkretService plus service_kind is the only service-identity bootstrap shape. ArkretStation, ArkretDirectory, ArkretManagedPrincipalController and ArkretPrincipalControlRealm are not registered Arkret service types and MUST be rejected",
+      "Specialized organization service types remain distinct from service bootstrap and use only their registered endpoint shapes"
     ],
     "normalized_document_schema_ref": "schemas/did-binding-contracts.schema.json#/$defs/normalized_did_document",
     "document_digest_owner": {
@@ -29448,7 +29471,6 @@
         "subjects": [
           "human",
           "organization",
-          "agent",
           "service"
         ],
         "normative_consumer": "public_handle_reverse_binding",
@@ -29460,8 +29482,7 @@
         "projection_member": "metadata.primary_handle",
         "subjects": [
           "human",
-          "organization",
-          "agent"
+          "organization"
         ],
         "normative_consumer": "primary_handle_selection",
         "reverse_binding": true,
@@ -29473,7 +29494,6 @@
         "subjects": [
           "human",
           "organization",
-          "agent",
           "service"
         ],
         "normative_consumer": "registered_arkret_service_entries",
@@ -29495,8 +29515,7 @@
       {
         "type": "ArkretService",
         "subjects": [
-          "service",
-          "agent"
+          "service"
         ],
         "service_endpoint_shape": "absolute_http_or_https_url",
         "required_extension_members": [
@@ -29515,26 +29534,6 @@
         "required_extension_members": [],
         "reverse_binding": true,
         "owner": "zh/identity/identity-did.md#8-organization-principal-ownership"
-      },
-      {
-        "type": "ArkretManagedPrincipalController",
-        "subjects": [
-          "agent"
-        ],
-        "service_endpoint_shape": "closed_object:{controller_did:did,authorization_ref:did_url,purposes:string[]}",
-        "required_extension_members": [],
-        "reverse_binding": true,
-        "owner": "zh/identity/key-management.md#41-principal-control-event-stream"
-      },
-      {
-        "type": "ArkretPrincipalControlRealm",
-        "subjects": [
-          "agent"
-        ],
-        "service_endpoint_shape": "closed_object:{realm_id,controller_did,authorization_ref,requested_scope_digest}",
-        "required_extension_members": [],
-        "reverse_binding": true,
-        "owner": "zh/identity/key-management.md#41-principal-control-event-stream"
       }
     ]
   },

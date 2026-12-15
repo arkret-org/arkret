@@ -43,10 +43,15 @@ class EncryptedEnvelopeSchemaTest(unittest.TestCase):
         self.validator.validate(standard)
         with_routing = copy.deepcopy(standard)
         with_routing["encryption_context"]["routing_context"] = {
-            "target_ref": "ak:event:AcWdky_9bM7PKl17K1UxMcj72H3_Ny9PoMhexJ2S-sK0",
+            "target_ref": "ak:message:AcWdky_9bM7PKl17K1UxMcj72H3_Ny9PoMhexJ2S-sK0",
             "routing_tag": "A" * 43,
         }
         self.validator.validate(with_routing)
+        wrong_event_target = copy.deepcopy(with_routing)
+        wrong_event_target["encryption_context"]["routing_context"]["target_ref"] = (
+            "ak:event:AcWdky_9bM7PKl17K1UxMcj72H3_Ny9PoMhexJ2S-sK0"
+        )
+        self.assertFalse(self.validator.is_valid(wrong_event_target))
         for field, value in (("counter", 0), ("scheme", "mls_rfc9420"), ("unknown", True)):
             with self.subTest(field=field):
                 invalid = copy.deepcopy(standard)
