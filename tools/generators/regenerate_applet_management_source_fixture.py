@@ -46,7 +46,7 @@ def governance_delivery_kats():
         if authorization is not None:body['authorization_ref']=authorization
         binding={'context':'ak.event_proof.v1','event_digest':digest(body),'actor_id':actor,'verification_method':vm,'created_at':signed_at}
         signing=refresh_jws_input({'protected_header':{'alg':'Ed25519'}},canonical(binding))
-        proof={'kind':'detached_jws','verification_method':vm,'event_digest':digest(body),'created_at':signed_at,'jws':signing.decode().split('.')[0]+'..'+b64(Ed25519PrivateKey.from_private_bytes(signing_seed or old_seed).sign(signing))}
+        proof={'kind':'detached_jws','verification_method':vm,'created_at':signed_at,'jws':signing.decode().split('.')[0]+'..'+b64(Ed25519PrivateKey.from_private_bytes(signing_seed or old_seed).sign(signing))}
         return {**body,'event_id':token('event',body),'producer_proof':proof}
     root_ref={'kind':'realm_root','realm_id':realm,'authority_event_ref':token('event',{'source':'qualified_root'}),'authority_generation':'0'}
     binding={'constraint_kind':'authority_control','constraint_subkind':'applet_authority','effect':'allow','evaluation_class':'grant_local','applet_id':applet,'executed_by':service,'registration_epoch':'sha256:'+'a'*64}

@@ -894,6 +894,9 @@ DETACHED_SIGNATURE_CONTEXTS: dict[str, dict[str, Any]] = {
         "schema_ref": "schemas/stream-commit.schema.json",
         "signature_member": "signature",
         "excluded_signature_members": ["signature"],
+        "identity_member": "commit_id",
+        "identity_prefix": "ak:stream_commit:",
+        "wire_omits_signed_digest": True,
         "definition": "stream_commit_signature",
         "defined_in": "zh/sync/authority-commit-log.md#3-streamcommit-与逐-stream-单链",
         "case_id": "stream_commit",
@@ -908,6 +911,9 @@ DETACHED_SIGNATURE_CONTEXTS: dict[str, dict[str, Any]] = {
             "old_authority_signature",
             "new_authority_acceptance_signature",
         ],
+        "identity_member": "handoff_id",
+        "identity_prefix": "ak:realm_authority_handoff:",
+        "wire_omits_signed_digest": True,
         "definition": "realm_authority_handoff_old_signature",
         "defined_in": "zh/sync/authority-commit-log.md#8-治理-station-更换",
         "case_id": "realm_authority_handoff_old",
@@ -922,6 +928,9 @@ DETACHED_SIGNATURE_CONTEXTS: dict[str, dict[str, Any]] = {
             "old_authority_signature",
             "new_authority_acceptance_signature",
         ],
+        "identity_member": "handoff_id",
+        "identity_prefix": "ak:realm_authority_handoff:",
+        "wire_omits_signed_digest": True,
         "definition": "realm_authority_handoff_new_acceptance_signature",
         "defined_in": "zh/sync/authority-commit-log.md#8-治理-station-更换",
         "case_id": "realm_authority_handoff_new_acceptance",
@@ -944,6 +953,9 @@ DETACHED_SIGNATURE_CONTEXTS: dict[str, dict[str, Any]] = {
         "schema_ref": "schemas/realm-state-snapshot.schema.json",
         "signature_member": "signature",
         "excluded_signature_members": ["signature"],
+        "identity_member": "snapshot_id",
+        "identity_prefix": "ak:realm_snapshot:",
+        "wire_omits_signed_digest": True,
         "definition": "realm_snapshot_signature",
         "defined_in": "zh/conformance/realm-state-snapshot-schema.md#4-创建与验证",
         "case_id": "realm_snapshot",
@@ -1597,13 +1609,22 @@ def check_detached_object_signature_registration(lint: Lint) -> None:
             continue
         for error in jsonschema_errors(lint, DETACHED_OBJECT_SIGNATURE_FIXTURE, config["schema_ref"], host):
             lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, f"case {context} host schema validation failed: {error}")
-        excluded = config["excluded_signature_members"]
+        excluded = list(config["excluded_signature_members"])
         if not all(member in host for member in excluded):
             lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, f"case {context} host must contain every excluded signature member")
             continue
-        projection = {key: copy.deepcopy(value) for key, value in host.items() if key not in excluded}
+        identity_member = config.get("identity_member")
+        excluded_for_projection = set(excluded)
+        if identity_member:
+            excluded_for_projection.add(identity_member)
+        projection = {key: copy.deepcopy(value) for key, value in host.items() if key not in excluded_for_projection}
         unsigned_bytes = _detached_jcs(projection)
-        digest = "sha256:" + hashlib.sha256(unsigned_bytes).hexdigest()
+        raw_digest = hashlib.sha256(unsigned_bytes).digest()
+        digest = "sha256:" + raw_digest.hex()
+        if identity_member:
+            expected_id = config["identity_prefix"] + base64.urlsafe_b64encode(b"\x01" + raw_digest).rstrip(b"=").decode("ascii")
+            if host.get(identity_member) != expected_id:
+                lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, f"case {context} {identity_member} does not match content-addressed core digest")
         if case.get("unsigned_projection") != projection:
             lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, f"case {context} unsigned_projection must be rebuilt from the complete host object")
         if case.get("unsigned_jcs_utf8_hex") != unsigned_bytes.hex():
@@ -1615,6 +1636,10 @@ def check_detached_object_signature_registration(lint: Lint) -> None:
         if not isinstance(carrier, dict):
             continue
         envelope = {key: copy.deepcopy(value) for key, value in carrier.items() if key != "signature"}
+        if config.get("wire_omits_signed_digest"):
+            if "signed_digest" in envelope:
+                lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, f"case {context} wire signature carrier must omit signed_digest")
+            envelope["signed_digest"] = digest
         if set(envelope) != set(DETACHED_SIGNATURE_BINDING_FIELDS):
             lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, f"case {context} signature envelope must contain exactly the five bound members")
         if envelope.get("context") != context or envelope.get("signed_digest") != digest:

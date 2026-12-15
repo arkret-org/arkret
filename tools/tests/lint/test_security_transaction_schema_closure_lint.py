@@ -139,28 +139,20 @@ class SecurityTransactionSchemaClosureLintTest(unittest.TestCase):
         errors = self._lint(mutate)
         self.assertTrue(any("derived expected_next_step" in error for error in errors), errors)
 
-    def test_continue_must_require_attestation(self) -> None:
+    def test_continue_must_require_aa_rotation_approval(self) -> None:
         def mutate(schema) -> None:
-            schema["$defs"]["security_transaction_continue_request_body"]["required"].remove("client_attestation")
+            schema["$defs"]["security_transaction_continue_request_body"]["required"].remove("aa_rotation_approval")
 
         errors = self._lint(mutate)
-        self.assertTrue(any("client-attested terminal step" in error for error in errors), errors)
+        self.assertTrue(any("aa_rotation_approval" in error for error in errors), errors)
 
-    def test_continue_kind_blind_index_gate_fails(self) -> None:
-        def mutate(schema) -> None:
-            request = schema["$defs"]["security_transaction_continue_request_body"]
-            request["allOf"] = [{"if": {"required": ["client_attestation"]}}]
-
-        errors = self._lint(mutate)
-        self.assertTrue(any("kind-blind terminal indexes" in error for error in errors), errors)
-
-    def test_continue_kind_blind_maximum_fails(self) -> None:
+    def test_continue_retired_client_attestation_fails(self) -> None:
         def mutate(schema) -> None:
             request = schema["$defs"]["security_transaction_continue_request_body"]
-            request["properties"]["expected_accepted_step_count"]["maximum"] = 4
+            request["properties"]["client_attestation"] = {"type": "object"}
 
         errors = self._lint(mutate)
-        self.assertTrue(any("kind-blind maximum" in error for error in errors), errors)
+        self.assertTrue(any("aa_rotation_approval" in error for error in errors), errors)
 
     def test_orphan_prepared_material_fails(self) -> None:
         def mutate(schema) -> None:
@@ -180,15 +172,15 @@ class SecurityTransactionSchemaClosureLintTest(unittest.TestCase):
         errors = self._lint(mutate)
         self.assertTrue(any("define only request and request_digest" in error for error in errors), errors)
 
-    def test_recovery_outer_attestation_cannot_return(self) -> None:
+    def test_retired_local_commit_wrapper_cannot_return(self) -> None:
         def mutate(schema):
-            schema["$defs"]["client_step_attestation"]["properties"]["step"] = {"enum": ["local_commit", "commit_recovery_unit"]}
-        self.assertTrue(any("Rotation local_commit only" in error for error in self._lint(mutate)))
+            schema["$defs"]["client_step_attestation"] = {"type": "object"}
+        self.assertTrue(any("retired 5th-step" in error for error in self._lint(mutate)))
 
-    def test_rotation_output_cannot_accept_a_receipt_id(self) -> None:
+    def test_retired_local_commit_digest_cannot_return(self) -> None:
         def mutate(schema):
-            schema["$defs"]["client_step_attestation"]["properties"]["output_ref"] = {"$ref": "#/$defs/receipt_id"}
-        self.assertTrue(any("reserved SHA-256 local_commit" in error for error in self._lint(mutate)))
+            schema["$defs"]["security_rotation_plan"]["properties"]["local_commit_digest"] = {"$ref": "#/$defs/sha256_digest"}
+        self.assertTrue(any("local_commit_digest" in error for error in self._lint(mutate)))
 
     def test_recovery_create_cannot_drop_receipt(self) -> None:
         def mutate(schema):

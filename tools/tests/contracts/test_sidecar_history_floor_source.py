@@ -114,9 +114,10 @@ class ProjectHistoryFloorSourceTest(unittest.TestCase):
                 bound_floor(sign_basis(q), REQUEST, JOIN)
 
     def test_floor_tampering_fails_the_existing_signature_verifier(self):
+        from cryptography.exceptions import InvalidSignature
         q = signed_basis()
         q["retention_and_history_floor"]["stream_floors"][0]["oldest_position"] = 0
-        with self.assertRaises(ValueError):
+        with self.assertRaises((ValueError, InvalidSignature)):
             bound_floor(q, REQUEST, JOIN)
 
     def test_floor_is_not_pending_payload_authority_or_a_handshake_prerequisite(self):

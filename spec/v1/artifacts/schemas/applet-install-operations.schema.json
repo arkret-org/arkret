@@ -11,12 +11,6 @@
       "$ref": "./applet-install-authoring.schema.json#/$defs/install_prepare_response_body"
     },
     {
-      "$ref": "./applet-install-authoring.schema.json#/$defs/author_request_body"
-    },
-    {
-      "$ref": "./applet-install-authoring.schema.json#/$defs/author_response_body"
-    },
-    {
       "$ref": "../schemas/applet-install-plan.schema.json"
     },
     {
@@ -78,19 +72,21 @@
     },
     "applet_install_prepare_request_body": {
       "type": "object",
+      "description": "Unsigned administrator preview request for Applet installation. Validates current admin authority, package and publisher/controller proofs, and computes a deterministic AppletInstallPlan without requiring pre-signed admin Events.",
       "required": [
         "applet_package",
-        "authoring_request_basis"
+        "install_intent"
       ],
       "properties": {
         "applet_package": {
           "$ref": "#/$defs/applet_package"
         },
-        "authoring_request_basis": {
-          "$ref": "./applet-install-authoring.schema.json#/$defs/install_authoring_request_basis"
+        "install_intent": {
+          "$ref": "./applet-install-authoring.schema.json#/$defs/install_intent"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
     },
     "applet_install_request_body": {
       "type": "object",

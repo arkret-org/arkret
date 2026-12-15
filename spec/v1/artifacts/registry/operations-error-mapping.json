@@ -67,18 +67,6 @@
       "codes": []
     },
     {
-      "operation_id": "ak.edge.applet.managed_actor.command.author.v1",
-      "http_alias": "POST /_arkret/edge/applet/managed-actors/author",
-      "operation_specific": [
-        "applet_registration_epoch_evidence_deactivated",
-        "duplicate_conflict",
-        "authoring_request_expired",
-        "applet_registration_unauthorized"
-      ],
-      "description": "The Applet service verifies the target Station signature and exact immutable bindings before signing the fixed managed-actor Event bundle. A successful exact request is durably replayable; changed bytes conflict and an uncommitted expired request is terminally rejected.",
-      "codes": []
-    },
-    {
       "operation_id": "ak.edge.applet.read.describe.v1",
       "http_alias": "GET /_arkret/edge/applet/describe",
       "operation_specific": [],
@@ -213,32 +201,6 @@
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.command.issue_did_binding_challenge.v1",
-      "http_alias": "POST /_arkret/gate/account/did-binding-challenges",
-      "operation_specific": [
-        "proof_invalid",
-        "failed_precondition",
-        "duplicate_conflict",
-        "did_not_found",
-        "unsupported_did_method"
-      ],
-      "description": "Resolves an already-published DID and issues a durable single-use control challenge. proof_invalid covers handoff/DPoP holder mismatch; failed_precondition covers rate limiting and DID state that cannot be resolved at the required freshness tier; duplicate_conflict covers the same request_id with different canonical intent; did_not_found and unsupported_did_method cover resolution outcomes that MUST fail closed rather than fall back to caller-supplied history.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.gate.account.command.issue_identity_binding_challenge.v1",
-      "http_alias": "POST /_arkret/gate/account/identity-binding-challenges",
-      "operation_specific": [
-        "proof_invalid",
-        "failed_precondition",
-        "duplicate_conflict",
-        "identity_creation_challenge_expired",
-        "identity_creation_challenge_already_consumed"
-      ],
-      "description": "Reserves the DID inception operation and issues a durable single-use challenge. proof_invalid covers handoff/DPoP holder mismatch; failed_precondition covers stale or non-holder lease/fence and an operation that does not derive the claimed principal; duplicate_conflict covers request_id reuse or an attempt to replace an existing reserved operation with different bytes. Exact replay of an expired-unconsumed or consumed challenge returns identity_creation_challenge_expired or identity_creation_challenge_already_consumed respectively; replacement remains failed_precondition. Independent issuance quota exhaustion returns the common rate_limited error with the actual blocking window and zero partial writes.",
-      "codes": []
-    },
-    {
       "operation_id": "ak.gate.account.command.issue_recovery_completion_grant.v1",
       "http_alias": "POST /_arkret/gate/account/recovery-session-grants/issue",
       "operation_specific": [
@@ -308,6 +270,16 @@
         "reauthentication_required"
       ],
       "description": "Active standard Human Device SessionGrant, its exact DPoP proof and a fresh underlying Authority authentication are required. The operation does not change recovery policy state.",
+      "codes": []
+    },
+    {
+      "operation_id": "ak.gate.account.command.issue_security_rotation_approval.v1",
+      "http_alias": "POST /_arkret/gate/account/security-rotation-approvals",
+      "operation_specific": [
+        "proof_invalid",
+        "reauthentication_required"
+      ],
+      "description": "High-risk Account Authority gate approval issuance for SecurityRotation creation or irreversible-prefix continuation.",
       "codes": []
     },
     {
@@ -404,10 +376,10 @@
       "codes": []
     },
     {
-      "operation_id": "ak.open.device_pairing.command.stage.v1",
-      "http_alias": "POST /_arkret/open/device-pairing/requests",
+      "operation_id": "ak.gate.account.command.stage_device_pairing.v1",
+      "http_alias": "POST /_arkret/gate/account/device-pairing/requests",
       "operation_specific": [],
-      "description": "No operation-specific error codes beyond the universal failure surface. Each call mints a fresh account-less pending record; stage, resolve and status MUST be rate limited.",
+      "description": "Authenticated gate staging for a pairable Bound account. Rejects unbound, deactivated recovery-only, invalid audience, or mismatched DPoP holder with zero writes. Each call mints a fresh staged record bound to the account and holder; stage, finalize, resolve, code claim and status MUST be rate limited.",
       "codes": []
     },
     {
@@ -790,7 +762,6 @@
         "invalid_cursor",
         "cursor_expired",
         "cursor_integrity_invalid",
-        "cursor_revoked",
         "not_found"
       ],
       "description": "Unknown and unauthorized selectors share not_found. After authorization, an incomplete or inconsistent historical cut is revision_unavailable. A stream cursor binds the receiving governor, authenticated source Station, caller and exact query. Cursor failures use the common structure, expiry, binding and revocation classification.",
@@ -867,7 +838,6 @@
       "operation_specific": [
         "cursor_expired",
         "cursor_integrity_invalid",
-        "cursor_revoked",
         "did_not_found",
         "invalid_cursor",
         "unsupported_did_method"
@@ -1023,17 +993,6 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.account.command.revoke_cursor.v1",
-      "http_alias": "POST /_arkret/self/account/cursor/revoke",
-      "operation_specific": [
-        "cursor_revoked",
-        "invalid_cursor",
-        "cursor_expired",
-        "cursor_integrity_invalid"
-      ],
-      "codes": []
-    },
-    {
       "operation_id": "ak.self.account.read.viewer.v1",
       "http_alias": "GET /_arkret/self/account/viewer",
       "operation_specific": [
@@ -1049,7 +1008,6 @@
       "operation_specific": [
         "cursor_expired",
         "cursor_integrity_invalid",
-        "cursor_revoked",
         "revision_stale",
         "stream_dropped",
         "stream_resync_required",
@@ -1125,7 +1083,6 @@
       "operation_specific": [
         "cursor_expired",
         "cursor_integrity_invalid",
-        "cursor_revoked",
         "invalid_cursor"
       ],
       "codes": []
@@ -1158,7 +1115,6 @@
       "operation_specific": [
         "cursor_expired",
         "cursor_integrity_invalid",
-        "cursor_revoked",
         "invalid_cursor"
       ],
       "description": "Returns only authenticated-controller-owned Sidecars; another controller's objects do not appear as locked stubs or distinguishable omissions.",
@@ -1275,7 +1231,6 @@
         "invalid_cursor",
         "cursor_expired",
         "cursor_integrity_invalid",
-        "cursor_revoked",
         "revision_stale"
       ],
       "codes": []
@@ -1290,7 +1245,6 @@
         "invalid_cursor",
         "cursor_expired",
         "cursor_integrity_invalid",
-        "cursor_revoked",
         "revision_stale"
       ],
       "codes": [],
@@ -1350,7 +1304,6 @@
       "operation_id": "ak.self.committed_event.stream.subscribe.v1",
       "http_alias": "GET /_arkret/self/committed-events/subscribe",
       "operation_specific": [
-        "cursor_revoked",
         "stream_dropped",
         "stream_resync_required",
         "invalid_cursor",
@@ -1445,10 +1398,16 @@
       "operation_id": "ak.self.contact.read.list.v1",
       "http_alias": "GET /_arkret/self/contacts",
       "operation_specific": [
-        "cursor_invalid",
-        "cursor_revoked"
+        "cursor_invalid"
       ],
       "description": "Holder Contact projection from the two holder-signed directional Contact lineages; Consent is never an authority source.",
+      "codes": []
+    },
+    {
+      "operation_id": "ak.self.contact.read.prestate.v1",
+      "http_alias": "POST /_arkret/self/contacts/prestate",
+      "operation_specific": [],
+      "description": "Exact same-cut Contact prestate query for single-shot command signing.",
       "codes": []
     },
     {
@@ -1497,8 +1456,7 @@
       "operation_specific": [
         "invalid_cursor",
         "cursor_expired",
-        "cursor_integrity_invalid",
-        "cursor_revoked"
+        "cursor_integrity_invalid"
       ],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
@@ -1570,10 +1528,13 @@
         "realm_authority_root_missing",
         "watch_must_be_self",
         "agent_key_scope_reauthorization_required",
-        "poll_close_not_creator"
+        "poll_close_not_creator",
+        "authoring_request_expired"
       ],
       "description": "Endpoint-specific self authority-commit union. Ordinary and MLS branches keep single-submit semantics; Direct Conversation founding atomically commits exactly four ordered Events into four consecutive StreamCommits and returns no second receipt; membership compensation verifies transport-only evidence and claims its single-use CAS in the same Event transaction. A human device producer is resolved from the local PCR when this Station governs the target; otherwise the account Station refuses to forward an unusable device with device_unauthorized, device_revoked, device_revocation_pending or device_generation_fenced. Realm actor recovery uses standing current manager/recovery authority, exact pending CAS and native evidence; lifecycle outcome is separate from immutable Event acceptance. Ordinary MLS admission returns claim_required with approval_required for insufficient quorum. A confirmed exact refusal permits a fresh retry key on unchanged static originals with supplemented ballots. Reuse of an already consumed nonce for a different target returns failed_precondition with approval_nonce_reused. Only the exact local Human PCR recovery-policy branch requires a fresh Account Authority approval. It binds the owning Station, complete Account, exact active standard Human Device SessionGrant reference and DPoP key, producer Device, PCR, Event id and SHA256 of the complete canonical signed Event. The Station atomically consumes the approval in the same locked transaction as the policy Event and returns the original signed StreamCommit on exact replay.",
-      "codes": []
+      "codes": [
+        "authoring_request_expired"
+      ]
     },
     {
       "operation_id": "ak.self.events.read.delivery_status.v1",
@@ -1680,8 +1641,7 @@
         "limit_exceeded",
         "invalid_cursor",
         "cursor_expired",
-        "cursor_integrity_invalid",
-        "cursor_revoked"
+        "cursor_integrity_invalid"
       ],
       "description": "Current accepted PCR pointer state is required even for empty/filtered metadata pages. revision_unavailable is never represented as absent; cursor_integrity_invalid rejects stale or cross-selector continuation; limit_exceeded rejects a result that cannot fit a complete bounded page.",
       "codes": []
@@ -1835,7 +1795,6 @@
         "invalid_cursor",
         "cursor_expired",
         "cursor_integrity_invalid",
-        "cursor_revoked",
         "not_found"
       ],
       "description": "The exact authenticated Actor must be current and target-cut authorized. Unknown and unauthorized selectors share not_found; incomplete signed history is revision_unavailable. The Account Station issues its own stream cursor, bound to the authenticated holder and exact selector. Cursor failures use the common structure, expiry, binding and revocation classification.",
@@ -1892,7 +1851,6 @@
       "operation_specific": [
         "cursor_expired",
         "cursor_integrity_invalid",
-        "cursor_revoked",
         "invalid_cursor"
       ],
       "description": "No operation-specific error codes beyond the universal failure surface.",
@@ -1904,7 +1862,6 @@
       "operation_specific": [
         "cursor_expired",
         "cursor_integrity_invalid",
-        "cursor_revoked",
         "invalid_cursor"
       ],
       "description": "No operation-specific error codes beyond the universal failure surface. Read is gated by Realm read authorization (capability_denied, universal).",
@@ -1997,7 +1954,6 @@
       "operation_specific": [
         "cursor_expired",
         "cursor_integrity_invalid",
-        "cursor_revoked",
         "invalid_cursor"
       ],
       "description": "No operation-specific error codes beyond the universal failure surface.",
@@ -2009,7 +1965,6 @@
       "operation_specific": [
         "cursor_expired",
         "cursor_integrity_invalid",
-        "cursor_revoked",
         "invalid_cursor"
       ],
       "description": "No operation-specific error codes beyond the universal failure surface.",

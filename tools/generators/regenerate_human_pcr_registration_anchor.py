@@ -314,7 +314,7 @@ def resign(entry: dict[str, Any], seed: bytes, verification_method: str) -> dict
     wire = entry["complete_wire_event"]
     proof = wire["producer_proof"]
     proof["verification_method"] = verification_method
-    proof["event_digest"] = entry["event_digest"]
+    proof.pop("event_digest", None)
     binding = {
         "context": "ak.event_proof.v1",
         "actor_id": wire["actor_id"],
@@ -534,8 +534,6 @@ def main() -> int:
     create_payload = self_case["complete_wire_event"]["payload"]
     signed = {
         "proof_kind": "did_webvh_inception_update_key",
-        "challenge_id": "genesis-challenge-000001",
-        "challenge": "AAAAAAAAAAAAAAAAAAAAAA",
         "purpose": "account_binding_and_pcr_genesis",
         "account_subject": account_subject,
         "principal_id": PRINCIPAL_ID,
@@ -558,8 +556,6 @@ def main() -> int:
         "audience_id": ACCOUNT_AUTHORITY_ID,
         "origin": "https://account.example",
         "trust_domain": TRUST_DOMAIN,
-        "issued_at": "2026-08-09T00:00:00.000Z",
-        "expires_at": "2026-08-09T00:05:00.000Z",
         "verification_key_multibase": derived["root_control_key_multibase"],
         "signature_algorithm": "Ed25519",
     }
@@ -609,8 +605,12 @@ def main() -> int:
     }
     transcript["forbidden_fields"] = [
         "audience",
+        "challenge",
+        "challenge_id",
+        "expires_at",
         "founding_authorize_envelope_digest",
         "founding_authorize_event_id",
+        "issued_at",
         "log_head_digest",
         "operation_digest",
         "realm_create_envelope_digest",

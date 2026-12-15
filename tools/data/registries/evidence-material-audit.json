@@ -427,7 +427,7 @@
     {
       "file": "contract-registry.json",
       "key": "evidence_class",
-      "occurrences": 16,
+      "occurrences": 14,
       "disposition": "registry_contract",
       "reason": "Closed DID-authority evidence classification on exact operation and Event call sites; it carries no evidence instance."
     },
@@ -554,7 +554,7 @@
     {
       "file": "did-freshness-profile-registry.json",
       "key": "evidence_class",
-      "occurrences": 22,
+      "occurrences": 20,
       "disposition": "registry_contract",
       "reason": "Bidirectional call-site metadata distinguishing registration, historical, current, successor, recovery and governance checks."
     },
@@ -952,7 +952,7 @@
     {
       "file": "operation-registry.json",
       "key": "evidence_class",
-      "occurrences": 10,
+      "occurrences": 8,
       "disposition": "registry_contract",
       "reason": "Generated exact DID-authority call-site classification for registered operations."
     },

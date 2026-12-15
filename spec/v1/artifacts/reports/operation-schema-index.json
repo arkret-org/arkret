@@ -142,32 +142,6 @@
       }
     },
     {
-      "operation_id": "ak.edge.applet.managed_actor.command.author.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/author_request_body",
-        "schema_kind": "object",
-        "required": [
-          "authoring_request"
-        ],
-        "properties": [
-          "authoring_request"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/author_response_body",
-        "schema_kind": "object",
-        "required": [
-          "create_event"
-        ],
-        "properties": [
-          "create_event"
-        ],
-        "closed": true
-      }
-    },
-    {
       "operation_id": "ak.edge.applet.read.describe.v1",
       "success_shape_kind": "service_describe",
       "response": {
@@ -670,130 +644,6 @@
       }
     },
     {
-      "operation_id": "ak.gate.account.command.issue_did_binding_challenge.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/account-operations.schema.json#/$defs/did_binding_challenge_request_body",
-        "schema_kind": "object",
-        "required": [
-          "request_id",
-          "identity_creation_lease_id",
-          "lease_fence",
-          "principal_id",
-          "did",
-          "principal_registration_anchor",
-          "pcr_realm_id",
-          "realm_create_payload_digest",
-          "founding_authorize_payload_digest",
-          "initial_session_request_digest"
-        ],
-        "properties": [
-          "request_id",
-          "identity_creation_lease_id",
-          "lease_fence",
-          "principal_id",
-          "did",
-          "principal_registration_anchor",
-          "pcr_realm_id",
-          "realm_create_payload_digest",
-          "founding_authorize_payload_digest",
-          "initial_session_request_digest"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/account-operations.schema.json#/$defs/did_binding_challenge_response_body",
-        "schema_kind": "object",
-        "required": [
-          "request_id",
-          "challenge_id",
-          "challenge",
-          "purpose",
-          "account_subject",
-          "principal_id",
-          "did",
-          "did_version_id",
-          "control_key_digest",
-          "dpop_jkt",
-          "audience_id",
-          "origin",
-          "trust_domain",
-          "issued_at",
-          "expires_at"
-        ],
-        "properties": [
-          "request_id",
-          "challenge_id",
-          "challenge",
-          "purpose",
-          "account_subject",
-          "principal_id",
-          "did",
-          "did_version_id",
-          "control_key_digest",
-          "dpop_jkt",
-          "audience_id",
-          "origin",
-          "trust_domain",
-          "issued_at",
-          "expires_at"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.gate.account.command.issue_identity_binding_challenge.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/account-operations.schema.json#/$defs/identity_binding_challenge_request_body",
-        "schema_kind": "object",
-        "required": [
-          "request_id",
-          "identity_creation_lease_id",
-          "lease_fence",
-          "did",
-          "principal_registration_anchor",
-          "pcr_realm_id",
-          "realm_create_payload_digest",
-          "founding_authorize_payload_digest",
-          "initial_session_request_digest"
-        ],
-        "properties": [
-          "request_id",
-          "identity_creation_lease_id",
-          "lease_fence",
-          "did",
-          "principal_registration_anchor",
-          "pcr_realm_id",
-          "realm_create_payload_digest",
-          "founding_authorize_payload_digest",
-          "initial_session_request_digest"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/account-operations.schema.json#/$defs/identity_binding_challenge_response_body",
-        "schema_kind": "object",
-        "required": [
-          "request_id",
-          "challenge_id",
-          "challenge",
-          "purpose",
-          "issued_at",
-          "expires_at"
-        ],
-        "properties": [
-          "request_id",
-          "challenge_id",
-          "challenge",
-          "purpose",
-          "issued_at",
-          "expires_at"
-        ],
-        "closed": true
-      }
-    },
-    {
       "operation_id": "ak.gate.account.command.issue_recovery_completion_grant.v1",
       "success_shape_kind": "typed_response",
       "request": {
@@ -1024,6 +874,120 @@
         "properties": [
           "core",
           "signature"
+        ],
+        "closed": true
+      }
+    },
+    {
+      "operation_id": "ak.gate.account.command.issue_security_rotation_approval.v1",
+      "success_shape_kind": "schema_resource",
+      "request": {
+        "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_rotation_approval_request_body",
+        "schema_kind": "oneOf",
+        "required": [
+          "purpose",
+          "account_id",
+          "authorizing_device_id",
+          "device_generation",
+          "transaction_id",
+          "prepared_plan_digest"
+        ],
+        "properties": [
+          "purpose",
+          "account_id",
+          "authorizing_device_id",
+          "device_generation",
+          "transaction_id",
+          "prepared_plan_digest",
+          "request_intent_digest",
+          "continuation_basis",
+          "execution_window_expires_at"
+        ],
+        "closed": true,
+        "variants": [
+          {
+            "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_rotation_approval_request_body",
+            "schema_kind": "object",
+            "required": [
+              "purpose",
+              "account_id",
+              "authorizing_device_id",
+              "device_generation",
+              "transaction_id",
+              "prepared_plan_digest",
+              "request_intent_digest"
+            ],
+            "properties": [
+              "purpose",
+              "account_id",
+              "authorizing_device_id",
+              "device_generation",
+              "transaction_id",
+              "prepared_plan_digest",
+              "request_intent_digest"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_rotation_approval_request_body",
+            "schema_kind": "object",
+            "required": [
+              "purpose",
+              "account_id",
+              "authorizing_device_id",
+              "device_generation",
+              "transaction_id",
+              "prepared_plan_digest",
+              "continuation_basis",
+              "execution_window_expires_at"
+            ],
+            "properties": [
+              "purpose",
+              "account_id",
+              "authorizing_device_id",
+              "device_generation",
+              "transaction_id",
+              "prepared_plan_digest",
+              "continuation_basis",
+              "execution_window_expires_at"
+            ],
+            "closed": true
+          }
+        ]
+      },
+      "response": {
+        "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_rotation_aa_approval",
+        "schema_kind": "object",
+        "required": [
+          "issuer_id",
+          "station_id",
+          "account_id",
+          "authorizing_device_id",
+          "device_generation",
+          "transaction_id",
+          "prepared_plan_digest",
+          "request_intent_digest",
+          "purpose",
+          "issued_at",
+          "expires_at",
+          "verification_method",
+          "signature"
+        ],
+        "properties": [
+          "issuer_id",
+          "station_id",
+          "account_id",
+          "authorizing_device_id",
+          "device_generation",
+          "transaction_id",
+          "prepared_plan_digest",
+          "request_intent_digest",
+          "purpose",
+          "issued_at",
+          "expires_at",
+          "verification_method",
+          "signature",
+          "execution_window_expires_at"
         ],
         "closed": true
       }
@@ -1315,7 +1279,7 @@
       }
     },
     {
-      "operation_id": "ak.open.device_pairing.command.stage.v1",
+      "operation_id": "ak.gate.account.command.stage_device_pairing.v1",
       "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_stage_request_body",
@@ -4341,36 +4305,6 @@
       }
     },
     {
-      "operation_id": "ak.self.account.command.revoke_cursor.v1",
-      "success_shape_kind": "schema_resource",
-      "request": {
-        "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/AccountCursorRevokeRequestBody",
-        "schema_kind": "object",
-        "required": [
-          "cursor",
-          "reason_code"
-        ],
-        "properties": [
-          "cursor",
-          "reason_code",
-          "revoke_scope"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/AccountCursorRevokeResponseBody",
-        "schema_kind": "object",
-        "required": [
-          "revoked"
-        ],
-        "properties": [
-          "revoked",
-          "expires_at"
-        ],
-        "closed": true
-      }
-    },
-    {
       "operation_id": "ak.self.account.read.viewer.v1",
       "success_shape_kind": "typed_response",
       "response": {
@@ -5201,11 +5135,11 @@
         "schema_kind": "object",
         "required": [
           "applet_package",
-          "authoring_request_basis"
+          "install_intent"
         ],
         "properties": [
           "applet_package",
-          "authoring_request_basis"
+          "install_intent"
         ],
         "closed": true
       },
@@ -5783,65 +5717,18 @@
       "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_reject_request_body",
-        "schema_kind": "oneOf",
+        "schema_kind": "object",
         "required": [
-          "phase",
-          "contact_operation_id",
-          "idempotency_key"
-        ],
-        "properties": [
-          "phase",
           "contact_operation_id",
           "idempotency_key",
-          "peer",
-          "request_event_ref",
-          "action",
-          "reservation_handle",
           "signed_event"
         ],
-        "closed": true,
-        "variants": [
-          {
-            "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_reject_request_body",
-            "schema_kind": "object",
-            "required": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "peer",
-              "request_event_ref",
-              "action"
-            ],
-            "properties": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "peer",
-              "request_event_ref",
-              "action"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_reject_request_body",
-            "schema_kind": "object",
-            "required": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "reservation_handle",
-              "signed_event"
-            ],
-            "properties": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "reservation_handle",
-              "signed_event"
-            ],
-            "closed": true
-          }
-        ]
+        "properties": [
+          "contact_operation_id",
+          "idempotency_key",
+          "signed_event"
+        ],
+        "closed": true
       },
       "response": {
         "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_reject_response_body",
@@ -5856,67 +5743,19 @@
       "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_request_request_body",
-        "schema_kind": "oneOf",
+        "schema_kind": "object",
         "required": [
-          "phase",
-          "contact_operation_id",
-          "idempotency_key"
-        ],
-        "properties": [
-          "phase",
           "contact_operation_id",
           "idempotency_key",
-          "peer",
-          "granted_to_peer_scopes",
-          "introduction_evidence",
-          "message",
-          "reservation_handle",
           "signed_event"
         ],
-        "closed": true,
-        "variants": [
-          {
-            "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_request_request_body",
-            "schema_kind": "object",
-            "required": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "peer",
-              "granted_to_peer_scopes",
-              "introduction_evidence"
-            ],
-            "properties": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "peer",
-              "granted_to_peer_scopes",
-              "introduction_evidence",
-              "message"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_request_request_body",
-            "schema_kind": "object",
-            "required": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "reservation_handle",
-              "signed_event"
-            ],
-            "properties": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "reservation_handle",
-              "signed_event"
-            ],
-            "closed": true
-          }
-        ]
+        "properties": [
+          "contact_operation_id",
+          "idempotency_key",
+          "signed_event",
+          "introduction_evidence"
+        ],
+        "closed": true
       },
       "response": {
         "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_request_response_body",
@@ -5931,65 +5770,18 @@
       "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_accept_request_body",
-        "schema_kind": "oneOf",
+        "schema_kind": "object",
         "required": [
-          "phase",
-          "contact_operation_id",
-          "idempotency_key"
-        ],
-        "properties": [
-          "phase",
           "contact_operation_id",
           "idempotency_key",
-          "peer",
-          "request_event_ref",
-          "granted_to_peer_scopes",
-          "reservation_handle",
           "signed_event"
         ],
-        "closed": true,
-        "variants": [
-          {
-            "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_accept_request_body",
-            "schema_kind": "object",
-            "required": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "peer",
-              "request_event_ref",
-              "granted_to_peer_scopes"
-            ],
-            "properties": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "peer",
-              "request_event_ref",
-              "granted_to_peer_scopes"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_accept_request_body",
-            "schema_kind": "object",
-            "required": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "reservation_handle",
-              "signed_event"
-            ],
-            "properties": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "reservation_handle",
-              "signed_event"
-            ],
-            "closed": true
-          }
-        ]
+        "properties": [
+          "contact_operation_id",
+          "idempotency_key",
+          "signed_event"
+        ],
+        "closed": true
       },
       "response": {
         "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_respond_response_body",
@@ -6004,71 +5796,18 @@
       "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_scope_update_request_body",
-        "schema_kind": "oneOf",
+        "schema_kind": "object",
         "required": [
-          "phase",
-          "contact_operation_id",
-          "idempotency_key"
-        ],
-        "properties": [
-          "phase",
           "contact_operation_id",
           "idempotency_key",
-          "peer",
-          "contact_round_id",
-          "version",
-          "predecessor_event_ref",
-          "granted_to_peer_scopes",
-          "reservation_handle",
           "signed_event"
         ],
-        "closed": true,
-        "variants": [
-          {
-            "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_scope_update_request_body",
-            "schema_kind": "object",
-            "required": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "peer",
-              "contact_round_id",
-              "version",
-              "predecessor_event_ref",
-              "granted_to_peer_scopes"
-            ],
-            "properties": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "peer",
-              "contact_round_id",
-              "version",
-              "predecessor_event_ref",
-              "granted_to_peer_scopes"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_scope_update_request_body",
-            "schema_kind": "object",
-            "required": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "reservation_handle",
-              "signed_event"
-            ],
-            "properties": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "reservation_handle",
-              "signed_event"
-            ],
-            "closed": true
-          }
-        ]
+        "properties": [
+          "contact_operation_id",
+          "idempotency_key",
+          "signed_event"
+        ],
+        "closed": true
       },
       "response": {
         "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_scope_update_response_body",
@@ -6083,71 +5822,18 @@
       "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_tombstone_request_body",
-        "schema_kind": "oneOf",
+        "schema_kind": "object",
         "required": [
-          "phase",
-          "contact_operation_id",
-          "idempotency_key"
-        ],
-        "properties": [
-          "phase",
           "contact_operation_id",
           "idempotency_key",
-          "peer",
-          "contact_round_id",
-          "version",
-          "predecessor_event_ref",
-          "block_peer",
-          "reservation_handle",
           "signed_event"
         ],
-        "closed": true,
-        "variants": [
-          {
-            "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_tombstone_request_body",
-            "schema_kind": "object",
-            "required": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "peer",
-              "contact_round_id",
-              "version",
-              "predecessor_event_ref",
-              "block_peer"
-            ],
-            "properties": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "peer",
-              "contact_round_id",
-              "version",
-              "predecessor_event_ref",
-              "block_peer"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_tombstone_request_body",
-            "schema_kind": "object",
-            "required": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "reservation_handle",
-              "signed_event"
-            ],
-            "properties": [
-              "phase",
-              "contact_operation_id",
-              "idempotency_key",
-              "reservation_handle",
-              "signed_event"
-            ],
-            "closed": true
-          }
-        ]
+        "properties": [
+          "contact_operation_id",
+          "idempotency_key",
+          "signed_event"
+        ],
+        "closed": true
       },
       "response": {
         "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_tombstone_response_body",
@@ -6171,6 +5857,42 @@
           "contacts",
           "next_cursor",
           "has_more"
+        ],
+        "closed": true
+      }
+    },
+    {
+      "operation_id": "ak.self.contact.read.prestate.v1",
+      "success_shape_kind": "schema_resource",
+      "request": {
+        "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_prestate_request_body",
+        "schema_kind": "object",
+        "required": [
+          "trust_domain",
+          "peer"
+        ],
+        "properties": [
+          "trust_domain",
+          "peer"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_prestate_response_body",
+        "schema_kind": "object",
+        "required": [
+          "state",
+          "trust_domain",
+          "peer"
+        ],
+        "properties": [
+          "state",
+          "trust_domain",
+          "peer",
+          "own_direction_head",
+          "inbound_pending_request",
+          "active_relationship",
+          "closed_fact"
         ],
         "closed": true
       }
@@ -8734,16 +8456,10 @@
         "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_transaction_continue_request_body",
         "schema_kind": "object",
         "required": [
-          "request_digest",
-          "prepared_plan_digest",
-          "expected_accepted_step_count",
-          "client_attestation"
+          "aa_rotation_approval"
         ],
         "properties": [
-          "request_digest",
-          "prepared_plan_digest",
-          "expected_accepted_step_count",
-          "client_attestation"
+          "aa_rotation_approval"
         ],
         "closed": true
       },
@@ -8771,7 +8487,8 @@
           "accepted_steps",
           "revoke_proposal",
           "revoke_command_outcome",
-          "terminal_outcome"
+          "terminal_outcome",
+          "continuation_basis"
         ],
         "closed": true,
         "variants": [
@@ -8824,7 +8541,8 @@
               "accepted_steps",
               "revoke_proposal",
               "revoke_command_outcome",
-              "terminal_outcome"
+              "terminal_outcome",
+              "continuation_basis"
             ],
             "closed": true
           }
@@ -8913,7 +8631,8 @@
           "accepted_steps",
           "revoke_proposal",
           "revoke_command_outcome",
-          "terminal_outcome"
+          "terminal_outcome",
+          "continuation_basis"
         ],
         "closed": true,
         "variants": [
@@ -8964,7 +8683,8 @@
               "accepted_steps",
               "revoke_proposal",
               "revoke_command_outcome",
-              "terminal_outcome"
+              "terminal_outcome",
+              "continuation_basis"
             ],
             "closed": true
           }
@@ -8998,7 +8718,8 @@
           "accepted_steps",
           "revoke_proposal",
           "revoke_command_outcome",
-          "terminal_outcome"
+          "terminal_outcome",
+          "continuation_basis"
         ],
         "closed": true,
         "variants": [
@@ -9051,7 +8772,8 @@
               "accepted_steps",
               "revoke_proposal",
               "revoke_command_outcome",
-              "terminal_outcome"
+              "terminal_outcome",
+              "continuation_basis"
             ],
             "closed": true
           }

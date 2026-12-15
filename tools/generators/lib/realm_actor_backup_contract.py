@@ -597,7 +597,7 @@ def signed_reference_event(kind, actor, payload, scope, seed, method, at, applet
     header = b64(canonical({"alg": "Ed25519"}))
     signing = (header + "." + b64(canonical(binding))).encode()
     event["producer_proof"] = {"kind": "detached_jws", "verification_method": method,
-        "event_digest": event_digest, "created_at": at,
+        "created_at": at,
         "jws": header + ".." + b64(Ed25519PrivateKey.from_private_bytes(seed).sign(signing))}
     return event, binding, signing
 
@@ -766,7 +766,7 @@ def verify_reference_original(material, issuer_resolution):
         if optional in proof:binding[optional]=proof[optional]
     header, empty, signature=proof["jws"].split(".")
     if (empty or json.loads(unb64(header)) != {"alg":"Ed25519"}
-            or proof["event_digest"] != original_digest or proof["verification_method"] != fact["verification_method"]):
+            or "event_digest" in proof or proof["verification_method"] != fact["verification_method"]):
         raise ValueError("original producer proof binding mismatch")
     Ed25519PublicKey.from_public_bytes(public).verify(unb64(signature),(header+"."+b64(canonical(binding))).encode())
     unsigned={name:value for name,value in commit.items() if name not in {"signature","commit_id"}}

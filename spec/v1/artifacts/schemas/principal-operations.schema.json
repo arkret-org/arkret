@@ -21,9 +21,6 @@
     }
   ],
   "$defs": {
-    "base64url": {
-      "$ref": "./file-transfer.schema.json#/$defs/base64url"
-    },
     "device_id": {
       "$ref": "./common-ids.schema.json#/$defs/device_id"
     },
@@ -640,25 +637,6 @@
         },
         "main_strand_event": {
           "$ref": "#/$defs/sidecar_main_strand_event"
-        }
-      },
-      "additionalProperties": false
-    },
-    "prepared_event_draft": {
-      "type": "object",
-      "description": "Service-built canonical producer Event digest-payload bytes with producer_proof and reducer-managed fields absent. The client MUST decode these exact bytes under the suite carried by event_digest, add only the required producer proof, and return the resulting signed Event. Event id and kind are derived views, never parallel wire inputs.",
-      "required": [
-        "unsigned_event_base64url",
-        "event_digest"
-      ],
-      "properties": {
-        "unsigned_event_base64url": {
-          "$ref": "#/$defs/base64url",
-          "x-arkret-member-role": "binary_encoding"
-        },
-        "event_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "SHA-256 digest of unsigned_event_base64url under the fixed current-v1 Event identity suite. The value MUST use the sha256 prefix; no Realm state selects or changes it."
         }
       },
       "additionalProperties": false

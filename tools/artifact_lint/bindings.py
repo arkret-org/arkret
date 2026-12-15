@@ -914,10 +914,8 @@ def check_openapi_auth_semantics(lint: Lint) -> None:
     proof_in_body_operations = {
         "ak.gate.account.command.issue_session_grant.v1",
         "ak.open.invite_locator.read.resolve.v1",
-        "ak.open.device_pairing.command.stage.v1",
         "ak.open.device_pairing.read.resolve.v1",
         "ak.open.device_pairing.read.status.v1",
-        "ak.edge.applet.managed_actor.command.author.v1",
     }
     recovery_session_grant_operations = {
         "ak.gate.account.command.issue_recovery_policy_approval.v1",
@@ -2200,19 +2198,6 @@ def check_request_material_supply_closure(lint: Lint) -> None:
     ]
     used_rows: set[str] = set()
 
-    def security_transaction_terminal_output_has_plan_source() -> bool:
-        """Rotation's terminal digest is supplied by its returned closed plan."""
-        schema = schema_files.get("schemas/security-transaction.schema.json", {})
-        defs = schema.get("$defs", {}) if isinstance(schema, dict) else {}
-        attestation = defs.get("client_step_attestation", {})
-        output = attestation.get("properties", {}).get("output_ref", {})
-        rotation = defs.get("security_rotation_plan", {})
-        return (
-            output.get("$ref") == "#/$defs/sha256_digest"
-            and rotation.get("properties", {}).get("local_commit_digest", {}).get("$ref")
-            in {"./string-profiles.schema.json#/$defs/arkret_digest", "#/$defs/sha256_digest"}
-        )
-
     def exempted(operation_id: str, field_path: str) -> bool:
         for row in exemption_rows:
             if row["operation_id"] != operation_id:
@@ -2258,11 +2243,6 @@ def check_request_material_supply_closure(lint: Lint) -> None:
             name = demand["name"]
             ref_def = demand["ref_def"]
             untyped = demand["untyped"]
-            if (
-                operation_id == "ak.self.security_transaction.command.continue.v1"
-                and demand["path"] == "client_attestation.output_ref"
-            ):
-                return not security_transaction_terminal_output_has_plan_source()
             if not untyped and not demand["chain_required"]:
                 return False
             evidence_shaped = bool(

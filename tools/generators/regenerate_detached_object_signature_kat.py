@@ -70,12 +70,27 @@ def public_key(seed: bytes) -> str:
     return b64u(Ed25519PrivateKey.from_private_bytes(seed).public_key().public_bytes_raw())
 
 
+FOUR_DOMAIN_ID_FIELD = {
+    "ak.stream_commit_signature.v1": "commit_id",
+    "ak.realm_authority_handoff_old_signature.v1": "handoff_id",
+    "ak.realm_authority_handoff_new_acceptance_signature.v1": "handoff_id",
+    "ak.realm_snapshot_signature.v1": "snapshot_id",
+}
+
+
 def make_signature(
     context: str,
     unsigned_projection: dict,
     verification_method: str,
     seed: bytes,
+    *,
+    wire_omits_signed_digest: bool | None = None,
 ) -> tuple[dict, dict]:
+    if wire_omits_signed_digest is None:
+        wire_omits_signed_digest = context in FOUR_DOMAIN_ID_FIELD
+    if context in FOUR_DOMAIN_ID_FIELD:
+        id_field = FOUR_DOMAIN_ID_FIELD[context]
+        unsigned_projection = {k: v for k, v in unsigned_projection.items() if k != id_field}
     unsigned_bytes = jcs(unsigned_projection)
     signed_digest = "sha256:" + hashlib.sha256(unsigned_bytes).hexdigest()
     envelope = {
@@ -88,7 +103,7 @@ def make_signature(
     prefix = (context + "\n").encode("utf-8")
     signature_input = prefix + jcs(envelope)
     signature = b64u(Ed25519PrivateKey.from_private_bytes(seed).sign(signature_input))
-    carrier = dict(envelope)
+    carrier = {k: v for k, v in envelope.items() if not (wire_omits_signed_digest and k == "signed_digest")}
     carrier["signature"] = signature
     derived = {
         "unsigned_projection": copy.deepcopy(unsigned_projection),
@@ -159,7 +174,7 @@ def sign_owner_transfer_event(event: dict) -> dict:
                "verification_method": OWNER_TRANSFER_AUTHOR_VM, "created_at": body["created_at"]}
     signing_input = refresh_jws_input({"protected_header": {"alg": "Ed25519"}}, jcs(binding))
     proof = {"kind": "detached_jws", "verification_method": OWNER_TRANSFER_AUTHOR_VM,
-             "event_digest": digest, "created_at": body["created_at"],
+             "created_at": body["created_at"],
              "jws": signing_input.decode().split(".")[0] + ".." + b64u(
                  Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).sign(signing_input))}
     return {**body, "event_id": "ak:event:" + b64u(b"\x01" + hashlib.sha256(jcs(body)).digest()),
@@ -273,9 +288,12 @@ def owner_transfer_fixture() -> dict:
     return result
 
 
+def content_addressed_id(kind: str, core_projection: dict) -> str:
+    return f"ak:{kind}:" + b64u(b"\x01" + hashlib.sha256(jcs(core_projection)).digest())
+
+
 def build_fixture() -> dict:
-    stream_commit_unsigned = {
-        "commit_id": COMMIT_ID,
+    stream_commit_core = {
         "stream_ref": {"kind": "realm", "realm_id": REALM_ID},
         "stream_position": 0,
         "previous_commit_ref": None,
@@ -284,37 +302,73 @@ def build_fixture() -> dict:
         "authority_ref": EVENT_ID,
         "committed_at": "2026-09-20T00:00:00.000Z",
     }
+    commit_id = content_addressed_id("stream_commit", stream_commit_core)
     commit_sig, commit_derived = make_signature(
-        "ak.stream_commit_signature.v1", stream_commit_unsigned, OLD_VM, KEY_A_SEED
+        "ak.stream_commit_signature.v1",
+        stream_commit_core,
+        OLD_VM,
+        KEY_A_SEED,
+        wire_omits_signed_digest=True,
     )
-    stream_commit_host = dict(stream_commit_unsigned, signature=commit_sig)
+    stream_commit_host = dict(commit_id=commit_id, **stream_commit_core, signature=commit_sig)
 
-    handoff_unsigned = {
-        "handoff_id": HANDOFF_ID,
+    snapshot_core = {
+        "purpose": "full_recovery",
+        "realm_id": REALM_ID,
+        "governance_generation": "2",
+        "visible_stream_heads": [
+            {
+                "stream_ref": {"kind": "realm", "realm_id": REALM_ID},
+                "stream_position": 0,
+                "commit_id": commit_id,
+            }
+        ],
+        "current_state_entries": [],
+        "retention_and_history_floor": {
+            "history_access": "since_join",
+            "stream_floors": [],
+        },
+        "created_at": "2026-09-20T00:00:00.000Z",
+    }
+    snapshot_id = content_addressed_id("realm_snapshot", snapshot_core)
+    snapshot_sig, snapshot_derived = make_signature(
+        "ak.realm_snapshot_signature.v1",
+        snapshot_core,
+        NEW_VM,
+        KEY_B_SEED,
+        wire_omits_signed_digest=True,
+    )
+    snapshot_host = dict(snapshot_id=snapshot_id, **snapshot_core, signature=snapshot_sig)
+
+    handoff_core = {
         "realm_id": REALM_ID,
         "from_generation": "1",
         "to_generation": "2",
         "from_service_id": OLD_SERVICE,
         "to_service_id": NEW_SERVICE,
         "final_stream_heads_digest": "sha256:" + "1" * 64,
-        "snapshot_ref": SNAPSHOT_ID,
+        "snapshot_ref": snapshot_id,
         "change_event_ref": EVENT_ID,
-        "change_commit_id": COMMIT_ID,
+        "change_commit_id": commit_id,
     }
+    handoff_id = content_addressed_id("realm_authority_handoff", handoff_core)
     old_sig, old_derived = make_signature(
         "ak.realm_authority_handoff_old_signature.v1",
-        handoff_unsigned,
+        handoff_core,
         OLD_VM,
         KEY_A_SEED,
+        wire_omits_signed_digest=True,
     )
     new_sig, new_derived = make_signature(
         "ak.realm_authority_handoff_new_acceptance_signature.v1",
-        handoff_unsigned,
+        handoff_core,
         NEW_VM,
         KEY_B_SEED,
+        wire_omits_signed_digest=True,
     )
     handoff_host = dict(
-        handoff_unsigned,
+        handoff_id=handoff_id,
+        **handoff_core,
         old_authority_signature=old_sig,
         new_authority_acceptance_signature=new_sig,
     )
@@ -323,11 +377,11 @@ def build_fixture() -> dict:
         "realm_id": REALM_ID,
         "current_generation": "2",
         "current_service_id": NEW_SERVICE,
-        "last_handoff_ref": HANDOFF_ID,
+        "last_handoff_ref": handoff_id,
         "realm_stream_head": {
             "stream_ref": {"kind": "realm", "realm_id": REALM_ID},
             "stream_position": 0,
-            "commit_id": COMMIT_ID,
+            "commit_id": commit_id,
         },
         "nonce": "AAAAAAAAAAAAAAAAAAAAAA",
         "expires_at": "2026-09-20T00:05:00.000Z",
@@ -339,30 +393,6 @@ def build_fixture() -> dict:
         KEY_B_SEED,
     )
     assertion_host = dict(assertion_unsigned, signature=assertion_sig)
-
-    snapshot_unsigned = {
-        "purpose": "full_recovery",
-        "snapshot_id": SNAPSHOT_ID,
-        "realm_id": REALM_ID,
-        "governance_generation": "2",
-        "visible_stream_heads": [
-            {
-                "stream_ref": {"kind": "realm", "realm_id": REALM_ID},
-                "stream_position": 0,
-                "commit_id": COMMIT_ID,
-            }
-        ],
-        "current_state_entries": [],
-        "retention_and_history_floor": {
-            "history_access": "since_join",
-            "stream_floors": [],
-        },
-        "created_at": "2026-09-20T00:00:00.000Z",
-    }
-    snapshot_sig, snapshot_derived = make_signature(
-        "ak.realm_snapshot_signature.v1", snapshot_unsigned, NEW_VM, KEY_B_SEED
-    )
-    snapshot_host = dict(snapshot_unsigned, signature=snapshot_sig)
 
     welcome_unsigned = {
         "welcome_id": "ak:mls_welcome_delivery:0199aaaa-aaaa-7aaa-8aaa-aaaaaaaaaaaa",

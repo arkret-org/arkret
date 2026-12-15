@@ -56,7 +56,7 @@ def event(actor, action, position, *, realm=REALM, key="👍", created_at_overri
     jws = signing_input.decode().split(".")[0] + ".." + b64u(
         Ed25519PrivateKey.from_private_bytes(KEY_B_SEED).sign(signing_input))
     return {"event_id": typed_id("event", body), **body, "producer_proof": {
-        "kind": "detached_jws", "verification_method": VM, "event_digest": digest,
+        "kind": "detached_jws", "verification_method": VM,
         "created_at": created_at, "jws": jws}}
 
 

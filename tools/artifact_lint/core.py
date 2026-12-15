@@ -1078,7 +1078,6 @@ _SUPPLY_CALLER_SIGNED_SCHEMAS = frozenset(
         # certificate already held by the failed join workflow. It is not a
         # server-state echo and no separate read endpoint can produce it.
         "membership_compensation_evidence",
-        "security_rotation_local_commit",
         "schemas/recovery-receipt.schema.json",
     }
 )

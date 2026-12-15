@@ -366,7 +366,7 @@ MUST 支持：
 SHOULD 支持：
 
 - `ak.gate.account.command.issue_session_grant.v1` 规范化 HTTP binding
-- 采用 account-first onboarding 时，完整实现 `ak.gate.account.exchange.create_handoff.v1` → `ak.gate.account.command.issue_identity_binding_challenge.v1` → `ak.gate.account.command.register.v1`；不得以私有 endpoint、普通 OAuth bearer 或进程内 challenge store 替代
+- 采用 account-first onboarding 时，完整实现 `ak.gate.account.exchange.create_handoff.v1` → `ak.gate.account.command.register.v1` 单次提交；不得以私有 endpoint、普通 OAuth bearer 或无熵可复用 lease ID 替代
 - DID binding / claim attestation
 
 部署内部认证组件 MUST NOT 声明任何 Arkret role profile，也不得发布独立 service DID、service registration 或 role-local Describe。DID document / key-log 能力只能由 Station 委托给已登记 resolver，并通过 `interop_surfaces[]` 以 `delegated_resolver` 形式声明。

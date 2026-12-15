@@ -274,107 +274,34 @@
     "backup_series_id": {
       "$ref": "./agent-operations.schema.json#/$defs/backup_series_id"
     },
-    "client_step_attestation": {
-      "type": "object",
-      "required": [
-        "step",
-        "output_ref",
-        "transaction_id",
-        "transaction_request_digest",
-        "prepared_plan_digest",
-        "artifact",
-        "signature_proof"
-      ],
-      "properties": {
-        "step": {
-          "const": "local_commit",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "security-transaction.schema.json#/$defs/client_step_attestation/properties/step",
-            "owner": "security-transaction.schema.json#/$defs/client_step_attestation/properties/step",
-            "values": [
-              "local_commit"
-            ]
-          }
-        },
-        "output_ref": {
-          "$ref": "#/$defs/sha256_digest",
-          "description": "Exact local_commit_digest reserved by the SecurityRotation plan. No receipt or Recovery output is accepted."
-        },
-        "transaction_id": {
-          "$ref": "#/$defs/transaction_id"
-        },
-        "transaction_request_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
-        },
-        "prepared_plan_digest": {
-          "$ref": "#/$defs/sha256_digest"
-        },
-        "artifact": {
-          "$ref": "#/$defs/security_rotation_local_commit"
-        },
-        "signature_proof": {
-          "type": "object",
-          "required": [
-            "verification_method",
-            "signature_algorithm",
-            "signature"
-          ],
-          "properties": {
-            "verification_method": {
-              "$ref": "./common-ids.schema.json#/$defs/did_url",
-              "description": "Canonical current Account DID URL with fragment #<device_id>. The verifier resolves the device's authorized signing key, generation, revocation and pending state at the same accepted PCR cut and binds the device and artifact exactly."
-            },
-            "signature_algorithm": {
-              "type": "string",
-              "const": "Ed25519",
-              "x-arkret-value-ownership": {
-                "class": "external_literal",
-                "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-                "owner": "security-transaction.schema.json#/$defs/client_step_attestation/properties/signature_proof/properties/signature_algorithm",
-                "values": [
-                  "Ed25519"
-                ]
-              }
-            },
-            "signature": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
-              "description": "Canonical Base64URL Ed25519 signature over RFC8785_JCS({step,output_ref,transaction_id,transaction_request_digest,prepared_plan_digest,attestation_digest}). attestation_digest is SHA-256(JCS(the same typed SecurityRotation local_commit artifact)); it is reconstructed, not a wire field. Recovery cannot use this wrapper."
-            }
-          },
-          "additionalProperties": false,
-          "description": "Current accepted Device Ed25519 proof for the Rotation local_commit only. Its complete account/device/key/generation/revocation state is resolved at the same accepted PCR cut. The signature binds step, output_ref, transaction/request/plan and the exact typed local artifact digest."
-        }
-      },
-      "additionalProperties": false,
-      "description": "SecurityRotation-only final local_commit signature. Recovery authenticates its single complete original receipt and never uses this wrapper."
-    },
     "security_transaction_continue_request_body": {
       "type": "object",
-      "description": "SecurityRotation-only client local_commit terminal step, at the fixed ready prefix. Recovery has no continue or prepared resource. The server resolves the transaction kind and refuses Recovery before any side effect.",
+      "description": "SecurityRotation-only irreversible-prefix reapproval continuation. Carries solely the fresh AA reapproval (purpose=security_rotation_continue_irreversible_prefix); the Station takes transaction_id from the path and independently recomputes the authoritative continuation_basis from durable state. Rejects Recovery, non-paused transactions, 0-step or 4-step transactions, wrong approval purpose, and legacy client_attestation bodies with zero side effects.",
       "required": [
-        "request_digest",
-        "prepared_plan_digest",
-        "expected_accepted_step_count",
-        "client_attestation"
+        "aa_rotation_approval"
       ],
       "properties": {
-        "request_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
-        },
-        "prepared_plan_digest": {
-          "$ref": "#/$defs/sha256_digest"
-        },
-        "expected_accepted_step_count": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991,
-          "description": "CAS coordinate. It MUST equal the current accepted_steps length. The schema intentionally has no kind-blind maximum or {0,4} coupling; the service resolves the transaction resource, derives the next fixed step, and accepts only a terminal-ready index.",
-          "x-arkret-member-role": "count"
-        },
-        "client_attestation": {
-          "$ref": "#/$defs/client_step_attestation"
+        "aa_rotation_approval": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/security_rotation_aa_approval"
+            },
+            {
+              "properties": {
+                "purpose": {
+                  "const": "security_rotation_continue_irreversible_prefix",
+                  "x-arkret-value-ownership": {
+                    "class": "owned_symbol",
+                    "authority": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose",
+                    "owner": "security-transaction.schema.json#/$defs/security_transaction_continue_request_body/properties/aa_rotation_approval/allOf/1/properties/purpose",
+                    "values": [
+                      "security_rotation_continue_irreversible_prefix"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         }
       },
       "additionalProperties": false,
@@ -486,11 +413,11 @@
     },
     "security_rotation_accepted_steps": {
       "type": "array",
-      "maxItems": 5,
+      "maxItems": 4,
       "items": {
         "$ref": "#/$defs/accepted_step"
       },
-      "description": "Accepted prefix of the fixed Rotation order: revoke, upload_new_material, switch_authoritative_pointer, erase_old_material, local_commit. The prefix length determines the next step; no independent wire step enum exists."
+      "description": "Accepted prefix of the fixed 4-step server Rotation order: revoke, upload_new_material, switch_authoritative_pointer, erase_old_material. The prefix length determines the next step; local client activation is purely local after verified 4-step server completion."
     },
     "security_rotation_aa_approval": {
       "type": "object",
@@ -565,9 +492,48 @@
           "minLength": 86,
           "maxLength": 86,
           "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
+        },
+        "execution_window_expires_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp",
+          "description": "Required only when purpose=security_rotation_continue_irreversible_prefix. Finite new execution window deadline granted by this single reapproval."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-signature-domain": "ak.security_rotation_aa_approval.v1",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "purpose"
+            ],
+            "properties": {
+              "purpose": {
+                "const": "security_rotation_continue_irreversible_prefix",
+                "x-arkret-value-ownership": {
+                  "class": "owned_symbol",
+                  "authority": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose",
+                  "owner": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/allOf/0/if/properties/purpose",
+                  "values": [
+                    "security_rotation_continue_irreversible_prefix"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "execution_window_expires_at"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "execution_window_expires_at"
+              ]
+            }
+          }
+        }
+      ]
     },
     "security_rotation_create_request_body": {
       "type": "object",
@@ -610,56 +576,30 @@
           "$ref": "#/$defs/security_rotation_plan"
         },
         "aa_rotation_approval": {
-          "$ref": "#/$defs/security_rotation_aa_approval"
+          "allOf": [
+            {
+              "$ref": "#/$defs/security_rotation_aa_approval"
+            },
+            {
+              "properties": {
+                "purpose": {
+                  "const": "security_rotation_create",
+                  "x-arkret-value-ownership": {
+                    "class": "owned_symbol",
+                    "authority": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose",
+                    "owner": "security-transaction.schema.json#/$defs/security_rotation_create_request_body/properties/aa_rotation_approval/allOf/1/properties/purpose",
+                    "values": [
+                      "security_rotation_create"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         }
       },
       "additionalProperties": false,
       "x-arkret-name-role": "request_body"
-    },
-    "security_rotation_local_commit": {
-      "type": "object",
-      "description": "Client-authored terminal artifact. The device copies transaction_id, transaction_request_digest and prepared_plan_digest from the authoritative SecurityTransaction resource, copies local_commit_digest from its closed prepared_plan, and supplies its own device_id and canonical committed_at. No server-issued signed artifact or separate supply operation exists; the enclosing client_step_attestation authenticates this complete object.",
-      "required": [
-        "schema",
-        "transaction_id",
-        "transaction_request_digest",
-        "prepared_plan_digest",
-        "local_commit_digest",
-        "device_id",
-        "committed_at"
-      ],
-      "properties": {
-        "schema": {
-          "const": "ak.schema.security_rotation_local_commit.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "security-transaction.schema.json#/$defs/security_rotation_local_commit/properties/schema",
-            "owner": "security-transaction.schema.json#/$defs/security_rotation_local_commit/properties/schema",
-            "values": [
-              "ak.schema.security_rotation_local_commit.v1"
-            ]
-          }
-        },
-        "transaction_id": {
-          "$ref": "#/$defs/transaction_id"
-        },
-        "transaction_request_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
-        },
-        "prepared_plan_digest": {
-          "$ref": "#/$defs/sha256_digest"
-        },
-        "local_commit_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
-        },
-        "device_id": {
-          "$ref": "./common-ids.schema.json#/$defs/device_id"
-        },
-        "committed_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        }
-      },
-      "additionalProperties": false
     },
     "security_rotation_plan": {
       "type": "object",
@@ -667,8 +607,7 @@
         "revoke_unit",
         "new_secret_commitment",
         "backup_rotations",
-        "erase_confirmation_digest",
-        "local_commit_digest"
+        "erase_confirmation_digest"
       ],
       "properties": {
         "revoke_unit": {
@@ -726,10 +665,6 @@
         "erase_confirmation_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
           "description": "Must equal the non-circular projection digest over transaction_id and this plan's nested backup rotation bindings."
-        },
-        "local_commit_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
-          "description": "Must equal the non-circular projection digest over transaction_id, new_secret_commitment and this plan's nested backup rotation bindings."
         }
       },
       "additionalProperties": false
@@ -785,6 +720,46 @@
               "accepted_steps": {
                 "minItems": 4,
                 "maxItems": 4
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "terminal_outcome"
+            ],
+            "properties": {
+              "terminal_outcome": {
+                "required": [
+                  "outcome"
+                ],
+                "properties": {
+                  "outcome": {
+                    "enum": [
+                      "aborted",
+                      "expired"
+                    ],
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "security-transaction.schema.json#/$defs/security_rotation_progress_contract/allOf/2/if/properties/terminal_outcome/properties/outcome",
+                      "owner": "security-transaction.schema.json#/$defs/security_rotation_progress_contract/allOf/2/if/properties/terminal_outcome/properties/outcome",
+                      "values": [
+                        "aborted",
+                        "expired"
+                      ]
+                    },
+                    "x-arkret-outcome-scope": "security_transaction_execution"
+                  }
+                },
+                "x-arkret-outcome-scope": "security_transaction_execution"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "accepted_steps": {
+                "maxItems": 0
               }
             }
           }
@@ -957,6 +932,10 @@
         "terminal_outcome": {
           "$ref": "#/$defs/terminal_outcome",
           "x-arkret-outcome-scope": "security_transaction_execution"
+        },
+        "continuation_basis": {
+          "$ref": "#/$defs/security_rotation_continuation_basis",
+          "description": "Author-scoped projection computed by the owning Station from durable state when paused at 1..3 accepted steps after window expiry."
         }
       },
       "allOf": [
@@ -1363,6 +1342,143 @@
         }
       ],
       "x-arkret-name-role": "response_body"
+    },
+    "security_rotation_continuation_basis": {
+      "type": "object",
+      "description": "Author-scoped continuation basis derived by the owning Station from durable state when a SecurityRotationTransaction is paused at an irreversible prefix (1..3 accepted steps) after its execution window expired. Commits the original request and plan digests, ordered accepted steps digest, previous execution window expiry, and per-object remaining work commitment (distinguishing partial erase progress) without exposing secrets or client-authored worklists.",
+      "required": [
+        "transaction_request_digest",
+        "prepared_plan_digest",
+        "accepted_steps_digest",
+        "accepted_step_count",
+        "previous_window_expires_at",
+        "remaining_work_commitment"
+      ],
+      "properties": {
+        "transaction_request_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+        },
+        "prepared_plan_digest": {
+          "$ref": "#/$defs/sha256_digest"
+        },
+        "accepted_steps_digest": {
+          "$ref": "#/$defs/sha256_digest",
+          "description": "SHA-256 over RFC 8785 JCS of the exact ordered accepted_steps prefix."
+        },
+        "accepted_step_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "x-arkret-member-role": "count"
+        },
+        "previous_window_expires_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp",
+          "description": "Expiry timestamp of the immediately preceding execution window, distinguishing multiple expirations at the same accepted_step_count."
+        },
+        "remaining_work_commitment": {
+          "$ref": "#/$defs/sha256_digest",
+          "description": "Canonical SHA-256 commitment over the exact remaining server work, including per-object erase progress for remaining old backups."
+        }
+      },
+      "additionalProperties": false
+    },
+    "security_rotation_approval_request_body": {
+      "description": "Strict two-branch request to the Account Authority gate for a short-lived high-risk SecurityRotation approval (create vs continue_irreversible_prefix).",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "purpose",
+            "account_id",
+            "authorizing_device_id",
+            "device_generation",
+            "transaction_id",
+            "prepared_plan_digest",
+            "request_intent_digest"
+          ],
+          "properties": {
+            "purpose": {
+              "const": "security_rotation_create",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose",
+                "owner": "security-transaction.schema.json#/$defs/security_rotation_approval_request_body/oneOf/0/properties/purpose",
+                "values": [
+                  "security_rotation_create"
+                ]
+              }
+            },
+            "account_id": {
+              "$ref": "./common-ids.schema.json#/$defs/account_id"
+            },
+            "authorizing_device_id": {
+              "$ref": "./common-ids.schema.json#/$defs/device_id"
+            },
+            "device_generation": {
+              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+            },
+            "transaction_id": {
+              "$ref": "#/$defs/transaction_id"
+            },
+            "prepared_plan_digest": {
+              "$ref": "#/$defs/sha256_digest"
+            },
+            "request_intent_digest": {
+              "$ref": "#/$defs/sha256_digest"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "purpose",
+            "account_id",
+            "authorizing_device_id",
+            "device_generation",
+            "transaction_id",
+            "prepared_plan_digest",
+            "continuation_basis",
+            "execution_window_expires_at"
+          ],
+          "properties": {
+            "purpose": {
+              "const": "security_rotation_continue_irreversible_prefix",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose",
+                "owner": "security-transaction.schema.json#/$defs/security_rotation_approval_request_body/oneOf/1/properties/purpose",
+                "values": [
+                  "security_rotation_continue_irreversible_prefix"
+                ]
+              }
+            },
+            "account_id": {
+              "$ref": "./common-ids.schema.json#/$defs/account_id"
+            },
+            "authorizing_device_id": {
+              "$ref": "./common-ids.schema.json#/$defs/device_id"
+            },
+            "device_generation": {
+              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+            },
+            "transaction_id": {
+              "$ref": "#/$defs/transaction_id"
+            },
+            "prepared_plan_digest": {
+              "$ref": "#/$defs/sha256_digest"
+            },
+            "continuation_basis": {
+              "$ref": "#/$defs/security_rotation_continuation_basis"
+            },
+            "execution_window_expires_at": {
+              "$ref": "./time.schema.json#/$defs/timestamp"
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "x-arkret-name-role": "request_body"
     }
   }
 }

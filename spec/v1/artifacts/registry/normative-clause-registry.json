@@ -101,7 +101,7 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/conformance/encoding.md#8-cursor",
-      "section_digest": "sha256:d8dc446dbb67fa629ac932fcb7e2be5ec6a600347d05d9d78d2c0c8123611799",
+      "section_digest": "sha256:6207a48ac33dedc58f809f7ede02e65e5f1ad505f0dd525a2217716a66846560",
       "requirement": "The complete decoded cursor body, including private fields, is limited to 4,096 UTF-8 bytes. Cursors are opaque server-issued tokens bound to their query scope; clients MUST NOT parse or forge them and cross-scope replay MUST be rejected. Unknown handles, including a fresh foreign-service handle, fail with cursor_integrity_invalid before server-side advancement. Foreign-service and local-tamper recovery remain independent cases and preserve verified Commits, MLS private state and delivery ACKs through durable fresh-process readback.",
       "testability_grade": "vector",
       "evidence_refs": [
@@ -360,7 +360,7 @@
       "status": "active",
       "category": "authorization",
       "source_anchor": "spec/v1/zh/identity/contact-and-direct-conversation.md#2-contact-写链回执与-contact-round",
-      "section_digest": "sha256:d167e2372d531c5c5bbb8c211d46c8d47648598ddcc85cbaae4f12198dc8209e",
+      "section_digest": "sha256:6ed78e52cddd81a0caa16200a5b3581c83fd921b9e8f749dc80fc1b07d957244",
       "requirement": "Contact glare requests are exactly two distinct typed EventId wire strings in strict UTF-8 unsigned-byte lexical order, with receipt digests excluded as keys and tiebreakers. Receiving verifiers reject reversed or duplicate refs without normalization before deriving the round ID or founder. Participant ordering separately uses full ActorId RFC 8785 JCS bytes.",
       "testability_grade": "audit",
       "test_plan": "Run tools/checks/check_contact_round_kat.py and the SDK Contact round KAT against the same wire-order, digest-order and object-order distinction, reversed input and duplicate refs with equal or different receipt digests. Verify source construction and receiving admission use the same SDK comparison. These checks cover ordering, not a complete two-Station glare flow."
@@ -410,7 +410,7 @@
       "status": "active",
       "category": "authorization",
       "source_anchor": "spec/v1/zh/identity/contact-and-direct-conversation.md#2-contact-写链回执与-contact-round",
-      "section_digest": "sha256:d167e2372d531c5c5bbb8c211d46c8d47648598ddcc85cbaae4f12198dc8209e",
+      "section_digest": "sha256:6ed78e52cddd81a0caa16200a5b3581c83fd921b9e8f749dc80fc1b07d957244",
       "requirement": "Every Contact Event carrier authenticates the exact historical producer method and Ed25519 key through the independently determined source Station's signed confirmation receipt or lineage, then verifies the original Event signature. The first carrier needs no prior relationship, public Agent DID history, or private PCR disclosure. The projection is bound to one exact Event and cannot authorize another Event or generic Control action. Source acceptance time is fixed at the real slot confirmation, with immutable retries and the matching historical source key. Human and Agent runtime Contact Events use the closed direct producer branch (for Agent runtime, birth did:key base DID with a local runtime key_id fragment and source-bound runtime raw32 key, never substituting the birth public key); Agent controller-device Contact Events use the closed delegated branch with executed_by equal to the same-Station full controller AccountId, delegated_actor_did verifying Agent birth DID projection only, and controller relationship vouched by the trusted source Station confirmation.",
       "testability_grade": "audit",
       "test_plan": "Run check_contact_round_kat.py and test_agent_birth_scope_contract.py for source-signed producer descriptors, complete receipt digests, derived normal/glare rounds, absence commitments, did:key Agent runtime direct vs controller-device delegated branches across all five carrier conditional schemas, birth-key substitution rejection, and missing/extra/null/core-only/wrong-Agent locators or altered source-signed locator bytes. Run SDK Contact carrier cases for original producer proof verification without requiring public Agent DID history, full same-Station Account/Agent/controller/source binding, and exclusion of cross-Event or generic Control reuse. Run Coland PostgreSQL completion, slot timestamp, and historical-key recovery tests plus Inkson exact-request restart tests."

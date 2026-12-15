@@ -138,7 +138,7 @@ class AudienceContractTest(unittest.TestCase):
         check = validator("event-envelope")
         now = "2026-11-09T00:00:01.000Z"
         proof = dict(kind="detached_jws", verification_method="did:web:origin.example#key",
-                     event_digest="sha256:" + "1" * 64, created_at=now, jws="YQ..Yg")
+                     created_at=now, jws="YQ..Yg")
         content = dict(kind="ak.content.text", body="test")
         control = dict(schema="ak.schema.sidecar_exchange_control.v1", action="close",
                        exchange_id="b" * 22, request_event_id=token("event", 8),

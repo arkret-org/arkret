@@ -532,7 +532,7 @@ HTTP/JSON binding 的 cursor purpose 位置一致性如下：`purpose=stream` �
 - 同一字符串 cursor 在不同 issuing 服务间不可移植；合法外站未知句柄与本地未知句柄均 MUST 返回 `cursor_integrity_invalid`，不得猜测 issuer。
 - MLS 名册的 self 和 peer 查询都使用 `purpose=stream` 的通用 cursor。归属站向客户端签发绑定当前持有者与精确查询的游标；治理站在 peer 边界另行绑定已认证的来源站、查询 Actor 和查询切面。归属站负责保存及续用治理站的游标。每页重新检查准入，并保留同一已签 manifest 和已接纳记录顺序。
 - TTL 硬上限：barrier cursor 与 stream cursor 的 `expires_at - issued_at` 硬上限的**唯一 canonical 数值定义点**是 [`cursor.schema.json`](../../artifacts/schemas/cursor.schema.json) 的 `expires_at`；本节与 [`encoding.md` §8](../conformance/encoding.md) 都不重复字面毫秒数值。
-- 声明 `ak.feature.cursor_revoke_high_assurance.v1` feature 的服务必须实现 [`client-sync.md` §12.2.1](./client-sync.md) 的 revocation set。已撤销但仍在 TTL 内的 cursor MUST 返回 `cursor_revoked`；完整性失败仍返回 `cursor_integrity_invalid`，不得泄露 revocation set。
+- 公开游标撤销与 高保证游标撤销可选特性 在 v1 已退役（见 [`client-sync.md` §12.2.1](./client-sync.md)）；标准会话的续传与分页隔离由私有 `(issuer_id, session_id)` 绑定承担，跨会话或完整性失配统一返回 `cursor_integrity_invalid`。
 
 ### 7.1 列表分页（normative）
 

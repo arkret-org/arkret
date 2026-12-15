@@ -24,22 +24,6 @@
       "conflicts": []
     },
     {
-      "feature_id": "ak.feature.cursor_revoke_high_assurance.v1",
-      "status": "active",
-      "defined_in": "zh/sync/client-sync.md#1221-cursor-revokehigh-assurance-optional",
-      "service_kinds": [],
-      "required_operation_pairs": [
-        {
-          "operation_id": "ak.self.account.command.revoke_cursor.v1",
-          "binding_kind": "http_json"
-        }
-      ],
-      "required_profiles": [],
-      "required_limits": [],
-      "semantic_guarantees": [],
-      "conflicts": []
-    },
-    {
       "feature_id": "ak.feature.detached_jws.v1",
       "status": "active",
       "defined_in": "zh/conformance/encoding.md",

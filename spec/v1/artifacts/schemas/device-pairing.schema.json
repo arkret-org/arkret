@@ -114,7 +114,7 @@
     },
     "device_pairing_stage_request_body": {
       "type": "object",
-      "description": "Unauthenticated public stage request that mints a fresh account-less pending pairing record and carries only the canonical public key and a client nonce: the target proof cannot exist yet, because it must commit to the request id, pairing code, expiry, gate audience and server nonce that this call mints. It deliberately omits hpke_key and algorithms. Each public invocation is new and non-retry-safe; an implementation-internal retry of the same ingress must not mint a second record. The record binds no principal and grants nothing until an authenticated device authorizes it.",
+      "description": "Authenticated gate stage request (ak.gate.account.command.stage_device_pairing.v1) submitted with a pairable Bound account's DPoP-bound AccountHandoff. It carries only the canonical new_device_public_key and a client_nonce (plus optional display_name and device_metadata): the target proof cannot exist yet, because it must commit to the request id, pairing code, expiry, gate audience and server nonce that this call mints. It deliberately omits hpke_key and algorithms. Each invocation mints a fresh staged record bound to the authenticated Bound account and holder; it grants no authorization and does not supersede existing ready_for_claim records.",
       "required": [
         "new_device_public_key",
         "client_nonce"
@@ -137,7 +137,7 @@
     },
     "device_pairing_stage_response_body": {
       "type": "object",
-      "description": "Server-minted challenge inputs for the sole target proof. request id and pairing code are body-only anonymous lookup credentials; they MUST NOT enter URL path/query.",
+      "description": "Server-minted challenge inputs for the sole target proof, bound to the authenticated Bound account and handoff holder that staged the record. request id and pairing code are body-only lookup credentials for finalize and status; they MUST NOT enter URL path/query.",
       "required": [
         "device_pairing_request_id",
         "pairing_code",
@@ -167,7 +167,7 @@
     },
     "device_pairing_finalize_request_body": {
       "type": "object",
-      "description": "Authenticated one-way transition of a staged record from staged to ready_for_claim. The caller presents the exact request id and pairing code, holds the staged candidate key, and authenticates with the sender-constrained pending account handoff that supplies the exact AccountId. The service recomputes the device-lifecycle.md 2.1.2 challenge transcript from its own durable stage, verifies target_proof.device_signature with the staged new_device_public_key, and requires target_proof.account_id to equal the AccountId bound to that handoff. Exact retry of the same intent returns the same outcome, performs no second supersession, and the same request id with different content conflicts. A successful call also moves every other unaccepted ready_for_claim record of the same AccountId to terminal expired in the same durable transaction, so that account never holds two approvable records at once. The supersession key is the AccountId alone and no request member selects or suppresses it. Once the request id locates a retained record, a wrong pairing_code, AccountId/handoff mismatch, invalid transcript or signature, proof/stage mismatch, or unusable state consumes one unit of that request's ten-failure budget. Unknown ids and byte-identical replay of a recorded successful finalize do not consume the budget.",
+      "description": "Authenticated one-way transition of a staged record from staged to ready_for_claim. The caller presents the exact request id and pairing code, holds the staged candidate key, and authenticates with the sender-constrained Bound account handoff matching the same full AccountId and holder that staged the record. The service recomputes the device-lifecycle.md 2.1.2 challenge transcript from its own durable stage, verifies target_proof.device_signature with the staged new_device_public_key, and requires target_proof.account_id to equal the AccountId bound to that handoff and staged record. Exact retry of the same intent returns the same outcome, performs no second supersession, and the same request id with different content conflicts. A successful call also moves every other unaccepted ready_for_claim record of the same AccountId to terminal expired in the same durable transaction, so that account never holds two approvable records at once.",
       "required": [
         "device_pairing_request_id",
         "pairing_code",

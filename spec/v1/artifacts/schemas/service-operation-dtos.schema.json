@@ -14,12 +14,6 @@
       "$ref": "#/$defs/ActorPrivateEventSubmitRequestBody"
     },
     {
-      "$ref": "#/$defs/AccountCursorRevokeResponseBody"
-    },
-    {
-      "$ref": "#/$defs/AccountCursorRevokeRequestBody"
-    },
-    {
       "$ref": "#/$defs/AccountLogoutResponseBody"
     },
     {
@@ -266,59 +260,6 @@
         }
       },
       "additionalProperties": false
-    },
-    "AccountCursorRevokeResponseBody": {
-      "type": "object",
-      "required": [
-        "revoked"
-      ],
-      "properties": {
-        "revoked": {
-          "type": "boolean"
-        },
-        "expires_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
-    },
-    "AccountCursorRevokeRequestBody": {
-      "type": "object",
-      "required": [
-        "cursor",
-        "reason_code"
-      ],
-      "properties": {
-        "cursor": {
-          "$ref": "./common-ids.schema.json#/$defs/cursor"
-        },
-        "reason_code": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_]{0,63}$"
-        },
-        "revoke_scope": {
-          "type": "string",
-          "enum": [
-            "this_cursor",
-            "same_device",
-            "same_session"
-          ],
-          "default": "this_cursor",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/AccountCursorRevokeRequestBody/properties/revoke_scope",
-            "owner": "service-operation-dtos.schema.json#/$defs/AccountCursorRevokeRequestBody/properties/revoke_scope",
-            "values": [
-              "this_cursor",
-              "same_device",
-              "same_session"
-            ]
-          }
-        }
-      },
-      "additionalProperties": false,
-      "description": "Revoke an immutable local cursor issuance owned by the authenticated exact account and current device. Validate the canonical token and durable binding before writing. same_session requires the exact private issuing-session identity; it is not a same_device alias. Repetition is idempotent without extending the horizon. Expired, unknown, foreign, altered and unauthorized targets produce zero writes. See client-sync sections 12.2 and 12.2.1."
     },
     "AccountLogoutResponseBody": {
       "type": "object",
@@ -3601,7 +3542,7 @@
     "HumanSessionGrantRefreshRequestBody": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Human SessionGrant rotation body. The predecessor grant secret is supplied exclusively via Authorization: DPoP <session_grant> and MUST NOT be duplicated in the JSON body.",
+      "description": "Human SessionGrant rotation body. The predecessor grant secret is supplied exclusively via Authorization: DPoP <session_grant> and MUST NOT be duplicated in the JSON body. accepted_device_possession_proof.purpose is fixed to session_grant_refresh.",
       "required": [
         "device_id",
         "accepted_device_possession_proof"
@@ -3615,7 +3556,26 @@
           "$ref": "./common-ids.schema.json#/$defs/device_id"
         },
         "accepted_device_possession_proof": {
-          "$ref": "#/$defs/AcceptedDevicePossessionProof"
+          "allOf": [
+            {
+              "$ref": "#/$defs/AcceptedDevicePossessionProof"
+            },
+            {
+              "properties": {
+                "purpose": {
+                  "const": "session_grant_refresh",
+                  "x-arkret-value-ownership": {
+                    "class": "owned_symbol",
+                    "authority": "service-operation-dtos.schema.json#/$defs/AcceptedDevicePossessionProof/properties/purpose",
+                    "owner": "service-operation-dtos.schema.json#/$defs/HumanSessionGrantRefreshRequestBody/properties/accepted_device_possession_proof/allOf/1/properties/purpose",
+                    "values": [
+                      "session_grant_refresh"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         }
       },
       "x-arkret-name-role": "request_body"

@@ -464,8 +464,19 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
     def verify_detached(signature, host, public, context):
         check(signature['context']==context, 'detached_context')
         check(signature['signature_algorithm']=='Ed25519', 'detached_algorithm')
-        check(signature['signed_digest']==sha(host), 'complete_unsigned_digest')
-        envelope={key:signature[key] for key in ['context','signature_algorithm','verification_method','signed_digest','created_at']}
+        four_omitted = {
+            'ak.stream_commit_signature.v1',
+            'ak.realm_authority_handoff_old_signature.v1',
+            'ak.realm_authority_handoff_new_acceptance_signature.v1',
+            'ak.realm_snapshot_signature.v1',
+        }
+        if context in four_omitted:
+            check('signed_digest' not in signature, 'wire_signed_digest_omitted')
+            envelope={key:signature[key] for key in ['context','signature_algorithm','verification_method','created_at']}
+            envelope['signed_digest']=sha(host)
+        else:
+            check(signature['signed_digest']==sha(host), 'complete_unsigned_digest')
+            envelope={key:signature[key] for key in ['context','signature_algorithm','verification_method','signed_digest','created_at']}
         Ed25519PublicKey.from_public_bytes(raw(public)).verify(raw(signature['signature']),(context+'\n').encode()+jcs(envelope))
     import json
     try:
@@ -476,7 +487,7 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
         check(transcript['keys']['origin_governor_public_key_b64u']==station,'published_station_key')
         event=transcript['event'];proof=event['producer_proof'];body={key:value for key,value in event.items() if key not in ['event_id','producer_proof','unsigned']}
         check(event['event_id']==token('event',body),'event_content_id')
-        check(proof['event_digest']==sha(body),'event_digest')
+        check('event_digest' not in proof,'wire_event_digest_omitted')
         binding={'context':'ak.event_proof.v1','event_digest':sha(body),'actor_id':event['actor_id'],'verification_method':proof['verification_method'],'created_at':proof['created_at']}
         for key in ['domain','audience']:
             if key in proof:binding[key]=proof[key]
@@ -516,9 +527,9 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
         check(commit['event_ref']==event['event_id'] and commit['stream_ref']['realm_id']==event['scope_ref']['realm_id'] and commit['stream_ref']==event['scope_ref'],'commit_exact_target')
         check(commit['producer_signer_fact_digest']==sha(fact),'original_governor_fact_digest')
         check(commit['producer_signer_fact_digest']!=sha(transcript['alternate_fact']),'alternate_source_cannot_replace_governor_choice')
-        verify_detached(commit['signature'],unsigned,station,'ak.stream_commit_signature.v1')
+        verify_detached(commit['signature'],id_body,station,'ak.stream_commit_signature.v1')
         check(commit['signature']['created_at']==commit['committed_at'],'commit_signature_time')
-        check(transcript['commit_signature_transcript']['unsigned_projection']==unsigned,'commit_transcript_projection')
+        check(transcript['commit_signature_transcript']['unsigned_projection']==id_body,'commit_transcript_projection')
         target={'event_id':event['event_id'],'commit_id':commit['commit_id'],'stream_ref':commit['stream_ref'],'stream_position':commit['stream_position']}
         entry={'target':target,'producer_signer_fact':fact}
         check(transcript['replication']=={'event_submission':{'event':event},'source_commit':commit,'producer_signer_fact':fact},'replication_originals')
@@ -547,10 +558,11 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
         check(targets == sorted(targets, key=order), 'handoff_inventory_canonical_order')
         check(sorted(targets,key=order) == sorted(expected_targets,key=order), 'handoff_inventory_exact_fenced_set')
         check(inventory==[entry],'handoff_complete_original_fact')
-        check(h['handoff_id']==token('realm_authority_handoff',{key:value for key,value in hu.items() if key!='handoff_id'}),'handoff_content_id')
-        verify_detached(h['old_authority_signature'],hu,station,'ak.realm_authority_handoff_old_signature.v1')
-        verify_detached(h['new_authority_acceptance_signature'],hu,human,'ak.realm_authority_handoff_new_acceptance_signature.v1')
-        check(h['old_authority_signature']['signed_digest']==h['new_authority_acceptance_signature']['signed_digest'],'handoff_same_projection')
+        hcore={key:value for key,value in hu.items() if key!='handoff_id'}
+        check(h['handoff_id']==token('realm_authority_handoff',hcore),'handoff_content_id')
+        verify_detached(h['old_authority_signature'],hcore,station,'ak.realm_authority_handoff_old_signature.v1')
+        verify_detached(h['new_authority_acceptance_signature'],hcore,human,'ak.realm_authority_handoff_new_acceptance_signature.v1')
+        check('signed_digest' not in h['old_authority_signature'] and 'signed_digest' not in h['new_authority_acceptance_signature'],'handoff_wire_omits_signed_digest')
     except Exception as exc:
         errors.append('cryptographic_transcript_invalid:'+type(exc).__name__)
     return errors

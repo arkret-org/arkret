@@ -3,8 +3,8 @@
   "identity_key": "operation_bundle_id",
   "closures": [
     {
-      "operation_bundle_id": "ak.operation_bundle.applet_service.applet.v1",
-      "sha256": "sha256:fddf1bacfed3231dac3467b55d0071d3b2ae149d44bfd791013542a6ee19bd51"
+      "operation_bundle_id": "ak.operation_bundle.applet_service.applet_current.v1",
+      "sha256": "sha256:e1adcf1fe179a87e51a7708d7d72513f06248f753d833cd18a88ff00f657f95f"
     },
     {
       "operation_bundle_id": "ak.operation_bundle.applet_service.service_resolution.v1",
@@ -27,16 +27,16 @@
       "sha256": "sha256:1cc96f4787fed7935639916e547ad236f9ebe162d27e6440fcec93bcaf29006f"
     },
     {
-      "operation_bundle_id": "ak.operation_bundle.station.account_authority.v1",
-      "sha256": "sha256:fa69550f9f0797a047521280b4f9003af87f837f68b00646958a767ce6c9289a"
+      "operation_bundle_id": "ak.operation_bundle.station.account_authority_current.v1",
+      "sha256": "sha256:5c6bb9ca1194c589968590f320c1ef7068f09eac6837ad008e8ea281d3c174eb"
     },
     {
-      "operation_bundle_id": "ak.operation_bundle.station.account_authority_support.v1",
-      "sha256": "sha256:17e5239605b1b274595287d7c44510cf199c4461cdfa3546517f6379e039df9a"
+      "operation_bundle_id": "ak.operation_bundle.station.account_authority_support_current.v1",
+      "sha256": "sha256:7c2636c2ece3b53f5e4e79ddfb1fd2b5d3cb2a2c5029e78a07ed9a1049d0b982"
     },
     {
-      "operation_bundle_id": "ak.operation_bundle.station.account_gate_pairing.v1",
-      "sha256": "sha256:2c74aee96ed345dfe9df32ffa69933969b28f149797dd7ec7958c883478dd741"
+      "operation_bundle_id": "ak.operation_bundle.station.account_gate_pairing_current.v1",
+      "sha256": "sha256:c74868b6b9501a53d1c74e88ab636e2451de1d6fd8e83a0b1e3560eee5d0303a"
     },
     {
       "operation_bundle_id": "ak.operation_bundle.station.agent_runtime.v1",
@@ -51,12 +51,12 @@
       "sha256": "sha256:00ff0c6cea529fdb74de3d4bf03be1fc85b777ed8fedc21aad9663e05834ab39"
     },
     {
-      "operation_bundle_id": "ak.operation_bundle.station.device_pairing_handoff.v1",
-      "sha256": "sha256:327b13926746e62347899019ffe8b0b408493cd2bfbf4b65e0bb4ace4315e5a6"
+      "operation_bundle_id": "ak.operation_bundle.station.device_pairing_handoff_read.v1",
+      "sha256": "sha256:fa22e486e445e9b58f8bc4e523f116b88cb771c76f2409fccf1622945a0cc03b"
     },
     {
-      "operation_bundle_id": "ak.operation_bundle.station.http_core_current.v1",
-      "sha256": "sha256:02348697b8acbc250a746c71450c7e3fe26b86d222e8495fff7356530ec66e10"
+      "operation_bundle_id": "ak.operation_bundle.station.http_core_active.v1",
+      "sha256": "sha256:149d83d59df6a64dd1adfca636ffe0b4cd3b90bc5abc09d8c5b90be0c165dce8"
     },
     {
       "operation_bundle_id": "ak.operation_bundle.station.http_peer_watch_current.v1",

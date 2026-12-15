@@ -237,7 +237,7 @@ class RealmActorContractTests(unittest.TestCase):
         bundles = {row["operation_bundle_id"]: row
                    for row in catalog["operation_registry"]["operation_bundles"]}
         station = bundles["ak.operation_bundle.station.applet.v1"]
-        applet = bundles["ak.operation_bundle.applet_service.applet.v1"]
+        applet = bundles["ak.operation_bundle.applet_service.applet_current.v1"]
         self.assertEqual("station", station["service_kind"])
         self.assertEqual("applet_service", applet["service_kind"])
         members = lambda row: {(entry["operation_id"], entry["binding_kind"])
@@ -247,7 +247,6 @@ class RealmActorContractTests(unittest.TestCase):
             ("ak.edge.applet.read.protocol_metadata.v1", "http_json"),
             ("ak.edge.applet.third_party_locations.read.list.v1", "http_json"),
             ("ak.edge.applet.actor.read.resolve.v1", "http_json"),
-            ("ak.edge.applet.managed_actor.command.author.v1", "http_json"),
             ("ak.edge.applet.configuration.command.execute.v1", "http_json"),
         }
         self.assertTrue(exclusive.isdisjoint(members(station)))
@@ -533,7 +532,7 @@ class RealmActorContractTests(unittest.TestCase):
 
     def test_private_create_envelope_and_controller_branch(self):
         candidate = signature_fixture()["cases"][0]["candidate"]
-        event = {"event_id":token("event"), "kind":"ak.realm.actor.create", "scope_ref":{"kind":"realm_control","realm_id":token("realm")}, "actor_id":{"kind":"service","service_id":candidate["service_id"]}, "created_at":"2026-10-19T00:00:00.000Z", "payload":candidate, "applet_id":candidate["applet_id"], "authorization_ref":candidate["creation_authorization_ref"], "producer_proof":{"kind":"detached_jws","verification_method":candidate["control_method_kid"],"event_digest":"sha256:"+"1"*64,"created_at":"2026-10-19T00:00:00.000Z","jws":"YQ..Yg"}}
+        event = {"event_id":token("event"), "kind":"ak.realm.actor.create", "scope_ref":{"kind":"realm_control","realm_id":token("realm")}, "actor_id":{"kind":"service","service_id":candidate["service_id"]}, "created_at":"2026-10-19T00:00:00.000Z", "payload":candidate, "applet_id":candidate["applet_id"], "authorization_ref":candidate["creation_authorization_ref"], "producer_proof":{"kind":"detached_jws","verification_method":candidate["control_method_kid"],"created_at":"2026-10-19T00:00:00.000Z","jws":"YQ..Yg"}}
         validator = self.validator("event-envelope", "#/$defs/shared_event_envelope")
         validator.validate(event)
         for change in [{"scope_ref":{"kind":"realm","realm_id":token("realm")}}, {"actor_id":actor()}, {"executed_by":actor()}]:
@@ -668,7 +667,7 @@ class RealmActorContractTests(unittest.TestCase):
         payload = {**case["unsigned_projection"]["payload_without_control_signature"], "control_signature":case["signature"]}
         self.validator("realm-actor", "#/$defs/recovery_begin_payload").validate(payload)
         candidate=signature_fixture()["cases"][0]["candidate"]
-        event={"event_id":token("event"),"kind":"ak.realm.actor.recovery.begin","scope_ref":{"kind":"realm_control","realm_id":token("realm")},"actor_id":{"kind":"service","service_id":candidate["service_id"]},"created_at":"2026-10-19T00:00:00.000Z","payload":payload,"applet_id":candidate["applet_id"],"producer_proof":{"kind":"detached_jws","verification_method":candidate["control_method_kid"],"event_digest":"sha256:"+"1"*64,"created_at":"2026-10-19T00:00:00.000Z","jws":"YQ..Yg"}}
+        event={"event_id":token("event"),"kind":"ak.realm.actor.recovery.begin","scope_ref":{"kind":"realm_control","realm_id":token("realm")},"actor_id":{"kind":"service","service_id":candidate["service_id"]},"created_at":"2026-10-19T00:00:00.000Z","payload":payload,"applet_id":candidate["applet_id"],"producer_proof":{"kind":"detached_jws","verification_method":candidate["control_method_kid"],"created_at":"2026-10-19T00:00:00.000Z","jws":"YQ..Yg"}}
         v=self.validator("event-envelope","#/$defs/shared_event_envelope");v.validate(event)
         for change in [{"actor_id":actor()},{"authorization_ref":token("grant")},{"executed_by":actor()},{"scope_ref":{"kind":"realm","realm_id":token("realm")}}]:
             self.assertFalse(v.is_valid({**event,**change}))

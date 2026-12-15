@@ -52,7 +52,7 @@ class OperationErrorMappingAliasTest(unittest.TestCase):
         ))
 
     def test_account_cursor_recovery_errors_cannot_be_omitted(self) -> None:
-        for code in ("cursor_expired", "cursor_integrity_invalid", "cursor_revoked"):
+        for code in ("cursor_expired", "cursor_integrity_invalid"):
             with self.subTest(code=code):
                 def mutate(mapping: dict) -> None:
                     row = next(

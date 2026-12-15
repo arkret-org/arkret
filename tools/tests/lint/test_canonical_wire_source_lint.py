@@ -56,11 +56,14 @@ class CanonicalWireSourceLintTest(unittest.TestCase):
 
     def test_draft_event_id_mirror_fails(self) -> None:
         def mutate(schema) -> None:
-            draft = schema["$defs"]["prepared_event_draft"]
-            draft["properties"]["event_id"] = {"type": "string"}
+            schema["$defs"]["prepared_event_draft"] = {
+                "type": "object",
+                "required": ["unsigned_event_base64url", "event_digest"],
+                "properties": {"unsigned_event_base64url": {"type": "string"}, "event_digest": {"type": "string"}},
+            }
 
         errors = self._lint("principal-operations.schema.json", mutate)
-        self.assertTrue(any("define only bytes and typed digest" in error for error in errors), errors)
+        self.assertTrue(any("retired prepared_event_draft" in error for error in errors), errors)
 
     def test_new_sidecar_id_mirror_fails(self) -> None:
         def mutate(schema) -> None:
@@ -89,7 +92,7 @@ class CanonicalWireSourceLintTest(unittest.TestCase):
             }
 
         errors = self._lint("contact-operations.schema.json", mutate)
-        self.assertTrue(any("direct generic draft reference" in error for error in errors), errors)
+        self.assertTrue(any("retired prepared_event_draft" in error for error in errors), errors)
 
     def test_cleanup_status_mirror_fails(self) -> None:
         def mutate(schema) -> None:

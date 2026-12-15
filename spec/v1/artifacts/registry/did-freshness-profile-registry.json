@@ -119,18 +119,6 @@
   "call_sites": [
     {
       "site_kind": "operation",
-      "site_id": "ak.gate.account.command.issue_identity_binding_challenge.v1",
-      "evidence_class": "registration_control",
-      "freshness_profile_id": "ak.did_freshness.registration_current.v1"
-    },
-    {
-      "site_kind": "operation",
-      "site_id": "ak.gate.account.command.issue_did_binding_challenge.v1",
-      "evidence_class": "registration_control",
-      "freshness_profile_id": "ak.did_freshness.registration_current.v1"
-    },
-    {
-      "site_kind": "operation",
       "site_id": "ak.root.identity.command.submit_did_operation.v1",
       "evidence_class": "method_successor",
       "freshness_profile_id": "ak.did_freshness.method_successor.v1"

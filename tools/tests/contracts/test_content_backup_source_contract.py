@@ -48,7 +48,7 @@ def signed_original_and_attestation():
                'actor_id': event['actor_id'], 'verification_method': method, 'created_at': event['created_at']}
     signer = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(fixture['kat']['signing_seed_hex']))
     signature = signer.sign(jcs(binding))
-    event['producer_proof'] = {key: binding[key] for key in ['event_digest', 'verification_method', 'created_at']}
+    event['producer_proof'] = {key: binding[key] for key in ['verification_method', 'created_at']}
     event['producer_proof'].update({'kind': 'detached_jws', 'jws': b64(b'{"alg":"Ed25519"}') + '..' + b64(signature)})
     slots = [{'content_path': '/payload/' + key, 'protection': event['payload'][key]['encryption_context']['protection']}
              for key in ['encrypted_content', 'encrypted_metadata']]
@@ -127,10 +127,10 @@ class ContentBackupSourceContractTest(unittest.TestCase):
                 preimage = {k: v for k, v in event.items() if k not in ['event_id', 'producer_proof', 'unsigned']}
                 digest = hashlib.sha256(jcs(preimage)).digest()
                 self.assertEqual(event['event_id'], 'ak:event:' + b64(b'\x01' + digest))
-                self.assertEqual(event['producer_proof']['event_digest'], 'sha256:' + digest.hex())
+                self.assertNotIn('event_digest', event['producer_proof'])
                 producer_binding = json.loads(bytes.fromhex(case['producer_binding_hex']))
                 self.assertEqual(producer_binding['actor_id'], event['actor_id'])
-                self.assertEqual(producer_binding['event_digest'], event['producer_proof']['event_digest'])
+                self.assertEqual(producer_binding['event_digest'], 'sha256:' + digest.hex())
                 self.assertEqual(producer_binding['verification_method'], event['producer_proof']['verification_method'])
                 Ed25519PublicKey.from_public_bytes(unb64(case['producer']['signature_key_base64url'])).verify(
                     unb64(event['producer_proof']['jws'].split('..')[1]), bytes.fromhex(case['producer_binding_hex']))

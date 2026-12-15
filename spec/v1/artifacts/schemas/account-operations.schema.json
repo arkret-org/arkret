@@ -17,12 +17,6 @@
       "$ref": "#/$defs/account_onboarding_state"
     },
     {
-      "$ref": "#/$defs/identity_binding_challenge_request_body"
-    },
-    {
-      "$ref": "#/$defs/identity_binding_challenge_response_body"
-    },
-    {
       "$ref": "#/$defs/account_register_request_body"
     },
     {
@@ -469,11 +463,9 @@
     },
     "account_registration_control_proof": {
       "type": "object",
-      "description": "Fresh current-control authorization for complete published-DID account registration. It is valid only with published_identity. The request_canonical_digest binds that complete branch, including its lease/fence, full anchor, evidence draft, ordered genesis and initial session. The signature is UTF8(ak.account_registration_control_proof.v1 followed by LF) followed by RFC8785_JCS of this complete object with only signature omitted. No method-derived field is injected into the signed object. The verified terminal active update key signs; the verifier independently checks high-tier currentness at challenge and first registration admission. The explicit anchor/genesis/session/lease fields are reconstructed from the frozen published_identity request and separately compared at Station PCR admission; request_canonical_digest does not substitute for these bindings.",
+      "description": "Fresh current-control authorization for complete single-shot published-DID account registration. It is valid only with published_identity. The request_canonical_digest binds that complete branch, including its CSPRNG identity_creation_lease_id, lease_fence, full anchor, evidence draft, ordered genesis and initial session. The signature is UTF8(ak.account_registration_control_proof.v1 followed by LF) followed by RFC8785_JCS of this complete object with only signature omitted. No method-derived field is injected into the signed object. The verified terminal active update key signs; the verifier independently checks high-tier currentness before first registration admission. The explicit anchor/genesis/session/lease fields are reconstructed from the frozen published_identity request and separately compared at Station PCR admission; request_canonical_digest does not substitute for these bindings.",
       "required": [
         "proof_kind",
-        "challenge_id",
-        "challenge",
         "purpose",
         "request_canonical_digest",
         "account_subject",
@@ -493,8 +485,6 @@
         "audience_id",
         "origin",
         "trust_domain",
-        "issued_at",
-        "expires_at",
         "verification_method",
         "signature_algorithm",
         "signature"
@@ -510,13 +500,6 @@
               "did_bound_signature"
             ]
           }
-        },
-        "challenge_id": {
-          "$ref": "#/$defs/opaque_registration_id"
-        },
-        "challenge": {
-          "type": "string",
-          "minLength": 22
         },
         "purpose": {
           "const": "account_binding_for_published_did",
@@ -539,7 +522,7 @@
         },
         "principal_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id",
-          "description": "Stable did_core_id echoed by the challenge and equal to project(did)."
+          "description": "Stable did_core_id equal to project(did)."
         },
         "did": {
           "$ref": "#/$defs/did",
@@ -593,7 +576,7 @@
         },
         "dpop_jkt": {
           "$ref": "#/$defs/dpop_jkt",
-          "description": "DPoP holder thumbprint echoed by the durable challenge."
+          "description": "DPoP holder thumbprint bound to the authenticated AccountHandoff and live lease."
         },
         "audience_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -603,13 +586,6 @@
         },
         "trust_domain": {
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
-        },
-        "issued_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "expires_at": {
-          "$ref": "#/$defs/timestamp",
-          "description": "Issued lifetime MUST be no greater than 300 seconds."
         },
         "verification_method": {
           "$ref": "#/$defs/did_url",
@@ -772,7 +748,8 @@
       ],
       "properties": {
         "identity_creation_lease_id": {
-          "$ref": "#/$defs/opaque_registration_id"
+          "$ref": "#/$defs/opaque_registration_id",
+          "description": "Server-minted cryptographically random, unpredictable, non-reusable lease identifier. Extending a first-time registration deadline requires minting a new random lease_id, invalidating unaccepted proofs bound to the old lease_id."
         },
         "fence": {
           "type": "integer",
@@ -808,7 +785,7 @@
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp",
-          "description": "Lease expiry. Issued lifetime MUST be no greater than 15 minutes; 15 minutes is also the v1 default."
+          "description": "Lease expiry measured from when the Account Authority minted this identity_creation_lease_id. Issued lifetime MUST be no greater than 15 minutes; 15 minutes is also the v1 default."
         },
         "reserved_identity": {
           "$ref": "#/$defs/reserved_identity_creation",
@@ -941,7 +918,7 @@
         },
         "account_subject": {
           "$ref": "#/$defs/account_subject",
-          "description": "Stable subject for the authenticated service account. The client freezes this value from the DPoP-bound handoff and MUST require the identity-binding challenge to echo it byte-for-byte before signing."
+          "description": "Stable subject for the authenticated service account. The client freezes this value from the DPoP-bound handoff and binds it into registration control proofs."
         },
         "preferred_locale": {
           "type": "string",
@@ -970,25 +947,25 @@
         },
         "allowed_operations": {
           "const": [
-            "ak.gate.account.command.issue_identity_binding_challenge.v1",
-            "ak.gate.account.command.issue_did_binding_challenge.v1",
+            "ak.gate.account.read.onboarding.v1",
             "ak.gate.account.command.abandon_identity_creation.v1",
             "ak.gate.account.command.register.v1",
+            "ak.gate.account.command.stage_device_pairing.v1",
             "ak.gate.account.command.finalize_device_pairing.v1",
             "ak.gate.account.command.issue_session_grant.v1",
             "ak.gate.account.command.issue_recovery_completion_grant.v1"
           ],
-          "description": "Closed set of operations this handoff may be presented at. The abandonment command is a member because a never-accepted PCR leaves the holder without a principal, so no principal-bound ak.session.grant can carry them. The device-pairing finalize command is a member for the mirror reason: a fresh device of an already bound account has no accepted-device signer yet, so this handoff is the only sender-constrained credential that can supply the exact AccountId its target proof must sign. Membership here does not widen the handoff into a session credential.",
+          "description": "Closed set of operations this handoff may be presented at. read.onboarding is registered exclusively for same-account, same-bearer, same-holder read-only reconciliation and remains readable until original handoff expiry after register consumption (unless revoked), separate from consumable command authority. abandon_identity_creation is a member because a never-accepted PCR leaves the holder without a principal. stage_device_pairing and finalize_device_pairing are members for a pairable bound account's fresh candidate device that has no accepted-device signer yet; deactivated recovery-only handoffs, registration leases, and read-only onboarding exceptions MUST NOT be widened into pairing authority. Membership here does not widen the handoff into a session credential.",
           "x-arkret-value-ownership": {
             "class": "structured_literal",
             "authority": "account-operations.schema.json#/$defs/account_handoff_response_body/properties/allowed_operations",
             "owner": "account-operations.schema.json#/$defs/account_handoff_response_body/properties/allowed_operations",
             "values": [
               [
-                "ak.gate.account.command.issue_identity_binding_challenge.v1",
-                "ak.gate.account.command.issue_did_binding_challenge.v1",
+                "ak.gate.account.read.onboarding.v1",
                 "ak.gate.account.command.abandon_identity_creation.v1",
                 "ak.gate.account.command.register.v1",
+                "ak.gate.account.command.stage_device_pairing.v1",
                 "ak.gate.account.command.finalize_device_pairing.v1",
                 "ak.gate.account.command.issue_session_grant.v1",
                 "ak.gate.account.command.issue_recovery_completion_grant.v1"
@@ -1051,96 +1028,6 @@
       },
       "additionalProperties": false
     },
-    "identity_binding_challenge_request_body": {
-      "type": "object",
-      "required": [
-        "request_id",
-        "identity_creation_lease_id",
-        "lease_fence",
-        "did",
-        "principal_registration_anchor",
-        "pcr_realm_id",
-        "realm_create_payload_digest",
-        "founding_authorize_payload_digest",
-        "initial_session_request_digest"
-      ],
-      "properties": {
-        "request_id": {
-          "$ref": "#/$defs/request_id"
-        },
-        "identity_creation_lease_id": {
-          "$ref": "#/$defs/opaque_registration_id"
-        },
-        "lease_fence": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "did": {
-          "$ref": "#/$defs/did",
-          "description": "Complete standard DID whose registered method adapter MUST project to the principal_id the Account Authority derives from principal_registration_anchor."
-        },
-        "principal_registration_anchor": {
-          "$ref": "./principal-registration-anchor.schema.json"
-        },
-        "pcr_realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "realm_create_payload_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "founding_authorize_payload_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "initial_session_request_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        }
-      },
-      "additionalProperties": false
-    },
-    "identity_binding_challenge_response_body": {
-      "type": "object",
-      "description": "Only fresh challenge material and domain separation. The authority durably retains the full request, account/handoff subject, lease/fence, DID operation and independently derived pins, PCR/genesis/session digests, audience/origin/trust-domain, and rechecks all of them atomically at registration. The client reconstructs the proof from its frozen submission and authenticated onboarding context.",
-      "required": [
-        "request_id",
-        "challenge_id",
-        "challenge",
-        "purpose",
-        "issued_at",
-        "expires_at"
-      ],
-      "properties": {
-        "request_id": {
-          "$ref": "#/$defs/request_id"
-        },
-        "challenge_id": {
-          "$ref": "#/$defs/opaque_registration_id"
-        },
-        "challenge": {
-          "type": "string",
-          "minLength": 22
-        },
-        "purpose": {
-          "const": "account_binding_and_pcr_genesis",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "account-operations.schema.json#/$defs/identity_binding_challenge_response_body/properties/purpose",
-            "owner": "account-operations.schema.json#/$defs/identity_binding_challenge_response_body/properties/purpose",
-            "values": [
-              "account_binding_and_pcr_genesis"
-            ]
-          }
-        },
-        "issued_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "expires_at": {
-          "$ref": "#/$defs/timestamp"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
-    },
     "pcr_genesis_unit_kinds": {
       "type": "array",
       "description": "Closed ordered declaration copied into the identity-root creation transcript.",
@@ -1173,11 +1060,9 @@
     },
     "identity_creation_control_proof": {
       "type": "object",
-      "description": "Fresh proof signed by the WebVH registration root control key. The verifier derives that key from the accepted did:webvh entry's parameters.updateKeys[0] in principal_registration_anchor and MUST NOT treat a request-supplied key or a DID Document verificationMethod as authority. proof_kind is fixed to did_webvh_inception_update_key and MUST agree with anchor_kind=webvh_registration. The Ed25519 signature covers every field except signature as canonical JSON with domain separator ak.identity_creation_control_proof.v1; signature_algorithm is part of those signed bytes.",
+      "description": "Fresh proof signed by the WebVH registration root control key for single-shot identity-creation registration. The verifier derives that key from the accepted did:webvh entry's parameters.updateKeys[0] in principal_registration_anchor and MUST NOT treat a request-supplied key or a DID Document verificationMethod as authority. proof_kind is fixed to did_webvh_inception_update_key and MUST agree with anchor_kind=webvh_registration. Freshness and single-attempt isolation are anchored by the server-minted CSPRNG identity_creation_lease_id (valid at most 15 minutes from minting) and lease_fence. The Ed25519 signature covers every field except signature as canonical JSON with domain separator ak.identity_creation_control_proof.v1; signature_algorithm is part of those signed bytes.",
       "required": [
         "proof_kind",
-        "challenge_id",
-        "challenge",
         "purpose",
         "account_subject",
         "principal_id",
@@ -1196,8 +1081,6 @@
         "audience_id",
         "origin",
         "trust_domain",
-        "issued_at",
-        "expires_at",
         "verification_key_multibase",
         "signature_algorithm",
         "signature"
@@ -1217,13 +1100,6 @@
               "did_webvh_inception_update_key"
             ]
           }
-        },
-        "challenge_id": {
-          "$ref": "#/$defs/opaque_registration_id"
-        },
-        "challenge": {
-          "type": "string",
-          "minLength": 22
         },
         "purpose": {
           "const": "account_binding_and_pcr_genesis",
@@ -1295,12 +1171,6 @@
         },
         "trust_domain": {
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
-        },
-        "issued_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "expires_at": {
-          "$ref": "#/$defs/timestamp"
         },
         "verification_key_multibase": {
           "type": "string",
@@ -2344,149 +2214,6 @@
       "additionalProperties": false,
       "x-arkret-name-role": "response_body"
     },
-    "did_binding_challenge_request_body": {
-      "type": "object",
-      "required": [
-        "request_id",
-        "identity_creation_lease_id",
-        "lease_fence",
-        "principal_id",
-        "did",
-        "principal_registration_anchor",
-        "pcr_realm_id",
-        "realm_create_payload_digest",
-        "founding_authorize_payload_digest",
-        "initial_session_request_digest"
-      ],
-      "properties": {
-        "request_id": {
-          "$ref": "#/$defs/request_id"
-        },
-        "identity_creation_lease_id": {
-          "$ref": "#/$defs/opaque_registration_id"
-        },
-        "lease_fence": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "principal_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "did": {
-          "$ref": "#/$defs/did",
-          "description": "Complete standard DID whose registered method adapter MUST project to the principal_id the Account Authority derives from principal_registration_anchor."
-        },
-        "principal_registration_anchor": {
-          "$ref": "./principal-registration-anchor.schema.json"
-        },
-        "pcr_realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "realm_create_payload_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "founding_authorize_payload_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "initial_session_request_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        }
-      },
-      "additionalProperties": false,
-      "description": "Freeze complete published-DID account initialization intent under the live lease/fence. The caller supplies the full anchor as primary material; the designated fact owner independently resolves the DID at high tier and requires the current verified head/key and exact anchor to agree. Caller history is never trusted as a resolution result. No registry write or PCR effect occurs here."
-    },
-    "did_binding_challenge_response_body": {
-      "type": "object",
-      "description": "Durable single-use published-DID challenge. Existing echoed identity/key/holder fields are compared with the frozen request and authenticated account context. The record additionally retains the entire request, lease/fence, anchor and PCR/genesis/initial-session digests. Register requires proof plus published_identity, rechecks currentness before first acceptance and freezes the exact outcome. No witness_evidence string substitutes for independently verified method-native witness/freshness.",
-      "required": [
-        "request_id",
-        "challenge_id",
-        "challenge",
-        "purpose",
-        "account_subject",
-        "principal_id",
-        "did",
-        "did_version_id",
-        "control_key_digest",
-        "dpop_jkt",
-        "audience_id",
-        "origin",
-        "trust_domain",
-        "issued_at",
-        "expires_at"
-      ],
-      "properties": {
-        "request_id": {
-          "$ref": "#/$defs/request_id"
-        },
-        "challenge_id": {
-          "$ref": "#/$defs/opaque_registration_id"
-        },
-        "challenge": {
-          "type": "string",
-          "minLength": 22
-        },
-        "purpose": {
-          "const": "account_binding_for_published_did",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "account-operations.schema.json#/$defs/did_binding_challenge_response_body/properties/purpose",
-            "owner": "account-operations.schema.json#/$defs/did_binding_challenge_response_body/properties/purpose",
-            "values": [
-              "account_binding_for_published_did"
-            ]
-          }
-        },
-        "account_subject": {
-          "$ref": "#/$defs/non_empty_string",
-          "description": "Service account subject that will own the binding. Signed so the proof cannot be replayed against another account."
-        },
-        "principal_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "did": {
-          "$ref": "#/$defs/did",
-          "description": "Server-resolved did echoed into the signed proof transcript; it MUST project to principal_id."
-        },
-        "did_version_id": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/non_empty_string"
-            },
-            {
-              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
-            }
-          ],
-          "description": "versionId of the entry the Account Authority resolved as current; the proof MUST be signed by that entry's active update key."
-        },
-        "control_key_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "dpop_jkt": {
-          "$ref": "#/$defs/dpop_jkt"
-        },
-        "audience_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "origin": {
-          "$ref": "./common-ids.schema.json#/$defs/web_origin"
-        },
-        "trust_domain": {
-          "$ref": "./common-ids.schema.json#/$defs/trust_domain"
-        },
-        "issued_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "expires_at": {
-          "$ref": "#/$defs/timestamp",
-          "description": "Issued lifetime MUST be no greater than 300 seconds."
-        }
-      },
-      "additionalProperties": false,
-      "$comment": "The method adapter derives the canonical pinned version/entry commitment. control_key_digest serves bounded evidence consumers, and signed method transcript positions are reconstructed from the pinned entry; caller-supplied digest mirrors are rejected.",
-      "x-arkret-name-role": "response_body"
-    },
     "identity_abandonment_request_body": {
       "type": "object",
       "description": "Single explicit command using a fresh holder-bound account handoff grant. The authority MUST verify a successful authentication event later than the frozen reservation creation, not merely a refreshed token. Current account, lease/fence, holder binding and never-accepted PCR are rechecked atomically. Authentication strength and cooldown remain deployment governance.",
@@ -2528,7 +2255,7 @@
     },
     "identity_abandonment_response_body": {
       "type": "object",
-      "description": "Exact terminal outcome of explicitly abandoning the frozen local registration reservation before any PCR acceptance. identity_creation retains the orphan-anchor rule. published_did cancels only this account initialization attempt and tombstones its request/challenge: it never deactivates, globally tombstones or makes the external DID unusable. Both suppress the old holder-readable checkpoint and release the lease atomically; unresolved PCR dispatch must be reconciled first.",
+      "description": "Exact terminal outcome of explicitly abandoning the frozen local registration reservation before any PCR acceptance. identity_creation retains the orphan-anchor rule. published_did cancels only this account initialization attempt and tombstones its request: it never deactivates, globally tombstones or makes the external DID unusable. Both suppress the old holder-readable checkpoint and release the lease atomically; unresolved PCR dispatch must be reconciled first.",
       "required": [
         "request_id",
         "account_subject",

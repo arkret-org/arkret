@@ -284,10 +284,11 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
         original = dict(event)
         proof = original.pop("producer_proof")
         require(original.pop("event_id") == address("event", original), "event_content_address")
-        require(proof["event_digest"] == digest(original), "event_digest")
+        require("event_digest" not in proof, "wire_event_digest_forbidden")
+        recomputed = digest(original)
         require(proof["verification_method"] == fixture[role]["kid"], "event_method")
         message = {"context": "ak.event_proof.v1", "actor_id": event["actor_id"],
-                   "event_digest": proof["event_digest"], "verification_method": proof["verification_method"],
+                   "event_digest": recomputed, "verification_method": proof["verification_method"],
                    "created_at": proof["created_at"]}
         try:
             verify_jws(role, proof["jws"], jcs(message))
@@ -322,12 +323,13 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
         for position, commit in enumerate(commits):
             unsigned = dict(commit)
             sig = dict(unsigned.pop("signature"))
-            require(sig["signed_digest"] == digest(unsigned) and sig["verification_method"] == station["kid"],
+            require("signed_digest" not in sig and sig["verification_method"] == station["kid"],
                     "commit_method_or_digest")
+            require(unsigned.pop("commit_id") == address("stream_commit", unsigned), "commit_content_address")
             signature = decode(sig.pop("signature"))
+            sig["signed_digest"] = digest(unsigned)
             Ed25519PublicKey.from_public_bytes(decode(station["public_key"])).verify(
                 signature, b"ak.stream_commit_signature.v1\n" + jcs(sig))
-            require(unsigned.pop("commit_id") == address("stream_commit", unsigned), "commit_content_address")
             require(commit["stream_ref"] == stream and commit["previous_commit_ref"] == previous
                     and commit["stream_position"] == position and commit["governance_generation"] == "0"
                     and commit["authority_ref"] == genesis["event_id"], "commit_continuity")

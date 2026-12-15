@@ -664,6 +664,36 @@
       },
       "preimage": "SHA256(RFC8785_JCS(account_device_historical_signer_fact)) of the immutable original Human authorization source, excluding business target Commit ID and position. This is distinct from both the complete unsigned Commit body addressed by commit_id and the preceding Commit addressed by previous_commit_ref.",
       "spec_anchor": "spec/v1/zh/sync/authority-commit-log.md"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.applet_install_intent_package_digest.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/applet-install-authoring.schema.json",
+        "json_path": "$.$defs.install_intent.properties",
+        "digest_field": "package_digest",
+        "content_addressed_refs": [
+          "expected_commit_id"
+        ]
+      },
+      "preimage": "SHA-256 of the canonical Applet package bytes selected by install_intent; distinct from any content-addressed actor or commit ref carried alongside the install intent.",
+      "spec_anchor": "spec/v1/zh/extensions/applet-integration.md"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.applet_planned_registration_projection_epoch.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/applet-install-plan.schema.json",
+        "json_path": "$.$defs.planned_registration_projection.properties",
+        "digest_field": "registration_epoch",
+        "content_addressed_refs": [
+          "expected_commit_id"
+        ]
+      },
+      "preimage": "SHA-256 of the closed Applet installation security binding projected for unsigned preview; distinct from any content-addressed source ref in the projection.",
+      "spec_anchor": "spec/v1/zh/extensions/applet-schema.md"
     }
   ]
 }

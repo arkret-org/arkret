@@ -290,6 +290,11 @@
       "fixture": "realm-actor-content-backup-fixture.json",
       "pointer": "/manager_handover/acceptance_input/next_resolution",
       "evidence_id": "native_realm_actor_manager_transition"
+    },
+    {
+      "fixture": "published-did-registration-fixture.json",
+      "pointer": "/schema_validation_cases/15/instance/published_identity/pcr_genesis_unit/events/0/payload/object/initial_resolution",
+      "evidence_id": "human_pcr"
     }
   ]
 }

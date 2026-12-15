@@ -28,7 +28,7 @@ def build_transcript():
  source=next(c for c in data['cases'] if c.get('name')=='strand_object_id_is_retyped_event_id')
  body=json.loads(source['digest_preimage_canonical_bytes_utf8']);body['created_at']=T;body['payload']['object']['created_at']=T;digest=sha(body);_,eid=derive(1,digest.split(':')[1])
  binding={'context':'ak.event_proof.v1','event_digest':digest,'actor_id':body['actor_id'],'verification_method':HUMAN_VM,'created_at':T}
- event=dict(body,event_id=eid,producer_proof={'kind':'detached_jws','verification_method':HUMAN_VM,'event_digest':digest,'created_at':T,'jws':jws(binding,KEY_B_SEED)})
+ event=dict(body,event_id=eid,producer_proof={'kind':'detached_jws','verification_method':HUMAN_VM,'created_at':T,'jws':jws(binding,KEY_B_SEED)})
  old=json.loads(FIXTURE.read_text())['positive_case']['resolved_key'];key=copy.deepcopy(old);key['public_key_base64url']=public_key(KEY_B_SEED)
  fact={'event_id':eid,'actor':body['actor_id'],'device_id':DEVICE,'verification_method':HUMAN_VM,'key':key,'accepted_at':'2026-08-01T00:00:00.000Z'}
  request={'branch':'authority_forward','event_submission':{'event':event}}

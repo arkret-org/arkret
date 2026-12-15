@@ -2,13 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/detached-object-signature.schema.json",
   "title": "Arkret Detached Object Signature",
-  "description": "Closed Ed25519 detached signature over one registered object-family transcript. The verifier removes the registered signature member or members from the closed host object, computes signed_digest as sha256:lowercase_hex(SHA-256(RFC8785_JCS(unsigned_projection))), then verifies sig over UTF8(context + LF) || RFC8785_JCS({context,signature_algorithm,verification_method,signed_digest,created_at}). context is intentionally bound both by the prefix and as an envelope member. This is not an Event producer proof.",
+  "description": "Closed Ed25519 detached signature over one registered object-family transcript. For StreamCommit, RealmStateSnapshot, and RealmAuthorityHandoff (old issuer and new acceptor), wire signatures MUST omit signed_digest: the verifier strips the object's own typed ID and all signatures, verifies the typed ID against the recomputed SHA-256 core digest, and reconstructs signed_digest into UTF8(context + LF) || RFC8785_JCS({context,signature_algorithm,verification_method,signed_digest,created_at}). For the remaining 12 contexts, signed_digest remains required on the wire and is verified against the unsigned projection. This is not an Event producer proof.",
   "type": "object",
   "required": [
     "context",
     "signature_algorithm",
     "verification_method",
-    "signed_digest",
     "created_at",
     "signature"
   ],
@@ -438,5 +437,47 @@
         }
       ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "context"
+        ],
+        "properties": {
+          "context": {
+            "enum": [
+              "ak.stream_commit_signature.v1",
+              "ak.realm_authority_handoff_old_signature.v1",
+              "ak.realm_authority_handoff_new_acceptance_signature.v1",
+              "ak.realm_snapshot_signature.v1"
+            ],
+            "x-arkret-value-ownership": {
+              "class": "namespaced_symbol",
+              "authority": "detached-object-signature.schema.json#/properties/context",
+              "owner": "detached-object-signature.schema.json#/allOf/0/if/properties/context",
+              "values": [
+                "ak.stream_commit_signature.v1",
+                "ak.realm_authority_handoff_old_signature.v1",
+                "ak.realm_authority_handoff_new_acceptance_signature.v1",
+                "ak.realm_snapshot_signature.v1"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "signed_digest"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "signed_digest"
+        ]
+      }
+    }
+  ]
 }

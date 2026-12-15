@@ -249,7 +249,7 @@
           "then": {
             "properties": {
               "payload": {
-                "$ref": "./event-payload.schema.json#/$defs/applet_registration_payload"
+                "$ref": "#/$defs/planned_registration_projection"
               }
             }
           }
@@ -377,6 +377,169 @@
               "type": "null"
             }
           ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "planned_registration_projection": {
+      "type": "object",
+      "description": "Closed registration projection used in AppletInstallPlan before and after admin signing. Retains expected registration_epoch and all deterministic package/manifest fields while omitting commit-only registration_epoch_evidence and admin signature bytes.",
+      "required": [
+        "applet_id",
+        "service_id",
+        "expected_commit_id",
+        "controller_principal_id",
+        "base_url",
+        "claimed_profiles",
+        "protocols",
+        "namespaces",
+        "receive_events",
+        "receive_signals",
+        "rate_limited",
+        "requested_scopes",
+        "registration_epoch",
+        "webhook_signature_policy",
+        "manifest",
+        "proof",
+        "created_at"
+      ],
+      "properties": {
+        "applet_id": {
+          "$ref": "./common-ids.schema.json#/$defs/applet_id",
+          "description": "Stable canonical Applet identifier; service identity is carried separately in service_id."
+        },
+        "service_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id",
+          "description": "DID of the service hosting the applet runtime."
+        },
+        "expected_commit_id": {
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Exact covering Commit ID of this current write target. Preserve the registered selector, current authority, null/never-written and acceptance-transaction checks; read-side revision retains its position."
+        },
+        "controller_principal_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id",
+          "x-arkret-principal-kinds": [
+            "human",
+            "organization"
+          ],
+          "description": "Accountable human or organization publisher principal that signs the registration; the runtime service_id is not an eligible controller."
+        },
+        "base_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "claimed_profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "./event-payload.schema.json#/$defs/profile_id"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "contains": {
+            "const": "ak.profile.applet_service.v1",
+            "x-arkret-value-ownership": {
+              "class": "namespaced_symbol",
+              "authority": "event-payload.schema.json#/$defs/applet_registration_payload/properties/claimed_profiles/contains",
+              "owner": "applet-install-plan.schema.json#/$defs/planned_registration_projection/properties/claimed_profiles/contains",
+              "values": [
+                "ak.profile.applet_service.v1"
+              ]
+            }
+          },
+          "description": "Canonical Applet implementation profiles copied from the accepted package. These durable claims are the authority source for profile-bound grant rules."
+        },
+        "protocols": {
+          "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"
+        },
+        "namespaces": {
+          "$ref": "applet-package.schema.json#/$defs/applet_namespaces",
+          "description": "Realm/portal and handle routing claims only. Actor DID namespaces are not registered; identity and delegation are verified from accepted creation/current manager and actual grants."
+        },
+        "receive_events": {
+          "type": "boolean"
+        },
+        "receive_signals": {
+          "type": "boolean"
+        },
+        "rate_limited": {
+          "type": "boolean"
+        },
+        "requested_scopes": {
+          "type": "array",
+          "items": {
+            "$ref": "./event-payload.schema.json#/$defs/non_empty_string"
+          },
+          "uniqueItems": true
+        },
+        "registration_epoch": {
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+        },
+        "webhook_signature_policy": {
+          "$ref": "applet-package.schema.json#/$defs/webhook_signature_policy",
+          "description": "Transaction push HTTP signature policy copied from the Applet package. webhook_signature_policy.key_ref is the Applet service DID URL used to verify the app/bridge->arkret inbound HTTP message signature and is bound to this registration_epoch; node->Applet pushes verify the Arkret source service DID from Source-Service-ID instead."
+        },
+        "manifest": {
+          "type": "object",
+          "description": "Closed package-derived manifest projection without commit-only registration_epoch_evidence.",
+          "required": [
+            "claimed_profiles",
+            "limits",
+            "ghost_policy",
+            "delegation_policy",
+            "e2ee_policy"
+          ],
+          "properties": {
+            "claimed_profiles": {
+              "type": "array",
+              "items": {
+                "$ref": "./event-payload.schema.json#/$defs/profile_id"
+              },
+              "minItems": 1,
+              "uniqueItems": true,
+              "contains": {
+                "const": "ak.profile.applet_service.v1",
+                "x-arkret-value-ownership": {
+                  "class": "namespaced_symbol",
+                  "authority": "event-payload.schema.json#/$defs/applet_registration_payload/properties/manifest/properties/claimed_profiles/contains",
+                  "owner": "applet-install-plan.schema.json#/$defs/planned_registration_projection/properties/manifest/properties/claimed_profiles/contains",
+                  "values": [
+                    "ak.profile.applet_service.v1"
+                  ]
+                }
+              }
+            },
+            "limits": {
+              "$ref": "applet-package.schema.json#/$defs/limits"
+            },
+            "ghost_policy": {
+              "$ref": "applet-package.schema.json#/$defs/ghost_policy"
+            },
+            "delegation_policy": {
+              "$ref": "applet-package.schema.json#/$defs/delegation_policy"
+            },
+            "e2ee_policy": {
+              "$ref": "applet-package.schema.json#/$defs/e2ee_policy"
+            },
+            "widget": {
+              "$ref": "applet-package.schema.json#/$defs/widget"
+            }
+          },
+          "additionalProperties": false
+        },
+        "proof": {
+          "$ref": "applet-package.schema.json#/$defs/detached_proof",
+          "description": "Exact controller-DID detached package proof copied from the accepted Applet package. payload_digest binds the canonical package, while the enclosing formal registration Event has its own unique producer proof and signer-resolution evidence."
+        },
+        "created_at": {
+          "$ref": "./event-payload.schema.json#/$defs/timestamp"
         }
       },
       "additionalProperties": false

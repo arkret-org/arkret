@@ -528,7 +528,7 @@ def check_negative(
                     fail("this case must present the target Event's own producer proof verbatim")
                 binding = {
                     "context": EVENT_PROOF_CONTEXT,
-                    "event_digest": proof["event_digest"],
+                    "event_digest": fixture["event_id_invariance"]["event_digest"],
                     "actor_id": event["actor_id"],
                     "verification_method": proof["verification_method"],
                     "created_at": proof["created_at"],

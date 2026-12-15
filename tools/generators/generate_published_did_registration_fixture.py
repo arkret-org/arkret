@@ -57,7 +57,7 @@ def build():
         'method_evidence': {'kind': 'ak.did.binding_evidence.v1', 'method': 'webvh',
             'document_digest': digest(anchor['normalized_did_document']), 'method_proofs': []},
         'control_proof': {'verification_method': genesis['principal_registration_anchor_evidence']['derivations']['root_verification_method'],
-            'created_at': root['issued_at']},
+            'created_at': '2026-08-09T00:00:00.000Z'},
     }
     evidence_transcript = {key: evidence[key] for key in ('principal_id', 'did', 'adapter_version', 'method_history_head', 'version_id', 'control_key_digest')}
     evidence_transcript.update(context='ak.registration_did_evidence_control_proof.v1', method_evidence_digest=digest(evidence['method_evidence']), **evidence['control_proof'])
@@ -70,7 +70,7 @@ def build():
         'registration_did_evidence_draft': evidence,
         'pcr_genesis_unit': {'events': [create, authorize]}, 'initial_session': session,
     }
-    proof = {key: deepcopy(root[key]) for key in ('challenge_id', 'challenge', 'account_subject', 'principal_id', 'did', 'did_version_id', 'control_key_digest', 'registration_anchor_digest', 'pcr_realm_id', 'genesis_unit_kinds', 'identity_creation_lease_id', 'lease_fence', 'dpop_jkt', 'audience_id', 'origin', 'trust_domain', 'issued_at', 'expires_at')}
+    proof = {key: deepcopy(root[key]) for key in ('account_subject', 'principal_id', 'did', 'did_version_id', 'control_key_digest', 'registration_anchor_digest', 'pcr_realm_id', 'genesis_unit_kinds', 'identity_creation_lease_id', 'lease_fence', 'dpop_jkt', 'audience_id', 'origin', 'trust_domain')}
     proof.update(proof_kind='did_bound_signature', purpose='account_binding_for_published_did',
         realm_create_payload_digest=digest(create['payload']),
         founding_authorize_payload_digest=digest(authorize['payload']),
@@ -82,10 +82,6 @@ def build():
     creation = deepcopy(published)
     creation['control_proof'] = deepcopy(root)
     new_request = {'principal_id': root['principal_id'], 'did': root['did'], 'identity_creation': creation}
-    challenge = {key: deepcopy(published[key]) for key in ('identity_creation_lease_id', 'lease_fence', 'did', 'principal_registration_anchor')}
-    challenge.update(request_id='ak:request:019a0000-0000-7000-8000-000000000001', principal_id=root['principal_id'])
-    for key in ('pcr_realm_id', 'realm_create_payload_digest', 'founding_authorize_payload_digest', 'initial_session_request_digest'):
-        challenge[key] = proof[key]
     complete_external = dict(evidence, validated_at='2026-08-09T00:00:01.000Z')
     complete_new = dict(evidence, accepted_at='2026-08-08T00:00:00.000Z')
     cases = []
@@ -94,13 +90,11 @@ def build():
         if not valid:
             if name.startswith('published_missing_'):
                 expected = repr(name.removeprefix('published_missing_')) + ' is a required property'
-            elif name == 'old_did_only_challenge':
-                expected = "'identity_creation_lease_id' is a required property"
             elif name == 'partial_genesis':
                 expected = 'is too short'
             elif name == 'reversed_genesis':
                 expected = "'ak.realm.create' was expected"
-            elif name == 'forbidden_outer_device_id':
+            elif name == 'forbidden_outer_device_id' or name.startswith('forbidden_legacy_'):
                 expected = 'Additional properties are not allowed'
             else:
                 expected = 'is not valid under any of the given schemas'
@@ -124,8 +118,9 @@ def build():
     bad = deepcopy(request)
     bad['published_identity']['pcr_genesis_unit']['events'].reverse()
     case('reversed_genesis', register, bad, False)
-    case('complete_did_challenge', 'account-operations.schema.json#/$defs/did_binding_challenge_request_body', challenge, True)
-    case('old_did_only_challenge', 'account-operations.schema.json#/$defs/did_binding_challenge_request_body', {k: challenge[k] for k in ('request_id', 'principal_id', 'did')}, False)
+    bad = deepcopy(request)
+    bad['proof']['challenge_id'] = 'genesis-challenge-000001'
+    case('forbidden_legacy_proof_challenge_id', register, bad, False)
     for name, value, valid in [('external_validation', complete_external, True), ('new_registry_acceptance', complete_new, True), ('mixed_time_roles', dict(complete_external, accepted_at=complete_new['accepted_at']), False)]:
         case(name, 'registration-did-evidence.schema.json', value, valid)
     return {
@@ -134,7 +129,7 @@ def build():
         'runner': {'kind': 'json_schema_and_semantic_cases', 'command': 'python -B -m unittest tools.checks.check_published_did_registration_contract'},
         'description': 'Schema-only genesis/draft objects include placeholder signatures and do not prove method, witness or Event verification. The outer account-control Ed25519 signature is real and reproducible under a published test key. Existing method/rotation/witness and genesis vectors remain independent prerequisites; this is not live external hosting, database atomicity or product acceptance.',
         'control_public_key': b64(Ed25519PrivateKey.from_private_bytes(SEED).public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)),
-        'request': request, 'challenge': challenge,
+        'request': request,
         'method_and_genesis_prerequisites': ['did-webvh-v1-fixture.json', 'did-webvh-witness-fixture.json', 'pcr-genesis-fixture.json'],
         'schema_validation_cases': cases,
     }

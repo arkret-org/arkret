@@ -91,7 +91,6 @@
         "ak.self.account.read.viewer.v1",
         "ak.self.actor_profile.read.resolve.v1",
         "ak.self.account.stream.subscribe.v1",
-        "ak.self.account.command.revoke_cursor.v1",
         "ak.self.realm_state_snapshot.read.by_ref.v1",
         "ak.self.realm_state_snapshot.read.manifest_head.v1",
         "ak.self.strand.watch.read.current.v1",
@@ -153,6 +152,7 @@
         "ak.self.contact.command.reject.v1",
         "ak.self.contact.command.scope_update.v1",
         "ak.self.contact.read.list.v1",
+        "ak.self.contact.read.prestate.v1",
         "ak.self.contact.command.tombstone.v1",
         "ak.self.invites.command.dispatch.v1",
         "ak.self.invite_receive_policy.resource.get.v1",
@@ -298,7 +298,6 @@
         "ak.edge.applet.actor.read.resolve.v1",
         "ak.edge.applet.realm.read.resolve.v1",
         "ak.edge.applet.read.protocol_metadata.v1",
-        "ak.edge.applet.managed_actor.command.author.v1",
         "ak.edge.applet.ghost.read.resolve.v1",
         "ak.edge.applet.third_party_locations.read.list.v1",
         "ak.edge.applet.configuration.command.execute.v1"
@@ -339,7 +338,6 @@
     {
       "surface": "device_pairing_handoff",
       "operations": [
-        "ak.open.device_pairing.command.stage.v1",
         "ak.open.device_pairing.read.resolve.v1",
         "ak.open.device_pairing.read.status.v1"
       ],
@@ -366,15 +364,15 @@
       "operations": [
         "ak.gate.account.exchange.create_handoff.v1",
         "ak.gate.account.read.onboarding.v1",
-        "ak.gate.account.command.issue_identity_binding_challenge.v1",
-        "ak.gate.account.command.issue_did_binding_challenge.v1",
         "ak.gate.account.command.abandon_identity_creation.v1",
         "ak.gate.account.command.register.v1",
+        "ak.gate.account.command.stage_device_pairing.v1",
         "ak.gate.account.command.finalize_device_pairing.v1",
         "ak.gate.account.command.pair_device.v1",
         "ak.gate.account.read.claim_device_pairing_code.v1",
         "ak.gate.account.command.issue_session_grant.v1",
         "ak.gate.account.command.issue_recovery_policy_approval.v1",
+        "ak.gate.account.command.issue_security_rotation_approval.v1",
         "ak.gate.account.command.refresh_session_grant.v1",
         "ak.gate.account.command.issue_recovery_completion_grant.v1",
         "ak.gate.account.command.logout.v1",
@@ -705,50 +703,6 @@
         "responses": {
           "200": {
             "description": "Exact registered outcome",
-            "content": {
-              "application/json": {
-                "operation_schema": "response"
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "operation_schema": "request"
-            }
-          }
-        }
-      }
-    },
-    {
-      "operation_id": "ak.edge.applet.managed_actor.command.author.v1",
-      "http": "POST /_arkret/edge/applet/managed-actors/author",
-      "notes": "Produce one original Service-signed ak.realm.actor.create with independent controller-signed candidate. This operation does not accept identity state; the caller submits the exact Event to the current Realm governor through ak.self.events.command.submit.v1.",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "idempotency_mechanism": "canonical_hash",
-      "canonical_hash_input": "/authoring_request",
-      "retry_safe": true,
-      "request_schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/author_request_body",
-      "response_schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/author_response_body",
-      "durable_effect": {
-        "kind": "none",
-        "rationale": "The operation admits no Arkret Event; independently, the Applet service atomically persists the subject/request-digest ledger, exact request and bundle, Applet Service signer root, actor key custody, method history, and provision state before returning"
-      },
-      "http_binding": {
-        "parameters": [],
-        "security": [],
-        "x-arkret-auth": {
-          "public_metadata": false,
-          "proof_in_body": true,
-          "proof_field": "authoring_request.proof",
-          "notes": "The Applet service verifies the target Station proof and the package-bound caller-signed administration Event set carried by the closed authoring request."
-        },
-        "responses": {
-          "200": {
-            "description": "Exact service-authored managed actor creation bundle",
             "content": {
               "application/json": {
                 "operation_schema": "response"
@@ -1357,10 +1311,10 @@
         "x-arkret-auth": {
           "public_metadata": false,
           "holder_bound_authorization": true,
-          "notes": "Authorization is `DPoP <account_handoff_grant>` and MUST match the DPoP header key. The presented handoff MUST be a fresh one and MUST NOT be the grant presented when the challenge was issued; the authentication strength behind it is deployment governance."
+          "notes": "Authorization is `DPoP <account_handoff_grant>` and MUST match the DPoP header key. The presented handoff MUST be a fresh one from a successful re-authentication later than frozen reservation creation; the authentication strength behind it is deployment governance."
         },
         "summary": "Explicitly abandon a provisional identity whose PCR was never accepted.",
-        "description": "Consumes the abandonment challenge and performs the abandonment in one\ntransaction: record the orphan-anchor tombstone / audit reservation,\nsuppress the reserved_identity_creation checkpoint on every\nholder-readable surface, and release the identity-creation lease. Any\nstep failing means zero writes.\n\nIf the PCR was accepted between challenge issuance and confirmation the\nrequest fails with identity_creation_already_accepted and abandons\nnothing: an established identity is removed through account deletion,\nnot through provisional-identity abandonment.\n\nReplaying the same request_id returns the recorded terminal outcome and\nnever produces a second tombstone. The abandoned entry 0 remains a\npermanently unusable orphan anchor that cannot be deactivated; whether\nit is annotated on a discovery surface, when its handle and namespace\nare released and how long the reservation is retained are deployment\ngovernance.\n",
+        "description": "Directly performs explicit provisional-identity abandonment in one\ntransaction using a fresh holder-bound account handoff: verifies\nexact request_id, principal_id, did_version_id, live lease/fence and\nPCR-never-accepted, records the branch-appropriate tombstone,\nsuppresses the reserved_identity_creation checkpoint on every\nholder-readable surface, and releases the identity-creation lease.\nAny step failing means zero writes.\n\nIf the PCR was accepted before confirmation the request fails with\nidentity_creation_already_accepted and abandons nothing: an\nestablished identity is removed through account deletion, not\nthrough provisional-identity abandonment.\n\nReplaying the same request_id returns the recorded terminal outcome\nand never produces a second tombstone. For identity_creation the\nabandoned entry 0 remains a permanently unusable orphan anchor; for\npublished_did only the local initialization attempt is canceled.\n",
         "responses": {
           "200": {
             "description": "Recorded terminal outcome of the explicit abandonment.",
@@ -1384,7 +1338,7 @@
     {
       "operation_id": "ak.gate.account.command.finalize_device_pairing.v1",
       "http": "POST /_arkret/gate/account/device-pairing/finalizations",
-      "notes": "The one authenticated step that binds an account-less staged pairing record to an exact AccountId (device-lifecycle.md 2.1.1). The caller is the candidate device itself: it holds the exact device_pairing_request_id and pairing_code, holds the staged candidate key, and authenticates with Authorization: DPoP <account_handoff_grant> plus matching DPoP for a bound pending account handoff. That handoff is the sole source of the exact AccountId, which the candidate signs into device_pairing_target_proof; a server-side side channel or an unsigned request member MUST NOT assert account membership. The Account Authority recomputes the 2.1.2 challenge transcript from its own durable stage, verifies the target signature with the staged new_device_public_key, requires target_proof.account_id to equal the AccountId this handoff is bound to, and only then moves the record from staged to ready_for_claim. The transition is one-way: ready_for_claim never returns to staged and authorized is never reachable without it. Unknown id, pairing_code mismatch, an expired record and a record that is no longer staged all return an indistinguishable not_found. Exact retry of the same canonical intent returns the same outcome without re-attaching a proof; the same request id with different content conflicts. Once the request id locates a retained record, a code mismatch, AccountId/handoff mismatch, transcript/signature/proof mismatch or unusable state counts against the Account Authority's service-private ten-failure ledger keyed only by device_pairing_request_id; an unknown id and an exact successful retry do not. The tenth failure atomically expires staged or ready_for_claim, consumes the code and creates the bounded tombstone, while preserving the existing public error shape and creating no Event, authorization, current state or success outcome. A successful finalize also supersedes: in the same durable transaction it MUST move every other unaccepted ready_for_claim pending record of that AccountId to terminal expired, keeping the bounded tombstone that preserves exact retry and blocks replay, so the account never holds two approvable records at once. This is what makes the existing MUST NOT in device-lifecycle.md 2.1.1 enforceable, and it is the only way v1 retires the code of an earlier pairing attempt; v1 registers no cancel operation. The supersession key is the AccountId alone, so a refreshed pairing page reusing the same candidate key and a different new device with a fresh candidate key retire the earlier record identically, and adding two new devices in parallel is therefore forbidden. Supersession never authors an Event, grants nothing, and never rewrites the terminal outcome of a record pair_device already accepted; an exact retry performs no second supersession. The durable boundary is the gate-side pending ledger, because only the gate side holds the account binding when the Account Authority is deployed separately from the Station. No Arkret Event is authored and nothing is authorized here. Retain the accepted Station HTTP JSON base including its mount for open and bootstrap. Append only the relative operation suffix to the advertised Account Authority gate base for gate operations.",
+      "notes": "The one authenticated step that binds a staged pairing record created by the same bound account and holder to an exact AccountId (device-lifecycle.md 2.1.1). The caller is the candidate device itself: it holds the exact device_pairing_request_id and pairing_code, holds the staged candidate key, and authenticates with Authorization: DPoP <account_handoff_grant> plus matching DPoP for a bound pending account handoff. That handoff is the sole source of the exact AccountId, which the candidate signs into device_pairing_target_proof; a server-side side channel or an unsigned request member MUST NOT assert account membership. The Account Authority recomputes the 2.1.2 challenge transcript from its own durable stage, verifies the target signature with the staged new_device_public_key, requires target_proof.account_id to equal the AccountId this handoff is bound to, and only then moves the record from staged to ready_for_claim. The transition is one-way: ready_for_claim never returns to staged and authorized is never reachable without it. Unknown id, pairing_code mismatch, an expired record and a record that is no longer staged all return an indistinguishable not_found. Exact retry of the same canonical intent returns the same outcome without re-attaching a proof; the same request id with different content conflicts. Once the request id locates a retained record, a code mismatch, AccountId/handoff mismatch, transcript/signature/proof mismatch or unusable state counts against the Account Authority's service-private ten-failure ledger keyed only by device_pairing_request_id; an unknown id and an exact successful retry do not. The tenth failure atomically expires staged or ready_for_claim, consumes the code and creates the bounded tombstone, while preserving the existing public error shape and creating no Event, authorization, current state or success outcome. A successful finalize also supersedes: in the same durable transaction it MUST move every other unaccepted ready_for_claim pending record of that AccountId to terminal expired, keeping the bounded tombstone that preserves exact retry and blocks replay, so the account never holds two approvable records at once. This is what makes the existing MUST NOT in device-lifecycle.md 2.1.1 enforceable, and it is the only way v1 retires the code of an earlier pairing attempt; v1 registers no cancel operation. The supersession key is the AccountId alone, so a refreshed pairing page reusing the same candidate key and a different new device with a fresh candidate key retire the earlier record identically, and adding two new devices in parallel is therefore forbidden. Supersession never authors an Event, grants nothing, and never rewrites the terminal outcome of a record pair_device already accepted; an exact retry performs no second supersession. The durable boundary is the gate-side pending ledger, because only the gate side holds the account binding when the Account Authority is deployed separately from the Station. No Arkret Event is authored and nothing is authorized here. Retain the accepted Station HTTP JSON base including its mount for open and bootstrap. Append only the relative operation suffix to the advertised Account Authority gate base for gate operations.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "canonical_hash",
@@ -1411,118 +1365,10 @@
           "notes": "The candidate device authenticates with `DPoP <account_handoff_grant>` plus matching DPoP for a bound pending account handoff. That handoff is the only source of the exact AccountId the body proof signs; the service MUST NOT read account membership from a request member or a server-side side channel."
         },
         "summary": "Bind a staged pairing record to an exact AccountId.",
-        "description": "The one authenticated step between the account-less stage and any\napproval. The candidate holds the exact request id and pairing code, holds\nthe staged candidate key, and supplies the exact AccountId from its own\nsender-constrained pending account handoff. It signs a target proof over\nthe complete transcript including that AccountId, and this call attaches\nthat public, signature-protected proof to the pending request.\n\nThe service recomputes the challenge transcript from its own durable\nstage, verifies the target signature with the staged new_device_public_key,\nand requires the signed account_id to equal the AccountId the handoff is\nbound to. Only then does the record move from staged to ready_for_claim.\nThe transition is one-way, and authorized is unreachable without it.\n\nUnknown id, pairing_code mismatch, an expired record and a record that is\nno longer staged all return an indistinguishable not_found. Exact retry of\nthe same canonical intent returns the same outcome; the same request id\nwith different content conflicts.\n\nA successful call also supersedes. In the same durable transaction it\nmoves every other unaccepted ready_for_claim record of that AccountId to\nterminal expired, keeping the bounded tombstone that preserves exact\nretry and blocks replay, so the account never holds two approvable\nrecords at once. This is how v1 retires the code of an earlier pairing\nattempt; there is no cancel operation. The key is the AccountId alone, so\na refreshed pairing page and a different new device retire the earlier\nrecord identically and two devices cannot be added in parallel.\nSupersession adds no request or response member, authors no Event, grants\nnothing, never rewrites an outcome pair_device already accepted, and an\nexact retry performs no second supersession.\n",
+        "description": "The one authenticated step between the authenticated gate stage and any\napproval. The candidate holds the exact request id and pairing code, holds\nthe staged candidate key, and supplies the exact AccountId from its own\nsender-constrained pending account handoff. It signs a target proof over\nthe complete transcript including that AccountId, and this call attaches\nthat public, signature-protected proof to the pending request.\n\nThe service recomputes the challenge transcript from its own durable\nstage, verifies the target signature with the staged new_device_public_key,\nand requires the signed account_id to equal the AccountId the handoff is\nbound to. Only then does the record move from staged to ready_for_claim.\nThe transition is one-way, and authorized is unreachable without it.\n\nUnknown id, pairing_code mismatch, an expired record and a record that is\nno longer staged all return an indistinguishable not_found. Exact retry of\nthe same canonical intent returns the same outcome; the same request id\nwith different content conflicts.\n\nA successful call also supersedes. In the same durable transaction it\nmoves every other unaccepted ready_for_claim record of that AccountId to\nterminal expired, keeping the bounded tombstone that preserves exact\nretry and blocks replay, so the account never holds two approvable\nrecords at once. This is how v1 retires the code of an earlier pairing\nattempt; there is no cancel operation. The key is the AccountId alone, so\na refreshed pairing page and a different new device retire the earlier\nrecord identically and two devices cannot be added in parallel.\nSupersession adds no request or response member, authors no Event, grants\nnothing, never rewrites an outcome pair_device already accepted, and an\nexact retry performs no second supersession.\n",
         "responses": {
           "200": {
             "description": "Pending pairing record finalized and ready for claim.",
-            "content": {
-              "application/json": {
-                "operation_schema": "response"
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "operation_schema": "request"
-            }
-          }
-        }
-      }
-    },
-    {
-      "operation_id": "ak.gate.account.command.issue_did_binding_challenge.v1",
-      "did_authority": {
-        "evidence_class": "registration_control",
-        "freshness_profile_id": "ak.did_freshness.registration_current.v1"
-      },
-      "http_only_variant": true,
-      "http": "POST /_arkret/gate/account/did-binding-challenges",
-      "notes": "Freeze complete already-published Human DID account initialization under Authorization: DPoP <account_handoff_grant> plus matching DPoP and the live initialization lease/fence. The closed request includes principal_id/did, full principal_registration_anchor and PCR/genesis/initial-session digests. The designated fact owner independently resolves the DID at high tier, verifies external method-native witness/freshness and project(did)=principal_id, compares exact head/version/control key and anchor with the submission, and durably retains the complete intent before issuing a <=300-second challenge. Caller-provided history is primary material to verify, never trusted currentness. Issuance creates no PCR, account binding or registry effect and does not renew execution authority. Same request_id with exact intent replays the original live challenge; conflict fails closed. First register acceptance independently refreshes when required and consumes this challenge only for the same frozen account/holder/lease/fence/anchor/genesis/session. A proof-only register is invalid.",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "idempotency_mechanism": "request_id",
-      "retry_safe": true,
-      "request_schema_ref": "schemas/account-operations.schema.json#/$defs/did_binding_challenge_request_body",
-      "response_schema_ref": "schemas/account-operations.schema.json#/$defs/did_binding_challenge_response_body",
-      "durable_effect": {
-        "kind": "none",
-        "rationale": "persists_only_a_service_local_single_use_challenge_no_event_is_authored"
-      },
-      "http_binding": {
-        "parameters": [],
-        "security": [
-          {
-            "AccountHandoffAuth": [],
-            "DpopProof": []
-          }
-        ],
-        "x-arkret-auth": {
-          "public_metadata": false,
-          "holder_bound_authorization": true,
-          "notes": "Authorization is `DPoP <account_handoff_grant>` and MUST match the DPoP header key."
-        },
-        "summary": "Issue a control challenge for binding an already-published DID.",
-        "description": "Resolves the supplied already-published DID at the high freshness tier\n(synchronous refresh or fail closed), derives did_version_id,\nlog_head_digest and control_key_digest from the resolved current entry,\nand issues a server-generated single-use challenge with a freshness\nwindow no longer than 300 seconds.\n\nCaller-supplied DID history is never accepted. Deployments that do not\nhost the DID additionally require method-native witness or freshness\nevidence, because co-locating the registry with the Station\ndoes not extend that trust to third-party DIDs.\n\nThis operation reserves no principal and performs no PCR genesis; it\nonly proves current control of an existing DID. Repeating the same\nrequest_id returns the same unconsumed challenge.\n",
-        "responses": {
-          "200": {
-            "description": "Persisted DID-binding challenge transcript.",
-            "content": {
-              "application/json": {
-                "operation_schema": "response"
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "operation_schema": "request"
-            }
-          }
-        }
-      }
-    },
-    {
-      "operation_id": "ak.gate.account.command.issue_identity_binding_challenge.v1",
-      "did_authority": {
-        "evidence_class": "registration_control",
-        "freshness_profile_id": "ak.did_freshness.registration_current.v1"
-      },
-      "http_only_variant": true,
-      "http": "POST /_arkret/gate/account/identity-binding-challenges",
-      "notes": "Authenticated by Authorization: DPoP <account_handoff_grant> plus a matching DPoP header. The Account Authority verifies the current lease holder and fence, validates the complete unpublished DID operation, derives principal_id, its canonical operation digest, did_version_id, log_head_digest, and control_key_digest, persists the holder-authenticated operation checkpoint, rate-limits same-holder renewal, and issues a <=300s single-use challenge bound to account_subject, holder cnf.jkt, lease/fence, all derived DID pins, audience, origin, trust domain, purpose, and expiry. Repeating the same request_id returns the same unconsumed challenge. Challenge state MUST be shared durable state, not process-local memory; expiry and prior consumption are distinct terminal states.",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "idempotency_mechanism": "request_id",
-      "retry_safe": true,
-      "request_schema_ref": "schemas/account-operations.schema.json#/$defs/identity_binding_challenge_request_body",
-      "response_schema_ref": "schemas/account-operations.schema.json#/$defs/identity_binding_challenge_response_body",
-      "durable_effect": {
-        "kind": "none",
-        "rationale": "persists_only_a_service_local_single_use_challenge_and_holder_authenticated_did_operation_checkpoint_no_event_is_authored"
-      },
-      "http_binding": {
-        "parameters": [],
-        "security": [
-          {
-            "AccountHandoffAuth": [],
-            "DpopProof": []
-          }
-        ],
-        "x-arkret-auth": {
-          "public_metadata": false,
-          "holder_bound_authorization": true,
-          "notes": "Authorization is `DPoP <account_handoff_grant>` and MUST match the DPoP header key, current lease holder, and lease fence."
-        },
-        "summary": "Reserve a DID inception operation and issue a fresh root-control challenge.",
-        "description": "Validates the complete unpublished DID operation, derives principal_id\nand its canonical digest, persists the holder-authenticated operation checkpoint, and\nissues a server-generated single-use challenge with a freshness window\nno longer than 300 seconds. Challenge state is durable shared state and\nbinds the authenticated service account, handoff holder key, lease and\nfence, principal, operation digest, audience, origin, trust domain,\npurpose, and expiry.\n\nRepeating the same request_id returns the same unconsumed challenge.\nReissuing with a new request_id invalidates any older unconsumed\nchallenge for the same lease/fence without changing the reserved DID\noperation.\n",
-        "responses": {
-          "200": {
-            "description": "Persisted single-use identity-binding transcript with independent positive TTL <=300s. Issuance never renews the lease and uses a separate account/audience/holder budget; same-binding reauthentication can reuse the proof.",
             "content": {
               "application/json": {
                 "operation_schema": "response"
@@ -2103,6 +1949,55 @@
         "responses": {
           "200": {
             "description": "Signed one-time approval for the original Event.",
+            "content": {
+              "application/json": {
+                "operation_schema": "response"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "operation_id": "ak.gate.account.command.issue_security_rotation_approval.v1",
+      "http": "POST /_arkret/gate/account/security-rotation-approvals",
+      "notes": "Issue a short-lived Account Authority gate approval after direct fresh high-risk authentication for a SecurityRotationTransaction (security-transactions.md §3). Strictly branches on purpose: security_rotation_create binds an acyclic creation intent digest (excluding the approval itself); security_rotation_continue_irreversible_prefix constructs the named continuation intent digest from configured issuer, owning station, complete account_id, authorizing_device_id, device_generation, transaction_id, prepared_plan_digest, Station-derived continuation_basis, and requested finite execution_window_expires_at. Never borrows RecoveryPolicy approvals, never infers auth_time from SessionGrant introspection, and never crosses database boundaries.",
+      "body_class": "non_streaming_json",
+      "success_shape_kind": "schema_resource",
+      "idempotency_mechanism": "none",
+      "retry_safe": false,
+      "uncertain_outcome": {
+        "strategy": "reissue_material",
+        "operation_id": "ak.gate.account.command.issue_security_rotation_approval.v1",
+        "requires_fresh_request_identity": true
+      },
+      "request_schema_ref": "schemas/security-transaction.schema.json#/$defs/security_rotation_approval_request_body",
+      "response_schema_ref": "schemas/security-transaction.schema.json#/$defs/security_rotation_aa_approval",
+      "durable_effect": {
+        "kind": "none",
+        "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
+      },
+      "http_binding": {
+        "summary": "Issue one short-lived Account Authority approval for SecurityRotation creation or irreversible-prefix continuation",
+        "description": "Issues a short-lived Ed25519-signed Account Authority approval after\ndirect fresh high-risk authentication for either creating a new\nSecurityRotationTransaction (purpose=security_rotation_create) or\ncontinuing a paused irreversible prefix (purpose=security_rotation_continue_irreversible_prefix).\n",
+        "parameters": [],
+        "security": [
+          {
+            "SessionGrantAuth": [],
+            "DpopProof": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "operation_schema": "request"
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed short-lived Account Authority rotation approval.",
             "content": {
               "application/json": {
                 "operation_schema": "response"
@@ -2706,7 +2601,7 @@
       "operation_id": "ak.gate.account.exchange.create_handoff.v1",
       "http_only_variant": true,
       "http": "POST /_arkret/gate/account/authentication-handoffs",
-      "notes": "Unique current-v1 OIDC authorization-code consumer. Account Authority exchanges and validates the code and issues an opaque, short-lived account_handoff_grant bound to the request DPoP key plus the deployment-local stable account_subject. The external callback receiver that owns the redirect transaction validates state; Account Authority validates state only when it owns that transaction, and always validates issuer, token exchange/PKCE, redirect_uri and ID Token nonce. The handoff is not ak.session.grant, has no refresh-token semantics, and its closed operation allowlist is issue_identity_binding_challenge, issue_did_binding_challenge, abandon_identity_creation, register, issue_session_grant, and issue_recovery_completion_grant. It returns bound, identity_creation_active, or identity_creation_busy. Bound clients normalize local evidence before choosing returning issue, pairing-first Device Setup or diagnostics; identity onboarding accepts only the other two states. Repeating the same request_id returns the same live outcome. When deployment policy allows reactivation, fresh account authentication may return a bound recovery-candidate handoff for the original deactivated account, but the handoff does not change status and ordinary register, issue and refresh remain blocked; only recovery completion may reactivate it. Policy denial returns account_deactivated with zero recovery writes.",
+      "notes": "Unique current-v1 OIDC authorization-code consumer. Account Authority exchanges and validates the code and issues an opaque, short-lived account_handoff_grant bound to the request DPoP key plus the deployment-local stable account_subject. The external callback receiver that owns the redirect transaction validates state; Account Authority validates state only when it owns that transaction, and always validates issuer, token exchange/PKCE, redirect_uri and ID Token nonce. The handoff is not ak.session.grant, has no refresh-token semantics, and its closed operation allowlist is read.onboarding, abandon_identity_creation, register, stage_device_pairing, finalize_device_pairing, issue_session_grant, and issue_recovery_completion_grant. read.onboarding is read-only for the same account, same bearer, and same holder (retained after register consumption until original expiry, denied if revoked), evaluated separately from consumable command authority. It returns bound, identity_creation_active, or identity_creation_busy. Bound clients normalize local evidence before choosing returning issue, pairing-first Device Setup or diagnostics; identity onboarding accepts only the other two states. Repeating the same request_id returns the same live outcome. When deployment policy allows reactivation, fresh account authentication may return a bound recovery-candidate handoff for the original deactivated account, but the handoff does not change status and ordinary register, stage_device_pairing, finalize_device_pairing, issue and refresh remain blocked; only recovery completion may reactivate it. Policy denial returns account_deactivated with zero recovery writes.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "request_id",
@@ -2731,7 +2626,7 @@
           "notes": "The OIDC code-exchange proof and request DPoP proof MUST resolve to the same holder key. The Account Authority binds the returned account_handoff_grant to that key's RFC 7638 thumbprint."
         },
         "summary": "Exchange account authentication for a holder-bound onboarding handoff.",
-        "description": "Exchanges an OIDC authorization code at the issuer token endpoint and\nreturns an opaque short-lived account_handoff_grant. The handoff is not\nak.session.grant and has no refresh-token semantics. It can be used only\nat the operations in allowed_operations.\n\nFor an unbound service account this operation atomically acquires or\nrenews the current holder's identity-creation lease. A different holder\nreceives identity_creation_busy while the lease is live. After expiry,\na newly authenticated holder for the same service account fences the old\nlease and inherits any reserved DID-operation checkpoint. For a\nbound account the response carries principal_id so the handoff can be\nexchanged at /session-grants.\n",
+        "description": "Exchanges an OIDC authorization code at the issuer token endpoint and\nreturns an opaque short-lived account_handoff_grant. The handoff is not\nak.session.grant and has no refresh-token semantics. Its closed\nallowlist is read.onboarding (read-only), abandon_identity_creation,\nregister, stage_device_pairing, finalize_device_pairing,\nissue_session_grant, and issue_recovery_completion_grant.\n",
         "responses": {
           "200": {
             "description": "Holder-bound account handoff and current binding/lease state.",
@@ -2799,7 +2694,7 @@
       "operation_id": "ak.gate.account.read.onboarding.v1",
       "http_only_variant": true,
       "http": "GET /_arkret/gate/account/onboarding",
-      "notes": "Read-only DPoP-bound projection of the current Account Authority identity-creation lease or established binding. The response is rebuilt from durable server state on every call and accepts no client-authored phase, goal, checkpoint, or recovery material. Clients use it to reconcile local onboarding artifacts after reload, callback, process restart, or an uncertain command result.",
+      "notes": "Read-only DPoP-bound projection of the current Account Authority identity-creation lease or established binding. Registered in the AccountHandoff closed allowlist strictly for same-account, same-bearer, same-holder read-only reconciliation. When register has consumed the handoff, this read-only projection remains available until the handoff's original expires_at unless the handoff is revoked, evaluated separately from consumable command authority. The response is rebuilt from durable server state on every call and accepts no client-authored phase, goal, checkpoint, or recovery material.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "response_schema_ref": "schemas/account-operations.schema.json#/$defs/account_onboarding_state",
@@ -2835,16 +2730,16 @@
       }
     },
     {
-      "operation_id": "ak.open.device_pairing.command.stage.v1",
-      "http": "POST /_arkret/open/device-pairing/requests",
-      "notes": "Unauthenticated stage of a device-pairing short-link handoff (device-lifecycle.md §2.1.1). The new device submits a canonical new_device_public_key and a client_nonce (plus optional display_name / device_metadata) and MUST NOT submit a challenge proof, because the proof must commit to values this call mints; the service mints a fresh device_pairing_request_id, an 8-character Crockford-style 40-bit CSPRNG pairing_code, a gate_audience_uri and a server_nonce, and stores a bounded-TTL account-less record in state staged. The pairing_code MUST be unique across the whole live pending set of the service, because it is also the sole lookup key of the authenticated code claim; a user-driven refresh is simply another call to this operation and mints a distinct request and code; the earlier record is closed not here but by the next successful finalize for that AccountId, and a record still in staged is harmless because resolve, code claim and pair_device all require ready_for_claim. The staged record deliberately carries no hpke_key, no algorithms, no challenge proof and no target attestation: those reach the approving device only over the out-of-band channel, so this anonymous surface never accumulates long-term device key material or a device algorithm fingerprint, and a mirrored copy could never be authoritative anyway. The staged record binds no principal and grants nothing: the account binding happens one step later, at the authenticated ak.gate.account.command.finalize_device_pairing.v1. Stage, resolve and status are rate limited. Each call mints a fresh request, so blind retries duplicate staged records: not retry-safe. Retain the accepted Station HTTP JSON base including its mount for open and bootstrap. Append only the relative operation suffix to the advertised Account Authority gate base for gate operations.",
+      "operation_id": "ak.gate.account.command.stage_device_pairing.v1",
+      "http": "POST /_arkret/gate/account/device-pairing/requests",
+      "notes": "Authenticated gate stage of a device-pairing short-link handoff (device-lifecycle.md §2.1.1). Requires Authorization: DPoP <account_handoff_grant> plus matching DPoP for a currently pairable Bound account and valid audience; deactivated recovery-only handoffs, registration leases, and read-only onboarding exceptions MUST be rejected. The candidate submits a canonical new_device_public_key and a client_nonce (plus optional display_name / device_metadata) and MUST NOT submit a target proof, because the proof must commit to values this call mints; the Account Authority mints a fresh device_pairing_request_id, an 8-character Crockford-style 40-bit CSPRNG pairing_code, a gate_audience_uri and a server_nonce, and stores a bounded-TTL staged record bound to the authenticated Bound account and handoff holder in state staged. Stage grants no authorization and does not supersede existing ready_for_claim records; only a successful finalize atomically supersedes earlier unaccepted ready_for_claim records. Subsequent finalize MUST match the same full AccountId, handoff holder, and staged record. Each call mints a fresh request, so blind retries duplicate staged records: not retry-safe.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "none",
       "retry_safe": false,
       "uncertain_outcome": {
         "strategy": "reissue_material",
-        "operation_id": "ak.open.device_pairing.command.stage.v1",
+        "operation_id": "ak.gate.account.command.stage_device_pairing.v1",
         "requires_fresh_request_identity": true
       },
       "request_schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_stage_request_body",
@@ -2855,13 +2750,19 @@
       },
       "http_binding": {
         "parameters": [],
-        "security": [],
+        "security": [
+          {
+            "AccountHandoffAuth": [],
+            "DpopProof": []
+          }
+        ],
         "x-arkret-auth": {
           "public_metadata": false,
-          "proof_in_body": true
+          "holder_bound_authorization": true,
+          "notes": "Authorization is `DPoP <account_handoff_grant>` plus matching DPoP for a currently pairable Bound account and valid gate audience. Deactivated recovery-only handoffs, registration leases, and read-only onboarding exceptions MUST NOT stage pairing records."
         },
-        "summary": "Stage a device-pairing short-link record.",
-        "description": "Unauthenticated stage of a device-pairing short-link handoff. The new\ndevice submits a canonical new_device_public_key and a client_nonce and MUST\nNOT submit a challenge proof; the Station forwards the exact DTO through\nthe registered internal operation, and the Account Authority\nmints a fresh device_pairing_request_id and 8-character Crockford-style\n40-bit CSPRNG pairing_code and\nstores the sole bounded-TTL account-less record in state staged, with a code that\nis unique across the whole live pending set, so a user-driven refresh is\njust another call here and always mints a distinct request and code.\nThe staged record deliberately carries no hpke_key, no algorithms, no\nchallenge proof and no target attestation: those reach the approving\ndevice only over the out-of-band channel, and MUST NOT be mirrored here.\nThe staged record binds no principal and grants nothing until an\nauthenticated device authorizes it. Each call mints a fresh request, so\nblind retries duplicate staged records.\n",
+        "summary": "Stage an authenticated device-pairing short-link record.",
+        "description": "Authenticated gate stage of a device-pairing short-link handoff.\nOnly a currently pairable Bound account with a valid gate audience and\nmatching holder DPoP may create a staged record. The candidate submits\na canonical new_device_public_key and a client_nonce and MUST NOT\nsubmit a target proof; the Account Authority mints a fresh\ndevice_pairing_request_id, 8-character Crockford-style 40-bit CSPRNG\npairing_code, gate_audience_uri and server_nonce, and stores the sole\nbounded-TTL staged record bound to that exact Bound account and holder.\nStage grants nothing and never supersedes existing ready_for_claim\nrecords; subsequent finalize must match the same full account, holder\nand staged record.\n",
         "requestBody": {
           "required": true,
           "content": {
@@ -6548,50 +6449,6 @@
       }
     },
     {
-      "operation_id": "ak.self.account.command.revoke_cursor.v1",
-      "http": "POST /_arkret/self/account/cursor/revoke",
-      "notes": "High-assurance optional endpoint to revoke a previously issued cursor authority. Revocation hits return cursor_revoked and MUST NOT advance account subscribe position, barrier wait, or dropped recovery state. To-device queue deletion is decoupled from cursors entirely and happens only via ak.self.device_messages.command.ack.v1. Validate canonical token, immutable issuing instance, exact account/device ownership and selected scope before any ledger write. same_session uses exact private issuing-session identity, not the device. Repeating the same authorized instance/scope is idempotent without renewing its horizon. Expired target fails cursor_expired; unknown, cross-subject or altered target fails cursor_integrity_invalid. Effective revocation is classified only after valid request binding.",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "schema_resource",
-      "idempotency_mechanism": "object_id",
-      "retry_safe": true,
-      "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/AccountCursorRevokeRequestBody",
-      "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/AccountCursorRevokeResponseBody",
-      "durable_effect": {
-        "kind": "none",
-        "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
-      },
-      "http_binding": {
-        "parameters": [],
-        "security": [
-          {
-            "SessionGrantAuth": [],
-            "DpopProof": []
-          }
-        ],
-        "summary": "Revoke a previously issued cursor authority.",
-        "description": "High-assurance optional endpoint. The issuing service records the cursor\ndigest or stateful handle in a revocation set until the cursor's maximum\nTTL would have expired. A revoked cursor returns `cursor_revoked` and\nMUST NOT advance account subscribe position, wait-for barrier state,\nor dropped recovery state. To-device queue deletion is decoupled from\ncursors entirely and happens only via ak.self.device_messages.command.ack.v1.\n",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "operation_schema": "request"
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Cursor revocation accepted.",
-            "content": {
-              "application/json": {
-                "operation_schema": "response"
-              }
-            }
-          }
-        }
-      }
-    },
-    {
       "operation_id": "ak.self.account.read.viewer.v1",
       "http": "GET /_arkret/self/account/viewer",
       "notes": "Holder-bound one-shot read of the current principal account projection. Returns principal_id, account lifecycle state, device summaries, optional ActorProfile, and signed handle-claim evidence or refs. Because the operation has no account-local-lineage selector, profile is present only when exactly one accepted profile is unambiguous across the principal's PCR lineages; multiple accepted lineages fail closed by omitting profile, never by choosing an implicit current PCR. It MUST NOT return an unsigned bare handle as authoritative identity. Naming: the trailing segment 'viewer' is intentionally outside the api-conventions.md §2.4 read-verb taxonomy; it follows the GraphQL 'viewer' convention (the authenticated subject's own projection). The target is located by the holder-bound session rather than an external id, so 'get' does not apply, and 'viewer' (subject identity projection) stays distinct from 'describe' (service capability metadata).",
@@ -7604,7 +7461,7 @@
         "kind": "none",
         "rationale": "No Event is admitted, but the Station atomically persists the branch-subject winner, exact unsigned payload, exact signed request, and superseded generations before returning"
       },
-      "notes": "Recompute the service-only installation plan from exact administrator-signed registration and grants; no Service authoring or candidate Bot is needed.",
+      "notes": "Unsigned administrator installation preview (applet-integration.md). Validates current admin authority, package and publisher/controller proofs, and closed install_intent (checking expected_registration_epoch separately from expected_commit_id) to compute a deterministic AppletInstallPlan using planned_registration_projection without requiring pre-signed admin Events or commit-only registration_epoch_evidence.",
       "http_binding": {
         "parameters": [],
         "security": [
@@ -8700,7 +8557,7 @@
     {
       "operation_id": "ak.self.contact.command.reject.v1",
       "http": "POST /_arkret/self/contacts/reject",
-      "notes": "Holder prepare/commit of the exact reserved command Event. Full holder/peer/trust-domain lifetime version and exact own predecessor advance only after real confirmation. Fixed initial identity is bound after first establishment. Request/reject have no future round. Slot consumption and known closures rechecked in the confirmation transaction; exact retry returns original outcome without reinstalling historical authorization. Pure narrowing/reject/revoke do not wait for remote freshness. No Consent or history-continuity dependency. The contact_operation_id and reservation_handle pair the phases. The HTTP Idempotency-Key and body idempotency_key bind one phase request only.",
+      "notes": "Single-shot original-signed Contact command (ak.self.contact.command.reject.v1). Legacy prepare/commit phase and reservation_handle are retired. First checks contact_operation_id, idempotency_key, frozen original signature, and applicable private material for an accepted or pending outcome; on first admission locks the direction and verifies current authority, exact prestate, rounds, closure, and quota, atomically persisting the original Event, receipt, delivery intent, and billing. Conflicts MUST NOT auto-re-sign with a new prestate.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
@@ -8708,28 +8565,9 @@
       "request_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_reject_request_body",
       "response_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_reject_response_body",
       "durable_effect": {
-        "kind": "branched",
-        "discriminator": {
-          "request_path": "/phase",
-          "description": "Prepare reserves exact signing material; only commit can append a durable Contact Event."
-        },
-        "effect_branches": [
-          {
-            "equals": "prepare",
-            "effect": {
-              "kind": "none",
-              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or StreamCommit is appended."
-            }
-          },
-          {
-            "otherwise": true,
-            "effect": {
-              "kind": "event_log",
-              "event_kinds": [
-                "ak.contact.rejected"
-              ]
-            }
-          }
+        "kind": "event_log",
+        "event_kinds": [
+          "ak.contact.rejected"
         ]
       },
       "http_binding": {
@@ -8769,7 +8607,7 @@
     {
       "operation_id": "ak.self.contact.command.request.v1",
       "http": "POST /_arkret/self/contacts/request",
-      "notes": "Holder prepare/commit of the exact reserved command Event. Full holder/peer/trust-domain lifetime version and exact own predecessor advance only after real confirmation. Fixed initial identity is bound after first establishment. Request/reject have no future round. Slot consumption and known closures rechecked in the confirmation transaction; exact retry returns original outcome without reinstalling historical authorization. Pure narrowing/reject/revoke do not wait for remote freshness. No Consent or history-continuity dependency. The contact_operation_id and reservation_handle pair the phases. The HTTP Idempotency-Key and body idempotency_key bind one phase request only.",
+      "notes": "Single-shot original-signed Contact command (ak.self.contact.command.request.v1). Legacy prepare/commit phase and reservation_handle are retired. First checks contact_operation_id, idempotency_key, frozen original signature, and applicable private material for an accepted or pending outcome; on first admission locks the direction and verifies current authority, exact prestate, rounds, closure, and quota, atomically persisting the original Event, receipt, delivery intent, and billing. Conflicts MUST NOT auto-re-sign with a new prestate.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
@@ -8777,28 +8615,9 @@
       "request_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_request_request_body",
       "response_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_request_response_body",
       "durable_effect": {
-        "kind": "branched",
-        "discriminator": {
-          "request_path": "/phase",
-          "description": "Prepare reserves exact signing material; only commit can append a durable Contact Event."
-        },
-        "effect_branches": [
-          {
-            "equals": "prepare",
-            "effect": {
-              "kind": "none",
-              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or StreamCommit is appended."
-            }
-          },
-          {
-            "otherwise": true,
-            "effect": {
-              "kind": "event_log",
-              "event_kinds": [
-                "ak.contact.requested"
-              ]
-            }
-          }
+        "kind": "event_log",
+        "event_kinds": [
+          "ak.contact.requested"
         ]
       },
       "http_binding": {
@@ -8838,7 +8657,7 @@
     {
       "operation_id": "ak.self.contact.command.respond.v1",
       "http": "POST /_arkret/self/contacts/respond",
-      "notes": "Holder prepare/commit of the exact reserved command Event. Full holder/peer/trust-domain lifetime version and exact own predecessor advance only after real confirmation. Fixed initial identity is bound after first establishment. Request/reject have no future round. Slot consumption and known closures rechecked in the confirmation transaction; exact retry returns original outcome without reinstalling historical authorization. Pure narrowing/reject/revoke do not wait for remote freshness. No Consent or history-continuity dependency. The contact_operation_id and reservation_handle pair the phases. The HTTP Idempotency-Key and body idempotency_key bind one phase request only.",
+      "notes": "Single-shot original-signed Contact command (ak.self.contact.command.respond.v1). Legacy prepare/commit phase and reservation_handle are retired. First checks contact_operation_id, idempotency_key, frozen original signature, and applicable private material for an accepted or pending outcome; on first admission locks the direction and verifies current authority, exact prestate, rounds, closure, and quota, atomically persisting the original Event, receipt, delivery intent, and billing. Conflicts MUST NOT auto-re-sign with a new prestate.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
@@ -8846,28 +8665,9 @@
       "request_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_accept_request_body",
       "response_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_respond_response_body",
       "durable_effect": {
-        "kind": "branched",
-        "discriminator": {
-          "request_path": "/phase",
-          "description": "Prepare reserves exact signing material; only commit can append a durable Contact Event."
-        },
-        "effect_branches": [
-          {
-            "equals": "prepare",
-            "effect": {
-              "kind": "none",
-              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or StreamCommit is appended."
-            }
-          },
-          {
-            "otherwise": true,
-            "effect": {
-              "kind": "event_log",
-              "event_kinds": [
-                "ak.contact.accepted"
-              ]
-            }
-          }
+        "kind": "event_log",
+        "event_kinds": [
+          "ak.contact.accepted"
         ]
       },
       "http_binding": {
@@ -8907,7 +8707,7 @@
     {
       "operation_id": "ak.self.contact.command.scope_update.v1",
       "http": "POST /_arkret/self/contacts/scope-update",
-      "notes": "Holder prepare/commit of the exact reserved command Event. Full holder/peer/trust-domain lifetime version and exact own predecessor advance only after real confirmation. Fixed initial identity is bound after first establishment. Request/reject have no future round. Slot consumption and known closures rechecked in the confirmation transaction; exact retry returns original outcome without reinstalling historical authorization. Pure narrowing/reject/revoke do not wait for remote freshness. No Consent or history-continuity dependency. The contact_operation_id and reservation_handle pair the phases. The HTTP Idempotency-Key and body idempotency_key bind one phase request only.",
+      "notes": "Single-shot original-signed Contact command (ak.self.contact.command.scope_update.v1). Legacy prepare/commit phase and reservation_handle are retired. First checks contact_operation_id, idempotency_key, frozen original signature, and applicable private material for an accepted or pending outcome; on first admission locks the direction and verifies current authority, exact prestate, rounds, closure, and quota, atomically persisting the original Event, receipt, delivery intent, and billing. Conflicts MUST NOT auto-re-sign with a new prestate.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
@@ -8915,28 +8715,9 @@
       "request_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_scope_update_request_body",
       "response_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_scope_update_response_body",
       "durable_effect": {
-        "kind": "branched",
-        "discriminator": {
-          "request_path": "/phase",
-          "description": "Prepare reserves exact signing material; only commit can append a durable Contact Event."
-        },
-        "effect_branches": [
-          {
-            "equals": "prepare",
-            "effect": {
-              "kind": "none",
-              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or StreamCommit is appended."
-            }
-          },
-          {
-            "otherwise": true,
-            "effect": {
-              "kind": "event_log",
-              "event_kinds": [
-                "ak.contact.scope.update"
-              ]
-            }
-          }
+        "kind": "event_log",
+        "event_kinds": [
+          "ak.contact.scope.update"
         ]
       },
       "http_binding": {
@@ -8976,7 +8757,7 @@
     {
       "operation_id": "ak.self.contact.command.tombstone.v1",
       "http": "POST /_arkret/self/contacts/tombstone",
-      "notes": "Holder prepare/commit of the exact reserved command Event. Full holder/peer/trust-domain lifetime version and exact own predecessor advance only after real confirmation. Fixed initial identity is bound after first establishment. Request/reject have no future round. Slot consumption and known closures rechecked in the confirmation transaction; exact retry returns original outcome without reinstalling historical authorization. Pure narrowing/reject/revoke do not wait for remote freshness. No Consent or history-continuity dependency. The contact_operation_id and reservation_handle pair the phases. The HTTP Idempotency-Key and body idempotency_key bind one phase request only.",
+      "notes": "Single-shot original-signed Contact command (ak.self.contact.command.tombstone.v1). Legacy prepare/commit phase and reservation_handle are retired. First checks contact_operation_id, idempotency_key, frozen original signature, and applicable private material for an accepted or pending outcome; on first admission locks the direction and verifies current authority, exact prestate, rounds, closure, and quota, atomically persisting the original Event, receipt, delivery intent, and billing. Conflicts MUST NOT auto-re-sign with a new prestate.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
@@ -8984,28 +8765,9 @@
       "request_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_tombstone_request_body",
       "response_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_tombstone_response_body",
       "durable_effect": {
-        "kind": "branched",
-        "discriminator": {
-          "request_path": "/phase",
-          "description": "Prepare reserves exact signing material; only commit can append a durable Contact Event."
-        },
-        "effect_branches": [
-          {
-            "equals": "prepare",
-            "effect": {
-              "kind": "none",
-              "rationale": "Only the private signing reservation and its retry record are persisted; no Contact Event or StreamCommit is appended."
-            }
-          },
-          {
-            "otherwise": true,
-            "effect": {
-              "kind": "event_log",
-              "event_kinds": [
-                "ak.contact.tombstone"
-              ]
-            }
-          }
+        "kind": "event_log",
+        "event_kinds": [
+          "ak.contact.tombstone"
         ]
       },
       "http_binding": {
@@ -9108,6 +8870,44 @@
         "responses": {
           "200": {
             "description": "Contact projection rows visible to the holder.",
+            "content": {
+              "application/json": {
+                "operation_schema": "response"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "operation_id": "ak.self.contact.read.prestate.v1",
+      "http": "POST /_arkret/self/contacts/prestate",
+      "notes": "Authenticated exact same-cut prestate query for signing a single-shot Contact command (contact-and-direct-conversation.md). Queries by trust_domain and complete peer ActorId to distinguish never_written, written_pending, active, and closed without fetching peer private history. Returns own direction head, first/current round IDs, closed fact, and any pending inbound request ref plus exact original signed acceptance receipt digest.",
+      "body_class": "non_streaming_json",
+      "success_shape_kind": "schema_resource",
+      "request_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_prestate_request_body",
+      "response_schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_prestate_response_body",
+      "http_binding": {
+        "summary": "Read exact same-cut Contact prestate for signing a single-shot Contact command.",
+        "description": "Returns the authenticated caller's exact same-cut Contact prestate for\nthe specified trust_domain and complete peer, distinguishing\nnever_written, written_pending, active, and closed, and providing the\ninbound request ref plus exact acceptance receipt digest when pending.\n",
+        "parameters": [],
+        "security": [
+          {
+            "SessionGrantAuth": [],
+            "DpopProof": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "operation_schema": "request"
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Exact same-cut Contact prestate.",
             "content": {
               "application/json": {
                 "operation_schema": "response"
@@ -12022,7 +11822,7 @@
     {
       "operation_id": "ak.self.security_transaction.command.continue.v1",
       "http": "POST /_arkret/self/security-transactions/{transaction_id}/continue",
-      "notes": "SecurityRotation local_commit only; resolve the resource and reject Recovery before side effects. The durable worker owns the irreversible Rotation prefix.",
+      "notes": "SecurityRotation-only irreversible-prefix reapproval continuation (security-transactions.md §3). Accepts solely a fresh AA reapproval (purpose=security_rotation_continue_irreversible_prefix) for a paused transaction at 1..3 accepted steps whose execution window has expired. The Station reads transaction_id from the path, independently recomputes continuation_basis from durable state, verifies approval authenticity, expiry, purpose, issuer/station/account/device/generation/plan/basis match, and atomically records single-use approval consumption plus one finite new execution window without altering original expires_at, request, or plan. Exact replay of an already-consumed approval returns the recorded transaction without extending the window. Rejects Recovery, 0-step or 4-step transactions, non-paused transactions, wrong purpose, and legacy client_attestation bodies with zero side effects.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "idempotency_mechanism": "protocol_sequence",
@@ -12072,7 +11872,9 @@
               }
             }
           }
-        }
+        },
+        "summary": "Continue a paused SecurityRotation transaction with a fresh AA reapproval.",
+        "description": "Resumes a SecurityRotationTransaction paused at an irreversible prefix\n(1..3 accepted steps) after window expiry by consuming one fresh AA\nreapproval (purpose=security_rotation_continue_irreversible_prefix)\nand granting one finite new execution window. Rejects Recovery,\ncompleted/0-step/unpaused transactions, and legacy local_commit bodies.\n"
       }
     },
     {
@@ -12918,7 +12720,7 @@
   ],
   "operation_bundles": [
     {
-      "operation_bundle_id": "ak.operation_bundle.applet_service.applet.v1",
+      "operation_bundle_id": "ak.operation_bundle.applet_service.applet_current.v1",
       "service_kind": "applet_service",
       "deployment_evidence": [
         "normative:zh/extensions/applet-management-source.md#1-权威与职责"
@@ -12934,10 +12736,6 @@
         },
         {
           "operation_id": "ak.edge.applet.configuration.command.execute.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.edge.applet.managed_actor.command.author.v1",
           "binding_kind": "http_json"
         },
         {
@@ -12976,7 +12774,7 @@
       ]
     },
     {
-      "operation_bundle_id": "ak.operation_bundle.station.account_authority.v1",
+      "operation_bundle_id": "ak.operation_bundle.station.account_authority_current.v1",
       "service_kind": "station",
       "deployment_evidence": [
         "normative:zh/sync/service-surface.md#251-account-authority-与认证方法发现"
@@ -12984,10 +12782,6 @@
       "members": [
         {
           "operation_id": "ak.gate.account.command.abandon_identity_creation.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.gate.account.command.issue_did_binding_challenge.v1",
           "binding_kind": "http_json"
         },
         {
@@ -13001,22 +12795,22 @@
       ]
     },
     {
-      "operation_bundle_id": "ak.operation_bundle.station.account_authority_support.v1",
+      "operation_bundle_id": "ak.operation_bundle.station.account_authority_support_current.v1",
       "service_kind": "station",
       "deployment_evidence": [
         "normative:zh/sync/service-surface.md#251-account-authority-与认证方法发现"
       ],
       "members": [
         {
-          "operation_id": "ak.gate.account.command.issue_identity_binding_challenge.v1",
-          "binding_kind": "http_json"
-        },
-        {
           "operation_id": "ak.gate.account.command.issue_recovery_completion_grant.v1",
           "binding_kind": "http_json"
         },
         {
           "operation_id": "ak.gate.account.command.issue_recovery_policy_approval.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.gate.account.command.issue_security_rotation_approval.v1",
           "binding_kind": "http_json"
         },
         {
@@ -13169,16 +12963,12 @@
       ]
     },
     {
-      "operation_bundle_id": "ak.operation_bundle.station.device_pairing_handoff.v1",
+      "operation_bundle_id": "ak.operation_bundle.station.device_pairing_handoff_read.v1",
       "service_kind": "station",
       "deployment_evidence": [
         "ak.deployment_prototype.coland_station.v1#device_pairing_handoff"
       ],
       "members": [
-        {
-          "operation_id": "ak.open.device_pairing.command.stage.v1",
-          "binding_kind": "http_json"
-        },
         {
           "operation_id": "ak.open.device_pairing.read.resolve.v1",
           "binding_kind": "http_json"
@@ -13264,7 +13054,7 @@
       ]
     },
     {
-      "operation_bundle_id": "ak.operation_bundle.station.http_core_current.v1",
+      "operation_bundle_id": "ak.operation_bundle.station.http_core_active.v1",
       "service_kind": "station",
       "deployment_evidence": [
         "ak.deployment_prototype.coland_station.v1"
@@ -13407,10 +13197,6 @@
           "binding_kind": "http_json"
         },
         {
-          "operation_id": "ak.self.account.command.revoke_cursor.v1",
-          "binding_kind": "http_json"
-        },
-        {
           "operation_id": "ak.self.account.read.viewer.v1",
           "binding_kind": "http_json"
         },
@@ -13508,6 +13294,10 @@
         },
         {
           "operation_id": "ak.self.contact.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.contact.read.prestate.v1",
           "binding_kind": "http_json"
         },
         {
@@ -13873,7 +13663,7 @@
       ]
     },
     {
-      "operation_bundle_id": "ak.operation_bundle.station.account_gate_pairing.v1",
+      "operation_bundle_id": "ak.operation_bundle.station.account_gate_pairing_current.v1",
       "service_kind": "station",
       "deployment_evidence": [
         "normative:zh/sync/service-surface.md#3-通用服务描述接口"
@@ -13881,6 +13671,10 @@
       "members": [
         {
           "operation_id": "ak.gate.account.command.finalize_device_pairing.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.gate.account.command.stage_device_pairing.v1",
           "binding_kind": "http_json"
         },
         {

@@ -367,7 +367,7 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
                 lint.fail(mapping_path, f"operations[{index}] must be an object")
                 continue
             if row.get("operation_id") == "ak.self.account.stream.subscribe.v1":
-                required = {"cursor_expired", "cursor_integrity_invalid", "cursor_revoked"}
+                required = {"cursor_expired", "cursor_integrity_invalid"}
                 declared = {code for code in row.get("operation_specific", []) if isinstance(code, str)}
                 missing = required - declared
                 if missing:
@@ -1188,9 +1188,8 @@ def check_applet_install_epoch_evidence_carrier(lint: Lint) -> None:
     if "authoring_request_id" in json.dumps(authoring, sort_keys=True):
         lint.fail(authoring_path, "derived authoring_request_id must not exist")
 
-    outcome = json_pointer_get(authoring, "/$defs/author_response_body")
-    if not isinstance(outcome, dict) or outcome.get("required") != ["create_event"] or set(outcome.get("properties", {})) != {"create_event"} or outcome.get("additionalProperties") is not False:
-        lint.fail(authoring_path, "Realm actor authoring must return exactly one original create_event")
+    if json_pointer_get(authoring, "/$defs/author_request_body") is not None or json_pointer_get(authoring, "/$defs/author_response_body") is not None:
+        lint.fail(authoring_path, "retired public managed_actor author_request_body and author_response_body MUST remain absent")
     if json_pointer_get(authoring, "/$defs/managed_actor_bundle") is not None:
         lint.fail(authoring_path, "Realm actor authoring must not restore the removed Account/PCR creation bundle")
 

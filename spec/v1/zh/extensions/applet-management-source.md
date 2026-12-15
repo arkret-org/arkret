@@ -20,7 +20,7 @@ Applet runtime 为 Bot 与受管网关保管 DID／Device 私钥并生成候选�
 保留审批与结果。Applet 不必兼任 Station。治理方不得伪造主体、生成代签 Device，或中转私钥。
 
 能力发现 MUST 按上述职责使用真实服务角色。独立 Applet 使用 `service_kind=applet_service`，
-只有实际实现全部成员时才可声明 `ak.operation_bundle.applet_service.applet.v1`；
+只有实际实现全部成员时才可声明 `ak.operation_bundle.applet_service.applet_current.v1`；
 该 bundle 包含现有 Applet edge 操作，包括主体候选 author 和配置 execute。
 治理 Station 的 `ak.operation_bundle.station.applet.v1` 不包含这两项 Applet 专属执行操作，也不包含当前 manager 专属的 `ak.edge.applet.actor.read.resolve.v1`；治理站按完整主体及 accepted manager 调用该查询，不能汇总所有 Applet 的主体作为本站目录回答。
 仍保留其它已有 Station 方向 edge 操作；双向 transaction 的方向、来源签名和接纳规则不变。

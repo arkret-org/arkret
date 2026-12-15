@@ -573,11 +573,10 @@ def check_security_transaction_schema_closure(lint: Lint) -> None:
         "security_rotation": (
             "security_rotation",
             [
-            "revoke",
-            "upload_new_material",
-            "switch_authoritative_pointer",
-            "erase_old_material",
-            "local_commit",
+                "revoke",
+                "upload_new_material",
+                "switch_authoritative_pointer",
+                "erase_old_material",
             ],
         ),
     }
@@ -661,11 +660,13 @@ def check_security_transaction_schema_closure(lint: Lint) -> None:
     result_fields = {"transaction_id", "kind", "account_id", "created_at", "recovery_receipt", "completion_attestation"}
     if set(result.get("properties", {})) != result_fields or set(result.get("required", [])) != result_fields or result.get("additionalProperties") is not False:
         lint.fail(path, "Recovery result must contain the immutable receipt and real completion, never prepared state")
-    wrapper = defs.get("client_step_attestation", {})
-    if wrapper.get("properties", {}).get("step", {}).get("const") != "local_commit" or wrapper.get("properties", {}).get("artifact") != {"$ref": "#/$defs/security_rotation_local_commit"}:
-        lint.fail(path, "client_step_attestation must be Rotation local_commit only")
-    if wrapper.get("properties", {}).get("output_ref", {}).get("$ref") != "#/$defs/sha256_digest":
-        lint.fail(path, "Rotation attestation output_ref must be only the reserved SHA-256 local_commit digest")
+    if "client_step_attestation" in defs or "security_rotation_local_commit" in defs:
+        lint.fail(path, "retired 5th-step client_step_attestation and security_rotation_local_commit MUST remain absent")
+    if "local_commit_digest" in defs.get("security_rotation_plan", {}).get("properties", {}):
+        lint.fail(path, "security_rotation_plan MUST NOT carry retired local_commit_digest")
+    cont_req = defs.get("security_transaction_continue_request_body", {})
+    if set(cont_req.get("required", [])) != {"aa_rotation_approval"} or cont_req.get("additionalProperties") is not False:
+        lint.fail(path, "security_transaction_continue_request_body must carry only aa_rotation_approval")
     receipt_path = ARTIFACTS / "schemas" / "recovery-receipt.schema.json"
     receipt = load_json(lint, receipt_path)
     if not isinstance(receipt, dict):
@@ -699,18 +700,10 @@ def check_security_transaction_schema_closure(lint: Lint) -> None:
     security_transaction_continue_request_body = defs.get("security_transaction_continue_request_body")
     continue_required = security_transaction_continue_request_body.get("required", []) if isinstance(security_transaction_continue_request_body, dict) else []
     continue_properties = security_transaction_continue_request_body.get("properties", {}) if isinstance(security_transaction_continue_request_body, dict) else {}
-    if "expected_accepted_step_count" not in continue_required:
-        lint.fail(path, "$defs/security_transaction_continue_request_body must require expected_accepted_step_count CAS")
-    if "client_attestation" not in continue_required:
-        lint.fail(path, "$defs/security_transaction_continue_request_body must require the client-attested terminal step")
-    if isinstance(security_transaction_continue_request_body, dict) and "allOf" in security_transaction_continue_request_body:
-        lint.fail(path, "$defs/security_transaction_continue_request_body must not encode kind-blind terminal indexes in allOf")
-    accepted_count = continue_properties.get("expected_accepted_step_count", {})
-    if isinstance(accepted_count, dict) and (
-        "enum" in accepted_count
-        or ("maximum" in accepted_count and accepted_count.get("maximum") != JSON_MAX_SAFE_INTEGER)
-    ):
-        lint.fail(path, "$defs/security_transaction_continue_request_body accepted-step CAS must not encode kind-blind maximum or terminal indexes")
+    if set(continue_required) != {"aa_rotation_approval"} or set(continue_properties) != {"aa_rotation_approval"}:
+        lint.fail(path, "$defs/security_transaction_continue_request_body must require only aa_rotation_approval")
+    if "expected_accepted_step_count" in continue_required or "client_attestation" in continue_required:
+        lint.fail(path, "$defs/security_transaction_continue_request_body must not retain retired local_commit fields")
     if "expected_next_step" in continue_required or "expected_next_step" in continue_properties:
         lint.fail(path, "$defs/security_transaction_continue_request_body must not accept a derived expected_next_step")
 
@@ -757,17 +750,8 @@ def check_stated_digest_suite_sources(lint: Lint) -> None:
     )):
         return
 
-    draft_digest = (
-        principal.get("$defs", {})
-        .get("prepared_event_draft", {})
-        .get("properties", {})
-        .get("event_digest", {})
-    )
-    expected_event_digest = "./string-profiles.schema.json#/$defs/sha256_digest"
-    if draft_digest.get("$ref") != expected_event_digest:
-        lint.fail(principal_path, "prepared_event_draft.event_digest must use the fixed current-v1 SHA-256 digest definition")
-    if "x-arkret-digest-suite-source" in draft_digest:
-        lint.fail(principal_path, "prepared_event_draft.event_digest must not restore a Realm-selected digest suite source")
+    if "prepared_event_draft" in principal.get("$defs", {}):
+        lint.fail(principal_path, "principal-operations.schema.json must not retain retired prepared_event_draft")
 
     expected_plan_digest = "#/$defs/sha256_digest"
     for json_path, value, key in walk_json(security):
@@ -872,26 +856,19 @@ def check_canonical_wire_source_closure(lint: Lint) -> None:
         return
 
     principal_defs = principal.get("$defs", {})
-    draft = principal_defs.get("prepared_event_draft") if isinstance(principal_defs, dict) else None
-    draft_required = draft.get("required") if isinstance(draft, dict) else None
-    draft_properties = draft.get("properties") if isinstance(draft, dict) else None
-    expected_draft_fields = {"unsigned_event_base64url", "event_digest"}
-    if not isinstance(draft_required, list) or set(draft_required) != expected_draft_fields:
-        lint.fail(principal_path, "$defs/prepared_event_draft must require only bytes and typed digest")
-    if not isinstance(draft_properties, dict) or set(draft_properties) != expected_draft_fields:
-        lint.fail(principal_path, "$defs/prepared_event_draft must define only bytes and typed digest")
+    if isinstance(principal_defs, dict) and "prepared_event_draft" in principal_defs:
+        lint.fail(principal_path, "Principal must not retain retired prepared_event_draft")
 
     contact_defs = contact.get("$defs", {})
     if isinstance(contact_defs, dict) and "contact_prepared_event_draft" in contact_defs:
-        lint.fail(contact_path, "Contact must use the sole generic prepared_event_draft")
+        lint.fail(contact_path, "Contact must not retain retired contact_prepared_event_draft")
     contact_refs = {
         value
         for _, value, key in walk_json(contact)
         if key == "$ref" and isinstance(value, str) and "prepared_event_draft" in value
     }
-    expected_ref = "./principal-operations.schema.json#/$defs/prepared_event_draft"
-    if contact_refs != {expected_ref}:
-        lint.fail(contact_path, "all Contact prepared drafts must reference the generic draft schema")
+    if contact_refs:
+        lint.fail(contact_path, "Contact single-shot writes must not reference retired prepared_event_draft")
     contact_outcome = contact_defs.get("contact_operation_response_body") if isinstance(contact_defs, dict) else None
     contact_branches = contact_outcome.get("oneOf", []) if isinstance(contact_outcome, dict) else []
     prepared_contact_branches = [
@@ -901,11 +878,8 @@ def check_canonical_wire_source_closure(lint: Lint) -> None:
         and isinstance(branch.get("properties"), dict)
         and branch["properties"].get("status", {}).get("const") == "prepared"
     ]
-    if len(prepared_contact_branches) != 5:
-        lint.fail(contact_path, "Contact outcome must define exactly five prepared branches")
-    for branch in prepared_contact_branches:
-        if branch["properties"].get("event_draft") != {"$ref": expected_ref}:
-            lint.fail(contact_path, "Contact prepared event_draft must be the direct generic draft reference")
+    if prepared_contact_branches:
+        lint.fail(contact_path, "Contact outcome must not retain retired prepared branches")
 
     cleanup_defs = cleanup.get("$defs", {})
     cleanup_record = cleanup_defs.get("agent_cleanup_record") if isinstance(cleanup_defs, dict) else None

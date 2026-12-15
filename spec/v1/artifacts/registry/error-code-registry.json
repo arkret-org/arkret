@@ -713,18 +713,9 @@
       "code": "cursor_integrity_invalid",
       "http_status": 400,
       "scope": "endpoint",
-      "description": "Cursor integrity check failed for the v1 stateful opaque handle (client-sync §12.1, canonical body `{v, purpose, issued_at, expires_at, h}`): the h handle is unknown, its stored binding has expired, or the binding does not match the authenticated account/device/service/operation/filter/purpose. A fresh cursor issued by another service and an unknown tampered handle are indistinguishable at this service and MUST both fail with this code. Syntax failures use param_invalid with invalid_cursor; wire expires_at expiry uses cursor_expired; an explicitly revoked valid binding uses cursor_revoked. Before any server-side advancement, reject and rebuild only the affected surface baseline without deleting verified Commits, MLS private state or delivery ACKs.",
+      "description": "Cursor integrity check failed for the v1 stateful opaque handle (client-sync §12.1, canonical body `{v, purpose, issued_at, expires_at, h}`): the h handle is unknown, its stored binding has expired, or the binding (including the private issuing-session identity for standard SessionGrant self continuation/pagination) does not match the authenticated account/device/service/operation/filter/purpose. A fresh cursor issued by another service and an unknown tampered handle are indistinguishable at this service and MUST both fail with this code. Syntax failures use param_invalid with invalid_cursor; wire expires_at expiry uses cursor_expired. Before any server-side advancement, reject and rebuild only the affected surface baseline without deleting verified Commits, MLS private state or delivery ACKs.",
       "type_uri": "https://arkret.org/problems/cursor_integrity_invalid",
       "title": "Cursor integrity invalid",
-      "status": "active"
-    },
-    {
-      "code": "cursor_revoked",
-      "http_status": 410,
-      "scope": "endpoint",
-      "description": "Cursor integrity is valid but the issuing service has explicitly revoked this cursor authority before TTL expiry. Endpoint MUST NOT advance subscription position, barrier wait, or dropped recovery state; caller MUST restart from a fresh cursor. To-device queue deletion is decoupled from cursors and unaffected (client-sync.md §10.1).",
-      "type_uri": "https://arkret.org/problems/cursor_revoked",
-      "title": "Cursor revoked",
       "status": "active"
     },
     {
@@ -2746,16 +2737,7 @@
         "client_sync",
         "encoding"
       ],
-      "description": "Cursor failed the stateful handle integrity check: h is unknown, its stored binding has expired, or account/device/service/operation/filter/purpose binding does not match. A fresh foreign-service cursor and an unknown tampered handle MUST both use this code; the wire contains no public issuer proof. Syntax failures use invalid_cursor, wire expires_at expiry uses cursor_expired, and explicit revocation of a valid binding uses cursor_revoked. Reject before any server-side advancement, discard only the affected surface cursor, rebuild its baseline, and preserve verified Commits, MLS private state and delivery ACKs.",
-      "status": "active"
-    },
-    {
-      "code": "cursor_revoked",
-      "applies_to": [
-        "client_sync",
-        "encoding"
-      ],
-      "description": "Cursor passed syntax and integrity validation but is present in the issuing service's revocation set. Treated as an authority revocation, not tamper; endpoint MUST NOT advance server-side state.",
+      "description": "Cursor failed the stateful handle integrity check: h is unknown, its stored binding has expired, or account/device/service/operation/filter/purpose/issuing-session binding does not match. A fresh foreign-service cursor and an unknown tampered handle MUST both use this code; the wire contains no public issuer proof. Syntax failures use invalid_cursor and wire expires_at expiry uses cursor_expired. Reject before any server-side advancement, discard only the affected surface cursor, rebuild its baseline, and preserve verified Commits, MLS private state and delivery ACKs.",
       "status": "active"
     },
     {
@@ -3349,7 +3331,7 @@
         "client_sync",
         "encoding"
       ],
-      "description": "Cursor payload fails the cursor syntax or schema before integrity verification. HTTP endpoints surface this as top-level param_invalid with reason_code invalid_cursor. Wire expires_at expiry uses cursor_expired; unknown handles, including a fresh foreign-service handle, and cross-binding failures use cursor_integrity_invalid; explicit revocation of a valid binding uses cursor_revoked.",
+      "description": "Cursor payload fails the cursor syntax or schema before integrity verification. HTTP endpoints surface this as top-level param_invalid with reason_code invalid_cursor. Wire expires_at expiry uses cursor_expired; unknown handles, including a fresh foreign-service handle, and cross-binding/cross-session failures use cursor_integrity_invalid.",
       "status": "active"
     },
     {

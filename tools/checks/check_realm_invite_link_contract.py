@@ -93,8 +93,8 @@ def check_restricted_acceptance(case, registry, link_key):
     digest = hashlib.sha256(jcs(body)).digest()
     assert event['event_id'] == 'ak:event:' + b64(bytes([1]) + digest)
     producer = event['producer_proof']
-    assert producer['event_digest'] == 'sha256:' + digest.hex()
-    event_binding = {k: producer[k] for k in ('event_digest', 'created_at', 'verification_method')}
+    assert 'event_digest' not in producer
+    event_binding = {'event_digest': 'sha256:' + digest.hex(), 'created_at': producer['created_at'], 'verification_method': producer['verification_method']}
     event_binding.update(context='ak.event_proof.v1', actor_id=event['actor_id'])
     verify_binding(producer, Ed25519PublicKey.from_public_bytes(decode(case['applicant_public_key'])), event_binding)
     assert sha256(event) == case['reservation_event_digest']
@@ -115,8 +115,8 @@ def check_restricted_acceptance(case, registry, link_key):
     directed_proof = directed['producer_proof']
     directed_hash = hashlib.sha256(jcs(directed_body)).digest()
     assert directed['event_id'] == 'ak:event:' + b64(bytes([1]) + directed_hash)
-    assert directed_proof['event_digest'] == 'sha256:' + directed_hash.hex()
-    fields = {k: directed_proof[k] for k in ('event_digest', 'created_at', 'verification_method')}
+    assert 'event_digest' not in directed_proof
+    fields = {'event_digest': 'sha256:' + directed_hash.hex(), 'created_at': directed_proof['created_at'], 'verification_method': directed_proof['verification_method']}
     verify_binding(directed_proof, Ed25519PublicKey.from_public_bytes(decode(case['applicant_public_key'])),
                    dict(context='ak.event_proof.v1', actor_id=directed['actor_id'], **fields))
 

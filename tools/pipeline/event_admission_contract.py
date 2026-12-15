@@ -186,7 +186,7 @@ def planned_event_schema(registry: dict) -> dict:
         },
         'additionalProperties':False,
         'allOf':[{'if':{'properties':{'event_kind':{'const':row['event_kind']}},'required':['event_kind']},
-                  'then':{'properties':{'payload':{'$ref':row['payload_schema_ref'].replace('schemas/','./',1)}}}}
+                  'then':{'properties':{'payload':{'$ref': '#/$defs/planned_registration_projection' if row['event_kind'] == 'ak.applet.registration' else row['payload_schema_ref'].replace('schemas/','./',1)}}}}
                  for row in rows],
         '$comment':'Generated registration/grant projection of contract-registry.json event_kind_registry. The plan carries unsigned events.',
         'x-arkret-name-role':'planned_event',

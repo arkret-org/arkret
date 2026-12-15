@@ -369,10 +369,6 @@ components:
       $ref: ../schemas/applet-install-operations.schema.json#/$defs/applet_install_request_body
     AppletInstallResponseBody:
       $ref: ../schemas/applet-install-operations.schema.json#/$defs/applet_install_response_body
-    AppletManagedActorAuthorRequestBody:
-      $ref: ../schemas/applet-install-authoring.schema.json#/$defs/author_request_body
-    AppletManagedActorAuthorResponseBody:
-      $ref: ../schemas/applet-install-authoring.schema.json#/$defs/author_response_body
     AppletPingResponseBody:
       $ref: ../schemas/applet-edge-operations.schema.json#/$defs/applet_ping_response_body
     AppletProtocolMetadata:
@@ -467,10 +463,6 @@ components:
       $ref: ../schemas/device-pairing.schema.json#/$defs/device_pairing_status_request_body
     DevicePairingStatusResponseBody:
       $ref: ../schemas/device-pairing.schema.json#/$defs/device_pairing_status_response_body
-    DidBindingChallengeRequestBody:
-      $ref: ../schemas/account-operations.schema.json#/$defs/did_binding_challenge_request_body
-    DidBindingChallengeResponseBody:
-      $ref: ../schemas/account-operations.schema.json#/$defs/did_binding_challenge_response_body
     DidOperationSubmitRequestBody:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/DidOperationSubmitRequestBody
     DidOperationSubmitResponseBody:
@@ -508,10 +500,6 @@ components:
       $ref: ../schemas/account-operations.schema.json#/$defs/identity_abandonment_request_body
     IdentityAbandonmentResponseBody:
       $ref: ../schemas/account-operations.schema.json#/$defs/identity_abandonment_response_body
-    IdentityBindingChallengeRequestBody:
-      $ref: ../schemas/account-operations.schema.json#/$defs/identity_binding_challenge_request_body
-    IdentityBindingChallengeResponseBody:
-      $ref: ../schemas/account-operations.schema.json#/$defs/identity_binding_challenge_response_body
     IdentityDocumentView:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/IdentityDocumentView
     IdentityLogListResponseBody:
@@ -1131,84 +1119,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /_arkret/edge/applet/managed-actors/author:
-    post:
-      operationId: ak.edge.applet.managed_actor.command.author.v1
-      parameters: []
-      security: []
-      x-arkret-auth:
-        public_metadata: false
-        proof_in_body: true
-        proof_field: authoring_request.proof
-        notes: The Applet service verifies the target Station proof and the package-bound caller-signed administration
-          Event set carried by the closed authoring request.
-      responses:
-        '200':
-          description: Exact service-authored managed actor creation bundle
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AppletManagedActorAuthorResponseBody'
-        '400':
-          description: Possible registered errors include json_invalid.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '403':
-          description: Possible registered errors include applet_registration_unauthorized.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include applet_registration_epoch_evidence_deactivated, duplicate_conflict.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '410':
-          description: Possible registered errors include authoring_request_expired.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '413':
-          description: Possible registered errors include payload_too_large.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '415':
-          description: Possible registered errors include unsupported_content_encoding.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          description: Possible registered errors include schema_violation.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '500':
-          description: Possible registered errors include internal_error.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Possible registered errors include service_unavailable.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AppletManagedActorAuthorRequestBody'
   /_arkret/edge/applet/ping:
     get:
       operationId: ak.edge.applet.read.ping.v1
@@ -2141,24 +2051,13 @@ paths:
 
         returns an opaque short-lived account_handoff_grant. The handoff is not
 
-        ak.session.grant and has no refresh-token semantics. It can be used only
+        ak.session.grant and has no refresh-token semantics. Its closed
 
-        at the operations in allowed_operations.
+        allowlist is read.onboarding (read-only), abandon_identity_creation,
 
+        register, stage_device_pairing, finalize_device_pairing,
 
-        For an unbound service account this operation atomically acquires or
-
-        renews the current holder''s identity-creation lease. A different holder
-
-        receives identity_creation_busy while the lease is live. After expiry,
-
-        a newly authenticated holder for the same service account fences the old
-
-        lease and inherits any reserved DID-operation checkpoint. For a
-
-        bound account the response carries principal_id so the handoff can be
-
-        exchanged at /session-grants.
+        issue_session_grant, and issue_recovery_completion_grant.
 
         '
       responses:
@@ -2483,7 +2382,7 @@ paths:
           pending account handoff. That handoff is the only source of the exact AccountId the body proof signs;
           the service MUST NOT read account membership from a request member or a server-side side channel.
       summary: Bind a staged pairing record to an exact AccountId.
-      description: 'The one authenticated step between the account-less stage and any
+      description: 'The one authenticated step between the authenticated gate stage and any
 
         approval. The candidate holds the exact request id and pairing code, holds
 
@@ -2616,14 +2515,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DevicePairingFinalizeRequestBody'
-  /_arkret/gate/account/did-binding-challenges:
-    servers:
-    - url: https://{host}
-      variables:
-        host:
-          default: localhost
+  /_arkret/gate/account/device-pairing/requests:
     post:
-      operationId: ak.gate.account.command.issue_did_binding_challenge.v1
+      operationId: ak.gate.account.command.stage_device_pairing.v1
       parameters: []
       security:
       - AccountHandoffAuth: []
@@ -2631,42 +2525,46 @@ paths:
       x-arkret-auth:
         public_metadata: false
         holder_bound_authorization: true
-        notes: Authorization is `DPoP <account_handoff_grant>` and MUST match the DPoP header key.
-      summary: Issue a control challenge for binding an already-published DID.
-      description: 'Resolves the supplied already-published DID at the high freshness tier
+        notes: Authorization is `DPoP <account_handoff_grant>` plus matching DPoP for a currently pairable Bound
+          account and valid gate audience. Deactivated recovery-only handoffs, registration leases, and read-only
+          onboarding exceptions MUST NOT stage pairing records.
+      summary: Stage an authenticated device-pairing short-link record.
+      description: 'Authenticated gate stage of a device-pairing short-link handoff.
 
-        (synchronous refresh or fail closed), derives did_version_id,
+        Only a currently pairable Bound account with a valid gate audience and
 
-        log_head_digest and control_key_digest from the resolved current entry,
+        matching holder DPoP may create a staged record. The candidate submits
 
-        and issues a server-generated single-use challenge with a freshness
+        a canonical new_device_public_key and a client_nonce and MUST NOT
 
-        window no longer than 300 seconds.
+        submit a target proof; the Account Authority mints a fresh
 
+        device_pairing_request_id, 8-character Crockford-style 40-bit CSPRNG
 
-        Caller-supplied DID history is never accepted. Deployments that do not
+        pairing_code, gate_audience_uri and server_nonce, and stores the sole
 
-        host the DID additionally require method-native witness or freshness
+        bounded-TTL staged record bound to that exact Bound account and holder.
 
-        evidence, because co-locating the registry with the Station
+        Stage grants nothing and never supersedes existing ready_for_claim
 
-        does not extend that trust to third-party DIDs.
+        records; subsequent finalize must match the same full account, holder
 
-
-        This operation reserves no principal and performs no PCR genesis; it
-
-        only proves current control of an existing DID. Repeating the same
-
-        request_id returns the same unconsumed challenge.
+        and staged record.
 
         '
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DevicePairingStageRequestBody'
       responses:
         '200':
-          description: Persisted DID-binding challenge transcript.
+          description: Staged device-pairing short-link record.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DidBindingChallengeResponseBody'
+                $ref: '#/components/schemas/DevicePairingStageResponseBody'
         '400':
           description: Possible registered errors include json_invalid.
           content:
@@ -2685,18 +2583,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '404':
-          description: Possible registered errors include did_not_found.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include duplicate_conflict, failed_precondition.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -2710,7 +2596,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation, unsupported_did_method.
+          description: Possible registered errors include schema_violation.
           content:
             application/problem+json:
               schema:
@@ -2737,12 +2623,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/DidBindingChallengeRequestBody'
   /_arkret/gate/account/erasure-requests:
     post:
       operationId: ak.gate.account.command.request_erasure.v1
@@ -2894,40 +2774,40 @@ paths:
         public_metadata: false
         holder_bound_authorization: true
         notes: Authorization is `DPoP <account_handoff_grant>` and MUST match the DPoP header key. The presented
-          handoff MUST be a fresh one and MUST NOT be the grant presented when the challenge was issued; the authentication
-          strength behind it is deployment governance.
+          handoff MUST be a fresh one from a successful re-authentication later than frozen reservation creation;
+          the authentication strength behind it is deployment governance.
       summary: Explicitly abandon a provisional identity whose PCR was never accepted.
-      description: 'Consumes the abandonment challenge and performs the abandonment in one
+      description: 'Directly performs explicit provisional-identity abandonment in one
 
-        transaction: record the orphan-anchor tombstone / audit reservation,
+        transaction using a fresh holder-bound account handoff: verifies
 
-        suppress the reserved_identity_creation checkpoint on every
+        exact request_id, principal_id, did_version_id, live lease/fence and
 
-        holder-readable surface, and release the identity-creation lease. Any
+        PCR-never-accepted, records the branch-appropriate tombstone,
 
-        step failing means zero writes.
+        suppresses the reserved_identity_creation checkpoint on every
 
+        holder-readable surface, and releases the identity-creation lease.
 
-        If the PCR was accepted between challenge issuance and confirmation the
-
-        request fails with identity_creation_already_accepted and abandons
-
-        nothing: an established identity is removed through account deletion,
-
-        not through provisional-identity abandonment.
+        Any step failing means zero writes.
 
 
-        Replaying the same request_id returns the recorded terminal outcome and
+        If the PCR was accepted before confirmation the request fails with
 
-        never produces a second tombstone. The abandoned entry 0 remains a
+        identity_creation_already_accepted and abandons nothing: an
 
-        permanently unusable orphan anchor that cannot be deactivated; whether
+        established identity is removed through account deletion, not
 
-        it is annotated on a discovery surface, when its handle and namespace
+        through provisional-identity abandonment.
 
-        are released and how long the reservation is retained are deployment
 
-        governance.
+        Replaying the same request_id returns the recorded terminal outcome
+
+        and never produces a second tombstone. For identity_creation the
+
+        abandoned entry 0 remains a permanently unusable orphan anchor; for
+
+        published_did only the local initialization attempt is canceled.
 
         '
       responses:
@@ -3007,127 +2887,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/IdentityAbandonmentRequestBody'
-  /_arkret/gate/account/identity-binding-challenges:
-    servers:
-    - url: https://{host}
-      variables:
-        host:
-          default: localhost
-    post:
-      operationId: ak.gate.account.command.issue_identity_binding_challenge.v1
-      parameters: []
-      security:
-      - AccountHandoffAuth: []
-        DpopProof: []
-      x-arkret-auth:
-        public_metadata: false
-        holder_bound_authorization: true
-        notes: Authorization is `DPoP <account_handoff_grant>` and MUST match the DPoP header key, current lease
-          holder, and lease fence.
-      summary: Reserve a DID inception operation and issue a fresh root-control challenge.
-      description: 'Validates the complete unpublished DID operation, derives principal_id
-
-        and its canonical digest, persists the holder-authenticated operation checkpoint, and
-
-        issues a server-generated single-use challenge with a freshness window
-
-        no longer than 300 seconds. Challenge state is durable shared state and
-
-        binds the authenticated service account, handoff holder key, lease and
-
-        fence, principal, operation digest, audience, origin, trust domain,
-
-        purpose, and expiry.
-
-
-        Repeating the same request_id returns the same unconsumed challenge.
-
-        Reissuing with a new request_id invalidates any older unconsumed
-
-        challenge for the same lease/fence without changing the reserved DID
-
-        operation.
-
-        '
-      responses:
-        '200':
-          description: Persisted single-use identity-binding transcript with independent positive TTL <=300s. Issuance
-            never renews the lease and uses a separate account/audience/holder budget; same-binding reauthentication
-            can reuse the proof.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/IdentityBindingChallengeResponseBody'
-        '400':
-          description: Possible registered errors include json_invalid.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '401':
-          description: Possible registered errors include signature_invalid, unauthenticated.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '403':
-          description: Possible registered errors include capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include duplicate_conflict, failed_precondition.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '413':
-          description: Possible registered errors include payload_too_large.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '415':
-          description: Possible registered errors include unsupported_content_encoding.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          description: Possible registered errors include schema_violation.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '429':
-          description: Possible registered errors include rate_limited.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-          headers:
-            Retry-After:
-              schema:
-                type: string
-        '500':
-          description: Possible registered errors include internal_error.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Possible registered errors include service_unavailable, temporarily_unavailable.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/IdentityBindingChallengeRequestBody'
   /_arkret/gate/account/logout:
     servers:
     - url: https://{host}
@@ -3642,6 +3401,96 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/AccountRegisterRequestBody'
+  /_arkret/gate/account/security-rotation-approvals:
+    post:
+      operationId: ak.gate.account.command.issue_security_rotation_approval.v1
+      summary: Issue one short-lived Account Authority approval for SecurityRotation creation or irreversible-prefix
+        continuation
+      description: 'Issues a short-lived Ed25519-signed Account Authority approval after
+
+        direct fresh high-risk authentication for either creating a new
+
+        SecurityRotationTransaction (purpose=security_rotation_create) or
+
+        continuing a paused irreversible prefix (purpose=security_rotation_continue_irreversible_prefix).
+
+        '
+      parameters: []
+      security:
+      - SessionGrantAuth: []
+        DpopProof: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/security-transaction.schema.json#/$defs/security_rotation_approval_request_body
+      responses:
+        '200':
+          description: Signed short-lived Account Authority rotation approval.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/security-transaction.schema.json#/$defs/security_rotation_aa_approval
+        '400':
+          description: Possible registered errors include json_invalid.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
+            reauthentication_required, signature_invalid, soft_logged_out, unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Possible registered errors include account_suspended, capability_denied.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Possible registered errors include payload_too_large.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Possible registered errors include unsupported_content_encoding.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Possible registered errors include schema_violation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Possible registered errors include rate_limited.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              schema:
+                type: string
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Possible registered errors include service_unavailable, temporarily_unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /_arkret/gate/account/session-grants:
     servers:
     - url: https://{host}
@@ -4503,95 +4352,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SessionRevokeRequestBody'
-  /_arkret/open/device-pairing/requests:
-    post:
-      operationId: ak.open.device_pairing.command.stage.v1
-      parameters: []
-      security: []
-      x-arkret-auth:
-        public_metadata: false
-        proof_in_body: true
-      summary: Stage a device-pairing short-link record.
-      description: 'Unauthenticated stage of a device-pairing short-link handoff. The new
-
-        device submits a canonical new_device_public_key and a client_nonce and MUST
-
-        NOT submit a challenge proof; the Station forwards the exact DTO through
-
-        the registered internal operation, and the Account Authority
-
-        mints a fresh device_pairing_request_id and 8-character Crockford-style
-
-        40-bit CSPRNG pairing_code and
-
-        stores the sole bounded-TTL account-less record in state staged, with a code that
-
-        is unique across the whole live pending set, so a user-driven refresh is
-
-        just another call here and always mints a distinct request and code.
-
-        The staged record deliberately carries no hpke_key, no algorithms, no
-
-        challenge proof and no target attestation: those reach the approving
-
-        device only over the out-of-band channel, and MUST NOT be mirrored here.
-
-        The staged record binds no principal and grants nothing until an
-
-        authenticated device authorizes it. Each call mints a fresh request, so
-
-        blind retries duplicate staged records.
-
-        '
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/DevicePairingStageRequestBody'
-      responses:
-        '200':
-          description: Staged device-pairing short-link record.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DevicePairingStageResponseBody'
-        '400':
-          description: Possible registered errors include json_invalid.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '413':
-          description: Possible registered errors include payload_too_large.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '415':
-          description: Possible registered errors include unsupported_content_encoding.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          description: Possible registered errors include schema_violation.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '500':
-          description: Possible registered errors include internal_error.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Possible registered errors include service_unavailable.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
   /_arkret/open/device-pairing/requests/status:
     post:
       operationId: ak.open.device_pairing.read.status.v1
@@ -7838,7 +7598,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '410':
-          description: Possible registered errors include cursor_expired, cursor_revoked.
+          description: Possible registered errors include cursor_expired.
           content:
             application/problem+json:
               schema:
@@ -8978,7 +8738,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '410':
-          description: Possible registered errors include cursor_expired, cursor_revoked.
+          description: Possible registered errors include cursor_expired.
           content:
             application/problem+json:
               schema:
@@ -10042,105 +9802,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /_arkret/self/account/cursor/revoke:
-    post:
-      operationId: ak.self.account.command.revoke_cursor.v1
-      parameters: []
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      summary: Revoke a previously issued cursor authority.
-      description: 'High-assurance optional endpoint. The issuing service records the cursor
-
-        digest or stateful handle in a revocation set until the cursor''s maximum
-
-        TTL would have expired. A revoked cursor returns `cursor_revoked` and
-
-        MUST NOT advance account subscribe position, wait-for barrier state,
-
-        or dropped recovery state. To-device queue deletion is decoupled from
-
-        cursors entirely and happens only via ak.self.device_messages.command.ack.v1.
-
-        '
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: ../schemas/service-operation-dtos.schema.json#/$defs/AccountCursorRevokeRequestBody
-      responses:
-        '200':
-          description: Cursor revocation accepted.
-          content:
-            application/json:
-              schema:
-                $ref: ../schemas/service-operation-dtos.schema.json#/$defs/AccountCursorRevokeResponseBody
-        '400':
-          description: Possible registered errors include cursor_integrity_invalid, json_invalid.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '401':
-          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
-            signature_invalid, soft_logged_out, unauthenticated.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '403':
-          description: Possible registered errors include account_suspended, capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '410':
-          description: Possible registered errors include cursor_expired, cursor_revoked.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '413':
-          description: Possible registered errors include payload_too_large.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '415':
-          description: Possible registered errors include unsupported_content_encoding.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          description: Possible registered errors include schema_violation.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '429':
-          description: Possible registered errors include rate_limited.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-          headers:
-            Retry-After:
-              schema:
-                type: string
-        '500':
-          description: Possible registered errors include internal_error.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Possible registered errors include service_unavailable, temporarily_unavailable.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
   /_arkret/self/account/subscribe:
     get:
       operationId: ak.self.account.stream.subscribe.v1
@@ -10248,7 +9909,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '410':
-          description: Possible registered errors include cursor_expired, cursor_revoked.
+          description: Possible registered errors include cursor_expired.
           content:
             application/problem+json:
               schema:
@@ -10584,7 +10245,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '410':
-          description: Possible registered errors include cursor_expired, cursor_revoked.
+          description: Possible registered errors include cursor_expired.
           content:
             application/problem+json:
               schema:
@@ -11727,7 +11388,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '410':
-          description: Possible registered errors include blob_expired, cursor_expired, cursor_revoked.
+          description: Possible registered errors include blob_expired, cursor_expired.
           content:
             application/problem+json:
               schema:
@@ -11815,7 +11476,7 @@ paths:
         '409':
           description: Possible registered errors include revision_stale.
         '410':
-          description: Possible registered errors include blob_expired, cursor_expired, cursor_revoked.
+          description: Possible registered errors include blob_expired, cursor_expired.
         '429':
           description: Possible registered errors include rate_limited.
           headers:
@@ -12148,7 +11809,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '410':
-          description: Possible registered errors include cursor_expired, cursor_revoked.
+          description: Possible registered errors include cursor_expired.
           content:
             application/problem+json:
               schema:
@@ -12665,8 +12326,91 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '410':
-          description: Possible registered errors include cursor_revoked.
+        '429':
+          description: Possible registered errors include rate_limited.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              schema:
+                type: string
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Possible registered errors include service_unavailable, temporarily_unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /_arkret/self/contacts/prestate:
+    post:
+      operationId: ak.self.contact.read.prestate.v1
+      summary: Read exact same-cut Contact prestate for signing a single-shot Contact command.
+      description: 'Returns the authenticated caller''s exact same-cut Contact prestate for
+
+        the specified trust_domain and complete peer, distinguishing
+
+        never_written, written_pending, active, and closed, and providing the
+
+        inbound request ref plus exact acceptance receipt digest when pending.
+
+        '
+      parameters: []
+      security:
+      - SessionGrantAuth: []
+        DpopProof: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/contact-operations.schema.json#/$defs/contact_prestate_request_body
+      responses:
+        '200':
+          description: Exact same-cut Contact prestate.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/contact-operations.schema.json#/$defs/contact_prestate_response_body
+        '400':
+          description: Possible registered errors include json_invalid.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
+            signature_invalid, soft_logged_out, unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Possible registered errors include account_suspended, capability_denied.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Possible registered errors include payload_too_large.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Possible registered errors include unsupported_content_encoding.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Possible registered errors include schema_violation.
           content:
             application/problem+json:
               schema:
@@ -13333,7 +13077,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '410':
-          description: Possible registered errors include cursor_expired, cursor_revoked.
+          description: Possible registered errors include cursor_expired.
           content:
             application/problem+json:
               schema:
@@ -13708,6 +13452,12 @@ paths:
           description: Possible registered errors include dependency_missing, device_generation_fenced, device_revocation_pending,
             device_revoked, did_method_successor_invalid, discussion_track_disabled, duplicate_conflict, epoch_mismatch,
             failed_precondition, membership_compensation_conflict, quarantine, track_disabled.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '410':
+          description: Possible registered errors include authoring_request_expired.
           content:
             application/problem+json:
               schema:
@@ -14549,7 +14299,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '410':
-          description: Possible registered errors include cursor_expired, cursor_revoked.
+          description: Possible registered errors include cursor_expired.
           content:
             application/problem+json:
               schema:
@@ -16598,7 +16348,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '410':
-          description: Possible registered errors include cursor_expired, cursor_revoked.
+          description: Possible registered errors include cursor_expired.
           content:
             application/problem+json:
               schema:
@@ -17259,7 +17009,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '410':
-          description: Possible registered errors include cursor_expired, cursor_revoked.
+          description: Possible registered errors include cursor_expired.
           content:
             application/problem+json:
               schema:
@@ -17340,7 +17090,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '410':
-          description: Possible registered errors include cursor_expired, cursor_revoked.
+          description: Possible registered errors include cursor_expired.
           content:
             application/problem+json:
               schema:
@@ -17433,7 +17183,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '410':
-          description: Possible registered errors include cursor_expired, cursor_revoked.
+          description: Possible registered errors include cursor_expired.
           content:
             application/problem+json:
               schema:
@@ -17524,7 +17274,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '410':
-          description: Possible registered errors include cursor_expired, cursor_revoked.
+          description: Possible registered errors include cursor_expired.
           content:
             application/problem+json:
               schema:
@@ -18526,6 +18276,18 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+      summary: Continue a paused SecurityRotation transaction with a fresh AA reapproval.
+      description: 'Resumes a SecurityRotationTransaction paused at an irreversible prefix
+
+        (1..3 accepted steps) after window expiry by consuming one fresh AA
+
+        reapproval (purpose=security_rotation_continue_irreversible_prefix)
+
+        and granting one finite new execution window. Rejects Recovery,
+
+        completed/0-step/unpaused transactions, and legacy local_commit bodies.
+
+        '
   /_arkret/self/sidecars:
     get:
       operationId: ak.self.sidecar.read.list.v1
@@ -18580,7 +18342,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '410':
-          description: Possible registered errors include cursor_expired, cursor_revoked.
+          description: Possible registered errors include cursor_expired.
           content:
             application/problem+json:
               schema:

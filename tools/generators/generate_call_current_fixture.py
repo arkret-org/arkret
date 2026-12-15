@@ -125,7 +125,7 @@ def event(payload, position, kind='ak.call.state', authorization_ref=None, servi
         signer.sign(signing_input))
     return {**body, 'event_id': typed_id('event', body), 'producer_proof': {
         'kind': 'detached_jws', 'verification_method': producer_vm,
-        'event_digest': digest, 'created_at': created_at, 'jws': jws}}
+        'created_at': created_at, 'jws': jws}}
 
 
 def sign_snapshot(snapshot):

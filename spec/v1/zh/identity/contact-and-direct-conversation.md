@@ -78,22 +78,17 @@ Contact 路径**仍然不读写 Consent**（本节开头条与
 | `scope_update` | 不适用（必须存在当前有效关系） | 本方向 `version`/`head`、固定 `initial_contact_round_id` 与当前 `contact_round_id`、当前 scope 前态 |
 | `tombstone` | 不适用（必须存在已建立关系） | 本方向 `version`/`head`、固定 `initial_contact_round_id` 与当前 `contact_round_id`、已知关闭事实 |
 
-单次原签提交以单一耐久幂等身份（`contact_operation_id` + `idempotency_key` + 冻结原签字节）替代两阶段服务端草稿：接纳端先检查已接纳或未决（`503 temporarily_unavailable`）的同一意图，再对首次提交在锁定 slot 内判定实际 slot、当前授权、配额、轮次与关闭条件，不自动换前态重签；原件、收据、派送意图与计费在同一事务内原子提交。同键异文拒绝冲突，丢响应重启与 `503` 未决重试均不得重计费或二次投递。未确认 Event、HTTP 已接收或内存预折叠均不产生 authorizing receipt；`rejected` command unit 不产生 Contact 授权效果。既有两阶段 `prepare` 仅作为正文、供给表、幂等、Schema 与 OpenAPI 同步完成前的既有入口，同步闭合后退役。
+单次原签提交以单一耐久幂等身份（`contact_operation_id` + `idempotency_key` + 冻结原签字节）替代两阶段服务端草稿：接纳端先检查已接纳或未决（`503 temporarily_unavailable`）的同一意图（含适用私有材料），再对首次提交在锁定 slot 内判定实际 slot、当前授权、配额、轮次与关闭条件，不自动换前态重签；原件、收据、派送意图与计费在同一事务内原子提交。同键异文拒绝冲突，丢响应重启与 `503` 未决重试均不得重计费或二次投递。未确认 Event、HTTP 已接收或内存预折叠均不产生 authorizing receipt；`rejected` command unit 不产生 Contact 授权效果。旧两阶段 `phase`、`reservation_handle`、服务端草稿与 `prepared` 响应已正式退役。
 
-同一次两阶段提交以请求体的 `contact_operation_id` 和 prepare 返回的 `reservation_handle` 配对。
-prepare 只保存私有签名预留和该次请求的重试记录。commit 才能写入 Contact Event 和签发 StreamCommit。
-respond 的 prepare 分支使用操作本身表达接受。
+签名前客户端经认证精确查询 `ak.self.contact.read.prestate.v1`（`POST /_arkret/self/contacts/prestate`）按 `trust_domain` 与完整 `peer` 取同一切面的最小前态，精确区分 `never_written`、`written_pending`、`active`、`closed`；只有精确 `never_written` 才从 version 1 且无前驱起步。拒绝也会推进本方版本；对向关闭、分页未见与独立 PCR `expected_commit_id` 均不能代替本方 head，亦不得索取对方私有历史。需要引介时将精确私有原件 `introduction_evidence` 随单次 `request` 提交，服务端校验其与原签 Event 内域分离摘要一致并纳入重试一致性，保留获准联邦取证路径，不得塞入公开 Event。
 
-每次 HTTP 请求以 `Idempotency-Key` 和同一请求体中的 `idempotency_key` 标识单阶段重试。
-prepare 和 commit 各用一个键，同阶段网络重试继续发相同字节与原键。
-
-prepare **MUST** 冻结 `contact_operation_id`、`idempotency_key`、`phase`、完整 request digest、exact peer、配置的 `trust_domain_id`、本方操作前态、新 `version`、适用的固定身份／round／scope、expiry 和 canonical unsigned bytes。客户端 **MUST** 解码并核对 exact kind／actor／peer／意图，仅追加原 holder proof。commit 去掉 holder proof 后 **MUST** 与 reservation bytes 逐字相同；源确认事务重查前态、slot、known closure 和当前授权。caller 不得选 root、改 draft 或自行分配第二 Event 身份。
+每次 HTTP 请求以 `Idempotency-Key` 和同一请求体中的 `idempotency_key` 标识单次原签提交重试，网络重试继续发送相同字节与原键。
 
 新操作 `version` 从 1 开始，覆盖 requested／accepted／rejected／scope.update／tombstone；新本方 Event 严格 current+1，非首次操作的 `predecessor_event_ref` 精确引用本方上一操作。首次操作省略 predecessor；后续必有。request／reject **MUST NOT** 携 future `contact_round_id`。首次尚未成立时省略 `initial_contact_round_id`；已固定后每个新操作及 source 证明 **MUST** 绑定真实固定值。首次 normal accepted 可以由本次请求确定 round，但不接受 caller 自选另一首次身份。PCR typed `expected_commit_id` 与 Commit position 保留独立职责，不能当方向 version。
 
-只有 exact Event 的真实 command unit committed 且全部 effects 原子安装后，source 才能固定 receipt／lineage、接受时刻、producer descriptor 和耐久投递。已保存 Event 但终局未明返回既有 `503 temporarily_unavailable`，不是永久 failed 或 accepted。客户端保持 `contact_operation_id`、该阶段 `idempotency_key`、`phase` 与原 signed bytes 查询／重试，不因 reservation 到期重新 author。human 既有 pending Control／确切 StreamCommit prepare/sign/submit 续跑不得等待 Contact accepted，否则形成循环等待。这个安全流程不进入普通聊天前置。
+只有 exact Event 的真实 command unit committed 且全部 effects 原子安装后，source 才能固定 receipt／lineage、接受时刻、producer descriptor 和耐久投递。已保存 Event 但终局未明返回既有 `503 temporarily_unavailable`，不是永久 failed 或 accepted。客户端保持 `contact_operation_id`、`idempotency_key`、原 signed bytes 及适用私有材料查询／重试。human 既有 pending Control／确切 StreamCommit 续跑不得等待 Contact accepted，否则形成循环等待。这个安全流程不进入普通聊天前置。
 
-同 `contact_operation_id`、`idempotency_key`、`phase` 和相同完整 bytes **MUST** 回放首个耐久终局；不同 bytes 冲突。历史 accepted 响应只恢复旧结果，不能重新执行或安装为当前授权。临时未决不固定为永久 HTTP 终局；真实失败保持登记的 reason／Problem 映射，不统一改为 lineage conflict。对端离线或解析失败不能使本地 request prepare 伪造 not_found；投递沿 outbox 重试。
+同 `contact_operation_id`、`idempotency_key` 和相同完整 bytes（含适用私有材料）**MUST** 回放首个耐久终局；不同 bytes 冲突。历史 accepted 响应只恢复旧结果，不能重新执行或安装为当前授权。临时未决不固定为永久 HTTP 终局；真实失败保持登记的 reason／Problem 映射，不统一改为 lineage conflict。对端离线或解析失败不能使本地提交伪造 not_found；投递沿 outbox 重试。
 
 ### 2.1 有界 admission slot 与成立
 
@@ -260,12 +255,13 @@ Message Signature只能额外叠加，不能替代其中任一项。实现 **MUS
 
 | operation | 语义 |
 | --- | --- |
-| `ak.self.contact.command.request.v1` | prepare/commit 原始 signed request与 request acceptance receipt |
-| `ak.self.contact.command.respond.v1` | 只执行 normal accept；要求 responder slot 无 outgoing，不接受 reject action |
-| `ak.self.contact.command.reject.v1` | 独立 proposal terminal reject与 rejection receipt；不得复用 respond body |
-| `ak.self.contact.command.scope_update.v1` | issuer-local full-set replacement |
-| `ak.self.contact.command.tombstone.v1` | accepted round terminal，已接受的 predecessor refs 永久消费 |
+| `ak.self.contact.command.request.v1` | 单次原签提交 `ak.contact.request`（可选随附私有 `introduction_evidence`）与 request acceptance receipt |
+| `ak.self.contact.command.respond.v1` | 单次原签提交 normal accept；要求 responder slot 无 outgoing，不接受 reject action |
+| `ak.self.contact.command.reject.v1` | 单次原签提交 proposal terminal reject 与 rejection receipt；不得复用 respond body |
+| `ak.self.contact.command.scope_update.v1` | 单次原签提交 issuer-local full-set replacement |
+| `ak.self.contact.command.tombstone.v1` | 单次原签提交 accepted round terminal，已接受的 predecessor refs 永久消费 |
 | `ak.self.contact.read.list.v1` | 从 verified Contact round evidence 与双方 directional current heads 投影；accepted row 另携 §3 的 `next_prepare_input` 游标，`pending_incoming` row 携带 §3 的 exact request 引用及申请附言；不导出跨轮历史连续性包 |
+| `ak.self.contact.read.prestate.v1` | 认证精确前态查询：按 `trust_domain` 与完整 `peer` 返回同切面最小前态（区分 `never_written`／`written_pending`／`active`／`closed`）及入站待处理请求引用与完整原签接纳回执摘要 |
 | `ak.peer.contacts.command.submit.v1` | closed XOR peer carrier；原 bytes + exact receipt/current proof |
 | `ak.self.direct_conversation.read.resolve.v1` | §9.1 的唯一 DM 查询入口；closed outcome，不携 create phase 分支 |
 | `ak.self.events.command.submit.v1` | 其 `direct_conversation_founding` branch 是 §5.5 的唯一 DM founding 提交入口 |

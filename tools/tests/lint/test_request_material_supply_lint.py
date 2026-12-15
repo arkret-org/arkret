@@ -114,22 +114,6 @@ class RequestMaterialSupplyLintTest(unittest.TestCase):
             errors,
         )
 
-    def test_rotation_terminal_output_echo_requires_its_returned_plan_source(self) -> None:
-        def mutate(schema):
-            schema["$defs"]["security_rotation_plan"]["properties"].pop(
-                "local_commit_digest"
-            )
-
-        errors = self._run(json_mutations={SECURITY_TRANSACTION_PATH: mutate})
-        self.assertTrue(
-            any(
-                "ak.self.security_transaction.command.continue.v1" in error
-                and "client_attestation.output_ref" in error
-                for error in errors
-            ),
-            errors,
-        )
-
     def test_referenced_create_union_branches_retain_supply_requirements(self) -> None:
         # The live create union references Recovery's single signed R and the
         # independent Rotation create branch. A required server artifact in

@@ -101,7 +101,7 @@ Transport binding MUST 映射到 `artifacts/registry/contract-registry.json#oper
 | `ak.self.account.read.viewer.v1` | 当前 holder 的账号主体自读；响应使用 signed handle claim / ref / digest。 |
 | `ak.self.account.stream.subscribe.v1` | 客户端账号视角聚合同步入口；HTTP binding 使用 `AccountSubscribeFrame` NDJSON account-aggregate frame stream。 |
 | `ak.gate.account.exchange.create_handoff.v1` | OIDC code 换 DPoP-bound account handoff，并返回 binding / identity-creation lease 状态；不是 session grant。 |
-| `ak.gate.account.command.issue_identity_binding_challenge.v1` | 为当前 handoff lease 保留DID operation，并签发服务端持久化的一次性 root-control challenge。 |
+| `ak.gate.account.command.register.v1` | 凭 live CSPRNG 租约与根控制证明单次提交完成人类账号注册、PCR 创世与首个会话签发。 |
 | `ak.gate.account.command.register.v1` | 注册 / account binding；account-first 分支内部发布客户端签名的 DID inception 并按 account/principal/operation digest 幂等绑定；不接受裸 `handle` 或 root secret。 |
 | `ak.gate.account.command.revoke_session.v1` | 撤销 session grant；不撤销 device authorization。 |
 | `ak.self.blob.upload.create.v1` | 上传 blob。 |
@@ -184,7 +184,7 @@ extension profile slot，不具有可互操作的 wire format、operation mappin
     }
   ],
   "supported_operation_bundles": [
-    "ak.operation_bundle.station.http_core_current.v1"
+    "ak.operation_bundle.station.http_core_active.v1"
   ]
 }
 ```

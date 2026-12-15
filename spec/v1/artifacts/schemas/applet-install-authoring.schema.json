@@ -12,12 +12,6 @@
     },
     {
       "$ref": "#/$defs/install_prepare_response_body"
-    },
-    {
-      "$ref": "#/$defs/author_request_body"
-    },
-    {
-      "$ref": "#/$defs/author_response_body"
     }
   ],
   "$defs": {
@@ -325,6 +319,228 @@
       "additionalProperties": false,
       "description": "Administrator-authored service installation intent. No Bot or Ghost is created by service installation."
     },
+    "install_prepare_response_body": {
+      "type": "object",
+      "required": [
+        "plan"
+      ],
+      "properties": {
+        "plan": {
+          "$ref": "./applet-install-plan.schema.json"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "response_body"
+    },
+    "bot_authoring_request_basis": {
+      "type": "object",
+      "required": [
+        "schema",
+        "purpose",
+        "target_station_id",
+        "applet_id",
+        "service_id",
+        "registration_event_ref",
+        "authorization_ref",
+        "registration_epoch_evidence",
+        "package_digest",
+        "effective_scope",
+        "request_id"
+      ],
+      "properties": {
+        "schema": {
+          "const": "ak.schema.applet_bot_authoring_request_basis.v1",
+          "x-arkret-value-ownership": {
+            "class": "namespaced_symbol",
+            "authority": "applet-install-authoring.schema.json#/$defs/bot_authoring_request_basis/properties/schema",
+            "owner": "applet-install-authoring.schema.json#/$defs/bot_authoring_request_basis/properties/schema",
+            "values": [
+              "ak.schema.applet_bot_authoring_request_basis.v1"
+            ]
+          }
+        },
+        "purpose": {
+          "const": "provision_bot",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "applet-install-authoring.schema.json#/$defs/bot_authoring_request_basis/properties/purpose",
+            "owner": "applet-install-authoring.schema.json#/$defs/bot_authoring_request_basis/properties/purpose",
+            "values": [
+              "provision_bot"
+            ]
+          }
+        },
+        "target_station_id": {
+          "$ref": "#/$defs/did_core_id"
+        },
+        "applet_id": {
+          "$ref": "./common-ids.schema.json#/$defs/applet_id"
+        },
+        "service_id": {
+          "$ref": "#/$defs/did_core_id"
+        },
+        "display_name": {
+          "$ref": "./string-profiles.schema.json#/$defs/display_text_256"
+        },
+        "registration_event_ref": {
+          "$ref": "./account-operations.schema.json#/$defs/event_id"
+        },
+        "authorization_ref": {
+          "$ref": "./agent-operations.schema.json#/$defs/grant_id"
+        },
+        "registration_epoch_evidence": {
+          "$ref": "#/$defs/registration_epoch_evidence"
+        },
+        "package_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "effective_scope": {
+          "$ref": "./applet-install-plan.schema.json#/$defs/effective_scope"
+        },
+        "request_id": {
+          "$ref": "./realm-join-intake.schema.json#/$defs/request_id"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Bounded creation intent at the owning Realm current governance Station. Runtime creates one independently controller-signed candidate and Service-signed Event; governance verifies the exact candidate and commits it via the standard Event submission. No Account/PCR aggregate."
+    },
+    "install_capability_grant_intent": {
+      "type": "object",
+      "description": "Closed unsigned capability grant intent for Applet installation preview.",
+      "required": [
+        "subject_actor_id",
+        "resource",
+        "actions"
+      ],
+      "properties": {
+        "subject_actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/actor_id"
+        },
+        "resource": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "constraints": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "install_intent": {
+      "type": "object",
+      "description": "Closed unsigned administrator installation intent for ak.self.applet.install.command.prepare.v1. Fixes all non-uniquely-derivable inputs (target station, install actor, applet, service, package digest, effective scope, approval request, expected registration epoch, optional expected registration commit CAS, issued_at, authority_ref, capability grant intents, and optional policies) without requiring pre-signed admin Events.",
+      "required": [
+        "schema",
+        "purpose",
+        "target_station_id",
+        "install_actor_id",
+        "applet_id",
+        "service_id",
+        "package_digest",
+        "effective_scope",
+        "approval_request",
+        "expected_registration_epoch",
+        "issued_at",
+        "authority_ref",
+        "capability_grants"
+      ],
+      "properties": {
+        "schema": {
+          "const": "ak.schema.applet_install_intent.v1",
+          "x-arkret-value-ownership": {
+            "class": "namespaced_symbol",
+            "authority": "applet-install-authoring.schema.json#/$defs/install_intent/properties/schema",
+            "owner": "applet-install-authoring.schema.json#/$defs/install_intent/properties/schema",
+            "values": [
+              "ak.schema.applet_install_intent.v1"
+            ]
+          }
+        },
+        "purpose": {
+          "const": "install_applet",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "applet-install-authoring.schema.json#/$defs/install_authoring_request_basis/properties/purpose",
+            "owner": "applet-install-authoring.schema.json#/$defs/install_intent/properties/purpose",
+            "values": [
+              "install_applet"
+            ]
+          }
+        },
+        "target_station_id": {
+          "$ref": "#/$defs/did_core_id"
+        },
+        "install_actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/actor_id"
+        },
+        "applet_id": {
+          "$ref": "./common-ids.schema.json#/$defs/applet_id"
+        },
+        "service_id": {
+          "$ref": "#/$defs/did_core_id"
+        },
+        "package_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "effective_scope": {
+          "$ref": "./applet-install-plan.schema.json#/$defs/effective_scope"
+        },
+        "approval_request": {
+          "$ref": "#/$defs/approval_request"
+        },
+        "expected_registration_epoch": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "expected_commit_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+            }
+          ],
+          "description": "Optional CAS against the current registration commit ID; checked separately from expected_registration_epoch so same-epoch reassertion advances version."
+        },
+        "issued_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "authority_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "capability_grants": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/install_capability_grant_intent"
+          }
+        },
+        "actor_policy": {
+          "$ref": "#/$defs/actor_policy"
+        },
+        "e2ee_policy": {
+          "$ref": "#/$defs/e2ee_policy"
+        },
+        "widget_policy": {
+          "$ref": "#/$defs/widget_policy"
+        }
+      },
+      "additionalProperties": false
+    },
     "authoring_request": {
       "type": "object",
       "x-arkret-signature-domain": "ak.applet_managed_actor_authoring_request_proof.v1",
@@ -407,138 +623,6 @@
         }
       ],
       "additionalProperties": false
-    },
-    "install_prepare_response_body": {
-      "type": "object",
-      "required": [
-        "plan"
-      ],
-      "properties": {
-        "plan": {
-          "$ref": "./applet-install-plan.schema.json"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
-    },
-    "author_request_body": {
-      "type": "object",
-      "required": [
-        "authoring_request"
-      ],
-      "properties": {
-        "authoring_request": {
-          "$ref": "#/$defs/authoring_request"
-        }
-      },
-      "additionalProperties": false
-    },
-    "author_response_body": {
-      "type": "object",
-      "required": [
-        "create_event"
-      ],
-      "properties": {
-        "create_event": {
-          "allOf": [
-            {
-              "$ref": "./event-envelope.schema.json"
-            },
-            {
-              "properties": {
-                "kind": {
-                  "const": "ak.realm.actor.create",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "applet-install-authoring.schema.json#/$defs/author_response_body/properties/create_event/allOf/1/properties/kind",
-                    "owner": "applet-install-authoring.schema.json#/$defs/author_response_body/properties/create_event/allOf/1/properties/kind",
-                    "values": [
-                      "ak.realm.actor.create"
-                    ]
-                  }
-                }
-              },
-              "required": [
-                "kind"
-              ]
-            }
-          ]
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
-    },
-    "bot_authoring_request_basis": {
-      "type": "object",
-      "required": [
-        "schema",
-        "purpose",
-        "target_station_id",
-        "applet_id",
-        "service_id",
-        "registration_event_ref",
-        "authorization_ref",
-        "registration_epoch_evidence",
-        "package_digest",
-        "effective_scope",
-        "request_id"
-      ],
-      "properties": {
-        "schema": {
-          "const": "ak.schema.applet_bot_authoring_request_basis.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "applet-install-authoring.schema.json#/$defs/bot_authoring_request_basis/properties/schema",
-            "owner": "applet-install-authoring.schema.json#/$defs/bot_authoring_request_basis/properties/schema",
-            "values": [
-              "ak.schema.applet_bot_authoring_request_basis.v1"
-            ]
-          }
-        },
-        "purpose": {
-          "const": "provision_bot",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-install-authoring.schema.json#/$defs/bot_authoring_request_basis/properties/purpose",
-            "owner": "applet-install-authoring.schema.json#/$defs/bot_authoring_request_basis/properties/purpose",
-            "values": [
-              "provision_bot"
-            ]
-          }
-        },
-        "target_station_id": {
-          "$ref": "#/$defs/did_core_id"
-        },
-        "applet_id": {
-          "$ref": "./common-ids.schema.json#/$defs/applet_id"
-        },
-        "service_id": {
-          "$ref": "#/$defs/did_core_id"
-        },
-        "display_name": {
-          "$ref": "./string-profiles.schema.json#/$defs/display_text_256"
-        },
-        "registration_event_ref": {
-          "$ref": "./account-operations.schema.json#/$defs/event_id"
-        },
-        "authorization_ref": {
-          "$ref": "./agent-operations.schema.json#/$defs/grant_id"
-        },
-        "registration_epoch_evidence": {
-          "$ref": "#/$defs/registration_epoch_evidence"
-        },
-        "package_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "effective_scope": {
-          "$ref": "./applet-install-plan.schema.json#/$defs/effective_scope"
-        },
-        "request_id": {
-          "$ref": "./realm-join-intake.schema.json#/$defs/request_id"
-        }
-      },
-      "additionalProperties": false,
-      "description": "Bounded creation intent at the owning Realm current governance Station. Runtime creates one independently controller-signed candidate and Service-signed Event; governance verifies the exact candidate and commits it via the standard Event submission. No Account/PCR aggregate."
     }
   }
 }

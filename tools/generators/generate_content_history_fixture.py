@@ -151,7 +151,7 @@ def backup_source_encoding(outer, producer, signer, method, body, metadata, plai
     event['event_id'] = 'ak:event:' + b64(b'\x01' + digest)
     binding = {'context': 'ak.event_proof.v1', 'event_digest': 'sha256:' + digest.hex(),
                'actor_id': event['actor_id'], 'verification_method': method, 'created_at': event['created_at']}
-    event['producer_proof'] = {key: binding[key] for key in ['event_digest', 'verification_method', 'created_at']}
+    event['producer_proof'] = {key: binding[key] for key in ['verification_method', 'created_at']}
     event['producer_proof'].update({'kind': 'detached_jws', 'jws': b64(b'{"alg":"Ed25519"}') + '..' + b64(signer.sign(jcs(binding)))})
     slots = [{'content_path': '/payload/' + key, 'protection': event['payload'][key]['encryption_context']['protection']}
              for key in ['encrypted_content', 'encrypted_metadata']]

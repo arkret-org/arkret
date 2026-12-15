@@ -64,8 +64,10 @@ def later(value, seconds):
 
 
 def sign_commit(body):
-    envelope = {'context': 'ak.stream_commit_signature.v1', 'signature_algorithm': 'Ed25519', 'verification_method': SERVICE_VM, 'signed_digest': digest(body), 'created_at': T}
-    return {**envelope, 'signature': b64u(Ed25519PrivateKey.from_private_bytes(SERVICE_SEED).sign(b'ak.stream_commit_signature.v1\n' + jcs(envelope)))}
+    core = {k: v for k, v in body.items() if k not in ('commit_id', 'signature')}
+    envelope = {'context': 'ak.stream_commit_signature.v1', 'signature_algorithm': 'Ed25519', 'verification_method': SERVICE_VM, 'signed_digest': digest(core), 'created_at': T}
+    wire = {k: v for k, v in envelope.items() if k != 'signed_digest'}
+    return {**wire, 'signature': b64u(Ed25519PrivateKey.from_private_bytes(SERVICE_SEED).sign(b'ak.stream_commit_signature.v1\n' + jcs(envelope)))}
 
 
 def typed(kind, value):
@@ -93,7 +95,7 @@ def signed_event(kind, payload):
     event_digest = digest(body)
     binding = {'context': 'ak.event_proof.v1', 'event_digest': event_digest, 'actor_id': ACTOR, 'verification_method': VM, 'created_at': T}
     signing = refresh_jws_input({'protected_header': {'alg': 'Ed25519'}}, jcs(binding))
-    proof = {'kind': 'detached_jws', 'verification_method': VM, 'event_digest': event_digest, 'created_at': T, 'jws': signing.decode().split('.')[0] + '..' + b64u(Ed25519PrivateKey.from_private_bytes(SEED).sign(signing))}
+    proof = {'kind': 'detached_jws', 'verification_method': VM, 'created_at': T, 'jws': signing.decode().split('.')[0] + '..' + b64u(Ed25519PrivateKey.from_private_bytes(SEED).sign(signing))}
     return {**body, 'event_id': typed('event', body), 'producer_proof': proof}
 
 
@@ -118,7 +120,7 @@ def specimen():
 def verify_event(event, public):
     body = {name: item for name, item in event.items() if name not in ['event_id', 'producer_proof']}
     proof = event['producer_proof']
-    if event['event_id'] != typed('event', body) or proof['event_digest'] != digest(body):
+    if event['event_id'] != typed('event', body) or 'event_digest' in proof:
         raise ValueError('event_content_mismatch')
     binding = {'context': 'ak.event_proof.v1', 'event_digest': digest(body), 'actor_id': event['actor_id'], 'verification_method': proof['verification_method'], 'created_at': event['created_at']}
     protected, empty, signature = proof['jws'].split('.')
@@ -288,9 +290,10 @@ def check_fixture(fixture):
         for index, commit in enumerate(native):
             unsigned_commit = {name: item for name, item in commit.items() if name != 'signature'}
             body = {name: item for name, item in unsigned_commit.items() if name != 'commit_id'}
-            if commit['commit_id'] != typed('stream_commit', body) or commit['signature']['signed_digest'] != digest(unsigned_commit):
+            if commit['commit_id'] != typed('stream_commit', body) or 'signed_digest' in commit['signature']:
                 errors.append('native Commit content-address/signature digest mismatch')
             envelope = {name: item for name, item in commit['signature'].items() if name != 'signature'}
+            envelope['signed_digest'] = digest(body)
             service.verify(unb64(commit['signature']['signature']), b'ak.stream_commit_signature.v1\n' + jcs(envelope))
             source = outcome['completion_attestation'][['reanchor_event_ref', 'device_authorization_event_ref'][index]]
             if source != {'event_id': commit['event_ref'], 'commit_id': commit['commit_id'], 'stream_ref': commit['stream_ref'], 'stream_position': commit['stream_position']}:

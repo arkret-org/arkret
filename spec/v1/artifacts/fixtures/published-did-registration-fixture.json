@@ -13,8 +13,6 @@
     "principal_id": "ak:did_core:webvh:z6mkfixture",
     "did": "did:webvh:z6mkfixture:alice.example",
     "proof": {
-      "challenge_id": "genesis-challenge-000001",
-      "challenge": "AAAAAAAAAAAAAAAAAAAAAA",
       "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
       "principal_id": "ak:did_core:webvh:z6mkfixture",
       "did": "did:webvh:z6mkfixture:alice.example",
@@ -32,8 +30,6 @@
       "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
       "origin": "https://account.example",
       "trust_domain": "ak:trust_domain:fixture.example",
-      "issued_at": "2026-08-09T00:00:00.000Z",
-      "expires_at": "2026-08-09T00:05:00.000Z",
       "proof_kind": "did_bound_signature",
       "purpose": "account_binding_for_published_did",
       "realm_create_payload_digest": "sha256:e6afb986e998da79c8a71bf18a213eee3d7a56b2f60ac7ebb0151a0f2862fe0c",
@@ -41,8 +37,8 @@
       "initial_session_request_digest": "sha256:d4b56cabdd9a881db96395d9c5e67517db6fcc2f48f6cd359824fe1d1bbdf1d6",
       "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
       "signature_algorithm": "Ed25519",
-      "request_canonical_digest": "sha256:6891a2f9e0de1d01efca1d953a53fd1b0d1397ccdbe56e38867937ad171e078b",
-      "signature": "mu_j03bVetGcrBf92eiRIBQ6l0gmHfQfFsXSOsVyfxfne2JwlzxP2Ym-o03oS3N4q6HNzqjL0qwjBIA3hrUBCw"
+      "request_canonical_digest": "sha256:2a5edfab4eb12a3b2e2bb12715a49c72bd277f8da474c195a3e0a23d6520f693",
+      "signature": "nkuYpz7EyGHg5B5ZCrtWVkB28lvbNI2Zqhu5CvIP6mr1FlYPaVRa_1NruTrMsQED_byyyGrPzQ05qM32i40pCw"
     },
     "published_identity": {
       "identity_creation_lease_id": "genesis-lease-fence-0001",
@@ -266,7 +262,6 @@
             "producer_proof": {
               "kind": "detached_jws",
               "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-              "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
               "created_at": "2026-08-09T00:00:00.000Z",
               "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
             }
@@ -303,7 +298,6 @@
             "producer_proof": {
               "kind": "detached_jws",
               "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-              "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
               "created_at": "2026-08-09T00:00:00.000Z",
               "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
             }
@@ -316,164 +310,6 @@
         "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample"
       }
     }
-  },
-  "challenge": {
-    "identity_creation_lease_id": "genesis-lease-fence-0001",
-    "lease_fence": 1,
-    "did": "did:webvh:z6mkfixture:alice.example",
-    "principal_registration_anchor": {
-      "anchor_kind": "webvh_registration",
-      "registration_did_operation": {
-        "did": "did:webvh:z6mkfixture:alice.example",
-        "did_method": "webvh",
-        "sequence": 1,
-        "operation": {
-          "versionId": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut",
-          "versionTime": "2026-08-08T00:00:00Z",
-          "parameters": {
-            "method": "did:webvh:1.0",
-            "scid": "z6mkfixture",
-            "updateKeys": [
-              "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw"
-            ],
-            "nextKeyHashes": [
-              "QmSEpeEJ5xqhtg18zvfH7CwWWytCcFDuj2zeFsfvsmMaYX"
-            ]
-          },
-          "state": {
-            "@context": [
-              "https://www.w3.org/ns/did/v1",
-              "https://w3id.org/security/suites/jws-2020/v1"
-            ],
-            "id": "did:webvh:z6mkfixture:alice.example",
-            "verificationMethod": [
-              {
-                "id": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture",
-                "type": "JsonWebKey2020",
-                "controller": "did:webvh:z6mkfixture:alice.example",
-                "publicKeyJwk": {
-                  "crv": "Ed25519",
-                  "kty": "OKP",
-                  "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
-                }
-              }
-            ],
-            "authentication": [
-              "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture"
-            ],
-            "assertionMethod": [
-              "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture"
-            ]
-          },
-          "proof": [
-            {
-              "type": "DataIntegrityProof",
-              "cryptosuite": "eddsa-jcs-2022",
-              "verificationMethod": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-              "proofPurpose": "assertionMethod",
-              "proofValue": "zytmYGi7V4WvinfrG2waLbZNuV1KrkeHF32xJ6CCQ3DTnjmDRPLXLZjEEDKpBngcVYeCML6mchDpJpSvzNzwgpjH"
-            }
-          ]
-        }
-      },
-      "log_entries": [
-        {
-          "versionId": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut",
-          "versionTime": "2026-08-08T00:00:00Z",
-          "parameters": {
-            "method": "did:webvh:1.0",
-            "scid": "z6mkfixture",
-            "updateKeys": [
-              "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw"
-            ],
-            "nextKeyHashes": [
-              "QmSEpeEJ5xqhtg18zvfH7CwWWytCcFDuj2zeFsfvsmMaYX"
-            ]
-          },
-          "state": {
-            "@context": [
-              "https://www.w3.org/ns/did/v1",
-              "https://w3id.org/security/suites/jws-2020/v1"
-            ],
-            "id": "did:webvh:z6mkfixture:alice.example",
-            "verificationMethod": [
-              {
-                "id": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture",
-                "type": "JsonWebKey2020",
-                "controller": "did:webvh:z6mkfixture:alice.example",
-                "publicKeyJwk": {
-                  "crv": "Ed25519",
-                  "kty": "OKP",
-                  "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
-                }
-              }
-            ],
-            "authentication": [
-              "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture"
-            ],
-            "assertionMethod": [
-              "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture"
-            ]
-          },
-          "proof": [
-            {
-              "type": "DataIntegrityProof",
-              "cryptosuite": "eddsa-jcs-2022",
-              "verificationMethod": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-              "proofPurpose": "assertionMethod",
-              "proofValue": "zytmYGi7V4WvinfrG2waLbZNuV1KrkeHF32xJ6CCQ3DTnjmDRPLXLZjEEDKpBngcVYeCML6mchDpJpSvzNzwgpjH"
-            }
-          ]
-        }
-      ],
-      "witness_records": [],
-      "normalized_did_document": {
-        "did": "did:webvh:z6mkfixture:alice.example",
-        "contexts": [
-          "https://www.w3.org/ns/did/v1",
-          "https://w3id.org/security/suites/jws-2020/v1"
-        ],
-        "controller_dids": [
-          "did:webvh:z6mkfixture:alice.example"
-        ],
-        "also_known_as": [],
-        "verification_methods": [
-          {
-            "verification_method": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture",
-            "controller_did": "did:webvh:z6mkfixture:alice.example",
-            "verification_method_suite": "JsonWebKey2020",
-            "public_key_material": {
-              "crv": "Ed25519",
-              "kty": "OKP",
-              "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
-            },
-            "extensions": []
-          }
-        ],
-        "authentication": [
-          {
-            "verification_method": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture"
-          }
-        ],
-        "assertion_methods": [
-          {
-            "verification_method": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture"
-          }
-        ],
-        "key_agreements": [],
-        "capability_invocations": [],
-        "capability_delegations": [],
-        "services": [],
-        "metadata": {},
-        "extensions": []
-      }
-    },
-    "request_id": "ak:request:019a0000-0000-7000-8000-000000000001",
-    "principal_id": "ak:did_core:webvh:z6mkfixture",
-    "pcr_realm_id": "ak:realm:AeOMFT433KCU-Du2N57BSMPNM3UfeyU0ALg6_iN9VEE6",
-    "realm_create_payload_digest": "sha256:e6afb986e998da79c8a71bf18a213eee3d7a56b2f60ac7ebb0151a0f2862fe0c",
-    "founding_authorize_payload_digest": "sha256:3814995a8fd02c84f94b4758fb3b8b33e96b7ae9c7fcf1e75e21a83c26f390b4",
-    "initial_session_request_digest": "sha256:d4b56cabdd9a881db96395d9c5e67517db6fcc2f48f6cd359824fe1d1bbdf1d6"
   },
   "method_and_genesis_prerequisites": [
     "did-webvh-v1-fixture.json",
@@ -488,8 +324,6 @@
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "did": "did:webvh:z6mkfixture:alice.example",
         "proof": {
-          "challenge_id": "genesis-challenge-000001",
-          "challenge": "AAAAAAAAAAAAAAAAAAAAAA",
           "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "did": "did:webvh:z6mkfixture:alice.example",
@@ -507,8 +341,6 @@
           "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
           "origin": "https://account.example",
           "trust_domain": "ak:trust_domain:fixture.example",
-          "issued_at": "2026-08-09T00:00:00.000Z",
-          "expires_at": "2026-08-09T00:05:00.000Z",
           "proof_kind": "did_bound_signature",
           "purpose": "account_binding_for_published_did",
           "realm_create_payload_digest": "sha256:e6afb986e998da79c8a71bf18a213eee3d7a56b2f60ac7ebb0151a0f2862fe0c",
@@ -516,8 +348,8 @@
           "initial_session_request_digest": "sha256:d4b56cabdd9a881db96395d9c5e67517db6fcc2f48f6cd359824fe1d1bbdf1d6",
           "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
           "signature_algorithm": "Ed25519",
-          "request_canonical_digest": "sha256:6891a2f9e0de1d01efca1d953a53fd1b0d1397ccdbe56e38867937ad171e078b",
-          "signature": "mu_j03bVetGcrBf92eiRIBQ6l0gmHfQfFsXSOsVyfxfne2JwlzxP2Ym-o03oS3N4q6HNzqjL0qwjBIA3hrUBCw"
+          "request_canonical_digest": "sha256:2a5edfab4eb12a3b2e2bb12715a49c72bd277f8da474c195a3e0a23d6520f693",
+          "signature": "nkuYpz7EyGHg5B5ZCrtWVkB28lvbNI2Zqhu5CvIP6mr1FlYPaVRa_1NruTrMsQED_byyyGrPzQ05qM32i40pCw"
         },
         "published_identity": {
           "identity_creation_lease_id": "genesis-lease-fence-0001",
@@ -741,7 +573,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -778,7 +609,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -1022,7 +852,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -1059,7 +888,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -1073,8 +901,6 @@
           },
           "control_proof": {
             "proof_kind": "did_webvh_inception_update_key",
-            "challenge_id": "genesis-challenge-000001",
-            "challenge": "AAAAAAAAAAAAAAAAAAAAAA",
             "purpose": "account_binding_and_pcr_genesis",
             "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
             "principal_id": "ak:did_core:webvh:z6mkfixture",
@@ -1096,11 +922,9 @@
             "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
             "origin": "https://account.example",
             "trust_domain": "ak:trust_domain:fixture.example",
-            "issued_at": "2026-08-09T00:00:00.000Z",
-            "expires_at": "2026-08-09T00:05:00.000Z",
             "verification_key_multibase": "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
             "signature_algorithm": "Ed25519",
-            "signature": "YSLu2JGcQNS5U1XLBYiv86M8Ma42KS09raM2-Jq81KEpzH-lKLEfHg1ZwoihK3scAQYXXaMyoy1Tic1t7JJ7Aw"
+            "signature": "l6uKLz8P1BegGpuQ2-dVzP_NHfzxZWg3zwihpFRSxen9lTfdNfk-yHLYipw3LkmeUDVLvugstf5vhTuBogdsAQ"
           }
         }
       },
@@ -1113,8 +937,6 @@
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "did": "did:webvh:z6mkfixture:alice.example",
         "proof": {
-          "challenge_id": "genesis-challenge-000001",
-          "challenge": "AAAAAAAAAAAAAAAAAAAAAA",
           "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "did": "did:webvh:z6mkfixture:alice.example",
@@ -1132,8 +954,6 @@
           "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
           "origin": "https://account.example",
           "trust_domain": "ak:trust_domain:fixture.example",
-          "issued_at": "2026-08-09T00:00:00.000Z",
-          "expires_at": "2026-08-09T00:05:00.000Z",
           "proof_kind": "did_bound_signature",
           "purpose": "account_binding_for_published_did",
           "realm_create_payload_digest": "sha256:e6afb986e998da79c8a71bf18a213eee3d7a56b2f60ac7ebb0151a0f2862fe0c",
@@ -1141,8 +961,8 @@
           "initial_session_request_digest": "sha256:d4b56cabdd9a881db96395d9c5e67517db6fcc2f48f6cd359824fe1d1bbdf1d6",
           "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
           "signature_algorithm": "Ed25519",
-          "request_canonical_digest": "sha256:6891a2f9e0de1d01efca1d953a53fd1b0d1397ccdbe56e38867937ad171e078b",
-          "signature": "mu_j03bVetGcrBf92eiRIBQ6l0gmHfQfFsXSOsVyfxfne2JwlzxP2Ym-o03oS3N4q6HNzqjL0qwjBIA3hrUBCw"
+          "request_canonical_digest": "sha256:2a5edfab4eb12a3b2e2bb12715a49c72bd277f8da474c195a3e0a23d6520f693",
+          "signature": "nkuYpz7EyGHg5B5ZCrtWVkB28lvbNI2Zqhu5CvIP6mr1FlYPaVRa_1NruTrMsQED_byyyGrPzQ05qM32i40pCw"
         }
       },
       "expect_valid": false,
@@ -1376,7 +1196,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -1413,7 +1232,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -1437,8 +1255,6 @@
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "did": "did:webvh:z6mkfixture:alice.example",
         "proof": {
-          "challenge_id": "genesis-challenge-000001",
-          "challenge": "AAAAAAAAAAAAAAAAAAAAAA",
           "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "did": "did:webvh:z6mkfixture:alice.example",
@@ -1456,8 +1272,6 @@
           "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
           "origin": "https://account.example",
           "trust_domain": "ak:trust_domain:fixture.example",
-          "issued_at": "2026-08-09T00:00:00.000Z",
-          "expires_at": "2026-08-09T00:05:00.000Z",
           "proof_kind": "did_bound_signature",
           "purpose": "account_binding_for_published_did",
           "realm_create_payload_digest": "sha256:e6afb986e998da79c8a71bf18a213eee3d7a56b2f60ac7ebb0151a0f2862fe0c",
@@ -1465,8 +1279,8 @@
           "initial_session_request_digest": "sha256:d4b56cabdd9a881db96395d9c5e67517db6fcc2f48f6cd359824fe1d1bbdf1d6",
           "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
           "signature_algorithm": "Ed25519",
-          "request_canonical_digest": "sha256:6891a2f9e0de1d01efca1d953a53fd1b0d1397ccdbe56e38867937ad171e078b",
-          "signature": "mu_j03bVetGcrBf92eiRIBQ6l0gmHfQfFsXSOsVyfxfne2JwlzxP2Ym-o03oS3N4q6HNzqjL0qwjBIA3hrUBCw"
+          "request_canonical_digest": "sha256:2a5edfab4eb12a3b2e2bb12715a49c72bd277f8da474c195a3e0a23d6520f693",
+          "signature": "nkuYpz7EyGHg5B5ZCrtWVkB28lvbNI2Zqhu5CvIP6mr1FlYPaVRa_1NruTrMsQED_byyyGrPzQ05qM32i40pCw"
         },
         "published_identity": {
           "lease_fence": 1,
@@ -1689,7 +1503,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -1726,7 +1539,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -1750,8 +1562,6 @@
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "did": "did:webvh:z6mkfixture:alice.example",
         "proof": {
-          "challenge_id": "genesis-challenge-000001",
-          "challenge": "AAAAAAAAAAAAAAAAAAAAAA",
           "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "did": "did:webvh:z6mkfixture:alice.example",
@@ -1769,8 +1579,6 @@
           "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
           "origin": "https://account.example",
           "trust_domain": "ak:trust_domain:fixture.example",
-          "issued_at": "2026-08-09T00:00:00.000Z",
-          "expires_at": "2026-08-09T00:05:00.000Z",
           "proof_kind": "did_bound_signature",
           "purpose": "account_binding_for_published_did",
           "realm_create_payload_digest": "sha256:e6afb986e998da79c8a71bf18a213eee3d7a56b2f60ac7ebb0151a0f2862fe0c",
@@ -1778,8 +1586,8 @@
           "initial_session_request_digest": "sha256:d4b56cabdd9a881db96395d9c5e67517db6fcc2f48f6cd359824fe1d1bbdf1d6",
           "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
           "signature_algorithm": "Ed25519",
-          "request_canonical_digest": "sha256:6891a2f9e0de1d01efca1d953a53fd1b0d1397ccdbe56e38867937ad171e078b",
-          "signature": "mu_j03bVetGcrBf92eiRIBQ6l0gmHfQfFsXSOsVyfxfne2JwlzxP2Ym-o03oS3N4q6HNzqjL0qwjBIA3hrUBCw"
+          "request_canonical_digest": "sha256:2a5edfab4eb12a3b2e2bb12715a49c72bd277f8da474c195a3e0a23d6520f693",
+          "signature": "nkuYpz7EyGHg5B5ZCrtWVkB28lvbNI2Zqhu5CvIP6mr1FlYPaVRa_1NruTrMsQED_byyyGrPzQ05qM32i40pCw"
         },
         "published_identity": {
           "identity_creation_lease_id": "genesis-lease-fence-0001",
@@ -2002,7 +1810,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -2039,7 +1846,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -2063,8 +1869,6 @@
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "did": "did:webvh:z6mkfixture:alice.example",
         "proof": {
-          "challenge_id": "genesis-challenge-000001",
-          "challenge": "AAAAAAAAAAAAAAAAAAAAAA",
           "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "did": "did:webvh:z6mkfixture:alice.example",
@@ -2082,8 +1886,6 @@
           "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
           "origin": "https://account.example",
           "trust_domain": "ak:trust_domain:fixture.example",
-          "issued_at": "2026-08-09T00:00:00.000Z",
-          "expires_at": "2026-08-09T00:05:00.000Z",
           "proof_kind": "did_bound_signature",
           "purpose": "account_binding_for_published_did",
           "realm_create_payload_digest": "sha256:e6afb986e998da79c8a71bf18a213eee3d7a56b2f60ac7ebb0151a0f2862fe0c",
@@ -2091,8 +1893,8 @@
           "initial_session_request_digest": "sha256:d4b56cabdd9a881db96395d9c5e67517db6fcc2f48f6cd359824fe1d1bbdf1d6",
           "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
           "signature_algorithm": "Ed25519",
-          "request_canonical_digest": "sha256:6891a2f9e0de1d01efca1d953a53fd1b0d1397ccdbe56e38867937ad171e078b",
-          "signature": "mu_j03bVetGcrBf92eiRIBQ6l0gmHfQfFsXSOsVyfxfne2JwlzxP2Ym-o03oS3N4q6HNzqjL0qwjBIA3hrUBCw"
+          "request_canonical_digest": "sha256:2a5edfab4eb12a3b2e2bb12715a49c72bd277f8da474c195a3e0a23d6520f693",
+          "signature": "nkuYpz7EyGHg5B5ZCrtWVkB28lvbNI2Zqhu5CvIP6mr1FlYPaVRa_1NruTrMsQED_byyyGrPzQ05qM32i40pCw"
         },
         "published_identity": {
           "identity_creation_lease_id": "genesis-lease-fence-0001",
@@ -2315,7 +2117,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -2352,7 +2153,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -2376,8 +2176,6 @@
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "did": "did:webvh:z6mkfixture:alice.example",
         "proof": {
-          "challenge_id": "genesis-challenge-000001",
-          "challenge": "AAAAAAAAAAAAAAAAAAAAAA",
           "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "did": "did:webvh:z6mkfixture:alice.example",
@@ -2395,8 +2193,6 @@
           "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
           "origin": "https://account.example",
           "trust_domain": "ak:trust_domain:fixture.example",
-          "issued_at": "2026-08-09T00:00:00.000Z",
-          "expires_at": "2026-08-09T00:05:00.000Z",
           "proof_kind": "did_bound_signature",
           "purpose": "account_binding_for_published_did",
           "realm_create_payload_digest": "sha256:e6afb986e998da79c8a71bf18a213eee3d7a56b2f60ac7ebb0151a0f2862fe0c",
@@ -2404,8 +2200,8 @@
           "initial_session_request_digest": "sha256:d4b56cabdd9a881db96395d9c5e67517db6fcc2f48f6cd359824fe1d1bbdf1d6",
           "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
           "signature_algorithm": "Ed25519",
-          "request_canonical_digest": "sha256:6891a2f9e0de1d01efca1d953a53fd1b0d1397ccdbe56e38867937ad171e078b",
-          "signature": "mu_j03bVetGcrBf92eiRIBQ6l0gmHfQfFsXSOsVyfxfne2JwlzxP2Ym-o03oS3N4q6HNzqjL0qwjBIA3hrUBCw"
+          "request_canonical_digest": "sha256:2a5edfab4eb12a3b2e2bb12715a49c72bd277f8da474c195a3e0a23d6520f693",
+          "signature": "nkuYpz7EyGHg5B5ZCrtWVkB28lvbNI2Zqhu5CvIP6mr1FlYPaVRa_1NruTrMsQED_byyyGrPzQ05qM32i40pCw"
         },
         "published_identity": {
           "identity_creation_lease_id": "genesis-lease-fence-0001",
@@ -2482,7 +2278,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -2519,7 +2314,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -2543,8 +2337,6 @@
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "did": "did:webvh:z6mkfixture:alice.example",
         "proof": {
-          "challenge_id": "genesis-challenge-000001",
-          "challenge": "AAAAAAAAAAAAAAAAAAAAAA",
           "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "did": "did:webvh:z6mkfixture:alice.example",
@@ -2562,8 +2354,6 @@
           "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
           "origin": "https://account.example",
           "trust_domain": "ak:trust_domain:fixture.example",
-          "issued_at": "2026-08-09T00:00:00.000Z",
-          "expires_at": "2026-08-09T00:05:00.000Z",
           "proof_kind": "did_bound_signature",
           "purpose": "account_binding_for_published_did",
           "realm_create_payload_digest": "sha256:e6afb986e998da79c8a71bf18a213eee3d7a56b2f60ac7ebb0151a0f2862fe0c",
@@ -2571,8 +2361,8 @@
           "initial_session_request_digest": "sha256:d4b56cabdd9a881db96395d9c5e67517db6fcc2f48f6cd359824fe1d1bbdf1d6",
           "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
           "signature_algorithm": "Ed25519",
-          "request_canonical_digest": "sha256:6891a2f9e0de1d01efca1d953a53fd1b0d1397ccdbe56e38867937ad171e078b",
-          "signature": "mu_j03bVetGcrBf92eiRIBQ6l0gmHfQfFsXSOsVyfxfne2JwlzxP2Ym-o03oS3N4q6HNzqjL0qwjBIA3hrUBCw"
+          "request_canonical_digest": "sha256:2a5edfab4eb12a3b2e2bb12715a49c72bd277f8da474c195a3e0a23d6520f693",
+          "signature": "nkuYpz7EyGHg5B5ZCrtWVkB28lvbNI2Zqhu5CvIP6mr1FlYPaVRa_1NruTrMsQED_byyyGrPzQ05qM32i40pCw"
         },
         "published_identity": {
           "identity_creation_lease_id": "genesis-lease-fence-0001",
@@ -2777,7 +2567,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -2814,7 +2603,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -2838,8 +2626,6 @@
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "did": "did:webvh:z6mkfixture:alice.example",
         "proof": {
-          "challenge_id": "genesis-challenge-000001",
-          "challenge": "AAAAAAAAAAAAAAAAAAAAAA",
           "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "did": "did:webvh:z6mkfixture:alice.example",
@@ -2857,8 +2643,6 @@
           "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
           "origin": "https://account.example",
           "trust_domain": "ak:trust_domain:fixture.example",
-          "issued_at": "2026-08-09T00:00:00.000Z",
-          "expires_at": "2026-08-09T00:05:00.000Z",
           "proof_kind": "did_bound_signature",
           "purpose": "account_binding_for_published_did",
           "realm_create_payload_digest": "sha256:e6afb986e998da79c8a71bf18a213eee3d7a56b2f60ac7ebb0151a0f2862fe0c",
@@ -2866,8 +2650,8 @@
           "initial_session_request_digest": "sha256:d4b56cabdd9a881db96395d9c5e67517db6fcc2f48f6cd359824fe1d1bbdf1d6",
           "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
           "signature_algorithm": "Ed25519",
-          "request_canonical_digest": "sha256:6891a2f9e0de1d01efca1d953a53fd1b0d1397ccdbe56e38867937ad171e078b",
-          "signature": "mu_j03bVetGcrBf92eiRIBQ6l0gmHfQfFsXSOsVyfxfne2JwlzxP2Ym-o03oS3N4q6HNzqjL0qwjBIA3hrUBCw"
+          "request_canonical_digest": "sha256:2a5edfab4eb12a3b2e2bb12715a49c72bd277f8da474c195a3e0a23d6520f693",
+          "signature": "nkuYpz7EyGHg5B5ZCrtWVkB28lvbNI2Zqhu5CvIP6mr1FlYPaVRa_1NruTrMsQED_byyyGrPzQ05qM32i40pCw"
         },
         "published_identity": {
           "identity_creation_lease_id": "genesis-lease-fence-0001",
@@ -3056,8 +2840,6 @@
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "did": "did:webvh:z6mkfixture:alice.example",
         "proof": {
-          "challenge_id": "genesis-challenge-000001",
-          "challenge": "AAAAAAAAAAAAAAAAAAAAAA",
           "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "did": "did:webvh:z6mkfixture:alice.example",
@@ -3075,8 +2857,6 @@
           "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
           "origin": "https://account.example",
           "trust_domain": "ak:trust_domain:fixture.example",
-          "issued_at": "2026-08-09T00:00:00.000Z",
-          "expires_at": "2026-08-09T00:05:00.000Z",
           "proof_kind": "did_bound_signature",
           "purpose": "account_binding_for_published_did",
           "realm_create_payload_digest": "sha256:e6afb986e998da79c8a71bf18a213eee3d7a56b2f60ac7ebb0151a0f2862fe0c",
@@ -3084,8 +2864,8 @@
           "initial_session_request_digest": "sha256:d4b56cabdd9a881db96395d9c5e67517db6fcc2f48f6cd359824fe1d1bbdf1d6",
           "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
           "signature_algorithm": "Ed25519",
-          "request_canonical_digest": "sha256:6891a2f9e0de1d01efca1d953a53fd1b0d1397ccdbe56e38867937ad171e078b",
-          "signature": "mu_j03bVetGcrBf92eiRIBQ6l0gmHfQfFsXSOsVyfxfne2JwlzxP2Ym-o03oS3N4q6HNzqjL0qwjBIA3hrUBCw"
+          "request_canonical_digest": "sha256:2a5edfab4eb12a3b2e2bb12715a49c72bd277f8da474c195a3e0a23d6520f693",
+          "signature": "nkuYpz7EyGHg5B5ZCrtWVkB28lvbNI2Zqhu5CvIP6mr1FlYPaVRa_1NruTrMsQED_byyyGrPzQ05qM32i40pCw"
         },
         "published_identity": {
           "identity_creation_lease_id": "genesis-lease-fence-0001",
@@ -3309,7 +3089,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -3346,7 +3125,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -3365,8 +3143,6 @@
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "did": "did:webvh:z6mkfixture:alice.example",
         "proof": {
-          "challenge_id": "genesis-challenge-000001",
-          "challenge": "AAAAAAAAAAAAAAAAAAAAAA",
           "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "did": "did:webvh:z6mkfixture:alice.example",
@@ -3384,8 +3160,6 @@
           "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
           "origin": "https://account.example",
           "trust_domain": "ak:trust_domain:fixture.example",
-          "issued_at": "2026-08-09T00:00:00.000Z",
-          "expires_at": "2026-08-09T00:05:00.000Z",
           "proof_kind": "did_bound_signature",
           "purpose": "account_binding_for_published_did",
           "realm_create_payload_digest": "sha256:e6afb986e998da79c8a71bf18a213eee3d7a56b2f60ac7ebb0151a0f2862fe0c",
@@ -3393,8 +3167,8 @@
           "initial_session_request_digest": "sha256:d4b56cabdd9a881db96395d9c5e67517db6fcc2f48f6cd359824fe1d1bbdf1d6",
           "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
           "signature_algorithm": "Ed25519",
-          "request_canonical_digest": "sha256:6891a2f9e0de1d01efca1d953a53fd1b0d1397ccdbe56e38867937ad171e078b",
-          "signature": "mu_j03bVetGcrBf92eiRIBQ6l0gmHfQfFsXSOsVyfxfne2JwlzxP2Ym-o03oS3N4q6HNzqjL0qwjBIA3hrUBCw"
+          "request_canonical_digest": "sha256:2a5edfab4eb12a3b2e2bb12715a49c72bd277f8da474c195a3e0a23d6520f693",
+          "signature": "nkuYpz7EyGHg5B5ZCrtWVkB28lvbNI2Zqhu5CvIP6mr1FlYPaVRa_1NruTrMsQED_byyyGrPzQ05qM32i40pCw"
         },
         "published_identity": {
           "identity_creation_lease_id": "genesis-lease-fence-0001",
@@ -3618,7 +3392,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -3655,7 +3428,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -3890,7 +3662,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -3927,7 +3698,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -3941,8 +3711,6 @@
           },
           "control_proof": {
             "proof_kind": "did_webvh_inception_update_key",
-            "challenge_id": "genesis-challenge-000001",
-            "challenge": "AAAAAAAAAAAAAAAAAAAAAA",
             "purpose": "account_binding_and_pcr_genesis",
             "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
             "principal_id": "ak:did_core:webvh:z6mkfixture",
@@ -3964,11 +3732,9 @@
             "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
             "origin": "https://account.example",
             "trust_domain": "ak:trust_domain:fixture.example",
-            "issued_at": "2026-08-09T00:00:00.000Z",
-            "expires_at": "2026-08-09T00:05:00.000Z",
             "verification_key_multibase": "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
             "signature_algorithm": "Ed25519",
-            "signature": "YSLu2JGcQNS5U1XLBYiv86M8Ma42KS09raM2-Jq81KEpzH-lKLEfHg1ZwoihK3scAQYXXaMyoy1Tic1t7JJ7Aw"
+            "signature": "l6uKLz8P1BegGpuQ2-dVzP_NHfzxZWg3zwihpFRSxen9lTfdNfk-yHLYipw3LkmeUDVLvugstf5vhTuBogdsAQ"
           }
         }
       },
@@ -3982,8 +3748,6 @@
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "did": "did:webvh:z6mkfixture:alice.example",
         "proof": {
-          "challenge_id": "genesis-challenge-000001",
-          "challenge": "AAAAAAAAAAAAAAAAAAAAAA",
           "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "did": "did:webvh:z6mkfixture:alice.example",
@@ -4001,8 +3765,6 @@
           "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
           "origin": "https://account.example",
           "trust_domain": "ak:trust_domain:fixture.example",
-          "issued_at": "2026-08-09T00:00:00.000Z",
-          "expires_at": "2026-08-09T00:05:00.000Z",
           "proof_kind": "did_bound_signature",
           "purpose": "account_binding_for_published_did",
           "realm_create_payload_digest": "sha256:e6afb986e998da79c8a71bf18a213eee3d7a56b2f60ac7ebb0151a0f2862fe0c",
@@ -4010,8 +3772,8 @@
           "initial_session_request_digest": "sha256:d4b56cabdd9a881db96395d9c5e67517db6fcc2f48f6cd359824fe1d1bbdf1d6",
           "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
           "signature_algorithm": "Ed25519",
-          "request_canonical_digest": "sha256:6891a2f9e0de1d01efca1d953a53fd1b0d1397ccdbe56e38867937ad171e078b",
-          "signature": "mu_j03bVetGcrBf92eiRIBQ6l0gmHfQfFsXSOsVyfxfne2JwlzxP2Ym-o03oS3N4q6HNzqjL0qwjBIA3hrUBCw"
+          "request_canonical_digest": "sha256:2a5edfab4eb12a3b2e2bb12715a49c72bd277f8da474c195a3e0a23d6520f693",
+          "signature": "nkuYpz7EyGHg5B5ZCrtWVkB28lvbNI2Zqhu5CvIP6mr1FlYPaVRa_1NruTrMsQED_byyyGrPzQ05qM32i40pCw"
         },
         "published_identity": {
           "identity_creation_lease_id": "genesis-lease-fence-0001",
@@ -4235,7 +3997,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -4272,7 +4033,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -4297,8 +4057,6 @@
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "did": "did:webvh:z6mkfixture:alice.example",
         "proof": {
-          "challenge_id": "genesis-challenge-000001",
-          "challenge": "AAAAAAAAAAAAAAAAAAAAAA",
           "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "did": "did:webvh:z6mkfixture:alice.example",
@@ -4316,8 +4074,6 @@
           "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
           "origin": "https://account.example",
           "trust_domain": "ak:trust_domain:fixture.example",
-          "issued_at": "2026-08-09T00:00:00.000Z",
-          "expires_at": "2026-08-09T00:05:00.000Z",
           "proof_kind": "did_bound_signature",
           "purpose": "account_binding_for_published_did",
           "realm_create_payload_digest": "sha256:e6afb986e998da79c8a71bf18a213eee3d7a56b2f60ac7ebb0151a0f2862fe0c",
@@ -4325,8 +4081,8 @@
           "initial_session_request_digest": "sha256:d4b56cabdd9a881db96395d9c5e67517db6fcc2f48f6cd359824fe1d1bbdf1d6",
           "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
           "signature_algorithm": "Ed25519",
-          "request_canonical_digest": "sha256:6891a2f9e0de1d01efca1d953a53fd1b0d1397ccdbe56e38867937ad171e078b",
-          "signature": "mu_j03bVetGcrBf92eiRIBQ6l0gmHfQfFsXSOsVyfxfne2JwlzxP2Ym-o03oS3N4q6HNzqjL0qwjBIA3hrUBCw"
+          "request_canonical_digest": "sha256:2a5edfab4eb12a3b2e2bb12715a49c72bd277f8da474c195a3e0a23d6520f693",
+          "signature": "nkuYpz7EyGHg5B5ZCrtWVkB28lvbNI2Zqhu5CvIP6mr1FlYPaVRa_1NruTrMsQED_byyyGrPzQ05qM32i40pCw"
         },
         "published_identity": {
           "identity_creation_lease_id": "genesis-lease-fence-0001",
@@ -4550,7 +4306,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -4574,8 +4329,6 @@
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "did": "did:webvh:z6mkfixture:alice.example",
         "proof": {
-          "challenge_id": "genesis-challenge-000001",
-          "challenge": "AAAAAAAAAAAAAAAAAAAAAA",
           "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "did": "did:webvh:z6mkfixture:alice.example",
@@ -4593,8 +4346,6 @@
           "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
           "origin": "https://account.example",
           "trust_domain": "ak:trust_domain:fixture.example",
-          "issued_at": "2026-08-09T00:00:00.000Z",
-          "expires_at": "2026-08-09T00:05:00.000Z",
           "proof_kind": "did_bound_signature",
           "purpose": "account_binding_for_published_did",
           "realm_create_payload_digest": "sha256:e6afb986e998da79c8a71bf18a213eee3d7a56b2f60ac7ebb0151a0f2862fe0c",
@@ -4602,8 +4353,8 @@
           "initial_session_request_digest": "sha256:d4b56cabdd9a881db96395d9c5e67517db6fcc2f48f6cd359824fe1d1bbdf1d6",
           "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
           "signature_algorithm": "Ed25519",
-          "request_canonical_digest": "sha256:6891a2f9e0de1d01efca1d953a53fd1b0d1397ccdbe56e38867937ad171e078b",
-          "signature": "mu_j03bVetGcrBf92eiRIBQ6l0gmHfQfFsXSOsVyfxfne2JwlzxP2Ym-o03oS3N4q6HNzqjL0qwjBIA3hrUBCw"
+          "request_canonical_digest": "sha256:2a5edfab4eb12a3b2e2bb12715a49c72bd277f8da474c195a3e0a23d6520f693",
+          "signature": "nkuYpz7EyGHg5B5ZCrtWVkB28lvbNI2Zqhu5CvIP6mr1FlYPaVRa_1NruTrMsQED_byyyGrPzQ05qM32i40pCw"
         },
         "published_identity": {
           "identity_creation_lease_id": "genesis-lease-fence-0001",
@@ -4809,7 +4560,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -4864,7 +4614,6 @@
                 "producer_proof": {
                   "kind": "detached_jws",
                   "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "event_digest": "sha256:e38c153e37dca094f83bb6379ec148c3cd33751f7b253400b83afe237d54413a",
                   "created_at": "2026-08-09T00:00:00.000Z",
                   "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
                 }
@@ -4882,178 +4631,313 @@
       "first_expected_error": "contains:'ak.realm.create' was expected"
     },
     {
-      "name": "complete_did_challenge",
-      "schema_ref": "schemas/account-operations.schema.json#/$defs/did_binding_challenge_request_body",
+      "name": "forbidden_legacy_proof_challenge_id",
+      "schema_ref": "schemas/account-operations.schema.json#/$defs/account_register_request_body",
       "instance": {
-        "identity_creation_lease_id": "genesis-lease-fence-0001",
-        "lease_fence": 1,
+        "principal_id": "ak:did_core:webvh:z6mkfixture",
         "did": "did:webvh:z6mkfixture:alice.example",
-        "principal_registration_anchor": {
-          "anchor_kind": "webvh_registration",
-          "registration_did_operation": {
-            "did": "did:webvh:z6mkfixture:alice.example",
-            "did_method": "webvh",
-            "sequence": 1,
-            "operation": {
-              "versionId": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut",
-              "versionTime": "2026-08-08T00:00:00Z",
-              "parameters": {
-                "method": "did:webvh:1.0",
-                "scid": "z6mkfixture",
-                "updateKeys": [
-                  "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw"
-                ],
-                "nextKeyHashes": [
-                  "QmSEpeEJ5xqhtg18zvfH7CwWWytCcFDuj2zeFsfvsmMaYX"
-                ]
-              },
-              "state": {
-                "@context": [
-                  "https://www.w3.org/ns/did/v1",
-                  "https://w3id.org/security/suites/jws-2020/v1"
-                ],
-                "id": "did:webvh:z6mkfixture:alice.example",
-                "verificationMethod": [
-                  {
-                    "id": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture",
-                    "type": "JsonWebKey2020",
-                    "controller": "did:webvh:z6mkfixture:alice.example",
-                    "publicKeyJwk": {
-                      "crv": "Ed25519",
-                      "kty": "OKP",
-                      "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+        "proof": {
+          "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "did": "did:webvh:z6mkfixture:alice.example",
+          "did_version_id": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut",
+          "control_key_digest": "sha256:39f07e8b4ba3818a5682b8ca6dda21287012e48a562315fe943de5b7a529c028",
+          "registration_anchor_digest": "sha256:e7484e3548b9463b4a63d5f4aa87de25bc0c7a517fc8488415a3b1edd00ce5ea",
+          "pcr_realm_id": "ak:realm:AeOMFT433KCU-Du2N57BSMPNM3UfeyU0ALg6_iN9VEE6",
+          "genesis_unit_kinds": [
+            "ak.realm.create",
+            "ak.device.authorize"
+          ],
+          "identity_creation_lease_id": "genesis-lease-fence-0001",
+          "lease_fence": 1,
+          "dpop_jkt": "RmUcxdimV8pkm16cAFWb1EXxQd9Ri-7Dq6qs1u53gWI",
+          "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
+          "origin": "https://account.example",
+          "trust_domain": "ak:trust_domain:fixture.example",
+          "proof_kind": "did_bound_signature",
+          "purpose": "account_binding_for_published_did",
+          "realm_create_payload_digest": "sha256:e6afb986e998da79c8a71bf18a213eee3d7a56b2f60ac7ebb0151a0f2862fe0c",
+          "founding_authorize_payload_digest": "sha256:3814995a8fd02c84f94b4758fb3b8b33e96b7ae9c7fcf1e75e21a83c26f390b4",
+          "initial_session_request_digest": "sha256:d4b56cabdd9a881db96395d9c5e67517db6fcc2f48f6cd359824fe1d1bbdf1d6",
+          "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
+          "signature_algorithm": "Ed25519",
+          "request_canonical_digest": "sha256:2a5edfab4eb12a3b2e2bb12715a49c72bd277f8da474c195a3e0a23d6520f693",
+          "signature": "nkuYpz7EyGHg5B5ZCrtWVkB28lvbNI2Zqhu5CvIP6mr1FlYPaVRa_1NruTrMsQED_byyyGrPzQ05qM32i40pCw",
+          "challenge_id": "genesis-challenge-000001"
+        },
+        "published_identity": {
+          "identity_creation_lease_id": "genesis-lease-fence-0001",
+          "lease_fence": 1,
+          "did": "did:webvh:z6mkfixture:alice.example",
+          "principal_registration_anchor": {
+            "anchor_kind": "webvh_registration",
+            "registration_did_operation": {
+              "did": "did:webvh:z6mkfixture:alice.example",
+              "did_method": "webvh",
+              "sequence": 1,
+              "operation": {
+                "versionId": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut",
+                "versionTime": "2026-08-08T00:00:00Z",
+                "parameters": {
+                  "method": "did:webvh:1.0",
+                  "scid": "z6mkfixture",
+                  "updateKeys": [
+                    "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw"
+                  ],
+                  "nextKeyHashes": [
+                    "QmSEpeEJ5xqhtg18zvfH7CwWWytCcFDuj2zeFsfvsmMaYX"
+                  ]
+                },
+                "state": {
+                  "@context": [
+                    "https://www.w3.org/ns/did/v1",
+                    "https://w3id.org/security/suites/jws-2020/v1"
+                  ],
+                  "id": "did:webvh:z6mkfixture:alice.example",
+                  "verificationMethod": [
+                    {
+                      "id": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture",
+                      "type": "JsonWebKey2020",
+                      "controller": "did:webvh:z6mkfixture:alice.example",
+                      "publicKeyJwk": {
+                        "crv": "Ed25519",
+                        "kty": "OKP",
+                        "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                      }
                     }
+                  ],
+                  "authentication": [
+                    "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture"
+                  ],
+                  "assertionMethod": [
+                    "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture"
+                  ]
+                },
+                "proof": [
+                  {
+                    "type": "DataIntegrityProof",
+                    "cryptosuite": "eddsa-jcs-2022",
+                    "verificationMethod": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
+                    "proofPurpose": "assertionMethod",
+                    "proofValue": "zytmYGi7V4WvinfrG2waLbZNuV1KrkeHF32xJ6CCQ3DTnjmDRPLXLZjEEDKpBngcVYeCML6mchDpJpSvzNzwgpjH"
                   }
-                ],
-                "authentication": [
-                  "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture"
-                ],
-                "assertionMethod": [
-                  "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture"
                 ]
-              },
-              "proof": [
+              }
+            },
+            "log_entries": [
+              {
+                "versionId": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut",
+                "versionTime": "2026-08-08T00:00:00Z",
+                "parameters": {
+                  "method": "did:webvh:1.0",
+                  "scid": "z6mkfixture",
+                  "updateKeys": [
+                    "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw"
+                  ],
+                  "nextKeyHashes": [
+                    "QmSEpeEJ5xqhtg18zvfH7CwWWytCcFDuj2zeFsfvsmMaYX"
+                  ]
+                },
+                "state": {
+                  "@context": [
+                    "https://www.w3.org/ns/did/v1",
+                    "https://w3id.org/security/suites/jws-2020/v1"
+                  ],
+                  "id": "did:webvh:z6mkfixture:alice.example",
+                  "verificationMethod": [
+                    {
+                      "id": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture",
+                      "type": "JsonWebKey2020",
+                      "controller": "did:webvh:z6mkfixture:alice.example",
+                      "publicKeyJwk": {
+                        "crv": "Ed25519",
+                        "kty": "OKP",
+                        "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                      }
+                    }
+                  ],
+                  "authentication": [
+                    "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture"
+                  ],
+                  "assertionMethod": [
+                    "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture"
+                  ]
+                },
+                "proof": [
+                  {
+                    "type": "DataIntegrityProof",
+                    "cryptosuite": "eddsa-jcs-2022",
+                    "verificationMethod": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
+                    "proofPurpose": "assertionMethod",
+                    "proofValue": "zytmYGi7V4WvinfrG2waLbZNuV1KrkeHF32xJ6CCQ3DTnjmDRPLXLZjEEDKpBngcVYeCML6mchDpJpSvzNzwgpjH"
+                  }
+                ]
+              }
+            ],
+            "witness_records": [],
+            "normalized_did_document": {
+              "did": "did:webvh:z6mkfixture:alice.example",
+              "contexts": [
+                "https://www.w3.org/ns/did/v1",
+                "https://w3id.org/security/suites/jws-2020/v1"
+              ],
+              "controller_dids": [
+                "did:webvh:z6mkfixture:alice.example"
+              ],
+              "also_known_as": [],
+              "verification_methods": [
                 {
-                  "type": "DataIntegrityProof",
-                  "cryptosuite": "eddsa-jcs-2022",
-                  "verificationMethod": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "proofPurpose": "assertionMethod",
-                  "proofValue": "zytmYGi7V4WvinfrG2waLbZNuV1KrkeHF32xJ6CCQ3DTnjmDRPLXLZjEEDKpBngcVYeCML6mchDpJpSvzNzwgpjH"
+                  "verification_method": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture",
+                  "controller_did": "did:webvh:z6mkfixture:alice.example",
+                  "verification_method_suite": "JsonWebKey2020",
+                  "public_key_material": {
+                    "crv": "Ed25519",
+                    "kty": "OKP",
+                    "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                  },
+                  "extensions": []
                 }
-              ]
+              ],
+              "authentication": [
+                {
+                  "verification_method": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture"
+                }
+              ],
+              "assertion_methods": [
+                {
+                  "verification_method": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture"
+                }
+              ],
+              "key_agreements": [],
+              "capability_invocations": [],
+              "capability_delegations": [],
+              "services": [],
+              "metadata": {},
+              "extensions": []
             }
           },
-          "log_entries": [
-            {
-              "versionId": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut",
-              "versionTime": "2026-08-08T00:00:00Z",
-              "parameters": {
-                "method": "did:webvh:1.0",
-                "scid": "z6mkfixture",
-                "updateKeys": [
-                  "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw"
-                ],
-                "nextKeyHashes": [
-                  "QmSEpeEJ5xqhtg18zvfH7CwWWytCcFDuj2zeFsfvsmMaYX"
-                ]
-              },
-              "state": {
-                "@context": [
-                  "https://www.w3.org/ns/did/v1",
-                  "https://w3id.org/security/suites/jws-2020/v1"
-                ],
-                "id": "did:webvh:z6mkfixture:alice.example",
-                "verificationMethod": [
-                  {
-                    "id": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture",
-                    "type": "JsonWebKey2020",
-                    "controller": "did:webvh:z6mkfixture:alice.example",
-                    "publicKeyJwk": {
-                      "crv": "Ed25519",
-                      "kty": "OKP",
-                      "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
-                    }
-                  }
-                ],
-                "authentication": [
-                  "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture"
-                ],
-                "assertionMethod": [
-                  "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture"
-                ]
-              },
-              "proof": [
-                {
-                  "type": "DataIntegrityProof",
-                  "cryptosuite": "eddsa-jcs-2022",
-                  "verificationMethod": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-                  "proofPurpose": "assertionMethod",
-                  "proofValue": "zytmYGi7V4WvinfrG2waLbZNuV1KrkeHF32xJ6CCQ3DTnjmDRPLXLZjEEDKpBngcVYeCML6mchDpJpSvzNzwgpjH"
-                }
-              ]
-            }
-          ],
-          "witness_records": [],
-          "normalized_did_document": {
+          "registration_did_evidence_draft": {
+            "principal_id": "ak:did_core:webvh:z6mkfixture",
             "did": "did:webvh:z6mkfixture:alice.example",
-            "contexts": [
-              "https://www.w3.org/ns/did/v1",
-              "https://w3id.org/security/suites/jws-2020/v1"
-            ],
-            "controller_dids": [
-              "did:webvh:z6mkfixture:alice.example"
-            ],
-            "also_known_as": [],
-            "verification_methods": [
+            "adapter_version": "did:webvh:1.0",
+            "method_history_head": "sha256:3d4912ba1f736732cb788f468b628534ff792fc39686d632962d201c97900809",
+            "version_id": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut",
+            "control_key_digest": "sha256:39f07e8b4ba3818a5682b8ca6dda21287012e48a562315fe943de5b7a529c028",
+            "method_evidence": {
+              "kind": "ak.did.binding_evidence.v1",
+              "method": "webvh",
+              "document_digest": "sha256:dabb8849ad49b54aabb3226f7f3decaed85b975eae55a63332422240fff5b4a8",
+              "method_proofs": []
+            },
+            "control_proof": {
+              "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
+              "created_at": "2026-08-09T00:00:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..77gSeX_bC4H7xgErh0qI5LsU71s7HMk8heHiUAj8M-OEOyeddItExRc8flZ4Y3Ti_ELW6TRArOqbw1dPZowBCA"
+            }
+          },
+          "pcr_genesis_unit": {
+            "events": [
               {
-                "verification_method": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture",
-                "controller_did": "did:webvh:z6mkfixture:alice.example",
-                "verification_method_suite": "JsonWebKey2020",
-                "public_key_material": {
-                  "crv": "Ed25519",
-                  "kty": "OKP",
-                  "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                "actor_id": {
+                  "account_id": {
+                    "principal_id": "ak:did_core:webvh:z6mkfixture",
+                    "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+                  },
+                  "kind": "account"
                 },
-                "extensions": []
-              }
-            ],
-            "authentication": [
+                "created_at": "2026-08-09T00:00:00.000Z",
+                "kind": "ak.realm.create",
+                "payload": {
+                  "object": {
+                    "founding_device_descriptor": {
+                      "algorithms": [
+                        "ak.hpke_x25519_aead_chacha20poly1305.v1",
+                        "ak.mls.v1"
+                      ],
+                      "descriptor_version": 1,
+                      "device_id": "ak:device:019a0000-0000-7000-8000-000000000001",
+                      "device_key_algorithm": "Ed25519",
+                      "device_key_purpose": "event_signing_and_mls_identity",
+                      "device_public_key_did": "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd",
+                      "founding_authorize_payload_digest": "sha256:3814995a8fd02c84f94b4758fb3b8b33e96b7ae9c7fcf1e75e21a83c26f390b4",
+                      "hpke_key": "z6LSmKNkVMSskYnq6BQyEy1Min86ZZgytCePpXMsxWamDWdc",
+                      "hpke_key_algorithm": "X25519"
+                    },
+                    "genesis_salt": "X-kS8-uBvWQ_iuRqO7Rsv0WGBjZG2S2wJ533Tk2SJJ4",
+                    "governance_station_id": "ak:did_core:webvh:z6mkfixturestationexample",
+                    "initial_discoverability": "secret",
+                    "initial_history_access": "since_join",
+                    "initial_join_rule": "closed",
+                    "initial_resolution": {
+                      "did": "did:webvh:z6mkfixture:alice.example",
+                      "method_history_head": "sha256:3d4912ba1f736732cb788f468b628534ff792fc39686d632962d201c97900809",
+                      "version_id": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut"
+                    },
+                    "purpose": "principal_control",
+                    "schema": "ak.schema.realm_genesis.v1",
+                    "security_class": "high_assurance",
+                    "trust_domain": "ak:trust_domain:did.webvh.alice.example",
+                    "initial_encryption_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1"
+                  }
+                },
+                "scope_ref": {
+                  "kind": "realm_genesis"
+                },
+                "event_id": "ak:event:AeOMFT433KCU-Du2N57BSMPNM3UfeyU0ALg6_iN9VEE6",
+                "producer_proof": {
+                  "kind": "detached_jws",
+                  "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
+                  "created_at": "2026-08-09T00:00:00.000Z",
+                  "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
+                }
+              },
               {
-                "verification_method": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture"
+                "actor_id": {
+                  "account_id": {
+                    "principal_id": "ak:did_core:webvh:z6mkfixture",
+                    "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+                  },
+                  "kind": "account"
+                },
+                "created_at": "2026-08-09T00:00:00.000Z",
+                "kind": "ak.device.authorize",
+                "payload": {
+                  "device_id": "ak:device:019a0000-0000-7000-8000-000000000001",
+                  "device_public_key_did": "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd",
+                  "hpke_key": "z6LSmKNkVMSskYnq6BQyEy1Min86ZZgytCePpXMsxWamDWdc",
+                  "algorithms": [
+                    "ak.hpke_x25519_aead_chacha20poly1305.v1",
+                    "ak.mls.v1"
+                  ],
+                  "device_key_algorithm": "Ed25519",
+                  "authorized_by": "ak:did_core:webvh:z6mkfixture",
+                  "authorization_binding_kind": "registration_anchor",
+                  "authorized_generation_ref": 1,
+                  "not_before": "2026-08-09T00:00:00.000Z",
+                  "device_signature": "vXlj3xRInCey4eiS0m81kEIQchwIBgq8TJQqoSvvKaRJpso7T6-EL-S77YQKKep4lPFG9lZSiLQHo91384q7AQ"
+                },
+                "scope_ref": {
+                  "kind": "realm_genesis"
+                },
+                "event_id": "ak:event:AWFYdfK7CPAKWsTzEoB67gcxn0fs1bJgKWqtbIaFx-8t",
+                "producer_proof": {
+                  "kind": "detached_jws",
+                  "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
+                  "created_at": "2026-08-09T00:00:00.000Z",
+                  "jws": "eyJhbGciOiJFZDI1NTE5In0..QWHE2oWkVrT_gngmU7PyHLOx6HiybkfcQhFdZqNUR5DnNtpAsinw_o8FfogE_xTrNb6phsCNbxss-MJ4WzwvAw"
+                }
               }
-            ],
-            "assertion_methods": [
-              {
-                "verification_method": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture"
-              }
-            ],
-            "key_agreements": [],
-            "capability_invocations": [],
-            "capability_delegations": [],
-            "services": [],
-            "metadata": {},
-            "extensions": []
+            ]
+          },
+          "initial_session": {
+            "device_id": "ak:device:019a0000-0000-7000-8000-000000000001",
+            "session_public_key": "{\"crv\":\"Ed25519\",\"kty\":\"OKP\",\"x\":\"11qYAYdk9Jc1iP4Z9Qv7XKpM6Jw8LmN0RsTuVwXyZaB\"}",
+            "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample"
           }
-        },
-        "request_id": "ak:request:019a0000-0000-7000-8000-000000000001",
-        "principal_id": "ak:did_core:webvh:z6mkfixture",
-        "pcr_realm_id": "ak:realm:AeOMFT433KCU-Du2N57BSMPNM3UfeyU0ALg6_iN9VEE6",
-        "realm_create_payload_digest": "sha256:e6afb986e998da79c8a71bf18a213eee3d7a56b2f60ac7ebb0151a0f2862fe0c",
-        "founding_authorize_payload_digest": "sha256:3814995a8fd02c84f94b4758fb3b8b33e96b7ae9c7fcf1e75e21a83c26f390b4",
-        "initial_session_request_digest": "sha256:d4b56cabdd9a881db96395d9c5e67517db6fcc2f48f6cd359824fe1d1bbdf1d6"
-      },
-      "expect_valid": true
-    },
-    {
-      "name": "old_did_only_challenge",
-      "schema_ref": "schemas/account-operations.schema.json#/$defs/did_binding_challenge_request_body",
-      "instance": {
-        "request_id": "ak:request:019a0000-0000-7000-8000-000000000001",
-        "principal_id": "ak:did_core:webvh:z6mkfixture",
-        "did": "did:webvh:z6mkfixture:alice.example"
+        }
       },
       "expect_valid": false,
-      "first_expected_error": "contains:'identity_creation_lease_id' is a required property"
+      "first_expected_error": "contains:Additional properties are not allowed"
     },
     {
       "name": "external_validation",

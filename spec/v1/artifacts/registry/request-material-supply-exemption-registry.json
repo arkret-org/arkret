@@ -53,16 +53,6 @@
       "review_anchor": null
     },
     {
-      "exemption_id": "ak.exemption.request_material_supply.gate_identity_binding_challenge_did_operation.v1",
-      "status": "active",
-      "kind": "request_input",
-      "operation_id": "ak.gate.account.command.issue_identity_binding_challenge.v1",
-      "json_path_prefix": "principal_registration_anchor.registration_did_operation.operation",
-      "disposition": "external_form",
-      "rationale": "Same method-native did:webvh operation carrier as ak.root.identity.command.submit_did_operation.v1, embedded in the webvh_registration branch of the identity binding challenge flow.",
-      "review_anchor": null
-    },
-    {
       "exemption_id": "ak.exemption.request_material_supply.gate_register_identity_creation_did_operation.v1",
       "status": "active",
       "kind": "request_input",
@@ -70,16 +60,6 @@
       "json_path_prefix": "identity_creation.principal_registration_anchor.registration_did_operation.operation",
       "disposition": "external_form",
       "rationale": "Same method-native did:webvh operation carrier as ak.root.identity.command.submit_did_operation.v1, embedded in the webvh_registration branch of registration-time identity creation.",
-      "review_anchor": null
-    },
-    {
-      "exemption_id": "ak.exemption.request_material_supply.published_did_challenge_native_operation.v1",
-      "status": "active",
-      "kind": "request_input",
-      "operation_id": "ak.gate.account.command.issue_did_binding_challenge.v1",
-      "json_path_prefix": "principal_registration_anchor.registration_did_operation.operation",
-      "disposition": "external_form",
-      "rationale": "Carries the original did:webvh log operation in the external method-native wire shape, as defined by did:webvh:1.0 and the complete webvh_registration anchor. The fact owner verifies this primary material and independently checks currentness; it is not an Arkret open payload or a trusted caller conclusion.",
       "review_anchor": null
     },
     {

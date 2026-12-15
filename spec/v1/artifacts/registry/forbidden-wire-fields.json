@@ -3368,12 +3368,12 @@
       "context": "event_proof",
       "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
-      "replacement": "event_digest",
+      "replacement": "reconstructed event_digest in JWS binding (omitted on wire in producer_proof)",
       "allowed_contexts": [
         "changelog",
         "negative_test"
       ],
-      "notes": "Event proofs MUST bind canonical Event bytes with event_digest. Generic non-Event detached proofs now use payload_digest. payload_hash is forbidden in all wire contexts.",
+      "notes": "Event proofs bind canonical Event bytes via event_digest reconstructed into the JWS binding object from the verified Event body and event_id; wire producer_proof MUST omit event_digest. Generic non-Event detached proofs use payload_digest. payload_hash is forbidden in all wire contexts.",
       "match": {
         "kind": "field",
         "values": [

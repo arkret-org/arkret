@@ -2073,11 +2073,10 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
     if directory_public_read != directory_surface:
         lint.fail(operation_path, "directory_service.public_read must be the exact full read-only Directory discovery surface")
     auth_account_authority = exact_http_members(
-        "ak.operation_bundle.station.account_authority.v1"
+        "ak.operation_bundle.station.account_authority_current.v1"
     )
     expected_auth_account_authority = {
         "ak.gate.account.command.abandon_identity_creation.v1",
-        "ak.gate.account.command.issue_did_binding_challenge.v1",
         "ak.gate.account.command.request_erasure.v1",
         "ak.gate.account.read.onboarding.v1",
     }
@@ -2087,7 +2086,7 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
             "station.account_authority must exactly project Coauth's deployment-private Account Authority routes",
         )
 
-    principal_core = exact_http_members("ak.operation_bundle.station.http_core_current.v1")
+    principal_core = exact_http_members("ak.operation_bundle.station.http_core_active.v1")
     leaked_role_operations = sorted(principal_core & (identity_surface | directory_surface))
     if leaked_role_operations:
         lint.fail(
@@ -2097,7 +2096,7 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
         )
 
     device_pairing_handoff = exact_http_members(
-        "ak.operation_bundle.station.device_pairing_handoff.v1"
+        "ak.operation_bundle.station.device_pairing_handoff_read.v1"
     )
     if device_pairing_handoff != surface_operations.get("device_pairing_handoff", set()):
         lint.fail(

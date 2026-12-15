@@ -155,15 +155,16 @@ class AppletManagementSourceTests(unittest.TestCase):
             event_digest='sha256:'+hashlib.sha256(canonical(unsigned)).hexdigest()
             self.assertEqual(event['event_id'],'ak:event:'+base64.urlsafe_b64encode(b'\x01'+hashlib.sha256(canonical(unsigned)).digest()).rstrip(b'=').decode())
             proof=event['producer_proof'];head,empty,sig=proof['jws'].split('.')
-            self.assertEqual(empty,'');self.assertEqual(proof['event_digest'],event_digest)
+            self.assertEqual(empty,'');self.assertNotIn('event_digest',proof)
             binding={'context':'ak.event_proof.v1','event_digest':event_digest,'actor_id':event['actor_id'],'verification_method':proof['verification_method'],'created_at':event['created_at']}
             Ed25519PublicKey.from_public_bytes(public).verify(decode(sig),(head+'.'+base64.urlsafe_b64encode(canonical(binding)).rstrip(b'=').decode()).encode())
             self.assertEqual(event['scope_ref'],{'kind':'realm','realm_id':event['scope_ref']['realm_id']})
             self.assertEqual(commit['stream_ref'],event['scope_ref']);self.assertEqual(commit['event_ref'],event['event_id'])
             body={k:v for k,v in commit.items() if k not in {'commit_id','signature'}}
             self.assertEqual(commit['commit_id'],'ak:stream_commit:'+base64.urlsafe_b64encode(b'\x01'+hashlib.sha256(canonical(body)).digest()).rstrip(b'=').decode())
-            signature=commit['signature'];self.assertEqual(signature['signed_digest'],'sha256:'+hashlib.sha256(canonical({k:v for k,v in commit.items() if k!='signature'})).hexdigest())
+            signature=commit['signature'];self.assertNotIn('signed_digest',signature)
             envelope={k:v for k,v in signature.items() if k!='signature'}
+            envelope['signed_digest']='sha256:'+hashlib.sha256(canonical(body)).hexdigest()
             Ed25519PublicKey.from_public_bytes(decode(case['authority_public_key_base64url'])).verify(decode(signature['signature']),b'ak.stream_commit_signature.v1\n'+canonical(envelope))
             if previous is not None:self.assertEqual(commit['previous_commit_ref'],previous)
             previous=commit['commit_id']
@@ -213,8 +214,8 @@ class AppletManagementSourceTests(unittest.TestCase):
         content_hash=hashlib.sha256(canonical(unsigned)).digest()
         self.assertEqual(event['event_id'],'ak:event:'+base64.urlsafe_b64encode(b'\x01'+content_hash).rstrip(b'=').decode())
         self.assertNotEqual(event['event_id'],case['body']['events'][0]['event_id'])
-        self.assertEqual(proof['event_digest'],'sha256:'+content_hash.hex())
-        binding={'context':'ak.event_proof.v1','event_digest':proof['event_digest'],'actor_id':event['actor_id'],'verification_method':proof['verification_method'],'created_at':event['created_at']}
+        self.assertNotIn('event_digest',proof)
+        binding={'context':'ak.event_proof.v1','event_digest':'sha256:'+content_hash.hex(),'actor_id':event['actor_id'],'verification_method':proof['verification_method'],'created_at':event['created_at']}
         head,empty,sig=proof['jws'].split('.');self.assertEqual(empty,'')
         signing=(head+'.'+base64.urlsafe_b64encode(canonical(binding)).rstrip(b'=').decode()).encode()
         current=Ed25519PublicKey.from_public_bytes(decode(delivery['public_key_base64url']))

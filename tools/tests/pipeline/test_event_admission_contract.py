@@ -91,7 +91,7 @@ class EventAdmissionContractTest(unittest.TestCase):
         self.assertNotIn("proof", planned["properties"])
         self.assertNotIn("event", planned["properties"])
         expected = {
-            "ak.applet.registration": "./event-payload.schema.json#/$defs/applet_registration_payload",
+            "ak.applet.registration": "#/$defs/planned_registration_projection",
             "ak.capability.grant": "./event-payload.schema.json#/$defs/capability_grant_payload",
         }
         self.assertEqual(planned["properties"]["event_kind"]["enum"], sorted(expected))

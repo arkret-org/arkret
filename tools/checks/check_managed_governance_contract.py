@@ -187,7 +187,8 @@ class ManagedGovernanceTests(unittest.TestCase):
         self.assertNotIn("ak.edge.applet.client.command.exchange.v1", operations)
         defs = json.loads((ART / "schemas/applet-install-authoring.schema.json").read_text(encoding="utf-8"))["$defs"]
         self.assertEqual(defs["authoring_request"]["properties"]["purpose"]["const"], "provision_bot")
-        self.assertEqual(defs["author_response_body"]["required"], ["create_event"])
+        self.assertNotIn("author_request_body", defs)
+        self.assertNotIn("author_response_body", defs)
 
     def test_real_parent_terminal_child_and_all_bypass_negatives(self):
         original = self.fixture["lineage"]

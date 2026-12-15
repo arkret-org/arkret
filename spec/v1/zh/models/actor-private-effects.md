@@ -50,7 +50,7 @@ CAS revision / create-once key 的不同 Event 按 branch 的 `concurrency.confl
 ### 2.1 提交面（normative）
 
 六种 actor-private Event 统一提交到 `ak.self.actor_private_events.command.submit.v1`（`POST /_arkret/self/actor-private-events`）。
-Station 基线操作包 `ak.operation_bundle.station.http_core_current.v1` 提供此操作。请求按 closed
+Station 基线操作包 `ak.operation_bundle.station.http_core_active.v1` 提供此操作。请求按 closed
 `service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitRequestBody` 只携一个原签 `event`，其 `kind`
 是 §1 的六类之一。服务 MUST 按 §2 验证已认证 caller 是 Event 的实际签名 actor，并逐字校验原签 Event。
 按 `storage_owner.account_id_source` 选出的 AccountId 的 `station_id` MUST 等于本服务，否则返回

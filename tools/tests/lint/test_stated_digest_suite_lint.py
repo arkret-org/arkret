@@ -53,24 +53,18 @@ class StatedDigestSuiteLintTest(unittest.TestCase):
     def test_current_suite_sources_are_closed(self) -> None:
         self.assertEqual(self._lint(), [])
 
-    def test_prepared_event_draft_multi_suite_alias_fails(self) -> None:
+    def test_prepared_event_draft_restore_fails(self) -> None:
         def mutate(schema) -> None:
-            schema["$defs"]["prepared_event_draft"]["properties"]["event_digest"]["$ref"] = "#/$defs/digest"
+            schema["$defs"]["prepared_event_draft"] = {
+                "type": "object",
+                "properties": {"event_digest": {"$ref": "#/$defs/digest"}},
+            }
 
         errors = self._lint("principal-operations.schema.json", mutate)
-        self.assertTrue(any("fixed current-v1 SHA-256" in error for error in errors), errors)
-
-    def test_prepared_event_draft_realm_selector_restore_fails(self) -> None:
-        def mutate(schema) -> None:
-            schema["$defs"]["prepared_event_draft"]["properties"]["event_digest"][
-                "x-arkret-digest-suite-source"
-            ] = "realm_digest_algorithm"
-
-        errors = self._lint("principal-operations.schema.json", mutate)
-        self.assertTrue(any("must not restore a Realm-selected" in error for error in errors), errors)
+        self.assertTrue(any("retired prepared_event_draft" in error for error in errors), errors)
 
     def test_rotation_prepared_plan_realm_suite_fails(self) -> None:
-        for owner in ('security_rotation_transaction', 'client_step_attestation'):
+        for owner in ('security_rotation_transaction', 'security_rotation_continuation_basis'):
             with self.subTest(owner=owner):
                 def mutate(schema) -> None:
                     schema["$defs"][owner]["properties"]["prepared_plan_digest"]["$ref"] = "#/$defs/digest"

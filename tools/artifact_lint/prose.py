@@ -1055,10 +1055,10 @@ def check_event_proof_digest_shape(lint: Lint) -> None:
         event_proof = data["$defs"]["producer_event_proof"]
     required = event_proof.get("required") or []
     properties = event_proof.get("properties") or {}
-    if "event_digest" not in required or "event_digest" not in properties:
-        lint.fail(path, "$defs.event_proof must require event_digest")
+    if "event_digest" in required or "event_digest" in properties:
+        lint.fail(path, "$defs.producer_event_proof must omit wire event_digest")
     if "payload_hash" in required or "payload_hash" in properties:
-        lint.fail(path, "$defs.event_proof must not expose payload_hash; use event_digest")
+        lint.fail(path, "$defs.event_proof must not expose payload_hash")
 
 
 

@@ -48,9 +48,22 @@ def verify_detached(value, member, key, domain):
     core = {k: v for k, v in value.items() if k != member}
     if signature['context'] != domain or signature['signature_algorithm'] != 'Ed25519':
         raise ValueError('signature purpose')
-    if signature['signed_digest'] != 'sha256:' + hashlib.sha256(jcs(core)).hexdigest():
-        raise ValueError('signed bytes')
+    four_omitted = {
+        'ak.stream_commit_signature.v1': 'commit_id',
+        'ak.realm_authority_handoff_old_signature.v1': 'handoff_id',
+        'ak.realm_authority_handoff_new_acceptance_signature.v1': 'handoff_id',
+        'ak.realm_snapshot_signature.v1': 'snapshot_id',
+    }
+    if domain in four_omitted:
+        core = {k: v for k, v in core.items() if k != four_omitted[domain]}
+    computed = 'sha256:' + hashlib.sha256(jcs(core)).hexdigest()
     envelope = {k: v for k, v in signature.items() if k != 'signature'}
+    if domain in four_omitted:
+        if 'signed_digest' in envelope:
+            raise ValueError('wire signed_digest forbidden')
+        envelope['signed_digest'] = computed
+    elif signature['signed_digest'] != computed:
+        raise ValueError('signed bytes')
     Ed25519PublicKey.from_public_bytes(unb64(key)).verify(
         unb64(signature['signature']), domain.encode() + b'\n' + jcs(envelope))
 
@@ -61,8 +74,8 @@ def verify_producer(event, key):
         raise ValueError('Event ID')
     proof = event['producer_proof']
     digest = 'sha256:' + hashlib.sha256(jcs(body)).hexdigest()
-    if proof['event_digest'] != digest:
-        raise ValueError('producer digest')
+    if 'event_digest' in proof:
+        raise ValueError('wire event_digest forbidden')
     binding = {'context': 'ak.event_proof.v1', 'event_digest': digest,
                'actor_id': event['actor_id'], 'verification_method': proof['verification_method'],
                'created_at': proof['created_at']}

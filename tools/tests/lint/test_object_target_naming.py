@@ -98,7 +98,7 @@ class ObjectTargetNamingTest(unittest.TestCase):
                     'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'}},
                 'created_at': '2026-11-11T00:00:00.000Z',
                 'producer_proof': {'kind': 'detached_jws', 'verification_method': 'did:web:alice.example#key-1',
-                    'event_digest': 'sha256:' + 'a' * 64, 'created_at': '2026-11-11T00:00:00.000Z',
+                    'created_at': '2026-11-11T00:00:00.000Z',
                     'jws': 'eyJhbGciOiJFZDI1NTE5In0..' + 'A' * 86}}
         # These are schema-only values, not valid cryptographic transcripts.
         for event, definition, name, patch in TARGETS:

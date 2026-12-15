@@ -1388,13 +1388,6 @@
       }
     },
     {
-      "schema_id": "ak.schema.security_rotation_local_commit.v1",
-      "file": "schemas/security-transaction.schema.json",
-      "fragment": "#/$defs/security_rotation_local_commit",
-      "status": "active",
-      "description": "Typed local-device commit artifact for the terminal SecurityRotationTransaction step."
-    },
-    {
       "schema_id": "ak.schema.security_transaction.v1",
       "file": "schemas/security-transaction.schema.json",
       "status": "active",
@@ -1874,6 +1867,18 @@
         "kind": "account_data_plaintext",
         "selector": "ak.push_rules",
         "normative_ref": "zh/discovery/push-notifications.md"
+      }
+    },
+    {
+      "schema_id": "ak.schema.applet_install_intent.v1",
+      "file": "schemas/applet-install-authoring.schema.json",
+      "fragment": "#/$defs/install_intent",
+      "status": "active",
+      "description": "Closed unsigned administrator Applet installation intent for preview.",
+      "consumer_binding": {
+        "kind": "standalone_schema_alias",
+        "selector": "Applet install preview authoring_request.basis",
+        "normative_ref": "zh/extensions/applet-integration.md"
       }
     }
   ]

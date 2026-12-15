@@ -18,14 +18,6 @@
   "pending_rename_convergence": [],
   "classifications": [
     {
-      "name": "approval_id",
-      "terminal_signature": "[[\"pattern\", \"^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "recovery-policy.schema.json#/$defs/recovery_policy_approval_core/properties/approval_id",
-      "reason": "Issuer-local UUIDv7 nonce for one recovery policy approval. The signing issuer and this nonce select the Station's single-use audit record."
-    },
-    {
       "name": "action_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "document_local_symbol",
@@ -82,6 +74,14 @@
       "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/agent_confirmation_handle. One controller confirmation lifecycle for the exact Agent and pre-authored approved_event_id in the enclosing Realm. The handle correlates the immutable confirmation record; controller ActorId plus approval_nonce is the one-use admission coordinate. Controller authority, the exact signed Event, current authorization and nonce consumption remain mandatory. The handle alone is not an authorization bearer, principal identity, or Event deduplication key."
     },
     {
+      "name": "approval_id",
+      "terminal_signature": "[[\"pattern\", \"^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\"]]",
+      "category": "opaque_correlation",
+      "occurrences": 1,
+      "example_path": "recovery-policy.schema.json#/$defs/recovery_policy_approval_core/properties/approval_id",
+      "reason": "Issuer-local UUIDv7 nonce for one recovery policy approval. The signing issuer and this nonce select the Station's single-use audit record."
+    },
+    {
       "name": "approval_request_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)[A-Za-z0-9._:-]{1,128}$\"]]",
       "category": "opaque_correlation",
@@ -103,14 +103,6 @@
       "category": "opaque_correlation",
       "occurrences": 5,
       "example_path": "keys-operations.schema.json#/$defs/keys_backups_delete_challenge/properties/challenge_id",
-      "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
-    },
-    {
-      "name": "challenge_id",
-      "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9_-]{22,128}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 4,
-      "example_path": "account-operations.schema.json#/$defs/account_registration_control_proof/properties/challenge_id",
       "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },
     {
@@ -181,7 +173,7 @@
       "name": "contact_round_id",
       "terminal_signature": "[[\"pattern\", \"^sha256:[0-9a-f]{64}$\"]]",
       "category": "opaque_correlation",
-      "occurrences": 13,
+      "occurrences": 11,
       "example_path": "contact-operations.schema.json#/$defs/contact_round_evidence_bundle/properties/contact_round_id",
       "reason": "Digest-derived transcript coordinate of a bilateral round; it addresses a transcript position, not an object."
     },
@@ -192,6 +184,14 @@
       "occurrences": 1,
       "example_path": "mimi-operations.schema.json#/$defs/mimi_proxy_download_request_body/properties/ohttp_context/properties/context_id",
       "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
+    },
+    {
+      "name": "current_round_id",
+      "terminal_signature": "[[\"pattern\", \"^sha256:[0-9a-f]{64}$\"]]",
+      "category": "opaque_correlation",
+      "occurrences": 2,
+      "example_path": "contact-operations.schema.json#/$defs/contact_prestate_response_body/properties/own_direction_head/properties/current_round_id",
+      "reason": "Digest-derived transcript coordinate of a bilateral round; it addresses a transcript position, not an object."
     },
     {
       "name": "device_pairing_request_id",
@@ -205,7 +205,7 @@
       "name": "did_version_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
       "category": "external_system_identifier",
-      "occurrences": 5,
+      "occurrences": 4,
       "example_path": "account-operations.schema.json#/$defs/account_registration_control_proof/properties/did_version_id",
       "reason": "did:webvh DID Log coordinate copied verbatim; its lexical space belongs to the external method."
     },
@@ -274,6 +274,22 @@
       "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
     },
     {
+      "name": "external_user_id",
+      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
+      "category": "external_system_identifier",
+      "occurrences": 1,
+      "example_path": "realm-ghost.schema.json#/$defs/ghost_external_ref/properties/external_user_id",
+      "reason": "Identifier minted by an external bridge system and retained verbatim; Arkret never parses it as a typed ID."
+    },
+    {
+      "name": "first_round_id",
+      "terminal_signature": "[[\"pattern\", \"^sha256:[0-9a-f]{64}$\"]]",
+      "category": "opaque_correlation",
+      "occurrences": 3,
+      "example_path": "contact-operations.schema.json#/$defs/contact_prestate_response_body/properties/own_direction_head/properties/first_round_id",
+      "reason": "Digest-derived transcript coordinate of a bilateral round; it addresses a transcript position, not an object."
+    },
+    {
       "name": "focus_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "opaque_correlation",
@@ -309,7 +325,7 @@
       "name": "identity_creation_lease_id",
       "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9_-]{22,128}$\"]]",
       "category": "opaque_correlation",
-      "occurrences": 9,
+      "occurrences": 7,
       "example_path": "account-operations.schema.json#/$defs/identity_creation_lease/properties/identity_creation_lease_id",
       "reason": "Bounded opaque handle used to select a stored record; the record, not the handle, carries authority."
     },
@@ -328,14 +344,6 @@
       "occurrences": 1,
       "example_path": "applet-install-operations.schema.json#/$defs/applet_install_response_body/properties/install_id",
       "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/applet_install_handle. One Applet install operation lifecycle under the exact caller, applet_id and service_id. This response handle does not identify an independent authorization object: registration_event_ref, registration_epoch and the accepted capability/E2EE authorization references prove the installed state. It must not select authorization, replace the registration coordinate, or deduplicate an Event by itself."
-    },
-    {
-      "name": "external_user_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "external_system_identifier",
-      "occurrences": 1,
-      "example_path": "realm-ghost.schema.json#/$defs/ghost_external_ref/properties/external_user_id",
-      "reason": "Identifier minted by an external bridge system and retained verbatim; Arkret never parses it as a typed ID."
     },
     {
       "name": "instance_id",
@@ -418,6 +426,14 @@
       "reason": "Bounded opaque handle used to select a stored record; the record, not the handle, carries authority."
     },
     {
+      "name": "peer_round_id",
+      "terminal_signature": "[[\"pattern\", \"^sha256:[0-9a-f]{64}$\"]]",
+      "category": "opaque_correlation",
+      "occurrences": 1,
+      "example_path": "contact-operations.schema.json#/$defs/contact_prestate_response_body/properties/inbound_pending_request/properties/peer_round_id",
+      "reason": "Digest-derived transcript coordinate of a bilateral round; it addresses a transcript position, not an object."
+    },
+    {
       "name": "ping_id",
       "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9_-]{16,128}$\"]]",
       "category": "opaque_correlation",
@@ -480,6 +496,14 @@
       "occurrences": 2,
       "example_path": "event-payload.schema.json#/$defs/realm_organization_payload/properties/revokes_statement_id",
       "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/organization_statement_handle. Organization endorsement audit lineage under exact (realm_id, organization_id, relationship). statement_id, supersedes_statement_id and revokes_statement_id use the same opaque profile and retain that same scope. They correlate audit/replacement/revocation records, not an external SIWE/OIDC identity or the current-state subject. Authority comes from the original signed Event, accepted organization control and current relationship cut; a handle alone grants no authority and never replaces Event deduplication."
+    },
+    {
+      "name": "rule_id",
+      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
+      "category": "document_local_symbol",
+      "occurrences": 1,
+      "example_path": "push-rules.schema.json#/$defs/push_rule/properties/rule_id",
+      "reason": "Holder-local name unique within the complete ordered encrypted push rules document; not an authorization identity."
     },
     {
       "name": "rule_id",
@@ -554,12 +578,28 @@
       "reason": "Service-generated bounded opaque coordinate for one frozen fanout target status. It correlates delivery-status reads but does not encode the destination service DID and cannot authorize delivery."
     },
     {
+      "name": "target_space_id",
+      "terminal_signature": "[]",
+      "category": "typed_object_id",
+      "occurrences": 1,
+      "example_path": "event-payload.schema.json#/$defs/strand_move_payload/allOf/0/if/properties/target_space_id",
+      "reason": "Null-only refinement of the typed destination union declared on the same payload; no new identifier namespace."
+    },
+    {
       "name": "to_version_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "external_system_identifier",
       "occurrences": 1,
       "example_path": "identity-resolution.schema.json#/$defs/method_evidence_boundary/properties/to_version_id",
       "reason": "did:webvh DID Log coordinate copied verbatim; its lexical space belongs to the external method."
+    },
+    {
+      "name": "track_id",
+      "terminal_signature": "[[\"pattern\", \"^(?!ak:)[A-Za-z0-9._~-]{1,128}$\"]]",
+      "category": "external_system_identifier",
+      "reason": "The verified SFU backend track handle is bound to one admitted actor/device/focus and currently published media track. It is never an Arkret object ID, bearer authorization or principal identity.",
+      "occurrences": 1,
+      "example_path": "event-payload.schema.json#/$defs/call_state_payload/properties/moderation_delta/oneOf/2/properties/track_id"
     },
     {
       "name": "transfer_id",
@@ -616,30 +656,6 @@
       "occurrences": 12,
       "example_path": "did-webvh-witness-receipt.schema.json#/properties/version_id",
       "reason": "did:webvh DID Log coordinate copied verbatim; its lexical space belongs to the external method."
-    },
-    {
-      "name": "track_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)[A-Za-z0-9._~-]{1,128}$\"]]",
-      "category": "external_system_identifier",
-      "reason": "The verified SFU backend track handle is bound to one admitted actor/device/focus and currently published media track. It is never an Arkret object ID, bearer authorization or principal identity.",
-      "occurrences": 1,
-      "example_path": "event-payload.schema.json#/$defs/call_state_payload/properties/moderation_delta/oneOf/2/properties/track_id"
-    },
-    {
-      "name": "rule_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "document_local_symbol",
-      "occurrences": 1,
-      "example_path": "push-rules.schema.json#/$defs/push_rule/properties/rule_id",
-      "reason": "Holder-local name unique within the complete ordered encrypted push rules document; not an authorization identity."
-    },
-    {
-      "name": "target_space_id",
-      "terminal_signature": "[]",
-      "category": "typed_object_id",
-      "occurrences": 1,
-      "example_path": "event-payload.schema.json#/$defs/strand_move_payload/allOf/0/if/properties/target_space_id",
-      "reason": "Null-only refinement of the typed destination union declared on the same payload; no new identifier namespace."
     }
   ]
 }

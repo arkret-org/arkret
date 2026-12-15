@@ -91,7 +91,6 @@ def sign_event(unsigned_without_id: dict, seed: bytes, verification_method: str,
     proof = {
         "kind": "detached_jws",
         "verification_method": verification_method,
-        "event_digest": event_digest,
         "created_at": created_at,
         "jws": sign_detached_jws(seed, jcs(binding)),
     }
@@ -120,18 +119,18 @@ def sign_commit(
         "committed_at": committed_at,
     }
     commit_id = make_commit_id(core)
-    unsigned_for_sig = dict(core, commit_id=commit_id)
-    signed_digest = sha256_jcs(unsigned_for_sig)
-    sig_obj = {
+    signed_digest = sha256_jcs(core)
+    sig_envelope = {
         "context": "ak.stream_commit_signature.v1",
         "signature_algorithm": "Ed25519",
         "verification_method": STATION_METHOD,
         "signed_digest": signed_digest,
         "created_at": committed_at,
     }
-    sig_input = b"ak.stream_commit_signature.v1\n" + jcs(sig_obj)
+    sig_input = b"ak.stream_commit_signature.v1\n" + jcs(sig_envelope)
+    sig_obj = {k: v for k, v in sig_envelope.items() if k != "signed_digest"}
     sig_obj["signature"] = b64u(Ed25519PrivateKey.from_private_bytes(station_seed).sign(sig_input))
-    return dict(unsigned_for_sig, signature=sig_obj)
+    return dict(core, commit_id=commit_id, signature=sig_obj)
 
 
 def sign_state_attestation(state: dict, station_seed: bytes, issued_at: str, expires_at: str) -> dict:

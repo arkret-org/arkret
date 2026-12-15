@@ -84,7 +84,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         ref, digest, _ = event_identity(canonical(unsigned), 1)
         proof = event['producer_proof']
         self.assertEqual(event['event_id'], ref)
-        self.assertEqual(proof['event_digest'], digest)
+        self.assertNotIn('event_digest', proof)
         binding = dict(context='ak.event_proof.v1', actor_id=event['actor_id'],
                        created_at=proof['created_at'], event_digest=digest,
                        verification_method=proof['verification_method'])
@@ -149,9 +149,10 @@ class AdmissionAndFinalityTests(unittest.TestCase):
                 body = {k:v for k,v in other.items() if k not in ('event_id', 'producer_proof')}
                 ref, content_hash, _ = event_identity(canonical(body), 1)
                 self.assertEqual(ref, reservation['join_event_ref'])
-                self.assertEqual(content_hash, proof['event_digest'])
+                self.assertNotIn('event_digest', proof)
                 transcript = dict(context='ak.event_proof.v1', actor_id=event['actor_id'],
-                                  **{k:proof[k] for k in ('verification_method','created_at','event_digest')})
+                                  event_digest=content_hash,
+                                  **{k:proof[k] for k in ('verification_method','created_at')})
                 protected, empty, signature = proof['jws'].split('.')
                 self.assertEqual(empty, '')
                 verifier = Ed25519PublicKey.from_public_bytes(base64.urlsafe_b64decode(
@@ -188,7 +189,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
             event_id, digest, _ = event_identity(canonical(unsigned), 1)
             self.assertEqual(event_id, reservation['join_event_ref'])
             self.assertEqual(event['event_id'], event_id)
-            self.assertEqual(event['producer_proof']['event_digest'], digest)
+            self.assertNotIn('event_digest', event['producer_proof'])
             proof = event['producer_proof']
             transcript = dict(context='ak.event_proof.v1', actor_id=event['actor_id'],
                               created_at=proof['created_at'], event_digest=digest,

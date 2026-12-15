@@ -4980,11 +4980,10 @@ def check_human_pcr_admission_branch_evidence(lint: Lint) -> None:
             )
         proof = event.get("producer_proof")
         if isinstance(proof, dict):
-            if proof.get("event_digest") != case.get("event_digest"):
+            if "event_digest" in proof:
                 lint.fail(
                     path,
-                    f"{name}: the producer proof signs {proof.get('event_digest')} "
-                    f"but the case derives {case.get('event_digest')}",
+                    f"{name}: wire producer_proof must omit event_digest",
                 )
         source = case.get("admission_evidence", {})
         if not isinstance(source, dict) or not isinstance(source.get("selects_because"), str):

@@ -66,7 +66,7 @@ key；`verification_method` 必须属于该 exact service identity。按 [`encod
 - position 0 的 `previous_commit_ref` 必须为 null；
 - 其它 position 必须引用同一 stream 的 position - 1 Commit；
 - predecessor 不得引用另一 Realm 或 Sidecar stream；
-- `commit_id` 是按[规范编码 §3.1](../conformance/encoding.md)排除 commit_id 与 signature 后闭合正文的内容寻址标识 `ak:stream_commit:<44-char-base64url-no-pad>`。原签仍覆盖 commit_id；
+- `commit_id` 是按[规范编码 §3.1](../conformance/encoding.md)排除 `commit_id` 与 `signature` 后闭合正文的内容寻址标识 `ak:stream_commit:<44-char-base64url-no-pad>`。原签通过经验证的核心摘要间接绑定 `commit_id`，不再次把 `commit_id` 加入签名原像；
 - signature 只能由 `governance_generation` 对应的治理 Station service key 产生。
 
 `governance_generation` 是**治理 Station 任期代次**，只由已接受的 `ak.realm.governance_station.change` 递增，其 `payload.expected_governance_generation` 就是对该计数器的 CAS。它与 authority-root current state 的 `authority_generation`（授权委派代次，只由 `ak.realm.authority.reset` 递增）是两个不同的计数器，MUST NOT 互相替代；一次 planned handoff 不改变任何 grant 的有效性。

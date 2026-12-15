@@ -202,7 +202,13 @@
       "transcript_schema_refs": [
         "schemas/event-envelope.schema.json"
       ],
-      "regime_rule": "Exactly one producer proof applies. The current governance Station resolves the verification method and records acceptance in StreamCommit."
+      "regime_rule": "Exactly one producer proof applies. Wire producer_proof MUST omit event_digest; verifiers validate event_id, recompute the body digest excluding event_id and producer_proof, and reconstruct event_digest into the JWS binding object. The current governance Station resolves the verification method and records acceptance in StreamCommit.",
+      "injected_fields": [
+        {
+          "field": "event_digest",
+          "source": "reconstructed from verified event_id and canonical Event body excluding event_id and producer_proof"
+        }
+      ]
     },
     {
       "context": "ak.extension_manifest_proof.v1",
@@ -848,29 +854,6 @@
       "schema_ref": "schemas/agent-authority-evidence.schema.json#/$defs/agent_authority_state_attestation"
     },
     {
-      "domain": "ak.applet_managed_actor_authoring_request_proof.v1",
-      "object_family": "applet_managed_actor_authoring_request",
-      "primitive": "detached_signature",
-      "binding_fields": [
-        "context",
-        "payload_digest",
-        "verification_method",
-        "created_at",
-        "audience_id"
-      ],
-      "defined_in": "zh/extensions/applet-schema.md",
-      "schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/authoring_request",
-      "injected_fields": [
-        {
-          "field": "context",
-          "source": "constant ak.applet_managed_actor_authoring_request_proof.v1"
-        }
-      ],
-      "transcript_schema_refs": [
-        "schemas/applet-install-authoring.schema.json#/$defs/managed_actor_proof"
-      ]
-    },
-    {
       "domain": "ak.approval.signature.v1",
       "object_family": "approval_signature",
       "primitive": "detached_signature",
@@ -1184,8 +1167,6 @@
       "primitive": "detached_signature",
       "binding_fields": [
         "proof_kind",
-        "challenge_id",
-        "challenge",
         "purpose",
         "account_subject",
         "principal_id",
@@ -1204,8 +1185,6 @@
         "audience_id",
         "origin",
         "trust_domain",
-        "issued_at",
-        "expires_at",
         "verification_key_multibase",
         "signature_algorithm"
       ],
@@ -1882,8 +1861,6 @@
       "object_family": "account_registration_control_proof",
       "binding_fields": [
         "proof_kind",
-        "challenge_id",
-        "challenge",
         "purpose",
         "request_canonical_digest",
         "account_subject",
@@ -1903,8 +1880,6 @@
         "audience_id",
         "origin",
         "trust_domain",
-        "issued_at",
-        "expires_at",
         "verification_method",
         "signature_algorithm"
       ],
@@ -2418,6 +2393,50 @@
       "signature_input": "prefix_bytes || RFC8785_JCS(receipt excluding signature)",
       "signature_algorithm": "Ed25519",
       "defined_in": "zh/crypto-media/device-lifecycle.md#921-双重授权与签名-transcript"
+    },
+    {
+      "domain": "ak.security_rotation_aa_approval.v1",
+      "object_family": "security_rotation_aa_approval",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "issuer_id",
+        "station_id",
+        "account_id",
+        "authorizing_device_id",
+        "device_generation",
+        "transaction_id",
+        "prepared_plan_digest",
+        "request_intent_digest",
+        "purpose",
+        "issued_at",
+        "expires_at",
+        "verification_method"
+      ],
+      "defined_in": "zh/identity/security-transactions.md#3-securityrotationtransaction",
+      "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_rotation_aa_approval"
+    },
+    {
+      "domain": "ak.applet_managed_actor_authoring_request_proof.v1",
+      "object_family": "applet_managed_actor_authoring_request",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "context",
+        "payload_digest",
+        "verification_method",
+        "created_at",
+        "audience_id"
+      ],
+      "defined_in": "zh/extensions/applet-schema.md",
+      "schema_ref": "schemas/applet-install-authoring.schema.json#/$defs/authoring_request",
+      "injected_fields": [
+        {
+          "field": "context",
+          "source": "constant ak.applet_managed_actor_authoring_request_proof.v1"
+        }
+      ],
+      "transcript_schema_refs": [
+        "schemas/applet-install-authoring.schema.json#/$defs/managed_actor_proof"
+      ]
     }
   ]
 }

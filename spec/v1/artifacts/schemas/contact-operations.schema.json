@@ -52,106 +52,47 @@
       "$ref": "./common-ids.schema.json#/$defs/actor_id"
     },
     "contact_accept_request_body": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "phase",
-            "contact_operation_id",
-            "idempotency_key",
-            "peer",
-            "request_event_ref",
-            "granted_to_peer_scopes"
-          ],
-          "properties": {
-            "phase": {
-              "const": "prepare",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_accept_request_body/oneOf/0/properties/phase",
-                "owner": "contact-operations.schema.json#/$defs/contact_accept_request_body/oneOf/0/properties/phase",
-                "values": [
-                  "prepare"
-                ]
-              }
-            },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-            },
-            "idempotency_key": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "peer": {
-              "$ref": "#/$defs/contact_peer"
-            },
-            "request_event_ref": {
-              "$ref": "#/$defs/event_id"
-            },
-            "granted_to_peer_scopes": {
-              "$ref": "#/$defs/contact_scopes"
-            }
-          },
-          "additionalProperties": false
+      "type": "object",
+      "description": "Single-shot original-signed Contact ak.contact.accepted submission. Legacy phase/prepare/reservation_handle draft flow is retired.",
+      "required": [
+        "contact_operation_id",
+        "idempotency_key",
+        "signed_event"
+      ],
+      "properties": {
+        "contact_operation_id": {
+          "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
         },
-        {
-          "type": "object",
-          "required": [
-            "phase",
-            "contact_operation_id",
-            "idempotency_key",
-            "reservation_handle",
-            "signed_event"
-          ],
-          "properties": {
-            "phase": {
-              "const": "commit",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_accept_request_body/oneOf/1/properties/phase",
-                "owner": "contact-operations.schema.json#/$defs/contact_accept_request_body/oneOf/1/properties/phase",
-                "values": [
-                  "commit"
-                ]
-              }
+        "idempotency_key": {
+          "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
+        },
+        "signed_event": {
+          "allOf": [
+            {
+              "$ref": "./principal-operations.schema.json#/$defs/signed_event"
             },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-            },
-            "idempotency_key": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "reservation_handle": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "signed_event": {
-              "allOf": [
-                {
-                  "$ref": "./principal-operations.schema.json#/$defs/signed_event"
-                },
-                {
-                  "properties": {
-                    "kind": {
-                      "const": "ak.contact.accepted",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "contact-operations.schema.json#/$defs/contact_accept_request_body/oneOf/1/properties/signed_event/allOf/1/properties/kind",
-                        "owner": "contact-operations.schema.json#/$defs/contact_accept_request_body/oneOf/1/properties/signed_event/allOf/1/properties/kind",
-                        "values": [
-                          "ak.contact.accepted"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kind"
-                  ]
+            {
+              "properties": {
+                "kind": {
+                  "const": "ak.contact.accepted",
+                  "x-arkret-value-ownership": {
+                    "class": "namespaced_symbol",
+                    "authority": "contact-operations.schema.json#/$defs/contact_accept_request_body/properties/signed_event/allOf/1/properties/kind",
+                    "owner": "contact-operations.schema.json#/$defs/contact_accept_request_body/properties/signed_event/allOf/1/properties/kind",
+                    "values": [
+                      "ak.contact.accepted"
+                    ]
+                  }
                 }
+              },
+              "required": [
+                "kind"
               ]
             }
-          },
-          "additionalProperties": false
+          ]
         }
-      ],
+      },
+      "additionalProperties": false,
       "x-arkret-name-role": "request_body"
     },
     "contact_address": {
@@ -963,246 +904,6 @@
             "status",
             "operation_kind",
             "contact_operation_id",
-            "reservation_handle",
-            "expires_at",
-            "event_draft"
-          ],
-          "properties": {
-            "status": {
-              "const": "prepared",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/0/properties/status",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/0/properties/status",
-                "values": [
-                  "prepared"
-                ]
-              }
-            },
-            "operation_kind": {
-              "const": "request",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/0/properties/operation_kind",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/0/properties/operation_kind",
-                "values": [
-                  "request"
-                ]
-              }
-            },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-            },
-            "reservation_handle": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "expires_at": {
-              "$ref": "#/$defs/timestamp"
-            },
-            "event_draft": {
-              "$ref": "./principal-operations.schema.json#/$defs/prepared_event_draft"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "status",
-            "operation_kind",
-            "contact_operation_id",
-            "reservation_handle",
-            "expires_at",
-            "event_draft"
-          ],
-          "properties": {
-            "status": {
-              "const": "prepared",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/1/properties/status",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/1/properties/status",
-                "values": [
-                  "prepared"
-                ]
-              }
-            },
-            "operation_kind": {
-              "const": "response",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/1/properties/operation_kind",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/1/properties/operation_kind",
-                "values": [
-                  "response"
-                ]
-              }
-            },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-            },
-            "reservation_handle": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "expires_at": {
-              "$ref": "#/$defs/timestamp"
-            },
-            "event_draft": {
-              "$ref": "./principal-operations.schema.json#/$defs/prepared_event_draft"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "status",
-            "operation_kind",
-            "contact_operation_id",
-            "reservation_handle",
-            "expires_at",
-            "event_draft"
-          ],
-          "properties": {
-            "status": {
-              "const": "prepared",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/2/properties/status",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/2/properties/status",
-                "values": [
-                  "prepared"
-                ]
-              }
-            },
-            "operation_kind": {
-              "const": "reject",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/2/properties/operation_kind",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/2/properties/operation_kind",
-                "values": [
-                  "reject"
-                ]
-              }
-            },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-            },
-            "reservation_handle": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "expires_at": {
-              "$ref": "#/$defs/timestamp"
-            },
-            "event_draft": {
-              "$ref": "./principal-operations.schema.json#/$defs/prepared_event_draft"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "status",
-            "operation_kind",
-            "contact_operation_id",
-            "reservation_handle",
-            "expires_at",
-            "event_draft"
-          ],
-          "properties": {
-            "status": {
-              "const": "prepared",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/3/properties/status",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/3/properties/status",
-                "values": [
-                  "prepared"
-                ]
-              }
-            },
-            "operation_kind": {
-              "const": "scope_update",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/3/properties/operation_kind",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/3/properties/operation_kind",
-                "values": [
-                  "scope_update"
-                ]
-              }
-            },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-            },
-            "reservation_handle": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "expires_at": {
-              "$ref": "#/$defs/timestamp"
-            },
-            "event_draft": {
-              "$ref": "./principal-operations.schema.json#/$defs/prepared_event_draft"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "status",
-            "operation_kind",
-            "contact_operation_id",
-            "reservation_handle",
-            "expires_at",
-            "event_draft"
-          ],
-          "properties": {
-            "status": {
-              "const": "prepared",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/4/properties/status",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/4/properties/status",
-                "values": [
-                  "prepared"
-                ]
-              }
-            },
-            "operation_kind": {
-              "const": "tombstone",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/4/properties/operation_kind",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/4/properties/operation_kind",
-                "values": [
-                  "tombstone"
-                ]
-              }
-            },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-            },
-            "reservation_handle": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "expires_at": {
-              "$ref": "#/$defs/timestamp"
-            },
-            "event_draft": {
-              "$ref": "./principal-operations.schema.json#/$defs/prepared_event_draft"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "status",
-            "operation_kind",
-            "contact_operation_id",
             "request_acceptance_receipt"
           ],
           "properties": {
@@ -1210,8 +911,8 @@
               "const": "accepted",
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/5/properties/status",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/5/properties/status",
+                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/0/properties/status",
+                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/0/properties/status",
                 "values": [
                   "accepted"
                 ]
@@ -1221,8 +922,8 @@
               "const": "request",
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/5/properties/operation_kind",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/5/properties/operation_kind",
+                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/0/properties/operation_kind",
+                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/0/properties/operation_kind",
                 "values": [
                   "request"
                 ]
@@ -1252,8 +953,8 @@
               "const": "accepted",
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/6/properties/status",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/6/properties/status",
+                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/1/properties/status",
+                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/1/properties/status",
                 "values": [
                   "accepted"
                 ]
@@ -1263,8 +964,8 @@
               "const": "response",
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/6/properties/operation_kind",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/6/properties/operation_kind",
+                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/1/properties/operation_kind",
+                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/1/properties/operation_kind",
                 "values": [
                   "response"
                 ]
@@ -1298,8 +999,8 @@
               "const": "accepted",
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/7/properties/status",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/7/properties/status",
+                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/2/properties/status",
+                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/2/properties/status",
                 "values": [
                   "accepted"
                 ]
@@ -1309,8 +1010,8 @@
               "const": "reject",
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/7/properties/operation_kind",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/7/properties/operation_kind",
+                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/2/properties/operation_kind",
+                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/2/properties/operation_kind",
                 "values": [
                   "reject"
                 ]
@@ -1339,8 +1040,8 @@
               "const": "accepted",
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/8/properties/status",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/8/properties/status",
+                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/3/properties/status",
+                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/3/properties/status",
                 "values": [
                   "accepted"
                 ]
@@ -1350,8 +1051,8 @@
               "const": "scope_update",
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/8/properties/operation_kind",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/8/properties/operation_kind",
+                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/3/properties/operation_kind",
+                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/3/properties/operation_kind",
                 "values": [
                   "scope_update"
                 ]
@@ -1383,8 +1084,8 @@
               "const": "accepted",
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/9/properties/status",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/9/properties/status",
+                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/4/properties/status",
+                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/4/properties/status",
                 "values": [
                   "accepted"
                 ]
@@ -1394,8 +1095,8 @@
               "const": "tombstone",
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/9/properties/operation_kind",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/9/properties/operation_kind",
+                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/4/properties/operation_kind",
+                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/4/properties/operation_kind",
                 "values": [
                   "tombstone"
                 ]
@@ -1426,8 +1127,8 @@
               "const": "failed",
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/10/properties/status",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/10/properties/status",
+                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/5/properties/status",
+                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/5/properties/status",
                 "values": [
                   "failed"
                 ]
@@ -1443,8 +1144,8 @@
               ],
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/10/properties/operation_kind",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/10/properties/operation_kind",
+                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/5/properties/operation_kind",
+                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/5/properties/operation_kind",
                 "values": [
                   "request",
                   "response",
@@ -1468,8 +1169,8 @@
               ],
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/10/properties/reason",
-                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/10/properties/reason",
+                "authority": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/5/properties/reason",
+                "owner": "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/5/properties/reason",
                 "values": [
                   "contact_idempotency_conflict",
                   "contact_round_conflict",
@@ -1486,109 +1187,51 @@
       "x-arkret-name-role": "response_body"
     },
     "contact_request_request_body": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "phase",
-            "contact_operation_id",
-            "idempotency_key",
-            "peer",
-            "granted_to_peer_scopes",
-            "introduction_evidence"
-          ],
-          "properties": {
-            "phase": {
-              "const": "prepare",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_request_request_body/oneOf/0/properties/phase",
-                "owner": "contact-operations.schema.json#/$defs/contact_request_request_body/oneOf/0/properties/phase",
-                "values": [
-                  "prepare"
-                ]
-              }
-            },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-            },
-            "idempotency_key": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "peer": {
-              "$ref": "#/$defs/contact_peer"
-            },
-            "granted_to_peer_scopes": {
-              "$ref": "#/$defs/contact_scopes"
-            },
-            "introduction_evidence": {
-              "$ref": "#/$defs/contact_introduction_evidence"
-            },
-            "message": {
-              "$ref": "#/$defs/contact_request_message"
-            }
-          },
-          "additionalProperties": false
+      "type": "object",
+      "description": "Single-shot original-signed Contact ak.contact.requested submission. Legacy phase/prepare/reservation_handle draft flow is retired.",
+      "required": [
+        "contact_operation_id",
+        "idempotency_key",
+        "signed_event"
+      ],
+      "properties": {
+        "contact_operation_id": {
+          "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
         },
-        {
-          "type": "object",
-          "required": [
-            "phase",
-            "contact_operation_id",
-            "idempotency_key",
-            "reservation_handle",
-            "signed_event"
-          ],
-          "properties": {
-            "phase": {
-              "const": "commit",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_request_request_body/oneOf/1/properties/phase",
-                "owner": "contact-operations.schema.json#/$defs/contact_request_request_body/oneOf/1/properties/phase",
-                "values": [
-                  "commit"
-                ]
-              }
+        "idempotency_key": {
+          "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
+        },
+        "signed_event": {
+          "allOf": [
+            {
+              "$ref": "./principal-operations.schema.json#/$defs/signed_event"
             },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-            },
-            "idempotency_key": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "reservation_handle": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "signed_event": {
-              "allOf": [
-                {
-                  "$ref": "./principal-operations.schema.json#/$defs/signed_event"
-                },
-                {
-                  "properties": {
-                    "kind": {
-                      "const": "ak.contact.requested",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "contact-operations.schema.json#/$defs/contact_request_request_body/oneOf/1/properties/signed_event/allOf/1/properties/kind",
-                        "owner": "contact-operations.schema.json#/$defs/contact_request_request_body/oneOf/1/properties/signed_event/allOf/1/properties/kind",
-                        "values": [
-                          "ak.contact.requested"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kind"
-                  ]
+            {
+              "properties": {
+                "kind": {
+                  "const": "ak.contact.requested",
+                  "x-arkret-value-ownership": {
+                    "class": "namespaced_symbol",
+                    "authority": "contact-operations.schema.json#/$defs/contact_request_request_body/properties/signed_event/allOf/1/properties/kind",
+                    "owner": "contact-operations.schema.json#/$defs/contact_request_request_body/properties/signed_event/allOf/1/properties/kind",
+                    "values": [
+                      "ak.contact.requested"
+                    ]
+                  }
                 }
+              },
+              "required": [
+                "kind"
               ]
             }
-          },
-          "additionalProperties": false
+          ]
+        },
+        "introduction_evidence": {
+          "$ref": "#/$defs/contact_introduction_evidence",
+          "description": "Private introduction evidence submitted alongside the single-shot request when required; verified against the domain-separated digest in signed_event and included in retry consistency, never placed into the public Event."
         }
-      ],
+      },
+      "additionalProperties": false,
       "x-arkret-name-role": "request_body"
     },
     "contact_peer": {
@@ -1675,114 +1318,47 @@
       "x-arkret-name-role": "response_body"
     },
     "contact_reject_request_body": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "phase",
-            "contact_operation_id",
-            "idempotency_key",
-            "peer",
-            "request_event_ref",
-            "action"
-          ],
-          "properties": {
-            "phase": {
-              "const": "prepare",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_reject_request_body/oneOf/0/properties/phase",
-                "owner": "contact-operations.schema.json#/$defs/contact_reject_request_body/oneOf/0/properties/phase",
-                "values": [
-                  "prepare"
-                ]
-              }
-            },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-            },
-            "idempotency_key": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "peer": {
-              "$ref": "#/$defs/contact_peer"
-            },
-            "request_event_ref": {
-              "$ref": "#/$defs/event_id"
-            },
-            "action": {
-              "const": "reject",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_reject_request_body/oneOf/0/properties/action",
-                "owner": "contact-operations.schema.json#/$defs/contact_reject_request_body/oneOf/0/properties/action",
-                "values": [
-                  "reject"
-                ]
-              }
-            }
-          },
-          "additionalProperties": false
+      "type": "object",
+      "description": "Single-shot original-signed Contact ak.contact.rejected submission. Legacy phase/prepare/reservation_handle draft flow is retired.",
+      "required": [
+        "contact_operation_id",
+        "idempotency_key",
+        "signed_event"
+      ],
+      "properties": {
+        "contact_operation_id": {
+          "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
         },
-        {
-          "type": "object",
-          "required": [
-            "phase",
-            "contact_operation_id",
-            "idempotency_key",
-            "reservation_handle",
-            "signed_event"
-          ],
-          "properties": {
-            "phase": {
-              "const": "commit",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_reject_request_body/oneOf/1/properties/phase",
-                "owner": "contact-operations.schema.json#/$defs/contact_reject_request_body/oneOf/1/properties/phase",
-                "values": [
-                  "commit"
-                ]
-              }
+        "idempotency_key": {
+          "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
+        },
+        "signed_event": {
+          "allOf": [
+            {
+              "$ref": "./principal-operations.schema.json#/$defs/signed_event"
             },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-            },
-            "idempotency_key": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "reservation_handle": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "signed_event": {
-              "allOf": [
-                {
-                  "$ref": "./principal-operations.schema.json#/$defs/signed_event"
-                },
-                {
-                  "properties": {
-                    "kind": {
-                      "const": "ak.contact.rejected",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "contact-operations.schema.json#/$defs/contact_reject_request_body/oneOf/1/properties/signed_event/allOf/1/properties/kind",
-                        "owner": "contact-operations.schema.json#/$defs/contact_reject_request_body/oneOf/1/properties/signed_event/allOf/1/properties/kind",
-                        "values": [
-                          "ak.contact.rejected"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kind"
-                  ]
+            {
+              "properties": {
+                "kind": {
+                  "const": "ak.contact.rejected",
+                  "x-arkret-value-ownership": {
+                    "class": "namespaced_symbol",
+                    "authority": "contact-operations.schema.json#/$defs/contact_reject_request_body/properties/signed_event/allOf/1/properties/kind",
+                    "owner": "contact-operations.schema.json#/$defs/contact_reject_request_body/properties/signed_event/allOf/1/properties/kind",
+                    "values": [
+                      "ak.contact.rejected"
+                    ]
+                  }
                 }
+              },
+              "required": [
+                "kind"
               ]
             }
-          },
-          "additionalProperties": false
+          ]
         }
-      ],
+      },
+      "additionalProperties": false,
       "x-arkret-name-role": "request_body"
     },
     "contact_request_response_body": {
@@ -1941,116 +1517,47 @@
       "description": "Holder full-set replacement in a nonterminal established round. version advances the holder lifetime direction, retained scope instances retain their grant Event. Empty scopes remain accepted; pure narrowing does not wait for remote freshness."
     },
     "contact_scope_update_request_body": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "phase",
-            "contact_operation_id",
-            "idempotency_key",
-            "peer",
-            "contact_round_id",
-            "version",
-            "predecessor_event_ref",
-            "granted_to_peer_scopes"
-          ],
-          "properties": {
-            "phase": {
-              "const": "prepare",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_scope_update_request_body/oneOf/0/properties/phase",
-                "owner": "contact-operations.schema.json#/$defs/contact_scope_update_request_body/oneOf/0/properties/phase",
-                "values": [
-                  "prepare"
-                ]
-              }
-            },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-            },
-            "idempotency_key": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "peer": {
-              "$ref": "#/$defs/contact_peer"
-            },
-            "contact_round_id": {
-              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-            },
-            "version": {
-              "type": "integer",
-              "minimum": 2,
-              "maximum": 9007199254740991
-            },
-            "predecessor_event_ref": {
-              "$ref": "#/$defs/event_id"
-            },
-            "granted_to_peer_scopes": {
-              "$ref": "#/$defs/contact_scopes"
-            }
-          },
-          "additionalProperties": false
+      "type": "object",
+      "description": "Single-shot original-signed Contact ak.contact.scope.update submission. Legacy phase/prepare/reservation_handle draft flow is retired.",
+      "required": [
+        "contact_operation_id",
+        "idempotency_key",
+        "signed_event"
+      ],
+      "properties": {
+        "contact_operation_id": {
+          "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
         },
-        {
-          "type": "object",
-          "required": [
-            "phase",
-            "contact_operation_id",
-            "idempotency_key",
-            "reservation_handle",
-            "signed_event"
-          ],
-          "properties": {
-            "phase": {
-              "const": "commit",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_scope_update_request_body/oneOf/1/properties/phase",
-                "owner": "contact-operations.schema.json#/$defs/contact_scope_update_request_body/oneOf/1/properties/phase",
-                "values": [
-                  "commit"
-                ]
-              }
+        "idempotency_key": {
+          "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
+        },
+        "signed_event": {
+          "allOf": [
+            {
+              "$ref": "./principal-operations.schema.json#/$defs/signed_event"
             },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-            },
-            "idempotency_key": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "reservation_handle": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "signed_event": {
-              "allOf": [
-                {
-                  "$ref": "./principal-operations.schema.json#/$defs/signed_event"
-                },
-                {
-                  "properties": {
-                    "kind": {
-                      "const": "ak.contact.scope.update",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "contact-operations.schema.json#/$defs/contact_scope_update_request_body/oneOf/1/properties/signed_event/allOf/1/properties/kind",
-                        "owner": "contact-operations.schema.json#/$defs/contact_scope_update_request_body/oneOf/1/properties/signed_event/allOf/1/properties/kind",
-                        "values": [
-                          "ak.contact.scope.update"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kind"
-                  ]
+            {
+              "properties": {
+                "kind": {
+                  "const": "ak.contact.scope.update",
+                  "x-arkret-value-ownership": {
+                    "class": "namespaced_symbol",
+                    "authority": "contact-operations.schema.json#/$defs/contact_scope_update_request_body/properties/signed_event/allOf/1/properties/kind",
+                    "owner": "contact-operations.schema.json#/$defs/contact_scope_update_request_body/properties/signed_event/allOf/1/properties/kind",
+                    "values": [
+                      "ak.contact.scope.update"
+                    ]
+                  }
                 }
+              },
+              "required": [
+                "kind"
               ]
             }
-          },
-          "additionalProperties": false
+          ]
         }
-      ],
+      },
+      "additionalProperties": false,
       "x-arkret-name-role": "request_body"
     },
     "contact_scopes": {
@@ -2112,117 +1619,47 @@
       "x-arkret-name-role": "response_body"
     },
     "contact_tombstone_request_body": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "phase",
-            "contact_operation_id",
-            "idempotency_key",
-            "peer",
-            "contact_round_id",
-            "version",
-            "predecessor_event_ref",
-            "block_peer"
-          ],
-          "properties": {
-            "phase": {
-              "const": "prepare",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_tombstone_request_body/oneOf/0/properties/phase",
-                "owner": "contact-operations.schema.json#/$defs/contact_tombstone_request_body/oneOf/0/properties/phase",
-                "values": [
-                  "prepare"
-                ]
-              }
-            },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-            },
-            "idempotency_key": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "peer": {
-              "$ref": "#/$defs/contact_peer"
-            },
-            "contact_round_id": {
-              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-            },
-            "version": {
-              "type": "integer",
-              "minimum": 2,
-              "maximum": 9007199254740991
-            },
-            "predecessor_event_ref": {
-              "$ref": "#/$defs/event_id"
-            },
-            "block_peer": {
-              "type": "boolean",
-              "description": "Holder-private commit side effect. true adds the peer to invite receive policy denied_subjects; false only tombstones the Contact lineage. This field is reservation-bound and is not copied into the public Contact Event payload."
-            }
-          },
-          "additionalProperties": false
+      "type": "object",
+      "description": "Single-shot original-signed Contact ak.contact.tombstone submission. Legacy phase/prepare/reservation_handle draft flow is retired.",
+      "required": [
+        "contact_operation_id",
+        "idempotency_key",
+        "signed_event"
+      ],
+      "properties": {
+        "contact_operation_id": {
+          "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
         },
-        {
-          "type": "object",
-          "required": [
-            "phase",
-            "contact_operation_id",
-            "idempotency_key",
-            "reservation_handle",
-            "signed_event"
-          ],
-          "properties": {
-            "phase": {
-              "const": "commit",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "contact-operations.schema.json#/$defs/contact_tombstone_request_body/oneOf/1/properties/phase",
-                "owner": "contact-operations.schema.json#/$defs/contact_tombstone_request_body/oneOf/1/properties/phase",
-                "values": [
-                  "commit"
-                ]
-              }
+        "idempotency_key": {
+          "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
+        },
+        "signed_event": {
+          "allOf": [
+            {
+              "$ref": "./principal-operations.schema.json#/$defs/signed_event"
             },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-            },
-            "idempotency_key": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "reservation_handle": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-            },
-            "signed_event": {
-              "allOf": [
-                {
-                  "$ref": "./principal-operations.schema.json#/$defs/signed_event"
-                },
-                {
-                  "properties": {
-                    "kind": {
-                      "const": "ak.contact.tombstone",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "contact-operations.schema.json#/$defs/contact_tombstone_request_body/oneOf/1/properties/signed_event/allOf/1/properties/kind",
-                        "owner": "contact-operations.schema.json#/$defs/contact_tombstone_request_body/oneOf/1/properties/signed_event/allOf/1/properties/kind",
-                        "values": [
-                          "ak.contact.tombstone"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kind"
-                  ]
+            {
+              "properties": {
+                "kind": {
+                  "const": "ak.contact.tombstone",
+                  "x-arkret-value-ownership": {
+                    "class": "namespaced_symbol",
+                    "authority": "contact-operations.schema.json#/$defs/contact_tombstone_request_body/properties/signed_event/allOf/1/properties/kind",
+                    "owner": "contact-operations.schema.json#/$defs/contact_tombstone_request_body/properties/signed_event/allOf/1/properties/kind",
+                    "values": [
+                      "ak.contact.tombstone"
+                    ]
+                  }
                 }
+              },
+              "required": [
+                "kind"
               ]
             }
-          },
-          "additionalProperties": false
+          ]
         }
-      ],
+      },
+      "additionalProperties": false,
       "x-arkret-name-role": "request_body"
     },
     "cursor": {
@@ -5101,6 +4538,151 @@
       "minLength": 1,
       "maxLength": 2000,
       "description": "Exact original signed request message. Omit for no message; no truncation or normalization. Display only to the exact target while pending_incoming."
+    },
+    "contact_prestate_request_body": {
+      "type": "object",
+      "description": "Authenticated exact prestate query for a caller's Contact direction with a specific peer in a trust domain. Distinguishes never_written, written_pending, active, and closed at one authoritative cut without exposing peer private history.",
+      "required": [
+        "trust_domain",
+        "peer"
+      ],
+      "properties": {
+        "trust_domain": {
+          "$ref": "./common-ids.schema.json#/$defs/trust_domain"
+        },
+        "peer": {
+          "$ref": "#/$defs/contact_peer"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
+    },
+    "contact_prestate_response_body": {
+      "type": "object",
+      "description": "Exact same-cut prestate for signing one Contact command. Only state=never_written starts at version 1 with no predecessor; rejections also advance own direction version. inbound_pending_request supplies both the real inbound request Event ref and the exact digest of the full original signed acceptance receipt required by respond and reject.",
+      "required": [
+        "state",
+        "trust_domain",
+        "peer"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "never_written",
+            "written_pending",
+            "active",
+            "closed"
+          ],
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "contact-operations.schema.json#/$defs/contact_prestate_response_body/properties/state",
+            "owner": "contact-operations.schema.json#/$defs/contact_prestate_response_body/properties/state",
+            "values": [
+              "never_written",
+              "written_pending",
+              "active",
+              "closed"
+            ]
+          }
+        },
+        "trust_domain": {
+          "$ref": "./common-ids.schema.json#/$defs/trust_domain"
+        },
+        "peer": {
+          "$ref": "#/$defs/contact_peer"
+        },
+        "own_direction_head": {
+          "type": "object",
+          "required": [
+            "version",
+            "head_event_ref"
+          ],
+          "properties": {
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "head_event_ref": {
+              "$ref": "#/$defs/event_id"
+            },
+            "first_round_id": {
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+            },
+            "current_round_id": {
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+            }
+          },
+          "additionalProperties": false
+        },
+        "inbound_pending_request": {
+          "type": "object",
+          "required": [
+            "request_event_ref",
+            "acceptance_receipt_digest"
+          ],
+          "properties": {
+            "request_event_ref": {
+              "$ref": "#/$defs/event_id"
+            },
+            "acceptance_receipt_digest": {
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+            },
+            "peer_round_id": {
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+            }
+          },
+          "additionalProperties": false
+        },
+        "active_relationship": {
+          "type": "object",
+          "required": [
+            "first_round_id",
+            "current_round_id",
+            "granted_to_peer_scopes",
+            "granted_by_peer_scopes"
+          ],
+          "properties": {
+            "first_round_id": {
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+            },
+            "current_round_id": {
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+            },
+            "granted_to_peer_scopes": {
+              "$ref": "#/$defs/contact_scopes"
+            },
+            "granted_by_peer_scopes": {
+              "$ref": "#/$defs/contact_scopes"
+            }
+          },
+          "additionalProperties": false
+        },
+        "closed_fact": {
+          "type": "object",
+          "required": [
+            "closed_at_version",
+            "closed_event_ref"
+          ],
+          "properties": {
+            "closed_at_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "closed_event_ref": {
+              "$ref": "#/$defs/event_id"
+            },
+            "first_round_id": {
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "response_body"
     }
   }
 }

@@ -167,7 +167,9 @@ timeline 已读或强制扫描 PCR。受限 Human PCR historical key 查询遵�
 
 起点 > 0 的窗口 MAY 返回该逐流 slice，或明确 `preview_only=true`。两条路径都是**逐流**判定：无论 `limited` 值为何，帧不携带足以验证该流窗口起点的 `window_start_basis` 时，该流的 `streams[].preview_only` MUST 为 true。窗口起点状态来自 authority-signed snapshot slice 与对应 stream 的边界 anchor，不从首个可见 Event 的前驱或 producer 时间推导。只有在完成**该条流**所需上下文验证之后，其窗口起点行才能进入普通展示、reducer 输入或 MLS 安装流程。对 floor=0 且能取得 position 0 到目标 head 的完整连续链，verified per-stream scan MAY 解除该流 preview；floor > 0 的不可读历史不能靠客户端回溯补齐。扫描不得用于自建 typed current，current 仍须取 Station 的可信结果。历史 limited timeline 缺 exact basis 时继续失败关闭；live bootstrap 依照 0101 从 current `/head` 接连续 tail。
 
-签名 snapshot、row、head、floor 或 tail 任一验证失败时，客户端 MUST 拒绝持久化**整份 Account 帧**，且不得推进 Account 聚合 cursor；`preview_only` 仅是逐流展示状态，不代表整帧验证失败。这里不得推进的 cursor 专指 Account 聚合 cursor。
+签名 snapshot、row、head、floor 或 tail 任一验证失败时，客户端 MUST 拒绝持久化**整份 Account 帧**，且不得推进 Account 聚合 cursor、不得隐式 ACK；`preview_only` 仅是逐流展示状态，不代表整帧验证失败。这里不得推进的 cursor 专指 Account 聚合 cursor。
+
+**单流取材失败的恢复边界（normative）**：单流 basis/snapshot 取材或验证失败时，客户端 MUST 保留最后耐久 cut、已验证历史、MLS 私态和未消费 ACK；单次 `403`、`404` 或 `503` 均不能单独证明永久失权。重新同步时，Station MUST 按最新认证、可见性与原选择范围重建合法新帧：确定已失权的流 MUST 剔除且不返回其 preview、head 或提示（必要时按既有规则重建相应基线）；仍获权但无法保证按期保留和披露原件的流，仅在本节许可时使用 `preview_only=true`，否则有界重试并显式报告未恢复范围。客户端与服务端均 MUST NOT 略过跨流依赖、原地改写旧帧、把缺失对象判为已读或陷入永久循环，而应让仍可独立验证的健康流与待投递消息在新帧中恢复。
 
 **客户端不重放治理历史（normative）**：共享授权与对象重建由 own Station 负责，客户端只验证输出绑定、producer 输入与所需 MLS bytes / epoch。上一段所说的「重建」在服务端指获准前缀的重建，在客户端只指它本地已有的展示与密码学状态；它 MUST NOT 被理解为授权客户端重放私有治理闭包，也 MUST NOT 把历史窗口当作当前权限。
 
@@ -329,20 +331,28 @@ cursor 必须绑定 issuer、account/device、purpose、query-scope digest、exp
 服务 MUST 按以下顺序校验，所有接受注册 v1 Cursor 类型的 surface 共用本合同，不按错误文本分派；其它业务自行登记的 continuation 结构仍受其 closed schema 与专属合同约束，不能冒充本类型：
 
 1. canonical wire syntax/schema、固定 v1、时间顺序／TTL／时钟偏移与 context purpose；失败为 `param_invalid`／`invalid_cursor`。请求对象自身违规仍按 operation schema 分类。
-2. 语法合法后核对 wire `expires_at`；`now >= expires_at` 为 `cursor_expired`，即使句柄未知或已撤销。
-3. 在本签发服务查找 `h`，核对服务、完整主体／device、具体 operation、规范 query scope、purpose 及与 wire 逐毫秒一致的不可变 `issued_at`／`expires_at`；未知、存储逻辑到期或任一失配为 `cursor_integrity_invalid`。共享数据库不得接受其它 issuer 的记录。正式 `replace_filter=true` 只豁免旧详情 filter 与新 filter 的相等比较，不豁免其余校验，不修改旧句柄。
-4. 有效请求绑定确认后查适用撤销；明确撤销为 `cursor_revoked`。另一主体、设备、operation 或范围不得获知撤销状态。
-5. 核对当前权限与历史覆盖后读取内部 progress。失败不得签发新 cut、删除句柄、写业务进度、推进 ACK 或执行任何业务副作用。
+2. 语法合法后核对 wire `expires_at`；`now >= expires_at` 为 `cursor_expired`，即使句柄未知或跨会话。
+3. 在本签发服务查找 `h`，核对服务、完整主体／device、适用面的私有签发会话身份（见 §12.2.1）、具体 operation、规范 query scope、purpose 及与 wire 逐毫秒一致的不可变 `issued_at`／`expires_at`；未知、存储逻辑到期或任一失配为 `cursor_integrity_invalid`。共享数据库不得接受其它 issuer 的记录。正式 `replace_filter=true` 只豁免旧详情 filter 与新 filter 的相等比较，不豁免其余校验，不修改旧句柄。
+4. 核对当前权限与历史覆盖后读取内部 progress。失败不得签发新 cut、删除句柄、写业务进度、推进 ACK 或执行任何业务副作用。
 
-v1 没有内联签名或 MAC，句柄查表本身就是完整性检查。每个 handle 是不可变签发实例：主体、operation、进度／冻结窗口、时间及私有签发 session 身份不可改写；相同实例重发只返回原 token 与原期限。新期限 MUST 使用不可重复的新 handle，GC 后不得重新生成旧 handle；延长物理保留不得延长逻辑期限。允许在有效且未撤销实例内去重，但不得复活过期或已撤销实例；窗口所需 exact snapshot 至少保留至实例原到期时刻。句柄必须具有至少 128 bit 不可猜测安全强度，词法长度本身不证明熵。
+v1 没有内联签名或 MAC，句柄查表本身就是完整性检查。每个 handle 是不可变签发实例：主体、operation、进度／冻结窗口、时间及适用面的私有签发 session 身份不可改写；相同实例重发只返回原 token 与原期限。新期限 MUST 使用不可重复的新 handle，GC 后不得重新生成旧 handle；延长物理保留不得延长逻辑期限。允许在有效实例内去重，但不得复活过期实例；窗口所需 exact snapshot 至少保留至实例原到期时刻。句柄必须具有至少 128 bit 不可猜测安全强度，词法长度本身不证明熵。
 
 新鲜的外站合法 token 在接收站同样是未知句柄，MUST 返回 `cursor_integrity_invalid`，不能通过请求账号的 Station、caller 声明或私有辅助字段猜测 token issuer。v1 不提供另一种跨站不可识别错误，也不得查询外站位置来接受该 token；签发站坐标与内部 positions 仍不对客户端公开。
 
-### 12.2.1 Cursor Revoke（high-assurance optional）
+### 12.2.1 会话隔离与公开游标撤销退役（normative）
 
-高保证部署可撤销 cursor；撤销不影响已提交 StreamCommit、delivery ACK token或 Event ID幂等性。
+v1 **退役**公开游标撤销操作 公开游标撤销操作、三个撤销范围、高保证游标撤销可选特性 及专用撤销账本。协议明确放弃在合法会话持续期间任意指定单一旧分页位置或一组位置使之失效，以及阻断同会话后续新句柄的能力；同会话内仍可继续有效的旧 cut。需要阻断读取时 MUST 撤销实际会话、设备或业务授权（按 [`api-conventions.md` §3.3](./api-conventions.md) 区分当前核权、允许缓存与强制新读，不承诺所有撤权零延迟）；客户端仅想重新同步时可自行舍弃本地位置并重取基线。
 
-`ak.self.account.command.revoke_cursor.v1` 在写账前 MUST 按 §12.2 校验目标实例（允许本人已撤销实例用于幂等），验证目标完整账号属于 caller 且 device 属于当前认证设备。未知／外站／跨主体／改写目标拒绝为 `cursor_integrity_invalid`；合法 wire 已到期为 `cursor_expired`，零写入。本人重复相同实例和 scope 返回原有效结果，不延长撤销期限。`this_cursor` 同时匹配已验证实例身份与完整账号；私有辅助字段不得改变撤销身份。`same_device` 覆盖该账号该设备，`same_session` 只覆盖签发 session 的确切认证身份，caller 必须属于该 session；session 身份保存在服务端，不新增 wire 字段，也不得把同 device 当同 session。范围撤销在原撤销保留期内同样覆盖新签发实例，换 handle 不能绕过。组撤销保留至撤销时刻加 stream TTL 硬上限，单实例撤销保留至原实例期限；重复请求不续期。服务重启恢复撤销账本，GC 后未知分类不要求永久 tombstone。签发、撤销与消费必须以耐久账本保证一致可见，已完成撤销之后不得成功消费该范围；撤销期间尚未完成的读取仍须在安装／返回边界复核。
+**私有签发会话隔离**：仅对以标准 `SessionGrant` 认证、向当前 holder 签发的 self 续传与分页实例，签发服务 MUST 从已认证内省结果取 `(issuer_id, session_id)` 组成私有签发会话身份并与句柄绑定，同时继续核对完整账号、实际 holder、受众服务、操作、范围、purpose、原时限与当前授权；wire 上 MUST NOT 新增会话字段。同一 `session_id` 链正常刷新（轮换 grant）MUST 继承该会话身份、不丢失分页位置，而被替换的旧 grant 自身不可用。登出后另开会话或切换到同设备另一条有效会话链时，旧位置 MUST NOT 转用：在合法 wire `expires_at` 检查之后按 `cursor_integrity_invalid` 拒绝且零副作用，客户端仅重建对应基线；账号与设备相同不豁免。不同 `issuer_id` 即使出现相同 `session_id` 字符串亦 MUST 视为不同会话。
+
+**各消费面边界（禁止仅按 `self` 前缀套用会话规则）**：
+- 标准 `SessionGrant` 的 self 续传与分页（如 Account subscribe、列表分页）：绑定私有 `(issuer_id, session_id)` 及上述完整主体与范围。
+- MLS 名册 peer 页（[`api-conventions.md` §7.2](./api-conventions.md)）：绑定已认证来源站、查询 Actor 与切面，不造 `session_id`。
+- 服务签名、受管设备及其他原生非会话身份：按各自认证主体与范围校验，不造 `session_id`。
+- 恢复清单分页（[`key-management.md`](../identity/key-management.md)）：仍绑定原 grant、holder、会话与快照。
+- 写后读 barrier（`purpose="barrier"`）：按其独立目标与适用主体核验，不得当作普通分页。
+
+退役专用撤销账本不表示普通游标无状态，亦不改为内联 MAC/签名密封载体；不可猜句柄、期限、存储绑定、原快照保留、输出前与持久化前复核、重启恢复、失效与有界 GC 均保持不变。
 
 ### 12.3 过期或缺口恢复流程
 
