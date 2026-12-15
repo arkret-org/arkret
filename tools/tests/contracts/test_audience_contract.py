@@ -64,6 +64,13 @@ class AudienceContractTest(unittest.TestCase):
         content = dict(kind="plaintext", content=dict(kind="ak.content.text", body="hello"))
         intent = dict(strand_id=token("strand"), track_name="discussion", content=content)
         check.validate(intent)
+        digest = "sha256:" + "a" * 64
+        bound = dict(intent, participant_authority_digest=digest, audience_revision="0")
+        check.validate(bound)
+        for field in ("participant_authority_digest", "audience_revision"):
+            self.assertFalse(check.is_valid({k: v for k, v in bound.items() if k != field}))
+        for value in (None, 1, "01", str(2 ** 64)):
+            self.assertFalse(check.is_valid(dict(bound, audience_revision=value)))
         context = dict(source_hlc="000000000000-0000-00000000", client_order_key="request",
                        addressed_agent_ids=["ak:did_core:web:agent.example"])
         binding = dict(schema="ak.schema.sidecar_event_exchange_binding.v1", role="request",

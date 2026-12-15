@@ -146,6 +146,12 @@
         },
         "sidecar_exchange_binding": {
           "$ref": "./sidecar-event-exchange-binding.schema.json"
+        },
+        "participant_authority_digest": {
+          "$ref": "./event-payload.schema.json#/$defs/message_create_payload/properties/participant_authority_digest"
+        },
+        "audience_revision": {
+          "$ref": "./event-payload.schema.json#/$defs/message_create_payload/properties/audience_revision"
         }
       },
       "additionalProperties": false,
@@ -165,8 +171,32 @@
               "reply_to_id"
             ]
           }
+        },
+        {
+          "if": {
+            "required": [
+              "participant_authority_digest"
+            ]
+          },
+          "then": {
+            "properties": {
+              "content": {
+                "required": [
+                  "content"
+                ]
+              }
+            }
+          }
         }
-      ]
+      ],
+      "dependentRequired": {
+        "participant_authority_digest": [
+          "audience_revision"
+        ],
+        "audience_revision": [
+          "participant_authority_digest"
+        ]
+      }
     }
   }
 }

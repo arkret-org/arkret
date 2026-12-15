@@ -49,6 +49,9 @@ class MessageAuthoringContentBindingTest(unittest.TestCase):
 
     def test_current_encrypted_intent_uses_the_formal_content_envelope(self):
         self.validator.validate(self.intent())
+        self.assertFalse(self.validator.is_valid(dict(
+            self.intent(), audience_revision="0", participant_authority_digest="sha256:" + "a" * 64
+        )))
 
     def test_scheme_reuses_the_canonical_envelope_selector(self):
         self.assertEqual(
