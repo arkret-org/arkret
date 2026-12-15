@@ -2246,11 +2246,11 @@ paths:
           default: localhost
     post:
       operationId: ak.gate.account.command.pair_device.v1
-      description: Account Authority coordinates the registered split-admission saga. It freezes authorize_event,
-        submits it byte-identically through ak.peer.events.command.submit.v1 branch=authority_forward, verifies
-        the owning Station StreamCommit, and reaches completed before returning the stored terminal outcome. Retryable
-        or unverifiable Station results preserve the private fence and return temporarily_unavailable; exact completed
-        replay never submits a second Event.
+      description: Account Authority and the owning Station belong to the same Station TCB and atomically commit
+        the byte-identical ak.device.authorize Event, its unique StreamCommit, single-use pending/code consumption,
+        authorized status, and stored terminal outcome before responding. Retryable or unverifiable internal admission
+        results preserve the private fence and return temporarily_unavailable; exact completed replay returns the
+        stored terminal outcome without submitting a second Event.
       parameters: []
       security:
       - SessionGrantAuth: []
@@ -3419,11 +3419,15 @@ paths:
 
         one Standard grant bound to the accepted replacement device. The caller
 
-        supplies the completed RecoveryTransaction receipt, coordinator
+        supplies the completed RecoveryTransaction receipt (terminal_receipt),
 
-        attestation and InitialSessionGrantIntent. No temporary recovery grant
+        InitialSessionGrantIntent and accepted replacement-device possession proof;
 
-        is issued. An identical replay returns the stored issuance.
+        the Account Authority fetches and verifies the coordinator
+
+        CompletionAttestation directly from the origin Station. No temporary
+
+        recovery grant is issued. An identical replay returns the stored issuance.
 
         '
       requestBody:
@@ -18287,7 +18291,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../schemas/security-transaction.schema.json
+                $ref: ../schemas/security-transaction.schema.json#/$defs/security_transaction_create_response_body
         '400':
           description: Possible registered errors include json_invalid.
           content:

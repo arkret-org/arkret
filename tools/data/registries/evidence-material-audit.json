@@ -168,7 +168,7 @@
     {
       "file": "agent-operations.schema.json",
       "key": "signer_resolution_evidence_ref",
-      "occurrences": 5,
+      "occurrences": 1,
       "disposition": "qualifier",
       "reason": "Content-addresses the authenticated root inside current_signer_evidence so the runtime can persist and cite the exact offline signer-resolution closure."
     },

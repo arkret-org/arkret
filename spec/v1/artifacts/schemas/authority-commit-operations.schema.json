@@ -3586,8 +3586,9 @@
             "producer_signer_facts": {
               "type": "array",
               "maxItems": 1000,
+              "description": "Ordered original Commit-bound producer signer facts aligned 1:1 by stream_position with every digest-bearing Full original row in committed_events[]. Target coordinates are derived directly from the paired Full row rather than wrapped in a duplicate target object.",
               "items": {
-                "$ref": "#/$defs/historical_producer_signer_fact_entry"
+                "$ref": "#/$defs/historical_producer_signer_fact"
               }
             }
           },

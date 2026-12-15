@@ -700,10 +700,10 @@ def check_openapi_dedicated_operation_schemas(lint: Lint) -> None:
     human_session_grant_required = set(
         (dto_defs.get("HumanSessionGrantRequestBody", {}) or {}).get("required", [])
     )
-    if not {"audience_id", "accepted_device_possession_proof"}.issubset(human_session_grant_required):
+    if human_session_grant_required != {"accepted_device_possession_proof"}:
         lint.fail(
             openapi_path,
-            "HumanSessionGrantRequestBody.required must include audience_id and accepted_device_possession_proof",
+            "HumanSessionGrantRequestBody.required must be exactly {'accepted_device_possession_proof'}",
         )
     agent_session_grant_proof_required = set(
         (dto_defs.get("AgentSessionGrantRequestBody", {}) or {})

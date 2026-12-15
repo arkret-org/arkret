@@ -179,7 +179,7 @@ def check_agent_runtime_contract(lint: Lint) -> None:
     state = defs['agent_authority_state']
     required = {'authority_id', 'agent_id', 'source_commit_id', 'pcr_genesis_event',
                 'key_authorization_event', 'authorization', 'key_state_witness',
-                'agent_lifecycle_witness', 'commit_lineages', 'commits',
+                'agent_lifecycle_witness', 'commits',
                 'authority_bundle', 'signer_dependencies', 'producer_bindings'}
     if set(state.get('required', [])) != required or set(state['properties']) != required:
         lint.fail(path, 'Agent state must carry the exact complete authority closure')
@@ -188,7 +188,7 @@ def check_agent_runtime_contract(lint: Lint) -> None:
     if defs['agent_authority_state_evidence'].get('x-arkret-max-canonical-bytes') != 262144 or 'x-arkret-max-canonical-bytes' in state:
         lint.fail(path, 'complete evidence must have one 262144-byte canonical limit')
     bundle = defs['agent_accepted_authority_bundle']
-    if set(bundle['required']) != {'realm_id', 'genesis_event', 'genesis_commit', 'signer_histories'}:
+    if set(bundle['required']) != {'realm_id', 'signer_histories'}:
         lint.fail(path, 'fixed Agent authority bundle must be genesis-only without handoff or online assertion')
     if defs['agent_signer_dependency'].get('oneOf') is None or len(defs['agent_signer_dependency']['oneOf']) != 3:
         lint.fail(path, 'signer dependencies must retain the three closed sibling branches')
@@ -227,3 +227,56 @@ def check_agent_runtime_contract(lint: Lint) -> None:
         if case['expected'] != actual:
             lint.fail(fixture_path, f"{case['name']}: expected {case['expected']}, got {actual}")
     check_reply_configuration_contract(lint, runtime, fixture, fixture_path)
+    check_agent_authority_evidence_fixture(lint)
+
+
+def check_agent_authority_evidence_fixture(lint: Lint) -> None:
+    import base64
+    import copy
+    import hashlib
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    from .core import canonical_json, check_json_instance_against_schema
+
+    fixture_path = ARTIFACTS / 'fixtures/agent-authority-evidence-fixture.json'
+    fixture = load_json(lint, fixture_path)
+    if not isinstance(fixture, dict):
+        return
+    schema_ref = 'schemas/agent-authority-evidence.schema.json#/$defs/agent_authority_state_evidence'
+    station_pub_b64 = fixture.get('station_test_key', {}).get('public_key', '')
+    station_pub = Ed25519PublicKey.from_public_bytes(
+        base64.urlsafe_b64decode(station_pub_b64 + '=' * (-len(station_pub_b64) % 4))
+    )
+    for case in fixture.get('cases', []):
+        ev = case['evidence']
+        check_json_instance_against_schema(lint, fixture_path, case['name'], schema_ref, ev)
+        state = ev.get('state')
+        if not isinstance(state, dict):
+            lint.fail(fixture_path, f"{case['name']}: positive case must carry complete state")
+            continue
+        expected_digest = 'sha256:' + hashlib.sha256(canonical_json(state).encode('utf-8')).hexdigest()
+        if ev.get('state_digest') != expected_digest:
+            lint.fail(fixture_path, f"{case['name']}: state_digest mismatch")
+        att = copy.deepcopy(ev['attestation'])
+        jws_val = att['proof'].pop('jws')
+        header, detached, sig_b64 = jws_val.split('.')
+        if detached:
+            lint.fail(fixture_path, f"{case['name']}: attestation proof must be detached JWS")
+        payload_bytes = b'ak.agent_authority_state_evidence.v1\n' + canonical_json(att).encode('utf-8')
+        payload_b64 = base64.urlsafe_b64encode(payload_bytes).decode('ascii').rstrip('=')
+        sig_bytes = base64.urlsafe_b64decode(sig_b64 + '=' * (-len(sig_b64) % 4))
+        station_pub.verify(sig_bytes, f'{header}.{payload_b64}'.encode('ascii'))
+    for neg in fixture.get('negative_cases', []):
+        ev = neg['evidence']
+        expected = neg.get('expected')
+        if expected == 'schema_violation':
+            probe = Lint()
+            check_json_instance_against_schema(probe, fixture_path, neg['name'], schema_ref, ev)
+            if not probe.errors:
+                lint.fail(fixture_path, f"{neg['name']}: expected schema_violation but validated cleanly")
+        elif expected == 'historical_full_state_required':
+            if 'state' in ev:
+                lint.fail(fixture_path, f"{neg['name']}: historical compact negative case must omit state")
+        elif expected == 'state_digest_mismatch':
+            actual_digest = 'sha256:' + hashlib.sha256(canonical_json(ev['state']).encode('utf-8')).hexdigest()
+            if actual_digest == ev.get('state_digest'):
+                lint.fail(fixture_path, f"{neg['name']}: tampered state must mismatch state_digest")

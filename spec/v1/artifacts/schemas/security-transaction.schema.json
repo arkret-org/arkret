@@ -1228,6 +1228,56 @@
       },
       "additionalProperties": false,
       "description": "Immutable successful single-submit Recovery result. All members become visible with the same accepted Commit pair, generation/device/session terminal and native content-recovery fence. No pending/prepared Recovery resource exists; deterministic failures use the operation Problem and temporary unavailability remains retryable."
+    },
+    "recovery_create_response_body": {
+      "type": "object",
+      "required": [
+        "transaction_id",
+        "kind",
+        "account_id",
+        "created_at",
+        "completion_attestation"
+      ],
+      "properties": {
+        "transaction_id": {
+          "$ref": "#/$defs/transaction_id"
+        },
+        "kind": {
+          "const": "recovery",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "security-transaction.schema.json#/$defs/recovery_transaction_completion/properties/kind",
+            "owner": "security-transaction.schema.json#/$defs/recovery_create_response_body/properties/kind",
+            "values": [
+              "recovery"
+            ]
+          }
+        },
+        "account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "created_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "completion_attestation": {
+          "$ref": "./recovery-authority.schema.json#/$defs/recovery_completion_attestation"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Create-response projection of recovery_transaction_completion that omits the caller-submitted recovery_receipt; callers already hold the frozen RecoveryReceipt locally, while ak.self.security_transaction.resource.get.v1 continues to return the full recovery_transaction_completion.",
+      "x-arkret-name-role": "response_body"
+    },
+    "security_transaction_create_response_body": {
+      "description": "Closed response union for ak.self.security_transaction.command.create.v1: Recovery omits the echoed recovery_receipt while SecurityRotation returns the durable security_rotation_transaction.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/recovery_create_response_body"
+        },
+        {
+          "$ref": "#/$defs/security_rotation_transaction"
+        }
+      ],
+      "x-arkret-name-role": "response_body"
     }
   }
 }

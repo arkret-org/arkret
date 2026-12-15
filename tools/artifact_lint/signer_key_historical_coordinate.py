@@ -201,10 +201,18 @@ def check_signer_key_historical_coordinate(lint: Lint) -> None:
             if "committed_event_ref" not in required or "event_id" in required:
                 lint.fail(SCHEMA, f"{name} must require committed_event_ref and reject bare event_id")
             committed = properties.get("committed_event_ref")
-            if not isinstance(committed, dict) or committed.get("$ref") != COMMITTED_REF or "event_id" in properties:
-                lint.fail(SCHEMA, f"{name} must use the canonical committed_event_ref only")
+            if not isinstance(committed, dict) or committed.get("$ref") != "#/$defs/historical_target_ref" or "event_id" in properties:
+                lint.fail(SCHEMA, f"{name} must use #/$defs/historical_target_ref only")
         elif "committed_event_ref" in properties or "event_id" in properties:
             lint.fail(SCHEMA, f"{name} must not accept any historical coordinate")
+
+    target_ref = definitions.get("historical_target_ref")
+    if (
+        not isinstance(target_ref, dict)
+        or target_ref.get("required") != ["event_id", "commit_id", "stream_position"]
+        or target_ref.get("additionalProperties") is not False
+    ):
+        lint.fail(SCHEMA, "historical_target_ref must be the closed three-coordinate target reference")
 
     key = definitions.get("query_signing_key")
     required = key.get("required") if isinstance(key, dict) else None

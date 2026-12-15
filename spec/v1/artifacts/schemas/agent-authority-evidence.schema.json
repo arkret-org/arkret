@@ -294,28 +294,6 @@
       "x-arkret-max-canonical-bytes": 16384,
       "x-arkret-signature-domain": "ak.controller_account_gate.v1"
     },
-    "commit_lineage": {
-      "type": "object",
-      "description": "Complete, duplicate-free predecessor closure connecting one witness StreamCommit to source_commit_id inside the same stream. An unknown, forked, cross-Realm or unsigned predecessor, or a missing link, rejects the whole evidence.",
-      "required": [
-        "witness_commit_id",
-        "predecessor_commit_ids"
-      ],
-      "properties": {
-        "witness_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
-        },
-        "predecessor_commit_ids": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
-          },
-          "description": "Ordered inclusive path from witness_commit_id to source_commit_id, increasing stream_position by exactly one at each step. Every ID addresses the matching complete member of state.commits."
-        }
-      },
-      "additionalProperties": false
-    },
     "agent_key_authorization": {
       "type": "object",
       "description": "Projection of the key authenticated by one complete ak.agent.key.authorize Event. It is never a second wire certificate and never an authority source: the consumer separately verifies the Event producer proof and the authority-signed StreamCommit that covers it.",
@@ -353,11 +331,11 @@
         },
         "accepted_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
-          "description": "MUST equal key_state_witness.commit_id and the id of key_state_witness.commit."
+          "description": "MUST equal key_state_witness.commit_id and address the matching StreamCommit in state.commits."
         },
         "accepted_at": {
           "$ref": "./time.schema.json#/$defs/timestamp",
-          "description": "Instant the authorization took effect through accepted_commit_id. MUST equal key_state_witness.commit.committed_at; the storage time of a receiving service creates no runtime key authority."
+          "description": "Instant the authorization took effect through accepted_commit_id. MUST equal committed_at of the StreamCommit in state.commits identified by key_state_witness.commit_id; the storage time of a receiving service creates no runtime key authority."
         },
         "issued_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
@@ -370,18 +348,14 @@
     },
     "agent_key_state_witness": {
       "type": "object",
-      "description": "Signed StreamCommit plus the closed agent_key current state it covers. v1 has no state_root, leaf digest, index, count or Merkle inclusion proof: the Commit itself is the commitment.",
+      "description": "Reference to the signed StreamCommit in state.commits plus the closed agent_key current state it covers. v1 has no state_root, leaf digest, index, count or Merkle inclusion proof: the Commit itself in state.commits is the commitment.",
       "required": [
         "commit_id",
-        "commit",
         "current_state"
       ],
       "properties": {
         "commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
-        },
-        "commit": {
-          "$ref": "./stream-commit.schema.json"
         },
         "current_state": {
           "$ref": "./current-state.schema.json#/$defs/current_agent_key"
@@ -492,20 +466,15 @@
     },
     "agent_lifecycle_witness": {
       "type": "object",
-      "description": "Signed StreamCommit, the closed agent_status current state it covers, the accepted status Event and its closed provenance branch. The receiver recomputes the lifecycle result and its transition from the signed Event before trusting any of them.",
+      "description": "Reference to the signed StreamCommit in state.commits, the closed agent_status current state it covers, its closed provenance branch, and (for non-genesis transitions only) the accepted status Event. When provenance.kind is genesis, accepted_status_event is forbidden and consumers read state.pcr_genesis_event directly.",
       "required": [
         "commit_id",
-        "commit",
         "current_state",
-        "accepted_status_event",
         "provenance"
       ],
       "properties": {
         "commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
-        },
-        "commit": {
-          "$ref": "./stream-commit.schema.json"
         },
         "current_state": {
           "$ref": "./current-state.schema.json#/$defs/current_agent_status"
@@ -517,11 +486,52 @@
           "$ref": "#/$defs/agent_lifecycle_provenance"
         }
       },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "provenance": {
+                "properties": {
+                  "kind": {
+                    "const": "genesis",
+                    "x-arkret-value-ownership": {
+                      "class": "owned_symbol",
+                      "authority": "agent-authority-evidence.schema.json#/$defs/agent_lifecycle_provenance/oneOf/0/properties/kind",
+                      "owner": "agent-authority-evidence.schema.json#/$defs/agent_lifecycle_witness/allOf/0/if/properties/provenance/properties/kind",
+                      "values": [
+                        "genesis"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            },
+            "required": [
+              "provenance"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "accepted_status_event"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "accepted_status_event"
+            ]
+          }
+        }
+      ],
       "additionalProperties": false
     },
     "agent_authority_state": {
       "type": "object",
-      "description": "One exact confirmed StreamCommit state of the Agent Principal Control Realm, carrying the complete PCR genesis Event, key authorization Event, key authorization, key state witness and Agent lifecycle witness together.",
+      "description": "One exact confirmed StreamCommit state of the Agent Principal Control Realm, carrying the complete PCR genesis Event, key authorization Event, key authorization, key state witness, Agent lifecycle witness and contiguous commits through source_commit_id.",
       "required": [
         "authority_id",
         "agent_id",
@@ -531,7 +541,6 @@
         "authorization",
         "key_state_witness",
         "agent_lifecycle_witness",
-        "commit_lineages",
         "commits",
         "authority_bundle",
         "signer_dependencies",
@@ -547,7 +556,7 @@
         },
         "source_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
-          "description": "The exact confirmed StreamCommit this state is read at. Every witness lineage terminates here."
+          "description": "The exact confirmed StreamCommit this state is read at. Every witness path terminates here along state.commits."
         },
         "pcr_genesis_event": {
           "$ref": "./event-envelope.schema.json"
@@ -564,14 +573,6 @@
         "agent_lifecycle_witness": {
           "$ref": "#/$defs/agent_lifecycle_witness"
         },
-        "commit_lineages": {
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": {
-            "$ref": "#/$defs/commit_lineage"
-          }
-        },
         "commits": {
           "type": "array",
           "minItems": 1,
@@ -579,7 +580,7 @@
           "items": {
             "$ref": "./stream-commit.schema.json"
           },
-          "description": "Exact union of genesis, witness and lineage Commits through source_commit_id, sorted by stream_position. No gaps, duplicate IDs/positions, forks or unrelated Commits."
+          "description": "Contiguous PCR StreamCommits from genesis (position 0) through source_commit_id, sorted by stream_position. Both witness paths are derived directly from this sequence. No gaps, duplicate IDs/positions, forks or unrelated Commits."
         },
         "authority_bundle": {
           "$ref": "#/$defs/agent_accepted_authority_bundle"
@@ -693,22 +694,14 @@
     },
     "agent_accepted_authority_bundle": {
       "type": "object",
-      "description": "Minimal accepted-at genesis-only authority projection for a user-managed Agent PCR fixed to its Account Station at generation zero. No authority_transitions member, online nonce/current assertion or routing authority. signer_histories contain exactly the original Station method-native history needed at each actual signature time; key rotation is not governance transfer. Unused records are surplus. It does not authorize other Events or controller binding.",
+      "description": "Minimal accepted-at genesis-only authority projection for a user-managed Agent PCR fixed to its Account Station at generation zero: carries only realm_id and signer_histories (genesis Event is uniquely state.pcr_genesis_event and genesis Commit is uniquely state.commits[0]). No authority_transitions member, online nonce/current assertion or routing authority. signer_histories contain exactly the original Station method-native history needed at each actual signature time; key rotation is not governance transfer. Unused records are surplus. It does not authorize other Events or controller binding.",
       "required": [
         "realm_id",
-        "genesis_event",
-        "genesis_commit",
         "signer_histories"
       ],
       "properties": {
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "genesis_event": {
-          "$ref": "./event-envelope.schema.json"
-        },
-        "genesis_commit": {
-          "$ref": "./stream-commit.schema.json"
         },
         "signer_histories": {
           "type": "array",

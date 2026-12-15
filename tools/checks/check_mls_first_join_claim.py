@@ -429,7 +429,7 @@ class PostJoinAllocationTests(unittest.TestCase):
                 event = item['event_submission']['event']
                 sel = answer['selector']
                 self.assertEqual(sel['committed_event_ref'], dict(event_id=event['event_id'], **{
-                    k: c[k] for k in ('commit_id','stream_ref','stream_position')}))
+                    k: c[k] for k in ('commit_id','stream_position')}))
                 self.assertEqual(event['executed_by'], sel['actor'])
                 ex = dict(event_id=event['event_id'], actor=sel['actor'],
                           verification_method=sel['verification_method'], accepted_at=answer['accepted_at'])

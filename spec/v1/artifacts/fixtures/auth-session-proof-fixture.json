@@ -123,10 +123,6 @@
       "target_audience": "ak:did_core:webvh:z6mkfixtureserviceexample",
       "mismatched_audience": "ak:did_core:webvh:z6mkfixtureotherexample",
       "request": {
-        "request_id": "ak:request:0196419b-0000-7000-8000-000000000002",
-        "principal_id": "ak:did_core:webvh:z6mkfixture",
-        "device_id": "ak:device:0196419b-0000-7000-8000-000000000001",
-        "audience_id": "ak:did_core:webvh:z6mkfixtureserviceexample",
         "accepted_device_possession_proof": {
           "context": "ak.session_grant_accepted_device_possession_proof.v1",
           "purpose": "session_grant_issue",

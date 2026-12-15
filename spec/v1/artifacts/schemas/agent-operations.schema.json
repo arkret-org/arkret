@@ -439,9 +439,6 @@
             "$ref": "#/$defs/agent_key_authorization_state"
           }
         },
-        "signer_resolution_evidence_ref": {
-          "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref"
-        },
         "current_signer_evidence": {
           "$ref": "#/$defs/agent_current_signer_evidence"
         },
@@ -454,18 +451,13 @@
         }
       },
       "dependentRequired": {
-        "signer_resolution_evidence_ref": [
-          "current_signer_evidence"
-        ],
         "current_signer_evidence": [
-          "signer_resolution_evidence_ref",
           "current_key_authorization"
         ],
         "current_key_authorization": [
           "authorized_event_ref",
           "authorized_verification_method",
           "authorized_public_key_digest",
-          "signer_resolution_evidence_ref",
           "current_signer_evidence"
         ]
       },
@@ -473,7 +465,7 @@
     },
     "agent_current_signer_evidence": {
       "type": "object",
-      "description": "Complete content-addressed Agent signer root for the currently authorized runtime key. signer_resolution_evidence_ref MUST equal SHA-256(RFC8785-JCS(authenticated_signer_evidence)) in the registered ak:signer_evidence form, and MUST equal the sibling signer_resolution_evidence_ref of the carrier object byte for byte. authenticated_signer_evidence is the compact six-member signer-resolution evidence and carries no closure of its own; the portable Agent Authority closure travels as agent-authority-evidence.schema.json#/$defs/agent_authority_state_evidence, never inside this root.",
+      "description": "Complete content-addressed Agent signer root for the currently authorized runtime key. signer_resolution_evidence_ref MUST equal SHA-256(RFC8785-JCS(authenticated_signer_evidence)) in the registered ak:signer_evidence form. authenticated_signer_evidence is the compact six-member signer-resolution evidence and carries no closure of its own; the portable Agent Authority closure travels as agent-authority-evidence.schema.json#/$defs/agent_authority_state_evidence, never inside this root.",
       "required": [
         "signer_resolution_evidence_ref",
         "authenticated_signer_evidence"
@@ -1529,7 +1521,6 @@
         "lifecycle",
         "current_key_authorization",
         "current_signer_evidence",
-        "signer_resolution_evidence_ref",
         "verified_birth"
       ],
       "properties": {
@@ -1566,9 +1557,6 @@
         "current_signer_evidence": {
           "$ref": "#/$defs/agent_current_signer_evidence"
         },
-        "signer_resolution_evidence_ref": {
-          "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref"
-        },
         "verified_birth": {
           "$ref": "#/$defs/agent_verified_birth"
         }
@@ -1583,8 +1571,7 @@
         "principal_control_realm_id",
         "verification_method",
         "authorized_event_ref",
-        "current_signer_evidence",
-        "signer_resolution_evidence_ref"
+        "current_signer_evidence"
       ],
       "properties": {
         "projection_kind": {
@@ -1612,9 +1599,84 @@
         },
         "current_signer_evidence": {
           "$ref": "#/$defs/agent_current_signer_evidence"
+        }
+      },
+      "additionalProperties": false
+    },
+    "agent_runtime_target_config": {
+      "type": "object",
+      "description": "Closed five-field cross-implementation Agent runtime target configuration derived from an accepted provision receipt. Contains no private keys or bearer credentials.",
+      "required": [
+        "station_base_url",
+        "auth_base_url",
+        "agent_account_id",
+        "controller_account_id",
+        "principal_control_realm_id"
+      ],
+      "properties": {
+        "station_base_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^?#]+$"
         },
-        "signer_resolution_evidence_ref": {
-          "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref"
+        "auth_base_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^?#]+$"
+        },
+        "agent_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "controller_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "principal_control_realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "agent_runtime_connection_config": {
+      "type": "object",
+      "description": "Closed eight-field cross-implementation Agent runtime connection configuration imported after the controller confirms the covering StreamCommit of ak.agent.key.authorize. authority_commit_id MUST be that exact covering StreamCommit id, never a later control_commit_id. Contains no private keys or bearer credentials.",
+      "required": [
+        "station_base_url",
+        "auth_base_url",
+        "agent_account_id",
+        "controller_account_id",
+        "principal_control_realm_id",
+        "verification_method",
+        "authorized_event_ref",
+        "authority_commit_id"
+      ],
+      "properties": {
+        "station_base_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^?#]+$"
+        },
+        "auth_base_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^?#]+$"
+        },
+        "agent_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "controller_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "principal_control_realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "verification_method": {
+          "$ref": "#/$defs/did_url"
+        },
+        "authorized_event_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "authority_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         }
       },
       "additionalProperties": false

@@ -298,8 +298,7 @@
       "type": "object",
       "required": [
         "request_id",
-        "authority_bundle",
-        "realm_stream_head"
+        "authority_bundle"
       ],
       "properties": {
         "request_id": {
@@ -307,13 +306,10 @@
         },
         "authority_bundle": {
           "$ref": "./realm-authority-bundle.schema.json"
-        },
-        "realm_stream_head": {
-          "$ref": "./stream-commit.schema.json#/$defs/stream_head"
         }
       },
       "additionalProperties": false,
-      "description": "Current context for authoring a producer-signed join Event. It does not reserve a position or authorize admission.",
+      "description": "Current context for authoring a producer-signed join Event. The current Realm stream head is carried solely inside authority_bundle.realm_stream_head. It does not reserve a position or authorize admission.",
       "x-arkret-name-role": "response_body"
     },
     "peer_bootstrap_request_body": {

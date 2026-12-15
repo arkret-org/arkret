@@ -7,6 +7,61 @@
   ],
   "pointers": [
     {
+      "fixture": "agent-authority-evidence-fixture.json",
+      "pointer": "/cases/0/evidence/state/pcr_genesis_event/payload/object/initial_resolution",
+      "evidence_id": "human_pcr"
+    },
+    {
+      "fixture": "agent-authority-evidence-fixture.json",
+      "pointer": "/cases/1/evidence/state/pcr_genesis_event/payload/object/initial_resolution",
+      "evidence_id": "human_pcr"
+    },
+    {
+      "fixture": "agent-authority-evidence-fixture.json",
+      "pointer": "/cases/2/evidence/state/pcr_genesis_event/payload/object/initial_resolution",
+      "evidence_id": "human_pcr"
+    },
+    {
+      "fixture": "agent-authority-evidence-fixture.json",
+      "pointer": "/negative_cases/0/evidence/state/agent_lifecycle_witness/accepted_status_event/payload/object/initial_resolution",
+      "evidence_id": "human_pcr"
+    },
+    {
+      "fixture": "agent-authority-evidence-fixture.json",
+      "pointer": "/negative_cases/0/evidence/state/pcr_genesis_event/payload/object/initial_resolution",
+      "evidence_id": "human_pcr"
+    },
+    {
+      "fixture": "agent-authority-evidence-fixture.json",
+      "pointer": "/negative_cases/1/evidence/state/pcr_genesis_event/payload/object/initial_resolution",
+      "evidence_id": "human_pcr"
+    },
+    {
+      "fixture": "agent-authority-evidence-fixture.json",
+      "pointer": "/negative_cases/2/evidence/state/pcr_genesis_event/payload/object/initial_resolution",
+      "evidence_id": "human_pcr"
+    },
+    {
+      "fixture": "agent-authority-evidence-fixture.json",
+      "pointer": "/negative_cases/3/evidence/state/pcr_genesis_event/payload/object/initial_resolution",
+      "evidence_id": "human_pcr"
+    },
+    {
+      "fixture": "agent-authority-evidence-fixture.json",
+      "pointer": "/negative_cases/4/evidence/state/authority_bundle/genesis_event/payload/object/initial_resolution",
+      "evidence_id": "human_pcr"
+    },
+    {
+      "fixture": "agent-authority-evidence-fixture.json",
+      "pointer": "/negative_cases/4/evidence/state/pcr_genesis_event/payload/object/initial_resolution",
+      "evidence_id": "human_pcr"
+    },
+    {
+      "fixture": "agent-authority-evidence-fixture.json",
+      "pointer": "/negative_cases/6/evidence/state/pcr_genesis_event/payload/object/initial_resolution",
+      "evidence_id": "human_pcr"
+    },
+    {
       "fixture": "agent-vectors-fixture.json",
       "pointer": "/schema_validation_cases/0/instance/initial_resolution",
       "evidence_id": "agent_inception"

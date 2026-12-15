@@ -418,7 +418,7 @@ stream head 的下一 position 拉取 tail。Snapshot 内联 `current_state_entr
 #### 3.3.1.1 Discovery 投影
 
 Directory、Invite 和分享链接只能提供 `realm_id`、authority locator candidate 和必要的 bootstrap hint。
-客户端必须向 candidate 请求 nonce-bound authority bundle，从 Realm genesis 连续验证 old→new handoff chain，
+申请方 Account Station（及对应 Station 角色）必须向 candidate 请求 nonce-bound authority bundle，从 Realm genesis 连续验证 old→new handoff chain，
 然后才接受 current authority 的 snapshot/tail。
 
 
@@ -810,7 +810,7 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.self.recovery_session.command.submit_proof.v1` | `POST /_arkret/self/recovery-sessions/{recovery_session_id}/proofs` | `recovery_session_id` (path) | - | request_schema_ref=schemas/recovery-session.schema.json#/$defs/recovery_session_proof_submit_request_body; response_schema_ref=schemas/recovery-session.schema.json#/$defs/recovery_session_proof_submit_response_body |
 | `ak.self.recovery_session.resource.get.v1` | `GET /_arkret/self/recovery-sessions/{recovery_session_id}` | `recovery_session_id` (path) | - | response_schema_ref=schemas/recovery-session.schema.json#/$defs/recovery_session_state |
 | `ak.self.security_transaction.command.continue.v1` | `POST /_arkret/self/security-transactions/{transaction_id}/continue` | `transaction_id` (path) | - | request_schema_ref=schemas/security-transaction.schema.json#/$defs/security_transaction_continue_request_body; response_schema_ref=schemas/security-transaction.schema.json |
-| `ak.self.security_transaction.command.create.v1` | `POST /_arkret/self/security-transactions` | - | - | request_schema_ref=schemas/security-transaction.schema.json#/$defs/security_transaction_create_request_body; response_schema_ref=schemas/security-transaction.schema.json |
+| `ak.self.security_transaction.command.create.v1` | `POST /_arkret/self/security-transactions` | - | - | request_schema_ref=schemas/security-transaction.schema.json#/$defs/security_transaction_create_request_body; response_schema_ref=schemas/security-transaction.schema.json#/$defs/security_transaction_create_response_body |
 | `ak.self.security_transaction.resource.get.v1` | `GET /_arkret/self/security-transactions/{transaction_id}` | `transaction_id` (path) | - | response_schema_ref=schemas/security-transaction.schema.json |
 | `ak.self.sidecar.command.ensure.v1` | `POST /_arkret/self/sidecars/ensure` | - | - | request_schema_ref=schemas/principal-operations.schema.json#/$defs/sidecar_ensure_request_body; response_schema_ref=schemas/principal-operations.schema.json#/$defs/sidecar_ensure_response_body |
 | `ak.self.sidecar.read.list.v1` | `GET /_arkret/self/sidecars` | - | `source_realm_id` (query), `cursor` (query), `limit` (query) | response_schema_ref=schemas/agent-operations.schema.json#/$defs/sidecar_page |

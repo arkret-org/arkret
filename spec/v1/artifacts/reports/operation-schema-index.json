@@ -835,22 +835,20 @@
       "request": {
         "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/SessionGrantRequestBody",
         "schema_kind": "oneOf",
-        "required": [
-          "principal_id"
-        ],
+        "required": [],
         "properties": [
-          "request_id",
-          "principal_id",
-          "device_id",
-          "audience_id",
           "accepted_device_possession_proof",
+          "principal_id",
           "requested_scope",
           "agent_key_authorization_ref",
           "agent_scope_request",
           "approval_evidence_refs",
           "dpop_binding_proof",
           "proof",
-          "credential_class"
+          "credential_class",
+          "request_id",
+          "device_id",
+          "audience_id"
         ],
         "closed": true,
         "variants": [
@@ -858,17 +856,9 @@
             "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/HumanSessionGrantRequestBody",
             "schema_kind": "object",
             "required": [
-              "request_id",
-              "principal_id",
-              "device_id",
-              "audience_id",
               "accepted_device_possession_proof"
             ],
             "properties": [
-              "request_id",
-              "principal_id",
-              "device_id",
-              "audience_id",
               "accepted_device_possession_proof"
             ],
             "closed": true
@@ -1042,11 +1032,8 @@
       "request": {
         "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/SessionGrantRefreshRequestBody",
         "schema_kind": "oneOf",
-        "required": [
-          "session_grant"
-        ],
+        "required": [],
         "properties": [
-          "session_grant",
           "audience_id",
           "device_id",
           "accepted_device_possession_proof",
@@ -1060,12 +1047,10 @@
             "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/HumanSessionGrantRefreshRequestBody",
             "schema_kind": "object",
             "required": [
-              "session_grant",
               "device_id",
               "accepted_device_possession_proof"
             ],
             "properties": [
-              "session_grant",
               "audience_id",
               "device_id",
               "accepted_device_possession_proof"
@@ -1076,13 +1061,11 @@
             "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/AgentSessionGrantRefreshRequestBody",
             "schema_kind": "object",
             "required": [
-              "session_grant",
               "principal_id",
               "agent_key_authorization_ref",
               "agent_session_refresh_proof"
             ],
             "properties": [
-              "session_grant",
               "audience_id",
               "principal_id",
               "agent_key_authorization_ref",
@@ -1296,12 +1279,10 @@
         "schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_code_claim_response_body",
         "schema_kind": "object",
         "required": [
-          "device_pairing_request_id",
           "bootstrap",
           "target_proof"
         ],
         "properties": [
-          "device_pairing_request_id",
           "bootstrap",
           "target_proof"
         ],
@@ -4832,7 +4813,6 @@
           "lifecycle",
           "current_key_authorization",
           "current_signer_evidence",
-          "signer_resolution_evidence_ref",
           "verified_birth",
           "verification_method",
           "authorized_event_ref"
@@ -4867,7 +4847,6 @@
               "lifecycle",
               "current_key_authorization",
               "current_signer_evidence",
-              "signer_resolution_evidence_ref",
               "verified_birth"
             ],
             "properties": [
@@ -4879,7 +4858,6 @@
               "lifecycle",
               "current_key_authorization",
               "current_signer_evidence",
-              "signer_resolution_evidence_ref",
               "verified_birth"
             ],
             "closed": true
@@ -4893,8 +4871,7 @@
               "principal_control_realm_id",
               "verification_method",
               "authorized_event_ref",
-              "current_signer_evidence",
-              "signer_resolution_evidence_ref"
+              "current_signer_evidence"
             ],
             "properties": [
               "projection_kind",
@@ -4902,8 +4879,7 @@
               "principal_control_realm_id",
               "verification_method",
               "authorized_event_ref",
-              "current_signer_evidence",
-              "signer_resolution_evidence_ref"
+              "current_signer_evidence"
             ],
             "closed": true
           }
@@ -7647,10 +7623,12 @@
         "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_consume_response_body",
         "schema_kind": "object",
         "required": [
-          "consume_receipt"
+          "consume_receipt",
+          "consume_signing_key"
         ],
         "properties": [
-          "consume_receipt"
+          "consume_receipt",
+          "consume_signing_key"
         ],
         "closed": true
       }
@@ -8550,13 +8528,11 @@
         "schema_kind": "object",
         "required": [
           "request_id",
-          "authority_bundle",
-          "realm_stream_head"
+          "authority_bundle"
         ],
         "properties": [
           "request_id",
-          "authority_bundle",
-          "realm_stream_head"
+          "authority_bundle"
         ],
         "closed": true
       }
@@ -8863,7 +8839,7 @@
         ]
       },
       "response": {
-        "schema_ref": "schemas/security-transaction.schema.json",
+        "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_transaction_create_response_body",
         "schema_kind": "oneOf",
         "required": [
           "transaction_id",
@@ -8876,7 +8852,6 @@
           "kind",
           "account_id",
           "created_at",
-          "recovery_receipt",
           "completion_attestation",
           "authorizing_device_id",
           "expires_at",
@@ -8891,14 +8866,13 @@
         "closed": true,
         "variants": [
           {
-            "schema_ref": "schemas/security-transaction.schema.json#/$defs/recovery_transaction_completion",
+            "schema_ref": "schemas/security-transaction.schema.json#/$defs/recovery_create_response_body",
             "schema_kind": "object",
             "required": [
               "transaction_id",
               "kind",
               "account_id",
               "created_at",
-              "recovery_receipt",
               "completion_attestation"
             ],
             "properties": [
@@ -8906,7 +8880,6 @@
               "kind",
               "account_id",
               "created_at",
-              "recovery_receipt",
               "completion_attestation"
             ],
             "closed": true

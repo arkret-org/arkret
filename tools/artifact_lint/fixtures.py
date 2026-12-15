@@ -3754,10 +3754,28 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
     }
     expected_operations = {
         "upload_batch_required_fields": "ak.self.keys.keypackages.upload.create.v1",
+        "upload_batch_agent_runtime": "ak.self.keys.keypackages.upload.create.v1",
         "consume_single_claim": "ak.self.keys.keypackages.command.consume.v1",
         "consume_receipt_single_source_coordinates": None,
         "revoke_with_reason": "ak.self.keys.keypackages.command.revoke.v1",
     }
+    expected_roles = {
+        "upload_batch_required_fields": "human_device",
+        "upload_batch_agent_runtime": "agent_runtime",
+        "consume_single_claim": "endpoint",
+        "consume_receipt_single_source_coordinates": "station",
+        "revoke_with_reason": "endpoint",
+    }
+    agent_upload_key = fixture.get("agent_upload_test_key")
+    if not isinstance(agent_upload_key, dict):
+        lint.fail(fixture_path, "missing agent_upload_test_key")
+        return
+    agent_upload_seed = decode_base64url("agent_upload_test_key.private_key_seed", agent_upload_key.get("private_key_seed"))
+    agent_upload_verifying_key = (
+        Ed25519PrivateKey.from_private_bytes(agent_upload_seed).public_key()
+        if agent_upload_seed is not None and len(agent_upload_seed) == 32
+        else None
+    )
     actual_names = {
         case.get("name") for case in cases if isinstance(case, dict) and isinstance(case.get("name"), str)
     }
@@ -3769,6 +3787,8 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
             lint.fail(fixture_path, f"cases[{index}] must be an object")
             continue
         name = case.get("name")
+        if case.get("signer_role") != expected_roles.get(name):
+            lint.fail(fixture_path, f"{name}.signer_role must be {expected_roles.get(name)!r}")
         if name == "consume_receipt_single_source_coordinates":
             signed_receipt = case.get("signed_receipt")
             domain = case.get("domain")
@@ -3819,6 +3839,9 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
                     station_key = fixture["station_test_key"]
                     if signature_object.get("kid") != station_key["kid"]:
                         lint.fail(fixture_path, "consume receipt must use the Station key")
+                    station_core = "ak:did_core:webvh:" + station_key["kid"].split(":")[2]
+                    if request.get("recipient_id") != station_core:
+                        lint.fail(fixture_path, "consume receipt recipient_id must align with station_test_key core")
                     station = Ed25519PrivateKey.from_private_bytes(decode_base64url("Station seed", station_key["private_key_seed"]))
                     station.public_key().verify(signature_bytes, expected_signing_input)
                 except InvalidSignature:
@@ -3826,6 +3849,17 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
                         fixture_path,
                         "consume receipt signature does not verify over domain || JCS(unsigned receipt)",
                     )
+            self_consume_response = case.get("self_consume_response")
+            if not isinstance(self_consume_response, dict):
+                lint.fail(fixture_path, "consume receipt case must carry self_consume_response projection")
+            else:
+                check_json_instance_against_schema(
+                    lint,
+                    fixture_path,
+                    f"{name}.self_consume_response",
+                    "schemas/keypackage-operations.schema.json#/$defs/keypackages_consume_response_body",
+                    self_consume_response,
+                )
             continue
         operation_id = case.get("operation_id")
         unsigned = case.get("unsigned_request")
@@ -3840,6 +3874,16 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
         if domain != ("ak.mls.recipient_durable_receipt.v1" if name == "consume_single_claim" else operation_id) + "\n":
             lint.fail(fixture_path, f"{name}.domain must equal the registered signing domain plus newline")
             continue
+        if operation_id == "ak.self.keys.keypackages.upload.create.v1":
+            for kp_idx, entry in enumerate(unsigned.get("keypackages", [])):
+                raw_kp = decode_base64url(f"{name}.keypackages[{kp_idx}].keypackage", entry.get("keypackage"))
+                if raw_kp is not None:
+                    expected_kp_ref = "sha256:" + hashlib.sha256(raw_kp).hexdigest()
+                    if entry.get("keypackage_ref") != expected_kp_ref:
+                        lint.fail(
+                            fixture_path,
+                            f"{name}.keypackages[{kp_idx}].keypackage_ref must equal sha256(decoded(keypackage))",
+                        )
 
         canonical = canonical_json(unsigned)
         if stated_canonical != canonical:
@@ -3851,18 +3895,28 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
         if stated_signing_input is not None and stated_signing_input != expected_signing_input:
             lint.fail(fixture_path, f"{name}.signing_input_base64url does not encode domain || JCS(unsigned_request)")
 
+        role_verifying_key = (
+            agent_upload_verifying_key
+            if case.get("signer_role") == "agent_runtime"
+            else verifying_key
+        )
+        role_kid = (
+            agent_upload_key["kid"]
+            if case.get("signer_role") == "agent_runtime"
+            else kid
+        )
         signature_bytes = decode_base64url(f"{name}.signature", case.get("signature"))
-        if signature_bytes is not None:
+        if signature_bytes is not None and role_verifying_key is not None:
             if len(signature_bytes) != 64:
                 lint.fail(fixture_path, f"{name}.signature must encode exactly 64 Ed25519 bytes")
                 continue
             try:
-                verifying_key.verify(signature_bytes, expected_signing_input)
+                role_verifying_key.verify(signature_bytes, expected_signing_input)
             except InvalidSignature:
                 lint.fail(fixture_path, f"{name}.signature does not verify over domain || JCS(unsigned_request)")
 
         signature_object = {
-            "kid": kid,
+            "kid": role_kid,
             "signature": case.get("signature"),
         }
         schema_ref = operation_schema_refs.get(operation_id)
@@ -3870,7 +3924,11 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
             lint.fail(fixture_path, f"{name} operation has no request_schema_ref: {operation_id}")
             continue
         instance = copy.deepcopy(unsigned)
-        signature_field = "endpoint_signature" if name == "upload_batch_required_fields" else "signature"
+        signature_field = (
+            "endpoint_signature"
+            if operation_id == "ak.self.keys.keypackages.upload.create.v1"
+            else "signature"
+        )
         instance[signature_field] = signature_object
         check_json_instance_against_schema(lint, fixture_path, name, schema_ref, instance)
 
@@ -6288,6 +6346,27 @@ def check_encrypted_envelope_digest_vector(lint: Lint) -> None:
     expected_digest = "sha256:" + hashlib.sha256(canonical_metadata.encode("utf-8") + ciphertext).hexdigest()
     if vector.get("expected_digest") != expected_digest:
         lint.fail(fixture_path, "Encrypted Envelope expected_digest mismatch")
+
+    # AK-NC-006 (wire) and AK-NC-011 (security) share the same normative clause
+    # anchor/requirement; verify they stay aligned and AK-NC-006.evidence_refs
+    # remains a subset of AK-NC-011.evidence_refs.
+    clause_reg = load_json(lint, ARTIFACTS / "registry" / "normative-clause-registry.json")
+    if isinstance(clause_reg, dict) and isinstance(clause_reg.get("clauses"), list):
+        by_id = {c.get("clause_id"): c for c in clause_reg["clauses"] if isinstance(c, dict)}
+        nc006 = by_id.get("AK-NC-006")
+        nc011 = by_id.get("AK-NC-011")
+        if isinstance(nc006, dict) and isinstance(nc011, dict):
+            for field in ("source_anchor", "section_digest", "requirement"):
+                if nc006.get(field) != nc011.get(field):
+                    lint.fail(
+                        ARTIFACTS / "registry" / "normative-clause-registry.json",
+                        f"AK-NC-006 and AK-NC-011 drifted on {field}",
+                    )
+            if not set(nc006.get("evidence_refs", [])).issubset(set(nc011.get("evidence_refs", []))):
+                lint.fail(
+                    ARTIFACTS / "registry" / "normative-clause-registry.json",
+                    "AK-NC-006.evidence_refs must remain a subset of AK-NC-011.evidence_refs",
+                )
 
     # AK-NC-011 is three sentences, and pinning the digest only discharges the
     # first half of the second one. The receiver-side reconstruction and the

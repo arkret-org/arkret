@@ -144,8 +144,8 @@
     },
     "keypackage_reference": {
       "type": "string",
-      "minLength": 1,
-      "description": "Opaque content-addressed or service-scoped reference. Hash-shaped refs MUST use keypackage_digest for digest bytes."
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Content-addressed SHA-256 digest of the decoded raw RFC 9420 MLS KeyPackage TLS bytes (sha256:<64 lowercase hex>)."
     }
   }
 }

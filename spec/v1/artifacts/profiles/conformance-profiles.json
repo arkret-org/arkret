@@ -3184,7 +3184,9 @@
         "ak.schema.signer_key_query_request.v1",
         "ak.schema.signer_key_query_response_body.v1"
       ],
-      "required_fixtures": [],
+      "required_fixtures": [
+        "agent-authority-evidence-fixture.json"
+      ],
       "optional_extensions": [
         "ak.profile.key_transparency.v1"
       ],

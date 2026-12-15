@@ -156,14 +156,15 @@
     },
     {
       "vector_id": "ak.vector.agent.historical_evidence_materialization.v1",
-      "status": "reserved",
+      "status": "active",
       "domain": "agent",
-      "applies_to_profiles": [
-        "ak.profile.agent_signer_evidence.v1"
+      "applies_to_fixtures": [
+        "agent-authority-evidence-fixture.json"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Historical Agent materialization freezes original state and tagged acceptance: the original producer proof and authorization evidence, or a distinct receiver receipt. Same selector and acceptance replay returns the original root; conflicting acceptance/root never overwrites it. Complete historical method evidence is evaluated at original proof times, independent of verifier-now expiry. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Historical Agent materialization freezes original state and tagged acceptance: full agent_authority_state is required in historical_event mode (compact omission rejected), same selector and acceptance replay returns the original root, conflicting acceptance/root never overwrites it, and complete historical method evidence is evaluated at original proof times independent of verifier-now expiry.",
       "source_refs": [
-        "spec/v1/zh/identity/key-management.md"
+        "spec/v1/zh/identity/key-management.md",
+        "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
       ]
     },
     {
@@ -383,14 +384,15 @@
     },
     {
       "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
-      "status": "reserved",
+      "status": "active",
       "domain": "agent",
-      "applies_to_profiles": [
-        "ak.profile.agent_signer_evidence.v1"
+      "applies_to_fixtures": [
+        "agent-authority-evidence-fixture.json"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Executes reusable current Agent state, original same-Station or independent receiver historical admission, independent lifecycle gates, canonical witnesses, original genesis producer proof after resume, Station-admitted controller device binding, MLS cross-binding and tamper cases. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Executes portable Agent authority state evidence: genesis lifecycle omits accepted_status_event and reuses top-level pcr_genesis_event, pause/resume/deactivate require accepted_status_event while retaining pcr_genesis_event, witnesses reference commit_id in contiguous commits without embedded commit or commit_lineages, authority_bundle carries only {realm_id, signer_histories}, and tamper/duplicate cases fail closed.",
       "source_refs": [
-        "spec/v1/zh/identity/key-management.md"
+        "spec/v1/zh/identity/key-management.md",
+        "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
       ]
     },
     {

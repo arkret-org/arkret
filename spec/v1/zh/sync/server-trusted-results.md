@@ -218,8 +218,8 @@ MUST NOT 用于 historical、Agent、Signal 的独立 signer 或高风险 Contro
 `device_id`（适用时）、`verification_method` 与历史 `committed_event_ref`（适用时）——MUST NOT 使用数组下标。乱序不影响
 关联；重复、缺失或多余的 selector MUST 拒绝整份结果。
 
-**历史坐标来源与双引用分离（normative）**：两个 `historical_event` selector 都 MUST 携 required
-`committed_event_ref{event_id,commit_id,stream_ref,stream_position}`，且 `stream_ref` 必须等于请求和响应唯一的完整流引用。不同流分批。私人流逐项核验原签来源、当前账号、端点、准入世代与历史下界，项目和 PCR 均不代答。该引用是“待验 producer 签名的 historical Event”；结果 key 的 `authorization_ref` 是“使该 key
+**历史坐标来源与双引用分离（normative）**：四类历史 selector（`account_device`、`agent`、`service`、`realm_device`）都 MUST 携闭合三坐标 required
+`committed_event_ref{event_id,commit_id,stream_position}`，其目标流唯一由请求和响应顶层的完整 `stream_ref` 派生，不再在每个 selector 内重复 `stream_ref`。不同流分批。私人流逐项核验原签来源、当前账号、端点、准入世代与历史下界，项目和 PCR 均不代答。该引用是“待验 producer 签名的 historical Event”；结果 key 的 `authorization_ref` 是“使该 key
 在该历史点有效的 accepted authorization Event”。两者 MAY 相同但 MUST 独立验证，协议不得强制相等、互相替代
 或因 key bytes 相同而合并授权代次。构造来源封闭为普通 row、本次 self 提交、下述精确创世成员原件和个人 Sidecar 窄历史快照引用的创建原件。普通 row来自已验证
 `realm_sync_entry.committed_events[]` 或 `stream_scan_response_body.committed_events[]` 的 `committed_event_view{commit,event}`：客户端先验证

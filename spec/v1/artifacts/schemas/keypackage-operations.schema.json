@@ -3055,14 +3055,52 @@
       "description": "Station signs the complete signed recipient receipt, digest of that signed request, domain and consumption time. The nested claim_id identifies exactly one claim even for a reusable package.",
       "x-arkret-signature-domain": "ak.keypackage.consume_receipt.v1"
     },
+    "keypackage_consume_receipt_projection": {
+      "type": "object",
+      "required": [
+        "domain",
+        "request_digest",
+        "consumed_at",
+        "signature"
+      ],
+      "properties": {
+        "domain": {
+          "const": "ak.keypackage.consume_receipt.v1",
+          "x-arkret-value-ownership": {
+            "class": "namespaced_symbol",
+            "authority": "keypackage-operations.schema.json#/$defs/keypackage_consume_receipt/properties/domain",
+            "owner": "keypackage-operations.schema.json#/$defs/keypackage_consume_receipt_projection/properties/domain",
+            "values": [
+              "ak.keypackage.consume_receipt.v1"
+            ]
+          }
+        },
+        "request_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "consumed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "signature": {
+          "$ref": "#/$defs/write_signature"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Self-consume wire projection of keypackage_consume_receipt that omits the echoed recipient_durable_receipt. The signature still covers the full five-member keypackage_consume_receipt reconstructed locally from the frozen request; this projection is NOT a new signature domain."
+    },
     "keypackages_consume_response_body": {
       "type": "object",
       "required": [
-        "consume_receipt"
+        "consume_receipt",
+        "consume_signing_key"
       ],
       "properties": {
         "consume_receipt": {
-          "$ref": "#/$defs/keypackage_consume_receipt"
+          "$ref": "#/$defs/keypackage_consume_receipt_projection"
+        },
+        "consume_signing_key": {
+          "$ref": "./mls-roster-authority.schema.json#/$defs/roster_signing_key",
+          "description": "Public Ed25519 signing key selected by the authenticated Station for this exact consume_receipt and its consumed_at timestamp. Valid only for verifying this receipt in this authenticated response; not portable authority or a resolver source."
         }
       },
       "additionalProperties": false,

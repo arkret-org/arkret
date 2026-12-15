@@ -39,12 +39,26 @@
         "json_path": "$.$defs.key_state.properties",
         "digest_field": "authorized_public_key_digest",
         "content_addressed_refs": [
-          "control_commit_id",
-          "signer_resolution_evidence_ref"
+          "control_commit_id"
         ]
       },
-      "preimage": "SHA-256 of the decoded 32-byte Ed25519 runtime public key, so the runtime can compare it against its own key without parsing evidence; signer_resolution_evidence_ref addresses the canonical signer-evidence root, a different object The control Commit identifies the current accepted revision, a separate typed object.",
+      "preimage": "SHA-256 of the decoded 32-byte Ed25519 runtime public key, so the runtime can compare it against its own key without parsing evidence; control_commit_id identifies the current accepted revision, a separate typed object.",
       "spec_anchor": "spec/v1/zh/identity/key-management.md"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.keypackage_claim_attestation_keypackage_ref.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/keypackage-operations.schema.json",
+        "json_path": "$.$defs.keypackage_claim_attestation.properties",
+        "digest_field": "keypackage_ref",
+        "content_addressed_refs": [
+          "target_membership_commit_id"
+        ]
+      },
+      "preimage": "SHA-256 of the decoded raw RFC 9420 MLS KeyPackage TLS bytes; target_membership_commit_id addresses the target Realm membership StreamCommit, a completely distinct object.",
+      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md"
     },
     {
       "exemption_id": "ak.exemption.sibling_digest.applet_install_operations_applet_capability_revoke_intent_registration_epoch.v1",

@@ -192,6 +192,29 @@
       },
       "additionalProperties": false
     },
+    "historical_target_ref": {
+      "type": "object",
+      "description": "Closed three-coordinate historical Event target within the enclosing request/response stream_ref. The complete target stream_ref is derived exclusively from the enclosing request/response stream_ref and MUST NOT be duplicated inside each selector.",
+      "required": [
+        "event_id",
+        "commit_id",
+        "stream_position"
+      ],
+      "properties": {
+        "event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+        },
+        "stream_position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
     "historical_account_device_selector": {
       "type": "object",
       "required": [
@@ -237,8 +260,8 @@
           "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
         },
         "committed_event_ref": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref",
-          "description": "Exact committed coordinate of the historical Event being verified. Its stream_ref MUST equal the complete enclosing request stream_ref. It is constructed only from a verified committed_event_view, never from a bare Event, current projection, cursor, time or cache order."
+          "$ref": "#/$defs/historical_target_ref",
+          "description": "Exact three-coordinate target of the historical Event being verified within the enclosing request/response stream_ref. Constructed only from a verified committed_event_view, never from a bare Event, current projection, cursor, time or cache order."
         }
       },
       "additionalProperties": false
@@ -284,8 +307,8 @@
           "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
         },
         "committed_event_ref": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref",
-          "description": "Exact committed coordinate of the historical Event being verified. Its stream_ref MUST equal the complete enclosing request stream_ref. It is constructed only from a verified committed_event_view, never from a bare Event, current projection, cursor, time or cache order."
+          "$ref": "#/$defs/historical_target_ref",
+          "description": "Exact three-coordinate target of the historical Event being verified within the enclosing request/response stream_ref. Constructed only from a verified committed_event_view, never from a bare Event, current projection, cursor, time or cache order."
         }
       },
       "additionalProperties": false
@@ -738,8 +761,8 @@
           "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
         },
         "committed_event_ref": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref",
-          "description": "Exact committed coordinate of the historical Event being verified. Its stream_ref MUST equal the complete enclosing request stream_ref. It is constructed only from a verified committed_event_view, never from a bare Event, current projection, cursor, time or cache order."
+          "$ref": "#/$defs/historical_target_ref",
+          "description": "Exact three-coordinate target of the historical Event being verified within the enclosing request/response stream_ref. Constructed only from a verified committed_event_view, never from a bare Event, current projection, cursor, time or cache order."
         }
       },
       "additionalProperties": false
@@ -953,7 +976,8 @@
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "committed_event_ref": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+          "$ref": "#/$defs/historical_target_ref",
+          "description": "Exact three-coordinate target of the historical Event being verified within the enclosing request/response stream_ref."
         }
       },
       "additionalProperties": false

@@ -1,0 +1,3663 @@
+{
+  "runner": {
+    "kind": "named_suite",
+    "entrypoint": "ak.suite.agent.authority_evidence.v1"
+  },
+  "covers_vectors": [
+    "ak.vector.agent.signer_evidence_binding.v1",
+    "ak.vector.agent.historical_evidence_materialization.v1"
+  ],
+  "generated_by": "tools/generators/regenerate_agent_authority_evidence_fixture.py",
+  "station_test_key": {
+    "kid": "did:web:successor-station.example#assertion-1",
+    "private_key_seed": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+    "public_key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "algorithm": "Ed25519"
+  },
+  "controller_test_key": {
+    "kid": "did:webvh:z6mkfixture:alice.example#device-key-1",
+    "private_key_seed": "nWGxne_9WmC6hEr0kuwsxERJxWl7MmkZcDusAxyuf2A",
+    "public_key": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+    "algorithm": "Ed25519"
+  },
+  "cases": [
+    {
+      "name": "genesis_lifecycle_accept",
+      "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
+      "evidence": {
+        "schema": "ak.schema.agent_authority_state_evidence.v1",
+        "state": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "source_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+          "pcr_genesis_event": {
+            "kind": "ak.realm.create",
+            "scope_ref": {
+              "kind": "realm_genesis"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "executed_by": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "authorization_ref": "ak.authority.owned_agent_birth_anchor.v1",
+            "created_at": "2026-08-20T00:00:00.000Z",
+            "payload": {
+              "object": {
+                "schema": "ak.schema.realm_genesis.v1",
+                "purpose": "principal_control",
+                "genesis_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "trust_domain": "ak:trust_domain:station.example",
+                "security_class": "standard",
+                "governance_station_id": "ak:did_core:web:successor-station.example",
+                "initial_join_rule": "closed",
+                "initial_history_access": "since_join",
+                "initial_encryption_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1",
+                "initial_discoverability": "secret",
+                "initial_resolution": {
+                  "did": "did:webvh:z6mkfixture:alice.example",
+                  "method_history_head": "sha256:3d4912ba1f736732cb788f468b628534ff792fc39686d632962d201c97900809",
+                  "version_id": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut"
+                }
+              }
+            },
+            "event_id": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+              "event_digest": "sha256:6d1529aa1c9034be027e4fca08622a3c1957629177d71b7cdb2771a3585fcbcb",
+              "created_at": "2026-08-20T00:00:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..ahJi-Drk0c1ZedhlZWGtMyFaggh030xqL6VwFAJ2C53OALG3J5UuDzb6554-j-ZI9NtKpWNa061FkVXyXXA0CQ"
+            }
+          },
+          "key_authorization_event": {
+            "kind": "ak.agent.key.authorize",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "executed_by": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "authorization_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "created_at": "2026-08-20T00:01:00.000Z",
+            "payload": {
+              "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "public_key": {
+                "kty": "OKP",
+                "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "algorithm": "Ed25519",
+                "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+              },
+              "accountable_principal_id": "ak:did_core:webvh:z6mkfixture",
+              "agent_key_scope": {
+                "actions": [
+                  "ak.self.account.read.viewer.v1",
+                  "ak.self.committed_event.read.scan.v1"
+                ],
+                "resources": [
+                  {
+                    "kind": "realm",
+                    "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+                  }
+                ],
+                "constraints": []
+              },
+              "audience": [
+                "ak:did_core:web:successor-station.example"
+              ],
+              "issued_at": "2026-08-20T00:01:00.000Z",
+              "expected_control_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi"
+            },
+            "event_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+              "event_digest": "sha256:1ff940762a463c4387c2e59f3155d957e56a91c9679675d482c47145328dc1e4",
+              "created_at": "2026-08-20T00:01:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..45Fd1xjOpAbqODEOhtugAtENu7MG4uQQd7KtZs38yrMKSgfvXZqmRzLF9tAdjmAt-sGEyqJTSM2TeiJmf2G8BQ"
+            }
+          },
+          "authorization": {
+            "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "agent_key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "public_key": {
+              "kty": "OKP",
+              "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "algorithm": "Ed25519",
+              "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+            },
+            "public_key_digest": "sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c",
+            "controller_principal_id": "ak:did_core:webvh:z6mkfixture",
+            "accepted_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+            "accepted_at": "2026-08-20T00:01:00.000Z",
+            "issued_at": "2026-08-20T00:01:00.000Z"
+          },
+          "key_state_witness": {
+            "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+            "current_state": {
+              "selector": {
+                "kind": "agent_key",
+                "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "agent_key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+              },
+              "source_stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "revision": {
+                "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+                "stream_position": 1
+              },
+              "value": {
+                "authorizations": [
+                  {
+                    "tag_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk:0",
+                    "value": {
+                      "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "public_key": {
+                        "kty": "OKP",
+                        "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                        "algorithm": "Ed25519",
+                        "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                      },
+                      "accountable_principal_id": "ak:did_core:webvh:z6mkfixture",
+                      "agent_key_scope": {
+                        "actions": [
+                          "ak.self.account.read.viewer.v1",
+                          "ak.self.committed_event.read.scan.v1"
+                        ],
+                        "resources": [
+                          {
+                            "kind": "realm",
+                            "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+                          }
+                        ],
+                        "constraints": []
+                      },
+                      "audience": [
+                        "ak:did_core:web:successor-station.example"
+                      ],
+                      "issued_at": "2026-08-20T00:01:00.000Z",
+                      "expected_control_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "agent_lifecycle_witness": {
+            "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+            "current_state": {
+              "selector": {
+                "kind": "agent_status",
+                "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+              },
+              "source_stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "revision": {
+                "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+                "stream_position": 0
+              },
+              "value": "active"
+            },
+            "provenance": {
+              "kind": "genesis",
+              "realm_create_event_id": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+            }
+          },
+          "commits": [
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 0,
+              "previous_commit_ref": null,
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:00:00.000Z",
+              "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:b5ca767f98117518c0b4f7b65b044d3930b9a35de0b15a3282af184e6113d912",
+                "created_at": "2026-08-20T00:00:00.000Z",
+                "signature": "GG5wIVjfT-mDdpUR1x5o4i0beyJtw3c70gNZwtKncx0N4Y5K9NVLF1V9WePEHeR5w9kLT1Wq0n0Z7zjIifgDCQ"
+              }
+            },
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 1,
+              "previous_commit_ref": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:01:00.000Z",
+              "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:231fba8549c5770a953950e64194a8f3c77972c2f1f2bbce4bd3bc11a7aa90eb",
+                "created_at": "2026-08-20T00:01:00.000Z",
+                "signature": "vUdREwD9Hq5aO0rzjXOnB8VoV6hLSk5lOi0hBPI3y9d1QB9cV6OyTUb6kB5ZEToR5T35Wr7RBW7Z1zsD9ltkCA"
+              }
+            }
+          ],
+          "authority_bundle": {
+            "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "signer_histories": [
+              {
+                "service_id": "ak:did_core:web:successor-station.example",
+                "service_kind": "station",
+                "method_history_evidence": {
+                  "evidence_kind": "did_web_document",
+                  "boundary": {
+                    "from_method_history_head": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "to_method_history_head": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "from_version_id": "synthetic-jcs-sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "to_version_id": "synthetic-jcs-sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb"
+                  },
+                  "evidence": {
+                    "kind": "ak.did.binding_evidence.v1",
+                    "method": "web",
+                    "document_digest": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "method_proofs": []
+                  }
+                },
+                "normalized_did_document": {
+                  "did": "did:web:successor-station.example",
+                  "contexts": [
+                    "https://www.w3.org/ns/did/v1"
+                  ],
+                  "controller_dids": [
+                    "did:web:successor-station.example"
+                  ],
+                  "also_known_as": [],
+                  "verification_methods": [
+                    {
+                      "verification_method": "did:web:successor-station.example#assertion-1",
+                      "controller_did": "did:web:successor-station.example",
+                      "verification_method_suite": "JsonWebKey2020",
+                      "public_key_material": {
+                        "publicKeyJwk": {
+                          "kty": "OKP",
+                          "crv": "Ed25519",
+                          "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                        }
+                      },
+                      "extensions": []
+                    }
+                  ],
+                  "authentication": [],
+                  "assertion_methods": [
+                    {
+                      "verification_method": "did:web:successor-station.example#assertion-1"
+                    }
+                  ],
+                  "key_agreements": [],
+                  "capability_invocations": [],
+                  "capability_delegations": [],
+                  "services": [
+                    {
+                      "uri": "did:web:successor-station.example#arkret",
+                      "protocol_names": [
+                        "ArkretService"
+                      ],
+                      "endpoint": "https://successor-station.example/",
+                      "extensions": [
+                        {
+                          "name": "service_kind",
+                          "value": "station"
+                        }
+                      ]
+                    }
+                  ],
+                  "metadata": {},
+                  "extensions": []
+                }
+              }
+            ]
+          },
+          "signer_dependencies": [],
+          "producer_bindings": [
+            {
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "accepted_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            },
+            {
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "accepted_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            }
+          ]
+        },
+        "state_digest": "sha256:6e9a2dfc050cbb06106bac96d4c0d96e2dfe579ee4cb00ddf17b8e33d810fe88",
+        "attestation": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "verification_method": "did:web:successor-station.example#assertion-1",
+          "state_digest": "sha256:6e9a2dfc050cbb06106bac96d4c0d96e2dfe579ee4cb00ddf17b8e33d810fe88",
+          "issued_at": "2026-08-20T00:01:30.000Z",
+          "expires_at": "2026-08-20T00:06:30.000Z",
+          "proof": {
+            "kind": "detached_jws",
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..Lm6OMdIe4XnOBc8aArVQQvd4Q5SCW9da6xMPrpGVMMSwXFDBO8hHYkQF5zN8bv7NzJDxmltEN8m7mXblUVRSDA"
+          }
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "derived_lifecycle_commit_position": 0
+      }
+    },
+    {
+      "name": "pause_resume_lifecycle_accept",
+      "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
+      "evidence": {
+        "schema": "ak.schema.agent_authority_state_evidence.v1",
+        "state": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "source_commit_id": "ak:stream_commit:AXA3INLNGrTVP6h_qrHkbTDE5sTmBAPQvGNNk9qUTx6c",
+          "pcr_genesis_event": {
+            "kind": "ak.realm.create",
+            "scope_ref": {
+              "kind": "realm_genesis"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "executed_by": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "authorization_ref": "ak.authority.owned_agent_birth_anchor.v1",
+            "created_at": "2026-08-20T00:00:00.000Z",
+            "payload": {
+              "object": {
+                "schema": "ak.schema.realm_genesis.v1",
+                "purpose": "principal_control",
+                "genesis_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "trust_domain": "ak:trust_domain:station.example",
+                "security_class": "standard",
+                "governance_station_id": "ak:did_core:web:successor-station.example",
+                "initial_join_rule": "closed",
+                "initial_history_access": "since_join",
+                "initial_encryption_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1",
+                "initial_discoverability": "secret",
+                "initial_resolution": {
+                  "did": "did:webvh:z6mkfixture:alice.example",
+                  "method_history_head": "sha256:3d4912ba1f736732cb788f468b628534ff792fc39686d632962d201c97900809",
+                  "version_id": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut"
+                }
+              }
+            },
+            "event_id": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+              "event_digest": "sha256:6d1529aa1c9034be027e4fca08622a3c1957629177d71b7cdb2771a3585fcbcb",
+              "created_at": "2026-08-20T00:00:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..ahJi-Drk0c1ZedhlZWGtMyFaggh030xqL6VwFAJ2C53OALG3J5UuDzb6554-j-ZI9NtKpWNa061FkVXyXXA0CQ"
+            }
+          },
+          "key_authorization_event": {
+            "kind": "ak.agent.key.authorize",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "executed_by": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "authorization_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "created_at": "2026-08-20T00:01:00.000Z",
+            "payload": {
+              "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "public_key": {
+                "kty": "OKP",
+                "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "algorithm": "Ed25519",
+                "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+              },
+              "accountable_principal_id": "ak:did_core:webvh:z6mkfixture",
+              "agent_key_scope": {
+                "actions": [
+                  "ak.self.account.read.viewer.v1",
+                  "ak.self.committed_event.read.scan.v1"
+                ],
+                "resources": [
+                  {
+                    "kind": "realm",
+                    "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+                  }
+                ],
+                "constraints": []
+              },
+              "audience": [
+                "ak:did_core:web:successor-station.example"
+              ],
+              "issued_at": "2026-08-20T00:01:00.000Z",
+              "expected_control_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi"
+            },
+            "event_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+              "event_digest": "sha256:1ff940762a463c4387c2e59f3155d957e56a91c9679675d482c47145328dc1e4",
+              "created_at": "2026-08-20T00:01:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..45Fd1xjOpAbqODEOhtugAtENu7MG4uQQd7KtZs38yrMKSgfvXZqmRzLF9tAdjmAt-sGEyqJTSM2TeiJmf2G8BQ"
+            }
+          },
+          "authorization": {
+            "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "agent_key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "public_key": {
+              "kty": "OKP",
+              "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "algorithm": "Ed25519",
+              "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+            },
+            "public_key_digest": "sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c",
+            "controller_principal_id": "ak:did_core:webvh:z6mkfixture",
+            "accepted_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+            "accepted_at": "2026-08-20T00:01:00.000Z",
+            "issued_at": "2026-08-20T00:01:00.000Z"
+          },
+          "key_state_witness": {
+            "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+            "current_state": {
+              "selector": {
+                "kind": "agent_key",
+                "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "agent_key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+              },
+              "source_stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "revision": {
+                "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+                "stream_position": 1
+              },
+              "value": {
+                "authorizations": [
+                  {
+                    "tag_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk:0",
+                    "value": {
+                      "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "public_key": {
+                        "kty": "OKP",
+                        "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                        "algorithm": "Ed25519",
+                        "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                      },
+                      "accountable_principal_id": "ak:did_core:webvh:z6mkfixture",
+                      "agent_key_scope": {
+                        "actions": [
+                          "ak.self.account.read.viewer.v1",
+                          "ak.self.committed_event.read.scan.v1"
+                        ],
+                        "resources": [
+                          {
+                            "kind": "realm",
+                            "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+                          }
+                        ],
+                        "constraints": []
+                      },
+                      "audience": [
+                        "ak:did_core:web:successor-station.example"
+                      ],
+                      "issued_at": "2026-08-20T00:01:00.000Z",
+                      "expected_control_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "agent_lifecycle_witness": {
+            "commit_id": "ak:stream_commit:AXA3INLNGrTVP6h_qrHkbTDE5sTmBAPQvGNNk9qUTx6c",
+            "current_state": {
+              "selector": {
+                "kind": "agent_status",
+                "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+              },
+              "source_stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "revision": {
+                "commit_id": "ak:stream_commit:AXA3INLNGrTVP6h_qrHkbTDE5sTmBAPQvGNNk9qUTx6c",
+                "stream_position": 3
+              },
+              "value": "active"
+            },
+            "accepted_status_event": {
+              "kind": "ak.self.agent.resume",
+              "scope_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "actor_id": {
+                "kind": "account",
+                "account_id": {
+                  "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                  "station_id": "ak:did_core:web:successor-station.example"
+                }
+              },
+              "executed_by": {
+                "kind": "account",
+                "account_id": {
+                  "principal_id": "ak:did_core:webvh:z6mkfixture",
+                  "station_id": "ak:did_core:web:successor-station.example"
+                }
+              },
+              "authorization_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "created_at": "2026-08-20T00:03:00.000Z",
+              "payload": {
+                "transition": "resume",
+                "expected_status": "paused",
+                "status_changed_at": "2026-08-20T00:03:00.000Z"
+              },
+              "event_id": "ak:event:AWjPp5B5Nf647G9HibvoLa-GSFknK41wRkMlYY4_QSJS",
+              "producer_proof": {
+                "kind": "detached_jws",
+                "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+                "event_digest": "sha256:68cfa7907935feb8ec6f4789bbe82daf864859272b8d70464325618e3f412252",
+                "created_at": "2026-08-20T00:03:00.000Z",
+                "jws": "eyJhbGciOiJFZDI1NTE5In0..Hj_VakTefSKqsAKqfCmIIU26CrZRSo1DYMtL2vME60MeW1HeIuBnj6r-h-mgG64ncG9IVOwz4MX3dzEQS4G1BA"
+              }
+            },
+            "provenance": {
+              "kind": "resume",
+              "resume_event_id": "ak:event:AWjPp5B5Nf647G9HibvoLa-GSFknK41wRkMlYY4_QSJS"
+            }
+          },
+          "commits": [
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 0,
+              "previous_commit_ref": null,
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:00:00.000Z",
+              "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:b5ca767f98117518c0b4f7b65b044d3930b9a35de0b15a3282af184e6113d912",
+                "created_at": "2026-08-20T00:00:00.000Z",
+                "signature": "GG5wIVjfT-mDdpUR1x5o4i0beyJtw3c70gNZwtKncx0N4Y5K9NVLF1V9WePEHeR5w9kLT1Wq0n0Z7zjIifgDCQ"
+              }
+            },
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 1,
+              "previous_commit_ref": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:01:00.000Z",
+              "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:231fba8549c5770a953950e64194a8f3c77972c2f1f2bbce4bd3bc11a7aa90eb",
+                "created_at": "2026-08-20T00:01:00.000Z",
+                "signature": "vUdREwD9Hq5aO0rzjXOnB8VoV6hLSk5lOi0hBPI3y9d1QB9cV6OyTUb6kB5ZEToR5T35Wr7RBW7Z1zsD9ltkCA"
+              }
+            },
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 2,
+              "previous_commit_ref": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "event_ref": "ak:event:AXR_2xpSdL8nY5pQYsvrsCmrt2paNpVW3MfZvsS6Lx3A",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:02:00.000Z",
+              "commit_id": "ak:stream_commit:Ad8xbtW70UAxxb-z04pcydlOvOvX9Zizmppz8k6SflGm",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:e402aa0d9ff454fe72e6d29454c14ad1304de86b7fc4ab809820e992e36c969b",
+                "created_at": "2026-08-20T00:02:00.000Z",
+                "signature": "yshLWpmQA6U5Su8nUVY-jmxubHs9-AEoNDfypwaj1Cslzq8TxO6wcB2oj6QIjqoWbPOwh9QNm4CElHyEEYtaDQ"
+              }
+            },
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 3,
+              "previous_commit_ref": "ak:stream_commit:Ad8xbtW70UAxxb-z04pcydlOvOvX9Zizmppz8k6SflGm",
+              "event_ref": "ak:event:AWjPp5B5Nf647G9HibvoLa-GSFknK41wRkMlYY4_QSJS",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:03:00.000Z",
+              "commit_id": "ak:stream_commit:AXA3INLNGrTVP6h_qrHkbTDE5sTmBAPQvGNNk9qUTx6c",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:aa5389c1c29619a287a52436b0203dceafa3ab5b68d2f03ff78191509c1e1328",
+                "created_at": "2026-08-20T00:03:00.000Z",
+                "signature": "awu4kGQUqhMdFSh6m6e22bRjzDvayq9uYwfPnxXJMj_IfslNSipDjvDWSiZfGrWgAdEFcAdnKvmHKetH5zAGCQ"
+              }
+            }
+          ],
+          "authority_bundle": {
+            "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "signer_histories": [
+              {
+                "service_id": "ak:did_core:web:successor-station.example",
+                "service_kind": "station",
+                "method_history_evidence": {
+                  "evidence_kind": "did_web_document",
+                  "boundary": {
+                    "from_method_history_head": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "to_method_history_head": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "from_version_id": "synthetic-jcs-sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "to_version_id": "synthetic-jcs-sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb"
+                  },
+                  "evidence": {
+                    "kind": "ak.did.binding_evidence.v1",
+                    "method": "web",
+                    "document_digest": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "method_proofs": []
+                  }
+                },
+                "normalized_did_document": {
+                  "did": "did:web:successor-station.example",
+                  "contexts": [
+                    "https://www.w3.org/ns/did/v1"
+                  ],
+                  "controller_dids": [
+                    "did:web:successor-station.example"
+                  ],
+                  "also_known_as": [],
+                  "verification_methods": [
+                    {
+                      "verification_method": "did:web:successor-station.example#assertion-1",
+                      "controller_did": "did:web:successor-station.example",
+                      "verification_method_suite": "JsonWebKey2020",
+                      "public_key_material": {
+                        "publicKeyJwk": {
+                          "kty": "OKP",
+                          "crv": "Ed25519",
+                          "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                        }
+                      },
+                      "extensions": []
+                    }
+                  ],
+                  "authentication": [],
+                  "assertion_methods": [
+                    {
+                      "verification_method": "did:web:successor-station.example#assertion-1"
+                    }
+                  ],
+                  "key_agreements": [],
+                  "capability_invocations": [],
+                  "capability_delegations": [],
+                  "services": [
+                    {
+                      "uri": "did:web:successor-station.example#arkret",
+                      "protocol_names": [
+                        "ArkretService"
+                      ],
+                      "endpoint": "https://successor-station.example/",
+                      "extensions": [
+                        {
+                          "name": "service_kind",
+                          "value": "station"
+                        }
+                      ]
+                    }
+                  ],
+                  "metadata": {},
+                  "extensions": []
+                }
+              }
+            ]
+          },
+          "signer_dependencies": [],
+          "producer_bindings": [
+            {
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "accepted_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            },
+            {
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "accepted_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            },
+            {
+              "event_ref": "ak:event:AWjPp5B5Nf647G9HibvoLa-GSFknK41wRkMlYY4_QSJS",
+              "accepted_commit_id": "ak:stream_commit:AXA3INLNGrTVP6h_qrHkbTDE5sTmBAPQvGNNk9qUTx6c",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            }
+          ]
+        },
+        "state_digest": "sha256:af53bc60928d4893b0da75f62ca1f32e1ca295265c155efa0b32f546ac29cc68",
+        "attestation": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "verification_method": "did:web:successor-station.example#assertion-1",
+          "state_digest": "sha256:af53bc60928d4893b0da75f62ca1f32e1ca295265c155efa0b32f546ac29cc68",
+          "issued_at": "2026-08-20T00:03:30.000Z",
+          "expires_at": "2026-08-20T00:08:30.000Z",
+          "proof": {
+            "kind": "detached_jws",
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..li7SEPTaTk2Ocr5yxG-dtCZQ9auu7Kws1WkfaPFAXvOOtqQ8PJL8VtJ7vvMhSRhQWW2rmFeofb-_fIYKpKyGDw"
+          }
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "derived_lifecycle_commit_position": 3
+      }
+    },
+    {
+      "name": "historical_materialization_accept",
+      "vector_id": "ak.vector.agent.historical_evidence_materialization.v1",
+      "verification_mode": "historical_event",
+      "target_event_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+      "verifier_now": "2026-12-15T00:00:00.000Z",
+      "evidence": {
+        "schema": "ak.schema.agent_authority_state_evidence.v1",
+        "state": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "source_commit_id": "ak:stream_commit:AXA3INLNGrTVP6h_qrHkbTDE5sTmBAPQvGNNk9qUTx6c",
+          "pcr_genesis_event": {
+            "kind": "ak.realm.create",
+            "scope_ref": {
+              "kind": "realm_genesis"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "executed_by": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "authorization_ref": "ak.authority.owned_agent_birth_anchor.v1",
+            "created_at": "2026-08-20T00:00:00.000Z",
+            "payload": {
+              "object": {
+                "schema": "ak.schema.realm_genesis.v1",
+                "purpose": "principal_control",
+                "genesis_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "trust_domain": "ak:trust_domain:station.example",
+                "security_class": "standard",
+                "governance_station_id": "ak:did_core:web:successor-station.example",
+                "initial_join_rule": "closed",
+                "initial_history_access": "since_join",
+                "initial_encryption_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1",
+                "initial_discoverability": "secret",
+                "initial_resolution": {
+                  "did": "did:webvh:z6mkfixture:alice.example",
+                  "method_history_head": "sha256:3d4912ba1f736732cb788f468b628534ff792fc39686d632962d201c97900809",
+                  "version_id": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut"
+                }
+              }
+            },
+            "event_id": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+              "event_digest": "sha256:6d1529aa1c9034be027e4fca08622a3c1957629177d71b7cdb2771a3585fcbcb",
+              "created_at": "2026-08-20T00:00:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..ahJi-Drk0c1ZedhlZWGtMyFaggh030xqL6VwFAJ2C53OALG3J5UuDzb6554-j-ZI9NtKpWNa061FkVXyXXA0CQ"
+            }
+          },
+          "key_authorization_event": {
+            "kind": "ak.agent.key.authorize",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "executed_by": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "authorization_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "created_at": "2026-08-20T00:01:00.000Z",
+            "payload": {
+              "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "public_key": {
+                "kty": "OKP",
+                "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "algorithm": "Ed25519",
+                "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+              },
+              "accountable_principal_id": "ak:did_core:webvh:z6mkfixture",
+              "agent_key_scope": {
+                "actions": [
+                  "ak.self.account.read.viewer.v1",
+                  "ak.self.committed_event.read.scan.v1"
+                ],
+                "resources": [
+                  {
+                    "kind": "realm",
+                    "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+                  }
+                ],
+                "constraints": []
+              },
+              "audience": [
+                "ak:did_core:web:successor-station.example"
+              ],
+              "issued_at": "2026-08-20T00:01:00.000Z",
+              "expected_control_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi"
+            },
+            "event_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+              "event_digest": "sha256:1ff940762a463c4387c2e59f3155d957e56a91c9679675d482c47145328dc1e4",
+              "created_at": "2026-08-20T00:01:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..45Fd1xjOpAbqODEOhtugAtENu7MG4uQQd7KtZs38yrMKSgfvXZqmRzLF9tAdjmAt-sGEyqJTSM2TeiJmf2G8BQ"
+            }
+          },
+          "authorization": {
+            "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "agent_key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "public_key": {
+              "kty": "OKP",
+              "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "algorithm": "Ed25519",
+              "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+            },
+            "public_key_digest": "sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c",
+            "controller_principal_id": "ak:did_core:webvh:z6mkfixture",
+            "accepted_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+            "accepted_at": "2026-08-20T00:01:00.000Z",
+            "issued_at": "2026-08-20T00:01:00.000Z"
+          },
+          "key_state_witness": {
+            "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+            "current_state": {
+              "selector": {
+                "kind": "agent_key",
+                "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "agent_key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+              },
+              "source_stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "revision": {
+                "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+                "stream_position": 1
+              },
+              "value": {
+                "authorizations": [
+                  {
+                    "tag_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk:0",
+                    "value": {
+                      "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "public_key": {
+                        "kty": "OKP",
+                        "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                        "algorithm": "Ed25519",
+                        "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                      },
+                      "accountable_principal_id": "ak:did_core:webvh:z6mkfixture",
+                      "agent_key_scope": {
+                        "actions": [
+                          "ak.self.account.read.viewer.v1",
+                          "ak.self.committed_event.read.scan.v1"
+                        ],
+                        "resources": [
+                          {
+                            "kind": "realm",
+                            "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+                          }
+                        ],
+                        "constraints": []
+                      },
+                      "audience": [
+                        "ak:did_core:web:successor-station.example"
+                      ],
+                      "issued_at": "2026-08-20T00:01:00.000Z",
+                      "expected_control_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "agent_lifecycle_witness": {
+            "commit_id": "ak:stream_commit:AXA3INLNGrTVP6h_qrHkbTDE5sTmBAPQvGNNk9qUTx6c",
+            "current_state": {
+              "selector": {
+                "kind": "agent_status",
+                "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+              },
+              "source_stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "revision": {
+                "commit_id": "ak:stream_commit:AXA3INLNGrTVP6h_qrHkbTDE5sTmBAPQvGNNk9qUTx6c",
+                "stream_position": 3
+              },
+              "value": "active"
+            },
+            "accepted_status_event": {
+              "kind": "ak.self.agent.resume",
+              "scope_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "actor_id": {
+                "kind": "account",
+                "account_id": {
+                  "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                  "station_id": "ak:did_core:web:successor-station.example"
+                }
+              },
+              "executed_by": {
+                "kind": "account",
+                "account_id": {
+                  "principal_id": "ak:did_core:webvh:z6mkfixture",
+                  "station_id": "ak:did_core:web:successor-station.example"
+                }
+              },
+              "authorization_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "created_at": "2026-08-20T00:03:00.000Z",
+              "payload": {
+                "transition": "resume",
+                "expected_status": "paused",
+                "status_changed_at": "2026-08-20T00:03:00.000Z"
+              },
+              "event_id": "ak:event:AWjPp5B5Nf647G9HibvoLa-GSFknK41wRkMlYY4_QSJS",
+              "producer_proof": {
+                "kind": "detached_jws",
+                "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+                "event_digest": "sha256:68cfa7907935feb8ec6f4789bbe82daf864859272b8d70464325618e3f412252",
+                "created_at": "2026-08-20T00:03:00.000Z",
+                "jws": "eyJhbGciOiJFZDI1NTE5In0..Hj_VakTefSKqsAKqfCmIIU26CrZRSo1DYMtL2vME60MeW1HeIuBnj6r-h-mgG64ncG9IVOwz4MX3dzEQS4G1BA"
+              }
+            },
+            "provenance": {
+              "kind": "resume",
+              "resume_event_id": "ak:event:AWjPp5B5Nf647G9HibvoLa-GSFknK41wRkMlYY4_QSJS"
+            }
+          },
+          "commits": [
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 0,
+              "previous_commit_ref": null,
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:00:00.000Z",
+              "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:b5ca767f98117518c0b4f7b65b044d3930b9a35de0b15a3282af184e6113d912",
+                "created_at": "2026-08-20T00:00:00.000Z",
+                "signature": "GG5wIVjfT-mDdpUR1x5o4i0beyJtw3c70gNZwtKncx0N4Y5K9NVLF1V9WePEHeR5w9kLT1Wq0n0Z7zjIifgDCQ"
+              }
+            },
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 1,
+              "previous_commit_ref": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:01:00.000Z",
+              "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:231fba8549c5770a953950e64194a8f3c77972c2f1f2bbce4bd3bc11a7aa90eb",
+                "created_at": "2026-08-20T00:01:00.000Z",
+                "signature": "vUdREwD9Hq5aO0rzjXOnB8VoV6hLSk5lOi0hBPI3y9d1QB9cV6OyTUb6kB5ZEToR5T35Wr7RBW7Z1zsD9ltkCA"
+              }
+            },
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 2,
+              "previous_commit_ref": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "event_ref": "ak:event:AXR_2xpSdL8nY5pQYsvrsCmrt2paNpVW3MfZvsS6Lx3A",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:02:00.000Z",
+              "commit_id": "ak:stream_commit:Ad8xbtW70UAxxb-z04pcydlOvOvX9Zizmppz8k6SflGm",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:e402aa0d9ff454fe72e6d29454c14ad1304de86b7fc4ab809820e992e36c969b",
+                "created_at": "2026-08-20T00:02:00.000Z",
+                "signature": "yshLWpmQA6U5Su8nUVY-jmxubHs9-AEoNDfypwaj1Cslzq8TxO6wcB2oj6QIjqoWbPOwh9QNm4CElHyEEYtaDQ"
+              }
+            },
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 3,
+              "previous_commit_ref": "ak:stream_commit:Ad8xbtW70UAxxb-z04pcydlOvOvX9Zizmppz8k6SflGm",
+              "event_ref": "ak:event:AWjPp5B5Nf647G9HibvoLa-GSFknK41wRkMlYY4_QSJS",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:03:00.000Z",
+              "commit_id": "ak:stream_commit:AXA3INLNGrTVP6h_qrHkbTDE5sTmBAPQvGNNk9qUTx6c",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:aa5389c1c29619a287a52436b0203dceafa3ab5b68d2f03ff78191509c1e1328",
+                "created_at": "2026-08-20T00:03:00.000Z",
+                "signature": "awu4kGQUqhMdFSh6m6e22bRjzDvayq9uYwfPnxXJMj_IfslNSipDjvDWSiZfGrWgAdEFcAdnKvmHKetH5zAGCQ"
+              }
+            }
+          ],
+          "authority_bundle": {
+            "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "signer_histories": [
+              {
+                "service_id": "ak:did_core:web:successor-station.example",
+                "service_kind": "station",
+                "method_history_evidence": {
+                  "evidence_kind": "did_web_document",
+                  "boundary": {
+                    "from_method_history_head": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "to_method_history_head": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "from_version_id": "synthetic-jcs-sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "to_version_id": "synthetic-jcs-sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb"
+                  },
+                  "evidence": {
+                    "kind": "ak.did.binding_evidence.v1",
+                    "method": "web",
+                    "document_digest": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "method_proofs": []
+                  }
+                },
+                "normalized_did_document": {
+                  "did": "did:web:successor-station.example",
+                  "contexts": [
+                    "https://www.w3.org/ns/did/v1"
+                  ],
+                  "controller_dids": [
+                    "did:web:successor-station.example"
+                  ],
+                  "also_known_as": [],
+                  "verification_methods": [
+                    {
+                      "verification_method": "did:web:successor-station.example#assertion-1",
+                      "controller_did": "did:web:successor-station.example",
+                      "verification_method_suite": "JsonWebKey2020",
+                      "public_key_material": {
+                        "publicKeyJwk": {
+                          "kty": "OKP",
+                          "crv": "Ed25519",
+                          "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                        }
+                      },
+                      "extensions": []
+                    }
+                  ],
+                  "authentication": [],
+                  "assertion_methods": [
+                    {
+                      "verification_method": "did:web:successor-station.example#assertion-1"
+                    }
+                  ],
+                  "key_agreements": [],
+                  "capability_invocations": [],
+                  "capability_delegations": [],
+                  "services": [
+                    {
+                      "uri": "did:web:successor-station.example#arkret",
+                      "protocol_names": [
+                        "ArkretService"
+                      ],
+                      "endpoint": "https://successor-station.example/",
+                      "extensions": [
+                        {
+                          "name": "service_kind",
+                          "value": "station"
+                        }
+                      ]
+                    }
+                  ],
+                  "metadata": {},
+                  "extensions": []
+                }
+              }
+            ]
+          },
+          "signer_dependencies": [],
+          "producer_bindings": [
+            {
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "accepted_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            },
+            {
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "accepted_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            },
+            {
+              "event_ref": "ak:event:AWjPp5B5Nf647G9HibvoLa-GSFknK41wRkMlYY4_QSJS",
+              "accepted_commit_id": "ak:stream_commit:AXA3INLNGrTVP6h_qrHkbTDE5sTmBAPQvGNNk9qUTx6c",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            }
+          ]
+        },
+        "state_digest": "sha256:af53bc60928d4893b0da75f62ca1f32e1ca295265c155efa0b32f546ac29cc68",
+        "attestation": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "verification_method": "did:web:successor-station.example#assertion-1",
+          "state_digest": "sha256:af53bc60928d4893b0da75f62ca1f32e1ca295265c155efa0b32f546ac29cc68",
+          "issued_at": "2026-08-20T00:03:30.000Z",
+          "expires_at": "2026-08-20T00:08:30.000Z",
+          "proof": {
+            "kind": "detached_jws",
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..li7SEPTaTk2Ocr5yxG-dtCZQ9auu7Kws1WkfaPFAXvOOtqQ8PJL8VtJ7vvMhSRhQWW2rmFeofb-_fIYKpKyGDw"
+          }
+        }
+      },
+      "expected": {
+        "accepted": true,
+        "state_digest": "sha256:af53bc60928d4893b0da75f62ca1f32e1ca295265c155efa0b32f546ac29cc68",
+        "replay_same_root": "idempotent_noop",
+        "replay_conflicting_root": "conflict_rejected"
+      }
+    }
+  ],
+  "negative_cases": [
+    {
+      "name": "genesis_with_accepted_status_event_rejected",
+      "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
+      "evidence": {
+        "schema": "ak.schema.agent_authority_state_evidence.v1",
+        "state": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "source_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+          "pcr_genesis_event": {
+            "kind": "ak.realm.create",
+            "scope_ref": {
+              "kind": "realm_genesis"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "executed_by": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "authorization_ref": "ak.authority.owned_agent_birth_anchor.v1",
+            "created_at": "2026-08-20T00:00:00.000Z",
+            "payload": {
+              "object": {
+                "schema": "ak.schema.realm_genesis.v1",
+                "purpose": "principal_control",
+                "genesis_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "trust_domain": "ak:trust_domain:station.example",
+                "security_class": "standard",
+                "governance_station_id": "ak:did_core:web:successor-station.example",
+                "initial_join_rule": "closed",
+                "initial_history_access": "since_join",
+                "initial_encryption_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1",
+                "initial_discoverability": "secret",
+                "initial_resolution": {
+                  "did": "did:webvh:z6mkfixture:alice.example",
+                  "method_history_head": "sha256:3d4912ba1f736732cb788f468b628534ff792fc39686d632962d201c97900809",
+                  "version_id": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut"
+                }
+              }
+            },
+            "event_id": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+              "event_digest": "sha256:6d1529aa1c9034be027e4fca08622a3c1957629177d71b7cdb2771a3585fcbcb",
+              "created_at": "2026-08-20T00:00:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..ahJi-Drk0c1ZedhlZWGtMyFaggh030xqL6VwFAJ2C53OALG3J5UuDzb6554-j-ZI9NtKpWNa061FkVXyXXA0CQ"
+            }
+          },
+          "key_authorization_event": {
+            "kind": "ak.agent.key.authorize",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "executed_by": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "authorization_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "created_at": "2026-08-20T00:01:00.000Z",
+            "payload": {
+              "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "public_key": {
+                "kty": "OKP",
+                "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "algorithm": "Ed25519",
+                "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+              },
+              "accountable_principal_id": "ak:did_core:webvh:z6mkfixture",
+              "agent_key_scope": {
+                "actions": [
+                  "ak.self.account.read.viewer.v1",
+                  "ak.self.committed_event.read.scan.v1"
+                ],
+                "resources": [
+                  {
+                    "kind": "realm",
+                    "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+                  }
+                ],
+                "constraints": []
+              },
+              "audience": [
+                "ak:did_core:web:successor-station.example"
+              ],
+              "issued_at": "2026-08-20T00:01:00.000Z",
+              "expected_control_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi"
+            },
+            "event_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+              "event_digest": "sha256:1ff940762a463c4387c2e59f3155d957e56a91c9679675d482c47145328dc1e4",
+              "created_at": "2026-08-20T00:01:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..45Fd1xjOpAbqODEOhtugAtENu7MG4uQQd7KtZs38yrMKSgfvXZqmRzLF9tAdjmAt-sGEyqJTSM2TeiJmf2G8BQ"
+            }
+          },
+          "authorization": {
+            "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "agent_key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "public_key": {
+              "kty": "OKP",
+              "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "algorithm": "Ed25519",
+              "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+            },
+            "public_key_digest": "sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c",
+            "controller_principal_id": "ak:did_core:webvh:z6mkfixture",
+            "accepted_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+            "accepted_at": "2026-08-20T00:01:00.000Z",
+            "issued_at": "2026-08-20T00:01:00.000Z"
+          },
+          "key_state_witness": {
+            "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+            "current_state": {
+              "selector": {
+                "kind": "agent_key",
+                "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "agent_key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+              },
+              "source_stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "revision": {
+                "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+                "stream_position": 1
+              },
+              "value": {
+                "authorizations": [
+                  {
+                    "tag_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk:0",
+                    "value": {
+                      "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "public_key": {
+                        "kty": "OKP",
+                        "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                        "algorithm": "Ed25519",
+                        "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                      },
+                      "accountable_principal_id": "ak:did_core:webvh:z6mkfixture",
+                      "agent_key_scope": {
+                        "actions": [
+                          "ak.self.account.read.viewer.v1",
+                          "ak.self.committed_event.read.scan.v1"
+                        ],
+                        "resources": [
+                          {
+                            "kind": "realm",
+                            "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+                          }
+                        ],
+                        "constraints": []
+                      },
+                      "audience": [
+                        "ak:did_core:web:successor-station.example"
+                      ],
+                      "issued_at": "2026-08-20T00:01:00.000Z",
+                      "expected_control_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "agent_lifecycle_witness": {
+            "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+            "current_state": {
+              "selector": {
+                "kind": "agent_status",
+                "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+              },
+              "source_stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "revision": {
+                "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+                "stream_position": 0
+              },
+              "value": "active"
+            },
+            "provenance": {
+              "kind": "genesis",
+              "realm_create_event_id": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+            },
+            "accepted_status_event": {
+              "kind": "ak.realm.create",
+              "scope_ref": {
+                "kind": "realm_genesis"
+              },
+              "actor_id": {
+                "kind": "account",
+                "account_id": {
+                  "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                  "station_id": "ak:did_core:web:successor-station.example"
+                }
+              },
+              "executed_by": {
+                "kind": "account",
+                "account_id": {
+                  "principal_id": "ak:did_core:webvh:z6mkfixture",
+                  "station_id": "ak:did_core:web:successor-station.example"
+                }
+              },
+              "authorization_ref": "ak.authority.owned_agent_birth_anchor.v1",
+              "created_at": "2026-08-20T00:00:00.000Z",
+              "payload": {
+                "object": {
+                  "schema": "ak.schema.realm_genesis.v1",
+                  "purpose": "principal_control",
+                  "genesis_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                  "trust_domain": "ak:trust_domain:station.example",
+                  "security_class": "standard",
+                  "governance_station_id": "ak:did_core:web:successor-station.example",
+                  "initial_join_rule": "closed",
+                  "initial_history_access": "since_join",
+                  "initial_encryption_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1",
+                  "initial_discoverability": "secret",
+                  "initial_resolution": {
+                    "did": "did:webvh:z6mkfixture:alice.example",
+                    "method_history_head": "sha256:3d4912ba1f736732cb788f468b628534ff792fc39686d632962d201c97900809",
+                    "version_id": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut"
+                  }
+                }
+              },
+              "event_id": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "producer_proof": {
+                "kind": "detached_jws",
+                "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+                "event_digest": "sha256:6d1529aa1c9034be027e4fca08622a3c1957629177d71b7cdb2771a3585fcbcb",
+                "created_at": "2026-08-20T00:00:00.000Z",
+                "jws": "eyJhbGciOiJFZDI1NTE5In0..ahJi-Drk0c1ZedhlZWGtMyFaggh030xqL6VwFAJ2C53OALG3J5UuDzb6554-j-ZI9NtKpWNa061FkVXyXXA0CQ"
+              }
+            }
+          },
+          "commits": [
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 0,
+              "previous_commit_ref": null,
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:00:00.000Z",
+              "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:b5ca767f98117518c0b4f7b65b044d3930b9a35de0b15a3282af184e6113d912",
+                "created_at": "2026-08-20T00:00:00.000Z",
+                "signature": "GG5wIVjfT-mDdpUR1x5o4i0beyJtw3c70gNZwtKncx0N4Y5K9NVLF1V9WePEHeR5w9kLT1Wq0n0Z7zjIifgDCQ"
+              }
+            },
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 1,
+              "previous_commit_ref": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:01:00.000Z",
+              "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:231fba8549c5770a953950e64194a8f3c77972c2f1f2bbce4bd3bc11a7aa90eb",
+                "created_at": "2026-08-20T00:01:00.000Z",
+                "signature": "vUdREwD9Hq5aO0rzjXOnB8VoV6hLSk5lOi0hBPI3y9d1QB9cV6OyTUb6kB5ZEToR5T35Wr7RBW7Z1zsD9ltkCA"
+              }
+            }
+          ],
+          "authority_bundle": {
+            "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "signer_histories": [
+              {
+                "service_id": "ak:did_core:web:successor-station.example",
+                "service_kind": "station",
+                "method_history_evidence": {
+                  "evidence_kind": "did_web_document",
+                  "boundary": {
+                    "from_method_history_head": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "to_method_history_head": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "from_version_id": "synthetic-jcs-sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "to_version_id": "synthetic-jcs-sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb"
+                  },
+                  "evidence": {
+                    "kind": "ak.did.binding_evidence.v1",
+                    "method": "web",
+                    "document_digest": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "method_proofs": []
+                  }
+                },
+                "normalized_did_document": {
+                  "did": "did:web:successor-station.example",
+                  "contexts": [
+                    "https://www.w3.org/ns/did/v1"
+                  ],
+                  "controller_dids": [
+                    "did:web:successor-station.example"
+                  ],
+                  "also_known_as": [],
+                  "verification_methods": [
+                    {
+                      "verification_method": "did:web:successor-station.example#assertion-1",
+                      "controller_did": "did:web:successor-station.example",
+                      "verification_method_suite": "JsonWebKey2020",
+                      "public_key_material": {
+                        "publicKeyJwk": {
+                          "kty": "OKP",
+                          "crv": "Ed25519",
+                          "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                        }
+                      },
+                      "extensions": []
+                    }
+                  ],
+                  "authentication": [],
+                  "assertion_methods": [
+                    {
+                      "verification_method": "did:web:successor-station.example#assertion-1"
+                    }
+                  ],
+                  "key_agreements": [],
+                  "capability_invocations": [],
+                  "capability_delegations": [],
+                  "services": [
+                    {
+                      "uri": "did:web:successor-station.example#arkret",
+                      "protocol_names": [
+                        "ArkretService"
+                      ],
+                      "endpoint": "https://successor-station.example/",
+                      "extensions": [
+                        {
+                          "name": "service_kind",
+                          "value": "station"
+                        }
+                      ]
+                    }
+                  ],
+                  "metadata": {},
+                  "extensions": []
+                }
+              }
+            ]
+          },
+          "signer_dependencies": [],
+          "producer_bindings": [
+            {
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "accepted_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            },
+            {
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "accepted_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            }
+          ]
+        },
+        "state_digest": "sha256:6e9a2dfc050cbb06106bac96d4c0d96e2dfe579ee4cb00ddf17b8e33d810fe88",
+        "attestation": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "verification_method": "did:web:successor-station.example#assertion-1",
+          "state_digest": "sha256:6e9a2dfc050cbb06106bac96d4c0d96e2dfe579ee4cb00ddf17b8e33d810fe88",
+          "issued_at": "2026-08-20T00:01:30.000Z",
+          "expires_at": "2026-08-20T00:06:30.000Z",
+          "proof": {
+            "kind": "detached_jws",
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..Lm6OMdIe4XnOBc8aArVQQvd4Q5SCW9da6xMPrpGVMMSwXFDBO8hHYkQF5zN8bv7NzJDxmltEN8m7mXblUVRSDA"
+          }
+        }
+      },
+      "expected": "schema_violation"
+    },
+    {
+      "name": "non_genesis_missing_accepted_status_event_rejected",
+      "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
+      "evidence": {
+        "schema": "ak.schema.agent_authority_state_evidence.v1",
+        "state": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "source_commit_id": "ak:stream_commit:AXA3INLNGrTVP6h_qrHkbTDE5sTmBAPQvGNNk9qUTx6c",
+          "pcr_genesis_event": {
+            "kind": "ak.realm.create",
+            "scope_ref": {
+              "kind": "realm_genesis"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "executed_by": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "authorization_ref": "ak.authority.owned_agent_birth_anchor.v1",
+            "created_at": "2026-08-20T00:00:00.000Z",
+            "payload": {
+              "object": {
+                "schema": "ak.schema.realm_genesis.v1",
+                "purpose": "principal_control",
+                "genesis_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "trust_domain": "ak:trust_domain:station.example",
+                "security_class": "standard",
+                "governance_station_id": "ak:did_core:web:successor-station.example",
+                "initial_join_rule": "closed",
+                "initial_history_access": "since_join",
+                "initial_encryption_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1",
+                "initial_discoverability": "secret",
+                "initial_resolution": {
+                  "did": "did:webvh:z6mkfixture:alice.example",
+                  "method_history_head": "sha256:3d4912ba1f736732cb788f468b628534ff792fc39686d632962d201c97900809",
+                  "version_id": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut"
+                }
+              }
+            },
+            "event_id": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+              "event_digest": "sha256:6d1529aa1c9034be027e4fca08622a3c1957629177d71b7cdb2771a3585fcbcb",
+              "created_at": "2026-08-20T00:00:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..ahJi-Drk0c1ZedhlZWGtMyFaggh030xqL6VwFAJ2C53OALG3J5UuDzb6554-j-ZI9NtKpWNa061FkVXyXXA0CQ"
+            }
+          },
+          "key_authorization_event": {
+            "kind": "ak.agent.key.authorize",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "executed_by": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "authorization_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "created_at": "2026-08-20T00:01:00.000Z",
+            "payload": {
+              "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "public_key": {
+                "kty": "OKP",
+                "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "algorithm": "Ed25519",
+                "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+              },
+              "accountable_principal_id": "ak:did_core:webvh:z6mkfixture",
+              "agent_key_scope": {
+                "actions": [
+                  "ak.self.account.read.viewer.v1",
+                  "ak.self.committed_event.read.scan.v1"
+                ],
+                "resources": [
+                  {
+                    "kind": "realm",
+                    "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+                  }
+                ],
+                "constraints": []
+              },
+              "audience": [
+                "ak:did_core:web:successor-station.example"
+              ],
+              "issued_at": "2026-08-20T00:01:00.000Z",
+              "expected_control_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi"
+            },
+            "event_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+              "event_digest": "sha256:1ff940762a463c4387c2e59f3155d957e56a91c9679675d482c47145328dc1e4",
+              "created_at": "2026-08-20T00:01:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..45Fd1xjOpAbqODEOhtugAtENu7MG4uQQd7KtZs38yrMKSgfvXZqmRzLF9tAdjmAt-sGEyqJTSM2TeiJmf2G8BQ"
+            }
+          },
+          "authorization": {
+            "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "agent_key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "public_key": {
+              "kty": "OKP",
+              "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "algorithm": "Ed25519",
+              "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+            },
+            "public_key_digest": "sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c",
+            "controller_principal_id": "ak:did_core:webvh:z6mkfixture",
+            "accepted_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+            "accepted_at": "2026-08-20T00:01:00.000Z",
+            "issued_at": "2026-08-20T00:01:00.000Z"
+          },
+          "key_state_witness": {
+            "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+            "current_state": {
+              "selector": {
+                "kind": "agent_key",
+                "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "agent_key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+              },
+              "source_stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "revision": {
+                "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+                "stream_position": 1
+              },
+              "value": {
+                "authorizations": [
+                  {
+                    "tag_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk:0",
+                    "value": {
+                      "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "public_key": {
+                        "kty": "OKP",
+                        "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                        "algorithm": "Ed25519",
+                        "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                      },
+                      "accountable_principal_id": "ak:did_core:webvh:z6mkfixture",
+                      "agent_key_scope": {
+                        "actions": [
+                          "ak.self.account.read.viewer.v1",
+                          "ak.self.committed_event.read.scan.v1"
+                        ],
+                        "resources": [
+                          {
+                            "kind": "realm",
+                            "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+                          }
+                        ],
+                        "constraints": []
+                      },
+                      "audience": [
+                        "ak:did_core:web:successor-station.example"
+                      ],
+                      "issued_at": "2026-08-20T00:01:00.000Z",
+                      "expected_control_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "agent_lifecycle_witness": {
+            "commit_id": "ak:stream_commit:AXA3INLNGrTVP6h_qrHkbTDE5sTmBAPQvGNNk9qUTx6c",
+            "current_state": {
+              "selector": {
+                "kind": "agent_status",
+                "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+              },
+              "source_stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "revision": {
+                "commit_id": "ak:stream_commit:AXA3INLNGrTVP6h_qrHkbTDE5sTmBAPQvGNNk9qUTx6c",
+                "stream_position": 3
+              },
+              "value": "active"
+            },
+            "provenance": {
+              "kind": "resume",
+              "resume_event_id": "ak:event:AWjPp5B5Nf647G9HibvoLa-GSFknK41wRkMlYY4_QSJS"
+            }
+          },
+          "commits": [
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 0,
+              "previous_commit_ref": null,
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:00:00.000Z",
+              "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:b5ca767f98117518c0b4f7b65b044d3930b9a35de0b15a3282af184e6113d912",
+                "created_at": "2026-08-20T00:00:00.000Z",
+                "signature": "GG5wIVjfT-mDdpUR1x5o4i0beyJtw3c70gNZwtKncx0N4Y5K9NVLF1V9WePEHeR5w9kLT1Wq0n0Z7zjIifgDCQ"
+              }
+            },
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 1,
+              "previous_commit_ref": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:01:00.000Z",
+              "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:231fba8549c5770a953950e64194a8f3c77972c2f1f2bbce4bd3bc11a7aa90eb",
+                "created_at": "2026-08-20T00:01:00.000Z",
+                "signature": "vUdREwD9Hq5aO0rzjXOnB8VoV6hLSk5lOi0hBPI3y9d1QB9cV6OyTUb6kB5ZEToR5T35Wr7RBW7Z1zsD9ltkCA"
+              }
+            },
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 2,
+              "previous_commit_ref": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "event_ref": "ak:event:AXR_2xpSdL8nY5pQYsvrsCmrt2paNpVW3MfZvsS6Lx3A",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:02:00.000Z",
+              "commit_id": "ak:stream_commit:Ad8xbtW70UAxxb-z04pcydlOvOvX9Zizmppz8k6SflGm",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:e402aa0d9ff454fe72e6d29454c14ad1304de86b7fc4ab809820e992e36c969b",
+                "created_at": "2026-08-20T00:02:00.000Z",
+                "signature": "yshLWpmQA6U5Su8nUVY-jmxubHs9-AEoNDfypwaj1Cslzq8TxO6wcB2oj6QIjqoWbPOwh9QNm4CElHyEEYtaDQ"
+              }
+            },
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 3,
+              "previous_commit_ref": "ak:stream_commit:Ad8xbtW70UAxxb-z04pcydlOvOvX9Zizmppz8k6SflGm",
+              "event_ref": "ak:event:AWjPp5B5Nf647G9HibvoLa-GSFknK41wRkMlYY4_QSJS",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:03:00.000Z",
+              "commit_id": "ak:stream_commit:AXA3INLNGrTVP6h_qrHkbTDE5sTmBAPQvGNNk9qUTx6c",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:aa5389c1c29619a287a52436b0203dceafa3ab5b68d2f03ff78191509c1e1328",
+                "created_at": "2026-08-20T00:03:00.000Z",
+                "signature": "awu4kGQUqhMdFSh6m6e22bRjzDvayq9uYwfPnxXJMj_IfslNSipDjvDWSiZfGrWgAdEFcAdnKvmHKetH5zAGCQ"
+              }
+            }
+          ],
+          "authority_bundle": {
+            "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "signer_histories": [
+              {
+                "service_id": "ak:did_core:web:successor-station.example",
+                "service_kind": "station",
+                "method_history_evidence": {
+                  "evidence_kind": "did_web_document",
+                  "boundary": {
+                    "from_method_history_head": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "to_method_history_head": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "from_version_id": "synthetic-jcs-sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "to_version_id": "synthetic-jcs-sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb"
+                  },
+                  "evidence": {
+                    "kind": "ak.did.binding_evidence.v1",
+                    "method": "web",
+                    "document_digest": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "method_proofs": []
+                  }
+                },
+                "normalized_did_document": {
+                  "did": "did:web:successor-station.example",
+                  "contexts": [
+                    "https://www.w3.org/ns/did/v1"
+                  ],
+                  "controller_dids": [
+                    "did:web:successor-station.example"
+                  ],
+                  "also_known_as": [],
+                  "verification_methods": [
+                    {
+                      "verification_method": "did:web:successor-station.example#assertion-1",
+                      "controller_did": "did:web:successor-station.example",
+                      "verification_method_suite": "JsonWebKey2020",
+                      "public_key_material": {
+                        "publicKeyJwk": {
+                          "kty": "OKP",
+                          "crv": "Ed25519",
+                          "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                        }
+                      },
+                      "extensions": []
+                    }
+                  ],
+                  "authentication": [],
+                  "assertion_methods": [
+                    {
+                      "verification_method": "did:web:successor-station.example#assertion-1"
+                    }
+                  ],
+                  "key_agreements": [],
+                  "capability_invocations": [],
+                  "capability_delegations": [],
+                  "services": [
+                    {
+                      "uri": "did:web:successor-station.example#arkret",
+                      "protocol_names": [
+                        "ArkretService"
+                      ],
+                      "endpoint": "https://successor-station.example/",
+                      "extensions": [
+                        {
+                          "name": "service_kind",
+                          "value": "station"
+                        }
+                      ]
+                    }
+                  ],
+                  "metadata": {},
+                  "extensions": []
+                }
+              }
+            ]
+          },
+          "signer_dependencies": [],
+          "producer_bindings": [
+            {
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "accepted_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            },
+            {
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "accepted_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            },
+            {
+              "event_ref": "ak:event:AWjPp5B5Nf647G9HibvoLa-GSFknK41wRkMlYY4_QSJS",
+              "accepted_commit_id": "ak:stream_commit:AXA3INLNGrTVP6h_qrHkbTDE5sTmBAPQvGNNk9qUTx6c",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            }
+          ]
+        },
+        "state_digest": "sha256:af53bc60928d4893b0da75f62ca1f32e1ca295265c155efa0b32f546ac29cc68",
+        "attestation": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "verification_method": "did:web:successor-station.example#assertion-1",
+          "state_digest": "sha256:af53bc60928d4893b0da75f62ca1f32e1ca295265c155efa0b32f546ac29cc68",
+          "issued_at": "2026-08-20T00:03:30.000Z",
+          "expires_at": "2026-08-20T00:08:30.000Z",
+          "proof": {
+            "kind": "detached_jws",
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..li7SEPTaTk2Ocr5yxG-dtCZQ9auu7Kws1WkfaPFAXvOOtqQ8PJL8VtJ7vvMhSRhQWW2rmFeofb-_fIYKpKyGDw"
+          }
+        }
+      },
+      "expected": "schema_violation"
+    },
+    {
+      "name": "witness_embedded_commit_rejected",
+      "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
+      "evidence": {
+        "schema": "ak.schema.agent_authority_state_evidence.v1",
+        "state": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "source_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+          "pcr_genesis_event": {
+            "kind": "ak.realm.create",
+            "scope_ref": {
+              "kind": "realm_genesis"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "executed_by": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "authorization_ref": "ak.authority.owned_agent_birth_anchor.v1",
+            "created_at": "2026-08-20T00:00:00.000Z",
+            "payload": {
+              "object": {
+                "schema": "ak.schema.realm_genesis.v1",
+                "purpose": "principal_control",
+                "genesis_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "trust_domain": "ak:trust_domain:station.example",
+                "security_class": "standard",
+                "governance_station_id": "ak:did_core:web:successor-station.example",
+                "initial_join_rule": "closed",
+                "initial_history_access": "since_join",
+                "initial_encryption_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1",
+                "initial_discoverability": "secret",
+                "initial_resolution": {
+                  "did": "did:webvh:z6mkfixture:alice.example",
+                  "method_history_head": "sha256:3d4912ba1f736732cb788f468b628534ff792fc39686d632962d201c97900809",
+                  "version_id": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut"
+                }
+              }
+            },
+            "event_id": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+              "event_digest": "sha256:6d1529aa1c9034be027e4fca08622a3c1957629177d71b7cdb2771a3585fcbcb",
+              "created_at": "2026-08-20T00:00:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..ahJi-Drk0c1ZedhlZWGtMyFaggh030xqL6VwFAJ2C53OALG3J5UuDzb6554-j-ZI9NtKpWNa061FkVXyXXA0CQ"
+            }
+          },
+          "key_authorization_event": {
+            "kind": "ak.agent.key.authorize",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "executed_by": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "authorization_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "created_at": "2026-08-20T00:01:00.000Z",
+            "payload": {
+              "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "public_key": {
+                "kty": "OKP",
+                "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "algorithm": "Ed25519",
+                "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+              },
+              "accountable_principal_id": "ak:did_core:webvh:z6mkfixture",
+              "agent_key_scope": {
+                "actions": [
+                  "ak.self.account.read.viewer.v1",
+                  "ak.self.committed_event.read.scan.v1"
+                ],
+                "resources": [
+                  {
+                    "kind": "realm",
+                    "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+                  }
+                ],
+                "constraints": []
+              },
+              "audience": [
+                "ak:did_core:web:successor-station.example"
+              ],
+              "issued_at": "2026-08-20T00:01:00.000Z",
+              "expected_control_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi"
+            },
+            "event_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+              "event_digest": "sha256:1ff940762a463c4387c2e59f3155d957e56a91c9679675d482c47145328dc1e4",
+              "created_at": "2026-08-20T00:01:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..45Fd1xjOpAbqODEOhtugAtENu7MG4uQQd7KtZs38yrMKSgfvXZqmRzLF9tAdjmAt-sGEyqJTSM2TeiJmf2G8BQ"
+            }
+          },
+          "authorization": {
+            "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "agent_key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "public_key": {
+              "kty": "OKP",
+              "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "algorithm": "Ed25519",
+              "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+            },
+            "public_key_digest": "sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c",
+            "controller_principal_id": "ak:did_core:webvh:z6mkfixture",
+            "accepted_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+            "accepted_at": "2026-08-20T00:01:00.000Z",
+            "issued_at": "2026-08-20T00:01:00.000Z"
+          },
+          "key_state_witness": {
+            "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+            "current_state": {
+              "selector": {
+                "kind": "agent_key",
+                "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "agent_key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+              },
+              "source_stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "revision": {
+                "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+                "stream_position": 1
+              },
+              "value": {
+                "authorizations": [
+                  {
+                    "tag_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk:0",
+                    "value": {
+                      "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "public_key": {
+                        "kty": "OKP",
+                        "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                        "algorithm": "Ed25519",
+                        "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                      },
+                      "accountable_principal_id": "ak:did_core:webvh:z6mkfixture",
+                      "agent_key_scope": {
+                        "actions": [
+                          "ak.self.account.read.viewer.v1",
+                          "ak.self.committed_event.read.scan.v1"
+                        ],
+                        "resources": [
+                          {
+                            "kind": "realm",
+                            "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+                          }
+                        ],
+                        "constraints": []
+                      },
+                      "audience": [
+                        "ak:did_core:web:successor-station.example"
+                      ],
+                      "issued_at": "2026-08-20T00:01:00.000Z",
+                      "expected_control_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi"
+                    }
+                  }
+                ]
+              }
+            },
+            "commit": {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 1,
+              "previous_commit_ref": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:01:00.000Z",
+              "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:231fba8549c5770a953950e64194a8f3c77972c2f1f2bbce4bd3bc11a7aa90eb",
+                "created_at": "2026-08-20T00:01:00.000Z",
+                "signature": "vUdREwD9Hq5aO0rzjXOnB8VoV6hLSk5lOi0hBPI3y9d1QB9cV6OyTUb6kB5ZEToR5T35Wr7RBW7Z1zsD9ltkCA"
+              }
+            }
+          },
+          "agent_lifecycle_witness": {
+            "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+            "current_state": {
+              "selector": {
+                "kind": "agent_status",
+                "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+              },
+              "source_stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "revision": {
+                "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+                "stream_position": 0
+              },
+              "value": "active"
+            },
+            "provenance": {
+              "kind": "genesis",
+              "realm_create_event_id": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+            }
+          },
+          "commits": [
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 0,
+              "previous_commit_ref": null,
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:00:00.000Z",
+              "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:b5ca767f98117518c0b4f7b65b044d3930b9a35de0b15a3282af184e6113d912",
+                "created_at": "2026-08-20T00:00:00.000Z",
+                "signature": "GG5wIVjfT-mDdpUR1x5o4i0beyJtw3c70gNZwtKncx0N4Y5K9NVLF1V9WePEHeR5w9kLT1Wq0n0Z7zjIifgDCQ"
+              }
+            },
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 1,
+              "previous_commit_ref": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:01:00.000Z",
+              "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:231fba8549c5770a953950e64194a8f3c77972c2f1f2bbce4bd3bc11a7aa90eb",
+                "created_at": "2026-08-20T00:01:00.000Z",
+                "signature": "vUdREwD9Hq5aO0rzjXOnB8VoV6hLSk5lOi0hBPI3y9d1QB9cV6OyTUb6kB5ZEToR5T35Wr7RBW7Z1zsD9ltkCA"
+              }
+            }
+          ],
+          "authority_bundle": {
+            "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "signer_histories": [
+              {
+                "service_id": "ak:did_core:web:successor-station.example",
+                "service_kind": "station",
+                "method_history_evidence": {
+                  "evidence_kind": "did_web_document",
+                  "boundary": {
+                    "from_method_history_head": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "to_method_history_head": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "from_version_id": "synthetic-jcs-sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "to_version_id": "synthetic-jcs-sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb"
+                  },
+                  "evidence": {
+                    "kind": "ak.did.binding_evidence.v1",
+                    "method": "web",
+                    "document_digest": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "method_proofs": []
+                  }
+                },
+                "normalized_did_document": {
+                  "did": "did:web:successor-station.example",
+                  "contexts": [
+                    "https://www.w3.org/ns/did/v1"
+                  ],
+                  "controller_dids": [
+                    "did:web:successor-station.example"
+                  ],
+                  "also_known_as": [],
+                  "verification_methods": [
+                    {
+                      "verification_method": "did:web:successor-station.example#assertion-1",
+                      "controller_did": "did:web:successor-station.example",
+                      "verification_method_suite": "JsonWebKey2020",
+                      "public_key_material": {
+                        "publicKeyJwk": {
+                          "kty": "OKP",
+                          "crv": "Ed25519",
+                          "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                        }
+                      },
+                      "extensions": []
+                    }
+                  ],
+                  "authentication": [],
+                  "assertion_methods": [
+                    {
+                      "verification_method": "did:web:successor-station.example#assertion-1"
+                    }
+                  ],
+                  "key_agreements": [],
+                  "capability_invocations": [],
+                  "capability_delegations": [],
+                  "services": [
+                    {
+                      "uri": "did:web:successor-station.example#arkret",
+                      "protocol_names": [
+                        "ArkretService"
+                      ],
+                      "endpoint": "https://successor-station.example/",
+                      "extensions": [
+                        {
+                          "name": "service_kind",
+                          "value": "station"
+                        }
+                      ]
+                    }
+                  ],
+                  "metadata": {},
+                  "extensions": []
+                }
+              }
+            ]
+          },
+          "signer_dependencies": [],
+          "producer_bindings": [
+            {
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "accepted_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            },
+            {
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "accepted_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            }
+          ]
+        },
+        "state_digest": "sha256:6e9a2dfc050cbb06106bac96d4c0d96e2dfe579ee4cb00ddf17b8e33d810fe88",
+        "attestation": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "verification_method": "did:web:successor-station.example#assertion-1",
+          "state_digest": "sha256:6e9a2dfc050cbb06106bac96d4c0d96e2dfe579ee4cb00ddf17b8e33d810fe88",
+          "issued_at": "2026-08-20T00:01:30.000Z",
+          "expires_at": "2026-08-20T00:06:30.000Z",
+          "proof": {
+            "kind": "detached_jws",
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..Lm6OMdIe4XnOBc8aArVQQvd4Q5SCW9da6xMPrpGVMMSwXFDBO8hHYkQF5zN8bv7NzJDxmltEN8m7mXblUVRSDA"
+          }
+        }
+      },
+      "expected": "schema_violation"
+    },
+    {
+      "name": "state_commit_lineages_rejected",
+      "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
+      "evidence": {
+        "schema": "ak.schema.agent_authority_state_evidence.v1",
+        "state": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "source_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+          "pcr_genesis_event": {
+            "kind": "ak.realm.create",
+            "scope_ref": {
+              "kind": "realm_genesis"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "executed_by": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "authorization_ref": "ak.authority.owned_agent_birth_anchor.v1",
+            "created_at": "2026-08-20T00:00:00.000Z",
+            "payload": {
+              "object": {
+                "schema": "ak.schema.realm_genesis.v1",
+                "purpose": "principal_control",
+                "genesis_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "trust_domain": "ak:trust_domain:station.example",
+                "security_class": "standard",
+                "governance_station_id": "ak:did_core:web:successor-station.example",
+                "initial_join_rule": "closed",
+                "initial_history_access": "since_join",
+                "initial_encryption_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1",
+                "initial_discoverability": "secret",
+                "initial_resolution": {
+                  "did": "did:webvh:z6mkfixture:alice.example",
+                  "method_history_head": "sha256:3d4912ba1f736732cb788f468b628534ff792fc39686d632962d201c97900809",
+                  "version_id": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut"
+                }
+              }
+            },
+            "event_id": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+              "event_digest": "sha256:6d1529aa1c9034be027e4fca08622a3c1957629177d71b7cdb2771a3585fcbcb",
+              "created_at": "2026-08-20T00:00:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..ahJi-Drk0c1ZedhlZWGtMyFaggh030xqL6VwFAJ2C53OALG3J5UuDzb6554-j-ZI9NtKpWNa061FkVXyXXA0CQ"
+            }
+          },
+          "key_authorization_event": {
+            "kind": "ak.agent.key.authorize",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "executed_by": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "authorization_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "created_at": "2026-08-20T00:01:00.000Z",
+            "payload": {
+              "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "public_key": {
+                "kty": "OKP",
+                "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "algorithm": "Ed25519",
+                "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+              },
+              "accountable_principal_id": "ak:did_core:webvh:z6mkfixture",
+              "agent_key_scope": {
+                "actions": [
+                  "ak.self.account.read.viewer.v1",
+                  "ak.self.committed_event.read.scan.v1"
+                ],
+                "resources": [
+                  {
+                    "kind": "realm",
+                    "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+                  }
+                ],
+                "constraints": []
+              },
+              "audience": [
+                "ak:did_core:web:successor-station.example"
+              ],
+              "issued_at": "2026-08-20T00:01:00.000Z",
+              "expected_control_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi"
+            },
+            "event_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+              "event_digest": "sha256:1ff940762a463c4387c2e59f3155d957e56a91c9679675d482c47145328dc1e4",
+              "created_at": "2026-08-20T00:01:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..45Fd1xjOpAbqODEOhtugAtENu7MG4uQQd7KtZs38yrMKSgfvXZqmRzLF9tAdjmAt-sGEyqJTSM2TeiJmf2G8BQ"
+            }
+          },
+          "authorization": {
+            "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "agent_key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "public_key": {
+              "kty": "OKP",
+              "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "algorithm": "Ed25519",
+              "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+            },
+            "public_key_digest": "sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c",
+            "controller_principal_id": "ak:did_core:webvh:z6mkfixture",
+            "accepted_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+            "accepted_at": "2026-08-20T00:01:00.000Z",
+            "issued_at": "2026-08-20T00:01:00.000Z"
+          },
+          "key_state_witness": {
+            "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+            "current_state": {
+              "selector": {
+                "kind": "agent_key",
+                "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "agent_key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+              },
+              "source_stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "revision": {
+                "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+                "stream_position": 1
+              },
+              "value": {
+                "authorizations": [
+                  {
+                    "tag_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk:0",
+                    "value": {
+                      "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "public_key": {
+                        "kty": "OKP",
+                        "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                        "algorithm": "Ed25519",
+                        "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                      },
+                      "accountable_principal_id": "ak:did_core:webvh:z6mkfixture",
+                      "agent_key_scope": {
+                        "actions": [
+                          "ak.self.account.read.viewer.v1",
+                          "ak.self.committed_event.read.scan.v1"
+                        ],
+                        "resources": [
+                          {
+                            "kind": "realm",
+                            "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+                          }
+                        ],
+                        "constraints": []
+                      },
+                      "audience": [
+                        "ak:did_core:web:successor-station.example"
+                      ],
+                      "issued_at": "2026-08-20T00:01:00.000Z",
+                      "expected_control_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "agent_lifecycle_witness": {
+            "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+            "current_state": {
+              "selector": {
+                "kind": "agent_status",
+                "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+              },
+              "source_stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "revision": {
+                "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+                "stream_position": 0
+              },
+              "value": "active"
+            },
+            "provenance": {
+              "kind": "genesis",
+              "realm_create_event_id": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+            }
+          },
+          "commits": [
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 0,
+              "previous_commit_ref": null,
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:00:00.000Z",
+              "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:b5ca767f98117518c0b4f7b65b044d3930b9a35de0b15a3282af184e6113d912",
+                "created_at": "2026-08-20T00:00:00.000Z",
+                "signature": "GG5wIVjfT-mDdpUR1x5o4i0beyJtw3c70gNZwtKncx0N4Y5K9NVLF1V9WePEHeR5w9kLT1Wq0n0Z7zjIifgDCQ"
+              }
+            },
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 1,
+              "previous_commit_ref": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:01:00.000Z",
+              "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:231fba8549c5770a953950e64194a8f3c77972c2f1f2bbce4bd3bc11a7aa90eb",
+                "created_at": "2026-08-20T00:01:00.000Z",
+                "signature": "vUdREwD9Hq5aO0rzjXOnB8VoV6hLSk5lOi0hBPI3y9d1QB9cV6OyTUb6kB5ZEToR5T35Wr7RBW7Z1zsD9ltkCA"
+              }
+            }
+          ],
+          "authority_bundle": {
+            "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "signer_histories": [
+              {
+                "service_id": "ak:did_core:web:successor-station.example",
+                "service_kind": "station",
+                "method_history_evidence": {
+                  "evidence_kind": "did_web_document",
+                  "boundary": {
+                    "from_method_history_head": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "to_method_history_head": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "from_version_id": "synthetic-jcs-sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "to_version_id": "synthetic-jcs-sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb"
+                  },
+                  "evidence": {
+                    "kind": "ak.did.binding_evidence.v1",
+                    "method": "web",
+                    "document_digest": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "method_proofs": []
+                  }
+                },
+                "normalized_did_document": {
+                  "did": "did:web:successor-station.example",
+                  "contexts": [
+                    "https://www.w3.org/ns/did/v1"
+                  ],
+                  "controller_dids": [
+                    "did:web:successor-station.example"
+                  ],
+                  "also_known_as": [],
+                  "verification_methods": [
+                    {
+                      "verification_method": "did:web:successor-station.example#assertion-1",
+                      "controller_did": "did:web:successor-station.example",
+                      "verification_method_suite": "JsonWebKey2020",
+                      "public_key_material": {
+                        "publicKeyJwk": {
+                          "kty": "OKP",
+                          "crv": "Ed25519",
+                          "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                        }
+                      },
+                      "extensions": []
+                    }
+                  ],
+                  "authentication": [],
+                  "assertion_methods": [
+                    {
+                      "verification_method": "did:web:successor-station.example#assertion-1"
+                    }
+                  ],
+                  "key_agreements": [],
+                  "capability_invocations": [],
+                  "capability_delegations": [],
+                  "services": [
+                    {
+                      "uri": "did:web:successor-station.example#arkret",
+                      "protocol_names": [
+                        "ArkretService"
+                      ],
+                      "endpoint": "https://successor-station.example/",
+                      "extensions": [
+                        {
+                          "name": "service_kind",
+                          "value": "station"
+                        }
+                      ]
+                    }
+                  ],
+                  "metadata": {},
+                  "extensions": []
+                }
+              }
+            ]
+          },
+          "signer_dependencies": [],
+          "producer_bindings": [
+            {
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "accepted_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            },
+            {
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "accepted_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            }
+          ],
+          "commit_lineages": [
+            {
+              "witness_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "predecessor_commit_ids": [
+                "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV"
+              ]
+            }
+          ]
+        },
+        "state_digest": "sha256:6e9a2dfc050cbb06106bac96d4c0d96e2dfe579ee4cb00ddf17b8e33d810fe88",
+        "attestation": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "verification_method": "did:web:successor-station.example#assertion-1",
+          "state_digest": "sha256:6e9a2dfc050cbb06106bac96d4c0d96e2dfe579ee4cb00ddf17b8e33d810fe88",
+          "issued_at": "2026-08-20T00:01:30.000Z",
+          "expires_at": "2026-08-20T00:06:30.000Z",
+          "proof": {
+            "kind": "detached_jws",
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..Lm6OMdIe4XnOBc8aArVQQvd4Q5SCW9da6xMPrpGVMMSwXFDBO8hHYkQF5zN8bv7NzJDxmltEN8m7mXblUVRSDA"
+          }
+        }
+      },
+      "expected": "schema_violation"
+    },
+    {
+      "name": "bundle_genesis_duplicate_rejected",
+      "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
+      "evidence": {
+        "schema": "ak.schema.agent_authority_state_evidence.v1",
+        "state": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "source_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+          "pcr_genesis_event": {
+            "kind": "ak.realm.create",
+            "scope_ref": {
+              "kind": "realm_genesis"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "executed_by": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "authorization_ref": "ak.authority.owned_agent_birth_anchor.v1",
+            "created_at": "2026-08-20T00:00:00.000Z",
+            "payload": {
+              "object": {
+                "schema": "ak.schema.realm_genesis.v1",
+                "purpose": "principal_control",
+                "genesis_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "trust_domain": "ak:trust_domain:station.example",
+                "security_class": "standard",
+                "governance_station_id": "ak:did_core:web:successor-station.example",
+                "initial_join_rule": "closed",
+                "initial_history_access": "since_join",
+                "initial_encryption_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1",
+                "initial_discoverability": "secret",
+                "initial_resolution": {
+                  "did": "did:webvh:z6mkfixture:alice.example",
+                  "method_history_head": "sha256:3d4912ba1f736732cb788f468b628534ff792fc39686d632962d201c97900809",
+                  "version_id": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut"
+                }
+              }
+            },
+            "event_id": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+              "event_digest": "sha256:6d1529aa1c9034be027e4fca08622a3c1957629177d71b7cdb2771a3585fcbcb",
+              "created_at": "2026-08-20T00:00:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..ahJi-Drk0c1ZedhlZWGtMyFaggh030xqL6VwFAJ2C53OALG3J5UuDzb6554-j-ZI9NtKpWNa061FkVXyXXA0CQ"
+            }
+          },
+          "key_authorization_event": {
+            "kind": "ak.agent.key.authorize",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "executed_by": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "authorization_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "created_at": "2026-08-20T00:01:00.000Z",
+            "payload": {
+              "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "public_key": {
+                "kty": "OKP",
+                "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "algorithm": "Ed25519",
+                "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+              },
+              "accountable_principal_id": "ak:did_core:webvh:z6mkfixture",
+              "agent_key_scope": {
+                "actions": [
+                  "ak.self.account.read.viewer.v1",
+                  "ak.self.committed_event.read.scan.v1"
+                ],
+                "resources": [
+                  {
+                    "kind": "realm",
+                    "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+                  }
+                ],
+                "constraints": []
+              },
+              "audience": [
+                "ak:did_core:web:successor-station.example"
+              ],
+              "issued_at": "2026-08-20T00:01:00.000Z",
+              "expected_control_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi"
+            },
+            "event_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+              "event_digest": "sha256:1ff940762a463c4387c2e59f3155d957e56a91c9679675d482c47145328dc1e4",
+              "created_at": "2026-08-20T00:01:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..45Fd1xjOpAbqODEOhtugAtENu7MG4uQQd7KtZs38yrMKSgfvXZqmRzLF9tAdjmAt-sGEyqJTSM2TeiJmf2G8BQ"
+            }
+          },
+          "authorization": {
+            "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "agent_key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "public_key": {
+              "kty": "OKP",
+              "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "algorithm": "Ed25519",
+              "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+            },
+            "public_key_digest": "sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c",
+            "controller_principal_id": "ak:did_core:webvh:z6mkfixture",
+            "accepted_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+            "accepted_at": "2026-08-20T00:01:00.000Z",
+            "issued_at": "2026-08-20T00:01:00.000Z"
+          },
+          "key_state_witness": {
+            "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+            "current_state": {
+              "selector": {
+                "kind": "agent_key",
+                "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "agent_key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+              },
+              "source_stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "revision": {
+                "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+                "stream_position": 1
+              },
+              "value": {
+                "authorizations": [
+                  {
+                    "tag_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk:0",
+                    "value": {
+                      "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "public_key": {
+                        "kty": "OKP",
+                        "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                        "algorithm": "Ed25519",
+                        "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                      },
+                      "accountable_principal_id": "ak:did_core:webvh:z6mkfixture",
+                      "agent_key_scope": {
+                        "actions": [
+                          "ak.self.account.read.viewer.v1",
+                          "ak.self.committed_event.read.scan.v1"
+                        ],
+                        "resources": [
+                          {
+                            "kind": "realm",
+                            "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+                          }
+                        ],
+                        "constraints": []
+                      },
+                      "audience": [
+                        "ak:did_core:web:successor-station.example"
+                      ],
+                      "issued_at": "2026-08-20T00:01:00.000Z",
+                      "expected_control_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "agent_lifecycle_witness": {
+            "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+            "current_state": {
+              "selector": {
+                "kind": "agent_status",
+                "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+              },
+              "source_stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "revision": {
+                "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+                "stream_position": 0
+              },
+              "value": "active"
+            },
+            "provenance": {
+              "kind": "genesis",
+              "realm_create_event_id": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+            }
+          },
+          "commits": [
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 0,
+              "previous_commit_ref": null,
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:00:00.000Z",
+              "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:b5ca767f98117518c0b4f7b65b044d3930b9a35de0b15a3282af184e6113d912",
+                "created_at": "2026-08-20T00:00:00.000Z",
+                "signature": "GG5wIVjfT-mDdpUR1x5o4i0beyJtw3c70gNZwtKncx0N4Y5K9NVLF1V9WePEHeR5w9kLT1Wq0n0Z7zjIifgDCQ"
+              }
+            },
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 1,
+              "previous_commit_ref": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:01:00.000Z",
+              "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:231fba8549c5770a953950e64194a8f3c77972c2f1f2bbce4bd3bc11a7aa90eb",
+                "created_at": "2026-08-20T00:01:00.000Z",
+                "signature": "vUdREwD9Hq5aO0rzjXOnB8VoV6hLSk5lOi0hBPI3y9d1QB9cV6OyTUb6kB5ZEToR5T35Wr7RBW7Z1zsD9ltkCA"
+              }
+            }
+          ],
+          "authority_bundle": {
+            "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "signer_histories": [
+              {
+                "service_id": "ak:did_core:web:successor-station.example",
+                "service_kind": "station",
+                "method_history_evidence": {
+                  "evidence_kind": "did_web_document",
+                  "boundary": {
+                    "from_method_history_head": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "to_method_history_head": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "from_version_id": "synthetic-jcs-sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "to_version_id": "synthetic-jcs-sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb"
+                  },
+                  "evidence": {
+                    "kind": "ak.did.binding_evidence.v1",
+                    "method": "web",
+                    "document_digest": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "method_proofs": []
+                  }
+                },
+                "normalized_did_document": {
+                  "did": "did:web:successor-station.example",
+                  "contexts": [
+                    "https://www.w3.org/ns/did/v1"
+                  ],
+                  "controller_dids": [
+                    "did:web:successor-station.example"
+                  ],
+                  "also_known_as": [],
+                  "verification_methods": [
+                    {
+                      "verification_method": "did:web:successor-station.example#assertion-1",
+                      "controller_did": "did:web:successor-station.example",
+                      "verification_method_suite": "JsonWebKey2020",
+                      "public_key_material": {
+                        "publicKeyJwk": {
+                          "kty": "OKP",
+                          "crv": "Ed25519",
+                          "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                        }
+                      },
+                      "extensions": []
+                    }
+                  ],
+                  "authentication": [],
+                  "assertion_methods": [
+                    {
+                      "verification_method": "did:web:successor-station.example#assertion-1"
+                    }
+                  ],
+                  "key_agreements": [],
+                  "capability_invocations": [],
+                  "capability_delegations": [],
+                  "services": [
+                    {
+                      "uri": "did:web:successor-station.example#arkret",
+                      "protocol_names": [
+                        "ArkretService"
+                      ],
+                      "endpoint": "https://successor-station.example/",
+                      "extensions": [
+                        {
+                          "name": "service_kind",
+                          "value": "station"
+                        }
+                      ]
+                    }
+                  ],
+                  "metadata": {},
+                  "extensions": []
+                }
+              }
+            ],
+            "genesis_event": {
+              "kind": "ak.realm.create",
+              "scope_ref": {
+                "kind": "realm_genesis"
+              },
+              "actor_id": {
+                "kind": "account",
+                "account_id": {
+                  "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                  "station_id": "ak:did_core:web:successor-station.example"
+                }
+              },
+              "executed_by": {
+                "kind": "account",
+                "account_id": {
+                  "principal_id": "ak:did_core:webvh:z6mkfixture",
+                  "station_id": "ak:did_core:web:successor-station.example"
+                }
+              },
+              "authorization_ref": "ak.authority.owned_agent_birth_anchor.v1",
+              "created_at": "2026-08-20T00:00:00.000Z",
+              "payload": {
+                "object": {
+                  "schema": "ak.schema.realm_genesis.v1",
+                  "purpose": "principal_control",
+                  "genesis_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                  "trust_domain": "ak:trust_domain:station.example",
+                  "security_class": "standard",
+                  "governance_station_id": "ak:did_core:web:successor-station.example",
+                  "initial_join_rule": "closed",
+                  "initial_history_access": "since_join",
+                  "initial_encryption_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1",
+                  "initial_discoverability": "secret",
+                  "initial_resolution": {
+                    "did": "did:webvh:z6mkfixture:alice.example",
+                    "method_history_head": "sha256:3d4912ba1f736732cb788f468b628534ff792fc39686d632962d201c97900809",
+                    "version_id": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut"
+                  }
+                }
+              },
+              "event_id": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "producer_proof": {
+                "kind": "detached_jws",
+                "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+                "event_digest": "sha256:6d1529aa1c9034be027e4fca08622a3c1957629177d71b7cdb2771a3585fcbcb",
+                "created_at": "2026-08-20T00:00:00.000Z",
+                "jws": "eyJhbGciOiJFZDI1NTE5In0..ahJi-Drk0c1ZedhlZWGtMyFaggh030xqL6VwFAJ2C53OALG3J5UuDzb6554-j-ZI9NtKpWNa061FkVXyXXA0CQ"
+              }
+            },
+            "genesis_commit": {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 0,
+              "previous_commit_ref": null,
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:00:00.000Z",
+              "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:b5ca767f98117518c0b4f7b65b044d3930b9a35de0b15a3282af184e6113d912",
+                "created_at": "2026-08-20T00:00:00.000Z",
+                "signature": "GG5wIVjfT-mDdpUR1x5o4i0beyJtw3c70gNZwtKncx0N4Y5K9NVLF1V9WePEHeR5w9kLT1Wq0n0Z7zjIifgDCQ"
+              }
+            }
+          },
+          "signer_dependencies": [],
+          "producer_bindings": [
+            {
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "accepted_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            },
+            {
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "accepted_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            }
+          ]
+        },
+        "state_digest": "sha256:6e9a2dfc050cbb06106bac96d4c0d96e2dfe579ee4cb00ddf17b8e33d810fe88",
+        "attestation": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "verification_method": "did:web:successor-station.example#assertion-1",
+          "state_digest": "sha256:6e9a2dfc050cbb06106bac96d4c0d96e2dfe579ee4cb00ddf17b8e33d810fe88",
+          "issued_at": "2026-08-20T00:01:30.000Z",
+          "expires_at": "2026-08-20T00:06:30.000Z",
+          "proof": {
+            "kind": "detached_jws",
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..Lm6OMdIe4XnOBc8aArVQQvd4Q5SCW9da6xMPrpGVMMSwXFDBO8hHYkQF5zN8bv7NzJDxmltEN8m7mXblUVRSDA"
+          }
+        }
+      },
+      "expected": "schema_violation"
+    },
+    {
+      "name": "historical_compact_omission_rejected",
+      "vector_id": "ak.vector.agent.historical_evidence_materialization.v1",
+      "verification_mode": "historical_event",
+      "evidence": {
+        "schema": "ak.schema.agent_authority_state_evidence.v1",
+        "state_digest": "sha256:af53bc60928d4893b0da75f62ca1f32e1ca295265c155efa0b32f546ac29cc68",
+        "attestation": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "verification_method": "did:web:successor-station.example#assertion-1",
+          "state_digest": "sha256:af53bc60928d4893b0da75f62ca1f32e1ca295265c155efa0b32f546ac29cc68",
+          "issued_at": "2026-08-20T00:03:30.000Z",
+          "expires_at": "2026-08-20T00:08:30.000Z",
+          "proof": {
+            "kind": "detached_jws",
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..li7SEPTaTk2Ocr5yxG-dtCZQ9auu7Kws1WkfaPFAXvOOtqQ8PJL8VtJ7vvMhSRhQWW2rmFeofb-_fIYKpKyGDw"
+          }
+        }
+      },
+      "expected": "historical_full_state_required"
+    },
+    {
+      "name": "tampered_state_digest_rejected",
+      "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
+      "evidence": {
+        "schema": "ak.schema.agent_authority_state_evidence.v1",
+        "state": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "source_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+          "pcr_genesis_event": {
+            "kind": "ak.realm.create",
+            "scope_ref": {
+              "kind": "realm_genesis"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "executed_by": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "authorization_ref": "ak.authority.owned_agent_birth_anchor.v1",
+            "created_at": "2026-08-20T00:00:00.000Z",
+            "payload": {
+              "object": {
+                "schema": "ak.schema.realm_genesis.v1",
+                "purpose": "principal_control",
+                "genesis_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "trust_domain": "ak:trust_domain:station.example",
+                "security_class": "standard",
+                "governance_station_id": "ak:did_core:web:successor-station.example",
+                "initial_join_rule": "closed",
+                "initial_history_access": "since_join",
+                "initial_encryption_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1",
+                "initial_discoverability": "secret",
+                "initial_resolution": {
+                  "did": "did:webvh:z6mkfixture:alice.example",
+                  "method_history_head": "sha256:3d4912ba1f736732cb788f468b628534ff792fc39686d632962d201c97900809",
+                  "version_id": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut"
+                }
+              }
+            },
+            "event_id": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+              "event_digest": "sha256:6d1529aa1c9034be027e4fca08622a3c1957629177d71b7cdb2771a3585fcbcb",
+              "created_at": "2026-08-20T00:00:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..ahJi-Drk0c1ZedhlZWGtMyFaggh030xqL6VwFAJ2C53OALG3J5UuDzb6554-j-ZI9NtKpWNa061FkVXyXXA0CQ"
+            }
+          },
+          "key_authorization_event": {
+            "kind": "ak.agent.key.authorize",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+            },
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "executed_by": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:web:successor-station.example"
+              }
+            },
+            "authorization_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "created_at": "2026-08-20T00:01:00.000Z",
+            "payload": {
+              "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "public_key": {
+                "kty": "OKP",
+                "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "algorithm": "Ed25519",
+                "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+              },
+              "accountable_principal_id": "ak:did_core:webvh:z6mkfixture",
+              "agent_key_scope": {
+                "actions": [
+                  "ak.self.account.read.viewer.v1",
+                  "ak.self.committed_event.read.scan.v1"
+                ],
+                "resources": [
+                  {
+                    "kind": "realm",
+                    "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+                  }
+                ],
+                "constraints": []
+              },
+              "audience": [
+                "ak:did_core:web:successor-station.example"
+              ],
+              "issued_at": "2026-08-20T00:01:00.000Z",
+              "expected_control_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi"
+            },
+            "event_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+            "producer_proof": {
+              "kind": "detached_jws",
+              "verification_method": "did:webvh:z6mkfixture:alice.example#device-key-1",
+              "event_digest": "sha256:1ff940762a463c4387c2e59f3155d957e56a91c9679675d482c47145328dc1e4",
+              "created_at": "2026-08-20T00:01:00.000Z",
+              "jws": "eyJhbGciOiJFZDI1NTE5In0..45Fd1xjOpAbqODEOhtugAtENu7MG4uQQd7KtZs38yrMKSgfvXZqmRzLF9tAdjmAt-sGEyqJTSM2TeiJmf2G8BQ"
+            }
+          },
+          "authorization": {
+            "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "agent_key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+            "public_key": {
+              "kty": "OKP",
+              "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+              "algorithm": "Ed25519",
+              "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+            },
+            "public_key_digest": "sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c",
+            "controller_principal_id": "ak:did_core:webvh:z6mkfixture",
+            "accepted_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+            "accepted_at": "2026-08-20T00:01:00.000Z",
+            "issued_at": "2026-08-20T00:01:00.000Z"
+          },
+          "key_state_witness": {
+            "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+            "current_state": {
+              "selector": {
+                "kind": "agent_key",
+                "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                "agent_key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+              },
+              "source_stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "revision": {
+                "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+                "stream_position": 1
+              },
+              "value": {
+                "authorizations": [
+                  {
+                    "tag_id": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk:0",
+                    "value": {
+                      "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "key_id": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                      "public_key": {
+                        "kty": "OKP",
+                        "kid": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+                        "algorithm": "Ed25519",
+                        "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                      },
+                      "accountable_principal_id": "ak:did_core:webvh:z6mkfixture",
+                      "agent_key_scope": {
+                        "actions": [
+                          "ak.self.account.read.viewer.v1",
+                          "ak.self.committed_event.read.scan.v1"
+                        ],
+                        "resources": [
+                          {
+                            "kind": "realm",
+                            "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+                          }
+                        ],
+                        "constraints": []
+                      },
+                      "audience": [
+                        "ak:did_core:web:successor-station.example"
+                      ],
+                      "issued_at": "2026-08-20T00:01:00.000Z",
+                      "expected_control_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "agent_lifecycle_witness": {
+            "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+            "current_state": {
+              "selector": {
+                "kind": "agent_status",
+                "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+              },
+              "source_stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "revision": {
+                "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+                "stream_position": 0
+              },
+              "value": "active"
+            },
+            "provenance": {
+              "kind": "genesis",
+              "realm_create_event_id": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+            }
+          },
+          "commits": [
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 0,
+              "previous_commit_ref": null,
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:00:00.000Z",
+              "commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:b5ca767f98117518c0b4f7b65b044d3930b9a35de0b15a3282af184e6113d912",
+                "created_at": "2026-08-20T00:00:00.000Z",
+                "signature": "GG5wIVjfT-mDdpUR1x5o4i0beyJtw3c70gNZwtKncx0N4Y5K9NVLF1V9WePEHeR5w9kLT1Wq0n0Z7zjIifgDCQ"
+              }
+            },
+            {
+              "stream_ref": {
+                "kind": "realm",
+                "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL"
+              },
+              "stream_position": 1,
+              "previous_commit_ref": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "governance_generation": "0",
+              "authority_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "committed_at": "2026-08-20T00:01:00.000Z",
+              "commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signature": {
+                "context": "ak.stream_commit_signature.v1",
+                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:successor-station.example#assertion-1",
+                "signed_digest": "sha256:231fba8549c5770a953950e64194a8f3c77972c2f1f2bbce4bd3bc11a7aa90eb",
+                "created_at": "2026-08-20T00:01:00.000Z",
+                "signature": "vUdREwD9Hq5aO0rzjXOnB8VoV6hLSk5lOi0hBPI3y9d1QB9cV6OyTUb6kB5ZEToR5T35Wr7RBW7Z1zsD9ltkCA"
+              }
+            }
+          ],
+          "authority_bundle": {
+            "realm_id": "ak:realm:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+            "signer_histories": [
+              {
+                "service_id": "ak:did_core:web:successor-station.example",
+                "service_kind": "station",
+                "method_history_evidence": {
+                  "evidence_kind": "did_web_document",
+                  "boundary": {
+                    "from_method_history_head": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "to_method_history_head": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "from_version_id": "synthetic-jcs-sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "to_version_id": "synthetic-jcs-sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb"
+                  },
+                  "evidence": {
+                    "kind": "ak.did.binding_evidence.v1",
+                    "method": "web",
+                    "document_digest": "sha256:fcc2f94d9e3b50e417c116b9bd8a833fdca9a043e012ea02e1132f48dec24cbb",
+                    "method_proofs": []
+                  }
+                },
+                "normalized_did_document": {
+                  "did": "did:web:successor-station.example",
+                  "contexts": [
+                    "https://www.w3.org/ns/did/v1"
+                  ],
+                  "controller_dids": [
+                    "did:web:successor-station.example"
+                  ],
+                  "also_known_as": [],
+                  "verification_methods": [
+                    {
+                      "verification_method": "did:web:successor-station.example#assertion-1",
+                      "controller_did": "did:web:successor-station.example",
+                      "verification_method_suite": "JsonWebKey2020",
+                      "public_key_material": {
+                        "publicKeyJwk": {
+                          "kty": "OKP",
+                          "crv": "Ed25519",
+                          "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+                        }
+                      },
+                      "extensions": []
+                    }
+                  ],
+                  "authentication": [],
+                  "assertion_methods": [
+                    {
+                      "verification_method": "did:web:successor-station.example#assertion-1"
+                    }
+                  ],
+                  "key_agreements": [],
+                  "capability_invocations": [],
+                  "capability_delegations": [],
+                  "services": [
+                    {
+                      "uri": "did:web:successor-station.example#arkret",
+                      "protocol_names": [
+                        "ArkretService"
+                      ],
+                      "endpoint": "https://successor-station.example/",
+                      "extensions": [
+                        {
+                          "name": "service_kind",
+                          "value": "station"
+                        }
+                      ]
+                    }
+                  ],
+                  "metadata": {},
+                  "extensions": []
+                }
+              }
+            ]
+          },
+          "signer_dependencies": [],
+          "producer_bindings": [
+            {
+              "event_ref": "ak:event:AR_5QHYqRjxDh8LlnzFV2VflapHJZ5Z11ILEcUUyjcHk",
+              "accepted_commit_id": "ak:stream_commit:AdR7M3RzioQy0Fasohb3DnsVP8QwDm7zunE3Ev0O54BV",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            },
+            {
+              "event_ref": "ak:event:AW0VKaockDS-An5PyghiKjwZV2KRd9cbfNsncaNYX8vL",
+              "accepted_commit_id": "ak:stream_commit:AX1_fjEzhTtYP-rJcsoNWgAqvP3RGxtXKaOS31jo9nzi",
+              "signer_resolution_evidence_ref": "ak:signer_evidence:sha256:bff82f9dc838631710876b6a0237fe0050375eed8c59b4b6827058ef3e7b0356"
+            }
+          ]
+        },
+        "state_digest": "sha256:6e9a2dfc050cbb06106bac96d4c0d96e2dfe579ee4cb00ddf17b8e33d810fe88",
+        "attestation": {
+          "authority_id": "ak:did_core:web:successor-station.example",
+          "verification_method": "did:web:successor-station.example#assertion-1",
+          "state_digest": "sha256:6e9a2dfc050cbb06106bac96d4c0d96e2dfe579ee4cb00ddf17b8e33d810fe88",
+          "issued_at": "2026-08-20T00:01:30.000Z",
+          "expires_at": "2026-08-20T00:06:30.000Z",
+          "proof": {
+            "kind": "detached_jws",
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..Lm6OMdIe4XnOBc8aArVQQvd4Q5SCW9da6xMPrpGVMMSwXFDBO8hHYkQF5zN8bv7NzJDxmltEN8m7mXblUVRSDA"
+          }
+        }
+      },
+      "expected": "state_digest_mismatch"
+    }
+  ]
+}

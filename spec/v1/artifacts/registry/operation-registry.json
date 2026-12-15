@@ -1564,7 +1564,7 @@
           }
         ],
         "summary": "Issue a Standard grant after PCR-policy recovery completion.",
-        "description": "Uses the still-live Bound AccountHandoff and its HTTP DPoP key to issue\none Standard grant bound to the accepted replacement device. The caller\nsupplies the completed RecoveryTransaction receipt, coordinator\nattestation and InitialSessionGrantIntent. No temporary recovery grant\nis issued. An identical replay returns the stored issuance.\n",
+        "description": "Uses the still-live Bound AccountHandoff and its HTTP DPoP key to issue\none Standard grant bound to the accepted replacement device. The caller\nsupplies the completed RecoveryTransaction receipt (terminal_receipt),\nInitialSessionGrantIntent and accepted replacement-device possession proof;\nthe Account Authority fetches and verifies the coordinator\nCompletionAttestation directly from the origin Station. No temporary\nrecovery grant is issued. An identical replay returns the stored issuance.\n",
         "requestBody": {
           "required": true,
           "content": {
@@ -2022,7 +2022,7 @@
       },
       "canonical_hash_input": "full_body",
       "http_binding": {
-        "description": "Account Authority coordinates the registered split-admission saga. It freezes authorize_event, submits it byte-identically through ak.peer.events.command.submit.v1 branch=authority_forward, verifies the owning Station StreamCommit, and reaches completed before returning the stored terminal outcome. Retryable or unverifiable Station results preserve the private fence and return temporarily_unavailable; exact completed replay never submits a second Event.",
+        "description": "Account Authority and the owning Station belong to the same Station TCB and atomically commit the byte-identical ak.device.authorize Event, its unique StreamCommit, single-use pending/code consumption, authorized status, and stored terminal outcome before responding. Retryable or unverifiable internal admission results preserve the private fence and return temporarily_unavailable; exact completed replay returns the stored terminal outcome without submitting a second Event.",
         "parameters": [],
         "security": [
           {
@@ -12078,13 +12078,13 @@
     {
       "operation_id": "ak.self.security_transaction.command.create.v1",
       "http": "POST /_arkret/self/security-transactions",
-      "notes": "Recovery accepts the sole complete signed RecoveryReceipt and atomically commits its two EventAdmissionSubmission slots. Rotation separately freezes its typed prepared plan. No Recovery prepare, outer terminal signature or plan digest exists.",
+      "notes": "Recovery accepts the sole complete signed RecoveryReceipt and atomically commits its two EventAdmissionSubmission slots, returning recovery_create_response_body without echoing recovery_receipt (resource.get continues to return full recovery_transaction_completion). Rotation separately freezes its typed prepared plan. No Recovery prepare, outer terminal signature or plan digest exists.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "idempotency_mechanism": "protocol_sequence",
       "retry_safe": true,
       "request_schema_ref": "schemas/security-transaction.schema.json#/$defs/security_transaction_create_request_body",
-      "response_schema_ref": "schemas/security-transaction.schema.json",
+      "response_schema_ref": "schemas/security-transaction.schema.json#/$defs/security_transaction_create_response_body",
       "durable_effect": {
         "kind": "none",
         "rationale": "service_local_material_identity_log_queue_or_external_effect_only"

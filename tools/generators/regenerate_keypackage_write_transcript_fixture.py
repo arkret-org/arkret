@@ -41,16 +41,39 @@ def b64u_decode(value: str) -> bytes:
     return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
 
 
+def key_for_role(document: dict, role: str) -> tuple[str, Ed25519PrivateKey]:
+    if role == "human_device":
+        entry = document["test_key"]
+    elif role == "agent_runtime":
+        entry = document["agent_upload_test_key"]
+    elif role == "endpoint":
+        entry = document["test_key"]
+    elif role == "station":
+        entry = document["station_test_key"]
+    else:
+        raise ValueError(f"unknown signer_role: {role!r}")
+    return entry["kid"], Ed25519PrivateKey.from_private_bytes(b64u_decode(entry["private_key_seed"]))
+
+
 def rebuild(document: dict) -> tuple[dict, list[str]]:
-    seed = b64u_decode(document["test_key"]["private_key_seed"])
-    signing_key = Ed25519PrivateKey.from_private_bytes(seed)
     changed: list[str] = []
     consume_request_digest: str | None = None
+    consume_signed_request: dict | None = None
 
     for group in ("cases", "negative_cases"):
         for case in document.get(group, []):
             if not isinstance(case, dict) or "unsigned_request" not in case:
                 continue
+            role = case.get("signer_role", "endpoint")
+            _, signing_key = key_for_role(document, role)
+            if group == "cases" and case.get("operation_id") == "ak.self.keys.keypackages.upload.create.v1":
+                for entry in case["unsigned_request"].get("keypackages", []):
+                    raw = b64u_decode(entry["keypackage"])
+                    expected_ref = "sha256:" + hashlib.sha256(raw).hexdigest()
+                    if entry.get("keypackage_ref") != expected_ref:
+                        raise ValueError(
+                            f"{case.get('name')}: keypackage_ref {entry.get('keypackage_ref')} != {expected_ref}"
+                        )
             # Intentionally invalid cases still need current canonical bytes and
             # signing input after a field rename. Preserve only their broken
             # signature so regeneration cannot erase the negative condition.
@@ -66,6 +89,7 @@ def rebuild(document: dict) -> tuple[dict, list[str]]:
                     "kid": request["recipient_agent_verification_method"],
                     "signature": signature,
                 }
+                consume_signed_request = request
                 consume_request_digest = "sha256:" + hashlib.sha256(
                     canonical_json(request).encode("utf-8")
                 ).hexdigest()
@@ -92,28 +116,46 @@ def rebuild(document: dict) -> tuple[dict, list[str]]:
         if not isinstance(case, dict) or "signed_receipt" not in case:
             continue
         receipt = case["signed_receipt"]
-        if consume_request_digest is not None:
+        if consume_request_digest is not None and consume_signed_request is not None:
             receipt["request_digest"] = consume_request_digest
-            receipt["recipient_durable_receipt"] = request
+            receipt["recipient_durable_receipt"] = consume_signed_request
         unsigned_receipt = dict(receipt)
         unsigned_receipt.pop("signature", None)
         canonical = canonical_json(unsigned_receipt)
         signing_input = case["domain"].encode("utf-8") + canonical.encode("utf-8")
-        station = Ed25519PrivateKey.from_private_bytes(b64u_decode(document["station_test_key"]["private_key_seed"]))
+        station_kid, station = key_for_role(document, case.get("signer_role", "station"))
         signature = b64u(station.sign(signing_input))
+        projected_response = {
+            "consume_receipt": {
+                "domain": receipt["domain"],
+                "request_digest": receipt["request_digest"],
+                "consumed_at": receipt["consumed_at"],
+                "signature": {
+                    "kid": station_kid,
+                    "signature": signature,
+                },
+            },
+            "consume_signing_key": {
+                "verification_method": station_kid,
+                "public_key_base64url": document["station_test_key"]["public_key"],
+            },
+        }
         before = (
             case.get("canonical_jcs"),
             case.get("signing_input_base64url"),
             case.get("signature"),
             receipt.get("signature", {}).get("signature"),
+            case.get("self_consume_response"),
         )
-        after = (canonical, b64u(signing_input), signature, signature)
+        after = (canonical, b64u(signing_input), signature, signature, projected_response)
         if before != after:
             changed.append(case.get("name", "<unnamed>"))
         case["canonical_jcs"] = canonical
         case["signing_input_base64url"] = b64u(signing_input)
         case["signature"] = signature
+        receipt["signature"]["kid"] = station_kid
         receipt["signature"]["signature"] = signature
+        case["self_consume_response"] = projected_response
     return document, changed
 
 

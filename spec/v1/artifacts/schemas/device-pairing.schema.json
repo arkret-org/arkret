@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/device-pairing.schema.json",
   "title": "Arkret Device Pairing Short-Link DTOs",
-  "description": "Closed request and response DTOs for the server-mediated device-pairing short-link handoff (device-lifecycle.md sections 2.1.1 and 2.1.2). Staging is unauthenticated and account-less. Finalize is the one authenticated call that binds a staged record to an exact AccountId by attaching the signed target proof, and it is the only legal one-way step from staged to ready_for_claim. Resolve, the authenticated code claim and status then hand the same byte-equivalent proof and transcript to the approving device; none of them authorizes anything until an accepted device signs ak.device.authorize. The Account Authority also owns the service-private ten-failure ledger keyed only by device_pairing_request_id; that ledger has no wire member, and its tenth counted failure atomically expires an otherwise pending record without creating an Event, authorization, current state or success outcome.",
+  "description": "Closed request and response DTOs for the server-mediated device-pairing short-link handoff (device-lifecycle.md sections 2.1.1 and 2.1.2). Staging is unauthenticated and account-less. Finalize is the one authenticated call that binds a staged record to an exact AccountId by attaching the signed target proof, and it is the only legal one-way step from staged to ready_for_claim. Anonymous resolve returns only the account-less bootstrap challenge inputs; authenticated code claim returns the bootstrap and byte-equivalent signed target proof to an accepted device of that exact AccountId; anonymous status returns only the public lifecycle state (and device_id plus authorized_event_ref EventId once authorized). None of them authorizes anything until an accepted device signs ak.device.authorize. The Account Authority also owns the service-private ten-failure ledger keyed only by device_pairing_request_id; that ledger has no wire member, and its tenth counted failure atomically expires an otherwise pending record without creating an Event, authorization, current state or success outcome.",
   "oneOf": [
     {
       "$ref": "#/$defs/device_pairing_stage_request_body"
@@ -294,16 +294,12 @@
     },
     "device_pairing_code_claim_response_body": {
       "type": "object",
-      "description": "Everything the approving device needs to verify the claimed request locally: the same bootstrap the short-link resolve returns and the byte-equivalent signed target proof. It carries no private key, no session credential, no recovery material and nothing about any other device of the account. Claiming retrieves a request and grants nothing; an accepted device still has to sign ak.device.authorize.",
+      "description": "Everything the approving device needs to verify the claimed request locally: the same bootstrap the short-link resolve returns (which carries device_pairing_request_id) and the byte-equivalent signed target proof. It carries no private key, no session credential, no recovery material and nothing about any other device of the account. Claiming retrieves a request and grants nothing; an accepted device still has to sign ak.device.authorize.",
       "required": [
-        "device_pairing_request_id",
         "bootstrap",
         "target_proof"
       ],
       "properties": {
-        "device_pairing_request_id": {
-          "$ref": "#/$defs/device_pairing_request_id"
-        },
         "bootstrap": {
           "$ref": "#/$defs/device_pairing_bootstrap"
         },

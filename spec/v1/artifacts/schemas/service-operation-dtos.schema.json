@@ -3601,15 +3601,12 @@
     "HumanSessionGrantRefreshRequestBody": {
       "type": "object",
       "additionalProperties": false,
+      "description": "Human SessionGrant rotation body. The predecessor grant secret is supplied exclusively via Authorization: DPoP <session_grant> and MUST NOT be duplicated in the JSON body.",
       "required": [
-        "session_grant",
         "device_id",
         "accepted_device_possession_proof"
       ],
       "properties": {
-        "session_grant": {
-          "$ref": "./common-ids.schema.json#/$defs/session_grant_secret"
-        },
         "audience_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id",
           "description": "If present, MUST equal the predecessor grant audience."
@@ -3625,18 +3622,14 @@
     },
     "AgentSessionGrantRefreshRequestBody": {
       "type": "object",
-      "description": "Agent rotation binds the predecessor grant's agent_id, accepted agent_key_authorization_ref and proof.verification_method. Agent MLS endpoints have no device_id; a refresh carrying one is invalid. Rotation preserves the predecessor action/resource/constraint ceiling and accepts no requested_scope or agent_scope_request. Current authority is revalidated; scope additions or narrower recovery use a fresh AgentSessionGrantRequestBody with a new signed intent.",
+      "description": "Agent rotation binds the predecessor grant's agent_id, accepted agent_key_authorization_ref and proof.verification_method. The predecessor grant secret is supplied exclusively via Authorization: DPoP <session_grant> and MUST NOT be duplicated in the JSON body. Agent MLS endpoints have no device_id; a refresh carrying one is invalid. Rotation preserves the predecessor action/resource/constraint ceiling and accepts no requested_scope or agent_scope_request. Current authority is revalidated; scope additions or narrower recovery use a fresh AgentSessionGrantRequestBody with a new signed intent.",
       "additionalProperties": false,
       "required": [
-        "session_grant",
         "principal_id",
         "agent_key_authorization_ref",
         "agent_session_refresh_proof"
       ],
       "properties": {
-        "session_grant": {
-          "$ref": "./common-ids.schema.json#/$defs/session_grant_secret"
-        },
         "audience_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id",
           "description": "If present, MUST equal the predecessor grant audience."
@@ -3667,30 +3660,32 @@
     "HumanSessionGrantRequestBody": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Returning-human issuance from an already bound account. Authorization is the DPoP-bound account_handoff_grant plus matching per-request DPoP; the body deliberately carries neither a second holder signature nor requested_scope.",
+      "description": "Returning-human issuance from an already bound account. Authorization is the DPoP-bound account_handoff_grant plus matching per-request DPoP; the body carries only accepted_device_possession_proof with purpose fixed to session_grant_issue (which is the sole source of request_id, account_id.principal_id, device_id and audience_id), and deliberately carries neither a second holder signature nor requested_scope.",
       "required": [
-        "request_id",
-        "principal_id",
-        "device_id",
-        "audience_id",
         "accepted_device_possession_proof"
       ],
       "properties": {
-        "request_id": {
-          "type": "string",
-          "pattern": "^ak:request:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
-        },
-        "principal_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "device_id": {
-          "$ref": "./common-ids.schema.json#/$defs/device_id"
-        },
-        "audience_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
         "accepted_device_possession_proof": {
-          "$ref": "#/$defs/AcceptedDevicePossessionProof"
+          "allOf": [
+            {
+              "$ref": "#/$defs/AcceptedDevicePossessionProof"
+            },
+            {
+              "properties": {
+                "purpose": {
+                  "const": "session_grant_issue",
+                  "x-arkret-value-ownership": {
+                    "class": "owned_symbol",
+                    "authority": "service-operation-dtos.schema.json#/$defs/AcceptedDevicePossessionProof/properties/purpose",
+                    "owner": "service-operation-dtos.schema.json#/$defs/HumanSessionGrantRequestBody/properties/accepted_device_possession_proof/allOf/1/properties/purpose",
+                    "values": [
+                      "session_grant_issue"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         }
       },
       "x-arkret-name-role": "request_body"

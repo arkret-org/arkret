@@ -26,8 +26,8 @@ Human coordinator、PCR接纳与设备终局属于完整 AccountId 的 owning St
 
 | operation | HTTP | 精确职责 |
 | --- | --- | --- |
-| `ak.self.security_transaction.command.create.v1` | `POST /_arkret/self/security-transactions` | recovery分支只携 `{kind,recovery_receipt}`，一次完整原子提交；rotation分支冻结原typed plan |
-| `ak.self.security_transaction.resource.get.v1` | `GET /_arkret/self/security-transactions/{transaction_id}` | 取原Recovery完成结果/原Problem或Rotation进度；不以缓存猜终局 |
+| `ak.self.security_transaction.command.create.v1` | `POST /_arkret/self/security-transactions` | recovery分支只携 `{kind,recovery_receipt}`，一次完整原子提交并返回省略 `recovery_receipt` 的 `{transaction_id,kind,account_id,created_at,completion_attestation}`；rotation分支冻结原typed plan |
+| `ak.self.security_transaction.resource.get.v1` | `GET /_arkret/self/security-transactions/{transaction_id}` | 取完整原Recovery完成结果（含 `recovery_receipt` 与 `completion_attestation`）/原Problem或Rotation进度；不以缓存猜终局 |
 | `ak.self.security_transaction.command.continue.v1` | `POST /_arkret/self/security-transactions/{transaction_id}/continue` | 仅SecurityRotation的local_commit，拒绝Recovery且零副作用 |
 
 每个首次业务副作用前 MUST 固定 caller 分配的 transaction_id、完整 canonical请求与全部Event/object身份；同完整账号/ID同bytes精确重放，异bytes duplicate_conflict。mnemonic、seed、设备私钥、明文keybag和MLS secret不得进入资源。终态不得新增副作用。

@@ -149,7 +149,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
         def mutate(docs: dict) -> None:
             self.defs(docs)["historical_agent_selector"]["properties"]["committed_event_ref"]["$ref"] = "./common-ids.schema.json#/$defs/event_id"
 
-        self.assert_red(mutate, "canonical committed_event_ref")
+        self.assert_red(mutate, "#/$defs/historical_target_ref")
 
     def test_current_selector_rejects_coordinate(self) -> None:
         def mutate(docs: dict) -> None:
