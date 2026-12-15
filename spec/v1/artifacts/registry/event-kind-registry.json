@@ -6139,7 +6139,7 @@
               "payload.realm_invite_link_id",
               {
                 "kind": "canonical_json",
-                "field": "payload.subject_account_id"
+                "field": "envelope.actor_id"
               }
             ]
           },

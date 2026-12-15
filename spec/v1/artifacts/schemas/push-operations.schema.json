@@ -130,24 +130,6 @@
       },
       "additionalProperties": false
     },
-    "audit_envelope": {
-      "type": "object",
-      "description": "`ak.audit.accessed` envelope routing fragment carried alongside a notify request. When present, the request is an audit-pipeline event (e.g. an `e2ee_late_recovery` access notice), not a push notify: the gateway writes the audit event, acks 200, and skips the push pipeline.",
-      "required": [
-        "access_kind"
-      ],
-      "properties": {
-        "access_kind": {
-          "$ref": "#/$defs/non_empty_string",
-          "description": "ak.audit.accessed.access_kind. The gateway branches on `e2ee_late_recovery` to skip the push pipeline."
-        },
-        "late_recovery_original_event_id": {
-          "$ref": "#/$defs/event_id",
-          "description": "REQUIRED (at the application layer) when access_kind == e2ee_late_recovery. References the original encrypted event for audit only; this marker does not prove historical membership or authorize plaintext disclosure."
-        }
-      },
-      "additionalProperties": false
-    },
     "blind_notification": {
       "type": "object",
       "required": [
@@ -680,18 +662,6 @@
               "$ref": "#/$defs/visible_notification"
             }
           ]
-        },
-        "event_kind": {
-          "$ref": "#/$defs/non_empty_string",
-          "description": "Originating Event kind (e.g. `ak.message`) used by the gateway to route Phase-P2 `ak.agent.*` lifecycle / actor-private kinds to a no-fanout aak. Coarse routing selector; carries no Realm / sender / event identifier."
-        },
-        "reason_code": {
-          "$ref": "#/$defs/non_empty_string",
-          "pattern": "^[a-z][a-z0-9_]{0,63}$",
-          "description": "Caller-supplied wire-safe reason code. The well-known value `historical_only` marks a diagnostic replay that MUST NOT trigger a fresh push fanout (the gateway answers a 200 idempotency-style ack). Other values are honored only where the operation defines them."
-        },
-        "audit_envelope": {
-          "$ref": "#/$defs/audit_envelope"
         }
       },
       "additionalProperties": false

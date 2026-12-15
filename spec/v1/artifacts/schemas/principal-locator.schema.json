@@ -106,7 +106,6 @@
         "proof_purpose": {
           "type": "string",
           "enum": [
-            "subject_locator_authorization",
             "recipient_service_acceptance"
           ],
           "x-arkret-value-ownership": {
@@ -114,7 +113,6 @@
             "authority": "principal-locator.schema.json#/$defs/principal_locator_proof/properties/proof_purpose",
             "owner": "principal-locator.schema.json#/$defs/principal_locator_proof/properties/proof_purpose",
             "values": [
-              "subject_locator_authorization",
               "recipient_service_acceptance"
             ]
           }

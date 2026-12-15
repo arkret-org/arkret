@@ -11496,7 +11496,6 @@
       "required": [
         "expected_audience_revision",
         "participant_authority",
-        "participant_authority_digest",
         "encryption_mode"
       ],
       "properties": {
@@ -11505,9 +11504,6 @@
         },
         "participant_authority": {
           "$ref": "./agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage"
-        },
-        "participant_authority_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "encryption_mode": {
           "$ref": "./realm-genesis.schema.json#/properties/encryption_mode"

@@ -9,8 +9,7 @@
     "device_id",
     "authorization_event_id",
     "applet_id",
-    "effective_scope",
-    "nonce"
+    "effective_scope"
   ],
   "properties": {
     "actor_id": {
@@ -27,11 +26,6 @@
     },
     "effective_scope": {
       "$ref": "./applet-install-plan.schema.json#/$defs/effective_scope"
-    },
-    "nonce": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{22,128}$",
-      "description": "Independent random request nonce with at least 128 bits of entropy, signed inside the closed metadata."
     }
   },
   "additionalProperties": false

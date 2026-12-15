@@ -133,21 +133,12 @@
     "invite_address": {
       "type": "object",
       "required": [
-        "account_id",
-        "service_resolution"
+        "account_id"
       ],
       "properties": {
         "account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id",
           "description": "Exact invite recipient account. Delivery is sent only to account_id.station_id."
-        },
-        "service_resolution": {
-          "$ref": "./identity-resolution.schema.json#/$defs/service_resolution_carrier",
-          "description": "First-hop resolution material for account_id.station_id."
-        },
-        "route_assistance": {
-          "$ref": "./identity-resolution.schema.json#/$defs/route_assistance",
-          "description": "Optional transport-only hints for recovering the same Station route. This field is outside invite_event canonical bytes and MUST NOT be copied into durable Realm state; it does not extend invite/locator TTL, change AccountId, or authorize delivery."
         }
       },
       "additionalProperties": false
@@ -174,8 +165,7 @@
     "locator_ref_evidence": {
       "type": "object",
       "required": [
-        "kind",
-        "principal_locator"
+        "kind"
       ],
       "properties": {
         "kind": {
@@ -188,9 +178,6 @@
               "locator_ref"
             ]
           }
-        },
-        "principal_locator": {
-          "$ref": "./principal-locator.schema.json"
         }
       },
       "additionalProperties": false

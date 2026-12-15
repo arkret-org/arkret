@@ -534,8 +534,7 @@
           "type": "string",
           "enum": [
             "pinned",
-            "method_unsupported",
-            "not_surfaced"
+            "method_unsupported"
           ],
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
@@ -543,8 +542,7 @@
             "owner": "did-binding-contracts.schema.json#/$defs/limited_trust/properties/history_head_status",
             "values": [
               "pinned",
-              "method_unsupported",
-              "not_surfaced"
+              "method_unsupported"
             ]
           }
         },
@@ -552,8 +550,7 @@
           "type": "string",
           "enum": [
             "pinned",
-            "method_unsupported",
-            "not_surfaced"
+            "method_unsupported"
           ],
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
@@ -561,8 +558,7 @@
             "owner": "did-binding-contracts.schema.json#/$defs/limited_trust/properties/version_id_status",
             "values": [
               "pinned",
-              "method_unsupported",
-              "not_surfaced"
+              "method_unsupported"
             ]
           }
         }
@@ -577,9 +573,7 @@
         "risk_tier",
         "did_method_selector",
         "fresh_for_ms",
-        "stale_grace_ms",
-        "hard_expiry_ms",
-        "stale_behavior"
+        "hard_expiry_ms"
       ],
       "properties": {
         "freshness_profile_id": {
@@ -589,18 +583,16 @@
         "risk_tier": {
           "type": "string",
           "enum": [
-            "low",
-            "medium",
-            "high"
+            "high",
+            "critical"
           ],
           "x-arkret-value-ownership": {
             "class": "owned_symbol",
             "authority": "did-binding-contracts.schema.json#/$defs/freshness_profile/properties/risk_tier",
             "owner": "did-binding-contracts.schema.json#/$defs/freshness_profile/properties/risk_tier",
             "values": [
-              "low",
-              "medium",
-              "high"
+              "high",
+              "critical"
             ]
           }
         },
@@ -623,14 +615,6 @@
           "maximum": 9007199254740991,
           "description": "The single freshness threshold in milliseconds: refresh_after = verified_at + fresh_for_ms, and the authority call's max_age MUST equal the same value — two separately maintained constants are forbidden."
         },
-        "stale_grace_ms": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "minimum": 1000,
-          "maximum": 9007199254740991
-        },
         "hard_expiry_ms": {
           "type": [
             "integer",
@@ -638,24 +622,6 @@
           ],
           "minimum": 1000,
           "maximum": 9007199254740991
-        },
-        "stale_behavior": {
-          "type": "string",
-          "enum": [
-            "accepted_without_network",
-            "accepted_and_background_refresh",
-            "synchronous_refresh_or_fail_closed"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "did-binding-contracts.schema.json#/$defs/freshness_profile/properties/stale_behavior",
-            "owner": "did-binding-contracts.schema.json#/$defs/freshness_profile/properties/stale_behavior",
-            "values": [
-              "accepted_without_network",
-              "accepted_and_background_refresh",
-              "synchronous_refresh_or_fail_closed"
-            ]
-          }
         }
       },
       "additionalProperties": false

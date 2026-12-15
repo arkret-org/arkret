@@ -400,67 +400,6 @@
       },
       "uniqueItems": true
     },
-    "account_lifecycle_proof": {
-      "type": "object",
-      "required": [
-        "proof_kind",
-        "challenge",
-        "request_canonical_digest",
-        "audience_id",
-        "issued_at",
-        "expires_at",
-        "signature"
-      ],
-      "properties": {
-        "proof_kind": {
-          "type": "string",
-          "enum": [
-            "did_bound_signature",
-            "paired_device_proof",
-            "passkey_assertion",
-            "oidc_code_exchange",
-            "agent_key_proof"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "account-operations.schema.json#/$defs/account_lifecycle_proof/properties/proof_kind",
-            "owner": "account-operations.schema.json#/$defs/account_lifecycle_proof/properties/proof_kind",
-            "values": [
-              "did_bound_signature",
-              "paired_device_proof",
-              "passkey_assertion",
-              "oidc_code_exchange",
-              "agent_key_proof"
-            ]
-          }
-        },
-        "challenge": {
-          "type": "string",
-          "minLength": 16
-        },
-        "request_canonical_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "audience_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id",
-          "description": "Stable target-service authorization identity. A service DID used for signature verification is supplied separately and MUST project to this did_core_id."
-        },
-        "issued_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "expires_at": {
-          "$ref": "#/$defs/timestamp",
-          "description": "Lease expiry. Issued lifetime MUST be no greater than 15 minutes; 15 minutes is also the v1 default."
-        },
-        "verification_method": {
-          "$ref": "#/$defs/did_url"
-        },
-        "signature": {
-          "$ref": "#/$defs/non_empty_string"
-        }
-      },
-      "additionalProperties": false
-    },
     "account_registration_control_proof": {
       "type": "object",
       "description": "Fresh current-control authorization for complete single-shot published-DID account registration. It is valid only with published_identity. The request_canonical_digest binds that complete branch, including its CSPRNG identity_creation_lease_id, lease_fence, full anchor, evidence draft, ordered genesis and initial session. The signature is UTF8(ak.account_registration_control_proof.v1 followed by LF) followed by RFC8785_JCS of this complete object with only signature omitted. No method-derived field is injected into the signed object. The verified terminal active update key signs; the verifier independently checks high-tier currentness before first registration admission. The explicit anchor/genesis/session/lease fields are reconstructed from the frozen published_identity request and separately compared at Station PCR admission; request_canonical_digest does not substitute for these bindings.",
@@ -1889,43 +1828,17 @@
       ]
     },
     "account_status_publication": {
-      "description": "Constrained carrier for one exact AccountStatusRecord. Initial publication carries record only; downstream fanout carries the byte-identical record plus prior receiver receipts. No receiver rebuilds or re-signs the record.",
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "record"
-          ],
-          "properties": {
-            "record": {
-              "$ref": "#/$defs/account_status_record"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "record",
-            "account_status_receipts"
-          ],
-          "properties": {
-            "record": {
-              "$ref": "#/$defs/account_status_record"
-            },
-            "account_status_receipts": {
-              "type": "array",
-              "minItems": 1,
-              "maxItems": 32,
-              "uniqueItems": true,
-              "items": {
-                "$ref": "#/$defs/account_status_receipt"
-              }
-            }
-          },
-          "additionalProperties": false
+      "type": "object",
+      "description": "Account status publication carrying only the signed account status record (outbound third-party receipts omitted).",
+      "required": [
+        "record"
+      ],
+      "properties": {
+        "record": {
+          "$ref": "#/$defs/account_status_record"
         }
-      ]
+      },
+      "additionalProperties": false
     },
     "account_status_receipt": {
       "type": "object",
@@ -2163,8 +2076,9 @@
             ]
           }
         },
-        "proof": {
-          "$ref": "#/$defs/account_lifecycle_proof"
+        "request_id": {
+          "$ref": "#/$defs/request_id",
+          "description": "Idempotency identity of the erasure request. Replaying it returns the recorded acceptance outcome and MUST NOT record a second intent; the same request_id with different canonical bytes is duplicate_conflict with zero writes. A different request_id while a live intent whose erasure_pending AccountStatusRecord is not yet signed exists is failed_precondition with reason_code erasure_request_already_pending."
         }
       },
       "not": {
@@ -2189,7 +2103,10 @@
           }
         ]
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "required": [
+        "request_id"
+      ]
     },
     "session_revoke_response_body": {
       "type": "object",

@@ -55,7 +55,6 @@
       "did_method_selector": [
         "*"
       ],
-      "stale_behavior": "synchronous_refresh_or_fail_closed",
       "description": "The fallback an unknown id, an unregistered action or a non-matching method selector resolves to. Registered so the fail-closed default is itself a declared row rather than an implementation constant.",
       "defined_in": "zh/identity/did-usage-and-verification.md",
       "schema_ref": "schemas/did-binding-contracts.schema.json#/$defs/freshness_profile"
@@ -66,7 +65,6 @@
       "did_method_selector": [
         "*"
       ],
-      "stale_behavior": "synchronous_refresh_or_fail_closed",
       "description": "Current DID control used only while establishing the durable human registration anchor and PCR genesis binding.",
       "defined_in": "zh/identity/did-usage-and-verification.md",
       "schema_ref": "schemas/did-binding-contracts.schema.json#/$defs/freshness_profile"
@@ -77,7 +75,6 @@
       "did_method_selector": [
         "*"
       ],
-      "stale_behavior": "synchronous_refresh_or_fail_closed",
       "description": "Current method state for an explicit external-identity claim or a resolver response that advertises current control.",
       "defined_in": "zh/identity/did-usage-and-verification.md",
       "schema_ref": "schemas/did-binding-contracts.schema.json#/$defs/freshness_profile"
@@ -88,7 +85,6 @@
       "did_method_selector": [
         "*"
       ],
-      "stale_behavior": "synchronous_refresh_or_fail_closed",
       "description": "Method-native same-core successor validation. It does not replace the separate PCR author and resolution-current state CAS checks.",
       "defined_in": "zh/identity/did-usage-and-verification.md",
       "schema_ref": "schemas/did-binding-contracts.schema.json#/$defs/freshness_profile"
@@ -99,7 +95,6 @@
       "did_method_selector": [
         "*"
       ],
-      "stale_behavior": "synchronous_refresh_or_fail_closed",
       "description": "Current DID-root possession accepted only when the PCR recovery policy explicitly enabled this revocable optional factor.",
       "defined_in": "zh/identity/did-usage-and-verification.md",
       "schema_ref": "schemas/did-binding-contracts.schema.json#/$defs/freshness_profile"
@@ -110,7 +105,6 @@
       "did_method_selector": [
         "*"
       ],
-      "stale_behavior": "synchronous_refresh_or_fail_closed",
       "description": "Ongoing DID delegation/controller authority restricted to the registered organization and service operations; never automatically enabled by subject role and never inferred for a human or user-managed Agent PCR action (Realm Bot remains a distinct Realm actor).",
       "defined_in": "zh/identity/did-usage-and-verification.md",
       "schema_ref": "schemas/did-binding-contracts.schema.json#/$defs/freshness_profile"

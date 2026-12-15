@@ -313,41 +313,13 @@
       "additionalProperties": false,
       "x-arkret-name-role": "response_body"
     },
-    "ciphertext": {
-      "type": "object",
-      "required": [
-        "content_type",
-        "ciphertext_digest",
-        "payload"
-      ],
-      "properties": {
-        "content_type": {
-          "$ref": "#/$defs/non_empty_string"
-        },
-        "ciphertext_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
-        },
-        "payload": {
-          "$ref": "#/$defs/base64url"
-        }
-      },
-      "additionalProperties": false
-    },
     "mimi_submit_message_request_body": {
       "type": "object",
       "description": "Original-signed participant Event submission over MIMI room transport. The actual sender endpoint signs event_submission.event directly; facade synthesis and service_attested message provenance do not exist. Ciphertext and epoch follow registered encrypted slots. Only cross-Station Human Account Device submissions with nonempty registered EpochContentAead slots require and permit content_backup_source. Freeze it before signing producer_device_evidence over the complete request excluding that evidence.",
       "required": [
-        "sender_actor_id",
-        "sender_endpoint",
         "event_submission"
       ],
       "properties": {
-        "sender_actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/actor_id"
-        },
-        "sender_endpoint": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
-        },
         "event_submission": {
           "allOf": [
             {
@@ -398,17 +370,8 @@
             }
           ]
         },
-        "ciphertext": {
-          "$ref": "#/$defs/ciphertext"
-        },
         "mls_group_id": {
           "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
-        },
-        "epoch": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-        },
-        "associated_data": {
-          "$ref": "#/$defs/opaque_payload"
         },
         "content_backup_source": {
           "$ref": "./content-encryption.schema.json#/$defs/backup_source",
@@ -488,23 +451,17 @@
           },
           "then": {
             "required": [
-              "ciphertext",
-              "mls_group_id",
-              "epoch"
+              "mls_group_id"
             ]
           },
           "else": {
             "not": {
               "anyOf": [
                 {
-                  "required": [
-                    "ciphertext"
-                  ]
+                  "required": []
                 },
                 {
-                  "required": [
-                    "epoch"
-                  ]
+                  "required": []
                 },
                 {
                   "required": [

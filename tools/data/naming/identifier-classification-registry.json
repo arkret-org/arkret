@@ -653,8 +653,8 @@
       "name": "version_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "external_system_identifier",
-      "occurrences": 12,
-      "example_path": "did-webvh-witness-receipt.schema.json#/properties/version_id",
+      "occurrences": 11,
+      "example_path": "identity-resolution.schema.json#/$defs/resolution_commitment/properties/version_id",
       "reason": "did:webvh DID Log coordinate copied verbatim; its lexical space belongs to the external method."
     }
   ]

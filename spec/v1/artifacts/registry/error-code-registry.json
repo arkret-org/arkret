@@ -3152,14 +3152,6 @@
       "status": "active"
     },
     {
-      "code": "historical_only",
-      "applies_to": [
-        "push_notify_request"
-      ],
-      "description": "Historical-only diagnostic for endpoints that explicitly register this outcome; it does not bypass current authentication and is not emitted by the closed peer event submit path after origin service-key revocation.",
-      "status": "active"
-    },
-    {
       "code": "hlc_logical_overflow",
       "applies_to": [
         "local_clock"

@@ -6614,7 +6614,7 @@
                 "payload.realm_invite_link_id",
                 {
                   "kind": "canonical_json",
-                  "field": "payload.subject_account_id"
+                  "field": "envelope.actor_id"
                 }
               ]
             },
@@ -10370,12 +10370,6 @@
           "selector": "verified DID evidence/policy/freshness contract kind",
           "normative_ref": "zh/identity/did-usage-and-verification.md#5-验证结果缓存与失效"
         }
-      },
-      {
-        "schema_id": "ak.schema.did_webvh_witness_receipt.v1",
-        "file": "schemas/did-webvh-witness-receipt.schema.json",
-        "status": "active",
-        "description": "Arkret-layer record that a named did:webvh witness was observed attesting a specific log versionId. Separate object family from ak.schema.identity_receipt.v1, whose witness_role describes a DID registry consensus role rather than a method-native witness; both are returned by ak.root.identity.receipts.read.list.v1 as a tagged union discriminated on schema. Never substitutes for verifying the standard did-witness.json proofs."
       },
       {
         "schema_id": "ak.schema.direct_conversation_operations.v1",
@@ -16367,7 +16361,7 @@
           "kind": "event_log",
           "event_kind_source": "$request.event_submission.event.kind"
         },
-        "notes": "Forwards one original-signed participant Event (ak.message.create/revise/redact, ak.reaction.add/remove, or ak.relation.create/update/tombstone) over MIMI room transport and atomically persists a facade-signed content_mapping_receipt in the same acceptance transaction. Facade message synthesis and mimi_provenance do not exist. sender_endpoint distinguishes Account/Realm Device from Agent Runtime; cross-Station submissions carry producer_device_evidence or producer_agent_evidence accordingly, plus content_backup_source if and only if the Human Account Device Event carries registered EpochContentAead slots. Observer role is rejected before durable state, receipt or fanout. MIMI group identity is checked against verified RFC 9420 public group material and the sole group-id derivation from current accepted MlsGroupValue.effective_scope.",
+        "notes": "Forwards one original-signed participant Event (ak.message.create/revise/redact, ak.reaction.add/remove, or ak.relation.create/update/tombstone) over MIMI room transport and atomically persists a facade-signed content_mapping_receipt in the same acceptance transaction. Facade message synthesis and mimi_provenance do not exist. derived sender endpoint distinguishes Account/Realm Device from Agent Runtime; cross-Station submissions carry producer_device_evidence or producer_agent_evidence accordingly, plus content_backup_source if and only if the Human Account Device Event carries registered EpochContentAead slots. Observer role is rejected before durable state, receipt or fanout. MIMI group identity is checked against verified RFC 9420 public group material and the sole group-id derivation from current accepted MlsGroupValue.effective_scope.",
         "auth_requirements": {
           "service_signature": {
             "signature_scenario_id": "ak.http_signature.scenario.mimi_provider.v1",
@@ -19211,7 +19205,7 @@
               "required": false,
               "description": "Restrict method-native witness receipts to the exact did:webvh versionId.",
               "schema": {
-                "openapi_reference": "../schemas/did-webvh-witness-receipt.schema.json#/properties/version_id"
+                "openapi_reference": "../schemas/identity-resolution.schema.json#/$defs/resolution_commitment/properties/version_id"
               }
             },
             {

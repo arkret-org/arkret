@@ -202,10 +202,7 @@
         "command",
         "intent",
         "governance_station_id",
-        "governance_generation",
-        "issued_at",
-        "expires_at",
-        "proof"
+        "governance_generation"
       ],
       "properties": {
         "command": {
@@ -233,15 +230,6 @@
         },
         "governance_generation": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-        },
-        "issued_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "expires_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "proof": {
-          "$ref": "#/$defs/signature"
         }
       },
       "additionalProperties": false,

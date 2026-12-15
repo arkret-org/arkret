@@ -17,7 +17,6 @@
       "type": "object",
       "required": [
         "signature_algorithm",
-        "transcript_digest",
         "signature"
       ],
       "properties": {
@@ -31,10 +30,6 @@
               "Ed25519"
             ]
           }
-        },
-        "transcript_digest": {
-          "type": "string",
-          "pattern": "^sha256:[0-9a-f]{64}$"
         },
         "signature": {
           "type": "string",
@@ -141,16 +136,12 @@
       "type": "object",
       "required": [
         "realm_invite_link_id",
-        "subject_account_id",
         "request_id",
         "link_proof"
       ],
       "properties": {
         "realm_invite_link_id": {
           "$ref": "#/$defs/realm_invite_link_id"
-        },
-        "subject_account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id"
         },
         "request_id": {
           "$ref": "./realm-join-intake.schema.json#/$defs/request_id"

@@ -1722,10 +1722,7 @@
         "participant_authority_digest",
         "audience_revision",
         "encryption_mode",
-        "confirmation_pending",
-        "governance_station_id",
-        "issued_at",
-        "signature"
+        "confirmation_pending"
       ],
       "properties": {
         "realm_id": {
@@ -1742,15 +1739,6 @@
         },
         "confirmation_pending": {
           "type": "boolean"
-        },
-        "governance_station_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "issued_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "signature": {
-          "$ref": "./keypackage-operations.schema.json#/$defs/signature"
         }
       },
       "additionalProperties": false
@@ -1761,7 +1749,6 @@
         "expected_audience_revision",
         "solo_intent_event_ref",
         "participant_authority",
-        "participant_authority_digest",
         "encryption_mode",
         "genesis_event_ref"
       ],
@@ -1779,9 +1766,6 @@
             "desired_agents",
             "controller_join_event_ref"
           ]
-        },
-        "participant_authority_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "encryption_mode": {
           "const": "mls_required",

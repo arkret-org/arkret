@@ -9172,7 +9172,7 @@ paths:
         required: false
         description: Restrict method-native witness receipts to the exact did:webvh versionId.
         schema:
-          $ref: ../schemas/did-webvh-witness-receipt.schema.json#/properties/version_id
+          $ref: ../schemas/identity-resolution.schema.json#/$defs/resolution_commitment/properties/version_id
       - name: cursor
         in: query
         required: false

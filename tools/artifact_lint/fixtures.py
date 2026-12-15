@@ -7403,13 +7403,8 @@ def check_websocket_binding_fixture(lint: Lint) -> None:
         expected_jkt = b64url(hashlib.sha256(canonical_jwk.encode("utf-8")).digest())
         if kat.get("cnf_jkt") != expected_jkt:
             lint.fail(path, "dpop_kat cnf_jkt is not the RFC 7638 JWK thumbprint")
-        namespace = kat.get("replay_cache_namespace")
-        if not isinstance(namespace, str) or not namespace:
-            lint.fail(path, "dpop_kat replay_cache_namespace must be a non-empty string")
-            namespace = None
-        expected_replay_key = [expected_jkt, claims.get("jti"), namespace]
-        if kat.get("expected_replay_ledger_key") != expected_replay_key:
-            lint.fail(path, "dpop_kat replay ledger key drift")
+        if "replay_cache_namespace" in kat:
+            lint.fail(path, "dpop_kat must not retain retired distributed replay_cache_namespace")
     else:
         lint.fail(path, "dpop_kat public_jwk must be an object")
 

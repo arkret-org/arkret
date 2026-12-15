@@ -170,23 +170,6 @@
       "schema_ref": "schemas/applet-package.schema.json"
     },
     {
-      "context": "ak.did_webvh_witness_receipt_proof.v1",
-      "object_family": "did_webvh_witness_receipt",
-      "binding_fields": [
-        "payload_digest",
-        "issuer_id",
-        "subject_did",
-        "version_id",
-        "witness_did",
-        "verification_method",
-        "created_at",
-        "domain?",
-        "audience?"
-      ],
-      "defined_in": "zh/identity/identity-did.md",
-      "schema_ref": "schemas/did-webvh-witness-receipt.schema.json"
-    },
-    {
       "context": "ak.event_proof.v1",
       "object_family": "event_envelope",
       "binding_fields": [
@@ -1506,16 +1489,6 @@
       "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/4"
     },
     {
-      "domain": "ak.websocket_auth.v1",
-      "object_family": "websocket_dpop_replay_ledger",
-      "primitive": "replay_cache_namespace",
-      "binding_fields": [
-        "cnf_jkt",
-        "jti"
-      ],
-      "defined_in": "zh/sync/websocket-binding.md#31-challenge_dpop_session_v1-proofnormative"
-    },
-    {
       "domain": "ak.call.invitation.v1",
       "object_family": "call_invitation",
       "primitive": "detached_signature",
@@ -1617,29 +1590,6 @@
       "signature_encoding": "compact_detached_jws",
       "domain_is_a_transcript_member": false,
       "known_answer_ref": "fixtures/crypto-signature-fixture.json#/domain_separation_kats/3"
-    },
-    {
-      "domain": "ak.applet.configuration_command.v1",
-      "object_family": "applet_execution_request",
-      "primitive": "detached_signature",
-      "schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_request_body",
-      "binding_fields": [
-        "command",
-        "intent",
-        "governance_station_id",
-        "governance_generation",
-        "issued_at",
-        "expires_at"
-      ],
-      "defined_in": "zh/extensions/applet-management-source.md",
-      "canonicalization": "RFC8785_JCS",
-      "prefix_form": "UTF8(domain) || 0x0A",
-      "prefix_bytes_hex": "616b2e6170706c65742e636f6e66696775726174696f6e5f636f6d6d616e642e76310a",
-      "signature_input": "prefix_bytes || RFC8785_JCS(host_with_only_proof_omitted)",
-      "signature_algorithm": "Ed25519",
-      "signature_encoding": "compact_detached_jws",
-      "domain_is_a_transcript_member": false,
-      "known_answer_ref": "fixtures/crypto-signature-fixture.json#/domain_separation_kats/4"
     },
     {
       "domain": "ak.applet.configuration_outcome.v1",

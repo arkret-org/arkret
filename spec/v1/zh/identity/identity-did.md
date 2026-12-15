@@ -379,8 +379,8 @@ authority 的调用**；device / capability / membership / recovery 等由 human
 
 #### 3.4.3 Witness evidence 在 Arkret 层的承载（normative）
 
-Arkret 层用 [`did-webvh-witness-receipt.schema.json`](../../artifacts/schemas/did-webvh-witness-receipt.schema.json)
-（`ak.schema.did_webvh_witness_receipt.v1`）承载 witness 观测结论，
+Arkret 层用 `identity-receipt.schema.json`
+（已退役的 witness receipt 对象）承载 witness 观测结论，
 经 `ak.root.identity.receipts.read.list.v1` 以**闭合 discriminator 的 tagged union** 返回。
 
 该 receipt 与 `ak.schema.identity_receipt.v1` 是**两个不同的对象族**，不得合并：
