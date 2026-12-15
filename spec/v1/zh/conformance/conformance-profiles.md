@@ -540,7 +540,7 @@ SHOULD 支持：
 
 ### 15.1 Sender-constrained 会话出示
 
-依据 [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700)（OAuth 2.0 Security BCP, BCP 240）"优先使用 sender-constrained token" 的指导，Arkret v1 production protected endpoint 的会话出示必须是 proof-of-possession（PoP）：`/_arkret/self/*` 使用 `ak.session.grant` + DPoP；高安全 profile 的所有受保护 `ak.self.*` operation 进一步使用会话 `session_public_key` 的 RFC 9421 HTTP Message Signature。受保护的 `ak.self.*` 操作通过 `Authorization: DPoP <session_grant>` 与 `DPoP: <dpop_proof_jws>` 出示会话，必须拒绝使用 `Authorization: Bearer` 的请求（见 [`../sync/api-conventions.md` §3.2](../sync/api-conventions.md)）。
+依据 [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700)（OAuth 2.0 Security BCP, BCP 240）"优先使用 sender-constrained token" 的指导，Arkret v1 production protected endpoint 的会话出示必须是 proof-of-possession（PoP）：默认部署的 `/_arkret/self/*` 与 AA `/_arkret/gate/account/*` 使用 `Authorization: DPoP <session_grant>` + `DPoP: <dpop_proof_jws>`；高安全 profile 的所有受保护 `ak.self.*` HTTP operation 收敛为单签 `Authorization: Arkret-Session <session_grant>` + 覆盖 `authorization` 的 RFC 9421 HTTP Message Signature（使用会话 `session_public_key`）。所有部署均必须拒绝携带 `Authorization: Bearer` 出示 `ak.session.grant` 的请求，即使旁附其它证明（见 [`../sync/api-conventions.md` §3.2](../sync/api-conventions.md)）。
 
 在高安全 deployment profile 下，所有受保护 `ak.self.*` operation 的 sender-constrained 出示必须使用 RFC 9421 HTTP Message Signature 形态并绑定 transcript/body。涉及的 profile 与其 `conformance-profiles.json#profile_requirements` 中的 `additional_requirements.sender_constrained_session_pop_must` 一一对应：
 
@@ -555,6 +555,7 @@ SHOULD 支持：
 
 <!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.client_session_pop.v1 -->
 - `@method`、`@target-uri`、`@authority`
+- `authorization`（必需项：绑定唯一规范化 `Authorization: Arkret-Session <ak.session.grant>`）
 - `content-digest`（条件项：带 body 时必需）
 - `idempotency-key`（条件项：参与幂等 / replay key 时必需）
 - `x-arkret-wait-for`（条件项：该 header 出现时必需）
@@ -1074,4 +1075,6 @@ Conformance 面此前全部以部署形态 profile 为单位（`profile_requirem
 
 ### 23.4 与机读面的关系
 
-V 级条款的可执行输入仍是 `vector-registry.json` 与 `artifacts/fixtures/*.json`；A / U 级条款的证据仍分别来自 API 面审查和审计。三类结果统一由 `conformance-profiles.json#sdk_conformance_contract` 声明，且与部署 `profile_requirements` 分离。验证器 MUST 拒绝未知 clause ID、重复 clause、缺证据 digest、缺 artifact binding、零值或不匹配的 spec / contract digest、无效或未授权签名、使用表格行号作为 ID，或 claim 钉定的 contract digest 与本地 canonical artifact 不一致的声明。
+V 级条款的可执行输入仍是 `vector-registry.json` 与 `artifacts/fixtures/*.json`；A / U 级条款的证据仍分别来自 API 面审查和审计（公开 API 与 feature 组合探针仅补充覆盖，编译通过不能替代运行期校验路径审计）。三类结果统一由 `conformance-profiles.json#sdk_conformance_contract` 声明，且与部署 `profile_requirements` 分离。
+
+**测试样例与真实声明取证分离（normative）**：`sdk-conformance-claim-fixture.json` 仅作为确定性验签与语义拒绝测试数据，可使用其 `runner.test_revision_contracts` 本地映射（声明 `trust_boundary=fixture_test_input_only_never_production_trust_root`）分别为正例与错误版本例提供可解析合同，使完整检出、浅检出与无 Git 源包在新增未提交合同时产出完全一致的测试字节，不引入待提交 SHA 自引用。**生产与真实 SDK 声明验证器 MUST NOT 将测试样例映射用作信任根，也 MUST NOT 在无法取得 `specification_revision` 对应真实规范来源时回退到样例映射或宣称来源已核。**验证结果 MUST 分别报告“样例新鲜（`fixture_freshness`）”“密码学已验（`cryptography_verified`）”与“来源已核（`provenance_verified`）”。验证器 MUST 拒绝未知 clause ID、重复 clause、缺证据 digest、证据版本不符、缺 artifact binding 或发行物摘要不符、零值或不匹配的 spec / contract digest、无效或未授权签名、取证缺失、使用表格行号作为 ID，或 claim 钉定的 contract digest 与指定 `specification_revision` 对应 canonical artifact 不一致的声明。

@@ -68,7 +68,17 @@ Contact 路径**仍然不读写 Consent**（本节开头条与
 
 ## 2. Contact 写链、回执与 Contact round
 
-五类 Contact 操作 **MUST** 经过同一写链：durable prepare → holder 签 exact canonical draft → 当前 authority 确认并签发 StreamCommit → 同事务安装私有 Contact effect、操作 current、终局和 outbox → 原 source receipt／lineage → peer 验证并保存 mirror。未确认 Event、HTTP 已接收或内存预折叠均不产生 authorizing receipt。`rejected` command unit 不产生 Contact 授权效果。
+五类 Contact 操作（`request`、`respond`、`reject`、`scope_update`、`tombstone`）在具备完整签名前态与所需回执依据时，允许客户端本地构造、冻结原签字节并经单一耐久幂等身份一次提交给当前 authority；若本地尚缺前态或未取得精确缺席/回执摘要依据，MUST 先经自身站认证精确读取或同切面快照取材（冷启动或分页未见不承诺一轮完成）。下表定义五类命令的取材矩阵（按最少披露原则仅返回本人所需前态，不得从对向版本猜本方向前驱，也不得泄露他人终态）：
+
+| 命令 | 首次无记录（须有可判定的 `never_written` 精确缺席依据，分页未见不可冒充） | 已有有效关系 / 已终止 / 入站待处理所需取材 |
+| --- | --- | --- |
+| `request` | `trust_domain_id`、完整 `peer`、精确 `never_written`（`version=1`、省略 `predecessor_event_ref` 与 `initial_contact_round_id`） | 本方向 `version`/`head`（`predecessor_event_ref`）、`initial_contact_round_id`、已知关闭事实与适用 PCR 前态 |
+| `respond` | 不适用（必须存在入站待处理请求） | 完整 `peer`、`trust_domain_id`、本方向 `version`/`head`（或首次精确 `never_written`）、`initial_contact_round_id?`、入站 `request_event_ref` 及原签回执精确 `request_acceptance_receipt_digest` |
+| `reject` | 不适用（必须存在入站待处理请求） | 同 `respond`（含精确 `request_acceptance_receipt_digest`），且 MUST NOT 携 future `contact_round_id` |
+| `scope_update` | 不适用（必须存在当前有效关系） | 本方向 `version`/`head`、固定 `initial_contact_round_id` 与当前 `contact_round_id`、当前 scope 前态 |
+| `tombstone` | 不适用（必须存在已建立关系） | 本方向 `version`/`head`、固定 `initial_contact_round_id` 与当前 `contact_round_id`、已知关闭事实 |
+
+单次原签提交以单一耐久幂等身份（`contact_operation_id` + `idempotency_key` + 冻结原签字节）替代两阶段服务端草稿：接纳端先检查已接纳或未决（`503 temporarily_unavailable`）的同一意图，再对首次提交在锁定 slot 内判定实际 slot、当前授权、配额、轮次与关闭条件，不自动换前态重签；原件、收据、派送意图与计费在同一事务内原子提交。同键异文拒绝冲突，丢响应重启与 `503` 未决重试均不得重计费或二次投递。未确认 Event、HTTP 已接收或内存预折叠均不产生 authorizing receipt；`rejected` command unit 不产生 Contact 授权效果。既有两阶段 `prepare` 仅作为正文、供给表、幂等、Schema 与 OpenAPI 同步完成前的既有入口，同步闭合后退役。
 
 同一次两阶段提交以请求体的 `contact_operation_id` 和 prepare 返回的 `reservation_handle` 配对。
 prepare 只保存私有签名预留和该次请求的重试记录。commit 才能写入 Contact Event 和签发 StreamCommit。
@@ -303,7 +313,7 @@ glare 分支不存在 responder；`requests[0]` 是 §2 按完整 `request_event
 
 以上两条 Contact founder 规则用于 human↔human 和需要 Contact consent 的 Agent↔第三方分支。controller↔自己的 owned Agent 不走 Contact 邀请／接受／glare，按 §5.4 从已接受且 current 的 provision/controller binding 固定 `founder=controller`；Agent 配对只建立 runtime 授权，不创建聊天 Realm。
 
-双方只有各自 outgoing request、尚未取得完整有效 round evidence 时均没有 DM 创建权。normal accept 的本地 slot CAS 必须证明不存在 outgoing request；glare 的双方 causal/completeness evidence 未齐时只可等待，不得按本地可见请求分别建立 normal round。网络超时不得授予另一方 fallback/takeover 创建权。完整证据确定同一 founder 后，才由其 current Station 按 §5.5 原子关闭唯一 founding slot；本地数据库锁本身不承担跨 Station 选择 founder 的职责。
+双方只有各自 outgoing request、尚未取得完整有效 round evidence 时均没有 DM 创建权。normal accept 的本地 slot CAS 必须证明不存在 outgoing request；glare 的双方 causal/completeness evidence 未齐时只可等待，不得按本地可见请求分别建立 normal round。网络超时不得授予另一方换站接管权。完整证据确定唯一终身治理站 `G_0 = founder(contact_round).account_id.station_id` 后，`human↔human` 与 `Agent↔第三方` 分支的任意已同意参与者 `{p0, p1}` 均可执笔向 `G_0` 提交四条创世单元（`controller↔自己的 owned Agent` 分支仍限 `controller` 执笔），由 `G_0` 按 §5.5 在单机事务内原子接纳 0 或 4 条并关闭唯一 `(trust_domain_id, pair_key)` founding slot；实际获胜执笔方为 `winning_founder = accepted_realm_create.created_by`。本地数据库锁只在唯一的 `G_0` 上串行裁决竞态，不承担跨 Station 选择治理站的职责。
 
 `sorted_pair_member_ids` 不恰为二、request Event author/requester 不属于该 pair、glare requests 未按登记顺序或两个 requester 不构成该 pair 时，founder 派生 **MUST** 失败并整组拒绝，**MUST NOT** 以补集或本地偏好猜测。这里的 author/requester 是 signed Event 的完整 `ActorId`，不是 service-signed proof/receipt 的 `issuer_id`。
 
@@ -404,14 +414,17 @@ endpoint、复用普通 batch 分支或让服务端代签 producer Event；
 
 **founding 拒绝的载体（normative）**：self 与 §5.6 peer 两条路径使用同一组载体，均整组零写入：unit 结构或
 固定 baseline 不符为 `failed_precondition` + `direct_conversation_founding_unit_invalid`；slot 已被另一组 unit 关闭为
-`conflict` + `direct_conversation_slot_already_committed`；提交者不是 §5.2 派生的 founder 为 universal
+`conflict` + `direct_conversation_slot_already_committed`；提交者不属于该 pair 的合法执笔主体（`human↔human` / `Agent↔第三方` 非 `{p0, p1}`，或 `controller↔owned Agent` 非 `controller`）为 universal
 `capability_denied`；Contact round 已非 current、authoring material 陈旧，或 controller-Agent 分支读不到 accepted
 `ak.agent.provision` 与 current controller binding，为不带 `reason_code` 的 `failed_precondition`。后两类不另立
 reason，避免把 Contact 状态经 reason 暴露给非参与者；§5.6 的 dependency 不足仍是 top-level `dependency_missing`。
 
 ### 5.6 联邦例外
 
-Realm 尚不存在时无法取得普通 member federation authority，因此 Direct Conversation founding exception 只允许 Contact round 中完整 founder `ActorId` 所路由的服务向 invitee 自己的 Station 投递该 source-committed atomic unit 与 bounded founding-authority dependencies。接收方必须验证 transport source、四条 Event actual author 的 route、producer proof、四条连续 source StreamCommit、原子 bootstrap 授权和 exact participant pair 一致，并要求目标 pair 命中本地 Contact round；不得要求或比较 PCR id/genesis receipt。
+Realm 尚不存在时无法取得普通 member federation authority，因此 Direct Conversation founding 严格区分两条跨站路径：
+
+1. **创世提交转发（`authority_forward.direct_conversation_founding_forward`）**：当 `human↔human` 或 `Agent↔第三方` 分支的执笔参与者位于外站 `H_other != G_0` 时，`H_other` 将四条有序创世原件与 `founding_authority_evidence` 及精确二选一（`oneOf`）的 `producer_device_evidence`（`forward_account_device_signer_evidence`，禁止目录根投影）或 `producer_agent_evidence` 转发至 `G_0`。该四条单元的前向签名投影采用无环嵌套剥离：绑定四条有序实际 Event（含各自 `event_id`、方法、时点与原授权）、目的治理站 `G_0`，以及按精确嵌套路径去除外层动态证明后的完整单元，保留私有审计证据与每条已接受来源。
+2. **承诺后创世复制（`registered_atomic_unit`）**：唯一治理站 `G_0` 原子接纳 4 条 Event 与 4 笔连续 `StreamCommit` 后，仅由 `G_0` 向对端参与者自己的 Station 投递该 source-committed atomic unit 与 bounded founding-authority dependencies。接收方必须验证 transport source 为 `G_0`、四条 Event 实际执笔方属于 `{p0, p1}`（或 `controller`）且路由正确、producer proof、四条连续 source StreamCommit、原子 bootstrap 授权和 exact participant pair 一致，并要求目标 pair 命中本地 Contact round；不得要求或比较 PCR id/genesis receipt。
 
 该例外的 carrier **MUST** 是 `ak.peer.events.command.submit.v1` 的
 `branch="registered_atomic_unit"`，其 `unit` 命中
@@ -534,7 +547,9 @@ membership gate，不来自 key-source allowlist。DC 的 `history_access` 永�
 
 binding 尚不存在时普通 DM participant authority 未激活，因此 **MUST NOT** 以 founder、`created_by` 或技术 root owner 身份暗中放行 Message。本规范登记封闭 authority source `ak.authority.direct_conversation_bootstrap_participant.v1`，只含两个由 verifier 从 accepted facts 重算、producer 不可自选的互斥 phase：
 
-1. `provisional_history_send`：founding unit 与唯一 scope-derived group Genesis StreamCommit 已 accepted、对应 current authorization 与 endpoint gates 通过时，定义 **`winning_founder = accepted_realm_create.created_by`**（即实际成功在 `G_0` 占槽的执笔参与者，而非静态站点派生锚点）。仅 `winning_founder` 可管理自身 leaf、提交唯一 `ak.mls.genesis`、按 `contact.read.list` 的 `peer_endpoint` 领取离线对端 `KeyPackage`、提交同组 `Add/Welcome` 并在 `bound` 前发送标准 MLS 加密 `ak.message.create`（若 `winning_founder` 在外站 `H_other != G_0`，上述事件照常经 `H_other` `authority_forward` 投递至 `G_0`）；不得放行 policy、grant、第三 participant、其它 Strand 或普通 membership 写。若 `winning_founder` 在完成 `Add/Welcome` 前掉线，对端须等待其恢复完成引导，协议不转授 `provisional` 引导权以维护单一 MLS 群创世唯一性。
+1. `provisional_history_send`：定义 **`winning_founder = accepted_realm_create.created_by`**（即实际成功在 `G_0` 占槽的执笔参与者，而非静态站点派生锚点）。本 phase 严格分为前后两段：
+   - **首次 MLS 创世提交**：当四条 founding unit 已在 `G_0` 接纳且权威状态已确认为尚无 MLS 群（definite Genesis-absent）时，仅当前仍合格的 `winning_founder` 可提交唯一一次 `ak.mls.genesis`（未决重试只恢复同一原签字节，禁止第二群或双主）。
+   - **创世后临时引导发送**：仅在该唯一 `ak.mls.genesis` 的 `StreamCommit` 确认已接纳且对应 current authorization 与 endpoint gates 通过后，`winning_founder` 方可管理自身 leaf、按 `contact.read.list` 的 `peer_endpoint` 领取离线对端 `KeyPackage`、提交同组 `Add/Welcome` 并在 `bound` 前发送标准 MLS 加密 `ak.message.create`（若 `winning_founder` 在外站 `H_other != G_0`，上述事件照常经 `H_other` `authority_forward` 投递至 `G_0`）；不得放行 policy、grant、第三 participant、其它 Strand 或普通 membership 写。若 `winning_founder` 在完成 `Add/Welcome` 前掉线，对端须等待其恢复完成引导，协议不转授 `provisional` 引导权以维护单一 MLS 群创世唯一性。
 2. `exact_pair_founding_completion`：该同一 group 的 accepted winning state 已含 exact pair authorized leaves、joiner 已 durable 接受 Welcome、current gates 通过且 binding 尚未确认 时，只允许提交 `ak.direct_conversation.bound` 确认；不得创建第二组、重建 Genesis 或扩大成员。
 
 每条 Event **MUST** 使用该 source 的 registered `authorization_ref`/proof context 并携 action-specific critical refs；owned Agent 分支仍叠加 controller delegation。wire 承载是 `authorization_ref` 的封闭常量

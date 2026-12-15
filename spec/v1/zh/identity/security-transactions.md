@@ -62,11 +62,11 @@ RecoverySession和该终局只有owning Station一个durable owner；Account Aut
 
 CompletionAttestation保留原service Ed25519证明，签名输入为`JCS(complete attestation excluding signature_proof)`。它绑定完整已签receipt的terminal_receipt_digest、transaction/account/session/receipt/Device/generation、真实连续CommittedEventRef和actual completed_at；删除request/plan摘要。签发方必须为原account.station_id，不能凭caller公钥或裸accepted布尔成立。
 
-`ak.gate.account.command.issue_recovery_completion_grant.v1` 只接受 `{terminal_receipt,initial_session,accepted_device_possession_proof,canonical_request_digest}`；事务、Account、Device及generation从receipt推导。C由Account Authority经同Station既有部署内认证通道向原Station一跳承运并独立核验，不要求客户端先拿到C，不能借此新增公开发现/operation或读取对方数据库。
+`ak.gate.account.command.issue_recovery_completion_grant.v1` 接受紧凑上行请求 `{transaction_id, receipt_digest, initial_session, accepted_device_possession_proof, canonical_request_digest}`（不并行开放第二套 wire 格式），其中 `receipt_digest = SHA-256(JCS(完整已签 R))`。客户端在首发与重试时仍在本地耐久冻结完整 `R` 与首次请求字节。AA 仅依据自身本地配置与 fresh Bound `AccountHandoff` 确定 `issuer_id`、完整 `AccountId` 与唯一原 owning Station，在取材前先核主体、设备选择器、意图与当前 holder；**本操作的每次新鲜外层 holder 证明（HTTP `DPoP`）MUST 覆盖本次实际的 `canonical_request_digest`（含过期探针），在取材前拒绝仅替换正文**（该证明只证明本次 holder 选择，不把自报 `receipt_digest` 当作 `R` 原件或设备资格）。首次接纳 MUST 经同 Station 既有部署内认证通道向原 Station 一跳承运并独立核验原始 `R` 与 `C`，不要求客户端先拿到 `C`，不能借此新增公开发现/operation 或读取对方数据库。
 
-该承运 MUST 复用已登记的 `ak.self.security_transaction.resource.get.v1` 及其既有typed响应，不新增path、请求体或响应类型。此受限服务器读取只允许已配置并认证的Account Authority通道：从可信配置绑定的issuer MUST 等于原R的 `session_grant_ref.issuer_id`，完整Account的station MUST 为原Station，且资源 MUST 是已完成Recovery。Rotation、未完成资源或不符issuer MUST 拒绝，不能信任caller自报身份。AA收到R+C后 MUST 独立逐字核对完整Account、transaction、原full-signed receipt摘要和C原签；历史读取不要求旧recovery grant仍有效，也不替代下述fresh handoff、PoP和当前资格。普通self读取继续按当前reader资格执行。
+该承运 MUST 复用已登记的 `ak.self.security_transaction.resource.get.v1` 及其既有typed响应，不新增path、请求体或响应类型。此受限服务器读取只允许已配置并认证的Account Authority通道：从可信配置绑定的issuer MUST 等于原R的 `session_grant_ref.issuer_id`，完整Account的station MUST 为原Station，且资源 MUST 是已完成Recovery。Rotation、未完成资源或不符issuer MUST 拒绝，不能信任caller自报身份。AA收到R+C后 MUST 独立逐字核对完整Account、`transaction_id`、由原 full-signed `R` 重算的 `receipt_digest`、设备原钥、原始绑定、C原签、代次与当前资格；任何失配 MUST 零签发、零占位、不泄露他人资源且不产生可重签指示。历史读取不要求旧recovery grant仍有效，也不替代下述fresh handoff、PoP和当前资格。普通self读取继续按当前reader资格执行。
 
-首次completion需fresh Bound AccountHandoff和HTTP DPoP。允许新短期holder key不同于原recovery grant，但原receipt/session的历史ref/JKT不变。原replacement identity key必须在current-device判定点对本次新holder作AcceptedDevicePossessionProof，purpose=`recovery_completion_grant_issue`，保留issue分支request/account-handoff字段和≤300秒窗口。`session_intent_digest=SHA-256(JCS({receipt_digest,initial_session}))`；proof签完整closed对象仅省signature；最后`canonical_request_digest=SHA-256(JCS(request excluding canonical_request_digest))`，无自引用。fresh handoff/HTTP DPoP/initial_session/proof holder JKT必须一致，Device/audience/current generation/revocation必须全部成立。
+首次completion需fresh Bound AccountHandoff和覆盖 `canonical_request_digest` 的新鲜 HTTP DPoP。允许新短期holder key不同于原recovery grant，但原receipt/session的历史ref/JKT不变。原replacement identity key必须在current-device判定点对本次新holder作AcceptedDevicePossessionProof，purpose=`recovery_completion_grant_issue`，保留issue分支request/account-handoff字段和≤300秒窗口。`session_intent_digest=SHA-256(JCS({transaction_id, receipt_digest, initial_session}))`；proof签完整closed对象仅省signature；最后`canonical_request_digest=SHA-256(JCS(request excluding canonical_request_digest))`，无自引用。fresh handoff/HTTP DPoP/initial_session/proof holder JKT必须一致，Device/audience/current generation/revocation必须全部成立。
 
 issuer业务主键 MUST 为`(issuer_id,operation_id,完整AccountId,receipt.transaction_id)`，原fullsigned receipt摘要、首次成功请求bytes、允许的原账号deactivated→active和独立Standard outcome在其自身事务中原子固定。request_id不能被用来重发同一completion；资格未验不能占位，临时取材失败不永久占用。PCR事务与issuer事务分别完成，不共享Coauth/Coland数据库。
 
@@ -111,13 +111,17 @@ staged account secret、明文keybag、MLS secret与私钥只能留在zeroizing 
 revoke
 → upload_new_material
 → switch_authoritative_pointer
-→ erase_old_material
-→ local_commit
+→ erase_old_material   （完整擦除确认持久化即原子完成服务端事务；客户端本地激活为纯本地步骤）
 ```
 
-每一步必须以 reserved id、前一步已核实的耐久结果和当前 authoritative state 为 precondition。新 pointer 未成为权威状态前
-不得 erase；erase 已接受后不得切回旧 pointer。客户端本地 commit 丢失时只能查询并重放相同
-terminal result，不能重新上传或重新 erase。
+**AA 短期轮换批准与创建前校验（normative）**：创建轮换事务前，客户端 MUST 先在本地安全存储中耐久保存 staged 密钥并以实际新包与正确恢复输入验证可恢复性（见 [`key-management.md`](./key-management.md)）。创建请求 MUST 携带由 Account Authority 在 gate 直接完成 fresh 高风险认证后签发的短期 `aa_rotation_approval`（`purpose="security_rotation_create"`），绑定配置内 `issuer_id`、原 `station_id`、完整 `account_id`、`authorizing_device_id` 与当前 `device_generation`、`transaction_id`、`prepared_plan_digest`、精确无环 `request_intent_digest` 与有效窗口。Station 首次接纳时核对真实性、时效、用途与当前资格，并将批准消费记录与唯一事务原子同写；精确重试恢复首次结果，异文拒绝。不得借用 RecoveryPolicy 批文、从内省推算 `auth_time`、跨库读取或放宽独立 Recovery 入口。
+
+每一步必须以 reserved id、前一步已核实的耐久结果和当前 authoritative state 为 precondition。新 pointer 未成为权威状态前不得 erase；erase 已接受后不得切回旧 pointer。**四步服务端终局与本地激活**：仅在 `erase_old_material` 的完整擦除确认持久化时，服务端事务原子完成（`accepted_steps` 恰为 4 步，`terminal_outcome.outcome="completed"`）；客户端本地激活（原 `local_commit`）完全依据已核实的四步终局与匹配的本地安全存储执行，服务端不声称客户端已启用，亦不再需要仅承载 `local_commit` 的服务端 continue 步骤。客户端丢失本地 staged 材料时走显式恢复，不得重发计划或重新上传/擦除。
+
+**不可逆前缀与过期续办（normative）**：
+
+- **尚无撤销效果（`accepted_steps` 为空）**：若提案未接纳或被拒，可按原规则合法结束为 `aborted` / `expired`（已有 `revoke_proposal` 时要求 `revoke_command_outcome.outcome="rejected"`）。
+- **已有不可逆前缀（`accepted_steps` 非空，即 `revoke` 已接纳，长度 1..3）**：过期停新效果但 **MUST** 保留已接纳的 `revoke_command_outcome.outcome="accepted"` 与原不可逆前缀事实，不得将已接纳撤销伪造为 rejected 或回滚。此后仅允许以原 `transaction_id`、固定 `prepared_plan_digest`、当前前缀与单调剩余清单为界，凭 AA 新签发的 `aa_rotation_approval`（`purpose="security_rotation_continue_irreversible_prefix"`）续办剩余步骤，不得复活旧授权；若 pointer、授权设备资格或 `device_generation` 已发生变化，则停办并明确报告待恢复；已完成效果可核账、绝不重做。
 
 `revoke` 第一步的 proposal 接纳和命令终局是两个边界。治理 Station 接纳计划中的完整 `ak.device.revoke` Event 与 covering StreamCommit 时，必须在同一 durable commit 保存 `revoke_proposal{proposal_event_id,covering_commit_id}`；此时只形成不可变 pending proposal，不得据此计入 `accepted_steps` 或当成 revoked。worker 对 exact proposal 的效果作终局裁决时，必须将 closed `revoke_command_outcome` 与 `accepted_steps[0]`（accepted）或 `terminal_outcome=aborted|expired`（rejected）原子提交。已有 proposal 的 abort/expiry 不得省略 rejected 结果；尚未接纳 proposal 的 abort/expiry 不得制造结果。相同终局精确重放读取首次保存的资源，不同终局或不同 Commit 引用为冲突。该结果只在完整事务、Event、Commit、PCR current 与本地结果 ledger 的同一快照连接核对后进入 [`device-lifecycle.md` §5.5.3](../crypto-media/device-lifecycle.md) 的 `device_status` 折叠；StreamCommit 的十成员签名对象保持不变。
 

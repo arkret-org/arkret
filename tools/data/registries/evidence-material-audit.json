@@ -634,6 +634,34 @@
       "reason": "Generated shared-history verifier dependency categories from canonical history_admission_contract; no wire object is introduced."
     },
     {
+      "file": "event-kind-vector-gap-registry.json",
+      "key": "evidence_contract",
+      "occurrences": 1,
+      "disposition": "derived_summary",
+      "reason": "Declares machine-derived locatable case evidence contract for event-kind-vector-gap-registry.json (2349)."
+    },
+    {
+      "file": "event-kind-vector-gap-registry.json",
+      "key": "evidence_tiers",
+      "occurrences": 1,
+      "disposition": "derived_summary",
+      "reason": "Enumerates the four separated evidence tiers (shape_only, preimage_or_signature, admission_and_state, runtime_execution_result)."
+    },
+    {
+      "file": "event-kind-vector-gap-registry.json",
+      "key": "excluded_non_evidence",
+      "occurrences": 1,
+      "disposition": "derived_summary",
+      "reason": "Enumerates excluded non-evidence sources (prose, permissions, suffixes, rejection-only, inactive vectors)."
+    },
+    {
+      "file": "event-kind-vector-gap-registry.json",
+      "key": "missing_evidence_tiers",
+      "occurrences": 121,
+      "disposition": "derived_summary",
+      "reason": "Lists missing evidence tiers per uncovered active event kind in the candidate backlog."
+    },
+    {
       "file": "event-payload.schema.json",
       "key": "accepted_evidence_rule",
       "occurrences": 1,

@@ -169,7 +169,7 @@
             }
           },
           "uniqueItems": true,
-          "description": "session_dpop is the mandatory default SessionGrant presentation; session_http_signature is only an additional high-security body/transcript binding layer. did_http_signature denotes separately registered DID proofs and is never a SessionGrant fallback."
+          "description": "session_dpop is the mandatory default SessionGrant presentation (Authorization: DPoP + DPoP proof) used on default deployments and AA gate endpoints; session_http_signature is the high-security single-proof HTTP presentation (Authorization: Arkret-Session + RFC 9421 client_session_pop covering authorization) on protected ak.self.* operations. Neither allows Bearer or downgrade by missing header. did_http_signature denotes separately registered DID proofs and is never a SessionGrant fallback."
         }
       },
       "additionalProperties": false

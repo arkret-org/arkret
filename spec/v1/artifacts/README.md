@@ -34,14 +34,7 @@ updated: 2026-05-25
 
 ### 1.2 生成视图（Generated）
 
-以下文件由 `contract-registry.json` 派生，**不得直接手工编辑**：
-
-- `artifacts/registry/event-kind-registry.json`
-- `artifacts/registry/schema-registry.json`
-- `artifacts/registry/id-kind-registry.json`
-- `artifacts/registry/operation-registry.json`
-
-派生关系由 `contract-registry.json#derived_registry_views` 声明；任何 drift 会在 `python tools/artifact_pipeline.py check` 中阻塞 CI。
+所有生成视图的完整清单、归属角色与派生来源以 `artifacts/registry/registry-manifest.json`（`source_role="generated"`、`generated_from`、`generated_by`）和 `contract-registry.json#derived_registry_views` 为唯一机器真源，**不得直接手工编辑**（含由 `contract-registry.json` 直接派生的注册表视图、由 `profiles/conformance-profiles.json#/profile_requirements` 派生的 `profiles-dependency-graph.json`，以及由 `artifact_pipeline.py` 派生的报告视图）。任何 drift 会在 `python tools/artifact_pipeline.py check` 中阻塞发布门禁。
 
 ### 1.3 同源生成 / 手工同步矩阵（normative）
 
@@ -72,7 +65,7 @@ python -m tools.artifact_lint                # 单独运行跨构件 lint
 python tools/artifact_pipeline.py check      # 对照 catalog 检查派生视图 + 调用 artifact_lint
 ```
 
-`generate` 重写 `1.2` 中列出的派生文件。`check` 对每个派生文件做精确字符串对比，
+`generate` 重写 `registry-manifest.json` 登记的派生注册表视图（含 `profiles-dependency-graph.json`）及报告视图。`check` 对每个派生文件做精确字符串对比，
 然后调用 `python -m tools.artifact_lint`。lint 的覆盖范围：
 
 - 注册表内部交叉引用一致性（event_kind ↔ schema、operation ↔ surface group ↔ profile 等）
@@ -86,16 +79,15 @@ python tools/artifact_pipeline.py check      # 对照 catalog 检查派生视图
 - Markdown fenced JSON 可以用 ````json schema=schemas/<name>.schema.json` 声明 schema；lint 会对该 JSON 块运行 JSON Schema validation
 - `artifacts/fixtures/*.json` 可声明 `schema_validation_cases[]`，对 EventEnvelope、StreamCommit、Cursor、Invite、ServiceDescribe 等核心对象执行正/负 schema validation
 - fixture 中的 canonical input、canonical bytes、digest 与 signature MUST 由上述参考脚本单向重算并由 lint 比对；不得手工维护互不闭合的 input / expected bytes / digest / signature，也不得只在 prose 中声明不可复算值。
-- 只验证 JSON Schema 形态、而不验证密码学 transcript 的 fixture MUST 声明 `fixture_kind="schema_only"`，并在 description 中明确占位 nonce / ciphertext / signature 不构成 cryptographic conformance vector。`fixture_kind="schema_only"` 的占位值不得被 release 文案宣传为真实加密、签名或 digest 向量。
+- 仅验证 JSON Schema 形态而不验证密码学 transcript 的结构测试夹具，由可执行检查（`schema_validation_cases[]`、runner 契约与预期判定）界定，**MUST NOT** 通过自报 `fixture_kind` 标签替代可执行证据（见 `zh/conformance/schema-registry.md` §6.1 与 `tools/checks/check_artifact_metadata.py`）。结构占位 nonce / ciphertext / signature **MUST NOT** 被宣称为真实加密、签名或 digest 密码学一致性向量。
 
 ### 2.1 JSON Schema 校验边界
 
 JSON Schema 只验证 wire object 的结构层。一个标准 Event 只有在同时通过 Event Envelope schema、event-kind registry、active profile requirements、payload class、capability resolution、reducer precondition/projection 和 StreamCommit/authority-ordered projection state 校验后，才能被实现当作协议有效。实现 MUST NOT 把单独的 `schemas/*.schema.json` 通过结果当作 security-sensitive event 的接受条件；schema-only validator 只能用于早期格式拒绝和开发期诊断。
 
-## 3. CI 要求
+## 3. CI 与发布运行器分工
 
-`.github/workflows/artifact-lint.yml` 在 PR 上以同一入口执行 `generate --check` 与 lint，
-保证仓库内协议契约与机器视图一致。任何 PR 修改 `contract-registry.json`、schemas、fixtures、OpenAPI、profile 或 conformance vector 时，`python tools/artifact_pipeline.py check` 与 `node site/scripts/crossref-check.mjs` 都是发布门禁；不得以手工更新 generated registry 替代 pipeline。
+发布门禁运行器（`python tools/release_gate.py` / `tools/data/registries/release-tool-manifest.json`）负责执行 `artifact_pipeline.py check`、`node site/scripts/crossref-check.mjs` 与协议工具自测；外围 CI 步骤（如依赖安装、站点打包与公共目录快照构建、产物归档）负责运行环境与部署产物检查，二者职责各自登记、不以重复执行或省略既有门禁掩盖差异。任何修改 `contract-registry.json`、schemas、fixtures、OpenAPI、profile 或 conformance vector 的变更，都 MUST 先通过 `python tools/artifact_pipeline.py check`、`node site/scripts/crossref-check.mjs` 与 `python -m tools.checks.check_artifact_determinism`；不得以手工更新 generated registry 替代 pipeline。
 
 ### 3.1 下游同步约定（normative）
 

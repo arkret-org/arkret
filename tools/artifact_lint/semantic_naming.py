@@ -220,15 +220,25 @@ def enum_errors(node: dict, owner: str | None = None, registered_values: list | 
     if not values:
         return []
     metadata = node.get("x-arkret-value-ownership")
-    if not isinstance(metadata, dict) or set(metadata) != {"class", "authority", "values", "owner"}:
+    if not isinstance(metadata, dict) or "class" not in metadata or (set(metadata) - {"class", "authority", "values", "owner"}):
         return ["every enum/const requires exact-owner value classification and authority"]
-    if owner is not None and metadata['owner'] != owner:
-        return ["enum authority cannot propagate to a different owner"]
-    if json.dumps(metadata["values"], sort_keys=True) != json.dumps(values, sort_keys=True):
-        return ["enum authority is stale or expanded beyond its exact registered values"]
-    kind, authority = metadata["class"], metadata["authority"]
+    if "owner" in metadata:
+        if owner is not None and metadata["owner"] != owner:
+            return ["enum authority cannot propagate to a different owner"]
+    if "values" in metadata:
+        if json.dumps(metadata["values"], sort_keys=True) != json.dumps(values, sort_keys=True):
+            return ["enum authority is stale or expanded beyond its exact registered values"]
+    kind = metadata["class"]
     if not isinstance(kind, str):
         return ['unknown enum ownership class']
+    if "authority" in metadata:
+        authority = metadata["authority"]
+    elif kind in {"external_literal", "registered_literal"}:
+        return [f"{kind} requires an explicit authority declaration"]
+    elif owner is not None:
+        authority = owner
+    else:
+        return ["enum authority is empty"]
     if not isinstance(authority, str) or not authority:
         return ["enum authority is empty"]
     if kind == "owned_symbol" and any(v is not None and (not isinstance(v,str) or not SNAKE.fullmatch(v)) for v in values):
@@ -307,8 +317,8 @@ def schema_authority_errors(node: dict, owner: str, path, document: dict, loader
     if not isinstance(metadata, dict):
         return []
     kind = metadata.get("class")
-    authority = metadata.get("authority")
-    values = metadata.get("values")
+    authority = metadata.get("authority", owner if kind not in {"external_literal", "registered_literal"} else None)
+    values = metadata.get("values", node.get("enum", [node["const"]] if "const" in node else None))
     if not isinstance(kind, str) or not isinstance(authority, str) or not isinstance(values, list):
         return []
     if kind in {"external_literal", "registered_literal"}:

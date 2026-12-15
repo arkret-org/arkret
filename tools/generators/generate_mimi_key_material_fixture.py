@@ -56,7 +56,7 @@ def build():
     destination = Ed25519PrivateKey.from_private_bytes(bytes(range(32, 64)))
     unsigned = {k: v for k, v in request.items() if k not in ('requester_authorization', 'service_binding')}
     authorization = {k: v for k, v in request['requester_authorization'].items() if k not in ('kind', 'signature')}
-    participant_input = b'ak.peer-keypackage-claim-authorization-v1\n' + jcs({
+    participant_input = b'ak.keypackage.peer_claim_authorization.v1\n' + jcs({
         'authorization': authorization, 'request': unsigned, 'service_binding': request['service_binding']})
     request['requester_authorization']['signature']['signature'] = b64(participant.sign(participant_input))
     request_digest = digest(request)
@@ -126,7 +126,7 @@ def build():
     receipt['signature'] = {
         'kid': 'did:webvh:z6mkfixturestationa:station.example#service-1',
         'signature_algorithm': 'Ed25519',
-        'signature': b64(destination.sign(b'ak.peer-keypackage-claim-receipt-v1\n' + jcs(receipt))),
+        'signature': b64(destination.sign(b'ak.keypackage.peer_claim_receipt.v1\n' + jcs(receipt))),
     }
     outcome = {'claim_request_id': request['claim_request_id'], 'state': 'claimed', 'claim_outcome': {
         'claim_request_id': request['claim_request_id'], 'claims': [claim], 'claim_receipt': receipt}}

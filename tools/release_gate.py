@@ -61,20 +61,18 @@ def check_stable_promotion_evidence() -> str | None:
         vector_gaps = json.loads(vector_gap_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         return f"stable vector-gap registry is unreadable: {exc}"
-    blocking_gaps = [
-        row
-        for row in vector_gaps.get("uncovered_event_kinds", [])
-        if isinstance(row, dict) and row.get("priority") in {"critical", "high"}
-    ]
-    if blocking_gaps:
-        counts = {
-            priority: sum(row.get("priority") == priority for row in blocking_gaps)
-            for priority in ("critical", "high")
-        }
-        return (
-            "stable promotion requires zero critical/high Event vector gaps "
-            f"(critical={counts['critical']}, high={counts['high']})"
-        )
+    from tools.checks.check_event_kind_vector_gaps import (
+        ARTIFACTS as GAP_ARTIFACTS,
+        compute_uncovered_event_kinds,
+        validate_gap_registry,
+    )
+    gap_errors = validate_gap_registry(
+        vector_gaps,
+        compute_uncovered_event_kinds(GAP_ARTIFACTS),
+        release_tag=release_tag,
+    )
+    if gap_errors:
+        return "stable promotion blocked by Event vector-gap gate: " + "; ".join(gap_errors)
     evidence_path = ROOT / "spec" / "v1" / "artifacts" / "reports" / "core-interop-evidence.json"
     if not evidence_path.is_file():
         return "stable tag requires artifacts/reports/core-interop-evidence.json"

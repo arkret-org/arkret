@@ -408,7 +408,7 @@ current governance Station MUST：
    `join_candidates`、`source_refs`、`stale` 或 `divergent`，也 MUST NOT 携带正文历史、成员列表、policy 原文、
    隐藏 edge 或 E2EE 明文。
 
-策略允许但没有可披露内容时，MUST 返回只含必填成员的最小 `preview`，MUST NOT 因此扩张读取。未知 Realm、
+策略允许但没有可披露内容时，MUST 返回只含必填成员的最小 `preview`，MUST NOT 因此扩张读取。无预览权限（或策略拒绝预览）不表示不能发起入群或敲门申请。未知 Realm、
 非 current governance Station、未知／不匹配／已终态的邀请、错误来源以及 Realm 未声明有效 preview policy，MUST
 共用一个与不存在不可区分的失败，并按 §3.2 同口径固定 timing bucket。current governance Station 不可达是可重试的
 上游失败，MUST NOT 换源。
@@ -416,8 +416,7 @@ current governance Station MUST：
 自己的 Station 返回 closed `self_preview_response_body`：逐字回显 `request_id`，给出本 Station 以自己 nonce 验证过的
 `authority_bundle` 与 governance Station 披露的 `preview`。客户端 MUST 核对 `authority_bundle.realm_id` 与
 `preview.realm_id` 都等于请求的 `target.realm_id` 后才展示；MUST NOT 直连来源 Station、MUST NOT 选择转发候选，
-也 MUST NOT 把预览当作 membership 或加入承诺。预览成功不产生任何加入副作用；正式加入走
-`ak.self.realm_join.command.prepare.v1` 与 [`federation.md` §5.3](./federation.md)，加入 Event 经 self Event submit
+也 MUST NOT 把预览当作 membership 或加入承诺。预览成功不产生任何加入副作用；`ak.self.realm_join.command.prepare.v1` 仅返回 `request_id` 与本 Station 核验后的 `authority_bundle`（不预留位置、不签发资格、不代写 Event 草稿）。对已持有全部签前材料且无需额外入群预约的普通路径，若本人站 H 可从现有受信来源恢复候选，可随提交按原披露门合并发现步骤；对需要签前预约、目标签名与回执的加密入群路径（[`device-lifecycle.md`](../crypto-media/device-lifecycle.md)），在各分支证明材料可得前保留 `prepare`。正式加入 Event 经 self Event submit
 按 [`authority-commit-log.md` §4](./authority-commit-log.md) 同步取得治理结果；结果不确定时以相同 Event bytes 精确重试，
 协议不另设加入申请状态读取面。
 邀请本身不保证存在名称或头像；`display_name` 等只是策略许可后的展示信息。

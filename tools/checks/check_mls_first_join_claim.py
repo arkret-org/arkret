@@ -70,8 +70,8 @@ class PostJoinAllocationTests(unittest.TestCase):
                           request=unsigned, service_binding=req['service_binding'])
         Ed25519PrivateKey.from_private_bytes(bytes([2])*32).public_key().verify(
             base64.urlsafe_b64decode(auth['signature']['signature']+'=='),
-            b'ak.peer-keypackage-claim-authorization-v1\n'+jcs(transcript))
-        for obj, domain in ((batch, 'ak.peer-keypackage-claim-receipt-v1'),
+            b'ak.keypackage.peer_claim_authorization.v1\n'+jcs(transcript))
+        for obj, domain in ((batch, 'ak.keypackage.peer_claim_receipt.v1'),
                             (claim, 'ak.keypackage_claim_attestation.v1')):
             self.assertTrue(verify_signature(obj, verifier_key(obj['signature']['kid'], bytes(range(32,64))), domain+'\n'))
         package = base64.urlsafe_b64decode(record['keypackage']+'==')
@@ -101,9 +101,9 @@ class PostJoinAllocationTests(unittest.TestCase):
                           authorization={k: v for k, v in auth.items() if k not in ('kind', 'signature')})
         Ed25519PrivateKey.from_private_bytes(bytes([2])*32).public_key().verify(
             base64.urlsafe_b64decode(auth['signature']['signature']+'=='),
-            b'ak.peer-keypackage-claim-authorization-v1\n'+jcs(transcript))
+            b'ak.keypackage.peer_claim_authorization.v1\n'+jcs(transcript))
         for obj, domain in ((att, 'ak.keypackage_claim_attestation.v1'),
-                            (batch, 'ak.peer-keypackage-claim-receipt-v1')):
+                            (batch, 'ak.keypackage.peer_claim_receipt.v1')):
             self.assertEqual(obj['request_digest'], digest(req))
             self.assertTrue(verify_signature(obj, verifier_key(obj['signature']['kid'],
                                            bytes(range(32,64))), domain+'\n'))

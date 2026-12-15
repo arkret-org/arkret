@@ -358,7 +358,7 @@
       "kind": "profiles_dependency_graph",
       "source_role": "generated",
       "generated_from": "profiles/conformance-profiles.json#/profile_requirements",
-      "generated_by": "tools/artifact_lint#check_profile_dependency_graph",
+      "generated_by": "tools/artifact_pipeline.py#profiles_dependency_graph_payload",
       "description": "Generated DAG view of profile inherits / depends_on / mutually_exclusive_with edges from profile_requirements[<id>] in profiles/conformance-profiles.json. Rendered as a visualization aid in zh/conformance/conformance-profiles.md §2.1."
     },
     {

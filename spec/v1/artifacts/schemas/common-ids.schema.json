@@ -50,7 +50,7 @@
     "mls_group_id": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]{43}$",
-      "description": "RFC 9420 group_id as base64url_no_pad(SHA-256(UTF8(\"ak.mls.group_id.v1\") || 0x00 || canonical_effective_scope_key_bytes(effective_scope))), so exactly 43 characters. Derived by the reducer and the SDK from the effective scope alone; actors never submit it. The v1 formula is the only one: the earlier reversible base64url of the scope key bytes MUST NOT be accepted alongside it. See zh/models/realm-and-space.md section 2.2."
+      "description": "RFC 9420 group_id as base64url_no_pad(SHA-256(UTF8(\"ak.mls.group_id.v1\") || 0x00 || canonical_effective_scope_key_bytes(effective_scope))), so exactly 43 characters. Omitted from requests/short responses where a verified effective_scope (or intended_scope/parent Sidecar binding) uniquely derives it; retained on standalone uploads without same-level scope, native MLS bytes, and independent signed evidence (receipts, manifests, reservations). The v1 formula is the only one: the earlier reversible base64url of the scope key bytes MUST NOT be accepted alongside it. See zh/models/realm-and-space.md section 2.2."
     },
     "device_id": {
       "type": "string",

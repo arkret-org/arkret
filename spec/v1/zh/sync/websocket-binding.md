@@ -273,13 +273,13 @@ limit 内一致执行。
 | `ak.self.committed_event.stream.subscribe.v1` | canonical `EventsSubscribeFrame` |
 | `ak.self.signal.stream.subscribe.v1` | `SignalStreamFrame` 中 `kind=signal` |
 
-`data.payload` 只接受 account `delta`、events `event` 或 Signal `signal`；`control` 的
-`frame_scope="channel"` 只承载对应 operation 已定义的 heartbeat/drain/dropped/resync/unauthorized/
-checkpoint/catchup/epoch 等 control payload。接收方先由 channel state 取得 operation，再用该
-operation 的 canonical payload schema 验证；仅仅匹配其它 operation 的 union branch仍必须
+`data.payload` 只接受 account `delta`、events `committed_event` 或 Signal `signal`；`control` 的
+`frame_scope="channel"` 只承载对应 operation 已定义的 heartbeat/drain/dropped/resync_required/unauthorized/
+checkpoint/catchup_complete/epoch_rotation/quarantined（仅影响可披露的确切流）/call_media_lease（仅内存使用）等 control payload，均不得推进无关位置。接收方先由 channel state 取得 operation，再用该
+operation 的 canonical payload schema 与已打开的订阅过滤验证；仅仅匹配其它 operation 的 union branch 或不属于已选流的事件仍必须
 拒绝并关闭该 channel。connection-scoped `control` 只接受 closed drain payload
-`{kind:"drain",reconnect_after_ms,deadline,reason?}`。连接层 `ping`/`pong` 只判断物理连接
-存活，不得推进任何业务 cursor。
+`{kind:"drain",reconnect_after_ms,close_at,reason?}`。连接层 `ping`/`pong` 只判断物理连接
+存活，不得等同于各逻辑订阅健康，也不得推进任何业务 cursor。
 
 ### 6.1 Durable stream
 
@@ -324,7 +324,7 @@ WebSocket `error.error` 使用本 binding 的 closed transport error body
 不等于 cursor checkpoint或Signal delivery receipt。
 
 服务部署 drain 时应先停止接受新 channel，发送 connection-scoped drain control，并在
-`deadline` 前给现有 durable channel有限 checkpoint时间。客户端收到连接关闭后：
+`close_at` 前给现有 durable channel有限 checkpoint时间。客户端收到连接关闭后：
 
 1. 持久化已完成处理的 durable cursor；
 2. 遵守 `reconnect_after_ms`；
@@ -342,7 +342,7 @@ single leader要求，WebSocket multiplex不能替代跨标签页协调。
 | code | 使用条件 |
 | --- | --- |
 | `1000` | 双方正常结束物理连接；channel 正常结束只用 `closed` frame。 |
-| `1001` | 已发送 drain 且到达 deadline，服务停止。 |
+| `1001` | 已发送 drain 且到达 `close_at`，服务停止。 |
 | `1002` | binary、JSON/UTF-8/duplicate/unknown/direction/schema/state/subprotocol 协议错误。 |
 | `1008` | Origin、challenge、proof、grant、reauth 或 connection-level authorization 失败。 |
 | `1009` | 重组后的 text message 超过有效 byte limit。 |

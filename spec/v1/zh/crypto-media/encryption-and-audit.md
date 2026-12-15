@@ -290,10 +290,9 @@ Station 在签 manifest 前按完整 canonical JSON 响应的 2 MiB 上限确定
 默认完整安装路径逐页核原签并跨页维护精确 claim_id 去重，收齐同一清单及完整有序摘要后才安装；本次不可伪造的验证结果只在完整账号、会话、目标、清单及页序一致时复用，避免安装阶段重复验整套名册。具备完整可信状态可沿连续可验握手追赶；缺乏连续关系仍须从创世、历次 Add 与恢复接入核全量，不能裁掉已离群记录。独立恢复材料按完整授权上下文去重、有界调度。历史根可解不代表已有可信 MLS 状态，禁止克隆旧端私态。
 
 `records_digest` 必须是 `sha256:` 加上 `SHA-256(JCS(上述完整有序 roster_record 数组))` 的小写
-十六进制。opaque `cursor` 只标识该已签 manifest 的下一页、下一条记录位置和调用方；治理 Station 须重新检查读取权限，
+十六进制。**解析原件摘要承诺与 self 投影边界（normative）**：每条 Add 记录内承诺完整已验证 `claim_issuer_resolution` 原件的 JCS SHA-256 摘要（`claim_issuer_resolution_digest`）。`peer` 页按该摘要在页内随附唯一解析原件并固定首现顺序（同站同版本不保证 proof、见证与完整记录字节相等，见 `identity/account-lifecycle.md`）；G 与 H 各自完整验证原件、签时方法、用途与任期，拒绝缺失、重复、未引用或异文。`self` 页不下发方法历史原件，保留逐条 `record_digest`、公钥投影、原签及请求绑定；客户端独立核对实际叶、提案、凭证、原签、授权、跨页 `claim_id` 唯一与重启前缀（注意：摘要匹配只能证明输入与已知摘要一致，若 H 错配公钥后重算摘要则须由原签验证拒绝，而 H 同时替换为自洽原件与公钥超出同源钥验签边界）。peer 与 self 页各自仍受 2 MiB 上限约束，单个 peer 原件超限仍 MUST 整份 `revision_unavailable` 拒绝。opaque `cursor` 只标识该已签 manifest 的下一页、下一条记录位置和调用方；治理 Station 须重新检查读取权限，
 按首次签名 manifest 的固定切面续页。普通群头推进不使合法游标失效；每次仍须验证调用者当前与目标切面的读取资格，失权即拒绝。固定原件缺失返回 `revision_unavailable`，不得切换版本或拼接两个版本。
-`claim_issuer_resolution` 是 `roster_add_record` 的必填成员，因而与 exact Proposal、`claim_attestation`
-一起计入上述全数组 digest，由治理 manifest 签名绑定。请求没有调用方选择的 page size；服务端
+请求没有调用方选择的 page size；服务端
 必须按最终 2 MiB 响应上限自动选择完整记录前缀。若一条完整记录连同必需的签名 manifest 与
 分页 envelope 仍超限，已授权请求 MUST 整份 `revision_unavailable`，不得裁剪 closure、返回部分
 roster、跳项或让客户端改用从 `kid` 推导的 URL 取证。

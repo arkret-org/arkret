@@ -121,3 +121,120 @@ class DerivedChecksTests(unittest.TestCase):
             updated = json.loads(path.read_text(encoding="utf-8"))["clauses"]
             self.assertEqual(updated, [{**rows[0], "section_digest": changes[0][2]}, rows[1]])
             self.assertEqual(refresh(root, ["AK-NC-001"], write=True), [])
+
+    def test_profile_dependency_graph_is_deterministic_and_rejects_cycles_or_duplicates(self):
+        import tools.artifact_pipeline as pipeline
+        from tools.artifact_lint import prose
+        from tools.artifact_lint.core import parse_json_file, read_text
+
+        with tempfile.TemporaryDirectory() as tmp:
+            artifacts = Path(tmp)
+            (artifacts / "profiles").mkdir()
+            (artifacts / "registry").mkdir()
+            profiles_doc = {
+                "profile_requirements": {
+                    "ak.profile.isolated.v1": {},
+                    "ak.profile.child.v1": {"inherits": ["ak.profile.base.v1"]},
+                    "ak.profile.base.v1": {},
+                }
+            }
+            payload = pipeline.profiles_dependency_graph_payload(profiles_doc)
+            self.assertEqual(
+                payload["nodes"],
+                ["ak.profile.base.v1", "ak.profile.child.v1", "ak.profile.isolated.v1"],
+            )
+            self.assertEqual(
+                payload["edges"],
+                [{"from": "ak.profile.child.v1", "to": "ak.profile.base.v1", "kind": "inherits"}],
+            )
+            self.assertEqual(payload, pipeline.profiles_dependency_graph_payload(profiles_doc))
+
+            (artifacts / "profiles/conformance-profiles.json").write_text(
+                json.dumps(profiles_doc), encoding="utf-8"
+            )
+            (artifacts / "registry/profiles-dependency-graph.json").write_text(
+                json.dumps(payload), encoding="utf-8"
+            )
+            lint = Lint()
+            with patch.object(prose, "ARTIFACTS", artifacts):
+                prose.check_profile_dependency_graph(lint)
+            self.assertEqual(lint.errors, [])
+
+            # Duplicate edge must fail exact check.
+            dup_payload = {**payload, "edges": payload["edges"] * 2}
+            (artifacts / "registry/profiles-dependency-graph.json").write_text(
+                json.dumps(dup_payload), encoding="utf-8"
+            )
+            parse_json_file.cache_clear()
+            read_text.cache_clear()
+            lint = Lint()
+            with patch.object(prose, "ARTIFACTS", artifacts):
+                prose.check_profile_dependency_graph(lint)
+            self.assertTrue(any("edges drift" in err for err in lint.errors))
+
+            # Inheritance cycle and unknown target must fail.
+            cyclic = {
+                "profile_requirements": {
+                    "ak.profile.a.v1": {"inherits": ["ak.profile.b.v1"]},
+                    "ak.profile.b.v1": {"inherits": ["ak.profile.a.v1", "ak.profile.unknown.v1"]},
+                }
+            }
+            (artifacts / "profiles/conformance-profiles.json").write_text(
+                json.dumps(cyclic), encoding="utf-8"
+            )
+            (artifacts / "registry/profiles-dependency-graph.json").write_text(
+                json.dumps(pipeline.profiles_dependency_graph_payload(cyclic)), encoding="utf-8"
+            )
+            parse_json_file.cache_clear()
+            read_text.cache_clear()
+            lint = Lint()
+            with patch.object(prose, "ARTIFACTS", artifacts):
+                prose.check_profile_dependency_graph(lint)
+            self.assertTrue(any("unknown profile" in err for err in lint.errors))
+            self.assertTrue(any("inherits cycle" in err for err in lint.errors))
+
+    def test_public_catalog_snapshot_isolated_build_and_verify(self):
+        import subprocess
+
+        root = Path(__file__).resolve().parents[3]
+        script = root / "site/scripts/gen-public-catalog.mjs"
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp)
+            stale = out_dir / "contract-registry-1.0.0-candidate.json"
+            stale.write_text("{}", encoding="utf-8")
+            proc = subprocess.run(
+                ["node", str(script), "--out-dir", str(out_dir), "--release-tag", "v1.0.0"],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertFalse(stale.exists())
+            target = out_dir / "contract-registry-1.0.0.json"
+            self.assertTrue(target.is_file())
+            self.assertEqual(
+                target.read_bytes(),
+                (root / "spec/v1/artifacts/registry/contract-registry.json").read_bytes(),
+            )
+            # Byte drift must fail --verify.
+            target.write_bytes(target.read_bytes() + b"\n")
+            drift = subprocess.run(
+                ["node", str(script), "--verify", "--out-dir", str(out_dir), "--release-tag", "v1.0.0"],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(drift.returncode, 0)
+            # Leftover stale candidate must fail --verify.
+            target.write_bytes((root / "spec/v1/artifacts/registry/contract-registry.json").read_bytes())
+            stale.write_text("{}", encoding="utf-8")
+            extra = subprocess.run(
+                ["node", str(script), "--verify", "--out-dir", str(out_dir), "--release-tag", "v1.0.0"],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(extra.returncode, 0)

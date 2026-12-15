@@ -24,6 +24,9 @@
     },
     {
       "$ref": "#/$defs/consent_current_read_response_body"
+    },
+    {
+      "$ref": "#/$defs/self_consent_current_read_response_body"
     }
   ],
   "$defs": {
@@ -252,52 +255,7 @@
           "$ref": "./stream-commit.schema.json#/$defs/stream_head"
         },
         "current": {
-          "oneOf": [
-            {
-              "type": "object",
-              "required": [
-                "state",
-                "current_state"
-              ],
-              "properties": {
-                "state": {
-                  "const": "present",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "consent-operations.schema.json#/$defs/consent_current_read_response_body/properties/current/oneOf/0/properties/state",
-                    "owner": "consent-operations.schema.json#/$defs/consent_current_read_response_body/properties/current/oneOf/0/properties/state",
-                    "values": [
-                      "present"
-                    ]
-                  }
-                },
-                "current_state": {
-                  "$ref": "./current-state.schema.json#/$defs/current_consent"
-                }
-              },
-              "additionalProperties": false
-            },
-            {
-              "type": "object",
-              "required": [
-                "state"
-              ],
-              "properties": {
-                "state": {
-                  "const": "never_written",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "consent-operations.schema.json#/$defs/consent_current_read_response_body/properties/current/oneOf/1/properties/state",
-                    "owner": "consent-operations.schema.json#/$defs/consent_current_read_response_body/properties/current/oneOf/1/properties/state",
-                    "values": [
-                      "never_written"
-                    ]
-                  }
-                }
-              },
-              "additionalProperties": false
-            }
-          ]
+          "$ref": "#/$defs/consent_current_read_state"
         },
         "evaluated_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
@@ -314,7 +272,114 @@
       "x-arkret-pcr-outward-event-kinds": [
         "ak.consent.replace"
       ],
-      "description": "Signed same-cut exact subject assertion: request_digest binds holder/peer/audience/nonce; PCR/generation/head binds the actual authority cut. Present contains complete original value including empty, expired, future and unevaluable entries. Never_written asserts no accepted current ever existed, never position zero or missing scope.",
+      "description": "Signed same-cut exact subject assertion required for Organization PCR self reads (including generation 0) and all peer proxy reads: request_digest binds holder/peer/audience/nonce; PCR/generation/head binds the actual authority cut. Present contains complete original value including empty, expired, future and unevaluable entries. Never_written asserts no accepted current ever existed, never position zero or missing scope.",
+      "x-arkret-name-role": "response_body"
+    },
+    "consent_current_read_state": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "current_state"
+          ],
+          "properties": {
+            "state": {
+              "const": "present",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "consent-operations.schema.json#/$defs/consent_current_read_state/oneOf/0/properties/state",
+                "owner": "consent-operations.schema.json#/$defs/consent_current_read_state/oneOf/0/properties/state",
+                "values": [
+                  "present"
+                ]
+              }
+            },
+            "current_state": {
+              "$ref": "./current-state.schema.json#/$defs/current_consent"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "const": "never_written",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "consent-operations.schema.json#/$defs/consent_current_read_state/oneOf/1/properties/state",
+                "owner": "consent-operations.schema.json#/$defs/consent_current_read_state/oneOf/1/properties/state",
+                "values": [
+                  "never_written"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "human_self_consent_current_read_response_body": {
+      "type": "object",
+      "required": [
+        "request_digest",
+        "realm_id",
+        "governance_generation",
+        "effective_stream_head",
+        "current",
+        "evaluated_at",
+        "expires_at"
+      ],
+      "properties": {
+        "request_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "governance_generation": {
+          "const": "0",
+          "x-arkret-value-ownership": {
+            "class": "decimal_text",
+            "authority": "consent-operations.schema.json#/$defs/human_self_consent_current_read_response_body/properties/governance_generation",
+            "owner": "consent-operations.schema.json#/$defs/human_self_consent_current_read_response_body/properties/governance_generation",
+            "values": [
+              "0"
+            ]
+          }
+        },
+        "effective_stream_head": {
+          "$ref": "./stream-commit.schema.json#/$defs/stream_head"
+        },
+        "current": {
+          "$ref": "#/$defs/consent_current_read_state"
+        },
+        "evaluated_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Closed unsigned same-cut exact-peer Consent read response strictly for a Human fixed-origin PCR read on its own authenticated owning Station at generation 0. Relies on the authenticated owning-Station channel and pre-established Human PCR Genesis/session/device binding; MUST NOT be used for Organization PCRs or peer proxy reads and MUST NOT be forwarded as a portable credential.",
+      "x-arkret-name-role": "response_body"
+    },
+    "self_consent_current_read_response_body": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/consent_current_read_response_body"
+        },
+        {
+          "$ref": "#/$defs/human_self_consent_current_read_response_body"
+        }
+      ],
+      "description": "Closed self Consent exact current read response union. Branch selection is determined strictly before the request from the verified holder principal type (Human fixed-origin owning-Station PCR -> human_self_consent_current_read_response_body; Organization PCR -> signed consent_current_read_response_body), never from response-claimed generation=0 or missing proof.",
       "x-arkret-name-role": "response_body"
     },
     "consent_request_scope": {

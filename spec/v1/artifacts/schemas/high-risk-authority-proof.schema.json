@@ -26,7 +26,7 @@
     },
     "detached_proof": {
       "$ref": "./event-envelope.schema.json#/$defs/proof",
-      "description": "Common detached-JWS leaf. `payload_digest` MUST be the digest of the operation's canonical transcript, whose first member is the consuming operation's registered context (for key backup deletion: the delete-intent transcript of key-management.md section 7.8.1 under ak.key_backup_delete_proof.v1); `created_at` MUST fall inside the server-issued challenge window when the operation binds one. A signature made under another consumer's context MUST be rejected even when it verifies cryptographically."
+      "description": "Common detached-JWS leaf. `payload_digest` MUST be the digest of the operation's canonical transcript, whose first member is the consuming operation's registered context (for key backup deletion: the delete-intent transcript of key-management.md section 7.8.1 under ak.key_backup_delete_proof.v1, binding authority_branch=proof.kind plus recovery_session_id for recovery_unlock/trusted_recovery_service or min_device_count for device_quorum); `created_at` MUST fall inside the server-issued challenge window when the operation binds one. A signature made under another consumer's context MUST be rejected even when it verifies cryptographically."
     },
     "recovery_unlock_proof": {
       "type": "object",

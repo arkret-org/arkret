@@ -13,7 +13,14 @@
     ],
     "specification_revision": "94815befa8e8f40d9cfc03862848ed3c6d9fb730",
     "sdk_artifact_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-    "contract_digest": "sha256:2cf78f395c99d2b4eaf6eace9cf9e617395655fa2aefdcd8975ffedd2e931e21"
+    "contract_digest": "sha256:2cf78f395c99d2b4eaf6eace9cf9e617395655fa2aefdcd8975ffedd2e931e21",
+    "test_revision_contracts": {
+      "trust_boundary": "fixture_test_input_only_never_production_trust_root",
+      "revisions": {
+        "94815befa8e8f40d9cfc03862848ed3c6d9fb730": "sha256:2cf78f395c99d2b4eaf6eace9cf9e617395655fa2aefdcd8975ffedd2e931e21",
+        "0c12a8da75c01fbda16c475a30d140b09ded53de": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
   },
   "generated_by": "tools/generators/regenerate_sdk_conformance_claim.py",
   "covers_vectors": [

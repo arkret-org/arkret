@@ -27,6 +27,7 @@ from tools.generators.regenerate_sdk_conformance_claim import (
     contract_source_matches,
     main,
     rebuild,
+    verify_claim_semantics,
 )
 
 
@@ -193,6 +194,90 @@ class SdkConformanceClaimRegeneratorTest(unittest.TestCase):
                     contract_source_matches(
                         packaged, old, contract["sdk_conformance_contract"], packaged_check=False,
                     )
+
+    def test_uncommitted_contract_generates_identical_fixture_without_git_history(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            temp = Path(directory)
+            contract = copy.deepcopy(self.contract)
+            contract["sdk_conformance_contract"]["uncommitted_probe"] = "never-committed"
+            contract_path = temp / "conformance-profiles.json"
+            key_path = temp / "key.json"
+            contract_path.write_text(json.dumps(contract, indent=2) + "\n", encoding="utf-8", newline="\n")
+            key_path.write_text(json.dumps(self.key_fixture, indent=2) + "\n", encoding="utf-8", newline="\n")
+            outputs = []
+            for label in ("full_like", "shallow_like", "no_git"):
+                fixture_path = temp / f"claim-{label}.json"
+                fixture_path.write_text(json.dumps(self.claim, indent=2) + "\n", encoding="utf-8", newline="\n")
+                self.assertEqual(
+                    main(["--contract", str(contract_path), "--fixture", str(fixture_path), "--key-fixture", str(key_path)]),
+                    0,
+                )
+                self.assertEqual(
+                    main(["--check", "--contract", str(contract_path), "--fixture", str(fixture_path), "--key-fixture", str(key_path)]),
+                    0,
+                )
+                outputs.append(fixture_path.read_bytes())
+            self.assertEqual(outputs[0], outputs[1])
+            self.assertEqual(outputs[1], outputs[2])
+
+    def test_verify_claim_semantics_rejects_each_failure_independently(self) -> None:
+        rebuilt, _ = rebuild(self.contract, self.claim, self.key_fixture)
+        cases = {c["name"]: c["instance"] for c in rebuilt["schema_validation_cases"]}
+        pos = cases["valid_signed_artifact_bound_claim"]
+        test_map = rebuilt["runner"]["test_revision_contracts"]["revisions"]
+        digest = rebuilt["runner"]["contract_digest"]
+        art_digest = rebuilt["runner"]["sdk_artifact_digest"]
+
+        self.assertEqual(
+            verify_claim_semantics(pos, resolve_contract_digest=test_map.get, expected_contract_digest=digest, expected_artifact_digest=art_digest),
+            (True, "ok"),
+        )
+        # Missing real provenance MUST fail rather than fall back.
+        self.assertEqual(
+            verify_claim_semantics(pos, resolve_contract_digest=lambda _r: None, expected_contract_digest=digest),
+            (False, "provenance_unavailable"),
+        )
+        # Signed other revision with current contract digest fails provenance.
+        wrong_rev = cases["signed_other_revision_with_current_contract_digest_rejected"]
+        self.assertEqual(
+            verify_claim_semantics(wrong_rev, resolve_contract_digest=test_map.get, expected_contract_digest=digest),
+            (False, "reject_specification_revision"),
+        )
+        # Wrong contract digest fails binding.
+        wrong_dig = cases["wrong_contract_binding_semantic_rejected"]
+        self.assertEqual(
+            verify_claim_semantics(
+                wrong_dig,
+                resolve_contract_digest=lambda _r: wrong_dig["contract_digest"],
+                expected_contract_digest=digest,
+            ),
+            (False, "reject_contract_binding"),
+        )
+        # Mismatched artifact digest fails.
+        self.assertEqual(
+            verify_claim_semantics(
+                pos,
+                resolve_contract_digest=test_map.get,
+                expected_contract_digest=digest,
+                expected_artifact_digest="sha256:" + "9" * 64,
+            ),
+            (False, "artifact_digest_mismatch"),
+        )
+        # Duplicate clause_id and evidence revision mismatch fail even with valid signature.
+        from tools.generators.regenerate_sdk_conformance_claim import _b64u, _published_signing_key
+        signing_key = _published_signing_key(self.key_fixture)
+        for mutate, expected_reason in (
+            (lambda c: c["clause_claims"].append(copy.deepcopy(c["clause_claims"][0])), "duplicate_clause_id"),
+            (lambda c: c["clause_claims"][0]["evidence"][0].__setitem__("specification_revision", "1" * 40), "evidence_revision_mismatch"),
+        ):
+            mutated = copy.deepcopy(pos)
+            mutate(mutated)
+            body = {k: v for k, v in mutated.items() if k != "proof"}
+            mutated["proof"]["signature"] = _b64u(signing_key.sign(CLAIM_DOMAIN + canonical_json(body).encode("utf-8")))
+            self.assertEqual(
+                verify_claim_semantics(mutated, resolve_contract_digest=test_map.get, expected_contract_digest=digest),
+                (False, expected_reason),
+            )
 
 
 if __name__ == "__main__":

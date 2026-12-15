@@ -224,21 +224,21 @@ Service安装与managed主体创建 **MUST** 分离。安装只在一项exact ef
 registration不携bot_actor_id或applet_actor_id。一个 Applet 可管理多个 Bot 和轻量 Ghost，也可以不管理任何主体。inventory 从已接纳的创建原件和当前管理关系派生；
 新增主体不改变Service registration epoch。
 
-preview使用`ak.self.applet.install.command.prepare.v1`，输入package与closed管理员install basis，返回canonical InstallPlan。
+preview 使用 `ak.self.applet.install.command.prepare.v1`，输入 `applet_package` 与**结构化未签名的管理员安装意图**（签名前即可看见精确影响，无需先预签管理员 Event），返回 canonical `InstallPlan`（含同 Service 换 epoch 对其它 scope 的失效影响、命名冲突、逐 scope 约束及警告；稳定 `plan_digest` 不依赖待生成的签名字节，并明确区分签前可核事实与仅能在签后验证的事实）。
 InstallPlan 的 `approved_scopes[].constraints` 是对应 scope 的 canonical `GrantConstraint[]`；预览、摘要和提交 MUST 保留每项原始约束，不得提升为未限定 scope 的根字段或跨 scope 合并。`planned_events[]` 仅携带已登记 durable `event_kind` 与其对应 payload 的闭合联合，不是已签名的 `event_submission`，不得带 envelope、proof 或 HTTP 元数据。
-commit使用`ak.self.applet.command.install.v1`，携同一输入、plan_digest及Idempotency-Key；
-Station重算plan、package/controller proof、epoch/DID endpoint、安全网络目标、namespace、当前治理与管理员ak.realm.admin。
-basis.registration_event、capability_grant_events的Event bytes、issuer和actor **MUST** 是同一真实管理员原签，
-Station不得代签或重写。各grant的concrete subject **MUST** 是本Service ActorId.service，范围不超过审批与exact install。 registration／Grant／Revoke 原 Event.scope_ref 与 covering Commit MUST 使用所属 Realm stream；payload Grant.resources 与 plan.effective_scope 仍 exact 为获批 Realm，不能把效果 scope 当成治理位置。
-失败零写；registration/grants、projection、幂等accepted outcome同一耐久事务可见；相同canonical请求恢复原结果，异内容duplicate_conflict。
-安装不需要先调用managed author接口，也不生成一个不存在的Bot signer context。
+commit 使用 `ak.self.applet.command.install.v1`，提交一次管理员完整原签 Event 集合（`registration_event`、`capability_grant_events`）、`plan_digest` 及 `Idempotency-Key`；
+Station 在提交锁内重算实际影响、package/controller proof、epoch/DID endpoint、安全网络目标、namespace、当前治理与管理员 `ak.realm.admin`；若实际影响相对已确认的 `plan_digest` 发生漂移，MUST 零写入拒绝并要求管理员重新预览确认。
+basis.registration_event、capability_grant_events 的 Event bytes、issuer 和 actor **MUST** 是同一真实管理员原签，
+Station 不得代签或重写。各 grant 的 concrete subject **MUST** 是本 Service `ActorId.service`，范围不超过审批与 exact install。registration／Grant／Revoke 原 Event.scope_ref 与 covering Commit MUST 使用所属 Realm stream；payload Grant.resources 与 plan.effective_scope 仍 exact 为获批 Realm，不能把效果 scope 当成治理位置。
+失败零写；registration/grants、projection、幂等 accepted outcome 同一耐久事务可见；相同 canonical 请求恢复原结果，异内容 `duplicate_conflict`。
+安装不需要先调用 managed author 接口，也不生成一个不存在的 Bot signer context。
 
 有效安装键是`(applet_id,service_id,effective_scope)`。realm scope只含kind/realm_id；
 不同scope拥有独立grant、current资格和撤销，不复用另一个scope的authority。安装主体必须是scope当前governance Station；
 跨Station安装不是一个分布式原子事务。重申同一registration epoch仍按registration实例/current规则，替换关闭旧实例；
 旧失效Event不得因业务值相同而复活。
 
-Bot 使用原 preview、Applet author 和 self Event submit。轻量 Ghost 创建使用 `ak.realm.ghost.create`，由实际安装范围的合法 issuer 授给 Bridge Service，按 [Realm 主体 §3.1](./realm-actors.md#31-轻量-ghost-创建接纳normative) 验证。
+Bot 由获准的 Applet Service 在本地完成候选创作（保留独立控制签名、Service 原签、专用 `request_id` 与密钥/候选跨重启和换任的耐久冻结），并经 `ak.self.applet.bot.command.prepare.v1` 取得首次登记审批所需的 Station 签发依据，再通过 self Event submit 提交；无独立外部调用方的公开转交入口 `ak.edge.applet.managed_actor.command.author.v1` 仅作历史说明，不得由管理员直写 Bot。`bot.prepare` 在所有创建路径均已证明可从现有可信输入确定同一作用域、当前治理任期、epoch、package、注册原件、精确创建授权及首次登记窗口前予以保留。轻量 Ghost 创建使用 `ak.realm.ghost.create`，由实际安装范围的合法 issuer 授给 Bridge Service，按 [Realm 主体 §3.1](./realm-actors.md#31-轻量-ghost-创建接纳normative) 验证。
 Realm admin可通过profile明确登记的创建action初始签发规则批准这两项；只拥有creation grant不能下放业务权限。
 每项创建grant和业务parent均带applet_authority，exact applet/service/epoch，遵循[精细治理](../authz/managed-governance.md)。
 
@@ -364,8 +364,8 @@ Base URL 来自 registration 的 `base_url`。
 | `ak.edge.applet.read.protocol_metadata.v1` | edge（节点→Applet） | `path.protocol: string` | 无 | `protocol: string`; `display_name: string`; `icon_blob_ref: string?`; `field_definitions: object`; `instances: object[]?`（entry: `instance_id`, `display_name`） | instance list 可要求授权。 |
 | `ak.edge.applet.ghost.read.resolve.v1` | edge（Bridge Service→治理站） | query.applet_id、realm_id、protocol、instance_id、external_id 均必填 | 无 | exists，命中必带 actor_id、external_ref 和 status | 按 §9 从本 Realm 控制流验证唯一映射，禁止列表与反向审计。 |
 | `ak.edge.applet.third_party_locations.read.list.v1` | edge（节点→Applet） | `query.protocol: string`; 外部 ID query 字段 | 无 | `realm_id: id?`; `exists: boolean`; `external_ref: object?` | 查询字段必须在 portal namespace 内。 |
-| `ak.self.applet.install.command.prepare.v1` | self（管理员→Station） | `applet_package`; `authoring_request_basis`（唯一内嵌 caller-signed registration/grant Events） | 无 | `{plan}`（契约 `applet-install-authoring.schema.json`） | Station 重算 plan，不产生 managed authoring request；registration epoch evidence 只在 registration Event manifest，不属于 package digest / proof。 |
-| `ak.edge.applet.managed_actor.command.author.v1` | edge（客户端→Applet service） | `authoring_request` | 无 | `create_event` | 统一消费 `purpose=provision_bot`；返回一个 Service 原签创建 Event。 |
+| `ak.self.applet.install.command.prepare.v1` | self（管理员→Station） | `applet_package`; 结构化未签管理员安装意图（签名前可见跨 scope 影响与冲突） | 无 | `{plan}`（契约 `applet-install-authoring.schema.json`） | Station 按未签意图计算精确 `InstallPlan` 与稳定 `plan_digest`（不依赖待生成签名字节），不产生 managed authoring request；registration epoch evidence 仅在后续 commit 提交的管理员原签 registration Event 中承载。 |
+| `ak.edge.applet.managed_actor.command.author.v1` | 已收回本地（非独立公开转交） | `authoring_request` | 无 | `create_event` | Bot 创作由获准的 Applet Service 在本地完成并耐久冻结原件与密钥，不作为独立外部客户端调用面。 |
 | `ak.self.applet.command.install.v1` | self（管理员→Station） | `Idempotency-Key`; `applet_package`; `authoring_request_basis`; `plan_digest` | 无 | install / commit response 的完整 required 字段集合以 [`applet-schema.md` §1b](./applet-schema.md) 与契约 `applet-install-operations.schema.json` 为权威源 | 只接纳 Service registration 与管理员原签 grants，不创建或复用 managed Actor。 |
 | `ak.self.applet.revoke.command.preview.v1` | self（管理员→Station） | `path.applet_id`; `effective_scope`; `service_id`; `reason_code`; `revoke_mode` | 无 | `revoke_plan` | 从同一 durable current snapshot 枚举 exact revoke intents；每个 capability intent 必填同一 Grant 的 `expected_commit_id`，并进入 caller 自算的 `revoke_plan_digest`；见 §4b。 |
 | `ak.self.applet.command.revoke.v1` | self（管理员→Station） | `header.Idempotency-Key`; `path.applet_id`; `revoke_plan_digest`; `effective_scope`; `service_id`; `reason_code`; `revoke_mode`; `capability_revoke_events[]`; `membership_state_events[]` | `proof?: AccountLifecycleProof` | `operation_id`; `revoke_plan_digest`; `status`; `steps[]`; `revoked_refs: AppletRevokeEffectRef[]?`; `rejected[]?` | 重算 plan 并逐项校验 signed revoke 的 exact revision；stale 必须重新 preview／确认／重签。Event effect 使用 `CommittedEventRef`；服务本地 effect 使用非 Event typed resource string；见 §4b。 |

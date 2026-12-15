@@ -492,6 +492,83 @@
       },
       "description": "Accepted prefix of the fixed Rotation order: revoke, upload_new_material, switch_authoritative_pointer, erase_old_material, local_commit. The prefix length determines the next step; no independent wire step enum exists."
     },
+    "security_rotation_aa_approval": {
+      "type": "object",
+      "description": "Short-lived Account Authority gate approval issued specifically for this SecurityRotation creation or irreversible-prefix continuation. Binds configured issuer, owning Station, complete account_id, authorizing_device_id, device_generation, transaction_id, prepared_plan_digest, exact request_intent_digest, issued_at, expires_at, and AA signature. Consumed atomically on first admission; MUST NOT borrow RecoveryPolicy approvals or infer auth_time from introspection.",
+      "required": [
+        "issuer_id",
+        "station_id",
+        "account_id",
+        "authorizing_device_id",
+        "device_generation",
+        "transaction_id",
+        "prepared_plan_digest",
+        "request_intent_digest",
+        "purpose",
+        "issued_at",
+        "expires_at",
+        "verification_method",
+        "signature"
+      ],
+      "properties": {
+        "issuer_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "station_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "authorizing_device_id": {
+          "$ref": "./common-ids.schema.json#/$defs/device_id"
+        },
+        "device_generation": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "transaction_id": {
+          "$ref": "#/$defs/transaction_id"
+        },
+        "prepared_plan_digest": {
+          "$ref": "#/$defs/sha256_digest"
+        },
+        "request_intent_digest": {
+          "$ref": "#/$defs/sha256_digest"
+        },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "security_rotation_create",
+            "security_rotation_continue_irreversible_prefix"
+          ],
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose",
+            "owner": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose",
+            "values": [
+              "security_rotation_create",
+              "security_rotation_continue_irreversible_prefix"
+            ]
+          }
+        },
+        "issued_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "verification_method": {
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 86,
+          "maxLength": 86,
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
+        }
+      },
+      "additionalProperties": false
+    },
     "security_rotation_create_request_body": {
       "type": "object",
       "required": [
@@ -500,7 +577,8 @@
         "account_id",
         "authorizing_device_id",
         "expires_at",
-        "prepared_plan"
+        "prepared_plan",
+        "aa_rotation_approval"
       ],
       "properties": {
         "transaction_id": {
@@ -523,13 +601,16 @@
         },
         "authorizing_device_id": {
           "$ref": "./common-ids.schema.json#/$defs/device_id",
-          "description": "Must equal the device in the fresh high-risk authenticated create session; caller text alone is not authoritative."
+          "description": "Must equal the device in the fresh high-risk AA rotation approval and authenticated create session; caller text alone is not authoritative."
         },
         "expires_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "prepared_plan": {
           "$ref": "#/$defs/security_rotation_plan"
+        },
+        "aa_rotation_approval": {
+          "$ref": "#/$defs/security_rotation_aa_approval"
         }
       },
       "additionalProperties": false,
@@ -666,7 +747,7 @@
           "then": {
             "properties": {
               "accepted_steps": {
-                "maxItems": 4
+                "maxItems": 3
               }
             }
           }
@@ -702,8 +783,8 @@
           "then": {
             "properties": {
               "accepted_steps": {
-                "minItems": 5,
-                "maxItems": 5
+                "minItems": 4,
+                "maxItems": 4
               }
             }
           }
@@ -1007,10 +1088,14 @@
         {
           "if": {
             "required": [
+              "accepted_steps",
               "terminal_outcome",
               "revoke_proposal"
             ],
             "properties": {
+              "accepted_steps": {
+                "maxItems": 0
+              },
               "terminal_outcome": {
                 "properties": {
                   "outcome": {

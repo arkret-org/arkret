@@ -132,7 +132,7 @@ def build(name, source):
     elif name == 'mls-roster-client-roles-fixture.json':
         kat = result['signature_binding_kat']
         for object_name, key_name, domain, seed in [
-            ('claim_receipt', 'claim_attestation_signing_key', 'ak.peer-keypackage-claim-receipt-v1\n', bytes(range(32))),
+            ('claim_receipt', 'claim_attestation_signing_key', 'ak.keypackage.peer_claim_receipt.v1\n', bytes(range(32))),
             ('claim_attestation', 'claim_attestation_signing_key', 'ak.keypackage_claim_attestation.v1\n', bytes(range(32))),
             ('manifest', 'manifest_signing_key', 'ak.mls_roster_authority_manifest.v1\n', bytes(range(32, 64))),
         ]:

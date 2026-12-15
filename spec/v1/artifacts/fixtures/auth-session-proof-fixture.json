@@ -359,12 +359,14 @@
         "@authority",
         "@method",
         "@target-uri",
+        "authorization",
         "content-digest",
         "idempotency-key",
         "x-arkret-wait-for"
       ],
       "expected": {
         "valid_write": "accepted",
+        "authorization_not_covered": "rejected",
         "idempotency_key_present_but_unsigned": "rejected",
         "wait_for_header_present_but_unsigned": "rejected",
         "content_digest_absent_with_body": "rejected",

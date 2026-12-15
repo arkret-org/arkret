@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/media-ice-configuration-response-body.schema.json",
   "title": "Arkret Media ICE Configuration Response Body",
-  "description": "Result shape for the WebRTC media service ICE config endpoint. Used by ak.profile.webrtc_media.v1; see crypto-media/webrtc-signaling.md §4.",
+  "description": "Result shape for the home-station WebRTC ICE config endpoint. Used by ak.profile.webrtc_media.v1; see crypto-media/webrtc-signaling.md §4. Relies on authenticated home-station TLS and per-call request binding rather than a detached response signature.",
   "type": "object",
   "required": [
     "scope_ref",
@@ -12,8 +12,7 @@
     "ice_servers",
     "ttl_ms",
     "refresh_lead_ms",
-    "issued_at",
-    "signature"
+    "issued_at"
   ],
   "properties": {
     "scope_ref": {
@@ -22,11 +21,11 @@
     "call_id": {
       "type": "string",
       "pattern": "^ak:call:[A-Za-z0-9_-]{44}$",
-      "description": "Echo of the request call id. Bound into the signature to prevent cross-call replay."
+      "description": "Echo of the request call id. Verified against the locally frozen in-flight request to prevent cross-call mismatch."
     },
     "actor_id": {
       "$ref": "./common-ids.schema.json#/$defs/actor_id",
-      "description": "Stable actor did_core_id that may use this ICE configuration. Bound into the signature."
+      "description": "Stable actor did_core_id that may use this ICE configuration. Verified against the locally frozen in-flight request."
     },
     "endpoint": {
       "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
@@ -53,7 +52,7 @@
     },
     "issued_at": {
       "$ref": "./time.schema.json#/$defs/timestamp",
-      "description": "Server-issued timestamp (RFC 3339 UTC). Bound into the ICE config signature."
+      "description": "Server-issued timestamp (RFC 3339 UTC). Used with ttl_ms to compute credential expiry and 300s bucket."
     },
     "turn_required": {
       "type": "boolean",
@@ -86,10 +85,6 @@
     "next_retry_at": {
       "$ref": "./time.schema.json#/$defs/timestamp",
       "description": "Set when the response reports a temporary service failure (e.g. turn_credential_expired). Clients MUST NOT retry before this time."
-    },
-    "signature": {
-      "$ref": "#/$defs/signature",
-      "description": "Detached signature by the media service DID over the canonical bytes of this response (excluding `signature`)."
     }
   },
   "patternProperties": {
@@ -146,43 +141,6 @@
       },
       "patternProperties": {
         "^x_[a-z][a-z0-9_]{0,63}$": true
-      },
-      "additionalProperties": false
-    },
-    "signature": {
-      "type": "object",
-      "required": [
-        "kid",
-        "signature_algorithm",
-        "signature"
-      ],
-      "properties": {
-        "kid": {
-          "$ref": "./common-ids.schema.json#/$defs/did_url",
-          "description": "DID URL of the concrete media-service verification method. Bare DID is not accepted because the response must pin one already accepted service key binding."
-        },
-        "signature_algorithm": {
-          "type": "string",
-          "enum": [
-            "Ed25519"
-          ],
-          "description": "Current-v1 signature algorithm. Reserved algorithms, including ML-DSA-65, are rejected as unsupported until a new negotiated schema/profile activates them while preserving the exact signing input defined in webrtc-signaling.md §4.1.",
-          "x-arkret-value-ownership": {
-            "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "media-ice-configuration-response-body.schema.json#/$defs/signature/properties/signature_algorithm",
-            "values": [
-              "Ed25519"
-            ]
-          }
-        },
-        "signature": {
-          "type": "string",
-          "minLength": 86,
-          "maxLength": 86,
-          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
-          "description": "Canonical unpadded Base64URL encoding of the 64-octet Ed25519 detached signature over canonical response bytes (zero trailing pad bits; '=' padding is rejected)."
-        }
       },
       "additionalProperties": false
     }

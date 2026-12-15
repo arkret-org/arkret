@@ -593,7 +593,8 @@
                     "epoch_rotation",
                     "dropped",
                     "resync_required",
-                    "unauthorized"
+                    "unauthorized",
+                    "quarantined"
                   ],
                   "x-arkret-value-ownership": {
                     "class": "owned_symbol",
@@ -606,7 +607,8 @@
                       "epoch_rotation",
                       "dropped",
                       "resync_required",
-                      "unauthorized"
+                      "unauthorized",
+                      "quarantined"
                     ]
                   }
                 }
@@ -622,6 +624,9 @@
         },
         {
           "$ref": "./signal-stream-frame.schema.json#/$defs/unauthorized"
+        },
+        {
+          "$ref": "./signal-stream-frame.schema.json#/$defs/call_media_lease"
         }
       ]
     },

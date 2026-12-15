@@ -84,11 +84,9 @@ current state merge 或 wall-clock last-write-wins 修补差异。`current_state
 
 ## 4. 创建与验证
 
-Snapshot 的 `signature` 使用 `ak.realm_snapshot_signature.v1`。unsigned projection 是从完整 closed Snapshot 删除
-`signature` 后保留的全部实际存在成员；验证方对其作 RFC 8785 JCS，重算
-`sha256:lowercase_hex(SHA-256(unsigned_bytes))`，先与 envelope 的 `signed_digest` 逐字比较，再验证
+Snapshot 的 `signature` 使用 `ak.realm_snapshot_signature.v1`。按 [`encoding.md` §3.3](./encoding.md) 的四域统一规则，核心 unsigned projection 是从完整 closed Snapshot 同时删除 `snapshot_id` 与 `signature` 后保留的全部实际存在成员；验证方从完整类型化 `snapshot_id` 确定算法，对核心投影作 RFC 8785 JCS 重算核心摘要并与 `snapshot_id` 逐字节核对后，再将重算摘要注入并验证
 `UTF8("ak.realm_snapshot_signature.v1\n") || RFC8785_JCS({context,signature_algorithm,verification_method,signed_digest,created_at})`
-上的 64-byte Ed25519 签名。以下原治理证明由消费 Account Station 与独立审计者执行；普通客户端按
+上的 64-byte Ed25519 签名（线路信封省略重复 `signed_digest`）。以下原治理证明由消费 Account Station 与独立审计者执行；普通客户端按
 [server-trusted-results §2.1](../sync/server-trusted-results.md#21-普通客户端消费既有治理结果normative)
 消费已持久接纳、绑定完整认证账号及本地会话的自己 Station 原件，不执行治理链、方法历史、治理签名或 nonce 验证。
 当前 `/head` MUST 是 `purpose="full_recovery"` 且不携带 `history_basis`。历史窄对象 MUST NOT 进入 join/bootstrap/handoff 或 current 覆盖安装；其未覆盖项不表示缺失、删除或不可见。

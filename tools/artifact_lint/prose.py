@@ -878,9 +878,16 @@ def check_profile_dependency_graph(lint: Lint) -> None:
     if not isinstance(requirements, dict):
         lint.fail(profiles_path, "profile_requirements must be an object")
         return
-    expected_nodes = set(requirements)
-    expected_edges: set[tuple[str, str, str]] = set()
-    for profile_id, requirement in requirements.items():
+    expected_nodes = sorted(
+        profile_id for profile_id in requirements if isinstance(profile_id, str)
+    )
+    expected_node_set = set(expected_nodes)
+    edge_tuples: set[tuple[str, str, str]] = set()
+    inherits_adj: dict[str, list[str]] = {node: [] for node in expected_nodes}
+    requires_adj: dict[str, set[str]] = {node: set() for node in expected_nodes}
+    excl_pairs: list[tuple[str, str]] = []
+    for profile_id in expected_nodes:
+        requirement = requirements.get(profile_id)
         if not isinstance(requirement, dict):
             continue
         for field, kind in (
@@ -890,17 +897,79 @@ def check_profile_dependency_graph(lint: Lint) -> None:
         ):
             for target in requirement.get(field, []):
                 if isinstance(target, str):
-                    expected_edges.add((profile_id, target, kind))
-    actual_nodes = set(graph.get("nodes", []))
-    actual_edges = {
-        (row.get("from"), row.get("to"), row.get("kind"))
-        for row in graph.get("edges", [])
-        if isinstance(row, dict)
-    }
-    if actual_nodes != expected_nodes:
-        lint.fail(graph_path, "generated profile graph nodes drift from profile_requirements")
-    if actual_edges != expected_edges:
-        lint.fail(graph_path, "generated profile graph edges drift from profile_requirements")
+                    if target not in expected_node_set:
+                        lint.fail(
+                            profiles_path,
+                            f"profile_requirements[{profile_id}].{field} references unknown profile {target!r}",
+                        )
+                        continue
+                    edge_tuples.add((profile_id, kind, target))
+                    if kind == "inherits":
+                        inherits_adj[profile_id].append(target)
+                        requires_adj[profile_id].add(target)
+                    elif kind == "depends_on":
+                        requires_adj[profile_id].add(target)
+                    elif kind == "mutually_exclusive_with":
+                        excl_pairs.append((profile_id, target))
+    expected_edges = [
+        {"from": source, "to": target, "kind": kind}
+        for source, kind, target in sorted(edge_tuples)
+    ]
+
+    actual_nodes = graph.get("nodes")
+    actual_edges = graph.get("edges")
+    if not isinstance(actual_nodes, list) or actual_nodes != expected_nodes:
+        lint.fail(
+            graph_path,
+            "generated profile graph nodes drift from deterministic sorted profile_requirements (missing, extra, duplicate, or out-of-order)",
+        )
+    if not isinstance(actual_edges, list) or actual_edges != expected_edges:
+        lint.fail(
+            graph_path,
+            "generated profile graph edges drift from deterministic sorted profile_requirements (missing, extra, duplicate, or out-of-order)",
+        )
+
+    # Inheritance cycle detection (DFS 3-color).
+    color: dict[str, int] = {node: 0 for node in expected_nodes}
+
+    def dfs_cycle(node: str) -> None:
+        color[node] = 1
+        for nxt in inherits_adj.get(node, []):
+            state = color.get(nxt, 0)
+            if state == 1:
+                lint.fail(
+                    profiles_path,
+                    f"profile_requirements inherits cycle detected involving {node!r} -> {nxt!r}",
+                )
+            elif state == 0:
+                dfs_cycle(nxt)
+        color[node] = 2
+
+    for node in expected_nodes:
+        if color[node] == 0:
+            dfs_cycle(node)
+
+    # Direct or transitive requirement conflict with mutual exclusion.
+    for source, target in excl_pairs:
+        if source == target:
+            lint.fail(
+                profiles_path,
+                f"profile_requirements[{source}] cannot be mutually_exclusive_with itself",
+            )
+            continue
+        seen: set[str] = set()
+        stack = [source]
+        while stack:
+            cur = stack.pop()
+            if cur in seen:
+                continue
+            seen.add(cur)
+            stack.extend(requires_adj.get(cur, ()))
+        if target in seen:
+            lint.fail(
+                profiles_path,
+                f"profile_requirements[{source}] both requires and is mutually_exclusive_with {target!r}",
+            )
 
 
 

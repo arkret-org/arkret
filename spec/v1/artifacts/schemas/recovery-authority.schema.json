@@ -34,14 +34,19 @@
     "recovery_completion_grant_request_body": {
       "type": "object",
       "required": [
-        "terminal_receipt",
+        "transaction_id",
+        "receipt_digest",
         "initial_session",
         "accepted_device_possession_proof",
         "canonical_request_digest"
       ],
       "properties": {
-        "terminal_receipt": {
-          "$ref": "./recovery-receipt.schema.json"
+        "transaction_id": {
+          "$ref": "./security-transaction.schema.json#/$defs/transaction_id"
+        },
+        "receipt_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
+          "description": "SHA-256 of the RFC 8785 JCS bytes of the complete signed RecoveryReceipt R retained locally by the client. Never trusted as R or device eligibility before fetching and verifying original R+C from the owning Station."
         },
         "initial_session": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/InitialSessionGrantIntent"
@@ -73,7 +78,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Fresh Bound AccountHandoff and DPoP authenticate this request. The original owning Station supplies the exact successful completion through the existing authenticated deployment-internal channel; the caller supplies only its original signed receipt and the new holder intent/accepted-device proof. canonical_request_digest=SHA-256(JCS(this request with only canonical_request_digest omitted)), computed after the possession proof. The proof intent is SHA-256(JCS({receipt_digest,initial_session})), where receipt_digest hashes the full signed terminal_receipt. Completion issuance is unique by (issuer_id, operation, full AccountId, receipt.transaction_id).",
+      "description": "Compact recovery completion grant request authenticated by fresh Bound AccountHandoff and a fresh holder proof covering canonical_request_digest (including expired-PoP probes). The original owning Station supplies original R+C through the authenticated deployment-internal channel; the caller supplies transaction_id, receipt_digest=SHA-256(JCS(full signed R)), initial_session, accepted_device_possession_proof (committing to SHA-256(JCS({transaction_id,receipt_digest,initial_session}))), and canonical_request_digest=SHA-256(JCS(this request with only canonical_request_digest omitted)). Completion issuance is unique by (issuer_id, operation, full AccountId, transaction_id).",
       "x-arkret-name-role": "request_body"
     },
     "receipt_id": {

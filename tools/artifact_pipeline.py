@@ -76,6 +76,7 @@ OPERATION_STRING_CLASSIFICATION_SCRIPT = (ROOT / "tools/checks/check_operation_s
 OPERATION_STRING_CLASSIFICATION_TEST = (ROOT / "tools/checks/check_operation_string_field_classification.py")
 OPERATION_CLOSURE_LOCK_SCRIPT = (ROOT / "tools/checks/check_operation_closure_locks.py")
 OPERATION_SCHEMA_INDEX_PATH = ARTIFACTS / "reports" / "operation-schema-index.json"
+PROFILES_DEPENDENCY_GRAPH_PATH = REGISTRY / "profiles-dependency-graph.json"
 CLASSIFICATION_FIELD_REGISTRY_PATH = REGISTRY / "classification-field-registry.json"
 OPENAPI_PATH = ARTIFACTS / "openapi" / "arkret-service-api.openapi.yaml"
 
@@ -942,6 +943,71 @@ def write_derived_registry_views() -> None:
         print(f"updated {path.relative_to(ROOT).as_posix()}")
 
 
+def profiles_dependency_graph_payload(profiles: dict[str, Any]) -> dict[str, Any]:
+    requirements = profiles.get("profile_requirements")
+    if not isinstance(requirements, dict):
+        raise SystemExit("conformance-profiles.json missing profile_requirements")
+    nodes = sorted(
+        profile_id for profile_id in requirements if isinstance(profile_id, str)
+    )
+    edge_tuples: set[tuple[str, str, str]] = set()
+    for profile_id in nodes:
+        requirement = requirements.get(profile_id)
+        if not isinstance(requirement, dict):
+            continue
+        for field, kind in (
+            ("inherits", "inherits"),
+            ("depends_on", "depends_on"),
+            ("mutually_exclusive_with", "mutually_exclusive_with"),
+        ):
+            targets = requirement.get(field, [])
+            if not isinstance(targets, list):
+                continue
+            for target in targets:
+                if isinstance(target, str):
+                    edge_tuples.add((profile_id, kind, target))
+    edges = [
+        {"from": source, "to": target, "kind": kind}
+        for source, kind, target in sorted(edge_tuples)
+    ]
+    return {
+        "description": (
+            "Generated DAG view of profile inheritance / dependency / mutual-exclusion edges. "
+            "Derived from profile_requirements[<profile_id>].{inherits, depends_on, mutually_exclusive_with} "
+            "in conformance-profiles.json. Consumed by zh/conformance/conformance-profiles.md §2.1 visualization tooling. "
+            "Profiles whose only relationship is to be claimable on their own (no inherits / depends_on / mutually_exclusive_with) "
+            "MAY be omitted from the edges[] list; they still appear in nodes[]."
+        ),
+        "edge_kinds": {
+            "inherits": "A profile that inherits another transitively re-declares its operation_requirements / required_event_kinds / required_schemas / required_capability_actions. Inheritance edges are transitive and form a DAG (no cycles).",
+            "depends_on": "A profile that depends_on another MUST be claimed alongside that target profile; absence of the target MUST cause the claimant to be treated as unsupported.",
+            "mutually_exclusive_with": "Profiles linked by this edge MUST NOT be claimed together; reducer / discovery MUST reject the combination (typically with reason_code conflicting_*_profiles).",
+        },
+        "nodes": nodes,
+        "edges": edges,
+    }
+
+
+def write_profiles_dependency_graph() -> None:
+    payload = profiles_dependency_graph_payload(load_json(PROFILE_REGISTRY_PATH))
+    PROFILES_DEPENDENCY_GRAPH_PATH.write_text(
+        dump_json(payload), encoding="utf-8", newline="\n"
+    )
+    print(f"updated {PROFILES_DEPENDENCY_GRAPH_PATH.relative_to(ROOT).as_posix()}")
+
+
+def check_profiles_dependency_graph() -> list[str]:
+    expected = dump_json(profiles_dependency_graph_payload(load_json(PROFILE_REGISTRY_PATH)))
+    if not PROFILES_DEPENDENCY_GRAPH_PATH.exists():
+        return [f"missing generated registry {PROFILES_DEPENDENCY_GRAPH_PATH.relative_to(ROOT).as_posix()}"]
+    actual = PROFILES_DEPENDENCY_GRAPH_PATH.read_text(encoding="utf-8")
+    if actual != expected:
+        return [
+            f"generated registry drift: {PROFILES_DEPENDENCY_GRAPH_PATH.relative_to(ROOT).as_posix()} (run python tools/artifact_pipeline.py generate)"
+        ]
+    return []
+
+
 def write_operation_schema_index() -> None:
     OPERATION_SCHEMA_INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
     OPERATION_SCHEMA_INDEX_PATH.write_text(
@@ -1193,6 +1259,7 @@ def cmd_generate(_: argparse.Namespace) -> int:
     write_openapi_projection()
     closure_status = run_operation_closure_locks("generate")
     write_derived_registry_views()
+    write_profiles_dependency_graph()
     synchronize_http_operation_table(ROOT, check=False)
     synchronize_release_readiness_counts(ROOT)
     write_operation_schema_index()
@@ -1237,6 +1304,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     errors.extend(check_id_wire_form_derivations())
     errors.extend(check_openapi_projection())
     errors.extend(check_derived_registry_views())
+    errors.extend(check_profiles_dependency_graph())
     errors.extend(check_operation_schema_index())
     errors.extend(check_public_registry_snapshot())
     errors.extend(check_classification_discipline())

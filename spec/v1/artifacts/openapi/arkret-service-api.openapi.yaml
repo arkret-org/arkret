@@ -12340,7 +12340,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../schemas/consent-operations.schema.json#/$defs/consent_current_read_response_body
+                $ref: ../schemas/consent-operations.schema.json#/$defs/self_consent_current_read_response_body
         '400':
           description: Possible registered errors include json_invalid.
           content:
@@ -16849,8 +16849,8 @@ paths:
               $ref: '#/components/schemas/RealmJoinPrepareRequestBody'
       responses:
         '200':
-          description: Verified governance facts plus the exact Event kind, canonical payload and preconditions
-            to sign.
+          description: Echoed request_id and the Station-verified current RealmAuthorityBundle; does not reserve
+            a slot, issue eligibility, or return a server-authored Event draft.
           content:
             application/json:
               schema:

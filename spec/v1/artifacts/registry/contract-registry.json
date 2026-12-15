@@ -488,7 +488,7 @@
       "registration_anchor": "Admitted only for self-principal PCR genesis: a purpose=principal_control ak.realm.create carrying neither executed_by nor authorization_ref. The create carries no DID-inception Event reference, because DID inception is method-native material and not an Arkret Event. Registration-time DID control evidence is the frozen typed principal_registration_anchor carried by the genesis submission: the verifier rebuilds the registration-time DID, terminal version / history head, normalized DID Document and then-active update key from that one anchor, recomputes SHA-256 over its RFC 8785 JCS bytes and requires the result to equal the identity creation control proof registration_anchor_digest. It validates the accepted-at adapter/method evidence and project(did)=actor_id; current DID state after registration is irrelevant. The selector only routes to this verifier and proves no authorization: a create that reaches it without the complete ordered genesis unit, anchor and accepted receipt closure is still rejected with zero writes.",
       "pcr_recovery": "Admitted only for ak.device.reanchor under the account-local lineage's accepted PCR recovery policy/session and monotonic generation CAS. did_root is merely one optional policy-enabled factor. A current DID proof without the matching account-local lineage and policy cannot enter this class.",
       "direct_conversation_agent_genesis": "Admitted only for an ak.realm.create that carries exactly one critical semantic_refs[] role=direct_conversation_agent_provision pointing to an accepted ak.agent.provision Event. Used solely for the controller-to-own-Agent Direct Conversation branch, which has no Contact round. The verifier cross-binds participants to exactly that controller and Agent, requires the Direct Conversation profile rather than a PCR profile, checks the controller binding is current, and fixes founder = controller so the Agent runtime key never needs Direct Conversation founding scope. This role is structurally exclusive with direct_conversation_contact_round and with the Agent PCR agent_provision role.",
-      "direct_conversation_genesis": "Admitted only for an ak.realm.create that carries exactly one critical semantic_refs[] role=direct_conversation_contact_round pointing to the portable Contact round evidence bundle and its continuity chain to the pair's root Contact round. The verifier derives founder from the root Contact round (normal branch: the root-round responder; glare branch: the full signed request Event author ActorId referenced by requests[0], never the Station receipt issuer_id; requests MUST be strictly ascending by the complete request_event_ref wire string UTF-8 unsigned bytes, with duplicate Event refs rejected regardless of receipt digest and no receiver-side sorting or deduplication), then requires created_by == actor_id == founder, recomputes pair_key from sorted_pair_member_ids and the trust domain, and pins the Direct Conversation profile, exact-two participants and the create-locked baseline: genesis initial_join_rule=closed, initial_discoverability=invite_only and initial_history_access=since_join are constants, and any other value rejects the whole unit with direct_conversation_founding_unit_invalid. Accepted-at Contact round validity and current directional Contact gates are evaluated separately so Event validity never depends on delivery order.",
+      "direct_conversation_genesis": "Admitted only for an ak.realm.create that carries exactly one critical semantic_refs[] role=direct_conversation_contact_round pointing to the portable Contact round evidence bundle and its continuity chain to the pair's root Contact round. The verifier derives the immutable founding governance station G_0 = founder(contact_round).account_id.station_id from the root Contact round (normal branch: the root-round responder; glare branch: the full signed request Event author ActorId referenced by requests[0], never the Station receipt issuer_id; requests MUST be strictly ascending by the complete request_event_ref wire string UTF-8 unsigned bytes, with duplicate Event refs rejected regardless of receipt digest and no receiver-side sorting or deduplication), then requires ak.realm.create.payload.object.governance_station_id == G_0 and created_by == actor_id in sorted_pair_member_ids (the winning author is accepted_realm_create.created_by; either authorized participant may submit to G_0, which atomically admits 0 or 4 events), recomputes pair_key from sorted_pair_member_ids and the trust domain, and pins the Direct Conversation profile, exact-two participants and the create-locked baseline: genesis initial_join_rule=closed, initial_discoverability=invite_only and initial_history_access=since_join are constants, and any other value rejects the whole unit with direct_conversation_founding_unit_invalid. Accepted-at Contact round validity and current directional Contact gates are evaluated separately so Event validity never depends on delivery order.",
       "self_authored_proof": "Admitted by a proof bound to the subject principal's identity: either the subject's DID-bound signature / proof of possession, or a currently valid delegated-control proof whose authorization_ref is bound by the subject DID Document. Reducer MUST verify actor == subject, executed_by/authorization_ref when delegated, a fresh replay-protected proof, and that the accepted-at delegation purpose/scope explicitly covers the target event kind, resource and operation; mere presence of a DID-bound delegation is never sufficient. No Realm capability grant is consulted. Fail-closed: missing, stale, unbound, purpose-inapplicable or scope-inapplicable proof MUST be rejected.",
       "sidecar_account_self_authored_proof": "Admitted only when Event actor_id is the account branch and its complete AccountId is the authenticated controller account. The reducer derives controller_account_id byte-for-byte from actor_id.account_id, uses (controller_account_id, source_realm_id) as the singleton key, and rejects the service actor branch with sidecar_create_denied before revealing existence. The same exact AccountId binds Sidecar membership, MLS genesis and participant authority; principal-only equality is forbidden.",
       "service_attested": "Written by a protocol service component (Auth/Gate server, Events node, applet host, agent runtime) under its service-ID attestation as part of operating the protocol. Reducer MUST verify the issuing service's authority and its binding to the subject/scope; not a user capability. Fail-closed.",
@@ -12484,6 +12484,12 @@
         "binds": "The RFC 9530 sha-256 digest of the exact HTTP content bytes."
       },
       {
+        "component": "authorization",
+        "kind": "header",
+        "header": "Authorization",
+        "binds": "The single canonicalized Authorization: Arkret-Session <grant> header value for high-security single-proof client_session_pop."
+      },
+      {
         "component": "source-service-id",
         "kind": "header",
         "header": "Source-Service-ID",
@@ -12766,8 +12772,10 @@
       {
         "scenario_id": "ak.http_signature.scenario.client_session_pop.v1",
         "label": "Client session proof-of-possession",
-        "applies_to": "RFC 9421 presentation of the ak.session.grant session_public_key on protected ak.self.* operations. The high-security profiles require it; elsewhere it is an optional added layer. It never replaces DPoP.",
-        "additional_covered_components": [],
+        "applies_to": "Single-proof RFC 9421 presentation of ak.session.grant (via Authorization: Arkret-Session <grant>, never Bearer or DPoP without DPoP proof) using session_public_key on protected ak.self.* HTTP operations under high-security deployment profiles. Default deployments and AA gate endpoints continue to use Authorization: DPoP + DPoP proof.",
+        "additional_covered_components": [
+          "authorization"
+        ],
         "conditional_covered_components": [
           {
             "component": "content-digest",
@@ -12785,8 +12793,7 @@
         "required_headers": [
           "Signature",
           "Signature-Input",
-          "Authorization",
-          "DPoP"
+          "Authorization"
         ],
         "freshness_profile_id": "ak.http_signature.freshness.v1",
         "prose_bindings": [
@@ -21761,7 +21768,7 @@
       {
         "operation_id": "ak.self.consent.read.current.v1",
         "http": "POST /_arkret/self/consent/current",
-        "notes": "Holder/controller-authorized exact-peer complete present or explicit never_written at one PCR serialized cut. No scope filter. Includes all expired, future and unevaluable entries. Existing audience/nonce/request digest/authority proof/30-second/generation/head fences apply. Peer access is only the verified transferable Organization holder hosting Station proxy; Human reads remain at the owning Station; requester and media issuer cannot read this value.",
+        "notes": "Holder/controller-authorized exact-peer complete present or explicit never_written at one PCR serialized cut. No scope filter. Includes all expired, future and unevaluable entries. Human fixed-origin PCR reads on the owning Station use the closed unsigned human_self_consent_current_read_response_body (generation 0 only, selected strictly before the request from verified Human PCR genesis/session binding); Organization PCR self reads (including generation 0) continue to require signed consent_current_read_response_body. Existing audience/nonce/request digest/30-second/generation/head fences apply.",
         "body_class": "non_streaming_json",
         "max_canonical_body_bytes": 65536,
         "success_shape_kind": "schema_resource",
@@ -21769,7 +21776,7 @@
           "strategy": "requery"
         },
         "request_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_current_read_request_body",
-        "response_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_current_read_response_body",
+        "response_schema_ref": "schemas/consent-operations.schema.json#/$defs/self_consent_current_read_response_body",
         "durable_effect": {
           "kind": "none",
           "rationale": "holder_private_current_read_only"
@@ -24821,7 +24828,7 @@
           },
           "responses": {
             "200": {
-              "description": "Verified governance facts plus the exact Event kind, canonical payload and preconditions to sign.",
+              "description": "Echoed request_id and the Station-verified current RealmAuthorityBundle; does not reserve a slot, issue eligibility, or return a server-authored Event draft.",
               "content": {
                 "application/json": {
                   "operation_schema": "response"

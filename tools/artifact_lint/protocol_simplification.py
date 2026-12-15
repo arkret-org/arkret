@@ -84,7 +84,10 @@ def contract_errors(contract, operations, typed):
     request = operations["$defs"]["consent_current_read_request_body"]
     if "consent_scope" in request["properties"]:
         errors.append("Consent editing read cannot filter scope")
-    branches = operations["$defs"]["consent_current_read_response_body"]["properties"].get("current", {}).get("oneOf", [])
+    current_prop = operations["$defs"]["consent_current_read_response_body"]["properties"].get("current", {})
+    if "$ref" in current_prop and current_prop["$ref"].startswith("#/$defs/"):
+        current_prop = operations["$defs"].get(current_prop["$ref"].split("/")[-1], {})
+    branches = current_prop.get("oneOf", [])
     if [x.get("properties", {}).get("state", {}).get("const") for x in branches] != ["present", "never_written"]:
         errors.append("Consent read must distinguish complete present from never_written")
     elif branches[0]["properties"].get("current_state", {}).get("$ref") != "./current-state.schema.json#/$defs/current_consent":

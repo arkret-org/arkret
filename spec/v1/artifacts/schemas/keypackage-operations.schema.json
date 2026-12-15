@@ -1353,6 +1353,7 @@
     },
     "keypackages_claim_request_body": {
       "type": "object",
+      "x-arkret-signature-domain": "ak.keypackage.peer_claim_authorization.v1",
       "required": [
         "claim_request_id",
         "intended_scope",
@@ -2053,6 +2054,7 @@
     },
     "peer_keypackage_claim_receipt": {
       "type": "object",
+      "x-arkret-signature-domain": "ak.keypackage.peer_claim_receipt.v1",
       "required": [
         "claim_request_id",
         "request_digest",

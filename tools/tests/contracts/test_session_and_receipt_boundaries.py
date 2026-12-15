@@ -107,7 +107,9 @@ class SessionAndReceiptBoundaries(unittest.TestCase):
         kat = read("fixtures/security-transaction-resilience-fixture")["single_submit_recovery_kat"]
         full = kat["expected_outcome"]
         request = kat["receipt"]
-        self.assertEqual(request, kat["completion_request"]["terminal_receipt"])
+        self.assertNotIn("terminal_receipt", kat["completion_request"])
+        self.assertEqual(request["transaction_id"], kat["completion_request"]["transaction_id"])
+        self.assertEqual(kat["receipt_digest"], kat["completion_request"]["receipt_digest"])
         create = dict(full)
         self.assertEqual(create.pop("recovery_receipt"), request)
         ref = "schemas/security-transaction.schema.json#/$defs/security_transaction_create_response_body"

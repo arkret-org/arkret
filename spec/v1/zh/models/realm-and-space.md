@@ -73,8 +73,7 @@ group_id_bytes = SHA-256(
 ```
 
 Arkret JSON 中的 `mls_group_id` 是 `base64url_no_pad(group_id_bytes)`，v1 固定 43 个字符。digest 固定为
-SHA-256，与 Event／StreamCommit 的固定 current-v1 content-address suite 相同——group identity 不为每个 Realm 增加 suite 分支。actor
-MUST NOT 提交该值；reducer 与 SDK 只从 effective scope 派生并逐字节验证。
+SHA-256，与 Event／StreamCommit 的固定 current-v1 content-address suite 相同——group identity 不为每个 Realm 增加 suite 分支。**承运与省略边界（normative）**：当请求或短应答同层已携带足以唯一派生 `effective_scope` 的已验证字段（含明确 `intended_scope → effective_scope` 映射与父级 Sidecar 绑定，不得取项目 Realm 代替私人范围）时，省略调用方可选择的 `mls_group_id` 镜像并由 reducer/SDK 从 `effective_scope` 派生验证；而在无同层 scope 的上传/上下文对象、RFC 9420 原生 MLS 字节及独立签名证据（回执、清单、预约）中 MUST 显式保留 `mls_group_id`（不得按字段名批删）。领取请求自身已嵌完整原件时可由精确原件派生 `join_admission_receipt_digest` 或 `leaf_allocation_digest`，同时保留仅有摘要的独立消费者及主体/整包/幂等承诺。接收方 MUST 实际验证 `GroupInfo`、目标树与精确授权，不得仅凭派生字符串接受。
 
 v1 **只有**这一个公式。实现 MUST NOT 同时接受早期的可逆编码
 `base64url_no_pad(utf8(canonical_effective_scope_key(scope)))`，MUST NOT 按字符串长度、group epoch 或

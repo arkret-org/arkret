@@ -124,6 +124,19 @@ def rebuild(
     digest = "sha256:" + hashlib.sha256(canonical_json(contract).encode("utf-8")).hexdigest()
     rebuilt = copy.deepcopy(claim_fixture)
     rebuilt["runner"]["contract_digest"] = digest
+    mismatched_revisions: dict[str, str] = {}
+    for case in rebuilt.get("schema_validation_cases", []):
+        if isinstance(case, dict) and case.get("semantic_outcome") == "reject_specification_revision":
+            other_rev = case.get("regeneration_overrides", {}).get("specification_revision")
+            if isinstance(other_rev, str) and other_rev and other_rev != revision:
+                mismatched_revisions[other_rev] = "sha256:" + "1" * 64
+    rebuilt["runner"]["test_revision_contracts"] = {
+        "trust_boundary": "fixture_test_input_only_never_production_trust_root",
+        "revisions": {
+            revision: digest,
+            **{rev: mismatched_revisions[rev] for rev in sorted(mismatched_revisions)},
+        },
+    }
     changed: list[str] = []
 
     positive_template = next(
@@ -226,6 +239,67 @@ def contract_source_matches(
     return canonical_json(historical) == canonical_json(contract)
 
 
+def verify_claim_semantics(
+    claim: dict[str, Any],
+    *,
+    resolve_contract_digest: Any,
+    expected_contract_digest: str | None = None,
+    expected_artifact_digest: str | None = None,
+) -> tuple[bool, str]:
+    """Verify a signed claim independently of fixture-only maps.
+
+    Returns (ok, reason) separating cryptographic, provenance, digest, clause, and artifact checks.
+    """
+    proof = claim.get("proof")
+    if not isinstance(proof, dict):
+        return False, "missing_proof"
+    try:
+        public_key = _did_key_public_bytes(proof.get("kid"))
+        signature = _b64u_decode(str(proof.get("signature", "")))
+        body = {key: value for key, value in claim.items() if key != "proof"}
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        Ed25519PublicKey.from_public_bytes(public_key).verify(
+            signature,
+            CLAIM_DOMAIN + canonical_json(body).encode("utf-8"),
+        )
+    except Exception:
+        return False, "signature_invalid"
+
+    artifact = claim.get("sdk_artifact")
+    if expected_artifact_digest is not None:
+        if not isinstance(artifact, dict) or artifact.get("digest") != expected_artifact_digest:
+            return False, "artifact_digest_mismatch"
+
+    clauses = claim.get("clause_claims")
+    if not isinstance(clauses, list) or not clauses:
+        return False, "missing_clause_claims"
+    seen_clauses: set[str] = set()
+    claim_rev = claim.get("specification_revision")
+    for row in clauses:
+        if not isinstance(row, dict):
+            return False, "invalid_clause_claim"
+        cid = row.get("clause_id")
+        if not isinstance(cid, str) or cid in seen_clauses:
+            return False, "duplicate_clause_id"
+        seen_clauses.add(cid)
+        for ev in row.get("evidence", []):
+            if isinstance(ev, dict) and "specification_revision" in ev:
+                if ev["specification_revision"] != claim_rev:
+                    return False, "evidence_revision_mismatch"
+
+    if not isinstance(claim_rev, str) or not re.fullmatch(r"(?!0{40}$)[0-9a-f]{40}", claim_rev):
+        return False, "invalid_specification_revision"
+
+    resolved_digest = resolve_contract_digest(claim_rev)
+    if resolved_digest is None:
+        return False, "provenance_unavailable"
+    if resolved_digest != claim.get("contract_digest"):
+        return False, "reject_specification_revision"
+    if expected_contract_digest is not None and claim.get("contract_digest") != expected_contract_digest:
+        return False, "reject_contract_binding"
+    return True, "ok"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail instead of writing")
@@ -239,6 +313,7 @@ def main(argv: list[str] | None = None) -> int:
     fixture = _read_json(args.fixture)
     contract = _read_json(args.contract)
     revision = args.specification_revision or fixture["runner"].get("specification_revision", "")
+    provenance_status = "fixture_map_only"
     try:
         revisions = {revision: True}
         for case in fixture["schema_validation_cases"]:
@@ -247,20 +322,18 @@ def main(argv: list[str] | None = None) -> int:
                 if not isinstance(mismatched, str) or mismatched == revision:
                     raise ValueError("revision-negative case must pin a different specification_revision")
                 revisions[mismatched] = False
-        packaged_check = args.check and args.source_repo is None and args.specification_revision is None
-        for source_revision, expected_match in revisions.items():
-            matches = contract_source_matches(
-                args.source_repo or ROOT, source_revision, contract["sdk_conformance_contract"],
-                packaged_check=packaged_check,
-            )
-            if matches is None:
-                print(
-                    f"Historical Git object {source_revision} unavailable; "
-                    "checking released fixture metadata and package contents only."
+        if args.source_repo is not None or args.specification_revision is not None:
+            for source_revision, expected_match in revisions.items():
+                matches = contract_source_matches(
+                    args.source_repo or ROOT, source_revision, contract["sdk_conformance_contract"],
+                    packaged_check=False,
                 )
-            elif matches != expected_match:
-                relation = "match" if expected_match else "differ from"
-                raise ValueError(f"contract at commit {source_revision} must {relation} the supplied SDK contract")
+                if matches is None:
+                    raise ValueError(f"real provenance unavailable for commit {source_revision}")
+                if matches != expected_match:
+                    relation = "match" if expected_match else "differ from"
+                    raise ValueError(f"contract at commit {source_revision} must {relation} the supplied SDK contract")
+            provenance_status = "verified"
     except (ValueError, OSError) as exc:
         print(exc, file=sys.stderr)
         return 1
@@ -270,6 +343,20 @@ def main(argv: list[str] | None = None) -> int:
         fixture,
         _read_json(args.key_fixture),
     )
+    test_map = rebuilt["runner"]["test_revision_contracts"]["revisions"]
+    positive_case = next(
+        case for case in rebuilt["schema_validation_cases"]
+        if isinstance(case, dict) and case.get("expect_valid")
+    )
+    ok_pos, reason_pos = verify_claim_semantics(
+        positive_case["instance"],
+        resolve_contract_digest=test_map.get,
+        expected_contract_digest=rebuilt["runner"]["contract_digest"],
+        expected_artifact_digest=rebuilt["runner"]["sdk_artifact_digest"],
+    )
+    if not ok_pos:
+        print(f"positive claim KAT failed cryptographic/semantic verification: {reason_pos}", file=sys.stderr)
+        return 1
     rendered = json.dumps(rebuilt, ensure_ascii=False, indent=2) + "\n"
     current = args.fixture.read_text(encoding="utf-8")
     if args.check:
@@ -279,11 +366,16 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 1
-        print("SDK conformance claim fixture is current")
+        print(
+            "SDK conformance claim fixture is current "
+            f"(fixture_freshness=current, cryptography_verified=pass, provenance_verified={provenance_status})"
+        )
         return 0
 
     args.fixture.write_text(rendered, encoding="utf-8", newline="\n")
-    print(f"regenerated {len(changed)} claim case(s): {changed}" if changed else "no change")
+    print(
+        f"regenerated {len(changed)} claim case(s): {changed}" if changed else "no change"
+    )
     return 0
 
 

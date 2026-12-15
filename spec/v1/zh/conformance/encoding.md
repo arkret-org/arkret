@@ -98,9 +98,11 @@ Event、StreamCommit、handoff 与 snapshot 的 ID 都从各自 canonical body
 ### 3.3 Stream 链接与 Commit ID 承诺
 
 每条 Realm 或 Sidecar stream 的完整性由 `StreamCommit.previous_commit_ref` 与 `stream_position` 的链接
-承诺给出：位置从 0 起在本 stream 内连续递增，每个 Commit 指向本 stream 的上一个 Commit。Commit ID 是对完整
-Commit body（不含其自身 ID）的 canonical 摘要，因此一次性承诺 Event ID、stream、位置、前驱、authority
-generation 与治理 Station proof。验证方据此重算 Commit ID 并校验链接，就得到该 stream 的完整性判据。
+承诺给出：位置从 0 起在本 stream 内连续递增，每个 Commit 指向本 stream 的上一个 Commit。**区分内容地址与原签摘要**：`commit_id` 是对闭合 `StreamCommit` 正文**排除 `commit_id` 与 `signature` 自身后**的 canonical 摘要（`ak:stream_commit:<44-char-base64url-no-pad>`），承诺 Event ID、stream、位置、前驱、authority generation 与权威引用，**不承诺** `signature` 字节（更换签名字节不改变 `commit_id`，而原签覆盖该核心摘要与签名信封）。验证方据此先验证 closed schema 与规范编码，从 typed ID 恢复 suite 并重算无自身 ID 与签名的核心摘要，再独立验证 `signature` 与流链接。
+
+对 `EventEnvelope` 的 `producer_proof`，线路形式省略可由 `event_id` 唯一还原的重复 `event_digest`：验证方先核对封闭 Event、规范编码、33 字节 suite-tagged token 与固定 `0x01` 前缀，重算不含 `event_id` 与 `producer_proof` 的正文摘要并比对后，再将带 suite 的摘要注入原 JWS binding 验签（不得从未核 ID 直接信任正文；完整已签 Event 的 JCS 随之变化，入群预约、回执、审批、转发、证据与幂等摘要须基于新完整原件重算，禁止恢复旧线路成员后再算摘要）。
+
+仅 `StreamCommit`、`RealmStateSnapshot` 及合法 `RealmAuthorityHandoff` 的新旧两签这四个域统一使用重算并验证的无自身 ID、无本对象签名的核心摘要（由完整类型化 ID 唯一确定算法与摘要），签名信封继续承诺域、算法、方法、时间与该摘要，并仅在这四个域省略线路 `signed_digest`；其它 detached 签名域不随之删字段，禁止双算法猜测。
 
 跨 stream 的协调只经由已提交引用与显式补偿 Event：不存在共享 root、共享 position，也不存在隐含的跨 stream
 原子提交。Realm 与每个 Sidecar 各自独立，两条 stream 的位置之间没有可比较关系。
@@ -211,10 +213,7 @@ MUST NOT 为求形状齐整补键。
 受众时 MUST 使用单值形态，MUST NOT 写成单元素数组**；两个及以上受众时 MUST 使用数组，元素顺序在 canonical
 bytes 中逐字保留，接收方 MUST NOT 重排或去重后再验签。
 
-**(d) Context 常量的承载位置**：对象族的 context 常量 MUST 作为 binding object 的成员出现，key 固定为
-`"context"`，值逐字等于 registry 中该行的 `context`。它 MUST NOT 改由 JWS protected / unprotected header
-参数承载（header 只携带受保护的 `alg`），也 MUST NOT 作为被签对象的 wire 字段出现。verifier MUST 从
-registry 行取该常量自行写入，MUST NOT 采信请求方声明的 context。
+**(d) Context 常量的承载位置与逐族签名输入**：对象族的 `context` 常量默认作为 binding object 的成员出现，key 固定为 `"context"`，值逐字等于 registry 中该行的 `context`，不进入 JWS header（header 只携带受保护的 `alg`），亦不作为被签对象的 wire 字段。**逐族显式登记例外**：当 `proof-context-registry.json` 的该行显式声明了 `signature_input`（例如 `UTF8(context + LF) || RFC8785_JCS(binding_fields)` 或 `ASCII(domain) || 0x00 || RFC8785_JCS(...)` 的前缀形式）或 schema 显式声明了 wire-carried `context` 成员时，发送方与验证方 MUST 严格且唯一地遵循该行登记的精确构造。Verifier MUST 从 registry 取得唯一域常量与唯一构造方式，**MUST NOT** 采信请求方自报的 context，也 **MUST NOT** 在运行期按多套前像或分隔字节轮试。
 
 因此对同一未签名 body，一个族的 context 下产生的签名在任何相邻族的 context 下 MUST NOT 验证通过；
 domain 或 audience 任一不同也 MUST NOT 互相验证。

@@ -122,13 +122,13 @@ class IceCredentialTest(unittest.TestCase):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
         sk = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
-        sig_bytes = sk.sign(b"ak.media.ice_config.v1\x00{\"test\":1}")
+        sig_bytes = sk.sign(b"ak.blob.presign.v1\x00{\"test\":1}")
         self.assertEqual(len(sig_bytes), 64)
         canonical_b64 = base64.urlsafe_b64encode(sig_bytes).rstrip(b"=").decode("ascii")
         self.assertEqual(len(canonical_b64), 86)
         self.assertEqual(base64.urlsafe_b64decode(canonical_b64 + "=="), sig_bytes)
 
-        for schema_name in ("media-ice-configuration-response-body.schema.json", "blob-operations.schema.json"):
+        for schema_name in ("blob-operations.schema.json",):
             validator = gate.schema_validator(gate.ARTIFACTS / "schemas" / schema_name, "#/$defs/signature")
             valid_obj = {
                 "kid": "did:web:media.example#ed25519-1",
@@ -146,11 +146,37 @@ class IceCredentialTest(unittest.TestCase):
                 bad_obj = dict(valid_obj, signature=bad_sig)
                 self.assertTrue(list(validator.iter_errors(bad_obj)), f"{schema_name} accepted invalid sig {bad_sig!r}")
 
+    def test_ice_config_response_is_unsigned_and_rejects_legacy_signature_or_public_key(self):
+        validator = gate.schema_validator(
+            gate.ARTIFACTS / "schemas/media-ice-configuration-response-body.schema.json", "#"
+        )
+        valid_resp = {
+            "scope_ref": {"kind": "realm", "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"},
+            "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
+            "actor_id": {
+                "kind": "account",
+                "account_id": {
+                    "principal_id": "ak:did_core:webvh:z6mkfixture",
+                    "station_id": "ak:did_core:webvh:z6mkfixturestationexample",
+                },
+            },
+            "endpoint": {"kind": "device", "device_id": "ak:device:01964137-0000-7000-8000-000000000000"},
+            "ttl_ms": 600000,
+            "refresh_lead_ms": 60000,
+            "issued_at": "2026-04-26T00:00:00.000Z",
+            "ice_servers": [{"urls": ["stun:stun.example.com:3478"]}],
+        }
+        self.assertEqual(list(validator.iter_errors(valid_resp)), [])
+        for forbidden in (
+            {"signature": {"kid": "did:web:a#k", "signature_algorithm": "Ed25519", "signature": "A" * 86}},
+            {"public_key": "A" * 43},
+        ):
+            self.assertTrue(list(validator.iter_errors({**valid_resp, **forbidden})))
+
     def test_ed25519_signature_schemas_require_zero_unused_bits(self):
         fragments = (
             ("blob-operations", "/$defs/signature"),
             ("key-backup-unlock-proof", "/properties/signature_proof"),
-            ("media-ice-configuration-response-body", "/$defs/signature"),
             ("recovery-receipt", "/properties/signature_proof"),
             ("sdk-conformance-claim", "/$defs/proof"),
         )

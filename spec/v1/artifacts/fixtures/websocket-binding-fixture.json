@@ -298,7 +298,7 @@
     {
       "name": "open_events",
       "direction_schema_ref": "schemas/websocket-frame.schema.json#/$defs/client_frame",
-      "wire_utf8": "{\"channel_id\":\"events-1\",\"kind\":\"open\",\"operation_id\":\"ak.self.committed_event.stream.subscribe.v1\",\"parameters\":{\"catchup\":false,\"stream_refs\":[{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AQwfxZZieb7Udz28u8Z_wXvR3hFpZzHl4sWKOICaiKC6\"}]}}",
+      "wire_utf8": "{\"channel_id\":\"events-1\",\"kind\":\"open\",\"operation_id\":\"ak.self.committed_event.stream.subscribe.v1\",\"parameters\":{\"catchup\":false,\"stream_refs\":[{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}]}}",
       "expect_valid": true
     },
     {
@@ -463,6 +463,15 @@
       "wire_utf8": "{\"channel_id\":\"signal-1\",\"frame_scope\":\"channel\",\"kind\":\"control\",\"payload\":{\"kind\":\"resync_required\"}}",
       "rejection_stage": "channel_operation_schema",
       "expected_channel_result": "error_then_closed",
+      "connection_remains_open": true
+    },
+    {
+      "name": "events_data_unselected_stream_rejected",
+      "channel_operation": "ak.self.committed_event.stream.subscribe.v1",
+      "wire_utf8": "{\"channel_id\":\"events-1\",\"kind\":\"data\",\"payload\":{\"cursor\":\"ak:cursor:ZXZlbnRzLWN1cnNvci0wMDAy\",\"kind\":\"committed_event\",\"payload\":{\"commit\":{\"authority_ref\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"commit_id\":\"ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4\",\"committed_at\":\"2026-09-20T00:00:00.000Z\",\"event_ref\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"governance_generation\":\"1\",\"previous_commit_ref\":null,\"signature\":{\"context\":\"ak.stream_commit_signature.v1\",\"created_at\":\"2026-09-20T00:00:00.000Z\",\"signature\":\"jWBLjI88A3F2Qe_Y4PaU1_Udhl7ArLP6PSlnn-_XmZ-2eWdNhcsLgJyTQkwgqH3Ij8ARyXybOP06U60P2BKECA\",\"signature_algorithm\":\"Ed25519\",\"signed_digest\":\"sha256:fd778be71a6bbea85ca326438efd6f3478c7268b1db71e69a0489e76fc86d8d0\",\"verification_method\":\"did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture\"},\"stream_position\":0,\"stream_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AQwfxZZieb7Udz28u8Z_wXvR3hFpZzHl4sWKOICaiKC6\"}},\"event_disclosure\":{\"status\":\"withheld\"}}}}",
+      "rejection_stage": "channel_filter_scope",
+      "expected_channel_result": "error_then_closed",
+      "cursor_advanced": false,
       "connection_remains_open": true
     }
   ],

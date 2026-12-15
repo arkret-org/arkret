@@ -663,7 +663,7 @@ capability 资格共同界定；本层不增一个独立 TTL。已接纳记录�
 | 支 | 形状 | `request_canonical_digest` 的 original input |
 | --- | --- | --- |
 | `event` | `{"target_kind":"event","event_id": EventId}` | **完整预写 Event**（含它自己的 producer proof）。 |
-| `operation` | `{"target_kind":"operation"}` | 该 operation 的**原始 typed RequestBody**，省略 registry 登记的 evidence carrier 字段。该支只允许 `approval-signature.schema.json` 当前投影出的真实 carrier operation。 |
+| `operation` | `{"target_kind":"operation"}` | 该 operation 的**原始 typed RequestBody**，仅按精确剥离路径省略 registry 登记的 evidence carrier 字段（保留单 Event `ak.self.events.command.submit.v1` 的 operation 审批正例）。对聚合提交（如四条 Direct 创世单元、多条控制单元），必须逐类登记唯一载体与精确剥离路径，未登记的聚合载体一律 fail closed；嵌套槽 MUST NOT 被当作独立完整请求单独剥离或替代外层载体。该支只允许 `approval-signature.schema.json` 当前投影出的真实 carrier operation。 |
 
 `request_canonical_digest` = `sha256:` + SHA-256(JCS(original input))。
 

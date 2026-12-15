@@ -7679,6 +7679,7 @@ def check_websocket_binding_fixture(lint: Lint) -> None:
         "oversize_before_json_parse",
         "data_on_unopened_channel",
         "payload_does_not_match_channel_operation",
+        "events_data_unselected_stream_rejected",
     }
     if set(by_name) != required_negative:
         lint.fail(path, f"wire_negative_cases names drift: {sorted(set(by_name))}")
@@ -7761,6 +7762,14 @@ def check_websocket_binding_fixture(lint: Lint) -> None:
         or operation_case.get("connection_remains_open") is not True
     ):
         lint.fail(path, "payload mismatch negative must isolate the Signal channel")
+    unselected_case = by_name.get("events_data_unselected_stream_rejected") or {}
+    if (
+        unselected_case.get("channel_operation") != "ak.self.committed_event.stream.subscribe.v1"
+        or unselected_case.get("rejection_stage") != "channel_filter_scope"
+        or unselected_case.get("cursor_advanced") is not False
+        or unselected_case.get("connection_remains_open") is not True
+    ):
+        lint.fail(path, "events_data_unselected_stream_rejected must reject out-of-filter stream with zero cursor advance")
 
     multiplex_trace = data.get("multiplex_trace")
     if not isinstance(multiplex_trace, dict):
@@ -7795,9 +7804,20 @@ def check_websocket_binding_fixture(lint: Lint) -> None:
             try:
                 account_data = json.loads(parsed_frame_cases["account_data"]["wire_utf8"])
                 events_data = json.loads(parsed_frame_cases["events_data"]["wire_utf8"])
+                open_events = json.loads(parsed_frame_cases["open_events"]["wire_utf8"])
             except (KeyError, json.JSONDecodeError):
                 account_data = {}
                 events_data = {}
+                open_events = {}
+            selected_streams = (open_events.get("parameters") or {}).get("stream_refs") or []
+            delivered_stream = (
+                ((events_data.get("payload") or {}).get("payload") or {}).get("commit") or {}
+            ).get("stream_ref")
+            if delivered_stream not in selected_streams:
+                lint.fail(
+                    path,
+                    "multiplex_trace events_data delivers a stream_ref outside open_events.parameters.stream_refs",
+                )
             if expected_state.get("account_cursor") != (
                 (account_data.get("payload") or {}).get("cursor")
             ):

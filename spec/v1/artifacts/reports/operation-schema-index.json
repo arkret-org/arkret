@@ -800,13 +800,15 @@
         "schema_ref": "schemas/recovery-authority.schema.json#/$defs/recovery_completion_grant_request_body",
         "schema_kind": "object",
         "required": [
-          "terminal_receipt",
+          "transaction_id",
+          "receipt_digest",
           "initial_session",
           "accepted_device_possession_proof",
           "canonical_request_digest"
         ],
         "properties": [
-          "terminal_receipt",
+          "transaction_id",
+          "receipt_digest",
           "initial_session",
           "accepted_device_possession_proof",
           "canonical_request_digest"
@@ -5684,8 +5686,8 @@
         "closed": true
       },
       "response": {
-        "schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_current_read_response_body",
-        "schema_kind": "object",
+        "schema_ref": "schemas/consent-operations.schema.json#/$defs/self_consent_current_read_response_body",
+        "schema_kind": "oneOf",
         "required": [
           "request_digest",
           "realm_id",
@@ -5693,8 +5695,7 @@
           "effective_stream_head",
           "current",
           "evaluated_at",
-          "expires_at",
-          "proof"
+          "expires_at"
         ],
         "properties": [
           "request_digest",
@@ -5706,7 +5707,57 @@
           "expires_at",
           "proof"
         ],
-        "closed": true
+        "closed": true,
+        "variants": [
+          {
+            "schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_current_read_response_body",
+            "schema_kind": "object",
+            "required": [
+              "request_digest",
+              "realm_id",
+              "governance_generation",
+              "effective_stream_head",
+              "current",
+              "evaluated_at",
+              "expires_at",
+              "proof"
+            ],
+            "properties": [
+              "request_digest",
+              "realm_id",
+              "governance_generation",
+              "effective_stream_head",
+              "current",
+              "evaluated_at",
+              "expires_at",
+              "proof"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/consent-operations.schema.json#/$defs/human_self_consent_current_read_response_body",
+            "schema_kind": "object",
+            "required": [
+              "request_digest",
+              "realm_id",
+              "governance_generation",
+              "effective_stream_head",
+              "current",
+              "evaluated_at",
+              "expires_at"
+            ],
+            "properties": [
+              "request_digest",
+              "realm_id",
+              "governance_generation",
+              "effective_stream_head",
+              "current",
+              "evaluated_at",
+              "expires_at"
+            ],
+            "closed": true
+          }
+        ]
       }
     },
     {
@@ -7964,8 +8015,7 @@
           "ice_servers",
           "ttl_ms",
           "refresh_lead_ms",
-          "issued_at",
-          "signature"
+          "issued_at"
         ],
         "properties": [
           "scope_ref",
@@ -7978,8 +8028,7 @@
           "issued_at",
           "turn_required",
           "constraints",
-          "next_retry_at",
-          "signature"
+          "next_retry_at"
         ],
         "closed": true
       }
@@ -8798,7 +8847,8 @@
           "account_id",
           "authorizing_device_id",
           "expires_at",
-          "prepared_plan"
+          "prepared_plan",
+          "aa_rotation_approval"
         ],
         "closed": true,
         "variants": [
@@ -8824,7 +8874,8 @@
               "account_id",
               "authorizing_device_id",
               "expires_at",
-              "prepared_plan"
+              "prepared_plan",
+              "aa_rotation_approval"
             ],
             "properties": [
               "transaction_id",
@@ -8832,7 +8883,8 @@
               "account_id",
               "authorizing_device_id",
               "expires_at",
-              "prepared_plan"
+              "prepared_plan",
+              "aa_rotation_approval"
             ],
             "closed": true
           }

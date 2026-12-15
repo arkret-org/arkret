@@ -1,4 +1,6 @@
-"""Keep authorization names separate from the existing Event evidence heuristic."""
+"""Structured, locatable Event-kind evidence and release-gap gate tests (2349)."""
+
+from __future__ import annotations
 
 import contextlib
 import io
@@ -9,72 +11,183 @@ from pathlib import Path
 from unittest.mock import patch
 
 import tools.checks.check_event_kind_vector_gaps as gate
+
 KIND = "ak.moderation.decision"
-TOKENS = [KIND, KIND.replace(".", "_"), "moderation_decision"]
+OTHER_KIND = "ak.strand.create"
+ACTIVE_VECTOR = "ak.vector.moderation.decision.v1"
+INACTIVE_VECTOR = "ak.vector.moderation.retired.v1"
 
 
 class EventKindVectorGapTest(unittest.TestCase):
-    def run_check(self, fixture, *, declared=True, vector=None, prose=""):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            artifacts = root / "spec/v1/artifacts"
-            documents = {
-                artifacts / "fixtures/authority.json": fixture,
-                artifacts / "registry/vector-registry.json": vector or {},
-                artifacts / "profiles/conformance-profiles.json": {},
-                artifacts / "registry/event-kind-registry.json": {
-                    "event_kinds": [{"event_kind": KIND, "status": "active"}]},
-                artifacts / "registry/event-kind-vector-gap-registry.json": {
-                    "uncovered_event_kinds": [{"event_kind": KIND, "priority": "high",
-                                               "rationale": "Acceptance evidence is pending."}]
-                    if declared else []},
-            }
-            for path, document in documents.items():
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(json.dumps(document), encoding="utf-8")
-            page = root / "spec/v1/zh/conformance/conformance-vectors.md"
-            page.parent.mkdir(parents=True)
-            page.write_text(prose, encoding="utf-8")
-            output = io.StringIO()
-            with (patch.object(gate, "ROOT", root), patch.object(gate, "ARTIFACTS", artifacts),
-                  patch.object(gate, "REGISTRY", artifacts / "registry/event-kind-vector-gap-registry.json"),
-                  contextlib.redirect_stdout(output)):
-                result = gate.main()
-            return result, output.getvalue()
+    def _setup(
+        self,
+        tmp: str,
+        fixture: dict,
+        *,
+        declared_rows: list[dict] | None = None,
+        vectors: list[dict] | None = None,
+        release_tag: str = "v1.0.0-candidate",
+    ) -> tuple[Path, Path]:
+        root = Path(tmp)
+        artifacts = root / "spec/v1/artifacts"
+        documents = {
+            artifacts / "fixtures/authority.json": fixture,
+            artifacts / "registry/vector-registry.json": {
+                "vectors": vectors
+                if vectors is not None
+                else [
+                    {"vector_id": ACTIVE_VECTOR, "status": "active"},
+                    {"vector_id": INACTIVE_VECTOR, "status": "retired"},
+                ]
+            },
+            artifacts / "registry/event-kind-registry.json": {
+                "event_kinds": [{"event_kind": KIND, "status": "active"}]
+            },
+            artifacts / "registry/event-kind-vector-gap-registry.json": {
+                "uncovered_event_kinds": declared_rows
+                if declared_rows is not None
+                else [
+                    {
+                        "event_kind": KIND,
+                        "priority": "high",
+                        "rationale": "Positive acceptance evidence is pending.",
+                    }
+                ]
+            },
+            root / "spec/v1/release-metadata.json": {"release_tag": release_tag},
+        }
+        for path, document in documents.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(document), encoding="utf-8")
+        return root, artifacts
 
-    def test_action_and_permission_lists_cannot_erase_an_existing_gap(self):
-        for field in ("actions", "permissions", "applies_to_actions", "parent_actions",
-                      "required_capability_actions", "granted_permissions"):
-            for token in TOKENS:
-                with self.subTest(field=field, token=token):
-                    self.assertEqual(self.run_check({"grant": {field: [token]}})[0], 0)
+    def run_check(self, fixture: dict, **kwargs) -> tuple[int, str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            root, artifacts = self._setup(tmp, fixture, **kwargs)
+            buf = io.StringIO()
+            with (
+                patch.object(gate, "ROOT", root),
+                patch.object(gate, "ARTIFACTS", artifacts),
+                patch.object(gate, "REGISTRY", artifacts / "registry/event-kind-vector-gap-registry.json"),
+                contextlib.redirect_stdout(buf),
+                contextlib.redirect_stderr(buf),
+            ):
+                rc = gate.main()
+            return rc, buf.getvalue()
 
-    def test_a_permission_only_mention_still_requires_the_declared_gap(self):
-        result, output = self.run_check({"actions": [KIND]}, declared=False)
-        self.assertEqual(result, 1)
-        self.assertIn("missing=['ak.moderation.decision']", output)
+    def test_positive_locatable_case_covers_event_kind(self):
+        fixture = {
+            "runner": {"kind": "json_schema_and_semantic_cases"},
+            "covers_vectors": [ACTIVE_VECTOR],
+            "schema_validation_cases": [
+                {
+                    "name": "positive_moderation_decision",
+                    "expect_valid": True,
+                    "semantic_outcome": "accept",
+                    "instance": {"kind": KIND, "payload": {"decision": "approve"}},
+                }
+            ],
+        }
+        rc, out = self.run_check(fixture, declared_rows=[])
+        self.assertEqual(rc, 0, out)
+        # Declaring a gap for an already-covered kind fails as stale.
+        rc_stale, out_stale = self.run_check(fixture)
+        self.assertEqual(rc_stale, 1)
+        self.assertIn("stale=['ak.moderation.decision']", out_stale)
 
-    def test_canonical_json_permissions_do_not_supply_event_evidence(self):
-        fixture = {"canonical_json": json.dumps({"grant": {"actions": [KIND]}})}
-        self.assertEqual(self.run_check(fixture)[0], 0)
+    def test_rejection_only_cannot_masquerade_as_positive_coverage(self):
+        fixture = {
+            "runner": {"kind": "json_schema_and_semantic_cases"},
+            "covers_vectors": [ACTIVE_VECTOR],
+            "schema_validation_cases": [
+                {
+                    "name": "negative_moderation_decision",
+                    "expect_valid": False,
+                    "semantic_outcome": "reject",
+                    "expected_reason_code": "schema_violation",
+                    "instance": {"kind": KIND, "payload": {}},
+                }
+            ],
+        }
+        rc, out = self.run_check(fixture, declared_rows=[])
+        self.assertEqual(rc, 1)
+        self.assertIn("missing=['ak.moderation.decision']", out)
 
-    def test_event_kind_remains_evidence_beside_its_permission_payload(self):
-        fixture = {"event": {"kind": KIND, "payload": {"actions": ["ak.event.read"]}}}
-        self.assertEqual(self.run_check(fixture, declared=False)[0], 0)
-        result, output = self.run_check(fixture)
-        self.assertEqual(result, 1)
-        self.assertIn("stale=['ak.moderation.decision']", output)
+    def test_permission_suffix_inactive_vector_and_unasserted_cases_do_not_cover(self):
+        cases = {
+            "permission_list": {
+                "runner": {"kind": "named_suite"},
+                "covers_vectors": [ACTIVE_VECTOR],
+                "cases": [{"name": "perm", "expected": "ok", "actions": [KIND]}],
+            },
+            "suffix_match_only": {
+                "runner": {"kind": "named_suite"},
+                "covers_vectors": [ACTIVE_VECTOR],
+                "cases": [{"name": "moderation_decision", "expected": "ok", "note": "moderation_decision"}],
+            },
+            "inactive_vector": {
+                "runner": {"kind": "named_suite"},
+                "covers_vectors": [INACTIVE_VECTOR],
+                "cases": [{"name": "pos", "expected": "accept", "event": {"kind": KIND, "payload": {}}}],
+            },
+            "missing_assertion": {
+                "runner": {"kind": "named_suite"},
+                "covers_vectors": [ACTIVE_VECTOR],
+                "cases": [{"name": "no_assert", "event": {"kind": KIND, "payload": {}}}],
+            },
+            "dynamic_wrong_kind": {
+                "runner": {"kind": "named_suite"},
+                "covers_vectors": [ACTIVE_VECTOR],
+                "cases": [{"name": "dyn_wrong", "input": {"x": 1}, "produced_event_kind": OTHER_KIND}],
+            },
+        }
+        for label, fixture in cases.items():
+            with self.subTest(label=label):
+                rc, out = self.run_check(fixture, declared_rows=[])
+                self.assertEqual(rc, 1, f"{label} should not report coverage: {out}")
 
-    def test_canonical_json_event_kind_is_retained(self):
-        fixture = {"canonical_json": json.dumps({"event": {"kind": KIND, "payload": {}}})}
-        self.assertEqual(self.run_check(fixture, declared=False)[0], 0)
+    def test_valid_dynamic_construction_case_counts(self):
+        fixture = {
+            "runner": {"kind": "named_suite"},
+            "covers_vectors": [ACTIVE_VECTOR],
+            "cases": [
+                {
+                    "name": "dyn_moderation",
+                    "input": {"target": "ev1"},
+                    "produced_event_kind": KIND,
+                    "expected_outcome": "accept",
+                }
+            ],
+        }
+        rc, out = self.run_check(fixture, declared_rows=[])
+        self.assertEqual(rc, 0, out)
 
-    def test_explicit_vectors_and_prose_keep_the_existing_topic_heuristic(self):
-        for token in TOKENS:
-            with self.subTest(source="vector", token=token):
-                self.assertEqual(self.run_check({}, declared=False, vector={"vector": token})[0], 0)
-            with self.subTest(source="prose", token=token):
-                self.assertEqual(self.run_check({}, declared=False, prose=token)[0], 0)
+    def test_candidate_vs_stable_release_gate_enforcement(self):
+        empty_fixture = {"runner": {"kind": "named_suite"}, "covers_vectors": [ACTIVE_VECTOR], "cases": []}
+        # Candidate allows explicit high-priority gap row.
+        rc_cand, out_cand = self.run_check(empty_fixture, release_tag="v1.0.0-candidate")
+        self.assertEqual(rc_cand, 0, out_cand)
+        # Stable blocks on high-priority gap row.
+        rc_stable, out_stable = self.run_check(empty_fixture, release_tag="v1.0.0")
+        self.assertEqual(rc_stable, 1)
+        self.assertIn("stable promotion blocked", out_stable)
+        # Stable allows disclosed normal-priority gap row.
+        rc_norm, out_norm = self.run_check(
+            empty_fixture,
+            release_tag="v1.0.0",
+            declared_rows=[{"event_kind": KIND, "priority": "normal", "rationale": "Disclosed in release notes."}],
+        )
+        self.assertEqual(rc_norm, 0, out_norm)
+        # Duplicate row or invalid priority always fails.
+        rc_dup, out_dup = self.run_check(
+            empty_fixture,
+            declared_rows=[
+                {"event_kind": KIND, "priority": "high", "rationale": "a"},
+                {"event_kind": KIND, "priority": "high", "rationale": "b"},
+            ],
+        )
+        self.assertEqual(rc_dup, 1)
+        self.assertIn("duplicate event_kind", out_dup)
 
 
 if __name__ == "__main__":

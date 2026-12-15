@@ -55,11 +55,10 @@ Sidecar Realm 位置 0 为本人签署的 `ak.realm.create`，位置 1 为同批
 
 `StreamCommit.signature` 使用 `ak.stream_commit_signature.v1`。Sidecar 按上段核验 H。Realm 与私有控制流的签名方必须是
 `governance_generation` 对应、且由已验证 genesis→handoff authority chain 授权的治理 Station service signing
-key；`verification_method` 必须属于该 exact service identity。验证方从完整 Commit 删除 `signature`，对其余实际存在
-成员作 RFC 8785 JCS，重算 `sha256:` 小写 SHA-256 digest；再以
+key；`verification_method` 必须属于该 exact service identity。按 [`encoding.md` §3.3](../conformance/encoding.md) 的四域统一规则，验证方从完整 Commit 删除 `commit_id` 与 `signature`，对其余实际存在
+成员作 RFC 8785 JCS，重算核心摘要（算法由完整类型化 `commit_id` 唯一确定并与之逐字节相等），再以
 `UTF8("ak.stream_commit_signature.v1\n") || RFC8785_JCS({context,signature_algorithm,verification_method,signed_digest,created_at})`
-为 Ed25519 输入。验证方必须先逐字比较重算 digest，再按所属流的权威依据解析 key；不得信任 carrier 自报 digest 或
-仅按自报 `verification_method` 选 key。
+为 Ed25519 输入（线路信封省略重复 `signed_digest`）。验证方必须先逐字核对 `commit_id` 与重算核心摘要，再按所属流的权威依据解析 key；不得信任未核 ID 或仅按自报 `verification_method` 选 key。
 
 - `stream_ref` 必须由 Event 的 effective scope 和注册 kind 派生，caller 不得选择；
 - 每条 stream 的 position 从 0 开始严格加一，`stream_position` 是闭合的 JSON 安全整数 `0..9007199254740991`（见 [规范编码 §2](../conformance/encoding.md#2-canonical-json)）；入站在任何浮点转换和签名规范化前 MUST 拒绝越界，分配下一个位置时 MUST 先检查完整单条提交或 §5.1 原子多提交单元所需的连续区间均不超过 `9007199254740991`，位置耗尽时拒绝且零写入，不得四舍五入、回绕、重置或改用双表示；
@@ -210,12 +209,11 @@ G1 经既有私有运维通道隔离暂存，按原输入幂等续传，逐域�
 项目交接不导出个人 Sidecar 的头、通话标识、私有捕获包、Agent 本地准入资料、媒体租约或成员 MLS 私态。G0 封写起 H 保留独立私人流与本人有权只读的历史，暂停依赖该项目的私人协作。须验证 G1 激活、补齐连续项目提交并重核来源名单和加密下限后才可恢复。迟到的旧任期批次证明不能续期。项目自身通话随父流交接已接纳公开证据、名册、换钥修订与未结段原始计时依据。G1 按原时间和新任期重核，G0 封写后不得续租或签发超时结论。
 
 handoff 的旧方 `ak.realm_authority_handoff_old_signature.v1` 与新方
-`ak.realm_authority_handoff_new_acceptance_signature.v1` 共享同一个 unsigned projection：从完整 handoff 同时删除
-`old_authority_signature` 和 `new_authority_acceptance_signature`，除此之外保留全部实际存在成员。两份
-`signed_digest` 必须相同；旧方 key 必须属于 `from_generation/from_service_id` 在冻结 cut 上仍为 current 的治理
+`ak.realm_authority_handoff_new_acceptance_signature.v1` 共享同一个核心 unsigned projection：从完整 handoff 同时删除
+`handoff_id`、`old_authority_signature` 和 `new_authority_acceptance_signature`，除此之外保留全部实际存在成员。按 [`encoding.md` §3.3](../conformance/encoding.md) 的四域统一规则，两者从完整类型化 `handoff_id` 唯一确定算法并重算同一核心摘要注入签名信封（线路信封省略重复 `signed_digest`）；旧方 key 必须属于 `from_generation/from_service_id` 在冻结 cut 上仍为 current 的治理
 Station，新方 key 必须属于 `to_generation/to_service_id`，且只能在完整验证并导入 frozen handoff 后签 acceptance。
 两者分别用自己的 context prefix 与完整五成员 signature envelope 按本章 §3 的相同 RFC 8785 JCS、SHA-256、Ed25519
-构造签名；验证方独立重算投影、digest、prefix 和签名输入，且不得互换 old/new context 或 key。
+构造签名；验证方独立重算投影、核心摘要、prefix 和签名输入，且不得互换 old/new context 或 key，旧方冻结与新方导入完成的先后不得改变。
 
 Handoff 必须绑定：连续 generation、旧/新 service identity、change Event、Realm-stream final change Commit、全部 `final_stream_heads` 的 canonical digest、Snapshot ID/digest，以及旧方和新方签名。
 

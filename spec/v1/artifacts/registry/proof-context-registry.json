@@ -286,6 +286,9 @@
       "binding_fields": [
         "payload_digest",
         "operation",
+        "authority_branch",
+        "recovery_session_id?",
+        "min_device_count?",
         "request_id",
         "account_id",
         "backup_id",
@@ -298,6 +301,12 @@
         "expires_at",
         "verification_method",
         "created_at"
+      ],
+      "injected_fields": [
+        {
+          "field": "authority_branch",
+          "source": "closed proof.kind discriminator (recovery_unlock, device_quorum, or trusted_recovery_service)"
+        }
       ],
       "defined_in": "zh/identity/key-management.md",
       "schema_ref": "schemas/high-risk-authority-proof.schema.json",
@@ -2362,6 +2371,53 @@
       "signer_authority": "Current governance Station service signing key for each disclosed project at its exact verified generation. Bind the authenticated requesting Station and the complete ordered batch.",
       "defined_in": "zh/sync/federation.md#454-项目头新鲜度",
       "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/6"
+    },
+    {
+      "domain": "ak.keypackage.peer_claim_authorization.v1",
+      "object_family": "peer_keypackage_claim_authorization",
+      "primitive": "detached_signature",
+      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_request_body",
+      "binding_fields": [
+        "authorization",
+        "request",
+        "service_binding"
+      ],
+      "injected_fields": [
+        {
+          "field": "authorization",
+          "source": "requester_authorization metadata (device_authorize_event_id, requester_device_id, signed_at, verification_method)"
+        },
+        {
+          "field": "request",
+          "source": "exact unsigned keypackages_claim_request_body excluding requester_authorization"
+        }
+      ],
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e6b65797061636b6167652e706565725f636c61696d5f617574686f72697a6174696f6e2e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS({authorization, request, service_binding})",
+      "signature_algorithm": "Ed25519",
+      "defined_in": "zh/crypto-media/device-lifecycle.md#921-双重授权与签名-transcript"
+    },
+    {
+      "domain": "ak.keypackage.peer_claim_receipt.v1",
+      "object_family": "peer_keypackage_claim_receipt",
+      "primitive": "detached_signature",
+      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/peer_keypackage_claim_receipt",
+      "binding_fields": [
+        "claim_request_id",
+        "request_digest",
+        "claims_digest",
+        "source_id",
+        "destination_id",
+        "request",
+        "claimed_at",
+        "expires_at"
+      ],
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e6b65797061636b6167652e706565725f636c61696d5f726563656970742e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(receipt excluding signature)",
+      "signature_algorithm": "Ed25519",
+      "defined_in": "zh/crypto-media/device-lifecycle.md#921-双重授权与签名-transcript"
     }
   ]
 }

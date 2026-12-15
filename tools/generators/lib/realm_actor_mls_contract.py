@@ -8,7 +8,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from tools.artifact_lint.mls_roster_client_roles import signing_bytes
 
 ART = Path(__file__).resolve().parents[3] / "spec/v1/artifacts"
-CLAIM_DOMAIN = "ak.peer-keypackage-claim-receipt-v1\n"
+CLAIM_DOMAIN = "ak.keypackage.peer_claim_receipt.v1\n"
 CLAIM_ATTESTATION_DOMAIN = "ak.keypackage_claim_attestation.v1\n"
 MANIFEST_DOMAIN = "ak.mls_roster_authority_manifest.v1\n"
 

@@ -145,7 +145,7 @@ AND，任一失败即拒绝，不受 component `combinator` 影响；其它 gate
 
 ## 6. 联邦与路由
 
-跨域 join Event 只通过 Event submit/forward surface 传输。`RealmJoinCandidate` 仅是 invitee Station 用于取得 nonce-bound authority bundle 的不可信 locator，不携带 proof、Realm scope、逐 locator 时间或 authority assertion，也不产生 ingress authority；Directory、invite delivery 与 join intake MUST 直接引用同一个 closed core。客户端不得直连候选服务绕过自己的 Station。
+跨域 join Event 只通过 Event submit/forward surface 传输。`RealmJoinCandidate` 仅是 invitee Station 用于取得 nonce-bound authority bundle 的不可信 locator，不携带 proof、Realm scope、逐 locator 时间或 authority assertion，也不产生 ingress authority；定向邀请（来自本人 `ak.account.invite_delivery`）、邀请链接（[`realm-invite-links.md`](../sync/realm-invite-links.md)）与 Directory 均 MUST 产出同一 closed core。Directory 仍仅发布非权威的 `PublicRealmDirectoryEntry`（不直接返回权威候选）；非邀请路径 MUST 经由对条目 `public_locator` 的唯一有界转换（产出 1–8 个去重有序 `service_id` 候选，沿用所属条目 `expires_at`）构造 `RealmJoinCandidate`，`public_locator` 缺失或格式不受支持时 MUST 拒绝从该条目发起入群，不得将任意 URL、`display_name`、缓存或部署默认站升格为权威。客户端不得直连候选服务绕过自己的 Station。
 
 申请人的 Station MUST 以 `join_target.realm_id` 作为本次请求唯一 Realm scope，验证 authority bundle，并核对 Realm、Event producer 与 locator 指向的 service identity；只有 Realm genesis、连续 handoff chain 与 caller nonce 绑定且尚未到期的 `current_assertion` 可以确定 current governance Station。locator 不另设 TTL/skew：Directory hint 使用所属 `PublicRealmDirectoryEntry.expires_at`，invite 使用 enclosing `expires_at`。当前治理 Station MUST 在 commit 位置独立验证 producer signer、Join Policy、invite/capability 和 current membership/policy。Directory/search projection、裸 URL、部署已知 peer、邀请人 Station 或 mirror 不得成为额外授权来源。
 

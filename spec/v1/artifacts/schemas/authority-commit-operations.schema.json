@@ -2102,7 +2102,7 @@
     },
     "direct_conversation_founding_forward": {
       "type": "object",
-      "description": "Cross-station authority_forward branch for a participant on H_other != G_0 submitting a 4-Event direct_conversation_founding unit to the unique immutable founding station G_0.",
+      "description": "Cross-station authority_forward branch for a participant on H_other != G_0 submitting a 4-Event direct_conversation_founding unit to the unique immutable founding station G_0. Requires exactly one of producer_device_evidence (forward_account_device_signer_evidence, never a directory root projection) or producer_agent_evidence, matching the actual producer of the four ordered Events; the forward signing projection binds all four ordered Event IDs, methods, timestamps, original authorizations, destination G_0, and the unit with dynamic proof fields stripped at exact nested paths.",
       "required": [
         "unit",
         "founding_authority_evidence"
@@ -2115,12 +2115,34 @@
           "$ref": "./service-operation-dtos.schema.json#/$defs/DirectConversationFoundingAuthorityEvidence"
         },
         "producer_device_evidence": {
-          "$ref": "./account-device-signer-evidence.schema.json"
+          "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence"
         },
         "producer_agent_evidence": {
           "$ref": "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence"
         }
       },
+      "oneOf": [
+        {
+          "required": [
+            "producer_device_evidence"
+          ],
+          "not": {
+            "required": [
+              "producer_agent_evidence"
+            ]
+          }
+        },
+        {
+          "required": [
+            "producer_agent_evidence"
+          ],
+          "not": {
+            "required": [
+              "producer_device_evidence"
+            ]
+          }
+        }
+      ],
       "additionalProperties": false
     },
     "direct_conversation_founding_unit_submission": {

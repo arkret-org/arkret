@@ -189,7 +189,7 @@ Content-Type: application/json
 
 本 endpoint 是传输配置发现，允许在 Call 创建／accepted roster join 之前调用。`call_id` 在此仅限定本次凭据作用域，既不证明 Call 存在，也不建立或恢复 accepted leg。入会、媒体 token、已接受 participant 的续期和最终媒体交付仍 MUST 通过 §3b 及 [`media-service-binding.md` §3／§6](./media-service-binding.md) 的独立当前授权门；同一五字段请求的重复出现 MUST NOT 被解释为已入会或恢复成功。
 
-设备 MUST 向本账号归属 Station 的已认证 `self/rtc/ice-config` 取得用于本设备的 ICE 配置，包括 P2P、强制 TURN、SFU 接入及其续期。归属站验证当前会话、完整账号、设备、Realm 成员及适用的中继策略；要求纯中继时只能返回 TURN，设备 MUST 设置 relay-only。该 Station 以本站当前 assertion key 签署响应；设备通过当前会话绑定的归属站与其已认证 Station resolution 验证签名、逐字段核对请求坐标和有效期。房间媒体服务指派决定 SFU 签发方。归属站的中继凭据只授权网络接入。
+设备 MUST 向本账号归属 Station 的已认证 `self/rtc/ice-config` 取得用于本设备的 ICE 配置，包括 P2P、强制 TURN、SFU 接入及其续期（媒体服务描述符中的其它 URL 不得覆盖所选本人归属站）。归属站验证当前会话、完整账号、设备、Realm 成员及适用的中继策略；要求纯中继时只能返回 TURN，设备 MUST 设置 relay-only。本响应不携带 detached `signature` 或同包裸公钥，亦不要求普通客户端执行 DID 历史解析或独立对象验签；按 [`server-trusted-results.md`](../sync/server-trusted-results.md) 与 [`server-threat-model.md`](../security/server-threat-model.md) 的普通端信任边界，当次网络接入配置的完整性依赖已持久接纳的本人归属站身份、受认证 TLS 通道与当次请求绑定，明确放弃仅响应通道被改写时由独立对象签名提供的额外检测（且本响应不得作为可转交凭证）。客户端 MUST 为每次调用在本地冻结会话、scope、call、actor、endpoint 与 `mode`，逐字段核对回显四坐标与当前有效调用、拒绝策略/模式变更后迟到的旧响应、校验 `issued_at`/`ttl_ms`/`refresh_lead_ms` 范围与加法不溢出；请求为 `turn` 或有效策略要求中继时，只接受携带有效凭证的 TURN 并强制 relay-only。房间媒体服务指派决定 SFU 签发方。归属站的中继凭据只授权网络接入，不得从中推导成员权或延长媒体租约。
 
 **凭证缓存与日志脱敏（normative）**：ICE config 响应体携带短期 TURN `credential` / `username`（bearer 性质）。`POST /_arkret/self/rtc/ice-config` 响应 MUST 携带 `Cache-Control: private, no-store`；服务端 MUST NOT 在 access log / metrics / tracing 中记录响应体中的 `credential` 与 `username` 原文，客户端 MUST NOT 把 TURN credential 持久化到普通日志 / 浏览器历史 / analytics。这与 blob presign bearer URL（[`media-and-blob.md` §5.4.3](./media-and-blob.md)）同级:虽然媒体帧另有 SFrame E2EE 且 credential 短时效 per-call，被缓存 / 落日志的 credential 在 TTL 窗口内仍可被取用以滥用 TURN 中继资源。
 
@@ -225,13 +225,13 @@ Content-Type: application/json
 
 | 字段 | 类型 | 必填 | 说明与约束 |
 | --- | --- | --- | --- |
-| `scope_ref` | `CallScopeRef` | required | 回显请求父域，进入签名 canonical bytes，防止跨父域重放。 |
-| `call_id` | `id` | required | 回显请求 call，进入签名 canonical bytes，防止跨通话重放。 |
-| `actor_id` | `ActorId` | required | 回显请求的完整 tagged `ActorId`（与请求逐字节相等），进入签名 canonical bytes。 |
-| `endpoint` | `EndpointId` | required | 回显请求设备，进入签名 canonical bytes。 |
+| `scope_ref` | `CallScopeRef` | required | 回显请求父域，客户端 MUST 与本地冻结请求比对，防止跨父域错配。 |
+| `call_id` | `id` | required | 回显请求 call，客户端 MUST 与本地冻结请求比对，防止跨通话错配。 |
+| `actor_id` | `ActorId` | required | 回显请求的完整 tagged `ActorId`（与本地冻结请求逐字节相等）。 |
+| `endpoint` | `EndpointId` | required | 回显请求设备，客户端 MUST 与本地冻结请求比对。 |
 | `ttl_ms` | `int` | required | ICE 配置有效期（毫秒）。建议 ≤ 1 小时（3600000 ms）。 |
 | `refresh_lead_ms` | `int` | required | 客户端在剩余有效期 ≤ 此值时 SHOULD 提前刷新；建议 `ttl_ms / 4`。schema 合法范围为 `minimum=10000`、`maximum=1800000`。**服务端 MUST 保证 `refresh_lead_ms` 严格小于 `ttl_ms`**（否则客户端在签发瞬间即判定 credential 需刷新，陷入刷新风暴)。推荐 floor 60000ms 仅在 `60000 < ttl_ms` 时适用，否则 `refresh_lead_ms < ttl_ms` 优先于推荐 floor（floor 让位的完整论证与取值规则见 §4.2 服务端规则）。让所有客户端按统一节奏 refresh，server 也据此设计 secret rotation grace 窗口。 |
-| `issued_at` | `timestamp` | required | 服务端签发时间，进入签名 canonical bytes。 |
+| `issued_at` | `timestamp` | required | 服务端签发时间，用于计算 300 秒 bucket 与凭证到期时间。 |
 | `ice_servers` | `object[]` | required | STUN/TURN server 配置数组。 |
 | `ice_servers[].urls` | `string[]` | required | STUN/TURN URL。 |
 | `ice_servers[].username` | `string` | TURN 时 required | TURN 用户名（per-call pairwise pseudonym，REST-style: `<expiry-unix>:<pseudonym>`）。 |
@@ -240,7 +240,6 @@ Content-Type: application/json
 | `turn_required` | `boolean` | optional | 是否强制 TURN（高隐私 Realm）。 |
 | `constraints` | `object` | optional | 候选地址与传输策略（`udp_allowed` / `tcp_allowed` / `ipv6_allowed`）。 |
 | `next_retry_at` | `timestamp` | optional | 软失败（如 `turn_credential_expired`）时返回；客户端 MUST NOT 在此前重试。 |
-| `signature` | `signature` | required | Media Service DID 对 canonical bytes（去除 `signature` 自身）的 detached 签名。 |
 
 响应示例：
 
@@ -279,11 +278,6 @@ Content-Type: application/json
     "udp_allowed": true,
     "tcp_allowed": true,
     "ipv6_allowed": true
-  },
-  "signature": {
-    "kid": "did:webvh:z7ECJ5c1A1o5Xr1AdPqPCBD7L:media.example.com#key-1",
-    "signature": "Yq2wq5mQ3vJ5UcxGsq4Xf0H1qD0S6dbc7Xk3mPZ4Nn2QWQ8o9tQ3vJ5UcxGsq4Xf0H1qD0S6dbc7Xk3mPZ4NnA",
-    "signature_algorithm": "Ed25519"
   }
 }
 ```
@@ -292,7 +286,7 @@ Content-Type: application/json
 
 - TURN credential MUST 短期有效，SHOULD 使用 REST-style ephemeral credential（draft-uberti-rtcweb-turn-rest-00 风格 username = `<expiry-unix>:<pairwise-pseudonym>`，password = `HMAC-SHA256(turn_shared_secret, username)`；实现不得降级为 HMAC-SHA1）。
 - TURN `username` 中的"身份段" MUST 是 **per-call pairwise pseudonym**（建议形态 `ak_pseudonym_call_<random>` 或等价 random tag）。它不得是 principal DID、handle、邮箱或可跨呼叫关联的稳定 ID；该不可关联性只针对 TURN 运营方成立，不对签发凭据的账号归属 Station 成立。
-- v1 固定 `ice_bucket(t)=UTC_timestamp(floor(unix_seconds(t)/300)*300)`。server 与 client MUST 从签名覆盖的 `issued_at` 计算该值；不得在 response wire 中另传 bucket 常量或 bucket 起点。客户端 SHOULD 在跨越下一 300 秒 bucket 前 refresh。credential expiry 同样只计算为 `issued_at + ttl_ms`，不得另传 `expires_at`；canonical timestamp 加法溢出 MUST fail closed。
+- v1 固定 `ice_bucket(t)=UTC_timestamp(floor(unix_seconds(t)/300)*300)`。server 与 client MUST 从响应中的 `issued_at` 计算该值；不得在 response wire 中另传 bucket 常量或 bucket 起点。客户端 SHOULD 在跨越下一 300 秒 bucket 前 refresh。credential expiry 同样只计算为 `issued_at + ttl_ms`，不得另传 `expires_at`；canonical timestamp 加法溢出 MUST fail closed。
 - 每次 ICE config 签发（包括同一设备、同一 Call、同一 bucket 内的续期或并发请求）MUST 生成新的 pseudonym。生成由账号归属 Station 独占，派生输入中的 media_service_id 取该 Station 的 ServiceId，使用至少 128 bit CSPRNG fresh nonce，且至少绑定 `(scope_ref, call_id, actor_id, endpoint, ice_bucket(issued_at), media_service_id)`；推荐：
 
   ```text
@@ -302,18 +296,8 @@ Content-Type: application/json
     )[0:16])
   ```
 
-  `nonce` MUST 对每次签发 fresh，不得由主体元组、bucket 或私有密钥确定性重算；输出随机 tag 至少 128 bit。不得把 nonce 或可关联的内部输入复制到响应的其它字段、TURN 请求或 telemetry。客户端只把签名响应中的完整 username／credential 交给 ICE agent，不生成、选择、镜像或认领 pseudonym。无需建立用于跨签发复用的 pseudonym→leg 身份映射、持久化 nonce 回执或客户端匿名主体。签名覆盖的完整主体仍对 issuer 可见；该最小披露不承诺抵抗 IP、时序或流量关联。
-- ICE config response MUST 由签发该凭据的账号归属 Station 签名；current-v1 的 `signature.signature_algorithm` 固定为 `Ed25519`。未来算法只有在 [`signature-alg-registry.json`](../../artifacts/registry/signature-alg-registry.json) 激活、发布新 schema/profile 并闭合生产 signer/verifier 与 capability negotiation 后才可进入该字段；reserved `ML-DSA-65` 当前必须拒绝。签名 canonical bytes MUST 覆盖 response 去除 `signature` 后的完整权威对象，包括 `scope_ref`、`call_id`、`actor_id`、`endpoint`、`issued_at`、`ttl_ms`、`ice_servers[]` 与策略字段；derived bucket 与 expiry 由这些已签输入唯一决定，不进入 wire。TLS + service DID 绑定只能认证通道，不能替代响应对象签名。
-  - **签名 domain label（normative，跨实现互通契约）**：ICE config response `signature.signature` MUST 是 issuer 私钥（对应 `signature.kid`）按 `signature.signature_algorithm` 指定算法对下列字节串产生的 64 字节 Ed25519 签名（规范无填充 base64url 编码，固定 86 字符且末字符低 4 bit 为 0（即末字符只能为 A、Q、g 或 w），严禁 `=` padding）；current-v1 只允许 `signature.signature_algorithm="Ed25519"`。未来新 schema/profile 激活的其它 detached JWS 算法只改变验签算法和 key type，不得改变本 signing input、domain label 或 payload digest；reserved `ML-DSA-65` 在激活前必须以 `unsupported_signature_alg` 拒绝：
-
-    ```text
-    signing_input =
-      "ak.media.ice_config.v1" || 0x00 ||
-      canonical_json(<ICE config response 去除 `signature` 字段后的权威对象>)
-    ```
-
-    第一段是固定 ASCII 域分隔 label（逐字节等于 `ak.media.ice_config.v1`），随后单字节 `0x00` 分隔，再接去掉 `signature` 自身后的响应对象的 canonical JSON（RFC 8785 JCS：键按字母序、无多余空白，故字段书写顺序无关）。该 label MUST 与 [`media-service-binding.md` §3.1](./media-service-binding.md) 媒体签名 domain label 分离表登记的常量逐字节一致，且 MUST 区别于 `ak.media.participant_binding.v1`——这把 ICE config 签名与 participant binding 签名隔离，防止同一 issuer key 的签名被跨用途重解释。任何 media service MUST 按此构造，任何客户端 MUST 按此验签；实现 MUST NOT 引入私有 domain 前缀，也 MUST NOT 复用 participant_binding label。
-  - 固定 label 与 payload digest 都是 verifier 的内部确定性输入，不是 `signature` 的 wire 成员。Verifier MUST 固定使用 `ak.media.ice_config.v1`，并从去除顶层 `signature` 后的权威对象重算 canonical JSON 与 SHA-256 诊断摘要；不得接受 caller 提供的 label、digest 回声或用其替代上述签名字节重算。
+  `nonce` MUST 对每次签发 fresh，不得由主体元组、bucket 或私有密钥确定性重算；输出随机 tag 至少 128 bit。不得把 nonce 或可关联的内部输入复制到响应的其它字段、TURN 请求或 telemetry。客户端只把归属站响应中的完整 username／credential 交给 ICE agent，不生成、选择、镜像或认领 pseudonym。无需建立用于跨签发复用的 pseudonym→leg 身份映射、持久化 nonce 回执或客户端匿名主体。完整主体仍对 issuer 可见；该最小披露不承诺抵抗 IP、时序或流量关联。
+- **信任边界与响应校验（normative）**：`POST /_arkret/self/rtc/ice-config` 响应不携带 detached `signature` 字段，也不携带内联公钥；封闭响应 schema MUST 拒绝混带旧 `signature` 或未声明公钥的输入。当次接入配置依赖已持久接纳的本人归属站身份、受认证 TLS 与当前请求上下文（明确放弃仅响应通道被篡改时的独立对象签名检测；不以无独立锚的方式宣称防任意合法形状改写）。客户端 MUST 在本地冻结当次请求的 `(session, scope_ref, call_id, actor_id, endpoint, mode)`，逐字段验证响应回显四坐标与当前有效调用一致、拒绝策略或 `mode` 更新后迟到的旧响应、校验 `issued_at` / `ttl_ms` / `refresh_lead_ms` 与加法不溢出；当请求 `mode=turn` 或有效策略要求中继时，MUST 只接受携带有效 `username`/`credential` 的 TURN 项并强制 `relay-only`，拒绝含直连 `stun:`/`stuns:` 项的配置。TURN 凭证认证、`participant_binding`、媒体令牌与 SFU 独立证明均保持不变。
 - 客户端 MUST 尊重 `ttl_ms`，过期后重新获取。
 - 高隐私 Realm MAY 设置 `turn_required=true`，禁止 host/srflx candidate 泄露本地或公网 IP。
 

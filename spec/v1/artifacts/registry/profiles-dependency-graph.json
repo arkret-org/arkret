@@ -11,7 +11,6 @@
     "ak.profile.agent_participation_policy.v1",
     "ak.profile.agent_provisioning.v1",
     "ak.profile.agent_runtime.v1",
-    "ak.profile.sidecar.v1",
     "ak.profile.agent_signer_evidence.v1",
     "ak.profile.applet_bridge.v1",
     "ak.profile.applet_delegated.v1",
@@ -69,6 +68,7 @@
     "ak.profile.search.blind_index.v1",
     "ak.profile.search.client_index.v1",
     "ak.profile.search.forward_private.v1",
+    "ak.profile.sidecar.v1",
     "ak.profile.signal_message_stream.v1",
     "ak.profile.signal_peer_relay.v1",
     "ak.profile.signature.ecdsa_p256.v1",
@@ -106,11 +106,6 @@
     {
       "from": "ak.profile.agent_provisioning.v1",
       "to": "ak.profile.agent_runtime.v1",
-      "kind": "inherits"
-    },
-    {
-      "from": "ak.profile.sidecar.v1",
-      "to": "ak.profile.agent_provisioning.v1",
       "kind": "inherits"
     },
     {
@@ -231,16 +226,21 @@
     {
       "from": "ak.profile.push_gateway.visible_notification.v1",
       "to": "ak.profile.push_gateway.v1",
-      "kind": "inherits"
+      "kind": "depends_on"
     },
     {
       "from": "ak.profile.push_gateway.visible_notification.v1",
       "to": "ak.profile.push_gateway.v1",
-      "kind": "depends_on"
+      "kind": "inherits"
     },
     {
       "from": "ak.profile.search.forward_private.v1",
       "to": "ak.profile.search.blind_index.v1",
+      "kind": "inherits"
+    },
+    {
+      "from": "ak.profile.sidecar.v1",
+      "to": "ak.profile.agent_provisioning.v1",
       "kind": "inherits"
     },
     {
@@ -298,13 +298,5 @@
       "to": "ak.profile.core_event_store.v1",
       "kind": "inherits"
     }
-  ],
-  "cycle_check": {
-    "expected": "DAG (no cycles)",
-    "tooling_hint": "Consumers of this artifact MUST topologically sort `edges[]` filtered by kind=='inherits' to verify cycle-freeness before using it as a profile inheritance resolver."
-  },
-  "cross_links": {
-    "profile_definitions": "spec/v1/artifacts/profiles/conformance-profiles.json#profile_requirements",
-    "prose_overview": "spec/v1/zh/conformance/conformance-profiles.md §2.1"
-  }
+  ]
 }

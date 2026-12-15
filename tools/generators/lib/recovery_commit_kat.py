@@ -197,21 +197,22 @@ def make_completion_request(receipt, now=T):
     jwk = {'crv': 'Ed25519', 'kty': 'OKP', 'x': b64u(holder.public_key().public_bytes_raw())}
     jkt = b64u(hashlib.sha256(jcs(jwk)).digest())
     initial = {'device_id': DEVICE, 'session_public_key': jcs(jwk).decode(), 'audience_id': ACCOUNT['station_id']}
-    proof = {'context': 'ak.session_grant_accepted_device_possession_proof.v1', 'purpose': 'recovery_completion_grant_issue', 'request_id': 'ak:request:019ba000-0000-7000-8000-000000000008', 'account_subject': 'sha256:' + '22' * 32, 'account_handoff_grant_digest': 'sha256:' + '33' * 32, 'account_id': ACCOUNT, 'device_id': DEVICE, 'audience_id': ACCOUNT['station_id'], 'holder_jkt': jkt, 'session_intent_digest': digest({'receipt_digest': digest(receipt), 'initial_session': initial}), 'issued_at': now, 'expires_at': later(now, 300), 'verification_method': VM}
+    proof = {'context': 'ak.session_grant_accepted_device_possession_proof.v1', 'purpose': 'recovery_completion_grant_issue', 'request_id': 'ak:request:019ba000-0000-7000-8000-000000000008', 'account_subject': 'sha256:' + '22' * 32, 'account_handoff_grant_digest': 'sha256:' + '33' * 32, 'account_id': ACCOUNT, 'device_id': DEVICE, 'audience_id': ACCOUNT['station_id'], 'holder_jkt': jkt, 'session_intent_digest': digest({'transaction_id': receipt['transaction_id'], 'receipt_digest': digest(receipt), 'initial_session': initial}), 'issued_at': now, 'expires_at': later(now, 300), 'verification_method': VM}
     proof['signature'] = b64u(Ed25519PrivateKey.from_private_bytes(SEED).sign(b'ak.session_grant_accepted_device_possession_proof.v1\n' + jcs(proof)))
-    request = {'terminal_receipt': copy.deepcopy(receipt), 'initial_session': initial, 'accepted_device_possession_proof': proof}
+    request = {'transaction_id': receipt['transaction_id'], 'receipt_digest': digest(receipt), 'initial_session': initial, 'accepted_device_possession_proof': proof}
     request['canonical_request_digest'] = digest(request)
-    qualified = {'account_id': copy.deepcopy(ACCOUNT), 'issuer_id': ACCOUNT['station_id'], 'audience_id': ACCOUNT['station_id'], 'holder_jkt': jkt, 'account_subject': proof['account_subject'], 'handoff_digest': proof['account_handoff_grant_digest'], 'authenticated_handoff': True, 'dpop_verified': True, 'device_id': DEVICE, 'current_generation': 2, 'current_device_active': True, 'account_state': 'deactivated', 'allow_reactivation': True, 'now': now, 'candidate_method': VM, 'candidate_public_key': b64u(Ed25519PrivateKey.from_private_bytes(SEED).public_key().public_bytes_raw()), 'secret_entropy': b64u(bytes(range(97, 129)))}
+    qualified = {'account_id': copy.deepcopy(ACCOUNT), 'issuer_id': ACCOUNT['station_id'], 'audience_id': ACCOUNT['station_id'], 'holder_jkt': jkt, 'account_subject': proof['account_subject'], 'handoff_digest': proof['account_handoff_grant_digest'], 'authenticated_handoff': True, 'dpop_verified': True, 'device_id': DEVICE, 'current_generation': 2, 'current_device_active': True, 'account_state': 'deactivated', 'allow_reactivation': True, 'now': now, 'candidate_method': VM, 'candidate_public_key': b64u(Ed25519PrivateKey.from_private_bytes(SEED).public_key().public_bytes_raw()), 'secret_entropy': b64u(bytes(range(97, 129))), 'fetched_receipt': copy.deepcopy(receipt)}
     return request, qualified
 
 
 def issue_completion(request, completion, qualified, ledger):
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-    receipt = request['terminal_receipt']
+    receipt = qualified['fetched_receipt']
     proof = request['accepted_device_possession_proof']
     initial = request['initial_session']
-    identity = (qualified['issuer_id'], 'ak.gate.account.command.issue_recovery_completion_grant.v1', jcs(receipt['account_id']), receipt['transaction_id'])
-    if not qualified['authenticated_handoff'] or not qualified['dpop_verified'] or qualified['account_id'] != receipt['account_id'] or not qualified['current_device_active'] or qualified['device_id'] != receipt['new_device_id'] or qualified['current_generation'] != receipt['new_model_generation_ref']:
+    tx_id = request['transaction_id']
+    identity = (qualified['issuer_id'], 'ak.gate.account.command.issue_recovery_completion_grant.v1', jcs(qualified['account_id']), tx_id)
+    if not qualified['authenticated_handoff'] or not qualified['dpop_verified'] or not qualified['current_device_active']:
         raise ValueError('current_completion_authentication')
     if initial['audience_id'] != qualified['audience_id'] or initial['device_id'] != qualified['device_id']:
         raise ValueError('completion_scope')
@@ -233,7 +234,7 @@ def issue_completion(request, completion, qualified, ledger):
     unsigned_request = {name: item for name, item in request.items() if name != 'canonical_request_digest'}
     if request['canonical_request_digest'] != digest(unsigned_request):
         raise ValueError('completion_request_digest')
-    if proof['context'] != 'ak.session_grant_accepted_device_possession_proof.v1' or proof['purpose'] != 'recovery_completion_grant_issue' or proof['session_intent_digest'] != digest({'receipt_digest': digest(receipt), 'initial_session': initial}) or proof['account_id'] != qualified['account_id'] or proof['account_subject'] != qualified['account_subject'] or proof['account_handoff_grant_digest'] != qualified['handoff_digest'] or proof['verification_method'] != qualified['candidate_method'] or proof['device_id'] != qualified['device_id'] or proof['audience_id'] != qualified['audience_id']:
+    if proof['context'] != 'ak.session_grant_accepted_device_possession_proof.v1' or proof['purpose'] != 'recovery_completion_grant_issue' or proof['session_intent_digest'] != digest({'transaction_id': tx_id, 'receipt_digest': request['receipt_digest'], 'initial_session': initial}) or proof['account_id'] != qualified['account_id'] or proof['account_subject'] != qualified['account_subject'] or proof['account_handoff_grant_digest'] != qualified['handoff_digest'] or proof['verification_method'] != qualified['candidate_method'] or proof['device_id'] != qualified['device_id'] or proof['audience_id'] != qualified['audience_id']:
         raise ValueError('completion_possession_binding')
     if not proof['issued_at'] <= qualified['now'] < proof['expires_at'] or not 0 < (timestamp(proof['expires_at']) - timestamp(proof['issued_at'])).total_seconds() <= 300:
         raise ValueError('completion_possession_window')
@@ -245,7 +246,9 @@ def issue_completion(request, completion, qualified, ledger):
         raise ValueError('native_completion_signer')
     service = Ed25519PrivateKey.from_private_bytes(SERVICE_SEED).public_key()
     service.verify(unb64(completion['signature_proof']['signature']), jcs({name: item for name, item in completion.items() if name != 'signature_proof'}))
-    if completion['account_id'] != qualified['account_id'] or completion['account_id']['station_id'] != qualified['issuer_id'] or completion['transaction_id'] != receipt['transaction_id'] or completion['terminal_receipt_digest'] != digest(receipt) or completion['replacement_device_id'] != qualified['device_id'] or completion['new_model_generation_ref'] != qualified['current_generation']:
+    if receipt['account_id'] != qualified['account_id'] or receipt['transaction_id'] != tx_id or digest(receipt) != request['receipt_digest'] or receipt['new_device_id'] != qualified['device_id'] or receipt['new_model_generation_ref'] != qualified['current_generation']:
+        raise ValueError('native_receipt_binding')
+    if completion['account_id'] != qualified['account_id'] or completion['account_id']['station_id'] != qualified['issuer_id'] or completion['transaction_id'] != tx_id or completion['terminal_receipt_digest'] != request['receipt_digest'] or completion['replacement_device_id'] != qualified['device_id'] or completion['new_model_generation_ref'] != qualified['current_generation']:
         raise ValueError('native_completion_binding')
     candidate.verify(unb64(receipt['signature_proof']['signature']), b'ak.identity.recovery_receipt.signature.v1\n' + jcs({name: item for name, item in receipt.items() if name != 'signature_proof'}))
     token = qualified['secret_entropy']

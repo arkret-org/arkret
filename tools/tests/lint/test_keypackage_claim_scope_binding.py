@@ -94,7 +94,7 @@ class KeypackageClaimScopeBindingTest(unittest.TestCase):
             return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
         key = Ed25519PublicKey.from_public_bytes(unb64(f["participant_public_key"]))
         signature = unb64(auth["signature"]["signature"])
-        domain = b"ak.peer-keypackage-claim-authorization-v1\n"
+        domain = b"ak.keypackage.peer_claim_authorization.v1\n"
         key.verify(signature, domain + jcs(transcript))
         changed = deepcopy(transcript)
         changed["request"]["intended_scope"] = {"kind": "realm", "realm_id": "ak:realm:" + "B" * 44}

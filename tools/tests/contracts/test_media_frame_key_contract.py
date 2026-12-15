@@ -150,7 +150,7 @@ class MediaFrameKeyContractTest(unittest.TestCase):
         public_key.verify(signature, signing_input)
 
         with self.assertRaises(InvalidSignature):
-            public_key.verify(signature, b"ak.media.ice_config.v1\x00" + jcs_utf8.encode("utf-8"))
+            public_key.verify(signature, b"ak.media.backend_token.v1\x00" + jcs_utf8.encode("utf-8"))
 
         substitutions = {
             "scope_ref": {"kind": "realm", "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P"},

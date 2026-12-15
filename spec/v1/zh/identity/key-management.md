@@ -208,21 +208,9 @@ challenge 不是服务端预发凭证，不需要新增 challenge endpoint，与
 
 令 `R` 为完整 typed 请求 JSON：`request_canonical_digest` 固定为
 `sha256:hex(SHA-256(JCS(R 删除 proof.signature 与 proof.request_canonical_digest)))`。
-所有其它实际存在成员，包括两个时间、challenge、scope、authorization ref、可选 disclosure 与
-body `dpop_binding_proof`，都进入摘要；缺席 optional 不补 `null`。runtime 使用当前 accepted
-Agent key 对 `JCS(proof 删除 signature)` 直接作 Ed25519 签名，signature 使用无 padding 的
-canonical Base64URL 编码的 64-byte raw signature。proof_kind 与 request digest 都在签名内；
-不得套用 Event JWS transcript 或添加私有前缀。接收方从收到的完整 typed 请求独立重算两段 bytes。
+所有其它实际存在成员，包括 `holder_jkt`、发证方、操作、方法、规范外部目标 URI、资源 `audience_id`、scope、`agent_key_authorization_ref`、`challenge`、两个时间与全部实际可选披露成员，均进入长期 `agent_key_proof` 签名摘要；缺席 optional 不补 `null`。runtime 使用当前 accepted Agent key 对 `JCS(proof 删除 signature)` 直接作 Ed25519 签名，signature 使用无 padding 的 canonical Base64URL 编码的 64-byte raw signature。proof_kind 与 request digest 都在签名内；不得套用 Event JWS transcript 或添加私有前缀。接收方从收到的完整 typed 请求独立重算两段 bytes。
 
-body `dpop_binding_proof.proof_jwt` 是冻结申请中的原始 holder proof；HTTP `DPoP` header 是
-每次请求的新鲜 transport proof。首次签发必须分别验证两者签名、method/target、时效及适用的
-DPoP nonce，且两者 public JWK 的 thumbprint 必须相同；同一 HTTP attempt 仅当两者完整 JWT
-字节完全相同时，才复用验证结果并只消费一次 JTI；若两者共享同一 `jti` 但 JWT 字节不同，
-MUST 拒绝。重试必须保留完整 body，不替换 body JWT；header 使用同一 holder key 生成新鲜
-JWT/JTI。两者不要求 JWT 字符串相等。命中 §6.2 已完成 issuance record 后，仅复用原 body proof
-与 runtime one-shot proof 的耐久验证结果，仍重验当前 header 与原 holder JKT、method/target、
-issuer/audience、canonical request digest 及 exact intent。不得把原 body proof 再作为本次 transport
-proof 消费，也不得因原 one-shot proof 已过期而否定尚有效的 exact ledger replay。
+在长期 `agent_key_proof` 已完整绑定上述 `holder_jkt`、发证方、操作、方法、规范外部目标、受众、scope、授权引用与 `challenge` 的前提下，请求体不再重复携带内嵌 `dpop_binding_proof.proof_jwt`；逐次 HTTP `DPoP` header 仍 MUST 独立验证同一 `holder_jkt`、当前规范外部目标、适用 nonce、`jti` 与独立 HTTP 新鲜度窗口（**MUST NOT** 把最长 300 秒的长期 `agent_key_proof` 窗口当作 HTTP 传输新鲜度）。换用新鲜 HTTP `DPoP` header 重试时保持冻结请求体与请求身份不变；命中 §6.2 已完成 issuance record 后，仍须重验当前 HTTP `DPoP` header 与原 `holder_jkt`、method/target、issuer/audience、canonical request digest 及 exact intent，未决与已完成精确重取严格分开，失效不重发。
 
 Agent 初次签发的 request identity 由完整
 `(principal_id, agent_key_authorization_ref, verification_method, challenge)` 确定，并由 §6.2
@@ -622,9 +610,7 @@ threshold proof；验证通过后原子提交：
 
 1. 由 session 冻结的 replacement device identity key 签署的、policy-authorized `ak.device.reanchor`，携带 `recovery_authority_kind="pcr_policy"`、policy/session ref、
    `previous_device_generation`、严格递增的 `new_device_generation` 与 replacement authorize payload digest；
-2. 同一 replacement device identity key 自签 `ak.device.authorize`，`authorization_binding_kind="pcr_recovery"`。它不携带
-   任何指向 re-anchor 的信封字段：绑定是 re-anchor payload 中 `replacement_authorize_payload_digest` 对本条
-   authorize payload 的单向承诺，次序由 unit 的 wire 顺序与同一事务内 position 连续的两笔 StreamCommit 落定。
+2. 同一 replacement device identity key 自签 `ak.device.authorize`，`authorization_binding_kind="pcr_recovery"`。在完整有序恢复单元内，该条候选设备外层 `producer_proof`（锚定于已验证 session 冻结的候选公钥 `requesting_device_public_key_did`）即证明候选持钥，不再要求内嵌第二份同钥 `device_signature`；仍须逐字段验证完整 `account_id`、HPKE 密钥、算法集合、policy/session/generation 与上游 `replacement_authorize_payload_digest` 单向承诺，并保留 create-time PoP、两条 producer proof、完整恢复 `R` 与独立根控制证明。它不携带任何指向 re-anchor 的信封字段：绑定是 re-anchor payload 中 `replacement_authorize_payload_digest` 对本条 authorize payload 的单向承诺，次序由 unit 的 wire 顺序与同一事务内 position 连续的两笔 StreamCommit 落定。
 
 这两个预授权槽位的签名方在该 unit 被接纳前没有 accepted device projection，因此不适用 [`device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md) 的普通 producer 解析，也不携带任何设备证据；否则实现会要求 replacement device 在被该 unit 授权前已经拥有 accepted device 授权，形成循环。专用 recovery unit verifier 只能使用 session 冻结的 candidate identity key、create-time possession proof、accepted recovery policy/session 与 unit-local overlay 验两条签名，并在完整验证后原子建立新 generation。任一 Event 脱离完整 recovery unit/receipt closure 都不可进入普通 submit、federation、backfill 或 shared read。
 
@@ -1125,12 +1111,15 @@ freshness MUST 由服务端发放，不得接受 caller 自造 nonce：
    已消费或过期后，同号签发请求 MUST 返回 `conflict`，不得替换原记录或延寿。重新申请
    MUST 使用新 `request_id`。原删除命令的精确重试按已存 outcome 处理，仍核当前披露资格。
 2. **唯一 canonical delete-intent transcript**。所有 proof 分支（含 device quorum 中的每一份
-   签名）MUST 覆盖同一 canonical bytes：
+   签名）MUST 覆盖同一 canonical bytes，并按闭合 `proof.kind` 承诺实际授权分支与适用会话或门槛（不把任何待生成的签名写回自身原像）：
 
    ```text
    {
      "context": "ak.key_backup_delete_proof.v1",
      "operation": "ak.self.keys.backups.command.delete.v1",
+     "authority_branch": <proof.kind: "recovery_unlock" | "device_quorum" | "trusted_recovery_service">,
+     "recovery_session_id": <仅 recovery_unlock / trusted_recovery_service 分支必填，device_quorum 分支省略>,
+     "min_device_count": <仅 device_quorum 分支必填，recovery_unlock / trusted_recovery_service 分支省略>,
      "request_id": <delete command body request_id>,
      "account_id": <authenticated AccountId>,
      "backup_id": <path value, byte-identical>,
@@ -1145,8 +1134,8 @@ freshness MUST 由服务端发放，不得接受 caller 自造 nonce：
    ```
 
    `payload_digest = "sha256:" + lowercase_hex(SHA-256(RFC8785_JCS(transcript)))`。`reason`
-   缺省 MUST 固定编码为 JSON `null`，不得省略该键；proof 的 `created_at` MUST 落在
-   challenge window（`issued_at`..`expires_at`）内。
+   缺省 MUST 固定编码为 JSON `null`，不得省略该键；`recovery_session_id` 与 `min_device_count` 按 `authority_branch` 互斥出现（不适用分支整体省略该键，不得写 `null`）；proof 的 `created_at` MUST 落在
+   challenge window（`issued_at`..`expires_at`）内。同账号同方法切换 `recovery_session_id`、跨分支重放或修改 `min_device_count` 均 MUST 因 transcript 字节不匹配而验签失败。
 
    `context` 是本 consumer 在 [`proof-context-registry.json`](../../artifacts/registry/proof-context-registry.json)
    登记的唯一对象族 context `ak.key_backup_delete_proof.v1`，其 registry row 以

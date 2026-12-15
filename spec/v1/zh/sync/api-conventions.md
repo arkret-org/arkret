@@ -287,10 +287,10 @@ introspection/status。这两个签名域 MUST 分离：DPoP 证明当前 holder
 
 **生产 current-v1 PoP 要求（normative）**：
 
-- `/_arkret/self/*` 以及 Account Authority 的 refresh、revoke、logout 等直接出示 SessionGrant 的 endpoint MUST 使用 §3.3 的 `Authorization: DPoP <ak.session.grant>` + `DPoP` proof header；`Bearer` + DPoP、DPoP scheme 无 proof、错误 `ath` 均 MUST 拒绝。
-- 高安全 profile 对所有受保护的 `ak.self.*` operation MUST 要求 RFC 9421 HTTP Message Signature 会话出示并绑定 transcript/body。`ak.self.` 前缀是机器可判定的默认保护面；同一 operation 若在 registry 明确列为匿名 public metadata projection，无有效 proof 时只能返回该公开 projection，MUST NOT 把 bare bearer 当作 session / capability 认证。新增或未知 `ak.self.*` operation 默认 fail closed，除非 operation registry 与其规范性 contract 同时明确声明匿名 public projection。
-- 对其它受保护 current-v1 endpoint，实现仍 MUST 使用其合同指定的 sender-constrained proof；只要 credential 是 `ak.session.grant`，Authorization scheme 仍固定为 `DPoP`。
-- 服务 SHOULD 通过 `authentication_metadata.did_binding_methods` 公布支持的 sender-constrained 方法（如 `session_dpop`、`session_http_signature`），其中 session_dpop 表示唯一默认层，session_http_signature 表示可追加的高安全层，不能作为可互换选择；未公布任何 sender-constrained 方法的服务 MUST NOT 声明通过 current-v1 production protected-endpoint conformance。
+- 默认部署下的 `/_arkret/self/*` 以及 Account Authority 的 refresh、revoke、logout 等 `/_arkret/gate/account/*` 入口 MUST 使用 §3.3 的 `Authorization: DPoP <ak.session.grant>` + `DPoP` proof header；`Bearer`（即使另附其它证明）、`DPoP` scheme 缺 `DPoP` proof、或错误 `ath` 均 MUST 拒绝。
+- 高安全部署 profile（`ak.profile.sovereign_deployment.v1`、`ak.profile.high_security_organization.v1` 及其继承者）对所有受保护的 `ak.self.*` HTTP operation 收敛为单签出示：**MUST** 使用专用非 `Bearer`、非 `DPoP` 的 `Authorization: Arkret-Session <ak.session.grant>`（单值、规范化）配合 RFC 9421 `ak.http_signature.scenario.client_session_pop.v1`（覆盖 `authorization` 及下文全部必需组件），且 **MUST NOT** 混带 `DPoP` header 或按缺头自动降级；出示模式由已信部署策略与操作唯一决定。Account Authority 始终只签发单一统一格式的密钥绑定 `ak.session.grant`（绑定同一 `session_public_key` / `cnf_jkt`），不衍生第二套签发格式。默认部署、AA gate、非会话主体、WebSocket 握手应用帧独立挑战与长期业务签名均保持不变。`ak.self.` 前缀是机器可判定的默认保护面；新增或未知 `ak.self.*` operation 默认 fail closed。
+- 对其它受保护 current-v1 endpoint，实现仍 MUST 使用其合同指定的 sender-constrained proof；`Authorization: Bearer` 对 `ak.session.grant` 在任何部署下都 MUST 拒绝。
+- 服务 SHOULD 通过 `authentication_metadata.did_binding_methods` 公布支持的 sender-constrained 方法（`session_dpop`、`session_http_signature`），其中 `session_dpop` 对应默认部署与 AA gate，`session_http_signature` 对应高安全部署受保护 `ak.self.*` 单签模式，二者按部署策略排他适用、不可降级互换；未公布任何 sender-constrained 方法的服务 MUST NOT 声明通过 current-v1 production protected-endpoint conformance。
 - 在 §11.2 之外，PoP 出示不改变 §3 其余规则：协议层权限判断仍 MUST 回到 actor DID / capability / Realm policy；PoP 只把"持有 token"升级为"持有绑定密钥"。
 
 **PoP 出示形态（RFC 9421）**：客户端用 `session_public_key` 对应私钥对请求签名。本场景是
@@ -298,7 +298,8 @@ introspection/status。这两个签名域 MUST 分离：DPoP 证明当前 holder
 `ak.http_signature.scenario.client_session_pop.v1`，适用的必需覆盖项：
 
 <!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.client_session_pop.v1 -->
-- `@method`、`@target-uri`、`@authority`（绑定动词、目标 URI 与 host，防止跨 endpoint / 跨 host 复用）
+- `@method`、`@target-uri`、`@authority`（绑定动词、含挂载路径与 query 的完整外部目标 URI 及 host，防止跨 endpoint / 跨 host / 跨 query 复用）
+- `authorization`（必需项：绑定唯一规范化的 `Authorization: Arkret-Session <ak.session.grant>` 头值；原始签名基串含会话凭据，MUST NOT 写入日志、错误响应、遥测或长效重放记录）
 - `content-digest`（条件项：**带 body 的请求**必需；exact HTTP content bytes、canonical JSON 要求、
   RFC 9530 唯一 `sha-256` token 与验签前校验顺序遵循 [`service-http-binding.md` §8.2](./service-http-binding.md)）
 - `idempotency-key`（条件项：**该请求参与幂等 / replay key 时**必需）
@@ -353,8 +354,8 @@ DPoP: <DPoP proof JWT>
 
 **DPoP 与 RFC 9421 PoP 是两层正交保障**。DPoP（RFC 9449）提供 per-request 认证 + sender-constraint，但**不绑定请求 body**——默认 profile 下 body 完整性依赖 TLS(与 Matrix 同口径)。§3.2 的 RFC 9421 PoP 则额外提供 body 完整性(覆盖 `content-digest`)。两层用**同一把** Ed25519 grant-binding(DPoP)key:该 key 的 RFC 7638 thumbprint 即 grant metadata 的 `cnf_jkt`(DPoP 绑定),其公钥即 grant 委托的 `session_public_key`(9421 绑定),客户端无需为 DPoP 与 9421 各管理一把密钥。此 grant-binding key 是短期会话认证凭据，必须独立生成、独立存储并随 session 轮换；其私钥字节、公钥字节、JWK thumbprint 与 `kid` 都 MUST NOT 等于或复用签事件 / KeyPackage / MLS 的长期设备身份 key(`device_public_key_did`)。违反分离要求的请求 MUST 以 `unauthenticated` fail closed(见 [`../crypto-media/device-lifecycle.md` §3.3/§5.2](../crypto-media/device-lifecycle.md))。
 
-- **默认 profile**:self-path 的会话出示就是本节的 grant + DPoP;RFC 9421 PoP 可选叠加。
-- **高安全 profile**(`sovereign_deployment` / `high_security_organization`，见 §3.2 末段):对所有受保护的 `ak.self.*` operation，Station **MUST** 在 grant + DPoP 之外**再要求** RFC 9421 PoP 出示；仅出示 grant + DPoP、缺 `Signature-Input` 的此类请求 MUST 被拒。此时 9421 校验的 `session_public_key` **MUST** 取自本请求上文已取得的**那一份**权威内省结果(grant + DPoP 会话为请求级、不落库为本地 bearer)，而非持久化 session 记录，也 MUST NOT 为此发起第二次独立内省。
+- **默认 profile**：self-path 的会话出示就是本节的 `Authorization: DPoP <grant>` + `DPoP` proof；不得混用 `Arkret-Session` scheme。
+- **高安全 profile**（`sovereign_deployment` / `high_security_organization`，见 §3.2）：对所有受保护的 `ak.self.*` HTTP operation，Station **MUST** 仅接受单签 `Authorization: Arkret-Session <grant>` + RFC 9421 `client_session_pop`（覆盖 `authorization` 与其余必需组件）；仅出示 `Authorization: DPoP` + `DPoP` proof、混带 `DPoP` 头、使用 `Bearer` 或缺 `Signature-Input` 均 MUST 被拒（不得按缺头降级）。此时 Station 先在入口限额内按操作最严格新鲜度发起**一次** exact-token 内省，核对 `active`、issuer、audience、origin、主体、holder、代次、范围、当前资格、撤销，以及 `session_public_key`、`kid` 与复算 `cnf_jkt` 绑定同一密钥；**RFC 9421 验签、§8.3 时窗与跨副本原子 nonce 占用全部通过前，内省成功 MUST NOT 被当作已认证，也 MUST NOT 产生任何业务副作用**。
 
 该模型对齐 Matrix [MSC3861](https://github.com/matrix-org/matrix-spec-proposals/pull/3861)（Auth Server 签发凭据 + Resource Server 内省）的方向，并在其上叠加 DPoP sender-constraining(比 Matrix 的裸 bearer 更强)。
 
@@ -565,7 +566,15 @@ HTTP/JSON binding 的 cursor purpose 位置一致性如下：`purpose=stream` �
 
 服务端 MAY 对 `limit` 设置上限。超过上限时 SHOULD 使用最大允许值或返回 `param_invalid`。
 
-四个本人列表统一使用条数与字节双界：sidecars 默认 50／最大 100；account-data、read-cursors、consent/results 默认 100／最大 200。排序分别为 realm_id、key、完整 scope 加 track、完整 peer ActorId 的 canonical JSON，均按无符号 UTF-8 字节升序。首次读取固定一致 cut；cursor 绑定完整账号／设备授权实例、operation、含 limit 的完整查询与该 cut。每页仍复核当前披露授权，不能拼接新 cut 的条目或值；cut 过期／丢失返回 cursor_expired，由客户端明确从首页重读。完整 canonical 页含 cursor 不超过 8 MiB，has_more 当且仅当 next_cursor 存在；末页省略 cursor。首版无 key_prefix。AccountSubscribe 基线完整性继续按其独立同步合同核验，分页不替代基线屏障。逐通知归档键和离散状态保持原语义，不能用数量门槛或时间水位顺带归档未处理项。
+四个本人列表统一使用条数与字节双界：sidecars 默认 50／最大 100；account-data、read-cursors、consent/results 默认 100／最大 200。**显式分页例外**：仅上述四类专有本人列表收窄为“有且仅有下一页才带 `next_cursor`”（末页省略 `next_cursor`，`has_more` 等价于 `next_cursor` 存在）；其余一般分页列表仍遵循上文规则（末页允许携带 resume cursor，客户端按 `has_more` 判定）。排序分别为 realm_id、key、完整 scope 加 track、完整 peer ActorId 的 canonical JSON，均按无符号 UTF-8 字节升序。首次读取固定一致 cut；cursor 绑定完整账号／设备授权实例、operation、含 limit 的完整查询与该 cut。每页仍复核当前披露授权，不能拼接新 cut 的条目或值；cut 过期／丢失返回 cursor_expired，由客户端明确从首页重读。完整 canonical 页含 cursor 不超过 8 MiB。首版无 key_prefix。AccountSubscribe 基线完整性继续按其独立同步合同核验，分页不替代基线屏障。逐通知归档键和离散状态保持原语义，不能用数量门槛或时间水位顺带归档未处理项。
+
+**有唯一重建来源的受限线路投影（normative）**：除上述四类列表分页收窄外，v1 仅在存在唯一确定重建来源时精简以下线路投影（不得扩至独立签名、账户落后错误关联、Sidecar 受众原件或独立 current 来源坐标）：
+1. Space/Strand 与本人已读页：仅在页面父键固定时省略子项 `realm_id` 或本人 `actor_id`，保留胜出设备、独立 marker、关系与可见性（未披露关系不表示无人负责）；
+2. Signal 批处理结果：严格等长同序并逐项核对冻结请求摘要后省略可派生的 `scope_ref`，保留 `envelope_digest`；
+3. 私有提交与媒体交换：请求已冻结且响应唯一关联时可省略 `accepted_event_id`（保留 `event_kind`、胜出 marker 与独立 revision）；媒体坐标仅省略同一请求已固定且可唯一还原 `participant_binding` 九字段原签的外部镜像；
+4. Agent scope：以 `resources` 内两个数组为唯一值，去除相等的顶层副本（保持 issuer 原始冻结、内省完整、签名、授权上限与当前门独立）；
+5. FileTransfer：由两常量及 `transfer_id`、`origin_device_id`、`created_at` 重建完全相同的 AAD，省略 `encryption.aad`（分段仍承诺其余参数，禁止加入 `blob_ref`）；
+6. `ak.strand.watch.set`：仅写 payload 省略 `watcher_actor_id`，由完整 `envelope.actor_id` 唯一重建（普通与 Direct 规则、Event ID、签名、current 键与 CAS 同步生效）。
 
 ### 7.2 单 stream 扫描用位置，不用 cursor（normative）
 

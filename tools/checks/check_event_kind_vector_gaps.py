@@ -1,102 +1,351 @@
 #!/usr/bin/env python3
-"""Check the explicit active Event-kind vector-gap backlog."""
+"""Machine-derived active Event-kind evidence and release-gap checker (2349).
+
+Replaces substring/suffix text heuristics with locatable fixture case extraction,
+explicitly separating shape_only, preimage_or_signature, admission_and_state,
+dynamic_construction, and runtime execution results (which live in implementation
+interop/conformance reports, never in static fixture scans).
+"""
 
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
+from typing import Any
 
 
 ROOT = Path(__file__).resolve().parents[2]
 ARTIFACTS = ROOT / "spec" / "v1" / "artifacts"
 REGISTRY = ARTIFACTS / "registry" / "event-kind-vector-gap-registry.json"
 
+REGISTERED_RUNNER_KINDS = frozenset({
+    "json_schema_cases",
+    "json_schema_and_semantic_cases",
+    "named_suite",
+    "script_check",
+    "kat_verification",
+    "behavioral_suite",
+})
 
-def load(path: Path):
+CASE_CONTAINER_KEYS = (
+    "schema_validation_cases",
+    "semantic_cases",
+    "scenario_cases",
+    "lifecycle_cases",
+    "crash_cases",
+    "audit_cases",
+    "accepted_proof_cases",
+    "executable_reduction_cases",
+    "predicate_cases",
+    "projection_admission_cases",
+    "timestamp_gate_cases",
+    "cases",
+    "vectors",
+    "scenarios",
+    "positive_cases",
+    "negative_cases",
+    "test_cases",
+    "event_cases",
+    "transitions",
+    "kat_cases",
+    "entries",
+)
+
+ASSERTION_KEYS = (
+    "expected",
+    "expect_valid",
+    "expected_outcome",
+    "semantic_outcome",
+    "expected_error",
+    "expected_status",
+    "expected_result",
+    "expected_effects",
+    "expected_digest",
+    "expected_signature",
+    "expected_event_id",
+    "expected_canonical_json",
+    "expected_reason_code",
+    "expected_event_kind",
+    "produced_event_kind",
+    "asserted_event_kind",
+)
+
+NEGATIVE_OUTCOME_PREFIXES = ("reject", "deny", "fail", "error", "refuse", "invalid")
+
+
+def load(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def json_evidence(value):
-    """Permission lists describe authority, not exercised Event evidence."""
-    if isinstance(value, dict):
-        result = {}
-        for name, child in value.items():
-            permission_list = (
-                name in {"actions", "permissions"}
+def _active_vector_ids(vector_registry: Any) -> set[str]:
+    if not isinstance(vector_registry, dict):
+        return set()
+    rows = vector_registry.get("vectors", [])
+    if not isinstance(rows, list):
+        return set()
+    return {
+        row["vector_id"]
+        for row in rows
+        if isinstance(row, dict)
+        and isinstance(row.get("vector_id"), str)
+        and row.get("status", "active") == "active"
+    }
+
+
+def _fixture_active_vectors(doc: dict[str, Any], active_vectors: set[str]) -> list[str]:
+    covered = doc.get("covers_vectors")
+    if not isinstance(covered, list):
+        return []
+    return [v for v in covered if isinstance(v, str) and v in active_vectors]
+
+
+def _has_valid_runner(doc: dict[str, Any]) -> bool:
+    runner = doc.get("runner")
+    if not isinstance(runner, dict):
+        return False
+    kind = runner.get("kind")
+    return isinstance(kind, str) and bool(kind.strip())
+
+
+def _is_negative_case(case: dict[str, Any], container_key: str) -> bool:
+    if container_key == "negative_cases":
+        return True
+    if case.get("expect_valid") is False:
+        return True
+    if case.get("expected_error") or case.get("expected_reason_code"):
+        return True
+    for key in ("semantic_outcome", "expected_outcome", "expected"):
+        val = case.get(key)
+        if isinstance(val, str):
+            low = val.strip().lower()
+            if any(low.startswith(prefix) for prefix in NEGATIVE_OUTCOME_PREFIXES):
+                return True
+        elif isinstance(val, dict):
+            if val.get("accepted") is False or val.get("valid") is False or val.get("error_code") or val.get("reason_code"):
+                return True
+    return False
+
+
+def _has_assertion(case: dict[str, Any]) -> bool:
+    for key in ASSERTION_KEYS:
+        if key in case:
+            val = case[key]
+            if val is not None and val != "" and val != [] and val != {}:
+                return True
+    return False
+
+
+def _classify_tier(case: dict[str, Any], container_key: str, doc: dict[str, Any]) -> str:
+    runner_kind = str(doc.get("runner", {}).get("kind", ""))
+    if any(k in case for k in ("expected_effects", "expected_state", "state_after", "expected_commit", "expected_result")) or container_key in ("scenarios", "transitions"):
+        return "admission_and_state"
+    if any(k in case for k in ("expected_signature", "expected_digest", "expected_event_id", "expected_canonical_json", "canonical_json")) or "kat" in runner_kind.lower():
+        return "preimage_or_signature"
+    if container_key == "schema_validation_cases" and "semantic_outcome" not in case:
+        return "shape_only"
+    if "semantic_outcome" in case or "expected_outcome" in case or "expected" in case:
+        return "admission_and_state"
+    return "shape_only"
+
+
+def _extract_static_event_kinds(obj: Any, active_set: set[str], out: set[str]) -> None:
+    if isinstance(obj, dict):
+        kind = obj.get("kind")
+        if (
+            isinstance(kind, str)
+            and kind in active_set
+            and any(k in obj for k in ("payload", "event_id", "actor_id", "scope_ref", "producer_proof"))
+        ):
+            out.add(kind)
+        ek = obj.get("event_kind")
+        if (
+            isinstance(ek, str)
+            and ek in active_set
+            and not any(k in obj for k in ("actions", "permissions"))
+        ):
+            out.add(ek)
+        cj = obj.get("canonical_json")
+        if isinstance(cj, str):
+            try:
+                parsed = json.loads(cj)
+            except json.JSONDecodeError:
+                parsed = None
+            if isinstance(parsed, (dict, list)):
+                _extract_static_event_kinds(parsed, active_set, out)
+        for name, child in obj.items():
+            if (
+                name in {"actions", "permissions", "required_event_kinds"}
                 or name.endswith("_actions")
                 or name.endswith("_permissions")
-            ) and isinstance(child, list)
-            if permission_list:
+            ):
                 continue
-            if name == "canonical_json" and isinstance(child, str):
-                try:
-                    encoded = json.loads(child)
-                except json.JSONDecodeError:
-                    pass
-                else:
-                    if isinstance(encoded, (dict, list)):
-                        child = encoded
-            result[name] = json_evidence(child)
-        return result
-    if isinstance(value, list):
-        return [json_evidence(child) for child in value]
-    return value
+            _extract_static_event_kinds(child, active_set, out)
+    elif isinstance(obj, list):
+        for item in obj:
+            _extract_static_event_kinds(item, active_set, out)
 
 
-def evidence_text() -> str:
-    paths = [
-        *sorted((ARTIFACTS / "fixtures").glob("*.json")),
-        ARTIFACTS / "registry" / "vector-registry.json",
-        ROOT / "spec" / "v1" / "zh" / "conformance" / "conformance-vectors.md",
-        ARTIFACTS / "profiles" / "conformance-profiles.json",
-    ]
-    return "\n".join(
-        json.dumps(json_evidence(load(path)), ensure_ascii=False)
-        if path.suffix == ".json" else path.read_text(encoding="utf-8")
-        for path in paths
+def _extract_dynamic_event_kinds(case: dict[str, Any], active_set: set[str]) -> set[str]:
+    has_reproducible_input = any(
+        k in case and case[k] is not None
+        for k in ("input", "inputs", "seed", "command", "request", "prestate", "steps", "parameters")
     )
+    if not has_reproducible_input:
+        return set()
+    found: set[str] = set()
+    for key in ("expected_event_kind", "produced_event_kind", "asserted_event_kind"):
+        val = case.get(key)
+        if isinstance(val, str) and val in active_set:
+            found.add(val)
+    return found
+
+
+def collect_event_evidence(artifacts_root: Path) -> dict[str, dict[str, Any]]:
+    """Collect locatable, assertion-backed fixture evidence per active Event kind."""
+    event_registry = load(artifacts_root / "registry" / "event-kind-registry.json")
+    active_kinds = sorted(
+        row["event_kind"]
+        for row in event_registry.get("event_kinds", [])
+        if isinstance(row, dict) and row.get("status") == "active"
+    )
+    active_set = set(active_kinds)
+    vector_registry = load(artifacts_root / "registry" / "vector-registry.json")
+    active_vectors = _active_vector_ids(vector_registry)
+
+    coverage: dict[str, dict[str, Any]] = {
+        kind: {
+            "positive_cases": [],
+            "negative_cases": [],
+            "tiers": set(),
+            "active_vectors": set(),
+        }
+        for kind in active_kinds
+    }
+
+    fixtures_dir = artifacts_root / "fixtures"
+    if not fixtures_dir.is_dir():
+        return coverage
+
+    for fixture_path in sorted(fixtures_dir.glob("*.json")):
+        doc = load(fixture_path)
+        if not isinstance(doc, dict):
+            continue
+        if not _has_valid_runner(doc):
+            continue
+        vecs = _fixture_active_vectors(doc, active_vectors)
+        if not vecs:
+            continue
+        rel = fixture_path.relative_to(artifacts_root).as_posix()
+
+        for container_key in CASE_CONTAINER_KEYS:
+            items = doc.get(container_key)
+            if not isinstance(items, list):
+                continue
+            for idx, case in enumerate(items):
+                if not isinstance(case, dict):
+                    continue
+                case_name = case.get("name") or case.get("case_id") or case.get("id")
+                if not isinstance(case_name, str) or not case_name.strip():
+                    continue
+                if not _has_assertion(case):
+                    continue
+                kinds: set[str] = set()
+                _extract_static_event_kinds(case, active_set, kinds)
+                kinds |= _extract_dynamic_event_kinds(case, active_set)
+                if not kinds:
+                    continue
+                is_neg = _is_negative_case(case, container_key)
+                tier = _classify_tier(case, container_key, doc)
+                locator = f"{rel}#{container_key}[{idx}]:{case_name}"
+                for kind in kinds:
+                    entry = coverage[kind]
+                    if is_neg:
+                        entry["negative_cases"].append(locator)
+                    else:
+                        entry["positive_cases"].append(locator)
+                        entry["tiers"].add(tier)
+                    entry["active_vectors"].update(vecs)
+
+    return coverage
+
+
+def compute_uncovered_event_kinds(artifacts_root: Path) -> set[str]:
+    coverage = collect_event_evidence(artifacts_root)
+    return {
+        kind
+        for kind, info in coverage.items()
+        if not info["positive_cases"]
+    }
+
+
+def validate_gap_registry(
+    registry_doc: dict[str, Any],
+    computed_gaps: set[str],
+    *,
+    release_tag: str = "v1.0.0-candidate",
+) -> list[str]:
+    """Validate gap registry against machine-derived gaps and release-tag policy."""
+    errors: list[str] = []
+    rows = registry_doc.get("uncovered_event_kinds")
+    if not isinstance(rows, list):
+        return ["uncovered_event_kinds must be a list"]
+
+    declared: set[str] = set()
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            errors.append(f"row {index} must be an object")
+            continue
+        ek = row.get("event_kind")
+        if not isinstance(ek, str) or not ek.strip():
+            errors.append(f"row {index} missing event_kind")
+            continue
+        if ek in declared:
+            errors.append(f"duplicate event_kind in vector-gap registry: {ek}")
+        declared.add(ek)
+        priority = row.get("priority")
+        if priority not in {"normal", "high", "critical"}:
+            errors.append(f"row {index} ({ek}) has invalid priority {priority!r}")
+        rationale = row.get("rationale")
+        if not isinstance(rationale, str) or not rationale.strip():
+            errors.append(f"row {index} ({ek}) has no rationale")
+
+    missing = sorted(computed_gaps - declared)
+    stale = sorted(declared - computed_gaps)
+    if missing or stale:
+        errors.append(f"vector-gap registry drift: missing={missing}, stale={stale}")
+
+    if release_tag == "v1.0.0":
+        blocking = [
+            row["event_kind"]
+            for row in rows
+            if isinstance(row, dict) and row.get("priority") in {"critical", "high"}
+        ]
+        if blocking:
+            errors.append(
+                f"stable promotion blocked by {len(blocking)} critical/high Event vector gap(s): {blocking[:5]}"
+            )
+    return errors
 
 
 def main() -> int:
-    event_registry = load(ARTIFACTS / "registry" / "event-kind-registry.json")
-    active = {
-        row["event_kind"]
-        for row in event_registry["event_kinds"]
-        if row.get("status") == "active"
-    }
-    text = evidence_text()
-    computed = {
-        kind
-        for kind in active
-        if not any(
-            token in text
-            for token in (
-                kind,
-                kind.replace(".", "_"),
-                "_".join(kind.split(".")[-2:]),
-            )
-        )
-    }
-    rows = load(REGISTRY).get("uncovered_event_kinds", [])
-    declared = {row.get("event_kind") for row in rows}
-    errors: list[str] = []
-    if len(declared) != len(rows):
-        errors.append("duplicate or missing event_kind in vector-gap registry")
-    if declared != computed:
-        errors.append(
-            f"vector-gap registry drift: missing={sorted(computed - declared)}, "
-            f"stale={sorted(declared - computed)}"
-        )
-    for index, row in enumerate(rows):
-        if row.get("priority") not in {"normal", "high", "critical"}:
-            errors.append(f"row {index} has invalid priority")
-        if not isinstance(row.get("rationale"), str) or not row["rationale"].strip():
-            errors.append(f"row {index} has no rationale")
+    computed = compute_uncovered_event_kinds(ARTIFACTS)
+    registry_doc = load(REGISTRY)
+    release_meta_path = ROOT / "spec" / "v1" / "release-metadata.json"
+    release_tag = (
+        load(release_meta_path).get("release_tag", "v1.0.0-candidate")
+        if release_meta_path.is_file()
+        else "v1.0.0-candidate"
+    )
+    errors = validate_gap_registry(registry_doc, computed, release_tag=release_tag)
     if errors:
         for error in errors:
-            print(error)
+            print(error, file=sys.stderr)
         return 1
-    print(f"event-kind vector-gap registry clean ({len(rows)} explicit gaps)")
+    print(
+        f"event-kind vector-gap registry clean ({len(computed)} explicit locatable-case gaps; "
+        f"release_tag={release_tag})"
+    )
     return 0
 
 

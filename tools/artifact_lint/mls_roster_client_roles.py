@@ -151,7 +151,7 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
     except ValueError as error:
         lint.fail(fixture_path, f"claim target scope: {error}")
     for object_name, key_name, domain in (
-        ("claim_receipt", "claim_attestation_signing_key", "ak.peer-keypackage-claim-receipt-v1\n"),
+        ("claim_receipt", "claim_attestation_signing_key", "ak.keypackage.peer_claim_receipt.v1\n"),
         ("claim_attestation", "claim_attestation_signing_key", "ak.keypackage_claim_attestation.v1\n"),
         ("manifest", "manifest_signing_key", "ak.mls_roster_authority_manifest.v1\n"),
     ):
