@@ -179,7 +179,7 @@ sender MUST 使用 durable per-verified-endpoint/scope `u64` allocator。ordinar
 回退或复用。多进程 / 多 tab MUST 共享原子 store/CAS 或单写 owner；process-local counter 不合规。
 UUIDv7、wall clock、`sent_at`、随机 salt 或 AEAD nonce counter 均不得替代该公共 sequence。
 
-Agent 正式首次配对、runtime replacement 和丢失 allocator 后的恢复配对 MUST 使用新签名 key；
+Agent 首次 Claim 授权、runtime replacement 和丢失 allocator 后重新授权 MUST 使用新签名 key；
 replacement admission MUST 至少拒绝与被替换 runtime 相同的 raw key。同 key re-authorization、session
 refresh、pause/resume、MLS epoch 更新、普通重启和保留 allocator 的部署迁移都不创建新 sequence
 domain。仅持私钥但无法证明 allocator 未回退时 MUST 停止发送并走 new-key replacement，不得猜测、
@@ -225,7 +225,7 @@ Signal 把来源授权、联邦准入与端到端身份分成三层，MUST NOT �
 
 | 角色 | 必须独立验证的材料与边界 |
 | --- | --- |
-| sender / source Station local ingress | exact AccountId 的 current accepted device authorization、设备签名 key 和 producer signature；Realm/scope、可验证 StreamCommit、current membership、class action、TTL 与外层 MLS/AAD basis。账号 session 不替代设备授权。 |
+| sender / source Station local ingress | exact AccountId 的 current accepted device 或 Agent 原生授权、端点签名 key 和 producer signature；Realm/scope、可验证 StreamCommit、current membership、class action、TTL 与外层 MLS/AAD basis。账号 session 不替代设备授权。 |
 | destination Station peer ingress | 已认证 source service 对 request body 的 HTTP 签名、source 与完整 sender ActorId 的 routing projection、closed schema、proof transcript 结构/digest、Realm/scope/StreamCommit/current membership/class action/TTL 与外层 MLS/AAD basis。不得把远端设备信任或 producer 验签作为 relay 前置。 |
 | recipient 自己 Station 的 authenticated self 投递 | 发出每个 exact envelope 前完成 current signer/device/Agent、撤销、fence、expiry、成员与 action gate，输出绑定收件账号及连接代际的 delivery_authority；不可用则不投递。 |
 | recipient 客户端 | 核对本连接 exact delivery_authority、producer signature、exact scope/group/epoch/winning state、active leaf 的完整 ActorId/device/key/authorization transition binding、AAD、AEAD、plaintext schema 与 replay/high-water；全部通过后才能展示或产生业务副作用。 |
@@ -442,13 +442,13 @@ clock skew、endpoint、canonical body 与最小披露规则与 §8.3 相同。
 ### 4.3 Source 与 destination admission
 
 source 对每个 envelope MUST 先完成与 local `send` 相同的 §3 source admission，包括 exact
-AccountId 的 current device authorization 与 producer signature，再按当前 accepted joined-member ActorId 的封闭路由投影
+AccountId 的 current device 或 Agent 原生授权 与 producer signature，再按当前 accepted joined-member ActorId 的封闭路由投影
 计算 destination service 集。source 只向至少托管一个 scope 内 active member
 的 service 发一份 request；request 不携带 member、principal、device 或精确产品 target 列表。
 一个 Realm 的多个 destination 由 source 分别直发，不能串成 relay chain。若 envelope 经短期排队，
-source MUST 在实际出站前重新验证 current device authorization、producer proof、current
+source MUST 在实际出站前重新验证端点当前资格、撤权、producer proof、current
 membership/scope/class action、TTL 与 MLS basis，并重算 destination 集；不得只复用 local ingress
-时的成功结果，或把已经失效的 item 交给 destination/recipient 才过滤。
+时的成功结果，或把已经失效的 item 交给 destination/recipient 才过滤。 仅同站完整性受保护的短期队列可复用不可变原件的密码验签结果，须绑定含签名完整 envelope、签名输入、主体、端点、授权实例、方法、公钥与验证规则。任一不符或来源不可证须完整重验。去重命中不证明已验，新入站与收件端不得继承此结果。
 
 destination 在任何 local fanout 前 MUST：
 

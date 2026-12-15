@@ -399,7 +399,8 @@
       "required": [
         "device_id",
         "push_gateway_url",
-        "push_key"
+        "push_key",
+        "request_id"
       ],
       "properties": {
         "device_id": {
@@ -438,6 +439,9 @@
           "type": "boolean",
           "default": false,
           "description": "Receiver device authorization state for ak.profile.push_gateway.visible_notification.v1. Missing or false means this device MUST receive only blind_wakeup output even if the caller service is plaintext-visible; visible metadata requires an explicit per-device opt-in."
+        },
+        "request_id": {
+          "$ref": "./common-ids.schema.json#/$defs/request_id"
         }
       },
       "additionalProperties": false,
@@ -468,24 +472,11 @@
     "push_unregister_device_request_body": {
       "type": "object",
       "required": [
-        "device_id"
+        "registration_id"
       ],
       "properties": {
-        "device_id": {
-          "$ref": "#/$defs/device_id"
-        },
-        "push_key": {
-          "$ref": "#/$defs/push_key"
-        },
-        "app_id": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/non_empty_string"
-            },
-            {
-              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
-            }
-          ]
+        "registration_id": {
+          "$ref": "#/$defs/registration_id"
         }
       },
       "additionalProperties": false,

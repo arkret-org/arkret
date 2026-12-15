@@ -113,7 +113,6 @@
         },
         "audience_id": "ak:did_core:webvh:z6mkfixtureserviceexample",
         "scopes": [
-          "ak.root.identity.log.read.list.v1",
           "ak.self.committed_event.read.scan.v1",
           "ak.self.keys.backups.command.unlock.v1",
           "ak.self.keys.backups.read.list.v1",
@@ -122,7 +121,6 @@
           "ak.self.recovery_session.command.create.v1",
           "ak.self.recovery_session.command.submit_proof.v1",
           "ak.self.recovery_session.resource.get.v1",
-          "ak.self.security_transaction.command.continue.v1",
           "ak.self.security_transaction.command.create.v1",
           "ak.self.security_transaction.resource.get.v1"
         ],
@@ -138,7 +136,7 @@
         },
         "proof_kind": "account_handoff"
       },
-      "canonical_metadata_utf8": "{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\"},\"audience_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\",\"cnf_jkt\":\"AkXIZFzonb59ZmGwyKgi3H3BwMi6amevqdKQiLZhdtc\",\"credential_class\":\"recovery_session\",\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"expires_at\":\"2026-08-08T12:15:00.000Z\",\"holder_binding\":{\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"kind\":\"recovery_candidate_device\"},\"id\":\"ak:session_grant:019a0000-0000-7000-8000-000000000012\",\"issuer_id\":\"ak:did_core:webvh:z6mkfixtureauthaexample\",\"not_before\":\"2026-08-08T12:00:00.000Z\",\"proof_kind\":\"account_handoff\",\"scopes\":[\"ak.root.identity.log.read.list.v1\",\"ak.self.committed_event.read.scan.v1\",\"ak.self.keys.backups.command.unlock.v1\",\"ak.self.keys.backups.read.list.v1\",\"ak.self.keys.read.lookup.v1\",\"ak.self.recovery_policy.resource.get.v1\",\"ak.self.recovery_session.command.create.v1\",\"ak.self.recovery_session.command.submit_proof.v1\",\"ak.self.recovery_session.resource.get.v1\",\"ak.self.security_transaction.command.continue.v1\",\"ak.self.security_transaction.command.create.v1\",\"ak.self.security_transaction.resource.get.v1\"],\"session_id\":\"session-chain-fixture-001\",\"session_public_key\":\"{\\\"crv\\\":\\\"Ed25519\\\",\\\"kty\\\":\\\"OKP\\\",\\\"x\\\":\\\"Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc\\\"}\"}",
+      "canonical_metadata_utf8": "{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\"},\"audience_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\",\"cnf_jkt\":\"AkXIZFzonb59ZmGwyKgi3H3BwMi6amevqdKQiLZhdtc\",\"credential_class\":\"recovery_session\",\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"expires_at\":\"2026-08-08T12:15:00.000Z\",\"holder_binding\":{\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"kind\":\"recovery_candidate_device\"},\"id\":\"ak:session_grant:019a0000-0000-7000-8000-000000000012\",\"issuer_id\":\"ak:did_core:webvh:z6mkfixtureauthaexample\",\"not_before\":\"2026-08-08T12:00:00.000Z\",\"proof_kind\":\"account_handoff\",\"scopes\":[\"ak.self.committed_event.read.scan.v1\",\"ak.self.keys.backups.command.unlock.v1\",\"ak.self.keys.backups.read.list.v1\",\"ak.self.keys.read.lookup.v1\",\"ak.self.recovery_policy.resource.get.v1\",\"ak.self.recovery_session.command.create.v1\",\"ak.self.recovery_session.command.submit_proof.v1\",\"ak.self.recovery_session.resource.get.v1\",\"ak.self.security_transaction.command.create.v1\",\"ak.self.security_transaction.resource.get.v1\"],\"session_id\":\"session-chain-fixture-001\",\"session_public_key\":\"{\\\"crv\\\":\\\"Ed25519\\\",\\\"kty\\\":\\\"OKP\\\",\\\"x\\\":\\\"Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc\\\"}\"}",
       "session_grant": "IiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4_QEE",
       "session_grant_ref": {
         "issuer_id": "ak:did_core:webvh:z6mkfixtureauthaexample",
@@ -623,19 +621,17 @@
           "now": "2026-08-08T12:00:00.000Z",
           "holder_current": true,
           "source_scopes": [
-            "ak.root.identity.log.read.list.v1",
-            "ak.self.recovery_policy.resource.get.v1",
-            "ak.self.recovery_session.command.create.v1",
-            "ak.self.recovery_session.command.submit_proof.v1",
-            "ak.self.recovery_session.resource.get.v1",
             "ak.self.committed_event.read.scan.v1",
             "ak.self.keys.backups.command.unlock.v1",
             "ak.self.keys.backups.read.list.v1",
             "ak.self.keys.read.lookup.v1",
-            "ak.self.security_transaction.command.continue.v1",
+            "ak.self.recovery_policy.resource.get.v1",
+            "ak.self.recovery_session.command.create.v1",
+            "ak.self.recovery_session.command.submit_proof.v1",
+            "ak.self.recovery_session.resource.get.v1",
             "ak.self.security_transaction.command.create.v1",
             "ak.self.security_transaction.resource.get.v1",
-            "ak.root.identity.log.read.list.v1"
+            "ak.self.committed_event.read.scan.v1"
           ],
           "expect": "success",
           "expect_records": 1,
@@ -655,19 +651,17 @@
           "now": "2026-08-08T12:00:00.000Z",
           "holder_current": true,
           "source_scopes": [
-            "ak.root.identity.log.read.list.v1",
-            "ak.self.recovery_policy.resource.get.v1",
-            "ak.self.recovery_session.command.create.v1",
-            "ak.self.recovery_session.command.submit_proof.v1",
-            "ak.self.recovery_session.resource.get.v1",
             "ak.self.committed_event.read.scan.v1",
             "ak.self.keys.backups.command.unlock.v1",
             "ak.self.keys.backups.read.list.v1",
             "ak.self.keys.read.lookup.v1",
-            "ak.self.security_transaction.command.continue.v1",
+            "ak.self.recovery_policy.resource.get.v1",
+            "ak.self.recovery_session.command.create.v1",
+            "ak.self.recovery_session.command.submit_proof.v1",
+            "ak.self.recovery_session.resource.get.v1",
             "ak.self.security_transaction.command.create.v1",
             "ak.self.security_transaction.resource.get.v1",
-            "ak.root.identity.log.read.list.v1"
+            "ak.self.committed_event.read.scan.v1"
           ],
           "expect": "success",
           "expect_records": 1,
@@ -946,7 +940,6 @@
       "granted_scope": [
         "ak.self.security_transaction.resource.get.v1",
         "ak.self.security_transaction.command.create.v1",
-        "ak.self.security_transaction.command.continue.v1",
         "ak.self.recovery_session.resource.get.v1",
         "ak.self.recovery_session.command.submit_proof.v1",
         "ak.self.recovery_session.command.create.v1",
@@ -954,16 +947,14 @@
         "ak.self.keys.read.lookup.v1",
         "ak.self.keys.backups.read.list.v1",
         "ak.self.keys.backups.command.unlock.v1",
-        "ak.self.committed_event.read.scan.v1",
-        "ak.root.identity.log.read.list.v1"
+        "ak.self.committed_event.read.scan.v1"
       ],
       "schema_valid": true
     },
     {
       "name": "duplicate",
       "granted_scope": [
-        "ak.root.identity.log.read.list.v1",
-        "ak.root.identity.log.read.list.v1",
+        "ak.self.committed_event.read.scan.v1",
         "ak.self.committed_event.read.scan.v1",
         "ak.self.keys.backups.command.unlock.v1",
         "ak.self.keys.backups.read.list.v1",
@@ -972,7 +963,6 @@
         "ak.self.recovery_session.command.create.v1",
         "ak.self.recovery_session.command.submit_proof.v1",
         "ak.self.recovery_session.resource.get.v1",
-        "ak.self.security_transaction.command.continue.v1",
         "ak.self.security_transaction.command.create.v1",
         "ak.self.security_transaction.resource.get.v1"
       ],
@@ -981,7 +971,6 @@
     {
       "name": "missing",
       "granted_scope": [
-        "ak.root.identity.log.read.list.v1",
         "ak.self.committed_event.read.scan.v1",
         "ak.self.keys.backups.command.unlock.v1",
         "ak.self.keys.backups.read.list.v1",
@@ -990,7 +979,6 @@
         "ak.self.recovery_session.command.create.v1",
         "ak.self.recovery_session.command.submit_proof.v1",
         "ak.self.recovery_session.resource.get.v1",
-        "ak.self.security_transaction.command.continue.v1",
         "ak.self.security_transaction.command.create.v1"
       ],
       "schema_valid": true
@@ -998,7 +986,6 @@
     {
       "name": "extra",
       "granted_scope": [
-        "ak.root.identity.log.read.list.v1",
         "ak.self.account.read.viewer.v1",
         "ak.self.committed_event.read.scan.v1",
         "ak.self.keys.backups.command.unlock.v1",
@@ -1008,7 +995,6 @@
         "ak.self.recovery_session.command.create.v1",
         "ak.self.recovery_session.command.submit_proof.v1",
         "ak.self.recovery_session.resource.get.v1",
-        "ak.self.security_transaction.command.continue.v1",
         "ak.self.security_transaction.command.create.v1",
         "ak.self.security_transaction.resource.get.v1"
       ],

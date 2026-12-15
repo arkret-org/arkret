@@ -59,7 +59,7 @@
     "cooldown_ms": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 9007199254740991,
+      "maximum": 899999,
       "description": "Minimum wall-clock delay, in milliseconds, between recovery session creation and acceptance of a recovery proof for that session. Receivers MUST reject a proof submitted earlier. Absence is no delay; the value is a signed policy constraint and MUST NOT be ignored."
     },
     "issued_at": {

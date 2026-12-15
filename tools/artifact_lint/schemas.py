@@ -989,7 +989,7 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
         "ak.self.committed_event.read.scan.v1",
         "ak.self.events.command.submit.v1",
     }
-    expected_e2ee = {"ak.self.keys.keypackages.upload.create.v1"}
+    expected_e2ee = {'ak.self.keys.keypackages.command.consume.v1', 'ak.self.keys.keypackages.read.disposal.v1', 'ak.self.keys.keypackages.upload.create.v1', 'ak.self.keys.keypackages.read.claim.v1'}
     expected_activation = {
         "interactive_chat": expected_interactive,
         "realtime_call": {
@@ -1000,6 +1000,8 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
         "e2ee": {
             "ak.self.keys.keypackages.upload.create.v1",
             "ak.self.keys.keypackages.command.consume.v1",
+            "ak.self.keys.keypackages.read.claim.v1",
+            "ak.self.keys.keypackages.read.disposal.v1",
         },
     }
     interactive = set((capability_sets.get("interactive_chat") or {}).get("mandatory_operations") or [])

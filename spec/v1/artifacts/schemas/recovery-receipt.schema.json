@@ -127,45 +127,7 @@
       "description": "Accepted monotonic PCR device generation after completion."
     },
     "proof_summary": {
-      "type": "object",
-      "required": [
-        "kind",
-        "proof_digest"
-      ],
-      "properties": {
-        "kind": {
-          "type": "string",
-          "enum": [
-            "did_root",
-            "recovery_unlock",
-            "device_quorum",
-            "trusted_recovery_service"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "recovery-receipt.schema.json#/properties/proof_summary/properties/kind",
-            "owner": "recovery-receipt.schema.json#/properties/proof_summary/properties/kind",
-            "values": [
-              "did_root",
-              "recovery_unlock",
-              "device_quorum",
-              "trusted_recovery_service"
-            ]
-          }
-        },
-        "proof_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
-          "description": "Canonical-JSON digest of the proof transcript used to satisfy the active recovery policy. Auditors recompute against the originating proof event to verify."
-        },
-        "quorum_participant_count": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991,
-          "description": "Required for device_quorum; equals the number of distinct participating member devices.",
-          "x-arkret-member-role": "count"
-        }
-      },
-      "additionalProperties": false
+      "$ref": "./recovery-session.schema.json#/$defs/proof_summary"
     },
     "recovery_unit": {
       "type": "object",
@@ -402,49 +364,13 @@
     {
       "if": {
         "properties": {
-          "proof_summary": {
-            "properties": {
-              "kind": {
-                "const": "device_quorum",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "recovery-receipt.schema.json#/allOf/0/if/properties/proof_summary/properties/kind",
-                  "owner": "recovery-receipt.schema.json#/allOf/0/if/properties/proof_summary/properties/kind",
-                  "values": [
-                    "device_quorum"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "kind"
-            ]
-          }
-        },
-        "required": [
-          "proof_summary"
-        ]
-      },
-      "then": {
-        "properties": {
-          "proof_summary": {
-            "required": [
-              "quorum_participant_count"
-            ]
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
           "outcome": {
             "not": {
               "const": "completed",
               "x-arkret-value-ownership": {
                 "class": "owned_symbol",
-                "authority": "recovery-receipt.schema.json#/allOf/1/if/properties/outcome/not",
-                "owner": "recovery-receipt.schema.json#/allOf/1/if/properties/outcome/not",
+                "authority": "recovery-receipt.schema.json#/allOf/0/if/properties/outcome/not",
+                "owner": "recovery-receipt.schema.json#/allOf/0/if/properties/outcome/not",
                 "values": [
                   "completed"
                 ]

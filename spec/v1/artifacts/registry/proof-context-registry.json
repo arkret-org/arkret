@@ -1227,7 +1227,6 @@
       "binding_fields": [
         "domain",
         "request_digest",
-        "claim_id",
         "recipient_durable_receipt",
         "consumed_at"
       ],
@@ -1240,6 +1239,7 @@
       "primitive": "detached_signature",
       "binding_fields": [
         "domain",
+        "claim_id",
         "claim_request_id",
         "keypackage_ref",
         "recipient_account_id",

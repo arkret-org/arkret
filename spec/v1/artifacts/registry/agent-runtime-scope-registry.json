@@ -35,10 +35,15 @@
       "selection_rule": "any_activation_operation_present_in_authorizing_key_actions",
       "activation_operations": [
         "ak.self.keys.keypackages.upload.create.v1",
-        "ak.self.keys.keypackages.command.consume.v1"
+        "ak.self.keys.keypackages.command.consume.v1",
+        "ak.self.keys.keypackages.read.claim.v1",
+        "ak.self.keys.keypackages.read.disposal.v1"
       ],
       "mandatory_operations": [
-        "ak.self.keys.keypackages.upload.create.v1"
+        "ak.self.keys.keypackages.upload.create.v1",
+        "ak.self.keys.keypackages.command.consume.v1",
+        "ak.self.keys.keypackages.read.claim.v1",
+        "ak.self.keys.keypackages.read.disposal.v1"
       ]
     },
     "realtime_call": {

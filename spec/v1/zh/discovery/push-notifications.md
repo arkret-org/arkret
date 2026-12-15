@@ -68,6 +68,7 @@ POST /_arkret/edge/push/register-device
 
 ```json fragment
 {
+  "request_id": "ak:request:01964137-0000-7000-8000-000000000001",
   "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
   "push_gateway_url": "https://push.example.com/_arkret/edge/push/notify",
   "push_key": "fcm:eJx9k2...",
@@ -85,6 +86,9 @@ POST /_arkret/edge/push/register-device
 | `app_id` | string | SHOULD | 应用的包名 / Bundle ID |
 | `display_name` | string | MAY | 用户可读设备名 |
 | `visible_notification_opt_in` | boolean | optional（默认 false） | 同一已认证 Account/device 对 visible 通知的显式授权；仅由设备注册更新，不从 notify 取得。 |
+| `request_id` | RequestId | MUST | 同一注册意图持久复用 |
+
+注册和注销均使用 SessionGrant 及匹配 DPoP。Station 核完整账号、受众、设备、当前授权及注册请求或原安装的设备绑定。用户凭据不得交给 Gateway。
 
 Push registration 的作用域是认证 session 的完整 `AccountId`。客户端以同一 principal 在两个 Station 登录时，MUST 分别注册互不相关的 push route / `push_target_id`；服务端不得把一个账号的 push token 或伪名复制到另一个账号。self-service 注册请求不重复携带 `account_id`、`principal_id` 或 `recipient_id`，服务端必须从 session grant 取得 exact `AccountId`，并要求当前服务 DID 等于 `account_id.station_id`。
 
@@ -100,7 +104,7 @@ Push registration 的作用域是认证 session 的完整 `AccountId`。客户�
 
 **`registration_id` 生命周期（normative）**：Station 为每次新 provider route、token 轮换或替代注册生成新的、至少 128-bit entropy 的 `registration_id`；不得复用已终局撤销的值。它只在同一 `(source Station, destination Gateway)` 信任关系内定址一份 immutable installation，不进入 notify。替代安装通过 §3.4 的 `supersedes_registration_id` 精确指向当前前驱；这条 immutable-id 链只排序 Gateway 外部副作用，不参与、覆盖或成为 `ak.device.push_route` 的 `server_revision_cas` 权威。
 
-当请求选择独立存储的公共 Gateway 时，Station 必须在返回本接口 2xx 前完成 §3.4 active handoff、验证 Gateway-signed durable receipt 并与本地 exact registration 原子记录；Gateway 拒绝、不可达、响应丢失或 receipt 不匹配时不得返回成功。相同客户端请求在不确定结果后可能重新开始一次新注册，但 Station 必须以新 `registration_id + supersedes_registration_id` 原子替代已确认的旧安装，不能让重复请求产生两个 current route。
+当请求选择独立存储的公共 Gateway 时，Station 必须在返回本接口 2xx 前完成 §3.4 active handoff、验证 Gateway-signed durable receipt 并与本地 exact registration 原子记录；Gateway 拒绝、不可达、响应丢失或 receipt 不匹配时不得返回成功。 首次接纳按账号、设备、request_id 绑定规范请求摘要，原子冻结安装号、通道、前驱和目标，再交接。同号异体冲突，同体只恢复原安装与结果。同通道前驱未决先收敛，禁止迟到请求改绑。按 api-conventions §6 保留，未决不重置，超过可证窗口不得自动换号。已终结安装只确认失效，不披露旧伪名。登出期间外部交接须追至终局并按原号撤销。
 
 `expires_at` 若出现，MUST 只约束本次 Arkret push registration 记录。Provider token 的平台生命周期、撤销或轮换由 provider adapter 在实现内部处理，或通过新的注册请求提交新的 `push_key`；不得把 provider token 过期时间塞入 `expires_at`。客户端 SHOULD 在 `expires_at` 前主动重注册；到期后服务端 MUST 停止使用该 registration 投递 push，并在下一次注册 / describe / sync 投影中以等价的 `push_registration_expired` 状态或重新注册要求暴露给该 holder。`ak.device.push_route` 的轮换周期仍由 [`../crypto-media/device-lifecycle.md`](../crypto-media/device-lifecycle.md) §5.6.2 约束；若两者都存在，较早失效者控制实际投递。
 
@@ -114,11 +118,9 @@ POST /_arkret/edge/push/unregister-device
 
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| `device_id` | id:device | required | 要注销的设备标识；形态与 §3.1 register 的 `device_id` 一致（typed id `ak:device:<uuidv7>`，如 `ak:device:01964137-0000-7000-8000-000000000000`），MUST byte-for-byte 等于注册时提交的值 |
-| `push_key` | string | optional | 指定要注销的 push token |
-| `app_id` | string | optional | 指定应用包名 / Bundle ID |
+| `registration_id` | opaque string | required | 原注册响应中的确切安装号，账号与设备由当前会话确定 |
 
-成功响应固定为 HTTP 204 且没有 entity body；注册不存在也必须按同一幂等成功处理。不得返回 JSON 占位对象。共享权威状态部署必须先原子提交本地终局注销；使用 §3.4 公共 Gateway 交接的部署还必须取得该 Gateway 对 exact `registration_id` 的 durable revoked receipt 后才可返回 204。Gateway 不可达时 Station 保留 durable revoke intent 并返回失败/可重试响应，不得以 204 伪装远端已经删除。
+成功响应固定为 HTTP 204 且没有 entity body；注册不存在也必须按同一幂等成功处理。不得返回 JSON 占位对象。共享权威状态部署必须先原子提交本地终局注销；使用 §3.4 公共 Gateway 交接的部署还必须取得该 Gateway 对 exact `registration_id` 的 durable revoked receipt 后才可返回 204。Gateway 不可达时 Station 保留 durable revoke intent 并返回失败/可重试响应，不得以 204 伪装远端已经删除。 按原安装号精确重试，异主体统一无内容成功且零写入。已知未决不可当作缺失。签名替代收据及其原请求摘要能证明前驱已终结时无需重复撤销。不得清理后继。
 
 ### 3.3 Station 与 Push Gateway 的职责边界（normative）
 
@@ -149,7 +151,7 @@ active desired state 是闭合 whole-value：`registration_id`、`push_target_id
 - Gateway 必须以 authenticated `Source-Service-ID` 为顶层 tenant partition；同名 `registration_id` 在不同 Station 下是不同对象。数据库键、加密密钥、worker 队列、cache、备份、管理员访问与删除任务都必须保持该分区。
 - `push_key` 只可进入该 tenant 的 provider adapter 与必要的加密静态存储；不得进入应用日志、访问日志、审计正文、metrics label、trace、crash report、receipt 或跨 tenant token/dedup 索引。Gateway 不得比较或合并两个 Station 的 provider token。这里选择的是运营信任和强租户隔离，不声称 Gateway 对重复 provider token 具有密码学不可见性。
 - apply_registration 按 canonical_hash / full_body 去重，不携 notify 的幂等头。精确重放返回原签收据。不同请求另核 (authenticated Source-Service-ID, registration_id) 生命周期，首次 active 原子安装，仅允许原绑定匹配的 active → revoked 终局转换。原地改写 token 或路由返回 `duplicate_conflict` 且零修改。revoked 是该 key 的永久终局；删除私密 route 后仍保留最小 source/key/request-digest/outcome high-water，延迟 active 不得复活。
-- active 携 `supersedes_registration_id` 时，Gateway 必须在一个事务中确认该前驱是同 source tenant、同 device 的当前 active registration，终局 tombstone 前驱并安装新值；前驱缺失、已由其它 successor 替代、错 device、错 target 或跨 tenant 一律冲突且零修改。初始安装不得携该字段。token 轮换和 opt-in 改变都走新 registration + exact supersedes，不做旧值 patch。
+- active 携 `supersedes_registration_id` 时，Gateway 必须在一个事务中确认该前驱是同 source tenant、同 device 的当前 active registration，终局 tombstone 前驱并安装新值；前驱缺失、已由其它 successor 替代、错 device、错 Gateway 或新路由与其它活动安装不可区分 或跨 tenant 一律冲突且零修改。初始安装不得携该字段。token 轮换和 opt-in 改变都走新 registration + exact supersedes，不做旧值 patch。 旧 target 仅取自前驱，换盐允许新旧伪名不同。原地改写禁止，单项撤销仍须精确匹配原 target。跨网关分别结束和建立，不转投旧通知。
 - 成功前 Gateway 必须完成 durable commit，再返回 `push_registration_installation_receipt`。收据绑定 exact request digest、source Station、destination Gateway、registration、target、device、state 与 stored time，并由 Gateway DID detached JWS 签名；它不重复 provider route。Station 必须验证签名与全部回显并 durable 保存后，才可把该 route 视为可用。
 - Gateway 已提交而 Station 未收到响应时，Station 重放同一 body并取得原收据；Station 未取得有效收据时不得报告可用。注销、设备撤销、到期和 provider invalidation 必须停止 Station 产生新的 notify，并驱动同一 registration 的 terminal tombstone；Gateway 一旦提交 tombstone，旧 worker、cache、重放或乱序 active 均不得投递。Gateway 提交 tombstone 前已经 durable 接管的 provider attempt MAY 完成；这条有界在途窗口不是新通知授权，也不得延长或重建 registration。
 

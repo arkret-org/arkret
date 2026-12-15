@@ -549,7 +549,7 @@ components:
     KeyPackagesClaimResponseBody:
       $ref: ../schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_response_body
     KeyPackagesConsumeRequestBody:
-      $ref: ../schemas/keypackage-operations.schema.json#/$defs/keypackages_consume_request_body
+      $ref: ../schemas/keypackage-operations.schema.json#/$defs/recipient_mls_durable_receipt
     KeyPackagesConsumeResponseBody:
       $ref: ../schemas/keypackage-operations.schema.json#/$defs/keypackages_consume_response_body
     KeyPackagesRevokeRequestBody:
@@ -1680,7 +1680,8 @@ paths:
       operationId: ak.edge.push.command.register_device.v1
       parameters: []
       security:
-      - BearerAuth: []
+      - SessionGrantAuth: []
+        DpopProof: []
       responses:
         '200':
           description: Device registration result
@@ -1695,13 +1696,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include signature_invalid, unauthenticated.
+          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
+            signature_invalid, soft_logged_out, unauthenticated.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include account_suspended, capability_denied.
           content:
             application/problem+json:
               schema:
@@ -1843,7 +1845,8 @@ paths:
       operationId: ak.edge.push.command.unregister_device.v1
       parameters: []
       security:
-      - BearerAuth: []
+      - SessionGrantAuth: []
+        DpopProof: []
       responses:
         '204':
           description: Device registration removed; the response has no body.
@@ -1854,13 +1857,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include signature_invalid, unauthenticated.
+          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
+            signature_invalid, soft_logged_out, unauthenticated.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include account_suspended, capability_denied.
           content:
             application/problem+json:
               schema:
@@ -2249,7 +2253,7 @@ paths:
         replay never submits a second Event.
       parameters: []
       security:
-      - BearerAuth: []
+      - SessionGrantAuth: []
         DpopProof: []
       responses:
         '200':
@@ -2273,13 +2277,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include signature_invalid, unauthenticated.
+          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
+            signature_invalid, soft_logged_out, unauthenticated.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include account_suspended, capability_denied.
           content:
             application/problem+json:
               schema:
@@ -2334,7 +2339,7 @@ paths:
       operationId: ak.gate.account.read.claim_device_pairing_code.v1
       parameters: []
       security:
-      - BearerAuth: []
+      - SessionGrantAuth: []
         DpopProof: []
       x-arkret-auth:
         public_metadata: false
@@ -2394,13 +2399,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include signature_invalid, unauthenticated.
+          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
+            signature_invalid, soft_logged_out, unauthenticated.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include account_suspended, capability_denied.
           content:
             application/problem+json:
               schema:
@@ -2742,7 +2748,7 @@ paths:
       operationId: ak.gate.account.command.request_erasure.v1
       parameters: []
       security:
-      - BearerAuth: []
+      - SessionGrantAuth: []
         DpopProof: []
       summary: Record the authenticated holder's explicit account erasure request.
       description: 'The only client entry point for self-initiated account erasure
@@ -2814,13 +2820,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include reauthentication_required, signature_invalid, unauthenticated.
+          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
+            reauthentication_required, signature_invalid, soft_logged_out, unauthenticated.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include account_suspended, capability_denied.
           content:
             application/problem+json:
               schema:
@@ -3131,7 +3138,7 @@ paths:
       operationId: ak.gate.account.command.logout.v1
       parameters: []
       security:
-      - BearerAuth: []
+      - SessionGrantAuth: []
         DpopProof: []
       x-arkret-auth:
         public_metadata: false
@@ -3182,13 +3189,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include signature_invalid, unauthenticated.
+          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
+            signature_invalid, soft_logged_out, unauthenticated.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include account_suspended, capability_denied.
           content:
             application/problem+json:
               schema:
@@ -3404,7 +3412,8 @@ paths:
       operationId: ak.gate.account.command.issue_recovery_completion_grant.v1
       parameters: []
       security:
-      - DpopProof: []
+      - AccountHandoffAuth: []
+        DpopProof: []
       summary: Issue a Standard grant after PCR-policy recovery completion.
       description: 'Uses the still-live Bound AccountHandoff and its HTTP DPoP key to issue
 
@@ -3495,6 +3504,11 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+      x-arkret-auth:
+        public_metadata: false
+        holder_bound_authorization: true
+        notes: All branches require the appropriate AccountHandoff and matching DPoP in addition to the native body
+          proofs.
   /_arkret/gate/account/register:
     servers:
     - url: https://{host}
@@ -3505,16 +3519,13 @@ paths:
       operationId: ak.gate.account.command.register.v1
       parameters: []
       security:
-      - {}
       - AccountHandoffAuth: []
         DpopProof: []
       x-arkret-auth:
         public_metadata: false
-        proof_in_body: true
-        proof_field: proof
-        notes: Generic DID-first registration may use the closed body proof branch. Account-first identity_creation
-          MUST use `DPoP <account_handoff_grant>` plus matching DPoP and the current lease/fence; the root control
-          proof binds the persisted challenge transcript and exact DID operation digest.
+        holder_bound_authorization: true
+        notes: All branches require the appropriate AccountHandoff and matching DPoP in addition to the native body
+          proofs.
       summary: Bind or create a deployment-local account record for a principal.
       description: 'Auth Server lifecycle operation. The request uses principal_id rather
 
@@ -4317,7 +4328,8 @@ paths:
       operationId: ak.gate.account.command.revoke_session.v1
       parameters: []
       security:
-      - BearerAuth: []
+      - SessionGrantAuth: []
+        DpopProof: []
       summary: Revoke session grant or access-token authority.
       description: 'Revokes session grant authority, not device
 
@@ -4423,13 +4435,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include signature_invalid, unauthenticated.
+          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
+            signature_invalid, soft_logged_out, unauthenticated.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include account_suspended, capability_denied.
           content:
             application/problem+json:
               schema:
@@ -11166,6 +11179,7 @@ paths:
           $ref: ../schemas/common-ids.schema.json#/$defs/applet_id
       security:
       - SessionGrantAuth: []
+        DpopProof: []
       responses:
         '200':
           description: Exact registered outcome
@@ -16240,13 +16254,6 @@ paths:
       security:
       - SessionGrantAuth: []
         DpopProof: []
-      - HttpMessageSignature: []
-        SourceServiceId: []
-        DestinationServiceId: []
-        ContentDigest: []
-      - HttpMessageSignature: []
-        ManagedDeviceMetadata: []
-        DestinationServiceId: []
       responses:
         '200':
           description: Issue the committer Station receipt after verifying the original device reservation, commitment

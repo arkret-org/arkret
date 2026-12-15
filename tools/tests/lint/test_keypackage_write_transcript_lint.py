@@ -82,9 +82,7 @@ class KeyPackageWriteTranscriptLintTest(unittest.TestCase):
     def test_did_in_nested_recipient_core_field_fails_schema(self) -> None:
         def mutate(fixture):
             case = self._case(fixture, "consume_single_claim")
-            receipt = case["unsigned_request"][
-                "recipient_durable_receipt"
-            ]
+            receipt = case["unsigned_request"]
             receipt["recipient_agent_id"] = (
                 "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
             )

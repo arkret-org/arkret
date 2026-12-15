@@ -1144,10 +1144,12 @@
       "http": "POST /_arkret/edge/push/register-device",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
-      "idempotency_mechanism": "object_id",
-      "retry_safe": false,
+      "idempotency_mechanism": "request_id",
+      "retry_safe": true,
       "uncertain_outcome": {
-        "strategy": "manual_confirmation"
+        "strategy": "replay_same_operation",
+        "operation_id": "ak.edge.push.command.register_device.v1",
+        "requires_same_request_identity_and_canonical_intent": true
       },
       "request_schema_ref": "schemas/push-operations.schema.json#/$defs/push_register_device_request_body",
       "response_schema_ref": "schemas/push-operations.schema.json#/$defs/push_register_device_response_body",
@@ -1155,12 +1157,13 @@
         "kind": "none",
         "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
       },
-      "notes": "Provided only by the authenticated AccountId.station_id Station role. The optional station.push bundle contains both registration operations; a push_gateway role does not acquire Account registration authority.",
+      "notes": "Provided only by the authenticated AccountId.station_id Station role. The optional station.push bundle contains both registration operations; a push_gateway role does not acquire Account registration authority. Exact replay under the same Account and device only. Bind request_id to one immutable installation.",
       "http_binding": {
         "parameters": [],
         "security": [
           {
-            "BearerAuth": []
+            "SessionGrantAuth": [],
+            "DpopProof": []
           }
         ],
         "responses": {
@@ -1189,21 +1192,24 @@
       "body_class": "non_streaming_json",
       "success_shape_kind": "empty_response",
       "idempotency_mechanism": "object_id",
-      "retry_safe": false,
+      "retry_safe": true,
       "uncertain_outcome": {
-        "strategy": "manual_confirmation"
+        "strategy": "replay_same_operation",
+        "operation_id": "ak.edge.push.command.unregister_device.v1",
+        "requires_same_request_identity_and_canonical_intent": true
       },
       "request_schema_ref": "schemas/push-operations.schema.json#/$defs/push_unregister_device_request_body",
       "durable_effect": {
         "kind": "none",
         "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
       },
-      "notes": "Provided only by the authenticated AccountId.station_id Station role. The optional station.push bundle contains both registration operations; a push_gateway role does not acquire Account registration authority.",
+      "notes": "Provided only by the authenticated AccountId.station_id Station role. The optional station.push bundle contains both registration operations; a push_gateway role does not acquire Account registration authority. Exact replay under the same Account and device only. Address only the original registration_id.",
       "http_binding": {
         "parameters": [],
         "security": [
           {
-            "BearerAuth": []
+            "SessionGrantAuth": [],
+            "DpopProof": []
           }
         ],
         "responses": {
@@ -1553,6 +1559,7 @@
         "parameters": [],
         "security": [
           {
+            "AccountHandoffAuth": [],
             "DpopProof": []
           }
         ],
@@ -1575,6 +1582,11 @@
               }
             }
           }
+        },
+        "x-arkret-auth": {
+          "public_metadata": false,
+          "holder_bound_authorization": true,
+          "notes": "All branches require the appropriate AccountHandoff and matching DPoP in addition to the native body proofs."
         }
       }
     },
@@ -1960,7 +1972,7 @@
         "parameters": [],
         "security": [
           {
-            "BearerAuth": [],
+            "SessionGrantAuth": [],
             "DpopProof": []
           }
         ],
@@ -2014,7 +2026,7 @@
         "parameters": [],
         "security": [
           {
-            "BearerAuth": [],
+            "SessionGrantAuth": [],
             "DpopProof": []
           }
         ],
@@ -2063,7 +2075,9 @@
       "idempotency_mechanism": "none",
       "retry_safe": false,
       "uncertain_outcome": {
-        "strategy": "manual_confirmation"
+        "strategy": "reissue_material",
+        "operation_id": "ak.gate.account.command.issue_recovery_policy_approval.v1",
+        "requires_fresh_request_identity": true
       },
       "durable_effect": {
         "kind": "none",
@@ -2476,7 +2490,6 @@
       "http_binding": {
         "parameters": [],
         "security": [
-          {},
           {
             "AccountHandoffAuth": [],
             "DpopProof": []
@@ -2484,9 +2497,8 @@
         ],
         "x-arkret-auth": {
           "public_metadata": false,
-          "proof_in_body": true,
-          "proof_field": "proof",
-          "notes": "Generic DID-first registration may use the closed body proof branch. Account-first identity_creation MUST use `DPoP <account_handoff_grant>` plus matching DPoP and the current lease/fence; the root control proof binds the persisted challenge transcript and exact DID operation digest."
+          "holder_bound_authorization": true,
+          "notes": "All branches require the appropriate AccountHandoff and matching DPoP in addition to the native body proofs."
         },
         "summary": "Bind or create a deployment-local account record for a principal.",
         "description": "Auth Server lifecycle operation. The request uses principal_id rather\nthan did and never accepts a bare handle. display_name is only a\nbootstrap display field; if persisted it lands in Actor Profile\ndisplay_name via the canonical profile path.\n\nIn the account-first identity_creation branch, the client sends the\nexact reserved unpublished DID operation. The Account Authority verifies\nthe current holder/lease/fence and a fresh proof signed by the\ndid:webvh entry-0 parameters.updateKeys[0] root, then submits the DID\noperation internally and writes the service-account binding only after\naccepted or byte-identical duplicate resolution. Identity root material\nis never accepted. The operation is idempotent by account, principal_id,\nand canonical operation digest.\n\nRegister MAY return signed handle-claim evidence or digest/ref in the\nAccountRegisterResponseBody, but handle issuance, approval, assignment, re-signing,\nand revocation remain issuer/coauth/deployment-governance strands.\n",
@@ -2528,7 +2540,7 @@
         "parameters": [],
         "security": [
           {
-            "BearerAuth": [],
+            "SessionGrantAuth": [],
             "DpopProof": []
           }
         ],
@@ -2580,7 +2592,8 @@
         "parameters": [],
         "security": [
           {
-            "BearerAuth": []
+            "SessionGrantAuth": [],
+            "DpopProof": []
           }
         ],
         "summary": "Revoke session grant or access-token authority.",
@@ -2751,7 +2764,7 @@
         "parameters": [],
         "security": [
           {
-            "BearerAuth": [],
+            "SessionGrantAuth": [],
             "DpopProof": []
           }
         ],
@@ -7554,7 +7567,8 @@
         ],
         "security": [
           {
-            "SessionGrantAuth": []
+            "SessionGrantAuth": [],
+            "DpopProof": []
           }
         ],
         "responses": {
@@ -10403,16 +10417,15 @@
     {
       "operation_id": "ak.self.keys.keypackages.command.claim.v1",
       "http": "POST /_arkret/self/keys/keypackages/claim",
-      "notes": "Session-authenticated entry to the canonical KeyPackage claim carrier. The participant supplies the same closed device|agent requester_authorization and stable service_binding with source/destination service DIDs used by peer claim; deployment trust domains are absent from participant-authored bytes and are bound only by the Station's verified resolution plus outer RFC 9421 headers. The local Station verifies the current durable requester authorization and exact current joined-member ActorId routing projection; local source=destination uses the same destination-authority CAS, while remote targets are durably relayed without rewriting the participant-signed body. Uncertain outcomes are queried by the original claim_request_id and request digest before any exact resend. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+      "notes": "Session-authenticated entry to the canonical KeyPackage claim carrier. The participant supplies the same closed device|agent requester_authorization and stable service_binding with source/destination service DIDs used by peer claim; deployment trust domains are absent from participant-authored bytes and are bound only by the Station's verified resolution plus outer RFC 9421 headers. The local Station verifies the current durable requester authorization and exact current joined-member ActorId routing projection; local source=destination uses the same destination-authority CAS, while remote targets are durably relayed without rewriting the participant-signed body. The requester replays the original signed request with the same claim_request_id. Only the source Station may use peer outcome lookup. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "object_id",
-      "retry_safe": false,
+      "retry_safe": true,
       "uncertain_outcome": {
-        "strategy": "query_operation",
-        "verification_operations": [
-          "ak.self.keys.keypackages.read.claim.v1"
-        ]
+        "strategy": "replay_same_operation",
+        "operation_id": "ak.self.keys.keypackages.command.claim.v1",
+        "requires_same_request_identity_and_canonical_intent": true
       },
       "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_request_body",
       "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_response_body",
@@ -10473,22 +10486,20 @@
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "object_id",
-      "retry_safe": false,
+      "retry_safe": true,
       "uncertain_outcome": {
-        "strategy": "query_operation",
-        "verification_operations": [
-          "ak.self.keys.keypackages.read.disposal.v1",
-          "ak.self.keys.keypackages.read.claim.v1"
-        ]
+        "strategy": "replay_same_operation",
+        "operation_id": "ak.self.keys.keypackages.command.consume.v1",
+        "requires_same_request_identity_and_canonical_intent": true
       },
-      "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_consume_request_body",
+      "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/recipient_mls_durable_receipt",
       "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_consume_response_body",
       "outward_disclosure_policy_id": "ak.outward_disclosure.owner_diagnostic.v1",
       "durable_effect": {
         "kind": "none",
         "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
       },
-      "notes": "Query disposal by the original request identity after an uncertain consume; any resend must preserve the original Idempotency-Key and canonical request. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+      "notes": "Replay the signed recipient durable receipt by claim_id. Restore the original outcome under current disclosure checks. Disposal is independent. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
       "auth_requirements": {
         "managed_device_signature": {
           "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
@@ -10540,13 +10551,12 @@
       "http": "POST /_arkret/self/keys/keypackages/revoke",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
-      "idempotency_mechanism": "object_id",
-      "retry_safe": false,
+      "idempotency_mechanism": "canonical_hash",
+      "retry_safe": true,
       "uncertain_outcome": {
-        "strategy": "query_operation",
-        "verification_operations": [
-          "ak.self.keys.keypackages.read.disposal.v1"
-        ]
+        "strategy": "replay_same_operation",
+        "operation_id": "ak.self.keys.keypackages.command.revoke.v1",
+        "requires_same_request_identity_and_canonical_intent": true
       },
       "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_revoke_request_body",
       "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_revoke_response_body",
@@ -10555,7 +10565,7 @@
         "kind": "none",
         "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
       },
-      "notes": "Query disposal by the original request identity after an uncertain revoke; any resend must preserve the original Idempotency-Key and canonical request. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+      "notes": "Replay the original complete signed device revocation. Restore the original outcome under current disclosure checks. Disposal is independent. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
       "auth_requirements": {
         "managed_device_signature": {
           "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
@@ -10594,7 +10604,8 @@
             }
           }
         }
-      }
+      },
+      "canonical_hash_input": "full_body"
     },
     {
       "operation_id": "ak.self.keys.keypackages.read.claim.v1",
@@ -11074,13 +11085,6 @@
         "kind": "none",
         "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
       },
-      "auth_requirements": {
-        "managed_device_signature": {
-          "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
-          "alternative_to_session_grant": true,
-          "contract": "Accepted Realm actor/Device and exact scope only; closed metadata and nonce follow the registered scenario. No Service or generic self authority."
-        }
-      },
       "outward_disclosure_policy_id": "ak.outward_disclosure.owner_diagnostic.v1",
       "http_binding": {
         "parameters": [],
@@ -11088,17 +11092,6 @@
           {
             "SessionGrantAuth": [],
             "DpopProof": []
-          },
-          {
-            "HttpMessageSignature": [],
-            "SourceServiceId": [],
-            "DestinationServiceId": [],
-            "ContentDigest": []
-          },
-          {
-            "HttpMessageSignature": [],
-            "ManagedDeviceMetadata": [],
-            "DestinationServiceId": []
           }
         ],
         "responses": {
@@ -14003,5 +13996,17 @@
   "discovery_bootstrap_binding": {
     "operation_id": "ak.server.read.describe.v1",
     "binding_kind": "http_json"
-  }
+  },
+  "recovery_session_operations": [
+    "ak.self.committed_event.read.scan.v1",
+    "ak.self.keys.backups.command.unlock.v1",
+    "ak.self.keys.backups.read.list.v1",
+    "ak.self.keys.read.lookup.v1",
+    "ak.self.recovery_policy.resource.get.v1",
+    "ak.self.recovery_session.command.create.v1",
+    "ak.self.recovery_session.command.submit_proof.v1",
+    "ak.self.recovery_session.resource.get.v1",
+    "ak.self.security_transaction.command.create.v1",
+    "ak.self.security_transaction.resource.get.v1"
+  ]
 }

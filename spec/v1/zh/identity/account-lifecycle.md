@@ -430,12 +430,13 @@ POST /_arkret/gate/account/logout
 
 该请求 MUST 使用 `Authorization: DPoP <ak.session.grant>` 出示当前 grant，并带 `DPoP` proof；DPoP `ath` MUST 绑定该 grant，`htu` MUST 绑定由 `gate_account_base_url` 派生出的 `/logout` URL，使 Account Authority 能定位要终结的 grant chain 与 principal device session。客户端 MUST NOT 分别向 Auth Server 与 Station 两个 origin 发起登出；部署内部的分权威调用是 Account Authority 的实现细节。普通客户端可见的 logout endpoint **只有** `POST /_arkret/gate/account/logout`。
 
-1. **客户端** MUST：停止 sync、清除本地 session credential / `session_grant` / OIDC 凭证；hard logout SHOULD 额外清除本设备的 grant-binding(DPoP)私钥，使下次登录轮换 `cnf.jkt`(软恢复路径 MUST 保留该 key 以便 refresh)。
-3. **Account Authority → Principal-side**：issuer grant ledger 是唯一会话授权/吊销真源。Station 的内省缓存只是受既定 TTL 限制的投影，主动失效 SHOULD 执行；敏感 operation 继续强制旁路缓存。hard logout 保留该设备 to-device drop 与 push registration 移除，因为它们是独立投递状态。不得新建或吊销另一份“本地设备会话记录”来代替 grant 状态，也不创建 AccountStatusRecord 或 ak.device.revoke，不擦除设备授权历史。
+1. **客户端**立即停止同步、业务访问和续期，清除普通登录凭据。远端未确认时只可在受保护存储内保留原 grant 和持钥句柄用于原链 logout 新证明重试。终局后释放。要求立即清除或不能安全保留时销毁并标明远端未确认。
+2. **Account Authority** 核原 issuer、受众、链和持有者，耐久终止认证会话与整个 grant 轮换链。重复请求只恢复原结果，已裁剪记录不得触发新清理。
+3. **Account Authority → Principal-side**：issuer grant ledger 是唯一会话授权/吊销真源。Station 的内省缓存只是受既定 TTL 限制的投影，主动失效 SHOULD 执行；敏感 operation 继续强制旁路缓存。hard logout 保留该设备 to-device drop 与 push registration 移除，因为它们是独立投递状态。不得新建或吊销另一份“本地设备会话记录”来代替 grant 状态，也不创建 AccountStatusRecord 或 ak.device.revoke，不擦除设备授权历史。 以退出时的实例或截止位置限定清理，不得删除后续新登录的投递状态。
 
 
 
-**执行顺序与失败语义(normative)**：Auth-side session logout / grant-chain 终结是耐久性关键步，Account Authority SHOULD 先完成步骤 2，再完成 Principal-side 本地清理。若步骤 2 失败且没有可证明的 durable completion，Account Authority MUST 返回可重试 Problem Details（例如 `temporarily_unavailable`），不得返回 2xx typed outcome。若步骤 2 已成功而步骤 3 暂时失败，Account Authority MAY 返回成功前把 Principal-side 清理持久化到 durable retry 队列；重复执行高层 `/logout` MUST 幂等。客户端在收到失败或网络中断时 MUST 只重试 `POST /_arkret/gate/account/logout`，MUST NOT 直接调用 `auth-sessions/logout`。
+**执行顺序与失败语义(normative)**：Auth-side session logout / grant-chain 终结是耐久性关键步，Account Authority SHOULD 先完成步骤 2，再完成 Principal-side 本地清理。若步骤 2 失败且没有可证明的 durable completion，Account Authority MUST 返回可重试 Problem Details（例如 `temporarily_unavailable`），不得返回 2xx typed outcome。若步骤 2 已成功而步骤 3 暂时失败，Account Authority MUST 在返回成功前把 Principal-side 清理持久化到 durable retry 队列；重复执行高层 `/logout` MUST 幂等。客户端在仍持有可用凭据且收到失败或网络中断时 MUST 只重试 `POST /_arkret/gate/account/logout`，MUST NOT 直接调用 `auth-sessions/logout`。
 
 **吊销传播与生效语义(normative)**：Account Authority 内部可同步调用或异步重试 Principal-side 终结，但对客户端返回成功前 MUST 至少保证 Auth-side grant 轮换链已不可续。Station 对会话有效性的唯一判据是 issuer grant ledger 的 session-grant 内省结果，不存在第二份本地 session 授权记录；Auth-side grant/会话被吊销后，Station MUST 在下一次权威查询得到 `active=false` 并 fail closed。实现 MAY 缓存内省结果，但该有界缓存的绝对 TTL（≤120s）就是吊销生效的唯一上界，MUST NOT 由任何本地记录另行延长；敏感 operation MUST 旁路缓存取 fresh 结果，高安全 profile SHOULD 采用更短 TTL。Auth Server / Station MUST NOT 依赖对方主动 push 吊销；Account Authority 是客户端可见的编排边界。
 

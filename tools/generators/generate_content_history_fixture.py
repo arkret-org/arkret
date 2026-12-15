@@ -217,9 +217,9 @@ def build(include_sources=False):
     human_producer = copy.deepcopy(context['producer'])
     human_outer = {**outer, 'actor_id': human_producer['actor_id']}
     agent_signer = Ed25519PrivateKey.from_private_bytes(bytes([234]) * 32)
-    agent = {'actor_id': {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:web:agent.example',
+    agent = {'actor_id': {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:key:z6MksUjeM2FVUnipsFW6Q4p9TZe6eXooex5LBzAWe988QSPG',
              'station_id': human_producer['actor_id']['account_id']['station_id']}},
-             'endpoint': {'kind': 'agent_runtime', 'verification_method': 'did:web:agent.example#runtime-key'},
+             'endpoint': {'kind': 'agent_runtime', 'verification_method': 'did:key:z6MksUjeM2FVUnipsFW6Q4p9TZe6eXooex5LBzAWe988QSPG#runtime-key'},
              'authorization_event_ref': event_ref,
              'signature_key_base64url': b64(agent_signer.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw))}
     source_plaintexts = {'encrypted_content': jcs({'kind': 'ak.content.text', 'body': 'original recoverable content', 'format': 'plain'}),

@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/checks/check_protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:043aaa66238c7ac93780090b6d264fd5b3c371be968ef352b7022dabb605f2a8",
+  "contract_digest": "sha256:2865668ff3677fdb90f684589ed4a7eae1bebb707747298e7b40851fdf4a69ab",
   "encoding_profile_digest": "sha256:7f076f10c4caa1efe2cefbca067ab784e7b442bd5ab4ca42081ccbd06c0a4ef6",
   "schemas": [
     {
@@ -371,7 +371,7 @@
     },
     {
       "file": "keypackage-operations.schema.json",
-      "digest": "sha256:fb7f57388bc4d1a0cb7e49b9bd009385b7ef22a53826c8b805d26f6fa667ed64"
+      "digest": "sha256:2c495cbaf3d6996733e07dc2f4f36644dfb0cb784e6e8f53a5f00d29f7805739"
     },
     {
       "file": "keys-operations.schema.json",
@@ -483,7 +483,7 @@
     },
     {
       "file": "push-operations.schema.json",
-      "digest": "sha256:d64f4f8d0d66d71ea41c593b5a580bcec3be428a910b04f4d0126258040d0ff7"
+      "digest": "sha256:ba7a8260ef1499dab52bac4e74baecce4f63f1dd6719f676bffe18821544f202"
     },
     {
       "file": "push-rules.schema.json",
@@ -575,15 +575,15 @@
     },
     {
       "file": "recovery-policy.schema.json",
-      "digest": "sha256:73d314a9aa9341ba1525b648ce6832f9865034e8ffa1680c45458db42e52a515"
+      "digest": "sha256:5edfa3157991556cd6ec182ab54771f87fe56491d46eb76e64f00c35ea916369"
     },
     {
       "file": "recovery-receipt.schema.json",
-      "digest": "sha256:c1ed5ba0cd1afe7c1332325bcb5eb9f2530fb58df8356da29a9ae9d6baf94946"
+      "digest": "sha256:26ad06e3b02f6f13bed4ef1410e17066ce8a6c53773cd3cea4835e9a0ac39671"
     },
     {
       "file": "recovery-session.schema.json",
-      "digest": "sha256:b7a346a8387a0a1562ad8300b78c56a8737acb3e986c1ff3b5b8f240f677bb63"
+      "digest": "sha256:c2bb5efb58129cb724ba88ebf71d9723fcefe18651a211d6c1797754d0ee715a"
     },
     {
       "file": "registration-did-evidence.schema.json",
@@ -721,11 +721,11 @@
     },
     {
       "file": "agent-runtime-scope-registry.json",
-      "digest": "sha256:3f151c8684d064c24a53f54fb9d7fdb4962d4349165bd9cea57eb9a197a57abd"
+      "digest": "sha256:6ab27e035e081aae6b0c8b1c8f9e10b3d263d1fff2bc7edaabd449f332d2dd84"
     },
     {
       "file": "applet-managed-authority-registry.json",
-      "digest": "sha256:1997da7f2c1fe4607bb42788d016b84d9064c33b774d6eae5fb5f1415644edf9"
+      "digest": "sha256:aad9be2d164a32f194b12c7ae0b1b44d57c55a67c1909d8239a19c5bca084136"
     },
     {
       "file": "authority-set-policy-registry.json",
@@ -749,7 +749,7 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:5c89be9892535182992a0666bb5e3059cc09e5d0a4a047bb4c5e7a505f0c22fb"
+      "digest": "sha256:01ebff0b3d54fb09818f49ebea68b5d7bfb221c37bdaf744d81c62679376969d"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
@@ -805,7 +805,7 @@
     },
     {
       "file": "normative-clause-registry.json",
-      "digest": "sha256:370dbe61970f70de3496d1d14a558d807d8f6348037d6e28f3f7d99cec695217"
+      "digest": "sha256:ee37dea239632046e73561a7ef76ebf0c1ecf1d9a96c386b42440dccfb074d91"
     },
     {
       "file": "operation-clause-registry.json",
@@ -837,7 +837,7 @@
     },
     {
       "file": "proof-context-registry.json",
-      "digest": "sha256:3b8c8a9beae3475c006f909bf73ac0b8eaf0d7e465e975b1d0becf89feb9952a"
+      "digest": "sha256:02e03f281ef18c9667078a6b66a8c8386b36844c927457e96f1efb24daa90e68"
     },
     {
       "file": "protocol-layer-registry.json",
@@ -885,12 +885,12 @@
     },
     {
       "file": "test-material-registry.json",
-      "digest": "sha256:bb2adafd65f0753e9cda0389cd7f276ea978b0fbf25befc90c26f3c7d15fd038"
+      "digest": "sha256:7e6b628f8f888ddd0a2bda99d817d71690917bba9ccdb950451e4e2c2759a0ea"
     },
     {
       "file": "vector-registry.json",
       "digest": "sha256:baf237072473219623dfd58caa0ba697f97ad5aab150e3ba69395cc0fc3637c4"
     }
   ],
-  "openapi_digest": "sha256:4009cc6ccce40bbc2eb686eb0cd6701d53cf92566b6f28718230a2f80eefad51"
+  "openapi_digest": "sha256:6b761001035fe632173f5985838b2fb20e089e4ba6ae046a0fe097cac37c8acc"
 }

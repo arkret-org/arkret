@@ -2269,6 +2269,16 @@
           "direction": "provide",
           "operation_id": "ak.self.keys.keypackages.command.revoke.v1",
           "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.keys.keypackages.read.claim.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.keys.keypackages.read.disposal.v1",
+          "binding_kind": "http_json"
         }
       ],
       "required_event_kinds": [
@@ -3043,6 +3053,16 @@
         {
           "direction": "consume",
           "operation_id": "ak.self.keys.backups.command.issue_delete_challenge.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "consume",
+          "operation_id": "ak.self.keys.keypackages.read.claim.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "consume",
+          "operation_id": "ak.self.keys.keypackages.read.disposal.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -4552,6 +4572,16 @@
         {
           "direction": "provide",
           "operation_id": "ak.self.agent.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.keys.keypackages.read.claim.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.keys.keypackages.read.disposal.v1",
           "binding_kind": "http_json"
         }
       ],

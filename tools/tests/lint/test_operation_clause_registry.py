@@ -36,7 +36,9 @@ class OperationClauseTests(unittest.TestCase):
         return "\n".join(lint.errors)
 
     def test_current_registry_includes_non_retryable_writes(self):
-        self.assertIs(self.rows[WRITE]["retry_safe"], False)
+        self.assertIs(self.rows["ak.self.keys.keypackages.upload.create.v1"]["retry_safe"], False)
+        self.assertIs(self.rows[WRITE]["retry_safe"], True)
+        self.assertEqual(self.rows[WRITE]["idempotency_mechanism"], "request_id")
         self.assertEqual(self.errors(), "")
 
     def test_swapped_valid_selectors(self):

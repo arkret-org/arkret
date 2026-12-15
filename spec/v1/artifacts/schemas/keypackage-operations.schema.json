@@ -26,7 +26,7 @@
       "$ref": "#/$defs/peer_keypackages_claim_query_response_body"
     },
     {
-      "$ref": "#/$defs/keypackages_consume_request_body"
+      "$ref": "#/$defs/recipient_mls_durable_receipt"
     },
     {
       "$ref": "#/$defs/keypackages_consume_response_body"
@@ -537,11 +537,6 @@
             "anyOf": [
               {
                 "required": [
-                  "intended_scope"
-                ]
-              },
-              {
-                "required": [
                   "agent_verification_method"
                 ]
               },
@@ -564,11 +559,6 @@
                 "required": [
                   "device_id"
                 ]
-              },
-              {
-                "required": [
-                  "intended_scope"
-                ]
               }
             ]
           }
@@ -579,14 +569,8 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id",
           "description": "Complete holder ActorId whose exact RFC 8785/JCS UTF-8 bytes are carried by every uploaded KeyPackage BasicCredential. The account principal MUST equal principal_id."
         },
-        "principal_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
         "device_id": {
           "$ref": "#/$defs/device_id"
-        },
-        "intended_scope": {
-          "$ref": "./event-payload.schema.json#/$defs/effective_scope/oneOf/0"
         },
         "agent_verification_method": {
           "$ref": "./common-ids.schema.json#/$defs/did_url"
@@ -602,8 +586,7 @@
           "minItems": 1
         },
         "endpoint_signature": {
-          "$ref": "#/$defs/signature",
-          "description": "Required authoritative batch signature over the complete typed upload request with only this top-level signature omitted, using the ak.self.keys.keypackages.upload.create.v1 domain. The selected human device or Agent runtime endpoint signs the same transcript."
+          "$ref": "#/$defs/write_signature"
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp"
@@ -631,35 +614,6 @@
           "then": {
             "required": [
               "device_id"
-            ],
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "principal_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "agent_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "agent_verification_method"
-                  ]
-                },
-                {
-                  "required": [
-                    "agent_key_authorize_event_id"
-                  ]
-                }
-              ]
-            }
-          },
-          "else": {
-            "required": [
-              "principal_id"
             ]
           }
         }
@@ -2873,6 +2827,7 @@
       "type": "object",
       "required": [
         "domain",
+        "claim_id",
         "claim_request_id",
         "keypackage_ref",
         "recipient_id",
@@ -2999,6 +2954,9 @@
             ]
           }
         },
+        "claim_id": {
+          "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_ref"
+        },
         "claim_request_id": {
           "$ref": "#/$defs/claim_request_id"
         },
@@ -3049,7 +3007,7 @@
           "$ref": "#/$defs/timestamp"
         },
         "signature": {
-          "$ref": "#/$defs/signature"
+          "$ref": "#/$defs/write_signature"
         },
         "recipient_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
@@ -3064,7 +3022,6 @@
       "required": [
         "domain",
         "request_digest",
-        "claim_id",
         "recipient_durable_receipt",
         "consumed_at",
         "signature"
@@ -3084,9 +3041,6 @@
         "request_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
-        "claim_id": {
-          "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_ref"
-        },
         "recipient_durable_receipt": {
           "$ref": "#/$defs/recipient_mls_durable_receipt"
         },
@@ -3094,34 +3048,12 @@
           "$ref": "#/$defs/timestamp"
         },
         "signature": {
-          "$ref": "#/$defs/signature"
+          "$ref": "#/$defs/write_signature"
         }
       },
       "additionalProperties": false,
-      "description": "Recipient Station signed durable consume acknowledgement. recipient_durable_receipt is the sole carrier of claim request, KeyPackage, Welcome, Realm, MLS group, epoch, and recipient service coordinates. The service-generated request_digest, claim_id, and consumed_at plus the complete nested durable receipt are covered by signature. For an ordinary KeyPackage it is issued only after the exact single-use claim transitions to consumed. For a reusable last-resort KeyPackage it terminally acknowledges only that exact claim audit while the KeyPackage row remains published. Same exact consume replays this receipt; any claim, coordinate, signer-branch or evidence mismatch conflicts.",
+      "description": "Station signs the complete signed recipient receipt, digest of that signed request, domain and consumption time. The nested claim_id identifies exactly one claim even for a reusable package.",
       "x-arkret-signature-domain": "ak.keypackage.consume_receipt.v1"
-    },
-    "keypackages_consume_request_body": {
-      "type": "object",
-      "required": [
-        "claim_id",
-        "recipient_durable_receipt",
-        "signature"
-      ],
-      "properties": {
-        "claim_id": {
-          "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_ref"
-        },
-        "recipient_durable_receipt": {
-          "$ref": "#/$defs/recipient_mls_durable_receipt",
-          "description": "Sole consume authority and coordinate carrier. Its closed device or Agent signer branch authorizes the command and binds the owner, KeyPackage, Welcome, Realm, MLS group, epoch, and recipient service."
-        },
-        "signature": {
-          "$ref": "#/$defs/signature",
-          "description": "Signature over the typed consume request with this field omitted, using the ak.self.keys.keypackages.command.consume.v1 domain."
-        }
-      },
-      "additionalProperties": false
     },
     "keypackages_consume_response_body": {
       "type": "object",
@@ -3151,8 +3083,7 @@
           "$ref": "#/$defs/device_id"
         },
         "signature": {
-          "$ref": "#/$defs/signature",
-          "description": "Signature over the typed revoke request with this field omitted, using the ak.self.keys.keypackages.command.revoke.v1 domain."
+          "$ref": "#/$defs/write_signature"
         },
         "reason": {
           "$ref": "string-profiles.schema.json#/$defs/audit_reason_text"
@@ -3841,6 +3772,22 @@
       "minLength": 22,
       "maxLength": 128,
       "description": "CSPRNG-minted claim transaction token carrying at least 128 bits of unpredictable entropy (device-lifecycle.md section 9.2.1); never a UUIDv7."
+    },
+    "write_signature": {
+      "type": "object",
+      "required": [
+        "kid",
+        "signature"
+      ],
+      "properties": {
+        "kid": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "signature": {
+          "$ref": "#/$defs/base64url"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

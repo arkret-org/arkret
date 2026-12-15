@@ -24,7 +24,7 @@ def endpoint(seed, device=None, method=None, authorization=1, principal="signal.
     key = Ed25519PrivateKey.from_private_bytes(bytes([seed]) * 32)
     return {
         "actor_id": {"kind": "account", "account_id": {
-            "principal_id": "ak:did_core:web:" + principal,
+            "principal_id": "ak:did_core:" + (principal if method else "web:" + principal),
             "station_id": "ak:did_core:web:" + station}},
         "endpoint": ({"kind": "device", "device_id": device} if device else
                      {"kind": "agent_runtime", "verification_method": method}),
@@ -39,7 +39,7 @@ def build(source):
     given, expected = kat["input"], kat["expected"]
     phone = endpoint(1, "ak:device:01904100-0000-7000-8000-000000000006")
     laptop = endpoint(2, "ak:device:01904100-0000-7000-8000-00000000000e", authorization=2)
-    agent = endpoint(3, method="did:web:agent.example#runtime-1", principal="agent.example", authorization=3)
+    agent = endpoint(3, method="did:key:z6MksUjeM2FVUnipsFW6Q4p9TZe6eXooex5LBzAWe988QSPG#runtime-1", principal="key:z6MksUjeM2FVUnipsFW6Q4p9TZe6eXooex5LBzAWe988QSPG", authorization=3)
     domains = {
         "human_phone": phone,
         "human_laptop": laptop,
@@ -49,7 +49,7 @@ def build(source):
         "human_new_leaf_key": {**phone, "signature_key_base64url": laptop["signature_key_base64url"]},
         "agent_old": agent,
         "agent_new_key": {**agent, "signature_key_base64url": phone["signature_key_base64url"]},
-        "agent_new_method": {**agent, "endpoint": {"kind": "agent_runtime", "verification_method": "did:web:agent.example#runtime-2"}},
+        "agent_new_method": {**agent, "endpoint": {"kind": "agent_runtime", "verification_method": "did:key:z6MksUjeM2FVUnipsFW6Q4p9TZe6eXooex5LBzAWe988QSPG#runtime-2"}},
         "agent_reauthorized": {**agent, "authorization_event_ref": event(5)},
     }
     exporter_secret = bytes.fromhex(given["exporter_secret_hex"])

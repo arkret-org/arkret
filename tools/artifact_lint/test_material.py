@@ -565,7 +565,7 @@ def check_did_key_artifact_values(lint: Lint) -> None:
             and re.fullmatch(r"(?!ak:)[a-zA-Z0-9._:-]{1,256}", selector)
         )
 
-    def visit(path: Path, node: Any, pointer: str, allowed_invalid_prefix: str | None) -> None:
+    def visit(path: Path, node: Any, pointer: str, allowed_invalid_prefix: str | None, producer: str = "") -> None:
         if isinstance(node, dict):
             for key, value in node.items():
                 token = str(key).replace("~", "~0").replace("/", "~1")
@@ -573,7 +573,13 @@ def check_did_key_artifact_values(lint: Lint) -> None:
                 # direct Agent-runtime ContactProducerSigner select an Agent PCR key under
                 # the birth did:key base. Self-certifying proof URLs keep their own
                 # repeated-multibase fragment rule.
-                is_agent_endpoint = node.get("kind") == "agent_runtime"
+                is_agent_endpoint = (
+                    node.get("kind") == "agent_runtime"
+                    or (producer.startswith("ak:did_core:key:") and isinstance(value, str)
+                        and value.startswith("did:" + producer.removeprefix("ak:did_core:") + "#"))
+                    or node.get("sender_kind") == "agent"
+                    or "agent_authorization_event_ref" in node
+                )
                 is_agent_proof = node.get("proof_kind") == "agent_key_proof"
                 is_agent_direct_contact_signer = set(node) == {
                     "verification_method",
@@ -587,7 +593,7 @@ def check_did_key_artifact_values(lint: Lint) -> None:
                 } or (
                     key == "leaf_signature_key" and "agent_id" in node
                 ) or (
-                    key == "kid" and ("private_key_seed" in node or "signature_algorithm" in node)
+                    key == "kid" and ("private_key_seed" in node or "signature_algorithm" in node or pointer.endswith("/recipient_durable_receipt/signature"))
                 )
                 if (
                     (
@@ -605,14 +611,18 @@ def check_did_key_artifact_values(lint: Lint) -> None:
                         continue
                     if (
                         key == "kid"
-                        and ("private_key_seed" in node or "signature_algorithm" in node)
+                        and ("private_key_seed" in node or "signature_algorithm" in node or pointer.endswith("/recipient_durable_receipt/signature"))
                         and _decode_did_key(value)[1] is None
                     ):
                         continue
                     if not _is_valid_agent_runtime_method(value):
                         lint.fail(path, f"{pointer}/{token}: invalid Agent birth DID or runtime key selector")
                     continue
-                visit(path, value, f"{pointer}/{token}", allowed_invalid_prefix)
+                actor = node.get("actor_id")
+                account = actor.get("account_id") if isinstance(actor, dict) else None
+                principal = account.get("principal_id") if isinstance(account, dict) else None
+                visit(path, value, f"{pointer}/{token}", allowed_invalid_prefix,
+                      principal if key == "producer_proof" and isinstance(principal, str) else "")
             return
         if isinstance(node, list):
             for index, value in enumerate(node):

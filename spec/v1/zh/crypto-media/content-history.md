@@ -785,7 +785,7 @@ preimage可流式解析／散列，不截断账户的scope总数，也不为缩�
 
 本节仅处理已prepared原生episode的完整固定inventory，不产生membership、管理员权、历史权限或新episode。
 scope_cleanup保持rekeyed／removed／terminated三态；仍有参与资格的目标首次收尾走§5的rekeyed。
-资格包括§6.1原Agent PCR controller窄角色，不能仅因无普通Member行误判退群。
+按实际业务群成员与端点资格核验，Agent PCR 无 MLS 恢复收尾分支。
 本节先检查当前reader，再区分首次签发与已有终局续读；不能把当前群成员资格当历史证明的读取门。
 
 **终态与保密边界**：removed证明在其首次终局cut全部被替换endpoint已实际移除；terminated证明原scope依据登记生命周期

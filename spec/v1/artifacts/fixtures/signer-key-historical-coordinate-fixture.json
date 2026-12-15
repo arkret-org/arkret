@@ -46,11 +46,11 @@
       "actor": {
         "kind": "account",
         "account_id": {
-          "principal_id": "ak:did_core:web:agent.example",
+          "principal_id": "ak:did_core:key:z6MksUjeM2FVUnipsFW6Q4p9TZe6eXooex5LBzAWe988QSPG",
           "station_id": "ak:did_core:web:station.example"
         }
       },
-      "verification_method": "did:web:agent.example#runtime-1",
+      "verification_method": "did:key:z6MksUjeM2FVUnipsFW6Q4p9TZe6eXooex5LBzAWe988QSPG#runtime-1",
       "committed_event_ref": {
         "event_id": "ak:event:ARTzU1T6HTPffn8VGBicK6XWx4KIC4PXvv0NX-EMSj4G",
         "commit_id": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",

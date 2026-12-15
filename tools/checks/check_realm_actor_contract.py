@@ -157,6 +157,7 @@ class RealmActorContractTests(unittest.TestCase):
             'ak.self.keys.keypackages.command.consume.v1',
             'ak.self.keys.keypackages.command.revoke.v1',
             'ak.self.keys.keypackages.read.claim.v1',
+            'ak.self.keys.keypackages.read.disposal.v1',
             'ak.self.keys.keypackages.upload.create.v1',
             'ak.self.mls.read.group_state_material.v1',
             'ak.self.mls.read.removal_targets.v1',

@@ -912,7 +912,6 @@ def check_openapi_auth_semantics(lint: Lint) -> None:
         "ak.edge.applet.read.protocol_metadata.v1",
     }
     proof_in_body_operations = {
-        "ak.gate.account.command.register.v1",
         "ak.gate.account.command.issue_session_grant.v1",
         "ak.open.invite_locator.read.resolve.v1",
         "ak.open.device_pairing.command.stage.v1",
@@ -949,6 +948,14 @@ def check_openapi_auth_semantics(lint: Lint) -> None:
 
     for operation_id, operation in operations.items():
         security = operation.get("security")
+        for alternative in security or []:
+            if "SessionGrantAuth" in alternative and "DpopProof" not in alternative:
+                lint.fail(openapi_path, f"{operation_id} requires DpopProof in every SessionGrantAuth alternative")
+        if operation_id in {
+            "ak.gate.account.command.register.v1",
+            "ak.gate.account.command.issue_recovery_completion_grant.v1",
+        } and security != [{"AccountHandoffAuth": [], "DpopProof": []}]:
+            lint.fail(openapi_path, f"{operation_id} requires holder-bound AccountHandoff in all branches")
         if security == []:
             auth = operation.get("x-arkret-auth")
             proof_in_body = (

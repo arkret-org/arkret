@@ -109,6 +109,7 @@
       "source_fixtures": [
         "spec/v1/artifacts/fixtures/content-bound-event-id-fixture.json",
         "spec/v1/artifacts/fixtures/detached-object-signature-kat-fixture.json",
+        "spec/v1/artifacts/fixtures/keypackage-write-transcript-fixture.json",
         "spec/v1/artifacts/fixtures/mls-keypackage-endpoint-kat-fixture.json",
         "spec/v1/artifacts/fixtures/pcr-genesis-fixture.json",
         "spec/v1/artifacts/fixtures/websocket-binding-fixture.json"
@@ -991,6 +992,7 @@
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/keypackage-lifecycle-fixture.json",
+        "spec/v1/artifacts/fixtures/keypackage-write-transcript-fixture.json",
         "spec/v1/artifacts/fixtures/mimi-key-material-claim-fixture.json",
         "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json"
       ]

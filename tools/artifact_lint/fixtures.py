@@ -3803,7 +3803,24 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
             signature_bytes = decode_base64url("consume receipt signature", signature_text)
             if signature_bytes is not None:
                 try:
-                    verifying_key.verify(signature_bytes, expected_signing_input)
+                    request = signed_receipt["recipient_durable_receipt"]
+                    request_bytes = canonical_json(request).encode("utf-8")
+                    if signed_receipt["request_digest"] != "sha256:" + hashlib.sha256(request_bytes).hexdigest():
+                        lint.fail(fixture_path, "consume receipt digest must bind the signed request")
+                    inner = request["signature"]
+                    if inner["kid"] != kid or inner["kid"] != request["recipient_agent_verification_method"]:
+                        lint.fail(fixture_path, "consume endpoint key mismatch")
+                    verifying_key.verify(
+                        decode_base64url("recipient signature", inner["signature"]),
+                        b"ak.mls.recipient_durable_receipt.v1\n" + canonical_json(
+                            {key: value for key, value in request.items() if key != "signature"}
+                        ).encode("utf-8"),
+                    )
+                    station_key = fixture["station_test_key"]
+                    if signature_object.get("kid") != station_key["kid"]:
+                        lint.fail(fixture_path, "consume receipt must use the Station key")
+                    station = Ed25519PrivateKey.from_private_bytes(decode_base64url("Station seed", station_key["private_key_seed"]))
+                    station.public_key().verify(signature_bytes, expected_signing_input)
                 except InvalidSignature:
                     lint.fail(
                         fixture_path,
@@ -3820,8 +3837,8 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
         if operation_id != expected_operations.get(name):
             lint.fail(fixture_path, f"{name}.operation_id is not the registered transcript operation")
             continue
-        if domain != operation_id + "\n":
-            lint.fail(fixture_path, f"{name}.domain must equal operation_id plus newline")
+        if domain != ("ak.mls.recipient_durable_receipt.v1" if name == "consume_single_claim" else operation_id) + "\n":
+            lint.fail(fixture_path, f"{name}.domain must equal the registered signing domain plus newline")
             continue
 
         canonical = canonical_json(unsigned)
@@ -3846,7 +3863,6 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
 
         signature_object = {
             "kid": kid,
-            "signature_algorithm": "Ed25519",
             "signature": case.get("signature"),
         }
         schema_ref = operation_schema_refs.get(operation_id)

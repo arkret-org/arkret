@@ -69,7 +69,7 @@
       "name": "app_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
       "category": "external_system_identifier",
-      "occurrences": 4,
+      "occurrences": 3,
       "example_path": "agent-operations.schema.json#/$defs/device_metadata/properties/app_id",
       "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
     },
@@ -453,7 +453,7 @@
       "name": "registration_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)[A-Za-z0-9._~-]{22,128}$\"]]",
       "category": "opaque_correlation",
-      "occurrences": 4,
+      "occurrences": 5,
       "example_path": "push-operations.schema.json#/$defs/push_register_device_response_body/properties/registration_id",
       "reason": "High-entropy pairwise handle used to address one immutable Station-to-Gateway registration; the authenticated source tenant and stored record, not the handle alone, carry authority."
     },

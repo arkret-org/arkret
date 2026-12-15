@@ -59,20 +59,8 @@ def build_fixture(previous: dict) -> dict:
     recovery["holder_binding"] = {"kind": "recovery_candidate_device", "device_id": DEVICE}
     recovery["device_id"] = DEVICE
     recovery.pop("device_binding")
-    declared_scopes = [
-        "ak.root.identity.log.read.list.v1",
-        "ak.self.recovery_policy.resource.get.v1",
-        "ak.self.recovery_session.command.create.v1",
-        "ak.self.recovery_session.command.submit_proof.v1",
-        "ak.self.recovery_session.resource.get.v1",
-        "ak.self.committed_event.read.scan.v1",
-        "ak.self.keys.backups.command.unlock.v1",
-        "ak.self.keys.backups.read.list.v1",
-        "ak.self.keys.read.lookup.v1",
-        "ak.self.security_transaction.command.continue.v1",
-        "ak.self.security_transaction.command.create.v1",
-        "ak.self.security_transaction.resource.get.v1",
-    ]
+    catalog = ROOT / "spec/v1/artifacts/registry/contract-registry.json"
+    declared_scopes = json.loads(catalog.read_text(encoding="utf-8"))["operation_registry"]["recovery_session_operations"]
     recovery["scopes"] = sorted(declared_scopes)
     recovery["expires_at"] = "2026-08-08T12:15:00.000Z"
     agent = copy.deepcopy(base)

@@ -245,7 +245,7 @@ MUST 支持 Full Client 的相关能力，并额外支持：
 
 - MLS RFC 9420 group state
 - KeyPackage publish / fetch / verify
-- KeyPackage claim / consume / revoke lifecycle
+- KeyPackage claim / read.claim / consume / revoke / read.disposal lifecycle
 - Welcome / Commit / Proposal event
 - MLS key-access revision binding：`governance_binding.key_access_revision` 的 GroupContext extension 验证 + 当前 winning MLS group-state projection
 - AAD visibility policy handling
@@ -645,7 +645,7 @@ Deployment profile 用于发布与验收，不替代实现 profile。完整 depl
 
 ## 18. Agent Runtime
 
-`ak.profile.agent_runtime.v1` 适用于 AI agent、bot、automation。提供实时通话时按 webrtc_media 声明 ICE、邀请和信令操作，签发媒体令牌时同时满足 media_service_binding。只提供基础 Agent 能力不需要开启实时通话。
+`ak.profile.agent_runtime.v1` 适用于 AI agent、bot、automation。提供实时通话时按 webrtc_media 声明 ICE、邀请和信令操作，签发媒体令牌时同时满足 media_service_binding。只提供基础 Agent 能力不需要开启实时通话。 KeyPackage 的 provide 义务属于服务，不能据此给无设备 Agent 单包撤销调用权。
 
 MUST 支持：
 

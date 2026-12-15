@@ -28,14 +28,14 @@
       "realm_ids": []
     },
     "holder_account_id": {
-      "principal_id": "ak:did_core:webvh:z6mkagent",
+      "principal_id": "ak:did_core:key:z6MkmodqjHXMQ2UZg3DTRmmgvTz22zVPVtEcF6Yugc6HyRaq",
       "station_id": "ak:did_core:webvh:z6mkhome"
     },
     "cases": [
       {
         "name": "joined_before_reconnect",
         "member_account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkagent",
+          "principal_id": "ak:did_core:key:z6MkmodqjHXMQ2UZg3DTRmmgvTz22zVPVtEcF6Yugc6HyRaq",
           "station_id": "ak:did_core:webvh:z6mkhome"
         },
         "membership_at_cut": "join",
@@ -56,7 +56,7 @@
       {
         "name": "left_before_first_disclosure",
         "member_account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkagent",
+          "principal_id": "ak:did_core:key:z6MkmodqjHXMQ2UZg3DTRmmgvTz22zVPVtEcF6Yugc6HyRaq",
           "station_id": "ak:did_core:webvh:z6mkhome"
         },
         "membership_at_cut": "join",
@@ -70,7 +70,7 @@
       {
         "name": "previously_visible_membership_withdrawn",
         "member_account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkagent",
+          "principal_id": "ak:did_core:key:z6MkmodqjHXMQ2UZg3DTRmmgvTz22zVPVtEcF6Yugc6HyRaq",
           "station_id": "ak:did_core:webvh:z6mkhome"
         },
         "membership_at_cut": "join",
@@ -103,7 +103,7 @@
       {
         "name": "same_principal_at_another_station",
         "member_account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkagent",
+          "principal_id": "ak:did_core:key:z6MkmodqjHXMQ2UZg3DTRmmgvTz22zVPVtEcF6Yugc6HyRaq",
           "station_id": "ak:did_core:webvh:z6mkother"
         },
         "membership_at_cut": "join",

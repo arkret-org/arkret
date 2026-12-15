@@ -534,7 +534,7 @@ G 在接纳获胜 Commit 或核齐原件的同一耐久切面重算全部相关�
 
 纯新增不得赋予旧 epoch 密钥或绕过新成员的历史可见性边界；经协议原有授权接纳的 Add 只对其获胜的新 epoch 生效。
 
-encrypted application Event 携带 `epoch`、`group_state_ref` 与 `key_access_revision`。Station 仅在三者匹配
+encrypted application Event 只以 `epoch` 和 `group_state_ref` 标识组状态。治理站按目标作用域在同一接纳事务读取当前访问修订和获胜握手覆盖值，不接受应用自报修订。切面变化须重判，同一切面可共享已验组结果，各槽仍独立核盐、绑定和信封。仅在两项匹配
 current `mls_group` result 且 producer current-authorized 时提交。治理 Station MUST 先判定 current scope 的
 MLS 状态：确定没有 accepted `ak.mls.genesis`／current group 时，密文 prepare 与 self／peer authority-forward
 submit 均 MUST 返回通用 `failed_precondition`（无专用 reason），且不得写入；客户端必须先激活该 scope 或改发明文，
@@ -551,7 +551,7 @@ Station MUST 判定 membership／policy／key-access checkpoint 是否已被 win
 `device_generation_fenced`、`device_unauthorized` 零写入拒绝；Agent runtime 读取本地 current `agent_key`，其
 `ak.agent.key.authorize` 已撤销、被替换或过期时以 `capability_denied` 零写入拒绝。跨站实际签名方的撤销由其 account
 Station 在转发前按 §8.2.2 判定。该判定先于 `epoch_update_required` 与 `epoch_mismatch`，不推进 `key_access_revision`。若 current scope 已被 winning Commit 覆盖，
-但本次发送冻结的 `epoch`、`group_state_ref` 或 `key_access_revision` 与 current `mls_group` result 不符，
+但本次发送冻结的 `epoch` 或 `group_state_ref` 与 current `mls_group` result 不符，
 MUST 返回顶层 `epoch_mismatch`（HTTP 409）。客户端 MUST 获取并验证 current public group result 与连续 MLS
 transition，在取得对应本地 private state 后重新加密，本地构造新的 signed Event 并 submit（先按终局规则恢复可能已接纳的旧 Event）；不得把旧 ciphertext 改绑到新
 epoch，也不得在原请求的 exact retry 中重新加密。`mls_governance_binding_stale` 用于解密媒体服务的令牌签发、入会或采集启动
@@ -635,8 +635,7 @@ plaintext的服务必须由客户端显式选择并在客户端侧取得内容�
 
 Agent、Bot 与桥接网关使用自己的受限 endpoint key 和 KeyPackage。轻量 Ghost 不持钥。controller可以授权或撤销 runtime key，但不得取得或合成
 Agent MLS private state。controller需要代表 Agent执行 Commit时，producer proof仍必须满足 Agent delegation合同。
-Controller 在原 Agent PCR 建立的是自己的 Human endpoint 私态，窄资格、资源 Actor 与 actual_signer 的区分
-以及首根顺序见 content-history.md §6.1；不得全局把普通 Agent scope 的 credential 改为 controller。
+Agent PCR 不建立 MLS 群，controller 不在其中建叶或代作恢复。
 
 ### 4.1 独立 Agent 密钥
 
@@ -698,9 +697,8 @@ Genesis 的签名 payload 必带 `creator_leaf_authority`：声明 epoch-0 唯�
 **不要求** MLS leaf key 与 Event producer signing key 相等。治理 Station 必须核对 producer 自身的
 历史签名／endpoint 授权、声明的 endpoint／授权 ref、唯一 public tree leaf 的完整 ActorId 与
 signature key，并验证该 leaf 的 RFC 自签名；任一不符以 `failed_precondition` 零写入拒绝。
-普通分支 creator leaf 归资源 Event.actor_id；content-history.md §6.1 独立验证的 Agent PCR controller
-分支归 actual_signer，creator 的 Device authorize 来自 controller 自身 PCR，外层授权仍是 Agent control。
-同一规则适用于 Member sender、Proposal sender 与恢复 External path，不能仅凭 caller 自报 controller 或 executed_by 选择该分支。
+creator leaf 归资源 Event.actor_id。实际业务群的 Member、Proposal 与 External 恢复各核真实端点授权。
+不得从 controller 关系或 executed_by 推导入群资格。
 后来的成员须按 exact accepted Genesis Event／Commit 和历史签名 key 独立重验该绑定；
 缺 `creator_leaf_authority` 的旧 Genesis 不得被静默推断或由 current keys lookup 补齐。
 

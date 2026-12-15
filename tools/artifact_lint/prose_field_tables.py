@@ -61,7 +61,7 @@ def _resolve_pointer(document: Any, fragment: str) -> Any:
     return node
 
 
-def field_tables(text: str) -> list[tuple[int, list[str]]]:
+def field_tables(text: str, *, minimum: int = MIN_TABLE_ROWS) -> list[tuple[int, list[str]]]:
     """Every markdown table whose first column is only backticked field names."""
     tables: list[tuple[int, list[str]]] = []
     lines = text.split("\n")
@@ -79,7 +79,7 @@ def field_tables(text: str) -> list[tuple[int, list[str]]]:
                     complete = False
                 names.append(match.group("name") if match else "")
                 cursor += 1
-            if complete and len(names) >= MIN_TABLE_ROWS:
+            if complete and len(names) >= minimum:
                 tables.append((index + 1, names))
             index = cursor
         else:
@@ -97,7 +97,7 @@ def locate_tables(
     bindings the same table, so the exact sets are claimed first and only the
     drifted binding falls back to best overlap among what is left.
     """
-    tables = field_tables(text)
+    tables = field_tables(text, minimum=1 if any(len(row) == 1 for row in wanted) else MIN_TABLE_ROWS)
     claimed: set[int] = set()
     located: list[tuple[int, list[str]] | None] = [None] * len(wanted)
     for position, declared in enumerate(wanted):

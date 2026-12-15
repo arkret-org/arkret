@@ -58,12 +58,17 @@ def rebuild(document: dict) -> tuple[dict, list[str]]:
                 group == "negative_cases" and case.get("expect_invalid_signature")
             )
             canonical = canonical_json(case["unsigned_request"])
-            if case.get("name") == "consume_single_claim":
-                consume_request_digest = "sha256:" + hashlib.sha256(
-                    canonical.encode("utf-8")
-                ).hexdigest()
             signing_input = case["domain"].encode("utf-8") + canonical.encode("utf-8")
             signature = b64u(signing_key.sign(signing_input))
+            if case.get("name") == "consume_single_claim":
+                request = dict(case["unsigned_request"])
+                request["signature"] = {
+                    "kid": request["recipient_agent_verification_method"],
+                    "signature": signature,
+                }
+                consume_request_digest = "sha256:" + hashlib.sha256(
+                    canonical_json(request).encode("utf-8")
+                ).hexdigest()
             before = (
                 case.get("canonical_jcs"),
                 case.get("signing_input_base64url"),
@@ -89,11 +94,13 @@ def rebuild(document: dict) -> tuple[dict, list[str]]:
         receipt = case["signed_receipt"]
         if consume_request_digest is not None:
             receipt["request_digest"] = consume_request_digest
+            receipt["recipient_durable_receipt"] = request
         unsigned_receipt = dict(receipt)
         unsigned_receipt.pop("signature", None)
         canonical = canonical_json(unsigned_receipt)
         signing_input = case["domain"].encode("utf-8") + canonical.encode("utf-8")
-        signature = b64u(signing_key.sign(signing_input))
+        station = Ed25519PrivateKey.from_private_bytes(b64u_decode(document["station_test_key"]["private_key_seed"]))
+        signature = b64u(station.sign(signing_input))
         before = (
             case.get("canonical_jcs"),
             case.get("signing_input_base64url"),

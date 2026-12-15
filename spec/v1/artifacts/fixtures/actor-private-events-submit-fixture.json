@@ -26,7 +26,7 @@
         "principal_id": "ak:did_core:web:controller.example"
       },
       "agent": {
-        "principal_id": "ak:did_core:web:agent.example",
+        "principal_id": "ak:did_core:key:z6MksUjeM2FVUnipsFW6Q4p9TZe6eXooex5LBzAWe988QSPG",
         "active_controller": "controller"
       }
     },
@@ -1048,7 +1048,7 @@
       "expect_valid": true,
       "instance": {
         "request_id": "request-001",
-        "agent_id": "ak:did_core:web:agent.example",
+        "agent_id": "ak:did_core:key:z6MksUjeM2FVUnipsFW6Q4p9TZe6eXooex5LBzAWe988QSPG",
         "controller_account_id": {
           "principal_id": "ak:did_core:web:controller.example",
           "station_id": "ak:did_core:web:station.example"
@@ -1070,7 +1070,7 @@
       "instance": {
         "rejection_id": "rejection-001",
         "request_id": "request-001",
-        "agent_id": "ak:did_core:web:agent.example",
+        "agent_id": "ak:did_core:key:z6MksUjeM2FVUnipsFW6Q4p9TZe6eXooex5LBzAWe988QSPG",
         "rejected_at": "2026-09-26T00:58:00.000Z"
       }
     },
