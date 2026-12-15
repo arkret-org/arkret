@@ -32,7 +32,6 @@ PREDICATE_CASES = {
     'missing_grant_facts',
     'wrong_grant_source',
     'missing_session_facts',
-    'wrong_evaluation_class',
     'unverified_session_facts',
     'wrong_audience',
     'wrong_issuer',
@@ -132,10 +131,7 @@ def predicate(case):
     constraint, context, facts = case['constraint'], case['context'], case['facts']
     if constraint.get('applies_to_actions') and context['action'] not in constraint['applies_to_actions']:
         return 'not_applicable'
-    declared_class = constraint.get('evaluation_class')
-    if declared_class and 'max_session_duration_ms' in constraint and declared_class != 'external':
-        return 'unknown'
-    if declared_class and 'max_duration_ms' in constraint and declared_class not in ('realm_state', 'external'):
+    if 'evaluation_class' in constraint:
         return 'unknown'
     results = []
     if 'max_duration_ms' in constraint:

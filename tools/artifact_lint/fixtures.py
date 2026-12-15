@@ -2001,21 +2001,13 @@ def check_erasure_verification_contract(lint: Lint) -> None:
     if not isinstance(receipt, dict) or not isinstance(expected_projection, dict):
         lint.fail(fixture_path, "hard_erasure_receipt must contain receipt and expected_projection")
         return
-    stub = receipt.get("retained_stub")
-    stated_stub_digest = receipt.get("retained_stub_digest")
-    if not isinstance(stub, dict) or not isinstance(stated_stub_digest, str):
-        lint.fail(fixture_path, "hard-erasure receipt must contain retained_stub and its digest")
+    linkage = receipt.get("verification_linkage")
+    if not isinstance(linkage, dict):
+        lint.fail(fixture_path, "hard-erasure receipt must contain inlined verification_linkage")
         return
-    recomputed_stub_digest = "sha256:" + hashlib.sha256(
-        canonical_json(stub).encode("utf-8")
-    ).hexdigest()
-    if stated_stub_digest != recomputed_stub_digest:
-        lint.fail(
-            fixture_path,
-            "hard-erasure retained_stub_digest does not equal sha256(canonical_json(retained_stub))",
-        )
-    if expected_projection.get("retained_stub_digest") != stated_stub_digest:
-        lint.fail(fixture_path, "hard-erasure projection must expose the bound retained_stub_digest")
+    if "retained_stub" in receipt or "retained_stub_digest" in receipt:
+        lint.fail(fixture_path, "hard-erasure receipt must not retain retired retained_stub or retained_stub_digest")
+        return
     if expected_projection.get("original_preimage_verified") is not False:
         lint.fail(fixture_path, "hard-erasure positive vector must state original_preimage_verified=false")
 
@@ -2063,20 +2055,17 @@ def check_erasure_verification_contract(lint: Lint) -> None:
         event_digest = vector.get("event_digest")
         if event_digest is not None and event_digest != f"{suite_id}:{decoded[1:].hex()}":
             return "event_id_digest_mismatch"
-        if vector.get("retained_stub_digest") != recomputed_stub_digest:
-            return "erasure_receipt_stub_digest_mismatch"
         return "accepted"
 
     vectors = hard_erasure.get("verification_cases")
-    if not isinstance(vectors, list) or len(vectors) < 5:
-        lint.fail(fixture_path, "hard-erasure verification_cases must cover at least five cases")
+    if not isinstance(vectors, list) or len(vectors) < 4:
+        lint.fail(fixture_path, "hard-erasure verification_cases must cover at least four cases")
         return
     required = {
         "structure_digest_and_stub_binding_valid",
         "wrong_kind_ref_namespace_rejected",
         "invalid_event_id_suite_rejected",
         "event_id_digest_mismatch_rejected",
-        "stub_digest_mismatch_rejected",
     }
     names = {vector.get("name") for vector in vectors if isinstance(vector, dict)}
     if names != required:
@@ -2097,12 +2086,11 @@ def check_erasure_verification_contract(lint: Lint) -> None:
     receipt_schema_path = ARTIFACTS / "schemas" / "erasure-receipt.schema.json"
     receipt_schema = load_json(lint, receipt_schema_path)
     if isinstance(receipt_schema, dict):
-        defs = receipt_schema.get("$defs", {})
-        retained_stub = receipt_schema.get("properties", {}).get("retained_stub", {})
-        if isinstance(defs, dict) and "verification_stub" in defs:
-            lint.fail(receipt_schema_path, "receipt schema must not copy the verification stub definition")
-        if not isinstance(retained_stub, dict) or retained_stub.get("$ref") != "./erasure-verification-stub.schema.json":
-            lint.fail(receipt_schema_path, "retained_stub must reference the standalone schema truth source")
+        props = receipt_schema.get("properties", {})
+        if "retained_stub" in props or "retained_stub_digest" in props:
+            lint.fail(receipt_schema_path, "receipt schema must not retain retired retained_stub or retained_stub_digest")
+        if "verification_linkage" not in props:
+            lint.fail(receipt_schema_path, "receipt schema must inline verification_linkage")
 
 
 def check_producer_allocated_identity_vectors(lint: Lint) -> None:

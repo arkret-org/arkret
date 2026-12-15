@@ -10450,17 +10450,6 @@
         "description": "Closed service-to-service submission, signed acceptance and retrieval carriers for erasure receipts"
       },
       {
-        "schema_id": "ak.schema.erasure_verification_stub.v1",
-        "file": "schemas/erasure-verification-stub.schema.json",
-        "status": "active",
-        "description": "Minimal retained verification stub bound by erasure-receipt.retained_stub_digest",
-        "consumer_binding": {
-          "kind": "standalone_schema_alias",
-          "selector": "erasure receipt retained_stub_digest target",
-          "normative_ref": "zh/models/common-fields.md"
-        }
-      },
-      {
         "schema_id": "ak.schema.event.v1",
         "file": "schemas/event-envelope.schema.json"
       },
@@ -10693,12 +10682,6 @@
         "file": "schemas/keys-operations.schema.json",
         "status": "active",
         "description": "Closed request/response DTO bundle for ak.self.keys.read.lookup.v1, ak.peer.keys.read.lookup.v1, and key backup put/list/delete/unlock operations."
-      },
-      {
-        "schema_id": "ak.schema.management_review_operations.v1",
-        "file": "schemas/management-review-operations.schema.json",
-        "status": "active",
-        "description": "Private durable management review requests, decisions and outcome; pending carries no authority."
       },
       {
         "schema_id": "ak.schema.media_ice_configuration_response_body.v1",
@@ -12678,9 +12661,6 @@
           "ak.edge.applet.ghost.read.resolve.v1",
           "ak.self.applet.bot.command.prepare.v1",
           "ak.self.events.command.submit.v1",
-          "ak.self.management_review.command.decide.v1",
-          "ak.self.management_review.command.request.v1",
-          "ak.self.management_review.read.status.v1",
           "ak.edge.applet.configuration.command.execute.v1",
           "ak.self.realm_actor.read.material.v1",
           "ak.peer.realm_actor.read.material.v1",
@@ -13623,15 +13603,6 @@
           "ak.peer.realm_authority.command.handoff.v1"
         ],
         "surface_class": "core"
-      },
-      {
-        "surface": "management_review",
-        "operations": [
-          "ak.self.management_review.command.request.v1",
-          "ak.self.management_review.command.decide.v1",
-          "ak.self.management_review.read.status.v1"
-        ],
-        "surface_class": "extension"
       },
       {
         "surface": "call_invitation_admission",
@@ -17574,12 +17545,12 @@
       {
         "operation_id": "ak.peer.erasure_receipt.command.submit.v1",
         "http": "POST /_arkret/peer/erasure-receipts",
-        "notes": "Service-authenticated terminal erasure-result fanout only; it never requests or triggers deletion. Source-Service-ID MUST equal receipt.issuer. The receiver verifies the closed trigger union, receipt, issuer authority, every proof, receipt_digest and exact retained-stub binding before durable acceptance. Same key and canonical body returns the byte-identical signed acceptance; different body returns duplicate_conflict with zero writes. Account erasure requires the account_status_record trigger branch to equal the accepted erasure_pending record; other erasure uses the event branch.",
+        "notes": "Service-authenticated terminal erasure-result fanout only; it never requests or triggers deletion. Source-Service-ID MUST equal receipt.issuer. The receiver verifies the closed trigger union, receipt, issuer authority, every proof, receipt digest and exact retained-stub binding before durable acceptance. Same key and canonical body returns the byte-identical signed acceptance; different body returns duplicate_conflict with zero writes. Account erasure requires the account_status_record trigger branch to equal the accepted erasure_pending record; other erasure uses the event branch.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "idempotency_key",
         "retry_safe": true,
-        "request_schema_ref": "schemas/erasure-receipt-operations.schema.json#/$defs/erasure_receipt_package",
+        "request_schema_ref": "schemas/erasure-receipt.schema.json",
         "response_schema_ref": "schemas/erasure-receipt-operations.schema.json#/$defs/erasure_receipt_submit_response_body",
         "durable_effect": {
           "kind": "none",
@@ -17646,7 +17617,7 @@
         "notes": "Service-authenticated exact receipt-package lookup for the issuer, receiver or an explicitly authorized auditor. It is non-enumerating: unauthorized, unknown and hidden receipt identifiers produce the same not_found response. The returned retained stub is the exact object accepted with the receipt and MUST NOT be reconstructed from later state.",
         "body_class": "none",
         "success_shape_kind": "typed_response",
-        "response_schema_ref": "schemas/erasure-receipt-operations.schema.json#/$defs/erasure_receipt_package",
+        "response_schema_ref": "schemas/erasure-receipt.schema.json",
         "http_binding": {
           "security": [
             {
@@ -23767,165 +23738,6 @@
         }
       },
       {
-        "operation_id": "ak.self.management_review.command.decide.v1",
-        "http": "POST /_arkret/self/management-reviews/decisions",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "schema_resource",
-        "idempotency_mechanism": "canonical_hash",
-        "canonical_hash_input": "full_body",
-        "retry_safe": true,
-        "request_schema_ref": "schemas/management-review-operations.schema.json#/$defs/management_review_decision_request_body",
-        "response_schema_ref": "schemas/management-review-operations.schema.json#/$defs/response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "Private durable review state only; no Event, grant or membership is created."
-        },
-        "notes": "Exact operation/event-bound governance review in the target Realm. The authenticated Account approver needs the actual scoped capability; Realm actors are not approvers. Realm actor source material comes from the current owning governor, without cross-PCR scope confirmation. Unknown current fails closed; pending state never creates an identity or grant.",
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
-          }
-        },
-        "http_binding": {
-          "parameters": [],
-          "security": [
-            {
-              "SessionGrantAuth": [],
-              "DpopProof": []
-            },
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": [],
-              "ContentDigest": []
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "Exact registered outcome",
-              "content": {
-                "application/json": {
-                  "operation_schema": "response"
-                }
-              }
-            }
-          },
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "operation_schema": "request"
-              }
-            }
-          }
-        }
-      },
-      {
-        "operation_id": "ak.self.management_review.command.request.v1",
-        "http": "POST /_arkret/self/management-reviews/requests",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "schema_resource",
-        "idempotency_mechanism": "canonical_hash",
-        "canonical_hash_input": "full_body",
-        "retry_safe": true,
-        "request_schema_ref": "schemas/management-review-operations.schema.json#/$defs/management_review_request_body",
-        "response_schema_ref": "schemas/management-review-operations.schema.json#/$defs/response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "Private durable review state only; no Event, grant or membership is created."
-        },
-        "notes": "Exact operation/event-bound governance review in the target Realm. The authenticated Account approver needs the actual scoped capability; Realm actors are not approvers. Realm actor source material comes from the current owning governor, without cross-PCR scope confirmation. Unknown current fails closed; pending state never creates an identity or grant.",
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
-          }
-        },
-        "http_binding": {
-          "parameters": [],
-          "security": [
-            {
-              "SessionGrantAuth": [],
-              "DpopProof": []
-            },
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": [],
-              "ContentDigest": []
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "Exact registered outcome",
-              "content": {
-                "application/json": {
-                  "operation_schema": "response"
-                }
-              }
-            }
-          },
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "operation_schema": "request"
-              }
-            }
-          }
-        }
-      },
-      {
-        "operation_id": "ak.self.management_review.read.status.v1",
-        "http": "POST /_arkret/self/management-reviews/status",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "schema_resource",
-        "request_schema_ref": "schemas/management-review-operations.schema.json#/$defs/management_review_status_request_body",
-        "response_schema_ref": "schemas/management-review-operations.schema.json#/$defs/response_body",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "Read-only authorized exact material."
-        },
-        "notes": "Exact operation/event-bound governance review in the target Realm. The authenticated Account approver needs the actual scoped capability; Realm actors are not approvers. Realm actor source material comes from the current owning governor, without cross-PCR scope confirmation. Unknown current fails closed; pending state never creates an identity or grant.",
-        "auth_requirements": {
-          "service_signature": {
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
-          }
-        },
-        "http_binding": {
-          "parameters": [],
-          "security": [
-            {
-              "SessionGrantAuth": [],
-              "DpopProof": []
-            },
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": [],
-              "ContentDigest": []
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "Exact registered outcome",
-              "content": {
-                "application/json": {
-                  "operation_schema": "response"
-                }
-              }
-            }
-          },
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "operation_schema": "request"
-              }
-            }
-          }
-        }
-      },
-      {
         "operation_id": "ak.self.media.read.ice_config.v1",
         "http": "POST /_arkret/self/rtc/ice-config",
         "body_class": "non_streaming_json",
@@ -24646,7 +24458,7 @@
       {
         "operation_id": "ak.self.realm_join.read.preview.v1",
         "http": "POST /_arkret/self/realm-joins/preview",
-        "notes": "Own-Station validated pre-join Realm preview. The caller's own Station takes target.authority_locator_hints (copied from an ak.account.invite_delivery entry or a Directory discovery projection), fetches the RealmAuthorityBundle with its own nonce through ak.open.realm_authority.read.bundle.v1, verifies Realm genesis, the continuous handoff chain and the unexpired nonce-bound current_assertion, and then reads the preview only from that verified current governance Station through ak.peer.realm_join.read.preview.v1, taking the equivalent local path when it is that Station. The inviter Station and Directory are locator hints and never a preview source. The outcome returns the bundle this Station verified and the disclosed public_preview; the client never calls the source or selects a candidate, and the preview is not membership, a join commitment or verified governance state. An unreachable governance Station is a retryable upstream failure and MUST NOT be replaced by another service identity or member Station.",
+        "notes": "Own-Station validated pre-join Realm preview. The caller's own Station takes target.authority_locator_hints (copied from an ak.account.invite_delivery entry or a Directory discovery projection), fetches the RealmAuthorityBundle with its own nonce through ak.open.realm_authority.read.bundle.v1, verifies Realm genesis, the continuous handoff chain and the unexpired nonce-bound verified authority assertion, and then reads the preview only from that verified current governance Station through ak.peer.realm_join.read.preview.v1, taking the equivalent local path when it is that Station. The inviter Station and Directory are locator hints and never a preview source. The outcome returns the bundle this Station verified and the disclosed public_preview; the client never calls the source or selects a candidate, and the preview is not membership, a join commitment or verified governance state. An unreachable governance Station is a retryable upstream failure and MUST NOT be replaced by another service identity or member Station.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/realm-join-intake.schema.json#/$defs/self_preview_request_body",
@@ -26856,27 +26668,6 @@
           },
           {
             "operation_id": "ak.self.keys.keypackages.read.disposal.v1",
-            "binding_kind": "http_json"
-          }
-        ]
-      },
-      {
-        "operation_bundle_id": "ak.operation_bundle.station.management_review.v1",
-        "service_kind": "station",
-        "deployment_evidence": [
-          "normative:zh/authz/managed-governance.md"
-        ],
-        "members": [
-          {
-            "operation_id": "ak.self.management_review.command.decide.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation_id": "ak.self.management_review.command.request.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation_id": "ak.self.management_review.read.status.v1",
             "binding_kind": "http_json"
           }
         ]
@@ -32930,8 +32721,8 @@
           "EffectiveGrantSnapshot": {
             "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/EffectiveGrantSnapshot"
           },
-          "ErasureReceiptPackage": {
-            "openapi_reference": "../schemas/erasure-receipt-operations.schema.json#/$defs/erasure_receipt_package"
+          "ErasureReceipt": {
+            "openapi_reference": "../schemas/erasure-receipt.schema.json"
           },
           "ErasureReceiptSubmitResponseBody": {
             "openapi_reference": "../schemas/erasure-receipt-operations.schema.json#/$defs/erasure_receipt_submit_response_body"

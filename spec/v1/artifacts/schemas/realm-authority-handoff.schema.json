@@ -57,15 +57,6 @@
     "final_stream_heads_digest": {
       "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
     },
-    "historical_signer_facts_digest": {
-      "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-      "description": "New handoffs require SHA256(JCS complete sorted {target,producer_signer_fact} inventory); existing_original-only schema absence cannot transfer new digest-bearing history. Both original handoff contexts sign it."
-    },
-    "pcr_private_state_digest": {
-      "type": "string",
-      "pattern": "^sha256:[0-9a-f]{64}$",
-      "description": "Required exactly for eligible Organization PCR planned handoff: SHA256 of the complete canonical private handoff manifest, including its undisclosed CSPRNG nonce. Both original signatures cover it; no private archive or manifest enters the public authority bundle."
-    },
     "snapshot_ref": {
       "$ref": "./common-ids.schema.json#/$defs/realm_snapshot_id"
     },
@@ -82,14 +73,14 @@
     "new_authority_acceptance_signature": {
       "$ref": "./detached-object-signature.schema.json#/$defs/realm_authority_handoff_new_acceptance_signature"
     },
-    "management_private_state_digest": {
-      "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-      "description": "New eligible handoffs require SHA256(JCS of the private management handoff manifest), including empty state, independent of Applet/review presence. Both existing handoff signatures cover it. Historical originals remain immutable. No private manifest/archive enters public authority bundles. The existing manifest state_digest covers the complete finite frozen operational inventory specified in authority-commit-log section 10, including eligible ordinary Collaboration retained full envelopes/proofs and actual custody/retention obligations; it is not an unsigned body-presence list. The five-field manifest and both signature projections/contexts remain unchanged; no extra digest or member is introduced. Acceptance follows independent original verification, physical import and canonical re-export equality, with original eligibility and hosting/Account/Station-secret exclusions preserved."
-    },
     "mls_admission_floor_at": {
       "$ref": "./time.schema.json#/$defs/timestamp",
       "description": "Frozen durable UTC admission floor of this Realm, required when initialized. Covered by both original signatures and installed before the successor may admit an Add or issue a negative claim finality proof.",
       "x-arkret-member-role": "instant"
+    },
+    "private_state_digest": {
+      "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
+      "description": "128-bit CSPRNG salted SHA-256 commitment over JCS(private_handoff_manifest) binding frozen StreamCommit chain, full original Events, all Commit-bound historical signer facts, active consumed request/approval nonce/idempotency dedup records, and applicable Org PCR private state."
     }
   },
   "additionalProperties": false

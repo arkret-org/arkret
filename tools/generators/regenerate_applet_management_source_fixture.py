@@ -49,7 +49,7 @@ def governance_delivery_kats():
         proof={'kind':'detached_jws','verification_method':vm,'created_at':signed_at,'jws':signing.decode().split('.')[0]+'..'+b64(Ed25519PrivateKey.from_private_bytes(signing_seed or old_seed).sign(signing))}
         return {**body,'event_id':token('event',body),'producer_proof':proof}
     root_ref={'kind':'realm_root','realm_id':realm,'authority_event_ref':token('event',{'source':'qualified_root'}),'authority_generation':'0'}
-    binding={'constraint_kind':'authority_control','constraint_subkind':'applet_authority','effect':'allow','evaluation_class':'grant_local','applet_id':applet,'executed_by':service,'registration_epoch':'sha256:'+'a'*64}
+    binding={'constraint_kind':'authority_control','constraint_subkind':'applet_authority','effect':'allow','applet_id':applet,'executed_by':service,'registration_epoch':'sha256:'+'a'*64}
     parent={'schema':'ak.schema.capability.v1','realm_id':realm,'issuer_id':ids['alice'],'subject':service,'actions':['ak.message.create'],'resources':[scope],
             'constraints':[binding,{'constraint_kind':'authority_control','effect':'allow','authority_regrant_allowed':True,'max_authority_depth':2,'allowed_managed_actor_roles':['bot']}],
             'issuer_authority_refs':[root_ref],'issued_at':at}

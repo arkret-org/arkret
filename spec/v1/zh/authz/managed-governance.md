@@ -11,7 +11,7 @@ updated: 2026-11-15
 本文的 **MUST**、**MUST NOT**、**MAY** 按 [规范语言](../conformance/normative-language.md) 解释。
 管理规则使用 `ak.policy.set`、[Policy schema](../../artifacts/schemas/policy.schema.json) 及其既有 typed current。
 审批准入使用唯一 [ApprovalSignature](../../artifacts/schemas/approval-signature.schema.json)，不另造授权签名类型。
-[management review operations](../../artifacts/schemas/management-review-operations.schema.json) 只承载私有耐久申请状态；
+无状态 `before_commit` `ApprovalSignature`（见 `approval-signature.schema.json`） 只承载私有耐久申请状态；
 它不进入 Realm history，不是 grant、membership、运行密钥授权 或公开模式。
 
 ## 1. 身份、默认值与规则组合

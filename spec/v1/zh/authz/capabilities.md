@@ -114,8 +114,7 @@ ID 语义：
     {
       "kind": "object",
       "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-      "object_kind": "strand",
-      "match_scope": "realm_wide"
+      "object_kind": "strand"
     }
   ],
   "constraints": [

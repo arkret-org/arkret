@@ -43,7 +43,7 @@ def check_constraint_evaluation(lint: Lint) -> None:
         "inside_window": "match", "outside_window": "no_match",
         "other_action": "not_applicable", "missing_target": "unknown",
         "missing_condition_facts": "unknown", "unsupported_extension": "unknown",
-        "wrong_evaluation_class": "unknown", "missing_session_facts": "unknown",
+        "missing_session_facts": "unknown",
     }
     effects = {"allow": None, "deny": "Denied", "quarantine": "Quarantined", "require_review": "RequiresReview"}
     expected_names = {f"{group}_{effect}" for group in expected_groups for effect in effects}

@@ -657,17 +657,6 @@
       "description": "Closed service-to-service submission, signed acceptance and retrieval carriers for erasure receipts"
     },
     {
-      "schema_id": "ak.schema.erasure_verification_stub.v1",
-      "file": "schemas/erasure-verification-stub.schema.json",
-      "status": "active",
-      "description": "Minimal retained verification stub bound by erasure-receipt.retained_stub_digest",
-      "consumer_binding": {
-        "kind": "standalone_schema_alias",
-        "selector": "erasure receipt retained_stub_digest target",
-        "normative_ref": "zh/models/common-fields.md"
-      }
-    },
-    {
       "schema_id": "ak.schema.event.v1",
       "file": "schemas/event-envelope.schema.json"
     },
@@ -900,12 +889,6 @@
       "file": "schemas/keys-operations.schema.json",
       "status": "active",
       "description": "Closed request/response DTO bundle for ak.self.keys.read.lookup.v1, ak.peer.keys.read.lookup.v1, and key backup put/list/delete/unlock operations."
-    },
-    {
-      "schema_id": "ak.schema.management_review_operations.v1",
-      "file": "schemas/management-review-operations.schema.json",
-      "status": "active",
-      "description": "Private durable management review requests, decisions and outcome; pending carries no authority."
     },
     {
       "schema_id": "ak.schema.media_ice_configuration_response_body.v1",

@@ -18,18 +18,6 @@
       "reason": "The enclosing schema decides whether issuer authority requires an exact routed actor or a stable DID core; each occurrence remains closed to one carrier."
     },
     {
-      "field": "peer_id",
-      "representation_profiles": [
-        "actor_id",
-        "did_core_id"
-      ],
-      "profile_meanings": {
-        "actor_id": "Exact Contact peer actor, preserving the Station component for an account actor.",
-        "did_core_id": "Stable peer service or principal core named by a receipt."
-      },
-      "reason": "Contact concurrency needs exact actor equality while independent receipt subjects use a stable DID core; no individual occurrence is polymorphic."
-    },
-    {
       "field": "revoked_by",
       "representation_profiles": [
         "actor_id",

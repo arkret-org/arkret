@@ -1781,11 +1781,7 @@
           "genesis_event",
           "genesis_commit",
           "authority_transitions",
-          "current_generation",
-          "current_service_id",
           "current_route_record",
-          "realm_stream_head",
-          "bundle_issued_at",
           "current_assertion"
         ],
         "properties": [
@@ -1794,11 +1790,7 @@
           "genesis_commit",
           "producer_signer_fact",
           "authority_transitions",
-          "current_generation",
-          "current_service_id",
           "current_route_record",
-          "realm_stream_head",
-          "bundle_issued_at",
           "current_assertion"
         ],
         "closed": true
@@ -2704,15 +2696,34 @@
       "operation_id": "ak.peer.erasure_receipt.command.submit.v1",
       "success_shape_kind": "typed_response",
       "request": {
-        "schema_ref": "schemas/erasure-receipt-operations.schema.json#/$defs/erasure_receipt_package",
+        "schema_ref": "schemas/erasure-receipt.schema.json",
         "schema_kind": "object",
         "required": [
-          "receipt",
-          "retained_stub"
+          "schema",
+          "receipt_id",
+          "trigger",
+          "issuer_id",
+          "subject",
+          "scope",
+          "outcome",
+          "erased_classes",
+          "completed_at",
+          "proofs"
         ],
         "properties": [
-          "receipt",
-          "retained_stub"
+          "schema",
+          "receipt_id",
+          "trigger",
+          "issuer_id",
+          "subject",
+          "scope",
+          "outcome",
+          "erased_classes",
+          "legal_hold_ref",
+          "completed_at",
+          "issued_at",
+          "proofs",
+          "verification_linkage"
         ],
         "closed": true
       },
@@ -2726,11 +2737,6 @@
         "properties": [
           "status",
           "receipt_id",
-          "receipt_digest",
-          "issuer_id",
-          "receiver_id",
-          "accepted_at",
-          "proof",
           "reason_code"
         ],
         "closed": true,
@@ -2740,21 +2746,11 @@
             "schema_kind": "object",
             "required": [
               "status",
-              "receipt_id",
-              "receipt_digest",
-              "issuer_id",
-              "receiver_id",
-              "accepted_at",
-              "proof"
+              "receipt_id"
             ],
             "properties": [
               "status",
-              "receipt_id",
-              "receipt_digest",
-              "issuer_id",
-              "receiver_id",
-              "accepted_at",
-              "proof"
+              "receipt_id"
             ],
             "closed": true
           },
@@ -2780,15 +2776,34 @@
       "operation_id": "ak.peer.erasure_receipt.resource.get.v1",
       "success_shape_kind": "typed_response",
       "response": {
-        "schema_ref": "schemas/erasure-receipt-operations.schema.json#/$defs/erasure_receipt_package",
+        "schema_ref": "schemas/erasure-receipt.schema.json",
         "schema_kind": "object",
         "required": [
-          "receipt",
-          "retained_stub"
+          "schema",
+          "receipt_id",
+          "trigger",
+          "issuer_id",
+          "subject",
+          "scope",
+          "outcome",
+          "erased_classes",
+          "completed_at",
+          "proofs"
         ],
         "properties": [
-          "receipt",
-          "retained_stub"
+          "schema",
+          "receipt_id",
+          "trigger",
+          "issuer_id",
+          "subject",
+          "scope",
+          "outcome",
+          "erased_classes",
+          "legal_hold_ref",
+          "completed_at",
+          "issued_at",
+          "proofs",
+          "verification_linkage"
         ],
         "closed": true
       }
@@ -3471,9 +3486,7 @@
           "final_stream_heads",
           "snapshot",
           "authority_bundle",
-          "historical_signer_facts",
-          "pcr_private_state",
-          "management_private_state"
+          "private_state"
         ],
         "closed": true
       },
@@ -3502,15 +3515,13 @@
           "from_service_id",
           "to_service_id",
           "final_stream_heads_digest",
-          "historical_signer_facts_digest",
-          "pcr_private_state_digest",
           "snapshot_ref",
           "change_event_ref",
           "change_commit_id",
           "old_authority_signature",
           "new_authority_acceptance_signature",
-          "management_private_state_digest",
-          "mls_admission_floor_at"
+          "mls_admission_floor_at",
+          "private_state_digest"
         ],
         "closed": true
       }
@@ -3550,8 +3561,7 @@
             "required": [
               "request_id",
               "authority_bundle",
-              "snapshot",
-              "visible_stream_heads"
+              "snapshot"
             ],
             "properties": [],
             "closed": false
@@ -7592,119 +7602,6 @@
       }
     },
     {
-      "operation_id": "ak.self.management_review.command.decide.v1",
-      "success_shape_kind": "schema_resource",
-      "request": {
-        "schema_ref": "schemas/management-review-operations.schema.json#/$defs/management_review_decision_request_body",
-        "schema_kind": "object",
-        "required": [
-          "request_id",
-          "expected_status",
-          "decision"
-        ],
-        "properties": [
-          "request_id",
-          "expected_status",
-          "decision",
-          "approval_signatures"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/management-review-operations.schema.json#/$defs/response_body",
-        "schema_kind": "object",
-        "required": [
-          "request_id",
-          "status",
-          "target_digest",
-          "expires_at"
-        ],
-        "properties": [
-          "request_id",
-          "status",
-          "target_digest",
-          "expires_at",
-          "approval_signatures"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.self.management_review.command.request.v1",
-      "success_shape_kind": "schema_resource",
-      "request": {
-        "schema_ref": "schemas/management-review-operations.schema.json#/$defs/management_review_request_body",
-        "schema_kind": "object",
-        "required": [
-          "request_id",
-          "effective_scope",
-          "management_operation",
-          "requester_actor_id",
-          "target"
-        ],
-        "properties": [
-          "request_id",
-          "effective_scope",
-          "management_operation",
-          "requester_actor_id",
-          "target",
-          "configuration_ref"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/management-review-operations.schema.json#/$defs/response_body",
-        "schema_kind": "object",
-        "required": [
-          "request_id",
-          "status",
-          "target_digest",
-          "expires_at"
-        ],
-        "properties": [
-          "request_id",
-          "status",
-          "target_digest",
-          "expires_at",
-          "approval_signatures"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.self.management_review.read.status.v1",
-      "success_shape_kind": "schema_resource",
-      "request": {
-        "schema_ref": "schemas/management-review-operations.schema.json#/$defs/management_review_status_request_body",
-        "schema_kind": "object",
-        "required": [
-          "request_id"
-        ],
-        "properties": [
-          "request_id"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/management-review-operations.schema.json#/$defs/response_body",
-        "schema_kind": "object",
-        "required": [
-          "request_id",
-          "status",
-          "target_digest",
-          "expires_at"
-        ],
-        "properties": [
-          "request_id",
-          "status",
-          "target_digest",
-          "expires_at",
-          "approval_signatures"
-        ],
-        "closed": true
-      }
-    },
-    {
       "operation_id": "ak.self.media.read.ice_config.v1",
       "success_shape_kind": "typed_response",
       "request": {
@@ -8299,11 +8196,11 @@
         "schema_kind": "object",
         "required": [
           "request_id",
-          "authority_bundle"
+          "authority_context"
         ],
         "properties": [
           "request_id",
-          "authority_bundle"
+          "authority_context"
         ],
         "closed": true
       }
@@ -8330,12 +8227,10 @@
         "schema_kind": "object",
         "required": [
           "request_id",
-          "authority_bundle",
           "preview"
         ],
         "properties": [
           "request_id",
-          "authority_bundle",
           "preview"
         ],
         "closed": true

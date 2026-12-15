@@ -15,8 +15,11 @@ DISTINCT_PURPOSES = {
     frozenset({
         'account-operations.schema.json#/$defs/account_request_erasure_request_body',
         'keys-operations.schema.json#/$defs/keys_backups_issue_delete_challenge_request_body',
-        'management-review-operations.schema.json#/$defs/management_review_status_request_body',
-    }): 'Erasure intent, a backup-specific delete challenge and review-status lookup bind distinct operation contracts.',
+    }): 'Erasure intent and a backup-specific delete challenge bind distinct operation contracts.',
+    frozenset({
+        'realm-join-intake.schema.json#/$defs/peer_preview_response_body',
+        'realm-join-intake.schema.json#/$defs/self_preview_response_body',
+    }): 'Peer and self Realm join previews bind distinct service surfaces and caller trust boundaries.',
     frozenset({
         'account-subscribe-frame.schema.json#/$defs/realm_list_removal',
         'account-subscribe-frame.schema.json#/$defs/realm_invalidation',

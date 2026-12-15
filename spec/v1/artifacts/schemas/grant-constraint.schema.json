@@ -33,7 +33,7 @@
         "claim_based",
         "confidentiality"
       ],
-      "description": "Constraint family discriminator. v1 collapses what were 15 types into 8 by absorbing narrowly-scoped types into their conceptual parent: edit_window â†’ temporal; container_move â†’ scope_limitation; rate_limiting + resource_limit â†’ quota; approval_workflow + accountability + device_session â†’ claim_based (with constraint_subkind); encryption_requirement + visibility_control â†’ confidentiality (with constraint_subkind). Use the optional 'constraint_subkind' field to indicate the original specialization where evaluation logic differs.",
+      "description": "Constraint family discriminator. v1 collapses what were 15 types into 8 by absorbing narrowly-scoped types into their conceptual parent: edit_window -> temporal; container_move -> scope_limitation; rate_limiting + resource_limit -> quota; approval_workflow + device_session -> claim_based (with constraint_subkind); encryption_requirement + visibility_control -> confidentiality (with constraint_subkind).",
       "x-arkret-value-ownership": {
         "class": "owned_symbol",
         "authority": "grant-constraint.schema.json#/properties/constraint_kind",
@@ -71,34 +71,12 @@
         ]
       }
     },
-    "evaluation_class": {
-      "type": "string",
-      "enum": [
-        "stateless",
-        "grant_local",
-        "realm_state",
-        "external"
-      ],
-      "description": "Cacheability/dependency hint for the authorization evaluator. stateless = pure function of (constraint, op, now); grant_local = depends on the grant object only; realm_state = depends on the exact Realm authority revision (membership, policy_revision, etc.); external = depends on data outside that authority state (claim revocation status, rate-limit counts, async approval). Each constraint_kind has a canonical evaluation_class declared in constraint-schema.md Â§2.3; implementations MAY tighten (e.g. grant_local â†’ stateless) but MUST NOT loosen (e.g. external as stateless). Auth evaluators SHOULD use this hint to gate fast-path caching.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "grant-constraint.schema.json#/properties/evaluation_class",
-        "owner": "grant-constraint.schema.json#/properties/evaluation_class",
-        "values": [
-          "stateless",
-          "grant_local",
-          "realm_state",
-          "external"
-        ]
-      }
-    },
     "constraint_subkind": {
       "type": "string",
-      "description": "Optional discriminator within a constraint_kind. Standard values: claim_based.{claim,approval,accountability}; quota.{rate,resource}; confidentiality.{encryption,visibility}; temporal.{window,edit_window,redact_window,session}; authority_control.{applet_authority}. Per constraint-schema.md Â§2.2, device/session binding is NOT an independent constraint_subkind: it is the claim_based constraint_subkind=claim sub-case expressed via an accepted PCR device issuer. Implementations MAY require constraint_subkind for these families and fail closed on unknown values.",
+      "description": "Optional discriminator within a constraint_kind. Standard values: claim_based.{claim,approval}; quota.{rate,resource}; confidentiality.{encryption,visibility}; temporal.{window,edit_window,redact_window,session}; authority_control.{applet_authority}. Accountability approval is unified under claim_based with constraint_subkind=approval and approval_relation. Per constraint-schema.md §2.2, device/session binding is the claim_based constraint_subkind=claim sub-case. Implementations MAY require constraint_subkind for these families and fail closed on unknown values.",
       "enum": [
         "claim",
         "approval",
-        "accountability",
         "rate",
         "resource",
         "encryption",
@@ -116,7 +94,6 @@
         "values": [
           "claim",
           "approval",
-          "accountability",
           "rate",
           "resource",
           "encryption",
@@ -224,12 +201,6 @@
       "minimum": 0,
       "maximum": 9007199254740991,
       "description": "Fixed elapsed duration in milliseconds from the issuer-ledger original authenticated session start. Refresh, reconnect and restart preserve the same lineage and start. Verified sessionless operations make only this predicate neutral. Zero expires immediately; timestamp+duration overflow is unknown."
-    },
-    "expires_after_ms": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 9007199254740991,
-      "description": "Positive fixed elapsed duration in milliseconds used by approval_workflow constraint."
     },
     "message_edit_window_ms": {
       "type": "integer",
@@ -579,34 +550,9 @@
       "maximum": 4,
       "description": "Maximum remaining authority hops. Bounded by the canonical authority-chain depth ceiling (4) defined in zh/conformance/scalability-constraints.md Â§3 and zh/authz/capabilities.md Â§10.2; reducers MUST reject grants declaring a larger value at accept time rather than only truncating during DFS."
     },
-    "authority_path_ids": {
-      "description": "Exact ordered issuing-principal DID path from the accepted root grant issuer through the child issuer on each applicable contributing branch. Preserve repetitions. Absent or empty adds no path restriction. See constraint-schema section 7.4.",
-      "type": "array",
-      "items": {
-        "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-      }
-    },
     "authority_regrant_allowed": {
       "type": "boolean",
       "x-arkret-member-role": "permission"
-    },
-    "authority_scope": {
-      "type": "string",
-      "enum": [
-        "narrowing_only",
-        "same_scope",
-        "custom"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "grant-constraint.schema.json#/properties/authority_scope",
-        "owner": "grant-constraint.schema.json#/properties/authority_scope",
-        "values": [
-          "narrowing_only",
-          "same_scope",
-          "custom"
-        ]
-      }
     },
     "applet_id": {
       "$ref": "./common-ids.schema.json#/$defs/applet_id",
@@ -701,21 +647,6 @@
       "type": "boolean",
       "x-arkret-member-role": "obligation"
     },
-    "approval_mode": {
-      "type": "string",
-      "enum": [
-        "before_commit"
-      ],
-      "description": "The only approval mode of v1. The approved write MUST NOT take effect before the approval evidence is verified and accepted in the same transaction (zh/authz/constraint-schema.md section 9.2.7). There is no second mode and no path that first materializes a proposal object and then approves that object.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "grant-constraint.schema.json#/properties/approval_mode",
-        "owner": "grant-constraint.schema.json#/properties/approval_mode",
-        "values": [
-          "before_commit"
-        ]
-      }
-    },
     "approval_principal_ids": {
       "type": "array",
       "items": {
@@ -778,18 +709,6 @@
       ],
       "default": "unanimous",
       "description": "Closed executable vote threshold: majority means floor(N/2)+1, unanimous means N, and a positive integer is the exact quorum. N is the distinct eligible approver set at the accepting authority cut. Omission means unanimous. A missing or empty eligible set, or an integer greater than N, cannot satisfy approval. Repeated signatures by one approver count once. Parameterless quorum/custom strings are schema violations."
-    },
-    "accountability_required": {
-      "type": "boolean",
-      "x-arkret-member-role": "obligation"
-    },
-    "guardian_approval_required": {
-      "type": "boolean",
-      "x-arkret-member-role": "obligation"
-    },
-    "controller_approval_required": {
-      "type": "boolean",
-      "x-arkret-member-role": "obligation"
     },
     "required_claims": {
       "type": "array",
@@ -1016,7 +935,7 @@
   },
   "allOf": [
     {
-      "$comment": "constraint-schema.md Â§2.2 / Â§2.3: claim_based, confidentiality and quota families have NO valid no-constraint_subkind form â€” every row in the Â§2.3 evaluation_class table carries a constraint_subkind (claim/approval/accountability; encryption/visibility; rate/resource). Without this gate a {\"constraint_kind\":\"claim_based\",\"effect\":\"allow\"} with no constraint_subkind passes schema validation, letting weak implementations cache an external (claim-revocation) constraint on the grant_local fast path (see C05-03 fail-open). temporal is intentionally excluded: a temporal constraint with no constraint_subkind is the valid ordinary time-window form.",
+      "$comment": "constraint-schema.md §2.2 / §2.3: claim_based, confidentiality and quota families have NO valid no-constraint_subkind form (claim/approval; encryption/visibility; rate/resource). temporal is intentionally excluded.",
       "if": {
         "properties": {
           "constraint_kind": {
@@ -1494,17 +1413,6 @@
               "authority": "grant-constraint.schema.json#/allOf/15/then/properties/effect",
               "values": [
                 "allow"
-              ],
-              "class": "owned_symbol"
-            }
-          },
-          "evaluation_class": {
-            "const": "realm_state",
-            "x-arkret-value-ownership": {
-              "owner": "grant-constraint.schema.json#/allOf/15/then/properties/evaluation_class",
-              "authority": "grant-constraint.schema.json#/allOf/15/then/properties/evaluation_class",
-              "values": [
-                "realm_state"
               ],
               "class": "owned_symbol"
             }

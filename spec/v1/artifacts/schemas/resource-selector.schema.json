@@ -56,7 +56,8 @@
     },
     "space_id": {
       "type": "string",
-      "pattern": "^ak:space:[A-Za-z0-9_-]{44}$"
+      "pattern": "^(?:ak:space:[A-Za-z0-9_-]{44}|\\*)$",
+      "description": "Exact SpaceId or explicit '*' wildcard for all Spaces within the explicit realm_id."
     },
     "object_kind": {
       "type": "string"
@@ -105,23 +106,6 @@
       "type": "string",
       "pattern": "^ak:blob:(?:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|(?:sha256|blake3):[0-9a-f]{64})$"
     },
-    "match_scope": {
-      "type": "string",
-      "enum": [
-        "exact",
-        "realm_wide"
-      ],
-      "description": "Authorization selector breadth. exact matches only the named resource; realm_wide is valid only for the registered resource kinds with an explicit realm_id. Neither current navigation ancestry nor creation ancestry expands authorization. Hierarchy traversal belongs to queries, not grant matching. The normative algorithm is zh/authz/resource-selector-grammar.md section 6.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "resource-selector.schema.json#/properties/match_scope",
-        "owner": "resource-selector.schema.json#/properties/match_scope",
-        "values": [
-          "exact",
-          "realm_wide"
-        ]
-      }
-    },
     "realm_ghost_id": {
       "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
     }
@@ -156,7 +140,7 @@
       }
     },
     {
-      "$comment": "resource-selector-grammar.md ?3.1/?4.2/?6: space selectors are Realm-scoped in v1; wildcard space selectors MUST carry realm_id to avoid cross-Realm authorization expansion.",
+      "$comment": "resource-selector-grammar.md §3.1/§4.2/§6: space selectors are Realm-scoped in v1 and MUST carry both realm_id and explicit space_id (exact SpaceId or '*'); omitted space_id fails closed with schema_violation.",
       "if": {
         "properties": {
           "kind": {
@@ -179,7 +163,8 @@
       },
       "then": {
         "required": [
-          "realm_id"
+          "realm_id",
+          "space_id"
         ]
       }
     },

@@ -34,8 +34,7 @@ updated: 2026-11-15
 {
   "constraint_id": "string",
   "constraint_kind": "temporal",
-  "effect": "allow",
-  "evaluation_class": "stateless"
+  "effect": "allow"
 }
 ```
 字段语义：
@@ -362,10 +361,6 @@ grant 内的预算失败只关闭该授权路径。issuer 自身会话策略的�
   "constraint_kind": "authority_control",
   "effect": "allow",
   "max_authority_depth": 2,
-  "authority_path_ids": [
-    "ak:did_core:web:alice.example",
-    "ak:did_core:web:bob.example"
-  ],
   "authority_regrant_allowed": false
 }
 ```
@@ -376,8 +371,7 @@ grant 内的预算失败只关闭该授权路径。issuer 自身会话策略的�
 ```json schema=schemas/grant-constraint.schema.json
 {
   "constraint_kind": "authority_control",
-  "effect": "allow",
-  "authority_scope": "narrowing_only"
+  "effect": "allow"
 }
 ```
 ### 7.3 Applet 授权绑定（constraint_subkind=applet_authority）
@@ -389,7 +383,6 @@ Applet install 签发的每个 `ak.capability.grant` MUST 携带以下规范约�
   "constraint_kind": "authority_control",
   "constraint_subkind": "applet_authority",
   "effect": "allow",
-  "evaluation_class": "grant_local",
   "applet_id": "ak:applet:8a0baad5-6000-7000-8000-000000000000",
   "executed_by": {
     "kind": "service",
@@ -451,8 +444,8 @@ fail closed。这些规则与 [`capabilities.md` §10.1](./capabilities.md) 的�
 | 值 | 校验规则 |
 | --- | --- |
 | `narrowing_only`（缺省） | child 的 `actions[]` MUST ⊊ 或 ⊆ parent，`resources[]` MUST 是 parent 的 selector-narrowing 子集，且 child `constraints[]` MUST 至少与 parent 等严（含 parent 全部 deny/quarantine/require_review，MAY 增更严 allow）。等同 §10.1 的默认收窄语义。 |
-| `same_scope` | child 的 `actions[]` MUST = parent（逐元素相等集合），`resources[]` MUST 与 parent selector 等价（既不放宽也不收窄），`constraints[]` MUST ⊇ parent 约束集。用于“原样再授权但不扩权”的场景（如授予 standby principal）。任一维度不等价 MUST 返回 `schema_violation`（`reason="authority_scope_mismatch"`）。 |
-| `custom` | 必须由声明该值的 extension profile 定义完整收窄判据；未声明对应 profile 的 reducer **MUST fail closed**（`schema_violation`，`reason="authority_scope_custom_unsupported"`），MUST NOT 把 `custom` 当作 `narrowing_only` 的别名放行。 |
+| `same_scope` | child 的 `actions[]` MUST = parent（逐元素相等集合），`resources[]` MUST 与 parent selector 等价（既不放宽也不收窄），`constraints[]` MUST ⊇ parent 约束集。用于“原样再授权但不扩权”的场景（如授予 standby principal）。任一维度不等价 MUST 返回 `schema_violation`（`reason="已退役范围不匹配码"`）。 |
+| `custom` | 必须由声明该值的 extension profile 定义完整收窄判据；未声明对应 profile 的 reducer **MUST fail closed**（`schema_violation`，`reason="已退役自定义范围码"`），MUST NOT 把 `custom` 当作 `narrowing_only` 的别名放行。 |
 
 未注册的 `authority_scope` 值 MUST fail closed。v1 **没有** `scope_expansion_allowed` 开关：[`capabilities.md` §10.1](./capabilities.md) 的收窄不变量是无条件的，一个只允许取 `false` 的 wire boolean 不表达任何可行使语义，只会给 producer 一个可写错的字段。需要 scope 扩展语义的 profile MUST 注册 `authority_scope="custom"` 并自行定义上界来源。
 
@@ -543,7 +536,6 @@ v1 的 approval constraint 只有一种模式：`approval_mode="before_commit"`�
   "constraint_subkind": "approval",
   "effect": "require_review",
   "approval_required": true,
-  "approval_mode": "before_commit",
   "approval_principal_ids": [
     "ak:did_core:webvh:z6mkfixturemanager"
   ],
@@ -914,9 +906,8 @@ v1 还有第二个、独立的审批要求来源：Realm 治理面登记的 `pol
 ```json schema=schemas/grant-constraint.schema.json
 {
   "constraint_kind": "claim_based",
-  "constraint_subkind": "accountability",
+  "constraint_subkind": "approval",
   "effect": "allow",
-  "accountability_required": true,
   "approval_relation": "guardian",
   "approval_principal_ids": [
     "ak:did_core:webvh:z2vHtethmmzFY86zLhnqXP4rr"
@@ -928,9 +919,8 @@ v1 还有第二个、独立的审批要求来源：Realm 治理面登记的 `pol
 ```json schema=schemas/grant-constraint.schema.json
 {
   "constraint_kind": "claim_based",
-  "constraint_subkind": "accountability",
+  "constraint_subkind": "approval",
   "effect": "require_review",
-  "guardian_approval_required": true,
   "approval_relation": "guardian",
   "approval_principal_ids": [
     "ak:did_core:webvh:z82PFJkUuQZejFmNvW4u3ZU59",
@@ -1414,9 +1404,8 @@ field_access 的 admit／deny 与§16.2.1的敏感读输出是两项独立义务
     },
     {
       "constraint_kind": "claim_based",
-      "constraint_subkind": "accountability",
+      "constraint_subkind": "approval",
       "effect": "allow",
-      "accountability_required": true,
       "approval_relation": "controller",
       "approval_principal_ids": [
         "ak:did_core:webvh:zG3K9Kaj8YcWDiopkdAiWoCxY"
@@ -1426,8 +1415,7 @@ field_access 的 admit／deny 与§16.2.1的敏感读输出是两项独立义务
       "constraint_kind": "claim_based",
       "constraint_subkind": "approval",
       "effect": "require_review",
-      "approval_required": true,
-      "approval_mode": "before_commit"
+      "approval_required": true
     }
   ]
 }
@@ -1541,7 +1529,6 @@ Grant envelope 字段、签名规则与必填性以
   "constraint_kind": "claim_based",
   "constraint_subkind": "approval",
   "effect": "require_review",
-  "approval_mode": "before_commit",
   "approval_principal_ids": [
     "ak:did_core:webvh:zGd8mMoLD7F4He4Kf8PpXJur1"
   ],
@@ -1555,8 +1542,7 @@ Grant envelope 字段、签名规则与必填性以
 {
   "constraint_kind": "authority_control",
   "effect": "allow",
-  "max_authority_depth": 1,
-  "authority_scope": "narrowing_only"
+  "max_authority_depth": 1
 }
 ```
 Child grant MUST 等于或窄于其 issuer-authority grants。`max_authority_depth`、

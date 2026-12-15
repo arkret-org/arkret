@@ -736,7 +736,7 @@ def check_stated_digest_suite_sources(lint: Lint) -> None:
     security_path = schema_dir / "security-transaction.schema.json"
     event_payload_path = schema_dir / "event-payload.schema.json"
     dto_path = schema_dir / "service-operation-dtos.schema.json"
-    erasure_path = schema_dir / "erasure-verification-stub.schema.json"
+    erasure_path = schema_dir / "erasure-receipt.schema.json"
     genesis_path = schema_dir / "realm-genesis.schema.json"
 
     principal = load_json(lint, principal_path)

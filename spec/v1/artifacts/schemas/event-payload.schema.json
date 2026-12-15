@@ -5154,17 +5154,6 @@
         },
         "kind": {
           "type": "string"
-        },
-        "auto_resolve": {
-          "const": true,
-          "x-arkret-value-ownership": {
-            "class": "numeric",
-            "authority": "event-payload.schema.json#/$defs/join_policy_gate_common/properties/auto_resolve",
-            "owner": "event-payload.schema.json#/$defs/join_policy_gate_common/properties/auto_resolve",
-            "values": [
-              true
-            ]
-          }
         }
       }
     },
@@ -5291,8 +5280,7 @@
               "type": "object",
               "required": [
                 "kind",
-                "membership_source_realm_ids",
-                "require_min_membership"
+                "membership_source_realm_ids"
               ],
               "properties": {
                 "kind": {
@@ -5314,17 +5302,6 @@
                   "uniqueItems": true,
                   "items": {
                     "$ref": "./common-ids.schema.json#/$defs/realm_id"
-                  }
-                },
-                "require_min_membership": {
-                  "const": "join",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "event-payload.schema.json#/$defs/join_policy_gate/oneOf/2/allOf/1/properties/require_min_membership",
-                    "owner": "event-payload.schema.json#/$defs/join_policy_gate/oneOf/2/allOf/1/properties/require_min_membership",
-                    "values": [
-                      "join"
-                    ]
                   }
                 }
               }

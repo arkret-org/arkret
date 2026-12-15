@@ -9,11 +9,7 @@
     "genesis_event",
     "genesis_commit",
     "authority_transitions",
-    "current_generation",
-    "current_service_id",
     "current_route_record",
-    "realm_stream_head",
-    "bundle_issued_at",
     "current_assertion"
   ],
   "properties": {
@@ -36,20 +32,8 @@
         "$ref": "#/$defs/authority_transition"
       }
     },
-    "current_generation": {
-      "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-    },
-    "current_service_id": {
-      "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-    },
     "current_route_record": {
       "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
-    },
-    "realm_stream_head": {
-      "$ref": "./stream-commit.schema.json#/$defs/stream_head"
-    },
-    "bundle_issued_at": {
-      "$ref": "./time.schema.json#/$defs/timestamp"
     },
     "current_assertion": {
       "$ref": "#/$defs/current_assertion"

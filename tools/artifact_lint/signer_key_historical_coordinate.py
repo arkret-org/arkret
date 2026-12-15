@@ -423,8 +423,8 @@ def _check_foreign_human_delivery_shape(lint: Lint) -> None:
     if commit.get("properties", {}).get("producer_signer_fact_digest", {}).get("$ref") != fixed_ref:
         lint.fail(AUTHORITY_SCHEMA, "original Account Device fact digest must be fixed SHA256")
     handoff = load_json(lint, ARTIFACTS / "schemas" / "realm-authority-handoff.schema.json")
-    if handoff.get("properties", {}).get("historical_signer_facts_digest", {}).get("$ref") != fixed_ref:
-        lint.fail(AUTHORITY_SCHEMA, "historical handoff inventory digest must be fixed SHA256")
+    if handoff.get("properties", {}).get("private_state_digest", {}).get("$ref") != fixed_ref:
+        lint.fail(AUTHORITY_SCHEMA, "handoff private_state_digest must be fixed SHA256")
     if source.get("required") != expected_source or list(source.get("properties", {})) != expected_source or source.get("additionalProperties") is not False:
         lint.fail(keys_path, "origin source must be complete, closed and contain no fabricated target Commit")
 

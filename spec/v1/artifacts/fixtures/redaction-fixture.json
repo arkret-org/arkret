@@ -366,7 +366,6 @@
         },
         "snapshot": {
           "verification_stub": {
-            "stub_schema": "ak.schema.erasure_verification_stub.v1",
             "subject": {
               "kind": "event",
               "subject_ref": "ak:event:AS0yTilcRArn_38JhBXLOJlnUIbSufPbMrNVQGc9eVpF"
@@ -488,25 +487,6 @@
           "canonical_payload_bytes",
           "derived_plaintext"
         ],
-        "retained_stub_digest": "sha256:114d1afb0b55eae9fcb421ad1f37d767efc8fc44fddf3e94e9bd3fdc05c3235e",
-        "retained_stub": {
-          "stub_schema": "ak.schema.erasure_verification_stub.v1",
-          "trigger": {
-            "kind": "event",
-            "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
-          },
-          "subject": {
-            "kind": "event",
-            "subject_ref": "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
-          },
-          "scope": {
-            "storage_boundary": "canonical_log_minimization",
-            "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v"
-          },
-          "redaction_authorization_ref": "ak:event:AcVVEibvnVimp5bR79tEvSHK7IVPLHvRdRcmGTQMHEIl",
-          "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
-          "completed_at": "2026-04-26T00:05:00.000Z"
-        },
         "legal_hold_ref": null,
         "completed_at": "2026-04-26T00:05:00.000Z",
         "issued_at": "2026-04-26T00:05:00.000Z",
@@ -516,7 +496,10 @@
             "payload_digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
             "signature": "receipt-signature-base64url-placeholder"
           }
-        ]
+        ],
+        "verification_linkage": {
+          "redaction_authorization_ref": "ak:event:AcVVEibvnVimp5bR79tEvSHK7IVPLHvRdRcmGTQMHEIl"
+        }
       },
       "expected_projection": {
         "event_id": "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR",
@@ -540,7 +523,6 @@
         "content_present": false,
         "proofs_present": false,
         "erasure_receipt_outcome": "completed",
-        "retained_stub_digest": "sha256:114d1afb0b55eae9fcb421ad1f37d767efc8fc44fddf3e94e9bd3fdc05c3235e",
         "verification_stub_retained": true,
         "plaintext_fingerprint_present": false,
         "original_preimage_verified": false
@@ -553,7 +535,6 @@
             "subject_ref": "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
           },
           "event_digest": "sha256:55e1b55dbbe657751ac5c17203918579058c6bfddf391356b5a55b5d0c484a91",
-          "retained_stub_digest": "sha256:114d1afb0b55eae9fcb421ad1f37d767efc8fc44fddf3e94e9bd3fdc05c3235e",
           "expected": "accepted",
           "original_preimage_verified": false
         },
@@ -564,7 +545,6 @@
             "subject_ref": "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
           },
           "event_digest": "sha256:55e1b55dbbe657751ac5c17203918579058c6bfddf391356b5a55b5d0c484a91",
-          "retained_stub_digest": "sha256:a6058dde28e3a79ea260697b409793db068f048153341b609ffc9506cd1cf920",
           "expected": "schema_violation"
         },
         {
@@ -574,7 +554,6 @@
             "subject_ref": "ak:event:AFXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
           },
           "event_digest": "sha256:55e1b55dbbe657751ac5c17203918579058c6bfddf391356b5a55b5d0c484a91",
-          "retained_stub_digest": "sha256:a6058dde28e3a79ea260697b409793db068f048153341b609ffc9506cd1cf920",
           "expected": "unsupported_digest_algorithm"
         },
         {
@@ -584,18 +563,7 @@
             "subject_ref": "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
           },
           "event_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "retained_stub_digest": "sha256:a6058dde28e3a79ea260697b409793db068f048153341b609ffc9506cd1cf920",
           "expected": "event_id_digest_mismatch"
-        },
-        {
-          "name": "stub_digest_mismatch_rejected",
-          "subject": {
-            "kind": "event",
-            "subject_ref": "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
-          },
-          "event_digest": "sha256:55e1b55dbbe657751ac5c17203918579058c6bfddf391356b5a55b5d0c484a91",
-          "retained_stub_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "expected": "erasure_receipt_stub_digest_mismatch"
         }
       ]
     }

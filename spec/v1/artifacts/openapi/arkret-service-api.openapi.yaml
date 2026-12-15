@@ -479,8 +479,8 @@ components:
       $ref: ../schemas/directory-operations.schema.json#/$defs/directory_search_realms_request_body
     EffectiveGrantSnapshot:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/EffectiveGrantSnapshot
-    ErasureReceiptPackage:
-      $ref: ../schemas/erasure-receipt-operations.schema.json#/$defs/erasure_receipt_package
+    ErasureReceipt:
+      $ref: ../schemas/erasure-receipt.schema.json
     ErasureReceiptSubmitResponseBody:
       $ref: ../schemas/erasure-receipt-operations.schema.json#/$defs/erasure_receipt_submit_response_body
     EventDeliveryStatusResponseBody:
@@ -6467,7 +6467,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ErasureReceiptPackage'
+              $ref: '#/components/schemas/ErasureReceipt'
       responses:
         '200':
           description: Receiver-signed accepted or duplicate acknowledgement.
@@ -6564,7 +6564,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErasureReceiptPackage'
+                $ref: '#/components/schemas/ErasureReceipt'
         '404':
           description: Unknown, hidden or unauthorized receipt.
           content:
@@ -15511,255 +15511,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /_arkret/self/management-reviews/decisions:
-    post:
-      operationId: ak.self.management_review.command.decide.v1
-      parameters: []
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      - HttpMessageSignature: []
-        SourceServiceId: []
-        DestinationServiceId: []
-        ContentDigest: []
-      responses:
-        '200':
-          description: Exact registered outcome
-          content:
-            application/json:
-              schema:
-                $ref: ../schemas/management-review-operations.schema.json#/$defs/response_body
-        '400':
-          description: Possible registered errors include json_invalid.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '401':
-          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
-            signature_invalid, soft_logged_out, unauthenticated.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '403':
-          description: Possible registered errors include account_suspended, capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '413':
-          description: Possible registered errors include payload_too_large.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '415':
-          description: Possible registered errors include unsupported_content_encoding.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          description: Possible registered errors include schema_violation.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '429':
-          description: Possible registered errors include rate_limited.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-          headers:
-            Retry-After:
-              schema:
-                type: string
-        '500':
-          description: Possible registered errors include internal_error.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Possible registered errors include service_unavailable, temporarily_unavailable.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: ../schemas/management-review-operations.schema.json#/$defs/management_review_decision_request_body
-  /_arkret/self/management-reviews/requests:
-    post:
-      operationId: ak.self.management_review.command.request.v1
-      parameters: []
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      - HttpMessageSignature: []
-        SourceServiceId: []
-        DestinationServiceId: []
-        ContentDigest: []
-      responses:
-        '200':
-          description: Exact registered outcome
-          content:
-            application/json:
-              schema:
-                $ref: ../schemas/management-review-operations.schema.json#/$defs/response_body
-        '400':
-          description: Possible registered errors include json_invalid.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '401':
-          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
-            signature_invalid, soft_logged_out, unauthenticated.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '403':
-          description: Possible registered errors include account_suspended, capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '413':
-          description: Possible registered errors include payload_too_large.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '415':
-          description: Possible registered errors include unsupported_content_encoding.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          description: Possible registered errors include schema_violation.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '429':
-          description: Possible registered errors include rate_limited.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-          headers:
-            Retry-After:
-              schema:
-                type: string
-        '500':
-          description: Possible registered errors include internal_error.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Possible registered errors include service_unavailable, temporarily_unavailable.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: ../schemas/management-review-operations.schema.json#/$defs/management_review_request_body
-  /_arkret/self/management-reviews/status:
-    post:
-      operationId: ak.self.management_review.read.status.v1
-      parameters: []
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      - HttpMessageSignature: []
-        SourceServiceId: []
-        DestinationServiceId: []
-        ContentDigest: []
-      responses:
-        '200':
-          description: Exact registered outcome
-          content:
-            application/json:
-              schema:
-                $ref: ../schemas/management-review-operations.schema.json#/$defs/response_body
-        '400':
-          description: Possible registered errors include json_invalid.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '401':
-          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
-            signature_invalid, soft_logged_out, unauthenticated.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '403':
-          description: Possible registered errors include account_suspended, capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '413':
-          description: Possible registered errors include payload_too_large.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '415':
-          description: Possible registered errors include unsupported_content_encoding.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          description: Possible registered errors include schema_violation.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '429':
-          description: Possible registered errors include rate_limited.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-          headers:
-            Retry-After:
-              schema:
-                type: string
-        '500':
-          description: Possible registered errors include internal_error.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Possible registered errors include service_unavailable, temporarily_unavailable.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: ../schemas/management-review-operations.schema.json#/$defs/management_review_status_request_body
   /_arkret/self/media-service-bindings/query:
     post:
       operationId: ak.self.media_service_binding.read.resolve.v1

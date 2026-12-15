@@ -615,9 +615,7 @@
       "operation_specific": [
         "duplicate_conflict",
         "erasure_receipt_authority_invalid",
-        "erasure_receipt_proof_invalid",
-        "erasure_receipt_stub_binding_mismatch",
-        "erasure_receipt_stub_digest_mismatch"
+        "erasure_receipt_proof_invalid"
       ],
       "description": "Receipt package admission validates service/issuer authority, proofs, digest and retained-stub binding before acknowledgement or local deletion. Same idempotency key with another canonical body is duplicate_conflict.",
       "codes": []
@@ -672,9 +670,7 @@
         "track_disabled",
         "unknown_event_kind",
         "unsupported_feature",
-        "authority_scope_custom_unsupported",
         "capability_denied",
-        "authority_scope_mismatch",
         "patch_atomic_conflict",
         "primary_track_required",
         "realm_alias_homograph_forbidden",
@@ -1516,9 +1512,7 @@
         "unknown_event_kind",
         "unsupported_profile_patch_path",
         "unsupported_feature",
-        "authority_scope_custom_unsupported",
         "capability_denied",
-        "authority_scope_mismatch",
         "patch_atomic_conflict",
         "primary_track_required",
         "realm_alias_homograph_forbidden",
@@ -1723,27 +1717,6 @@
         "key_transparency_proof_missing"
       ],
       "description": "No operation-specific error codes beyond the universal failure surface.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.self.management_review.command.decide.v1",
-      "http_alias": "POST /_arkret/self/management-reviews/decisions",
-      "operation_specific": [],
-      "description": "Current identity, scope, approval and install gates follow managed governance; universal failures are retained.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.self.management_review.command.request.v1",
-      "http_alias": "POST /_arkret/self/management-reviews/requests",
-      "operation_specific": [],
-      "description": "Current identity, scope, approval and install gates follow managed governance; universal failures are retained.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.self.management_review.read.status.v1",
-      "http_alias": "POST /_arkret/self/management-reviews/status",
-      "operation_specific": [],
-      "description": "Current identity, scope, approval and install gates follow managed governance; universal failures are retained.",
       "codes": []
     },
     {

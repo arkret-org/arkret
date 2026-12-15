@@ -2,67 +2,23 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/erasure-receipt-operations.schema.json",
   "title": "Arkret Erasure Receipt Operations",
-  "description": "Typed service-to-service submit, acceptance and retrieval carriers for hard-erasure receipts and their exact retained verification stubs.",
+  "description": "Typed service-to-service submit response carrier for immutable hard-erasure receipts.",
   "oneOf": [
-    {
-      "$ref": "#/$defs/erasure_receipt_package"
-    },
     {
       "$ref": "#/$defs/erasure_receipt_submit_response_body"
     }
   ],
   "$defs": {
-    "did_core_id": {
-      "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-    },
     "receipt_id": {
       "type": "string",
       "pattern": "^ak:receipt:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
-    "timestamp": {
-      "$ref": "./time.schema.json#/$defs/timestamp"
-    },
-    "erasure_receipt_package": {
-      "type": "object",
-      "description": "Self-contained acceptance package. retained_stub is carried exactly once at package level and receipt.retained_stub MUST be absent. The receiver computes H('ak.erasure-receipt.v1', receipt) for addressing and acceptance; retained_stub_digest MUST equal SHA-256(RFC8785_JCS(retained_stub)).",
-      "required": [
-        "receipt",
-        "retained_stub"
-      ],
-      "properties": {
-        "receipt": {
-          "$ref": "./erasure-receipt.schema.json"
-        },
-        "retained_stub": {
-          "$ref": "./erasure-verification-stub.schema.json"
-        }
-      },
-      "allOf": [
-        {
-          "properties": {
-            "receipt": {
-              "not": {
-                "required": [
-                  "retained_stub"
-                ]
-              }
-            }
-          }
-        }
-      ],
-      "additionalProperties": false
-    },
     "erasure_receipt_acceptance": {
       "type": "object",
-      "description": "Receiver-signed acceptance. proof signs H('ak.erasure-receipt-acceptance.v1', this object without proof). A duplicate reuses the original accepted_at and byte-identical acceptance object.",
+      "description": "Lightweight idempotent acceptance protected by RFC 9421 transport authentication and Idempotency-Key.",
       "required": [
         "status",
-        "receipt_id",
-        "receipt_digest",
-        "issuer_id",
-        "receiver_id",
-        "accepted_at",
-        "proof"
+        "receipt_id"
       ],
       "properties": {
         "status": {
@@ -83,21 +39,6 @@
         },
         "receipt_id": {
           "$ref": "#/$defs/receipt_id"
-        },
-        "receipt_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "issuer_id": {
-          "$ref": "#/$defs/did_core_id"
-        },
-        "receiver_id": {
-          "$ref": "#/$defs/did_core_id"
-        },
-        "accepted_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "proof": {
-          "$ref": "./principal-operations.schema.json#/$defs/signature"
         }
       },
       "additionalProperties": false
@@ -134,8 +75,6 @@
               "enum": [
                 "erasure_receipt_authority_invalid",
                 "erasure_receipt_proof_invalid",
-                "erasure_receipt_stub_binding_mismatch",
-                "erasure_receipt_stub_digest_mismatch",
                 "duplicate_conflict",
                 "unauthorized"
               ],
@@ -146,8 +85,6 @@
                 "values": [
                   "erasure_receipt_authority_invalid",
                   "erasure_receipt_proof_invalid",
-                  "erasure_receipt_stub_binding_mismatch",
-                  "erasure_receipt_stub_digest_mismatch",
                   "duplicate_conflict",
                   "unauthorized"
                 ]

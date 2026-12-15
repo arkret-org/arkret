@@ -2483,42 +2483,6 @@
       "status": "active"
     },
     {
-      "code": "authority_scope_custom_unsupported",
-      "applies_to": [
-        "event_envelope",
-        "auth_decision"
-      ],
-      "description": "A grant declared `authority_scope=custom`, which v1 does not define an evaluable semantics for. The reducer MUST reject (schema_violation) until a future profile assigns custom-scope evaluation rules. See zh/authz/constraint-schema.md §7.",
-      "status": "active",
-      "producer_contract": {
-        "parent_code": "schema_violation",
-        "operation_ids": [
-          "ak.self.events.command.submit.v1",
-          "ak.peer.events.command.submit.v1"
-        ],
-        "condition": "The requested custom authority scope has no registered semantics.",
-        "disclosure_gate": "Only after authenticating the original subject and verifying current scope authority; hidden or foreign objects retain the operation non-enumerating outcome."
-      }
-    },
-    {
-      "code": "authority_scope_mismatch",
-      "applies_to": [
-        "event_envelope",
-        "auth_decision"
-      ],
-      "description": "A child grant violated its issuer authority's `authority_scope`: `narrowing_only` requires the child resources/actions to be a strict-or-equal subset that narrows at least one axis, and `same_scope` requires the child to match the issuer authority's scope exactly. The reducer MUST reject a child that exceeds or fails to satisfy the declared narrowing discipline. See zh/authz/constraint-schema.md §7.",
-      "status": "active",
-      "producer_contract": {
-        "parent_code": "schema_violation",
-        "operation_ids": [
-          "ak.self.events.command.submit.v1",
-          "ak.peer.events.command.submit.v1"
-        ],
-        "condition": "The actual resource scope is outside the complete parent authority scope.",
-        "disclosure_gate": "Only after authenticating the original subject and verifying current scope authority; hidden or foreign objects retain the operation non-enumerating outcome."
-      }
-    },
-    {
       "code": "authorized_grant_revoked",
       "applies_to": [
         "authz",
@@ -3025,25 +2989,6 @@
         "service_call"
       ],
       "description": "One or more required erasure receipt proofs fail canonical transcript, signature, threshold or validity-window verification. The receiver MUST reject before deletion or durable acknowledgement.",
-      "status": "active"
-    },
-    {
-      "code": "erasure_receipt_stub_binding_mismatch",
-      "applies_to": [
-        "account_status",
-        "identity_resolution",
-        "service_call"
-      ],
-      "description": "The retained stub carried with an erasure receipt does not bind the receipt scope, subject, terminal status or required verification coordinates. The receiver MUST reject before deletion or durable acknowledgement.",
-      "status": "active"
-    },
-    {
-      "code": "erasure_receipt_stub_digest_mismatch",
-      "applies_to": [
-        "account_status",
-        "identity_resolution"
-      ],
-      "description": "Retained erasure stub bytes do not match retained_stub_digest in the erasure receipt. Verifier MUST reject the receipt and treat the erasure as not completed (fail closed).",
       "status": "active"
     },
     {

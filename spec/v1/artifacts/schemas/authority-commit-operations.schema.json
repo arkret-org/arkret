@@ -3322,152 +3322,12 @@
         "authority_bundle": {
           "$ref": "./realm-authority-bundle.schema.json"
         },
-        "historical_signer_facts": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/historical_producer_signer_fact_entry"
-          },
-          "description": "Private complete canonical inventory at the frozen authority handoff cut: exact target set equals all imported digest-bearing original StreamCommits, without duplicates, missing or extra entries. Canonical order: JCS UTF-8 stream_ref, numeric stream_position, UTF-8 event_id, UTF-8 commit_id. Authority handoff covers all authorized streams; ordinary peer member floors remain separate. Existing request budget applies: limit_exceeded rejects without partial authority startup. No private PCR bodies. New handoffs require the inventory, including empty array. Commit/fact target coverage, digests, historical governance methods/signatures and applicable native source checks remain mandatory even when Collaboration source bodies have been lawfully pruned. Every retained Full envelope still requires all original producer-proof and Event/Commit/source checks. Only a lawfully absent ordinary body that is not a mandatory source dependency lacks a producer preimage to reverify; do not claim such verification, infer deletion from a caller withheld marker, invent an Event from Snapshot current, or use this historical condition for first admission or to waive required genesis/change/unit/native originals. The exact retained inventory remains bound by the existing private-management manifest and both original handoff signatures.",
-          "uniqueItems": true
-        },
-        "pcr_private_state": {
-          "$ref": "#/$defs/pcr_private_handoff_manifest"
-        },
-        "management_private_state": {
-          "$ref": "#/$defs/management_private_handoff_manifest"
+        "private_state": {
+          "$ref": "#/$defs/private_handoff_manifest"
         }
       },
       "additionalProperties": false,
       "allOf": [
-        {
-          "if": {
-            "properties": {
-              "handoff": {
-                "required": [
-                  "historical_signer_facts_digest"
-                ]
-              }
-            },
-            "required": [
-              "handoff"
-            ]
-          },
-          "then": {
-            "required": [
-              "historical_signer_facts"
-            ]
-          },
-          "else": {
-            "not": {
-              "required": [
-                "historical_signer_facts"
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "authority_bundle": {
-                "properties": {
-                  "genesis_event": {
-                    "properties": {
-                      "payload": {
-                        "properties": {
-                          "object": {
-                            "properties": {
-                              "purpose": {
-                                "enum": [
-                                  "principal_control",
-                                  "agent_control"
-                                ],
-                                "x-arkret-value-ownership": {
-                                  "class": "owned_symbol",
-                                  "authority": "authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body/allOf/1/if/properties/authority_bundle/properties/genesis_event/properties/payload/properties/object/properties/purpose",
-                                  "owner": "authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body/allOf/1/if/properties/authority_bundle/properties/genesis_event/properties/payload/properties/object/properties/purpose",
-                                  "values": [
-                                    "principal_control",
-                                    "agent_control"
-                                  ]
-                                }
-                              }
-                            },
-                            "required": [
-                              "purpose"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "object"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "payload"
-                    ]
-                  }
-                },
-                "required": [
-                  "genesis_event"
-                ]
-              }
-            },
-            "required": [
-              "authority_bundle"
-            ]
-          },
-          "then": {
-            "required": [
-              "pcr_private_state"
-            ],
-            "properties": {
-              "handoff": {
-                "required": [
-                  "pcr_private_state_digest"
-                ]
-              }
-            }
-          },
-          "else": {
-            "not": {
-              "required": [
-                "pcr_private_state"
-              ]
-            },
-            "properties": {
-              "handoff": {
-                "not": {
-                  "required": [
-                    "pcr_private_state_digest"
-                  ]
-                }
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "handoff": {
-                "required": [
-                  "management_private_state_digest"
-                ]
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "management_private_state"
-            ]
-          },
-          "else": {
-            "not": {
-              "required": [
-                "management_private_state"
-              ]
-            }
-          }
-        },
         {
           "not": {
             "required": [
@@ -3501,8 +3361,8 @@
                                 "const": "direct_conversation",
                                 "x-arkret-value-ownership": {
                                   "class": "owned_symbol",
-                                  "authority": "authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body/allOf/3/not/properties/authority_bundle/properties/genesis_event/properties/payload/properties/object/properties/purpose",
-                                  "owner": "authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body/allOf/3/not/properties/authority_bundle/properties/genesis_event/properties/payload/properties/object/properties/purpose",
+                                  "authority": "authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body/allOf/0/not/properties/authority_bundle/properties/genesis_event/properties/payload/properties/object/properties/purpose",
+                                  "owner": "authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body/allOf/0/not/properties/authority_bundle/properties/genesis_event/properties/payload/properties/object/properties/purpose",
                                   "values": [
                                     "direct_conversation"
                                   ]
@@ -3776,58 +3636,6 @@
           "$ref": "#/$defs/membership_compensation_signer_fact"
         }
       ]
-    },
-    "historical_producer_signer_fact_entry": {
-      "type": "object",
-      "description": "Complete target association derived only after the original governance Commit exists. Fact digest excludes this outer target.",
-      "required": [
-        "target",
-        "producer_signer_fact"
-      ],
-      "properties": {
-        "target": {
-          "$ref": "#/$defs/committed_event_ref"
-        },
-        "producer_signer_fact": {
-          "$ref": "#/$defs/historical_producer_signer_fact"
-        }
-      },
-      "additionalProperties": false
-    },
-    "pcr_private_handoff_manifest": {
-      "type": "object",
-      "required": [
-        "realm_id",
-        "holder_account_id",
-        "governance_generation",
-        "effective_stream_head",
-        "nonce",
-        "state_digest"
-      ],
-      "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "holder_account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id"
-        },
-        "governance_generation": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-        },
-        "effective_stream_head": {
-          "$ref": "./stream-commit.schema.json#/$defs/stream_head"
-        },
-        "nonce": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{22,64}$"
-        },
-        "state_digest": {
-          "type": "string",
-          "pattern": "^sha256:[0-9a-f]{64}$"
-        }
-      },
-      "additionalProperties": false,
-      "description": "Eligible Organization PCR only when this is a PCR: verified accepted genesis provenance must satisfy the PCR profile pcr_governance_policy before any freeze/export/import/acceptance/activation. Human, user-managed Agent and unresolved provenance reject without effects; no subject flag in this DTO grants eligibility. Private salted commitment to the complete frozen native-state export, retained only by verified old/new PCR governors; it never replaces actual complete import."
     },
     "management_private_handoff_manifest": {
       "type": "object",
@@ -4369,6 +4177,38 @@
       },
       "additionalProperties": false,
       "x-arkret-signature-domain": "ak.project_head_freshness_signature.v1"
+    },
+    "private_handoff_manifest": {
+      "type": "object",
+      "description": "Closed 5-field salted private state handoff manifest whose SHA-256(JCS) equals handoff.private_state_digest.",
+      "required": [
+        "realm_id",
+        "governance_generation",
+        "final_stream_heads_digest",
+        "nonce",
+        "state_digest"
+      ],
+      "properties": {
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "governance_generation": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "final_stream_heads_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "nonce": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{22,128}$",
+          "description": "128-bit or stronger CSPRNG salt."
+        },
+        "state_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
+          "description": "SHA-256 over the complete exported private state set persisted by the accepting Governor."
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

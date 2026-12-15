@@ -241,54 +241,6 @@
           },
           "additionalProperties": false,
           "$comment": "An independent one-vote requirement of the exact target List's active_strand_count_enforcement=require_review. The revision is that List's metadata current revision at the authority cut, not a client CAS operand or a new Event payload field."
-        },
-        {
-          "type": "object",
-          "required": [
-            "context_kind",
-            "management_operation",
-            "effective_scope",
-            "request_id"
-          ],
-          "properties": {
-            "context_kind": {
-              "const": "management",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "approval-signature.schema.json#/$defs/approval_context/oneOf/3/properties/context_kind",
-                "owner": "approval-signature.schema.json#/$defs/approval_context/oneOf/3/properties/context_kind",
-                "values": [
-                  "management"
-                ]
-              }
-            },
-            "management_operation": {
-              "enum": [
-                "join",
-                "publish",
-                "create_bot",
-                "map_ghost"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "approval-signature.schema.json#/$defs/approval_context/oneOf/3/properties/management_operation",
-                "owner": "approval-signature.schema.json#/$defs/approval_context/oneOf/3/properties/management_operation",
-                "values": [
-                  "join",
-                  "publish",
-                  "create_bot",
-                  "map_ghost"
-                ]
-              }
-            },
-            "effective_scope": {
-              "$ref": "./applet-install-plan.schema.json#/$defs/effective_scope"
-            },
-            "request_id": {
-              "$ref": "./realm-join-intake.schema.json#/$defs/request_id"
-            }
-          },
-          "additionalProperties": false
         }
       ]
     },

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/erasure-receipt.schema.json",
   "title": "Arkret Erasure Receipt",
-  "description": "Signed attestation that an issuer completed, partially completed, or blocked a hard-erasure request within a declared storage boundary. It proves the issuer's deletion action and retained verification stub, not disappearance of independent third-party copies.",
+  "description": "Immutable signed attestation that an issuer completed, partially completed, or blocked a hard-erasure request within a declared storage boundary, carrying inlined verification_linkage.",
   "type": "object",
   "required": [
     "schema",
@@ -13,7 +13,6 @@
     "scope",
     "outcome",
     "erased_classes",
-    "retained_stub_digest",
     "completed_at",
     "proofs"
   ],
@@ -34,18 +33,18 @@
       "pattern": "^ak:receipt:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "trigger": {
-      "$ref": "./erasure-verification-stub.schema.json#/$defs/trigger",
+      "$ref": "#/$defs/trigger",
       "description": "Exact authoritative fact that created this physical-erasure execution. Account erasure uses the account_status_record branch; other Event-authorized erasure uses the event branch."
     },
     "issuer_id": {
       "$ref": "#/$defs/did_core_id"
     },
     "subject": {
-      "$ref": "./erasure-verification-stub.schema.json#/$defs/subject"
+      "$ref": "#/$defs/subject"
     },
     "scope": {
       "description": "Boundary in which deletion was attempted. This MUST be narrow enough for an auditor to tell which service/storage class made the claim.",
-      "$ref": "./erasure-verification-stub.schema.json#/$defs/scope"
+      "$ref": "#/$defs/scope"
     },
     "outcome": {
       "type": "string",
@@ -100,14 +99,6 @@
       },
       "uniqueItems": true
     },
-    "retained_stub_digest": {
-      "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
-      "description": "Hash of the retained verification stub after erasure: hash(canonical_json(retained_stub)). The stub verifies typed-reference structure, redundant digest consistency, receipt/stub binding, and linkage to retained external proof, StreamCommit, redaction-authorization, and legal-hold evidence. It does not independently verify erased canonical Event bytes."
-    },
-    "retained_stub": {
-      "$ref": "./erasure-verification-stub.schema.json",
-      "description": "Optional in-band verification stub. When omitted, the issuer MUST expose the same canonical stub via its erasure receipt endpoint; retained_stub_digest still binds the exact bytes."
-    },
     "legal_hold_ref": {
       "oneOf": [
         {
@@ -149,74 +140,37 @@
             "minLength": 1
           }
         },
-        "additionalProperties": true
+        "additionalProperties": false
       }
     },
-    "fanout_status": {
-      "type": "string",
-      "enum": [
-        "pending",
-        "complete",
-        "incomplete"
-      ],
-      "description": "Cross-Station erasure receipt fanout aggregate status tracked by the issuing server (models/realm-and-space.md §2.6.2). 'pending' = peers still within erasure_propagation_window_ms and not all acknowledged; 'complete' = every peer that ever held this Realm's content returned a receipt; 'incomplete' = at least one peer failed to acknowledge within erasure_propagation_window_ms. The issuing server MUST surface 'incomplete' to audit/UI and MUST NOT silently swallow it. Absent on receipts that do not drive fanout tracking.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "erasure-receipt.schema.json#/properties/fanout_status",
-        "owner": "erasure-receipt.schema.json#/properties/fanout_status",
-        "values": [
-          "pending",
-          "complete",
-          "incomplete"
-        ]
-      }
-    },
-    "peer_receipts": {
-      "type": "array",
-      "description": "Per-peer fanout acknowledgement records maintained by the issuing server: one entry per peer Station that ever held this Realm's content. Each entry records that peer's acknowledgement status and time, backing the aggregate fanout_status.",
-      "items": {
-        "type": "object",
-        "required": [
-          "peer_id",
-          "status"
-        ],
-        "properties": {
-          "peer_id": {
-            "$ref": "#/$defs/did_core_id"
+    "verification_linkage": {
+      "type": "object",
+      "description": "Inlined immutable verification linkage (replaces retired erasure_verification_stub) binding retained digests, commit inclusion, and redaction authorization under the receipt signature.",
+      "properties": {
+        "retained_digests": {
+          "type": "array",
+          "items": {
+            "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
           },
-          "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "acknowledged",
-              "failed",
-              "timed_out"
-            ],
-            "description": "'pending' = awaiting this peer's feedback receipt; 'acknowledged' = peer returned a receipt (regardless of its outcome); 'failed' = peer reported a non-completed feedback outcome (partially_completed / blocked_by_legal_hold); 'timed_out' = no feedback within erasure_propagation_window_ms.",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "erasure-receipt.schema.json#/properties/peer_receipts/items/properties/status",
-              "owner": "erasure-receipt.schema.json#/properties/peer_receipts/items/properties/status",
-              "values": [
-                "pending",
-                "acknowledged",
-                "failed",
-                "timed_out"
-              ]
+          "uniqueItems": true
+        },
+        "commit_inclusion": {
+          "type": "object",
+          "properties": {
+            "commit_ref": {
+              "$ref": "#/$defs/subject_ref"
+            },
+            "source_commit_ref": {
+              "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
             }
           },
-          "receipt_id": {
-            "type": "string",
-            "pattern": "^ak:receipt:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
-            "description": "The peer's own feedback receipt id, when received."
-          },
-          "acknowledged_at": {
-            "$ref": "#/$defs/timestamp"
-          }
+          "additionalProperties": false
         },
-        "additionalProperties": false
+        "redaction_authorization_ref": {
+          "$ref": "#/$defs/subject_ref"
+        }
       },
-      "uniqueItems": true
+      "additionalProperties": false
     }
   },
   "allOf": [
@@ -257,6 +211,285 @@
     },
     "policy_id": {
       "$ref": "./call-recording-artifact.schema.json#/$defs/policy_id"
+    },
+    "trigger": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "event_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "event",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "erasure-receipt.schema.json#/$defs/trigger/oneOf/0/properties/kind",
+                "owner": "erasure-receipt.schema.json#/$defs/trigger/oneOf/0/properties/kind",
+                "values": [
+                  "event"
+                ]
+              }
+            },
+            "event_id": {
+              "$ref": "./common-ids.schema.json#/$defs/event_id",
+              "x-arkret-preimage-commitment": "fixed_event"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "account_status_record_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "account_status_record",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "erasure-receipt.schema.json#/$defs/trigger/oneOf/1/properties/kind",
+                "owner": "erasure-receipt.schema.json#/$defs/trigger/oneOf/1/properties/kind",
+                "values": [
+                  "account_status_record"
+                ]
+              }
+            },
+            "account_status_record_id": {
+              "$ref": "./common-ids.schema.json#/$defs/account_status_record_id"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "subject": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/principal_subject"
+        },
+        {
+          "$ref": "#/$defs/realm_subject"
+        },
+        {
+          "$ref": "#/$defs/event_subject"
+        },
+        {
+          "$ref": "#/$defs/blob_subject"
+        },
+        {
+          "$ref": "#/$defs/device_subject"
+        },
+        {
+          "$ref": "#/$defs/account_private_state_subject"
+        }
+      ]
+    },
+    "principal_subject": {
+      "type": "object",
+      "required": [
+        "kind",
+        "subject_ref"
+      ],
+      "properties": {
+        "kind": {
+          "const": "principal",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "erasure-receipt.schema.json#/$defs/principal_subject/properties/kind",
+            "owner": "erasure-receipt.schema.json#/$defs/principal_subject/properties/kind",
+            "values": [
+              "principal"
+            ]
+          }
+        },
+        "subject_ref": {
+          "$ref": "#/$defs/did_core_id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "realm_subject": {
+      "type": "object",
+      "required": [
+        "kind",
+        "subject_ref"
+      ],
+      "properties": {
+        "kind": {
+          "const": "realm",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "erasure-receipt.schema.json#/$defs/realm_subject/properties/kind",
+            "owner": "erasure-receipt.schema.json#/$defs/realm_subject/properties/kind",
+            "values": [
+              "realm"
+            ]
+          }
+        },
+        "subject_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "event_subject": {
+      "type": "object",
+      "required": [
+        "kind",
+        "subject_ref"
+      ],
+      "properties": {
+        "kind": {
+          "const": "event",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "erasure-receipt.schema.json#/$defs/event_subject/properties/kind",
+            "owner": "erasure-receipt.schema.json#/$defs/event_subject/properties/kind",
+            "values": [
+              "event"
+            ]
+          }
+        },
+        "subject_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "blob_subject": {
+      "type": "object",
+      "required": [
+        "kind",
+        "subject_ref"
+      ],
+      "properties": {
+        "kind": {
+          "const": "blob",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "erasure-receipt.schema.json#/$defs/blob_subject/properties/kind",
+            "owner": "erasure-receipt.schema.json#/$defs/blob_subject/properties/kind",
+            "values": [
+              "blob"
+            ]
+          }
+        },
+        "subject_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+        }
+      },
+      "additionalProperties": false
+    },
+    "device_subject": {
+      "type": "object",
+      "required": [
+        "kind",
+        "subject_ref"
+      ],
+      "properties": {
+        "kind": {
+          "const": "device",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "erasure-receipt.schema.json#/$defs/device_subject/properties/kind",
+            "owner": "erasure-receipt.schema.json#/$defs/device_subject/properties/kind",
+            "values": [
+              "device"
+            ]
+          }
+        },
+        "subject_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/device_id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "account_private_state_subject": {
+      "type": "object",
+      "required": [
+        "kind",
+        "subject_ref"
+      ],
+      "properties": {
+        "kind": {
+          "const": "account_private_state",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "erasure-receipt.schema.json#/$defs/account_private_state_subject/properties/kind",
+            "owner": "erasure-receipt.schema.json#/$defs/account_private_state_subject/properties/kind",
+            "values": [
+              "account_private_state"
+            ]
+          }
+        },
+        "subject_ref": {
+          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+        }
+      },
+      "additionalProperties": false
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "storage_boundary"
+      ],
+      "properties": {
+        "storage_boundary": {
+          "type": "string",
+          "enum": [
+            "canonical_log_minimization",
+            "blob_store",
+            "projection_store",
+            "account_private_store",
+            "search_index",
+            "push_routes",
+            "device_secret_store",
+            "media_derivatives",
+            "service_defined"
+          ],
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "erasure-receipt.schema.json#/$defs/scope/properties/storage_boundary",
+            "owner": "erasure-receipt.schema.json#/$defs/scope/properties/storage_boundary",
+            "values": [
+              "canonical_log_minimization",
+              "blob_store",
+              "projection_store",
+              "account_private_store",
+              "search_index",
+              "push_routes",
+              "device_secret_store",
+              "media_derivatives",
+              "service_defined"
+            ]
+          }
+        },
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "target_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/subject_ref"
+          },
+          "uniqueItems": true
+        },
+        "retention_policy_id": {
+          "$ref": "#/$defs/policy_id"
+        },
+        "service_scope": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "subject_ref": {
+      "type": "string",
+      "pattern": "^(did:[^\\s]+|(?:ak:(realm|event|message|strand|relation):[A-Za-z0-9_-]{44}|ak:(blob|device|policy|receipt):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(?:sha256|blake3):[0-9a-f]{64}|sha256:[0-9a-f]{64})$"
     }
   }
 }
