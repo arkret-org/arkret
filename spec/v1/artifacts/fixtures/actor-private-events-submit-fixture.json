@@ -1114,19 +1114,7 @@
           "aead_profile": "ak.aead.xchacha20_poly1305.v1",
           "key_ref": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "nonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-          "ciphertext": "AAAAAAAAAAAAAAAAAAAAAA",
-          "aad": {
-            "schema": "ak.schema.account_data_encrypted_value.v1",
-            "version": "1.0",
-            "actor_id": {
-              "kind": "account",
-              "account_id": {
-                "principal_id": "ak:did_core:web:owner.example",
-                "station_id": "ak:did_core:web:station.example"
-              }
-            },
-            "account_data_key": "ak.push_rules"
-          }
+          "ciphertext": "AAAAAAAAAAAAAAAAAAAAAA"
         }
       }
     },

@@ -274,7 +274,6 @@
       "required": [
         "scheme",
         "aead_profile",
-        "aad",
         "key_delivery"
       ],
       "properties": {
@@ -320,9 +319,6 @@
           "type": "integer",
           "minimum": 1024,
           "maximum": 8388608
-        },
-        "aad": {
-          "$ref": "#/$defs/encryption_aad"
         },
         "key_delivery": {
           "oneOf": [
@@ -397,50 +393,6 @@
       ],
       "additionalProperties": false
     },
-    "encryption_aad": {
-      "type": "object",
-      "required": [
-        "schema",
-        "purpose",
-        "transfer_id",
-        "origin_device_id",
-        "created_at"
-      ],
-      "properties": {
-        "schema": {
-          "const": "ak.schema.file_transfer.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "file-transfer.schema.json#/$defs/encryption_aad/properties/schema",
-            "owner": "file-transfer.schema.json#/$defs/encryption_aad/properties/schema",
-            "values": [
-              "ak.schema.file_transfer.v1"
-            ]
-          }
-        },
-        "purpose": {
-          "const": "file_transfer",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "file-transfer.schema.json#/$defs/encryption_aad/properties/purpose",
-            "owner": "file-transfer.schema.json#/$defs/encryption_aad/properties/purpose",
-            "values": [
-              "file_transfer"
-            ]
-          }
-        },
-        "transfer_id": {
-          "$ref": "#/$defs/transfer_id"
-        },
-        "origin_device_id": {
-          "$ref": "#/$defs/device_id"
-        },
-        "created_at": {
-          "$ref": "#/$defs/timestamp"
-        }
-      },
-      "additionalProperties": false
-    },
     "account_data_wrapped_key": {
       "type": "object",
       "required": [
@@ -502,8 +454,7 @@
       "type": "object",
       "required": [
         "transfer_id",
-        "key_envelope",
-        "expires_at"
+        "key_envelope"
       ],
       "properties": {
         "transfer_id": {
@@ -511,9 +462,6 @@
         },
         "key_envelope": {
           "$ref": "#/$defs/key_envelope"
-        },
-        "expires_at": {
-          "$ref": "#/$defs/timestamp"
         }
       },
       "additionalProperties": false

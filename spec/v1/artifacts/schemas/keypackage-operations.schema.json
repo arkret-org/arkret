@@ -3559,45 +3559,32 @@
       "additionalProperties": false,
       "x-arkret-name-role": "request_body"
     },
-    "keypackage_disposal_proof": {
-      "type": "object",
-      "required": [
-        "issuer_station_id",
-        "owner",
-        "keypackage_ref",
-        "issued_at",
-        "signature"
-      ],
-      "properties": {
-        "issuer_station_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "owner": {
-          "$ref": "#/$defs/mls_join_signer"
-        },
-        "keypackage_ref": {
-          "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference"
-        },
-        "issued_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "signature": {
-          "$ref": "#/$defs/signature"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-signature-domain": "ak.keypackage_disposal.v1"
-    },
     "keypackage_disposal_response_body": {
       "oneOf": [
         {
           "type": "object",
           "required": [
-            "proof"
+            "disposable",
+            "keypackage_ref",
+            "closed_at"
           ],
           "properties": {
-            "proof": {
-              "$ref": "#/$defs/keypackage_disposal_proof"
+            "disposable": {
+              "const": true,
+              "x-arkret-value-ownership": {
+                "class": "numeric",
+                "authority": "keypackage-operations.schema.json#/$defs/keypackage_disposal_response_body/oneOf/0/properties/disposable",
+                "owner": "keypackage-operations.schema.json#/$defs/keypackage_disposal_response_body/oneOf/0/properties/disposable",
+                "values": [
+                  true
+                ]
+              }
+            },
+            "keypackage_ref": {
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+            },
+            "closed_at": {
+              "$ref": "./time.schema.json#/$defs/timestamp"
             }
           },
           "additionalProperties": false

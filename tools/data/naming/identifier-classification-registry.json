@@ -605,7 +605,7 @@
       "name": "transfer_id",
       "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9._~=-]{22,128}$\"]]",
       "category": "opaque_correlation",
-      "occurrences": 3,
+      "occurrences": 2,
       "example_path": "file-transfer.schema.json#/properties/transfer_id",
       "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },

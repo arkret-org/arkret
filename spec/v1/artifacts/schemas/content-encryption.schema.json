@@ -1041,8 +1041,7 @@
         "inventory_digest",
         "effective_scope",
         "genesis_event_ref",
-        "nonce_base64url",
-        "delivery_challenge_base64url"
+        "nonce_base64url"
       ],
       "properties": {
         "authorization_event_ref": {
@@ -1059,11 +1058,6 @@
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "nonce_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
-          "x-arkret-member-role": "binary_encoding"
-        },
-        "delivery_challenge_base64url": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
           "x-arkret-member-role": "binary_encoding"
@@ -1374,7 +1368,7 @@
       ],
       "properties": {
         "delivery": {
-          "$ref": "#/$defs/recovery_scope_cleanup_response_body"
+          "$ref": "#/$defs/recovery_scope_cleanup_self_delivery"
         },
         "attestor_signing_key": {
           "type": "object",
@@ -1398,81 +1392,10 @@
             }
           },
           "additionalProperties": false
-        },
-        "delivery_signing_key": {
-          "type": "object",
-          "required": [
-            "delivery_digest",
-            "verification_method",
-            "public_key_base64url"
-          ],
-          "properties": {
-            "delivery_digest": {
-              "type": "string",
-              "pattern": "^sha256:[0-9a-f]{64}$"
-            },
-            "verification_method": {
-              "$ref": "./common-ids.schema.json#/$defs/did_url"
-            },
-            "public_key_base64url": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
-              "x-arkret-member-role": "binary_encoding"
-            }
-          },
-          "additionalProperties": false
         }
       },
       "additionalProperties": false,
-      "x-arkret-name-role": "response_body",
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "delivery": {
-                "properties": {
-                  "state": {
-                    "const": "pending",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body/allOf/0/if/properties/delivery/properties/state",
-                      "owner": "content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body/allOf/0/if/properties/delivery/properties/state",
-                      "values": [
-                        "pending"
-                      ]
-                    }
-                  }
-                },
-                "required": [
-                  "state"
-                ]
-              }
-            }
-          },
-          "then": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "attestor_signing_key"
-                  ]
-                },
-                {
-                  "required": [
-                    "delivery_signing_key"
-                  ]
-                }
-              ]
-            }
-          },
-          "else": {
-            "required": [
-              "attestor_signing_key",
-              "delivery_signing_key"
-            ]
-          }
-        }
-      ]
+      "x-arkret-name-role": "response_body"
     },
     "scope_retirement_delivery_attestation": {
       "type": "object",
@@ -1614,6 +1537,42 @@
         }
       },
       "additionalProperties": false
+    },
+    "recovery_scope_cleanup_self_delivery": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "const": "pending",
+              "x-arkret-value-ownership": {
+                "class": "owned_symbol",
+                "authority": "content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_delivery/oneOf/0/properties/state",
+                "owner": "content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_delivery/oneOf/0/properties/state",
+                "values": [
+                  "pending"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "cleanup"
+          ],
+          "properties": {
+            "cleanup": {
+              "$ref": "#/$defs/scope_cleanup/oneOf/1"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
     }
   }
 }

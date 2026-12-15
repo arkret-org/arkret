@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/checks/check_protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:84b9ed7976e927125794bffa0b4592ec9678d1dbbe953856c0f6ad79ff3514b4",
+  "contract_digest": "sha256:3be4238460b8a2caa69f9c495736503f93a703dad948dfbc4b8bc0eb0fc293c1",
   "encoding_profile_digest": "sha256:5941b16c5ee313a4586daf6e250fa7065bc8d1ac44a17dad7de68c1b5cf59b39",
   "schemas": [
     {
@@ -15,7 +15,7 @@
     },
     {
       "file": "account-data-encrypted-value.schema.json",
-      "digest": "sha256:6d13294fd13794e5e91e97c75988d36f2f677c58b5c3ae83de968f92d23bcbc0"
+      "digest": "sha256:d2a2860458013042182a1291cbcca3e10e71f5087ce1a582caaaf447952c5154"
     },
     {
       "file": "account-data-operations.schema.json",
@@ -143,7 +143,7 @@
     },
     {
       "file": "blob.schema.json",
-      "digest": "sha256:c70a715c3ea96276e3346456cef3e0444efa594bbb0fae64a784f089db5a4335"
+      "digest": "sha256:f17972418c444e89c529c02da04f0b5e254b5dc129c53b0092e4caec4f23a5fc"
     },
     {
       "file": "calendar-event.schema.json",
@@ -151,11 +151,11 @@
     },
     {
       "file": "call-invitation-operations.schema.json",
-      "digest": "sha256:c7eedcade11362dcdee8f8f5e71a51a7e72fbe43b559efdb917a7612111752bb"
+      "digest": "sha256:0c35add7b4d530fceb4e3e22b7bc42c78a9f19dc743a36ee89cd5ff2d8e0b8d8"
     },
     {
       "file": "call-recording-artifact.schema.json",
-      "digest": "sha256:c14c6b0f95752bd5ff210241b46b2c53bf72784169a4ca877decb4b2cc02f219"
+      "digest": "sha256:ff2fb2ada4f3f06772c70cd6eb03922a0a06c43f53a51d69880ca16e532c5d0a"
     },
     {
       "file": "call-signal-plaintext.schema.json",
@@ -203,7 +203,7 @@
     },
     {
       "file": "content-encryption.schema.json",
-      "digest": "sha256:0a6822fc307ee129001f60b42dc81a7306c870704162b912c054a5815f75c12a"
+      "digest": "sha256:084f045005220f1e0fc823f3a07a581314793a5540f4e46788bd6725b15dad94"
     },
     {
       "file": "current-state.schema.json",
@@ -283,7 +283,7 @@
     },
     {
       "file": "event-payload.schema.json",
-      "digest": "sha256:a9981aef5b32f6151ab24ea03b9d2ac83dd1666f46e9e6d17d5f78285ed4d467"
+      "digest": "sha256:c3cf03c30ad616b4261cd19ac46836f86e3594178580019a8cd0500d256acecc"
     },
     {
       "file": "exact-current-state-read.schema.json",
@@ -295,7 +295,7 @@
     },
     {
       "file": "file-transfer.schema.json",
-      "digest": "sha256:2937811f64f7c49e318610cec990f147a56e78248464680bb87a25b75f8972f2"
+      "digest": "sha256:8aba614a9a69a9c83a6b8766bf3ce550f66fd20cf98ac47f2e3f20f4868897a7"
     },
     {
       "file": "grant-constraint.schema.json",
@@ -367,7 +367,7 @@
     },
     {
       "file": "keypackage-operations.schema.json",
-      "digest": "sha256:4d0323d33a66a34b225be6f84c65b4b6631d6ddcee1d035d15c6ba2088307aae"
+      "digest": "sha256:702622fa064c66d79bd10f827876acf0577b5287e3dff7eb831b2c1dda9bfa37"
     },
     {
       "file": "keys-operations.schema.json",
@@ -383,7 +383,7 @@
     },
     {
       "file": "media-operations.schema.json",
-      "digest": "sha256:1c8ae4c046aeba8e537ce6423ccf0efeb0ef2b5d4595fe32769b6a85721c7033"
+      "digest": "sha256:4103dae10b2a458178d1dd7e52400677fd7bf73f114f173f5be6dd8139a67a6d"
     },
     {
       "file": "media-service-binding-operations.schema.json",
@@ -415,7 +415,7 @@
     },
     {
       "file": "mls-roster-authority.schema.json",
-      "digest": "sha256:2c7599000f808e5cf13850771f799a480f298a53abcf7cc9114e1b2c5da44e57"
+      "digest": "sha256:31944fe26d88237167f5e4b7449b70534e77ad169a5c4582c9ddf57993c4e404"
     },
     {
       "file": "mls-welcome-delivery.schema.json",
@@ -655,7 +655,7 @@
     },
     {
       "file": "signal-stream-frame.schema.json",
-      "digest": "sha256:c9fda43a25593904b41ce6be03c60ca189b2826c205ecac613b0882a5f02a72a"
+      "digest": "sha256:4fba76ee9c165f21e809bc8fa6dc58539836757116065c5efc3d372dc9291789"
     },
     {
       "file": "signal-typing.schema.json",
@@ -757,7 +757,7 @@
     },
     {
       "file": "error-code-registry.json",
-      "digest": "sha256:068ebd07ba803ddeabc7da4ba75e208444e5c242535d3480998a05109f111246"
+      "digest": "sha256:03670da97d167fd38751d6d37996c1d2894fdbc48c2e5d442a0f23c837a1630d"
     },
     {
       "file": "event-kind-vector-gap-registry.json",
@@ -829,7 +829,7 @@
     },
     {
       "file": "proof-context-registry.json",
-      "digest": "sha256:c68d08c1d45b213b16cc6b079e924d9b9236b9b3fa691ec5c6bae47c078f185f"
+      "digest": "sha256:d7849b8a8d33c9c41a0ad7dbc5eb868918a4ffe3c4d851af0acec6e8e03ddd57"
     },
     {
       "file": "protocol-layer-registry.json",

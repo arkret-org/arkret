@@ -17,9 +17,6 @@
       "$ref": "#/$defs/admission_decision"
     },
     {
-      "$ref": "#/$defs/delivery_view"
-    },
-    {
       "$ref": "#/$defs/join_context"
     }
   ],
@@ -156,8 +153,7 @@
         },
         "admission_phase": {
           "enum": [
-            "product_delivery",
-            "media_token"
+            "product_delivery"
           ],
           "type": "string",
           "x-arkret-value-ownership": {
@@ -165,8 +161,7 @@
             "authority": "call-invitation-operations.schema.json#/$defs/admission_request_body/properties/admission_phase",
             "owner": "call-invitation-operations.schema.json#/$defs/admission_request_body/properties/admission_phase",
             "values": [
-              "product_delivery",
-              "media_token"
+              "product_delivery"
             ]
           }
         },
@@ -274,27 +269,6 @@
       "description": "Minimal audience/request/stage-bound verdict, consumed only as the direct response to the outstanding fresh authorized request. Signature/TTL alone never authorize another cut. No Consent ID, revision, value, PCR head, existence or history is disclosed.",
       "x-arkret-signature-domain": "ak.call.invitation.admission.v1",
       "x-arkret-name-role": "decision"
-    },
-    "delivery_view": {
-      "type": "object",
-      "required": [
-        "invitation",
-        "request",
-        "decision"
-      ],
-      "properties": {
-        "invitation": {
-          "$ref": "#/$defs/invitation_envelope"
-        },
-        "request": {
-          "$ref": "#/$defs/admission_request_body"
-        },
-        "decision": {
-          "$ref": "#/$defs/admission_decision"
-        }
-      },
-      "additionalProperties": false,
-      "description": "Own-Station delivery material attached only after the holder product gate. Client independently reads complete holder-private Consent current before ringing. This material never replays as a media-token verdict."
     },
     "join_context": {
       "oneOf": [

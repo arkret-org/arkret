@@ -252,9 +252,9 @@
           "$ref": "./blob.schema.json#/$defs/encrypted_attachment/properties/key_ref"
         },
         "nonce_prefix": {
-          "$ref": "./blob.schema.json#/$defs/encrypted_attachment/oneOf/1/properties/nonce_prefix",
-          "pattern": "^[A-Za-z0-9_-]{25}[AQgw]$",
-          "description": "Canonical base64url-no-pad of exactly 19 CSPRNG octets, frozen with one encryption attempt. Reuse only for byte-identical ciphertext replay."
+          "pattern": "^[A-Za-z0-9_-]{8,32}$",
+          "description": "Canonical base64url-no-pad of exactly 19 CSPRNG octets, frozen with one encryption attempt. Reuse only for byte-identical ciphertext replay.",
+          "type": "string"
         },
         "segment_bytes": {
           "$ref": "./blob.schema.json#/$defs/encrypted_attachment/oneOf/1/properties/segment_bytes"

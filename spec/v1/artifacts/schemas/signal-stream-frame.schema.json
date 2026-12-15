@@ -147,7 +147,7 @@
           ]
         },
         "call_invitation": {
-          "$ref": "./call-invitation-operations.schema.json#/$defs/delivery_view"
+          "$ref": "./call-invitation-operations.schema.json#/$defs/invitation_envelope"
         }
       },
       "additionalProperties": false

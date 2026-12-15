@@ -2282,15 +2282,6 @@
       "status": "active"
     },
     {
-      "code": "aead_nonce_derivation_invalid",
-      "applies_to": [
-        "event_envelope",
-        "encoding"
-      ],
-      "description": "An AEAD nonce on the wire does not match the deterministic derivation from MLS-Exporter context {key_ref, epoch, purpose} plus (device_id, monotonic counter) mandated by zh/crypto-media/media-and-blob.md §3.1. Producers MUST NOT emit naive random nonces under shared MLS application keys; receivers MUST reject such payloads to enforce the cross-implementation nonce-uniqueness contract.",
-      "status": "active"
-    },
-    {
       "code": "agent_deactivated",
       "applies_to": [
         "auth_decision",

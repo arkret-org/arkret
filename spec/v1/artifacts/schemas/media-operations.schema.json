@@ -90,8 +90,28 @@
         },
         "request": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeRequestBody"
+        },
+        "consent_admission_cut": {
+          "$ref": "#/$defs/consent_admission_cut"
         }
       }
+    },
+    "consent_admission_cut": {
+      "type": "object",
+      "description": "Inline caller-station consent admission cut (0 < expires_at - evaluated_at <= 10s, <= invitation.expires_at) covered by RFC 9421 signature and >=128-bit nonce.",
+      "required": [
+        "evaluated_at",
+        "expires_at"
+      ],
+      "properties": {
+        "evaluated_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }
