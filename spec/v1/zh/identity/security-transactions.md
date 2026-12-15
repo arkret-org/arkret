@@ -56,7 +56,7 @@ owning Station MUST 在唯一安全接纳点以完整Account/transaction/session
 
 RecoverySession和该终局只有owning Station一个durable owner；Account Authority不得另建可写session副本。部署私有拆分不以共享数据库或跨库事务为前提，不得把未知内部状态当成功。启用内容恢复时，原authorize Commit同切点建立content-history §11.3的episode/fence意图；后续库存和客户端解密不改变该身份终态，也不借旧session续期。
 
-同ID的exact canonical signed receipt（包括signature bytes）只接受一次，返回相同Commit/C/receipt；只比较不含签名的业务字段不充分。未认证或无效签名不得替别人占ID。首次确定性领域失败可固定原请求/Problem以拒同ID换意图；临时依赖失败不制造accepted或永久失败终局。已完成原结果的读取先核当前reader资格，不重跑首次expiry/政策或改写历史；尚未accepted而原窗口过期仍拒绝。
+同ID的exact canonical signed receipt（包括signature bytes）只接受一次，持久化同一对 Commit、原 C 与原 R。首次 create 与精确重放均从该终局投影同一短应答，省略 R，不重签。独立 GET 返回完整终局，完成签发仍提交冻结的完整 R。创建端用本地原 R 补全并核全部结构、摘要、时间、代次和连续提交绑定后仅能记录已观察。对外认定已验 C 前 MUST 从原账号站的独立受信方法历史取得 completed_at 有效的 assertionMethod 与公钥，核方法归属并对 C 原签验签，无须先取得 Standard。独立审核提交还需两份原 Commit 和对应历史。缺证不得声称已验，也不得据此开放受限 GET。可凭本地原 R 经既有路径申请完成签发，签发方须另行独立取证、验签及复核当前资格。只比较不含签名的业务字段不充分。未认证或无效签名不得替别人占ID。首次确定性领域失败可固定原请求/Problem以拒同ID换意图；临时依赖失败不制造accepted或永久失败终局。已完成原结果的读取先核当前reader资格，不重跑首次expiry/政策或改写历史；尚未accepted而原窗口过期仍拒绝。
 
 ### 2.3 Completion 原件与独立 Standard 签发
 

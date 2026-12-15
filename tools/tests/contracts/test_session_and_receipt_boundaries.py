@@ -1,10 +1,14 @@
 """Cross-check credential roles, retry evidence and signed request projections."""
+import base64
 import hashlib
 import json
 import unittest
 from pathlib import Path
 
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from jsonschema import Draft202012Validator
+from tools.artifact_lint.core import Lint, canonical_json, check_json_instance_against_schema
 
 
 ROOT = Path(__file__).resolve().parents[3] / "spec/v1/artifacts"
@@ -70,6 +74,104 @@ class SessionAndReceiptBoundaries(unittest.TestCase):
             self.assertEqual(op["idempotency_mechanism"], mechanism)
             self.assertEqual(op["uncertain_outcome"]["strategy"], "replay_same_operation")
             self.assertEqual(op["uncertain_outcome"]["operation_id"], op["operation_id"])
+
+    def test_refresh_has_one_predecessor_source_for_both_branches(self):
+        defs = read("schemas/service-operation-dtos.schema")["$defs"]
+        for role in ("Human", "Agent"):
+            branch = defs[role + "SessionGrantRefreshRequestBody"]
+            self.assertFalse(branch["additionalProperties"])
+            self.assertNotIn("session_grant", branch["properties"])
+
+    def test_pairing_routes_preserve_mount_and_separate_authority(self):
+        for station, gate in [
+            ("https://station.example", "https://station.example"),
+            ("https://station.example/a", "https://station.example/b"),
+            ("https://station.example/app", "https://issuer.example/auth"),
+        ]:
+            for trail in ("", "/"):
+                base = gate + "/_arkret/gate/account" + trail
+                for operation, suffix in [
+                    ("command.finalize_device_pairing", "/device-pairing/finalizations"),
+                    ("read.claim_device_pairing_code", "/device-pairing/code-claims"),
+                    ("command.pair_device", "/device-pair"),
+                ]:
+                    path = self.ops["ak.gate.account." + operation + ".v1"]["http"].split()[1]
+                    self.assertEqual(gate + path, base.rstrip("/") + suffix)
+                path = self.ops["ak.open.device_pairing.read.resolve.v1"]["http"].split()[1]
+                self.assertEqual(station + path, station + "/_arkret/open/device-pairing/resolve")
+        schema = read("schemas/device-pairing.schema")["$defs"]
+        self.assertEqual(set(schema["device_pairing_code_claim_response_body"]["properties"]),
+                         {"bootstrap", "target_proof"})
+
+    def test_recovery_replay_projects_one_immutable_terminal(self):
+        kat = read("fixtures/security-transaction-resilience-fixture")["single_submit_recovery_kat"]
+        full = kat["expected_outcome"]
+        request = kat["receipt"]
+        self.assertEqual(request, kat["completion_request"]["terminal_receipt"])
+        create = dict(full)
+        self.assertEqual(create.pop("recovery_receipt"), request)
+        ref = "schemas/security-transaction.schema.json#/$defs/security_transaction_create_response_body"
+        for body, expected in [(create, True), (full, False)]:
+            lint = Lint()
+            check_json_instance_against_schema(lint, ROOT / "fixtures/security-transaction-resilience-fixture.json",
+                                               "create", ref, body)
+            self.assertEqual(not lint.errors, expected, lint.errors)
+        self.assertEqual(dict(create, recovery_receipt=request), full)
+        attestation = dict(create["completion_attestation"])
+        proof = attestation.pop("signature_proof")
+        self.assertEqual(attestation["terminal_receipt_digest"],
+                         "sha256:" + hashlib.sha256(canonical_json(request).encode()).hexdigest())
+        key = Ed25519PrivateKey.from_private_bytes(bytes(range(33, 65))).public_key()
+        signature = base64.urlsafe_b64decode(proof["signature"] + "==")
+        message = canonical_json(attestation).encode()
+        key.verify(signature, message)
+        with self.assertRaises(InvalidSignature):
+            key.verify(bytes([signature[0] ^ 1]) + signature[1:], message)
+        with self.assertRaises(InvalidSignature):
+            key.verify(signature, canonical_json(dict(attestation, new_model_generation_ref="0")).encode())
+
+    def test_consume_projection_is_bound_to_the_original_method(self):
+        fixture = read("fixtures/keypackage-write-transcript-fixture")
+        case = next(c for c in fixture["cases"] if "signed_receipt" in c)
+        output = case["self_consume_response"]
+        receipt = case["signed_receipt"]
+        self.assertEqual(dict(output["consume_receipt"], recipient_durable_receipt=receipt["recipient_durable_receipt"]), receipt)
+        raw = lambda value: base64.urlsafe_b64decode(value + "==")
+        method = output["consume_signing_key"]
+        self.assertEqual(method["verification_method"], receipt["signature"]["kid"])
+        self.assertEqual(method["public_key_base64url"], fixture["station_test_key"]["public_key"])
+        signature = raw(receipt["signature"]["signature"])
+        transcript = raw(case["signing_input_base64url"])
+        projected = dict(output["consume_receipt"])
+        proof = projected.pop("signature")
+        original = receipt["recipient_durable_receipt"]
+        kid = proof["kid"]
+
+        def signing_input(request):
+            restored = dict(projected, recipient_durable_receipt=request)
+            return (restored["domain"] + "\n" + canonical_json(restored)).encode()
+
+        self.assertEqual(signing_input(original), transcript)
+        for same_method in (False, True):
+            # Claim, first consume and replay can share a timestamp and even a kid.
+            versions = [
+                (kid if same_method else "did:webvh:claim#k", fixture["agent_upload_test_key"]["public_key"]),
+                (kid, method["public_key_base64url"]),
+                (kid if same_method else "did:webvh:successor#k", fixture["test_key"]["public_key"]),
+            ]
+            for cut, (identifier, public) in enumerate(versions):
+                with self.subTest(same_method=same_method, cut=cut):
+                    key = Ed25519PublicKey.from_public_bytes(raw(public))
+                    if cut != 1:
+                        with self.assertRaises(InvalidSignature):
+                            key.verify(signature, signing_input(original))
+                        continue
+                    self.assertEqual(identifier, kid)
+                    key.verify(signature, signing_input(original))
+                    with self.assertRaises(InvalidSignature):
+                        key.verify(signature, signing_input(dict(original, mls_epoch="2")))
+                    with self.assertRaises(InvalidSignature):
+                        key.verify(signature, signing_input(None))
 
     def test_single_recipient_proof(self):
         cases = {item["name"]: item for item in

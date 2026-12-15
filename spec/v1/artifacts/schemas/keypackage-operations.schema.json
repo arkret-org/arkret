@@ -843,7 +843,7 @@
           "uniqueItems": true
         },
         "target_keypackage_ref": {
-          "$ref": "#/$defs/non_empty_string",
+          "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference",
           "description": "Optional exact ordinary KeyPackage selector for a normal same-group Direct Conversation Add/Welcome after accepted member rejoin. When present, the owner authority atomically claims exactly this current, unconsumed package or returns the same opaque claim_failed result as every other target-side failure; it is never a best-effort hint."
         },
         "target_agent_id": {
@@ -1425,7 +1425,7 @@
           "uniqueItems": true
         },
         "target_keypackage_ref": {
-          "$ref": "#/$defs/non_empty_string",
+          "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference",
           "description": "Optional exact ordinary KeyPackage selector for a normal same-group Direct Conversation Add/Welcome after accepted member rejoin. When present, the owner authority atomically claims exactly this current, unconsumed package or returns the same opaque claim_failed result as every other target-side failure; it is never a best-effort hint."
         },
         "target_agent_id": {
@@ -2961,7 +2961,7 @@
           "$ref": "#/$defs/claim_request_id"
         },
         "keypackage_ref": {
-          "$ref": "#/$defs/non_empty_string"
+          "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference"
         },
         "recipient_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id",

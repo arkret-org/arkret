@@ -1,0 +1,150 @@
+{
+  "method_history_evidence": {
+    "boundary": {
+      "from_method_history_head": "sha256:9f36d2a33ed5583758ce7dce9c0829076aa2941502e7b668bbcbdb334933e5bb",
+      "from_version_id": "1-QmeCo3wHRh35e2H4WTSEdomcxgfFDx7Dd55693gPrqBbCU",
+      "to_method_history_head": "sha256:9f36d2a33ed5583758ce7dce9c0829076aa2941502e7b668bbcbdb334933e5bb",
+      "to_version_id": "1-QmeCo3wHRh35e2H4WTSEdomcxgfFDx7Dd55693gPrqBbCU"
+    },
+    "evidence": {
+      "document_digest": "sha256:ba84d575263455e17c0ef9aa583b9a042132e9a7c39993df4a44f5d5b639d27d",
+      "kind": "ak.did.binding_evidence.v1",
+      "method": "webvh",
+      "method_proofs": [
+        {
+          "history_head": "sha256:9f36d2a33ed5583758ce7dce9c0829076aa2941502e7b668bbcbdb334933e5bb",
+          "kind": "webvh_log",
+          "witness_proofs_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "witnesses": []
+        }
+      ]
+    },
+    "evidence_kind": "webvh_log",
+    "log_entries": [
+      {
+        "parameters": {
+          "method": "did:webvh:1.0",
+          "nextKeyHashes": [
+            "QmR2LdXEme9FDbaUHtsRdve9mhyvG3xHQ7aGXqwwFTu87v"
+          ],
+          "portable": true,
+          "scid": "QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR",
+          "updateKeys": [
+            "z6Mkh5Jmf9MXExE2yf8sUYPmgJ7fDxBNxuwk59hecQWG7HPe"
+          ]
+        },
+        "proof": [
+          {
+            "cryptosuite": "eddsa-jcs-2022",
+            "proofPurpose": "assertionMethod",
+            "proofValue": "zjBasVGLok3gcBgFwZ4apBMmp19Jodx3XkNeYrxV6T2gR74W39E9mEqNSczi7Htx78kSofXvNRFjky6sCrda5Jjq",
+            "type": "DataIntegrityProof",
+            "verificationMethod": "did:key:z6Mkh5Jmf9MXExE2yf8sUYPmgJ7fDxBNxuwk59hecQWG7HPe#z6Mkh5Jmf9MXExE2yf8sUYPmgJ7fDxBNxuwk59hecQWG7HPe"
+          }
+        ],
+        "state": {
+          "@context": [
+            "https://www.w3.org/ns/did/v1"
+          ],
+          "alsoKnownAs": [],
+          "assertionMethod": [
+            "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service#did-key-1",
+            "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service#federation-fanout-key"
+          ],
+          "authentication": [
+            "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service#did-key-1"
+          ],
+          "id": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service",
+          "service": [
+            {
+              "id": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service#service",
+              "serviceEndpoint": "https://station.example/",
+              "service_kind": "station",
+              "type": "ArkretService"
+            }
+          ],
+          "verificationMethod": [
+            {
+              "controller": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service",
+              "id": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service#did-key-1",
+              "publicKeyMultibase": "z6MkugLLD9GTYQiLHxTKFQaeMSwErVULTdUAUyn2cCTu7Jes",
+              "type": "Multikey"
+            },
+            {
+              "controller": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service",
+              "id": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service#federation-fanout-key",
+              "publicKeyMultibase": "z6MkugLLD9GTYQiLHxTKFQaeMSwErVULTdUAUyn2cCTu7Jes",
+              "type": "Multikey"
+            }
+          ]
+        },
+        "versionId": "1-QmeCo3wHRh35e2H4WTSEdomcxgfFDx7Dd55693gPrqBbCU",
+        "versionTime": "2026-09-24T00:00:00Z"
+      }
+    ],
+    "witness_records": []
+  },
+  "normalized_did_document": {
+    "also_known_as": [],
+    "assertion_methods": [
+      {
+        "verification_method": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service#did-key-1"
+      },
+      {
+        "verification_method": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service#federation-fanout-key"
+      }
+    ],
+    "authentication": [
+      {
+        "verification_method": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service#did-key-1"
+      }
+    ],
+    "capability_delegations": [],
+    "capability_invocations": [],
+    "contexts": [
+      "https://www.w3.org/ns/did/v1"
+    ],
+    "controller_dids": [],
+    "did": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service",
+    "extensions": [],
+    "key_agreements": [],
+    "metadata": {},
+    "services": [
+      {
+        "endpoint": "https://station.example/",
+        "extensions": [
+          {
+            "name": "service_kind",
+            "value": "station"
+          }
+        ],
+        "protocol_names": [
+          "ArkretService"
+        ],
+        "uri": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service#service"
+      }
+    ],
+    "verification_methods": [
+      {
+        "controller_did": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service",
+        "extensions": [],
+        "public_key_material": {
+          "publicKeyMultibase": "z6MkugLLD9GTYQiLHxTKFQaeMSwErVULTdUAUyn2cCTu7Jes"
+        },
+        "verification_method": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service#did-key-1",
+        "verification_method_suite": "Multikey"
+      },
+      {
+        "controller_did": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service",
+        "extensions": [],
+        "public_key_material": {
+          "publicKeyMultibase": "z6MkugLLD9GTYQiLHxTKFQaeMSwErVULTdUAUyn2cCTu7Jes"
+        },
+        "verification_method": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service#federation-fanout-key",
+        "verification_method_suite": "Multikey"
+      }
+    ]
+  },
+  "service_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR",
+  "service_kind": "station"
+}

@@ -55,8 +55,56 @@ def key_for_role(document: dict, role: str) -> tuple[str, Ed25519PrivateKey]:
     return entry["kid"], Ed25519PrivateKey.from_private_bytes(b64u_decode(entry["private_key_seed"]))
 
 
+def second_human_package(entry: dict, signing_key: Ed25519PrivateKey) -> dict:
+    """RFC 9420 sections 5.1.2 and 10. Preserve the signed Human LeafNode."""
+    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
+    raw = b64u_decode(entry["keypackage"])
+    if raw[:5] != bytes.fromhex("0001000120") or raw[-66:-64] != bytes.fromhex("4040"):
+        raise ValueError("expected the AES-128 X25519/Ed25519 endpoint KAT")
+    label = b"MLS 1.0 KeyPackageTBS"
+    prefix = bytes([len(label)]) + label + (0x4000 | (len(raw) - 66)).to_bytes(2, "big")
+    signing_key.public_key().verify(raw[-64:], prefix + raw[:-66])
+    seed = hashlib.sha256(b"Arkret public second KeyPackage init test input").digest()
+    init_key = X25519PrivateKey.from_private_bytes(seed).public_key().public_bytes_raw()
+    tbs = raw[:5] + init_key + raw[37:-66]
+    encoded = tbs + raw[-66:-64] + signing_key.sign(prefix + tbs)
+    return dict(entry, keypackage_id="ak:mls:kp:01a039fb-9048-74f3-822e-98ca3a6be75b",
+                keypackage_ref="sha256:" + hashlib.sha256(encoded).hexdigest(), keypackage=b64u(encoded))
+
+
+def batch_negatives(case: dict, key: Ed25519PrivateKey) -> list[dict]:
+    import copy
+    output = []
+    for reason in ["signature", "reference", "suite", "capability", "tls"]:
+        request = copy.deepcopy(case["unsigned_request"])
+        entries = request["keypackages"]
+        if reason == "signature":
+            entries.reverse()
+        elif reason == "reference":
+            entries[1]["keypackage_ref"] = "sha256:" + "0" * 64
+        elif reason == "suite":
+            entries[1]["cipher_suites"] = ["MLS_128_DHKEMX25519_CHACHA20POLY1305_SHA256_Ed25519"]
+        elif reason == "capability":
+            entries[1]["capabilities"] = ["ak.content.v1"]
+        else:
+            entries[1].update(keypackage="AA", keypackage_ref="sha256:" + hashlib.sha256(bytes(1)).hexdigest())
+        transcript = (case["domain"] + canonical_json(request)).encode()
+        signature = case["signature"] if reason == "signature" else b64u(key.sign(transcript))
+        output.append(dict(check=reason, unsigned_request=request, signature=signature,
+                           expected="signature_invalid" if reason == "signature" else "param_invalid",
+                           inventory_delta=0, projection_delta=0))
+    return output
+
+
 def rebuild(document: dict) -> tuple[dict, list[str]]:
     changed: list[str] = []
+    human = next(c for c in document["cases"] if c["name"] == "upload_batch_required_fields")
+    entries = human["unsigned_request"]["keypackages"]
+    key = key_for_role(document, "human_device")[1]
+    second = second_human_package(entries[0], key)
+    if entries[1:] != [second]:
+        entries[1:] = [second]
+        changed.append("second_human_package")
     consume_request_digest: str | None = None
     consume_signed_request: dict | None = None
 
@@ -156,6 +204,10 @@ def rebuild(document: dict) -> tuple[dict, list[str]]:
         receipt["signature"]["kid"] = station_kid
         receipt["signature"]["signature"] = signature
         case["self_consume_response"] = projected_response
+    negatives = batch_negatives(human, key)
+    if document.get("batch_negatives") != negatives:
+        document["batch_negatives"] = negatives
+        changed.append("batch_negatives")
     return document, changed
 
 

@@ -565,15 +565,29 @@ def check_did_key_artifact_values(lint: Lint) -> None:
             and re.fullmatch(r"(?!ak:)[a-zA-Z0-9._:-]{1,256}", selector)
         )
 
-    def visit(path: Path, node: Any, pointer: str, allowed_invalid_prefix: str | None, producer: str = "") -> None:
+    def visit(path: Path, node: Any, pointer: str, allowed_invalid_prefix: str | None, producer: str = "",
+              rejected_birth_method: bool = False) -> None:
         if isinstance(node, dict):
+            if (path.name == "agent-authority-evidence-fixture.json"
+                    and re.fullmatch(r"/negative_cases/[0-9]+", pointer)
+                    and node.get("name") == "default_birth_fragment"
+                    and node.get("expected") == "invalid_runtime_method"):
+                rejected_birth_method = True
             for key, value in node.items():
                 token = str(key).replace("~", "~0").replace("/", "~1")
                 # EndpointId, Agent runtime holder/proof/claim/KeyPackage bindings, and
                 # direct Agent-runtime ContactProducerSigner select an Agent PCR key under
                 # the birth did:key base. Self-certifying proof URLs keep their own
                 # repeated-multibase fragment rule.
+                agent_id = node.get("agent_id")
+                if node.get("signer_kind") == "agent":
+                    agent_id = node.get("subject_id")
+                runtime_subject = (
+                    isinstance(agent_id, str) and agent_id.startswith("ak:did_core:key:")
+                    and (node.get("signer_kind") == "agent" or "agent_key_id" in node or "key_id" in node)
+                )
                 is_agent_endpoint = (
+                    runtime_subject or
                     node.get("kind") == "agent_runtime"
                     or (producer.startswith("ak:did_core:key:") and isinstance(value, str)
                         and value.startswith("did:" + producer.removeprefix("ak:did_core:") + "#"))
@@ -592,6 +606,8 @@ def check_did_key_artifact_values(lint: Lint) -> None:
                     "current_verification_method",
                 } or (
                     key == "leaf_signature_key" and "agent_id" in node
+                ) or (
+                    key == "kid" and producer.startswith("ak:did_core:key:")
                 ) or (
                     key == "kid" and ("private_key_seed" in node or "signature_algorithm" in node or pointer.endswith("/recipient_durable_receipt/signature"))
                 )
@@ -615,6 +631,8 @@ def check_did_key_artifact_values(lint: Lint) -> None:
                         and _decode_did_key(value)[1] is None
                     ):
                         continue
+                    if rejected_birth_method and _decode_did_key(value)[1] is None:
+                        continue
                     if not _is_valid_agent_runtime_method(value):
                         lint.fail(path, f"{pointer}/{token}: invalid Agent birth DID or runtime key selector")
                     continue
@@ -622,11 +640,13 @@ def check_did_key_artifact_values(lint: Lint) -> None:
                 account = actor.get("account_id") if isinstance(actor, dict) else None
                 principal = account.get("principal_id") if isinstance(account, dict) else None
                 visit(path, value, f"{pointer}/{token}", allowed_invalid_prefix,
-                      principal if key == "producer_proof" and isinstance(principal, str) else "")
+                      principal if key == "producer_proof" and isinstance(principal, str) else
+                      agent_id if key == "public_key" and runtime_subject else "",
+                      rejected_birth_method)
             return
         if isinstance(node, list):
             for index, value in enumerate(node):
-                visit(path, value, f"{pointer}/{index}", allowed_invalid_prefix)
+                visit(path, value, f"{pointer}/{index}", allowed_invalid_prefix, rejected_birth_method=rejected_birth_method)
             return
         if not isinstance(node, str):
             return

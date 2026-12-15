@@ -245,6 +245,7 @@
       ],
       "properties": {
         "arkret_base_url": {
+          "description": "Accepted public Station HTTP JSON base including its mount path. Compare the complete base for open, link, resolve and code claim.",
           "type": "string",
           "format": "uri",
           "pattern": "^https?://"

@@ -231,52 +231,182 @@ def check_agent_runtime_contract(lint: Lint) -> None:
 
 
 def check_agent_authority_evidence_fixture(lint: Lint) -> None:
+    """Verify the known-answer transcripts independently of the SDK receiver."""
     import base64
     import copy
     import hashlib
+    from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
     from .core import canonical_json, check_json_instance_against_schema
+    from .fixtures import base58btc_encode
+    from tools.generators.regenerate_agent_authority_evidence_fixture import build_fixture
 
-    fixture_path = ARTIFACTS / 'fixtures/agent-authority-evidence-fixture.json'
-    fixture = load_json(lint, fixture_path)
+    path = ARTIFACTS / 'fixtures/agent-authority-evidence-fixture.json'
+    fixture = load_json(lint, path)
     if not isinstance(fixture, dict):
         return
-    schema_ref = 'schemas/agent-authority-evidence.schema.json#/$defs/agent_authority_state_evidence'
-    station_pub_b64 = fixture.get('station_test_key', {}).get('public_key', '')
-    station_pub = Ed25519PublicKey.from_public_bytes(
-        base64.urlsafe_b64decode(station_pub_b64 + '=' * (-len(station_pub_b64) % 4))
-    )
-    for case in fixture.get('cases', []):
-        ev = case['evidence']
-        check_json_instance_against_schema(lint, fixture_path, case['name'], schema_ref, ev)
-        state = ev.get('state')
-        if not isinstance(state, dict):
-            lint.fail(fixture_path, f"{case['name']}: positive case must carry complete state")
-            continue
-        expected_digest = 'sha256:' + hashlib.sha256(canonical_json(state).encode('utf-8')).hexdigest()
-        if ev.get('state_digest') != expected_digest:
-            lint.fail(fixture_path, f"{case['name']}: state_digest mismatch")
-        att = copy.deepcopy(ev['attestation'])
-        jws_val = att['proof'].pop('jws')
-        header, detached, sig_b64 = jws_val.split('.')
-        if detached:
-            lint.fail(fixture_path, f"{case['name']}: attestation proof must be detached JWS")
-        payload_bytes = b'ak.agent_authority_state_evidence.v1\n' + canonical_json(att).encode('utf-8')
-        payload_b64 = base64.urlsafe_b64encode(payload_bytes).decode('ascii').rstrip('=')
-        sig_bytes = base64.urlsafe_b64decode(sig_b64 + '=' * (-len(sig_b64) % 4))
-        station_pub.verify(sig_bytes, f'{header}.{payload_b64}'.encode('ascii'))
-    for neg in fixture.get('negative_cases', []):
-        ev = neg['evidence']
-        expected = neg.get('expected')
-        if expected == 'schema_violation':
+    if fixture != build_fixture():
+        lint.fail(path, "Agent KAT differs from the frozen Station history or signed transcripts")
+    schema = 'schemas/agent-authority-evidence.schema.json#/$defs/agent_authority_state_evidence'
+
+    def jcs(obj):
+        return canonical_json(obj).encode()
+
+    def digest(obj):
+        return "sha256:" + hashlib.sha256(jcs(obj)).hexdigest()
+
+    def decode(s):
+        return base64.urlsafe_b64decode(s + '=' * (-len(s) % 4))
+
+    def encode(b):
+        return base64.urlsafe_b64encode(b).decode().rstrip('=')
+
+    def address(kind, obj):
+        return "ak:" + kind + ":" + encode(b"\x01" + hashlib.sha256(jcs(obj)).digest())
+
+    def require(condition, reason):
+        if not condition:
+            raise ValueError(reason)
+
+    def verify_jws(role, signature, payload):
+        header, detached, sig = signature.split(".")
+        require(not detached and decode(header) == b'{"alg":"Ed25519"}', "detached_header")
+        key = Ed25519PublicKey.from_public_bytes(decode(fixture[role]["public_key"]))
+        key.verify(decode(sig), (header + "." + encode(payload)).encode())
+
+    def verify_attestation(att, domain):
+        signed = copy.deepcopy(att)
+        signature = signed["proof"].pop("jws")
+        require(signed["verification_method"] == fixture["station_test_key"]["kid"], "station_method")
+        verify_jws("station_test_key", signature, domain.encode() + b"\n" + jcs(signed))
+
+    def event_proof(event, role):
+        original = dict(event)
+        proof = original.pop("producer_proof")
+        require(original.pop("event_id") == address("event", original), "event_content_address")
+        require(proof["event_digest"] == digest(original), "event_digest")
+        require(proof["verification_method"] == fixture[role]["kid"], "event_method")
+        message = {"context": "ak.event_proof.v1", "actor_id": event["actor_id"],
+                   "event_digest": proof["event_digest"], "verification_method": proof["verification_method"],
+                   "created_at": proof["created_at"]}
+        try:
+            verify_jws(role, proof["jws"], jcs(message))
+        except InvalidSignature as error:
+            raise ValueError("producer_signature_invalid") from error
+
+    def check_portable(case):
+        ev = case["evidence"]
+        state = ev["state"]
+        att = ev["attestation"]
+        require(digest(state) == ev["state_digest"] == att["state_digest"], "state_digest_mismatch")
+        require(len(jcs(ev)) <= 262144, "canonical_size")
+        accepted = case["accepted_at"]
+        require(att["issued_at"] <= accepted < att["expires_at"], "attestation_window")
+        auth = state["authorization"]
+        method = auth["verification_method"]
+        genesis = state["pcr_genesis_event"]
+        origin = genesis["payload"]["object"]
+        did = origin["initial_resolution"]["did"]
+        require(origin["purpose"] == "agent_control" and origin["security_class"] == "high_assurance",
+                "agent_genesis")
+        require(method == did + "#" + auth["agent_key_id"] and
+                auth["agent_key_id"] != did.removeprefix("did:key:"), "invalid_runtime_method")
+        require(method == fixture["runtime_test_key"]["kid"] and
+                auth["public_key"]["key"] == fixture["runtime_test_key"]["public_key"], "runtime_key")
+        station = fixture["station_test_key"]
+        history, = state["authority_bundle"]["signer_histories"]
+        require(history["service_id"] == state["authority_id"] == att["authority_id"], "authority")
+        stream = {"kind": "realm", "realm_id": genesis["event_id"].replace("ak:event:", "ak:realm:")}
+        commits = state["commits"]
+        previous = None
+        for position, commit in enumerate(commits):
+            unsigned = dict(commit)
+            sig = dict(unsigned.pop("signature"))
+            require(sig["signed_digest"] == digest(unsigned) and sig["verification_method"] == station["kid"],
+                    "commit_method_or_digest")
+            signature = decode(sig.pop("signature"))
+            Ed25519PublicKey.from_public_bytes(decode(station["public_key"])).verify(
+                signature, b"ak.stream_commit_signature.v1\n" + jcs(sig))
+            require(unsigned.pop("commit_id") == address("stream_commit", unsigned), "commit_content_address")
+            require(commit["stream_ref"] == stream and commit["previous_commit_ref"] == previous
+                    and commit["stream_position"] == position and commit["governance_generation"] == "0"
+                    and commit["authority_ref"] == genesis["event_id"], "commit_continuity")
+            previous = commit["commit_id"]
+        require(previous == state["source_commit_id"], "source_cut")
+        lifecycle = state["agent_lifecycle_witness"]
+        status = lifecycle.get("accepted_status_event", genesis)
+        key_event = state["key_authorization_event"]
+        require(key_event["payload"]["expected_control_commit_id"] == commits[0]["commit_id"], "control_revision")
+        expected_dot = {"tag_id": key_event["event_id"] + ":1", "value": key_event["payload"]}
+        require(state["key_state_witness"]["current_state"]["value"] == {"authorizations": [expected_dot]},
+                "authorization_dot")
+        for witness, event in [(state["key_state_witness"], key_event), (lifecycle, status)]:
+            current = witness["current_state"]
+            revision = current["revision"]
+            commit = commits[revision["stream_position"]]
+            require(current["source_stream_ref"] == stream and commit["event_ref"] == event["event_id"]
+                    and commit["commit_id"] == revision["commit_id"] == witness["commit_id"], "witness")
+        events = {e["event_id"]: e for e in [genesis, key_event, status]}
+        require([row["event_ref"] for row in state["producer_bindings"]] == sorted(events), "event_set")
+        require(state["signer_dependencies"], "missing_dependency")
+        dependency, = state["signer_dependencies"]
+        device = dependency["account_device_signer_evidence"]
+        ref = "ak:signer_evidence:" + digest(device)
+        require(dependency["signer_resolution_evidence_ref"] == ref and
+                device["service_resolution"] == history, "dependency_digest")
+        projection = device["device_projection_attestation"]
+        controller = projection["attestation"]
+        multibase = "z" + base58btc_encode(b"\xed\x01" + decode(fixture["controller_test_key"]["public_key"]))
+        require(controller["device_signing_key_did"] == "did:key:" + multibase, "controller_key")
+        binding = {k: v for k, v in controller.items() if k != "authorization_window"}
+        binding.update(context="ak.device_projection_attestation_proof.v1",
+                       payload_digest=digest({"attestation": controller}),
+                       verification_method=station["kid"], created_at=controller["attested_at"])
+        verify_jws("station_test_key", projection["proof"]["jws"], jcs(binding))
+        for row in state["producer_bindings"]:
+            require(row["signer_resolution_evidence_ref"] == ref, "unbound_dependency")
+            event = events[row["event_ref"]]
+            commit, = [c for c in commits if c["commit_id"] == row["accepted_commit_id"]]
+            require(event["executed_by"]["account_id"] == controller["account_id"]
+                    and event["event_id"] == commit["event_ref"]
+                    and controller["attested_at"] <= commit["committed_at"] < controller["expires_at"],
+                    "controller_at_acceptance")
+            event_proof(event, "controller_test_key")
+        gate = case["controller_account_gate_attestation"]
+        verify_attestation(gate, "ak.controller_account_gate.v1")
+        require(gate["issued_at"] <= accepted < gate["expires_at"]
+                and gate["principal_id"] == controller["account_id"]["principal_id"], "controller_gate")
+        asre = case["authenticated_signer_evidence"]
+        require(asre["authority_commit_id"] == previous and asre["verification_method"] == method
+                and asre["subject_id"] == state["agent_id"] and asre["signer_kind"] == "agent",
+                "signer_binding")
+        require(lifecycle["current_state"]["value"] == "active", "inactive")
+        require(case["target_event_id"] == case["producer_event"]["event_id"], "target")
+        event_proof(case["producer_event"], "runtime_test_key")
+
+    for case in fixture["cases"] + fixture["negative_cases"]:
+        ev = case["evidence"]
+        name = case["name"]
+        expected = case["expected"]
+        try:
+            verify_attestation(ev["attestation"], "ak.agent_authority_state_evidence.v1")
             probe = Lint()
-            check_json_instance_against_schema(probe, fixture_path, neg['name'], schema_ref, ev)
-            if not probe.errors:
-                lint.fail(fixture_path, f"{neg['name']}: expected schema_violation but validated cleanly")
-        elif expected == 'historical_full_state_required':
-            if 'state' in ev:
-                lint.fail(fixture_path, f"{neg['name']}: historical compact negative case must omit state")
-        elif expected == 'state_digest_mismatch':
-            actual_digest = 'sha256:' + hashlib.sha256(canonical_json(ev['state']).encode('utf-8')).hexdigest()
-            if actual_digest == ev.get('state_digest'):
-                lint.fail(fixture_path, f"{neg['name']}: tampered state must mismatch state_digest")
+            check_json_instance_against_schema(probe, path, name, schema, ev)
+            if expected == "schema_violation":
+                require(probe.errors, "negative_schema_accepted")
+                continue
+            require(not probe.errors, "schema_violation")
+            if expected == "historical_full_state_required":
+                require("state" not in ev and case["verification_mode"] == "historical_event", "historical_omission")
+                continue
+            if expected == "state_digest_mismatch":
+                require(digest(ev["state"]) != ev["state_digest"], "negative_digest_accepted")
+                continue
+            check_portable(case)
+            require(isinstance(expected, dict) and expected["accepted"], "negative_case_accepted")
+            if case.get("verification_mode") == "historical_event":
+                require(ev["state_digest"] == expected["state_digest"] and
+                        case["verifier_now"] >= ev["attestation"]["expires_at"], "historical_cut")
+        except (InvalidSignature, ValueError, KeyError, TypeError, IndexError) as error:
+            if not isinstance(error, ValueError) or str(error) != expected:
+                lint.fail(path, f"{name}: {type(error).__name__}: {error}")

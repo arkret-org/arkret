@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .core import ARTIFACTS, ROOT, SPEC_ROOT, Lint, load_json, read_text
+from .core import check_json_instance_against_schema, ARTIFACTS, ROOT, SPEC_ROOT, Lint, load_json, read_text
 
 
 SCHEMA = ARTIFACTS / "schemas" / "signer-key-operations.schema.json"
@@ -320,7 +320,19 @@ def check_signer_key_historical_coordinate(lint: Lint) -> None:
         positive = fixture.get("positive_case")
         selector_ref = positive.get("selector", {}).get("committed_event_ref") if isinstance(positive, dict) else None
         authorization_ref = positive.get("resolved_key", {}).get("authorization_ref") if isinstance(positive, dict) else None
-        if not isinstance(selector_ref, dict) or not isinstance(authorization_ref, dict) or selector_ref == authorization_ref:
+        if isinstance(selector_ref, dict):
+            selector = positive["selector"]
+            stream = positive.get("request_stream_ref")
+            schema = "schemas/signer-key-operations.schema.json#/$defs/historical_agent_selector"
+            check_json_instance_against_schema(lint, FIXTURE, "positive selector", schema, selector)
+            check_json_instance_against_schema(lint, FIXTURE, "target", "schemas/" + COMMITTED_REF[2:], dict(selector_ref, stream_ref=stream))
+            check_json_instance_against_schema(lint, FIXTURE, "authorization", "schemas/" + COMMITTED_REF[2:], authorization_ref)
+            legacy = dict(selector, committed_event_ref=dict(selector_ref, stream_ref=stream))
+            probe = Lint()
+            check_json_instance_against_schema(probe, FIXTURE, "repeated stream", schema, legacy)
+            if not probe.errors:
+                lint.fail(FIXTURE, "historical selector permitted repeated target stream")
+        if not isinstance(selector_ref, dict) or not isinstance(authorization_ref, dict) or selector_ref == authorization_ref or dict(selector_ref, stream_ref=positive.get("request_stream_ref")) == authorization_ref:
             lint.fail(FIXTURE, "fixture must prove independent unequal target and authorization refs are valid")
         negatives = set(fixture.get("negative_cases", []))
         if not NEGATIVE_CASES.issubset(negatives):
@@ -510,7 +522,14 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
         target={'event_id':event['event_id'],'commit_id':commit['commit_id'],'stream_ref':commit['stream_ref'],'stream_position':commit['stream_position']}
         entry={'target':target,'producer_signer_fact':fact}
         check(transcript['replication']=={'event_submission':{'event':event},'source_commit':commit,'producer_signer_fact':fact},'replication_originals')
-        scan=transcript['peer_scan'];check(scan['committed_events']==[{'commit':commit,'event':event}],'scan_original_rows');check(scan['producer_signer_facts']==[entry],'scan_exact_one_fact')
+        scan=transcript['peer_scan'];check(scan['committed_events']==[{'commit':commit,'event':event}],'scan_original_rows');check(scan['producer_signer_facts']==[fact],'scan_exact_one_fact')
+        schema = "schemas/authority-commit-operations.schema.json#/$defs/peer_stream_scan_response_body"
+        accepted = Lint()
+        check_json_instance_against_schema(accepted, FIXTURE, "peer scan", schema, scan)
+        check(not accepted.errors, "scan_wire_schema")
+        probe = Lint()
+        check_json_instance_against_schema(probe, FIXTURE, "legacy scan", schema, dict(scan, producer_signer_facts=[entry]))
+        check(bool(probe.errors), "scan_rejects_handoff_wrapper")
         h=transcript['handoff'];hu={key:value for key,value in h.items() if key not in ['old_authority_signature','new_authority_acceptance_signature']}
         check(h['historical_signer_facts_digest']==sha(transcript['handoff_inventory']),'handoff_inventory_digest')
         inventory = transcript['handoff_inventory']

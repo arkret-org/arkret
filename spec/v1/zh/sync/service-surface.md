@@ -79,7 +79,7 @@ closed `current_assertion` 删除 `signature` 后的全部实际存在成员，�
 
 ### 2.7 Device-pairing 分离部署边界（normative）
 
-device-pairing 的 client-visible origin 固定为 Station。Account Authority 是 Station 内部职责，不取得独立
+device-pairing 的 open 三项及 bootstrap 共用已接纳的 Station HTTP JSON base，保留路径。已接纳描述给出的 `gate_account_base_url` 已含完整的账号 gate 路径，去除可选尾斜杠后 finalize、claim、pair 分别只追加一次 `/device-pairing/finalizations`、`/device-pairing/code-claims`、`/device-pair`。DPoP 的 htu 绑定实际目的 URI。分离主机或同源不同路径同样适用，不另开 open 面。Account Authority 是 Station 内部职责，不取得独立
 `service_kind` 或 Service DID；分离部署时，Station 按 [`service-http-binding.md` §2.2.3](./service-http-binding.md#223-deployment-internal-channel)
 的部署内私有通道，把 `ak.open.device_pairing.command.stage.v1`、`ak.open.device_pairing.read.resolve.v1`、
 `ak.open.device_pairing.read.status.v1` 三项 open operation 以及 `ak.gate.account.command.finalize_device_pairing.v1`、

@@ -3766,6 +3766,13 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
         "consume_receipt_single_source_coordinates": "station",
         "revoke_with_reason": "endpoint",
     }
+    role_keys = [fixture.get(name, {}) for name in ("test_key", "agent_upload_test_key", "station_test_key")]
+    if len({row.get("public_key") for row in role_keys}) != 3:
+        lint.fail(fixture_path, "Station and endpoint test keys must be distinct")
+    for role in role_keys:
+        seed = decode_base64url("test role seed", role.get("private_key_seed"))
+        if seed is None or len(seed) != 32 or Ed25519PrivateKey.from_private_bytes(seed).public_key().public_bytes_raw() != decode_base64url("role", role.get("public_key")):
+            lint.fail(fixture_path, "invalid role key binding")
     agent_upload_key = fixture.get("agent_upload_test_key")
     if not isinstance(agent_upload_key, dict):
         lint.fail(fixture_path, "missing agent_upload_test_key")
@@ -3789,6 +3796,17 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
         name = case.get("name")
         if case.get("signer_role") != expected_roles.get(name):
             lint.fail(fixture_path, f"{name}.signer_role must be {expected_roles.get(name)!r}")
+        if name == "upload_batch_required_fields":
+            from tools.generators.regenerate_keypackage_write_transcript_fixture import batch_negatives, second_human_package
+            entries = case["unsigned_request"]["keypackages"]
+            signing_key = Ed25519PrivateKey.from_private_bytes(private_key_seed)
+            try:
+                if len(entries) != 2 or entries[1] != second_human_package(entries[0], signing_key):
+                    lint.fail(fixture_path, "expected two different valid Human packages")
+                elif fixture.get("batch_negatives") != batch_negatives(case, signing_key):
+                    lint.fail(fixture_path, "mixed batch inputs must hit the declared validation step")
+            except (KeyError, ValueError, InvalidSignature) as error:
+                lint.fail(fixture_path, f"invalid Human KeyPackage KAT: {error}")
         if name == "consume_receipt_single_source_coordinates":
             signed_receipt = case.get("signed_receipt")
             domain = case.get("domain")

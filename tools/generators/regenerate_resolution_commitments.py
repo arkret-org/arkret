@@ -228,7 +228,8 @@ def main() -> None:
         name: json.loads((FIXTURES / name).read_text(encoding="utf-8"))
         for name in sorted({row["fixture"] for row in rows})
     }
-    native_sources = {"realm-actor-signature-kat-fixture.json", "realm-actor-content-backup-fixture.json"}
+    native_sources = {"realm-actor-signature-kat-fixture.json", "realm-actor-content-backup-fixture.json",
+                      "agent-authority-evidence-fixture.json"}
     for row in rows:
         commitment = vectors[row["evidence_id"]]["commitment"]
         if row["fixture"] in native_sources:

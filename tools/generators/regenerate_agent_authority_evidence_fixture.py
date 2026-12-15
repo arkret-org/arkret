@@ -12,6 +12,7 @@ spec/v1/artifacts/registry/test-material-registry.json.
 from __future__ import annotations
 
 import argparse
+import base64
 import copy
 import hashlib
 import json
@@ -29,21 +30,22 @@ from tools.generators.regenerate_crypto_signature_fixture import b64u, refresh_j
 from tools.generators.regenerate_detached_object_signature_kat import KEY_A_SEED, KEY_B_SEED, jcs  # noqa: E402
 
 FIXTURE = ROOT / "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
-DETACHED_FIXTURE = ROOT / "spec/v1/artifacts/fixtures/detached-object-signature-kat-fixture.json"
-CONTENT_BOUND_FIXTURE = ROOT / "spec/v1/artifacts/fixtures/content-bound-event-id-fixture.json"
-
-STATION_CORE = "ak:did_core:web:successor-station.example"
-STATION_DID = "did:web:successor-station.example"
-STATION_METHOD = f"{STATION_DID}#assertion-1"
+# Frozen public WebVH inception, reproducible with the identity SDK's
+# ChaCha20Rng [74;32] Station fixture. The SDK test replays this exact history.
+HISTORY = Path(__file__).parent / "lib/agent-station-history.json"
+STATION_RESOLUTION = json.loads(HISTORY.read_text(encoding="utf-8"))
+STATION_CORE = STATION_RESOLUTION["service_id"]
+STATION_METHOD = STATION_RESOLUTION["normalized_did_document"]["verification_methods"][0]["verification_method"]
+STATION_SEED = base64.urlsafe_b64decode("0kQ0MebVxUospKvea9igT2z1oEcqFiQ6LOsxXWRiTmk=")
 CONTROLLER_CORE = "ak:did_core:webvh:z6mkfixture"
 CONTROLLER_DID = "did:webvh:z6mkfixture:alice.example"
 CONTROLLER_DEVICE_ID = "ak:device:019a0000-0000-7000-8000-0000000000aa"
-CONTROLLER_METHOD = f"{CONTROLLER_DID}#device-key-1"
+CONTROLLER_METHOD = f"{CONTROLLER_DID}#{CONTROLLER_DEVICE_ID}"
 AGENT_CORE = "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
 AGENT_DID = "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
-AGENT_KEY_ID = "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+AGENT_KEY_ID = "runtime-key"
 AGENT_METHOD = f"{AGENT_DID}#{AGENT_KEY_ID}"
-AGENT_RUNTIME_SEED = bytes(range(0, 32))
+AGENT_RUNTIME_SEED = KEY_A_SEED
 GENESIS_SALT = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
 
 
@@ -81,7 +83,7 @@ def sign_event(unsigned_without_id: dict, seed: bytes, verification_method: str,
     event_digest = sha256_jcs(unsigned_without_id)
     binding = {
         "context": "ak.event_proof.v1",
-        "event_id": event_id,
+        "actor_id": unsigned_without_id["actor_id"],
         "event_digest": event_digest,
         "verification_method": verification_method,
         "created_at": created_at,
@@ -154,24 +156,70 @@ def sign_state_attestation(state: dict, station_seed: bytes, issued_at: str, exp
     }
 
 
-def _find_service_resolution(node: object) -> dict:
-    if isinstance(node, dict):
-        if "method_history_evidence" in node and "normalized_did_document" in node:
-            return copy.deepcopy(node)
-        for v in node.values():
-            found = _find_service_resolution(v)
-            if found is not None:
-                return found
-    elif isinstance(node, list):
-        for v in node:
-            found = _find_service_resolution(v)
-            if found is not None:
-                return found
-    return None
+def controller_evidence() -> dict:
+    from tools.artifact_lint.fixtures import base58btc_encode
+    raw = Ed25519PrivateKey.from_private_bytes(KEY_B_SEED).public_key().public_bytes_raw()
+    at = "2026-09-24T00:00:10.000Z"
+    core = {
+        "account_id": {"principal_id": CONTROLLER_CORE, "station_id": STATION_CORE},
+        "device_id": CONTROLLER_DEVICE_ID,
+        "device_signing_key_did": "did:key:z" + base58btc_encode(b"\xed\x01" + raw),
+        "hpke_key": "z" + base58btc_encode(b"\xec\x01" + hashlib.sha256(b"hpke-test").digest()),
+        "device_authorize_event_id": "ak:event:AfAnsJqSlM9bHVI7P1QBMOEW3p5P1PNQu7BBMpiSnD_e",
+        "authorized_generation_ref": 1,
+        "device_status": "active",
+        "authorization_window": {"not_before": "2026-09-24T00:00:00.000Z", "expires_at": None},
+        "attested_at": at,
+        "expires_at": "2026-09-24T00:05:10.000Z",
+    }
+    binding = {k: v for k, v in core.items() if k != "authorization_window"}
+    binding.update(context="ak.device_projection_attestation_proof.v1",
+                   payload_digest=sha256_jcs({"attestation": core}),
+                   verification_method=STATION_METHOD, created_at=at)
+    proof = {"verification_method": STATION_METHOD, "created_at": at,
+             "jws": sign_detached_jws(STATION_SEED, jcs(binding))}
+    return {"device_projection_attestation": {"attestation": core, "proof": proof},
+            "service_resolution": STATION_RESOLUTION}
 
 
-def build_fixture() -> dict:
-    station_seed = KEY_A_SEED
+def signed_producer(evidence: dict) -> dict:
+    issued = evidence["attestation"]["issued_at"]
+    state = evidence["state"]
+    authorization = state["authorization"]
+    method = authorization["verification_method"]
+    gate = {
+        "schema": "ak.schema.controller_account_gate_attestation.v1",
+        "principal_id": CONTROLLER_CORE,
+        "eligibility": "active", "status": "active",
+        "basis": {"kind": "account_binding_default", "binding_version": 1,
+                  "binding_receipt_digest": sha256_jcs({"controller": CONTROLLER_CORE, "station": STATION_CORE})},
+        "authority_id": STATION_CORE, "verification_method": STATION_METHOD,
+        "issued_at": issued, "expires_at": evidence["attestation"]["expires_at"],
+        "proof": {"kind": "detached_jws"},
+    }
+    gate["basis_digest"] = sha256_jcs({"principal_id": CONTROLLER_CORE, "accepted_id": STATION_CORE,
+                                       "status": gate["status"], "basis": gate["basis"]})
+    gate["proof"]["jws"] = sign_detached_jws(STATION_SEED, b"ak.controller_account_gate.v1\n" + jcs(gate))
+    signer = {
+        "signer_kind": "agent", "subject_id": AGENT_CORE, "verification_method": method,
+        "public_key_jwk": {"kty": "OKP", "crv": "Ed25519", "x": authorization["public_key"]["key"]},
+        "authority_commit_id": state["source_commit_id"], "resolved_at": issued,
+    }
+    event = sign_event({
+        "kind": "ak.message.create",
+        "scope_ref": state["commits"][0]["stream_ref"],
+        "actor_id": state["key_authorization_event"]["actor_id"],
+        "created_at": issued,
+        "payload": {"body": "Agent producer proof conformance"},
+    }, AGENT_RUNTIME_SEED, method, issued)
+    return {"producer_event": event, "authenticated_signer_evidence": signer,
+            "controller_account_gate_attestation": gate, "accepted_at": issued,
+            "target_event_id": event["event_id"]}
+
+
+def build_states(key_id: str) -> dict:
+    method = f"{AGENT_DID}#{key_id}"
+    station_seed = STATION_SEED
     controller_seed = KEY_B_SEED
     runtime_pub_raw = Ed25519PrivateKey.from_private_bytes(AGENT_RUNTIME_SEED).public_key().public_bytes(
         Encoding.Raw, PublicFormat.Raw
@@ -188,17 +236,17 @@ def build_fixture() -> dict:
         "account_id": {"principal_id": CONTROLLER_CORE, "station_id": STATION_CORE},
     }
 
-    pcr_initial_res = copy.deepcopy(
-        json.loads(CONTENT_BOUND_FIXTURE.read_text(encoding="utf-8"))["cases"][0]["complete_wire_event"]["payload"]["object"]["initial_resolution"]
-    )
-    t0 = "2026-08-20T00:00:00.000Z"
+    head = "sha256:" + hashlib.sha256(AGENT_DID.encode()).hexdigest()
+    pcr_initial_res = {"did": AGENT_DID, "method_history_head": head,
+                       "version_id": "synthetic-did-" + head}
+    t0 = "2026-09-24T00:00:20.000Z"
     genesis_payload = {
         "object": {
             "schema": "ak.schema.realm_genesis.v1",
-            "purpose": "principal_control",
+            "purpose": "agent_control",
             "genesis_salt": GENESIS_SALT,
             "trust_domain": "ak:trust_domain:station.example",
-            "security_class": "standard",
+            "security_class": "high_assurance",
             "governance_station_id": STATION_CORE,
             "initial_join_rule": "closed",
             "initial_history_access": "since_join",
@@ -223,20 +271,20 @@ def build_fixture() -> dict:
 
     commit_0 = sign_commit(pcr_stream_ref, 0, None, genesis_event_id, genesis_event_id, t0, station_seed)
 
-    t1 = "2026-08-20T00:01:00.000Z"
+    t1 = "2026-09-24T00:00:30.000Z"
     auth_payload = {
         "agent_id": AGENT_CORE,
-        "key_id": AGENT_KEY_ID,
-        "verification_method": AGENT_METHOD,
+        "key_id": key_id,
+        "verification_method": method,
         "public_key": {
             "kty": "OKP",
-            "kid": AGENT_METHOD,
+            "kid": method,
             "algorithm": "Ed25519",
             "key": runtime_pub_b64,
         },
         "accountable_principal_id": CONTROLLER_CORE,
         "agent_key_scope": {
-            "actions": ["ak.self.account.read.viewer.v1", "ak.self.committed_event.read.scan.v1"],
+            "actions": ["ak.message.create"],
             "resources": [{"kind": "realm", "realm_id": pcr_realm_id}],
             "constraints": [],
         },
@@ -258,7 +306,7 @@ def build_fixture() -> dict:
         pcr_stream_ref, 1, commit_0["commit_id"], auth_event["event_id"], genesis_event_id, t1, station_seed
     )
 
-    t2 = "2026-08-20T00:02:00.000Z"
+    t2 = "2026-09-24T00:00:40.000Z"
     pause_unsigned = {
         "kind": "ak.self.agent.pause",
         "scope_ref": {"kind": "realm", "realm_id": pcr_realm_id},
@@ -278,7 +326,7 @@ def build_fixture() -> dict:
         pcr_stream_ref, 2, commit_1["commit_id"], pause_event["event_id"], genesis_event_id, t2, station_seed
     )
 
-    t3 = "2026-08-20T00:03:00.000Z"
+    t3 = "2026-09-24T00:00:50.000Z"
     resume_unsigned = {
         "kind": "ak.self.agent.resume",
         "scope_ref": {"kind": "realm", "realm_id": pcr_realm_id},
@@ -299,11 +347,11 @@ def build_fixture() -> dict:
 
     authorization = {
         "agent_id": AGENT_CORE,
-        "agent_key_id": AGENT_KEY_ID,
-        "verification_method": AGENT_METHOD,
+        "agent_key_id": key_id,
+        "verification_method": method,
         "public_key": {
             "kty": "OKP",
-            "kid": AGENT_METHOD,
+            "kid": method,
             "algorithm": "Ed25519",
             "key": runtime_pub_b64,
         },
@@ -319,7 +367,7 @@ def build_fixture() -> dict:
             "selector": {
                 "kind": "agent_key",
                 "agent_id": AGENT_CORE,
-                "agent_key_id": AGENT_KEY_ID,
+                "agent_key_id": key_id,
             },
             "source_stream_ref": pcr_stream_ref,
             "revision": {
@@ -329,7 +377,7 @@ def build_fixture() -> dict:
             "value": {
                 "authorizations": [
                     {
-                        "tag_id": f"{auth_event['event_id']}:0",
+                        "tag_id": f"{auth_event['event_id']}:1",
                         "value": auth_payload,
                     }
                 ]
@@ -337,16 +385,11 @@ def build_fixture() -> dict:
         },
     }
 
-    service_res = _find_service_resolution(json.loads(DETACHED_FIXTURE.read_text(encoding="utf-8")))
-    assert service_res is not None
-    authority_bundle = {
-        "realm_id": pcr_realm_id,
-        "signer_histories": [service_res],
-    }
-
-    controller_signer_ref = "ak:signer_evidence:sha256:" + hashlib.sha256(
-        jcs({"kind": "account_device", "method": CONTROLLER_METHOD})
-    ).hexdigest()
+    authority_bundle = {"realm_id": pcr_realm_id, "signer_histories": [STATION_RESOLUTION]}
+    device = controller_evidence()
+    controller_signer_ref = "ak:signer_evidence:" + sha256_jcs(device)
+    dependencies = [{"signer_resolution_evidence_ref": controller_signer_ref,
+                     "account_device_signer_evidence": device}]
 
     def make_bindings(events_and_commits: list[tuple[dict, dict]]) -> list[dict]:
         rows = [
@@ -380,11 +423,11 @@ def build_fixture() -> dict:
         },
         "commits": [commit_0, commit_1],
         "authority_bundle": authority_bundle,
-        "signer_dependencies": [],
+        "signer_dependencies": dependencies,
         "producer_bindings": make_bindings([(genesis_event, commit_0), (auth_event, commit_1)]),
     }
     genesis_evidence = sign_state_attestation(
-        genesis_state, station_seed, "2026-08-20T00:01:30.000Z", "2026-08-20T00:06:30.000Z"
+        genesis_state, station_seed, "2026-09-24T00:00:35.000Z", "2026-09-24T00:03:35.000Z"
     )
 
     resume_state = {
@@ -408,20 +451,72 @@ def build_fixture() -> dict:
         },
         "commits": [commit_0, commit_1, commit_2, commit_3],
         "authority_bundle": authority_bundle,
-        "signer_dependencies": [],
+        "signer_dependencies": dependencies,
         "producer_bindings": make_bindings(
             [(genesis_event, commit_0), (auth_event, commit_1), (resume_event, commit_3)]
         ),
     }
     resume_evidence = sign_state_attestation(
-        resume_state, station_seed, "2026-08-20T00:03:30.000Z", "2026-08-20T00:08:30.000Z"
+        resume_state, station_seed, "2026-09-24T00:01:00.000Z", "2026-09-24T00:04:00.000Z"
     )
+
+    def inactive(kind: str, value: str) -> dict:
+        state = copy.deepcopy(resume_state)
+        event = pause_event
+        accepted = commit_2
+        if kind == "deactivate":
+            unsigned = copy.deepcopy(pause_unsigned)
+            unsigned["kind"] = "ak.self.agent.deactivate"
+            unsigned["payload"]["transition"] = kind
+            event = sign_event(unsigned, controller_seed, CONTROLLER_METHOD, t2)
+            accepted = sign_commit(pcr_stream_ref, 2, commit_1["commit_id"], event["event_id"],
+                                   genesis_event_id, t2, station_seed)
+        state["source_commit_id"] = accepted["commit_id"]
+        state["commits"] = [commit_0, commit_1, accepted]
+        witness = state["agent_lifecycle_witness"]
+        witness.update(commit_id=accepted["commit_id"], accepted_status_event=event,
+                       provenance={"kind": kind, kind + "_event_id": event["event_id"]})
+        witness["current_state"].update(value=value, revision={
+            "commit_id": accepted["commit_id"], "stream_position": 2})
+        state["producer_bindings"] = make_bindings(
+            [(genesis_event, commit_0), (auth_event, commit_1), (event, accepted)])
+        return sign_state_attestation(state, station_seed, "2026-09-24T00:01:00.000Z", "2026-09-24T00:04:00.000Z")
+
+    return {"genesis": genesis_evidence, "resume": resume_evidence,
+            "pause": inactive("pause", "paused"), "deactivate": inactive("deactivate", "deactivated")}
+
+
+def build_fixture() -> dict:
+    states = build_states(AGENT_KEY_ID)
+    genesis_evidence, resume_evidence = states["genesis"], states["resume"]
+    genesis_event = genesis_evidence["state"]["pcr_genesis_event"]
+    commit_0, commit_1 = genesis_evidence["state"]["commits"]
+    station_seed, controller_seed = STATION_SEED, KEY_B_SEED
+
+    def reseal(evidence: dict) -> dict:
+        attestation = evidence["attestation"]
+        return sign_state_attestation(evidence["state"], station_seed,
+                                      attestation["issued_at"], attestation["expires_at"])
+
+    def rejected(name: str, evidence: dict, reason: str) -> dict:
+        return {"name": name, "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
+                "evidence": reseal(evidence), "expected": reason, **signed_producer(evidence)}
+
+    empty = copy.deepcopy(genesis_evidence)
+    empty["state"]["signer_dependencies"] = []
+    wrong = copy.deepcopy(genesis_evidence)
+    wrong["state"]["producer_bindings"][0]["signer_resolution_evidence_ref"] = (
+        "ak:signer_evidence:sha256:" + "0" * 64)
+    default_fragment = build_states(AGENT_DID.removeprefix("did:key:"))["genesis"]
+    bad_event = copy.deepcopy(genesis_evidence)
+    proof = bad_event["state"]["key_authorization_event"]["producer_proof"]
+    proof["jws"] = genesis_event["producer_proof"]["jws"]
 
     historical_case = {
         "name": "historical_materialization_accept",
         "vector_id": "ak.vector.agent.historical_evidence_materialization.v1",
         "verification_mode": "historical_event",
-        "target_event_id": auth_event["event_id"],
+        **signed_producer(resume_evidence),
         "verifier_now": "2026-12-15T00:00:00.000Z",
         "evidence": resume_evidence,
         "expected": {
@@ -466,6 +561,12 @@ def build_fixture() -> dict:
             "ak.vector.agent.historical_evidence_materialization.v1",
         ],
         "generated_by": "tools/generators/regenerate_agent_authority_evidence_fixture.py",
+        "runtime_test_key": {
+            "kid": AGENT_METHOD,
+            "private_key_seed": b64u(AGENT_RUNTIME_SEED),
+            "public_key": pub_b64u(AGENT_RUNTIME_SEED),
+            "algorithm": "Ed25519",
+        },
         "station_test_key": {
             "kid": STATION_METHOD,
             "private_key_seed": b64u(station_seed),
@@ -483,45 +584,53 @@ def build_fixture() -> dict:
                 "name": "genesis_lifecycle_accept",
                 "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
                 "evidence": genesis_evidence,
+                **signed_producer(genesis_evidence),
                 "expected": {"accepted": True, "derived_lifecycle_commit_position": 0},
             },
             {
                 "name": "pause_resume_lifecycle_accept",
                 "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
                 "evidence": resume_evidence,
+                **signed_producer(resume_evidence),
                 "expected": {"accepted": True, "derived_lifecycle_commit_position": 3},
             },
             historical_case,
         ],
         "negative_cases": [
+            rejected("empty_controller_dependencies", empty, "missing_dependency"),
+            rejected("wrong_controller_reference", wrong, "unbound_dependency"),
+            rejected("default_birth_fragment", default_fragment, "invalid_runtime_method"),
+            rejected("substituted_controller_proof", bad_event, "producer_signature_invalid"),
+            rejected("paused_cannot_sign", states["pause"], "inactive"),
+            rejected("deactivated_cannot_sign", states["deactivate"], "inactive"),
             {
                 "name": "genesis_with_accepted_status_event_rejected",
                 "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
-                "evidence": genesis_with_status_event,
+                "evidence": reseal(genesis_with_status_event),
                 "expected": "schema_violation",
             },
             {
                 "name": "non_genesis_missing_accepted_status_event_rejected",
                 "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
-                "evidence": resume_missing_status_event,
+                "evidence": reseal(resume_missing_status_event),
                 "expected": "schema_violation",
             },
             {
                 "name": "witness_embedded_commit_rejected",
                 "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
-                "evidence": witness_with_commit,
+                "evidence": reseal(witness_with_commit),
                 "expected": "schema_violation",
             },
             {
                 "name": "state_commit_lineages_rejected",
                 "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
-                "evidence": state_with_lineages,
+                "evidence": reseal(state_with_lineages),
                 "expected": "schema_violation",
             },
             {
                 "name": "bundle_genesis_duplicate_rejected",
                 "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
-                "evidence": bundle_with_genesis_dup,
+                "evidence": reseal(bundle_with_genesis_dup),
                 "expected": "schema_violation",
             },
             {
