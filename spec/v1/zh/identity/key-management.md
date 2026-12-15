@@ -1119,8 +1119,9 @@ freshness MUST 由服务端发放，不得接受 caller 自造 nonce：
    （[`keys-operations.schema.json#/$defs/keys_backups_delete_challenge`](../../artifacts/schemas/keys-operations.schema.json)），
    至少绑定 `{challenge_id, challenge, operation, account_id, backup_id, audience,
    service_id, request_id, issued_at, expires_at}`。同一 `(account_id, backup_id,
-   request_id)` 在 challenge 尚有效时 MUST 返回同一 challenge；不同 `request_id` 签发新
-   challenge。
+   request_id)` 当前仍有权且 challenge 未消费、未过期时 MUST 返回同一 challenge。
+   已消费或过期后，同号签发请求 MUST 返回 `conflict`，不得替换原记录或延寿。重新申请
+   MUST 使用新 `request_id`。原删除命令的精确重试按已存 outcome 处理，仍核当前披露资格。
 2. **唯一 canonical delete-intent transcript**。所有 proof 分支（含 device quorum 中的每一份
    签名）MUST 覆盖同一 canonical bytes：
 
@@ -1158,7 +1159,7 @@ freshness MUST 由服务端发放，不得接受 caller 自造 nonce：
    MUST 先按当前 caller / path / audience / service 校验 challenge（重放、过期、path 不同、
    audience / service 不同一律 fail closed），再验证 proof 分支的授权（`recovery_unlock`
    必须携带 exact `recovery_session_id`，该 session 必须属于同一 Account、处于 verified 且未完成/撤销状态、
-   未过期，其 proof summary 必须为 `recovery_unlock` 并绑定同一 verification method；签名 key 必须从该 session
+   未过期，其 `proof_summary.kind` 必须为 `recovery_unlock`，删除证明的 verification_method 必须与该会话已验证并留存的原始恢复解锁证明完全相同，缺原件必须拒绝；签名 key 必须从该 session
    冻结的 accepted recovery policy 解析，不能从当前 DID Document 或请求自报 key 取得；`device_quorum` 去重后有效签名数不小于当前 recovery policy 的 `min_device_count` 且请求
    `min_device_count` 等于该 policy 的同名字段；`trusted_recovery_service` 的 session 必须未过期、未消费且由
    recovery unlock / device quorum 建立），最后在成功删除的同一事务中

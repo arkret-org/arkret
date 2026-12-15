@@ -9928,7 +9928,7 @@
     {
       "operation_id": "ak.self.keys.backups.command.issue_delete_challenge.v1",
       "http": "POST /_arkret/self/keys/backups/{backup_id}/delete-challenge",
-      "notes": "Issues the durable, single-use, short-TTL (<=300s) challenge that every high-risk backup delete proof must sign over. While a challenge for the same (principal_id, backup_id, request_id) is still valid the service returns the same challenge; a different request_id mints a new one. See key-management.md section 7.8.1.",
+      "notes": "Issues the durable, single-use, short-TTL (<=300s) challenge that every high-risk backup delete proof must sign over. An authorized retry for the same (account_id, backup_id, request_id) MUST return the original unexpired, unconsumed challenge. After consumption or expiry the same issuance MUST return conflict without replacing the record. A fresh challenge requires a new request_id. See key-management.md section 7.8.1.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "canonical_hash",

@@ -205,7 +205,7 @@
             "agent_actor_id": {
               "kind": "account",
               "account_id": {
-                "principal_id": "ak:did_core:webvh:z6mkfixtureagent",
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
                 "station_id": "ak:did_core:webvh:z6mkfixturestation"
               }
             }
@@ -213,21 +213,21 @@
           "normalized_components": [
             {
               "account_id": {
-                "principal_id": "ak:did_core:webvh:z6mkfixtureagent",
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
                 "station_id": "ak:did_core:webvh:z6mkfixturestation"
               },
               "kind": "account"
             }
           ],
-          "preimage_utf8": "ak.current_key.agent_status.v1\n[{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixtureagent\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"},\"kind\":\"account\"}]",
-          "expected_output": "1-8BcBY4BwpOnF47FI4Vc2KfTP0OMyAdHkKyKbGNXZU",
+          "preimage_utf8": "ak.current_key.agent_status.v1\n[{\"account_id\":{\"principal_id\":\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"},\"kind\":\"account\"}]",
+          "expected_output": "Q2GZm9zQP6tqaiXYIUKRVmFuqtcG1Gy-Udwuhde05hA",
           "negative_cases": {
             "reordered_components": {
               "disposition": "not_applicable_single_component"
             },
             "wrong_family_domain": {
               "domain": "ak.current_key.wrong_family.v1",
-              "expected_output": "8QJq0Gi9vERfaXlJ-IkFstU8g5zLIueZT55i-kekKlY"
+              "expected_output": "AkZWsaLkszD5vKEYTrO_02MyNTEuB6Eb4Eu8aSGZIzc"
             },
             "extra_component": {
               "disposition": "reject_before_hash"
@@ -392,25 +392,25 @@
         "kat": {
           "arguments": {
             "agent_account_id": {
-              "principal_id": "ak:did_core:webvh:z6mkfixtureagent",
+              "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
               "station_id": "ak:did_core:webvh:z6mkfixturestation"
             }
           },
           "normalized_components": [
             {
-              "principal_id": "ak:did_core:webvh:z6mkfixtureagent",
+              "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
               "station_id": "ak:did_core:webvh:z6mkfixturestation"
             }
           ],
-          "preimage_utf8": "ak.current_key.agent_interaction.v1\n[{\"principal_id\":\"ak:did_core:webvh:z6mkfixtureagent\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"}]",
-          "expected_output": "XC-TBdzlBrrFN19TS-KzuT7uQh3MKOzG_glR0cl2E0I",
+          "preimage_utf8": "ak.current_key.agent_interaction.v1\n[{\"principal_id\":\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"}]",
+          "expected_output": "ndk4h5KuaIV3uurIXE4n-O0ySyukIxKzY1fwUdU9fuE",
           "negative_cases": {
             "reordered_components": {
               "disposition": "not_applicable_single_component"
             },
             "wrong_family_domain": {
               "domain": "ak.current_key.wrong_family.v1",
-              "expected_output": "yFNbRy7QItWZhXAfI6x-vyQ4-VG1ZU7fsVou_IiJ_BY"
+              "expected_output": "GhN3KST636y8GUhWqsA3Cl4mXs9wlk5f8o0hT0969K0"
             },
             "extra_component": {
               "disposition": "reject_before_hash"

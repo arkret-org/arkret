@@ -1193,7 +1193,7 @@
     },
     "keys_backups_issue_delete_challenge_request_body": {
       "type": "object",
-      "description": "Request body for ak.self.keys.backups.command.issue_delete_challenge.v1. While an issued challenge for the same (account_id, backup_id, request_id) is still valid, the service MUST return the same challenge; a different request_id mints a new challenge.",
+      "description": "Request body for ak.self.keys.backups.command.issue_delete_challenge.v1. An authorized retry for the same (account_id, backup_id, request_id) MUST return the original unexpired, unconsumed challenge. After consumption or expiry the same issuance MUST return conflict without replacing the record. A fresh challenge requires a new request_id.",
       "required": [
         "request_id"
       ],

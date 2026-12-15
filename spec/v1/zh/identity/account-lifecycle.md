@@ -432,7 +432,7 @@ POST /_arkret/gate/account/logout
 
 1. **客户端**立即停止同步、业务访问和续期，清除普通登录凭据。远端未确认时只可在受保护存储内保留原 grant 和持钥句柄用于原链 logout 新证明重试。终局后释放。要求立即清除或不能安全保留时销毁并标明远端未确认。
 2. **Account Authority** 核原 issuer、受众、链和持有者，耐久终止认证会话与整个 grant 轮换链。重复请求只恢复原结果，已裁剪记录不得触发新清理。
-3. **Account Authority → Principal-side**：issuer grant ledger 是唯一会话授权/吊销真源。Station 的内省缓存只是受既定 TTL 限制的投影，主动失效 SHOULD 执行；敏感 operation 继续强制旁路缓存。hard logout 保留该设备 to-device drop 与 push registration 移除，因为它们是独立投递状态。不得新建或吊销另一份“本地设备会话记录”来代替 grant 状态，也不创建 AccountStatusRecord 或 ak.device.revoke，不擦除设备授权历史。 以退出时的实例或截止位置限定清理，不得删除后续新登录的投递状态。
+3. **Account Authority → Principal-side**：issuer grant ledger 是唯一会话授权/吊销真源。Station 的内省缓存只是受既定 TTL 限制的投影，主动失效 SHOULD 执行；敏感 operation 继续强制旁路缓存。hard logout MUST 停止旧会话的投递，仅清理关联的临时派发状态并移除该链的旧 push registration。不得据此删除未 ACK 的 DeviceMessage 或推进累计 ACK。原端点重新取件仍须通过当前鉴权，按 device-lifecycle 的队列规则和业务新鲜度分别处理。不得新建或吊销另一份“本地设备会话记录”来代替 grant 状态，也不创建 AccountStatusRecord 或 ak.device.revoke，不擦除设备授权历史。 以退出时的实例或截止位置限定清理，不得删除后续新登录的投递状态。
 
 
 

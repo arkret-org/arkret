@@ -680,7 +680,7 @@
               "agent_actor_id": {
                 "kind": "account",
                 "account_id": {
-                  "principal_id": "ak:did_core:webvh:z6mkfixtureagent",
+                  "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
                   "station_id": "ak:did_core:webvh:z6mkfixturestation"
                 }
               }
@@ -688,21 +688,21 @@
             "normalized_components": [
               {
                 "account_id": {
-                  "principal_id": "ak:did_core:webvh:z6mkfixtureagent",
+                  "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
                   "station_id": "ak:did_core:webvh:z6mkfixturestation"
                 },
                 "kind": "account"
               }
             ],
-            "preimage_utf8": "ak.current_key.agent_status.v1\n[{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixtureagent\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"},\"kind\":\"account\"}]",
-            "expected_output": "1-8BcBY4BwpOnF47FI4Vc2KfTP0OMyAdHkKyKbGNXZU",
+            "preimage_utf8": "ak.current_key.agent_status.v1\n[{\"account_id\":{\"principal_id\":\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"},\"kind\":\"account\"}]",
+            "expected_output": "Q2GZm9zQP6tqaiXYIUKRVmFuqtcG1Gy-Udwuhde05hA",
             "negative_cases": {
               "reordered_components": {
                 "disposition": "not_applicable_single_component"
               },
               "wrong_family_domain": {
                 "domain": "ak.current_key.wrong_family.v1",
-                "expected_output": "8QJq0Gi9vERfaXlJ-IkFstU8g5zLIueZT55i-kekKlY"
+                "expected_output": "AkZWsaLkszD5vKEYTrO_02MyNTEuB6Eb4Eu8aSGZIzc"
               },
               "extra_component": {
                 "disposition": "reject_before_hash"
@@ -867,25 +867,25 @@
           "kat": {
             "arguments": {
               "agent_account_id": {
-                "principal_id": "ak:did_core:webvh:z6mkfixtureagent",
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
                 "station_id": "ak:did_core:webvh:z6mkfixturestation"
               }
             },
             "normalized_components": [
               {
-                "principal_id": "ak:did_core:webvh:z6mkfixtureagent",
+                "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
                 "station_id": "ak:did_core:webvh:z6mkfixturestation"
               }
             ],
-            "preimage_utf8": "ak.current_key.agent_interaction.v1\n[{\"principal_id\":\"ak:did_core:webvh:z6mkfixtureagent\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"}]",
-            "expected_output": "XC-TBdzlBrrFN19TS-KzuT7uQh3MKOzG_glR0cl2E0I",
+            "preimage_utf8": "ak.current_key.agent_interaction.v1\n[{\"principal_id\":\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"}]",
+            "expected_output": "ndk4h5KuaIV3uurIXE4n-O0ySyukIxKzY1fwUdU9fuE",
             "negative_cases": {
               "reordered_components": {
                 "disposition": "not_applicable_single_component"
               },
               "wrong_family_domain": {
                 "domain": "ak.current_key.wrong_family.v1",
-                "expected_output": "yFNbRy7QItWZhXAfI6x-vyQ4-VG1ZU7fsVou_IiJ_BY"
+                "expected_output": "GhN3KST636y8GUhWqsA3Cl4mXs9wlk5f8o0hT0969K0"
               },
               "extra_component": {
                 "disposition": "reject_before_hash"
@@ -23054,7 +23054,7 @@
       {
         "operation_id": "ak.self.keys.backups.command.issue_delete_challenge.v1",
         "http": "POST /_arkret/self/keys/backups/{backup_id}/delete-challenge",
-        "notes": "Issues the durable, single-use, short-TTL (<=300s) challenge that every high-risk backup delete proof must sign over. While a challenge for the same (principal_id, backup_id, request_id) is still valid the service returns the same challenge; a different request_id mints a new one. See key-management.md section 7.8.1.",
+        "notes": "Issues the durable, single-use, short-TTL (<=300s) challenge that every high-risk backup delete proof must sign over. An authorized retry for the same (account_id, backup_id, request_id) MUST return the original unexpired, unconsumed challenge. After consumption or expiry the same issuance MUST return conflict without replacing the record. A fresh challenge requires a new request_id. See key-management.md section 7.8.1.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "canonical_hash",

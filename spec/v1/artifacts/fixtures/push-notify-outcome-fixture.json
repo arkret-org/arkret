@@ -580,6 +580,7 @@
     {
       "name": "revoke_wins_over_delayed_install",
       "steps": [
+        "install_registration_0001",
         "commit_revoked_tombstone_for_registration_0001",
         "deliver_delayed_active_body_for_registration_0001"
       ],
