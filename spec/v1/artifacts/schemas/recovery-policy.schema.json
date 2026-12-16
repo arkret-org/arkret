@@ -122,6 +122,9 @@
         },
         "value": {
           "$ref": "#"
+        },
+        "recovery_policy_cert": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/recovery_policy_cert"
         }
       },
       "additionalProperties": false

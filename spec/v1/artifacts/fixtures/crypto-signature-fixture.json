@@ -552,9 +552,9 @@
     },
     "ak.agent_authority_state_evidence.v1": {
       "context": {},
-      "input_sha256": "434420874a224715df02f3c5a11b434258cb0de5521c13d7f9c94676b5b99f32",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "ea1386cfb695258b076b2fb94ceb365815d4cb29743aad2a34f8f0f11a9531b879d7eadd1d0888e6c0174d919a2bc4f2687b136e31625e406863abc53ec9350b",
+      "input_sha256": "2e969802b214502d4b8fdacaf1ec81a1adf0bd08fb1046602c5325d43e926b76",
+      "public_key_hex": "7be29b98ba0937eadfa1fc1b47931f05dfce49faeee896c0f40c24a78d649fe6",
+      "signature_hex": "bb277ea7d4cf649c510a87874c512d11ecf1226f7489787078c4578d684a2489457e6cbb18c7fc5d03d22f8f0af388d94293e66d0c5b1265fc7cbcf3e60ff80a",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1031,9 +1031,9 @@
         "created_at": "2026-09-24T00:00:20.000Z",
         "verification_method": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service#did-key-1"
       },
-      "input_sha256": "0ef7474a51bd9ef82a4bbb5e65978f2189b60d610961f218cb97f2002ad3184f",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "2ffac531aae4c14a99fcd2367956a043f155836606f6075281e83429f6fc32d16ac10e9306c054ef9488a3ffc16a953f84f03769807c73e6cce12697f7f9bd06",
+      "input_sha256": "29d3c18b82dae7bfa901e9718331e26af60248d6d5a015aca0befd79106c258b",
+      "public_key_hex": "7be29b98ba0937eadfa1fc1b47931f05dfce49faeee896c0f40c24a78d649fe6",
+      "signature_hex": "9e6650b754070c8940a62c5c1aded7b119b8658d12777c458e80c8fd2fa6caba2a1776a7230d56243ae090760cc9f19be3aa95e1f995af6aca6fee54c2daf208",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1098,9 +1098,9 @@
     },
     "ak.realm_actor_content_backup_offer_signature.v1": {
       "context": {},
-      "input_sha256": "691139aac8bee6f9783b3d9c1eea33262accde3cb7954d6d68bdd80389fb7b44",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "70399e8c395ee61f73b1bec0f3949ba1149df676b042d481d914b8e1f97d8509967a9a876b7e2a588ea56faf1ba178501ce44da22eb19645190eb42d82c0580a",
+      "input_sha256": "488d39e0f77adeaf4c02fa3588d53cfb9583a25ba826d01f0beeba920f4c9a46",
+      "public_key_hex": "7be29b98ba0937eadfa1fc1b47931f05dfce49faeee896c0f40c24a78d649fe6",
+      "signature_hex": "7c38c51ebc1a4974f4bb5b522fc5973685d6a3c3d30bfbe890389de8cc5feca226411ab32f7e5aff7a3eb1a82b55578d5e58f0330b2f98df3b3a8b8659a12305",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1110,9 +1110,9 @@
     },
     "ak.realm_actor_content_backup_confirmation_signature.v1": {
       "context": {},
-      "input_sha256": "79d2b36d2e1d7a4502341ac4d95f1aaf42373f4afe58d9747c16d44273dfa15b",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "5d936f5750b4314f0dced51f03d3883d0b9f42961c52fb0d8afd862d222af9d66561850af7e9f019dbb5d4e3dfab394764ad2f283728acefcc4ded0e7cc6c50b",
+      "input_sha256": "57623de493aa1f8212d5e70342b05ef8be65f629aedf4c1476eaf33e9f887ae9",
+      "public_key_hex": "7be29b98ba0937eadfa1fc1b47931f05dfce49faeee896c0f40c24a78d649fe6",
+      "signature_hex": "04412ea4e3dc2b62c168e12b3a23b1fcbd5945558e2d06c4e4e0f47dea1416d70df53fb9df0f89822751892b8e132c8ef15a74e018820aef83f2022d552d3704",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1187,9 +1187,9 @@
     },
     "ak.mls_claim_finality.v1": {
       "context": {},
-      "input_sha256": "eb140aa74e1a795652026c3714b0e57f363f7b6f823dd2f867955780106330d8",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "614fa5745fc0e3755d163b4a6f564da9bf7037a94f1e2d66cd6ae856c32cec4a0d80ed57a895f5547aab0e2f886aeb83d952ffe4bc9bcd5ae446210a7697de0a",
+      "input_sha256": "b5b982aeabd23ab0faeac8a3be406ccddde2fb449e926fcba1ff10f54fde4637",
+      "public_key_hex": "7be29b98ba0937eadfa1fc1b47931f05dfce49faeee896c0f40c24a78d649fe6",
+      "signature_hex": "93d28bfccae939e7407ca15429aefb04d4de138da2c30d609c5bf7127be55d04487d94c9f74aa35a62a81e4dc4491e403f1baa15f30b719079944000f0ae5c07",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1331,9 +1331,9 @@
     },
     "ak.keypackage.peer_claim_receipt.v1": {
       "context": {},
-      "input_sha256": "b397077f2b620433dcc1392a96d9ddb8ff6c81b2b672a3a7df0c9513591e6e34",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "b801232c1c14d19315bfa01cba0838df73a9821cfb6248710b5ce4204fe08cb5445e483c9e22290ce600ab7fc392be0f6f4f542a5e07619fb74b6ece3eadfb02",
+      "input_sha256": "eac00e0f7f4ef963c30ed018cbfb3d2e02d569fcf8a3a0933be5adecadd1761e",
+      "public_key_hex": "7be29b98ba0937eadfa1fc1b47931f05dfce49faeee896c0f40c24a78d649fe6",
+      "signature_hex": "e2aa42aa9f12213ca7a065133aed38fbaf7f3d43f86b88a39712add76d047a11c0600c030e9c1eace15d13063ee6fa06212c4062de6190ea175008a780716c01",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1524,6 +1524,216 @@
         "wrong_key"
       ],
       "source_carrier": "fixtures/contact-round-kat.json#/producer_signer_kat/cases/0/signed_object"
+    },
+    "ak.endpoint_auth.generation_anchor_pop.v1": {
+      "context": {},
+      "input_sha256": "06fc7d9a579c2f355216b943ceaa1ddeb930ad64027626f2317b499c9321ebaa",
+      "public_key_hex": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+      "signature_hex": "4684a745fee02b0edf3b51cf4fbad827f09d0e127b7ecc306439850df25d8e94a99d89a19a559596173479567aa0c72a69ee49114514f69f08d5cccaeec5af02",
+      "reject": [
+        "bit_flip",
+        "domain_swap",
+        "wrong_key"
+      ],
+      "carrier": {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:web:home.example"
+        },
+        "device_generation": 1,
+        "anchor_device_id": "ak:device:019a0000-0000-7000-8000-000000000001",
+        "anchor_signing_key": "gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q",
+        "anchor_hpke_key": "ypOsFwUYcHHWe4PH_w7-gQjo7EUwV113JoeTM9vavnw",
+        "anchor_algorithms": [
+          "Ed25519"
+        ],
+        "initial_recovery_policy": {
+          "policy_revision": 1,
+          "policy_digest": "sha256:c44062bd6a7dd305dd4ce7c7a6433670eddbd6500b82f60c67b603f8fde3abc6",
+          "custody_mode": "self_custodial",
+          "methods": [
+            {
+              "kind": "did_root"
+            }
+          ],
+          "cooldown_ms": 0,
+          "not_before": "2026-12-16T00:00:00.000Z",
+          "expires_at": null
+        },
+        "previous_generation_cert_digest": null,
+        "previous_policy_digest": null,
+        "issued_at": "2026-12-16T00:00:00.000Z",
+        "anchor_device_pop_signature": "RoSnRf7gKw7fO1HPT7rYJ_CdDhJ7fswwZDmFDfJdjpSpnYmhmlWVlhc0eVZ6oMcqae5JEUUU9p8I1czK7sWvAg",
+        "authority_proof": {
+          "method": "did_root",
+          "signer_kids": [
+            "did:webvh:z6mkfixture:human.example#root"
+          ],
+          "device_witnesses": [],
+          "signatures": [
+            "sPzBBxQE_slBcVuBfMwxfU04Q-UtTpxUAFNmRZ7NqhIQtbyJZpQ7L2GjVacSWkgIf6k52wcsYSOEyhKUCp_sCw"
+          ]
+        }
+      }
+    },
+    "ak.endpoint_auth.account_generation_cert.v1": {
+      "context": {},
+      "input_sha256": "35bb36fe8c5b56322b9e86a9cf8c876c1974a50608a4a96bb49a04490f6efd80",
+      "public_key_hex": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+      "signature_hex": "b0fcc1071404fec941715b817ccc317d4d3843e52d4e9c54005366459ecdaa1210b5bc8966943b2f61a355a7125a48087fa939db072c612384ca12940a9fec0b",
+      "reject": [
+        "bit_flip",
+        "domain_swap",
+        "wrong_key"
+      ],
+      "carrier": {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:web:home.example"
+        },
+        "device_generation": 1,
+        "anchor_device_id": "ak:device:019a0000-0000-7000-8000-000000000001",
+        "anchor_signing_key": "gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q",
+        "anchor_hpke_key": "ypOsFwUYcHHWe4PH_w7-gQjo7EUwV113JoeTM9vavnw",
+        "anchor_algorithms": [
+          "Ed25519"
+        ],
+        "initial_recovery_policy": {
+          "policy_revision": 1,
+          "policy_digest": "sha256:c44062bd6a7dd305dd4ce7c7a6433670eddbd6500b82f60c67b603f8fde3abc6",
+          "custody_mode": "self_custodial",
+          "methods": [
+            {
+              "kind": "did_root"
+            }
+          ],
+          "cooldown_ms": 0,
+          "not_before": "2026-12-16T00:00:00.000Z",
+          "expires_at": null
+        },
+        "previous_generation_cert_digest": null,
+        "previous_policy_digest": null,
+        "issued_at": "2026-12-16T00:00:00.000Z",
+        "anchor_device_pop_signature": "RoSnRf7gKw7fO1HPT7rYJ_CdDhJ7fswwZDmFDfJdjpSpnYmhmlWVlhc0eVZ6oMcqae5JEUUU9p8I1czK7sWvAg",
+        "authority_proof": {
+          "method": "did_root",
+          "signer_kids": [
+            "did:webvh:z6mkfixture:human.example#root"
+          ],
+          "device_witnesses": [],
+          "signatures": [
+            "sPzBBxQE_slBcVuBfMwxfU04Q-UtTpxUAFNmRZ7NqhIQtbyJZpQ7L2GjVacSWkgIf6k52wcsYSOEyhKUCp_sCw"
+          ]
+        }
+      }
+    },
+    "ak.endpoint_auth.recovery_policy_cert.v1": {
+      "context": {},
+      "input_sha256": "7c4ab0b5c997c6ea250e2db5386cee8c7e82d27eef157905d56bda16affb5168",
+      "public_key_hex": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+      "signature_hex": "ffec6c2e57058f84bc8fc57c371041ce9897ead4748d7937aee7899e41969187c8fc7468fb97edf7d526f40caebcdd5516fcd9d1695a9acf45e044cb17c32102",
+      "reject": [
+        "bit_flip",
+        "domain_swap",
+        "wrong_key"
+      ],
+      "carrier": {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:web:home.example"
+        },
+        "device_generation": 1,
+        "previous_policy_digest": "sha256:0e1ce99b6184f2f70437749830b56e0a9705a76065bad614c0db2fb83d6bb9ce",
+        "policy": {
+          "policy_revision": 2,
+          "policy_digest": "sha256:0582d0686f85ef1618b9c4ff0ed050bf4f00d2d6bb14bd2f0233a84544485d55",
+          "custody_mode": "self_custodial",
+          "methods": [
+            {
+              "kind": "did_root"
+            }
+          ],
+          "cooldown_ms": 0,
+          "not_before": "2026-12-16T00:00:00.000Z",
+          "expires_at": null
+        },
+        "authority_proof": {
+          "method": "did_root",
+          "signer_kids": [
+            "did:webvh:z6mkfixture:human.example#root"
+          ],
+          "device_witnesses": [],
+          "signatures": [
+            "_-xsLlcFj4S8j8V8NxBBzpiX6tR0jXk3rueJnkGWkYfI_HRo-5ft99Um9AyuvN1VFvzZ0Wlams9F4ETLF8MhAg"
+          ]
+        }
+      }
+    },
+    "ak.endpoint_auth.capability_candidate_pop.v1": {
+      "context": {},
+      "input_sha256": "33307fe6b0552d3a0468954b4386cb68685ef451c6965f523f1700393d2e5de4",
+      "public_key_hex": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+      "signature_hex": "6eab125c839ebcef92c173c70c03b53179818a1e2738f2b269c6c703f4bca38db852fe403224b4cc48391946d83c51155790a13e84c7eaec4bc2099dfcbf7201",
+      "reject": [
+        "bit_flip",
+        "domain_swap",
+        "wrong_key"
+      ],
+      "carrier": {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:web:home.example"
+        },
+        "device_generation": 1,
+        "delegation_depth": 1,
+        "issuer_device_id": "ak:device:019a0000-0000-7000-8000-000000000001",
+        "endpoint_subject": {
+          "kind": "human_device",
+          "device_id": "ak:device:019a0000-0000-7000-8000-000000000002",
+          "signing_key": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E",
+          "hpke_key": "ypOsFwUYcHHWe4PH_w7-gQjo7EUwV113JoeTM9vavnw",
+          "algorithms": [
+            "Ed25519"
+          ]
+        },
+        "not_before": "2026-12-16T00:00:00.000Z",
+        "expires_at": "2027-01-02T00:00:00.000Z",
+        "candidate_pop_signature": "bqsSXIOevO-SwXPHDAO1MXmBih4nOPKyacbHA_S8o424Uv5AMiS0zEg5GUbYPFEVV5ChPoTH6uxLwgmd_L9yAQ",
+        "issuer_signature": "3kq6IIz3yA7KVO_IDlgH8lKvMNPooYUIvzWK41_tSw5Vd2PGRYujPWjWJHJ6yPs8ugblIZ_a7PSKMKp7YTugCA"
+      }
+    },
+    "ak.endpoint_auth.endpoint_capability_cert.v1": {
+      "context": {},
+      "input_sha256": "d43ff32d5b1a441057b53d2fc42137fe5aa9c65c191bc142abe105ef9f0c1bc9",
+      "public_key_hex": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+      "signature_hex": "de4aba208cf7c80eca54efc80e5807f252af30d3e8a18508bf358ae35fed4b0e557763c6458ba33d68d624727ac8fb3cba06e5219fdaecf48a30aa7b613ba008",
+      "reject": [
+        "bit_flip",
+        "domain_swap",
+        "wrong_key"
+      ],
+      "carrier": {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:web:home.example"
+        },
+        "device_generation": 1,
+        "delegation_depth": 1,
+        "issuer_device_id": "ak:device:019a0000-0000-7000-8000-000000000001",
+        "endpoint_subject": {
+          "kind": "human_device",
+          "device_id": "ak:device:019a0000-0000-7000-8000-000000000002",
+          "signing_key": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E",
+          "hpke_key": "ypOsFwUYcHHWe4PH_w7-gQjo7EUwV113JoeTM9vavnw",
+          "algorithms": [
+            "Ed25519"
+          ]
+        },
+        "not_before": "2026-12-16T00:00:00.000Z",
+        "expires_at": "2027-01-02T00:00:00.000Z",
+        "candidate_pop_signature": "bqsSXIOevO-SwXPHDAO1MXmBih4nOPKyacbHA_S8o424Uv5AMiS0zEg5GUbYPFEVV5ChPoTH6uxLwgmd_L9yAQ",
+        "issuer_signature": "3kq6IIz3yA7KVO_IDlgH8lKvMNPooYUIvzWK41_tSw5Vd2PGRYujPWjWJHJ6yPs8ugblIZ_a7PSKMKp7YTugCA"
+      }
     }
   },
   "event_cases": [
@@ -1619,6 +1829,10 @@
     "ak.vector.encoding.crypto.ed25519_detached_jws.v1",
     "ak.vector.encoding.crypto.es256_detached_jws.v1",
     "ak.vector.encoding.crypto.mldsa65_raw_detached_signature.v1",
-    "ak.vector.encoding.crypto.signature_negative.v1"
+    "ak.vector.encoding.crypto.signature_negative.v1",
+    "ak.vector.endpoint_auth.uaa_chain_and_compaction.v1",
+    "ak.vector.endpoint_auth.multi_generation_recovery_policy.v1",
+    "ak.vector.mls.leaf_credential_all_entrypoints_guard.v1",
+    "ak.vector.federation.governor_forged_and_backdated_signer_rejection.v1"
   ]
 }

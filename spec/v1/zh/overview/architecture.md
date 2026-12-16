@@ -462,6 +462,8 @@ Arkret 固定以下架构取向：
 
 ### 6.0 参与方关系矩阵
 
+对 Human 和自有 Agent，[用户锚定端点授权](../crypto-media/device-lifecycle.md)优先约束下表。用户签署正向授权，H 提供当前状态与撤权裁决，G 负责准入与排序，所有接收端独立验链和消息原签。企业托管的额外恢复权见[威胁模型](../security/server-threat-model.md)。
+
 | 关系 | 协议允许依赖的结论 | 仍须由消费方独立完成 | 不提供的保证与残余风险 |
 | --- | --- | --- | --- |
 | 用户设备 ↔ 自己 Station | 建立账号会话前，客户端按 [server-trusted-results §1.2](../sync/server-trusted-results.md#12-普通客户端的-station-接入normative) 从明确选择/预配起点持久固定预期 Station 身份与认证绑定；会话建立后，普通客户端信任该 Station 对本次完整 AccountId、operation、Realm/scope、对象和观察坐标给出的治理接纳、当前授权及 signer 结果。精确结果合同见 [`sync/server-trusted-results.md` §1–§2](../sync/server-trusted-results.md#1-信任方与角色)。 | 客户端核对响应与请求、账号、scope、basis、对象和待签字节的绑定；保管设备私钥；验证实际 Event/内容签名、MLS、附件、备份和设备带外信任；签名前核对用户意图。 | Station 可拒绝、延迟、遗漏或回滚服务视图，并可对自己负责的服务器验证结果撒谎或 equivocate；base v1 普通客户端不通过完整治理重放独立发现这类谎言。Station 仍不能生成它不持有密钥的有效用户/设备签名，也不能仅凭服务器身份解密端到端密文。独立检测恶意自己 Station 需要另行部署审计者、witness 或高保证 profile，不能由普通结果消费流程暗示。 |

@@ -721,6 +721,7 @@ def governance_fixture():
     fact = {"event_id":event["event_id"],"actor":actor,"device_id":human_device,"verification_method":method,
         "accepted_at":event["created_at"],"key":{"public_key_base64url":b64(Ed25519PrivateKey.from_private_bytes(human_seed).public_key().public_bytes_raw()),
             "authorization_ref":auth,"revision":{"commit_id":auth["commit_id"],"stream_position":0},"governance_generation":"0"}}
+    fact["endpoint_auth_bundle_id"] = "ak:endpoint_bundle:sha256:" + hashlib.sha256(human_device.encode()).hexdigest()
     original = attach_reference_commit(event,fact,bytes([100])*32,issuer_history["did"]+"#control-0",event["event_id"],0)
     return {"history":{"genesis":original,"genesis_resolution":resolution,"authority_transitions":[]},
         "issuer_history":issuer_history,"human_test_seed_hex":human_seed.hex()}

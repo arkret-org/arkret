@@ -1267,6 +1267,13 @@
       "sources": [
         "spec/v1/zh/identity/identity-did.md"
       ]
+    },
+    {
+      "value": "did:webvh:z6mkfixture:human.example#root",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json"
+      ]
     }
   ]
 }

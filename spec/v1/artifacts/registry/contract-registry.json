@@ -13023,6 +13023,17 @@
           "selector": "Applet install preview authoring_request.basis",
           "normative_ref": "zh/extensions/applet-integration.md"
         }
+      },
+      {
+        "schema_id": "ak.schema.endpoint_auth_bundle.v1",
+        "file": "schemas/endpoint-auth-bundle.schema.json",
+        "status": "active",
+        "description": "Portable user authorization for human, owned Agent and ephemeral endpoints.",
+        "consumer_binding": {
+          "kind": "standalone_schema_alias",
+          "selector": "schemas/endpoint-auth-bundle.schema.json",
+          "normative_ref": "zh/crypto-media/device-lifecycle.md#82-设备验签公钥目录normative"
+        }
       }
     ]
   },
@@ -13320,6 +13331,15 @@
         "status": "active",
         "storage_recommendation": "Store the complete canonical ak:trust_domain:<scope> value by default. A compressed schema may store the raw scope only in an explicitly named trust_domain_scope column and MUST restore the typed prefix at the persistence boundary.",
         "description": "Deployment-scope trust domain identifier. Scope is a lowercase opaque label (alphanumerics, dot, dash, underscore, colon; max 128 chars). Used to prevent cross-deployment / cross-sovereign replay of high-risk root, recovery and authorization proofs. NOT a typed-UUIDv7 object id. See identity-did.md §3.6."
+      },
+      {
+        "kind": "endpoint_bundle",
+        "wire_form": "ak:endpoint_bundle:sha256:<digest>",
+        "payload_pattern": "sha256:[0-9a-f]{64}",
+        "status": "active",
+        "content_addressed": true,
+        "storage_recommendation": "Store canonical bundle bytes by digest.",
+        "description": "SHA-256 of JCS EndpointAuthBundle, excluding the dictionary wrapper."
       }
     ],
     "id_kinds": [

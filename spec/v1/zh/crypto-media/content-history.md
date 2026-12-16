@@ -8,6 +8,8 @@ updated: 2026-11-15
 
 # 可恢复内容加密与历史交付
 
+**恢复叶。** 按[用户锚定端点授权](../crypto-media/device-lifecycle.md)验证 NewMemberCommit 的 UpdatePath，恢复换代必须核对同账号严格更高的世代，按恢复库存精确移除旧代叶。缺证不得安装、交付新秘密或恢复发送；仅有新证书不产生历史读取权。
+
 本章MUST／MUST NOT等关键词依[规范语言](../conformance/normative-language.md)解释。
 
 ## 1. 两个独立选择器

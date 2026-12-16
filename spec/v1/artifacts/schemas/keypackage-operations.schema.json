@@ -263,6 +263,9 @@
         "leaf_allocation_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
+        "endpoint_auth_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+        },
         "signature": {
           "$ref": "#/$defs/signature"
         }
@@ -554,6 +557,9 @@
         },
         "mls_group_id": {
           "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
+        },
+        "endpoint_auth_bundles": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
         }
       },
       "additionalProperties": false,
@@ -1454,6 +1460,9 @@
         },
         "claim_receipt": {
           "$ref": "#/$defs/peer_keypackage_claim_receipt"
+        },
+        "endpoint_auth_bundles": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
         }
       },
       "additionalProperties": false,

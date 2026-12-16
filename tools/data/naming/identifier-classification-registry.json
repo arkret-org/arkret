@@ -365,7 +365,7 @@
       "name": "key_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)(?:did:[a-z0-9]+:[^\\\\s#]+#[^\\\\s#]+|[a-zA-Z0-9._:-]{1,256})(?![\\\\s\\\\S])\"]]",
       "category": "opaque_correlation",
-      "occurrences": 4,
+      "occurrences": 5,
       "example_path": "agent-operations.schema.json#/$defs/agent_key_authorization_state/properties/key_id",
       "reason": "Signing-key selector scoped to the exact Agent. The shared agent_key_id terminal bounds both the DID URL form and local token form, excludes the typed-ID namespace and retains the literal. The verified accepted authorize Event and its covering StreamCommit carry authority; the selector is not principal identity material or a standalone authorization bearer."
     },

@@ -43,7 +43,7 @@ PROSE_MARKERS = {
         "`fanout_authorization_basis`",
         "不得把 replica persistence 称为新的 accepted finality",
         "**跨站真实 Account Device producer（normative）**",
-        "**非治理接收方以治理签名为准（normative）**",
+        "**非治理接收方验证治理排序与用户原签（normative）**",
         "`producer_device_evidence`",
     ),
     SPEC_ROOT / "zh" / "identity" / "contact-and-direct-conversation.md": (
@@ -227,7 +227,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
                 _fail(lint, SCHEMA, f"peer_submit_request_body alternative {index} must reject every cross-branch field")
 
     peer_properties = peer.get("properties", {})
-    if set(peer_properties) != {"submission_kind", "service_resolutions", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "successor_device_evidence", "direct_conversation_founding_forward"}:
+    if set(peer_properties) != {"endpoint_auth_bundles", "submission_kind", "service_resolutions", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "successor_device_evidence", "direct_conversation_founding_forward"}:
         _fail(lint, SCHEMA, "peer_submit_request_body properties must be the exact branch field set")
     add_claim_sources = peer_properties.get("mls_add_claim_sources", {})
     if add_claim_sources.get("minItems") != 1 or add_claim_sources.get("maxItems") != 1000 or add_claim_sources.get("uniqueItems") is not True or _ref_name(add_claim_sources.get("items")) != "#/$defs/mls_add_claim_source":

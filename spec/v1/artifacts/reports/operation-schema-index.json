@@ -2205,6 +2205,7 @@
           "readable_floor",
           "truncated",
           "producer_signer_facts",
+          "endpoint_auth_bundles",
           "query_kind",
           "request_nonce",
           "destination_station_id",
@@ -2227,7 +2228,8 @@
               "committed_events",
               "readable_floor",
               "truncated",
-              "producer_signer_facts"
+              "producer_signer_facts",
+              "endpoint_auth_bundles"
             ],
             "closed": true
           },
@@ -3437,7 +3439,8 @@
           "records",
           "installation",
           "next_cursor",
-          "has_more"
+          "has_more",
+          "endpoint_auth_bundles"
         ],
         "closed": true
       }
@@ -5293,7 +5296,8 @@
         "properties": [
           "committed_events",
           "readable_floor",
-          "truncated"
+          "truncated",
+          "endpoint_auth_bundles"
         ],
         "closed": true
       }
@@ -5311,6 +5315,7 @@
           "commit",
           "event",
           "pairing_signer",
+          "endpoint_auth_bundles",
           "event_disclosure"
         ],
         "closed": true,
@@ -5325,7 +5330,8 @@
             "properties": [
               "commit",
               "event",
-              "pairing_signer"
+              "pairing_signer",
+              "endpoint_auth_bundles"
             ],
             "closed": true
           },
@@ -7146,7 +7152,8 @@
         "properties": [
           "claim_request_id",
           "claims",
-          "claim_receipt"
+          "claim_receipt",
+          "endpoint_auth_bundles"
         ],
         "closed": true
       }
@@ -7265,7 +7272,8 @@
         "properties": [
           "claim_request_id",
           "claims",
-          "claim_receipt"
+          "claim_receipt",
+          "endpoint_auth_bundles"
         ],
         "closed": true
       }
@@ -7394,7 +7402,8 @@
         "properties": [
           "device_keys",
           "failures",
-          "device_generations"
+          "device_generations",
+          "endpoint_auth_bundles"
         ],
         "closed": true
       }
@@ -8591,7 +8600,8 @@
         "properties": [
           "request_id",
           "stream_ref",
-          "queries"
+          "queries",
+          "known_endpoint_bundle_ids"
         ],
         "closed": true
       },
@@ -8606,7 +8616,8 @@
         "properties": [
           "request_id",
           "stream_ref",
-          "resolutions"
+          "resolutions",
+          "endpoint_auth_bundles"
         ],
         "closed": true
       }

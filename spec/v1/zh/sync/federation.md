@@ -41,10 +41,10 @@ handoff proof 必须分别验证。
 1. authority generation 与已验证的 genesis/handoff chain 一致；
 2. position 从请求起点严格递增；
 3. `previous_commit_id` 只引用同 stream 的直接前驱；
-4. Commit/Event ID 有效，并按下文“非治理接收方以治理签名为准”验证 producer proof 与治理签名；
+4. Commit/Event ID 有效，并按下文“非治理接收方验证治理排序与用户原签”验证 producer proof 与治理签名；
 5. response 不携带调用方不可见的其它 stream head。
 
-**非治理接收方以治理签名为准（normative）**：接收 `committed_replication` 的成员 Station、接收邀请投递的
+**非治理接收方验证治理排序与用户原签（normative）**：接收 `committed_replication` 的成员 Station、接收邀请投递的
 Station，以及其它非治理的 committed Event 消费方，MUST NOT 为验签查询外站 current human 设备 key 或
 PCR history（不调用 peer 设备目录、不要求 `producer_device_evidence`）。它们验证以下各项：
 
@@ -62,9 +62,7 @@ producer 设备的授权由接纳它的治理 Station 负责（[`../crypto-media
 其 `StreamCommit` 即是对这次授权判定与所选原 fact 的签名承诺。producer 恰为本站托管账号时，接收方也 MUST
 使用原不可变历史事实，不能以今天的 PCR `device_authorization`／`device_generation` 改写它；
 native PCR 和 Agent producer 保持各自完整证据规则。Human 本人 PCR 的 MLS 恢复提交按 [content-history §9.1](../crypto-media/content-history.md) 在归属站私有冻结设备事实，不进入普通协作 Realm 的站际 signer fact 披露。
-残余风险（informative）：被攻破的治理 Station 可以在自己治理的 Realm 内以外站用户的名义伪造 Event；消息内容
-仍受 MLS 认证保护，该风险与它对 ordering、membership 的既有权力同级。正负例由
-[`ak.vector.federation.non_governance_receiver_trusts_governance_commit.v1`](../../artifacts/registry/vector-registry.json) 固定。
+排序信任边界见 `ak.vector.federation.non_governance_receiver_trusts_governance_commit.v1`。对人类和自有 Agent，authority_forward 和 committed_replication 必须按[端点授权](../crypto-media/device-lifecycle.md)交付原件。G 在准入前、非治理站在写入前和客户端在消费前必须独立复算原 fact 摘要、验用户授权链并使用导出公钥验证原 Event.producer_proof。对 G 的信任仅覆盖提交和排序。原 H 转发材料不外发不免除此义务。任何缺证或公钥不一致均不得安装、提交或推进游标。
 
 消费 Station 可以投影和缓存 current state，但不能用本地重放产生另一种 accepted 判决。
 

@@ -3493,6 +3493,9 @@
             "pairing_signer": {
               "$ref": "./signer-key-operations.schema.json#/$defs/historical_account_device_signer_key_resolution",
               "description": "Only for the target device verifying its own accepted-device PCR authorization under a restricted session. Resolve at the exact commit, never from current keys."
+            },
+            "endpoint_auth_bundles": {
+              "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
             }
           },
           "additionalProperties": false,

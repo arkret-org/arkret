@@ -413,6 +413,9 @@
             "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
           },
           "description": "Forward only. One authenticated resolution per exact service and verified version, in first-use order across backup sources then producer device. Expand before computing forward_body_digest."
+        },
+        "endpoint_auth_bundles": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
         }
       },
       "oneOf": [
@@ -2764,6 +2767,9 @@
         "truncated": {
           "type": "boolean",
           "description": "True when at least one further commit that this caller is permitted to read exists beyond this page in the requested direction, i.e. the scan stopped on limit. It is a statement about the caller's permitted range, never about the physical stream: a scan that stopped on the newest readable position (after_position) or on readable_floor.oldest_position (before_position) MUST set it false even when the Station holds further commits this caller may not read. History outside the caller's range MUST NOT set it, a page that stopped on the floor MUST NOT be presented as truncation, and truncated MUST NOT be used to conceal a floor. An empty committed_events[] with truncated false means the caller's permitted range is exhausted in that direction, never that the physical stream is empty or absent."
+        },
+        "endpoint_auth_bundles": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
         }
       },
       "additionalProperties": false,
@@ -2931,14 +2937,15 @@
     },
     "account_device_historical_signer_fact": {
       "type": "object",
-      "description": "Minimal immutable original Account Device signer source, binding the complete Account actor, Device, actual verification method, key and original accepted time. Applet Realm Bot or managed bridge gateway devices use realm_device_historical_signer_fact instead. Native provenance is verified at acceptance, never inferred from proof shape. No current permission, verified flag or private PCR bytes.",
+      "description": "Minimal immutable original Account Device signer source, binding the complete Account actor, Device, actual verification method, key and original accepted time. Applet Realm Bot or managed bridge gateway devices use realm_device_historical_signer_fact instead. Native provenance is verified at acceptance, never inferred from proof shape. No current permission, verified flag or private PCR bytes. The committed bundle ID is mandatory. Projected key bytes are a redundant consistency check only and MUST equal the verified endpoint key.",
       "required": [
         "event_id",
         "actor",
         "device_id",
         "verification_method",
         "key",
-        "accepted_at"
+        "accepted_at",
+        "endpoint_auth_bundle_id"
       ],
       "properties": {
         "event_id": {
@@ -2960,6 +2967,9 @@
         },
         "accepted_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "endpoint_auth_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
         }
       },
       "additionalProperties": false
@@ -2998,6 +3008,9 @@
               "items": {
                 "$ref": "#/$defs/historical_producer_signer_fact"
               }
+            },
+            "endpoint_auth_bundles": {
+              "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
             }
           },
           "additionalProperties": false
@@ -3354,7 +3367,8 @@
         "verification_method",
         "public_key_base64url",
         "authorization_event_id",
-        "accepted_at"
+        "accepted_at",
+        "endpoint_auth_bundle_id"
       ],
       "properties": {
         "kind": {
@@ -3382,10 +3396,13 @@
         "accepted_at": {
           "$ref": "./time.schema.json#/$defs/timestamp",
           "description": "Actual original covering StreamCommit.committed_at, set by the governor when freezing the final fact and Commit. It is not predicted or signed in the earlier origin recovery_source attestation."
+        },
+        "endpoint_auth_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
         }
       },
       "additionalProperties": false,
-      "description": "Minimal immutable Agent runtime signer fact derived only after native authority verification at original admission. The fact includes original producer Event ref but no target Commit coordinate. Its SHA256(JCS) is committed as producer_signer_fact_digest. Native private Agent scope stays at its Account Station; recovery uses the separately signed exact origin recovery source."
+      "description": "Minimal immutable Agent runtime signer fact derived only after native authority verification at original admission. The fact includes original producer Event ref but no target Commit coordinate. Its SHA256(JCS) is committed as producer_signer_fact_digest. Native private Agent scope stays at its Account Station; recovery uses the separately signed exact origin recovery source. The committed bundle ID is mandatory. Projected key bytes are a redundant consistency check only and MUST equal the verified endpoint key."
     },
     "client_mls_commit_submission": {
       "description": "Client specialization of MlsCommitSubmission<NoRecoverySource>: requires inline mls_group_state_material and forbids Station-issued recovery_source. The peer specialization strips nested mls_group_state_material to top-level peer_submit_request_body.mls_group_state_material and retains its independent ContentRecoverySource on recovery.",

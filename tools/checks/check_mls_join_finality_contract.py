@@ -265,7 +265,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         projection = self.claims['world']['target_device_projection']
         native = projection['attestation']
         proof = projection['proof']
-        binding = {k:v for k,v in native.items() if k != 'authorization_window'}
+        binding = {k:v for k,v in native.items() if k not in ('authorization_window', 'endpoint_auth_bundle_id')}
         binding.update(context='ak.device_projection_attestation_proof.v1',
                        payload_digest='sha256:'+hashlib.sha256(jcs({'attestation':native})).hexdigest(),
                        verification_method=proof['verification_method'],created_at=native['attested_at'])
@@ -274,6 +274,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         self.assertEqual(native['device_id'],record['device_id'])
         leaf_key = base64.urlsafe_b64decode(record['claim_attestation']['leaf_signature_key_base64url']+'=')
         self.assertEqual(native['device_signing_key_did'],'did:key:'+ed25519_multikey(leaf_key))
+        self.assertEqual(native['endpoint_auth_bundle_id'], record['claim_attestation']['endpoint_auth_bundle_id'])
         native_auth = native['device_authorize_event_id']
         self.assertNotEqual(native_auth, self.claims['request']['requester_authorization']['device_authorize_event_id'])
         for value, matches in [(record['claim_attestation'], True),

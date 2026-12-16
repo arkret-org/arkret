@@ -220,6 +220,7 @@ def owner_transfer_source_attestation(source, intent, attested_at="2026-09-20T00
         "attested_at": attested_at, "expires_at": expires_at,
         "authorization_window": {"not_before": source["not_before"], "expires_at": source["expires_at"]},
         "owner_transfer_acceptance_intent_digest": "sha256:" + hashlib.sha256(jcs(intent)).hexdigest()}
+    core["endpoint_auth_bundle_id"] = "ak:endpoint_bundle:sha256:" + hashlib.sha256(source["device_id"].encode()).hexdigest()
     vm = "did:web:successor-station.example#assertion-1"
     binding = {"context": "ak.device_projection_attestation_proof.v1", "payload_digest": "sha256:" + hashlib.sha256(jcs({"attestation":core})).hexdigest()}
     for field in ("account_id", "device_id", "device_signing_key_did", "hpke_key", "device_authorize_event_id",

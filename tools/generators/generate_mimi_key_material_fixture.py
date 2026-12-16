@@ -75,7 +75,8 @@ def build():
         'expires_at': (datetime.fromisoformat(signed_at.replace('Z', '+00:00')) + timedelta(seconds=30)).isoformat(timespec='milliseconds').replace('+00:00', 'Z'),
         'authorization_window': {'not_before': signed_at, 'expires_at': publication['expires_at']},
     }
-    binding = {k: v for k, v in projection.items() if k != 'authorization_window'}
+    projection['endpoint_auth_bundle_id'] = 'ak:endpoint_bundle:' + digest({'fixture_endpoint': projection['device_id']})
+    binding = {k: v for k, v in projection.items() if k not in ('authorization_window', 'endpoint_auth_bundle_id')}
     binding.update(context='ak.device_projection_attestation_proof.v1',
                    payload_digest=digest({'attestation': projection}),
                    verification_method=target_method, created_at=signed_at)
@@ -101,6 +102,7 @@ def build():
         'claimed_at': signed_at,
         'expires_at': request['expires_at'],
     }
+    claim_attestation['endpoint_auth_bundle_id'] = projection['endpoint_auth_bundle_id']
     claim_attestation['signature'] = {
         'verification_method': 'did:webvh:z6mkfixturestationa:station.example#service-1',
         'signature': b64(destination.sign(b'ak.keypackage_claim_attestation.v1\n' + jcs(claim_attestation))),

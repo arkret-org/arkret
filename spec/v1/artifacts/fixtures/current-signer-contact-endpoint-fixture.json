@@ -3,7 +3,7 @@
     "ak.vector.signer_key.human_current_privacy.v1",
     "ak.vector.contact.peer_endpoint_selector.v1"
   ],
-  "description": "Executable closed schema boundaries for human current key-only results and accepted human Contact peer selectors. Live authority and source signature verification are covered by implementation tests, not by schema assertions.",
+  "description": "Executable closed schema boundaries for human current bundle-bound key results and accepted human Contact peer selectors. Live authority and source signature verification are covered by implementation tests, not by schema assertions.",
   "runner": {
     "kind": "json_schema_validation_cases",
     "schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -23,7 +23,8 @@
         "key": {
           "public_key_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         },
-        "principal_kind": "current_device"
+        "principal_kind": "current_device",
+        "endpoint_auth_bundle_id": "ak:endpoint_bundle:sha256:1111111111111111111111111111111111111111111111111111111111111111"
       }
     },
     {
@@ -44,7 +45,8 @@
             "stream_position": 7
           }
         },
-        "principal_kind": "current_device"
+        "principal_kind": "current_device",
+        "endpoint_auth_bundle_id": "ak:endpoint_bundle:sha256:1111111111111111111111111111111111111111111111111111111111111111"
       },
       "first_expected_error": "$.key: Additional properties are not allowed ('authorization_ref' was unexpected)",
       "expected_first_error": "$.key: Additional properties are not allowed ('authorization_ref' was unexpected)"
@@ -62,7 +64,8 @@
             "stream_position": 15
           }
         },
-        "principal_kind": "current_device"
+        "principal_kind": "current_device",
+        "endpoint_auth_bundle_id": "ak:endpoint_bundle:sha256:1111111111111111111111111111111111111111111111111111111111111111"
       },
       "first_expected_error": "$.key: Additional properties are not allowed ('revision' was unexpected)",
       "expected_first_error": "$.key: Additional properties are not allowed ('revision' was unexpected)"
@@ -77,7 +80,8 @@
           "public_key_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
           "governance_generation": "4"
         },
-        "principal_kind": "current_device"
+        "principal_kind": "current_device",
+        "endpoint_auth_bundle_id": "ak:endpoint_bundle:sha256:1111111111111111111111111111111111111111111111111111111111111111"
       },
       "first_expected_error": "$.key: Additional properties are not allowed ('governance_generation' was unexpected)",
       "expected_first_error": "$.key: Additional properties are not allowed ('governance_generation' was unexpected)"
@@ -92,7 +96,8 @@
           "public_key_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         },
         "accepted_at": "2026-09-10T00:00:00.000Z",
-        "principal_kind": "agent"
+        "principal_kind": "agent",
+        "endpoint_auth_bundle_id": "ak:endpoint_bundle:sha256:1111111111111111111111111111111111111111111111111111111111111111"
       },
       "first_expected_error": "$.key: 'authorization_ref' is a required property"
     },
@@ -106,7 +111,8 @@
           "public_key_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         },
         "accepted_at": "2026-09-10T00:00:00.000Z",
-        "principal_kind": "account"
+        "principal_kind": "account",
+        "endpoint_auth_bundle_id": "ak:endpoint_bundle:sha256:1111111111111111111111111111111111111111111111111111111111111111"
       },
       "first_expected_error": "$.key: 'authorization_ref' is a required property"
     },

@@ -580,16 +580,18 @@
       "checks": [
         "producer_proof_self_consistent: event_digest covers exact canonical Event bytes; verification_method bare DID projects to the actual signer principal; human device fragment equals the full device_id",
         "governance_commit_signature_valid_and_signer_is_current_governance_station_of_that_generation_in_verified_authority_chain",
-        "commit_event_ref_position_and_previous_commit_ref_continuity"
+        "commit_event_ref_position_and_previous_commit_ref_continuity",
+        "original_fact_digest_and_endpoint_bundle_verified_before_writes; verify producer_proof using only the authorized endpoint key"
       ],
-      "foreign_human_device_key_resolution": "none: no peer directory lookup and no producer_device_evidence",
+      "foreign_human_device_key_resolution": "Derive from the original user-signed bundle, never from a current directory lookup or producer_device_evidence.",
       "variants": [
         {
           "name": "foreign_human_producer_replica_stored",
           "producer": "foreign_station_human_device",
           "expected": {
             "decision": "store",
-            "device_key_resolved": false
+            "device_key_resolved": true,
+            "current_directory_lookup": false
           }
         },
         {
@@ -598,7 +600,8 @@
           "producer": "foreign_station_human_device",
           "expected": {
             "decision": "continue_to_receive_policy",
-            "device_key_resolved": false
+            "device_key_resolved": true,
+            "current_directory_lookup": false
           }
         },
         {
@@ -659,6 +662,15 @@
           "name": "local_account_producer_key_mismatch",
           "producer": "receiver_hosted_account_device",
           "mutation": "producer proof does not verify under the local PCR key of that device",
+          "expected": {
+            "decision": "reject",
+            "rejected_as": "signature_invalid",
+            "replica_writes": 0
+          }
+        },
+        {
+          "name": "governor_replaces_endpoint_key",
+          "mutation": "valid governance signature but unbound original endpoint key",
           "expected": {
             "decision": "reject",
             "rejected_as": "signature_invalid",

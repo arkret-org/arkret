@@ -1833,6 +1833,17 @@
         "selector": "Applet install preview authoring_request.basis",
         "normative_ref": "zh/extensions/applet-integration.md"
       }
+    },
+    {
+      "schema_id": "ak.schema.endpoint_auth_bundle.v1",
+      "file": "schemas/endpoint-auth-bundle.schema.json",
+      "status": "active",
+      "description": "Portable user authorization for human, owned Agent and ephemeral endpoints.",
+      "consumer_binding": {
+        "kind": "standalone_schema_alias",
+        "selector": "schemas/endpoint-auth-bundle.schema.json",
+        "normative_ref": "zh/crypto-media/device-lifecycle.md#82-设备验签公钥目录normative"
+      }
     }
   ]
 }

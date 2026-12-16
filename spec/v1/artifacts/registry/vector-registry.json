@@ -2677,7 +2677,7 @@
       "applies_to_fixtures": [
         "peer-event-submit-semantic-union-fixture.json"
       ],
-      "description": "A non-governance committed-Event receiver (committed replication member Station, invite delivery receiver) does not resolve a foreign human device key. It stores the replica when the producer proof is self-consistent (event_digest, verification_method projection to the actual signer, fragment equal to device_id), the governance StreamCommit signature is valid and its signer is the current governance Station of that generation in the verified authority chain, and ref/position/predecessor continuity holds. Digest mismatch, fragment not equal to device_id, projection not equal to the signer, invalid governance signature and a Commit from a non-current governance Station are rejected; a producer hosted by the receiver is still verified against local PCR and a key mismatch is rejected.",
+      "description": "Verify the governance signature and ordering, and independently verify the foreign Human producer signature with the exact original committed UAA bundle. No current directory lookup. A substituted key, bad digest, wrong actor, wrong device or missing proof prevents replication.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/peer-event-submit-semantic-union-fixture.json",
         "spec/v1/zh/sync/federation.md"
@@ -5545,6 +5545,58 @@
       "source_refs": [
         "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json",
         "spec/v1/zh/conformance/conformance-vectors.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.endpoint_auth.uaa_chain_and_compaction.v1",
+      "status": "active",
+      "domain": "endpoint_auth",
+      "applies_to_fixtures": [
+        "crypto-signature-fixture.json"
+      ],
+      "description": "Delegation, parent fence, canonical signature inputs and two-hop limit. Executable model in tools/tests/contracts/test_endpoint_auth.py; does not certify a live deployment.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
+        "spec/v1/zh/crypto-media/device-lifecycle.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.endpoint_auth.multi_generation_recovery_policy.v1",
+      "status": "active",
+      "domain": "endpoint_auth",
+      "applies_to_fixtures": [
+        "crypto-signature-fixture.json"
+      ],
+      "description": "Policy continuity, method opt-in, revision rollback and quorum. Executable model in tools/tests/contracts/test_endpoint_auth.py; does not certify a live deployment.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
+        "spec/v1/zh/crypto-media/device-lifecycle.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.mls.leaf_credential_all_entrypoints_guard.v1",
+      "status": "active",
+      "domain": "mls",
+      "applies_to_fixtures": [
+        "crypto-signature-fixture.json"
+      ],
+      "description": "Bind actor, endpoint kind, bundle and leaf key across five leaf entry points. Executable model in tools/tests/contracts/test_endpoint_auth.py; does not certify a live deployment.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
+        "spec/v1/zh/crypto-media/device-lifecycle.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.federation.governor_forged_and_backdated_signer_rejection.v1",
+      "status": "active",
+      "domain": "federation",
+      "applies_to_fixtures": [
+        "crypto-signature-fixture.json"
+      ],
+      "description": "Reject substitution, time regression and known revocation fence. Executable model in tools/tests/contracts/test_endpoint_auth.py; does not certify a live deployment.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
+        "spec/v1/zh/crypto-media/device-lifecycle.md"
       ]
     }
   ],

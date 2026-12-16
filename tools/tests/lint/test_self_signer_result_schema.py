@@ -83,7 +83,7 @@ class SelfSignerResultTests(unittest.TestCase):
 
     def test_historical_device_requires_independent_authorization_and_revision(self):
         selector = self.request("historical_event", "account_device")["queries"][0]
-        result = {"principal_kind": "account", "status": "resolved", "key": self.key(), "accepted_at": "2026-09-10T00:00:00.000Z"}
+        result = {"endpoint_auth_bundle_id": "ak:endpoint_bundle:sha256:" + "1" * 64, "principal_kind": "account", "status": "resolved", "key": self.key(), "accepted_at": "2026-09-10T00:00:00.000Z"}
         validator = self.validator("historical_account_device_signer_key_resolution")
         validator.validate(result)
         self.assertNotEqual(result["key"]["authorization_ref"], selector["committed_event_ref"])
@@ -96,7 +96,7 @@ class SelfSignerResultTests(unittest.TestCase):
 
     def test_historical_agent_retains_independent_authorization_coordinate(self):
         selector = self.request("historical_event")["queries"][0]
-        result = {"principal_kind": "agent", "status": "resolved", "key": self.key(), "accepted_at": "2026-09-10T00:00:00.000Z"}
+        result = {"endpoint_auth_bundle_id": "ak:endpoint_bundle:sha256:" + "1" * 64, "principal_kind": "agent", "status": "resolved", "key": self.key(), "accepted_at": "2026-09-10T00:00:00.000Z"}
         validator = self.validator("historical_agent_signer_key_resolution")
         validator.validate(result)
         del result["key"]["authorization_ref"]
@@ -113,10 +113,13 @@ class SelfSignerResultTests(unittest.TestCase):
         request["queries"][0]["committed_event_ref"] = self.committed_ref()
         self.assertFalse(self.validator("query_request_body").is_valid(request))
 
-    def test_human_current_is_key_only_and_cannot_cross_branches(self):
+    def test_human_current_requires_bundle_and_cannot_cross_branches(self):
         selector = self.request("current_admission", "account_device")["queries"][0]
-        result = {"principal_kind": "current_device", "status": "resolved", "key": {"public_key_base64url": "A" * 43}}
+        result = {"endpoint_auth_bundle_id": "ak:endpoint_bundle:sha256:" + "1" * 64, "principal_kind": "current_device", "status": "resolved", "key": {"public_key_base64url": "A" * 43}}
         self.validator("current_signer_key_resolution").validate(result)
+        bare = dict(result)
+        del bare["endpoint_auth_bundle_id"]
+        self.assertFalse(self.validator("current_signer_key_resolution").is_valid(bare))
         for field, value in self.key().items():
             if field == "public_key_base64url":
                 continue

@@ -4165,6 +4165,195 @@
           "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.contact.request_acceptance_receipt.v1"
         ]
       }
+    },
+    {
+      "domain": "ak.endpoint_auth.generation_anchor_pop.v1",
+      "object_family": "generation_anchor_pop",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "account_id",
+        "device_generation",
+        "anchor_device_id",
+        "anchor_signing_key",
+        "anchor_hpke_key",
+        "anchor_algorithms",
+        "initial_recovery_policy",
+        "previous_generation_cert_digest",
+        "previous_policy_digest",
+        "issued_at"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/account_generation_cert",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes",
+      "transcript_descriptor": {
+        "domain": "ak.endpoint_auth.generation_anchor_pop.v1",
+        "carrier_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/account_generation_cert",
+        "proof_field_path": "/anchor_device_pop_signature",
+        "stripped_fields": [
+          "/anchor_device_pop_signature",
+          "/authority_proof"
+        ],
+        "injected_context_bindings": {},
+        "preimage_encoding": "domain_prefixed_jcs",
+        "allowed_algorithms": [
+          "Ed25519"
+        ],
+        "positive_negative_vector_refs": [
+          "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.endpoint_auth.generation_anchor_pop.v1"
+        ]
+      }
+    },
+    {
+      "domain": "ak.endpoint_auth.account_generation_cert.v1",
+      "object_family": "account_generation_cert",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "account_id",
+        "device_generation",
+        "anchor_device_id",
+        "anchor_signing_key",
+        "anchor_hpke_key",
+        "anchor_algorithms",
+        "initial_recovery_policy",
+        "previous_generation_cert_digest",
+        "previous_policy_digest",
+        "issued_at",
+        "anchor_device_pop_signature",
+        "authority_proof"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/account_generation_cert",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes",
+      "transcript_descriptor": {
+        "domain": "ak.endpoint_auth.account_generation_cert.v1",
+        "carrier_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/account_generation_cert",
+        "proof_field_path": "/authority_proof/signatures",
+        "stripped_fields": [
+          "/authority_proof/signatures"
+        ],
+        "injected_context_bindings": {},
+        "preimage_encoding": "domain_prefixed_jcs",
+        "allowed_algorithms": [
+          "Ed25519"
+        ],
+        "positive_negative_vector_refs": [
+          "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.endpoint_auth.account_generation_cert.v1"
+        ]
+      }
+    },
+    {
+      "domain": "ak.endpoint_auth.recovery_policy_cert.v1",
+      "object_family": "recovery_policy_cert",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "account_id",
+        "device_generation",
+        "previous_policy_digest",
+        "policy",
+        "authority_proof"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/recovery_policy_cert",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes",
+      "transcript_descriptor": {
+        "domain": "ak.endpoint_auth.recovery_policy_cert.v1",
+        "carrier_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/recovery_policy_cert",
+        "proof_field_path": "/authority_proof/signatures",
+        "stripped_fields": [
+          "/authority_proof/signatures"
+        ],
+        "injected_context_bindings": {},
+        "preimage_encoding": "domain_prefixed_jcs",
+        "allowed_algorithms": [
+          "Ed25519"
+        ],
+        "positive_negative_vector_refs": [
+          "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.endpoint_auth.recovery_policy_cert.v1"
+        ]
+      }
+    },
+    {
+      "domain": "ak.endpoint_auth.capability_candidate_pop.v1",
+      "object_family": "capability_candidate_pop",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "account_id",
+        "device_generation",
+        "delegation_depth",
+        "issuer_device_id",
+        "endpoint_subject",
+        "not_before",
+        "expires_at"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_cert",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes",
+      "transcript_descriptor": {
+        "domain": "ak.endpoint_auth.capability_candidate_pop.v1",
+        "carrier_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_cert",
+        "proof_field_path": "/candidate_pop_signature",
+        "stripped_fields": [
+          "/candidate_pop_signature",
+          "/issuer_signature"
+        ],
+        "injected_context_bindings": {},
+        "preimage_encoding": "domain_prefixed_jcs",
+        "allowed_algorithms": [
+          "Ed25519"
+        ],
+        "positive_negative_vector_refs": [
+          "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.endpoint_auth.capability_candidate_pop.v1"
+        ]
+      }
+    },
+    {
+      "domain": "ak.endpoint_auth.endpoint_capability_cert.v1",
+      "object_family": "endpoint_capability_cert",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "account_id",
+        "device_generation",
+        "delegation_depth",
+        "issuer_device_id",
+        "endpoint_subject",
+        "not_before",
+        "expires_at",
+        "candidate_pop_signature"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_cert",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes",
+      "transcript_descriptor": {
+        "domain": "ak.endpoint_auth.endpoint_capability_cert.v1",
+        "carrier_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_cert",
+        "proof_field_path": "/issuer_signature",
+        "stripped_fields": [
+          "/issuer_signature"
+        ],
+        "injected_context_bindings": {},
+        "preimage_encoding": "domain_prefixed_jcs",
+        "allowed_algorithms": [
+          "Ed25519"
+        ],
+        "positive_negative_vector_refs": [
+          "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.endpoint_auth.endpoint_capability_cert.v1"
+        ]
+      }
     }
   ]
 }

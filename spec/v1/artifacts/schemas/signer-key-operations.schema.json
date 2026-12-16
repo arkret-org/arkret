@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/signer-key-operations.schema.json",
   "title": "Arkret Signer Key Operations",
-  "description": "Closed own-Station signing-key results for one current invocation or one exact authority-committed historical Event. Historical coordinates come only from a verified committed_event_view delivered by account subscribe or per-stream scan. Receiver is the authenticated recipient Station, never a caller-selected remote service. No portable evidence or reusable current grant.",
+  "description": "Closed own-Station signing-key results for one current invocation or one exact authority-committed historical Event. Historical coordinates come only from a verified committed_event_view delivered by account subscribe or per-stream scan. Receiver is the authenticated recipient Station, never a caller-selected remote service. Portable endpoint bundles authenticate keys without granting current permission.",
   "$defs": {
     "signing_account_actor_id": {
       "type": "object",
@@ -303,6 +303,14 @@
           "items": {
             "$ref": "#/$defs/query_selector"
           }
+        },
+        "known_endpoint_bundle_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+          },
+          "uniqueItems": true
         }
       },
       "additionalProperties": false,
@@ -313,7 +321,8 @@
       "required": [
         "status",
         "key",
-        "principal_kind"
+        "principal_kind",
+        "endpoint_auth_bundle_id"
       ],
       "properties": {
         "status": {
@@ -324,9 +333,13 @@
         },
         "principal_kind": {
           "const": "current_device"
+        },
+        "endpoint_auth_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Resolve the committed endpoint bundle independently. Reject missing authorization or key mismatch before using the projection."
     },
     "historical_account_device_signer_key_resolution": {
       "type": "object",
@@ -334,7 +347,8 @@
         "status",
         "key",
         "accepted_at",
-        "principal_kind"
+        "principal_kind",
+        "endpoint_auth_bundle_id"
       ],
       "properties": {
         "status": {
@@ -349,11 +363,15 @@
         },
         "principal_kind": {
           "const": "account"
+        },
+        "endpoint_auth_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
         }
       },
       "additionalProperties": false,
       "x-arkret-max-canonical-bytes": 16384,
-      "x-arkret-name-role": "key_resolution"
+      "x-arkret-name-role": "key_resolution",
+      "description": "Resolve the committed endpoint bundle independently. Reject missing authorization or key mismatch before using the projection."
     },
     "historical_agent_signer_key_resolution": {
       "type": "object",
@@ -361,7 +379,8 @@
         "status",
         "key",
         "accepted_at",
-        "principal_kind"
+        "principal_kind",
+        "endpoint_auth_bundle_id"
       ],
       "properties": {
         "status": {
@@ -376,11 +395,15 @@
         },
         "principal_kind": {
           "const": "agent"
+        },
+        "endpoint_auth_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
         }
       },
       "additionalProperties": false,
       "x-arkret-max-canonical-bytes": 16384,
-      "x-arkret-name-role": "key_resolution"
+      "x-arkret-name-role": "key_resolution",
+      "description": "Resolve the committed endpoint bundle independently. Reject missing authorization or key mismatch before using the projection."
     },
     "unavailable_signer_key_resolution": {
       "type": "object",
@@ -447,6 +470,9 @@
             ]
           },
           "description": "Exactly one result per frozen query, in request order. Equal values, including multiple unavailable entries, must be retained. Reject count mismatch and never reorder, deduplicate or reuse a result across invocations."
+        },
+        "endpoint_auth_bundles": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
         }
       },
       "additionalProperties": false,
@@ -717,7 +743,8 @@
         "key",
         "accepted_at",
         "compensation_basis_digest",
-        "principal_kind"
+        "principal_kind",
+        "endpoint_auth_bundle_id"
       ],
       "properties": {
         "status": {
@@ -735,12 +762,15 @@
         },
         "principal_kind": {
           "const": "compensation_account_device"
+        },
+        "endpoint_auth_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
         }
       },
       "additionalProperties": false,
       "x-arkret-max-canonical-bytes": 16384,
       "x-arkret-name-role": "key_resolution",
-      "description": "Only for the exact readable Full compensated reduction. Rebuild the original wrapped executor fact and verify the original producer signature."
+      "description": "Resolve the committed endpoint bundle independently. Reject missing authorization or key mismatch before using the projection."
     },
     "compensation_service_signer_key_resolution": {
       "type": "object",

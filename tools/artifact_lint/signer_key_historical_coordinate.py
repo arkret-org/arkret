@@ -371,14 +371,14 @@ def _check_foreign_human_delivery_shape(lint: Lint) -> None:
     """Schema/registry closure only; this is not a signature/runtime proof."""
     authority = load_json(lint, AUTHORITY_SCHEMA)
     defs = _defs(authority)
-    expected = ["event_id", "actor", "device_id", "verification_method", "key", "accepted_at"]
+    expected = ["event_id", "actor", "device_id", "verification_method", "key", "accepted_at", "endpoint_auth_bundle_id"]
     fact = defs.get("account_device_historical_signer_fact", {})
     if fact.get("required") != expected or list(fact.get("properties", {})) != expected or fact.get("additionalProperties") is not False:
         lint.fail(AUTHORITY_SCHEMA, "Account Device fact must remain minimal, required and closed in exact field order")
     if fact.get("properties", {}).get("key", {}).get("$ref") != "./signer-key-operations.schema.json#/$defs/query_signing_key":
         lint.fail(AUTHORITY_SCHEMA, "Account Device fact must reuse complete original query_signing_key")
     peer = next(iter(defs.get("peer_stream_scan_response_body", {}).get("oneOf", [])), {})
-    if list(peer.get("properties", {})) != ["committed_events", "readable_floor", "truncated", "producer_signer_facts"] or "producer_signer_facts" not in peer.get("required", []) or peer.get("additionalProperties") is not False:
+    if list(peer.get("properties", {})) != ["committed_events", "readable_floor", "truncated", "producer_signer_facts", "endpoint_auth_bundles"] or "producer_signer_facts" not in peer.get("required", []) or peer.get("additionalProperties") is not False:
         lint.fail(AUTHORITY_SCHEMA, "peer scan must carry required closed original fact entries")
     if "producer_signer_facts" in defs.get("stream_scan_response_body", {}).get("properties", {}):
         lint.fail(AUTHORITY_SCHEMA, "self scan must not acquire peer fact metadata")
@@ -504,7 +504,8 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
         alt,ab=verify_origin(transcript['alternate_authentic_origin_attestation'],station)
         check(transcript['alternate_origin_binding']==ab,'alternate_origin_binding_record')
         fact=transcript['fact'];auth=core['event_authorization']
-        check(set(fact)=={'event_id','actor','device_id','verification_method','key','accepted_at'},'fact_closed')
+        check(set(fact)=={'event_id','actor','device_id','verification_method','key','accepted_at','endpoint_auth_bundle_id'},'fact_closed')
+        check(core['endpoint_auth_bundle_id']==fact['endpoint_auth_bundle_id'],'origin_bundle_binding')
         check(fact['event_id']==event['event_id'] and fact['actor']==event['actor_id'],'fact_actual_producer')
         check(fact['verification_method']==proof['verification_method'] and fact['device_id']==proof['verification_method'].split('#')[1],'fact_device_method')
         check(core['account_id']==fact['actor']['account_id'] and core['device_id']==fact['device_id'],'origin_account_device')

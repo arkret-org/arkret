@@ -2193,6 +2193,42 @@
         "endpoint"
       ],
       "activation_condition": "Promote first_backup_gate_unsatisfied to active only in the same release that adds a canonical machine producer path under spec/v1/artifacts outside reports and this registry."
+    },
+    {
+      "code": "account_generation_equivocation",
+      "http_status": 409,
+      "scope": "both",
+      "description": "Reject without state advancement. Endpoint authorization failure: account_generation_equivocation. See device-lifecycle section 8.2.",
+      "type_uri": "https://arkret.org/problems/account_generation_equivocation",
+      "title": "Account generation equivocation",
+      "status": "active"
+    },
+    {
+      "code": "endpoint_delegation_parent_revoked",
+      "http_status": 409,
+      "scope": "both",
+      "description": "Reject without state advancement. Endpoint authorization failure: endpoint_delegation_parent_revoked. See device-lifecycle section 8.2.",
+      "type_uri": "https://arkret.org/problems/endpoint_delegation_parent_revoked",
+      "title": "Endpoint delegation parent revoked",
+      "status": "active"
+    },
+    {
+      "code": "recovery_policy_equivocation",
+      "http_status": 409,
+      "scope": "both",
+      "description": "Reject without state advancement. Endpoint authorization failure: recovery_policy_equivocation. See device-lifecycle section 8.2.",
+      "type_uri": "https://arkret.org/problems/recovery_policy_equivocation",
+      "title": "Recovery policy equivocation",
+      "status": "active"
+    },
+    {
+      "code": "endpoint_authorization_invalid",
+      "http_status": 409,
+      "scope": "both",
+      "description": "Reject without state advancement. Endpoint authorization failure: endpoint_authorization_invalid. See device-lifecycle section 8.2.",
+      "type_uri": "https://arkret.org/problems/endpoint_authorization_invalid",
+      "title": "Endpoint authorization invalid",
+      "status": "active"
     }
   ],
   "reason_codes": [

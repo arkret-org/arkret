@@ -39,10 +39,11 @@
         "json_path": "$.$defs.keypackage_claim_attestation.properties",
         "digest_field": "keypackage_ref",
         "content_addressed_refs": [
+          "endpoint_auth_bundle_id",
           "target_membership_commit_id"
         ]
       },
-      "preimage": "SHA-256 of the decoded raw RFC 9420 MLS KeyPackage TLS bytes; target_membership_commit_id addresses the target Realm membership StreamCommit, a completely distinct object.",
+      "preimage": "SHA-256 of the decoded raw RFC 9420 MLS KeyPackage TLS bytes; target_membership_commit_id addresses the target Realm membership StreamCommit, a completely distinct object.. The endpoint bundle commits to the user authorization chain, not this claim input.",
       "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md"
     },
     {
@@ -160,10 +161,11 @@
         "json_path": "$.$defs.keypackage_claim_attestation.properties",
         "digest_field": "leaf_allocation_digest",
         "content_addressed_refs": [
+          "endpoint_auth_bundle_id",
           "target_membership_commit_id"
         ]
       },
-      "preimage": "SHA-256 over the complete canonical private first-leaf or replacement authorization including its random nonce and any target signature.",
+      "preimage": "SHA-256 over the complete canonical private first-leaf or replacement authorization including its random nonce and any target signature.. The endpoint bundle commits to the user authorization chain, not this claim input.",
       "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#922-目标-authority-的独立准入"
     },
     {
@@ -175,10 +177,11 @@
         "json_path": "$.$defs.keypackage_claim_attestation.properties",
         "digest_field": "request_digest",
         "content_addressed_refs": [
+          "endpoint_auth_bundle_id",
           "target_membership_commit_id"
         ]
       },
-      "preimage": "SHA-256 of RFC 8785 JCS of the complete canonical claim command body including participant authorization; target_membership_commit_id addresses the accepted join StreamCommitId for the target member, a distinct object",
+      "preimage": "SHA-256 of RFC 8785 JCS of the complete canonical claim command body including participant authorization; target_membership_commit_id addresses the accepted join StreamCommitId for the target member, a distinct object. The endpoint bundle commits to the user authorization chain, not this claim input.",
       "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#923-原子幂等-ledger-与不确定结果"
     },
     {
@@ -585,6 +588,36 @@
       },
       "preimage": "SHA256(RFC8785_JCS(account_device_historical_signer_fact)) of the immutable original Human authorization source, excluding business target Commit ID and position. This is distinct from both the complete unsigned Commit body addressed by commit_id and the preceding Commit addressed by previous_commit_id.",
       "spec_anchor": "spec/v1/zh/sync/authority-commit-log.md"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.device_projection_owner_transfer.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/keys-operations.schema.json",
+        "json_path": "$.$defs.device_projection_attestation_core.properties",
+        "digest_field": "owner_transfer_acceptance_intent_digest",
+        "content_addressed_refs": [
+          "endpoint_auth_bundle_id"
+        ]
+      },
+      "preimage": "SHA-256 of the owner transfer acceptance intent, independent of the portable endpoint certificate bundle.",
+      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#82-设备验签公钥目录normative"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.compensation_executor_basis.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/signer-key-operations.schema.json",
+        "json_path": "$.$defs.compensation_account_device_signer_key_resolution.properties",
+        "digest_field": "compensation_basis_digest",
+        "content_addressed_refs": [
+          "endpoint_auth_bundle_id"
+        ]
+      },
+      "preimage": "SHA-256 commitment to salted membership compensation evidence, independent of the executor user authorization bundle.",
+      "spec_anchor": "spec/v1/zh/sync/server-trusted-results.md#56-按次-current-与精确历史签名公钥"
     }
   ]
 }

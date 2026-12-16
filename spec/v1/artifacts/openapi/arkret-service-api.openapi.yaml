@@ -12901,9 +12901,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include dependency_missing, device_generation_fenced, device_revocation_pending,
-            device_revoked, did_method_successor_invalid, discussion_track_disabled, duplicate_conflict, epoch_mismatch,
-            failed_precondition, membership_compensation_conflict, quarantine, track_disabled.
+          description: Possible registered errors include account_generation_equivocation, dependency_missing, device_generation_fenced,
+            device_revocation_pending, device_revoked, did_method_successor_invalid, discussion_track_disabled,
+            duplicate_conflict, endpoint_authorization_invalid, endpoint_delegation_parent_revoked, epoch_mismatch,
+            failed_precondition, membership_compensation_conflict, quarantine, recovery_policy_equivocation, track_disabled.
           content:
             application/problem+json:
               schema:

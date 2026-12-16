@@ -173,7 +173,8 @@ def controller_evidence() -> dict:
         "attested_at": at,
         "expires_at": "2026-09-24T00:05:10.000Z",
     }
-    binding = {k: v for k, v in core.items() if k != "authorization_window"}
+    core["endpoint_auth_bundle_id"] = "ak:endpoint_bundle:" + sha256_jcs({"fixture_endpoint": CONTROLLER_DEVICE_ID})
+    binding = {k: v for k, v in core.items() if k not in ("authorization_window", "endpoint_auth_bundle_id")}
     binding.update(context="ak.device_projection_attestation_proof.v1",
                    payload_digest=sha256_jcs({"attestation": core}),
                    verification_method=STATION_METHOD, created_at=at)

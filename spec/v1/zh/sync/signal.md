@@ -8,6 +8,8 @@ updated: 2026-11-11
 
 # Signal Extension
 
+实时 SignalEnvelope 消费前必须按[用户锚定端点授权](../crypto-media/device-lifecycle.md)从当前已验目录或 MLS 叶绑定的证明包导出端点钥，核对发送者、接收范围、用途、时间窗、活性、世代、已知撤权及防重放，再验证 SignalEnvelope.proof。缺少原件暂停，不得只验 Station 投影。
+
 本文中的规范关键字（**MUST** / **SHOULD** / **MAY** 等）按 [conformance/normative-language.md](../conformance/normative-language.md) 解释；仅大写形式具规范约束力。
 
 Signal 是可选 Extension，不是 durable Event 或 core to-device 的别名。它只有一个

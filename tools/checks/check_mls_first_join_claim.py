@@ -450,7 +450,7 @@ class PostJoinAllocationTests(unittest.TestCase):
                 ex = dict(event_id=event['event_id'], actor=sel['actor'],
                           verification_method=sel['verification_method'], accepted_at=answer['accepted_at'])
                 if kind == 'account_device':
-                    ex.update(device_id=sel['device_id'], key=answer['key'])
+                    ex.update(device_id=sel['device_id'], key=answer['key'], endpoint_auth_bundle_id=answer['endpoint_auth_bundle_id'])
                     self.assertLess(ex['accepted_at'], c['committed_at'])
                 else:
                     ex.update(answer['key'])

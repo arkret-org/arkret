@@ -465,6 +465,9 @@
         },
         "expected_control_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+        },
+        "endpoint_capability_cert": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_cert"
         }
       },
       "additionalProperties": false
@@ -3091,6 +3094,12 @@
         },
         "pairing_proof_context": {
           "$ref": "./device-pairing.schema.json#/$defs/pairing_proof_context"
+        },
+        "account_generation_cert": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/account_generation_cert"
+        },
+        "endpoint_capability_cert": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_cert"
         }
       },
       "additionalProperties": false,
@@ -3368,6 +3377,9 @@
         "replacement_authorize_payload_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
           "description": "canonical_digest of the replacement ak.device.authorize payload object, using the Realm live digest suite."
+        },
+        "account_generation_cert": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/account_generation_cert"
         }
       },
       "additionalProperties": false,

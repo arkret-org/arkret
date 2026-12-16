@@ -363,7 +363,7 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
         controller = projection["attestation"]
         multibase = "z" + base58btc_encode(b"\xed\x01" + decode(fixture["controller_test_key"]["public_key"]))
         require(controller["device_signing_key_did"] == "did:key:" + multibase, "controller_key")
-        binding = {k: v for k, v in controller.items() if k != "authorization_window"}
+        binding = {k: v for k, v in controller.items() if k not in ("authorization_window", "endpoint_auth_bundle_id")}
         binding.update(context="ak.device_projection_attestation_proof.v1",
                        payload_digest=digest({"attestation": controller}),
                        verification_method=station["kid"], created_at=controller["attested_at"])

@@ -6,6 +6,8 @@ stability: v1
 updated: 2026-11-15
 ---
 
+**恢复授权连续性。** [用户锚定端点授权](../crypto-media/device-lifecycle.md)适用于人类及自有 Agent。恢复策略发布与换代须分别满足本章原有接纳程序和旧策略授权。空策略停用与重新发布适用设备生命周期 §8.2.0 的修改权限制。首版注册以外的增删因子、降门限、变更托管、撤销及重建均不得由锚点单签绕过旧条件。did_root 仅在已启用时可恢复。自有 Agent 还需逐项重验业务 scope 和控制关系。
+
 ## 0. 规范语言
 
 本文中的规范关键字（**MUST** / **SHOULD** / **MAY** 等）按 [conformance/normative-language.md](../conformance/normative-language.md) 解释；仅大写形式具规范约束力。

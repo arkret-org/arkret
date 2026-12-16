@@ -6,6 +6,8 @@ stability: v1
 updated: 2026-11-15
 ---
 
+[用户锚定端点授权](../crypto-media/device-lifecycle.md)要求普通客户端独立重放目标账号 did:webvh 控制证明，核验 SCID 与已知头连续性。服务 DID 验签、公钥投影及裸摘要均不替代用户根证明。
+
 ## 0. 规范语言
 
 本文中的规范关键字（**MUST** / **SHOULD** / **MAY** 等）按

@@ -109,7 +109,7 @@
     },
     "device_projection_attestation_core": {
       "type": "object",
-      "description": "Origin Station assertion that this exact device projection is the account's current accepted one. It is the whole verification closure of the Station-to-Station device directory read and of the account_device signer evidence: the attested body carries no PCR genesis receipt, no device authorization chain and no accepted StreamCommit, because that material is account-internal governance and is disclosed only through ak.self.identity.resolution_audit.read.list.v1 under exact current-holder authorization. Required device_authorize_event_id and authorized_device_generation fields describe the closed shape of a returned usable row; they do not require an unauthorized device to have a partial projection. A device with no current accepted authorization is omitted or reported through the non-enumerating failure shape. attested_at is a monotone freshness marker and, with authorized_device_generation, is the cache key of device-lifecycle.md section 8.3. The finite owner-transfer peer purpose alone may add owner_transfer_acceptance_intent_digest; this is covered by the unchanged full-wrapper payload_digest and original origin proof. It does not appear in the self verified_device_projection.",
+      "description": "Origin Station assertion that this exact device projection is the account's current accepted one. It is the server liveness component of the Station-to-Station device directory read and of the account_device signer evidence: the attested body carries no PCR genesis receipt, no device authorization chain and no accepted StreamCommit, because that material is account-internal governance and is disclosed only through ak.self.identity.resolution_audit.read.list.v1 under exact current-holder authorization. Required device_authorize_event_id and authorized_device_generation fields describe the closed shape of a returned usable row; they do not require an unauthorized device to have a partial projection. A device with no current accepted authorization is omitted or reported through the non-enumerating failure shape. attested_at is a monotone freshness marker and, with authorized_device_generation, is the cache key of device-lifecycle.md section 8.3. The finite owner-transfer peer purpose alone may add owner_transfer_acceptance_intent_digest; this is covered by the unchanged full-wrapper payload_digest and original origin proof. It does not appear in the self verified_device_projection.",
       "required": [
         "account_id",
         "device_id",
@@ -120,7 +120,8 @@
         "device_status",
         "attested_at",
         "expires_at",
-        "authorization_window"
+        "authorization_window",
+        "endpoint_auth_bundle_id"
       ],
       "properties": {
         "account_id": {
@@ -182,6 +183,9 @@
         "owner_transfer_acceptance_intent_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "Present if and only if the origin is answering peer purpose realm_owner_transfer_acceptance, after checking the exact finite intent and original successor signature against current native Human Account Device sources and the raw Device key-use ceiling. Exactly SHA256(JCS(intent)). This signed field is not a generic verified flag, scope mirror or root authority. Ordinary directory/query purposes MUST omit it. The origin expiry is min(attested_at+30 seconds, actual source/Device window deadlines), and the governor checks this deadline again after every acceptance lock; it is not a lease."
+        },
+        "endpoint_auth_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
         }
       },
       "additionalProperties": false
@@ -274,7 +278,8 @@
       "required": [
         "signer_evidence_id",
         "trust_algorithms",
-        "device_projection"
+        "device_projection",
+        "endpoint_auth_bundle_id"
       ],
       "properties": {
         "signer_evidence_id": {
@@ -290,6 +295,9 @@
         },
         "device_projection": {
           "$ref": "#/$defs/verified_device_projection"
+        },
+        "endpoint_auth_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
         }
       },
       "additionalProperties": false,
@@ -331,7 +339,8 @@
       "required": [
         "signer_evidence_id",
         "trust_algorithms",
-        "device_projection_attestation"
+        "device_projection_attestation",
+        "endpoint_auth_bundle_id"
       ],
       "properties": {
         "signer_evidence_id": {
@@ -348,6 +357,9 @@
         "device_projection_attestation": {
           "$ref": "#/$defs/device_projection_attestation",
           "description": "Origin-Station signature over the authoritative device projection. Consumers read device_signing_key_did, hpke_key, device_status, device_authorize_event_id and authorized_device_generation from the verified attestation. Its account_id and device_id MUST match the enclosing result group and device key; its signer MUST project onto account_id.station_id."
+        },
+        "endpoint_auth_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
         }
       },
       "additionalProperties": false,
@@ -574,6 +586,9 @@
         "device_generations": {
           "$ref": "#/$defs/account_device_generation_entries",
           "description": "Current identity-root generation fence by exact AccountId. Fenced accounts or mismatched device generations expose no usable signing/HPKE/prekey material."
+        },
+        "endpoint_auth_bundles": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
         }
       },
       "additionalProperties": false,
@@ -886,6 +901,9 @@
         },
         "reservation_check": {
           "$ref": "#/$defs/mls_join_device_check"
+        },
+        "endpoint_auth_bundles": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
         }
       },
       "additionalProperties": false,
@@ -1555,6 +1573,9 @@
         },
         "event_authorization": {
           "$ref": "#/$defs/account_device_event_authorization"
+        },
+        "endpoint_auth_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
         }
       },
       "additionalProperties": false

@@ -34,6 +34,7 @@ def build_transcript():
  request={'submission_kind':'authority_forward','event_submission':{'event':event}}
  auth={'event_id':eid,'verification_method':HUMAN_VM,'destination_service_id':DEST,'forward_body_digest':sha(request),'authorization_ref':key['authorization_ref'],'revision':key['revision'],'governance_generation':key['governance_generation'],'accepted_at':fact['accepted_at']}
  core={'account_id':body['actor_id']['account_id'],'device_id':DEVICE,'device_signing_key_did':'did:key:z'+base58btc_encode(b'\xed\x01'+unb64u(key['public_key_base64url'])),'hpke_key':'conformance-public-hpke-fixture','device_authorize_event_id':key['authorization_ref']['event_id'],'authorized_device_generation':2,'device_status':'active','attested_at':AT,'expires_at':'2026-09-20T00:05:00.000Z','authorization_window':{'not_before':'2026-08-01T00:00:00.000Z','expires_at':None},'event_authorization':auth}
+ core['endpoint_auth_bundle_id']=fact['endpoint_auth_bundle_id']='ak:endpoint_bundle:'+sha({'fixture_endpoint':HUMAN_VM})
  origin,ob=origin_signed(core);alt=copy.deepcopy(core);alt['event_authorization']['revision']['stream_position']+=1;alternate,ab=origin_signed(alt)
  af=copy.deepcopy(fact);af['key']['revision']=copy.deepcopy(alt['event_authorization']['revision'])
  u={'stream_ref':body['scope_ref'],'stream_position':1,'previous_commit_id':old['revision']['commit_id'],'event_id':eid,'governance_generation':"1",'authority_ref':old['authorization_ref']['event_id'],'committed_at':'2026-09-20T00:00:00.000Z','producer_signer_fact_digest':sha(fact)}

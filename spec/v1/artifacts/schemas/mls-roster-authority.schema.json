@@ -394,6 +394,9 @@
         "has_more": {
           "type": "boolean",
           "description": "True exactly when next_cursor is present."
+        },
+        "endpoint_auth_bundles": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
         }
       },
       "additionalProperties": false,

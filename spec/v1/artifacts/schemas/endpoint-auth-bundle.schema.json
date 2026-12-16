@@ -1,0 +1,486 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arkret.org/v1/schemas/endpoint-auth-bundle.schema.json",
+  "title": "User-anchored endpoint authorization",
+  "description": "Portable public authorization only. See device-lifecycle section 8.2 for required dynamic, identity and proof checks.",
+  "$ref": "#/$defs/endpoint_auth_bundle",
+  "$defs": {
+    "human_device": {
+      "type": "object",
+      "required": [
+        "kind",
+        "device_id",
+        "signing_key",
+        "hpke_key",
+        "algorithms"
+      ],
+      "properties": {
+        "kind": {
+          "const": "human_device"
+        },
+        "device_id": {
+          "$ref": "./common-ids.schema.json#/$defs/device_id"
+        },
+        "signing_key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "hpke_key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "algorithms": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "owned_agent_runtime": {
+      "type": "object",
+      "required": [
+        "kind",
+        "agent_id",
+        "key_id",
+        "verification_method",
+        "signing_key",
+        "agent_key_scope_digest"
+      ],
+      "properties": {
+        "kind": {
+          "const": "owned_agent_runtime"
+        },
+        "agent_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "key_id": {
+          "$ref": "./event-payload.schema.json#/$defs/agent_key_id"
+        },
+        "verification_method": {
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
+        },
+        "signing_key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "agent_key_scope_digest": {
+          "$ref": "./identity-resolution.schema.json#/$defs/sha256_digest"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ephemeral_session": {
+      "type": "object",
+      "required": [
+        "kind",
+        "session_endpoint_digest",
+        "signing_key",
+        "allowed_scopes"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ephemeral_session"
+        },
+        "session_endpoint_digest": {
+          "$ref": "./identity-resolution.schema.json#/$defs/sha256_digest"
+        },
+        "signing_key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "allowed_scopes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "endpoint_subject": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/human_device"
+        },
+        {
+          "$ref": "#/$defs/owned_agent_runtime"
+        },
+        {
+          "$ref": "#/$defs/ephemeral_session"
+        }
+      ]
+    },
+    "endpoint_capability_cert": {
+      "type": "object",
+      "required": [
+        "account_id",
+        "device_generation",
+        "delegation_depth",
+        "issuer_device_id",
+        "endpoint_subject",
+        "not_before",
+        "expires_at",
+        "candidate_pop_signature",
+        "issuer_signature"
+      ],
+      "properties": {
+        "account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "delegation_depth": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "issuer_device_id": {
+          "$ref": "./common-ids.schema.json#/$defs/device_id"
+        },
+        "endpoint_subject": {
+          "$ref": "#/$defs/endpoint_subject"
+        },
+        "not_before": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "candidate_pop_signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        },
+        "issuer_signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-signature-domains": [
+        "ak.endpoint_auth.capability_candidate_pop.v1",
+        "ak.endpoint_auth.endpoint_capability_cert.v1"
+      ],
+      "description": "Verify issuer and candidate over the registered distinct projections. New generation or validity interval requires both signatures."
+    },
+    "recovery_policy_core": {
+      "type": "object",
+      "required": [
+        "policy_revision",
+        "policy_digest",
+        "custody_mode",
+        "methods",
+        "cooldown_ms",
+        "not_before",
+        "expires_at"
+      ],
+      "properties": {
+        "policy_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "policy_digest": {
+          "$ref": "./identity-resolution.schema.json#/$defs/sha256_digest"
+        },
+        "custody_mode": {
+          "type": "string",
+          "enum": [
+            "self_custodial",
+            "enterprise_custodial"
+          ]
+        },
+        "methods": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "./recovery-policy.schema.json#/$defs/recovery_method"
+          },
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "cooldown_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 899999
+        },
+        "not_before": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "expires_at": {
+          "oneOf": [
+            {
+              "$ref": "./time.schema.json#/$defs/timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "description": "Exact signed policy projection. An empty method set is explicit revocation, never a fallback to did_root."
+    },
+    "authority_proof": {
+      "type": "object",
+      "required": [
+        "method",
+        "signer_kids",
+        "device_witnesses",
+        "signatures"
+      ],
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": [
+            "did_root",
+            "recovery_unlock",
+            "device_quorum",
+            "trusted_recovery_service"
+          ]
+        },
+        "signer_kids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "./common-ids.schema.json#/$defs/did_url"
+          },
+          "uniqueItems": true
+        },
+        "device_witnesses": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "$ref": "#/$defs/endpoint_capability_cert"
+            },
+            "maxItems": 2
+          }
+        },
+        "signatures": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{86}$"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "description": "Parallel signer_kids and signatures in UTF-8 key order. Quorum witnesses in the same order. The selected method MUST be enabled in the previous effective policy."
+    },
+    "recovery_policy_cert": {
+      "type": "object",
+      "required": [
+        "account_id",
+        "device_generation",
+        "previous_policy_digest",
+        "policy",
+        "authority_proof"
+      ],
+      "properties": {
+        "account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "previous_policy_digest": {
+          "$ref": "./identity-resolution.schema.json#/$defs/sha256_digest"
+        },
+        "policy": {
+          "$ref": "#/$defs/recovery_policy_core"
+        },
+        "authority_proof": {
+          "$ref": "#/$defs/authority_proof"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-signature-domains": [
+        "ak.endpoint_auth.recovery_policy_cert.v1"
+      ]
+    },
+    "account_generation_cert": {
+      "type": "object",
+      "required": [
+        "account_id",
+        "device_generation",
+        "anchor_device_id",
+        "anchor_signing_key",
+        "anchor_hpke_key",
+        "anchor_algorithms",
+        "initial_recovery_policy",
+        "previous_generation_cert_digest",
+        "previous_policy_digest",
+        "issued_at",
+        "anchor_device_pop_signature",
+        "authority_proof"
+      ],
+      "properties": {
+        "account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "anchor_device_id": {
+          "$ref": "./common-ids.schema.json#/$defs/device_id"
+        },
+        "anchor_signing_key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "anchor_hpke_key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "anchor_algorithms": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "uniqueItems": true
+        },
+        "initial_recovery_policy": {
+          "$ref": "#/$defs/recovery_policy_core"
+        },
+        "previous_generation_cert_digest": {
+          "oneOf": [
+            {
+              "$ref": "./identity-resolution.schema.json#/$defs/sha256_digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "previous_policy_digest": {
+          "oneOf": [
+            {
+              "$ref": "./identity-resolution.schema.json#/$defs/sha256_digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "issued_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "anchor_device_pop_signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        },
+        "authority_proof": {
+          "$ref": "#/$defs/authority_proof"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-signature-domains": [
+        "ak.endpoint_auth.generation_anchor_pop.v1",
+        "ak.endpoint_auth.account_generation_cert.v1"
+      ]
+    },
+    "generation_entry": {
+      "type": "object",
+      "required": [
+        "certificate",
+        "policy_updates"
+      ],
+      "properties": {
+        "certificate": {
+          "$ref": "#/$defs/account_generation_cert"
+        },
+        "policy_updates": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/recovery_policy_cert"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "endpoint_auth_bundle": {
+      "type": "object",
+      "required": [
+        "account_id",
+        "did_webvh_control_proof",
+        "generation_entries",
+        "capability_certificates"
+      ],
+      "properties": {
+        "account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "did_webvh_control_proof": {
+          "$ref": "./identity-resolution.schema.json#/$defs/webvh_method_history_evidence"
+        },
+        "generation_entries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/generation_entry"
+          }
+        },
+        "capability_certificates": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/endpoint_capability_cert"
+          },
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false
+    },
+    "bundle_entry": {
+      "type": "object",
+      "required": [
+        "endpoint_auth_bundle_id",
+        "bundle"
+      ],
+      "properties": {
+        "endpoint_auth_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+        },
+        "bundle": {
+          "$ref": "#/$defs/endpoint_auth_bundle"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dictionary": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/bundle_entry"
+      },
+      "uniqueItems": true
+    }
+  }
+}

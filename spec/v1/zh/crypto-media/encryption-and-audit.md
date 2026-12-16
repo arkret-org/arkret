@@ -8,6 +8,8 @@ sidebar:
   label: Encryption & MLS
 ---
 
+**MLS 端点授权（规范性）。** [用户锚定端点授权](../crypto-media/device-lifecycle.md)适用于 Genesis、KeyPackage 上传与领取、Add 及发送 Welcome 前、Update、成员 Commit 的 UpdatePath 和恢复 External Commit。所有用户叶的 LeafNode 扩展 0xF1C2 恰好一次，数据为 endpoint_auth_bundle_id 的完整 ASCII 字节，无额外内部长度，必须列入叶 capabilities。签名钥逐字节等于已验终端钥，BasicCredential 对应完整主体及端点。更新保持原 Actor、端点类别、设备或 Agent 身份，禁止跨账号或用临时会话替换。G 接纳及每个客户端安装名册、GroupInfo 或推进状态前均须核验，历史叶按原切面核验，发新秘密另验当前活性。续签换 ID 须通过已验换叶绑定，拒绝替换缓存映射。
+
 同层强制携带 `effective_scope` 的名册读取、组材料读取、名册清单、入群预约、叶分配与接收端耐久回执，必须从该精确作用域按登记算法导出组标识，不得再传 `mls_group_id`。接收方始终校验 MLS 原始字节内的组标识与导出结果相同，且与创世锚、纪元、服务授权一致。签名覆盖实际紧凑对象，不注入多余的组标识。仅含预期范围的独立领取证明保留原始组标识。
 
 ## 0. 规范语言
@@ -291,7 +293,7 @@ Station 在签 manifest 前按完整 canonical JSON 响应的 2 MiB 上限确定
 默认完整安装路径逐页核原签并跨页维护精确 claim_id 去重，收齐同一清单及完整有序摘要后才安装；本次不可伪造的验证结果只在完整账号、会话、目标、清单及页序一致时复用，避免安装阶段重复验整套名册。具备完整可信状态可沿连续可验握手追赶；缺乏连续关系仍须从创世、历次 Add 与恢复接入核全量，不能裁掉已离群记录。独立恢复材料按完整授权上下文去重、有界调度。历史根可解不代表已有可信 MLS 状态，禁止克隆旧端私态。
 
 `records_digest` 必须是 `sha256:` 加上 `SHA-256(JCS(上述完整有序 roster_record 数组))` 的小写
-十六进制。**解析原件摘要承诺与 self 投影边界（normative）**：每条 Add 记录内承诺完整已验证 `claim_issuer_resolution` 原件的 JCS SHA-256 摘要（`claim_issuer_resolution_digest`）。`peer` 页按该摘要在页内随附唯一解析原件并固定首现顺序（同站同版本不保证 proof、见证与完整记录字节相等，见 `identity/account-lifecycle.md`）；G 与 H 各自完整验证原件、签时方法、用途与任期，拒绝缺失、重复、未引用或异文。`self` 页不下发方法历史原件，保留逐条 `record_digest`、公钥投影、原签及请求绑定；客户端独立核对实际叶、提案、凭证、原签、授权、跨页 `claim_id` 唯一与重启前缀（注意：摘要匹配只能证明输入与已知摘要一致，若 H 错配公钥后重算摘要则须由原签验证拒绝，而 H 同时替换为自洽原件与公钥超出同源钥验签边界）。peer 与 self 页各自仍受 2 MiB 上限约束，单个 peer 原件超限仍 MUST 整份 `revision_unavailable` 拒绝。opaque `cursor` 只标识该已签 manifest 的下一页、下一条记录位置和调用方；治理 Station 须重新检查读取权限，
+十六进制。**解析原件摘要承诺与 self 投影边界（normative）**：每条 Add 记录内承诺完整已验证 `claim_issuer_resolution` 原件的 JCS SHA-256 摘要（`claim_issuer_resolution_digest`）。`peer` 页按该摘要在页内随附唯一解析原件并固定首现顺序（同站同版本不保证 proof、见证与完整记录字节相等，见 `identity/account-lifecycle.md`）；G 与 H 各自完整验证原件、签时方法、用途与任期，拒绝缺失、重复、未引用或异文。`self` 页不下发方法历史原件，保留逐条 `record_digest`、公钥投影、原签及请求绑定；客户端独立核对实际叶、提案、凭证、原签、授权、跨页 `claim_id` 唯一与重启前缀（注意：摘要匹配只能证明输入与已知摘要一致，用户端点另须独立验证 UAA，H 同时替换端点原件与公钥也须拒绝；服务方法历史与用户端点授权分开处理）。peer 与 self 页各自仍受 2 MiB 上限约束，单个 peer 原件超限仍 MUST 整份 `revision_unavailable` 拒绝。opaque `cursor` 只标识该已签 manifest 的下一页、下一条记录位置和调用方；治理 Station 须重新检查读取权限，
 按首次签名 manifest 的固定切面续页。普通群头推进不使合法游标失效；每次仍须验证调用者当前与目标切面的读取资格，失权即拒绝。固定原件缺失返回 `revision_unavailable`，不得切换版本或拼接两个版本。
 请求没有调用方选择的 page size；服务端
 必须按最终 2 MiB 响应上限自动选择完整记录前缀。若一条完整记录连同必需的签名 manifest 与
