@@ -16,7 +16,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from tools.generators.regenerate_agent_authority_evidence_fixture import BIRTH_MULTIBASE, sign_birth
+from tools.generators.regenerate_agent_authority_evidence_fixture import BIRTH_MULTIBASE, sign_birth, sign_detached_jws, KEY_B_SEED
 
 ARTIFACTS = ROOT / "spec/v1/artifacts"
 FIXTURES = ARTIFACTS / "fixtures"
@@ -276,6 +276,16 @@ def main() -> None:
         if case["name"] == "runtime_claim_rejects_key_id":
             case["instance"]["public_key"]["verification_method"] = (
                 vectors["agent_inception"]["commitment"]["did"] + "#" + BIRTH_MULTIBASE)
+    disclosure = next(case["disclosure"] for case in agent["cases"] if case["name"] == "agent_requested_scope_privacy")
+    unsigned = {k: v for k, v in disclosure.items() if k != "proofs"}
+    proof, = disclosure["proofs"]
+    proof["payload_digest"] = "sha256:" + hashlib.sha256(canonical(unsigned).encode()).hexdigest()
+    binding = {
+        "context": "ak.agent_requested_scope_disclosure_proof.v1",
+        **{k: disclosure[k] for k in ("agent_id", "controller_principal_id", "verifier_id", "audience", "challenge")},
+        **{k: proof[k] for k in ("payload_digest", "verification_method", "created_at")},
+    }
+    proof["jws"] = sign_detached_jws(KEY_B_SEED, canonical(binding).encode())
     documents["agent-vectors-fixture.json"] = agent
 
     content = documents["content-bound-event-id-fixture.json"]

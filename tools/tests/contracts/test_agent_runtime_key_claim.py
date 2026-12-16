@@ -44,3 +44,29 @@ class AgentRuntimeKeyClaimTest(unittest.TestCase):
     def test_raw_key_mutation_invalidates_signature(self):
         self.case["claim"]["public_key"]["key"] = "A" * 43
         self.assertTrue(any("invalid target-bound signature" in error for error in self.errors()))
+
+class AgentScopeDisclosureTest(unittest.TestCase):
+    def setUp(self):
+        cases = json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]
+        self.disclosure = next(row["disclosure"] for row in cases if row["name"] == "agent_requested_scope_privacy")
+
+    def errors(self):
+        lint = fixture_lint.Lint()
+        fixture_lint.check_agent_scope_disclosure(lint, FIXTURE, self.disclosure)
+        return lint.errors
+
+    def test_controller_signature(self):
+        self.assertEqual(self.errors(), [])
+
+    def test_scope_disclosure_tampering(self):
+        for field in ("controller_principal_id", "challenge", "agent_id", "verifier_id"):
+            with self.subTest(field=field):
+                self.setUp()
+                self.disclosure[field] += "x"
+                self.assertTrue(self.errors())
+        for field in ("created_at", "jws", "payload_digest", "audience", "verification_method"):
+            with self.subTest(field=field):
+                self.setUp()
+                proof = self.disclosure["proofs"][0]
+                proof[field] = proof[field].replace("..", "..x") if field == "jws" else proof[field] + "x"
+                self.assertTrue(self.errors())

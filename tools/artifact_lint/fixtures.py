@@ -6917,6 +6917,43 @@ def websocket_canonical_wss_errors(value: object) -> list[str]:
     return errors
 
 
+def check_agent_scope_disclosure(lint: Lint, path: Path, disclosure: dict) -> None:
+    """Check the public disclosure KAT independently of its generator and the SDK."""
+    from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+    try:
+        proof, = disclosure["proofs"]
+        body = {key: value for key, value in disclosure.items() if key != "proofs"}
+        digest = "sha256:" + hashlib.sha256(canonical_json(body).encode("utf-8")).hexdigest()
+        if proof["payload_digest"] != digest or proof["audience"] != body["audience"]:
+            raise ValueError("disclosure digest or audience mismatch")
+        if proof["verification_method"] != "did:webvh:z6mkcontroller:controller.example#device-1":
+            raise ValueError("unexpected disclosure KAT controller method")
+        binding = {
+            "context": "ak.agent_requested_scope_disclosure_proof.v1",
+            "agent_id": body["agent_id"],
+            "controller_principal_id": body["controller_principal_id"],
+            "verifier_id": body["verifier_id"],
+            "audience": body["audience"],
+            "challenge": body["challenge"],
+            "payload_digest": digest,
+            "verification_method": proof["verification_method"],
+            "created_at": proof["created_at"],
+        }
+        header, detached, encoded = proof["jws"].split(".")
+        if header != "eyJhbGciOiJFZDI1NTE5In0" or detached:
+            raise ValueError("expected detached Ed25519 JWS")
+        signature = base64.urlsafe_b64decode(encoded + "==")
+        if len(signature) != 64 or base64.urlsafe_b64encode(signature).decode().rstrip("=") != encoded:
+            raise ValueError("non-canonical disclosure signature")
+        payload = base64.urlsafe_b64encode(canonical_json(binding).encode("utf-8")).rstrip(b"=")
+        controller = bytes.fromhex("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a")
+        Ed25519PublicKey.from_public_bytes(controller).verify(signature, header.encode("ascii") + b"." + payload)
+    except (InvalidSignature, ValueError, KeyError, TypeError, AttributeError) as exc:
+        lint.fail(path, f"Agent scope disclosure proof is invalid: {exc}")
+
+
 def check_agent_runtime_key_claim(lint: Lint, path: Path, case: dict) -> None:
     """Verify the portable known-answer claim and its target-bound signature."""
     from cryptography.exceptions import InvalidSignature
@@ -6996,6 +7033,12 @@ def check_agent_requested_scope_commitment_digest(lint: Lint) -> None:
     if not isinstance(agent_id, str) or not isinstance(controller_principal_id, str) or requested_scope is None:
         lint.fail(path, "requested_scope_commitment preimage is incomplete")
         return
+    disclosure = next((row.get("disclosure") for row in cases
+                       if isinstance(row, dict) and row.get("name") == "agent_requested_scope_privacy"), None)
+    if not isinstance(disclosure, dict):
+        lint.fail(path, "missing Agent scope disclosure KAT")
+    else:
+        check_agent_scope_disclosure(lint, path, disclosure)
     expected = commitment_digest(agent_id, controller_principal_id, requested_scope)
     if commitment.get("expected_digest") != expected:
         lint.fail(
