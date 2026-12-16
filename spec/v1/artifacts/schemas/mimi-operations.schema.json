@@ -388,29 +388,25 @@
       },
       "allOf": [
         {
-          "oneOf": [
-            {
-              "properties": {
-                "sender_actor_id": {
-                  "$ref": "./common-ids.schema.json#/$defs/account_actor"
-                }
-              }
-            },
-            {
-              "properties": {
-                "sender_actor_id": {
-                  "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-                }
-              }
-            }
-          ]
-        },
-        {
           "not": {
             "required": [
               "producer_device_evidence",
               "producer_agent_evidence"
             ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "producer_agent_evidence"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "content_backup_source"
+              ]
+            }
           }
         },
         {
@@ -456,106 +452,8 @@
           },
           "else": {
             "not": {
-              "anyOf": [
-                {
-                  "required": []
-                },
-                {
-                  "required": []
-                },
-                {
-                  "required": [
-                    "content_backup_source"
-                  ]
-                }
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "sender_endpoint": {
-                "properties": {
-                  "kind": {
-                    "const": "agent_runtime",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "common-ids.schema.json#/$defs/endpoint_id/oneOf/1/properties/kind",
-                      "owner": "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/allOf/3/if/properties/sender_endpoint/properties/kind",
-                      "values": [
-                        "agent_runtime"
-                      ]
-                    }
-                  }
-                },
-                "required": [
-                  "kind"
-                ]
-              }
-            },
-            "required": [
-              "sender_endpoint"
-            ]
-          },
-          "then": {
-            "properties": {
-              "sender_actor_id": {
-                "$ref": "./common-ids.schema.json#/$defs/account_actor"
-              }
-            },
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "producer_device_evidence"
-                  ]
-                },
-                {
-                  "required": [
-                    "content_backup_source"
-                  ]
-                }
-              ]
-            }
-          },
-          "else": {
-            "not": {
               "required": [
-                "producer_agent_evidence"
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "sender_actor_id": {
-                "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-              }
-            },
-            "required": [
-              "sender_actor_id"
-            ]
-          },
-          "then": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "producer_device_evidence"
-                  ]
-                },
-                {
-                  "required": [
-                    "producer_agent_evidence"
-                  ]
-                },
-                {
-                  "required": [
-                    "content_backup_source"
-                  ]
-                }
+                "content_backup_source"
               ]
             }
           }
