@@ -111,7 +111,7 @@ def signature_fixture():
     selector = {"kind": "realm_actor_recovery", "actor_id": actor()}
     request = {"actor_id": actor(), "purpose": "current", "request_nonce": "B" * 22, "selectors": [selector]}
     source = committed()
-    row = {"selector": selector, "source_stream_ref": source["stream_ref"], "revision": {"commit_id": source["commit_id"], "stream_position": source["stream_position"]}, "value": {"kind": "manager_native", "enabled": True, "pending": None}}
+    row = {"selector": selector, "revision": {"commit_id": source["commit_id"], "stream_position": source["stream_position"]}, "value": {"kind": "manager_native", "enabled": True, "pending": None}}
     material = {"realm_id": token("realm"), "actor_id": actor(), "purpose": "current", "request_digest": digest(request), "request_nonce": request["request_nonce"], "requester_actor_id": {"kind": "service", "service_id": service}, "governance_generation": "0", "authority_ref": token("event"), "control_stream_head": {"stream_ref": source["stream_ref"], "commit_id": source["commit_id"], "stream_position": source["stream_position"]}, "issued_at": time, "expires_at": "2026-11-08T00:01:00.000Z", "material": {"entries": [{"status": "present", "current_state": row, "source_ref": source}]}}
     def bind_actor(value):
         if isinstance(value, dict):

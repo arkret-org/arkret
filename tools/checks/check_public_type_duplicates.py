@@ -44,6 +44,10 @@ DISTINCT_PURPOSES = {
         'realm-invite-link.schema.json#/$defs/proof',
     }): 'Agent birth anchor assertion and Realm invite link proof bind distinct cryptographic domains.',
     frozenset({
+        'signer-key-operations.schema.json#/$defs/historical_account_device_signer_key_resolution',
+        'signer-key-operations.schema.json#/$defs/historical_agent_signer_key_resolution',
+    }): 'Historical account-device and historical agent signer resolutions bind distinct principal classes.',
+    frozenset({
         'event-payload.schema.json#/$defs/realm_archive_payload',
         'event-payload.schema.json#/$defs/realm_freeze_payload',
     }): 'Archive visibility and freeze write admission have independent lifecycle semantics.',

@@ -146,17 +146,15 @@ def _check_query_boundary(lint: Lint, definitions: dict[str, Any]) -> None:
     unavailable = definitions.get("unavailable_signer_key_resolution", {})
     fields = unavailable.get("properties", {})
     if (unavailable.get("additionalProperties") is not False
-            or unavailable.get("required") != ["selector", "status"]
-            or set(fields) != {"selector", "status"}
-            or fields.get("selector", {}).get("$ref") != "#/$defs/query_selector"
+            or unavailable.get("required") != ["status"]
+            or set(fields) != {"status"}
             or fields.get("status", {}).get("const") != "unavailable"):
-        lint.fail(SCHEMA, "unavailable must echo only the original selector and unavailable status")
+        lint.fail(SCHEMA, "unavailable must carry only unavailable status without echoing selector")
 
     for name, expected in (
         ("query_selector", ("historical_selector", "current_selector")),
         ("historical_selector", HISTORICAL_DEFS),
         ("current_selector", CURRENT_DEFS),
-        ("current_signer_key_resolution", CURRENT_DEFS),
     ):
         choices = definitions.get(name, {}).get("oneOf")
         if not isinstance(choices, list) or len(choices) != len(expected):

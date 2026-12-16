@@ -31,21 +31,6 @@
       "spec_anchor": "spec/v1/zh/identity/key-management.md"
     },
     {
-      "exemption_id": "ak.exemption.sibling_digest.agent_key_state_authorized_public_key_digest.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/agent-operations.schema.json",
-        "json_path": "$.$defs.key_state.properties",
-        "digest_field": "authorized_public_key_digest",
-        "content_addressed_refs": [
-          "control_commit_id"
-        ]
-      },
-      "preimage": "SHA-256 of the decoded 32-byte Ed25519 runtime public key, so the runtime can compare it against its own key without parsing evidence; control_commit_id identifies the current accepted revision, a separate typed object.",
-      "spec_anchor": "spec/v1/zh/identity/key-management.md"
-    },
-    {
       "exemption_id": "ak.exemption.sibling_digest.keypackage_claim_attestation_keypackage_ref.v1",
       "status": "active",
       "kind": "distinct_preimage",
@@ -104,22 +89,6 @@
       },
       "preimage": "Digest of the bytes owned by this Blob metadata resource; thumbnail_blob_ref addresses separately derived thumbnail bytes",
       "spec_anchor": "spec/v1/zh/crypto-media/media-and-blob.md"
-    },
-    {
-      "exemption_id": "ak.exemption.sibling_digest.content_encryption_history_recovery_cleanup_inventory_digest.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/content-encryption.schema.json",
-        "json_path": "$.$defs.history_recovery.properties",
-        "digest_field": "cleanup_inventory_digest",
-        "content_addressed_refs": [
-          "inventory_blob_ref",
-          "cleanup_blob_ref"
-        ]
-      },
-      "preimage": "SHA-256 of UTF8(ak.content.cleanup_inventory.v1 followed by LF) concatenated with JCS(cleanup_inventory); Blob ref commits only raw JCS without the required domain prefix.",
-      "spec_anchor": "spec/v1/zh/crypto-media/content-history.md"
     },
     {
       "exemption_id": "ak.exemption.sibling_digest.event_payload_actor_profile_update_payload_expected_state_digest.v1",

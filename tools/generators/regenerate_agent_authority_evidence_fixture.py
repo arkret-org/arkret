@@ -368,7 +368,6 @@ def build_states(key_id: str) -> dict:
                 "agent_id": AGENT_CORE,
                 "agent_key_id": key_id,
             },
-            "source_stream_ref": pcr_stream_ref,
             "revision": {
                 "commit_id": commit_1["commit_id"],
                 "stream_position": 1,
@@ -414,7 +413,6 @@ def build_states(key_id: str) -> dict:
             "commit_id": commit_0["commit_id"],
             "current_state": {
                 "selector": {"kind": "agent_status", "agent_id": AGENT_CORE},
-                "source_stream_ref": pcr_stream_ref,
                 "revision": {"commit_id": commit_0["commit_id"], "stream_position": 0},
                 "value": "active",
             },
@@ -441,7 +439,6 @@ def build_states(key_id: str) -> dict:
             "commit_id": commit_3["commit_id"],
             "current_state": {
                 "selector": {"kind": "agent_status", "agent_id": AGENT_CORE},
-                "source_stream_ref": pcr_stream_ref,
                 "revision": {"commit_id": commit_3["commit_id"], "stream_position": 3},
                 "value": "active",
             },

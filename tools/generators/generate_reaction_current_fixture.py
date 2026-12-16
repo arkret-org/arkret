@@ -140,7 +140,7 @@ def build_fixture():
         rows.append(row)
         entries = apply(entries, row)
         current = {"selector": {"kind": "message_reactions", "target_ref": TARGET},
-                   "source_stream_ref": STREAM, "revision": revision(commit),
+                   "revision": revision(commit),
                    "value": {"entries": copy.deepcopy(entries)}}
         checkpoints.append(sign_snapshot({
             "realm_id": REALM, "governance_generation": "0", "purpose": "full_recovery",
@@ -192,7 +192,7 @@ def build_fixture():
         exact_rows.append(r)
         exact_entries = apply(exact_entries, r)
         cur = {"selector": {"kind": "message_reactions", "target_ref": TARGET},
-               "source_stream_ref": STREAM, "revision": revision(r["commit"]),
+               "revision": revision(r["commit"]),
                "value": {"entries": copy.deepcopy(exact_entries)}}
         exact_checkpoints.append(sign_snapshot({
             "realm_id": REALM, "governance_generation": "0", "purpose": "full_recovery",

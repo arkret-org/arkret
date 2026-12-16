@@ -367,9 +367,6 @@
           "$ref": "./stream-commit.schema.json#/$defs/stream_ref",
           "description": "Exact native stream of this resolution batch. Match every historical coordinate to the complete authorized stream and the original accepted author."
         },
-        "recipient_account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id"
-        },
         "queries": {
           "type": "array",
           "minItems": 1,
@@ -378,49 +375,20 @@
           "items": {
             "$ref": "#/$defs/query_selector"
           }
-        },
-        "recipient_actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
         }
       },
       "additionalProperties": false,
-      "x-arkret-max-canonical-bytes": 65536,
-      "oneOf": [
-        {
-          "required": [
-            "recipient_account_id"
-          ],
-          "not": {
-            "required": [
-              "recipient_actor_id"
-            ]
-          }
-        },
-        {
-          "required": [
-            "recipient_actor_id"
-          ],
-          "not": {
-            "required": [
-              "recipient_account_id"
-            ]
-          }
-        }
-      ]
+      "x-arkret-max-canonical-bytes": 65536
     },
     "current_signer_key_resolution": {
       "oneOf": [
         {
           "type": "object",
           "required": [
-            "selector",
             "status",
             "key"
           ],
           "properties": {
-            "selector": {
-              "$ref": "#/$defs/current_agent_selector"
-            },
             "status": {
               "const": "resolved",
               "x-arkret-value-ownership": {
@@ -442,14 +410,10 @@
         {
           "type": "object",
           "required": [
-            "selector",
             "status",
             "key"
           ],
           "properties": {
-            "selector": {
-              "$ref": "#/$defs/current_account_device_selector"
-            },
             "status": {
               "const": "resolved",
               "x-arkret-value-ownership": {
@@ -471,14 +435,10 @@
         {
           "type": "object",
           "required": [
-            "selector",
             "status",
             "key"
           ],
           "properties": {
-            "selector": {
-              "$ref": "#/$defs/current_realm_device_selector"
-            },
             "status": {
               "const": "resolved",
               "x-arkret-value-ownership": {
@@ -502,15 +462,11 @@
     "historical_account_device_signer_key_resolution": {
       "type": "object",
       "required": [
-        "selector",
         "status",
         "key",
         "accepted_at"
       ],
       "properties": {
-        "selector": {
-          "$ref": "#/$defs/historical_account_device_selector"
-        },
         "status": {
           "const": "resolved",
           "x-arkret-value-ownership": {
@@ -537,15 +493,11 @@
     "historical_agent_signer_key_resolution": {
       "type": "object",
       "required": [
-        "selector",
         "status",
         "key",
         "accepted_at"
       ],
       "properties": {
-        "selector": {
-          "$ref": "#/$defs/historical_agent_selector"
-        },
         "status": {
           "const": "resolved",
           "x-arkret-value-ownership": {
@@ -572,13 +524,9 @@
     "unavailable_signer_key_resolution": {
       "type": "object",
       "required": [
-        "selector",
         "status"
       ],
       "properties": {
-        "selector": {
-          "$ref": "#/$defs/query_selector"
-        },
         "status": {
           "const": "unavailable",
           "x-arkret-value-ownership": {
@@ -609,9 +557,6 @@
         "stream_ref": {
           "$ref": "./stream-commit.schema.json#/$defs/stream_ref",
           "description": "Exact native stream of this resolution batch. Match every historical coordinate to the complete authorized stream and the original accepted author."
-        },
-        "recipient_account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id"
         },
         "resolutions": {
           "type": "array",
@@ -649,35 +594,10 @@
               }
             ]
           }
-        },
-        "recipient_actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
         }
       },
       "additionalProperties": false,
       "x-arkret-max-canonical-bytes": 1048576,
-      "oneOf": [
-        {
-          "required": [
-            "recipient_account_id"
-          ],
-          "not": {
-            "required": [
-              "recipient_actor_id"
-            ]
-          }
-        },
-        {
-          "required": [
-            "recipient_actor_id"
-          ],
-          "not": {
-            "required": [
-              "recipient_account_id"
-            ]
-          }
-        }
-      ],
       "x-arkret-name-role": "response_body"
     },
     "current_device_signing_key": {
@@ -825,15 +745,11 @@
     "historical_call_service_signer_key_resolution": {
       "type": "object",
       "required": [
-        "selector",
         "status",
         "key",
         "accepted_at"
       ],
       "properties": {
-        "selector": {
-          "$ref": "#/$defs/historical_service_selector"
-        },
         "status": {
           "const": "resolved",
           "x-arkret-value-ownership": {
@@ -857,15 +773,11 @@
     "historical_service_signer_key_resolution": {
       "type": "object",
       "required": [
-        "selector",
         "status",
         "key",
         "accepted_at"
       ],
       "properties": {
-        "selector": {
-          "$ref": "#/$defs/historical_service_selector"
-        },
         "status": {
           "const": "resolved",
           "x-arkret-value-ownership": {
@@ -985,15 +897,11 @@
     "historical_realm_device_signer_key_resolution": {
       "type": "object",
       "required": [
-        "selector",
         "status",
         "key",
         "accepted_at"
       ],
       "properties": {
-        "selector": {
-          "$ref": "#/$defs/historical_realm_device_selector"
-        },
         "status": {
           "const": "resolved",
           "x-arkret-value-ownership": {
@@ -1019,16 +927,12 @@
     "compensation_account_device_signer_key_resolution": {
       "type": "object",
       "required": [
-        "selector",
         "status",
         "key",
         "accepted_at",
         "compensation_basis_digest"
       ],
       "properties": {
-        "selector": {
-          "$ref": "#/$defs/historical_account_device_selector"
-        },
         "status": {
           "$ref": "#/$defs/historical_account_device_signer_key_resolution/properties/status"
         },
@@ -1051,16 +955,12 @@
     "compensation_service_signer_key_resolution": {
       "type": "object",
       "required": [
-        "selector",
         "status",
         "key",
         "accepted_at",
         "compensation_basis_digest"
       ],
       "properties": {
-        "selector": {
-          "$ref": "#/$defs/historical_service_selector"
-        },
         "status": {
           "$ref": "#/$defs/historical_service_signer_key_resolution/properties/status"
         },

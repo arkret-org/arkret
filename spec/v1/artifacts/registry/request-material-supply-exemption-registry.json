@@ -71,6 +71,11 @@
       "disposition": "external_form",
       "rationale": "Carries the original did:webvh log operation in the external method-native wire shape, as defined by did:webvh:1.0 and the complete webvh_registration anchor. The fact owner verifies this primary material and independently checks currentness; it is not an Arkret open payload or a trusted caller conclusion.",
       "review_anchor": null
+    },
+    {
+      "operation_id": "ak.self.signer_keys.read.resolve.v1",
+      "field_path": "queries[].committed_event_ref",
+      "reason": "Caller supplies the historical committed_event_ref coordinates observed from stream scan/subscribe or bound self-submission to resolve the historical signing key."
     }
   ]
 }

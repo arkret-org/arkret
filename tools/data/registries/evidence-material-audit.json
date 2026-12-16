@@ -126,13 +126,6 @@
       ]
     },
     {
-      "file": "agent-authority-evidence.schema.json",
-      "key": "signer_resolution_evidence_ref",
-      "occurrences": 4,
-      "disposition": "qualifier",
-      "reason": "Agent producer closure uses only actual signer dependencies; authority evidence never grants participation current. References address exact canonical roots and do not themselves carry material."
-    },
-    {
       "file": "agent-operations.schema.json",
       "key": "agent_current_signer_evidence",
       "occurrences": 1,
@@ -164,13 +157,6 @@
         "attestation"
       ],
       "reason": "Carries the complete activation-time Agent signer evidence root and recursive authenticated dependencies returned through the existing runtime status operation and the controller-private key_state, both by $ref to the single hoisted shape."
-    },
-    {
-      "file": "agent-operations.schema.json",
-      "key": "signer_resolution_evidence_ref",
-      "occurrences": 1,
-      "disposition": "qualifier",
-      "reason": "Content-addresses the authenticated root inside current_signer_evidence so the runtime can persist and cite the exact offline signer-resolution closure."
     },
     {
       "file": "applet-edge-operations.schema.json",

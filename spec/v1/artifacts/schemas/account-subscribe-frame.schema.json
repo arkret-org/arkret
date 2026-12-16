@@ -65,10 +65,6 @@
       "$ref": "#/$defs/notification_container",
       "description": "Account-private notification projection deltas on `delta` frames. They are not Realm Events: the channel is authorized by the authenticated account context and is never filtered by the detail Realm window. Ordinary source-Event rows are additionally re-evaluated against the recipient's current read authorization on every frame, frozen baseline pages included."
     },
-    "partial": {
-      "type": "boolean",
-      "description": "This frame contains at least one limited stream window (some streams[].limited is true). Missing older history is loaded on user demand through ak.self.committed_event.read.scan.v1 with before_position; partial does not describe account baseline completion."
-    },
     "priority": {
       "type": "string",
       "description": "Optional server-side priority hint for the frame (UX scheduling)."
@@ -686,54 +682,6 @@
         "unread_notifications": {
           "$ref": "#/$defs/unread_notification_counts"
         },
-        "event_states": {
-          "type": "array",
-          "description": "Per-event protocol-state views (event_id + event_state) for reducer-input events carried by this entry. Ordinary current-value projection concurrency is resolved by the governance Station's {commit_id, stream_ref, stream_position} plus the domain revision — within one stream stream_position is a total order, and there is no cross-stream order to resolve. See zh/sync/service-surface.md §5.3.",
-          "items": {
-            "type": "object",
-            "required": [
-              "event_id",
-              "event_state"
-            ],
-            "properties": {
-              "event_id": {
-                "type": "string",
-                "pattern": "^ak:event:[A-Za-z0-9_-]{44}$"
-              },
-              "event_state": {
-                "type": "string",
-                "enum": [
-                  "data_local",
-                  "data_observed",
-                  "control_pending",
-                  "control_committed",
-                  "failed_precondition",
-                  "rejected_commit",
-                  "fork_quarantine"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "account-subscribe-frame.schema.json#/$defs/realm_sync_entry/properties/event_states/items/properties/event_state",
-                  "owner": "account-subscribe-frame.schema.json#/$defs/realm_sync_entry/properties/event_states/items/properties/event_state",
-                  "values": [
-                    "data_local",
-                    "data_observed",
-                    "control_pending",
-                    "control_committed",
-                    "failed_precondition",
-                    "rejected_commit",
-                    "fork_quarantine"
-                  ]
-                }
-              },
-              "event_state_reason_code": {
-                "type": "string",
-                "description": "Optional registered reason code for failure detail beyond the enum."
-              }
-            },
-            "additionalProperties": false
-          }
-        },
         "baseline": {
           "$ref": "#/$defs/realm_detail_baseline"
         },
@@ -839,9 +787,7 @@
                   ]
                 },
                 {
-                  "required": [
-                    "event_states"
-                  ]
+                  "required": []
                 },
                 {
                   "required": [
@@ -1638,9 +1584,6 @@
             "$ref": "./service-operation-dtos.schema.json#/$defs/CommittedEventView"
           },
           "description": "Caller-visible committed Event views delivered on this independent Sidecar stream. Each item carries its StreamCommit, and positions are never compared across streams."
-        },
-        "event_states": {
-          "$ref": "#/$defs/realm_sync_entry/properties/event_states"
         },
         "audience_state": {
           "$ref": "./agent-operations.schema.json#/$defs/sidecar_audience_state"

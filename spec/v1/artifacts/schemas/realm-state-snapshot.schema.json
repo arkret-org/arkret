@@ -232,8 +232,6 @@
       "required": [
         "account_id",
         "stream_ref",
-        "anchor_position",
-        "anchor_commit_ref",
         "accepted_dependency_refs"
       ],
       "properties": {
@@ -242,14 +240,6 @@
         },
         "stream_ref": {
           "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
-        },
-        "anchor_position": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
-        },
-        "anchor_commit_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "accepted_dependency_refs": {
           "description": "External accepted dependencies only. The Sidecar definition originates on the selected stream and is verified from its position-zero revision.",

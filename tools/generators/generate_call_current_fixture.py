@@ -203,7 +203,7 @@ def capture_fixture(call_id, previous):
             else:
                 axes[(capture + '_artifact', segment)] = ({'status': transition['to'], 'details': copy.deepcopy(transition['capture_metadata'])}, commit)
         currents = [{'selector': {'kind': 'call_' + family, 'call_id': call_id, 'recording_id': segment},
-                     'source_stream_ref': STREAM, 'revision': revision(c), 'value': copy.deepcopy(value)}
+                     'revision': revision(c), 'value': copy.deepcopy(value)}
                     for (family, segment), (value, c) in sorted(axes.items())]
         checkpoints.append({'current_state_entries': currents, 'source_head': {'stream_ref': STREAM, **revision(commit)}})
         return row
@@ -305,17 +305,15 @@ def build_fixture():
                 if axis + '_delta' in payload:
                     axes[axis] = project(axes.get(axis), row, axis, index, public_key(KEY_B_SEED))
         entries = [{
-            'selector': {'kind': 'call_state', 'call_id': call_id}, 'source_stream_ref': STREAM,
-            'revision': revision(rows[0]['commit']), 'value': {'from': None, 'to': 'ringing'},
+            'selector': {'kind': 'call_state', 'call_id': call_id}, 'revision': revision(rows[0]['commit']), 'value': {'from': None, 'to': 'ringing'},
         }]
         if len(rows) >= 2:
             entries.append({'selector': {'kind': 'call_focus', 'call_id': call_id},
-                            'source_stream_ref': STREAM, 'revision': revision(rows[1]['commit']),
+                            'revision': revision(rows[1]['commit']),
                             'value': {'mode': 'sfu', 'session_focus': 'fra-1'}})
         for axis in ('roster', 'moderation'):
             if axis in axes:
                 entries.append({'selector': {'kind': 'call_' + axis, 'call_id': call_id},
-                                'source_stream_ref': STREAM,
                                 'revision': revision(axes[axis]['last_source']['source_commit']),
                                 'value': copy.deepcopy(axes[axis])})
         snapshot = sign_snapshot({

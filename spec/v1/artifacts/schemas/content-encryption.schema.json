@@ -519,7 +519,6 @@
         "state",
         "pcr_cut",
         "restored_event_count",
-        "cleanup_completed",
         "inventory_blob_ref",
         "replacement"
       ],
@@ -545,13 +544,6 @@
         "restored_event_count": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
-        "cleanup_inventory_digest": {
-          "type": "string",
-          "pattern": "^sha256:[0-9a-f]{64}$"
-        },
-        "cleanup_completed": {
-          "type": "boolean"
-        },
         "inventory_blob_ref": {
           "$ref": "./common-ids.schema.json#/$defs/blob_ref"
         },
@@ -562,77 +554,7 @@
           "$ref": "#/$defs/endpoint"
         }
       },
-      "additionalProperties": false,
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "state": {
-                "const": "ready",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "content-encryption.schema.json#/$defs/history_recovery/allOf/0/if/properties/state",
-                  "owner": "content-encryption.schema.json#/$defs/history_recovery/allOf/0/if/properties/state",
-                  "values": [
-                    "ready"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "state"
-            ]
-          },
-          "then": {
-            "properties": {
-              "cleanup_completed": {
-                "const": true,
-                "x-arkret-value-ownership": {
-                  "class": "numeric",
-                  "authority": "content-encryption.schema.json#/$defs/history_recovery/allOf/0/then/properties/cleanup_completed",
-                  "owner": "content-encryption.schema.json#/$defs/history_recovery/allOf/0/then/properties/cleanup_completed",
-                  "values": [
-                    true
-                  ]
-                }
-              }
-            },
-            "required": [
-              "cleanup_blob_ref",
-              "cleanup_inventory_digest"
-            ]
-          },
-          "else": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "cleanup_blob_ref"
-                  ]
-                },
-                {
-                  "required": [
-                    "cleanup_inventory_digest"
-                  ]
-                }
-              ]
-            },
-            "properties": {
-              "cleanup_completed": {
-                "const": false,
-                "x-arkret-value-ownership": {
-                  "class": "numeric",
-                  "authority": "content-encryption.schema.json#/$defs/history_recovery/allOf/0/else/properties/cleanup_completed",
-                  "owner": "content-encryption.schema.json#/$defs/history_recovery/allOf/0/else/properties/cleanup_completed",
-                  "values": [
-                    false
-                  ]
-                }
-              }
-            }
-          }
-        }
-      ]
+      "additionalProperties": false
     },
     "protection": {
       "type": "object",

@@ -423,16 +423,6 @@
           "$ref": "#/$defs/agent_key_scope",
           "description": "Required immutable initial requested scope, committed by the original provision and accepted DID binding. It does not grant content authority or constrain later independently controller-signed key authorizations. New keys may explicitly widen on the same Agent DID/PCR; existing keys and sessions keep their exact original ceilings. Current controller, resource policy, membership and participation gates remain independent."
         },
-        "authorized_event_ref": {
-          "$ref": "#/$defs/event_id"
-        },
-        "authorized_verification_method": {
-          "$ref": "#/$defs/did_url"
-        },
-        "authorized_public_key_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
-          "description": "SHA-256 of the decoded 32-byte Ed25519 public key using the unique agent_signing_public_key_digest helper; the runtime compares it to its own key."
-        },
         "active_authorizations": {
           "type": "array",
           "items": {
@@ -467,13 +457,9 @@
       "type": "object",
       "description": "Complete content-addressed Agent signer root for the currently authorized runtime key. signer_resolution_evidence_ref MUST equal SHA-256(RFC8785-JCS(authenticated_signer_evidence)) in the registered ak:signer_evidence form. authenticated_signer_evidence is the compact six-member signer-resolution evidence and carries no closure of its own; the portable Agent Authority closure travels as agent-authority-evidence.schema.json#/$defs/agent_authority_state_evidence, never inside this root.",
       "required": [
-        "signer_resolution_evidence_ref",
         "authenticated_signer_evidence"
       ],
       "properties": {
-        "signer_resolution_evidence_ref": {
-          "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref"
-        },
         "authenticated_signer_evidence": {
           "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/agent_signer_evidence"
         }

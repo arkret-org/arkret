@@ -793,7 +793,7 @@
   ],
   "checkpoints": [
     {
-      "snapshot_id": "ak:realm_snapshot:Ae-bOLagh8yhC7duoEn-mYTVahXgPiKVXQyrFbpABp7u",
+      "snapshot_id": "ak:realm_snapshot:ATcTO-mipiGYa_5K58tTmC4fwX4uCY1ia3UMyeUfriHN",
       "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X",
       "governance_generation": "1",
       "visible_stream_heads": [
@@ -811,10 +811,6 @@
           "selector": {
             "kind": "call_state",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
-          },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
           },
           "revision": {
             "commit_id": "ak:stream_commit:AfnF1EkfdcDfuuQFsGtRndG-c08LpE02KG4ssW0HJkCF",
@@ -845,11 +841,11 @@
         "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "HggoXZPypIoGHQ6rsPBhUBieiZfiZ4s-_LqccyxEFIaUnOSH_F6eAaS7DgdJ2xQYzVUhS7Bc4JnSTUo3vOVJDA"
+        "signature": "jrz4W4HKHJo0Uwi3a374YhHVll_wiLb1t4Lreq5UM6CP7awhQzwai33BU-1HR2KaSVnTHru5h0FTBRv-goKVBA"
       }
     },
     {
-      "snapshot_id": "ak:realm_snapshot:AcLITt1mXcm-Dhy9ryC7N9nenxyj5ZQTDoDQk4vl4TTM",
+      "snapshot_id": "ak:realm_snapshot:AbE2JKe5_2VrKwcbcNe6G2hd4DqyNKvz1VASVjjjZXxJ",
       "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X",
       "governance_generation": "1",
       "visible_stream_heads": [
@@ -868,10 +864,6 @@
             "kind": "call_state",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AfnF1EkfdcDfuuQFsGtRndG-c08LpE02KG4ssW0HJkCF",
             "stream_position": 1
@@ -885,10 +877,6 @@
           "selector": {
             "kind": "call_focus",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
-          },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
           },
           "revision": {
             "commit_id": "ak:stream_commit:AYnuSaHoVG_6me9htD4m7p35FHa1G8dWHc81lJxz8zp9",
@@ -919,11 +907,11 @@
         "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "pgdEvi8OiXk4_sZQwiSIliS1c7qw1w0Q1dgYwpg-DPj5Yz5xT7xzF81ZvHzoKkhtV8lV5RizJY9OskAAnQr7Bw"
+        "signature": "hCRNqagLePyhRmuecBEoa77-2qvYt0k53fOqZY3uJZKSdfnWtSm_QsrQdL3BTW3lzBu3x-QMbDqMIkjeH5DfBg"
       }
     },
     {
-      "snapshot_id": "ak:realm_snapshot:AW-dd6DVPfrQH7-Xiweu0UpbsqRg5re9d0NCIpeueaC4",
+      "snapshot_id": "ak:realm_snapshot:AQuho0-KZCwKkONMgVL6IT3WWgp-aGOYwChdDbxvLGak",
       "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X",
       "governance_generation": "1",
       "visible_stream_heads": [
@@ -942,10 +930,6 @@
             "kind": "call_state",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AfnF1EkfdcDfuuQFsGtRndG-c08LpE02KG4ssW0HJkCF",
             "stream_position": 1
@@ -960,10 +944,6 @@
             "kind": "call_focus",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AYnuSaHoVG_6me9htD4m7p35FHa1G8dWHc81lJxz8zp9",
             "stream_position": 2
@@ -977,10 +957,6 @@
           "selector": {
             "kind": "call_roster",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
-          },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
           },
           "revision": {
             "commit_id": "ak:stream_commit:AXLFYoniUODJKLMDy1SuFSXFOz66vIVEbepweaTnPjEt",
@@ -1118,11 +1094,11 @@
         "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "zXe39N7e3Or3cxRnqOEhsFW5lQrQeZ7k2dGZUnD6zntbAg_U592Yp4dlslGMsxFfATvHf5gimarYs4ItrtgDCA"
+        "signature": "K7oqMePjGH-B5GNJ1H1_3LxXRMx54nTcIUcW9jNnwTmC-sxA8Nvl88MQ5EkjH2SXPDdIPN8VX33nSOmLL5iSBQ"
       }
     },
     {
-      "snapshot_id": "ak:realm_snapshot:AUjWi3CiUbrCcKVty7UIbBoV58bGrS7MToFF7paR-2LL",
+      "snapshot_id": "ak:realm_snapshot:AazFfOMcENZruDnBm-LSKOotYobj-l18823rUEYkw15O",
       "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X",
       "governance_generation": "1",
       "visible_stream_heads": [
@@ -1141,10 +1117,6 @@
             "kind": "call_state",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AfnF1EkfdcDfuuQFsGtRndG-c08LpE02KG4ssW0HJkCF",
             "stream_position": 1
@@ -1159,10 +1131,6 @@
             "kind": "call_focus",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AYnuSaHoVG_6me9htD4m7p35FHa1G8dWHc81lJxz8zp9",
             "stream_position": 2
@@ -1176,10 +1144,6 @@
           "selector": {
             "kind": "call_roster",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
-          },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
           },
           "revision": {
             "commit_id": "ak:stream_commit:AfG4gT5ilDvFN3qTEQEvClyfd5tAHbHFVW7gsUKhR9ta",
@@ -1372,11 +1336,11 @@
         "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "rHvBC6dQ_O8xi0rTRxZ06V1nX9WwsErxAPpYiMzVPnPvcSJpPryXyMR8akG-xxU8oYYPB2AXAD6vC-cY-7iLAA"
+        "signature": "0Q6tMeDe6C-WCR5r2X5sirDATSiZATGcCf6K-ZhsmeYPSzHOnkMmbi2jr28SKc_LlNKJO9nMpeJuJRUtm39yDA"
       }
     },
     {
-      "snapshot_id": "ak:realm_snapshot:AXE-RZBfzTREbIukkkTs0BKrV8hFq98l4QVbRraucyiH",
+      "snapshot_id": "ak:realm_snapshot:AVT21KLbrmAgGYB8SUu8hPxyErk6_RlbjtbJRIjthkLO",
       "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X",
       "governance_generation": "1",
       "visible_stream_heads": [
@@ -1395,10 +1359,6 @@
             "kind": "call_state",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AfnF1EkfdcDfuuQFsGtRndG-c08LpE02KG4ssW0HJkCF",
             "stream_position": 1
@@ -1413,10 +1373,6 @@
             "kind": "call_focus",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AYnuSaHoVG_6me9htD4m7p35FHa1G8dWHc81lJxz8zp9",
             "stream_position": 2
@@ -1430,10 +1386,6 @@
           "selector": {
             "kind": "call_roster",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
-          },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
           },
           "revision": {
             "commit_id": "ak:stream_commit:AfG4gT5ilDvFN3qTEQEvClyfd5tAHbHFVW7gsUKhR9ta",
@@ -1610,10 +1562,6 @@
           "selector": {
             "kind": "call_moderation",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
-          },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
           },
           "revision": {
             "commit_id": "ak:stream_commit:AfTeyjKRfXKMvWfaPFNRGCKeHjTutwsshIfa3ga6xzuD",
@@ -1720,11 +1668,11 @@
         "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "pPD-fSJN0SKYyIIazDmcSyWMPZf29O3D5hdR505cQTz1mVQK7UsFQFy3JpbRFlRxTjX99o8QbNumJ3x0LWa7AA"
+        "signature": "NlBtBq2zzm_AioUrZdXUveRnl59-17JWqrlqYfydU1v6GEGneN34UcHXgBvoprSj_n1AkV1NKzMD1B4JklLAAA"
       }
     },
     {
-      "snapshot_id": "ak:realm_snapshot:ATLIxKLg6qNrhyjl4GOvNHueFLiCADiaFDIz9jq7nsFx",
+      "snapshot_id": "ak:realm_snapshot:AbDZiQqQsJko35GaFfXzzrDckRbSFTLr8gsEaGdKPKbK",
       "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X",
       "governance_generation": "1",
       "visible_stream_heads": [
@@ -1743,10 +1691,6 @@
             "kind": "call_state",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AfnF1EkfdcDfuuQFsGtRndG-c08LpE02KG4ssW0HJkCF",
             "stream_position": 1
@@ -1761,10 +1705,6 @@
             "kind": "call_focus",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AYnuSaHoVG_6me9htD4m7p35FHa1G8dWHc81lJxz8zp9",
             "stream_position": 2
@@ -1778,10 +1718,6 @@
           "selector": {
             "kind": "call_roster",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
-          },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
           },
           "revision": {
             "commit_id": "ak:stream_commit:AfG4gT5ilDvFN3qTEQEvClyfd5tAHbHFVW7gsUKhR9ta",
@@ -1958,10 +1894,6 @@
           "selector": {
             "kind": "call_moderation",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
-          },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
           },
           "revision": {
             "commit_id": "ak:stream_commit:ATscvnUQbYXqtWZSDWfNkXxGeK6o-2ad7B32fxrfKLP0",
@@ -2027,11 +1959,11 @@
         "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "VLSwZZgPygl_v2McD3zvP2VfVGRdLw_UGLKSfZeouDIVDqpqdt7gy7JoKKbIQ5WcYVBQSacDofS5zuluOUkaDg"
+        "signature": "94ruQEVJ3a3g4squJXahOv7ad1goHfMzbGs7gXXX5ZeK4sVomvKqKgiczc_o04ojYn-vVKi9xkdCt0MYbWioAw"
       }
     },
     {
-      "snapshot_id": "ak:realm_snapshot:AeVkr-AKN-tuIKgakwa4az54YhF-5DwehtkU_QcTM57u",
+      "snapshot_id": "ak:realm_snapshot:AUafN8xDio6UYMZErPk0JNwRYkyYOL6DERyCnyAOgD93",
       "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X",
       "governance_generation": "1",
       "visible_stream_heads": [
@@ -2050,10 +1982,6 @@
             "kind": "call_state",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AfnF1EkfdcDfuuQFsGtRndG-c08LpE02KG4ssW0HJkCF",
             "stream_position": 1
@@ -2068,10 +1996,6 @@
             "kind": "call_focus",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AYnuSaHoVG_6me9htD4m7p35FHa1G8dWHc81lJxz8zp9",
             "stream_position": 2
@@ -2085,10 +2009,6 @@
           "selector": {
             "kind": "call_roster",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
-          },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
           },
           "revision": {
             "commit_id": "ak:stream_commit:AfG4gT5ilDvFN3qTEQEvClyfd5tAHbHFVW7gsUKhR9ta",
@@ -2265,10 +2185,6 @@
           "selector": {
             "kind": "call_moderation",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
-          },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
           },
           "revision": {
             "commit_id": "ak:stream_commit:AR9TTCQpo4uKQb4HFz4STDsBhX6OfIEXDEwrhn3JqAMr",
@@ -2383,11 +2299,11 @@
         "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "ZrcplLeExTk-AxoKZDLMoml-Fx22XUSgUzlqF4dssQxY19qsgDCcfaovue2KikPjy18lXQTK41GT0vJpzVeTAg"
+        "signature": "RHi3F1tOH7L_RhiarxvLIHVidJqMZcDQ4QzpYRvBfuVE5n_i3d3KnH4eQ8W0Pmpoft5WrKwraK2QIH3DH2myCA"
       }
     },
     {
-      "snapshot_id": "ak:realm_snapshot:AZ3o2Qf2xDRcAnGovcvjTo2NhcvrQTrcpa-t3ny2ZpoM",
+      "snapshot_id": "ak:realm_snapshot:AWHsfXUQxjcgo9DJAhgz70PWnvUzZDs0tRp7YqeEcZND",
       "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X",
       "governance_generation": "1",
       "visible_stream_heads": [
@@ -2406,10 +2322,6 @@
             "kind": "call_state",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AfnF1EkfdcDfuuQFsGtRndG-c08LpE02KG4ssW0HJkCF",
             "stream_position": 1
@@ -2424,10 +2336,6 @@
             "kind": "call_focus",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AYnuSaHoVG_6me9htD4m7p35FHa1G8dWHc81lJxz8zp9",
             "stream_position": 2
@@ -2441,10 +2349,6 @@
           "selector": {
             "kind": "call_roster",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
-          },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
           },
           "revision": {
             "commit_id": "ak:stream_commit:AUVdCGfnDd2tGhBtW2UHf0UH-8GFuZQ_mIOuNLL6TbBr",
@@ -2622,10 +2526,6 @@
             "kind": "call_moderation",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AR9TTCQpo4uKQb4HFz4STDsBhX6OfIEXDEwrhn3JqAMr",
             "stream_position": 7
@@ -2739,11 +2639,11 @@
         "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "yk7n4s51EU28NhcXHi-tuHLTrLZ-IHSGmkhuWp5RZzIfDBQ75pjnmDH5KaWnZbKpR_bEcJ6AppL3iPfd-cAtCA"
+        "signature": "WyXtxlS1NXXQL1MqmouyJAhs4AKgOxBGOk5wm2B8FKHW5sYneVQzb9uFta1XiasNYmHSjpZfcSFVUkf0na8FDA"
       }
     },
     {
-      "snapshot_id": "ak:realm_snapshot:ARl7aygGAClrSNNOLQ7ul6EjczQqOhUQawwFwfsmv9rh",
+      "snapshot_id": "ak:realm_snapshot:AV6PROTWRG65Qdmn-KCNdPTAt-aCHThwfoAdhXB6DQEJ",
       "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X",
       "governance_generation": "1",
       "visible_stream_heads": [
@@ -2762,10 +2662,6 @@
             "kind": "call_state",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AfnF1EkfdcDfuuQFsGtRndG-c08LpE02KG4ssW0HJkCF",
             "stream_position": 1
@@ -2780,10 +2676,6 @@
             "kind": "call_focus",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AYnuSaHoVG_6me9htD4m7p35FHa1G8dWHc81lJxz8zp9",
             "stream_position": 2
@@ -2797,10 +2689,6 @@
           "selector": {
             "kind": "call_roster",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
-          },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
           },
           "revision": {
             "commit_id": "ak:stream_commit:ATDuUzzDxprouARo8vC761d1dyEKpHk2lk8TTipoKYu2",
@@ -2908,10 +2796,6 @@
           "selector": {
             "kind": "call_moderation",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
-          },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
           },
           "revision": {
             "commit_id": "ak:stream_commit:AR9TTCQpo4uKQb4HFz4STDsBhX6OfIEXDEwrhn3JqAMr",
@@ -3026,11 +2910,11 @@
         "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "enA9D19JSxLQWpDs08VZEEnLIAcLeA5llDv4jIW4Jqv2RO0jyGGRucmEoHAGYeWTCa752su-SObzh4z1WWUUDg"
+        "signature": "Io-2xZHEPQGeqeUohykzG6X1D2GzmO9f3W9_NTkF9qvb2zQ6Ob5aOLeeQRxEl0o-pjyEiCGgAvmIYbUcXRb7BQ"
       }
     },
     {
-      "snapshot_id": "ak:realm_snapshot:AdZveELcWAsGEYH5Mi1VuIQB6AwBWoHSRwPHCVp2fadV",
+      "snapshot_id": "ak:realm_snapshot:AfHmetl5gxO0BUi7bsCOng_0GJXZ6UBZQMou3IAgFXsb",
       "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X",
       "governance_generation": "1",
       "visible_stream_heads": [
@@ -3049,10 +2933,6 @@
             "kind": "call_state",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AfnF1EkfdcDfuuQFsGtRndG-c08LpE02KG4ssW0HJkCF",
             "stream_position": 1
@@ -3067,10 +2947,6 @@
             "kind": "call_focus",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AYnuSaHoVG_6me9htD4m7p35FHa1G8dWHc81lJxz8zp9",
             "stream_position": 2
@@ -3084,10 +2960,6 @@
           "selector": {
             "kind": "call_roster",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
-          },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
           },
           "revision": {
             "commit_id": "ak:stream_commit:ATTUBWxR18J3T0J8uzUPG74iyxa6GsrShDxOgPd71jAU",
@@ -3139,10 +3011,6 @@
           "selector": {
             "kind": "call_moderation",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
-          },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
           },
           "revision": {
             "commit_id": "ak:stream_commit:AR9TTCQpo4uKQb4HFz4STDsBhX6OfIEXDEwrhn3JqAMr",
@@ -3257,11 +3125,11 @@
         "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "70XHhO_sc7vjyqZ4LTfw5NVglUbtlnwaOyEoqkyOcZ1APTt9d3tgHvo5jfLZSGJxxKSL6A5YxF1pl6YiPIrhAA"
+        "signature": "jGMS6DX6o_puNyJ20PssM3p4nEgY9306h4_bJJJyTA0iPE1iI2IEzxaAEUcXt08DHYjxfsBIPQKcNJRUD_-CDQ"
       }
     },
     {
-      "snapshot_id": "ak:realm_snapshot:Ae_YmaBVbeQbTbXHlDBChZBL5JVEpSb-G7O_WMktDHqU",
+      "snapshot_id": "ak:realm_snapshot:AeHKsWchlxFTvx3Di9m9KIdFbK8KrVuPciPqmBdNf9nv",
       "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X",
       "governance_generation": "1",
       "visible_stream_heads": [
@@ -3280,10 +3148,6 @@
             "kind": "call_state",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AfnF1EkfdcDfuuQFsGtRndG-c08LpE02KG4ssW0HJkCF",
             "stream_position": 1
@@ -3298,10 +3162,6 @@
             "kind": "call_focus",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
           },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-          },
           "revision": {
             "commit_id": "ak:stream_commit:AYnuSaHoVG_6me9htD4m7p35FHa1G8dWHc81lJxz8zp9",
             "stream_position": 2
@@ -3315,10 +3175,6 @@
           "selector": {
             "kind": "call_roster",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
-          },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
           },
           "revision": {
             "commit_id": "ak:stream_commit:AYMFOaE1YKSNVwBdaPVY4wRw5CuDrhksX6IN_kSZI7At",
@@ -3440,10 +3296,6 @@
           "selector": {
             "kind": "call_moderation",
             "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
-          },
-          "source_stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
           },
           "revision": {
             "commit_id": "ak:stream_commit:AYMFOaE1YKSNVwBdaPVY4wRw5CuDrhksX6IN_kSZI7At",
@@ -3592,7 +3444,7 @@
         "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "eI1x-0znjDN2rNt-aoloXkYcC2BNtTSoNhpJy88abZhCnf3-HRZM2Gvn_CKkdXCY3Mt_odB6Fshmy2HDnwILDg"
+        "signature": "tKCCaUKb-8QP0V-LZir1V2lVv5zP01fhV64JeNl7P__v6fA36FWX5S_8KLlRXFlrtlFJH8VAtRRLkhssB3PMBQ"
       }
     }
   ],
@@ -4482,10 +4334,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:Ael-lqJyEuPV1SnMpgNEtkEXXPy2NNAIrPtkwY1ubDr3",
               "stream_position": 20
@@ -4510,10 +4358,6 @@
               "kind": "call_recording_state",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ael-lqJyEuPV1SnMpgNEtkEXXPy2NNAIrPtkwY1ubDr3",
@@ -4539,10 +4383,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:Ael-lqJyEuPV1SnMpgNEtkEXXPy2NNAIrPtkwY1ubDr3",
               "stream_position": 20
@@ -4568,10 +4408,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AadB-Fjbeq9WqqqwNcgnTO9xFB9J0Uhxp0vBvE4WWgwl",
               "stream_position": 21
@@ -4595,10 +4431,6 @@
               "kind": "call_recording_artifact",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Abf56LHjUfNNQsAHQdD-c6gUVv9rmEqDtpg69pHIg6VQ",
@@ -4660,10 +4492,6 @@
               "kind": "call_recording_state",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AadB-Fjbeq9WqqqwNcgnTO9xFB9J0Uhxp0vBvE4WWgwl",
@@ -4689,10 +4517,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:Abf56LHjUfNNQsAHQdD-c6gUVv9rmEqDtpg69pHIg6VQ",
               "stream_position": 22
@@ -4754,10 +4578,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AadB-Fjbeq9WqqqwNcgnTO9xFB9J0Uhxp0vBvE4WWgwl",
               "stream_position": 21
@@ -4769,10 +4589,6 @@
               "kind": "call_transcript_artifact",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AbFNb2nGySFAMyxXUCdJw_CORBQ2wK6EbUDQkPr19j19",
@@ -4798,10 +4614,6 @@
               "kind": "call_transcript_state",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AbFNb2nGySFAMyxXUCdJw_CORBQ2wK6EbUDQkPr19j19",
@@ -4827,10 +4639,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:Abf56LHjUfNNQsAHQdD-c6gUVv9rmEqDtpg69pHIg6VQ",
               "stream_position": 22
@@ -4892,10 +4700,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AadB-Fjbeq9WqqqwNcgnTO9xFB9J0Uhxp0vBvE4WWgwl",
               "stream_position": 21
@@ -4907,10 +4711,6 @@
               "kind": "call_transcript_artifact",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AbFNb2nGySFAMyxXUCdJw_CORBQ2wK6EbUDQkPr19j19",
@@ -4937,10 +4737,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-segment"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AUo5NDAf5FYe3EoddD-Nu2x4K7CH-iAI0Vg0PnSlcpne",
               "stream_position": 24
@@ -4964,10 +4760,6 @@
               "kind": "call_recording_artifact",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Abf56LHjUfNNQsAHQdD-c6gUVv9rmEqDtpg69pHIg6VQ",
@@ -5030,10 +4822,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AadB-Fjbeq9WqqqwNcgnTO9xFB9J0Uhxp0vBvE4WWgwl",
               "stream_position": 21
@@ -5045,10 +4833,6 @@
               "kind": "call_transcript_artifact",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AUag08uVyrk_GNc8Mftd2RYwUkfCbgO8o2hMBzL7By2a",
@@ -5110,10 +4894,6 @@
               "kind": "call_transcript_state",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AUo5NDAf5FYe3EoddD-Nu2x4K7CH-iAI0Vg0PnSlcpne",
@@ -5139,10 +4919,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-failed"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:ATINwRt9rM8F-4uscEpxtt_sGkEPgZ916t5cU4p2eRs4",
               "stream_position": 26
@@ -5167,10 +4943,6 @@
               "kind": "call_recording_artifact",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Abf56LHjUfNNQsAHQdD-c6gUVv9rmEqDtpg69pHIg6VQ",
@@ -5233,10 +5005,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-failed"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:ATINwRt9rM8F-4uscEpxtt_sGkEPgZ916t5cU4p2eRs4",
               "stream_position": 26
@@ -5249,10 +5017,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AadB-Fjbeq9WqqqwNcgnTO9xFB9J0Uhxp0vBvE4WWgwl",
               "stream_position": 21
@@ -5264,10 +5028,6 @@
               "kind": "call_transcript_artifact",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AUag08uVyrk_GNc8Mftd2RYwUkfCbgO8o2hMBzL7By2a",
@@ -5329,10 +5089,6 @@
               "kind": "call_transcript_state",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AUo5NDAf5FYe3EoddD-Nu2x4K7CH-iAI0Vg0PnSlcpne",
@@ -5358,10 +5114,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-failed"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:ATINwRt9rM8F-4uscEpxtt_sGkEPgZ916t5cU4p2eRs4",
               "stream_position": 26
@@ -5387,10 +5139,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:Abf56LHjUfNNQsAHQdD-c6gUVv9rmEqDtpg69pHIg6VQ",
               "stream_position": 22
@@ -5452,10 +5200,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-failed"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AZq73aPR8DEncmcJmkoQx0BybqtFYlFoshgGw466SMDC",
               "stream_position": 27
@@ -5468,10 +5212,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AadB-Fjbeq9WqqqwNcgnTO9xFB9J0Uhxp0vBvE4WWgwl",
               "stream_position": 21
@@ -5483,10 +5223,6 @@
               "kind": "call_transcript_artifact",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AUag08uVyrk_GNc8Mftd2RYwUkfCbgO8o2hMBzL7By2a",
@@ -5548,10 +5284,6 @@
               "kind": "call_transcript_state",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AUo5NDAf5FYe3EoddD-Nu2x4K7CH-iAI0Vg0PnSlcpne",
@@ -5577,10 +5309,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-failed"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AV3f2liyCA-AT9_vNVd9-Ww2nb_yqxHN5nkpCvuzHONP",
               "stream_position": 28
@@ -5599,10 +5327,6 @@
               "kind": "call_recording_artifact",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Abf56LHjUfNNQsAHQdD-c6gUVv9rmEqDtpg69pHIg6VQ",
@@ -5665,10 +5389,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-failed"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AZq73aPR8DEncmcJmkoQx0BybqtFYlFoshgGw466SMDC",
               "stream_position": 27
@@ -5681,10 +5401,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AadB-Fjbeq9WqqqwNcgnTO9xFB9J0Uhxp0vBvE4WWgwl",
               "stream_position": 21
@@ -5696,10 +5412,6 @@
               "kind": "call_transcript_artifact",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AUag08uVyrk_GNc8Mftd2RYwUkfCbgO8o2hMBzL7By2a",
@@ -5761,10 +5473,6 @@
               "kind": "call_transcript_state",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AUo5NDAf5FYe3EoddD-Nu2x4K7CH-iAI0Vg0PnSlcpne",
@@ -5790,10 +5498,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-failed"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AV3f2liyCA-AT9_vNVd9-Ww2nb_yqxHN5nkpCvuzHONP",
               "stream_position": 28
@@ -5812,10 +5516,6 @@
               "kind": "call_recording_artifact",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Abf56LHjUfNNQsAHQdD-c6gUVv9rmEqDtpg69pHIg6VQ",
@@ -5878,10 +5578,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-failed"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AZq73aPR8DEncmcJmkoQx0BybqtFYlFoshgGw466SMDC",
               "stream_position": 27
@@ -5894,10 +5590,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AadB-Fjbeq9WqqqwNcgnTO9xFB9J0Uhxp0vBvE4WWgwl",
               "stream_position": 21
@@ -5909,10 +5601,6 @@
               "kind": "call_transcript_artifact",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-failed"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AUrJoyo-XwCjtKjDwJbzDeyQxIL3DMcB0AE2gX2VzVRv",
@@ -5938,10 +5626,6 @@
               "kind": "call_transcript_artifact",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AUag08uVyrk_GNc8Mftd2RYwUkfCbgO8o2hMBzL7By2a",
@@ -6004,10 +5688,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-failed"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AUrJoyo-XwCjtKjDwJbzDeyQxIL3DMcB0AE2gX2VzVRv",
               "stream_position": 29
@@ -6019,10 +5699,6 @@
               "kind": "call_transcript_state",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AUo5NDAf5FYe3EoddD-Nu2x4K7CH-iAI0Vg0PnSlcpne",
@@ -6048,10 +5724,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-failed"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AV3f2liyCA-AT9_vNVd9-Ww2nb_yqxHN5nkpCvuzHONP",
               "stream_position": 28
@@ -6070,10 +5742,6 @@
               "kind": "call_recording_artifact",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Abf56LHjUfNNQsAHQdD-c6gUVv9rmEqDtpg69pHIg6VQ",
@@ -6136,10 +5804,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-failed"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AZq73aPR8DEncmcJmkoQx0BybqtFYlFoshgGw466SMDC",
               "stream_position": 27
@@ -6152,10 +5816,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AadB-Fjbeq9WqqqwNcgnTO9xFB9J0Uhxp0vBvE4WWgwl",
               "stream_position": 21
@@ -6167,10 +5827,6 @@
               "kind": "call_transcript_artifact",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-failed"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AUrJoyo-XwCjtKjDwJbzDeyQxIL3DMcB0AE2gX2VzVRv",
@@ -6197,10 +5853,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-segment"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AUag08uVyrk_GNc8Mftd2RYwUkfCbgO8o2hMBzL7By2a",
               "stream_position": 25
@@ -6262,10 +5914,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-failed"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AUIlRCWPxh7Ooca3_8tZ-9JTQJOUmASBUr0ywLrOQQXo",
               "stream_position": 30
@@ -6277,10 +5925,6 @@
               "kind": "call_transcript_state",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AUo5NDAf5FYe3EoddD-Nu2x4K7CH-iAI0Vg0PnSlcpne",
@@ -6306,10 +5950,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-failed"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AV3f2liyCA-AT9_vNVd9-Ww2nb_yqxHN5nkpCvuzHONP",
               "stream_position": 28
@@ -6328,10 +5968,6 @@
               "kind": "call_recording_artifact",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Abf56LHjUfNNQsAHQdD-c6gUVv9rmEqDtpg69pHIg6VQ",
@@ -6394,10 +6030,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-failed"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AZq73aPR8DEncmcJmkoQx0BybqtFYlFoshgGw466SMDC",
               "stream_position": 27
@@ -6410,10 +6042,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "recording-segment"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AadB-Fjbeq9WqqqwNcgnTO9xFB9J0Uhxp0vBvE4WWgwl",
               "stream_position": 21
@@ -6425,10 +6053,6 @@
               "kind": "call_transcript_artifact",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-failed"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AVZJAGFcP3qOGvDIQyDCPuJf3Yys-3BrzaNdoBWRi_ys",
@@ -6448,10 +6072,6 @@
               "kind": "call_transcript_artifact",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AUag08uVyrk_GNc8Mftd2RYwUkfCbgO8o2hMBzL7By2a",
@@ -6514,10 +6134,6 @@
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-failed"
             },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AUIlRCWPxh7Ooca3_8tZ-9JTQJOUmASBUr0ywLrOQQXo",
               "stream_position": 30
@@ -6529,10 +6145,6 @@
               "kind": "call_transcript_state",
               "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK",
               "recording_id": "transcript-segment"
-            },
-            "source_stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AXhKITzz2LgqYwjEx7_O3gNJ1DFsB6563X_fKZ-Lqk1X"
             },
             "revision": {
               "commit_id": "ak:stream_commit:AUo5NDAf5FYe3EoddD-Nu2x4K7CH-iAI0Vg0PnSlcpne",

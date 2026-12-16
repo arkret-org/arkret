@@ -407,7 +407,7 @@ def fixture():
     head_response={"purpose":"series_predecessor","realm_actor_id":subject["realm_actor_id"],"effective_scope":scope,
         "active_series":head_state,"backup_heads":[{"metadata":metadata,"admission":admission}]}
     native_current={"selector":{"kind":"realm_actor_key_backup_active_series","actor_id":subject,"effective_scope":scope,"backup_kind":"secret_storage"},
-        "source_stream_ref":series_source["commit"]["stream_ref"],"revision":{"commit_id":series_source["commit"]["commit_id"],"stream_position":series_source["commit"]["stream_position"]},
+        "revision":{"commit_id":series_source["commit"]["commit_id"],"stream_position":series_source["commit"]["stream_position"]},
         "value":{name:pointer[name] for name in ["active_series_id","series_pointer_version","manager_ref","recovery_ref","recipient_ref"]}}
     result = {"runner": {"kind": "named_suite", "entrypoint": "ak.suite.realm_actor.content_backup.v1",
             "in_tree_checker": "tools/checks/check_realm_actor_backup_contract.py"},
