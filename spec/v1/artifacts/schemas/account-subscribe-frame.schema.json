@@ -18,21 +18,7 @@
         "dropped",
         "resync_required",
         "unauthorized"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "account-subscribe-frame.schema.json#/properties/kind",
-        "owner": "account-subscribe-frame.schema.json#/properties/kind",
-        "values": [
-          "delta",
-          "catchup_complete",
-          "checkpoint",
-          "heartbeat",
-          "dropped",
-          "resync_required",
-          "unauthorized"
-        ]
-      }
+      ]
     },
     "cursor": {
       "$ref": "./common-ids.schema.json#/$defs/cursor",
@@ -252,16 +238,7 @@
           "enum": [
             "upsert",
             "remove"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "account-subscribe-frame.schema.json#/$defs/notification_delta/properties/action",
-            "owner": "account-subscribe-frame.schema.json#/$defs/notification_delta/properties/action",
-            "values": [
-              "upsert",
-              "remove"
-            ]
-          }
+          ]
         },
         "data": {
           "anyOf": [
@@ -283,15 +260,7 @@
                 "pattern": "^ak:notification_projection:[A-Za-z0-9_-]{44}$"
               },
               "action": {
-                "const": "upsert",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "account-subscribe-frame.schema.json#/$defs/notification_delta/allOf/0/if/properties/action",
-                  "owner": "account-subscribe-frame.schema.json#/$defs/notification_delta/allOf/0/if/properties/action",
-                  "values": [
-                    "upsert"
-                  ]
-                }
+                "const": "upsert"
               }
             },
             "required": [
@@ -318,15 +287,7 @@
                 "pattern": "^ak:notification_projection:[A-Za-z0-9_-]{44}$"
               },
               "action": {
-                "const": "remove",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "account-subscribe-frame.schema.json#/$defs/notification_delta/allOf/1/if/properties/action",
-                  "owner": "account-subscribe-frame.schema.json#/$defs/notification_delta/allOf/1/if/properties/action",
-                  "values": [
-                    "remove"
-                  ]
-                }
+                "const": "remove"
               }
             },
             "required": [
@@ -362,18 +323,7 @@
             "access_revoked",
             "expired",
             "superseded"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "account-subscribe-frame.schema.json#/$defs/ordinary_notification_removal_data/properties/reason",
-            "owner": "account-subscribe-frame.schema.json#/$defs/ordinary_notification_removal_data/properties/reason",
-            "values": [
-              "source_removed",
-              "access_revoked",
-              "expired",
-              "superseded"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false
@@ -414,15 +364,7 @@
           ],
           "properties": {
             "delivery_kind": {
-              "const": "device_message",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "account-subscribe-frame.schema.json#/$defs/recipient_delivery/oneOf/0/properties/delivery_kind",
-                "owner": "account-subscribe-frame.schema.json#/$defs/recipient_delivery/oneOf/0/properties/delivery_kind",
-                "values": [
-                  "device_message"
-                ]
-              }
+              "const": "device_message"
             },
             "device_message": {
               "$ref": "./device-message.schema.json"
@@ -438,15 +380,7 @@
           ],
           "properties": {
             "delivery_kind": {
-              "const": "mls_welcome",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "account-subscribe-frame.schema.json#/$defs/recipient_delivery/oneOf/1/properties/delivery_kind",
-                "owner": "account-subscribe-frame.schema.json#/$defs/recipient_delivery/oneOf/1/properties/delivery_kind",
-                "values": [
-                  "mls_welcome"
-                ]
-              }
+              "const": "mls_welcome"
             },
             "mls_welcome": {
               "$ref": "./mls-welcome-delivery.schema.json"
@@ -507,15 +441,7 @@
           "if": {
             "properties": {
               "limited": {
-                "const": true,
-                "x-arkret-value-ownership": {
-                  "class": "numeric",
-                  "authority": "account-subscribe-frame.schema.json#/$defs/recipient_delivery_container/allOf/1/if/properties/limited",
-                  "owner": "account-subscribe-frame.schema.json#/$defs/recipient_delivery_container/allOf/1/if/properties/limited",
-                  "values": [
-                    true
-                  ]
-                }
+                "const": true
               }
             },
             "required": [
@@ -696,19 +622,7 @@
                 "temporarily_unavailable",
                 "not_found",
                 "witness_disagreement"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "account-subscribe-frame.schema.json#/$defs/realm_sync_entry/properties/unavailable/properties/error_code",
-                "owner": "account-subscribe-frame.schema.json#/$defs/realm_sync_entry/properties/unavailable/properties/error_code",
-                "values": [
-                  "revision_unavailable",
-                  "limit_exceeded",
-                  "temporarily_unavailable",
-                  "not_found",
-                  "witness_disagreement"
-                ]
-              }
+              ]
             }
           },
           "required": [
@@ -873,15 +787,7 @@
                     "collaboration",
                     "direct_conversation"
                   ],
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "realm-genesis.schema.json#/properties/purpose",
-                    "owner": "account-subscribe-frame.schema.json#/$defs/state_at_window_start/properties/realm_metadata/properties/purpose/allOf/1",
-                    "values": [
-                      "collaboration",
-                      "direct_conversation"
-                    ]
-                  }
+                  "x-arkret-value-source": "realm-genesis.schema.json#/properties/purpose"
                 }
               ],
               "description": "Projection-only Realm purpose narrowed to collaboration or direct_conversation for ordinary subscribe windows; control and sidecar streams use dedicated disclosure paths."
@@ -979,16 +885,7 @@
             "join",
             "knock"
           ],
-          "description": "Effective membership rows visible in the roster. Invite lifecycle records are not membership and MUST NOT appear here.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "account-subscribe-frame.schema.json#/$defs/member_roster_entry/properties/membership",
-            "owner": "account-subscribe-frame.schema.json#/$defs/member_roster_entry/properties/membership",
-            "values": [
-              "join",
-              "knock"
-            ]
-          }
+          "description": "Effective membership rows visible in the roster. Invite lifecycle records are not membership and MUST NOT appear here."
         },
         "subject_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id",
@@ -1239,15 +1136,7 @@
           "if": {
             "properties": {
               "replace_filter": {
-                "const": true,
-                "x-arkret-value-ownership": {
-                  "class": "numeric",
-                  "authority": "account-subscribe-frame.schema.json#/$defs/account_subscribe_parameters/allOf/0/if/properties/replace_filter",
-                  "owner": "account-subscribe-frame.schema.json#/$defs/account_subscribe_parameters/allOf/0/if/properties/replace_filter",
-                  "values": [
-                    true
-                  ]
-                }
+                "const": true
               }
             },
             "required": [
@@ -1277,26 +1166,10 @@
           ],
           "properties": {
             "type": {
-              "const": "https://arkret.org/problems/revision_stale",
-              "x-arkret-value-ownership": {
-                "class": "uri",
-                "authority": "account-subscribe-frame.schema.json#/$defs/account_revision_stale_problem/allOf/1/properties/type",
-                "owner": "account-subscribe-frame.schema.json#/$defs/account_revision_stale_problem/allOf/1/properties/type",
-                "values": [
-                  "https://arkret.org/problems/revision_stale"
-                ]
-              }
+              "const": "https://arkret.org/problems/revision_stale"
             },
             "status": {
-              "const": 409,
-              "x-arkret-value-ownership": {
-                "class": "numeric",
-                "authority": "account-subscribe-frame.schema.json#/$defs/account_revision_stale_problem/allOf/1/properties/status",
-                "owner": "account-subscribe-frame.schema.json#/$defs/account_revision_stale_problem/allOf/1/properties/status",
-                "values": [
-                  409
-                ]
-              }
+              "const": 409
             },
             "continuation_cursor": {
               "$ref": "./common-ids.schema.json#/$defs/cursor"
@@ -1326,16 +1199,7 @@
           "enum": [
             "join",
             "knock"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "account-subscribe-frame.schema.json#/$defs/account_realm_view/properties/membership",
-            "owner": "account-subscribe-frame.schema.json#/$defs/account_realm_view/properties/membership",
-            "values": [
-              "join",
-              "knock"
-            ]
-          }
+          ]
         },
         "title": {
           "type": "string",
@@ -1463,18 +1327,7 @@
               "station_cas",
               "device_lists",
               "notifications"
-            ],
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "account-subscribe-frame.schema.json#/$defs/account_baseline_segment/properties/channels/items",
-              "owner": "account-subscribe-frame.schema.json#/$defs/account_baseline_segment/properties/channels/items",
-              "values": [
-                "account_data_events",
-                "station_cas",
-                "device_lists",
-                "notifications"
-              ]
-            }
+            ]
           },
           "minItems": 1
         },
@@ -1490,18 +1343,7 @@
               "station_cas",
               "device_lists",
               "notifications"
-            ],
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "account-subscribe-frame.schema.json#/$defs/account_baseline_segment/properties/completed_channels/items",
-              "owner": "account-subscribe-frame.schema.json#/$defs/account_baseline_segment/properties/completed_channels/items",
-              "values": [
-                "account_data_events",
-                "station_cas",
-                "device_lists",
-                "notifications"
-              ]
-            }
+            ]
           }
         }
       },
@@ -1597,15 +1439,7 @@
       "description": "Account aggregate data frame.",
       "properties": {
         "kind": {
-          "const": "delta",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "account-subscribe-frame.schema.json#/oneOf/0/properties/kind",
-            "owner": "account-subscribe-frame.schema.json#/oneOf/0/properties/kind",
-            "values": [
-              "delta"
-            ]
-          }
+          "const": "delta"
         }
       },
       "required": [
@@ -1620,15 +1454,7 @@
       "description": "This bounded catchup round completed. Per-channel and Realm baseline completion is declared separately.",
       "properties": {
         "kind": {
-          "const": "catchup_complete",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "account-subscribe-frame.schema.json#/oneOf/1/properties/kind",
-            "owner": "account-subscribe-frame.schema.json#/oneOf/1/properties/kind",
-            "values": [
-              "catchup_complete"
-            ]
-          }
+          "const": "catchup_complete"
         }
       },
       "required": [
@@ -1650,15 +1476,7 @@
       "description": "Cursor-only checkpoint advancement; no data fields are allowed.",
       "properties": {
         "kind": {
-          "const": "checkpoint",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "account-subscribe-frame.schema.json#/oneOf/2/properties/kind",
-            "owner": "account-subscribe-frame.schema.json#/oneOf/2/properties/kind",
-            "values": [
-              "checkpoint"
-            ]
-          }
+          "const": "checkpoint"
         }
       },
       "required": [
@@ -1680,15 +1498,7 @@
       "description": "Account stream gap signal; cursor is the account catch-up start. No data fields are allowed. `reconnect_after_ms` MAY be present to enforce a server-directed reconnect holdoff.",
       "properties": {
         "kind": {
-          "const": "dropped",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "account-subscribe-frame.schema.json#/oneOf/3/properties/kind",
-            "owner": "account-subscribe-frame.schema.json#/oneOf/3/properties/kind",
-            "values": [
-              "dropped"
-            ]
-          }
+          "const": "dropped"
         }
       },
       "required": [
@@ -1703,15 +1513,7 @@
       "description": "Keepalive frame; cursor and data fields are forbidden.",
       "properties": {
         "kind": {
-          "const": "heartbeat",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "account-subscribe-frame.schema.json#/oneOf/4/properties/kind",
-            "owner": "account-subscribe-frame.schema.json#/oneOf/4/properties/kind",
-            "values": [
-              "heartbeat"
-            ]
-          }
+          "const": "heartbeat"
         }
       },
       "required": [
@@ -1725,15 +1527,7 @@
       "description": "Hard reset signal; cursor and data fields are forbidden. `reconnect_after_ms` MAY be present to enforce a server-directed reconnect holdoff.",
       "properties": {
         "kind": {
-          "const": "resync_required",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "account-subscribe-frame.schema.json#/oneOf/5/properties/kind",
-            "owner": "account-subscribe-frame.schema.json#/oneOf/5/properties/kind",
-            "values": [
-              "resync_required"
-            ]
-          }
+          "const": "resync_required"
         }
       },
       "required": [
@@ -1747,15 +1541,7 @@
       "description": "Authorization-loss signal; cursor and data fields are forbidden.",
       "properties": {
         "kind": {
-          "const": "unauthorized",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "account-subscribe-frame.schema.json#/oneOf/6/properties/kind",
-            "owner": "account-subscribe-frame.schema.json#/oneOf/6/properties/kind",
-            "values": [
-              "unauthorized"
-            ]
-          }
+          "const": "unauthorized"
         }
       },
       "required": [

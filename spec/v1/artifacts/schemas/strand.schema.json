@@ -63,15 +63,7 @@
       "description": "Present on the materialised object. MUST be absent from the create Event payload: zh/models/common-fields.md derives it from the create Event's own event_id (retyped), so a payload-supplied id would be a second, forgeable truth."
     },
     "schema": {
-      "const": "ak.schema.strand.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "strand.schema.json#/properties/schema",
-        "owner": "strand.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.strand.v1"
-        ]
-      }
+      "const": "ak.schema.strand.v1"
     },
     "realm_id": {
       "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -171,17 +163,7 @@
         "archived",
         "redacted"
       ],
-      "description": "Strand lifecycle state. 'active' is the default. Reducer enforces transitions per common-fields.md §5.1: ak.strand.archive MUST come from 'active' (else failed_precondition reason=strand_not_active); ak.strand.restore MUST come from 'archived' (else strand_not_archived); terminal state is reached only via a ak.redaction event targeting the strand (MUST come from {'active','archived'} else strand_already_terminal). Same-state self-transitions MUST fail. 'redacted' is the irreversible terminal.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "strand.schema.json#/properties/state",
-        "owner": "strand.schema.json#/properties/state",
-        "values": [
-          "active",
-          "archived",
-          "redacted"
-        ]
-      }
+      "description": "Strand lifecycle state. 'active' is the default. Reducer enforces transitions per common-fields.md §5.1: ak.strand.archive MUST come from 'active' (else failed_precondition reason=strand_not_active); ak.strand.restore MUST come from 'archived' (else strand_not_archived); terminal state is reached only via a ak.redaction event targeting the strand (MUST come from {'active','archived'} else strand_already_terminal). Same-state self-transitions MUST fail. 'redacted' is the irreversible terminal."
     },
     "state_changed_at": {
       "$ref": "#/$defs/timestamp",
@@ -199,22 +181,7 @@
         "cancelled",
         "superseded"
       ],
-      "description": "Optional Strand business-progression stage. Orthogonal to top-level 'state' (physical lifecycle): archive does NOT change stage; stage=done does NOT auto-archive. ak.strand.create MAY omit stage; when present it must be one of the protocol-level enum values and has no protocol-level default. The only wire path that mutates stage after creation is the dedicated ak.strand.stage.set event; ak.strand.update patches on stage / stage_changed_at MUST be rejected (schema_violation, single-source). Stage transitions intentionally do NOT carry a reason / note field — the ak.strand.stage.set event log is the audit source, and human-readable explanations belong in a Message on the discussion track that references the event. v1 has no per-Realm workflow profile carrier: the core reducer hard invariants (terminal state freeze, non-active reject) defined in models/common-fields.md §5.3.3 are the complete transition rule, and receivers MUST NOT narrow admission from Realm-private configuration (§5.3.4). See models/strand-and-message.md §3.2 for full semantics and models/common-fields.md §5.3 for the protocol-level enum / bucket mapping.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "strand.schema.json#/properties/stage",
-        "owner": "strand.schema.json#/properties/stage",
-        "values": [
-          "draft",
-          "proposed",
-          "planned",
-          "in_progress",
-          "blocked",
-          "done",
-          "cancelled",
-          "superseded"
-        ]
-      }
+      "description": "Optional Strand business-progression stage. Orthogonal to top-level 'state' (physical lifecycle): archive does NOT change stage; stage=done does NOT auto-archive. ak.strand.create MAY omit stage; when present it must be one of the protocol-level enum values and has no protocol-level default. The only wire path that mutates stage after creation is the dedicated ak.strand.stage.set event; ak.strand.update patches on stage / stage_changed_at MUST be rejected (schema_violation, single-source). Stage transitions intentionally do NOT carry a reason / note field — the ak.strand.stage.set event log is the audit source, and human-readable explanations belong in a Message on the discussion track that references the event. v1 has no per-Realm workflow profile carrier: the core reducer hard invariants (terminal state freeze, non-active reject) defined in models/common-fields.md §5.3.3 are the complete transition rule, and receivers MUST NOT narrow admission from Realm-private configuration (§5.3.4). See models/strand-and-message.md §3.2 for full semantics and models/common-fields.md §5.3 for the protocol-level enum / bucket mapping."
     },
     "stage_changed_at": {
       "$ref": "#/$defs/timestamp",
@@ -263,15 +230,7 @@
           "schema_refs": {
             "not": {
               "contains": {
-                "const": "ak.schema.strand.v1",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "strand.schema.json#/allOf/1/then/properties/schema_refs/not/contains",
-                  "owner": "strand.schema.json#/allOf/1/then/properties/schema_refs/not/contains",
-                  "values": [
-                    "ak.schema.strand.v1"
-                  ]
-                }
+                "const": "ak.schema.strand.v1"
               }
             }
           }
@@ -288,15 +247,7 @@
         "properties": {
           "schema_refs": {
             "contains": {
-              "const": "ak.schema.calendar_event.v1",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "strand.schema.json#/allOf/2/if/properties/schema_refs/contains",
-                "owner": "strand.schema.json#/allOf/2/if/properties/schema_refs/contains",
-                "values": [
-                  "ak.schema.calendar_event.v1"
-                ]
-              }
+              "const": "ak.schema.calendar_event.v1"
             }
           }
         }
@@ -346,15 +297,7 @@
         "properties": {
           "schema_refs": {
             "contains": {
-              "const": "ak.schema.calendar_event.v1",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "strand.schema.json#/allOf/3/then/properties/schema_refs/contains",
-                "owner": "strand.schema.json#/allOf/3/then/properties/schema_refs/contains",
-                "values": [
-                  "ak.schema.calendar_event.v1"
-                ]
-              }
+              "const": "ak.schema.calendar_event.v1"
             }
           }
         }
@@ -367,16 +310,7 @@
             "enum": [
               "archived",
               "redacted"
-            ],
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "strand.schema.json#/allOf/4/if/properties/state",
-              "owner": "strand.schema.json#/allOf/4/if/properties/state",
-              "values": [
-                "archived",
-                "redacted"
-              ]
-            }
+            ]
           }
         },
         "required": [
@@ -394,15 +328,7 @@
       "if": {
         "properties": {
           "state": {
-            "const": "redacted",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "strand.schema.json#/allOf/5/if/properties/state",
-              "owner": "strand.schema.json#/allOf/5/if/properties/state",
-              "values": [
-                "redacted"
-              ]
-            }
+            "const": "redacted"
           }
         },
         "required": [
@@ -487,17 +413,7 @@
             "plain",
             "markdown",
             "prosemirror_json"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "strand.schema.json#/$defs/content_block/properties/format",
-            "owner": "strand.schema.json#/$defs/content_block/properties/format",
-            "values": [
-              "plain",
-              "markdown",
-              "prosemirror_json"
-            ]
-          }
+          ]
         },
         "formatted_body": {
           "oneOf": [
@@ -543,15 +459,7 @@
           "if": {
             "properties": {
               "kind": {
-                "const": "ak.content.composite",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "strand.schema.json#/$defs/content_block/allOf/0/if/properties/kind",
-                  "owner": "strand.schema.json#/$defs/content_block/allOf/0/if/properties/kind",
-                  "values": [
-                    "ak.content.composite"
-                  ]
-                }
+                "const": "ak.content.composite"
               }
             },
             "required": [
@@ -568,15 +476,7 @@
           "if": {
             "properties": {
               "kind": {
-                "const": "ak.content.long_text",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "strand.schema.json#/$defs/content_block/allOf/1/if/properties/kind",
-                  "owner": "strand.schema.json#/$defs/content_block/allOf/1/if/properties/kind",
-                  "values": [
-                    "ak.content.long_text"
-                  ]
-                }
+                "const": "ak.content.long_text"
               }
             },
             "required": [
@@ -591,15 +491,7 @@
           "if": {
             "properties": {
               "kind": {
-                "const": "ak.content.text",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "strand.schema.json#/$defs/content_block/allOf/2/if/properties/kind",
-                  "owner": "strand.schema.json#/$defs/content_block/allOf/2/if/properties/kind",
-                  "values": [
-                    "ak.content.text"
-                  ]
-                }
+                "const": "ak.content.text"
               }
             },
             "required": [
@@ -888,16 +780,7 @@
         "discussion",
         "synthesis"
       ],
-      "description": "Closed active TrackName set mirrored from registry/track-name-registry.json. The artifact gate requires exact set equality; an unregistered map key is a schema violation.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "strand.schema.json#/$defs/track_name",
-        "owner": "strand.schema.json#/$defs/track_name",
-        "values": [
-          "discussion",
-          "synthesis"
-        ]
-      }
+      "description": "Closed active TrackName set mirrored from registry/track-name-registry.json. The artifact gate requires exact set equality; an unregistered map key is a schema violation."
     },
     "strand_track": {
       "type": "object",

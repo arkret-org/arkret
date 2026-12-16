@@ -8,9 +8,9 @@ from tools.generators.lib.naming_metadata import owned_projection
 
 
 class NamingMetadataProjectionTest(unittest.TestCase):
-    def test_boolean_const_gets_scalar_ownership(self):
+    def test_boolean_const_gets_inferred_scalar_ownership_without_bloat(self):
         node = owned_projection({'const': True}, 'new.schema.json', '/properties/active')
-        self.assertEqual(node['x-arkret-value-ownership']['class'], 'numeric')
+        self.assertNotIn('x-arkret-value-ownership', node)
         self.assertEqual(enum_errors(node, 'new.schema.json#/properties/active'), [])
 
     def test_existing_literal_classes_and_registered_authorities_survive_projection(self):
@@ -30,11 +30,10 @@ class NamingMetadataProjectionTest(unittest.TestCase):
                 before = copy.deepcopy(original)
                 projected = owned_projection(original, 'new.schema.json', '/properties/value')
                 owner = 'new.schema.json#/properties/value'
-                metadata = projected['x-arkret-value-ownership']
-                self.assertEqual(metadata['class'], kind)
-                self.assertEqual(metadata['owner'], owner)
-                self.assertEqual(metadata['authority'], owner if authority == 'old.schema.json#/value' else authority)
-                self.assertEqual(metadata['values'], [value])
+                if kind in {'external_literal', 'registered_literal'}:
+                    self.assertEqual(projected['x-arkret-value-ownership'], {'class': kind, 'authority': authority})
+                else:
+                    self.assertNotIn('x-arkret-value-ownership', projected)
                 self.assertEqual(enum_errors(projected, owner, [value] if kind == 'registered_literal' else None), [])
                 self.assertEqual(original, before)
 
@@ -48,9 +47,8 @@ class NamingMetadataProjectionTest(unittest.TestCase):
             'state': {'const': 'active'},
         }}
         projected = owned_projection(source, 'new.schema.json', '')
-        state = projected['properties']['state']['x-arkret-value-ownership']
-        self.assertEqual(state['class'], 'owned_symbol')
-        self.assertEqual(state['authority'], 'new.schema.json#/properties/state')
+        self.assertNotIn('x-arkret-value-ownership', projected['properties']['state'])
+        self.assertEqual(enum_errors(projected['properties']['state'], 'new.schema.json#/properties/state'), [])
 
     def test_unclassified_external_string_is_rejected(self):
         with self.assertRaisesRegex(ValueError, 'explicit source authority'):

@@ -17,7 +17,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 ARTIFACTS = ROOT / "spec" / "v1" / "artifacts"
-REGISTRY = ARTIFACTS / "registry" / "event-kind-vector-gap-registry.json"
+REGISTRY = ROOT / "tools" / "data" / "registries" / "event-kind-vector-gap-registry.json"
 
 REGISTERED_RUNNER_KINDS = frozenset({
     "json_schema_cases",

@@ -70,15 +70,7 @@
           ],
           "properties": {
             "state": {
-              "const": "creation_required",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body/oneOf/0/properties/state",
-                "owner": "direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body/oneOf/0/properties/state",
-                "values": [
-                  "creation_required"
-                ]
-              }
+              "const": "creation_required"
             },
             "next_founding_input": {
               "$ref": "#/$defs/direct_conversation_founding_input"
@@ -93,15 +85,7 @@
           ],
           "properties": {
             "state": {
-              "const": "creation_blocked",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body/oneOf/1/properties/state",
-                "owner": "direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body/oneOf/1/properties/state",
-                "values": [
-                  "creation_blocked"
-                ]
-              }
+              "const": "creation_blocked"
             },
             "blockers": {
               "type": "array",
@@ -120,15 +104,7 @@
           ],
           "properties": {
             "state": {
-              "const": "awaiting_founder",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body/oneOf/2/properties/state",
-                "owner": "direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body/oneOf/2/properties/state",
-                "values": [
-                  "awaiting_founder"
-                ]
-              }
+              "const": "awaiting_founder"
             },
             "retry_after_ms": {
               "type": "integer",
@@ -147,15 +123,7 @@
           ],
           "properties": {
             "state": {
-              "const": "provisional",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body/oneOf/3/properties/state",
-                "owner": "direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body/oneOf/3/properties/state",
-                "values": [
-                  "provisional"
-                ]
-              }
+              "const": "provisional"
             },
             "coordinates": {
               "$ref": "#/$defs/direct_conversation_coordinates"
@@ -179,18 +147,7 @@
                 "durable",
                 "repair_required"
               ],
-              "description": "Authoritative current occupied peer leaf admission state at this read cut; not a write authorization or a client timer.",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body/oneOf/3/properties/peer_mls_admission",
-                "owner": "direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body/oneOf/3/properties/peer_mls_admission",
-                "values": [
-                  "missing",
-                  "pending",
-                  "durable",
-                  "repair_required"
-                ]
-              }
+              "description": "Authoritative current occupied peer leaf admission state at this read cut; not a write authorization or a client timer."
             }
           },
           "additionalProperties": false
@@ -204,15 +161,7 @@
           ],
           "properties": {
             "state": {
-              "const": "found",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body/oneOf/4/properties/state",
-                "owner": "direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body/oneOf/4/properties/state",
-                "values": [
-                  "found"
-                ]
-              }
+              "const": "found"
             },
             "coordinates": {
               "$ref": "#/$defs/direct_conversation_coordinates",
@@ -242,15 +191,7 @@
           ],
           "properties": {
             "state": {
-              "const": "suspended",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body/oneOf/5/properties/state",
-                "owner": "direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body/oneOf/5/properties/state",
-                "values": [
-                  "suspended"
-                ]
-              }
+              "const": "suspended"
             },
             "coordinates": {
               "$ref": "#/$defs/direct_conversation_coordinates"
@@ -276,15 +217,7 @@
           ],
           "properties": {
             "state": {
-              "const": "temporarily_unavailable",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body/oneOf/6/properties/state",
-                "owner": "direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body/oneOf/6/properties/state",
-                "values": [
-                  "temporarily_unavailable"
-                ]
-              }
+              "const": "temporarily_unavailable"
             },
             "retry_after_ms": {
               "type": "integer",
@@ -329,28 +262,7 @@
         "realm_terminal_fault",
         "governance_station_unavailable",
         "unsupported_profile"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "direct-conversation-operations.schema.json#/$defs/direct_conversation_send_blocker",
-        "owner": "direct-conversation-operations.schema.json#/$defs/direct_conversation_send_blocker",
-        "values": [
-          "session_missing",
-          "presence_offline",
-          "keypackage_empty",
-          "grant_missing",
-          "policy_stale",
-          "contact_scope_stale",
-          "mls_reconcile_required",
-          "agent_runtime_unavailable",
-          "peer_not_joined_mls",
-          "member_count_invalid",
-          "pair_materialization_conflict",
-          "realm_terminal_fault",
-          "governance_station_unavailable",
-          "unsupported_profile"
-        ]
-      }
+      ]
     }
   }
 }

@@ -17,15 +17,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "handle_binding",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "handle-claim.schema.json#/$defs/claim_variant/oneOf/0/properties/kind",
-                "owner": "handle-claim.schema.json#/$defs/claim_variant/oneOf/0/properties/kind",
-                "values": [
-                  "handle_binding"
-                ]
-              }
+              "const": "handle_binding"
             }
           },
           "additionalProperties": false
@@ -38,15 +30,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "organization_handle",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "handle-claim.schema.json#/$defs/claim_variant/oneOf/1/properties/kind",
-                "owner": "handle-claim.schema.json#/$defs/claim_variant/oneOf/1/properties/kind",
-                "values": [
-                  "organization_handle"
-                ]
-              }
+              "const": "organization_handle"
             },
             "organization_id": {
               "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -74,15 +58,7 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.schema.handle_claim_core.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "handle-claim.schema.json#/$defs/handle_claim_core/properties/schema",
-            "owner": "handle-claim.schema.json#/$defs/handle_claim_core/properties/schema",
-            "values": [
-              "ak.schema.handle_claim_core.v1"
-            ]
-          }
+          "const": "ak.schema.handle_claim_core.v1"
         },
         "handle": {
           "$ref": "string-profiles.schema.json#/$defs/canonical_handle"
@@ -109,17 +85,7 @@
             "public",
             "restricted",
             "private"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "handle-claim.schema.json#/$defs/handle_claim_core/properties/visibility",
-            "owner": "handle-claim.schema.json#/$defs/handle_claim_core/properties/visibility",
-            "values": [
-              "public",
-              "restricted",
-              "private"
-            ]
-          }
+          ]
         },
         "audience": {
           "oneOf": [
@@ -161,26 +127,10 @@
                   ],
                   "properties": {
                     "domain": {
-                      "const": "ak.handle_claim_proof.v1",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "handle-claim.schema.json#/$defs/handle_claim_core/properties/proofs/prefixItems/0/allOf/1/properties/domain",
-                        "owner": "handle-claim.schema.json#/$defs/handle_claim_core/properties/proofs/prefixItems/0/allOf/1/properties/domain",
-                        "values": [
-                          "ak.handle_claim_proof.v1"
-                        ]
-                      }
+                      "const": "ak.handle_claim_proof.v1"
                     },
                     "proof_purpose": {
-                      "const": "issuer_attestation",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "handle-claim.schema.json#/$defs/handle_claim_core/properties/proofs/prefixItems/0/allOf/1/properties/proof_purpose",
-                        "owner": "handle-claim.schema.json#/$defs/handle_claim_core/properties/proofs/prefixItems/0/allOf/1/properties/proof_purpose",
-                        "values": [
-                          "issuer_attestation"
-                        ]
-                      }
+                      "const": "issuer_attestation"
                     }
                   }
                 }
@@ -198,26 +148,10 @@
                   ],
                   "properties": {
                     "domain": {
-                      "const": "ak.handle_claim_proof.v1",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "handle-claim.schema.json#/$defs/handle_claim_core/properties/proofs/prefixItems/1/allOf/1/properties/domain",
-                        "owner": "handle-claim.schema.json#/$defs/handle_claim_core/properties/proofs/prefixItems/1/allOf/1/properties/domain",
-                        "values": [
-                          "ak.handle_claim_proof.v1"
-                        ]
-                      }
+                      "const": "ak.handle_claim_proof.v1"
                     },
                     "proof_purpose": {
-                      "const": "holder_acceptance",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "handle-claim.schema.json#/$defs/handle_claim_core/properties/proofs/prefixItems/1/allOf/1/properties/proof_purpose",
-                        "owner": "handle-claim.schema.json#/$defs/handle_claim_core/properties/proofs/prefixItems/1/allOf/1/properties/proof_purpose",
-                        "values": [
-                          "holder_acceptance"
-                        ]
-                      }
+                      "const": "holder_acceptance"
                     }
                   }
                 }
@@ -234,15 +168,7 @@
           "if": {
             "properties": {
               "visibility": {
-                "const": "public",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "handle-claim.schema.json#/$defs/handle_claim_core/allOf/0/if/properties/visibility",
-                  "owner": "handle-claim.schema.json#/$defs/handle_claim_core/allOf/0/if/properties/visibility",
-                  "values": [
-                    "public"
-                  ]
-                }
+                "const": "public"
               }
             },
             "required": [
@@ -277,15 +203,7 @@
           ],
           "properties": {
             "role": {
-              "const": "issuer",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "handle-claim.schema.json#/$defs/revoker/oneOf/0/properties/role",
-                "owner": "handle-claim.schema.json#/$defs/revoker/oneOf/0/properties/role",
-                "values": [
-                  "issuer"
-                ]
-              }
+              "const": "issuer"
             },
             "issuer_id": {
               "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -301,15 +219,7 @@
           ],
           "properties": {
             "role": {
-              "const": "holder",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "handle-claim.schema.json#/$defs/revoker/oneOf/1/properties/role",
-                "owner": "handle-claim.schema.json#/$defs/revoker/oneOf/1/properties/role",
-                "values": [
-                  "holder"
-                ]
-              }
+              "const": "holder"
             },
             "subject_account_id": {
               "$ref": "./common-ids.schema.json#/$defs/account_id"
@@ -330,15 +240,7 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.schema.handle_claim_revocation.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "handle-claim.schema.json#/$defs/handle_claim_revocation/properties/schema",
-            "owner": "handle-claim.schema.json#/$defs/handle_claim_revocation/properties/schema",
-            "values": [
-              "ak.schema.handle_claim_revocation.v1"
-            ]
-          }
+          "const": "ak.schema.handle_claim_revocation.v1"
         },
         "claim_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
@@ -361,26 +263,10 @@
               ],
               "properties": {
                 "domain": {
-                  "const": "ak.handle_claim_revocation.v1",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "handle-claim.schema.json#/$defs/handle_claim_revocation/properties/proof/allOf/1/properties/domain",
-                    "owner": "handle-claim.schema.json#/$defs/handle_claim_revocation/properties/proof/allOf/1/properties/domain",
-                    "values": [
-                      "ak.handle_claim_revocation.v1"
-                    ]
-                  }
+                  "const": "ak.handle_claim_revocation.v1"
                 },
                 "proof_purpose": {
-                  "const": "revocation_authorization",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "handle-claim.schema.json#/$defs/handle_claim_revocation/properties/proof/allOf/1/properties/proof_purpose",
-                    "owner": "handle-claim.schema.json#/$defs/handle_claim_revocation/properties/proof/allOf/1/properties/proof_purpose",
-                    "values": [
-                      "revocation_authorization"
-                    ]
-                  }
+                  "const": "revocation_authorization"
                 }
               }
             }
@@ -404,15 +290,7 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.schema.handle_claim.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "handle-claim.schema.json#/$defs/handle_claim_status_view/properties/schema",
-            "owner": "handle-claim.schema.json#/$defs/handle_claim_status_view/properties/schema",
-            "values": [
-              "ak.schema.handle_claim.v1"
-            ]
-          }
+          "const": "ak.schema.handle_claim.v1"
         },
         "claim": {
           "$ref": "#/$defs/handle_claim_core"
@@ -423,17 +301,7 @@
             "pending",
             "verified",
             "revoked"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "handle-claim.schema.json#/$defs/handle_claim_status_view/properties/status",
-            "owner": "handle-claim.schema.json#/$defs/handle_claim_status_view/properties/status",
-            "values": [
-              "pending",
-              "verified",
-              "revoked"
-            ]
-          }
+          ]
         },
         "evaluated_at": {
           "$ref": "#/$defs/timestamp",
@@ -471,26 +339,10 @@
               ],
               "properties": {
                 "domain": {
-                  "const": "ak.handle_claim_status.v1",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "handle-claim.schema.json#/$defs/handle_claim_status_view/properties/status_proof/allOf/1/properties/domain",
-                    "owner": "handle-claim.schema.json#/$defs/handle_claim_status_view/properties/status_proof/allOf/1/properties/domain",
-                    "values": [
-                      "ak.handle_claim_status.v1"
-                    ]
-                  }
+                  "const": "ak.handle_claim_status.v1"
                 },
                 "proof_purpose": {
-                  "const": "status_attestation",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "handle-claim.schema.json#/$defs/handle_claim_status_view/properties/status_proof/allOf/1/properties/proof_purpose",
-                    "owner": "handle-claim.schema.json#/$defs/handle_claim_status_view/properties/status_proof/allOf/1/properties/proof_purpose",
-                    "values": [
-                      "status_attestation"
-                    ]
-                  }
+                  "const": "status_attestation"
                 }
               }
             }
@@ -503,15 +355,7 @@
           "if": {
             "properties": {
               "status": {
-                "const": "verified",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "handle-claim.schema.json#/$defs/handle_claim_status_view/allOf/0/if/properties/status",
-                  "owner": "handle-claim.schema.json#/$defs/handle_claim_status_view/allOf/0/if/properties/status",
-                  "values": [
-                    "verified"
-                  ]
-                }
+                "const": "verified"
               }
             },
             "required": [
@@ -533,15 +377,7 @@
           "if": {
             "properties": {
               "status": {
-                "const": "revoked",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "handle-claim.schema.json#/$defs/handle_claim_status_view/allOf/1/if/properties/status",
-                  "owner": "handle-claim.schema.json#/$defs/handle_claim_status_view/allOf/1/if/properties/status",
-                  "values": [
-                    "revoked"
-                  ]
-                }
+                "const": "revoked"
               }
             },
             "required": [
@@ -567,15 +403,7 @@
           "if": {
             "properties": {
               "status": {
-                "const": "pending",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "handle-claim.schema.json#/$defs/handle_claim_status_view/allOf/2/if/properties/status",
-                  "owner": "handle-claim.schema.json#/$defs/handle_claim_status_view/allOf/2/if/properties/status",
-                  "values": [
-                    "pending"
-                  ]
-                }
+                "const": "pending"
               }
             },
             "required": [

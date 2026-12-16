@@ -29,15 +29,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "ak.message.stream",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "signal-message-stream.schema.json#/$defs/common_properties/properties/kind",
-            "owner": "signal-message-stream.schema.json#/$defs/common_properties/properties/kind",
-            "values": [
-              "ak.message.stream"
-            ]
-          }
+          "const": "ak.message.stream"
         },
         "payload_sequence": {
           "description": "Strictly increasing but non-contiguous sequence within (sender_actor_id, sender_device_id, canonical scope_ref), including the complete ActorId. It is independent of the per-stream sequence and participates in generic Signal replay handling.",
@@ -67,17 +59,7 @@
             "keyframe",
             "delta",
             "abort"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "signal-message-stream.schema.json#/$defs/common_properties/properties/frame_kind",
-            "owner": "signal-message-stream.schema.json#/$defs/common_properties/properties/frame_kind",
-            "values": [
-              "keyframe",
-              "delta",
-              "abort"
-            ]
-          }
+          ]
         }
       }
     },
@@ -104,15 +86,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "ak.message.stream",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "signal-message-stream.schema.json#/$defs/keyframe/allOf/1/properties/kind",
-                "owner": "signal-message-stream.schema.json#/$defs/keyframe/allOf/1/properties/kind",
-                "values": [
-                  "ak.message.stream"
-                ]
-              }
+              "const": "ak.message.stream"
             },
             "payload_sequence": {
               "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -136,30 +110,13 @@
               "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
             },
             "frame_kind": {
-              "const": "keyframe",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "signal-message-stream.schema.json#/$defs/keyframe/allOf/1/properties/frame_kind",
-                "owner": "signal-message-stream.schema.json#/$defs/keyframe/allOf/1/properties/frame_kind",
-                "values": [
-                  "keyframe"
-                ]
-              }
+              "const": "keyframe"
             },
             "format": {
               "enum": [
                 "plain",
                 "markdown"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "signal-message-stream.schema.json#/$defs/keyframe/allOf/1/properties/format",
-                "owner": "signal-message-stream.schema.json#/$defs/keyframe/allOf/1/properties/format",
-                "values": [
-                  "plain",
-                  "markdown"
-                ]
-              }
+              ]
             },
             "text": {
               "$ref": "#/$defs/preview_text"
@@ -185,15 +142,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "ak.message.stream",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "signal-message-stream.schema.json#/$defs/delta/allOf/1/properties/kind",
-                "owner": "signal-message-stream.schema.json#/$defs/delta/allOf/1/properties/kind",
-                "values": [
-                  "ak.message.stream"
-                ]
-              }
+              "const": "ak.message.stream"
             },
             "payload_sequence": {
               "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -218,27 +167,11 @@
               "not": {
                 "enum": [
                   "0"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "decimal_text",
-                  "authority": "signal-message-stream.schema.json#/$defs/delta/allOf/1/properties/sequence/not",
-                  "owner": "signal-message-stream.schema.json#/$defs/delta/allOf/1/properties/sequence/not",
-                  "values": [
-                    "0"
-                  ]
-                }
+                ]
               }
             },
             "frame_kind": {
-              "const": "delta",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "signal-message-stream.schema.json#/$defs/delta/allOf/1/properties/frame_kind",
-                "owner": "signal-message-stream.schema.json#/$defs/delta/allOf/1/properties/frame_kind",
-                "values": [
-                  "delta"
-                ]
-              }
+              "const": "delta"
             },
             "base_sequence": {
               "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -270,15 +203,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "ak.message.stream",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "signal-message-stream.schema.json#/$defs/abort/allOf/1/properties/kind",
-                "owner": "signal-message-stream.schema.json#/$defs/abort/allOf/1/properties/kind",
-                "values": [
-                  "ak.message.stream"
-                ]
-              }
+              "const": "ak.message.stream"
             },
             "payload_sequence": {
               "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -303,44 +228,18 @@
               "not": {
                 "enum": [
                   "0"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "decimal_text",
-                  "authority": "signal-message-stream.schema.json#/$defs/abort/allOf/1/properties/sequence/not",
-                  "owner": "signal-message-stream.schema.json#/$defs/abort/allOf/1/properties/sequence/not",
-                  "values": [
-                    "0"
-                  ]
-                }
+                ]
               }
             },
             "frame_kind": {
-              "const": "abort",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "signal-message-stream.schema.json#/$defs/abort/allOf/1/properties/frame_kind",
-                "owner": "signal-message-stream.schema.json#/$defs/abort/allOf/1/properties/frame_kind",
-                "values": [
-                  "abort"
-                ]
-              }
+              "const": "abort"
             },
             "reason_code": {
               "enum": [
                 "generation_cancelled",
                 "generation_failed",
                 "superseded"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "signal-message-stream.schema.json#/$defs/abort/allOf/1/properties/reason_code",
-                "owner": "signal-message-stream.schema.json#/$defs/abort/allOf/1/properties/reason_code",
-                "values": [
-                  "generation_cancelled",
-                  "generation_failed",
-                  "superseded"
-                ]
-              }
+              ]
             }
           },
           "additionalProperties": false
@@ -361,15 +260,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "sidecar_context",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "signal-message-stream.schema.json#/$defs/target_ref/oneOf/1/properties/kind",
-                "owner": "signal-message-stream.schema.json#/$defs/target_ref/oneOf/1/properties/kind",
-                "values": [
-                  "sidecar_context"
-                ]
-              }
+              "const": "sidecar_context"
             },
             "source_context_ref": {
               "$ref": "./event-payload.schema.json#/$defs/sidecar_context_attach_payload/properties/source_context_ref"

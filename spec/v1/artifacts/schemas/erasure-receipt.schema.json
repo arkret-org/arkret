@@ -18,15 +18,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.erasure_receipt.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "erasure-receipt.schema.json#/properties/schema",
-        "owner": "erasure-receipt.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.erasure_receipt.v1"
-        ]
-      }
+      "const": "ak.schema.erasure_receipt.v1"
     },
     "receipt_id": {
       "type": "string",
@@ -53,16 +45,6 @@
         "partially_completed",
         "blocked_by_legal_hold"
       ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "erasure-receipt.schema.json#/properties/outcome",
-        "owner": "erasure-receipt.schema.json#/properties/outcome",
-        "values": [
-          "completed",
-          "partially_completed",
-          "blocked_by_legal_hold"
-        ]
-      },
       "x-arkret-outcome-scope": "one_storage_boundary_erasure_execution_attempt"
     },
     "erased_classes": {
@@ -79,23 +61,7 @@
           "search_index_entries",
           "derived_plaintext",
           "media_derivatives"
-        ],
-        "x-arkret-value-ownership": {
-          "class": "owned_symbol",
-          "authority": "erasure-receipt.schema.json#/properties/erased_classes/items",
-          "owner": "erasure-receipt.schema.json#/properties/erased_classes/items",
-          "values": [
-            "canonical_payload_bytes",
-            "blob_bytes",
-            "projection_rows",
-            "account_private_state",
-            "push_routes",
-            "device_secrets",
-            "search_index_entries",
-            "derived_plaintext",
-            "media_derivatives"
-          ]
-        }
+        ]
       },
       "uniqueItems": true
     },
@@ -179,14 +145,6 @@
         "properties": {
           "outcome": {
             "const": "blocked_by_legal_hold",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "erasure-receipt.schema.json#/allOf/0/if/properties/outcome",
-              "owner": "erasure-receipt.schema.json#/allOf/0/if/properties/outcome",
-              "values": [
-                "blocked_by_legal_hold"
-              ]
-            },
             "x-arkret-outcome-scope": "one_storage_boundary_erasure_execution_attempt"
           }
         },
@@ -222,15 +180,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "event",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "erasure-receipt.schema.json#/$defs/trigger/oneOf/0/properties/kind",
-                "owner": "erasure-receipt.schema.json#/$defs/trigger/oneOf/0/properties/kind",
-                "values": [
-                  "event"
-                ]
-              }
+              "const": "event"
             },
             "event_id": {
               "$ref": "./common-ids.schema.json#/$defs/event_id",
@@ -247,15 +197,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "account_status_record",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "erasure-receipt.schema.json#/$defs/trigger/oneOf/1/properties/kind",
-                "owner": "erasure-receipt.schema.json#/$defs/trigger/oneOf/1/properties/kind",
-                "values": [
-                  "account_status_record"
-                ]
-              }
+              "const": "account_status_record"
             },
             "account_status_record_id": {
               "$ref": "./common-ids.schema.json#/$defs/account_status_record_id"
@@ -295,15 +237,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "principal",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "erasure-receipt.schema.json#/$defs/principal_subject/properties/kind",
-            "owner": "erasure-receipt.schema.json#/$defs/principal_subject/properties/kind",
-            "values": [
-              "principal"
-            ]
-          }
+          "const": "principal"
         },
         "subject_ref": {
           "$ref": "#/$defs/did_core_id"
@@ -319,15 +253,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "erasure-receipt.schema.json#/$defs/realm_subject/properties/kind",
-            "owner": "erasure-receipt.schema.json#/$defs/realm_subject/properties/kind",
-            "values": [
-              "realm"
-            ]
-          }
+          "const": "realm"
         },
         "subject_ref": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -343,15 +269,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "event",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "erasure-receipt.schema.json#/$defs/event_subject/properties/kind",
-            "owner": "erasure-receipt.schema.json#/$defs/event_subject/properties/kind",
-            "values": [
-              "event"
-            ]
-          }
+          "const": "event"
         },
         "subject_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -367,15 +285,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "blob",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "erasure-receipt.schema.json#/$defs/blob_subject/properties/kind",
-            "owner": "erasure-receipt.schema.json#/$defs/blob_subject/properties/kind",
-            "values": [
-              "blob"
-            ]
-          }
+          "const": "blob"
         },
         "subject_ref": {
           "$ref": "./common-ids.schema.json#/$defs/blob_ref"
@@ -391,15 +301,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "device",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "erasure-receipt.schema.json#/$defs/device_subject/properties/kind",
-            "owner": "erasure-receipt.schema.json#/$defs/device_subject/properties/kind",
-            "values": [
-              "device"
-            ]
-          }
+          "const": "device"
         },
         "subject_ref": {
           "$ref": "./common-ids.schema.json#/$defs/device_id"
@@ -415,15 +317,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "account_private_state",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "erasure-receipt.schema.json#/$defs/account_private_state_subject/properties/kind",
-            "owner": "erasure-receipt.schema.json#/$defs/account_private_state_subject/properties/kind",
-            "values": [
-              "account_private_state"
-            ]
-          }
+          "const": "account_private_state"
         },
         "subject_ref": {
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
@@ -449,23 +343,7 @@
             "device_secret_store",
             "media_derivatives",
             "service_defined"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "erasure-receipt.schema.json#/$defs/scope/properties/storage_boundary",
-            "owner": "erasure-receipt.schema.json#/$defs/scope/properties/storage_boundary",
-            "values": [
-              "canonical_log_minimization",
-              "blob_store",
-              "projection_store",
-              "account_private_store",
-              "search_index",
-              "push_routes",
-              "device_secret_store",
-              "media_derivatives",
-              "service_defined"
-            ]
-          }
+          ]
         },
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"

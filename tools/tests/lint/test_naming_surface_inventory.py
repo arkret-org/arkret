@@ -70,7 +70,7 @@ class NamingSurfaceInventoryTests(unittest.TestCase):
         rows = [row for row in self.rows(schema) if row["category"] == "schema.enum_or_const"]
         self.assertEqual(len(rows), 4)
         self.assertEqual([row["literal"] for row in rows], [False, "accepted", 1, None])
-        self.assertEqual(rows[0]["ownership"], "undeclared")
+        self.assertEqual(rows[0]["ownership"], "numeric")
         self.assertEqual(rows[1]["declared_owner"], "one#/$defs/values")
 
     def test_openapi_schema_parameters_headers_operations_and_examples_are_separate(self):

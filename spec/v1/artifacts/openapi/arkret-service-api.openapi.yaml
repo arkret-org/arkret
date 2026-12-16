@@ -3565,29 +3565,18 @@ paths:
                   - detail
                   properties:
                     type:
-                      enum: &id001
+                      enum:
                       - https://arkret.org/problems/duplicate_conflict
                       - https://arkret.org/problems/session_grant_replay_indeterminate
                       - https://arkret.org/problems/device_revocation_pending
                       - https://arkret.org/problems/device_revoked
                       - https://arkret.org/problems/device_generation_fenced
-                      x-arkret-value-ownership:
-                        class: uri
-                        authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/0/properties/type
-                        owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/0/properties/type
-                        values: *id001
                     title:
                       type: string
                       minLength: 1
                       maxLength: 160
                     status:
                       const: 409
-                      x-arkret-value-ownership:
-                        class: numeric
-                        authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/0/properties/status
-                        owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/0/properties/status
-                        values:
-                        - 409
                     detail:
                       type: string
                       minLength: 1
@@ -3632,24 +3621,12 @@ paths:
                   properties:
                     type:
                       const: https://arkret.org/problems/session_grant_replay_terminal
-                      x-arkret-value-ownership:
-                        class: uri
-                        authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/type
-                        owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/type
-                        values:
-                        - https://arkret.org/problems/session_grant_replay_terminal
                     title:
                       type: string
                       minLength: 1
                       maxLength: 160
                     status:
                       const: 409
-                      x-arkret-value-ownership:
-                        class: numeric
-                        authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/status
-                        owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/status
-                        values:
-                        - 409
                     detail:
                       type: string
                       minLength: 1
@@ -3671,14 +3648,9 @@ paths:
                       $ref: ../schemas/common-ids.schema.json#/$defs/session_grant_id
                     state:
                       type: string
-                      enum: &id002
+                      enum:
                       - revoked
                       - superseded
-                      x-arkret-value-ownership:
-                        class: owned_symbol
-                        authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/state
-                        owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/state
-                        values: *id002
                   additionalProperties: true
         '410':
           description: The recorded exact-replay outcome has expired; the issuer returns its session_grant_id/state
@@ -3712,24 +3684,12 @@ paths:
                 properties:
                   type:
                     const: https://arkret.org/problems/session_grant_replay_expired
-                    x-arkret-value-ownership:
-                      class: uri
-                      authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/410/content/application~1problem+json/schema/properties/type
-                      owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/410/content/application~1problem+json/schema/properties/type
-                      values:
-                      - https://arkret.org/problems/session_grant_replay_expired
                   title:
                     type: string
                     minLength: 1
                     maxLength: 160
                   status:
                     const: 410
-                    x-arkret-value-ownership:
-                      class: numeric
-                      authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/410/content/application~1problem+json/schema/properties/status
-                      owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/410/content/application~1problem+json/schema/properties/status
-                      values:
-                      - 410
                   detail:
                     type: string
                     minLength: 1
@@ -3756,12 +3716,6 @@ paths:
                       failure path and names the issuer-ledger state that caused the rejection, so the problem document
                       stays self-describing next to SessionGrantReplayTerminalProblemExtensions. It is not a success-only
                       outcome constant.'
-                    x-arkret-value-ownership:
-                      class: owned_symbol
-                      authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/410/content/application~1problem+json/schema/properties/state
-                      owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/410/content/application~1problem+json/schema/properties/state
-                      values:
-                      - expired
                 additionalProperties: true
         '400':
           description: Possible registered errors include json_invalid.
@@ -3900,29 +3854,18 @@ paths:
                   - detail
                   properties:
                     type:
-                      enum: &id003
+                      enum:
                       - https://arkret.org/problems/duplicate_conflict
                       - https://arkret.org/problems/session_grant_replay_indeterminate
                       - https://arkret.org/problems/device_revocation_pending
                       - https://arkret.org/problems/device_revoked
                       - https://arkret.org/problems/device_generation_fenced
-                      x-arkret-value-ownership:
-                        class: uri
-                        authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/0/properties/type
-                        owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/0/properties/type
-                        values: *id003
                     title:
                       type: string
                       minLength: 1
                       maxLength: 160
                     status:
                       const: 409
-                      x-arkret-value-ownership:
-                        class: numeric
-                        authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/0/properties/status
-                        owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/0/properties/status
-                        values:
-                        - 409
                     detail:
                       type: string
                       minLength: 1
@@ -3967,24 +3910,12 @@ paths:
                   properties:
                     type:
                       const: https://arkret.org/problems/session_grant_replay_terminal
-                      x-arkret-value-ownership:
-                        class: uri
-                        authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/type
-                        owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/type
-                        values:
-                        - https://arkret.org/problems/session_grant_replay_terminal
                     title:
                       type: string
                       minLength: 1
                       maxLength: 160
                     status:
                       const: 409
-                      x-arkret-value-ownership:
-                        class: numeric
-                        authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/status
-                        owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/status
-                        values:
-                        - 409
                     detail:
                       type: string
                       minLength: 1
@@ -4006,14 +3937,9 @@ paths:
                       $ref: ../schemas/common-ids.schema.json#/$defs/session_grant_id
                     state:
                       type: string
-                      enum: &id004
+                      enum:
                       - revoked
                       - superseded
-                      x-arkret-value-ownership:
-                        class: owned_symbol
-                        authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/state
-                        owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/state
-                        values: *id004
                   additionalProperties: true
         '410':
           description: The recorded successor has expired; the issuer returns its session_grant_id/state and creates
@@ -4047,24 +3973,12 @@ paths:
                 properties:
                   type:
                     const: https://arkret.org/problems/session_grant_replay_expired
-                    x-arkret-value-ownership:
-                      class: uri
-                      authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/410/content/application~1problem+json/schema/properties/type
-                      owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/410/content/application~1problem+json/schema/properties/type
-                      values:
-                      - https://arkret.org/problems/session_grant_replay_expired
                   title:
                     type: string
                     minLength: 1
                     maxLength: 160
                   status:
                     const: 410
-                    x-arkret-value-ownership:
-                      class: numeric
-                      authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/410/content/application~1problem+json/schema/properties/status
-                      owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/410/content/application~1problem+json/schema/properties/status
-                      values:
-                      - 410
                   detail:
                     type: string
                     minLength: 1
@@ -4091,12 +4005,6 @@ paths:
                       failure path and names the issuer-ledger state that caused the rejection, so the problem document
                       stays self-describing next to SessionGrantReplayTerminalProblemExtensions. It is not a success-only
                       outcome constant.'
-                    x-arkret-value-ownership:
-                      class: owned_symbol
-                      authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/410/content/application~1problem+json/schema/properties/state
-                      owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/410/content/application~1problem+json/schema/properties/state
-                      values:
-                      - expired
                 additionalProperties: true
         '400':
           description: Possible registered errors include audience_mismatch, grant_already_consumed, json_invalid,
@@ -4243,26 +4151,15 @@ paths:
                 - detail
                 properties:
                   type:
-                    enum: &id005
+                    enum:
                     - https://arkret.org/problems/duplicate_conflict
                     - https://arkret.org/problems/session_grant_replay_indeterminate
-                    x-arkret-value-ownership:
-                      class: uri
-                      authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1revoke/post/responses/409/content/application~1problem+json/schema/properties/type
-                      owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1revoke/post/responses/409/content/application~1problem+json/schema/properties/type
-                      values: *id005
                   title:
                     type: string
                     minLength: 1
                     maxLength: 160
                   status:
                     const: 409
-                    x-arkret-value-ownership:
-                      class: numeric
-                      authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1revoke/post/responses/409/content/application~1problem+json/schema/properties/status
-                      owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1revoke/post/responses/409/content/application~1problem+json/schema/properties/status
-                      values:
-                      - 409
                   detail:
                     type: string
                     minLength: 1
@@ -5385,9 +5282,6 @@ paths:
                 x-arkret-value-ownership:
                   class: external_literal
                   authority: https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2
-                  owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1open~1principals~1{principal_id}~1resolution/get/responses/200/headers/Cache-Control/schema
-                  values:
-                  - no-store, no-transform
           content:
             application/json:
               schema:
@@ -5524,9 +5418,6 @@ paths:
                 x-arkret-value-ownership:
                   class: external_literal
                   authority: https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2
-                  owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1open~1services~1{service_id}~1resolution/get/responses/200/headers/Cache-Control/schema
-                  values:
-                  - no-store, no-transform
           content:
             application/json:
               schema:
@@ -9351,14 +9242,9 @@ paths:
         required: true
         schema:
           type: string
-          enum: &id006
+          enum:
           - station
           - identity_registry
-          x-arkret-value-ownership:
-            class: owned_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1service-registrations/get/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1root~1identity~1service-registrations/get/parameters/0/schema
-            values: *id006
       - name: public_base_url
         in: query
         required: true
@@ -12277,17 +12163,12 @@ paths:
         required: false
         schema:
           type: string
-          enum: &id007
+          enum:
           - pending_outgoing
           - pending_incoming
           - accepted
           - rejected
           - tombstoned
-          x-arkret-value-ownership:
-            class: owned_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1contacts/get/parameters/0/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1contacts/get/parameters/0/schema
-            values: *id007
       - name: cursor
         in: query
         required: false
@@ -13568,9 +13449,6 @@ paths:
                 x-arkret-value-ownership:
                   class: external_literal
                   authority: https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2
-                  owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1identity~1resolution-audit~1query/post/responses/200/headers/Cache-Control/schema
-                  values:
-                  - no-store, no-transform
           content:
             application/json:
               schema:
@@ -13661,9 +13539,6 @@ paths:
                 x-arkret-value-ownership:
                   class: external_literal
                   authority: https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2
-                  owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1invite-locators/post/responses/200/headers/Cache-Control/schema
-                  values:
-                  - private, no-store
           content:
             application/json:
               schema:
@@ -13844,9 +13719,6 @@ paths:
                 x-arkret-value-ownership:
                   class: external_literal
                   authority: https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2
-                  owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1invite-locators~1rotate/post/responses/200/headers/Cache-Control/schema
-                  values:
-                  - private, no-store
           content:
             application/json:
               schema:
@@ -14207,13 +14079,8 @@ paths:
           forbid this filter.
         schema:
           type: string
-          enum: &id008
+          enum:
           - secret_storage
-          x-arkret-value-ownership:
-            class: owned_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/1/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/1/schema
-            values: *id008
       - in: query
         name: cursor
         required: false
@@ -14256,14 +14123,9 @@ paths:
           old-Event access.'
         schema:
           type: string
-          enum: &id009
+          enum:
           - series_predecessor
           - archive_inventory
-          x-arkret-value-ownership:
-            class: owned_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/5/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/5/schema
-            values: *id009
       - in: query
         name: realm_id
         required: false
@@ -16706,15 +16568,10 @@ paths:
         required: false
         schema:
           type: string
-          enum: &id010
+          enum:
           - outbound
           - inbound
           - both
-          x-arkret-value-ownership:
-            class: owned_symbol
-            authority: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1realms~1{realm_id}~1links/get/parameters/1/schema
-            owner: arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1realms~1{realm_id}~1links/get/parameters/1/schema
-            values: *id010
       - name: allowed_link_kinds
         in: query
         required: false

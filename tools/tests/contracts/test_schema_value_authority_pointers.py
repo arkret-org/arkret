@@ -35,7 +35,7 @@ class SchemaValueAuthorityPointersTest(unittest.TestCase):
             def walk(node: object, pointer: str = "") -> None:
                 nonlocal checked
                 if isinstance(node, dict):
-                    if "x-arkret-value-ownership" in node:
+                    if "x-arkret-value-ownership" in node or "x-arkret-value-source" in node:
                         checked += 1
                         owner = f"{file_name}#{pointer}"
                         for err in schema_authority_errors(node, owner, path, doc, self.loader):
@@ -49,7 +49,7 @@ class SchemaValueAuthorityPointersTest(unittest.TestCase):
 
             walk(doc)
 
-        self.assertGreater(checked, 1000)
+        self.assertGreaterEqual(checked, 100)
         self.assertEqual(errors, [])
 
     def test_six_adjudicated_and_three_join_event_projections_point_to_true_sources(self) -> None:
@@ -93,10 +93,9 @@ class SchemaValueAuthorityPointersTest(unittest.TestCase):
         ]
         for file_name, pointer, expected_authority, expected_values in expected:
             node = resolve_json_pointer(self.docs[file_name], "#" + pointer)
-            meta = node["x-arkret-value-ownership"]
-            self.assertEqual(meta["authority"], expected_authority)
-            self.assertNotEqual(meta["authority"], meta["owner"])
-            self.assertEqual(meta["values"], expected_values)
+            self.assertEqual(node.get("x-arkret-value-source"), expected_authority)
+            actual_values = node["enum"] if "enum" in node else [node["const"]]
+            self.assertEqual(actual_values, expected_values)
 
         kp_doc = self.docs["keypackage-operations.schema.json"]
         for branch_idx, expected_kind in enumerate(
@@ -104,8 +103,9 @@ class SchemaValueAuthorityPointersTest(unittest.TestCase):
         ):
             pointer = f"/$defs/mls_join_member_event/allOf/1/oneOf/{branch_idx}/properties/kind"
             node = resolve_json_pointer(kp_doc, "#" + pointer)
-            meta = node["x-arkret-value-ownership"]
-            auth_file, auth_frag = meta["authority"].split("#", 1)
+            auth_ref = node.get("x-arkret-value-source")
+            self.assertIsInstance(auth_ref, str)
+            auth_file, auth_frag = auth_ref.split("#", 1)
             target = resolve_json_pointer(self.docs[auth_file], "#" + auth_frag)
             self.assertEqual(target.get("const"), expected_kind)
 

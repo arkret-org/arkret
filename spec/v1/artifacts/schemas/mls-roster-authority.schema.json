@@ -169,15 +169,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "genesis",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "mls-roster-authority.schema.json#/$defs/roster_genesis_record/properties/kind",
-            "owner": "mls-roster-authority.schema.json#/$defs/roster_genesis_record/properties/kind",
-            "values": [
-              "genesis"
-            ]
-          }
+          "const": "genesis"
         },
         "genesis_event_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -214,15 +206,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "add",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "mls-roster-authority.schema.json#/$defs/roster_add_record/properties/kind",
-            "owner": "mls-roster-authority.schema.json#/$defs/roster_add_record/properties/kind",
-            "values": [
-              "add"
-            ]
-          }
+          "const": "add"
         },
         "commit_event_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -237,15 +221,7 @@
           "not": {
             "enum": [
               "0"
-            ],
-            "x-arkret-value-ownership": {
-              "class": "decimal_text",
-              "authority": "mls-roster-authority.schema.json#/$defs/roster_add_record/properties/epoch/not",
-              "owner": "mls-roster-authority.schema.json#/$defs/roster_add_record/properties/epoch/not",
-              "values": [
-                "0"
-              ]
-            }
+            ]
           }
         },
         "consumed_proposal_ordinal": {
@@ -523,15 +499,7 @@
                     "contains": {
                       "properties": {
                         "kind": {
-                          "const": "recovery",
-                          "x-arkret-value-ownership": {
-                            "class": "owned_symbol",
-                            "authority": "mls-roster-authority.schema.json#/$defs/self_roster_read_response_body/allOf/0/if/properties/roster/properties/records/contains/properties/kind",
-                            "owner": "mls-roster-authority.schema.json#/$defs/self_roster_read_response_body/allOf/0/if/properties/roster/properties/records/contains/properties/kind",
-                            "values": [
-                              "recovery"
-                            ]
-                          }
+                          "const": "recovery"
                         }
                       },
                       "required": [
@@ -571,15 +539,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "recovery",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "mls-roster-authority.schema.json#/$defs/roster_recovery_record/properties/kind",
-            "owner": "mls-roster-authority.schema.json#/$defs/roster_recovery_record/properties/kind",
-            "values": [
-              "recovery"
-            ]
-          }
+          "const": "recovery"
         },
         "commit_event": {
           "allOf": [
@@ -589,15 +549,7 @@
             {
               "properties": {
                 "kind": {
-                  "const": "ak.mls.commit",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "mls-roster-authority.schema.json#/$defs/roster_recovery_record/properties/commit_event/allOf/1/properties/kind",
-                    "owner": "mls-roster-authority.schema.json#/$defs/roster_recovery_record/properties/commit_event/allOf/1/properties/kind",
-                    "values": [
-                      "ak.mls.commit"
-                    ]
-                  }
+                  "const": "ak.mls.commit"
                 },
                 "payload": {
                   "required": [
@@ -734,17 +686,7 @@
             "genesis",
             "active_endpoint",
             "dependency"
-          ],
-          "x-arkret-value-ownership": {
-            "owner": "mls-roster-authority.schema.json#/$defs/roster_installation_source/properties/purpose",
-            "authority": "mls-roster-authority.schema.json#/$defs/roster_installation_source/properties/purpose",
-            "values": [
-              "genesis",
-              "active_endpoint",
-              "dependency"
-            ],
-            "class": "owned_symbol"
-          }
+          ]
         }
       },
       "additionalProperties": false

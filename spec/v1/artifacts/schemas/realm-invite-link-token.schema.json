@@ -12,15 +12,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.realm_invite_link_token.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "realm-invite-link-token.schema.json#/properties/schema",
-        "owner": "realm-invite-link-token.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.realm_invite_link_token.v1"
-        ]
-      }
+      "const": "ak.schema.realm_invite_link_token.v1"
     },
     "realm_id": {
       "$ref": "./common-ids.schema.json#/$defs/realm_id"

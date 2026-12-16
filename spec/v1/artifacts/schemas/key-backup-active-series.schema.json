@@ -16,15 +16,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.key_backup_active_series.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "key-backup-active-series.schema.json#/properties/schema",
-        "owner": "key-backup-active-series.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.key_backup_active_series.v1"
-        ]
-      }
+      "const": "ak.schema.key_backup_active_series.v1"
     },
     "actor_id": {
       "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -74,11 +66,7 @@
           ],
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "key-backup-active-series.schema.json#/properties/signature_proof/properties/signature_algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         },
         "signature": {
@@ -105,15 +93,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "key-backup-active-series.schema.json#/properties/effective_scope/oneOf/0/properties/kind",
-                "owner": "key-backup-active-series.schema.json#/properties/effective_scope/oneOf/0/properties/kind",
-                "values": [
-                  "realm"
-                ]
-              }
+              "const": "realm"
             },
             "realm_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -149,15 +129,7 @@
       "type": "string",
       "enum": [
         "secret_storage"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "key-backup-active-series.schema.json#/$defs/backup_kind",
-        "owner": "key-backup-active-series.schema.json#/$defs/backup_kind",
-        "values": [
-          "secret_storage"
-        ]
-      }
+      ]
     },
     "backup_series_id": {
       "$ref": "./agent-operations.schema.json#/$defs/backup_series_id"
@@ -170,15 +142,7 @@
           "actor_id": {
             "properties": {
               "kind": {
-                "const": "realm",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "key-backup-active-series.schema.json#/allOf/0/if/properties/actor_id/properties/kind",
-                  "owner": "key-backup-active-series.schema.json#/allOf/0/if/properties/actor_id/properties/kind",
-                  "values": [
-                    "realm"
-                  ]
-                }
+                "const": "realm"
               }
             },
             "required": [

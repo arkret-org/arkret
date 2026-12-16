@@ -40,15 +40,7 @@
             "method_version_evidence": {
               "properties": {
                 "method": {
-                  "const": "did:webvh",
-                  "x-arkret-value-ownership": {
-                    "class": "uri",
-                    "authority": "applet-registration-epoch-evidence.schema.json#/allOf/0/oneOf/0/properties/method_version_evidence/properties/method",
-                    "owner": "applet-registration-epoch-evidence.schema.json#/allOf/0/oneOf/0/properties/method_version_evidence/properties/method",
-                    "values": [
-                      "did:webvh"
-                    ]
-                  }
+                  "const": "did:webvh"
                 }
               }
             }
@@ -64,15 +56,7 @@
             "method_version_evidence": {
               "properties": {
                 "method": {
-                  "const": "did:key",
-                  "x-arkret-value-ownership": {
-                    "class": "uri",
-                    "authority": "applet-registration-epoch-evidence.schema.json#/allOf/0/oneOf/1/properties/method_version_evidence/properties/method",
-                    "owner": "applet-registration-epoch-evidence.schema.json#/allOf/0/oneOf/1/properties/method_version_evidence/properties/method",
-                    "values": [
-                      "did:key"
-                    ]
-                  }
+                  "const": "did:key"
                 }
               }
             }

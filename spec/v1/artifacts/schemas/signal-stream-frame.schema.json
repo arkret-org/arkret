@@ -30,15 +30,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "signal",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "signal-stream-frame.schema.json#/$defs/signal/properties/kind",
-            "owner": "signal-stream-frame.schema.json#/$defs/signal/properties/kind",
-            "values": [
-              "signal"
-            ]
-          }
+          "const": "signal"
         },
         "envelope": {
           "$ref": "./signal-envelope.schema.json"
@@ -56,15 +48,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "heartbeat",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "signal-stream-frame.schema.json#/$defs/heartbeat/properties/kind",
-            "owner": "signal-stream-frame.schema.json#/$defs/heartbeat/properties/kind",
-            "values": [
-              "heartbeat"
-            ]
-          }
+          "const": "heartbeat"
         }
       },
       "additionalProperties": false
@@ -76,15 +60,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "drain",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "signal-stream-frame.schema.json#/$defs/drain/properties/kind",
-            "owner": "signal-stream-frame.schema.json#/$defs/drain/properties/kind",
-            "values": [
-              "drain"
-            ]
-          }
+          "const": "drain"
         },
         "reconnect_after_ms": {
           "type": "integer",
@@ -105,15 +81,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "unauthorized",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "signal-stream-frame.schema.json#/$defs/unauthorized/properties/kind",
-            "owner": "signal-stream-frame.schema.json#/$defs/unauthorized/properties/kind",
-            "values": [
-              "unauthorized"
-            ]
-          }
+          "const": "unauthorized"
         },
         "reason": {
           "type": "string",
@@ -195,15 +163,7 @@
         "owner_actions": {
           "type": "array",
           "items": {
-            "const": "ak.message.create",
-            "x-arkret-value-ownership": {
-              "class": "namespaced_symbol",
-              "authority": "signal-stream-frame.schema.json#/$defs/product_authority/properties/owner_actions/items",
-              "owner": "signal-stream-frame.schema.json#/$defs/product_authority/properties/owner_actions/items",
-              "values": [
-                "ak.message.create"
-              ]
-            }
+            "const": "ak.message.create"
           },
           "maxItems": 1,
           "uniqueItems": true
@@ -215,17 +175,7 @@
               "ak.message.create",
               "ak.message.stream.send",
               "ak.typing.broadcast"
-            ],
-            "x-arkret-value-ownership": {
-              "class": "namespaced_symbol",
-              "authority": "signal-stream-frame.schema.json#/$defs/product_authority/properties/profile_actions/items",
-              "owner": "signal-stream-frame.schema.json#/$defs/product_authority/properties/profile_actions/items",
-              "values": [
-                "ak.message.create",
-                "ak.message.stream.send",
-                "ak.typing.broadcast"
-              ]
-            }
+            ]
           },
           "maxItems": 3,
           "uniqueItems": true
@@ -271,15 +221,7 @@
         "historical_controller_owner_actions": {
           "type": "array",
           "items": {
-            "const": "ak.message.create",
-            "x-arkret-value-ownership": {
-              "class": "namespaced_symbol",
-              "authority": "signal-stream-frame.schema.json#/$defs/agent_product_authority/properties/historical_controller_owner_actions/items",
-              "owner": "signal-stream-frame.schema.json#/$defs/agent_product_authority/properties/historical_controller_owner_actions/items",
-              "values": [
-                "ak.message.create"
-              ]
-            }
+            "const": "ak.message.create"
           },
           "maxItems": 1,
           "uniqueItems": true
@@ -287,15 +229,7 @@
         "current_controller_owner_actions": {
           "type": "array",
           "items": {
-            "const": "ak.message.create",
-            "x-arkret-value-ownership": {
-              "class": "namespaced_symbol",
-              "authority": "signal-stream-frame.schema.json#/$defs/agent_product_authority/properties/current_controller_owner_actions/items",
-              "owner": "signal-stream-frame.schema.json#/$defs/agent_product_authority/properties/current_controller_owner_actions/items",
-              "values": [
-                "ak.message.create"
-              ]
-            }
+            "const": "ak.message.create"
           },
           "maxItems": 1,
           "uniqueItems": true
@@ -331,15 +265,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "owner",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "signal-stream-frame.schema.json#/$defs/sidecar_signal_sender/oneOf/0/properties/kind",
-                "owner": "signal-stream-frame.schema.json#/$defs/sidecar_signal_sender/oneOf/0/properties/kind",
-                "values": [
-                  "owner"
-                ]
-              }
+              "const": "owner"
             },
             "active": {
               "type": "boolean"
@@ -362,15 +288,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "agent",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "signal-stream-frame.schema.json#/$defs/sidecar_signal_sender/oneOf/1/properties/kind",
-                "owner": "signal-stream-frame.schema.json#/$defs/sidecar_signal_sender/oneOf/1/properties/kind",
-                "values": [
-                  "agent"
-                ]
-              }
+              "const": "agent"
             },
             "admission_generation": {
               "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -392,17 +310,7 @@
                   "ak.message.stream.send",
                   "ak.sidecar.write",
                   "ak.typing.broadcast"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "signal-stream-frame.schema.json#/$defs/sidecar_signal_sender/oneOf/1/properties/key_scope/items",
-                  "owner": "signal-stream-frame.schema.json#/$defs/sidecar_signal_sender/oneOf/1/properties/key_scope/items",
-                  "values": [
-                    "ak.message.stream.send",
-                    "ak.sidecar.write",
-                    "ak.typing.broadcast"
-                  ]
-                }
+                ]
               },
               "maxItems": 3,
               "uniqueItems": true
@@ -425,15 +333,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "sidecar",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "signal-stream-frame.schema.json#/$defs/sidecar_product_authority/properties/kind",
-            "owner": "signal-stream-frame.schema.json#/$defs/sidecar_product_authority/properties/kind",
-            "values": [
-              "sidecar"
-            ]
-          }
+          "const": "sidecar"
         },
         "authority_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
@@ -478,15 +378,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "call_media_lease",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "signal-stream-frame.schema.json#/$defs/call_media_lease/properties/kind",
-            "owner": "signal-stream-frame.schema.json#/$defs/call_media_lease/properties/kind",
-            "values": [
-              "call_media_lease"
-            ]
-          }
+          "const": "call_media_lease"
         },
         "scope_ref": {
           "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"

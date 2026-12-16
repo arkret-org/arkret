@@ -45,15 +45,7 @@
       "description": "Present on the materialised object. MUST be absent from the create Event payload: zh/models/common-fields.md derives it from the create Event's own event_id (retyped), so a payload-supplied id would be a second, forgeable truth."
     },
     "schema": {
-      "const": "ak.schema.realm.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "realm.schema.json#/properties/schema",
-        "owner": "realm.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.realm.v1"
-        ]
-      }
+      "const": "ak.schema.realm.v1"
     },
     "purpose": {
       "$ref": "./realm-genesis.schema.json#/properties/purpose",
@@ -73,16 +65,7 @@
         "standard",
         "high_assurance"
       ],
-      "description": "Optional security class. 'high_assurance' forbids federation_policy=open and SHOULD use stricter resolver/E2EE/audit defaults. Omitted = 'standard'.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "realm.schema.json#/properties/security_class",
-        "owner": "realm.schema.json#/properties/security_class",
-        "values": [
-          "standard",
-          "high_assurance"
-        ]
-      }
+      "description": "Optional security class. 'high_assurance' forbids federation_policy=open and SHOULD use stricter resolver/E2EE/audit defaults. Omitted = 'standard'."
     },
     "trust_domain": {
       "$ref": "#/$defs/trust_domain",
@@ -104,15 +87,7 @@
       "minItems": 1,
       "uniqueItems": true,
       "contains": {
-        "const": "ak.schema.realm.v1",
-        "x-arkret-value-ownership": {
-          "class": "namespaced_symbol",
-          "authority": "realm.schema.json#/properties/schema_refs/contains",
-          "owner": "realm.schema.json#/properties/schema_refs/contains",
-          "values": [
-            "ak.schema.realm.v1"
-          ]
-        }
+        "const": "ak.schema.realm.v1"
       },
       "description": "Currently activated registered schema id set. It carries no Realm structural role: the signed ak.schema.realm_genesis.v1 purpose is the only authority for Realm class (zh/models/realm-and-space.md section 2.3), so a profile id here would be a second, editable class discriminator. The core member ak.schema.realm.v1 is initialised by the genesis reducer, is always present and can never be removed. Every other member MUST be a registered ak.schema.*.vN id; third-party namespaces are not accepted and no registered Event mints a non-ak. schema id. ak.realm.schema replaces this whole set (realm_schema_payload); policy, deployment conformance and operation-local profiles have their own carriers and are forbidden here."
     },
@@ -161,20 +136,7 @@
         "unlisted",
         "invite_only",
         "secret"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "realm.schema.json#/properties/default_discoverability",
-        "owner": "realm.schema.json#/properties/default_discoverability",
-        "values": [
-          "public",
-          "listed",
-          "restricted",
-          "unlisted",
-          "invite_only",
-          "secret"
-        ]
-      }
+      ]
     },
     "default_join_rule": {
       "type": "string",
@@ -185,20 +147,7 @@
         "restricted",
         "knock_restricted",
         "closed"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "realm.schema.json#/properties/default_join_rule",
-        "owner": "realm.schema.json#/properties/default_join_rule",
-        "values": [
-          "public",
-          "invite",
-          "knock",
-          "restricted",
-          "knock_restricted",
-          "closed"
-        ]
-      }
+      ]
     },
     "history_access": {
       "type": "string",
@@ -206,16 +155,7 @@
         "since_join",
         "all_history_for_current_members"
       ],
-      "description": "Scope-local authorized historical range; both values are supported by recoverable application encryption. Same Actor endpoint replacement preserves its original authorized floor.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "realm.schema.json#/properties/history_access",
-        "owner": "realm.schema.json#/properties/history_access",
-        "values": [
-          "since_join",
-          "all_history_for_current_members"
-        ]
-      }
+      "description": "Scope-local authorized historical range; both values are supported by recoverable application encryption. Same Actor endpoint replacement preserves its original authorized floor."
     },
     "encryption_backup_strategy": {
       "$ref": "./content-encryption.schema.json#/$defs/encryption_backup_strategy"
@@ -244,18 +184,7 @@
         "restricted",
         "closed",
         "quarantine"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "realm.schema.json#/properties/federation_policy",
-        "owner": "realm.schema.json#/properties/federation_policy",
-        "values": [
-          "open",
-          "restricted",
-          "closed",
-          "quarantine"
-        ]
-      }
+      ]
     },
     "max_authority_lifetime_ms": {
       "type": "integer",

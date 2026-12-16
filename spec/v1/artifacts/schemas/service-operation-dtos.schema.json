@@ -200,15 +200,7 @@
       ],
       "properties": {
         "status": {
-          "const": "never_written",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/StrandWatchCurrentNeverWritten/properties/status",
-            "owner": "service-operation-dtos.schema.json#/$defs/StrandWatchCurrentNeverWritten/properties/status",
-            "values": [
-              "never_written"
-            ]
-          }
+          "const": "never_written"
         },
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -236,15 +228,7 @@
       ],
       "properties": {
         "status": {
-          "const": "current",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/StrandWatchCurrentPresent/properties/status",
-            "owner": "service-operation-dtos.schema.json#/$defs/StrandWatchCurrentPresent/properties/status",
-            "values": [
-              "current"
-            ]
-          }
+          "const": "current"
         },
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -332,17 +316,7 @@
             "thumbnail",
             "download"
           ],
-          "description": "Intended rendering / download mode. Servers MAY apply purpose-specific Content-Disposition or rate limits.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/BlobPresignRequestBody/properties/purpose",
-            "owner": "service-operation-dtos.schema.json#/$defs/BlobPresignRequestBody/properties/purpose",
-            "values": [
-              "media_inline",
-              "thumbnail",
-              "download"
-            ]
-          }
+          "description": "Intended rendering / download mode. Servers MAY apply purpose-specific Content-Disposition or rate limits."
         }
       }
     },
@@ -420,11 +394,7 @@
           "const": "Ed25519",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "service-operation-dtos.schema.json#/$defs/ArkretNativeMediaBackendToken/properties/signature_algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         }
       }
@@ -491,19 +461,7 @@
             "janus",
             "arkret_native",
             "moq_relay"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeResponseBody/properties/backend_kind",
-            "owner": "service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeResponseBody/properties/backend_kind",
-            "values": [
-              "livekit",
-              "mediasoup",
-              "janus",
-              "arkret_native",
-              "moq_relay"
-            ]
-          }
+          ]
         },
         "media": {
           "$ref": "./call-invitation-operations.schema.json#/$defs/media",
@@ -515,15 +473,7 @@
           "if": {
             "properties": {
               "backend_kind": {
-                "const": "arkret_native",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeResponseBody/allOf/0/if/properties/backend_kind",
-                  "owner": "service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeResponseBody/allOf/0/if/properties/backend_kind",
-                  "values": [
-                    "arkret_native"
-                  ]
-                }
+                "const": "arkret_native"
               }
             },
             "required": [
@@ -803,17 +753,7 @@
             "accepted",
             "duplicate",
             "pending"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/DidOperationSubmitResponseBody/properties/status",
-            "owner": "service-operation-dtos.schema.json#/$defs/DidOperationSubmitResponseBody/properties/status",
-            "values": [
-              "accepted",
-              "duplicate",
-              "pending"
-            ]
-          }
+          ]
         },
         "did": {
           "$ref": "./common-ids.schema.json#/$defs/did"
@@ -887,15 +827,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "human",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "service-operation-dtos.schema.json#/$defs/DirectConversationFoundingAuthorityEvidence/oneOf/0/properties/kind",
-                "owner": "service-operation-dtos.schema.json#/$defs/DirectConversationFoundingAuthorityEvidence/oneOf/0/properties/kind",
-                "values": [
-                  "human"
-                ]
-              }
+              "const": "human"
             },
             "contact_round_evidence": {
               "$ref": "./contact-operations.schema.json#/$defs/contact_round_evidence_bundle",
@@ -913,15 +845,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "controller_agent",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "service-operation-dtos.schema.json#/$defs/DirectConversationFoundingAuthorityEvidence/oneOf/1/properties/kind",
-                "owner": "service-operation-dtos.schema.json#/$defs/DirectConversationFoundingAuthorityEvidence/oneOf/1/properties/kind",
-                "values": [
-                  "controller_agent"
-                ]
-              }
+              "const": "controller_agent"
             },
             "agent_provision_ref": {
               "$ref": "./principal-operations.schema.json#/$defs/event_id",
@@ -946,18 +870,7 @@
         "delivered",
         "cancelled_authority_lost"
       ],
-      "description": "Closed lifecycle for one frozen distinct Realm fanout target. Authority loss is terminal and a later rejoin never revives the old target.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "service-operation-dtos.schema.json#/$defs/EventDeliveryTargetState",
-        "owner": "service-operation-dtos.schema.json#/$defs/EventDeliveryTargetState",
-        "values": [
-          "pending_route",
-          "pending_delivery",
-          "delivered",
-          "cancelled_authority_lost"
-        ]
-      }
+      "description": "Closed lifecycle for one frozen distinct Realm fanout target. Authority loss is terminal and a later rejoin never revives the old target."
     },
     "EventDeliveryTargetStatus": {
       "type": "object",
@@ -1024,20 +937,7 @@
                 "ak.agent.participation.set",
                 "ak.device.push_route",
                 "ak.read_cursor.advance"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitRequestBody/properties/event/properties/kind",
-                "owner": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitRequestBody/properties/event/properties/kind",
-                "values": [
-                  "ak.account_data.set",
-                  "ak.agent.action_reject",
-                  "ak.agent.action_request",
-                  "ak.agent.participation.set",
-                  "ak.device.push_route",
-                  "ak.read_cursor.advance"
-                ]
-              }
+              ]
             }
           },
           "required": [
@@ -1059,15 +959,7 @@
           ],
           "properties": {
             "event_kind": {
-              "const": "ak.device.push_route",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody/oneOf/0/properties/event_kind",
-                "owner": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody/oneOf/0/properties/event_kind",
-                "values": [
-                  "ak.device.push_route"
-                ]
-              }
+              "const": "ak.device.push_route"
             },
             "accepted_event_id": {
               "$ref": "#/$defs/EventId"
@@ -1091,16 +983,7 @@
               "enum": [
                 "ak.agent.action_reject",
                 "ak.agent.action_request"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody/oneOf/1/properties/event_kind",
-                "owner": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody/oneOf/1/properties/event_kind",
-                "values": [
-                  "ak.agent.action_reject",
-                  "ak.agent.action_request"
-                ]
-              }
+              ]
             },
             "accepted_event_id": {
               "$ref": "#/$defs/EventId"
@@ -1118,15 +1001,7 @@
           ],
           "properties": {
             "event_kind": {
-              "const": "ak.account_data.set",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody/oneOf/2/properties/event_kind",
-                "owner": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody/oneOf/2/properties/event_kind",
-                "values": [
-                  "ak.account_data.set"
-                ]
-              }
+              "const": "ak.account_data.set"
             },
             "accepted_event_id": {
               "$ref": "#/$defs/EventId"
@@ -1150,15 +1025,7 @@
           ],
           "properties": {
             "event_kind": {
-              "const": "ak.read_cursor.advance",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody/oneOf/3/properties/event_kind",
-                "owner": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody/oneOf/3/properties/event_kind",
-                "values": [
-                  "ak.read_cursor.advance"
-                ]
-              }
+              "const": "ak.read_cursor.advance"
             },
             "accepted_event_id": {
               "$ref": "#/$defs/EventId"
@@ -1178,15 +1045,7 @@
           ],
           "properties": {
             "event_kind": {
-              "const": "ak.agent.participation.set",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody/oneOf/4/properties/event_kind",
-                "owner": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody/oneOf/4/properties/event_kind",
-                "values": [
-                  "ak.agent.participation.set"
-                ]
-              }
+              "const": "ak.agent.participation.set"
             },
             "accepted_event_id": {
               "$ref": "#/$defs/EventId"
@@ -1196,15 +1055,7 @@
               "not": {
                 "enum": [
                   "0"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "decimal_text",
-                  "authority": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody/oneOf/4/properties/revision/not",
-                  "owner": "service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody/oneOf/4/properties/revision/not",
-                  "values": [
-                    "0"
-                  ]
-                }
+                ]
               },
               "description": "Accepted positive signed-64 decimal server revision (\"1\"..\"9223372036854775807\") for this (controller_account_id, agent_id, target_scope) entry."
             }
@@ -1271,15 +1122,7 @@
             "event": {
               "properties": {
                 "kind": {
-                  "const": "ak.mls.genesis",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/mls_group_state_material/properties/event/properties/kind",
-                    "owner": "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/mls_group_state_material/properties/event/properties/kind",
-                    "values": [
-                      "ak.mls.genesis"
-                    ]
-                  }
+                  "const": "ak.mls.genesis"
                 }
               },
               "required": [
@@ -1296,15 +1139,7 @@
             "event": {
               "properties": {
                 "kind": {
-                  "const": "ak.agent.key.authorize",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/agent_runtime_key_claim/properties/event/properties/kind",
-                    "owner": "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/dependentSchemas/agent_runtime_key_claim/properties/event/properties/kind",
-                    "values": [
-                      "ak.agent.key.authorize"
-                    ]
-                  }
+                  "const": "ak.agent.key.authorize"
                 }
               },
               "required": [
@@ -1363,15 +1198,7 @@
               "event": {
                 "properties": {
                   "kind": {
-                    "const": "ak.agent.key.authorize",
-                    "x-arkret-value-ownership": {
-                      "class": "namespaced_symbol",
-                      "authority": "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/allOf/1/if/properties/event/properties/kind",
-                      "owner": "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/allOf/1/if/properties/event/properties/kind",
-                      "values": [
-                        "ak.agent.key.authorize"
-                      ]
-                    }
+                    "const": "ak.agent.key.authorize"
                   }
                 },
                 "required": [
@@ -1582,15 +1409,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "did_webvh",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/DidWebvhIdentityMethodEvidence/properties/kind",
-            "owner": "service-operation-dtos.schema.json#/$defs/DidWebvhIdentityMethodEvidence/properties/kind",
-            "values": [
-              "did_webvh"
-            ]
-          }
+          "const": "did_webvh"
         },
         "version_id": {
           "type": "string",
@@ -1620,15 +1439,7 @@
           "items": {
             "enum": [
               "did_webvh"
-            ],
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "service-operation-dtos.schema.json#/$defs/IdentityResolveRequestBody/properties/requested_evidence_kinds/items",
-              "owner": "service-operation-dtos.schema.json#/$defs/IdentityResolveRequestBody/properties/requested_evidence_kinds/items",
-              "values": [
-                "did_webvh"
-              ]
-            }
+            ]
           }
         }
       },
@@ -1793,16 +1604,7 @@
             "resolved_verification_method",
             "governance_quorum"
           ],
-          "description": "resolved_verification_method: a single signature by a verification method that is in the organization DID's control relationship at version_id. governance_quorum: a threshold of signatures from the organization's governance key set. Witness attestation is neither of these and MUST NOT be substituted for control evidence (identity-did.md §8.1).",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/OrganizationControlProof/properties/proof_kind",
-            "owner": "service-operation-dtos.schema.json#/$defs/OrganizationControlProof/properties/proof_kind",
-            "values": [
-              "resolved_verification_method",
-              "governance_quorum"
-            ]
-          }
+          "description": "resolved_verification_method: a single signature by a verification method that is in the organization DID's control relationship at version_id. governance_quorum: a threshold of signatures from the organization's governance key set. Witness attestation is neither of these and MUST NOT be substituted for control evidence (identity-did.md §8.1)."
         },
         "min_signature_count": {
           "type": "integer",
@@ -1825,15 +1627,7 @@
           "if": {
             "properties": {
               "proof_kind": {
-                "const": "governance_quorum",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "service-operation-dtos.schema.json#/$defs/OrganizationControlProof/allOf/0/if/properties/proof_kind",
-                  "owner": "service-operation-dtos.schema.json#/$defs/OrganizationControlProof/allOf/0/if/properties/proof_kind",
-                  "values": [
-                    "governance_quorum"
-                  ]
-                }
+                "const": "governance_quorum"
               }
             },
             "required": [
@@ -1887,15 +1681,7 @@
         },
         "purpose": {
           "const": "ak.organization_registration_control_proof.v1",
-          "description": "Fixed purpose tag, identical to the signing context of OrganizationControlProof.proofs[]. A proof produced for any other purpose MUST NOT verify here.",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/OrganizationRegistrationChallenge/properties/purpose",
-            "owner": "service-operation-dtos.schema.json#/$defs/OrganizationRegistrationChallenge/properties/purpose",
-            "values": [
-              "ak.organization_registration_control_proof.v1"
-            ]
-          }
+          "description": "Fixed purpose tag, identical to the signing context of OrganizationControlProof.proofs[]. A proof produced for any other purpose MUST NOT verify here."
         },
         "nonce": {
           "type": "string",
@@ -2051,16 +1837,7 @@
                 "active",
                 "revoked"
               ],
-              "description": "The issuer's assertion at signing time. It is a floor, not a guarantee: a receiver MUST still consult the issuer's current revocation state before relying on the handle for display, because a self-asserted active is exactly what a revoked attestation would also carry.",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "service-operation-dtos.schema.json#/$defs/OrganizationRegistrationEnsureRequestBody/properties/handle_attestation/properties/status",
-                "owner": "service-operation-dtos.schema.json#/$defs/OrganizationRegistrationEnsureRequestBody/properties/handle_attestation/properties/status",
-                "values": [
-                  "active",
-                  "revoked"
-                ]
-              }
+              "description": "The issuer's assertion at signing time. It is a floor, not a guarantee: a receiver MUST still consult the issuer's current revocation state before relying on the handle for display, because a self-asserted active is exactly what a revoked attestation would also carry."
             },
             "expires_at": {
               "$ref": "./time.schema.json#/$defs/timestamp"
@@ -2143,16 +1920,7 @@
             "resolved_verification_method",
             "governance_quorum"
           ],
-          "description": "Mirrors OrganizationControlProof.proof_kind so a later auditor can tell which commitment control_key_digest is over without re-fetching the original request.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/OrganizationRegistrationReceipt/properties/control_proof_kind",
-            "owner": "service-operation-dtos.schema.json#/$defs/OrganizationRegistrationReceipt/properties/control_proof_kind",
-            "values": [
-              "resolved_verification_method",
-              "governance_quorum"
-            ]
-          }
+          "description": "Mirrors OrganizationControlProof.proof_kind so a later auditor can tell which commitment control_key_digest is over without re-fetching the original request."
         },
         "control_key_digest": {
           "type": "string",
@@ -2177,17 +1945,7 @@
             "stale",
             "revoked"
           ],
-          "description": "Closed lifecycle. active: control evidence is current. stale: the pinned version no longer reflects current control (controller rotation) or the evidence has aged out; low-risk reads may continue but high-risk paths MUST fail closed until a successful refresh. revoked: terminal for this generation, whether withdrawn locally, atomically superseded by a new generation, or forced by deactivation of the external DID. A signed historical receipt can retain status=active as an immutable audit artifact, but it authorizes only while its generation is the registry current generation and that registry state is active.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/OrganizationRegistrationReceipt/properties/status",
-            "owner": "service-operation-dtos.schema.json#/$defs/OrganizationRegistrationReceipt/properties/status",
-            "values": [
-              "active",
-              "stale",
-              "revoked"
-            ]
-          }
+          "description": "Closed lifecycle. active: control evidence is current. stale: the pinned version no longer reflects current control (controller rotation) or the evidence has aged out; low-risk reads may continue but high-risk paths MUST fail closed until a successful refresh. revoked: terminal for this generation, whether withdrawn locally, atomically superseded by a new generation, or forced by deactivation of the external DID. A signed historical receipt can retain status=active as an immutable audit artifact, but it authorizes only while its generation is the registry current generation and that registry state is active."
         },
         "issued_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
@@ -2260,16 +2018,7 @@
             "organization_registration_superseded",
             "organization_registration_withdrawn"
           ],
-          "description": "Closed reason set. superseded: replaced by a new binding for the same organization. withdrawn: the deployment or the organization ended the relationship.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/OrganizationRegistrationRevokeRequestBody/properties/reason_code",
-            "owner": "service-operation-dtos.schema.json#/$defs/OrganizationRegistrationRevokeRequestBody/properties/reason_code",
-            "values": [
-              "organization_registration_superseded",
-              "organization_registration_withdrawn"
-            ]
-          }
+          "description": "Closed reason set. superseded: replaced by a new binding for the same organization. withdrawn: the deployment or the organization ended the relationship."
         }
       }
     },
@@ -2280,17 +2029,7 @@
         "organization_realm_endorse",
         "organization_service_delegate"
       ],
-      "description": "Closed set of local administrative scopes a registration may delegate. organization_profile_manage covers this deployment's local organization profile and display; organization_realm_endorse permits issuing ak.realm.organization statements on the organization's behalf; organization_service_delegate permits declaring organization-to-service delegations locally. The set is closed because an open scope vocabulary would let a deployment mint authority the organization never consented to. Holding a scope is a permission to act later, not an action: registration by itself creates no Realm, membership, governance-Station authority, capability or service delegation.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "service-operation-dtos.schema.json#/$defs/OrganizationRegistrationScope",
-        "owner": "service-operation-dtos.schema.json#/$defs/OrganizationRegistrationScope",
-        "values": [
-          "organization_profile_manage",
-          "organization_realm_endorse",
-          "organization_service_delegate"
-        ]
-      }
+      "description": "Closed set of local administrative scopes a registration may delegate. organization_profile_manage covers this deployment's local organization profile and display; organization_realm_endorse permits issuing ak.realm.organization statements on the organization's behalf; organization_service_delegate permits declaring organization-to-service delegations locally. The set is closed because an open scope vocabulary would let a deployment mint authority the organization never consented to. Holding a scope is a permission to act later, not an action: registration by itself creates no Realm, membership, governance-Station authority, capability or service delegation."
     },
     "ProjectionAssignedToRelation": {
       "type": "object",
@@ -2394,17 +2133,7 @@
             "active",
             "archived",
             "tombstoned"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/SpaceView/properties/state",
-            "owner": "service-operation-dtos.schema.json#/$defs/SpaceView/properties/state",
-            "values": [
-              "active",
-              "archived",
-              "tombstoned"
-            ]
-          }
+          ]
         },
         "state_changed_at": {
           "$ref": "./time.schema.json#/$defs/nullable_timestamp"
@@ -2533,17 +2262,7 @@
             "active",
             "archived",
             "redacted"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/StrandView/properties/state",
-            "owner": "service-operation-dtos.schema.json#/$defs/StrandView/properties/state",
-            "values": [
-              "active",
-              "archived",
-              "redacted"
-            ]
-          }
+          ]
         },
         "state_changed_at": {
           "$ref": "./time.schema.json#/$defs/nullable_timestamp"
@@ -2561,22 +2280,7 @@
                 "done",
                 "cancelled",
                 "superseded"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "service-operation-dtos.schema.json#/$defs/StrandView/properties/stage/oneOf/0",
-                "owner": "service-operation-dtos.schema.json#/$defs/StrandView/properties/stage/oneOf/0",
-                "values": [
-                  "draft",
-                  "proposed",
-                  "planned",
-                  "in_progress",
-                  "blocked",
-                  "done",
-                  "cancelled",
-                  "superseded"
-                ]
-              }
+              ]
             },
             {
               "type": "null"
@@ -2721,15 +2425,7 @@
             "format": "uri"
           },
           "contains": {
-            "const": "https://www.w3.org/ns/did/v1",
-            "x-arkret-value-ownership": {
-              "class": "uri",
-              "authority": "service-operation-dtos.schema.json#/$defs/ServiceDidDocument/properties/@context/contains",
-              "owner": "service-operation-dtos.schema.json#/$defs/ServiceDidDocument/properties/@context/contains",
-              "values": [
-                "https://www.w3.org/ns/did/v1"
-              ]
-            }
+            "const": "https://www.w3.org/ns/did/v1"
           }
         },
         "id": {
@@ -2803,11 +2499,7 @@
           "const": "ArkretService",
           "x-arkret-value-ownership": {
             "class": "registered_literal",
-            "authority": "../registry/contract-registry.json#/did_document_contract_registry/arkret_service_types/0/type",
-            "owner": "service-operation-dtos.schema.json#/$defs/ServiceDidEndpoint/properties/type",
-            "values": [
-              "ArkretService"
-            ]
+            "authority": "../registry/contract-registry.json#/did_document_contract_registry/arkret_service_types/0/type"
           }
         },
         "service_kind": {
@@ -2815,16 +2507,7 @@
           "enum": [
             "station",
             "identity_registry"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/ServiceDidEndpoint/properties/service_kind",
-            "owner": "service-operation-dtos.schema.json#/$defs/ServiceDidEndpoint/properties/service_kind",
-            "values": [
-              "station",
-              "identity_registry"
-            ]
-          }
+          ]
         },
         "serviceEndpoint": {
           "type": "string",
@@ -2862,11 +2545,7 @@
           "const": "Multikey",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.w3.org/TR/controller-document/#multikey",
-            "owner": "service-operation-dtos.schema.json#/$defs/ServiceDidVerificationMethod/properties/type",
-            "values": [
-              "Multikey"
-            ]
+            "authority": "https://www.w3.org/TR/controller-document/#multikey"
           }
         },
         "controller": {
@@ -2931,16 +2610,7 @@
           "enum": [
             "station",
             "identity_registry"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/ServiceRegistrationKey/properties/service_kind",
-            "owner": "service-operation-dtos.schema.json#/$defs/ServiceRegistrationKey/properties/service_kind",
-            "values": [
-              "station",
-              "identity_registry"
-            ]
-          }
+          ]
         },
         "public_base_url": {
           "type": "string",
@@ -3054,22 +2724,14 @@
           "const": "DataIntegrityProof",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.w3.org/TR/vc-data-integrity/#proofs",
-            "owner": "service-operation-dtos.schema.json#/$defs/ServiceWebvhDataIntegrityProof/properties/type",
-            "values": [
-              "DataIntegrityProof"
-            ]
+            "authority": "https://www.w3.org/TR/vc-data-integrity/#proofs"
           }
         },
         "cryptosuite": {
           "const": "eddsa-jcs-2022",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.w3.org/TR/vc-di-eddsa/#eddsa-jcs-2022",
-            "owner": "service-operation-dtos.schema.json#/$defs/ServiceWebvhDataIntegrityProof/properties/cryptosuite",
-            "values": [
-              "eddsa-jcs-2022"
-            ]
+            "authority": "https://www.w3.org/TR/vc-di-eddsa/#eddsa-jcs-2022"
           }
         },
         "verificationMethod": {
@@ -3080,11 +2742,7 @@
           "const": "assertionMethod",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.w3.org/TR/did-core/#assertion",
-            "owner": "service-operation-dtos.schema.json#/$defs/ServiceWebvhDataIntegrityProof/properties/proofPurpose",
-            "values": [
-              "assertionMethod"
-            ]
+            "authority": "https://www.w3.org/TR/did-core/#assertion"
           }
         },
         "proofValue": {
@@ -3167,15 +2825,7 @@
           "pattern": "^[1-9A-HJ-NP-Za-km-z]+$"
         },
         "method": {
-          "const": "did:webvh:1.0",
-          "x-arkret-value-ownership": {
-            "class": "uri",
-            "authority": "service-operation-dtos.schema.json#/$defs/ServiceWebvhInceptionParameters/properties/method",
-            "owner": "service-operation-dtos.schema.json#/$defs/ServiceWebvhInceptionParameters/properties/method",
-            "values": [
-              "did:webvh:1.0"
-            ]
-          }
+          "const": "did:webvh:1.0"
         },
         "portable": {
           "type": "boolean",
@@ -3211,16 +2861,7 @@
         "standard",
         "recovery_session"
       ],
-      "description": "Closed credential class. recovery_session is a <=15 minute, non-refreshable, DPoP-bound candidate-device grant restricted to the exact recovery operation set; recovery completion issues a distinct standard grant.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantCredentialClass",
-        "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantCredentialClass",
-        "values": [
-          "standard",
-          "recovery_session"
-        ]
-      }
+      "description": "Closed credential class. recovery_session is a <=15 minute, non-refreshable, DPoP-bound candidate-device grant restricted to the exact recovery operation set; recovery completion issues a distinct standard grant."
     },
     "SessionGrantDeviceBinding": {
       "type": "object",
@@ -3338,32 +2979,14 @@
       ],
       "properties": {
         "context": {
-          "const": "ak.session_grant_accepted_device_possession_proof.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/AcceptedDevicePossessionProof/properties/context",
-            "owner": "service-operation-dtos.schema.json#/$defs/AcceptedDevicePossessionProof/properties/context",
-            "values": [
-              "ak.session_grant_accepted_device_possession_proof.v1"
-            ]
-          }
+          "const": "ak.session_grant_accepted_device_possession_proof.v1"
         },
         "purpose": {
           "enum": [
             "session_grant_issue",
             "session_grant_refresh",
             "recovery_completion_grant_issue"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/AcceptedDevicePossessionProof/properties/purpose",
-            "owner": "service-operation-dtos.schema.json#/$defs/AcceptedDevicePossessionProof/properties/purpose",
-            "values": [
-              "session_grant_issue",
-              "session_grant_refresh",
-              "recovery_completion_grant_issue"
-            ]
-          }
+          ]
         },
         "request_id": {
           "type": "string",
@@ -3425,15 +3048,6 @@
           "if": {
             "properties": {
               "purpose": {
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "service-operation-dtos.schema.json#/$defs/AcceptedDevicePossessionProof/allOf/0/if/properties/purpose",
-                  "owner": "service-operation-dtos.schema.json#/$defs/AcceptedDevicePossessionProof/allOf/0/if/properties/purpose",
-                  "values": [
-                    "session_grant_issue",
-                    "recovery_completion_grant_issue"
-                  ]
-                },
                 "enum": [
                   "session_grant_issue",
                   "recovery_completion_grant_issue"
@@ -3498,15 +3112,7 @@
       ],
       "properties": {
         "context": {
-          "const": "ak.agent_session_refresh_proof.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/AgentSessionRefreshProof/properties/context",
-            "owner": "service-operation-dtos.schema.json#/$defs/AgentSessionRefreshProof/properties/context",
-            "values": [
-              "ak.agent_session_refresh_proof.v1"
-            ]
-          }
+          "const": "ak.agent_session_refresh_proof.v1"
         },
         "request_canonical_digest": {
           "type": "string",
@@ -3557,14 +3163,7 @@
               "properties": {
                 "purpose": {
                   "const": "session_grant_refresh",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "service-operation-dtos.schema.json#/$defs/AcceptedDevicePossessionProof/properties/purpose",
-                    "owner": "service-operation-dtos.schema.json#/$defs/HumanSessionGrantRefreshRequestBody/properties/accepted_device_possession_proof/allOf/1/properties/purpose",
-                    "values": [
-                      "session_grant_refresh"
-                    ]
-                  }
+                  "x-arkret-value-source": "service-operation-dtos.schema.json#/$defs/AcceptedDevicePossessionProof/properties/purpose"
                 }
               }
             }
@@ -3627,14 +3226,7 @@
               "properties": {
                 "purpose": {
                   "const": "session_grant_issue",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "service-operation-dtos.schema.json#/$defs/AcceptedDevicePossessionProof/properties/purpose",
-                    "owner": "service-operation-dtos.schema.json#/$defs/HumanSessionGrantRequestBody/properties/accepted_device_possession_proof/allOf/1/properties/purpose",
-                    "values": [
-                      "session_grant_issue"
-                    ]
-                  }
+                  "x-arkret-value-source": "service-operation-dtos.schema.json#/$defs/AcceptedDevicePossessionProof/properties/purpose"
                 }
               }
             }
@@ -3656,15 +3248,7 @@
       ],
       "properties": {
         "credential_class": {
-          "const": "recovery_session",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/RecoverySessionGrantRequestBody/properties/credential_class",
-            "owner": "service-operation-dtos.schema.json#/$defs/RecoverySessionGrantRequestBody/properties/credential_class",
-            "values": [
-              "recovery_session"
-            ]
-          }
+          "const": "recovery_session"
         },
         "request_id": {
           "type": "string",
@@ -3769,15 +3353,7 @@
           ],
           "properties": {
             "proof_kind": {
-              "const": "agent_key_proof",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "service-operation-dtos.schema.json#/$defs/AgentSessionGrantRequestBody/properties/proof/properties/proof_kind",
-                "owner": "service-operation-dtos.schema.json#/$defs/AgentSessionGrantRequestBody/properties/proof/properties/proof_kind",
-                "values": [
-                  "agent_key_proof"
-                ]
-              }
+              "const": "agent_key_proof"
             },
             "challenge": {
               "type": "string",
@@ -3861,15 +3437,7 @@
           ],
           "properties": {
             "accepted": {
-              "const": true,
-              "x-arkret-value-ownership": {
-                "class": "numeric",
-                "authority": "service-operation-dtos.schema.json#/$defs/SignalBatchItemOutcome/oneOf/0/properties/accepted",
-                "owner": "service-operation-dtos.schema.json#/$defs/SignalBatchItemOutcome/oneOf/0/properties/accepted",
-                "values": [
-                  true
-                ]
-              }
+              "const": true
             },
             "scope_ref": {
               "$ref": "./signal-envelope.schema.json#/properties/scope_ref"
@@ -3897,15 +3465,7 @@
           ],
           "properties": {
             "accepted": {
-              "const": false,
-              "x-arkret-value-ownership": {
-                "class": "numeric",
-                "authority": "service-operation-dtos.schema.json#/$defs/SignalBatchItemOutcome/oneOf/1/properties/accepted",
-                "owner": "service-operation-dtos.schema.json#/$defs/SignalBatchItemOutcome/oneOf/1/properties/accepted",
-                "values": [
-                  false
-                ]
-              }
+              "const": false
             },
             "scope_ref": {
               "$ref": "./signal-envelope.schema.json#/properties/scope_ref"
@@ -3965,15 +3525,7 @@
         },
         "status": {
           "const": "delivered",
-          "description": "Retained on purpose: DeviceMessagesSendResponseBody dispatches this item by its position in the delivered map, and the status member keeps a detached item self-describing against DeviceMessageUnknownEntry. It is a positional discriminator, not a success-only outcome constant.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/DeviceMessageDeliveredEntry/properties/status",
-            "owner": "service-operation-dtos.schema.json#/$defs/DeviceMessageDeliveredEntry/properties/status",
-            "values": [
-              "delivered"
-            ]
-          }
+          "description": "Retained on purpose: DeviceMessagesSendResponseBody dispatches this item by its position in the delivered map, and the status member keeps a detached item self-describing against DeviceMessageUnknownEntry. It is a positional discriminator, not a success-only outcome constant."
         }
       },
       "additionalProperties": false
@@ -3990,15 +3542,7 @@
         },
         "status": {
           "const": "unknown",
-          "description": "Retained on purpose: DeviceMessagesSendResponseBody dispatches this item by its position in the unknown_devices map, and the status member keeps a detached item self-describing against DeviceMessageDeliveredEntry. It is a positional discriminator, not a success-only outcome constant.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/DeviceMessageUnknownEntry/properties/status",
-            "owner": "service-operation-dtos.schema.json#/$defs/DeviceMessageUnknownEntry/properties/status",
-            "values": [
-              "unknown"
-            ]
-          }
+          "description": "Retained on purpose: DeviceMessagesSendResponseBody dispatches this item by its position in the unknown_devices map, and the status member keeps a detached item self-describing against DeviceMessageDeliveredEntry. It is a positional discriminator, not a success-only outcome constant."
         }
       },
       "additionalProperties": false
@@ -4017,15 +3561,7 @@
         "state": {
           "type": "string",
           "const": "expired",
-          "description": "Retained on purpose: this is an RFC 9457 Problem Details extension member on the failure path and names the issuer-ledger state that caused the rejection, so the problem document stays self-describing next to SessionGrantReplayTerminalProblemExtensions. It is not a success-only outcome constant.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantReplayExpiredProblemExtensions/properties/state",
-            "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantReplayExpiredProblemExtensions/properties/state",
-            "values": [
-              "expired"
-            ]
-          }
+          "description": "Retained on purpose: this is an RFC 9457 Problem Details extension member on the failure path and names the issuer-ledger state that caused the rejection, so the problem document stays self-describing next to SessionGrantReplayTerminalProblemExtensions. It is not a success-only outcome constant."
         }
       },
       "additionalProperties": false,
@@ -4047,16 +3583,7 @@
           "enum": [
             "revoked",
             "superseded"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantReplayTerminalProblemExtensions/properties/state",
-            "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantReplayTerminalProblemExtensions/properties/state",
-            "values": [
-              "revoked",
-              "superseded"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false,
@@ -4070,15 +3597,7 @@
       ],
       "properties": {
         "status": {
-          "const": "withheld",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/EventDisclosure/properties/status",
-            "owner": "service-operation-dtos.schema.json#/$defs/EventDisclosure/properties/status",
-            "values": [
-              "withheld"
-            ]
-          }
+          "const": "withheld"
         }
       },
       "additionalProperties": false
@@ -4346,16 +3865,7 @@
           "enum": [
             "account_handoff",
             "agent_key_proof"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantMetadata/properties/proof_kind",
-            "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantMetadata/properties/proof_kind",
-            "values": [
-              "account_handoff",
-              "agent_key_proof"
-            ]
-          }
+          ]
         },
         "scope_details": {
           "$ref": "#/$defs/SessionGrantScope"
@@ -4366,15 +3876,7 @@
           "if": {
             "properties": {
               "credential_class": {
-                "const": "recovery_session",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantMetadata/allOf/0/if/properties/credential_class",
-                  "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantMetadata/allOf/0/if/properties/credential_class",
-                  "values": [
-                    "recovery_session"
-                  ]
-                }
+                "const": "recovery_session"
               }
             },
             "required": [
@@ -4386,15 +3888,7 @@
               "holder_binding": {
                 "properties": {
                   "kind": {
-                    "const": "recovery_candidate_device",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantMetadata/allOf/0/then/properties/holder_binding/properties/kind",
-                      "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantMetadata/allOf/0/then/properties/holder_binding/properties/kind",
-                      "values": [
-                        "recovery_candidate_device"
-                      ]
-                    }
+                    "const": "recovery_candidate_device"
                   }
                 },
                 "required": [
@@ -4411,16 +3905,7 @@
                     "enum": [
                       "human_device",
                       "agent_runtime"
-                    ],
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantMetadata/allOf/0/else/properties/holder_binding/properties/kind",
-                      "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantMetadata/allOf/0/else/properties/holder_binding/properties/kind",
-                      "values": [
-                        "human_device",
-                        "agent_runtime"
-                      ]
-                    }
+                    ]
                   }
                 },
                 "required": [
@@ -4436,15 +3921,7 @@
               "holder_binding": {
                 "properties": {
                   "kind": {
-                    "const": "human_device",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantMetadata/allOf/1/if/properties/holder_binding/properties/kind",
-                      "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantMetadata/allOf/1/if/properties/holder_binding/properties/kind",
-                      "values": [
-                        "human_device"
-                      ]
-                    }
+                    "const": "human_device"
                   }
                 },
                 "required": [
@@ -4476,15 +3953,7 @@
               "holder_binding": {
                 "properties": {
                   "kind": {
-                    "const": "recovery_candidate_device",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantMetadata/allOf/2/if/properties/holder_binding/properties/kind",
-                      "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantMetadata/allOf/2/if/properties/holder_binding/properties/kind",
-                      "values": [
-                        "recovery_candidate_device"
-                      ]
-                    }
+                    "const": "recovery_candidate_device"
                   }
                 },
                 "required": [
@@ -4508,15 +3977,7 @@
               "holder_binding": {
                 "properties": {
                   "kind": {
-                    "const": "agent_runtime",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "service-operation-dtos.schema.json#/$defs/SessionGrantMetadata/allOf/3/if/properties/holder_binding/properties/kind",
-                      "owner": "service-operation-dtos.schema.json#/$defs/SessionGrantMetadata/allOf/3/if/properties/holder_binding/properties/kind",
-                      "values": [
-                        "agent_runtime"
-                      ]
-                    }
+                    "const": "agent_runtime"
                   }
                 },
                 "required": [

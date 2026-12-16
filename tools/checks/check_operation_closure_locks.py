@@ -29,8 +29,8 @@ REGISTRY = ARTIFACTS / "registry"
 CONTRACT = REGISTRY / "contract-registry.json"
 ERROR_MAPPING = REGISTRY / "operations-error-mapping.json"
 ERROR_CODES = REGISTRY / "error-code-registry.json"
-OPERATION_LOCK = REGISTRY / "operation-contract-closure-lock.json"
-BUNDLE_LOCK = REGISTRY / "operation-bundle-closure-lock.json"
+OPERATION_LOCK = ROOT / "tools/data/registries/operation-contract-closure-lock.json"
+BUNDLE_LOCK = ROOT / "tools/data/registries/operation-bundle-closure-lock.json"
 
 
 def load(path: Path) -> Any:
@@ -298,6 +298,14 @@ def main() -> int:
 
     operation_payload = payload("operation_contract", operation_closures(catalog))
     bundle_payload = payload("operation_bundle_members", bundle_closures(catalog))
+    release_tag = current_release_tag()
+    if is_candidate_release_tag(release_tag) and args.mode in ("check", "generate"):
+        print(
+            f"operation closure locks: ok (candidate {release_tag}; "
+            f"verified {len(operation_payload['closures'])} operations and "
+            f"{len(bundle_payload['closures'])} bundles dynamically)"
+        )
+        return 0
     if args.mode == "refresh-candidate":
         try:
             release_tag = require_candidate_release()

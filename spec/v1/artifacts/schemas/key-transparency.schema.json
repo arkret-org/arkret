@@ -18,15 +18,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.key_transparency.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "key-transparency.schema.json#/properties/schema",
-        "owner": "key-transparency.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.key_transparency.v1"
-        ]
-      }
+      "const": "ak.schema.key_transparency.v1"
     },
     "log_id": {
       "$ref": "#/$defs/did_core_id"
@@ -181,15 +173,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "account",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "key-transparency.schema.json#/$defs/subject/oneOf/0/properties/kind",
-                "owner": "key-transparency.schema.json#/$defs/subject/oneOf/0/properties/kind",
-                "values": [
-                  "account"
-                ]
-              }
+              "const": "account"
             },
             "account_id": {
               "$ref": "./common-ids.schema.json#/$defs/account_id"
@@ -205,15 +189,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "did_history",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "key-transparency.schema.json#/$defs/subject/oneOf/1/properties/kind",
-                "owner": "key-transparency.schema.json#/$defs/subject/oneOf/1/properties/kind",
-                "values": [
-                  "did_history"
-                ]
-              }
+              "const": "did_history"
             },
             "principal_id": {
               "$ref": "./common-ids.schema.json#/$defs/did_core_id",

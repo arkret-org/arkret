@@ -28,17 +28,7 @@
         "ak.self.account.stream.subscribe.v1",
         "ak.self.committed_event.stream.subscribe.v1",
         "ak.self.signal.stream.subscribe.v1"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "websocket-frame.schema.json#/$defs/operation_id",
-        "owner": "websocket-frame.schema.json#/$defs/operation_id",
-        "values": [
-          "ak.self.account.stream.subscribe.v1",
-          "ak.self.committed_event.stream.subscribe.v1",
-          "ak.self.signal.stream.subscribe.v1"
-        ]
-      }
+      ]
     },
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
@@ -83,15 +73,7 @@
               "if": {
                 "properties": {
                   "replace_filter": {
-                    "const": true,
-                    "x-arkret-value-ownership": {
-                      "class": "numeric",
-                      "authority": "websocket-frame.schema.json#/$defs/account_open_parameters/oneOf/1/allOf/0/if/properties/replace_filter",
-                      "owner": "websocket-frame.schema.json#/$defs/account_open_parameters/oneOf/1/allOf/0/if/properties/replace_filter",
-                      "values": [
-                        true
-                      ]
-                    }
+                    "const": true
                   }
                 },
                 "required": [
@@ -169,15 +151,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "challenge",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/challenge/properties/kind",
-            "owner": "websocket-frame.schema.json#/$defs/challenge/properties/kind",
-            "values": [
-              "challenge"
-            ]
-          }
+          "const": "challenge"
         },
         "connection_id": {
           "$ref": "#/$defs/connection_id"
@@ -201,15 +175,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "authenticate",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/authenticate/properties/kind",
-            "owner": "websocket-frame.schema.json#/$defs/authenticate/properties/kind",
-            "values": [
-              "authenticate"
-            ]
-          }
+          "const": "authenticate"
         },
         "connection_id": {
           "$ref": "#/$defs/connection_id"
@@ -245,15 +211,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "welcome",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/welcome/properties/kind",
-            "owner": "websocket-frame.schema.json#/$defs/welcome/properties/kind",
-            "values": [
-              "welcome"
-            ]
-          }
+          "const": "welcome"
         },
         "connection_id": {
           "$ref": "#/$defs/connection_id"
@@ -325,29 +283,13 @@
       ],
       "properties": {
         "kind": {
-          "const": "open",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/open_account/properties/kind",
-            "owner": "websocket-frame.schema.json#/$defs/open_account/properties/kind",
-            "values": [
-              "open"
-            ]
-          }
+          "const": "open"
         },
         "channel_id": {
           "$ref": "#/$defs/channel_id"
         },
         "operation_id": {
-          "const": "ak.self.account.stream.subscribe.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/open_account/properties/operation_id",
-            "owner": "websocket-frame.schema.json#/$defs/open_account/properties/operation_id",
-            "values": [
-              "ak.self.account.stream.subscribe.v1"
-            ]
-          }
+          "const": "ak.self.account.stream.subscribe.v1"
         },
         "parameters": {
           "$ref": "#/$defs/account_open_parameters"
@@ -365,29 +307,13 @@
       ],
       "properties": {
         "kind": {
-          "const": "open",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/open_events/properties/kind",
-            "owner": "websocket-frame.schema.json#/$defs/open_events/properties/kind",
-            "values": [
-              "open"
-            ]
-          }
+          "const": "open"
         },
         "channel_id": {
           "$ref": "#/$defs/channel_id"
         },
         "operation_id": {
-          "const": "ak.self.committed_event.stream.subscribe.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/open_events/properties/operation_id",
-            "owner": "websocket-frame.schema.json#/$defs/open_events/properties/operation_id",
-            "values": [
-              "ak.self.committed_event.stream.subscribe.v1"
-            ]
-          }
+          "const": "ak.self.committed_event.stream.subscribe.v1"
         },
         "parameters": {
           "$ref": "#/$defs/events_open_parameters"
@@ -405,29 +331,13 @@
       ],
       "properties": {
         "kind": {
-          "const": "open",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/open_signal/properties/kind",
-            "owner": "websocket-frame.schema.json#/$defs/open_signal/properties/kind",
-            "values": [
-              "open"
-            ]
-          }
+          "const": "open"
         },
         "channel_id": {
           "$ref": "#/$defs/channel_id"
         },
         "operation_id": {
-          "const": "ak.self.signal.stream.subscribe.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/open_signal/properties/operation_id",
-            "owner": "websocket-frame.schema.json#/$defs/open_signal/properties/operation_id",
-            "values": [
-              "ak.self.signal.stream.subscribe.v1"
-            ]
-          }
+          "const": "ak.self.signal.stream.subscribe.v1"
         },
         "parameters": {
           "$ref": "#/$defs/signal_open_parameters"
@@ -444,15 +354,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "opened",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/opened/properties/kind",
-            "owner": "websocket-frame.schema.json#/$defs/opened/properties/kind",
-            "values": [
-              "opened"
-            ]
-          }
+          "const": "opened"
         },
         "channel_id": {
           "$ref": "#/$defs/channel_id"
@@ -472,15 +374,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "data",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/data/properties/kind",
-            "owner": "websocket-frame.schema.json#/$defs/data/properties/kind",
-            "values": [
-              "data"
-            ]
-          }
+          "const": "data"
         },
         "channel_id": {
           "$ref": "#/$defs/channel_id"
@@ -501,15 +395,7 @@
             {
               "properties": {
                 "kind": {
-                  "const": "delta",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "websocket-frame.schema.json#/$defs/data_payload/oneOf/0/allOf/1/properties/kind",
-                    "owner": "websocket-frame.schema.json#/$defs/data_payload/oneOf/0/allOf/1/properties/kind",
-                    "values": [
-                      "delta"
-                    ]
-                  }
+                  "const": "delta"
                 }
               }
             }
@@ -523,15 +409,7 @@
             {
               "properties": {
                 "kind": {
-                  "const": "committed_event",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "websocket-frame.schema.json#/$defs/data_payload/oneOf/1/allOf/1/properties/kind",
-                    "owner": "websocket-frame.schema.json#/$defs/data_payload/oneOf/1/allOf/1/properties/kind",
-                    "values": [
-                      "committed_event"
-                    ]
-                  }
+                  "const": "committed_event"
                 }
               }
             }
@@ -559,20 +437,7 @@
                     "dropped",
                     "resync_required",
                     "unauthorized"
-                  ],
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "websocket-frame.schema.json#/$defs/channel_control_payload/anyOf/0/allOf/1/properties/kind",
-                    "owner": "websocket-frame.schema.json#/$defs/channel_control_payload/anyOf/0/allOf/1/properties/kind",
-                    "values": [
-                      "catchup_complete",
-                      "checkpoint",
-                      "heartbeat",
-                      "dropped",
-                      "resync_required",
-                      "unauthorized"
-                    ]
-                  }
+                  ]
                 }
               }
             }
@@ -595,22 +460,7 @@
                     "resync_required",
                     "unauthorized",
                     "quarantined"
-                  ],
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "websocket-frame.schema.json#/$defs/channel_control_payload/anyOf/1/allOf/1/properties/kind",
-                    "owner": "websocket-frame.schema.json#/$defs/channel_control_payload/anyOf/1/allOf/1/properties/kind",
-                    "values": [
-                      "checkpoint",
-                      "heartbeat",
-                      "catchup_complete",
-                      "epoch_rotation",
-                      "dropped",
-                      "resync_required",
-                      "unauthorized",
-                      "quarantined"
-                    ]
-                  }
+                  ]
                 }
               }
             }
@@ -639,15 +489,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "drain",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/connection_drain_payload/properties/kind",
-            "owner": "websocket-frame.schema.json#/$defs/connection_drain_payload/properties/kind",
-            "values": [
-              "drain"
-            ]
-          }
+          "const": "drain"
         },
         "reconnect_after_ms": {
           "type": "integer",
@@ -686,26 +528,10 @@
       ],
       "properties": {
         "kind": {
-          "const": "control",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/channel_control/properties/kind",
-            "owner": "websocket-frame.schema.json#/$defs/channel_control/properties/kind",
-            "values": [
-              "control"
-            ]
-          }
+          "const": "control"
         },
         "frame_scope": {
-          "const": "channel",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/channel_control/properties/frame_scope",
-            "owner": "websocket-frame.schema.json#/$defs/channel_control/properties/frame_scope",
-            "values": [
-              "channel"
-            ]
-          }
+          "const": "channel"
         },
         "channel_id": {
           "$ref": "#/$defs/channel_id"
@@ -725,26 +551,10 @@
       ],
       "properties": {
         "kind": {
-          "const": "control",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/connection_control/properties/kind",
-            "owner": "websocket-frame.schema.json#/$defs/connection_control/properties/kind",
-            "values": [
-              "control"
-            ]
-          }
+          "const": "control"
         },
         "frame_scope": {
-          "const": "connection",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/connection_control/properties/frame_scope",
-            "owner": "websocket-frame.schema.json#/$defs/connection_control/properties/frame_scope",
-            "values": [
-              "connection"
-            ]
-          }
+          "const": "connection"
         },
         "payload": {
           "$ref": "#/$defs/connection_drain_payload"
@@ -797,26 +607,10 @@
       ],
       "properties": {
         "kind": {
-          "const": "error",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/channel_error/properties/kind",
-            "owner": "websocket-frame.schema.json#/$defs/channel_error/properties/kind",
-            "values": [
-              "error"
-            ]
-          }
+          "const": "error"
         },
         "frame_scope": {
-          "const": "channel",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/channel_error/properties/frame_scope",
-            "owner": "websocket-frame.schema.json#/$defs/channel_error/properties/frame_scope",
-            "values": [
-              "channel"
-            ]
-          }
+          "const": "channel"
         },
         "channel_id": {
           "$ref": "#/$defs/channel_id"
@@ -836,26 +630,10 @@
       ],
       "properties": {
         "kind": {
-          "const": "error",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/connection_error/properties/kind",
-            "owner": "websocket-frame.schema.json#/$defs/connection_error/properties/kind",
-            "values": [
-              "error"
-            ]
-          }
+          "const": "error"
         },
         "frame_scope": {
-          "const": "connection",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/connection_error/properties/frame_scope",
-            "owner": "websocket-frame.schema.json#/$defs/connection_error/properties/frame_scope",
-            "values": [
-              "connection"
-            ]
-          }
+          "const": "connection"
         },
         "error": {
           "$ref": "#/$defs/error_body"
@@ -872,15 +650,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "close",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/close/properties/kind",
-            "owner": "websocket-frame.schema.json#/$defs/close/properties/kind",
-            "values": [
-              "close"
-            ]
-          }
+          "const": "close"
         },
         "channel_id": {
           "$ref": "#/$defs/channel_id"
@@ -889,16 +659,7 @@
           "enum": [
             "client_request",
             "transport_switch"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/close/properties/reason",
-            "owner": "websocket-frame.schema.json#/$defs/close/properties/reason",
-            "values": [
-              "client_request",
-              "transport_switch"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false
@@ -912,15 +673,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "closed",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/closed/properties/kind",
-            "owner": "websocket-frame.schema.json#/$defs/closed/properties/kind",
-            "values": [
-              "closed"
-            ]
-          }
+          "const": "closed"
         },
         "channel_id": {
           "$ref": "#/$defs/channel_id"
@@ -932,19 +685,7 @@
             "error",
             "drain",
             "unauthorized"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/closed/properties/reason",
-            "owner": "websocket-frame.schema.json#/$defs/closed/properties/reason",
-            "values": [
-              "completed",
-              "client_request",
-              "error",
-              "drain",
-              "unauthorized"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false
@@ -958,15 +699,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "ping",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/ping/properties/kind",
-            "owner": "websocket-frame.schema.json#/$defs/ping/properties/kind",
-            "values": [
-              "ping"
-            ]
-          }
+          "const": "ping"
         },
         "ping_id": {
           "type": "string",
@@ -986,15 +719,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "pong",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/pong/properties/kind",
-            "owner": "websocket-frame.schema.json#/$defs/pong/properties/kind",
-            "values": [
-              "pong"
-            ]
-          }
+          "const": "pong"
         },
         "ping_id": {
           "type": "string",
@@ -1014,15 +739,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "reauth_required",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/reauth_required/properties/kind",
-            "owner": "websocket-frame.schema.json#/$defs/reauth_required/properties/kind",
-            "values": [
-              "reauth_required"
-            ]
-          }
+          "const": "reauth_required"
         },
         "connection_id": {
           "$ref": "#/$defs/connection_id"
@@ -1034,15 +751,7 @@
           "$ref": "#/$defs/timestamp"
         },
         "reason": {
-          "const": "grant_expiring",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "websocket-frame.schema.json#/$defs/reauth_required/properties/reason",
-            "owner": "websocket-frame.schema.json#/$defs/reauth_required/properties/reason",
-            "values": [
-              "grant_expiring"
-            ]
-          }
+          "const": "grant_expiring"
         }
       },
       "additionalProperties": false

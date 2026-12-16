@@ -72,15 +72,7 @@
           "if": {
             "properties": {
               "has_more": {
-                "const": true,
-                "x-arkret-value-ownership": {
-                  "class": "numeric",
-                  "authority": "read-cursor-operations.schema.json#/$defs/read_cursor_page/allOf/0/if/properties/has_more",
-                  "owner": "read-cursor-operations.schema.json#/$defs/read_cursor_page/allOf/0/if/properties/has_more",
-                  "values": [
-                    true
-                  ]
-                }
+                "const": true
               }
             },
             "required": [

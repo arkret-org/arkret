@@ -31,15 +31,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.applet_package.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "applet-package.schema.json#/properties/schema",
-        "owner": "applet-package.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.applet_package.v1"
-        ]
-      }
+      "const": "ak.schema.applet_package.v1"
     },
     "package_id": {
       "type": "string",
@@ -75,15 +67,7 @@
       "minItems": 1,
       "uniqueItems": true,
       "contains": {
-        "const": "ak.profile.applet_service.v1",
-        "x-arkret-value-ownership": {
-          "class": "namespaced_symbol",
-          "authority": "applet-package.schema.json#/properties/claimed_profiles/contains",
-          "owner": "applet-package.schema.json#/properties/claimed_profiles/contains",
-          "values": [
-            "ak.profile.applet_service.v1"
-          ]
-        }
+        "const": "ak.profile.applet_service.v1"
       }
     },
     "protocols": {
@@ -213,12 +197,7 @@
       ],
       "x-arkret-value-ownership": {
         "class": "external_literal",
-        "authority": "https://www.rfc-editor.org/rfc/rfc9421.html#section-3.3.3",
-        "owner": "applet-package.schema.json#/$defs/http_message_signature_algorithm",
-        "values": [
-          "ed25519",
-          "ecdsa-p256-sha256"
-        ]
+        "authority": "https://www.rfc-editor.org/rfc/rfc9421.html#section-3.3.3"
       }
     },
     "detached_proof": {
@@ -236,15 +215,7 @@
           "type": "string",
           "enum": [
             "detached_jws"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-package.schema.json#/$defs/detached_proof/properties/kind",
-            "owner": "applet-package.schema.json#/$defs/detached_proof/properties/kind",
-            "values": [
-              "detached_jws"
-            ]
-          }
+          ]
         },
         "verification_method": {
           "$ref": "#/$defs/did_url"
@@ -308,15 +279,7 @@
           "type": "string",
           "enum": [
             "http_message_signature"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-package.schema.json#/$defs/webhook_signature_policy/properties/kind",
-            "owner": "applet-package.schema.json#/$defs/webhook_signature_policy/properties/kind",
-            "values": [
-              "http_message_signature"
-            ]
-          }
+          ]
         }
       },
       "patternProperties": {
@@ -343,15 +306,7 @@
           ],
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9",
-            "owner": "applet-package.schema.json#/$defs/endpoint_entry/properties/method",
-            "values": [
-              "GET",
-              "POST",
-              "PUT",
-              "PATCH",
-              "DELETE"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9"
           }
         },
         "path": {
@@ -364,18 +319,7 @@
             "webhook_signature",
             "bearer",
             "mtls"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-package.schema.json#/$defs/endpoint_entry/properties/authentication_kind",
-            "owner": "applet-package.schema.json#/$defs/endpoint_entry/properties/authentication_kind",
-            "values": [
-              "none",
-              "webhook_signature",
-              "bearer",
-              "mtls"
-            ]
-          }
+          ]
         },
         "description": {
           "$ref": "string-profiles.schema.json#/$defs/short_text",

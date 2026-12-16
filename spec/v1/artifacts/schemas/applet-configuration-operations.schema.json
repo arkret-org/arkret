@@ -29,15 +29,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "new_bot",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "applet-configuration-operations.schema.json#/$defs/selection/oneOf/0/properties/kind",
-                "owner": "applet-configuration-operations.schema.json#/$defs/selection/oneOf/0/properties/kind",
-                "values": [
-                  "new_bot"
-                ]
-              }
+              "const": "new_bot"
             },
             "display_name": {
               "$ref": "./string-profiles.schema.json#/$defs/display_text_256"
@@ -53,15 +45,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "existing_realm_actor",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "applet-configuration-operations.schema.json#/$defs/selection/oneOf/1/properties/kind",
-                "owner": "applet-configuration-operations.schema.json#/$defs/selection/oneOf/1/properties/kind",
-                "values": [
-                  "existing_realm_actor"
-                ]
-              }
+              "const": "existing_realm_actor"
             },
             "actor_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_actor"
@@ -107,17 +91,7 @@
             "configure",
             "cancel",
             "recover"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-configuration-operations.schema.json#/$defs/applet_configuration_request_body/properties/command",
-            "owner": "applet-configuration-operations.schema.json#/$defs/applet_configuration_request_body/properties/command",
-            "values": [
-              "configure",
-              "cancel",
-              "recover"
-            ]
-          }
+          ]
         },
         "intent": {
           "$ref": "#/$defs/intent"
@@ -178,15 +152,7 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id",
           "properties": {
             "kind": {
-              "const": "account",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "applet-configuration-operations.schema.json#/$defs/execution_intent/properties/originating_actor_id/properties/kind",
-                "owner": "applet-configuration-operations.schema.json#/$defs/execution_intent/properties/originating_actor_id/properties/kind",
-                "values": [
-                  "account"
-                ]
-              }
+              "const": "account"
             }
           }
         },
@@ -210,17 +176,7 @@
             "configure",
             "cancel",
             "recover"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_request_body/properties/command",
-            "owner": "applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_request_body/properties/command",
-            "values": [
-              "configure",
-              "cancel",
-              "recover"
-            ]
-          }
+          ]
         },
         "intent": {
           "$ref": "#/$defs/execution_intent"
@@ -265,20 +221,7 @@
             "reused",
             "denied",
             "cancelled"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-configuration-operations.schema.json#/$defs/execution_response_body/properties/status",
-            "owner": "applet-configuration-operations.schema.json#/$defs/execution_response_body/properties/status",
-            "values": [
-              "pending",
-              "candidate",
-              "created",
-              "reused",
-              "denied",
-              "cancelled"
-            ]
-          }
+          ]
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
@@ -306,15 +249,7 @@
             {
               "properties": {
                 "kind": {
-                  "const": "ak.realm.actor.create",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "applet-configuration-operations.schema.json#/$defs/execution_response_body/properties/create_event/allOf/1/properties/kind",
-                    "owner": "applet-configuration-operations.schema.json#/$defs/execution_response_body/properties/create_event/allOf/1/properties/kind",
-                    "values": [
-                      "ak.realm.actor.create"
-                    ]
-                  }
+                  "const": "ak.realm.actor.create"
                 }
               },
               "required": [
@@ -333,16 +268,7 @@
                 "enum": [
                   "created",
                   "reused"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "applet-configuration-operations.schema.json#/$defs/execution_response_body/allOf/0/if/properties/status",
-                  "owner": "applet-configuration-operations.schema.json#/$defs/execution_response_body/allOf/0/if/properties/status",
-                  "values": [
-                    "created",
-                    "reused"
-                  ]
-                }
+                ]
               }
             }
           },
@@ -373,15 +299,7 @@
           "if": {
             "properties": {
               "status": {
-                "const": "candidate",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "applet-configuration-operations.schema.json#/$defs/execution_response_body/allOf/1/if/properties/status",
-                  "owner": "applet-configuration-operations.schema.json#/$defs/execution_response_body/allOf/1/if/properties/status",
-                  "values": [
-                    "candidate"
-                  ]
-                }
+                "const": "candidate"
               }
             },
             "required": [
@@ -431,19 +349,7 @@
             "accepted",
             "denied",
             "cancelled"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-configuration-operations.schema.json#/$defs/response_body/properties/admission_status",
-            "owner": "applet-configuration-operations.schema.json#/$defs/response_body/properties/admission_status",
-            "values": [
-              "not_started",
-              "pending",
-              "accepted",
-              "denied",
-              "cancelled"
-            ]
-          }
+          ]
         },
         "review_request_id": {
           "$ref": "./realm-join-intake.schema.json#/$defs/request_id"

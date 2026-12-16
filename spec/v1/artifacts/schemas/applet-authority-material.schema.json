@@ -98,15 +98,7 @@
           ],
           "properties": {
             "status": {
-              "const": "active",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "applet-authority-material.schema.json#/$defs/current_binding/oneOf/0/properties/status",
-                "owner": "applet-authority-material.schema.json#/$defs/current_binding/oneOf/0/properties/status",
-                "values": [
-                  "active"
-                ]
-              }
+              "const": "active"
             },
             "registration_ref": {
               "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
@@ -127,15 +119,7 @@
           ],
           "properties": {
             "status": {
-              "const": "inactive",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "applet-authority-material.schema.json#/$defs/current_binding/oneOf/1/properties/status",
-                "owner": "applet-authority-material.schema.json#/$defs/current_binding/oneOf/1/properties/status",
-                "values": [
-                  "inactive"
-                ]
-              }
+              "const": "inactive"
             }
           },
           "additionalProperties": false

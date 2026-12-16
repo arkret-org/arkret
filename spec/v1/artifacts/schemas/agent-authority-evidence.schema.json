@@ -42,15 +42,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "account_binding_default",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_basis/oneOf/0/properties/kind",
-                "owner": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_basis/oneOf/0/properties/kind",
-                "values": [
-                  "account_binding_default"
-                ]
-              }
+              "const": "account_binding_default"
             },
             "binding_version": {
               "type": "integer",
@@ -72,15 +64,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "account_status_record",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_basis/oneOf/1/properties/kind",
-                "owner": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_basis/oneOf/1/properties/kind",
-                "values": [
-                  "account_status_record"
-                ]
-              }
+              "const": "account_status_record"
             },
             "account_status_record_id": {
               "$ref": "./common-ids.schema.json#/$defs/account_status_record_id"
@@ -112,15 +96,7 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.schema.controller_account_gate_attestation.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation/properties/schema",
-            "owner": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation/properties/schema",
-            "values": [
-              "ak.schema.controller_account_gate_attestation.v1"
-            ]
-          }
+          "const": "ak.schema.controller_account_gate_attestation.v1"
         },
         "principal_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id",
@@ -132,16 +108,7 @@
             "active",
             "inactive"
           ],
-          "description": "The only decision a consumer acts on. It is active if and only if status is active.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation/properties/eligibility",
-            "owner": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation/properties/eligibility",
-            "values": [
-              "active",
-              "inactive"
-            ]
-          }
+          "description": "The only decision a consumer acts on. It is active if and only if status is active."
         },
         "status": {
           "$ref": "./account-operations.schema.json#/$defs/account_state"
@@ -177,15 +144,7 @@
           "if": {
             "properties": {
               "status": {
-                "const": "active",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation/allOf/0/if/properties/status",
-                  "owner": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation/allOf/0/if/properties/status",
-                  "values": [
-                    "active"
-                  ]
-                }
+                "const": "active"
               }
             },
             "required": [
@@ -195,30 +154,14 @@
           "then": {
             "properties": {
               "eligibility": {
-                "const": "active",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation/allOf/0/then/properties/eligibility",
-                  "owner": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation/allOf/0/then/properties/eligibility",
-                  "values": [
-                    "active"
-                  ]
-                }
+                "const": "active"
               }
             }
           },
           "else": {
             "properties": {
               "eligibility": {
-                "const": "inactive",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation/allOf/0/else/properties/eligibility",
-                  "owner": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation/allOf/0/else/properties/eligibility",
-                  "values": [
-                    "inactive"
-                  ]
-                }
+                "const": "inactive"
               }
             }
           },
@@ -230,15 +173,7 @@
               "basis": {
                 "properties": {
                   "kind": {
-                    "const": "account_binding_default",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation/allOf/1/if/properties/basis/properties/kind",
-                      "owner": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation/allOf/1/if/properties/basis/properties/kind",
-                      "values": [
-                        "account_binding_default"
-                      ]
-                    }
+                    "const": "account_binding_default"
                   }
                 },
                 "required": [
@@ -253,26 +188,10 @@
           "then": {
             "properties": {
               "status": {
-                "const": "active",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation/allOf/1/then/properties/status",
-                  "owner": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation/allOf/1/then/properties/status",
-                  "values": [
-                    "active"
-                  ]
-                }
+                "const": "active"
               },
               "eligibility": {
-                "const": "active",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation/allOf/1/then/properties/eligibility",
-                  "owner": "agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation/allOf/1/then/properties/eligibility",
-                  "values": [
-                    "active"
-                  ]
-                }
+                "const": "active"
               }
             }
           },
@@ -362,15 +281,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "genesis",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "agent-authority-evidence.schema.json#/$defs/agent_lifecycle_provenance/oneOf/0/properties/kind",
-                "owner": "agent-authority-evidence.schema.json#/$defs/agent_lifecycle_provenance/oneOf/0/properties/kind",
-                "values": [
-                  "genesis"
-                ]
-              }
+              "const": "genesis"
             },
             "realm_create_event_id": {
               "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -386,15 +297,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "pause",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "agent-authority-evidence.schema.json#/$defs/agent_lifecycle_provenance/oneOf/1/properties/kind",
-                "owner": "agent-authority-evidence.schema.json#/$defs/agent_lifecycle_provenance/oneOf/1/properties/kind",
-                "values": [
-                  "pause"
-                ]
-              }
+              "const": "pause"
             },
             "pause_event_id": {
               "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -410,15 +313,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "resume",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "agent-authority-evidence.schema.json#/$defs/agent_lifecycle_provenance/oneOf/2/properties/kind",
-                "owner": "agent-authority-evidence.schema.json#/$defs/agent_lifecycle_provenance/oneOf/2/properties/kind",
-                "values": [
-                  "resume"
-                ]
-              }
+              "const": "resume"
             },
             "resume_event_id": {
               "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -434,15 +329,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "deactivate",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "agent-authority-evidence.schema.json#/$defs/agent_lifecycle_provenance/oneOf/3/properties/kind",
-                "owner": "agent-authority-evidence.schema.json#/$defs/agent_lifecycle_provenance/oneOf/3/properties/kind",
-                "values": [
-                  "deactivate"
-                ]
-              }
+              "const": "deactivate"
             },
             "deactivate_event_id": {
               "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -482,14 +369,7 @@
                 "properties": {
                   "kind": {
                     "const": "genesis",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "agent-authority-evidence.schema.json#/$defs/agent_lifecycle_provenance/oneOf/0/properties/kind",
-                      "owner": "agent-authority-evidence.schema.json#/$defs/agent_lifecycle_witness/allOf/0/if/properties/provenance/properties/kind",
-                      "values": [
-                        "genesis"
-                      ]
-                    }
+                    "x-arkret-value-source": "agent-authority-evidence.schema.json#/$defs/agent_lifecycle_provenance/oneOf/0/properties/kind"
                   }
                 },
                 "required": [
@@ -638,15 +518,7 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.schema.agent_authority_state_evidence.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "agent-authority-evidence.schema.json#/$defs/agent_authority_state_evidence/properties/schema",
-            "owner": "agent-authority-evidence.schema.json#/$defs/agent_authority_state_evidence/properties/schema",
-            "values": [
-              "ak.schema.agent_authority_state_evidence.v1"
-            ]
-          }
+          "const": "ak.schema.agent_authority_state_evidence.v1"
         },
         "state": {
           "$ref": "#/$defs/agent_authority_state"

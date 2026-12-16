@@ -26,16 +26,7 @@
           "enum": [
             "accepted",
             "duplicate"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "erasure-receipt-operations.schema.json#/$defs/erasure_receipt_acceptance/properties/status",
-            "owner": "erasure-receipt-operations.schema.json#/$defs/erasure_receipt_acceptance/properties/status",
-            "values": [
-              "accepted",
-              "duplicate"
-            ]
-          }
+          ]
         },
         "receipt_id": {
           "$ref": "#/$defs/receipt_id"
@@ -57,15 +48,7 @@
           ],
           "properties": {
             "status": {
-              "const": "rejected",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "erasure-receipt-operations.schema.json#/$defs/erasure_receipt_submit_response_body/oneOf/1/properties/status",
-                "owner": "erasure-receipt-operations.schema.json#/$defs/erasure_receipt_submit_response_body/oneOf/1/properties/status",
-                "values": [
-                  "rejected"
-                ]
-              }
+              "const": "rejected"
             },
             "receipt_id": {
               "$ref": "#/$defs/receipt_id"
@@ -77,18 +60,7 @@
                 "erasure_receipt_proof_invalid",
                 "duplicate_conflict",
                 "unauthorized"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "erasure-receipt-operations.schema.json#/$defs/erasure_receipt_submit_response_body/oneOf/1/properties/reason_code",
-                "owner": "erasure-receipt-operations.schema.json#/$defs/erasure_receipt_submit_response_body/oneOf/1/properties/reason_code",
-                "values": [
-                  "erasure_receipt_authority_invalid",
-                  "erasure_receipt_proof_invalid",
-                  "duplicate_conflict",
-                  "unauthorized"
-                ]
-              }
+              ]
             }
           },
           "additionalProperties": false

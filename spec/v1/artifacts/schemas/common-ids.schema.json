@@ -133,15 +133,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "account",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "common-ids.schema.json#/$defs/actor_id/oneOf/0/properties/kind",
-                "owner": "common-ids.schema.json#/$defs/actor_id/oneOf/0/properties/kind",
-                "values": [
-                  "account"
-                ]
-              }
+              "const": "account"
             },
             "account_id": {
               "$ref": "#/$defs/account_id"
@@ -157,15 +149,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "service",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "common-ids.schema.json#/$defs/actor_id/oneOf/1/properties/kind",
-                "owner": "common-ids.schema.json#/$defs/actor_id/oneOf/1/properties/kind",
-                "values": [
-                  "service"
-                ]
-              }
+              "const": "service"
             },
             "service_id": {
               "$ref": "#/$defs/did_core_id"
@@ -181,15 +165,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "common-ids.schema.json#/$defs/actor_id/oneOf/2/properties/kind",
-                "owner": "common-ids.schema.json#/$defs/actor_id/oneOf/2/properties/kind",
-                "values": [
-                  "realm"
-                ]
-              }
+              "const": "realm"
             },
             "realm_actor_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_actor_id"
@@ -205,15 +181,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "ghost",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "common-ids.schema.json#/$defs/actor_id/oneOf/3/properties/kind",
-                "owner": "common-ids.schema.json#/$defs/actor_id/oneOf/3/properties/kind",
-                "values": [
-                  "ghost"
-                ]
-              }
+              "const": "ghost"
             },
             "realm_ghost_id": {
               "$ref": "#/$defs/realm_ghost_id"
@@ -316,15 +284,7 @@
         {
           "properties": {
             "kind": {
-              "const": "account",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "common-ids.schema.json#/$defs/account_actor/allOf/1/properties/kind",
-                "owner": "common-ids.schema.json#/$defs/account_actor/allOf/1/properties/kind",
-                "values": [
-                  "account"
-                ]
-              }
+              "const": "account"
             }
           },
           "required": [
@@ -341,15 +301,7 @@
         {
           "properties": {
             "kind": {
-              "const": "realm",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "common-ids.schema.json#/$defs/realm_actor/allOf/1/properties/kind",
-                "owner": "common-ids.schema.json#/$defs/realm_actor/allOf/1/properties/kind",
-                "values": [
-                  "realm"
-                ]
-              }
+              "const": "realm"
             }
           },
           "required": [
@@ -411,15 +363,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "device",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "common-ids.schema.json#/$defs/endpoint_id/oneOf/0/properties/kind",
-                "owner": "common-ids.schema.json#/$defs/endpoint_id/oneOf/0/properties/kind",
-                "values": [
-                  "device"
-                ]
-              }
+              "const": "device"
             },
             "device_id": {
               "$ref": "#/$defs/device_id"
@@ -435,15 +379,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "agent_runtime",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "common-ids.schema.json#/$defs/endpoint_id/oneOf/1/properties/kind",
-                "owner": "common-ids.schema.json#/$defs/endpoint_id/oneOf/1/properties/kind",
-                "values": [
-                  "agent_runtime"
-                ]
-              }
+              "const": "agent_runtime"
             },
             "verification_method": {
               "$ref": "#/$defs/did_url"
@@ -462,15 +398,7 @@
         {
           "properties": {
             "kind": {
-              "const": "ghost",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "common-ids.schema.json#/$defs/ghost_actor/allOf/1/properties/kind",
-                "owner": "common-ids.schema.json#/$defs/ghost_actor/allOf/1/properties/kind",
-                "values": [
-                  "ghost"
-                ]
-              }
+              "const": "ghost"
             }
           },
           "required": [

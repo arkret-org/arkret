@@ -15,15 +15,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.accountability_grant.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "accountability-grant.schema.json#/properties/schema",
-        "owner": "accountability-grant.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.accountability_grant.v1"
-        ]
-      }
+      "const": "ak.schema.accountability_grant.v1"
     },
     "issuer_id": {
       "$ref": "./common-ids.schema.json#/$defs/did_core_id",
@@ -61,16 +53,7 @@
       "enum": [
         "active",
         "revoked"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "accountability-grant.schema.json#/properties/grant_status",
-        "owner": "accountability-grant.schema.json#/properties/grant_status",
-        "values": [
-          "active",
-          "revoked"
-        ]
-      }
+      ]
     },
     "proof": {
       "$ref": "./event-envelope.schema.json#/$defs/proof",
@@ -85,17 +68,7 @@
         "employment",
         "contracted_service",
         "agent_operator"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "accountability-grant.schema.json#/$defs/scope",
-        "owner": "accountability-grant.schema.json#/$defs/scope",
-        "values": [
-          "employment",
-          "contracted_service",
-          "agent_operator"
-        ]
-      }
+      ]
     },
     "accountability_projection": {
       "type": "object",
@@ -138,16 +111,7 @@
           "enum": [
             "active",
             "revoked"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "accountability-grant.schema.json#/$defs/accountability_projection/properties/grant_status",
-            "owner": "accountability-grant.schema.json#/$defs/accountability_projection/properties/grant_status",
-            "values": [
-              "active",
-              "revoked"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false

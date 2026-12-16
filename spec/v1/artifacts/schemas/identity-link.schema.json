@@ -23,31 +23,14 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.identity_link.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "identity-link.schema.json#/properties/schema",
-        "owner": "identity-link.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.identity_link.v1"
-        ]
-      }
+      "const": "ak.schema.identity_link.v1"
     },
     "status": {
       "type": "string",
       "enum": [
         "active",
         "revoked"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "identity-link.schema.json#/properties/status",
-        "owner": "identity-link.schema.json#/properties/status",
-        "values": [
-          "active",
-          "revoked"
-        ]
-      }
+      ]
     },
     "pairwise_id": {
       "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -90,11 +73,7 @@
       "const": "Ed25519",
       "x-arkret-value-ownership": {
         "class": "external_literal",
-        "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-        "owner": "identity-link.schema.json#/properties/response_signing_algorithm",
-        "values": [
-          "Ed25519"
-        ]
+        "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
       }
     },
     "response_signing_public_key_base64url": {
@@ -137,11 +116,7 @@
           "const": "Ed25519",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "identity-link.schema.json#/$defs/proof/properties/signature_algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         },
         "payload_digest": {
@@ -170,11 +145,7 @@
           "const": "Ed25519",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "identity-link.schema.json#/$defs/proof_metadata/properties/signature_algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         }
       },
@@ -201,31 +172,14 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.schema.identity_link.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "identity-link.schema.json#/$defs/proof_preimage/properties/schema",
-            "owner": "identity-link.schema.json#/$defs/proof_preimage/properties/schema",
-            "values": [
-              "ak.schema.identity_link.v1"
-            ]
-          }
+          "const": "ak.schema.identity_link.v1"
         },
         "status": {
           "type": "string",
           "enum": [
             "active",
             "revoked"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "identity-link.schema.json#/$defs/proof_preimage/properties/status",
-            "owner": "identity-link.schema.json#/$defs/proof_preimage/properties/status",
-            "values": [
-              "active",
-              "revoked"
-            ]
-          }
+          ]
         },
         "pairwise_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -268,11 +222,7 @@
           "const": "Ed25519",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "identity-link.schema.json#/$defs/proof_preimage/properties/response_signing_algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         },
         "response_signing_public_key_base64url": {

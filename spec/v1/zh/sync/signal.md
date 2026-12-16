@@ -27,7 +27,7 @@ SignalEnvelope {
 
 Signal 始终是短 TTL encrypted-only transport，不是 Event 或 durable object。Sender proof 使用
 `ak.signal_proof.v1` 并覆盖移除 proof 后的完整 envelope digest；transcript 成员 `created_at` 由外层 `sent_at` 注入
-（proof-context registry 该行的 `binding_field_sources`），proof 本身不携带第二个时间戳。sender 是 closed XOR：ordinary
+（proof-context registry 该行的 `binding_field_sources`），proof 本身不携带第二个时间戳，亦不携带常量 `kind` 字段；默认 Ed25519 在线路上传输 86 字符无填充 Base64URL 裸 `signature`（验证端按固定保护头 `{"alg":"Ed25519"}` 重建签名输入），仅可选非 Ed25519 profile（如 ES256）保留 detached `jws`。sender 是 closed XOR：ordinary
 account-device MUST 携带 `sender_device_id: DeviceId`；Agent MUST 省略该字段，且 `null`/空值非法。
 字段存在性只选择候选分支，不能证明 actor 是 Agent；source 与 recipient 自己的 Station MUST 从 accepted principal
 classification 和 current authority 独立确认。

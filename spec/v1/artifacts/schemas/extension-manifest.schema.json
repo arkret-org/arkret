@@ -41,16 +41,7 @@
       "enum": [
         "collaboration_base",
         "extension"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "extension-manifest.schema.json#/properties/protocol_layer_kind",
-        "owner": "extension-manifest.schema.json#/properties/protocol_layer_kind",
-        "values": [
-          "collaboration_base",
-          "extension"
-        ]
-      }
+      ]
     },
     "manifest_digest": {
       "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
@@ -100,17 +91,7 @@
         "plaintext_allowed",
         "recipient_encrypted",
         "e2ee_required"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "extension-manifest.schema.json#/properties/confidentiality_class",
-        "owner": "extension-manifest.schema.json#/properties/confidentiality_class",
-        "values": [
-          "plaintext_allowed",
-          "recipient_encrypted",
-          "e2ee_required"
-        ]
-      }
+      ]
     },
     "transport_rail_ids": {
       "type": "array",

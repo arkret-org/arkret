@@ -180,15 +180,6 @@
     },
     {
       "schema_ref": "schemas/mimi-operations.schema.json",
-      "json_pointer": "/$defs/ciphertext/properties/content_type",
-      "external_standard": "HTTP Semantics",
-      "external_field_path": "Content-Type field value",
-      "round_trip_requirement": "Preserve the interop content type unchanged.",
-      "dispatch_authority": "external_standard",
-      "arkret_extensions_allowed": false
-    },
-    {
-      "schema_ref": "schemas/mimi-operations.schema.json",
       "json_pointer": "/$defs/opaque_payload/properties/content_type",
       "external_standard": "HTTP Semantics",
       "external_field_path": "Content-Type field value",
@@ -387,14 +378,12 @@
     {
       "field": "risk_tier",
       "allowed_values": [
-        "low",
-        "medium",
-        "high"
+        "high",
+        "critical"
       ],
       "strict_order": [
-        "low",
-        "medium",
-        "high"
+        "high",
+        "critical"
       ],
       "comparison_semantics": "A greater risk_tier requires at least as strict freshness and authorization handling."
     },

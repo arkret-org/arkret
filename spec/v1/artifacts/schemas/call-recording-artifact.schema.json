@@ -21,15 +21,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.call_recording_artifact.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "call-recording-artifact.schema.json#/properties/schema",
-        "owner": "call-recording-artifact.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.call_recording_artifact.v1"
-        ]
-      }
+      "const": "ak.schema.call_recording_artifact.v1"
     },
     "scope_ref": {
       "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"
@@ -153,25 +145,13 @@
       "properties": {
         "encryption_algorithm": {
           "type": "string",
-          "const": "mls_exporter_aead_xchacha20poly1305_stream",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "call-recording-artifact.schema.json#/$defs/recording_encryption/properties/encryption_algorithm",
-            "owner": "call-recording-artifact.schema.json#/$defs/recording_encryption/properties/encryption_algorithm",
-            "values": [
-              "mls_exporter_aead_xchacha20poly1305_stream"
-            ]
-          }
+          "const": "mls_exporter_aead_xchacha20poly1305_stream"
         },
         "exporter_label": {
           "const": "ak.rtc-recording-key/v1",
           "x-arkret-value-ownership": {
             "class": "registered_literal",
-            "authority": "../registry/exporter-label-registry.json#/labels/5/label",
-            "owner": "call-recording-artifact.schema.json#/$defs/recording_encryption/properties/exporter_label",
-            "values": [
-              "ak.rtc-recording-key/v1"
-            ]
+            "authority": "../registry/exporter-label-registry.json#/labels/5/label"
           }
         },
         "context": {
@@ -278,18 +258,7 @@
             "manual",
             "realm_policy",
             "participant_erasure"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "call-recording-artifact.schema.json#/$defs/call_recording_retention/properties/deletion_trigger",
-            "owner": "call-recording-artifact.schema.json#/$defs/call_recording_retention/properties/deletion_trigger",
-            "values": [
-              "retention_expiry",
-              "manual",
-              "realm_policy",
-              "participant_erasure"
-            ]
-          }
+          ]
         },
         "audit_lock": {
           "type": "boolean",
@@ -317,18 +286,7 @@
             "manual",
             "realm_policy",
             "participant_erasure"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "call-recording-artifact.schema.json#/$defs/call_recording_deletion_audit/properties/trigger",
-            "owner": "call-recording-artifact.schema.json#/$defs/call_recording_deletion_audit/properties/trigger",
-            "values": [
-              "retention_expiry",
-              "manual",
-              "realm_policy",
-              "participant_erasure"
-            ]
-          }
+          ]
         },
         "status": {
           "type": "string",
@@ -337,18 +295,7 @@
             "completed",
             "blocked_by_legal_hold",
             "failed"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "call-recording-artifact.schema.json#/$defs/call_recording_deletion_audit/properties/status",
-            "owner": "call-recording-artifact.schema.json#/$defs/call_recording_deletion_audit/properties/status",
-            "values": [
-              "pending",
-              "completed",
-              "blocked_by_legal_hold",
-              "failed"
-            ]
-          }
+          ]
         },
         "requested_by": {
           "$ref": "#/$defs/did_core_id"
@@ -383,22 +330,7 @@
                 "policy_revoked",
                 "consent_withdrawn",
                 "integrity_failed"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "call-recording-artifact.schema.json#/$defs/call_recording_deletion_audit/properties/failure_reason_code/oneOf/0",
-                "owner": "call-recording-artifact.schema.json#/$defs/call_recording_deletion_audit/properties/failure_reason_code/oneOf/0",
-                "values": [
-                  "media_negotiation_timeout",
-                  "permission_denied",
-                  "backend_unavailable",
-                  "media_source_unavailable",
-                  "storage_failed",
-                  "policy_revoked",
-                  "consent_withdrawn",
-                  "integrity_failed"
-                ]
-              }
+              ]
             },
             {
               "type": "string",
@@ -426,15 +358,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "media_service",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "call-recording-artifact.schema.json#/$defs/capture_producer/oneOf/0/properties/kind",
-                "owner": "call-recording-artifact.schema.json#/$defs/capture_producer/oneOf/0/properties/kind",
-                "values": [
-                  "media_service"
-                ]
-              }
+              "const": "media_service"
             },
             "service_id": {
               "$ref": "#/$defs/did_core_id"
@@ -451,15 +375,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "participant_endpoint",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "call-recording-artifact.schema.json#/$defs/capture_producer/oneOf/1/properties/kind",
-                "owner": "call-recording-artifact.schema.json#/$defs/capture_producer/oneOf/1/properties/kind",
-                "values": [
-                  "participant_endpoint"
-                ]
-              }
+              "const": "participant_endpoint"
             },
             "actor_id": {
               "$ref": "./common-ids.schema.json#/$defs/account_actor"

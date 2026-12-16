@@ -24,11 +24,7 @@
           "const": "Ed25519",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032#section-5.1",
-            "owner": "realm-invite-link.schema.json#/$defs/proof/properties/signature_algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032#section-5.1"
           }
         },
         "signature": {
@@ -66,16 +62,7 @@
       "enum": [
         "active",
         "revoked"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "realm-invite-link.schema.json#/$defs/lifecycle_value",
-        "owner": "realm-invite-link.schema.json#/$defs/lifecycle_value",
-        "values": [
-          "active",
-          "revoked"
-        ]
-      }
+      ]
     },
     "status": {
       "type": "string",
@@ -84,18 +71,7 @@
         "revoked",
         "expired",
         "exhausted"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "realm-invite-link.schema.json#/$defs/status",
-        "owner": "realm-invite-link.schema.json#/$defs/status",
-        "values": [
-          "active",
-          "revoked",
-          "expired",
-          "exhausted"
-        ]
-      }
+      ]
     },
     "create_payload": {
       "type": "object",

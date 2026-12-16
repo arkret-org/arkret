@@ -49,15 +49,7 @@
             {
               "properties": {
                 "purpose": {
-                  "const": "provision_bot",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "applet-bot-operations.schema.json#/$defs/bot_prepare_response_body/properties/authoring_request/allOf/1/properties/purpose",
-                    "owner": "applet-bot-operations.schema.json#/$defs/bot_prepare_response_body/properties/authoring_request/allOf/1/properties/purpose",
-                    "values": [
-                      "provision_bot"
-                    ]
-                  }
+                  "const": "provision_bot"
                 }
               }
             }

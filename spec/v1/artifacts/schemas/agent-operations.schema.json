@@ -125,11 +125,7 @@
           "const": "OKP",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8037.html#section-2",
-            "owner": "agent-operations.schema.json#/$defs/agent_runtime_public_key/properties/kty",
-            "values": [
-              "OKP"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8037.html#section-2"
           }
         },
         "kid": {
@@ -139,11 +135,7 @@
           "const": "Ed25519",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "agent-operations.schema.json#/$defs/agent_runtime_public_key/properties/algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         },
         "key": {
@@ -185,17 +177,7 @@
         "active",
         "paused",
         "deactivated"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "agent-operations.schema.json#/$defs/agent_status",
-        "owner": "agent-operations.schema.json#/$defs/agent_status",
-        "values": [
-          "active",
-          "paused",
-          "deactivated"
-        ]
-      }
+      ]
     },
     "agent_readiness": {
       "type": "object",
@@ -209,16 +191,7 @@
           "enum": [
             "ready",
             "not_ready"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "agent-operations.schema.json#/$defs/agent_readiness/properties/state",
-            "owner": "agent-operations.schema.json#/$defs/agent_readiness/properties/state",
-            "values": [
-              "ready",
-              "not_ready"
-            ]
-          }
+          ]
         },
         "blockers": {
           "type": "array",
@@ -227,15 +200,7 @@
             "type": "string",
             "enum": [
               "runtime_key_missing"
-            ],
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "agent-operations.schema.json#/$defs/agent_readiness/properties/blockers/items",
-              "owner": "agent-operations.schema.json#/$defs/agent_readiness/properties/blockers/items",
-              "values": [
-                "runtime_key_missing"
-              ]
-            }
+            ]
           }
         }
       },
@@ -244,15 +209,7 @@
           "if": {
             "properties": {
               "state": {
-                "const": "ready",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "agent-operations.schema.json#/$defs/agent_readiness/allOf/0/if/properties/state",
-                  "owner": "agent-operations.schema.json#/$defs/agent_readiness/allOf/0/if/properties/state",
-                  "values": [
-                    "ready"
-                  ]
-                }
+                "const": "ready"
               }
             },
             "required": [
@@ -271,15 +228,7 @@
           "if": {
             "properties": {
               "state": {
-                "const": "not_ready",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "agent-operations.schema.json#/$defs/agent_readiness/allOf/1/if/properties/state",
-                  "owner": "agent-operations.schema.json#/$defs/agent_readiness/allOf/1/if/properties/state",
-                  "values": [
-                    "not_ready"
-                  ]
-                }
+                "const": "not_ready"
               }
             },
             "required": [
@@ -311,17 +260,7 @@
             "online",
             "offline",
             "unknown"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "agent-operations.schema.json#/$defs/agent_presence/properties/state",
-            "owner": "agent-operations.schema.json#/$defs/agent_presence/properties/state",
-            "values": [
-              "online",
-              "offline",
-              "unknown"
-            ]
-          }
+          ]
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp"
@@ -562,15 +501,7 @@
       ],
       "properties": {
         "reason_code": {
-          "const": "human_approval_required",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "agent-operations.schema.json#/$defs/agent_human_approval_problem_extensions/properties/reason_code",
-            "owner": "agent-operations.schema.json#/$defs/agent_human_approval_problem_extensions/properties/reason_code",
-            "values": [
-              "human_approval_required"
-            ]
-          }
+          "const": "human_approval_required"
         },
         "approval_request_id": {
           "$ref": "#/$defs/opaque_local_id"
@@ -595,16 +526,7 @@
           "enum": [
             "prepare",
             "commit"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "agent-operations.schema.json#/$defs/agent_provision_request_body/properties/phase",
-            "owner": "agent-operations.schema.json#/$defs/agent_provision_request_body/properties/phase",
-            "values": [
-              "prepare",
-              "commit"
-            ]
-          }
+          ]
         },
         "operation_id": {
           "$ref": "./principal-operations.schema.json#/$defs/operation_handle"
@@ -649,15 +571,7 @@
           ],
           "properties": {
             "phase": {
-              "const": "prepare",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "agent-operations.schema.json#/$defs/agent_provision_request_body/oneOf/0/properties/phase",
-                "owner": "agent-operations.schema.json#/$defs/agent_provision_request_body/oneOf/0/properties/phase",
-                "values": [
-                  "prepare"
-                ]
-              }
+              "const": "prepare"
             }
           },
           "not": {
@@ -695,15 +609,7 @@
           ],
           "properties": {
             "phase": {
-              "const": "commit",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "agent-operations.schema.json#/$defs/agent_provision_request_body/oneOf/1/properties/phase",
-                "owner": "agent-operations.schema.json#/$defs/agent_provision_request_body/oneOf/1/properties/phase",
-                "values": [
-                  "commit"
-                ]
-              }
+              "const": "commit"
             }
           },
           "not": {
@@ -730,17 +636,7 @@
             "awaiting_controller_event",
             "awaiting_pcr_genesis",
             "complete"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "agent-operations.schema.json#/$defs/agent_provision_response_body/properties/status",
-            "owner": "agent-operations.schema.json#/$defs/agent_provision_response_body/properties/status",
-            "values": [
-              "awaiting_controller_event",
-              "awaiting_pcr_genesis",
-              "complete"
-            ]
-          }
+          ]
         },
         "agent_id": {
           "$ref": "#/$defs/did_core_id"
@@ -785,15 +681,7 @@
         {
           "properties": {
             "status": {
-              "const": "awaiting_controller_event",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "agent-operations.schema.json#/$defs/agent_provision_response_body/oneOf/0/properties/status",
-                "owner": "agent-operations.schema.json#/$defs/agent_provision_response_body/oneOf/0/properties/status",
-                "values": [
-                  "awaiting_controller_event"
-                ]
-              }
+              "const": "awaiting_controller_event"
             }
           },
           "required": [
@@ -813,15 +701,7 @@
         {
           "properties": {
             "status": {
-              "const": "awaiting_pcr_genesis",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "agent-operations.schema.json#/$defs/agent_provision_response_body/oneOf/1/properties/status",
-                "owner": "agent-operations.schema.json#/$defs/agent_provision_response_body/oneOf/1/properties/status",
-                "values": [
-                  "awaiting_pcr_genesis"
-                ]
-              }
+              "const": "awaiting_pcr_genesis"
             }
           },
           "required": [
@@ -848,15 +728,7 @@
           ],
           "properties": {
             "status": {
-              "const": "complete",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "agent-operations.schema.json#/$defs/agent_provision_response_body/oneOf/2/properties/status",
-                "owner": "agent-operations.schema.json#/$defs/agent_provision_response_body/oneOf/2/properties/status",
-                "values": [
-                  "complete"
-                ]
-              }
+              "const": "complete"
             }
           },
           "not": {
@@ -930,19 +802,7 @@
         "epoch_update_required",
         "ready",
         "failed"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "agent-operations.schema.json#/$defs/sidecar_access_readiness",
-        "owner": "agent-operations.schema.json#/$defs/sidecar_access_readiness",
-        "values": [
-          "opening",
-          "key_material_pending",
-          "epoch_update_required",
-          "ready",
-          "failed"
-        ]
-      }
+      ]
     },
     "sidecar_mls_context": {
       "type": "object",
@@ -1072,15 +932,7 @@
           "if": {
             "properties": {
               "has_more": {
-                "const": true,
-                "x-arkret-value-ownership": {
-                  "class": "numeric",
-                  "authority": "agent-operations.schema.json#/$defs/sidecar_page/allOf/0/if/properties/has_more",
-                  "owner": "agent-operations.schema.json#/$defs/sidecar_page/allOf/0/if/properties/has_more",
-                  "values": [
-                    true
-                  ]
-                }
+                "const": true
               }
             },
             "required": [
@@ -1128,15 +980,7 @@
           "not": {
             "enum": [
               "0"
-            ],
-            "x-arkret-value-ownership": {
-              "class": "decimal_text",
-              "authority": "agent-operations.schema.json#/$defs/agent_participation_view/properties/revision/not",
-              "owner": "agent-operations.schema.json#/$defs/agent_participation_view/properties/revision/not",
-              "values": [
-                "0"
-              ]
-            }
+            ]
           }
         },
         "next_replace_input": {
@@ -1152,15 +996,7 @@
               "not": {
                 "enum": [
                   "0"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "decimal_text",
-                  "authority": "agent-operations.schema.json#/$defs/agent_participation_view/properties/next_replace_input/properties/expected_server_revision/not",
-                  "owner": "agent-operations.schema.json#/$defs/agent_participation_view/properties/next_replace_input/properties/expected_server_revision/not",
-                  "values": [
-                    "0"
-                  ]
-                }
+                ]
               }
             }
           },
@@ -1174,15 +1010,7 @@
           "if": {
             "properties": {
               "revision": {
-                "const": "9223372036854775807",
-                "x-arkret-value-ownership": {
-                  "class": "decimal_text",
-                  "authority": "agent-operations.schema.json#/$defs/agent_participation_view/allOf/0/if/properties/revision",
-                  "owner": "agent-operations.schema.json#/$defs/agent_participation_view/allOf/0/if/properties/revision",
-                  "values": [
-                    "9223372036854775807"
-                  ]
-                }
+                "const": "9223372036854775807"
               }
             },
             "required": [
@@ -1237,15 +1065,7 @@
       ],
       "properties": {
         "domain": {
-          "const": "ak.sidecar.participant_authority.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage/properties/domain",
-            "owner": "agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage/properties/domain",
-            "values": [
-              "ak.sidecar.participant_authority.v1"
-            ]
-          }
+          "const": "ak.sidecar.participant_authority.v1"
         },
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -1289,16 +1109,7 @@
           "enum": [
             "project",
             "solo"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage/properties/mode",
-            "owner": "agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage/properties/mode",
-            "values": [
-              "project",
-              "solo"
-            ]
-          }
+          ]
         },
         "solo_intent_event_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
@@ -1309,15 +1120,7 @@
       "if": {
         "properties": {
           "mode": {
-            "const": "solo",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage/if/properties/mode",
-              "owner": "agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage/if/properties/mode",
-              "values": [
-                "solo"
-              ]
-            }
+            "const": "solo"
           }
         }
       },
@@ -1369,22 +1172,14 @@
           "const": "OKP",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8037.html#section-2",
-            "owner": "agent-operations.schema.json#/$defs/agent_runtime_claim_public_key/properties/kty",
-            "values": [
-              "OKP"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8037.html#section-2"
           }
         },
         "algorithm": {
           "const": "Ed25519",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "agent-operations.schema.json#/$defs/agent_runtime_claim_public_key/properties/algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         },
         "key": {
@@ -1408,11 +1203,7 @@
           "const": "Ed25519",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "agent-operations.schema.json#/$defs/agent_runtime_key_claim_proof/properties/signature_algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         },
         "expires_at": {
@@ -1471,15 +1262,7 @@
       ],
       "properties": {
         "projection_kind": {
-          "const": "controller",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "agent-operations.schema.json#/$defs/agent_controller_view/properties/projection_kind",
-            "owner": "agent-operations.schema.json#/$defs/agent_controller_view/properties/projection_kind",
-            "values": [
-              "controller"
-            ]
-          }
+          "const": "controller"
         },
         "agent": {
           "$ref": "#/$defs/agent_projection"
@@ -1511,15 +1294,7 @@
       ],
       "properties": {
         "projection_kind": {
-          "const": "issuer",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "agent-operations.schema.json#/$defs/agent_issuer_view/properties/projection_kind",
-            "owner": "agent-operations.schema.json#/$defs/agent_issuer_view/properties/projection_kind",
-            "values": [
-              "issuer"
-            ]
-          }
+          "const": "issuer"
         },
         "agent_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id"
@@ -1561,15 +1336,7 @@
       ],
       "properties": {
         "projection_kind": {
-          "const": "runtime_self",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "agent-operations.schema.json#/$defs/agent_runtime_self_view/properties/projection_kind",
-            "owner": "agent-operations.schema.json#/$defs/agent_runtime_self_view/properties/projection_kind",
-            "values": [
-              "runtime_self"
-            ]
-          }
+          "const": "runtime_self"
         },
         "agent_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id"
@@ -1754,15 +1521,7 @@
           ]
         },
         "encryption_mode": {
-          "const": "mls_required",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "owner": "agent-operations.schema.json#/$defs/sidecar_project_resume_view/properties/encryption_mode",
-            "authority": "agent-operations.schema.json#/$defs/sidecar_project_resume_view/properties/encryption_mode",
-            "values": [
-              "mls_required"
-            ]
-          }
+          "const": "mls_required"
         },
         "genesis_event_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",

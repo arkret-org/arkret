@@ -46,17 +46,7 @@
         "active",
         "paused",
         "retired"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "realm-ghost.schema.json#/$defs/realm_ghost_status",
-        "owner": "realm-ghost.schema.json#/$defs/realm_ghost_status",
-        "values": [
-          "active",
-          "paused",
-          "retired"
-        ]
-      }
+      ]
     },
     "realm_ghost_status_value": {
       "type": "object",
@@ -174,12 +164,7 @@
         "kind": {
           "const": "realm_ghost",
           "x-arkret-value-ownership": {
-            "class": "selector_grammar",
-            "authority": "realm-ghost.schema.json#/$defs/resource/properties/kind",
-            "owner": "realm-ghost.schema.json#/$defs/resource/properties/kind",
-            "values": [
-              "realm_ghost"
-            ]
+            "class": "selector_grammar"
           }
         },
         "realm_ghost_id": {

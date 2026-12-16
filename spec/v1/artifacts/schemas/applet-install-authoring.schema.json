@@ -34,15 +34,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "detached_jws",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-install-authoring.schema.json#/$defs/managed_actor_proof/properties/kind",
-            "owner": "applet-install-authoring.schema.json#/$defs/managed_actor_proof/properties/kind",
-            "values": [
-              "detached_jws"
-            ]
-          }
+          "const": "detached_jws"
         },
         "verification_method": {
           "$ref": "./common-ids.schema.json#/$defs/did_url"
@@ -79,15 +71,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "ak.applet.registration",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "applet-install-authoring.schema.json#/$defs/registration_event/allOf/1/properties/kind",
-                "owner": "applet-install-authoring.schema.json#/$defs/registration_event/allOf/1/properties/kind",
-                "values": [
-                  "ak.applet.registration"
-                ]
-              }
+              "const": "ak.applet.registration"
             },
             "payload": {
               "type": "object",
@@ -124,15 +108,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "ak.capability.grant",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "applet-install-authoring.schema.json#/$defs/capability_grant_event/allOf/1/properties/kind",
-                "owner": "applet-install-authoring.schema.json#/$defs/capability_grant_event/allOf/1/properties/kind",
-                "values": [
-                  "ak.capability.grant"
-                ]
-              }
+              "const": "ak.capability.grant"
             },
             "scope_ref": {
               "$ref": "./event-envelope.schema.json#/$defs/scope_ref/oneOf/0"
@@ -165,17 +141,7 @@
             "disallowed",
             "controller_approved",
             "policy_declared"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-install-authoring.schema.json#/$defs/approval_request/properties/ghost_actor_mode",
-            "owner": "applet-install-authoring.schema.json#/$defs/approval_request/properties/ghost_actor_mode",
-            "values": [
-              "disallowed",
-              "controller_approved",
-              "policy_declared"
-            ]
-          }
+          ]
         },
         "delegated_native_actors_allowed": {
           "type": "boolean",
@@ -200,17 +166,7 @@
             "disallowed",
             "controller_approved",
             "policy_declared"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-install-authoring.schema.json#/$defs/actor_policy/properties/ghost_actor_mode",
-            "owner": "applet-install-authoring.schema.json#/$defs/actor_policy/properties/ghost_actor_mode",
-            "values": [
-              "disallowed",
-              "controller_approved",
-              "policy_declared"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false
@@ -252,26 +208,10 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.schema.applet_install_authoring_request_basis.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "applet-install-authoring.schema.json#/$defs/install_authoring_request_basis/properties/schema",
-            "owner": "applet-install-authoring.schema.json#/$defs/install_authoring_request_basis/properties/schema",
-            "values": [
-              "ak.schema.applet_install_authoring_request_basis.v1"
-            ]
-          }
+          "const": "ak.schema.applet_install_authoring_request_basis.v1"
         },
         "purpose": {
-          "const": "install_applet",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-install-authoring.schema.json#/$defs/install_authoring_request_basis/properties/purpose",
-            "owner": "applet-install-authoring.schema.json#/$defs/install_authoring_request_basis/properties/purpose",
-            "values": [
-              "install_applet"
-            ]
-          }
+          "const": "install_applet"
         },
         "target_station_id": {
           "$ref": "#/$defs/did_core_id"
@@ -349,26 +289,10 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.schema.applet_bot_authoring_request_basis.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "applet-install-authoring.schema.json#/$defs/bot_authoring_request_basis/properties/schema",
-            "owner": "applet-install-authoring.schema.json#/$defs/bot_authoring_request_basis/properties/schema",
-            "values": [
-              "ak.schema.applet_bot_authoring_request_basis.v1"
-            ]
-          }
+          "const": "ak.schema.applet_bot_authoring_request_basis.v1"
         },
         "purpose": {
-          "const": "provision_bot",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-install-authoring.schema.json#/$defs/bot_authoring_request_basis/properties/purpose",
-            "owner": "applet-install-authoring.schema.json#/$defs/bot_authoring_request_basis/properties/purpose",
-            "values": [
-              "provision_bot"
-            ]
-          }
+          "const": "provision_bot"
         },
         "target_station_id": {
           "$ref": "#/$defs/did_core_id"
@@ -458,26 +382,11 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.schema.applet_install_intent.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "applet-install-authoring.schema.json#/$defs/install_intent/properties/schema",
-            "owner": "applet-install-authoring.schema.json#/$defs/install_intent/properties/schema",
-            "values": [
-              "ak.schema.applet_install_intent.v1"
-            ]
-          }
+          "const": "ak.schema.applet_install_intent.v1"
         },
         "purpose": {
           "const": "install_applet",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-install-authoring.schema.json#/$defs/install_authoring_request_basis/properties/purpose",
-            "owner": "applet-install-authoring.schema.json#/$defs/install_intent/properties/purpose",
-            "values": [
-              "install_applet"
-            ]
-          }
+          "x-arkret-value-source": "applet-install-authoring.schema.json#/$defs/install_authoring_request_basis/properties/purpose"
         },
         "target_station_id": {
           "$ref": "#/$defs/did_core_id"
@@ -555,26 +464,10 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.schema.applet_managed_actor_authoring_request.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "applet-install-authoring.schema.json#/$defs/authoring_request/properties/schema",
-            "owner": "applet-install-authoring.schema.json#/$defs/authoring_request/properties/schema",
-            "values": [
-              "ak.schema.applet_managed_actor_authoring_request.v1"
-            ]
-          }
+          "const": "ak.schema.applet_managed_actor_authoring_request.v1"
         },
         "purpose": {
-          "const": "provision_bot",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-install-authoring.schema.json#/$defs/authoring_request/properties/purpose",
-            "owner": "applet-install-authoring.schema.json#/$defs/authoring_request/properties/purpose",
-            "values": [
-              "provision_bot"
-            ]
-          }
+          "const": "provision_bot"
         },
         "basis": {
           "$ref": "#/$defs/bot_authoring_request_basis"
@@ -598,15 +491,7 @@
           "if": {
             "properties": {
               "purpose": {
-                "const": "provision_bot",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "applet-install-authoring.schema.json#/$defs/authoring_request/allOf/0/if/properties/purpose",
-                  "owner": "applet-install-authoring.schema.json#/$defs/authoring_request/allOf/0/if/properties/purpose",
-                  "values": [
-                    "provision_bot"
-                  ]
-                }
+                "const": "provision_bot"
               }
             },
             "required": [

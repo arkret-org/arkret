@@ -21,15 +21,7 @@
   ],
   "properties": {
     "kind": {
-      "const": "file_transfer",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "file-transfer.schema.json#/properties/kind",
-        "owner": "file-transfer.schema.json#/properties/kind",
-        "values": [
-          "file_transfer"
-        ]
-      }
+      "const": "file_transfer"
     },
     "transfer_id": {
       "$ref": "#/$defs/transfer_id"
@@ -83,18 +75,7 @@
         "downloaded",
         "dismissed",
         "deleted"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "file-transfer.schema.json#/properties/status",
-        "owner": "file-transfer.schema.json#/properties/status",
-        "values": [
-          "available",
-          "downloaded",
-          "dismissed",
-          "deleted"
-        ]
-      }
+      ]
     }
   },
   "allOf": [
@@ -104,15 +85,7 @@
           "access": {
             "properties": {
               "visibility": {
-                "const": "device_bound",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "file-transfer.schema.json#/allOf/0/if/properties/access/properties/visibility",
-                  "owner": "file-transfer.schema.json#/allOf/0/if/properties/access/properties/visibility",
-                  "values": [
-                    "device_bound"
-                  ]
-                }
+                "const": "device_bound"
               }
             },
             "required": [
@@ -136,15 +109,7 @@
               "key_delivery": {
                 "properties": {
                   "method": {
-                    "const": "to_device_wrapped_key",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "file-transfer.schema.json#/allOf/0/then/properties/encryption/properties/key_delivery/properties/method",
-                      "owner": "file-transfer.schema.json#/allOf/0/then/properties/encryption/properties/key_delivery/properties/method",
-                      "values": [
-                        "to_device_wrapped_key"
-                      ]
-                    }
+                    "const": "to_device_wrapped_key"
                   }
                 },
                 "required": [
@@ -162,15 +127,7 @@
           "access": {
             "properties": {
               "visibility": {
-                "const": "actor_private",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "file-transfer.schema.json#/allOf/1/if/properties/access/properties/visibility",
-                  "owner": "file-transfer.schema.json#/allOf/1/if/properties/access/properties/visibility",
-                  "values": [
-                    "actor_private"
-                  ]
-                }
+                "const": "actor_private"
               }
             },
             "required": [
@@ -189,15 +146,7 @@
               "key_delivery": {
                 "properties": {
                   "method": {
-                    "const": "account_data_wrapped_key",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "file-transfer.schema.json#/allOf/1/then/properties/encryption/properties/key_delivery/properties/method",
-                      "owner": "file-transfer.schema.json#/allOf/1/then/properties/encryption/properties/key_delivery/properties/method",
-                      "values": [
-                        "account_data_wrapped_key"
-                      ]
-                    }
+                    "const": "account_data_wrapped_key"
                   }
                 },
                 "required": [
@@ -246,16 +195,7 @@
           "enum": [
             "actor_private",
             "device_bound"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "file-transfer.schema.json#/$defs/access/properties/visibility",
-            "owner": "file-transfer.schema.json#/$defs/access/properties/visibility",
-            "values": [
-              "actor_private",
-              "device_bound"
-            ]
-          }
+          ]
         },
         "recipient_device_ids": {
           "type": "array",
@@ -282,30 +222,13 @@
           "enum": [
             "ak.blob.whole_file_aead.v1",
             "ak.blob.stream_aead.v1"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "file-transfer.schema.json#/$defs/encryption/properties/scheme",
-            "owner": "file-transfer.schema.json#/$defs/encryption/properties/scheme",
-            "values": [
-              "ak.blob.whole_file_aead.v1",
-              "ak.blob.stream_aead.v1"
-            ]
-          }
+          ]
         },
         "aead_profile": {
           "type": "string",
           "enum": [
             "ak.aead.xchacha20_poly1305.v1"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "file-transfer.schema.json#/$defs/encryption/properties/aead_profile",
-            "owner": "file-transfer.schema.json#/$defs/encryption/properties/aead_profile",
-            "values": [
-              "ak.aead.xchacha20_poly1305.v1"
-            ]
-          }
+          ]
         },
         "nonce": {
           "type": "string",
@@ -336,15 +259,7 @@
           "$comment": "whole-file AEAD form: single nonce, no stream segment parameters",
           "properties": {
             "scheme": {
-              "const": "ak.blob.whole_file_aead.v1",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "file-transfer.schema.json#/$defs/encryption/oneOf/0/properties/scheme",
-                "owner": "file-transfer.schema.json#/$defs/encryption/oneOf/0/properties/scheme",
-                "values": [
-                  "ak.blob.whole_file_aead.v1"
-                ]
-              }
+              "const": "ak.blob.whole_file_aead.v1"
             }
           },
           "required": [
@@ -369,15 +284,7 @@
           "$comment": "streaming chunked AEAD form: nonce_prefix and fixed segment parameters, no whole-file nonce",
           "properties": {
             "scheme": {
-              "const": "ak.blob.stream_aead.v1",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "file-transfer.schema.json#/$defs/encryption/oneOf/1/properties/scheme",
-                "owner": "file-transfer.schema.json#/$defs/encryption/oneOf/1/properties/scheme",
-                "values": [
-                  "ak.blob.stream_aead.v1"
-                ]
-              }
+              "const": "ak.blob.stream_aead.v1"
             }
           },
           "required": [
@@ -401,15 +308,7 @@
       ],
       "properties": {
         "method": {
-          "const": "account_data_wrapped_key",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "file-transfer.schema.json#/$defs/account_data_wrapped_key/properties/method",
-            "owner": "file-transfer.schema.json#/$defs/account_data_wrapped_key/properties/method",
-            "values": [
-              "account_data_wrapped_key"
-            ]
-          }
+          "const": "account_data_wrapped_key"
         },
         "content_key": {
           "$ref": "#/$defs/base64url",
@@ -426,26 +325,10 @@
       ],
       "properties": {
         "method": {
-          "const": "to_device_wrapped_key",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "file-transfer.schema.json#/$defs/to_device_wrapped_key/properties/method",
-            "owner": "file-transfer.schema.json#/$defs/to_device_wrapped_key/properties/method",
-            "values": [
-              "to_device_wrapped_key"
-            ]
-          }
+          "const": "to_device_wrapped_key"
         },
         "key_message_kind": {
-          "const": "ak.file_transfer.key.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "file-transfer.schema.json#/$defs/to_device_wrapped_key/properties/key_message_kind",
-            "owner": "file-transfer.schema.json#/$defs/to_device_wrapped_key/properties/key_message_kind",
-            "values": [
-              "ak.file_transfer.key.v1"
-            ]
-          }
+          "const": "ak.file_transfer.key.v1"
         }
       },
       "additionalProperties": false
@@ -476,15 +359,7 @@
       ],
       "properties": {
         "scheme": {
-          "const": "ak.hpke_x25519_aead_chacha20poly1305.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "file-transfer.schema.json#/$defs/key_envelope/properties/scheme",
-            "owner": "file-transfer.schema.json#/$defs/key_envelope/properties/scheme",
-            "values": [
-              "ak.hpke_x25519_aead_chacha20poly1305.v1"
-            ]
-          }
+          "const": "ak.hpke_x25519_aead_chacha20poly1305.v1"
         },
         "enc": {
           "$ref": "#/$defs/base64url",

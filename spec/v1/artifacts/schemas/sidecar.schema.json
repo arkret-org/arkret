@@ -18,15 +18,7 @@
       "$ref": "./common-ids.schema.json#/$defs/realm_id"
     },
     "schema": {
-      "const": "ak.schema.sidecar.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "sidecar.schema.json#/properties/schema",
-        "owner": "sidecar.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.sidecar.v1"
-        ]
-      }
+      "const": "ak.schema.sidecar.v1"
     },
     "source_realm_id": {
       "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -40,17 +32,7 @@
         "active",
         "suspended",
         "tombstoned"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "sidecar.schema.json#/properties/state",
-        "owner": "sidecar.schema.json#/properties/state",
-        "values": [
-          "active",
-          "suspended",
-          "tombstoned"
-        ]
-      }
+      ]
     },
     "state_changed_at": {
       "$ref": "#/$defs/timestamp"
@@ -73,16 +55,7 @@
             "enum": [
               "suspended",
               "tombstoned"
-            ],
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "sidecar.schema.json#/allOf/0/if/properties/state",
-              "owner": "sidecar.schema.json#/allOf/0/if/properties/state",
-              "values": [
-                "suspended",
-                "tombstoned"
-              ]
-            }
+            ]
           }
         },
         "required": [

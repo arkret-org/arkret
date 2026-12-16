@@ -51,10 +51,9 @@ def check_stable_promotion_evidence() -> str | None:
         return None
     vector_gap_path = (
         ROOT
-        / "spec"
-        / "v1"
-        / "artifacts"
-        / "registry"
+        / "tools"
+        / "data"
+        / "registries"
         / "event-kind-vector-gap-registry.json"
     )
     try:

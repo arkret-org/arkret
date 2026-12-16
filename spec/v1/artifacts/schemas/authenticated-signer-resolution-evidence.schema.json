@@ -40,17 +40,7 @@
             "principal",
             "service",
             "agent"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authenticated-signer-resolution-evidence.schema.json#/$defs/base/properties/signer_kind",
-            "owner": "authenticated-signer-resolution-evidence.schema.json#/$defs/base/properties/signer_kind",
-            "values": [
-              "principal",
-              "service",
-              "agent"
-            ]
-          }
+          ]
         },
         "subject_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -78,15 +68,7 @@
         {
           "properties": {
             "signer_kind": {
-              "const": "principal",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "authenticated-signer-resolution-evidence.schema.json#/$defs/principal_signer_evidence/allOf/1/properties/signer_kind",
-                "owner": "authenticated-signer-resolution-evidence.schema.json#/$defs/principal_signer_evidence/allOf/1/properties/signer_kind",
-                "values": [
-                  "principal"
-                ]
-              }
+              "const": "principal"
             }
           }
         }
@@ -100,15 +82,7 @@
         {
           "properties": {
             "signer_kind": {
-              "const": "service",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "authenticated-signer-resolution-evidence.schema.json#/$defs/service_signer_evidence/allOf/1/properties/signer_kind",
-                "owner": "authenticated-signer-resolution-evidence.schema.json#/$defs/service_signer_evidence/allOf/1/properties/signer_kind",
-                "values": [
-                  "service"
-                ]
-              }
+              "const": "service"
             }
           }
         }
@@ -122,15 +96,7 @@
         {
           "properties": {
             "signer_kind": {
-              "const": "agent",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "authenticated-signer-resolution-evidence.schema.json#/$defs/agent_signer_evidence/allOf/1/properties/signer_kind",
-                "owner": "authenticated-signer-resolution-evidence.schema.json#/$defs/agent_signer_evidence/allOf/1/properties/signer_kind",
-                "values": [
-                  "agent"
-                ]
-              }
+              "const": "agent"
             }
           }
         }

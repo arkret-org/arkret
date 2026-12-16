@@ -36,15 +36,7 @@
     },
     "identity_model": {
       "const": "pcr_policy",
-      "description": "The v1 base recovery model: an accepted PCR recovery policy directly authorizes the next device generation. Current DID control is not implicit.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "recovery-session.schema.json#/$defs/identity_model",
-        "owner": "recovery-session.schema.json#/$defs/identity_model",
-        "values": [
-          "pcr_policy"
-        ]
-      }
+      "description": "The v1 base recovery model: an accepted PCR recovery policy directly authorizes the next device generation. Current DID control is not implicit."
     },
     "pcr_generation_ref": {
       "$ref": "./recovery-authority.schema.json#/$defs/pcr_generation_ref"
@@ -60,19 +52,7 @@
         "completed",
         "rejected",
         "expired"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "recovery-session.schema.json#/$defs/session_state",
-        "owner": "recovery-session.schema.json#/$defs/session_state",
-        "values": [
-          "pending",
-          "verified",
-          "completed",
-          "rejected",
-          "expired"
-        ]
-      }
+      ]
     },
     "proof_kind": {
       "type": "string",
@@ -81,18 +61,7 @@
         "recovery_unlock",
         "device_quorum",
         "trusted_recovery_service"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "recovery-session.schema.json#/$defs/proof_kind",
-        "owner": "recovery-session.schema.json#/$defs/proof_kind",
-        "values": [
-          "did_root",
-          "recovery_unlock",
-          "device_quorum",
-          "trusted_recovery_service"
-        ]
-      }
+      ]
     },
     "proof_summary": {
       "type": "object",
@@ -135,15 +104,7 @@
           "minItems": 1,
           "maxItems": 1,
           "items": {
-            "const": "ak.device.reanchor",
-            "x-arkret-value-ownership": {
-              "class": "namespaced_symbol",
-              "authority": "recovery-session.schema.json#/$defs/publication_authority_context/properties/allowed_actions/items",
-              "owner": "recovery-session.schema.json#/$defs/publication_authority_context/properties/allowed_actions/items",
-              "values": [
-                "ak.device.reanchor"
-              ]
-            }
+            "const": "ak.device.reanchor"
           }
         }
       },
@@ -179,15 +140,7 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.schema.recovery_session.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "recovery-session.schema.json#/$defs/recovery_session_state/properties/schema",
-            "owner": "recovery-session.schema.json#/$defs/recovery_session_state/properties/schema",
-            "values": [
-              "ak.schema.recovery_session.v1"
-            ]
-          }
+          "const": "ak.schema.recovery_session.v1"
         },
         "request_id": {
           "$ref": "#/$defs/request_id"
@@ -263,18 +216,7 @@
             "risk_policy",
             "superseded"
           ],
-          "description": "Closed enum. proof_failed: proof verification failures reached the server policy limit; operator_rejected: explicit operator/admin rejection; risk_policy: server risk policy rejection; superseded: replaced by a newer recovery session for the same principal/device.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "recovery-session.schema.json#/$defs/recovery_session_state/properties/rejection_reason_code",
-            "owner": "recovery-session.schema.json#/$defs/recovery_session_state/properties/rejection_reason_code",
-            "values": [
-              "proof_failed",
-              "operator_rejected",
-              "risk_policy",
-              "superseded"
-            ]
-          }
+          "description": "Closed enum. proof_failed: proof verification failures reached the server policy limit; operator_rejected: explicit operator/admin rejection; risk_policy: server risk policy rejection; superseded: replaced by a newer recovery session for the same principal/device."
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp",
@@ -296,16 +238,7 @@
                 "enum": [
                   "verified",
                   "completed"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "recovery-session.schema.json#/$defs/recovery_session_state/allOf/0/if/properties/state",
-                  "owner": "recovery-session.schema.json#/$defs/recovery_session_state/allOf/0/if/properties/state",
-                  "values": [
-                    "verified",
-                    "completed"
-                  ]
-                }
+                ]
               }
             },
             "required": [
@@ -322,15 +255,7 @@
           "if": {
             "properties": {
               "state": {
-                "const": "rejected",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "recovery-session.schema.json#/$defs/recovery_session_state/allOf/1/if/properties/state",
-                  "owner": "recovery-session.schema.json#/$defs/recovery_session_state/allOf/1/if/properties/state",
-                  "values": [
-                    "rejected"
-                  ]
-                }
+                "const": "rejected"
               }
             },
             "required": [
@@ -397,15 +322,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "did_root",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "recovery-session.schema.json#/$defs/did_root_proof/properties/kind",
-            "owner": "recovery-session.schema.json#/$defs/did_root_proof/properties/kind",
-            "values": [
-              "did_root"
-            ]
-          }
+          "const": "did_root"
         },
         "challenge": {
           "$ref": "#/$defs/challenge",
@@ -422,11 +339,7 @@
           ],
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "recovery-session.schema.json#/$defs/did_root_proof/properties/signature_algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         },
         "signature": {
@@ -447,15 +360,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "recovery_unlock",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "recovery-session.schema.json#/$defs/recovery_unlock_proof/properties/kind",
-            "owner": "recovery-session.schema.json#/$defs/recovery_unlock_proof/properties/kind",
-            "values": [
-              "recovery_unlock"
-            ]
-          }
+          "const": "recovery_unlock"
         },
         "challenge": {
           "$ref": "#/$defs/challenge"
@@ -471,11 +376,7 @@
           ],
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "recovery-session.schema.json#/$defs/recovery_unlock_proof/properties/signature_algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         },
         "signature": {
@@ -495,15 +396,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "device_quorum",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "recovery-session.schema.json#/$defs/device_quorum_proof/properties/kind",
-            "owner": "recovery-session.schema.json#/$defs/device_quorum_proof/properties/kind",
-            "values": [
-              "device_quorum"
-            ]
-          }
+          "const": "device_quorum"
         },
         "challenge": {
           "$ref": "#/$defs/challenge"
@@ -539,11 +432,7 @@
                 ],
                 "x-arkret-value-ownership": {
                   "class": "external_literal",
-                  "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-                  "owner": "recovery-session.schema.json#/$defs/device_quorum_proof/properties/signatures/items/properties/signature_algorithm",
-                  "values": [
-                    "Ed25519"
-                  ]
+                  "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
                 }
               },
               "signature": {
@@ -570,15 +459,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "trusted_recovery_service",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "recovery-session.schema.json#/$defs/trusted_recovery_service_proof/properties/kind",
-            "owner": "recovery-session.schema.json#/$defs/trusted_recovery_service_proof/properties/kind",
-            "values": [
-              "trusted_recovery_service"
-            ]
-          }
+          "const": "trusted_recovery_service"
         },
         "challenge": {
           "$ref": "#/$defs/challenge"
@@ -600,11 +481,7 @@
           ],
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "recovery-session.schema.json#/$defs/trusted_recovery_service_proof/properties/signature_algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         },
         "signature": {
@@ -682,26 +559,10 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.identity.recovery_proof.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "recovery-session.schema.json#/$defs/did_root_transcript/properties/schema",
-            "owner": "recovery-session.schema.json#/$defs/did_root_transcript/properties/schema",
-            "values": [
-              "ak.identity.recovery_proof.v1"
-            ]
-          }
+          "const": "ak.identity.recovery_proof.v1"
         },
         "kind": {
-          "const": "did_root",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "recovery-session.schema.json#/$defs/did_root_transcript/properties/kind",
-            "owner": "recovery-session.schema.json#/$defs/did_root_transcript/properties/kind",
-            "values": [
-              "did_root"
-            ]
-          }
+          "const": "did_root"
         },
         "request_id": {
           "$ref": "#/$defs/request_id"
@@ -770,15 +631,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "recovery_unlock",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "recovery-session.schema.json#/$defs/recovery_unlock_proof_body/properties/kind",
-            "owner": "recovery-session.schema.json#/$defs/recovery_unlock_proof_body/properties/kind",
-            "values": [
-              "recovery_unlock"
-            ]
-          }
+          "const": "recovery_unlock"
         },
         "challenge": {
           "$ref": "#/$defs/challenge"
@@ -794,11 +647,7 @@
           ],
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "recovery-session.schema.json#/$defs/recovery_unlock_proof_body/properties/signature_algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         }
       },
@@ -815,15 +664,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "device_quorum",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "recovery-session.schema.json#/$defs/device_quorum_proof_body/properties/kind",
-            "owner": "recovery-session.schema.json#/$defs/device_quorum_proof_body/properties/kind",
-            "values": [
-              "device_quorum"
-            ]
-          }
+          "const": "device_quorum"
         },
         "challenge": {
           "$ref": "#/$defs/challenge"
@@ -858,11 +699,7 @@
                 ],
                 "x-arkret-value-ownership": {
                   "class": "external_literal",
-                  "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-                  "owner": "recovery-session.schema.json#/$defs/device_quorum_proof_body/properties/signatures/items/properties/signature_algorithm",
-                  "values": [
-                    "Ed25519"
-                  ]
+                  "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
                 }
               }
             },
@@ -885,15 +722,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "trusted_recovery_service",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "recovery-session.schema.json#/$defs/trusted_recovery_service_proof_body/properties/kind",
-            "owner": "recovery-session.schema.json#/$defs/trusted_recovery_service_proof_body/properties/kind",
-            "values": [
-              "trusted_recovery_service"
-            ]
-          }
+          "const": "trusted_recovery_service"
         },
         "challenge": {
           "$ref": "#/$defs/challenge"
@@ -915,11 +744,7 @@
           ],
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "recovery-session.schema.json#/$defs/trusted_recovery_service_proof_body/properties/signature_algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         }
       },
@@ -951,15 +776,7 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.identity.recovery_proof.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "recovery-session.schema.json#/$defs/generic_recovery_transcript/properties/schema",
-            "owner": "recovery-session.schema.json#/$defs/generic_recovery_transcript/properties/schema",
-            "values": [
-              "ak.identity.recovery_proof.v1"
-            ]
-          }
+          "const": "ak.identity.recovery_proof.v1"
         },
         "kind": {
           "type": "string",
@@ -967,17 +784,7 @@
             "recovery_unlock",
             "device_quorum",
             "trusted_recovery_service"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "recovery-session.schema.json#/$defs/generic_recovery_transcript/properties/kind",
-            "owner": "recovery-session.schema.json#/$defs/generic_recovery_transcript/properties/kind",
-            "values": [
-              "recovery_unlock",
-              "device_quorum",
-              "trusted_recovery_service"
-            ]
-          }
+          ]
         },
         "request_id": {
           "$ref": "#/$defs/request_id"
@@ -1052,15 +859,7 @@
           "if": {
             "properties": {
               "kind": {
-                "const": "recovery_unlock",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "recovery-session.schema.json#/$defs/generic_recovery_transcript/allOf/0/if/properties/kind",
-                  "owner": "recovery-session.schema.json#/$defs/generic_recovery_transcript/allOf/0/if/properties/kind",
-                  "values": [
-                    "recovery_unlock"
-                  ]
-                }
+                "const": "recovery_unlock"
               }
             },
             "required": [
@@ -1079,15 +878,7 @@
           "if": {
             "properties": {
               "kind": {
-                "const": "device_quorum",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "recovery-session.schema.json#/$defs/generic_recovery_transcript/allOf/1/if/properties/kind",
-                  "owner": "recovery-session.schema.json#/$defs/generic_recovery_transcript/allOf/1/if/properties/kind",
-                  "values": [
-                    "device_quorum"
-                  ]
-                }
+                "const": "device_quorum"
               }
             },
             "required": [
@@ -1106,15 +897,7 @@
           "if": {
             "properties": {
               "kind": {
-                "const": "trusted_recovery_service",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "recovery-session.schema.json#/$defs/generic_recovery_transcript/allOf/2/if/properties/kind",
-                  "owner": "recovery-session.schema.json#/$defs/generic_recovery_transcript/allOf/2/if/properties/kind",
-                  "values": [
-                    "trusted_recovery_service"
-                  ]
-                }
+                "const": "trusted_recovery_service"
               }
             },
             "required": [
@@ -1150,15 +933,7 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.identity.recovery_device_possession.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "recovery-session.schema.json#/$defs/recovery_device_possession_transcript/properties/schema",
-            "owner": "recovery-session.schema.json#/$defs/recovery_device_possession_transcript/properties/schema",
-            "values": [
-              "ak.identity.recovery_device_possession.v1"
-            ]
-          }
+          "const": "ak.identity.recovery_device_possession.v1"
         },
         "request_id": {
           "$ref": "#/$defs/request_id",

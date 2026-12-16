@@ -83,15 +83,7 @@
           "if": {
             "properties": {
               "has_more": {
-                "const": true,
-                "x-arkret-value-ownership": {
-                  "class": "numeric",
-                  "authority": "account-data-operations.schema.json#/$defs/account_data_page/allOf/0/if/properties/has_more",
-                  "owner": "account-data-operations.schema.json#/$defs/account_data_page/allOf/0/if/properties/has_more",
-                  "values": [
-                    true
-                  ]
-                }
+                "const": true
               }
             },
             "required": [

@@ -15,15 +15,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.principal_locator.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "principal-locator.schema.json#/properties/schema",
-        "owner": "principal-locator.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.principal_locator.v1"
-        ]
-      }
+      "const": "ak.schema.principal_locator.v1"
     },
     "account_id": {
       "$ref": "./common-ids.schema.json#/$defs/account_id",
@@ -75,15 +67,7 @@
         ],
         "properties": {
           "proof_purpose": {
-            "const": "recipient_service_acceptance",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "principal-locator.schema.json#/properties/proofs/contains/properties/proof_purpose",
-              "owner": "principal-locator.schema.json#/properties/proofs/contains/properties/proof_purpose",
-              "values": [
-                "recipient_service_acceptance"
-              ]
-            }
+            "const": "recipient_service_acceptance"
           }
         }
       },
@@ -107,15 +91,7 @@
           "type": "string",
           "enum": [
             "recipient_service_acceptance"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "principal-locator.schema.json#/$defs/principal_locator_proof/properties/proof_purpose",
-            "owner": "principal-locator.schema.json#/$defs/principal_locator_proof/properties/proof_purpose",
-            "values": [
-              "recipient_service_acceptance"
-            ]
-          }
+          ]
         },
         "proof": {
           "$ref": "./event-envelope.schema.json#/$defs/proof",

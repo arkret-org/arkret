@@ -99,15 +99,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "detached_jws",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "mimi-operations.schema.json#/$defs/signature/properties/kind",
-            "owner": "mimi-operations.schema.json#/$defs/signature/properties/kind",
-            "values": [
-              "detached_jws"
-            ]
-          }
+          "const": "detached_jws"
         },
         "verification_method": {
           "$ref": "./common-ids.schema.json#/$defs/did_url",
@@ -344,22 +336,7 @@
                         "ak.relation.create",
                         "ak.relation.update",
                         "ak.relation.tombstone"
-                      ],
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/properties/event_submission/allOf/1/properties/event/properties/kind",
-                        "owner": "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/properties/event_submission/allOf/1/properties/event/properties/kind",
-                        "values": [
-                          "ak.message.create",
-                          "ak.message.revise",
-                          "ak.message.redact",
-                          "ak.reaction.add",
-                          "ak.reaction.remove",
-                          "ak.relation.create",
-                          "ak.relation.update",
-                          "ak.relation.tombstone"
-                        ]
-                      }
+                      ]
                     }
                   },
                   "required": [
@@ -482,17 +459,7 @@
                 "accepted",
                 "partial",
                 "rejected"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "mimi-operations.schema.json#/$defs/mimi_submit_message_response_body/properties/delivery/properties/status",
-                "owner": "mimi-operations.schema.json#/$defs/mimi_submit_message_response_body/properties/delivery/properties/status",
-                "values": [
-                  "accepted",
-                  "partial",
-                  "rejected"
-                ]
-              }
+              ]
             },
             "delivered_to_ids": {
               "type": "array",
@@ -527,15 +494,7 @@
               "delivery": {
                 "properties": {
                   "status": {
-                    "const": "rejected",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "mimi-operations.schema.json#/$defs/mimi_submit_message_response_body/allOf/0/if/properties/delivery/properties/status",
-                      "owner": "mimi-operations.schema.json#/$defs/mimi_submit_message_response_body/allOf/0/if/properties/delivery/properties/status",
-                      "values": [
-                        "rejected"
-                      ]
-                    }
+                    "const": "rejected"
                   }
                 },
                 "required": [
@@ -588,18 +547,7 @@
             "voice_call",
             "video_call",
             "presence"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "mimi-operations.schema.json#/$defs/mimi_request_consent_request_body/properties/purpose",
-            "owner": "mimi-operations.schema.json#/$defs/mimi_request_consent_request_body/properties/purpose",
-            "values": [
-              "invite",
-              "voice_call",
-              "video_call",
-              "presence"
-            ]
-          }
+          ]
         },
         "strand_id": {
           "$ref": "#/$defs/strand_id",
@@ -657,17 +605,7 @@
             "accept",
             "deny",
             "revoke"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "mimi-operations.schema.json#/$defs/mimi_update_consent_request_body/properties/decision",
-            "owner": "mimi-operations.schema.json#/$defs/mimi_update_consent_request_body/properties/decision",
-            "values": [
-              "accept",
-              "deny",
-              "revoke"
-            ]
-          }
+          ]
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -695,15 +633,7 @@
                 "event": {
                   "properties": {
                     "kind": {
-                      "const": "ak.consent.replace",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "mimi-operations.schema.json#/$defs/mimi_update_consent_request_body/allOf/0/properties/consent_event/properties/event/properties/kind",
-                        "owner": "mimi-operations.schema.json#/$defs/mimi_update_consent_request_body/allOf/0/properties/consent_event/properties/event/properties/kind",
-                        "values": [
-                          "ak.consent.replace"
-                        ]
-                      }
+                      "const": "ak.consent.replace"
                     }
                   },
                   "required": [
@@ -737,17 +667,7 @@
             "accept",
             "deny",
             "revoke"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "mimi-operations.schema.json#/$defs/mimi_update_consent_response_body/properties/decision",
-            "owner": "mimi-operations.schema.json#/$defs/mimi_update_consent_response_body/properties/decision",
-            "values": [
-              "accept",
-              "deny",
-              "revoke"
-            ]
-          }
+          ]
         },
         "updated_at": {
           "$ref": "#/$defs/timestamp"
@@ -775,20 +695,7 @@
             "phone",
             "email",
             "opaque"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "mimi-operations.schema.json#/$defs/identifier/properties/kind",
-            "owner": "mimi-operations.schema.json#/$defs/identifier/properties/kind",
-            "values": [
-              "mimi_uri",
-              "did",
-              "handle",
-              "phone",
-              "email",
-              "opaque"
-            ]
-          }
+          ]
         },
         "identifier_commitment": {
           "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"

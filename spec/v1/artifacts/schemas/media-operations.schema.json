@@ -43,17 +43,7 @@
             "p2p",
             "sfu",
             "turn"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "media-operations.schema.json#/$defs/media_ice_configuration_request_body/properties/mode",
-            "owner": "media-operations.schema.json#/$defs/media_ice_configuration_request_body/properties/mode",
-            "values": [
-              "p2p",
-              "sfu",
-              "turn"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false

@@ -203,11 +203,13 @@ def synchronize_root_kind(schema: dict, registry: dict, *, check: bool) -> None:
     kind = schema["properties"]["kind"]
     projected = owned_projection({**kind, "enum": sorted(expected)}, file, "/properties/kind")
     if check:
-        for pointer, actual in (
-            ("/properties/kind/enum", kind.get("enum")),
-            ("/properties/kind/x-arkret-value-ownership/values",
-             kind.get("x-arkret-value-ownership", {}).get("values")),
-        ):
+        checks = [("/properties/kind/enum", kind.get("enum"))]
+        if isinstance(kind.get("x-arkret-value-ownership"), dict) and "values" in kind["x-arkret-value-ownership"]:
+            checks.append(
+                ("/properties/kind/x-arkret-value-ownership/values",
+                 kind["x-arkret-value-ownership"].get("values"))
+            )
+        for pointer, actual in checks:
             if actual != projected["enum"]:
                 actual = actual or []
                 raise ValueError(

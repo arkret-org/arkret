@@ -13,15 +13,7 @@
   ],
   "properties": {
     "kind": {
-      "const": "ak.receipt.read",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "read-receipt.schema.json#/properties/kind",
-        "owner": "read-receipt.schema.json#/properties/kind",
-        "values": [
-          "ak.receipt.read"
-        ]
-      }
+      "const": "ak.receipt.read"
     },
     "payload_sequence": {
       "description": "Strictly increasing but non-contiguous u64 within (sender_actor_id, sender_device_id, canonical scope_ref), including the complete ActorId. Arbitrary forward gaps are accepted; a repeated or lower value is stale.",
@@ -55,18 +47,7 @@
             "thread",
             "message"
           ],
-          "description": "Read-scope discriminator from the same family as read-cursor.schema.json; each schema declares its own supported subset (receipt additionally supports message; cursor additionally supports space). kind='thread' selects the reply sub-timeline rooted at a message (zh/discovery/read-receipts.md §5); thread is a projection selector, not a first-class protocol object.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "read-receipt.schema.json#/properties/read_scope/properties/kind",
-            "owner": "read-receipt.schema.json#/properties/read_scope/properties/kind",
-            "values": [
-              "realm",
-              "strand",
-              "thread",
-              "message"
-            ]
-          }
+          "description": "Read-scope discriminator from the same family as read-cursor.schema.json; each schema declares its own supported subset (receipt additionally supports message; cursor additionally supports space). kind='thread' selects the reply sub-timeline rooted at a message (zh/discovery/read-receipts.md §5); thread is a projection selector, not a first-class protocol object."
         },
         "object_ref": {
           "type": "string",
@@ -83,15 +64,7 @@
           "enum": [
             "all"
           ],
-          "description": "Only valid when kind='strand'. Use track_scope='all' for an entire Strand regardless of track.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "read-receipt.schema.json#/properties/read_scope/properties/track_scope",
-            "owner": "read-receipt.schema.json#/properties/read_scope/properties/track_scope",
-            "values": [
-              "all"
-            ]
-          }
+          "description": "Only valid when kind='strand'. Use track_scope='all' for an entire Strand regardless of track."
         }
       },
       "allOf": [
@@ -99,15 +72,7 @@
           "if": {
             "properties": {
               "kind": {
-                "const": "realm",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "read-receipt.schema.json#/properties/read_scope/allOf/0/if/properties/kind",
-                  "owner": "read-receipt.schema.json#/properties/read_scope/allOf/0/if/properties/kind",
-                  "values": [
-                    "realm"
-                  ]
-                }
+                "const": "realm"
               }
             },
             "required": [
@@ -145,15 +110,7 @@
           "if": {
             "properties": {
               "kind": {
-                "const": "strand",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "read-receipt.schema.json#/properties/read_scope/allOf/1/if/properties/kind",
-                  "owner": "read-receipt.schema.json#/properties/read_scope/allOf/1/if/properties/kind",
-                  "values": [
-                    "strand"
-                  ]
-                }
+                "const": "strand"
               }
             },
             "required": [
@@ -183,15 +140,7 @@
                 ],
                 "properties": {
                   "track_scope": {
-                    "const": "all",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "read-receipt.schema.json#/properties/read_scope/allOf/1/then/oneOf/1/properties/track_scope",
-                      "owner": "read-receipt.schema.json#/properties/read_scope/allOf/1/then/oneOf/1/properties/track_scope",
-                      "values": [
-                        "all"
-                      ]
-                    }
+                    "const": "all"
                   }
                 },
                 "not": {
@@ -223,15 +172,7 @@
           "if": {
             "properties": {
               "kind": {
-                "const": "thread",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "read-receipt.schema.json#/properties/read_scope/allOf/2/if/properties/kind",
-                  "owner": "read-receipt.schema.json#/properties/read_scope/allOf/2/if/properties/kind",
-                  "values": [
-                    "thread"
-                  ]
-                }
+                "const": "thread"
               }
             },
             "required": [
@@ -250,15 +191,7 @@
           "if": {
             "properties": {
               "kind": {
-                "const": "message",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "read-receipt.schema.json#/properties/read_scope/allOf/3/if/properties/kind",
-                  "owner": "read-receipt.schema.json#/properties/read_scope/allOf/3/if/properties/kind",
-                  "values": [
-                    "message"
-                  ]
-                }
+                "const": "message"
               }
             },
             "required": [

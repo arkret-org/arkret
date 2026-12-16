@@ -11,15 +11,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.invite_delivery.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "invite-delivery.schema.json#/properties/schema",
-        "owner": "invite-delivery.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.invite_delivery.v1"
-        ]
-      }
+      "const": "ak.schema.invite_delivery.v1"
     },
     "updated_at": {
       "$ref": "./time.schema.json#/$defs/timestamp",

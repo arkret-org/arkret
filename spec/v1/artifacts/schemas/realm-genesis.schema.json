@@ -17,15 +17,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.realm_genesis.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "realm-genesis.schema.json#/properties/schema",
-        "owner": "realm-genesis.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.realm_genesis.v1"
-        ]
-      }
+      "const": "ak.schema.realm_genesis.v1"
     },
     "purpose": {
       "type": "string",
@@ -35,19 +27,7 @@
         "principal_control",
         "agent_control",
         "sidecar"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "realm-genesis.schema.json#/properties/purpose",
-        "owner": "realm-genesis.schema.json#/properties/purpose",
-        "values": [
-          "collaboration",
-          "direct_conversation",
-          "principal_control",
-          "agent_control",
-          "sidecar"
-        ]
-      }
+      ]
     },
     "genesis_salt": {
       "type": "string",
@@ -94,16 +74,7 @@
         "mls_required",
         "plaintext_allowed"
       ],
-      "default": "mls_required",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "realm-genesis.schema.json#/properties/encryption_mode",
-        "owner": "realm-genesis.schema.json#/properties/encryption_mode",
-        "values": [
-          "mls_required",
-          "plaintext_allowed"
-        ]
-      }
+      "default": "mls_required"
     }
   },
   "allOf": [
@@ -111,17 +82,6 @@
       "if": {
         "properties": {
           "purpose": {
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "realm-genesis.schema.json#/allOf/0/if/properties/purpose",
-              "owner": "realm-genesis.schema.json#/allOf/0/if/properties/purpose",
-              "values": [
-                "agent_control",
-                "collaboration",
-                "direct_conversation",
-                "sidecar"
-              ]
-            },
             "enum": [
               "agent_control",
               "collaboration",
@@ -150,16 +110,7 @@
             "enum": [
               "principal_control",
               "agent_control"
-            ],
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "realm-genesis.schema.json#/allOf/1/if/properties/purpose",
-              "owner": "realm-genesis.schema.json#/allOf/1/if/properties/purpose",
-              "values": [
-                "principal_control",
-                "agent_control"
-              ]
-            }
+            ]
           }
         },
         "required": [
@@ -184,15 +135,7 @@
       "if": {
         "properties": {
           "purpose": {
-            "const": "principal_control",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "realm-genesis.schema.json#/allOf/2/if/properties/purpose",
-              "owner": "realm-genesis.schema.json#/allOf/2/if/properties/purpose",
-              "values": [
-                "principal_control"
-              ]
-            }
+            "const": "principal_control"
           }
         },
         "required": [
@@ -216,15 +159,7 @@
       "if": {
         "properties": {
           "purpose": {
-            "const": "agent_control",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "realm-genesis.schema.json#/allOf/3/if/properties/purpose",
-              "owner": "realm-genesis.schema.json#/allOf/3/if/properties/purpose",
-              "values": [
-                "agent_control"
-              ]
-            }
+            "const": "agent_control"
           }
         },
         "required": [
@@ -248,15 +183,7 @@
       "if": {
         "properties": {
           "purpose": {
-            "const": "sidecar",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "realm-genesis.schema.json#/allOf/4/if/properties/purpose",
-              "owner": "realm-genesis.schema.json#/allOf/4/if/properties/purpose",
-              "values": [
-                "sidecar"
-              ]
-            }
+            "const": "sidecar"
           }
         }
       },
@@ -267,37 +194,13 @@
         ],
         "properties": {
           "initial_join_rule": {
-            "const": "closed",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "realm-genesis.schema.json#/allOf/4/then/properties/initial_join_rule",
-              "owner": "realm-genesis.schema.json#/allOf/4/then/properties/initial_join_rule",
-              "values": [
-                "closed"
-              ]
-            }
+            "const": "closed"
           },
           "initial_history_access": {
-            "const": "since_join",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "realm-genesis.schema.json#/allOf/4/then/properties/initial_history_access",
-              "owner": "realm-genesis.schema.json#/allOf/4/then/properties/initial_history_access",
-              "values": [
-                "since_join"
-              ]
-            }
+            "const": "since_join"
           },
           "initial_discoverability": {
-            "const": "invite_only",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "realm-genesis.schema.json#/allOf/4/then/properties/initial_discoverability",
-              "owner": "realm-genesis.schema.json#/allOf/4/then/properties/initial_discoverability",
-              "values": [
-                "invite_only"
-              ]
-            }
+            "const": "invite_only"
           }
         }
       },
@@ -337,15 +240,7 @@
       ],
       "properties": {
         "descriptor_version": {
-          "const": 1,
-          "x-arkret-value-ownership": {
-            "class": "numeric",
-            "authority": "realm-genesis.schema.json#/$defs/founding_device_descriptor/properties/descriptor_version",
-            "owner": "realm-genesis.schema.json#/$defs/founding_device_descriptor/properties/descriptor_version",
-            "values": [
-              1
-            ]
-          }
+          "const": 1
         },
         "device_id": {
           "$ref": "./common-ids.schema.json#/$defs/device_id"
@@ -359,23 +254,11 @@
           "const": "Ed25519",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "realm-genesis.schema.json#/$defs/founding_device_descriptor/properties/device_key_algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         },
         "device_key_purpose": {
-          "const": "event_signing_and_mls_identity",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "realm-genesis.schema.json#/$defs/founding_device_descriptor/properties/device_key_purpose",
-            "owner": "realm-genesis.schema.json#/$defs/founding_device_descriptor/properties/device_key_purpose",
-            "values": [
-              "event_signing_and_mls_identity"
-            ]
-          }
+          "const": "event_signing_and_mls_identity"
         },
         "hpke_key": {
           "type": "string",
@@ -386,11 +269,7 @@
           "const": "X25519",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc7748.html#section-5",
-            "owner": "realm-genesis.schema.json#/$defs/founding_device_descriptor/properties/hpke_key_algorithm",
-            "values": [
-              "X25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc7748.html#section-5"
           }
         },
         "algorithms": {

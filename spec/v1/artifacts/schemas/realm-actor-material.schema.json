@@ -63,15 +63,7 @@
               "$ref": "./common-ids.schema.json#/$defs/realm_actor"
             },
             "purpose": {
-              "const": "current",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "realm-actor-material.schema.json#/$defs/realm_actor_material_request_body/oneOf/0/properties/purpose",
-                "owner": "realm-actor-material.schema.json#/$defs/realm_actor_material_request_body/oneOf/0/properties/purpose",
-                "values": [
-                  "current"
-                ]
-              }
+              "const": "current"
             },
             "request_nonce": {
               "type": "string",
@@ -102,15 +94,7 @@
               "$ref": "./common-ids.schema.json#/$defs/realm_actor"
             },
             "purpose": {
-              "const": "event",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "realm-actor-material.schema.json#/$defs/realm_actor_material_request_body/oneOf/1/properties/purpose",
-                "owner": "realm-actor-material.schema.json#/$defs/realm_actor_material_request_body/oneOf/1/properties/purpose",
-                "values": [
-                  "event"
-                ]
-              }
+              "const": "event"
             },
             "request_nonce": {
               "type": "string",
@@ -135,15 +119,7 @@
               "$ref": "./common-ids.schema.json#/$defs/realm_actor"
             },
             "purpose": {
-              "const": "request_status",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "realm-actor-material.schema.json#/$defs/realm_actor_material_request_body/oneOf/2/properties/purpose",
-                "owner": "realm-actor-material.schema.json#/$defs/realm_actor_material_request_body/oneOf/2/properties/purpose",
-                "values": [
-                  "request_status"
-                ]
-              }
+              "const": "request_status"
             },
             "request_nonce": {
               "type": "string",
@@ -168,15 +144,7 @@
               "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
             },
             "purpose": {
-              "const": "current",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "realm-actor-material.schema.json#/$defs/realm_actor_material_request_body/oneOf/3/properties/purpose",
-                "owner": "realm-actor-material.schema.json#/$defs/realm_actor_material_request_body/oneOf/3/properties/purpose",
-                "values": [
-                  "current"
-                ]
-              }
+              "const": "current"
             },
             "request_nonce": {
               "type": "string",
@@ -206,15 +174,7 @@
               "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
             },
             "purpose": {
-              "const": "event",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "realm-actor-material.schema.json#/$defs/realm_actor_material_request_body/oneOf/4/properties/purpose",
-                "owner": "realm-actor-material.schema.json#/$defs/realm_actor_material_request_body/oneOf/4/properties/purpose",
-                "values": [
-                  "event"
-                ]
-              }
+              "const": "event"
             },
             "request_nonce": {
               "type": "string",
@@ -241,15 +201,7 @@
           ],
           "properties": {
             "status": {
-              "const": "present",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "realm-actor-material.schema.json#/$defs/current_entry/oneOf/0/properties/status",
-                "owner": "realm-actor-material.schema.json#/$defs/current_entry/oneOf/0/properties/status",
-                "values": [
-                  "present"
-                ]
-              }
+              "const": "present"
             },
             "current_state": {
               "oneOf": [
@@ -300,15 +252,7 @@
           ],
           "properties": {
             "status": {
-              "const": "never_written",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "realm-actor-material.schema.json#/$defs/current_entry/oneOf/1/properties/status",
-                "owner": "realm-actor-material.schema.json#/$defs/current_entry/oneOf/1/properties/status",
-                "values": [
-                  "never_written"
-                ]
-              }
+              "const": "never_written"
             },
             "selector": {
               "oneOf": [
@@ -382,15 +326,7 @@
       ],
       "properties": {
         "status": {
-          "const": "device_revoke",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "realm-actor-material.schema.json#/$defs/device_revocation_status_view/properties/status",
-            "owner": "realm-actor-material.schema.json#/$defs/device_revocation_status_view/properties/status",
-            "values": [
-              "device_revoke"
-            ]
-          }
+          "const": "device_revoke"
         },
         "proposal_ref": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
@@ -411,17 +347,7 @@
             "pending",
             "accepted",
             "rejected"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "realm-actor-material.schema.json#/$defs/device_revocation_status_view/properties/state",
-            "owner": "realm-actor-material.schema.json#/$defs/device_revocation_status_view/properties/state",
-            "values": [
-              "pending",
-              "accepted",
-              "rejected"
-            ]
-          }
+          ]
         },
         "decided_at": {
           "oneOf": [
@@ -440,15 +366,7 @@
           "if": {
             "properties": {
               "state": {
-                "const": "pending",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "realm-actor-material.schema.json#/$defs/device_revocation_status_view/allOf/0/if/properties/state",
-                  "owner": "realm-actor-material.schema.json#/$defs/device_revocation_status_view/allOf/0/if/properties/state",
-                  "values": [
-                    "pending"
-                  ]
-                }
+                "const": "pending"
               }
             },
             "required": [
@@ -503,18 +421,7 @@
                     "unknown",
                     "denied",
                     "cancelled"
-                  ],
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "realm-actor-material.schema.json#/$defs/request_status_view/properties/request_status/oneOf/2/properties/status",
-                    "owner": "realm-actor-material.schema.json#/$defs/request_status_view/properties/request_status/oneOf/2/properties/status",
-                    "values": [
-                      "pending",
-                      "unknown",
-                      "denied",
-                      "cancelled"
-                    ]
-                  }
+                  ]
                 }
               },
               "additionalProperties": false
@@ -529,15 +436,7 @@
               ],
               "properties": {
                 "status": {
-                  "const": "recovery",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "realm-actor-material.schema.json#/$defs/request_status_view/properties/request_status/oneOf/3/properties/status",
-                    "owner": "realm-actor-material.schema.json#/$defs/request_status_view/properties/request_status/oneOf/3/properties/status",
-                    "values": [
-                      "recovery"
-                    ]
-                  }
+                  "const": "recovery"
                 },
                 "begin_ref": {
                   "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
@@ -548,18 +447,7 @@
                     "completed",
                     "cancelled",
                     "superseded"
-                  ],
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "realm-actor-material.schema.json#/$defs/request_status_view/properties/request_status/oneOf/3/properties/state",
-                    "owner": "realm-actor-material.schema.json#/$defs/request_status_view/properties/request_status/oneOf/3/properties/state",
-                    "values": [
-                      "pending",
-                      "completed",
-                      "cancelled",
-                      "superseded"
-                    ]
-                  }
+                  ]
                 },
                 "terminal_ref": {
                   "oneOf": [
@@ -578,15 +466,7 @@
                   "if": {
                     "properties": {
                       "state": {
-                        "const": "pending",
-                        "x-arkret-value-ownership": {
-                          "class": "owned_symbol",
-                          "authority": "realm-actor-material.schema.json#/$defs/request_status_view/properties/request_status/oneOf/3/allOf/0/if/properties/state",
-                          "owner": "realm-actor-material.schema.json#/$defs/request_status_view/properties/request_status/oneOf/3/allOf/0/if/properties/state",
-                          "values": [
-                            "pending"
-                          ]
-                        }
+                        "const": "pending"
                       }
                     },
                     "required": [
@@ -644,17 +524,7 @@
             "current",
             "event",
             "request_status"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "realm-actor-material.schema.json#/$defs/realm_actor_material_response_body/properties/purpose",
-            "owner": "realm-actor-material.schema.json#/$defs/realm_actor_material_response_body/properties/purpose",
-            "values": [
-              "current",
-              "event",
-              "request_status"
-            ]
-          }
+          ]
         },
         "request_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
@@ -726,15 +596,7 @@
           "if": {
             "properties": {
               "purpose": {
-                "const": "current",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "realm-actor-material.schema.json#/$defs/realm_actor_material_response_body/allOf/0/if/properties/purpose",
-                  "owner": "realm-actor-material.schema.json#/$defs/realm_actor_material_response_body/allOf/0/if/properties/purpose",
-                  "values": [
-                    "current"
-                  ]
-                }
+                "const": "current"
               }
             },
             "required": [
@@ -778,15 +640,7 @@
           "if": {
             "properties": {
               "purpose": {
-                "const": "event",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "realm-actor-material.schema.json#/$defs/realm_actor_material_response_body/allOf/1/if/properties/purpose",
-                  "owner": "realm-actor-material.schema.json#/$defs/realm_actor_material_response_body/allOf/1/if/properties/purpose",
-                  "values": [
-                    "event"
-                  ]
-                }
+                "const": "event"
               }
             },
             "required": [
@@ -830,15 +684,7 @@
           "if": {
             "properties": {
               "purpose": {
-                "const": "request_status",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "realm-actor-material.schema.json#/$defs/realm_actor_material_response_body/allOf/2/if/properties/purpose",
-                  "owner": "realm-actor-material.schema.json#/$defs/realm_actor_material_response_body/allOf/2/if/properties/purpose",
-                  "values": [
-                    "request_status"
-                  ]
-                }
+                "const": "request_status"
               }
             },
             "required": [
@@ -915,17 +761,7 @@
             "current",
             "event",
             "request_status"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "realm-actor-material.schema.json#/$defs/realm_actor_material_signature_input/properties/purpose",
-            "owner": "realm-actor-material.schema.json#/$defs/realm_actor_material_signature_input/properties/purpose",
-            "values": [
-              "current",
-              "event",
-              "request_status"
-            ]
-          }
+          ]
         },
         "request_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
@@ -993,15 +829,7 @@
           "if": {
             "properties": {
               "purpose": {
-                "const": "current",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "realm-actor-material.schema.json#/$defs/realm_actor_material_signature_input/allOf/0/if/properties/purpose",
-                  "owner": "realm-actor-material.schema.json#/$defs/realm_actor_material_signature_input/allOf/0/if/properties/purpose",
-                  "values": [
-                    "current"
-                  ]
-                }
+                "const": "current"
               }
             },
             "required": [
@@ -1045,15 +873,7 @@
           "if": {
             "properties": {
               "purpose": {
-                "const": "event",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "realm-actor-material.schema.json#/$defs/realm_actor_material_signature_input/allOf/1/if/properties/purpose",
-                  "owner": "realm-actor-material.schema.json#/$defs/realm_actor_material_signature_input/allOf/1/if/properties/purpose",
-                  "values": [
-                    "event"
-                  ]
-                }
+                "const": "event"
               }
             },
             "required": [
@@ -1097,15 +917,7 @@
           "if": {
             "properties": {
               "purpose": {
-                "const": "request_status",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "realm-actor-material.schema.json#/$defs/realm_actor_material_signature_input/allOf/2/if/properties/purpose",
-                  "owner": "realm-actor-material.schema.json#/$defs/realm_actor_material_signature_input/allOf/2/if/properties/purpose",
-                  "values": [
-                    "request_status"
-                  ]
-                }
+                "const": "request_status"
               }
             },
             "required": [
@@ -1212,15 +1024,7 @@
             ],
             "properties": {
               "status": {
-                "const": "present",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "realm-actor-material.schema.json#/$defs/ghost_current_material/properties/entries/items/properties/status",
-                  "owner": "realm-actor-material.schema.json#/$defs/ghost_current_material/properties/entries/items/properties/status",
-                  "values": [
-                    "present"
-                  ]
-                }
+                "const": "present"
               },
               "current_state": {
                 "$ref": "./current-state.schema.json#/$defs/current_realm_ghost_status"
@@ -1249,17 +1053,7 @@
                     "ak.realm.ghost.create",
                     "ak.realm.ghost.profile.update",
                     "ak.realm.ghost.status.set"
-                  ],
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "realm-actor-material.schema.json#/$defs/ghost_event_material/allOf/1/properties/event/properties/kind",
-                    "owner": "realm-actor-material.schema.json#/$defs/ghost_event_material/allOf/1/properties/event/properties/kind",
-                    "values": [
-                      "ak.realm.ghost.create",
-                      "ak.realm.ghost.profile.update",
-                      "ak.realm.ghost.status.set"
-                    ]
-                  }
+                  ]
                 }
               }
             }

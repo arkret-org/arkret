@@ -13,15 +13,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.sidecar_exchange_control.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "sidecar-exchange-control.schema.json#/properties/schema",
-        "owner": "sidecar-exchange-control.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.sidecar_exchange_control.v1"
-        ]
-      }
+      "const": "ak.schema.sidecar_exchange_control.v1"
     },
     "exchange_id": {
       "type": "string",
@@ -47,18 +39,7 @@
         "cancel",
         "fail",
         "reassign_coordinator"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "sidecar-exchange-control.schema.json#/properties/action",
-        "owner": "sidecar-exchange-control.schema.json#/properties/action",
-        "values": [
-          "close",
-          "cancel",
-          "fail",
-          "reassign_coordinator"
-        ]
-      }
+      ]
     },
     "response_event_ids": {
       "type": "array",
@@ -90,17 +71,7 @@
               "close",
               "cancel",
               "fail"
-            ],
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "sidecar-exchange-control.schema.json#/allOf/0/if/properties/action",
-              "owner": "sidecar-exchange-control.schema.json#/allOf/0/if/properties/action",
-              "values": [
-                "close",
-                "cancel",
-                "fail"
-              ]
-            }
+            ]
           }
         },
         "required": [
@@ -131,15 +102,7 @@
       "if": {
         "properties": {
           "action": {
-            "const": "fail",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "sidecar-exchange-control.schema.json#/allOf/1/if/properties/action",
-              "owner": "sidecar-exchange-control.schema.json#/allOf/1/if/properties/action",
-              "values": [
-                "fail"
-              ]
-            }
+            "const": "fail"
           }
         },
         "required": [
@@ -163,15 +126,7 @@
       "if": {
         "properties": {
           "action": {
-            "const": "reassign_coordinator",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "sidecar-exchange-control.schema.json#/allOf/2/if/properties/action",
-              "owner": "sidecar-exchange-control.schema.json#/allOf/2/if/properties/action",
-              "values": [
-                "reassign_coordinator"
-              ]
-            }
+            "const": "reassign_coordinator"
           }
         },
         "required": [

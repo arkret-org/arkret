@@ -97,15 +97,7 @@
       ],
       "properties": {
         "evidence_kind": {
-          "const": "webvh_log",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "identity-resolution.schema.json#/$defs/webvh_method_history_evidence/properties/evidence_kind",
-            "owner": "identity-resolution.schema.json#/$defs/webvh_method_history_evidence/properties/evidence_kind",
-            "values": [
-              "webvh_log"
-            ]
-          }
+          "const": "webvh_log"
         },
         "boundary": {
           "$ref": "#/$defs/method_evidence_boundary"
@@ -144,15 +136,7 @@
       ],
       "properties": {
         "evidence_kind": {
-          "const": "did_web_document",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "identity-resolution.schema.json#/$defs/did_web_method_history_evidence/properties/evidence_kind",
-            "owner": "identity-resolution.schema.json#/$defs/did_web_method_history_evidence/properties/evidence_kind",
-            "values": [
-              "did_web_document"
-            ]
-          }
+          "const": "did_web_document"
         },
         "boundary": {
           "$ref": "#/$defs/method_evidence_boundary"
@@ -174,15 +158,7 @@
       ],
       "properties": {
         "evidence_kind": {
-          "const": "did_key_expansion",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "identity-resolution.schema.json#/$defs/did_key_method_history_evidence/properties/evidence_kind",
-            "owner": "identity-resolution.schema.json#/$defs/did_key_method_history_evidence/properties/evidence_kind",
-            "values": [
-              "did_key_expansion"
-            ]
-          }
+          "const": "did_key_expansion"
         },
         "boundary": {
           "$ref": "#/$defs/method_evidence_boundary"
@@ -308,15 +284,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "ak.realm.create",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "identity-resolution.schema.json#/$defs/principal_genesis_event/allOf/1/properties/kind",
-                "owner": "identity-resolution.schema.json#/$defs/principal_genesis_event/allOf/1/properties/kind",
-                "values": [
-                  "ak.realm.create"
-                ]
-              }
+              "const": "ak.realm.create"
             },
             "scope_ref": {
               "type": "object",
@@ -325,15 +293,7 @@
               ],
               "properties": {
                 "kind": {
-                  "const": "realm_genesis",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "identity-resolution.schema.json#/$defs/principal_genesis_event/allOf/1/properties/scope_ref/properties/kind",
-                    "owner": "identity-resolution.schema.json#/$defs/principal_genesis_event/allOf/1/properties/scope_ref/properties/kind",
-                    "values": [
-                      "realm_genesis"
-                    ]
-                  }
+                  "const": "realm_genesis"
                 }
               }
             },
@@ -354,16 +314,7 @@
                       "enum": [
                         "principal_control",
                         "agent_control"
-                      ],
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "identity-resolution.schema.json#/$defs/principal_genesis_event/allOf/1/properties/payload/properties/object/properties/purpose",
-                        "owner": "identity-resolution.schema.json#/$defs/principal_genesis_event/allOf/1/properties/payload/properties/object/properties/purpose",
-                        "values": [
-                          "principal_control",
-                          "agent_control"
-                        ]
-                      }
+                      ]
                     },
                     "initial_resolution": {
                       "$ref": "#/$defs/resolution_commitment"
@@ -389,15 +340,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "ak.identity.resolution.update",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "identity-resolution.schema.json#/$defs/resolution_update_event/allOf/1/properties/kind",
-                "owner": "identity-resolution.schema.json#/$defs/resolution_update_event/allOf/1/properties/kind",
-                "values": [
-                  "ak.identity.resolution.update"
-                ]
-              }
+              "const": "ak.identity.resolution.update"
             }
           }
         }
@@ -609,15 +552,7 @@
           "if": {
             "properties": {
               "history_complete": {
-                "const": false,
-                "x-arkret-value-ownership": {
-                  "class": "numeric",
-                  "authority": "identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence/allOf/0/if/properties/history_complete",
-                  "owner": "identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence/allOf/0/if/properties/history_complete",
-                  "values": [
-                    false
-                  ]
-                }
+                "const": false
               }
             },
             "required": [
@@ -817,15 +752,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "ak.device.authorize",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "identity-resolution.schema.json#/$defs/founding_device_authorize_event/allOf/1/properties/kind",
-                "owner": "identity-resolution.schema.json#/$defs/founding_device_authorize_event/allOf/1/properties/kind",
-                "values": [
-                  "ak.device.authorize"
-                ]
-              }
+              "const": "ak.device.authorize"
             }
           }
         }

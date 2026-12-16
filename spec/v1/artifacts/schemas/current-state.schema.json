@@ -286,15 +286,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "agent_action_approval",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_agent_action_approval/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_agent_action_approval/properties/selector/properties/kind",
-                "values": [
-                  "agent_action_approval"
-                ]
-              }
+              "const": "agent_action_approval"
             },
             "approval_id": {
               "$ref": "./string-profiles.schema.json#/$defs/agent_confirmation_handle"
@@ -361,15 +353,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "sidecar_exchange_controls",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_sidecar_exchange_controls/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_sidecar_exchange_controls/properties/selector/properties/kind",
-                "values": [
-                  "sidecar_exchange_controls"
-                ]
-              }
+              "const": "sidecar_exchange_controls"
             },
             "realm_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -407,15 +391,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "applet_registration",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_applet_registration/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_applet_registration/properties/selector/properties/kind",
-                "values": [
-                  "applet_registration"
-                ]
-              }
+              "const": "applet_registration"
             },
             "applet_id": {
               "$ref": "./common-ids.schema.json#/$defs/applet_id"
@@ -453,15 +429,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "key_backup_active_series",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_key_backup_active_series/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_key_backup_active_series/properties/selector/properties/kind",
-                "values": [
-                  "key_backup_active_series"
-                ]
-              }
+              "const": "key_backup_active_series"
             },
             "actor_id": {
               "allOf": [
@@ -472,15 +440,7 @@
                   "not": {
                     "properties": {
                       "kind": {
-                        "const": "realm",
-                        "x-arkret-value-ownership": {
-                          "class": "owned_symbol",
-                          "authority": "current-state.schema.json#/$defs/current_key_backup_active_series/properties/selector/properties/actor_id/allOf/1/not/properties/kind",
-                          "owner": "current-state.schema.json#/$defs/current_key_backup_active_series/properties/selector/properties/actor_id/allOf/1/not/properties/kind",
-                          "values": [
-                            "realm"
-                          ]
-                        }
+                        "const": "realm"
                       }
                     },
                     "required": [
@@ -555,15 +515,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "member_identity_updates",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_member_identity_updates/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_member_identity_updates/properties/selector/properties/kind",
-                "values": [
-                  "member_identity_updates"
-                ]
-              }
+              "const": "member_identity_updates"
             },
             "member_id": {
               "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -610,15 +562,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "message_revision",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_message_revision/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_message_revision/properties/selector/properties/kind",
-                "values": [
-                  "message_revision"
-                ]
-              }
+              "const": "message_revision"
             },
             "message_id": {
               "$ref": "./event-payload.schema.json#/$defs/message_id"
@@ -684,15 +628,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "actor_profile_realm_override",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_actor_profile_realm_override/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_actor_profile_realm_override/properties/selector/properties/kind",
-                "values": [
-                  "actor_profile_realm_override"
-                ]
-              }
+              "const": "actor_profile_realm_override"
             },
             "actor_profile_id": {
               "$ref": "./event-payload.schema.json#/$defs/actor_profile_id"
@@ -727,15 +663,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_organization",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_organization/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_organization/properties/selector/properties/kind",
-                "values": [
-                  "realm_organization"
-                ]
-              }
+              "const": "realm_organization"
             },
             "organization_id": {
               "$ref": "./event-payload.schema.json#/$defs/did_core_id"
@@ -790,15 +718,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "direct_conversation_binding",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_direct_conversation_binding/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_direct_conversation_binding/properties/selector/properties/kind",
-                "values": [
-                  "direct_conversation_binding"
-                ]
-              }
+              "const": "direct_conversation_binding"
             },
             "pair_key": {
               "$ref": "./event-payload.schema.json#/$defs/direct_conversation_bound_payload/properties/pair_key"
@@ -881,15 +801,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_authority_root",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_authority_root/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_authority_root/properties/selector/properties/kind",
-                "values": [
-                  "realm_authority_root"
-                ]
-              }
+              "const": "realm_authority_root"
             }
           },
           "additionalProperties": false
@@ -919,15 +831,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_profile",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_profile/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_profile/properties/selector/properties/kind",
-                "values": [
-                  "realm_profile"
-                ]
-              }
+              "const": "realm_profile"
             }
           },
           "additionalProperties": false
@@ -958,15 +862,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "member_state",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_member_state/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_member_state/properties/selector/properties/kind",
-                "values": [
-                  "member_state"
-                ]
-              }
+              "const": "member_state"
             },
             "actor_id": {
               "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -997,18 +893,7 @@
             "knock",
             "leave",
             "ban"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/member_state_value/properties/membership",
-            "owner": "current-state.schema.json#/$defs/member_state_value/properties/membership",
-            "values": [
-              "join",
-              "knock",
-              "leave",
-              "ban"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false
@@ -1029,15 +914,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "strand",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_strand/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_strand/properties/selector/properties/kind",
-                "values": [
-                  "strand"
-                ]
-              }
+              "const": "strand"
             },
             "strand_id": {
               "type": "string",
@@ -1073,15 +950,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "message_reactions",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_message_reactions/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_message_reactions/properties/selector/properties/kind",
-                "values": [
-                  "message_reactions"
-                ]
-              }
+              "const": "message_reactions"
             },
             "target_ref": {
               "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
@@ -1133,15 +1002,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "mls_group",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_mls_group/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_mls_group/properties/selector/properties/kind",
-                "values": [
-                  "mls_group"
-                ]
-              }
+              "const": "mls_group"
             },
             "scope_ref": {
               "$ref": "./event-envelope.schema.json#/$defs/scope_ref"
@@ -1247,15 +1108,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "agent_key",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_agent_key/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_agent_key/properties/selector/properties/kind",
-                "values": [
-                  "agent_key"
-                ]
-              }
+              "const": "agent_key"
             },
             "agent_id": {
               "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -1293,15 +1146,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "agent_status",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_agent_status/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_agent_status/properties/selector/properties/kind",
-                "values": [
-                  "agent_status"
-                ]
-              }
+              "const": "agent_status"
             },
             "agent_id": {
               "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -1319,18 +1164,7 @@
             "active",
             "paused",
             "deactivated"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/current_agent_status/properties/value",
-            "owner": "current-state.schema.json#/$defs/current_agent_status/properties/value",
-            "values": [
-              "uninitialized",
-              "active",
-              "paused",
-              "deactivated"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false,
@@ -1370,15 +1204,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_genesis",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_genesis/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_genesis/properties/selector/properties/kind",
-                "values": [
-                  "realm_genesis"
-                ]
-              }
+              "const": "realm_genesis"
             }
           },
           "additionalProperties": false
@@ -1409,15 +1235,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_history_access",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_history_access/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_history_access/properties/selector/properties/kind",
-                "values": [
-                  "realm_history_access"
-                ]
-              }
+              "const": "realm_history_access"
             }
           },
           "additionalProperties": false
@@ -1448,15 +1266,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "identity_resolution",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_identity_resolution/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_identity_resolution/properties/selector/properties/kind",
-                "values": [
-                  "identity_resolution"
-                ]
-              }
+              "const": "identity_resolution"
             }
           },
           "additionalProperties": false
@@ -1491,15 +1301,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "identity_accountability",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_identity_accountability/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_identity_accountability/properties/selector/properties/kind",
-                "values": [
-                  "identity_accountability"
-                ]
-              }
+              "const": "identity_accountability"
             },
             "issuer_id": {
               "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -1540,15 +1342,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "capability_grant",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_capability_grant/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_capability_grant/properties/selector/properties/kind",
-                "values": [
-                  "capability_grant"
-                ]
-              }
+              "const": "capability_grant"
             },
             "grant_id": {
               "$ref": "./common-ids.schema.json#/$defs/grant_id"
@@ -1581,16 +1375,7 @@
         "recording",
         "stopped"
       ],
-      "description": "Capture permission state of one recording segment: ak.call.recording.start opens it as recording, a committed ak.call.state recording_transition.to=stopped closes it. ready/failed artifact details live in the separate call_recording_artifact family.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "current-state.schema.json#/$defs/call_recording_state_value",
-        "owner": "current-state.schema.json#/$defs/call_recording_state_value",
-        "values": [
-          "recording",
-          "stopped"
-        ]
-      }
+      "description": "Capture permission state of one recording segment: ak.call.recording.start opens it as recording, a committed ak.call.state recording_transition.to=stopped closes it. ready/failed artifact details live in the separate call_recording_artifact family."
     },
     "call_transcript_state_value": {
       "type": "string",
@@ -1598,16 +1383,7 @@
         "transcribing",
         "stopped"
       ],
-      "description": "Capture permission state of one transcript segment: ak.call.recording.start opens it as transcribing, a committed ak.call.state transcript_transition.to=stopped closes it.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "current-state.schema.json#/$defs/call_transcript_state_value",
-        "owner": "current-state.schema.json#/$defs/call_transcript_state_value",
-        "values": [
-          "transcribing",
-          "stopped"
-        ]
-      }
+      "description": "Capture permission state of one transcript segment: ak.call.recording.start opens it as transcribing, a committed ak.call.state transcript_transition.to=stopped closes it."
     },
     "current_call_state": {
       "type": "object",
@@ -1626,15 +1402,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "call_state",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_call_state/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_call_state/properties/selector/properties/kind",
-                "values": [
-                  "call_state"
-                ]
-              }
+              "const": "call_state"
             },
             "call_id": {
               "$ref": "#/$defs/call_id_component"
@@ -1722,15 +1490,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "call_focus",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_call_focus/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_call_focus/properties/selector/properties/kind",
-                "values": [
-                  "call_focus"
-                ]
-              }
+              "const": "call_focus"
             },
             "call_id": {
               "$ref": "#/$defs/call_id_component"
@@ -1766,15 +1526,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "call_recording_state",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_call_recording_state/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_call_recording_state/properties/selector/properties/kind",
-                "values": [
-                  "call_recording_state"
-                ]
-              }
+              "const": "call_recording_state"
             },
             "call_id": {
               "$ref": "#/$defs/call_id_component"
@@ -1813,15 +1565,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "call_recording_artifact",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_call_recording_artifact/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_call_recording_artifact/properties/selector/properties/kind",
-                "values": [
-                  "call_recording_artifact"
-                ]
-              }
+              "const": "call_recording_artifact"
             },
             "call_id": {
               "$ref": "#/$defs/call_id_component"
@@ -1903,15 +1647,7 @@
               "if": {
                 "properties": {
                   "status": {
-                    "const": "ready",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "current-state.schema.json#/$defs/current_call_recording_artifact/properties/value/allOf/0/if/properties/status",
-                      "owner": "current-state.schema.json#/$defs/current_call_recording_artifact/properties/value/allOf/0/if/properties/status",
-                      "values": [
-                        "ready"
-                      ]
-                    }
+                    "const": "ready"
                   }
                 },
                 "required": [
@@ -1950,15 +1686,7 @@
               "if": {
                 "properties": {
                   "status": {
-                    "const": "pending",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "current-state.schema.json#/$defs/current_call_recording_artifact/properties/value/allOf/1/if/properties/status",
-                      "owner": "current-state.schema.json#/$defs/current_call_recording_artifact/properties/value/allOf/1/if/properties/status",
-                      "values": [
-                        "pending"
-                      ]
-                    }
+                    "const": "pending"
                   }
                 },
                 "required": [
@@ -1994,15 +1722,7 @@
               "if": {
                 "properties": {
                   "status": {
-                    "const": "failed",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "current-state.schema.json#/$defs/current_call_recording_artifact/properties/value/allOf/2/if/properties/status",
-                      "owner": "current-state.schema.json#/$defs/current_call_recording_artifact/properties/value/allOf/2/if/properties/status",
-                      "values": [
-                        "failed"
-                      ]
-                    }
+                    "const": "failed"
                   }
                 },
                 "required": [
@@ -2045,15 +1765,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "call_transcript_state",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_call_transcript_state/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_call_transcript_state/properties/selector/properties/kind",
-                "values": [
-                  "call_transcript_state"
-                ]
-              }
+              "const": "call_transcript_state"
             },
             "call_id": {
               "$ref": "#/$defs/call_id_component"
@@ -2092,15 +1804,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "call_transcript_artifact",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_call_transcript_artifact/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_call_transcript_artifact/properties/selector/properties/kind",
-                "values": [
-                  "call_transcript_artifact"
-                ]
-              }
+              "const": "call_transcript_artifact"
             },
             "call_id": {
               "$ref": "#/$defs/call_id_component"
@@ -2134,15 +1838,7 @@
               "if": {
                 "properties": {
                   "status": {
-                    "const": "pending",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "current-state.schema.json#/$defs/current_call_transcript_artifact/properties/value/allOf/0/if/properties/status",
-                      "owner": "current-state.schema.json#/$defs/current_call_transcript_artifact/properties/value/allOf/0/if/properties/status",
-                      "values": [
-                        "pending"
-                      ]
-                    }
+                    "const": "pending"
                   }
                 },
                 "required": [
@@ -2178,15 +1874,7 @@
               "if": {
                 "properties": {
                   "status": {
-                    "const": "ready",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "current-state.schema.json#/$defs/current_call_transcript_artifact/properties/value/allOf/1/if/properties/status",
-                      "owner": "current-state.schema.json#/$defs/current_call_transcript_artifact/properties/value/allOf/1/if/properties/status",
-                      "values": [
-                        "ready"
-                      ]
-                    }
+                    "const": "ready"
                   }
                 },
                 "required": [
@@ -2214,15 +1902,7 @@
               "if": {
                 "properties": {
                   "status": {
-                    "const": "failed",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "current-state.schema.json#/$defs/current_call_transcript_artifact/properties/value/allOf/2/if/properties/status",
-                      "owner": "current-state.schema.json#/$defs/current_call_transcript_artifact/properties/value/allOf/2/if/properties/status",
-                      "values": [
-                        "failed"
-                      ]
-                    }
+                    "const": "failed"
                   }
                 },
                 "required": [
@@ -2277,15 +1957,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "call_moderation",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_call_moderation/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_call_moderation/properties/selector/properties/kind",
-                "values": [
-                  "call_moderation"
-                ]
-              }
+              "const": "call_moderation"
             },
             "call_id": {
               "$ref": "#/$defs/call_id_component"
@@ -2320,15 +1992,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "call_roster",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_call_roster/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_call_roster/properties/selector/properties/kind",
-                "values": [
-                  "call_roster"
-                ]
-              }
+              "const": "call_roster"
             },
             "call_id": {
               "$ref": "#/$defs/call_id_component"
@@ -2386,15 +2050,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_schema",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_schema/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_schema/properties/selector/properties/kind",
-                "values": [
-                  "realm_schema"
-                ]
-              }
+              "const": "realm_schema"
             }
           },
           "additionalProperties": false
@@ -2427,15 +2083,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_link",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_link/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_link/properties/selector/properties/kind",
-                "values": [
-                  "realm_link"
-                ]
-              }
+              "const": "realm_link"
             },
             "target_realm_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -2472,15 +2120,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_join_rule",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_join_rule/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_join_rule/properties/selector/properties/kind",
-                "values": [
-                  "realm_join_rule"
-                ]
-              }
+              "const": "realm_join_rule"
             }
           },
           "additionalProperties": false
@@ -2511,15 +2151,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_discovery",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_discovery/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_discovery/properties/selector/properties/kind",
-                "values": [
-                  "realm_discovery"
-                ]
-              }
+              "const": "realm_discovery"
             }
           },
           "additionalProperties": false
@@ -2550,15 +2182,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_alias",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_alias/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_alias/properties/selector/properties/kind",
-                "values": [
-                  "realm_alias"
-                ]
-              }
+              "const": "realm_alias"
             }
           },
           "additionalProperties": false
@@ -2589,15 +2213,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_policy_bundle",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_policy_bundle/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_policy_bundle/properties/selector/properties/kind",
-                "values": [
-                  "realm_policy_bundle"
-                ]
-              }
+              "const": "realm_policy_bundle"
             }
           },
           "additionalProperties": false
@@ -2628,15 +2244,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_asset_privacy_policy",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_asset_privacy_policy/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_asset_privacy_policy/properties/selector/properties/kind",
-                "values": [
-                  "realm_asset_privacy_policy"
-                ]
-              }
+              "const": "realm_asset_privacy_policy"
             }
           },
           "additionalProperties": false
@@ -2667,15 +2275,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_plaintext_visible_services",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_plaintext_visible_services/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_plaintext_visible_services/properties/selector/properties/kind",
-                "values": [
-                  "realm_plaintext_visible_services"
-                ]
-              }
+              "const": "realm_plaintext_visible_services"
             }
           },
           "additionalProperties": false
@@ -2706,15 +2306,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_media_service",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_media_service/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_media_service/properties/selector/properties/kind",
-                "values": [
-                  "realm_media_service"
-                ]
-              }
+              "const": "realm_media_service"
             }
           },
           "additionalProperties": false
@@ -2746,15 +2338,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "mimi_room_binding",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_mimi_room_binding/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_mimi_room_binding/properties/selector/properties/kind",
-                "values": [
-                  "mimi_room_binding"
-                ]
-              }
+              "const": "mimi_room_binding"
             },
             "mimi_room_uri": {
               "$ref": "./event-payload.schema.json#/$defs/mimi_room_binding_payload/properties/mimi_room_uri"
@@ -2788,15 +2372,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_preview_policy",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_preview_policy/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_preview_policy/properties/selector/properties/kind",
-                "values": [
-                  "realm_preview_policy"
-                ]
-              }
+              "const": "realm_preview_policy"
             }
           },
           "additionalProperties": false
@@ -2827,15 +2403,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_tombstone",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_tombstone/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_tombstone/properties/selector/properties/kind",
-                "values": [
-                  "realm_tombstone"
-                ]
-              }
+              "const": "realm_tombstone"
             }
           },
           "additionalProperties": false
@@ -2879,15 +2447,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_set_default_strand",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_set_default_strand/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_set_default_strand/properties/selector/properties/kind",
-                "values": [
-                  "realm_set_default_strand"
-                ]
-              }
+              "const": "realm_set_default_strand"
             }
           },
           "additionalProperties": false
@@ -2920,15 +2480,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "strand_position",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_strand_position/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_strand_position/properties/selector/properties/kind",
-                "values": [
-                  "strand_position"
-                ]
-              }
+              "const": "strand_position"
             },
             "board_space_id": {
               "$ref": "./event-payload.schema.json#/$defs/board_space_id"
@@ -2958,19 +2510,7 @@
         "rejected",
         "revoked",
         "expired"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "current-state.schema.json#/$defs/invite_lifecycle_value",
-        "owner": "current-state.schema.json#/$defs/invite_lifecycle_value",
-        "values": [
-          "pending",
-          "accepted",
-          "rejected",
-          "revoked",
-          "expired"
-        ]
-      }
+      ]
     },
     "current_invite_lifecycle": {
       "type": "object",
@@ -2989,15 +2529,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "invite_lifecycle",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_invite_lifecycle/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_invite_lifecycle/properties/selector/properties/kind",
-                "values": [
-                  "invite_lifecycle"
-                ]
-              }
+              "const": "invite_lifecycle"
             },
             "invite_id": {
               "$ref": "./event-payload.schema.json#/$defs/invite_id"
@@ -3053,15 +2585,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "invite_live_target",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_invite_live_target/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_invite_live_target/properties/selector/properties/kind",
-                "values": [
-                  "invite_live_target"
-                ]
-              }
+              "const": "invite_live_target"
             },
             "invitee_account_id": {
               "$ref": "./common-ids.schema.json#/$defs/account_id"
@@ -3109,15 +2633,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "invite_directed_invitee",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_invite_directed_invitee/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_invite_directed_invitee/properties/selector/properties/kind",
-                "values": [
-                  "invite_directed_invitee"
-                ]
-              }
+              "const": "invite_directed_invitee"
             },
             "invite_id": {
               "$ref": "./event-payload.schema.json#/$defs/invite_id"
@@ -3189,15 +2705,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "pin",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_pin/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_pin/properties/selector/properties/kind",
-                "values": [
-                  "pin"
-                ]
-              }
+              "const": "pin"
             },
             "pin_scope": {
               "$ref": "./event-payload.schema.json#/$defs/pin_scope"
@@ -3253,15 +2761,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "space_parent",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_space_parent/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_space_parent/properties/selector/properties/kind",
-                "values": [
-                  "space_parent"
-                ]
-              }
+              "const": "space_parent"
             },
             "space_id": {
               "$ref": "./event-payload.schema.json#/$defs/space_id"
@@ -3319,15 +2819,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "agent_provisioning",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_agent_provisioning/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_agent_provisioning/properties/selector/properties/kind",
-                "values": [
-                  "agent_provisioning"
-                ]
-              }
+              "const": "agent_provisioning"
             },
             "agent_id": {
               "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -3375,15 +2867,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "agent_pcr_genesis_declaration",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_agent_pcr_genesis_declaration/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_agent_pcr_genesis_declaration/properties/selector/properties/kind",
-                "values": [
-                  "agent_pcr_genesis_declaration"
-                ]
-              }
+              "const": "agent_pcr_genesis_declaration"
             },
             "principal_control_realm_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -3440,15 +2924,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "agent_selector_claim",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_agent_selector_claim/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_agent_selector_claim/properties/selector/properties/kind",
-                "values": [
-                  "agent_selector_claim"
-                ]
-              }
+              "const": "agent_selector_claim"
             },
             "controller_principal_id": {
               "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -3499,15 +2975,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "consent",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_consent/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_consent/properties/selector/properties/kind",
-                "values": [
-                  "consent"
-                ]
-              }
+              "const": "consent"
             },
             "peer_id": {
               "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -3586,15 +3054,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "moderation_state",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_moderation_state/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_moderation_state/properties/selector/properties/kind",
-                "values": [
-                  "moderation_state"
-                ]
-              }
+              "const": "moderation_state"
             },
             "target_ref": {
               "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
@@ -3670,15 +3130,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "object_redaction",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_object_redaction/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_object_redaction/properties/selector/properties/kind",
-                "values": [
-                  "object_redaction"
-                ]
-              }
+              "const": "object_redaction"
             },
             "target_ref": {
               "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
@@ -3716,15 +3168,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "policy",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_policy/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_policy/properties/selector/properties/kind",
-                "values": [
-                  "policy"
-                ]
-              }
+              "const": "policy"
             },
             "policy_id": {
               "$ref": "./event-payload.schema.json#/$defs/policy_set_state_payload/properties/policy_id"
@@ -3764,15 +3208,7 @@
             {
               "properties": {
                 "branch": {
-                  "const": "policy_ref",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "current-state.schema.json#/$defs/current_policy_action/properties/selector/oneOf/0/properties/branch",
-                    "owner": "current-state.schema.json#/$defs/current_policy_action/properties/selector/oneOf/0/properties/branch",
-                    "values": [
-                      "policy_ref"
-                    ]
-                  }
+                  "const": "policy_ref"
                 }
               },
               "required": [
@@ -3788,15 +3224,7 @@
             {
               "properties": {
                 "branch": {
-                  "const": "realm_action",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "current-state.schema.json#/$defs/current_policy_action/properties/selector/oneOf/1/properties/branch",
-                    "owner": "current-state.schema.json#/$defs/current_policy_action/properties/selector/oneOf/1/properties/branch",
-                    "values": [
-                      "realm_action"
-                    ]
-                  }
+                  "const": "realm_action"
                 }
               },
               "required": [
@@ -3820,31 +3248,14 @@
           ],
           "properties": {
             "kind": {
-              "const": "policy_action",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_policy_action/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_policy_action/properties/selector/properties/kind",
-                "values": [
-                  "policy_action"
-                ]
-              }
+              "const": "policy_action"
             },
             "branch": {
               "enum": [
                 "policy_ref",
                 "realm_action"
               ],
-              "description": "The branch tag is part of the key, not a rendering hint: without it the two subject spaces would be an untagged coalesce.",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_policy_action/properties/selector/properties/branch",
-                "owner": "current-state.schema.json#/$defs/current_policy_action/properties/selector/properties/branch",
-                "values": [
-                  "policy_ref",
-                  "realm_action"
-                ]
-              }
+              "description": "The branch tag is part of the key, not a rendering hint: without it the two subject spaces would be an untagged coalesce."
             },
             "policy_id": {
               "$ref": "./event-payload.schema.json#/$defs/policy_action_state_payload/properties/policy_id"
@@ -3899,11 +3310,7 @@
           "const": "Ed25519",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "current-state.schema.json#/$defs/device_authorization_value/properties/device_key_algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         },
         "authorized_by": {
@@ -3915,17 +3322,7 @@
             "registration_anchor",
             "pcr_recovery",
             "accepted_device"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/device_authorization_value/properties/authorization_binding_kind",
-            "owner": "current-state.schema.json#/$defs/device_authorization_value/properties/authorization_binding_kind",
-            "values": [
-              "registration_anchor",
-              "pcr_recovery",
-              "accepted_device"
-            ]
-          }
+          ]
         },
         "authorized_generation_ref": {
           "$ref": "./recovery-session.schema.json#/$defs/pcr_generation_ref",
@@ -3977,15 +3374,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "device_authorization",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_device_authorization/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_device_authorization/properties/selector/properties/kind",
-                "values": [
-                  "device_authorization"
-                ]
-              }
+              "const": "device_authorization"
             },
             "device_id": {
               "$ref": "./event-payload.schema.json#/$defs/device_id"
@@ -4019,15 +3408,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "device_generation",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_device_generation/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_device_generation/properties/selector/properties/kind",
-                "values": [
-                  "device_generation"
-                ]
-              }
+              "const": "device_generation"
             }
           },
           "additionalProperties": false
@@ -4093,15 +3474,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "device_revocation_proposals",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_device_revocation_proposals/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_device_revocation_proposals/properties/selector/properties/kind",
-                "values": [
-                  "device_revocation_proposals"
-                ]
-              }
+              "const": "device_revocation_proposals"
             },
             "device_id": {
               "$ref": "./event-payload.schema.json#/$defs/device_id"
@@ -4136,15 +3509,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "relation",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_relation/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_relation/properties/selector/properties/kind",
-                "values": [
-                  "relation"
-                ]
-              }
+              "const": "relation"
             },
             "primary_conflict_domain": {
               "$ref": "./relation.schema.json#/$defs/relation_primary_conflict_domain"
@@ -4179,15 +3544,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "space",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_space/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_space/properties/selector/properties/kind",
-                "values": [
-                  "space"
-                ]
-              }
+              "const": "space"
             },
             "space_id": {
               "type": "string",
@@ -4236,15 +3593,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_archive",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_archive/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_archive/properties/selector/properties/kind",
-                "values": [
-                  "realm_archive"
-                ]
-              }
+              "const": "realm_archive"
             }
           },
           "additionalProperties": false
@@ -4289,15 +3638,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_freeze",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_freeze/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_freeze/properties/selector/properties/kind",
-                "values": [
-                  "realm_freeze"
-                ]
-              }
+              "const": "realm_freeze"
             }
           },
           "additionalProperties": false
@@ -4329,15 +3670,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "actor_profile",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_actor_profile/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_actor_profile/properties/selector/properties/kind",
-                "values": [
-                  "actor_profile"
-                ]
-              }
+              "const": "actor_profile"
             },
             "actor_profile_id": {
               "type": "string",
@@ -4371,15 +3704,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_search_policy",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_search_policy/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_search_policy/properties/selector/properties/kind",
-                "values": [
-                  "realm_search_policy"
-                ]
-              }
+              "const": "realm_search_policy"
             }
           },
           "additionalProperties": false
@@ -4412,15 +3737,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "rsvp",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_rsvp/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_rsvp/properties/selector/properties/kind",
-                "values": [
-                  "rsvp"
-                ]
-              }
+              "const": "rsvp"
             },
             "event_ref": {
               "$ref": "./event-payload.schema.json#/$defs/strand_id"
@@ -4460,15 +3777,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "schema_definition",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_schema_definition/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_schema_definition/properties/selector/properties/kind",
-                "values": [
-                  "schema_definition"
-                ]
-              }
+              "const": "schema_definition"
             },
             "schema_id": {
               "type": "string",
@@ -4504,15 +3813,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "sidecar_context",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_sidecar_context/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_sidecar_context/properties/selector/properties/kind",
-                "values": [
-                  "sidecar_context"
-                ]
-              }
+              "const": "sidecar_context"
             },
             "realm_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -4549,15 +3850,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "sidecar",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_sidecar/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_sidecar/properties/selector/properties/kind",
-                "values": [
-                  "sidecar"
-                ]
-              }
+              "const": "sidecar"
             },
             "realm_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -4593,18 +3886,7 @@
                 "participating",
                 "all",
                 "muted"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/strand_watch_value/oneOf/1/properties/level",
-                "owner": "current-state.schema.json#/$defs/strand_watch_value/oneOf/1/properties/level",
-                "values": [
-                  "mentions_only",
-                  "participating",
-                  "all",
-                  "muted"
-                ]
-              }
+              ]
             },
             "level_public": {
               "type": "boolean"
@@ -4631,15 +3913,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "strand_watch",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_strand_watch/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_strand_watch/properties/selector/properties/kind",
-                "values": [
-                  "strand_watch"
-                ]
-              }
+              "const": "strand_watch"
             },
             "strand_id": {
               "$ref": "./event-payload.schema.json#/$defs/strand_id"
@@ -4675,16 +3949,7 @@
           "enum": [
             "private",
             "public"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/agent_interaction_value/properties/interaction_mode",
-            "owner": "current-state.schema.json#/$defs/agent_interaction_value/properties/interaction_mode",
-            "values": [
-              "private",
-              "public"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false
@@ -4705,15 +3970,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "agent_interaction",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_agent_interaction/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_agent_interaction/properties/selector/properties/kind",
-                "values": [
-                  "agent_interaction"
-                ]
-              }
+              "const": "agent_interaction"
             },
             "agent_account_id": {
               "$ref": "./common-ids.schema.json#/$defs/account_id"
@@ -4747,16 +4004,7 @@
           "enum": [
             "ak.strand.create",
             "ak.strand.update"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "current-state.schema.json#/$defs/calendar_metadata_context/properties/event_kind",
-            "owner": "current-state.schema.json#/$defs/calendar_metadata_context/properties/event_kind",
-            "values": [
-              "ak.strand.create",
-              "ak.strand.update"
-            ]
-          }
+          ]
         },
         "signer_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -4821,15 +4069,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "calendar_schedule_source",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_calendar_schedule_source/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_calendar_schedule_source/properties/selector/properties/kind",
-                "values": [
-                  "calendar_schedule_source"
-                ]
-              }
+              "const": "calendar_schedule_source"
             },
             "strand_id": {
               "type": "string",
@@ -5041,15 +4281,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "scope_read_receipt_policy",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_scope_read_receipt_policy/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_scope_read_receipt_policy/properties/selector/properties/kind",
-                "values": [
-                  "scope_read_receipt_policy"
-                ]
-              }
+              "const": "scope_read_receipt_policy"
             }
           },
           "additionalProperties": false
@@ -5072,15 +4304,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm_actor_identity",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/realm_actor_identity_selector/properties/kind",
-            "owner": "current-state.schema.json#/$defs/realm_actor_identity_selector/properties/kind",
-            "values": [
-              "realm_actor_identity"
-            ]
-          }
+          "const": "realm_actor_identity"
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
@@ -5104,16 +4328,7 @@
           "enum": [
             "bot",
             "ghost"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/realm_actor_identity_value/properties/actor_role",
-            "owner": "current-state.schema.json#/$defs/realm_actor_identity_value/properties/actor_role",
-            "values": [
-              "bot",
-              "ghost"
-            ]
-          }
+          ]
         },
         "creation_service_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -5153,15 +4368,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm_actor_control",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/realm_actor_control_selector/properties/kind",
-            "owner": "current-state.schema.json#/$defs/realm_actor_control_selector/properties/kind",
-            "values": [
-              "realm_actor_control"
-            ]
-          }
+          "const": "realm_actor_control"
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
@@ -5214,15 +4421,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm_actor_manager",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/realm_actor_manager_selector/properties/kind",
-            "owner": "current-state.schema.json#/$defs/realm_actor_manager_selector/properties/kind",
-            "values": [
-              "realm_actor_manager"
-            ]
-          }
+          "const": "realm_actor_manager"
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
@@ -5280,15 +4479,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm_actor_status",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/realm_actor_status_selector/properties/kind",
-            "owner": "current-state.schema.json#/$defs/realm_actor_status_selector/properties/kind",
-            "values": [
-              "realm_actor_status"
-            ]
-          }
+          "const": "realm_actor_status"
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
@@ -5297,16 +4488,7 @@
           "enum": [
             "governance",
             "owner"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/realm_actor_status_selector/properties/gate",
-            "owner": "current-state.schema.json#/$defs/realm_actor_status_selector/properties/gate",
-            "values": [
-              "governance",
-              "owner"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false
@@ -5316,17 +4498,7 @@
         "active",
         "paused",
         "retired"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "current-state.schema.json#/$defs/realm_actor_status_value",
-        "owner": "current-state.schema.json#/$defs/realm_actor_status_value",
-        "values": [
-          "active",
-          "paused",
-          "retired"
-        ]
-      }
+      ]
     },
     "current_realm_actor_status": {
       "type": "object",
@@ -5357,15 +4529,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm_actor_device_generation",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/realm_actor_device_generation_selector/properties/kind",
-            "owner": "current-state.schema.json#/$defs/realm_actor_device_generation_selector/properties/kind",
-            "values": [
-              "realm_actor_device_generation"
-            ]
-          }
+          "const": "realm_actor_device_generation"
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
@@ -5403,15 +4567,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm_actor_device_authorization",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/realm_actor_device_authorization_selector/properties/kind",
-            "owner": "current-state.schema.json#/$defs/realm_actor_device_authorization_selector/properties/kind",
-            "values": [
-              "realm_actor_device_authorization"
-            ]
-          }
+          "const": "realm_actor_device_authorization"
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
@@ -5456,26 +4612,14 @@
           "const": "Ed25519",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "current-state.schema.json#/$defs/realm_actor_device_authorization_value/properties/device_key_algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         },
         "authorized_by": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "authorization_binding_kind": {
-          "const": "realm_managed_delegation",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/realm_actor_device_authorization_value/properties/authorization_binding_kind",
-            "owner": "current-state.schema.json#/$defs/realm_actor_device_authorization_value/properties/authorization_binding_kind",
-            "values": [
-              "realm_managed_delegation"
-            ]
-          }
+          "const": "realm_managed_delegation"
         },
         "authorized_generation_ref": {
           "$ref": "./recovery-session.schema.json#/$defs/pcr_generation_ref",
@@ -5532,15 +4676,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm_actor_device_revocation_proposals",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/realm_actor_device_revocation_proposals_selector/properties/kind",
-            "owner": "current-state.schema.json#/$defs/realm_actor_device_revocation_proposals_selector/properties/kind",
-            "values": [
-              "realm_actor_device_revocation_proposals"
-            ]
-          }
+          "const": "realm_actor_device_revocation_proposals"
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
@@ -5583,15 +4719,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm_actor_profile",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/realm_actor_profile_selector/properties/kind",
-            "owner": "current-state.schema.json#/$defs/realm_actor_profile_selector/properties/kind",
-            "values": [
-              "realm_actor_profile"
-            ]
-          }
+          "const": "realm_actor_profile"
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
@@ -5647,15 +4775,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "manager_native",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/realm_actor_recovery_value/properties/kind",
-            "owner": "current-state.schema.json#/$defs/realm_actor_recovery_value/properties/kind",
-            "values": [
-              "manager_native"
-            ]
-          }
+          "const": "manager_native"
         },
         "enabled": {
           "type": "boolean"
@@ -5688,15 +4808,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm_actor_recovery",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/realm_actor_recovery_selector/properties/kind",
-            "owner": "current-state.schema.json#/$defs/realm_actor_recovery_selector/properties/kind",
-            "values": [
-              "realm_actor_recovery"
-            ]
-          }
+          "const": "realm_actor_recovery"
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
@@ -5742,15 +4854,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_invite_link_definition",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_invite_link_definition/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_invite_link_definition/properties/selector/properties/kind",
-                "values": [
-                  "realm_invite_link_definition"
-                ]
-              }
+              "const": "realm_invite_link_definition"
             },
             "realm_invite_link_id": {
               "$ref": "./realm-invite-link.schema.json#/$defs/realm_invite_link_id"
@@ -5785,15 +4889,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_invite_link_lifecycle",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_invite_link_lifecycle/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_invite_link_lifecycle/properties/selector/properties/kind",
-                "values": [
-                  "realm_invite_link_lifecycle"
-                ]
-              }
+              "const": "realm_invite_link_lifecycle"
             },
             "realm_invite_link_id": {
               "$ref": "./realm-invite-link.schema.json#/$defs/realm_invite_link_id"
@@ -5829,15 +4925,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_invite_link_use",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "current-state.schema.json#/$defs/current_realm_invite_link_use/properties/selector/properties/kind",
-                "owner": "current-state.schema.json#/$defs/current_realm_invite_link_use/properties/selector/properties/kind",
-                "values": [
-                  "realm_invite_link_use"
-                ]
-              }
+              "const": "realm_invite_link_use"
             },
             "realm_invite_link_id": {
               "$ref": "./realm-invite-link.schema.json#/$defs/realm_invite_link_id"
@@ -5868,15 +4956,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm_actor_key_backup_active_series",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/realm_actor_key_backup_active_series_selector/properties/kind",
-            "owner": "current-state.schema.json#/$defs/realm_actor_key_backup_active_series_selector/properties/kind",
-            "values": [
-              "realm_actor_key_backup_active_series"
-            ]
-          }
+          "const": "realm_actor_key_backup_active_series"
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
@@ -5891,15 +4971,7 @@
               ],
               "properties": {
                 "kind": {
-                  "const": "realm",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "current-state.schema.json#/$defs/realm_actor_key_backup_active_series_selector/properties/effective_scope/oneOf/0/properties/kind",
-                    "owner": "current-state.schema.json#/$defs/realm_actor_key_backup_active_series_selector/properties/effective_scope/oneOf/0/properties/kind",
-                    "values": [
-                      "realm"
-                    ]
-                  }
+                  "const": "realm"
                 },
                 "realm_id": {
                   "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -5910,15 +4982,7 @@
           ]
         },
         "backup_kind": {
-          "const": "secret_storage",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/realm_actor_key_backup_active_series_selector/properties/backup_kind",
-            "owner": "current-state.schema.json#/$defs/realm_actor_key_backup_active_series_selector/properties/backup_kind",
-            "values": [
-              "secret_storage"
-            ]
-          }
+          "const": "secret_storage"
         }
       },
       "additionalProperties": false
@@ -6004,17 +5068,7 @@
         "pending",
         "ready",
         "failed"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "current-state.schema.json#/$defs/call_capture_result_status",
-        "owner": "current-state.schema.json#/$defs/call_capture_result_status",
-        "values": [
-          "pending",
-          "ready",
-          "failed"
-        ]
-      }
+      ]
     },
     "current_realm_ghost_status": {
       "type": "object",
@@ -6045,15 +5099,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm_ghost_status",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "current-state.schema.json#/$defs/realm_ghost_status_selector/properties/kind",
-            "owner": "current-state.schema.json#/$defs/realm_ghost_status_selector/properties/kind",
-            "values": [
-              "realm_ghost_status"
-            ]
-          }
+          "const": "realm_ghost_status"
         },
         "realm_ghost_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"

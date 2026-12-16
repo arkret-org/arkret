@@ -1556,7 +1556,7 @@ def check_repeated_enum_drift(lint: Lint) -> None:
     a null inside the enum itself would read as a ninth value on the axis.
     """
 
-    path = ARTIFACTS / "registry" / "repeated-enum-registry.json"
+    path = ROOT / "tools" / "data" / "registries" / "repeated-enum-registry.json"
     data = load_json(lint, path)
     if not isinstance(data, dict):
         lint.fail(path, "repeated-enum-registry.json must be a JSON object")

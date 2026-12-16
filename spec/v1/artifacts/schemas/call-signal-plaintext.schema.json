@@ -14,15 +14,7 @@
   ],
   "properties": {
     "kind": {
-      "const": "ak.call.signal",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "call-signal-plaintext.schema.json#/properties/kind",
-        "owner": "call-signal-plaintext.schema.json#/properties/kind",
-        "values": [
-          "ak.call.signal"
-        ]
-      }
+      "const": "ak.call.signal"
     },
     "payload_sequence": {
       "description": "Strictly increasing u64 within (sender_actor_id, sender_endpoint, canonical scope_ref). Independent of sequence over (parent_scope, call_id, actor_id, endpoint).",
@@ -49,28 +41,7 @@
         "focus_leave",
         "moderation",
         "error"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
-        "owner": "call-signal-plaintext.schema.json#/properties/signal_kind",
-        "values": [
-          "invite",
-          "offer",
-          "answer",
-          "candidate",
-          "reject",
-          "hangup",
-          "renegotiate",
-          "mute_state",
-          "media_state",
-          "speaking",
-          "focus_join",
-          "focus_leave",
-          "moderation",
-          "error"
-        ]
-      }
+      ]
     },
     "sequence": {
       "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -86,15 +57,7 @@
       "if": {
         "properties": {
           "signal_kind": {
-            "const": "moderation",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "call-signal-plaintext.schema.json#/allOf/0/if/properties/signal_kind",
-              "owner": "call-signal-plaintext.schema.json#/allOf/0/if/properties/signal_kind",
-              "values": [
-                "moderation"
-              ]
-            }
+            "const": "moderation"
           }
         },
         "required": [
@@ -114,17 +77,7 @@
                   "kick",
                   "ban",
                   "end_for_all"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "call-signal-plaintext.schema.json#/allOf/0/then/properties/data/properties/action",
-                  "owner": "call-signal-plaintext.schema.json#/allOf/0/then/properties/data/properties/action",
-                  "values": [
-                    "kick",
-                    "ban",
-                    "end_for_all"
-                  ]
-                }
+                ]
               },
               "target_actor_id": {
                 "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -142,15 +95,7 @@
                 "if": {
                   "properties": {
                     "action": {
-                      "const": "kick",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "call-signal-plaintext.schema.json#/allOf/0/then/properties/data/allOf/0/if/properties/action",
-                        "owner": "call-signal-plaintext.schema.json#/allOf/0/then/properties/data/allOf/0/if/properties/action",
-                        "values": [
-                          "kick"
-                        ]
-                      }
+                      "const": "kick"
                     }
                   }
                 },
@@ -165,15 +110,7 @@
                 "if": {
                   "properties": {
                     "action": {
-                      "const": "ban",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "call-signal-plaintext.schema.json#/allOf/0/then/properties/data/allOf/1/if/properties/action",
-                        "owner": "call-signal-plaintext.schema.json#/allOf/0/then/properties/data/allOf/1/if/properties/action",
-                        "values": [
-                          "ban"
-                        ]
-                      }
+                      "const": "ban"
                     }
                   }
                 },
@@ -192,15 +129,7 @@
                 "if": {
                   "properties": {
                     "action": {
-                      "const": "end_for_all",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "call-signal-plaintext.schema.json#/allOf/0/then/properties/data/allOf/2/if/properties/action",
-                        "owner": "call-signal-plaintext.schema.json#/allOf/0/then/properties/data/allOf/2/if/properties/action",
-                        "values": [
-                          "end_for_all"
-                        ]
-                      }
+                      "const": "end_for_all"
                     }
                   }
                 },
@@ -232,14 +161,7 @@
         "properties": {
           "signal_kind": {
             "const": "invite",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
-              "owner": "call-signal-plaintext.schema.json#/allOf/1/if/properties/signal_kind",
-              "values": [
-                "invite"
-              ]
-            }
+            "x-arkret-value-source": "call-signal-plaintext.schema.json#/properties/signal_kind"
           }
         },
         "required": [
@@ -259,14 +181,7 @@
         "properties": {
           "signal_kind": {
             "const": "answer",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
-              "owner": "call-signal-plaintext.schema.json#/allOf/2/if/properties/signal_kind",
-              "values": [
-                "answer"
-              ]
-            }
+            "x-arkret-value-source": "call-signal-plaintext.schema.json#/properties/signal_kind"
           }
         },
         "required": [
@@ -286,14 +201,7 @@
         "properties": {
           "signal_kind": {
             "const": "candidate",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
-              "owner": "call-signal-plaintext.schema.json#/allOf/3/if/properties/signal_kind",
-              "values": [
-                "candidate"
-              ]
-            }
+            "x-arkret-value-source": "call-signal-plaintext.schema.json#/properties/signal_kind"
           }
         },
         "required": [
@@ -313,14 +221,7 @@
         "properties": {
           "signal_kind": {
             "const": "reject",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
-              "owner": "call-signal-plaintext.schema.json#/allOf/4/if/properties/signal_kind",
-              "values": [
-                "reject"
-              ]
-            }
+            "x-arkret-value-source": "call-signal-plaintext.schema.json#/properties/signal_kind"
           }
         },
         "required": [
@@ -340,14 +241,7 @@
         "properties": {
           "signal_kind": {
             "const": "hangup",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
-              "owner": "call-signal-plaintext.schema.json#/allOf/5/if/properties/signal_kind",
-              "values": [
-                "hangup"
-              ]
-            }
+            "x-arkret-value-source": "call-signal-plaintext.schema.json#/properties/signal_kind"
           }
         },
         "required": [
@@ -367,14 +261,7 @@
         "properties": {
           "signal_kind": {
             "const": "renegotiate",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
-              "owner": "call-signal-plaintext.schema.json#/allOf/6/if/properties/signal_kind",
-              "values": [
-                "renegotiate"
-              ]
-            }
+            "x-arkret-value-source": "call-signal-plaintext.schema.json#/properties/signal_kind"
           }
         },
         "required": [
@@ -394,14 +281,7 @@
         "properties": {
           "signal_kind": {
             "const": "mute_state",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
-              "owner": "call-signal-plaintext.schema.json#/allOf/7/if/properties/signal_kind",
-              "values": [
-                "mute_state"
-              ]
-            }
+            "x-arkret-value-source": "call-signal-plaintext.schema.json#/properties/signal_kind"
           }
         },
         "required": [
@@ -421,14 +301,7 @@
         "properties": {
           "signal_kind": {
             "const": "media_state",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
-              "owner": "call-signal-plaintext.schema.json#/allOf/8/if/properties/signal_kind",
-              "values": [
-                "media_state"
-              ]
-            }
+            "x-arkret-value-source": "call-signal-plaintext.schema.json#/properties/signal_kind"
           }
         },
         "required": [
@@ -448,14 +321,7 @@
         "properties": {
           "signal_kind": {
             "const": "speaking",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
-              "owner": "call-signal-plaintext.schema.json#/allOf/9/if/properties/signal_kind",
-              "values": [
-                "speaking"
-              ]
-            }
+            "x-arkret-value-source": "call-signal-plaintext.schema.json#/properties/signal_kind"
           }
         },
         "required": [
@@ -475,14 +341,7 @@
         "properties": {
           "signal_kind": {
             "const": "focus_join",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
-              "owner": "call-signal-plaintext.schema.json#/allOf/10/if/properties/signal_kind",
-              "values": [
-                "focus_join"
-              ]
-            }
+            "x-arkret-value-source": "call-signal-plaintext.schema.json#/properties/signal_kind"
           }
         },
         "required": [
@@ -502,14 +361,7 @@
         "properties": {
           "signal_kind": {
             "const": "focus_leave",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
-              "owner": "call-signal-plaintext.schema.json#/allOf/11/if/properties/signal_kind",
-              "values": [
-                "focus_leave"
-              ]
-            }
+            "x-arkret-value-source": "call-signal-plaintext.schema.json#/properties/signal_kind"
           }
         },
         "required": [
@@ -529,14 +381,7 @@
         "properties": {
           "signal_kind": {
             "const": "error",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
-              "owner": "call-signal-plaintext.schema.json#/allOf/12/if/properties/signal_kind",
-              "values": [
-                "error"
-              ]
-            }
+            "x-arkret-value-source": "call-signal-plaintext.schema.json#/properties/signal_kind"
           }
         },
         "required": [
@@ -556,14 +401,7 @@
         "properties": {
           "signal_kind": {
             "const": "offer",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "call-signal-plaintext.schema.json#/properties/signal_kind",
-              "owner": "call-signal-plaintext.schema.json#/allOf/13/if/properties/signal_kind",
-              "values": [
-                "offer"
-              ]
-            }
+            "x-arkret-value-source": "call-signal-plaintext.schema.json#/properties/signal_kind"
           }
         },
         "required": [
@@ -588,15 +426,7 @@
       ],
       "properties": {
         "type": {
-          "const": "offer",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "call-signal-plaintext.schema.json#/$defs/call_signal_offer/properties/type",
-            "owner": "call-signal-plaintext.schema.json#/$defs/call_signal_offer/properties/type",
-            "values": [
-              "offer"
-            ]
-          }
+          "const": "offer"
         },
         "sdp": {
           "type": "string",
@@ -613,15 +443,7 @@
       ],
       "properties": {
         "type": {
-          "const": "answer",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "call-signal-plaintext.schema.json#/$defs/call_signal_answer/properties/type",
-            "owner": "call-signal-plaintext.schema.json#/$defs/call_signal_answer/properties/type",
-            "values": [
-              "answer"
-            ]
-          }
+          "const": "answer"
         },
         "sdp": {
           "type": "string",
@@ -766,18 +588,7 @@
             "remove_track",
             "codec_change",
             "ice_restart"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "call-signal-plaintext.schema.json#/$defs/call_signal_renegotiate_data/properties/reason",
-            "owner": "call-signal-plaintext.schema.json#/$defs/call_signal_renegotiate_data/properties/reason",
-            "values": [
-              "add_track",
-              "remove_track",
-              "codec_change",
-              "ice_restart"
-            ]
-          }
+          ]
         },
         "ice_restart": {
           "type": "boolean"
@@ -824,16 +635,7 @@
           "enum": [
             "self",
             "moderator"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "call-signal-plaintext.schema.json#/$defs/call_signal_mute_state_data/properties/by",
-            "owner": "call-signal-plaintext.schema.json#/$defs/call_signal_mute_state_data/properties/by",
-            "values": [
-              "self",
-              "moderator"
-            ]
-          }
+          ]
         },
         "target_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -849,14 +651,7 @@
             "properties": {
               "by": {
                 "const": "self",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "call-signal-plaintext.schema.json#/$defs/call_signal_mute_state_data/properties/by",
-                  "owner": "call-signal-plaintext.schema.json#/$defs/call_signal_mute_state_data/allOf/0/if/properties/by",
-                  "values": [
-                    "self"
-                  ]
-                }
+                "x-arkret-value-source": "call-signal-plaintext.schema.json#/$defs/call_signal_mute_state_data/properties/by"
               }
             },
             "required": [

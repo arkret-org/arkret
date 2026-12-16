@@ -27,15 +27,7 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.schema.realm_actor_create.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "realm-actor.schema.json#/$defs/create_payload/properties/schema",
-            "owner": "realm-actor.schema.json#/$defs/create_payload/properties/schema",
-            "values": [
-              "ak.schema.realm_actor_create.v1"
-            ]
-          }
+          "const": "ak.schema.realm_actor_create.v1"
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
@@ -47,15 +39,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "actor_role": {
-          "const": "bot",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "realm-actor.schema.json#/$defs/create_payload/properties/actor_role",
-            "owner": "realm-actor.schema.json#/$defs/create_payload/properties/actor_role",
-            "values": [
-              "bot"
-            ]
-          }
+          "const": "bot"
         },
         "request_id": {
           "$ref": "./common-ids.schema.json#/$defs/request_id"
@@ -93,26 +77,10 @@
           ],
           "properties": {
             "kind": {
-              "const": "manager_native",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "realm-actor.schema.json#/$defs/create_payload/properties/recovery/properties/kind",
-                "owner": "realm-actor.schema.json#/$defs/create_payload/properties/recovery/properties/kind",
-                "values": [
-                  "manager_native"
-                ]
-              }
+              "const": "manager_native"
             },
             "enabled": {
-              "const": true,
-              "x-arkret-value-ownership": {
-                "class": "numeric",
-                "authority": "realm-actor.schema.json#/$defs/create_payload/properties/recovery/properties/enabled",
-                "owner": "realm-actor.schema.json#/$defs/create_payload/properties/recovery/properties/enabled",
-                "values": [
-                  true
-                ]
-              }
+              "const": true
             },
             "content_backup_recipient": {
               "$ref": "./realm-actor.schema.json#/$defs/content_backup_recipient"
@@ -144,15 +112,7 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.schema.realm_actor_create.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "realm-actor.schema.json#/$defs/creation_transcript/properties/schema",
-            "owner": "realm-actor.schema.json#/$defs/creation_transcript/properties/schema",
-            "values": [
-              "ak.schema.realm_actor_create.v1"
-            ]
-          }
+          "const": "ak.schema.realm_actor_create.v1"
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
@@ -164,15 +124,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "actor_role": {
-          "const": "bot",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "realm-actor.schema.json#/$defs/creation_transcript/properties/actor_role",
-            "owner": "realm-actor.schema.json#/$defs/creation_transcript/properties/actor_role",
-            "values": [
-              "bot"
-            ]
-          }
+          "const": "bot"
         },
         "request_id": {
           "$ref": "./common-ids.schema.json#/$defs/request_id"
@@ -207,26 +159,10 @@
           ],
           "properties": {
             "kind": {
-              "const": "manager_native",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "realm-actor.schema.json#/$defs/creation_transcript/properties/recovery/properties/kind",
-                "owner": "realm-actor.schema.json#/$defs/creation_transcript/properties/recovery/properties/kind",
-                "values": [
-                  "manager_native"
-                ]
-              }
+              "const": "manager_native"
             },
             "enabled": {
-              "const": true,
-              "x-arkret-value-ownership": {
-                "class": "numeric",
-                "authority": "realm-actor.schema.json#/$defs/creation_transcript/properties/recovery/properties/enabled",
-                "owner": "realm-actor.schema.json#/$defs/creation_transcript/properties/recovery/properties/enabled",
-                "values": [
-                  true
-                ]
-              }
+              "const": true
             },
             "content_backup_recipient": {
               "$ref": "./realm-actor.schema.json#/$defs/content_backup_recipient"
@@ -310,16 +246,7 @@
           "enum": [
             "governance",
             "owner"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "realm-actor.schema.json#/$defs/status_set_payload/properties/gate",
-            "owner": "realm-actor.schema.json#/$defs/status_set_payload/properties/gate",
-            "values": [
-              "governance",
-              "owner"
-            ]
-          }
+          ]
         },
         "expected_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
@@ -329,17 +256,7 @@
             "active",
             "paused",
             "retired"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "realm-actor.schema.json#/$defs/status_set_payload/properties/state",
-            "owner": "realm-actor.schema.json#/$defs/status_set_payload/properties/state",
-            "values": [
-              "active",
-              "paused",
-              "retired"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false
@@ -535,15 +452,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm_actor",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "realm-actor.schema.json#/$defs/resource/properties/kind",
-            "owner": "realm-actor.schema.json#/$defs/resource/properties/kind",
-            "values": [
-              "realm_actor"
-            ]
-          }
+          "const": "realm_actor"
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
@@ -853,15 +762,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "hpke_suite": {
-          "const": "ak.hpke_x25519_aead_chacha20poly1305.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "realm-actor.schema.json#/$defs/content_backup_recipient/properties/hpke_suite",
-            "owner": "realm-actor.schema.json#/$defs/content_backup_recipient/properties/hpke_suite",
-            "values": [
-              "ak.hpke_x25519_aead_chacha20poly1305.v1"
-            ]
-          }
+          "const": "ak.hpke_x25519_aead_chacha20poly1305.v1"
         },
         "public_key_base64url": {
           "type": "string",

@@ -35,7 +35,7 @@ from .schema_members import (
 )
 from .schemas import CONTENT_ADDRESSED_REF_MIRROR_REMOVALS
 
-LOCK_PATH = ARTIFACTS / "registry" / "derived-wire-field-removal-lock.json"
+LOCK_PATH = ROOT / "tools" / "data" / "registries" / "derived-wire-field-removal-lock.json"
 
 ROW_KEYS = ("lock_id", "ruling", "schema", "path", "removed", "source", "derivation", "spec_anchor")
 

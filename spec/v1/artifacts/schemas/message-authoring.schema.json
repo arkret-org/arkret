@@ -44,15 +44,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "plaintext",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "message-authoring.schema.json#/$defs/message_authoring_content/oneOf/0/properties/kind",
-                "owner": "message-authoring.schema.json#/$defs/message_authoring_content/oneOf/0/properties/kind",
-                "values": [
-                  "plaintext"
-                ]
-              }
+              "const": "plaintext"
             },
             "content": {
               "$ref": "./event-payload.schema.json#/$defs/content_block"
@@ -86,15 +78,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "mls",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "message-authoring.schema.json#/$defs/message_authoring_content/oneOf/1/properties/kind",
-                "owner": "message-authoring.schema.json#/$defs/message_authoring_content/oneOf/1/properties/kind",
-                "values": [
-                  "mls"
-                ]
-              }
+              "const": "mls"
             },
             "encrypted_content": {
               "$ref": "./encrypted-envelope.schema.json"
@@ -122,15 +106,7 @@
           "$ref": "./event-payload.schema.json#/$defs/message_create_payload/properties/strand_id"
         },
         "track_name": {
-          "const": "discussion",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "message-authoring.schema.json#/$defs/message_authoring_intent/properties/track_name",
-            "owner": "message-authoring.schema.json#/$defs/message_authoring_intent/properties/track_name",
-            "values": [
-              "discussion"
-            ]
-          }
+          "const": "discussion"
         },
         "content": {
           "$ref": "#/$defs/message_authoring_content"

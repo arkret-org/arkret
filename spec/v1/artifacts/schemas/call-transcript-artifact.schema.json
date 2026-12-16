@@ -20,15 +20,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.call_transcript_artifact.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "call-transcript-artifact.schema.json#/properties/schema",
-        "owner": "call-transcript-artifact.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.call_transcript_artifact.v1"
-        ]
-      }
+      "const": "ak.schema.call_transcript_artifact.v1"
     },
     "scope_ref": {
       "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"
@@ -123,11 +115,7 @@
           "const": "ak.rtc-transcript-key/v1",
           "x-arkret-value-ownership": {
             "class": "registered_literal",
-            "authority": "../registry/exporter-label-registry.json#/labels/6/label",
-            "owner": "call-transcript-artifact.schema.json#/$defs/transcript_encryption/properties/exporter_label",
-            "values": [
-              "ak.rtc-transcript-key/v1"
-            ]
+            "authority": "../registry/exporter-label-registry.json#/labels/6/label"
           }
         },
         "context": {

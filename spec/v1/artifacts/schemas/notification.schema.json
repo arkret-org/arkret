@@ -20,25 +20,7 @@
         "moderation",
         "system"
       ],
-      "description": "Closed notification_kind subset of the ordinary source-Event branch. invite has its own private Invite delivery carrier and agent belongs to the account-artifact branch, so neither participates in the deterministic projection preimage.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "notification.schema.json#/$defs/ordinary_notification_kind",
-        "owner": "notification.schema.json#/$defs/ordinary_notification_kind",
-        "values": [
-          "message",
-          "mention",
-          "reply",
-          "assignment",
-          "schedule",
-          "reaction",
-          "policy",
-          "call",
-          "applet",
-          "moderation",
-          "system"
-        ]
-      }
+      "description": "Closed notification_kind subset of the ordinary source-Event branch. invite has its own private Invite delivery carrier and agent belongs to the account-artifact branch, so neither participates in the deterministic projection preimage."
     },
     "projection_preimage": {
       "type": "object",
@@ -136,15 +118,7 @@
       "description": "SHA-256 suite byte 0x01 followed by the complete digest of the registered notification projection preimage. Recompute against recipient AccountId, RealmId, source EventId and notification_kind."
     },
     "schema": {
-      "const": "ak.schema.notification.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "notification.schema.json#/properties/schema",
-        "owner": "notification.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.notification.v1"
-        ]
-      }
+      "const": "ak.schema.notification.v1"
     },
     "actor_id": {
       "$ref": "./common-ids.schema.json#/$defs/actor_id",
@@ -186,18 +160,7 @@
         "normal",
         "high",
         "urgent"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "notification.schema.json#/properties/priority",
-        "owner": "notification.schema.json#/properties/priority",
-        "values": [
-          "low",
-          "normal",
-          "high",
-          "urgent"
-        ]
-      }
+      ]
     },
     "state": {
       "type": "string",
@@ -206,18 +169,7 @@
         "read",
         "dismissed",
         "archived"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "notification.schema.json#/properties/state",
-        "owner": "notification.schema.json#/properties/state",
-        "values": [
-          "unread",
-          "read",
-          "dismissed",
-          "archived"
-        ]
-      }
+      ]
     },
     "preview": {
       "type": "object",

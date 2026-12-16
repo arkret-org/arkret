@@ -20,15 +20,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.agent_provision.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "agent-provision.schema.json#/properties/schema",
-        "owner": "agent-provision.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.agent_provision.v1"
-        ]
-      }
+      "const": "ak.schema.agent_provision.v1"
     },
     "agent_id": {
       "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -46,15 +38,7 @@
     },
     "accountability_scope": {
       "const": "agent_operator",
-      "description": "Canonical closed accountability scope.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "agent-provision.schema.json#/properties/accountability_scope",
-        "owner": "agent-provision.schema.json#/properties/accountability_scope",
-        "values": [
-          "agent_operator"
-        ]
-      }
+      "description": "Canonical closed accountability scope."
     },
     "requested_scope_digest": {
       "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
@@ -65,17 +49,7 @@
         "public",
         "restricted",
         "private"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "agent-provision.schema.json#/properties/selector_visibility",
-        "owner": "agent-provision.schema.json#/properties/selector_visibility",
-        "values": [
-          "public",
-          "restricted",
-          "private"
-        ]
-      }
+      ]
     },
     "selector_audience": {
       "type": "string",
@@ -91,15 +65,7 @@
       "if": {
         "properties": {
           "selector_visibility": {
-            "const": "restricted",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "agent-provision.schema.json#/allOf/0/if/properties/selector_visibility",
-              "owner": "agent-provision.schema.json#/allOf/0/if/properties/selector_visibility",
-              "values": [
-                "restricted"
-              ]
-            }
+            "const": "restricted"
           }
         },
         "required": [

@@ -18,15 +18,7 @@
         {
           "properties": {
             "kind": {
-              "const": "ak.mls.commit",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "mls-commit-submission.schema.json#/properties/commit_event/allOf/1/properties/kind",
-                "owner": "mls-commit-submission.schema.json#/properties/commit_event/allOf/1/properties/kind",
-                "values": [
-                  "ak.mls.commit"
-                ]
-              }
+              "const": "ak.mls.commit"
             }
           }
         }
@@ -62,15 +54,7 @@
                 "$ref": "./approval-signature.schema.json#/$defs/approval_target/oneOf/0"
               },
               "operation": {
-                "const": "ak.self.events.command.submit.v1",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "mls-commit-submission.schema.json#/properties/approval_signatures/items/properties/input/properties/operation",
-                  "owner": "mls-commit-submission.schema.json#/properties/approval_signatures/items/properties/input/properties/operation",
-                  "values": [
-                    "ak.self.events.command.submit.v1"
-                  ]
-                }
+                "const": "ak.self.events.command.submit.v1"
               }
             }
           }

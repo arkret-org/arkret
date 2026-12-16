@@ -50,17 +50,7 @@
         "plain",
         "markdown",
         "prosemirror_json"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "content-block-poll.schema.json#/$defs/format",
-        "owner": "content-block-poll.schema.json#/$defs/format",
-        "values": [
-          "plain",
-          "markdown",
-          "prosemirror_json"
-        ]
-      }
+      ]
     },
     "formatted_body": {
       "oneOf": [
@@ -103,15 +93,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "disclosed",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "content-block-poll.schema.json#/$defs/poll_body/properties/kind",
-            "owner": "content-block-poll.schema.json#/$defs/poll_body/properties/kind",
-            "values": [
-              "disclosed"
-            ]
-          }
+          "const": "disclosed"
         },
         "max_selection_count": {
           "type": "integer",
@@ -146,15 +128,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "ak.content.poll",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "content-block-poll.schema.json#/$defs/poll_block/properties/kind",
-            "owner": "content-block-poll.schema.json#/$defs/poll_block/properties/kind",
-            "values": [
-              "ak.content.poll"
-            ]
-          }
+          "const": "ak.content.poll"
         },
         "body": {
           "type": "string"
@@ -183,15 +157,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "ak.content.poll.response",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "content-block-poll.schema.json#/$defs/poll_response_block/properties/kind",
-            "owner": "content-block-poll.schema.json#/$defs/poll_response_block/properties/kind",
-            "values": [
-              "ak.content.poll.response"
-            ]
-          }
+          "const": "ak.content.poll.response"
         },
         "body": {
           "type": "string"

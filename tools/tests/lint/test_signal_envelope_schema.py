@@ -53,10 +53,9 @@ class SignalEnvelopeSchemaTest(unittest.TestCase):
                 "ciphertext": "A" * 22,
             },
             "proof": {
-                "kind": "detached_jws",
                 "verification_method": "did:webvh:z6mkfixture:alice.example#" + device,
                 "envelope_digest": "sha256:" + "d" * 64,
-                "jws": "eyJhbGciOiJFZDI1NTE5In0.." + "A" * 86,
+                "signature": "A" * 86,
             },
         }
 
@@ -92,7 +91,13 @@ class SignalEnvelopeSchemaTest(unittest.TestCase):
             mutated = copy.deepcopy(envelope)
             del mutated["proof"][member]
             self.assertFalse(self.validator.is_valid(mutated))
-        for value in (None, {}, {**envelope["proof"], "device_evidence": {}}):
+        for value in (
+            None,
+            {},
+            {**envelope["proof"], "device_evidence": {}},
+            {**envelope["proof"], "kind": "detached_jws"},
+            {**envelope["proof"], "jws": "eyJhbGciOiJFUzI1NiJ9.." + "A" * 86},
+        ):
             self.assertFalse(self.validator.is_valid({**envelope, "proof": value}))
 
     def test_closed_ordinary_and_agent_sender_branches(self):
@@ -111,7 +116,7 @@ class SignalEnvelopeSchemaTest(unittest.TestCase):
     def test_schema_acceptance_does_not_assert_signature_authenticity(self):
         envelope = self.envelope()
         self.validator.validate(envelope)
-        envelope["proof"]["jws"] = "eyJhbGciOiJFZDI1NTE5In0.." + "B" * 86
+        envelope["proof"]["signature"] = "B" * 86
         self.validator.validate(envelope)
 
     def test_realm_signal_forbids_parent_authority_cut(self):

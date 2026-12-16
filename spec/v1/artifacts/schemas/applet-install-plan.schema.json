@@ -24,15 +24,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.applet_install_plan.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "applet-install-plan.schema.json#/properties/schema",
-        "owner": "applet-install-plan.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.applet_install_plan.v1"
-        ]
-      }
+      "const": "ak.schema.applet_install_plan.v1"
     },
     "plan_id": {
       "type": "string",
@@ -122,15 +114,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "applet-install-plan.schema.json#/$defs/effective_scope/oneOf/0/properties/kind",
-                "owner": "applet-install-plan.schema.json#/$defs/effective_scope/oneOf/0/properties/kind",
-                "values": [
-                  "realm"
-                ]
-              }
+              "const": "realm"
             },
             "realm_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -201,16 +185,7 @@
           "enum": [
             "ak.applet.registration",
             "ak.capability.grant"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "applet-install-plan.schema.json#/$defs/planned_event/properties/event_kind",
-            "owner": "applet-install-plan.schema.json#/$defs/planned_event/properties/event_kind",
-            "values": [
-              "ak.applet.registration",
-              "ak.capability.grant"
-            ]
-          }
+          ]
         },
         "payload": {
           "type": "object"
@@ -231,15 +206,7 @@
           "if": {
             "properties": {
               "event_kind": {
-                "const": "ak.applet.registration",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "applet-install-plan.schema.json#/$defs/planned_event/allOf/0/if/properties/event_kind",
-                  "owner": "applet-install-plan.schema.json#/$defs/planned_event/allOf/0/if/properties/event_kind",
-                  "values": [
-                    "ak.applet.registration"
-                  ]
-                }
+                "const": "ak.applet.registration"
               }
             },
             "required": [
@@ -258,15 +225,7 @@
           "if": {
             "properties": {
               "event_kind": {
-                "const": "ak.capability.grant",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "applet-install-plan.schema.json#/$defs/planned_event/allOf/1/if/properties/event_kind",
-                  "owner": "applet-install-plan.schema.json#/$defs/planned_event/allOf/1/if/properties/event_kind",
-                  "values": [
-                    "ak.capability.grant"
-                  ]
-                }
+                "const": "ak.capability.grant"
               }
             },
             "required": [
@@ -304,17 +263,7 @@
             "deny",
             "require_admin_approval",
             "override"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-install-plan.schema.json#/$defs/namespace_conflict/properties/resolution",
-            "owner": "applet-install-plan.schema.json#/$defs/namespace_conflict/properties/resolution",
-            "values": [
-              "deny",
-              "require_admin_approval",
-              "override"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false
@@ -336,17 +285,7 @@
             "none",
             "metadata_only",
             "policy_declared"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-install-plan.schema.json#/$defs/e2ee_effect/properties/plaintext_access",
-            "owner": "applet-install-plan.schema.json#/$defs/e2ee_effect/properties/plaintext_access",
-            "values": [
-              "none",
-              "metadata_only",
-              "policy_declared"
-            ]
-          }
+          ]
         },
         "authorization_refs": {
           "type": "array",
@@ -445,14 +384,7 @@
           "uniqueItems": true,
           "contains": {
             "const": "ak.profile.applet_service.v1",
-            "x-arkret-value-ownership": {
-              "class": "namespaced_symbol",
-              "authority": "event-payload.schema.json#/$defs/applet_registration_payload/properties/claimed_profiles/contains",
-              "owner": "applet-install-plan.schema.json#/$defs/planned_registration_projection/properties/claimed_profiles/contains",
-              "values": [
-                "ak.profile.applet_service.v1"
-              ]
-            }
+            "x-arkret-value-source": "event-payload.schema.json#/$defs/applet_registration_payload/properties/claimed_profiles/contains"
           },
           "description": "Canonical Applet implementation profiles copied from the accepted package. These durable claims are the authority source for profile-bound grant rules."
         },
@@ -506,14 +438,7 @@
               "uniqueItems": true,
               "contains": {
                 "const": "ak.profile.applet_service.v1",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "event-payload.schema.json#/$defs/applet_registration_payload/properties/manifest/properties/claimed_profiles/contains",
-                  "owner": "applet-install-plan.schema.json#/$defs/planned_registration_projection/properties/manifest/properties/claimed_profiles/contains",
-                  "values": [
-                    "ak.profile.applet_service.v1"
-                  ]
-                }
+                "x-arkret-value-source": "event-payload.schema.json#/$defs/applet_registration_payload/properties/manifest/properties/claimed_profiles/contains"
               }
             },
             "limits": {

@@ -70,15 +70,7 @@
       "if": {
         "properties": {
           "stream_position": {
-            "const": 0,
-            "x-arkret-value-ownership": {
-              "class": "numeric",
-              "authority": "stream-commit.schema.json#/allOf/0/if/properties/stream_position",
-              "owner": "stream-commit.schema.json#/allOf/0/if/properties/stream_position",
-              "values": [
-                0
-              ]
-            }
+            "const": 0
           }
         },
         "required": [
@@ -111,15 +103,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "stream-commit.schema.json#/$defs/realm_stream_ref/properties/kind",
-            "owner": "stream-commit.schema.json#/$defs/realm_stream_ref/properties/kind",
-            "values": [
-              "realm"
-            ]
-          }
+          "const": "realm"
         },
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -135,15 +119,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm_control",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "stream-commit.schema.json#/$defs/realm_control_stream_ref/properties/kind",
-            "owner": "stream-commit.schema.json#/$defs/realm_control_stream_ref/properties/kind",
-            "values": [
-              "realm_control"
-            ]
-          }
+          "const": "realm_control"
         },
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"

@@ -20,15 +20,7 @@
       "pattern": "^ak:invite:[A-Za-z0-9_-]{44}$"
     },
     "schema": {
-      "const": "ak.schema.invite.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "invite.schema.json#/properties/schema",
-        "owner": "invite.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.invite.v1"
-        ]
-      }
+      "const": "ak.schema.invite.v1"
     },
     "realm_id": {
       "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -58,19 +50,7 @@
         "rejected",
         "revoked",
         "expired"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "invite.schema.json#/properties/state",
-        "owner": "invite.schema.json#/properties/state",
-        "values": [
-          "pending",
-          "accepted",
-          "rejected",
-          "revoked",
-          "expired"
-        ]
-      }
+      ]
     },
     "expires_at": {
       "$ref": "#/$defs/timestamp"
@@ -101,15 +81,7 @@
       ],
       "properties": {
         "reason_code": {
-          "const": "invite_live_target_occupied",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "invite.schema.json#/$defs/invite_live_target_occupied_problem_extensions/properties/reason_code",
-            "owner": "invite.schema.json#/$defs/invite_live_target_occupied_problem_extensions/properties/reason_code",
-            "values": [
-              "invite_live_target_occupied"
-            ]
-          }
+          "const": "invite_live_target_occupied"
         },
         "invite_id": {
           "$ref": "#/properties/id"

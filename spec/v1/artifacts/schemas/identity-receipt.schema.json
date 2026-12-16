@@ -22,15 +22,7 @@
   "properties": {
     "schema": {
       "const": "ak.schema.identity_receipt.v1",
-      "description": "Canonical schema discriminator. Aligned with schema-registry.json; lets validators distinguish identity registry receipts from other receipt envelopes (e.g. audit-ryw-receipt, event-batch-receipt).",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "identity-receipt.schema.json#/properties/schema",
-        "owner": "identity-receipt.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.identity_receipt.v1"
-        ]
-      }
+      "description": "Canonical schema discriminator. Aligned with schema-registry.json; lets validators distinguish identity registry receipts from other receipt envelopes (e.g. audit-ryw-receipt, event-batch-receipt)."
     },
     "receipt_id": {
       "type": "string",
@@ -61,17 +53,7 @@
         "witness",
         "replica"
       ],
-      "description": "Issuer's role in the DID registry consensus group. Required so verifiers can apply role-specific freshness / quorum rules; an absent role would force the verifier to guess writer vs replica semantics.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "identity-receipt.schema.json#/properties/witness_role",
-        "owner": "identity-receipt.schema.json#/properties/witness_role",
-        "values": [
-          "writer",
-          "witness",
-          "replica"
-        ]
-      }
+      "description": "Issuer's role in the DID registry consensus group. Required so verifiers can apply role-specific freshness / quorum rules; an absent role would force the verifier to guess writer vs replica semantics."
     },
     "audience": {
       "type": "string",

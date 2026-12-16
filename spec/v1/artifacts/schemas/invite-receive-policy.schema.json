@@ -13,15 +13,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.invite_receive_policy.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "invite-receive-policy.schema.json#/properties/schema",
-        "owner": "invite-receive-policy.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.invite_receive_policy.v1"
-        ]
-      }
+      "const": "ak.schema.invite_receive_policy.v1"
     },
     "account_id": {
       "$ref": "./common-ids.schema.json#/$defs/account_id",
@@ -42,17 +34,7 @@
         "quarantine",
         "notify"
       ],
-      "description": "Default behavior for explicit_address evidence. Deployments SHOULD default to quarantine or drop, not notify.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "invite-receive-policy.schema.json#/properties/explicit_address_behavior",
-        "owner": "invite-receive-policy.schema.json#/properties/explicit_address_behavior",
-        "values": [
-          "drop",
-          "quarantine",
-          "notify"
-        ]
-      }
+      "description": "Default behavior for explicit_address evidence. Deployments SHOULD default to quarantine or drop, not notify."
     },
     "handle_claim_behavior": {
       "type": "string",
@@ -61,17 +43,7 @@
         "quarantine",
         "notify"
       ],
-      "description": "Default behavior for handle_claim evidence. Omitted means quarantine. A subject MAY set notify to allow verified handle-based requests to reach the holder, but the effective value is capped by receive_policy_constraints.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "invite-receive-policy.schema.json#/properties/handle_claim_behavior",
-        "owner": "invite-receive-policy.schema.json#/properties/handle_claim_behavior",
-        "values": [
-          "drop",
-          "quarantine",
-          "notify"
-        ]
-      }
+      "description": "Default behavior for handle_claim evidence. Omitted means quarantine. A subject MAY set notify to allow verified handle-based requests to reach the holder, but the effective value is capped by receive_policy_constraints."
     },
     "unknown_invites": {
       "type": "string",
@@ -79,16 +51,7 @@
         "drop",
         "quarantine"
       ],
-      "description": "Behavior for invite/contact delivery requests without compliant introduction_evidence.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "invite-receive-policy.schema.json#/properties/unknown_invites",
-        "owner": "invite-receive-policy.schema.json#/properties/unknown_invites",
-        "values": [
-          "drop",
-          "quarantine"
-        ]
-      }
+      "description": "Behavior for invite/contact delivery requests without compliant introduction_evidence."
     },
     "consent_profile": {
       "type": "string",
@@ -96,16 +59,7 @@
         "default",
         "require_explicit_consent"
       ],
-      "description": "Holder-selected invite consent gate profile (consent-model.md section 6.1). Omitted means default. Under require_explicit_consent only verified consent_grant introduction evidence may notify the holder; every other invite or first-contact delivery without an active grant is silently dropped on the holder Station: no quarantine entry, no new-source ledger charge, no holder-private write, and the requester observes the same opaque status=deferred without disclosed_outcome regardless of trust tier or disclosure settings. The profile is subject-private: it is never advertised through ServiceDescribe and MUST NOT be observable by requesters or peer Stations. It is independent of the Realm-level realm_policy_bundle preauth.consent_required flag, which only forces the admission gate to run and selects no profile.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "invite-receive-policy.schema.json#/properties/consent_profile",
-        "owner": "invite-receive-policy.schema.json#/properties/consent_profile",
-        "values": [
-          "default",
-          "require_explicit_consent"
-        ]
-      }
+      "description": "Holder-selected invite consent gate profile (consent-model.md section 6.1). Omitted means default. Under require_explicit_consent only verified consent_grant introduction evidence may notify the holder; every other invite or first-contact delivery without an active grant is silently dropped on the holder Station: no quarantine entry, no new-source ledger charge, no holder-private write, and the requester observes the same opaque status=deferred without disclosed_outcome regardless of trust tier or disclosure settings. The profile is subject-private: it is never advertised through ServiceDescribe and MUST NOT be observable by requesters or peer Stations. It is independent of the Realm-level realm_policy_bundle preauth.consent_required flag, which only forces the admission gate to run and selects no profile."
     },
     "new_source_quota": {
       "type": "object",
@@ -210,17 +164,7 @@
         "drop",
         "quarantine",
         "notify"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "invite-receive-policy.schema.json#/$defs/receive_behavior",
-        "owner": "invite-receive-policy.schema.json#/$defs/receive_behavior",
-        "values": [
-          "drop",
-          "quarantine",
-          "notify"
-        ]
-      }
+      ]
     },
     "introduction_kind": {
       "$ref": "./holder-quarantine.schema.json#/$defs/introduction_kind"
@@ -231,16 +175,7 @@
         "opaque",
         "outcome"
       ],
-      "description": "opaque: only a generic accepted-for-processing status is returned, indistinguishable across exists/not-exists/policy outcomes. outcome: the real delivered|blocked result is disclosed to the inviter. Neither level ever discloses holder quarantine.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "invite-receive-policy.schema.json#/$defs/disclosure_level",
-        "owner": "invite-receive-policy.schema.json#/$defs/disclosure_level",
-        "values": [
-          "opaque",
-          "outcome"
-        ]
-      }
+      "description": "opaque: only a generic accepted-for-processing status is returned, indistinguishable across exists/not-exists/policy outcomes. outcome: the real delivered|blocked result is disclosed to the inviter. Neither level ever discloses holder quarantine."
     },
     "disclosure_policy": {
       "type": "object",
@@ -276,16 +211,7 @@
             "enum": [
               "invite_delivery",
               "contact_request"
-            ],
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "invite-receive-policy.schema.json#/$defs/receive_policy_constraints/properties/applies_to/items",
-              "owner": "invite-receive-policy.schema.json#/$defs/receive_policy_constraints/properties/applies_to/items",
-              "values": [
-                "invite_delivery",
-                "contact_request"
-              ]
-            }
+            ]
           },
           "uniqueItems": true,
           "description": "Surfaces governed by the introduction-evidence and disclosure members of this constraint object: deployment_allowed_introduction_kinds, deployment_denied_introduction_kinds, the three *_max_behavior members, disclosure_max, and the handle domain, handle issuer, directory, source and DID method lists. Omitted means both invite_delivery and contact_request. new_source_quota is NOT filtered by this member and always applies to all three first-contact surfaces (identity/consent-model.md section 6.1.1). The enum stays closed at these two values because the identity/consent-model.md section 6.1.1 consent request surface carries no introduction evidence and takes no part in graded disclosure, so the filtered members have nothing to select on it."
@@ -318,16 +244,7 @@
           "enum": [
             "drop",
             "quarantine"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "invite-receive-policy.schema.json#/$defs/receive_policy_constraints/properties/unknown_invites_max_behavior",
-            "owner": "invite-receive-policy.schema.json#/$defs/receive_policy_constraints/properties/unknown_invites_max_behavior",
-            "values": [
-              "drop",
-              "quarantine"
-            ]
-          }
+          ]
         },
         "new_source_quota": {
           "type": "object",

@@ -25,7 +25,7 @@ from tools.artifact_lint.derived_wire_removals import (
 )
 
 LOCK = json.loads(
-    (ROOT / "spec" / "v1" / "artifacts" / "registry" / "derived-wire-field-removal-lock.json")
+    (ROOT / "tools" / "data" / "registries" / "derived-wire-field-removal-lock.json")
     .read_text(encoding="utf-8")
 )
 

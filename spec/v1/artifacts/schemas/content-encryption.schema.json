@@ -4,26 +4,10 @@
   "title": "Arkret recoverable application-content encryption",
   "$defs": {
     "encryption_scheme": {
-      "const": "ak.encryption.epoch_content_aead.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "content-encryption.schema.json#/$defs/encryption_scheme",
-        "owner": "content-encryption.schema.json#/$defs/encryption_scheme",
-        "values": [
-          "ak.encryption.epoch_content_aead.v1"
-        ]
-      }
+      "const": "ak.encryption.epoch_content_aead.v1"
     },
     "encryption_backup_strategy": {
-      "const": "ak.encryption_backup.epoch_content_roots.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "content-encryption.schema.json#/$defs/encryption_backup_strategy",
-        "owner": "content-encryption.schema.json#/$defs/encryption_backup_strategy",
-        "values": [
-          "ak.encryption_backup.epoch_content_roots.v1"
-        ]
-      }
+      "const": "ak.encryption_backup.epoch_content_roots.v1"
     },
     "root_context": {
       "type": "object",
@@ -114,28 +98,12 @@
           "pattern": "^sha256:[0-9a-f]{64}$"
         },
         "purpose": {
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "content-encryption.schema.json#/$defs/content_context/properties/purpose",
-            "owner": "content-encryption.schema.json#/$defs/content_context/properties/purpose",
-            "values": [
-              "event_body"
-            ]
-          },
           "const": "event_body"
         },
         "encryption_scheme": {
           "$ref": "#/$defs/encryption_scheme"
         },
         "encryption_algorithm": {
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "content-encryption.schema.json#/$defs/content_context/properties/encryption_algorithm",
-            "owner": "content-encryption.schema.json#/$defs/content_context/properties/encryption_algorithm",
-            "values": [
-              "aes128_gcm"
-            ]
-          },
           "const": "aes128_gcm"
         },
         "producer": {
@@ -159,15 +127,7 @@
       ],
       "properties": {
         "item_kind": {
-          "const": "content_epoch_root",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "content-encryption.schema.json#/$defs/content_epoch_root/properties/item_kind",
-            "owner": "content-encryption.schema.json#/$defs/content_epoch_root/properties/item_kind",
-            "values": [
-              "content_epoch_root"
-            ]
-          }
+          "const": "content_epoch_root"
         },
         "secret_id": {
           "type": "string",
@@ -200,15 +160,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "content_key",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "content-encryption.schema.json#/$defs/key_selector/oneOf/0/properties/kind",
-                "owner": "content-encryption.schema.json#/$defs/key_selector/oneOf/0/properties/kind",
-                "values": [
-                  "content_key"
-                ]
-              }
+              "const": "content_key"
             },
             "source_event_ref": {
               "$ref": "./common-ids.schema.json#/$defs/event_id",
@@ -234,15 +186,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "epoch_root",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "content-encryption.schema.json#/$defs/key_selector/oneOf/1/properties/kind",
-                "owner": "content-encryption.schema.json#/$defs/key_selector/oneOf/1/properties/kind",
-                "values": [
-                  "epoch_root"
-                ]
-              }
+              "const": "epoch_root"
             },
             "root_context": {
               "$ref": "#/$defs/root_context"
@@ -431,16 +375,7 @@
           "enum": [
             "pending",
             "prepared"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "content-encryption.schema.json#/$defs/recovery_preparation/properties/state",
-            "owner": "content-encryption.schema.json#/$defs/recovery_preparation/properties/state",
-            "values": [
-              "pending",
-              "prepared"
-            ]
-          }
+          ]
         },
         "replacement": {
           "$ref": "#/$defs/endpoint"
@@ -458,15 +393,7 @@
           "if": {
             "properties": {
               "state": {
-                "const": "prepared",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "content-encryption.schema.json#/$defs/recovery_preparation/allOf/0/if/properties/state",
-                  "owner": "content-encryption.schema.json#/$defs/recovery_preparation/allOf/0/if/properties/state",
-                  "values": [
-                    "prepared"
-                  ]
-                }
+                "const": "prepared"
               }
             },
             "required": [
@@ -494,15 +421,7 @@
                   "$ref": "./common-ids.schema.json#/$defs/actor_id",
                   "properties": {
                     "kind": {
-                      "const": "account",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "content-encryption.schema.json#/$defs/recovery_preparation/allOf/1/properties/replacement/properties/actor_id/properties/kind",
-                        "owner": "content-encryption.schema.json#/$defs/recovery_preparation/allOf/1/properties/replacement/properties/actor_id/properties/kind",
-                        "values": [
-                          "account"
-                        ]
-                      }
+                      "const": "account"
                     }
                   }
                 }
@@ -527,16 +446,7 @@
           "enum": [
             "pending",
             "ready"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "content-encryption.schema.json#/$defs/history_recovery/properties/state",
-            "owner": "content-encryption.schema.json#/$defs/history_recovery/properties/state",
-            "values": [
-              "pending",
-              "ready"
-            ]
-          }
+          ]
         },
         "pcr_cut": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
@@ -722,15 +632,7 @@
           ],
           "properties": {
             "state": {
-              "const": "rekeyed",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "content-encryption.schema.json#/$defs/scope_cleanup/oneOf/0/properties/state",
-                "owner": "content-encryption.schema.json#/$defs/scope_cleanup/oneOf/0/properties/state",
-                "values": [
-                  "rekeyed"
-                ]
-              }
+              "const": "rekeyed"
             },
             "effective_scope": {
               "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
@@ -743,15 +645,7 @@
               "$ref": "#/$defs/recovery_chat_commit_ref"
             },
             "remaining_old_leaf_count": {
-              "const": 0,
-              "x-arkret-value-ownership": {
-                "class": "numeric",
-                "authority": "content-encryption.schema.json#/$defs/scope_cleanup/oneOf/0/properties/remaining_old_leaf_count",
-                "owner": "content-encryption.schema.json#/$defs/scope_cleanup/oneOf/0/properties/remaining_old_leaf_count",
-                "values": [
-                  0
-                ]
-              }
+              "const": 0
             },
             "root_refs": {
               "type": "array",
@@ -1117,16 +1011,7 @@
           "enum": [
             "removed",
             "terminated"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "content-encryption.schema.json#/$defs/scope_retirement_proof/properties/state",
-            "owner": "content-encryption.schema.json#/$defs/scope_retirement_proof/properties/state",
-            "values": [
-              "removed",
-              "terminated"
-            ]
-          }
+          ]
         },
         "replacement": {
           "$ref": "#/$defs/endpoint"
@@ -1178,15 +1063,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "remaining_old_leaf_count": {
-          "const": 0,
-          "x-arkret-value-ownership": {
-            "class": "numeric",
-            "authority": "content-encryption.schema.json#/$defs/scope_retirement_proof/properties/remaining_old_leaf_count",
-            "owner": "content-encryption.schema.json#/$defs/scope_retirement_proof/properties/remaining_old_leaf_count",
-            "values": [
-              0
-            ]
-          }
+          "const": 0
         },
         "terminal_source_digest": {
           "type": "string",
@@ -1202,15 +1079,7 @@
           "if": {
             "properties": {
               "state": {
-                "const": "removed",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "content-encryption.schema.json#/$defs/scope_retirement_proof/allOf/0/if/properties/state",
-                  "owner": "content-encryption.schema.json#/$defs/scope_retirement_proof/allOf/0/if/properties/state",
-                  "values": [
-                    "removed"
-                  ]
-                }
+                "const": "removed"
               }
             },
             "required": [
@@ -1250,15 +1119,7 @@
           ],
           "properties": {
             "state": {
-              "const": "pending",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "content-encryption.schema.json#/$defs/recovery_scope_cleanup_response_body/oneOf/0/properties/state",
-                "owner": "content-encryption.schema.json#/$defs/recovery_scope_cleanup_response_body/oneOf/0/properties/state",
-                "values": [
-                  "pending"
-                ]
-              }
+              "const": "pending"
             }
           },
           "additionalProperties": false
@@ -1424,15 +1285,7 @@
       ],
       "properties": {
         "item_kind": {
-          "const": "call_capture_segment_key",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "content-encryption.schema.json#/$defs/call_capture_segment_key/properties/item_kind",
-            "owner": "content-encryption.schema.json#/$defs/call_capture_segment_key/properties/item_kind",
-            "values": [
-              "call_capture_segment_key"
-            ]
-          }
+          "const": "call_capture_segment_key"
         },
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -1469,15 +1322,7 @@
           ],
           "properties": {
             "state": {
-              "const": "pending",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_delivery/oneOf/0/properties/state",
-                "owner": "content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_delivery/oneOf/0/properties/state",
-                "values": [
-                  "pending"
-                ]
-              }
+              "const": "pending"
             }
           },
           "additionalProperties": false

@@ -27,15 +27,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "holder_session",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "consent-private-operations.schema.json#/$defs/holder_session_context/properties/kind",
-            "owner": "consent-private-operations.schema.json#/$defs/holder_session_context/properties/kind",
-            "values": [
-              "holder_session"
-            ]
-          }
+          "const": "holder_session"
         },
         "actor_id": {
           "allOf": [
@@ -45,15 +37,7 @@
             {
               "properties": {
                 "kind": {
-                  "const": "account",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "consent-private-operations.schema.json#/$defs/holder_session_context/properties/actor_id/allOf/1/properties/kind",
-                    "owner": "consent-private-operations.schema.json#/$defs/holder_session_context/properties/actor_id/allOf/1/properties/kind",
-                    "values": [
-                      "account"
-                    ]
-                  }
+                  "const": "account"
                 }
               },
               "required": [
@@ -76,15 +60,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "station",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "consent-private-operations.schema.json#/$defs/station_context/properties/kind",
-            "owner": "consent-private-operations.schema.json#/$defs/station_context/properties/kind",
-            "values": [
-              "station"
-            ]
-          }
+          "const": "station"
         },
         "actor_id": {
           "allOf": [
@@ -94,15 +70,7 @@
             {
               "properties": {
                 "kind": {
-                  "const": "service",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "consent-private-operations.schema.json#/$defs/station_context/properties/actor_id/allOf/1/properties/kind",
-                    "owner": "consent-private-operations.schema.json#/$defs/station_context/properties/actor_id/allOf/1/properties/kind",
-                    "values": [
-                      "service"
-                    ]
-                  }
+                  "const": "service"
                 }
               },
               "required": [
@@ -161,15 +129,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "list",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "consent-private-operations.schema.json#/$defs/list_command/properties/kind",
-            "owner": "consent-private-operations.schema.json#/$defs/list_command/properties/kind",
-            "values": [
-              "list"
-            ]
-          }
+          "const": "list"
         },
         "body": {
           "type": "object",
@@ -199,15 +159,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "effects",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "consent-private-operations.schema.json#/$defs/effects_command/properties/kind",
-            "owner": "consent-private-operations.schema.json#/$defs/effects_command/properties/kind",
-            "values": [
-              "effects"
-            ]
-          }
+          "const": "effects"
         },
         "body": {
           "type": "object",
@@ -226,15 +178,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "invite_policy",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "consent-private-operations.schema.json#/$defs/invite_policy_command/properties/kind",
-            "owner": "consent-private-operations.schema.json#/$defs/invite_policy_command/properties/kind",
-            "values": [
-              "invite_policy"
-            ]
-          }
+          "const": "invite_policy"
         },
         "body": {
           "$ref": "./invite-receive-policy.schema.json"
@@ -250,15 +194,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "invite_delivery",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "consent-private-operations.schema.json#/$defs/invite_delivery_command/properties/kind",
-            "owner": "consent-private-operations.schema.json#/$defs/invite_delivery_command/properties/kind",
-            "values": [
-              "invite_delivery"
-            ]
-          }
+          "const": "invite_delivery"
         },
         "body": {
           "type": "object",
@@ -287,15 +223,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "request",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "consent-private-operations.schema.json#/$defs/request_command/properties/kind",
-            "owner": "consent-private-operations.schema.json#/$defs/request_command/properties/kind",
-            "values": [
-              "request"
-            ]
-          }
+          "const": "request"
         },
         "body": {
           "type": "object",
@@ -324,15 +252,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "list",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "consent-private-operations.schema.json#/$defs/list_response_body/properties/kind",
-            "owner": "consent-private-operations.schema.json#/$defs/list_response_body/properties/kind",
-            "values": [
-              "list"
-            ]
-          }
+          "const": "list"
         },
         "body": {
           "$ref": "./consent-operations.schema.json#/$defs/consent_page"
@@ -349,15 +269,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "effects",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "consent-private-operations.schema.json#/$defs/effects_response_body/properties/kind",
-            "owner": "consent-private-operations.schema.json#/$defs/effects_response_body/properties/kind",
-            "values": [
-              "effects"
-            ]
-          }
+          "const": "effects"
         },
         "body": {
           "type": "object",
@@ -381,15 +293,7 @@
                       "not": {
                         "enum": [
                           "0"
-                        ],
-                        "x-arkret-value-ownership": {
-                          "class": "decimal_text",
-                          "authority": "consent-private-operations.schema.json#/$defs/effects_response_body/properties/body/properties/holder_quarantine/oneOf/0/properties/revision/not",
-                          "owner": "consent-private-operations.schema.json#/$defs/effects_response_body/properties/body/properties/holder_quarantine/oneOf/0/properties/revision/not",
-                          "values": [
-                            "0"
-                          ]
-                        }
+                        ]
                       }
                     },
                     "content": {
@@ -417,15 +321,7 @@
                       "not": {
                         "enum": [
                           "0"
-                        ],
-                        "x-arkret-value-ownership": {
-                          "class": "decimal_text",
-                          "authority": "consent-private-operations.schema.json#/$defs/effects_response_body/properties/body/properties/invite_delivery/oneOf/0/properties/revision/not",
-                          "owner": "consent-private-operations.schema.json#/$defs/effects_response_body/properties/body/properties/invite_delivery/oneOf/0/properties/revision/not",
-                          "values": [
-                            "0"
-                          ]
-                        }
+                        ]
                       }
                     },
                     "content": {
@@ -453,15 +349,7 @@
                       "not": {
                         "enum": [
                           "0"
-                        ],
-                        "x-arkret-value-ownership": {
-                          "class": "decimal_text",
-                          "authority": "consent-private-operations.schema.json#/$defs/effects_response_body/properties/body/properties/invite_receive_policy/oneOf/0/properties/revision/not",
-                          "owner": "consent-private-operations.schema.json#/$defs/effects_response_body/properties/body/properties/invite_receive_policy/oneOf/0/properties/revision/not",
-                          "values": [
-                            "0"
-                          ]
-                        }
+                        ]
                       }
                     },
                     "content": {
@@ -490,15 +378,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "invite_policy",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "consent-private-operations.schema.json#/$defs/invite_policy_response_body/properties/kind",
-            "owner": "consent-private-operations.schema.json#/$defs/invite_policy_response_body/properties/kind",
-            "values": [
-              "invite_policy"
-            ]
-          }
+          "const": "invite_policy"
         },
         "body": {
           "type": "object",
@@ -512,15 +392,7 @@
               "not": {
                 "enum": [
                   "0"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "decimal_text",
-                  "authority": "consent-private-operations.schema.json#/$defs/invite_policy_response_body/properties/body/properties/revision/not",
-                  "owner": "consent-private-operations.schema.json#/$defs/invite_policy_response_body/properties/body/properties/revision/not",
-                  "values": [
-                    "0"
-                  ]
-                }
+                ]
               }
             },
             "content": {
@@ -541,15 +413,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "invite_delivery",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "consent-private-operations.schema.json#/$defs/invite_delivery_response_body/properties/kind",
-            "owner": "consent-private-operations.schema.json#/$defs/invite_delivery_response_body/properties/kind",
-            "values": [
-              "invite_delivery"
-            ]
-          }
+          "const": "invite_delivery"
         },
         "body": {
           "$ref": "./invite-delivery-request.schema.json#/$defs/invite_delivery_response_body"
@@ -566,15 +430,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "request",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "consent-private-operations.schema.json#/$defs/request_response_body/properties/kind",
-            "owner": "consent-private-operations.schema.json#/$defs/request_response_body/properties/kind",
-            "values": [
-              "request"
-            ]
-          }
+          "const": "request"
         },
         "body": {
           "$ref": "./consent-operations.schema.json#/$defs/consent_request_response_body"
@@ -637,17 +493,7 @@
                       "list",
                       "effects",
                       "invite_policy"
-                    ],
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "consent-private-operations.schema.json#/$defs/proxy_request_body/allOf/0/if/properties/command/properties/kind",
-                      "owner": "consent-private-operations.schema.json#/$defs/proxy_request_body/allOf/0/if/properties/command/properties/kind",
-                      "values": [
-                        "list",
-                        "effects",
-                        "invite_policy"
-                      ]
-                    }
+                    ]
                   }
                 },
                 "required": [
@@ -664,15 +510,7 @@
               "context": {
                 "properties": {
                   "kind": {
-                    "const": "holder_session",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "consent-private-operations.schema.json#/$defs/proxy_request_body/allOf/0/then/properties/context/properties/kind",
-                      "owner": "consent-private-operations.schema.json#/$defs/proxy_request_body/allOf/0/then/properties/context/properties/kind",
-                      "values": [
-                        "holder_session"
-                      ]
-                    }
+                    "const": "holder_session"
                   }
                 },
                 "required": [
@@ -686,15 +524,7 @@
               "context": {
                 "properties": {
                   "kind": {
-                    "const": "station",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "consent-private-operations.schema.json#/$defs/proxy_request_body/allOf/0/else/properties/context/properties/kind",
-                      "owner": "consent-private-operations.schema.json#/$defs/proxy_request_body/allOf/0/else/properties/context/properties/kind",
-                      "values": [
-                        "station"
-                      ]
-                    }
+                    "const": "station"
                   }
                 },
                 "required": [
@@ -802,15 +632,7 @@
                       "not": {
                         "enum": [
                           "0"
-                        ],
-                        "x-arkret-value-ownership": {
-                          "class": "decimal_text",
-                          "authority": "consent-private-operations.schema.json#/$defs/effects_publish_request_body/properties/effects/properties/holder_quarantine/oneOf/0/properties/revision/not",
-                          "owner": "consent-private-operations.schema.json#/$defs/effects_publish_request_body/properties/effects/properties/holder_quarantine/oneOf/0/properties/revision/not",
-                          "values": [
-                            "0"
-                          ]
-                        }
+                        ]
                       }
                     },
                     "content": {
@@ -838,15 +660,7 @@
                       "not": {
                         "enum": [
                           "0"
-                        ],
-                        "x-arkret-value-ownership": {
-                          "class": "decimal_text",
-                          "authority": "consent-private-operations.schema.json#/$defs/effects_publish_request_body/properties/effects/properties/invite_delivery/oneOf/0/properties/revision/not",
-                          "owner": "consent-private-operations.schema.json#/$defs/effects_publish_request_body/properties/effects/properties/invite_delivery/oneOf/0/properties/revision/not",
-                          "values": [
-                            "0"
-                          ]
-                        }
+                        ]
                       }
                     },
                     "content": {
@@ -874,15 +688,7 @@
                       "not": {
                         "enum": [
                           "0"
-                        ],
-                        "x-arkret-value-ownership": {
-                          "class": "decimal_text",
-                          "authority": "consent-private-operations.schema.json#/$defs/effects_publish_request_body/properties/effects/properties/invite_receive_policy/oneOf/0/properties/revision/not",
-                          "owner": "consent-private-operations.schema.json#/$defs/effects_publish_request_body/properties/effects/properties/invite_receive_policy/oneOf/0/properties/revision/not",
-                          "values": [
-                            "0"
-                          ]
-                        }
+                        ]
                       }
                     },
                     "content": {
@@ -920,16 +726,7 @@
           "enum": [
             "applied",
             "duplicate"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "consent-private-operations.schema.json#/$defs/effects_publish_response_body/properties/status",
-            "owner": "consent-private-operations.schema.json#/$defs/effects_publish_response_body/properties/status",
-            "values": [
-              "applied",
-              "duplicate"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false,

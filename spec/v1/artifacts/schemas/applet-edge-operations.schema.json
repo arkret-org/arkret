@@ -146,21 +146,7 @@
             "external_ref",
             "uri",
             "enum"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-edge-operations.schema.json#/$defs/field_definition/properties/value_kind",
-            "owner": "applet-edge-operations.schema.json#/$defs/field_definition/properties/value_kind",
-            "values": [
-              "string",
-              "number",
-              "boolean",
-              "datetime",
-              "external_ref",
-              "uri",
-              "enum"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false
@@ -207,15 +193,7 @@
         },
         "protocol_version": {
           "type": "string",
-          "const": "1.0",
-          "x-arkret-value-ownership": {
-            "class": "version_text",
-            "authority": "applet-edge-operations.schema.json#/$defs/applet_ping_response_body/properties/protocol_version",
-            "owner": "applet-edge-operations.schema.json#/$defs/applet_ping_response_body/properties/protocol_version",
-            "values": [
-              "1.0"
-            ]
-          }
+          "const": "1.0"
         }
       },
       "additionalProperties": false,
@@ -249,17 +227,7 @@
             "partial",
             "rejected"
           ],
-          "description": "Closed transaction result: all items accepted, a mixed result, or all items rejected.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "applet-edge-operations.schema.json#/$defs/applet_transaction_response_body/properties/status",
-            "owner": "applet-edge-operations.schema.json#/$defs/applet_transaction_response_body/properties/status",
-            "values": [
-              "accepted",
-              "partial",
-              "rejected"
-            ]
-          }
+          "description": "Closed transaction result: all items accepted, a mixed result, or all items rejected."
         },
         "rejections": {
           "type": "array",
@@ -291,16 +259,7 @@
                 "enum": [
                   "accepted",
                   "partial"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "applet-edge-operations.schema.json#/$defs/applet_transaction_response_body/allOf/0/if/properties/status",
-                  "owner": "applet-edge-operations.schema.json#/$defs/applet_transaction_response_body/allOf/0/if/properties/status",
-                  "values": [
-                    "accepted",
-                    "partial"
-                  ]
-                }
+                ]
               }
             },
             "required": [
@@ -456,15 +415,7 @@
           "if": {
             "properties": {
               "exists": {
-                "const": true,
-                "x-arkret-value-ownership": {
-                  "class": "numeric",
-                  "authority": "applet-edge-operations.schema.json#/$defs/applet_ghost_lookup_response_body/allOf/0/if/properties/exists",
-                  "owner": "applet-edge-operations.schema.json#/$defs/applet_ghost_lookup_response_body/allOf/0/if/properties/exists",
-                  "values": [
-                    true
-                  ]
-                }
+                "const": true
               }
             },
             "required": [

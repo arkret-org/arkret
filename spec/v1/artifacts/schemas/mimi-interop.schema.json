@@ -46,29 +46,13 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.schema.mimi_interop.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "mimi-interop.schema.json#/$defs/provider_directory/properties/schema",
-            "owner": "mimi-interop.schema.json#/$defs/provider_directory/properties/schema",
-            "values": [
-              "ak.schema.mimi_interop.v1"
-            ]
-          }
+          "const": "ak.schema.mimi_interop.v1"
         },
         "service_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "service_kind": {
-          "const": "mimi_provider_facade",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "mimi-interop.schema.json#/$defs/provider_directory/properties/service_kind",
-            "owner": "mimi-interop.schema.json#/$defs/provider_directory/properties/service_kind",
-            "values": [
-              "mimi_provider_facade"
-            ]
-          }
+          "const": "mimi_provider_facade"
         },
         "supported_profiles": {
           "type": "array",
@@ -78,15 +62,7 @@
           "minItems": 1,
           "uniqueItems": true,
           "contains": {
-            "const": "ak.profile.mimi_interop.v1",
-            "x-arkret-value-ownership": {
-              "class": "namespaced_symbol",
-              "authority": "mimi-interop.schema.json#/$defs/provider_directory/properties/supported_profiles/contains",
-              "owner": "mimi-interop.schema.json#/$defs/provider_directory/properties/supported_profiles/contains",
-              "values": [
-                "ak.profile.mimi_interop.v1"
-              ]
-            }
+            "const": "ak.profile.mimi_interop.v1"
           },
           "description": "Sorted unique by UTF-8 byte order; the sorted array is what enters the signed projection."
         },
@@ -110,44 +86,28 @@
               "const": "draft-ietf-mimi-protocol-06",
               "x-arkret-value-ownership": {
                 "class": "external_literal",
-                "authority": "https://www.ietf.org/archive/id/draft-ietf-mimi-protocol-06.html#name-introduction",
-                "owner": "mimi-interop.schema.json#/$defs/provider_directory/properties/mimi/properties/protocol_draft",
-                "values": [
-                  "draft-ietf-mimi-protocol-06"
-                ]
+                "authority": "https://www.ietf.org/archive/id/draft-ietf-mimi-protocol-06.html#name-introduction"
               }
             },
             "content_draft": {
               "const": "draft-ietf-mimi-content-08",
               "x-arkret-value-ownership": {
                 "class": "external_literal",
-                "authority": "https://www.ietf.org/archive/id/draft-ietf-mimi-content-08.html#name-introduction",
-                "owner": "mimi-interop.schema.json#/$defs/provider_directory/properties/mimi/properties/content_draft",
-                "values": [
-                  "draft-ietf-mimi-content-08"
-                ]
+                "authority": "https://www.ietf.org/archive/id/draft-ietf-mimi-content-08.html#name-introduction"
               }
             },
             "room_policy_draft": {
               "const": "draft-ietf-mimi-room-policy-03",
               "x-arkret-value-ownership": {
                 "class": "external_literal",
-                "authority": "https://www.ietf.org/archive/id/draft-ietf-mimi-room-policy-03.html#name-introduction",
-                "owner": "mimi-interop.schema.json#/$defs/provider_directory/properties/mimi/properties/room_policy_draft",
-                "values": [
-                  "draft-ietf-mimi-room-policy-03"
-                ]
+                "authority": "https://www.ietf.org/archive/id/draft-ietf-mimi-room-policy-03.html#name-introduction"
               }
             },
             "identifier_draft": {
               "const": "draft-kohbrok-mimi-identifiers-01",
               "x-arkret-value-ownership": {
                 "class": "external_literal",
-                "authority": "https://www.ietf.org/archive/id/draft-kohbrok-mimi-identifiers-01.html#name-introduction",
-                "owner": "mimi-interop.schema.json#/$defs/provider_directory/properties/mimi/properties/identifier_draft",
-                "values": [
-                  "draft-kohbrok-mimi-identifiers-01"
-                ]
+                "authority": "https://www.ietf.org/archive/id/draft-kohbrok-mimi-identifiers-01.html#name-introduction"
               }
             },
             "base_url": {
@@ -180,21 +140,7 @@
                   "consent",
                   "identifier_query",
                   "proxy_download"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "mimi-interop.schema.json#/$defs/provider_directory/properties/mimi/properties/features/items",
-                  "owner": "mimi-interop.schema.json#/$defs/provider_directory/properties/mimi/properties/features/items",
-                  "values": [
-                    "key_material",
-                    "room_update",
-                    "notify",
-                    "submit_message",
-                    "consent",
-                    "identifier_query",
-                    "proxy_download"
-                  ]
-                }
+                ]
               },
               "uniqueItems": true
             },
@@ -208,11 +154,7 @@
                 ],
                 "x-arkret-value-ownership": {
                   "class": "external_literal",
-                  "authority": "https://www.rfc-editor.org/rfc/rfc9420.html#section-17.1",
-                  "owner": "mimi-interop.schema.json#/$defs/provider_directory/properties/mimi/properties/mls_cipher_suites/items",
-                  "values": [
-                    "MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519"
-                  ]
+                  "authority": "https://www.rfc-editor.org/rfc/rfc9420.html#section-17.1"
                 }
               },
               "uniqueItems": true,
@@ -228,18 +170,7 @@
                   "text/plain;charset=utf-8",
                   "text/markdown;variant=GFM-MIMI",
                   "application/vnd.arkret.content+json"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "media_type",
-                  "authority": "mimi-interop.schema.json#/$defs/provider_directory/properties/mimi/properties/content_profiles/items",
-                  "owner": "mimi-interop.schema.json#/$defs/provider_directory/properties/mimi/properties/content_profiles/items",
-                  "values": [
-                    "application/mimi-content",
-                    "text/plain;charset=utf-8",
-                    "text/markdown;variant=GFM-MIMI",
-                    "application/vnd.arkret.content+json"
-                  ]
-                }
+                ]
               },
               "uniqueItems": true
             },
@@ -279,21 +210,7 @@
             "identifier_query",
             "proxy_download"
           ],
-          "description": "The feature this endpoint serves; the id set is the same closed feature enum, and each endpoint_id appears at most once.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "mimi-interop.schema.json#/$defs/provider_directory_endpoint/properties/endpoint_id",
-            "owner": "mimi-interop.schema.json#/$defs/provider_directory_endpoint/properties/endpoint_id",
-            "values": [
-              "key_material",
-              "room_update",
-              "notify",
-              "submit_message",
-              "consent",
-              "identifier_query",
-              "proxy_download"
-            ]
-          }
+          "description": "The feature this endpoint serves; the id set is the same closed feature enum, and each endpoint_id appears at most once."
         },
         "relative_path": {
           "type": "string",
@@ -312,26 +229,10 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.schema.mimi_interop.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "mimi-interop.schema.json#/$defs/room_binding/properties/schema",
-            "owner": "mimi-interop.schema.json#/$defs/room_binding/properties/schema",
-            "values": [
-              "ak.schema.mimi_interop.v1"
-            ]
-          }
+          "const": "ak.schema.mimi_interop.v1"
         },
         "kind": {
-          "const": "ak.mimi.room_binding",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "mimi-interop.schema.json#/$defs/room_binding/properties/kind",
-            "owner": "mimi-interop.schema.json#/$defs/room_binding/properties/kind",
-            "values": [
-              "ak.mimi.room_binding"
-            ]
-          }
+          "const": "ak.mimi.room_binding"
         },
         "payload": {
           "type": "object",
@@ -345,15 +246,7 @@
           ],
           "properties": {
             "profile": {
-              "const": "ak.profile.mimi_interop.v1",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "mimi-interop.schema.json#/$defs/room_binding/properties/payload/properties/profile",
-                "owner": "mimi-interop.schema.json#/$defs/room_binding/properties/payload/properties/profile",
-                "values": [
-                  "ak.profile.mimi_interop.v1"
-                ]
-              }
+              "const": "ak.profile.mimi_interop.v1"
             },
             "mimi_room_uri": {
               "$ref": "#/$defs/mimi_room_uri"
@@ -391,17 +284,7 @@
                 "hub",
                 "follower",
                 "observer"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "mimi-interop.schema.json#/$defs/room_binding/properties/payload/properties/local_provider_role",
-                "owner": "mimi-interop.schema.json#/$defs/room_binding/properties/payload/properties/local_provider_role",
-                "values": [
-                  "hub",
-                  "follower",
-                  "observer"
-                ]
-              }
+              ]
             },
             "mls_group_id": {
               "$ref": "./common-ids.schema.json#/$defs/mls_group_id",
@@ -414,18 +297,7 @@
                 "text/plain;charset=utf-8",
                 "text/markdown;variant=GFM-MIMI",
                 "application/vnd.arkret.content+json"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "media_type",
-                "authority": "mimi-interop.schema.json#/$defs/room_binding/properties/payload/properties/content_profile",
-                "owner": "mimi-interop.schema.json#/$defs/room_binding/properties/payload/properties/content_profile",
-                "values": [
-                  "application/mimi-content",
-                  "text/plain;charset=utf-8",
-                  "text/markdown;variant=GFM-MIMI",
-                  "application/vnd.arkret.content+json"
-                ]
-              }
+              ]
             },
             "policy_revision": {
               "type": "integer",
@@ -440,18 +312,7 @@
                 "revoked",
                 "migrating"
               ],
-              "description": "Room binding lifecycle status. Initial status MUST be proposed or accepted; legal transitions are proposed->accepted, proposed->revoked, accepted->migrating, accepted->revoked, migrating->accepted (verified migration proof), migrating->revoked. revoked is the only terminal state; illegal transitions are rejected with mimi_room_binding_status_transition_invalid. Normative state machine: zh/extensions/mimi-interop.md §4.2.",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "mimi-interop.schema.json#/$defs/room_binding/properties/payload/properties/status",
-                "owner": "mimi-interop.schema.json#/$defs/room_binding/properties/payload/properties/status",
-                "values": [
-                  "proposed",
-                  "accepted",
-                  "revoked",
-                  "migrating"
-                ]
-              }
+              "description": "Room binding lifecycle status. Initial status MUST be proposed or accepted; legal transitions are proposed->accepted, proposed->revoked, accepted->migrating, accepted->revoked, migrating->accepted (verified migration proof), migrating->revoked. revoked is the only terminal state; illegal transitions are rejected with mimi_room_binding_status_transition_invalid. Normative state machine: zh/extensions/mimi-interop.md §4.2."
             },
             "migration_outcome": {
               "type": "string",
@@ -460,15 +321,6 @@
                 "rolled_back"
               ],
               "description": "Outcome of a migrating->accepted transition: completed (candidate topology in effect) or rolled_back (previous accepted topology restored). MUST be paired with migration_proof and absent on other transitions. Normative: zh/extensions/mimi-interop.md §4.2.",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "mimi-interop.schema.json#/$defs/room_binding/properties/payload/properties/migration_outcome",
-                "owner": "mimi-interop.schema.json#/$defs/room_binding/properties/payload/properties/migration_outcome",
-                "values": [
-                  "completed",
-                  "rolled_back"
-                ]
-              },
               "x-arkret-outcome-scope": "mimi_room_binding_migration_execution"
             },
             "migration_proof": {
@@ -502,38 +354,14 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.schema.mimi_interop.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "mimi-interop.schema.json#/$defs/content_mapping_receipt/properties/schema",
-            "owner": "mimi-interop.schema.json#/$defs/content_mapping_receipt/properties/schema",
-            "values": [
-              "ak.schema.mimi_interop.v1"
-            ]
-          }
+          "const": "ak.schema.mimi_interop.v1"
         },
         "receipt_kind": {
           "const": "content_mapping_receipt",
-          "description": "Interop-audit object discriminator. This object is not an Event Envelope and this value is not an event kind.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "mimi-interop.schema.json#/$defs/content_mapping_receipt/properties/receipt_kind",
-            "owner": "mimi-interop.schema.json#/$defs/content_mapping_receipt/properties/receipt_kind",
-            "values": [
-              "content_mapping_receipt"
-            ]
-          }
+          "description": "Interop-audit object discriminator. This object is not an Event Envelope and this value is not an event kind."
         },
         "profile": {
-          "const": "ak.profile.mimi_interop.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "mimi-interop.schema.json#/$defs/content_mapping_receipt/properties/profile",
-            "owner": "mimi-interop.schema.json#/$defs/content_mapping_receipt/properties/profile",
-            "values": [
-              "ak.profile.mimi_interop.v1"
-            ]
-          }
+          "const": "ak.profile.mimi_interop.v1"
         },
         "mimi_room_uri": {
           "$ref": "#/$defs/mimi_room_uri"
@@ -545,18 +373,7 @@
             "text/plain;charset=utf-8",
             "text/markdown;variant=GFM-MIMI",
             "application/vnd.arkret.content+json"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "media_type",
-            "authority": "mimi-interop.schema.json#/$defs/content_mapping_receipt/properties/source_format",
-            "owner": "mimi-interop.schema.json#/$defs/content_mapping_receipt/properties/source_format",
-            "values": [
-              "application/mimi-content",
-              "text/plain;charset=utf-8",
-              "text/markdown;variant=GFM-MIMI",
-              "application/vnd.arkret.content+json"
-            ]
-          }
+          ]
         },
         "target_format": {
           "type": "string",
@@ -569,22 +386,7 @@
             "ak.relation.create",
             "application/mimi-content",
             "application/vnd.arkret.content+json"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "symbol_or_media_type",
-            "authority": "mimi-interop.schema.json#/$defs/content_mapping_receipt/properties/target_format",
-            "owner": "mimi-interop.schema.json#/$defs/content_mapping_receipt/properties/target_format",
-            "values": [
-              "ak.message.create",
-              "ak.message.revise",
-              "ak.message.redact",
-              "ak.reaction.add",
-              "ak.reaction.remove",
-              "ak.relation.create",
-              "application/mimi-content",
-              "application/vnd.arkret.content+json"
-            ]
-          }
+          ]
         },
         "original_envelope_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/mimi_envelope_digest"

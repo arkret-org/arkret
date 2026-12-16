@@ -13,30 +13,14 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.key_backup_plaintext.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "key-backup-plaintext.schema.json#/properties/schema",
-        "owner": "key-backup-plaintext.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.key_backup_plaintext.v1"
-        ]
-      }
+      "const": "ak.schema.key_backup_plaintext.v1"
     },
     "backup_id": {
       "type": "string",
       "pattern": "^ak:backup:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "backup_kind": {
-      "const": "secret_storage",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "key-backup-plaintext.schema.json#/properties/backup_kind",
-        "owner": "key-backup-plaintext.schema.json#/properties/backup_kind",
-        "values": [
-          "secret_storage"
-        ]
-      }
+      "const": "secret_storage"
     },
     "series_id": {
       "type": "string",
@@ -82,20 +66,7 @@
             "mls_private_plaintext",
             "mls_group_secrets_backup_key",
             "private_account_state"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "key-backup-plaintext.schema.json#/$defs/secret_storage_item/properties/item_kind",
-            "owner": "key-backup-plaintext.schema.json#/$defs/secret_storage_item/properties/item_kind",
-            "values": [
-              "recovery_key_share",
-              "account_data_namespace_key",
-              "mls_account_secret",
-              "mls_private_plaintext",
-              "mls_group_secrets_backup_key",
-              "private_account_state"
-            ]
-          }
+          ]
         },
         "secret_id": {
           "type": "string",
@@ -121,15 +92,7 @@
           "if": {
             "properties": {
               "item_kind": {
-                "const": "mls_account_secret",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "key-backup-plaintext.schema.json#/$defs/secret_storage_item/allOf/0/if/properties/item_kind",
-                  "owner": "key-backup-plaintext.schema.json#/$defs/secret_storage_item/allOf/0/if/properties/item_kind",
-                  "values": [
-                    "mls_account_secret"
-                  ]
-                }
+                "const": "mls_account_secret"
               }
             },
             "required": [
@@ -169,22 +132,7 @@
         "private_account_state",
         "content_epoch_root",
         "call_capture_segment_key"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "key-backup-plaintext.schema.json#/$defs/backup_item_kind",
-        "owner": "key-backup-plaintext.schema.json#/$defs/backup_item_kind",
-        "values": [
-          "recovery_key_share",
-          "account_data_namespace_key",
-          "mls_account_secret",
-          "mls_private_plaintext",
-          "mls_group_secrets_backup_key",
-          "private_account_state",
-          "content_epoch_root",
-          "call_capture_segment_key"
-        ]
-      }
+      ]
     }
   },
   "patternProperties": {
@@ -198,15 +146,7 @@
             "contains": {
               "properties": {
                 "item_kind": {
-                  "const": "content_epoch_root",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "key-backup-plaintext.schema.json#/allOf/0/if/properties/items/contains/properties/item_kind",
-                    "owner": "key-backup-plaintext.schema.json#/allOf/0/if/properties/items/contains/properties/item_kind",
-                    "values": [
-                      "content_epoch_root"
-                    ]
-                  }
+                  "const": "content_epoch_root"
                 }
               },
               "required": [
@@ -225,15 +165,7 @@
             "items": {
               "properties": {
                 "item_kind": {
-                  "const": "content_epoch_root",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "key-backup-plaintext.schema.json#/allOf/0/then/properties/items/items/properties/item_kind",
-                    "owner": "key-backup-plaintext.schema.json#/allOf/0/then/properties/items/items/properties/item_kind",
-                    "values": [
-                      "content_epoch_root"
-                    ]
-                  }
+                  "const": "content_epoch_root"
                 }
               }
             }

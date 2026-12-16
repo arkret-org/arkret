@@ -41,14 +41,7 @@
                     "kind": {
                       "not": {
                         "const": "ak.mls.commit",
-                        "x-arkret-value-ownership": {
-                          "class": "namespaced_symbol",
-                          "authority": "mls-commit-submission.schema.json#/properties/commit_event/allOf/1/properties/kind",
-                          "owner": "authority-commit-operations.schema.json#/$defs/submit_request_body/oneOf/0/allOf/1/properties/event/properties/kind/not",
-                          "values": [
-                            "ak.mls.commit"
-                          ]
-                        }
+                        "x-arkret-value-source": "mls-commit-submission.schema.json#/properties/commit_event/allOf/1/properties/kind"
                       }
                     }
                   }
@@ -61,15 +54,7 @@
                   "event": {
                     "properties": {
                       "kind": {
-                        "const": "ak.mls.genesis",
-                        "x-arkret-value-ownership": {
-                          "class": "namespaced_symbol",
-                          "authority": "authority-commit-operations.schema.json#/$defs/submit_request_body/oneOf/0/allOf/2/if/properties/event/properties/kind",
-                          "owner": "authority-commit-operations.schema.json#/$defs/submit_request_body/oneOf/0/allOf/2/if/properties/event/properties/kind",
-                          "values": [
-                            "ak.mls.genesis"
-                          ]
-                        }
+                        "const": "ak.mls.genesis"
                       }
                     },
                     "required": [
@@ -115,16 +100,7 @@
               "enum": [
                 "committed",
                 "duplicate"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "authority-commit-operations.schema.json#/$defs/submit_response_body/oneOf/0/properties/status",
-                "owner": "authority-commit-operations.schema.json#/$defs/submit_response_body/oneOf/0/properties/status",
-                "values": [
-                  "committed",
-                  "duplicate"
-                ]
-              }
+              ]
             },
             "commit": {
               "$ref": "./stream-commit.schema.json"
@@ -143,16 +119,7 @@
               "enum": [
                 "rejected",
                 "retryable_unavailable"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "authority-commit-operations.schema.json#/$defs/submit_response_body/oneOf/1/properties/status",
-                "owner": "authority-commit-operations.schema.json#/$defs/submit_response_body/oneOf/1/properties/status",
-                "values": [
-                  "rejected",
-                  "retryable_unavailable"
-                ]
-              }
+              ]
             },
             "reason_code": {
               "type": "string",
@@ -179,14 +146,7 @@
                     "kind": {
                       "not": {
                         "const": "ak.mls.commit",
-                        "x-arkret-value-ownership": {
-                          "class": "namespaced_symbol",
-                          "authority": "mls-commit-submission.schema.json#/properties/commit_event/allOf/1/properties/kind",
-                          "owner": "authority-commit-operations.schema.json#/$defs/self_submit_request_body/oneOf/0/allOf/1/properties/event/properties/kind/not",
-                          "values": [
-                            "ak.mls.commit"
-                          ]
-                        }
+                        "x-arkret-value-source": "mls-commit-submission.schema.json#/properties/commit_event/allOf/1/properties/kind"
                       }
                     }
                   }
@@ -199,15 +159,7 @@
                   "event": {
                     "properties": {
                       "kind": {
-                        "const": "ak.mls.genesis",
-                        "x-arkret-value-ownership": {
-                          "class": "namespaced_symbol",
-                          "authority": "authority-commit-operations.schema.json#/$defs/self_submit_request_body/oneOf/0/allOf/2/if/properties/event/properties/kind",
-                          "owner": "authority-commit-operations.schema.json#/$defs/self_submit_request_body/oneOf/0/allOf/2/if/properties/event/properties/kind",
-                          "values": [
-                            "ak.mls.genesis"
-                          ]
-                        }
+                        "const": "ak.mls.genesis"
                       }
                     },
                     "required": [
@@ -245,15 +197,7 @@
                     ],
                     "properties": {
                       "kind": {
-                        "const": "ak.policy.set",
-                        "x-arkret-value-ownership": {
-                          "class": "namespaced_symbol",
-                          "authority": "authority-commit-operations.schema.json#/$defs/self_submit_request_body/oneOf/0/allOf/3/if/properties/event/properties/kind",
-                          "owner": "authority-commit-operations.schema.json#/$defs/self_submit_request_body/oneOf/0/allOf/3/if/properties/event/properties/kind",
-                          "values": [
-                            "ak.policy.set"
-                          ]
-                        }
+                        "const": "ak.policy.set"
                       },
                       "payload": {
                         "required": [
@@ -267,14 +211,7 @@
                             "properties": {
                               "schema": {
                                 "const": "ak.schema.recovery_policy.v1",
-                                "x-arkret-value-ownership": {
-                                  "class": "namespaced_symbol",
-                                  "authority": "recovery-policy.schema.json#/properties/schema",
-                                  "owner": "authority-commit-operations.schema.json#/$defs/self_submit_request_body/oneOf/0/allOf/3/if/properties/event/properties/payload/properties/value/properties/schema",
-                                  "values": [
-                                    "ak.schema.recovery_policy.v1"
-                                  ]
-                                }
+                                "x-arkret-value-source": "recovery-policy.schema.json#/properties/schema"
                               }
                             }
                           }
@@ -358,17 +295,7 @@
             "authority_forward",
             "committed_replication",
             "registered_atomic_unit"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/properties/branch",
-            "owner": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/properties/branch",
-            "values": [
-              "authority_forward",
-              "committed_replication",
-              "registered_atomic_unit"
-            ]
-          }
+          ]
         },
         "event_submission": {
           "allOf": [
@@ -382,14 +309,7 @@
                     "kind": {
                       "not": {
                         "const": "ak.mls.commit",
-                        "x-arkret-value-ownership": {
-                          "class": "namespaced_symbol",
-                          "authority": "mls-commit-submission.schema.json#/properties/commit_event/allOf/1/properties/kind",
-                          "owner": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/properties/event_submission/allOf/1/properties/event/properties/kind/not",
-                          "values": [
-                            "ak.mls.commit"
-                          ]
-                        }
+                        "x-arkret-value-source": "mls-commit-submission.schema.json#/properties/commit_event/allOf/1/properties/kind"
                       }
                     }
                   }
@@ -493,15 +413,7 @@
           ],
           "properties": {
             "branch": {
-              "const": "authority_forward",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/oneOf/0/properties/branch",
-                "owner": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/oneOf/0/properties/branch",
-                "values": [
-                  "authority_forward"
-                ]
-              }
+              "const": "authority_forward"
             }
           },
           "not": {
@@ -545,15 +457,7 @@
                   "event": {
                     "properties": {
                       "kind": {
-                        "const": "ak.mls.genesis",
-                        "x-arkret-value-ownership": {
-                          "class": "namespaced_symbol",
-                          "authority": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/oneOf/0/if/properties/event_submission/properties/event/properties/kind",
-                          "owner": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/oneOf/0/if/properties/event_submission/properties/event/properties/kind",
-                          "values": [
-                            "ak.mls.genesis"
-                          ]
-                        }
+                        "const": "ak.mls.genesis"
                       }
                     },
                     "required": [
@@ -591,15 +495,7 @@
           ],
           "properties": {
             "branch": {
-              "const": "authority_forward",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/oneOf/1/properties/branch",
-                "owner": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/oneOf/1/properties/branch",
-                "values": [
-                  "authority_forward"
-                ]
-              }
+              "const": "authority_forward"
             },
             "mls_submission": {
               "not": {
@@ -651,15 +547,7 @@
           ],
           "properties": {
             "branch": {
-              "const": "authority_forward",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/oneOf/2/properties/branch",
-                "owner": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/oneOf/2/properties/branch",
-                "values": [
-                  "authority_forward"
-                ]
-              }
+              "const": "authority_forward"
             }
           },
           "not": {
@@ -752,15 +640,7 @@
           ],
           "properties": {
             "branch": {
-              "const": "committed_replication",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/oneOf/3/properties/branch",
-                "owner": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/oneOf/3/properties/branch",
-                "values": [
-                  "committed_replication"
-                ]
-              }
+              "const": "committed_replication"
             }
           },
           "not": {
@@ -830,15 +710,7 @@
           ],
           "properties": {
             "branch": {
-              "const": "registered_atomic_unit",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/oneOf/4/properties/branch",
-                "owner": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/oneOf/4/properties/branch",
-                "values": [
-                  "registered_atomic_unit"
-                ]
-              }
+              "const": "registered_atomic_unit"
             }
           },
           "not": {
@@ -908,15 +780,7 @@
           ],
           "properties": {
             "branch": {
-              "const": "authority_forward",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/oneOf/5/properties/branch",
-                "owner": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/oneOf/5/properties/branch",
-                "values": [
-                  "authority_forward"
-                ]
-              }
+              "const": "authority_forward"
             }
           },
           "not": {
@@ -994,30 +858,14 @@
           "if": {
             "properties": {
               "branch": {
-                "const": "authority_forward",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/allOf/1/if/properties/branch",
-                  "owner": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/allOf/1/if/properties/branch",
-                  "values": [
-                    "authority_forward"
-                  ]
-                }
+                "const": "authority_forward"
               },
               "event_submission": {
                 "properties": {
                   "event": {
                     "properties": {
                       "kind": {
-                        "const": "ak.realm.owner.transfer",
-                        "x-arkret-value-ownership": {
-                          "class": "namespaced_symbol",
-                          "authority": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/allOf/1/if/properties/event_submission/properties/event/properties/kind",
-                          "owner": "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/allOf/1/if/properties/event_submission/properties/event/properties/kind",
-                          "values": [
-                            "ak.realm.owner.transfer"
-                          ]
-                        }
+                        "const": "ak.realm.owner.transfer"
                       }
                     },
                     "required": [
@@ -1233,15 +1081,7 @@
       ],
       "properties": {
         "branch": {
-          "const": "authority_forward",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/peer_authority_forward_response_body/properties/branch",
-            "owner": "authority-commit-operations.schema.json#/$defs/peer_authority_forward_response_body/properties/branch",
-            "values": [
-              "authority_forward"
-            ]
-          }
+          "const": "authority_forward"
         },
         "response_body": {
           "oneOf": [
@@ -1321,15 +1161,7 @@
                   "event": {
                     "properties": {
                       "kind": {
-                        "const": "ak.mls.commit",
-                        "x-arkret-value-ownership": {
-                          "class": "namespaced_symbol",
-                          "authority": "authority-commit-operations.schema.json#/$defs/committed_event_submission/allOf/1/if/properties/event_submission/properties/event/properties/kind",
-                          "owner": "authority-commit-operations.schema.json#/$defs/committed_event_submission/allOf/1/if/properties/event_submission/properties/event/properties/kind",
-                          "values": [
-                            "ak.mls.commit"
-                          ]
-                        }
+                        "const": "ak.mls.commit"
                       }
                     },
                     "required": [
@@ -1372,15 +1204,7 @@
                   "event": {
                     "properties": {
                       "kind": {
-                        "const": "ak.mls.commit",
-                        "x-arkret-value-ownership": {
-                          "class": "namespaced_symbol",
-                          "authority": "authority-commit-operations.schema.json#/$defs/committed_event_submission/allOf/2/then/properties/event_submission/properties/event/properties/kind",
-                          "owner": "authority-commit-operations.schema.json#/$defs/committed_event_submission/allOf/2/then/properties/event_submission/properties/event/properties/kind",
-                          "values": [
-                            "ak.mls.commit"
-                          ]
-                        }
+                        "const": "ak.mls.commit"
                       }
                     },
                     "required": [
@@ -1574,15 +1398,7 @@
       ],
       "properties": {
         "branch": {
-          "const": "committed_replication",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/peer_committed_replication_response_body/properties/branch",
-            "owner": "authority-commit-operations.schema.json#/$defs/peer_committed_replication_response_body/properties/branch",
-            "values": [
-              "committed_replication"
-            ]
-          }
+          "const": "committed_replication"
         },
         "replication_outcomes": {
           "type": "array",
@@ -1608,16 +1424,7 @@
               "enum": [
                 "stored",
                 "duplicate"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "authority-commit-operations.schema.json#/$defs/committed_event_replication_outcome/oneOf/0/properties/status",
-                "owner": "authority-commit-operations.schema.json#/$defs/committed_event_replication_outcome/oneOf/0/properties/status",
-                "values": [
-                  "stored",
-                  "duplicate"
-                ]
-              }
+              ]
             }
           },
           "additionalProperties": false
@@ -1630,15 +1437,7 @@
           ],
           "properties": {
             "status": {
-              "const": "rejected",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "authority-commit-operations.schema.json#/$defs/committed_event_replication_outcome/oneOf/1/properties/status",
-                "owner": "authority-commit-operations.schema.json#/$defs/committed_event_replication_outcome/oneOf/1/properties/status",
-                "values": [
-                  "rejected"
-                ]
-              }
+              "const": "rejected"
             },
             "reason_code": {
               "type": "string",
@@ -1661,15 +1460,7 @@
       ],
       "properties": {
         "unit_kind": {
-          "const": "ordinary_realm_bootstrap",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_unit_submission/properties/unit_kind",
-            "owner": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_unit_submission/properties/unit_kind",
-            "values": [
-              "ordinary_realm_bootstrap"
-            ]
-          }
+          "const": "ordinary_realm_bootstrap"
         },
         "idempotency_key": {
           "type": "string",
@@ -1822,15 +1613,7 @@
             "event": {
               "properties": {
                 "kind": {
-                  "const": "ak.realm.create",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_realm_create_submission/allOf/1/properties/event/properties/kind",
-                    "owner": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_realm_create_submission/allOf/1/properties/event/properties/kind",
-                    "values": [
-                      "ak.realm.create"
-                    ]
-                  }
+                  "const": "ak.realm.create"
                 }
               }
             }
@@ -1848,15 +1631,7 @@
             "event": {
               "properties": {
                 "kind": {
-                  "const": "ak.realm.profile",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_profile_submission/allOf/1/properties/event/properties/kind",
-                    "owner": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_profile_submission/allOf/1/properties/event/properties/kind",
-                    "values": [
-                      "ak.realm.profile"
-                    ]
-                  }
+                  "const": "ak.realm.profile"
                 }
               }
             }
@@ -1874,15 +1649,7 @@
             "event": {
               "properties": {
                 "kind": {
-                  "const": "ak.realm.policy_bundle",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_policy_bundle_submission/allOf/1/properties/event/properties/kind",
-                    "owner": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_policy_bundle_submission/allOf/1/properties/event/properties/kind",
-                    "values": [
-                      "ak.realm.policy_bundle"
-                    ]
-                  }
+                  "const": "ak.realm.policy_bundle"
                 }
               }
             }
@@ -1900,15 +1667,7 @@
             "event": {
               "properties": {
                 "kind": {
-                  "const": "ak.realm.join_rule",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_join_rule_submission/allOf/1/properties/event/properties/kind",
-                    "owner": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_join_rule_submission/allOf/1/properties/event/properties/kind",
-                    "values": [
-                      "ak.realm.join_rule"
-                    ]
-                  }
+                  "const": "ak.realm.join_rule"
                 }
               }
             }
@@ -1926,15 +1685,7 @@
             "event": {
               "properties": {
                 "kind": {
-                  "const": "ak.realm.history_access",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_history_access_submission/allOf/1/properties/event/properties/kind",
-                    "owner": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_history_access_submission/allOf/1/properties/event/properties/kind",
-                    "values": [
-                      "ak.realm.history_access"
-                    ]
-                  }
+                  "const": "ak.realm.history_access"
                 }
               }
             }
@@ -1952,15 +1703,7 @@
             "event": {
               "properties": {
                 "kind": {
-                  "const": "ak.realm.discovery",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_discovery_submission/allOf/1/properties/event/properties/kind",
-                    "owner": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_discovery_submission/allOf/1/properties/event/properties/kind",
-                    "values": [
-                      "ak.realm.discovery"
-                    ]
-                  }
+                  "const": "ak.realm.discovery"
                 }
               }
             }
@@ -1978,15 +1721,7 @@
             "event": {
               "properties": {
                 "kind": {
-                  "const": "ak.realm.alias",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_alias_submission/allOf/1/properties/event/properties/kind",
-                    "owner": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_alias_submission/allOf/1/properties/event/properties/kind",
-                    "values": [
-                      "ak.realm.alias"
-                    ]
-                  }
+                  "const": "ak.realm.alias"
                 }
               }
             }
@@ -2004,15 +1739,7 @@
             "event": {
               "properties": {
                 "kind": {
-                  "const": "ak.realm.plaintext_visible_services",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_plaintext_visible_services_submission/allOf/1/properties/event/properties/kind",
-                    "owner": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_plaintext_visible_services_submission/allOf/1/properties/event/properties/kind",
-                    "values": [
-                      "ak.realm.plaintext_visible_services"
-                    ]
-                  }
+                  "const": "ak.realm.plaintext_visible_services"
                 }
               }
             }
@@ -2030,15 +1757,7 @@
             "event": {
               "properties": {
                 "kind": {
-                  "const": "ak.member.state",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_creator_join_submission/allOf/1/properties/event/properties/kind",
-                    "owner": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_creator_join_submission/allOf/1/properties/event/properties/kind",
-                    "values": [
-                      "ak.member.state"
-                    ]
-                  }
+                  "const": "ak.member.state"
                 }
               }
             }
@@ -2062,30 +1781,13 @@
       ],
       "properties": {
         "unit_kind": {
-          "const": "ordinary_realm_bootstrap",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_acceptance_outcome/properties/unit_kind",
-            "owner": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_acceptance_outcome/properties/unit_kind",
-            "values": [
-              "ordinary_realm_bootstrap"
-            ]
-          }
+          "const": "ordinary_realm_bootstrap"
         },
         "status": {
           "enum": [
             "committed",
             "duplicate"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_acceptance_outcome/properties/status",
-            "owner": "authority-commit-operations.schema.json#/$defs/ordinary_realm_bootstrap_acceptance_outcome/properties/status",
-            "values": [
-              "committed",
-              "duplicate"
-            ]
-          }
+          ]
         },
         "commits": {
           "type": "array",
@@ -2155,15 +1857,7 @@
       ],
       "properties": {
         "unit_kind": {
-          "const": "direct_conversation_founding",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_unit_submission/properties/unit_kind",
-            "owner": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_unit_submission/properties/unit_kind",
-            "values": [
-              "direct_conversation_founding"
-            ]
-          }
+          "const": "direct_conversation_founding"
         },
         "idempotency_key": {
           "type": "string",
@@ -2204,15 +1898,7 @@
             "event": {
               "properties": {
                 "kind": {
-                  "const": "ak.realm.create",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_realm_create_submission/allOf/1/properties/event/properties/kind",
-                    "owner": "authority-commit-operations.schema.json#/$defs/direct_conversation_realm_create_submission/allOf/1/properties/event/properties/kind",
-                    "values": [
-                      "ak.realm.create"
-                    ]
-                  }
+                  "const": "ak.realm.create"
                 }
               }
             }
@@ -2230,15 +1916,7 @@
             "event": {
               "properties": {
                 "kind": {
-                  "const": "ak.member.state",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_member_join_submission/allOf/1/properties/event/properties/kind",
-                    "owner": "authority-commit-operations.schema.json#/$defs/direct_conversation_member_join_submission/allOf/1/properties/event/properties/kind",
-                    "values": [
-                      "ak.member.state"
-                    ]
-                  }
+                  "const": "ak.member.state"
                 },
                 "semantic_refs": {
                   "not": {
@@ -2252,16 +1930,7 @@
                           "enum": [
                             "direct_conversation_contact_round",
                             "direct_conversation_agent_provision"
-                          ],
-                          "x-arkret-value-ownership": {
-                            "class": "owned_symbol",
-                            "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_member_join_submission/allOf/1/properties/event/properties/semantic_refs/not/contains/properties/role",
-                            "owner": "authority-commit-operations.schema.json#/$defs/direct_conversation_member_join_submission/allOf/1/properties/event/properties/semantic_refs/not/contains/properties/role",
-                            "values": [
-                              "direct_conversation_contact_round",
-                              "direct_conversation_agent_provision"
-                            ]
-                          }
+                          ]
                         }
                       }
                     }
@@ -2289,15 +1958,7 @@
             "event": {
               "properties": {
                 "kind": {
-                  "const": "ak.strand.create",
-                  "x-arkret-value-ownership": {
-                    "class": "namespaced_symbol",
-                    "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_strand_create_submission/allOf/1/properties/event/properties/kind",
-                    "owner": "authority-commit-operations.schema.json#/$defs/direct_conversation_strand_create_submission/allOf/1/properties/event/properties/kind",
-                    "values": [
-                      "ak.strand.create"
-                    ]
-                  }
+                  "const": "ak.strand.create"
                 },
                 "semantic_refs": {
                   "not": {
@@ -2311,16 +1972,7 @@
                           "enum": [
                             "direct_conversation_contact_round",
                             "direct_conversation_agent_provision"
-                          ],
-                          "x-arkret-value-ownership": {
-                            "class": "owned_symbol",
-                            "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_strand_create_submission/allOf/1/properties/event/properties/semantic_refs/not/contains/properties/role",
-                            "owner": "authority-commit-operations.schema.json#/$defs/direct_conversation_strand_create_submission/allOf/1/properties/event/properties/semantic_refs/not/contains/properties/role",
-                            "values": [
-                              "direct_conversation_contact_round",
-                              "direct_conversation_agent_provision"
-                            ]
-                          }
+                          ]
                         }
                       }
                     }
@@ -2342,15 +1994,7 @@
       ],
       "properties": {
         "unit_kind": {
-          "const": "direct_conversation_founding",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_federation_submission/properties/unit_kind",
-            "owner": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_federation_submission/properties/unit_kind",
-            "values": [
-              "direct_conversation_founding"
-            ]
-          }
+          "const": "direct_conversation_founding"
         },
         "committed_events": {
           "type": "array",
@@ -2430,30 +2074,13 @@
       ],
       "properties": {
         "unit_kind": {
-          "const": "direct_conversation_founding",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_acceptance_outcome/properties/unit_kind",
-            "owner": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_acceptance_outcome/properties/unit_kind",
-            "values": [
-              "direct_conversation_founding"
-            ]
-          }
+          "const": "direct_conversation_founding"
         },
         "status": {
           "enum": [
             "committed",
             "duplicate"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_acceptance_outcome/properties/status",
-            "owner": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_acceptance_outcome/properties/status",
-            "values": [
-              "committed",
-              "duplicate"
-            ]
-          }
+          ]
         },
         "commits": {
           "type": "array",
@@ -2487,15 +2114,7 @@
       ],
       "properties": {
         "branch": {
-          "const": "registered_atomic_unit",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/peer_registered_atomic_unit_response_body/properties/branch",
-            "owner": "authority-commit-operations.schema.json#/$defs/peer_registered_atomic_unit_response_body/properties/branch",
-            "values": [
-              "registered_atomic_unit"
-            ]
-          }
+          "const": "registered_atomic_unit"
         },
         "outcome": {
           "oneOf": [
@@ -2527,27 +2146,10 @@
           "enum": [
             "direct_conversation_founding",
             "membership_compensation"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/registered_atomic_unit_rejection/properties/unit_kind",
-            "owner": "authority-commit-operations.schema.json#/$defs/registered_atomic_unit_rejection/properties/unit_kind",
-            "values": [
-              "direct_conversation_founding",
-              "membership_compensation"
-            ]
-          }
+          ]
         },
         "status": {
-          "const": "rejected",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/registered_atomic_unit_rejection/properties/status",
-            "owner": "authority-commit-operations.schema.json#/$defs/registered_atomic_unit_rejection/properties/status",
-            "values": [
-              "rejected"
-            ]
-          }
+          "const": "rejected"
         },
         "reason_code": {
           "type": "string",
@@ -2569,15 +2171,7 @@
       ],
       "properties": {
         "unit_kind": {
-          "const": "membership_compensation",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/membership_compensation_unit_submission/properties/unit_kind",
-            "owner": "authority-commit-operations.schema.json#/$defs/membership_compensation_unit_submission/properties/unit_kind",
-            "values": [
-              "membership_compensation"
-            ]
-          }
+          "const": "membership_compensation"
         },
         "event_submission": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
@@ -2597,15 +2191,7 @@
       ],
       "properties": {
         "unit_kind": {
-          "const": "membership_compensation",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/membership_compensation_federation_submission/properties/unit_kind",
-            "owner": "authority-commit-operations.schema.json#/$defs/membership_compensation_federation_submission/properties/unit_kind",
-            "values": [
-              "membership_compensation"
-            ]
-          }
+          "const": "membership_compensation"
         },
         "committed_event": {
           "$ref": "#/$defs/committed_event_submission",
@@ -2773,16 +2359,7 @@
           "enum": [
             "ak.member.compensate.leave",
             "ak.member.compensate.remove"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/membership_compensation_delegation_core/properties/action",
-            "owner": "authority-commit-operations.schema.json#/$defs/membership_compensation_delegation_core/properties/action",
-            "values": [
-              "ak.member.compensate.leave",
-              "ak.member.compensate.remove"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false,
@@ -2821,15 +2398,7 @@
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "status": {
-          "const": "join_terminal_failed",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/membership_compensation_terminal_certificate/properties/status",
-            "owner": "authority-commit-operations.schema.json#/$defs/membership_compensation_terminal_certificate/properties/status",
-            "values": [
-              "join_terminal_failed"
-            ]
-          }
+          "const": "join_terminal_failed"
         },
         "certified_at": {
           "$ref": "./principal-operations.schema.json#/$defs/timestamp"
@@ -2870,30 +2439,13 @@
       ],
       "properties": {
         "unit_kind": {
-          "const": "membership_compensation",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/membership_compensation_acceptance_outcome/properties/unit_kind",
-            "owner": "authority-commit-operations.schema.json#/$defs/membership_compensation_acceptance_outcome/properties/unit_kind",
-            "values": [
-              "membership_compensation"
-            ]
-          }
+          "const": "membership_compensation"
         },
         "status": {
           "enum": [
             "committed",
             "duplicate"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/membership_compensation_acceptance_outcome/properties/status",
-            "owner": "authority-commit-operations.schema.json#/$defs/membership_compensation_acceptance_outcome/properties/status",
-            "values": [
-              "committed",
-              "duplicate"
-            ]
-          }
+          ]
         },
         "commit": {
           "$ref": "./stream-commit.schema.json"
@@ -2945,37 +2497,16 @@
       ],
       "properties": {
         "type": {
-          "const": "https://arkret.org/problems/dependency_missing",
-          "x-arkret-value-ownership": {
-            "class": "uri",
-            "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_dependency_missing_problem/properties/type",
-            "owner": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_dependency_missing_problem/properties/type",
-            "values": [
-              "https://arkret.org/problems/dependency_missing"
-            ]
-          }
+          "const": "https://arkret.org/problems/dependency_missing"
         },
         "title": {
           "const": "Dependency missing",
           "x-arkret-value-ownership": {
-            "class": "human_text",
-            "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_dependency_missing_problem/properties/title",
-            "owner": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_dependency_missing_problem/properties/title",
-            "values": [
-              "Dependency missing"
-            ]
+            "class": "human_text"
           }
         },
         "status": {
-          "const": 409,
-          "x-arkret-value-ownership": {
-            "class": "numeric",
-            "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_dependency_missing_problem/properties/status",
-            "owner": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_dependency_missing_problem/properties/status",
-            "values": [
-              409
-            ]
-          }
+          "const": 409
         },
         "detail": {
           "type": "string",
@@ -3004,15 +2535,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "committed_event",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_missing_dependency/oneOf/0/properties/kind",
-                "owner": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_missing_dependency/oneOf/0/properties/kind",
-                "values": [
-                  "committed_event"
-                ]
-              }
+              "const": "committed_event"
             },
             "event_id": {
               "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -3028,15 +2551,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "stream_commit",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_missing_dependency/oneOf/1/properties/kind",
-                "owner": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_missing_dependency/oneOf/1/properties/kind",
-                "values": [
-                  "stream_commit"
-                ]
-              }
+              "const": "stream_commit"
             },
             "commit_id": {
               "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
@@ -3055,16 +2570,7 @@
               "enum": [
                 "contact_round_evidence",
                 "agent_provision_ref"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_missing_dependency/oneOf/2/properties/kind",
-                "owner": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_missing_dependency/oneOf/2/properties/kind",
-                "values": [
-                  "contact_round_evidence",
-                  "agent_provision_ref"
-                ]
-              }
+              ]
             },
             "source_event_ref": {
               "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -3080,15 +2586,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "service_verification_method",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_missing_dependency/oneOf/3/properties/kind",
-                "owner": "authority-commit-operations.schema.json#/$defs/direct_conversation_founding_missing_dependency/oneOf/3/properties/kind",
-                "values": [
-                  "service_verification_method"
-                ]
-              }
+              "const": "service_verification_method"
             },
             "verification_method": {
               "type": "string",
@@ -3193,17 +2691,7 @@
             "stream_start",
             "membership_join",
             "history_access_policy"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/readable_floor/properties/floor_reason",
-            "owner": "authority-commit-operations.schema.json#/$defs/readable_floor/properties/floor_reason",
-            "values": [
-              "stream_start",
-              "membership_join",
-              "history_access_policy"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false
@@ -3358,15 +2846,7 @@
                             ],
                             "properties": {
                               "purpose": {
-                                "const": "direct_conversation",
-                                "x-arkret-value-ownership": {
-                                  "class": "owned_symbol",
-                                  "authority": "authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body/allOf/0/not/properties/authority_bundle/properties/genesis_event/properties/payload/properties/object/properties/purpose",
-                                  "owner": "authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body/allOf/0/not/properties/authority_bundle/properties/genesis_event/properties/payload/properties/object/properties/purpose",
-                                  "values": [
-                                    "direct_conversation"
-                                  ]
-                                }
+                                "const": "direct_conversation"
                               }
                             }
                           }
@@ -3526,15 +3006,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "call_service",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/call_service_historical_signer_fact/properties/kind",
-            "owner": "authority-commit-operations.schema.json#/$defs/call_service_historical_signer_fact/properties/kind",
-            "values": [
-              "call_service"
-            ]
-          }
+          "const": "call_service"
         },
         "event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -3682,15 +3154,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm_device",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/realm_device_historical_signer_fact/properties/kind",
-            "owner": "authority-commit-operations.schema.json#/$defs/realm_device_historical_signer_fact/properties/kind",
-            "values": [
-              "realm_device"
-            ]
-          }
+          "const": "realm_device"
         },
         "event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -3736,15 +3200,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm_control",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/realm_control_historical_signer_fact/properties/kind",
-            "owner": "authority-commit-operations.schema.json#/$defs/realm_control_historical_signer_fact/properties/kind",
-            "values": [
-              "realm_control"
-            ]
-          }
+          "const": "realm_control"
         },
         "event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -3787,15 +3243,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm_recovery_service",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/realm_recovery_service_historical_signer_fact/properties/kind",
-            "owner": "authority-commit-operations.schema.json#/$defs/realm_recovery_service_historical_signer_fact/properties/kind",
-            "values": [
-              "realm_recovery_service"
-            ]
-          }
+          "const": "realm_recovery_service"
         },
         "event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -3808,15 +3256,7 @@
             {
               "properties": {
                 "kind": {
-                  "const": "service",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "authority-commit-operations.schema.json#/$defs/realm_recovery_service_historical_signer_fact/properties/actor_id/allOf/1/properties/kind",
-                    "owner": "authority-commit-operations.schema.json#/$defs/realm_recovery_service_historical_signer_fact/properties/actor_id/allOf/1/properties/kind",
-                    "values": [
-                      "service"
-                    ]
-                  }
+                  "const": "service"
                 }
               },
               "required": [
@@ -3872,15 +3312,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "agent_runtime",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/agent_runtime_historical_signer_fact/properties/kind",
-            "owner": "authority-commit-operations.schema.json#/$defs/agent_runtime_historical_signer_fact/properties/kind",
-            "values": [
-              "agent_runtime"
-            ]
-          }
+          "const": "agent_runtime"
         },
         "event_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
@@ -4057,15 +3489,7 @@
       ],
       "properties": {
         "branch": {
-          "const": "head_freshness",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "authority-commit-operations.schema.json#/$defs/project_head_query/properties/branch",
-            "owner": "authority-commit-operations.schema.json#/$defs/project_head_query/properties/branch",
-            "values": [
-              "head_freshness"
-            ]
-          }
+          "const": "head_freshness"
         },
         "request_nonce": {
           "type": "string",
@@ -4155,15 +3579,7 @@
                     "$ref": "./common-ids.schema.json#/$defs/realm_id"
                   },
                   "status": {
-                    "const": "restricted",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "authority-commit-operations.schema.json#/$defs/project_head_freshness/properties/heads/items/oneOf/1/properties/status",
-                      "owner": "authority-commit-operations.schema.json#/$defs/project_head_freshness/properties/heads/items/oneOf/1/properties/status",
-                      "values": [
-                        "restricted"
-                      ]
-                    }
+                    "const": "restricted"
                   }
                 },
                 "additionalProperties": false

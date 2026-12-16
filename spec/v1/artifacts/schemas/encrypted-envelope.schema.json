@@ -13,15 +13,7 @@
   ],
   "properties": {
     "version": {
-      "const": "1.0",
-      "x-arkret-value-ownership": {
-        "class": "version_text",
-        "authority": "encrypted-envelope.schema.json#/properties/version",
-        "owner": "encrypted-envelope.schema.json#/properties/version",
-        "values": [
-          "1.0"
-        ]
-      }
+      "const": "1.0"
     },
     "content_type": {
       "type": "string",

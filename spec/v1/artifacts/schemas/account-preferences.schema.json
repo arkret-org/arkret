@@ -20,16 +20,7 @@
           "enum": [
             "dismissed",
             "archived"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "account-preferences.schema.json#/$defs/notification_inbox/properties/state",
-            "owner": "account-preferences.schema.json#/$defs/notification_inbox/properties/state",
-            "values": [
-              "dismissed",
-              "archived"
-            ]
-          }
+          ]
         },
         "updated_hlc": {
           "$ref": "./sidecar-exchange-projection.schema.json#/$defs/hlc"
@@ -153,17 +144,7 @@
             "light",
             "dark",
             "system"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "account-preferences.schema.json#/$defs/client_ui_state/properties/theme",
-            "owner": "account-preferences.schema.json#/$defs/client_ui_state/properties/theme",
-            "values": [
-              "light",
-              "dark",
-              "system"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false,
@@ -184,15 +165,7 @@
       "properties": {
         "version": {
           "type": "integer",
-          "const": 1,
-          "x-arkret-value-ownership": {
-            "class": "numeric",
-            "authority": "account-preferences.schema.json#/$defs/realm_remark/properties/version",
-            "owner": "account-preferences.schema.json#/$defs/realm_remark/properties/version",
-            "values": [
-              1
-            ]
-          }
+          "const": 1
         },
         "subject": {
           "type": "object",
@@ -202,15 +175,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "account-preferences.schema.json#/$defs/realm_remark/properties/subject/properties/kind",
-                "owner": "account-preferences.schema.json#/$defs/realm_remark/properties/subject/properties/kind",
-                "values": [
-                  "realm"
-                ]
-              }
+              "const": "realm"
             },
             "id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_id"

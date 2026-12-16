@@ -17,15 +17,7 @@
       "enum": [
         "controller_membership_ended"
       ],
-      "description": "Closed audit-only lifecycle cause. It never supplies authorization or proves reducer provenance.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "agent-membership-cascade.schema.json#/$defs/membership_lifecycle_cause",
-        "owner": "agent-membership-cascade.schema.json#/$defs/membership_lifecycle_cause",
-        "values": [
-          "controller_membership_ended"
-        ]
-      }
+      "description": "Closed audit-only lifecycle cause. It never supplies authorization or proves reducer provenance."
     },
     "agent_controller_membership_binding": {
       "type": "object",
@@ -65,15 +57,7 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.schema.agent_membership_cascade.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "agent-membership-cascade.schema.json#/$defs/agent_cleanup_record/properties/schema",
-            "owner": "agent-membership-cascade.schema.json#/$defs/agent_cleanup_record/properties/schema",
-            "values": [
-              "ak.schema.agent_membership_cascade.v1"
-            ]
-          }
+          "const": "ak.schema.agent_membership_cascade.v1"
         },
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"

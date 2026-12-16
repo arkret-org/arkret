@@ -19,7 +19,7 @@ from tools.artifact_lint.core import (
 )
 
 ARTIFACTS = ROOT / "spec" / "v1" / "artifacts"
-REGISTRY_PATH = (ARTIFACTS / "registry" / "preimage-identity-exemption-registry.json").resolve()
+REGISTRY_PATH = (ROOT / "tools" / "data" / "registries" / "preimage-identity-exemption-registry.json").resolve()
 PROVISION_SCHEMA_PATH = (ARTIFACTS / "schemas" / "agent-provision.schema.json").resolve()
 APPROVAL_SCHEMA_PATH = (ARTIFACTS / "schemas" / "approval-signature.schema.json").resolve()
 ENVELOPE_SCHEMA_PATH = (ARTIFACTS / "schemas" / "event-envelope.schema.json").resolve()

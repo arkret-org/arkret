@@ -2493,15 +2493,13 @@ def check_normative_clause_registry(lint: Lint) -> None:
         if not resolved.is_file():
             lint.fail(path, f"{clause_id}.source_anchor target does not exist: {rel}")
             continue
-        digest = markdown_section_digest(read_text(resolved), anchor)
-        if digest is None:
+        if markdown_section_digest(read_text(resolved), anchor) is None:
             lint.fail(path, f"{clause_id}.source_anchor heading does not exist: {source_anchor}")
             continue
-        if row.get("section_digest") != digest:
+        if "section_digest" in row:
             lint.fail(
                 path,
-                f"{clause_id}.section_digest is stale for {source_anchor}: the normative text changed, so the clause "
-                f"and its evidence must be re-reviewed and the digest updated to {digest}",
+                f"{clause_id}.section_digest is retired: normative-clause-registry.json tracks source_anchor and evidence_refs without prose SHA-256 locking",
             )
 
         grade = row.get("testability_grade")
@@ -6361,7 +6359,7 @@ def check_encrypted_envelope_digest_vector(lint: Lint) -> None:
         nc006 = by_id.get("AK-NC-006")
         nc011 = by_id.get("AK-NC-011")
         if isinstance(nc006, dict) and isinstance(nc011, dict):
-            for field in ("source_anchor", "section_digest", "requirement"):
+            for field in ("source_anchor", "requirement"):
                 if nc006.get(field) != nc011.get(field):
                     lint.fail(
                         ARTIFACTS / "registry" / "normative-clause-registry.json",

@@ -47,11 +47,7 @@
           ],
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "blob-operations.schema.json#/$defs/signature/properties/signature_algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         },
         "signature": {
@@ -148,15 +144,7 @@
           "then": {
             "properties": {
               "media_type": {
-                "const": "application/octet-stream",
-                "x-arkret-value-ownership": {
-                  "class": "media_type",
-                  "authority": "blob-operations.schema.json#/$defs/blob_upload_request_body/allOf/0/then/properties/media_type",
-                  "owner": "blob-operations.schema.json#/$defs/blob_upload_request_body/allOf/0/then/properties/media_type",
-                  "values": [
-                    "application/octet-stream"
-                  ]
-                }
+                "const": "application/octet-stream"
               }
             }
           }

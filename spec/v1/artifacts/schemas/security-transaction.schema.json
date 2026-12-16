@@ -33,15 +33,6 @@
             "accepted",
             "rejected"
           ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "security-transaction.schema.json#/$defs/revoke_command_outcome/properties/outcome",
-            "owner": "security-transaction.schema.json#/$defs/revoke_command_outcome/properties/outcome",
-            "values": [
-              "accepted",
-              "rejected"
-            ]
-          },
           "x-arkret-outcome-scope": "device_revoke_command_admission_attempt"
         },
         "decided_at": {
@@ -85,15 +76,7 @@
               ],
               "properties": {
                 "kind": {
-                  "const": "principal",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "security-transaction.schema.json#/$defs/accepted_step/properties/acceptor/oneOf/0/properties/kind",
-                    "owner": "security-transaction.schema.json#/$defs/accepted_step/properties/acceptor/oneOf/0/properties/kind",
-                    "values": [
-                      "principal"
-                    ]
-                  }
+                  "const": "principal"
                 },
                 "principal_id": {
                   "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -109,15 +92,7 @@
               ],
               "properties": {
                 "kind": {
-                  "const": "device",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "security-transaction.schema.json#/$defs/accepted_step/properties/acceptor/oneOf/1/properties/kind",
-                    "owner": "security-transaction.schema.json#/$defs/accepted_step/properties/acceptor/oneOf/1/properties/kind",
-                    "values": [
-                      "device"
-                    ]
-                  }
+                  "const": "device"
                 },
                 "device_id": {
                   "$ref": "./common-ids.schema.json#/$defs/device_id"
@@ -168,15 +143,7 @@
           "type": "string",
           "enum": [
             "secret_storage"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "security-transaction.schema.json#/$defs/backup_rotation_binding/properties/backup_kind",
-            "owner": "security-transaction.schema.json#/$defs/backup_rotation_binding/properties/backup_kind",
-            "values": [
-              "secret_storage"
-            ]
-          }
+          ]
         },
         "previous_series_id": {
           "$ref": "#/$defs/backup_series_id"
@@ -241,15 +208,7 @@
                     "event": {
                       "properties": {
                         "kind": {
-                          "const": "ak.key_backup.active_series",
-                          "x-arkret-value-ownership": {
-                            "class": "namespaced_symbol",
-                            "authority": "security-transaction.schema.json#/$defs/backup_rotation_plan/properties/active_series_unit/allOf/1/properties/request/properties/event/properties/kind",
-                            "owner": "security-transaction.schema.json#/$defs/backup_rotation_plan/properties/active_series_unit/allOf/1/properties/request/properties/event/properties/kind",
-                            "values": [
-                              "ak.key_backup.active_series"
-                            ]
-                          }
+                          "const": "ak.key_backup.active_series"
                         }
                       },
                       "required": [
@@ -290,14 +249,7 @@
               "properties": {
                 "purpose": {
                   "const": "security_rotation_continue_irreversible_prefix",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose",
-                    "owner": "security-transaction.schema.json#/$defs/security_transaction_continue_request_body/properties/aa_rotation_approval/allOf/1/properties/purpose",
-                    "values": [
-                      "security_rotation_continue_irreversible_prefix"
-                    ]
-                  }
+                  "x-arkret-value-source": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose"
                 }
               }
             }
@@ -393,15 +345,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "recovery",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "security-transaction.schema.json#/$defs/recovery_create_request_body/properties/kind",
-            "owner": "security-transaction.schema.json#/$defs/recovery_create_request_body/properties/kind",
-            "values": [
-              "recovery"
-            ]
-          }
+          "const": "recovery"
         },
         "recovery_receipt": {
           "$ref": "./recovery-receipt.schema.json"
@@ -467,16 +411,7 @@
           "enum": [
             "security_rotation_create",
             "security_rotation_continue_irreversible_prefix"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose",
-            "owner": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose",
-            "values": [
-              "security_rotation_create",
-              "security_rotation_continue_irreversible_prefix"
-            ]
-          }
+          ]
         },
         "issued_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
@@ -509,14 +444,7 @@
             "properties": {
               "purpose": {
                 "const": "security_rotation_continue_irreversible_prefix",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose",
-                  "owner": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/allOf/0/if/properties/purpose",
-                  "values": [
-                    "security_rotation_continue_irreversible_prefix"
-                  ]
-                }
+                "x-arkret-value-source": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose"
               }
             }
           },
@@ -552,15 +480,7 @@
         },
         "kind": {
           "type": "string",
-          "const": "security_rotation",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "security-transaction.schema.json#/$defs/security_rotation_create_request_body/properties/kind",
-            "owner": "security-transaction.schema.json#/$defs/security_rotation_create_request_body/properties/kind",
-            "values": [
-              "security_rotation"
-            ]
-          }
+          "const": "security_rotation"
         },
         "account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id"
@@ -584,14 +504,7 @@
               "properties": {
                 "purpose": {
                   "const": "security_rotation_create",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose",
-                    "owner": "security-transaction.schema.json#/$defs/security_rotation_create_request_body/properties/aa_rotation_approval/allOf/1/properties/purpose",
-                    "values": [
-                      "security_rotation_create"
-                    ]
-                  }
+                  "x-arkret-value-source": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose"
                 }
               }
             }
@@ -622,15 +535,7 @@
                     "event": {
                       "properties": {
                         "kind": {
-                          "const": "ak.device.revoke",
-                          "x-arkret-value-ownership": {
-                            "class": "namespaced_symbol",
-                            "authority": "security-transaction.schema.json#/$defs/security_rotation_plan/properties/revoke_unit/allOf/1/properties/request/properties/event/properties/kind",
-                            "owner": "security-transaction.schema.json#/$defs/security_rotation_plan/properties/revoke_unit/allOf/1/properties/request/properties/event/properties/kind",
-                            "values": [
-                              "ak.device.revoke"
-                            ]
-                          }
+                          "const": "ak.device.revoke"
                         }
                       },
                       "required": [
@@ -694,14 +599,6 @@
                 "properties": {
                   "outcome": {
                     "const": "completed",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "security-transaction.schema.json#/$defs/security_rotation_progress_contract/allOf/1/if/properties/terminal_outcome/properties/outcome",
-                      "owner": "security-transaction.schema.json#/$defs/security_rotation_progress_contract/allOf/1/if/properties/terminal_outcome/properties/outcome",
-                      "values": [
-                        "completed"
-                      ]
-                    },
                     "x-arkret-outcome-scope": "security_transaction_execution"
                   }
                 },
@@ -740,15 +637,6 @@
                       "aborted",
                       "expired"
                     ],
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "security-transaction.schema.json#/$defs/security_rotation_progress_contract/allOf/2/if/properties/terminal_outcome/properties/outcome",
-                      "owner": "security-transaction.schema.json#/$defs/security_rotation_progress_contract/allOf/2/if/properties/terminal_outcome/properties/outcome",
-                      "values": [
-                        "aborted",
-                        "expired"
-                      ]
-                    },
                     "x-arkret-outcome-scope": "security_transaction_execution"
                   }
                 },
@@ -777,14 +665,6 @@
           "properties": {
             "outcome": {
               "const": "completed",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "security-transaction.schema.json#/$defs/terminal_outcome/oneOf/0/properties/outcome",
-                "owner": "security-transaction.schema.json#/$defs/terminal_outcome/oneOf/0/properties/outcome",
-                "values": [
-                  "completed"
-                ]
-              },
               "x-arkret-outcome-scope": "security_transaction_execution"
             },
             "completed_at": {
@@ -808,14 +688,6 @@
           "properties": {
             "outcome": {
               "const": "aborted",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "security-transaction.schema.json#/$defs/terminal_outcome/oneOf/1/properties/outcome",
-                "owner": "security-transaction.schema.json#/$defs/terminal_outcome/oneOf/1/properties/outcome",
-                "values": [
-                  "aborted"
-                ]
-              },
               "x-arkret-outcome-scope": "security_transaction_execution"
             },
             "completed_at": {
@@ -837,14 +709,6 @@
           "properties": {
             "outcome": {
               "const": "expired",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "security-transaction.schema.json#/$defs/terminal_outcome/oneOf/2/properties/outcome",
-                "owner": "security-transaction.schema.json#/$defs/terminal_outcome/oneOf/2/properties/outcome",
-                "values": [
-                  "expired"
-                ]
-              },
               "x-arkret-outcome-scope": "security_transaction_execution"
             },
             "completed_at": {
@@ -883,15 +747,7 @@
           "$ref": "#/$defs/transaction_id"
         },
         "kind": {
-          "const": "security_rotation",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "security-transaction.schema.json#/$defs/security_rotation_transaction/properties/kind",
-            "owner": "security-transaction.schema.json#/$defs/security_rotation_transaction/properties/kind",
-            "values": [
-              "security_rotation"
-            ]
-          }
+          "const": "security_rotation"
         },
         "account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id",
@@ -961,28 +817,12 @@
           "if": {
             "properties": {
               "kind": {
-                "const": "security_rotation",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/1/if/properties/kind",
-                  "owner": "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/1/if/properties/kind",
-                  "values": [
-                    "security_rotation"
-                  ]
-                }
+                "const": "security_rotation"
               },
               "terminal_outcome": {
                 "properties": {
                   "outcome": {
                     "const": "completed",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/1/if/properties/terminal_outcome/properties/outcome",
-                      "owner": "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/1/if/properties/terminal_outcome/properties/outcome",
-                      "values": [
-                        "completed"
-                      ]
-                    },
                     "x-arkret-outcome-scope": "security_transaction_execution"
                   }
                 },
@@ -1020,14 +860,6 @@
                 "properties": {
                   "outcome": {
                     "const": "accepted",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/1/then/properties/revoke_command_outcome/properties/outcome",
-                      "owner": "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/1/then/properties/revoke_command_outcome/properties/outcome",
-                      "values": [
-                        "accepted"
-                      ]
-                    },
                     "x-arkret-outcome-scope": "device_revoke_command_admission_attempt"
                   }
                 },
@@ -1082,15 +914,6 @@
                       "aborted",
                       "expired"
                     ],
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/4/if/properties/terminal_outcome/properties/outcome",
-                      "owner": "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/4/if/properties/terminal_outcome/properties/outcome",
-                      "values": [
-                        "aborted",
-                        "expired"
-                      ]
-                    },
                     "x-arkret-outcome-scope": "security_transaction_execution"
                   }
                 },
@@ -1107,14 +930,6 @@
                 "properties": {
                   "outcome": {
                     "const": "rejected",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/4/then/properties/revoke_command_outcome/properties/outcome",
-                      "owner": "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/4/then/properties/revoke_command_outcome/properties/outcome",
-                      "values": [
-                        "rejected"
-                      ]
-                    },
                     "x-arkret-outcome-scope": "device_revoke_command_admission_attempt"
                   }
                 },
@@ -1136,14 +951,6 @@
                 "properties": {
                   "outcome": {
                     "const": "accepted",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/5/if/properties/revoke_command_outcome/properties/outcome",
-                      "owner": "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/5/if/properties/revoke_command_outcome/properties/outcome",
-                      "values": [
-                        "accepted"
-                      ]
-                    },
                     "x-arkret-outcome-scope": "device_revoke_command_admission_attempt"
                   }
                 },
@@ -1182,15 +989,6 @@
                         "aborted",
                         "expired"
                       ],
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/5/else/then/properties/terminal_outcome/properties/outcome",
-                        "owner": "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/5/else/then/properties/terminal_outcome/properties/outcome",
-                        "values": [
-                          "aborted",
-                          "expired"
-                        ]
-                      },
                       "x-arkret-outcome-scope": "security_transaction_execution"
                     }
                   },
@@ -1208,15 +1006,7 @@
             ],
             "properties": {
               "kind": {
-                "const": "security_rotation",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/6/if/properties/kind",
-                  "owner": "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/6/if/properties/kind",
-                  "values": [
-                    "security_rotation"
-                  ]
-                }
+                "const": "security_rotation"
               },
               "accepted_steps": {
                 "minItems": 1
@@ -1233,14 +1023,6 @@
                 "properties": {
                   "outcome": {
                     "const": "accepted",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/6/then/properties/revoke_command_outcome/properties/outcome",
-                      "owner": "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/6/then/properties/revoke_command_outcome/properties/outcome",
-                      "values": [
-                        "accepted"
-                      ]
-                    },
                     "x-arkret-outcome-scope": "device_revoke_command_admission_attempt"
                   }
                 },
@@ -1267,15 +1049,7 @@
           "$ref": "#/$defs/transaction_id"
         },
         "kind": {
-          "const": "recovery",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "security-transaction.schema.json#/$defs/recovery_transaction_completion/properties/kind",
-            "owner": "security-transaction.schema.json#/$defs/recovery_transaction_completion/properties/kind",
-            "values": [
-              "recovery"
-            ]
-          }
+          "const": "recovery"
         },
         "account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id"
@@ -1308,14 +1082,7 @@
         },
         "kind": {
           "const": "recovery",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "security-transaction.schema.json#/$defs/recovery_transaction_completion/properties/kind",
-            "owner": "security-transaction.schema.json#/$defs/recovery_create_response_body/properties/kind",
-            "values": [
-              "recovery"
-            ]
-          }
+          "x-arkret-value-source": "security-transaction.schema.json#/$defs/recovery_transaction_completion/properties/kind"
         },
         "account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id"
@@ -1399,14 +1166,7 @@
           "properties": {
             "purpose": {
               "const": "security_rotation_create",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose",
-                "owner": "security-transaction.schema.json#/$defs/security_rotation_approval_request_body/oneOf/0/properties/purpose",
-                "values": [
-                  "security_rotation_create"
-                ]
-              }
+              "x-arkret-value-source": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose"
             },
             "account_id": {
               "$ref": "./common-ids.schema.json#/$defs/account_id"
@@ -1444,14 +1204,7 @@
           "properties": {
             "purpose": {
               "const": "security_rotation_continue_irreversible_prefix",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose",
-                "owner": "security-transaction.schema.json#/$defs/security_rotation_approval_request_body/oneOf/1/properties/purpose",
-                "values": [
-                  "security_rotation_continue_irreversible_prefix"
-                ]
-              }
+              "x-arkret-value-source": "security-transaction.schema.json#/$defs/security_rotation_aa_approval/properties/purpose"
             },
             "account_id": {
               "$ref": "./common-ids.schema.json#/$defs/account_id"

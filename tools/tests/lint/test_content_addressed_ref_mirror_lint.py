@@ -20,7 +20,7 @@ from tools.artifact_lint import core, schemas
 
 
 SCHEMA_DIR = ROOT / "spec" / "v1" / "artifacts" / "schemas"
-REGISTRY_DIR = ROOT / "spec" / "v1" / "artifacts" / "registry"
+REGISTRY_DIR = ROOT / "tools" / "data" / "registries"
 EXEMPTION_REGISTRY = "content-addressed-ref-digest-exemption-registry.json"
 SCHEMA_NAMES = (
     "contact-operations.schema.json",

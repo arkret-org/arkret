@@ -23,7 +23,7 @@ from tools.artifact_lint import bindings, core
 
 ARTIFACTS = ROOT / "spec" / "v1" / "artifacts"
 REGISTRY_PATH = (
-    ARTIFACTS / "registry" / "request-material-supply-exemption-registry.json"
+    ROOT / "tools" / "data" / "registries" / "request-material-supply-exemption-registry.json"
 ).resolve()
 AGENT_OPERATIONS_PATH = (ARTIFACTS / "schemas" / "agent-operations.schema.json").resolve()
 SECURITY_TRANSACTION_PATH = (

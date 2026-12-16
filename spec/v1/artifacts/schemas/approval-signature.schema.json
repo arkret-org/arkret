@@ -94,15 +94,7 @@
                 ],
                 "properties": {
                   "target_kind": {
-                    "const": "operation",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "approval-signature.schema.json#/$defs/approval_signature_input/allOf/0/if/properties/approval_target/properties/target_kind",
-                      "owner": "approval-signature.schema.json#/$defs/approval_signature_input/allOf/0/if/properties/approval_target/properties/target_kind",
-                      "values": [
-                        "operation"
-                      ]
-                    }
+                    "const": "operation"
                   }
                 }
               }
@@ -114,16 +106,7 @@
                 "enum": [
                   "ak.self.events.command.submit.v1",
                   "ak.self.applet.configuration.command.submit.v1"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "approval-signature.schema.json#/$defs/approval_signature_input/allOf/0/then/properties/operation",
-                  "owner": "approval-signature.schema.json#/$defs/approval_signature_input/allOf/0/then/properties/operation",
-                  "values": [
-                    "ak.self.events.command.submit.v1",
-                    "ak.self.applet.configuration.command.submit.v1"
-                  ]
-                }
+                ]
               }
             }
           }
@@ -142,15 +125,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "detached_jws",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "approval-signature.schema.json#/$defs/approval_signature_proof/properties/kind",
-            "owner": "approval-signature.schema.json#/$defs/approval_signature_proof/properties/kind",
-            "values": [
-              "detached_jws"
-            ]
-          }
+          "const": "detached_jws"
         },
         "verification_method": {
           "$ref": "./common-ids.schema.json#/$defs/did_url",
@@ -175,15 +150,7 @@
           ],
           "properties": {
             "context_kind": {
-              "const": "grant",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "approval-signature.schema.json#/$defs/approval_context/oneOf/0/properties/context_kind",
-                "owner": "approval-signature.schema.json#/$defs/approval_context/oneOf/0/properties/context_kind",
-                "values": [
-                  "grant"
-                ]
-              }
+              "const": "grant"
             },
             "grant_id": {
               "$ref": "./common-ids.schema.json#/$defs/grant_id",
@@ -199,15 +166,7 @@
           ],
           "properties": {
             "context_kind": {
-              "const": "realm_governance",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "approval-signature.schema.json#/$defs/approval_context/oneOf/1/properties/context_kind",
-                "owner": "approval-signature.schema.json#/$defs/approval_context/oneOf/1/properties/context_kind",
-                "values": [
-                  "realm_governance"
-                ]
-              }
+              "const": "realm_governance"
             }
           },
           "additionalProperties": false,
@@ -222,15 +181,7 @@
           ],
           "properties": {
             "context_kind": {
-              "const": "list_wip",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "approval-signature.schema.json#/$defs/approval_context/oneOf/2/properties/context_kind",
-                "owner": "approval-signature.schema.json#/$defs/approval_context/oneOf/2/properties/context_kind",
-                "values": [
-                  "list_wip"
-                ]
-              }
+              "const": "list_wip"
             },
             "list_space_id": {
               "$ref": "./event-payload.schema.json#/$defs/space_id"
@@ -255,15 +206,7 @@
           ],
           "properties": {
             "target_kind": {
-              "const": "event",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "approval-signature.schema.json#/$defs/approval_target/oneOf/0/properties/target_kind",
-                "owner": "approval-signature.schema.json#/$defs/approval_target/oneOf/0/properties/target_kind",
-                "values": [
-                  "event"
-                ]
-              }
+              "const": "event"
             },
             "event_id": {
               "$ref": "./common-ids.schema.json#/$defs/event_id",
@@ -279,15 +222,7 @@
           ],
           "properties": {
             "target_kind": {
-              "const": "operation",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "approval-signature.schema.json#/$defs/approval_target/oneOf/1/properties/target_kind",
-                "owner": "approval-signature.schema.json#/$defs/approval_target/oneOf/1/properties/target_kind",
-                "values": [
-                  "operation"
-                ]
-              }
+              "const": "operation"
             }
           },
           "additionalProperties": false,

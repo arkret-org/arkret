@@ -21,15 +21,7 @@
       ],
       "properties": {
         "anchor_kind": {
-          "const": "webvh_registration",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "principal-registration-anchor.schema.json#/$defs/webvh_registration_anchor/properties/anchor_kind",
-            "owner": "principal-registration-anchor.schema.json#/$defs/webvh_registration_anchor/properties/anchor_kind",
-            "values": [
-              "webvh_registration"
-            ]
-          }
+          "const": "webvh_registration"
         },
         "registration_did_operation": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/DidOperationSubmitRequestBody",

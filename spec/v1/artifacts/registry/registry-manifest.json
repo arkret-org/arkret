@@ -95,13 +95,6 @@
       "description": "Exact-context machine authority for Arkret kind/type/class/tier naming-axis validation."
     },
     {
-      "name": "content_addressed_ref_digest_exemptions",
-      "file": "registry/content-addressed-ref-digest-exemption-registry.json",
-      "kind": "content_addressed_ref_digest_exemption_registry",
-      "source_role": "canonical",
-      "description": "Closed per-field registry for the zh/conformance/encoding.md 4.0.1 rule that a carrier holding a complete content-addressed typed ref MUST NOT also carry a sibling digest of the same bytes. Every digest property that sits next to a content-addressed ref in the same closed object must state here the distinct preimage it commits to. Only refs whose whole pattern is one content-addressed form are in scope; union patterns are outside the gate. Consumed by tools/artifact_lint#check_content_addressed_ref_sibling_digests."
-    },
-    {
       "name": "content_encryption",
       "file": "registry/content-encryption-registry.json",
       "kind": "content_encryption_registry",
@@ -123,13 +116,6 @@
       "source_role": "generated",
       "generated_from": "registry/contract-registry.json",
       "description": "Typed current current state values and exact interest ownership generated from canonical family bindings."
-    },
-    {
-      "name": "derived_wire_field_removal_lock",
-      "file": "registry/derived-wire-field-removal-lock.json",
-      "kind": "derived_wire_field_removal_lock",
-      "source_role": "canonical",
-      "description": "Closed regression lock for adjudicated removals of wire members that are derived from retained carrier fields. Consumed by tools/artifact_lint#check_derived_wire_field_removals."
     },
     {
       "name": "did_document_contracts",
@@ -178,13 +164,6 @@
       "value_set_evolution": "open",
       "source_role": "canonical",
       "description": "Standard service-level and per-item error code registry."
-    },
-    {
-      "name": "event_kind_vector_gaps",
-      "file": "registry/event-kind-vector-gap-registry.json",
-      "kind": "event_kind_vector_gap_registry",
-      "source_role": "canonical",
-      "description": "Explicit checked backlog of active Event kinds without directly searchable fixture/vector evidence. Consumed by tools/checks/check_event_kind_vector_gaps.py."
     },
     {
       "name": "event_kinds",
@@ -280,27 +259,11 @@
       "description": "Reverse-coverage registry binding high-risk normative clauses to an exact prose anchor, that section's text digest, and executable evidence. Consumed by tools/artifact_lint#check_normative_clause_registry."
     },
     {
-      "name": "operation_bundle_closure_lock",
-      "file": "registry/operation-bundle-closure-lock.json",
-      "kind": "operation_bundle_closure_lock",
-      "source_role": "generated",
-      "generated_from": "registry/contract-registry.json",
-      "description": "Append-only SHA-256 locks for registered role-local operation bundle memberships."
-    },
-    {
       "name": "operation_clauses",
       "file": "registry/operation-clause-registry.json",
       "kind": "operation_clause_registry",
       "source_role": "canonical",
       "description": "Selector-based normative clause and evidence closure for profile operation conformance certification."
-    },
-    {
-      "name": "operation_contract_closure_lock",
-      "file": "registry/operation-contract-closure-lock.json",
-      "kind": "operation_contract_closure_lock",
-      "source_role": "generated",
-      "generated_from": "registry/contract-registry.json",
-      "description": "Append-only SHA-256 locks for each exact versioned operation contract and recursive schema/error closure."
     },
     {
       "name": "operations",
@@ -344,13 +307,6 @@
       "kind": "pcr_exposure_registry",
       "source_role": "canonical",
       "description": "Closed outward-exposure decision for every event kind admitted into a Principal Control Realm. The dual of the PCR write allowlist: it declares which admitted kinds may leave the Realm, through which carrier and surface, and under which authorization policy."
-    },
-    {
-      "name": "preimage_identity_exemptions",
-      "file": "registry/preimage-identity-exemption-registry.json",
-      "kind": "preimage_identity_exemption_registry",
-      "source_role": "canonical",
-      "description": "Closed named-exemption registry for the zh/conformance/encoding.md §3.1 ban on committing to an Event identity from inside the event_digest preimage. Only one-way forward declarations naming a later Event from another submission are registerable; self and same-unit sibling shapes MUST NOT appear. Consumed by tools/artifact_lint#check_preimage_event_identity_commitments."
     },
     {
       "name": "profiles_dependency_graph",
@@ -403,20 +359,6 @@
       "value_set_evolution": "open",
       "source_role": "canonical",
       "description": "Canonical machine index of the v1 standard relation_kind vocabulary (kind list, cardinality class, truth-source class, writability); detailed semantics stay in zh/models/relation.md."
-    },
-    {
-      "name": "repeated_enums",
-      "file": "registry/repeated-enum-registry.json",
-      "kind": "repeated_enum_registry",
-      "source_role": "canonical",
-      "description": "Authoritative value list for each enum that v1 spells out at more than one schema location, and every site that must spell it identically."
-    },
-    {
-      "name": "request_material_supply_exemptions",
-      "file": "registry/request-material-supply-exemption-registry.json",
-      "kind": "request_material_supply_exemption_registry",
-      "source_role": "canonical",
-      "description": "Closed named-exemption registry for the zh/sync/service-http-binding.md 2.2.2 request material supply-closure law. Rows carry individually adjudicated exceptions (external_form, open_finding, deferred_supply) per operation and json-path prefix; open findings must reference a live arkret-work review anchor and be deleted when the gap closes. Consumed by tools/artifact_lint#check_request_material_supply_closure."
     },
     {
       "name": "runner_kinds",

@@ -211,15 +211,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/participation_scope/oneOf/0/properties/kind",
-                "owner": "principal-operations.schema.json#/$defs/participation_scope/oneOf/0/properties/kind",
-                "values": [
-                  "realm"
-                ]
-              }
+              "const": "realm"
             },
             "realm_id": {
               "$ref": "#/$defs/realm_id"
@@ -236,15 +228,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "strand",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/participation_scope/oneOf/1/properties/kind",
-                "owner": "principal-operations.schema.json#/$defs/participation_scope/oneOf/1/properties/kind",
-                "values": [
-                  "strand"
-                ]
-              }
+              "const": "strand"
             },
             "realm_id": {
               "$ref": "#/$defs/realm_id"
@@ -276,15 +260,7 @@
                   "type": "object",
                   "properties": {
                     "kind": {
-                      "const": "ak.realm.create",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "principal-operations.schema.json#/$defs/pcr_genesis_unit/properties/events/prefixItems/0/allOf/1/properties/kind",
-                        "owner": "principal-operations.schema.json#/$defs/pcr_genesis_unit/properties/events/prefixItems/0/allOf/1/properties/kind",
-                        "values": [
-                          "ak.realm.create"
-                        ]
-                      }
+                      "const": "ak.realm.create"
                     },
                     "payload": {
                       "type": "object",
@@ -316,15 +292,7 @@
                   "type": "object",
                   "properties": {
                     "kind": {
-                      "const": "ak.device.authorize",
-                      "x-arkret-value-ownership": {
-                        "class": "namespaced_symbol",
-                        "authority": "principal-operations.schema.json#/$defs/pcr_genesis_unit/properties/events/prefixItems/1/allOf/1/properties/kind",
-                        "owner": "principal-operations.schema.json#/$defs/pcr_genesis_unit/properties/events/prefixItems/1/allOf/1/properties/kind",
-                        "values": [
-                          "ak.device.authorize"
-                        ]
-                      }
+                      "const": "ak.device.authorize"
                     }
                   },
                   "required": [
@@ -354,15 +322,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "active_member",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/receiver_eligibility_basis/oneOf/0/properties/kind",
-                "owner": "principal-operations.schema.json#/$defs/receiver_eligibility_basis/oneOf/0/properties/kind",
-                "values": [
-                  "active_member"
-                ]
-              }
+              "const": "active_member"
             },
             "member_ref": {
               "$ref": "#/$defs/event_id"
@@ -378,15 +338,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "invited",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/receiver_eligibility_basis/oneOf/1/properties/kind",
-                "owner": "principal-operations.schema.json#/$defs/receiver_eligibility_basis/oneOf/1/properties/kind",
-                "values": [
-                  "invited"
-                ]
-              }
+              "const": "invited"
             },
             "invite_ref": {
               "$ref": "#/$defs/event_id"
@@ -402,15 +354,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "removed_t0_visible",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/receiver_eligibility_basis/oneOf/2/properties/kind",
-                "owner": "principal-operations.schema.json#/$defs/receiver_eligibility_basis/oneOf/2/properties/kind",
-                "values": [
-                  "removed_t0_visible"
-                ]
-              }
+              "const": "removed_t0_visible"
             },
             "remove_ref": {
               "$ref": "#/$defs/event_id"
@@ -426,15 +370,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "world_readable_requester",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/receiver_eligibility_basis/oneOf/3/properties/kind",
-                "owner": "principal-operations.schema.json#/$defs/receiver_eligibility_basis/oneOf/3/properties/kind",
-                "values": [
-                  "world_readable_requester"
-                ]
-              }
+              "const": "world_readable_requester"
             },
             "requester_id": {
               "$ref": "#/$defs/did_core_id"
@@ -450,15 +386,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "shared_authorized",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/receiver_eligibility_basis/oneOf/4/properties/kind",
-                "owner": "principal-operations.schema.json#/$defs/receiver_eligibility_basis/oneOf/4/properties/kind",
-                "values": [
-                  "shared_authorized"
-                ]
-              }
+              "const": "shared_authorized"
             },
             "share_authority_ref": {
               "$ref": "#/$defs/event_id"
@@ -474,15 +402,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "restricted_authorized",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/receiver_eligibility_basis/oneOf/5/properties/kind",
-                "owner": "principal-operations.schema.json#/$defs/receiver_eligibility_basis/oneOf/5/properties/kind",
-                "values": [
-                  "restricted_authorized"
-                ]
-              }
+              "const": "restricted_authorized"
             },
             "policy_authority_ref": {
               "$ref": "#/$defs/event_id"
@@ -525,30 +445,14 @@
           ],
           "properties": {
             "kind": {
-              "const": "ak.realm.create",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "principal-operations.schema.json#/$defs/sidecar_create_event/allOf/1/properties/kind",
-                "owner": "principal-operations.schema.json#/$defs/sidecar_create_event/allOf/1/properties/kind",
-                "values": [
-                  "ak.realm.create"
-                ]
-              }
+              "const": "ak.realm.create"
             },
             "payload": {
               "properties": {
                 "object": {
                   "properties": {
                     "purpose": {
-                      "const": "sidecar",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "authority": "principal-operations.schema.json#/$defs/sidecar_create_event/allOf/1/properties/payload/properties/object/properties/purpose",
-                        "owner": "principal-operations.schema.json#/$defs/sidecar_create_event/allOf/1/properties/payload/properties/object/properties/purpose",
-                        "values": [
-                          "sidecar"
-                        ]
-                      }
+                      "const": "sidecar"
                     }
                   }
                 }
@@ -572,15 +476,6 @@
                 "committed",
                 "duplicate"
               ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/0/properties/outcome",
-                "owner": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/0/properties/outcome",
-                "values": [
-                  "committed",
-                  "duplicate"
-                ]
-              },
               "x-arkret-outcome-scope": "sidecar_ensure"
             },
             "committed_event_refs": {
@@ -603,14 +498,6 @@
           "properties": {
             "outcome": {
               "const": "existing",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/1/properties/outcome",
-                "owner": "principal-operations.schema.json#/$defs/sidecar_ensure_response_body/oneOf/1/properties/outcome",
-                "values": [
-                  "existing"
-                ]
-              },
               "x-arkret-outcome-scope": "sidecar_ensure"
             },
             "existing": {
@@ -675,15 +562,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "human_device",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/session_grant_holder_binding/oneOf/0/properties/kind",
-                "owner": "principal-operations.schema.json#/$defs/session_grant_holder_binding/oneOf/0/properties/kind",
-                "values": [
-                  "human_device"
-                ]
-              }
+              "const": "human_device"
             },
             "device_binding": {
               "$ref": "#/$defs/opaque_id"
@@ -701,15 +580,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "agent_runtime",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/session_grant_holder_binding/oneOf/1/properties/kind",
-                "owner": "principal-operations.schema.json#/$defs/session_grant_holder_binding/oneOf/1/properties/kind",
-                "values": [
-                  "agent_runtime"
-                ]
-              }
+              "const": "agent_runtime"
             },
             "agent_id": {
               "$ref": "#/$defs/did_core_id"
@@ -731,15 +602,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "recovery_candidate_device",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "principal-operations.schema.json#/$defs/session_grant_holder_binding/oneOf/2/properties/kind",
-                "owner": "principal-operations.schema.json#/$defs/session_grant_holder_binding/oneOf/2/properties/kind",
-                "values": [
-                  "recovery_candidate_device"
-                ]
-              }
+              "const": "recovery_candidate_device"
             },
             "device_id": {
               "$ref": "#/$defs/device_id"
@@ -771,15 +634,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "ak.strand.create",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/kind",
-                "owner": "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/kind",
-                "values": [
-                  "ak.strand.create"
-                ]
-              }
+              "const": "ak.strand.create"
             },
             "payload": {
               "properties": {
@@ -791,19 +646,7 @@
                       "created_by",
                       "created_at",
                       "tracks"
-                    ],
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/payload/properties/object/propertyNames",
-                      "owner": "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/payload/properties/object/propertyNames",
-                      "values": [
-                        "realm_id",
-                        "schema",
-                        "created_by",
-                        "created_at",
-                        "tracks"
-                      ]
-                    }
+                    ]
                   },
                   "properties": {
                     "tracks": {
@@ -815,26 +658,10 @@
                         "discussion": {
                           "properties": {
                             "is_primary": {
-                              "const": true,
-                              "x-arkret-value-ownership": {
-                                "class": "numeric",
-                                "authority": "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/payload/properties/object/properties/tracks/properties/discussion/properties/is_primary",
-                                "owner": "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/payload/properties/object/properties/tracks/properties/discussion/properties/is_primary",
-                                "values": [
-                                  true
-                                ]
-                              }
+                              "const": true
                             },
                             "enabled": {
-                              "const": true,
-                              "x-arkret-value-ownership": {
-                                "class": "numeric",
-                                "authority": "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/payload/properties/object/properties/tracks/properties/discussion/properties/enabled",
-                                "owner": "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/payload/properties/object/properties/tracks/properties/discussion/properties/enabled",
-                                "values": [
-                                  true
-                                ]
-                              }
+                              "const": true
                             }
                           },
                           "required": [

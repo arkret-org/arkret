@@ -127,16 +127,7 @@
             "password",
             "oauth"
           ],
-          "default": "password",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "media-ice-configuration-response-body.schema.json#/$defs/ice_server/properties/credential_type",
-            "owner": "media-ice-configuration-response-body.schema.json#/$defs/ice_server/properties/credential_type",
-            "values": [
-              "password",
-              "oauth"
-            ]
-          }
+          "default": "password"
         }
       },
       "patternProperties": {

@@ -119,15 +119,7 @@
           "type": "string",
           "enum": [
             "deferred"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "call-invitation-operations.schema.json#/$defs/send_response_body/properties/status",
-            "owner": "call-invitation-operations.schema.json#/$defs/send_response_body/properties/status",
-            "values": [
-              "deferred"
-            ]
-          }
+          ]
         }
       },
       "additionalProperties": false,
@@ -155,15 +147,7 @@
           "enum": [
             "product_delivery"
           ],
-          "type": "string",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "call-invitation-operations.schema.json#/$defs/admission_request_body/properties/admission_phase",
-            "owner": "call-invitation-operations.schema.json#/$defs/admission_request_body/properties/admission_phase",
-            "values": [
-              "product_delivery"
-            ]
-          }
+          "type": "string"
         },
         "audience_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -193,15 +177,7 @@
           "if": {
             "properties": {
               "admission_phase": {
-                "const": "media_token",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "call-invitation-operations.schema.json#/$defs/admission_request_body/allOf/0/if/properties/admission_phase",
-                  "owner": "call-invitation-operations.schema.json#/$defs/admission_request_body/allOf/0/if/properties/admission_phase",
-                  "values": [
-                    "media_token"
-                  ]
-                }
+                "const": "media_token"
               }
             },
             "required": [
@@ -332,15 +308,7 @@
           "type": "string",
           "enum": [
             "invitation"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "call-invitation-operations.schema.json#/$defs/invitation_join_context/properties/kind",
-            "owner": "call-invitation-operations.schema.json#/$defs/invitation_join_context/properties/kind",
-            "values": [
-              "invitation"
-            ]
-          }
+          ]
         },
         "invitation": {
           "$ref": "#/$defs/invitation_envelope"
@@ -366,15 +334,7 @@
           "type": "string",
           "enum": [
             "voluntary"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "call-invitation-operations.schema.json#/$defs/voluntary_join_context/properties/kind",
-            "owner": "call-invitation-operations.schema.json#/$defs/voluntary_join_context/properties/kind",
-            "values": [
-              "voluntary"
-            ]
-          }
+          ]
         },
         "expires_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
@@ -424,15 +384,7 @@
           "type": "string",
           "enum": [
             "refresh"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "call-invitation-operations.schema.json#/$defs/refresh_join_context/properties/kind",
-            "owner": "call-invitation-operations.schema.json#/$defs/refresh_join_context/properties/kind",
-            "values": [
-              "refresh"
-            ]
-          }
+          ]
         },
         "participant_id": {
           "type": "string",

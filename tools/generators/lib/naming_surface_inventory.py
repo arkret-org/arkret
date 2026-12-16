@@ -137,10 +137,13 @@ class Inventory:
                 self.data(value, file, here, "schema.annotation_or_keyword_data", role)
 
     def enum(self, node: dict, value: Any, file: str, path: str, context: str, role: str) -> None:
+        from tools.artifact_lint.semantic_naming import infer_owned_value_class
         owner = node.get("x-arkret-value-ownership", {})
         owner = owner if isinstance(owner, dict) else {}
+        values = node.get("enum", [node["const"]] if "const" in node else [value])
+        inferred = owner.get("class") or infer_owned_value_class(values, f"{file}#{path}") or "undeclared"
         self.add(file, path, scalar_name(value), "schema.enum_or_const", context, role,
-                 literal=value, ownership=owner.get("class", "undeclared"),
+                 literal=value, ownership=inferred,
                  declared_owner=owner.get("owner"), authority=owner.get("authority"))
 
     def openapi(self, node: Any, file: str, path: str, role: str, parent: str = "") -> None:

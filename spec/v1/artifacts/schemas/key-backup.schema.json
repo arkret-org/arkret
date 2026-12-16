@@ -34,15 +34,7 @@
       "type": "string",
       "enum": [
         "secret_storage"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "key-backup.schema.json#/properties/backup_kind",
-        "owner": "key-backup.schema.json#/properties/backup_kind",
-        "values": [
-          "secret_storage"
-        ]
-      }
+      ]
     },
     "mixed_secret_storage": {
       "type": "boolean",
@@ -141,18 +133,7 @@
             "recovery_public_key",
             "secret_storage_key",
             "realm_actor_recovery"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "key-backup.schema.json#/properties/encryption/properties/recipient_method",
-            "owner": "key-backup.schema.json#/properties/encryption/properties/recipient_method",
-            "values": [
-              "passphrase_kdf",
-              "recovery_public_key",
-              "secret_storage_key",
-              "realm_actor_recovery"
-            ]
-          }
+          ]
         },
         "recipient_key_ref": {
           "type": "string",
@@ -174,16 +155,7 @@
               "enum": [
                 "argon2id",
                 "pbkdf2"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "key-backup.schema.json#/properties/encryption/properties/kdf/properties/name",
-                "owner": "key-backup.schema.json#/properties/encryption/properties/kdf/properties/name",
-                "values": [
-                  "argon2id",
-                  "pbkdf2"
-                ]
-              }
+              ]
             },
             "salt": {
               "type": "string",
@@ -214,17 +186,7 @@
                     "sha256",
                     "sha384",
                     "sha512"
-                  ],
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "key-backup.schema.json#/properties/encryption/properties/kdf/properties/parameters/properties/digest_algorithm",
-                    "owner": "key-backup.schema.json#/properties/encryption/properties/kdf/properties/parameters/properties/digest_algorithm",
-                    "values": [
-                      "sha256",
-                      "sha384",
-                      "sha512"
-                    ]
-                  }
+                  ]
                 }
               },
               "not": {
@@ -246,15 +208,7 @@
               "if": {
                 "properties": {
                   "name": {
-                    "const": "argon2id",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "key-backup.schema.json#/properties/encryption/properties/kdf/allOf/0/if/properties/name",
-                      "owner": "key-backup.schema.json#/properties/encryption/properties/kdf/allOf/0/if/properties/name",
-                      "values": [
-                        "argon2id"
-                      ]
-                    }
+                    "const": "argon2id"
                   }
                 },
                 "required": [
@@ -307,15 +261,7 @@
               "if": {
                 "properties": {
                   "name": {
-                    "const": "pbkdf2",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "key-backup.schema.json#/properties/encryption/properties/kdf/allOf/1/if/properties/name",
-                      "owner": "key-backup.schema.json#/properties/encryption/properties/kdf/allOf/1/if/properties/name",
-                      "values": [
-                        "pbkdf2"
-                      ]
-                    }
+                    "const": "pbkdf2"
                   }
                 },
                 "required": [
@@ -359,17 +305,7 @@
                           "sha256",
                           "sha384",
                           "sha512"
-                        ],
-                        "x-arkret-value-ownership": {
-                          "class": "owned_symbol",
-                          "authority": "key-backup.schema.json#/properties/encryption/properties/kdf/allOf/1/then/properties/parameters/properties/digest_algorithm",
-                          "owner": "key-backup.schema.json#/properties/encryption/properties/kdf/allOf/1/then/properties/parameters/properties/digest_algorithm",
-                          "values": [
-                            "sha256",
-                            "sha384",
-                            "sha512"
-                          ]
-                        }
+                        ]
                       }
                     }
                   }
@@ -394,17 +330,7 @@
                 "xchacha20_poly1305",
                 "aes_256_gcm",
                 "chacha20_poly1305"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "key-backup.schema.json#/properties/encryption/properties/aead/properties/name",
-                "owner": "key-backup.schema.json#/properties/encryption/properties/aead/properties/name",
-                "values": [
-                  "xchacha20_poly1305",
-                  "aes_256_gcm",
-                  "chacha20_poly1305"
-                ]
-              }
+              ]
             },
             "aead_profile": {
               "type": "string",
@@ -443,15 +369,7 @@
           "if": {
             "properties": {
               "recipient_method": {
-                "const": "passphrase_kdf",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "key-backup.schema.json#/properties/encryption/allOf/0/if/properties/recipient_method",
-                  "owner": "key-backup.schema.json#/properties/encryption/allOf/0/if/properties/recipient_method",
-                  "values": [
-                    "passphrase_kdf"
-                  ]
-                }
+                "const": "passphrase_kdf"
               }
             }
           },
@@ -468,15 +386,7 @@
                 ],
                 "properties": {
                   "name": {
-                    "const": "xchacha20_poly1305",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "key-backup.schema.json#/properties/encryption/allOf/0/then/properties/aead/properties/name",
-                      "owner": "key-backup.schema.json#/properties/encryption/allOf/0/then/properties/aead/properties/name",
-                      "values": [
-                        "xchacha20_poly1305"
-                      ]
-                    }
+                    "const": "xchacha20_poly1305"
                   },
                   "nonce": {
                     "pattern": "^[A-Za-z0-9_-]{32}$"
@@ -485,15 +395,7 @@
                     "pattern": "^[A-Za-z0-9_-]{22,128}$"
                   },
                   "aead_profile": {
-                    "const": "ak.aead.xchacha20_poly1305.v1",
-                    "x-arkret-value-ownership": {
-                      "class": "namespaced_symbol",
-                      "authority": "key-backup.schema.json#/properties/encryption/allOf/0/then/properties/aead/properties/aead_profile",
-                      "owner": "key-backup.schema.json#/properties/encryption/allOf/0/then/properties/aead/properties/aead_profile",
-                      "values": [
-                        "ak.aead.xchacha20_poly1305.v1"
-                      ]
-                    }
+                    "const": "ak.aead.xchacha20_poly1305.v1"
                   }
                 }
               },
@@ -507,15 +409,7 @@
           "if": {
             "properties": {
               "recipient_method": {
-                "const": "secret_storage_key",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "key-backup.schema.json#/properties/encryption/allOf/1/if/properties/recipient_method",
-                  "owner": "key-backup.schema.json#/properties/encryption/allOf/1/if/properties/recipient_method",
-                  "values": [
-                    "secret_storage_key"
-                  ]
-                }
+                "const": "secret_storage_key"
               }
             }
           },
@@ -541,15 +435,7 @@
           "if": {
             "properties": {
               "recipient_method": {
-                "const": "recovery_public_key",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "key-backup.schema.json#/properties/encryption/allOf/2/if/properties/recipient_method",
-                  "owner": "key-backup.schema.json#/properties/encryption/allOf/2/if/properties/recipient_method",
-                  "values": [
-                    "recovery_public_key"
-                  ]
-                }
+                "const": "recovery_public_key"
               }
             }
           },
@@ -575,15 +461,7 @@
           "if": {
             "properties": {
               "recipient_method": {
-                "const": "realm_actor_recovery",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "key-backup.schema.json#/properties/encryption/allOf/3/if/properties/recipient_method",
-                  "owner": "key-backup.schema.json#/properties/encryption/allOf/3/if/properties/recipient_method",
-                  "values": [
-                    "realm_actor_recovery"
-                  ]
-                }
+                "const": "realm_actor_recovery"
               }
             },
             "required": [
@@ -597,15 +475,7 @@
             ],
             "properties": {
               "hpke_suite": {
-                "const": "ak.hpke_x25519_aead_chacha20poly1305.v1",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "key-backup.schema.json#/properties/encryption/allOf/3/then/properties/hpke_suite",
-                  "owner": "key-backup.schema.json#/properties/encryption/allOf/3/then/properties/hpke_suite",
-                  "values": [
-                    "ak.hpke_x25519_aead_chacha20poly1305.v1"
-                  ]
-                }
+                "const": "ak.hpke_x25519_aead_chacha20poly1305.v1"
               },
               "aead": {
                 "required": [
@@ -613,15 +483,7 @@
                 ],
                 "properties": {
                   "name": {
-                    "const": "chacha20_poly1305",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "key-backup.schema.json#/properties/encryption/allOf/3/then/properties/aead/properties/name",
-                      "owner": "key-backup.schema.json#/properties/encryption/allOf/3/then/properties/aead/properties/name",
-                      "values": [
-                        "chacha20_poly1305"
-                      ]
-                    }
+                    "const": "chacha20_poly1305"
                   }
                 },
                 "not": {
@@ -739,15 +601,7 @@
             "if": {
               "properties": {
                 "item_kind": {
-                  "const": "content_epoch_root",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "key-backup.schema.json#/properties/contents/items/allOf/0/if/properties/item_kind",
-                    "owner": "key-backup.schema.json#/properties/contents/items/allOf/0/if/properties/item_kind",
-                    "values": [
-                      "content_epoch_root"
-                    ]
-                  }
+                  "const": "content_epoch_root"
                 }
               },
               "required": [
@@ -770,15 +624,7 @@
             "if": {
               "properties": {
                 "item_kind": {
-                  "const": "mls_account_secret",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "key-backup.schema.json#/properties/contents/items/allOf/1/if/properties/item_kind",
-                    "owner": "key-backup.schema.json#/properties/contents/items/allOf/1/if/properties/item_kind",
-                    "values": [
-                      "mls_account_secret"
-                    ]
-                  }
+                  "const": "mls_account_secret"
                 }
               },
               "required": [
@@ -815,19 +661,7 @@
                     "mls_private_plaintext",
                     "mls_group_secrets_backup_key",
                     "private_account_state"
-                  ],
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "key-backup.schema.json#/properties/contents/items/allOf/2/if/properties/item_kind",
-                    "owner": "key-backup.schema.json#/properties/contents/items/allOf/2/if/properties/item_kind",
-                    "values": [
-                      "recovery_key_share",
-                      "account_data_namespace_key",
-                      "mls_private_plaintext",
-                      "mls_group_secrets_backup_key",
-                      "private_account_state"
-                    ]
-                  }
+                  ]
                 }
               },
               "required": [
@@ -981,11 +815,7 @@
           "description": "Current-v1 raw signature algorithm name. Reserved ML-DSA-65 is not admitted until a future negotiated schema/profile activation.",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "key-backup.schema.json#/properties/signature_proof/properties/signature_algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         },
         "signature": {
@@ -1062,28 +892,12 @@
       "if": {
         "properties": {
           "mixed_secret_storage": {
-            "const": true,
-            "x-arkret-value-ownership": {
-              "class": "numeric",
-              "authority": "key-backup.schema.json#/allOf/0/if/properties/mixed_secret_storage",
-              "owner": "key-backup.schema.json#/allOf/0/if/properties/mixed_secret_storage",
-              "values": [
-                true
-              ]
-            }
+            "const": true
           },
           "encryption": {
             "properties": {
               "recipient_method": {
-                "const": "passphrase_kdf",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "key-backup.schema.json#/allOf/0/if/properties/encryption/properties/recipient_method",
-                  "owner": "key-backup.schema.json#/allOf/0/if/properties/encryption/properties/recipient_method",
-                  "values": [
-                    "passphrase_kdf"
-                  ]
-                }
+                "const": "passphrase_kdf"
               }
             },
             "required": [
@@ -1103,15 +917,7 @@
               "kdf": {
                 "properties": {
                   "name": {
-                    "const": "argon2id",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "key-backup.schema.json#/allOf/0/then/properties/encryption/properties/kdf/properties/name",
-                      "owner": "key-backup.schema.json#/allOf/0/then/properties/encryption/properties/kdf/properties/name",
-                      "values": [
-                        "argon2id"
-                      ]
-                    }
+                    "const": "argon2id"
                   },
                   "parameters": {
                     "required": [
@@ -1152,15 +958,7 @@
       "if": {
         "properties": {
           "series_sequence": {
-            "const": 0,
-            "x-arkret-value-ownership": {
-              "class": "numeric",
-              "authority": "key-backup.schema.json#/allOf/1/if/properties/series_sequence",
-              "owner": "key-backup.schema.json#/allOf/1/if/properties/series_sequence",
-              "values": [
-                0
-              ]
-            }
+            "const": 0
           }
         },
         "required": [
@@ -1246,15 +1044,7 @@
             "contains": {
               "properties": {
                 "item_kind": {
-                  "const": "content_epoch_root",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "key-backup.schema.json#/allOf/4/if/properties/contents/contains/properties/item_kind",
-                    "owner": "key-backup.schema.json#/allOf/4/if/properties/contents/contains/properties/item_kind",
-                    "values": [
-                      "content_epoch_root"
-                    ]
-                  }
+                  "const": "content_epoch_root"
                 }
               },
               "required": [
@@ -1270,15 +1060,7 @@
             "items": {
               "properties": {
                 "item_kind": {
-                  "const": "content_epoch_root",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "key-backup.schema.json#/allOf/4/then/properties/contents/items/properties/item_kind",
-                    "owner": "key-backup.schema.json#/allOf/4/then/properties/contents/items/properties/item_kind",
-                    "values": [
-                      "content_epoch_root"
-                    ]
-                  }
+                  "const": "content_epoch_root"
                 }
               }
             }
@@ -1289,55 +1071,22 @@
                 "enum": [
                   "recovery_public_key",
                   "realm_actor_recovery"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "key-backup.schema.json#/allOf/4/then/properties/encryption/properties/recipient_method",
-                  "owner": "key-backup.schema.json#/allOf/4/then/properties/encryption/properties/recipient_method",
-                  "values": [
-                    "recovery_public_key",
-                    "realm_actor_recovery"
-                  ]
-                }
+                ]
               },
               "hpke_suite": {
-                "const": "ak.hpke_x25519_aead_chacha20poly1305.v1",
-                "x-arkret-value-ownership": {
-                  "class": "namespaced_symbol",
-                  "authority": "key-backup.schema.json#/allOf/4/then/properties/encryption/properties/hpke_suite",
-                  "owner": "key-backup.schema.json#/allOf/4/then/properties/encryption/properties/hpke_suite",
-                  "values": [
-                    "ak.hpke_x25519_aead_chacha20poly1305.v1"
-                  ]
-                }
+                "const": "ak.hpke_x25519_aead_chacha20poly1305.v1"
               },
               "aead": {
                 "properties": {
                   "name": {
-                    "const": "chacha20_poly1305",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "authority": "key-backup.schema.json#/allOf/4/then/properties/encryption/properties/aead/properties/name",
-                      "owner": "key-backup.schema.json#/allOf/4/then/properties/encryption/properties/aead/properties/name",
-                      "values": [
-                        "chacha20_poly1305"
-                      ]
-                    }
+                    "const": "chacha20_poly1305"
                   }
                 }
               }
             }
           },
           "mixed_secret_storage": {
-            "const": false,
-            "x-arkret-value-ownership": {
-              "class": "numeric",
-              "authority": "key-backup.schema.json#/allOf/4/then/properties/mixed_secret_storage",
-              "owner": "key-backup.schema.json#/allOf/4/then/properties/mixed_secret_storage",
-              "values": [
-                false
-              ]
-            }
+            "const": false
           }
         }
       }
@@ -1348,15 +1097,7 @@
           "actor_id": {
             "properties": {
               "kind": {
-                "const": "realm",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "key-backup.schema.json#/allOf/5/if/properties/actor_id/properties/kind",
-                  "owner": "key-backup.schema.json#/allOf/5/if/properties/actor_id/properties/kind",
-                  "values": [
-                    "realm"
-                  ]
-                }
+                "const": "realm"
               }
             },
             "required": [
@@ -1381,15 +1122,7 @@
           "encryption": {
             "properties": {
               "recipient_method": {
-                "const": "realm_actor_recovery",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "key-backup.schema.json#/allOf/5/then/properties/encryption/properties/recipient_method",
-                  "owner": "key-backup.schema.json#/allOf/5/then/properties/encryption/properties/recipient_method",
-                  "values": [
-                    "realm_actor_recovery"
-                  ]
-                }
+                "const": "realm_actor_recovery"
               }
             }
           },
@@ -1399,15 +1132,7 @@
             "items": {
               "properties": {
                 "item_kind": {
-                  "const": "content_epoch_root",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "key-backup.schema.json#/allOf/5/then/properties/contents/items/properties/item_kind",
-                    "owner": "key-backup.schema.json#/allOf/5/then/properties/contents/items/properties/item_kind",
-                    "values": [
-                      "content_epoch_root"
-                    ]
-                  }
+                  "const": "content_epoch_root"
                 }
               },
               "required": [
@@ -1427,11 +1152,7 @@
                 "const": "Ed25519",
                 "x-arkret-value-ownership": {
                   "class": "external_literal",
-                  "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-                  "owner": "key-backup.schema.json#/allOf/5/then/properties/signature_proof/properties/signature_algorithm",
-                  "values": [
-                    "Ed25519"
-                  ]
+                  "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
                 }
               }
             },
@@ -1485,15 +1206,7 @@
           "encryption": {
             "properties": {
               "recipient_method": {
-                "const": "realm_actor_recovery",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "key-backup.schema.json#/allOf/6/if/properties/encryption/properties/recipient_method",
-                  "owner": "key-backup.schema.json#/allOf/6/if/properties/encryption/properties/recipient_method",
-                  "values": [
-                    "realm_actor_recovery"
-                  ]
-                }
+                "const": "realm_actor_recovery"
               }
             },
             "required": [
@@ -1546,15 +1259,7 @@
                     "effective_scope": {
                       "properties": {
                         "kind": {
-                          "const": "realm",
-                          "x-arkret-value-ownership": {
-                            "class": "owned_symbol",
-                            "authority": "key-backup.schema.json#/allOf/7/if/properties/contents/contains/properties/root_context/properties/effective_scope/properties/kind",
-                            "owner": "key-backup.schema.json#/allOf/7/if/properties/contents/contains/properties/root_context/properties/effective_scope/properties/kind",
-                            "values": [
-                              "realm"
-                            ]
-                          }
+                          "const": "realm"
                         }
                       }
                     }
@@ -1580,30 +1285,14 @@
               ],
               "properties": {
                 "item_kind": {
-                  "const": "content_epoch_root",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "key-backup.schema.json#/allOf/7/then/properties/contents/items/properties/item_kind",
-                    "owner": "key-backup.schema.json#/allOf/7/then/properties/contents/items/properties/item_kind",
-                    "values": [
-                      "content_epoch_root"
-                    ]
-                  }
+                  "const": "content_epoch_root"
                 },
                 "root_context": {
                   "properties": {
                     "effective_scope": {
                       "properties": {
                         "kind": {
-                          "const": "realm",
-                          "x-arkret-value-ownership": {
-                            "class": "owned_symbol",
-                            "authority": "key-backup.schema.json#/allOf/7/then/properties/contents/items/properties/root_context/properties/effective_scope/properties/kind",
-                            "owner": "key-backup.schema.json#/allOf/7/then/properties/contents/items/properties/root_context/properties/effective_scope/properties/kind",
-                            "values": [
-                              "realm"
-                            ]
-                          }
+                          "const": "realm"
                         }
                       }
                     }
@@ -1615,15 +1304,7 @@
           "encryption": {
             "properties": {
               "recipient_method": {
-                "const": "recovery_public_key",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "key-backup.schema.json#/allOf/7/then/properties/encryption/properties/recipient_method",
-                  "owner": "key-backup.schema.json#/allOf/7/then/properties/encryption/properties/recipient_method",
-                  "values": [
-                    "recovery_public_key"
-                  ]
-                }
+                "const": "recovery_public_key"
               }
             }
           }
@@ -1642,15 +1323,7 @@
             "contains": {
               "properties": {
                 "item_kind": {
-                  "const": "content_epoch_root",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "key-backup.schema.json#/allOf/8/if/properties/contents/contains/properties/item_kind",
-                    "owner": "key-backup.schema.json#/allOf/8/if/properties/contents/contains/properties/item_kind",
-                    "values": [
-                      "content_epoch_root"
-                    ]
-                  }
+                  "const": "content_epoch_root"
                 }
               },
               "required": [
@@ -1669,15 +1342,7 @@
             "items": {
               "properties": {
                 "item_kind": {
-                  "const": "content_epoch_root",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "key-backup.schema.json#/allOf/8/then/properties/contents/items/properties/item_kind",
-                    "owner": "key-backup.schema.json#/allOf/8/then/properties/contents/items/properties/item_kind",
-                    "values": [
-                      "content_epoch_root"
-                    ]
-                  }
+                  "const": "content_epoch_root"
                 }
               }
             }
@@ -1699,20 +1364,7 @@
                     "mls_private_plaintext",
                     "mls_group_secrets_backup_key",
                     "private_account_state"
-                  ],
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "key-backup.schema.json#/allOf/9/if/properties/contents/contains/properties/item_kind",
-                    "owner": "key-backup.schema.json#/allOf/9/if/properties/contents/contains/properties/item_kind",
-                    "values": [
-                      "recovery_key_share",
-                      "account_data_namespace_key",
-                      "mls_account_secret",
-                      "mls_private_plaintext",
-                      "mls_group_secrets_backup_key",
-                      "private_account_state"
-                    ]
-                  }
+                  ]
                 }
               },
               "required": [
@@ -1861,15 +1513,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "realm_device",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "key-backup.schema.json#/$defs/realm_actor_backup_authorization_binding/properties/kind",
-            "owner": "key-backup.schema.json#/$defs/realm_actor_backup_authorization_binding/properties/kind",
-            "values": [
-              "realm_device"
-            ]
-          }
+          "const": "realm_device"
         },
         "manager_ref": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"

@@ -15,15 +15,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.applet_registration_epoch_transcript.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "applet-registration-epoch-transcript.schema.json#/properties/schema",
-        "owner": "applet-registration-epoch-transcript.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.applet_registration_epoch_transcript.v1"
-        ]
-      }
+      "const": "ak.schema.applet_registration_epoch_transcript.v1"
     },
     "derived_registration": {
       "$ref": "#/$defs/derived_registration"
@@ -89,15 +81,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "ak.applet.registration",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "applet-registration-epoch-transcript.schema.json#/$defs/derived_registration/properties/kind",
-            "owner": "applet-registration-epoch-transcript.schema.json#/$defs/derived_registration/properties/kind",
-            "values": [
-              "ak.applet.registration"
-            ]
-          }
+          "const": "ak.applet.registration"
         },
         "applet_id": {
           "$ref": "./common-ids.schema.json#/$defs/applet_id"
@@ -198,27 +182,10 @@
               "enum": [
                 "did:webvh",
                 "did:key"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "uri",
-                "authority": "applet-registration-epoch-transcript.schema.json#/$defs/did_method_version/oneOf/0/properties/method",
-                "owner": "applet-registration-epoch-transcript.schema.json#/$defs/did_method_version/oneOf/0/properties/method",
-                "values": [
-                  "did:webvh",
-                  "did:key"
-                ]
-              }
+              ]
             },
             "unversioned_refetch": {
-              "const": false,
-              "x-arkret-value-ownership": {
-                "class": "numeric",
-                "authority": "applet-registration-epoch-transcript.schema.json#/$defs/did_method_version/oneOf/0/properties/unversioned_refetch",
-                "owner": "applet-registration-epoch-transcript.schema.json#/$defs/did_method_version/oneOf/0/properties/unversioned_refetch",
-                "values": [
-                  false
-                ]
-              }
+              "const": false
             }
           },
           "required": [
@@ -235,26 +202,10 @@
           ],
           "properties": {
             "method": {
-              "const": "did:webvh",
-              "x-arkret-value-ownership": {
-                "class": "uri",
-                "authority": "applet-registration-epoch-transcript.schema.json#/$defs/did_method_version/oneOf/1/properties/method",
-                "owner": "applet-registration-epoch-transcript.schema.json#/$defs/did_method_version/oneOf/1/properties/method",
-                "values": [
-                  "did:webvh"
-                ]
-              }
+              "const": "did:webvh"
             },
             "unversioned_refetch": {
-              "const": false,
-              "x-arkret-value-ownership": {
-                "class": "numeric",
-                "authority": "applet-registration-epoch-transcript.schema.json#/$defs/did_method_version/oneOf/1/properties/unversioned_refetch",
-                "owner": "applet-registration-epoch-transcript.schema.json#/$defs/did_method_version/oneOf/1/properties/unversioned_refetch",
-                "values": [
-                  false
-                ]
-              }
+              "const": false
             }
           },
           "not": {

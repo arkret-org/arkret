@@ -23,15 +23,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "ak.schema.sidecar_exchange_projection.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "sidecar-exchange-projection.schema.json#/properties/schema",
-        "owner": "sidecar-exchange-projection.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.sidecar_exchange_projection.v1"
-        ]
-      }
+      "const": "ak.schema.sidecar_exchange_projection.v1"
     },
     "controller_account_id": {
       "$ref": "./common-ids.schema.json#/$defs/account_id"
@@ -94,18 +86,7 @@
         "responding",
         "complete",
         "failed"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "sidecar-exchange-projection.schema.json#/properties/status",
-        "owner": "sidecar-exchange-projection.schema.json#/properties/status",
-        "values": [
-          "delivered",
-          "responding",
-          "complete",
-          "failed"
-        ]
-      }
+      ]
     },
     "failure_reason_code": {
       "type": "string",
@@ -127,15 +108,7 @@
       "if": {
         "properties": {
           "status": {
-            "const": "failed",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "sidecar-exchange-projection.schema.json#/allOf/0/if/properties/status",
-              "owner": "sidecar-exchange-projection.schema.json#/allOf/0/if/properties/status",
-              "values": [
-                "failed"
-              ]
-            }
+            "const": "failed"
           }
         },
         "required": [
@@ -161,16 +134,7 @@
             "enum": [
               "responding",
               "complete"
-            ],
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "sidecar-exchange-projection.schema.json#/allOf/1/if/properties/status",
-              "owner": "sidecar-exchange-projection.schema.json#/allOf/1/if/properties/status",
-              "values": [
-                "responding",
-                "complete"
-              ]
-            }
+            ]
           }
         },
         "required": [
@@ -194,15 +158,7 @@
       "if": {
         "properties": {
           "status": {
-            "const": "complete",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "sidecar-exchange-projection.schema.json#/allOf/2/if/properties/status",
-              "owner": "sidecar-exchange-projection.schema.json#/allOf/2/if/properties/status",
-              "values": [
-                "complete"
-              ]
-            }
+            "const": "complete"
           }
         },
         "required": [
@@ -219,15 +175,7 @@
       "if": {
         "properties": {
           "status": {
-            "const": "delivered",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "sidecar-exchange-projection.schema.json#/allOf/3/if/properties/status",
-              "owner": "sidecar-exchange-projection.schema.json#/allOf/3/if/properties/status",
-              "values": [
-                "delivered"
-              ]
-            }
+            "const": "delivered"
           }
         },
         "required": [
@@ -260,15 +208,7 @@
       "if": {
         "properties": {
           "status": {
-            "const": "responding",
-            "x-arkret-value-ownership": {
-              "class": "owned_symbol",
-              "authority": "sidecar-exchange-projection.schema.json#/allOf/4/if/properties/status",
-              "owner": "sidecar-exchange-projection.schema.json#/allOf/4/if/properties/status",
-              "values": [
-                "responding"
-              ]
-            }
+            "const": "responding"
           }
         },
         "required": [

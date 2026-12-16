@@ -215,11 +215,54 @@ def openapi_component_name_errors(components: dict) -> list[str]:
 
 
 
+def infer_owned_value_class(values: list, owner: str | None = None) -> str | None:
+    if owner is not None and owner in SCHEMA_LOCAL_REGISTERED_LITERALS:
+        return "registered_literal"
+    non_null = [v for v in values if v is not None]
+    if not non_null:
+        return "owned_symbol"
+    if all(isinstance(v, (int, float, bool)) and not (isinstance(v, float) and not math.isfinite(v)) for v in non_null):
+        return "numeric"
+    if all(isinstance(v, (dict, list)) for v in non_null):
+        return "structured_literal"
+    if not all(isinstance(v, str) for v in non_null):
+        return None
+    if all(SNAKE.fullmatch(v) for v in non_null):
+        return "owned_symbol"
+    if all(NAMESPACED.fullmatch(v) for v in non_null):
+        return "namespaced_symbol"
+    if all(DECIMAL_TEXT.fullmatch(v) for v in non_null):
+        return "decimal_text"
+    if all(VERSION_TEXT.fullmatch(v) for v in non_null):
+        return "version_text"
+    if all(MEDIA_TYPE.fullmatch(v) and not any(ord(c) < 32 and c != '\t' or ord(c) == 127 for c in v) for v in non_null):
+        return "media_type"
+    if all(URI_LITERAL.fullmatch(v) and not re.search(r'%(?![0-9A-Fa-f]{2})', v) for v in non_null):
+        return "uri"
+    if all(v == "*" or SNAKE.fullmatch(v) for v in non_null):
+        return "selector_grammar"
+    if all(SNAKE.fullmatch(v) or NAMESPACED.fullmatch(v) or MEDIA_TYPE.fullmatch(v) for v in non_null):
+        return "symbol_or_media_type"
+    return None
+
+
 def enum_errors(node: dict, owner: str | None = None, registered_values: list | None = None) -> list[str]:
     values = node.get("enum", [node["const"]] if "const" in node else [])
     if not values:
         return []
     metadata = node.get("x-arkret-value-ownership")
+    source = node.get("x-arkret-value-source")
+    if metadata is None:
+        if source is not None and (not isinstance(source, str) or not source):
+            return ["x-arkret-value-source must be a nonempty authority pointer"]
+        inferred = infer_owned_value_class(values, owner)
+        if inferred is None:
+            return ["every enum/const requires exact-owner value classification and authority"]
+        if inferred == "registered_literal":
+            expected = registered_values if registered_values is not None else SCHEMA_LOCAL_REGISTERED_LITERALS.get(owner)
+            if expected is None or json.dumps(values, sort_keys=True) != json.dumps(expected, sort_keys=True):
+                return ["registered literal must equal the exact resolved authority values"]
+        return []
     if not isinstance(metadata, dict) or "class" not in metadata or (set(metadata) - {"class", "authority", "values", "owner"}):
         return ["every enum/const requires exact-owner value classification and authority"]
     if "owner" in metadata:
@@ -314,11 +357,17 @@ def registered_literal_values(node: dict, owner: str, path, document: dict, load
 
 def schema_authority_errors(node: dict, owner: str, path, document: dict, loader) -> list[str]:
     metadata = node.get("x-arkret-value-ownership")
-    if not isinstance(metadata, dict):
+    source = node.get("x-arkret-value-source")
+    if isinstance(metadata, dict):
+        kind = metadata.get("class")
+        authority = metadata.get("authority", owner if kind not in {"external_literal", "registered_literal"} else None)
+        values = metadata.get("values", node.get("enum", [node["const"]] if "const" in node else None))
+    elif isinstance(source, str) and source:
+        values = node.get("enum", [node["const"]] if "const" in node else None)
+        kind = infer_owned_value_class(values, owner) if isinstance(values, list) else None
+        authority = source
+    else:
         return []
-    kind = metadata.get("class")
-    authority = metadata.get("authority", owner if kind not in {"external_literal", "registered_literal"} else None)
-    values = metadata.get("values", node.get("enum", [node["const"]] if "const" in node else None))
     if not isinstance(kind, str) or not isinstance(authority, str) or not isinstance(values, list):
         return []
     if kind in {"external_literal", "registered_literal"}:
@@ -363,7 +412,7 @@ def schema_authority_errors(node: dict, owner: str, path, document: dict, loader
     if not owner_tokens <= authority_tokens:
         return [f"enum values are not a subset of authority {authority}: {values!r} vs {target_values!r}"]
     target_meta = target.get("x-arkret-value-ownership")
-    target_kind = target_meta.get("class") if isinstance(target_meta, dict) else None
+    target_kind = target_meta.get("class") if isinstance(target_meta, dict) else infer_owned_value_class(target_values)
     if target_kind is not None and target_kind != kind:
         if not (kind == "owned_symbol" and target_kind == "selector_grammar"):
             return [f"enum ownership class {kind!r} disagrees with authority {authority} class {target_kind!r}"]

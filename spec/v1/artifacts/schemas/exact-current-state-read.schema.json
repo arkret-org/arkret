@@ -54,15 +54,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "relation",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "exact-current-state-read.schema.json#/$defs/relation_exact_current_selector/properties/kind",
-            "owner": "exact-current-state-read.schema.json#/$defs/relation_exact_current_selector/properties/kind",
-            "values": [
-              "relation"
-            ]
-          }
+          "const": "relation"
         },
         "primary_conflict_domain": {
           "$ref": "./relation.schema.json#/$defs/relation_primary_conflict_domain"
@@ -78,15 +70,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "moderation_state",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "exact-current-state-read.schema.json#/$defs/moderation_state_exact_current_selector/properties/kind",
-            "owner": "exact-current-state-read.schema.json#/$defs/moderation_state_exact_current_selector/properties/kind",
-            "values": [
-              "moderation_state"
-            ]
-          }
+          "const": "moderation_state"
         },
         "target_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
@@ -172,15 +156,7 @@
       ],
       "properties": {
         "status": {
-          "const": "present",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/properties/status",
-            "owner": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/properties/status",
-            "values": [
-              "present"
-            ]
-          }
+          "const": "present"
         },
         "governance_generation": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -281,15 +257,7 @@
                         "value": {
                           "properties": {
                             "method": {
-                              "const": "creator",
-                              "x-arkret-value-ownership": {
-                                "owner": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/0/if/properties/current_state/properties/value/properties/method",
-                                "authority": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/0/if/properties/current_state/properties/value/properties/method",
-                                "values": [
-                                  "creator"
-                                ],
-                                "class": "owned_symbol"
-                              }
+                              "const": "creator"
                             }
                           }
                         }
@@ -309,15 +277,7 @@
                         "value": {
                           "properties": {
                             "preceded_by_knock": {
-                              "const": false,
-                              "x-arkret-value-ownership": {
-                                "class": "numeric",
-                                "owner": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/0/then/properties/current_state/properties/value/properties/preceded_by_knock",
-                                "authority": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/0/then/properties/current_state/properties/value/properties/preceded_by_knock",
-                                "values": [
-                                  false
-                                ]
-                              }
+                              "const": false
                             }
                           }
                         }
@@ -334,15 +294,7 @@
                         "value": {
                           "properties": {
                             "method": {
-                              "const": "direct_invite",
-                              "x-arkret-value-ownership": {
-                                "owner": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/1/if/properties/current_state/properties/value/properties/method",
-                                "authority": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/1/if/properties/current_state/properties/value/properties/method",
-                                "values": [
-                                  "direct_invite"
-                                ],
-                                "class": "owned_symbol"
-                              }
+                              "const": "direct_invite"
                             }
                           }
                         }
@@ -368,15 +320,7 @@
                         "value": {
                           "properties": {
                             "method": {
-                              "const": "invite_link",
-                              "x-arkret-value-ownership": {
-                                "owner": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/2/if/properties/current_state/properties/value/properties/method",
-                                "authority": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/2/if/properties/current_state/properties/value/properties/method",
-                                "values": [
-                                  "invite_link"
-                                ],
-                                "class": "owned_symbol"
-                              }
+                              "const": "invite_link"
                             }
                           }
                         }
@@ -402,15 +346,7 @@
                         "value": {
                           "properties": {
                             "method": {
-                              "const": "knock_admitted",
-                              "x-arkret-value-ownership": {
-                                "owner": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/3/if/properties/current_state/properties/value/properties/method",
-                                "authority": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/3/if/properties/current_state/properties/value/properties/method",
-                                "values": [
-                                  "knock_admitted"
-                                ],
-                                "class": "owned_symbol"
-                              }
+                              "const": "knock_admitted"
                             }
                           }
                         }
@@ -430,15 +366,7 @@
                         "value": {
                           "properties": {
                             "preceded_by_knock": {
-                              "const": true,
-                              "x-arkret-value-ownership": {
-                                "class": "numeric",
-                                "owner": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/3/then/properties/current_state/properties/value/properties/preceded_by_knock",
-                                "authority": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/3/then/properties/current_state/properties/value/properties/preceded_by_knock",
-                                "values": [
-                                  true
-                                ]
-                              }
+                              "const": true
                             }
                           }
                         }
@@ -455,15 +383,7 @@
                         "value": {
                           "properties": {
                             "method": {
-                              "const": "controller_added",
-                              "x-arkret-value-ownership": {
-                                "owner": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/4/if/properties/current_state/properties/value/properties/method",
-                                "authority": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/4/if/properties/current_state/properties/value/properties/method",
-                                "values": [
-                                  "controller_added"
-                                ],
-                                "class": "owned_symbol"
-                              }
+                              "const": "controller_added"
                             }
                           }
                         }
@@ -483,15 +403,7 @@
                         "value": {
                           "properties": {
                             "preceded_by_knock": {
-                              "const": false,
-                              "x-arkret-value-ownership": {
-                                "class": "numeric",
-                                "owner": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/4/then/properties/current_state/properties/value/properties/preceded_by_knock",
-                                "authority": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/4/then/properties/current_state/properties/value/properties/preceded_by_knock",
-                                "values": [
-                                  false
-                                ]
-                              }
+                              "const": false
                             }
                           }
                         }
@@ -508,15 +420,7 @@
                         "value": {
                           "properties": {
                             "method": {
-                              "const": "self_join",
-                              "x-arkret-value-ownership": {
-                                "owner": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/5/if/properties/current_state/properties/value/properties/method",
-                                "authority": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/5/if/properties/current_state/properties/value/properties/method",
-                                "values": [
-                                  "self_join"
-                                ],
-                                "class": "owned_symbol"
-                              }
+                              "const": "self_join"
                             }
                           }
                         }
@@ -536,15 +440,7 @@
                         "value": {
                           "properties": {
                             "preceded_by_knock": {
-                              "const": false,
-                              "x-arkret-value-ownership": {
-                                "class": "numeric",
-                                "owner": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/5/then/properties/current_state/properties/value/properties/preceded_by_knock",
-                                "authority": "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/5/then/properties/current_state/properties/value/properties/preceded_by_knock",
-                                "values": [
-                                  false
-                                ]
-                              }
+                              "const": false
                             }
                           }
                         }
@@ -603,15 +499,7 @@
       ],
       "properties": {
         "status": {
-          "const": "never_written",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "exact-current-state-read.schema.json#/$defs/exact_current_state_never_written/properties/status",
-            "owner": "exact-current-state-read.schema.json#/$defs/exact_current_state_never_written/properties/status",
-            "values": [
-              "never_written"
-            ]
-          }
+          "const": "never_written"
         },
         "governance_generation": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -708,15 +596,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "member_join_origin",
-          "x-arkret-value-ownership": {
-            "owner": "exact-current-state-read.schema.json#/$defs/member_join_origin_selector/properties/kind",
-            "authority": "exact-current-state-read.schema.json#/$defs/member_join_origin_selector/properties/kind",
-            "values": [
-              "member_join_origin"
-            ],
-            "class": "owned_symbol"
-          }
+          "const": "member_join_origin"
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -740,20 +620,7 @@
             "knock_admitted",
             "controller_added",
             "self_join"
-          ],
-          "x-arkret-value-ownership": {
-            "owner": "exact-current-state-read.schema.json#/$defs/member_join_origin_value/properties/method",
-            "authority": "exact-current-state-read.schema.json#/$defs/member_join_origin_value/properties/method",
-            "values": [
-              "creator",
-              "direct_invite",
-              "invite_link",
-              "knock_admitted",
-              "controller_added",
-              "self_join"
-            ],
-            "class": "owned_symbol"
-          }
+          ]
         },
         "joined_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
@@ -793,15 +660,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "member_cleanup_basis",
-          "x-arkret-value-ownership": {
-            "owner": "exact-current-state-read.schema.json#/$defs/member_cleanup_basis_selector/properties/kind",
-            "authority": "exact-current-state-read.schema.json#/$defs/member_cleanup_basis_selector/properties/kind",
-            "values": [
-              "member_cleanup_basis"
-            ],
-            "class": "owned_symbol"
-          }
+          "const": "member_cleanup_basis"
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_actor"
@@ -820,15 +679,7 @@
       ],
       "properties": {
         "status": {
-          "const": "member_cleanup_basis",
-          "x-arkret-value-ownership": {
-            "owner": "exact-current-state-read.schema.json#/$defs/member_cleanup_basis/properties/status",
-            "authority": "exact-current-state-read.schema.json#/$defs/member_cleanup_basis/properties/status",
-            "values": [
-              "member_cleanup_basis"
-            ],
-            "class": "owned_symbol"
-          }
+          "const": "member_cleanup_basis"
         },
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"

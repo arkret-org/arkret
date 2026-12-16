@@ -68,16 +68,7 @@
               "enum": [
                 "station",
                 "media_service"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "media-service-binding-operations.schema.json#/$defs/media_service_binding_response_body/properties/route/properties/service_kind",
-                "owner": "media-service-binding-operations.schema.json#/$defs/media_service_binding_response_body/properties/route/properties/service_kind",
-                "values": [
-                  "station",
-                  "media_service"
-                ]
-              }
+              ]
             }
           }
         },
@@ -117,15 +108,7 @@
           ],
           "properties": {
             "mode": {
-              "const": "direct",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context/oneOf/0/properties/mode",
-                "owner": "media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context/oneOf/0/properties/mode",
-                "values": [
-                  "direct"
-                ]
-              }
+              "const": "direct"
             },
             "scope_ref": {
               "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"
@@ -159,15 +142,7 @@
           ],
           "properties": {
             "mode": {
-              "const": "focus",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context/oneOf/1/properties/mode",
-                "owner": "media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context/oneOf/1/properties/mode",
-                "values": [
-                  "focus"
-                ]
-              }
+              "const": "focus"
             },
             "scope_ref": {
               "$ref": "./call-recording-artifact.schema.json#/$defs/call_scope_ref"

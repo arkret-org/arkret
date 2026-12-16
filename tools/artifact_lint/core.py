@@ -697,7 +697,7 @@ PREIMAGE_COMMITMENT_VALUES = frozenset(
 )
 
 
-PREIMAGE_EXEMPTION_REGISTRY_PATH = ARTIFACTS / "registry" / "preimage-identity-exemption-registry.json"
+PREIMAGE_EXEMPTION_REGISTRY_PATH = ROOT / "tools" / "data" / "registries" / "preimage-identity-exemption-registry.json"
 
 PREIMAGE_EXEMPTION_SECTION_ANCHOR = "31-内容寻址预映射"
 
@@ -739,7 +739,7 @@ PREIMAGE_FORBIDDEN_DIRECTIONS = frozenset({"self_identity", "same_unit_sibling"}
 # to such a ref states its distinct preimage in this closed registry. Only refs whose
 # whole pattern is one content-addressed form count; unions that also admit UUID, Event
 # or DID forms are outside the gate by construction.
-SIBLING_DIGEST_EXEMPTION_REGISTRY_PATH = ARTIFACTS / "registry" / "content-addressed-ref-digest-exemption-registry.json"
+SIBLING_DIGEST_EXEMPTION_REGISTRY_PATH = ROOT / "tools" / "data" / "registries" / "content-addressed-ref-digest-exemption-registry.json"
 
 SIBLING_DIGEST_SECTION_ANCHOR = "401-引用验证"
 
@@ -987,7 +987,7 @@ C_BET_04_REQUIRED_FRONTMATTER = {"title", "status", "normative", "stability", "u
 # ---------------------------------------------------------------------------
 
 SUPPLY_EXEMPTION_REGISTRY_PATH = (
-    ARTIFACTS / "registry" / "request-material-supply-exemption-registry.json"
+    ROOT / "tools" / "data" / "registries" / "request-material-supply-exemption-registry.json"
 )
 
 SUPPLY_EXEMPTION_ID_RE = re.compile(
@@ -1225,7 +1225,7 @@ def schema_assertions(node: Any) -> Any:
     Only the three naming-audit annotations are omitted. Every validation,
     canonicalization, signature, presence and other extension keyword remains.
     """
-    annotations = {"x-arkret-name-role", "x-arkret-member-role", "x-arkret-value-ownership"}
+    annotations = {"x-arkret-name-role", "x-arkret-member-role", "x-arkret-value-ownership", "x-arkret-value-source"}
     if isinstance(node, dict):
         return {key:schema_assertions(value) for key,value in node.items() if key not in annotations}
     if isinstance(node, list):

@@ -99,18 +99,7 @@
         "ready_for_claim",
         "authorized",
         "expired"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "device-pairing.schema.json#/$defs/device_pairing_state",
-        "owner": "device-pairing.schema.json#/$defs/device_pairing_state",
-        "values": [
-          "staged",
-          "ready_for_claim",
-          "authorized",
-          "expired"
-        ]
-      }
+      ]
     },
     "device_pairing_stage_request_body": {
       "type": "object",
@@ -200,15 +189,7 @@
           "$ref": "#/$defs/device_pairing_request_id"
         },
         "state": {
-          "const": "ready_for_claim",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "device-pairing.schema.json#/$defs/device_pairing_finalize_response_body/properties/state",
-            "owner": "device-pairing.schema.json#/$defs/device_pairing_finalize_response_body/properties/state",
-            "values": [
-              "ready_for_claim"
-            ]
-          }
+          "const": "ready_for_claim"
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp"
@@ -352,15 +333,7 @@
           "if": {
             "properties": {
               "state": {
-                "const": "authorized",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "device-pairing.schema.json#/$defs/device_pairing_status_response_body/allOf/0/if/properties/state",
-                  "owner": "device-pairing.schema.json#/$defs/device_pairing_status_response_body/allOf/0/if/properties/state",
-                  "values": [
-                    "authorized"
-                  ]
-                }
+                "const": "authorized"
               }
             },
             "required": [
@@ -433,24 +406,12 @@
           "const": "Ed25519",
           "x-arkret-value-ownership": {
             "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-            "owner": "device-pairing.schema.json#/$defs/device_pairing_target_proof/properties/device_key_algorithm",
-            "values": [
-              "Ed25519"
-            ]
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         },
         "authorization_binding_kind": {
           "const": "accepted_device",
-          "description": "This transcript exists only for accepted_device pairing. registration_anchor and pcr_recovery use their separate full possession objects, and a transcript from one binding kind MUST NOT be accepted for another.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "device-pairing.schema.json#/$defs/device_pairing_target_proof/properties/authorization_binding_kind",
-            "owner": "device-pairing.schema.json#/$defs/device_pairing_target_proof/properties/authorization_binding_kind",
-            "values": [
-              "accepted_device"
-            ]
-          }
+          "description": "This transcript exists only for accepted_device pairing. registration_anchor and pcr_recovery use their separate full possession objects, and a transcript from one binding kind MUST NOT be accepted for another."
         },
         "pairing_challenge_transcript_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",

@@ -59,15 +59,7 @@
             {
               "properties": {
                 "purpose": {
-                  "const": "recovery_completion_grant_issue",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "recovery-authority.schema.json#/$defs/recovery_completion_grant_request_body/properties/accepted_device_possession_proof/allOf/1/properties/purpose",
-                    "owner": "recovery-authority.schema.json#/$defs/recovery_completion_grant_request_body/properties/accepted_device_possession_proof/allOf/1/properties/purpose",
-                    "values": [
-                      "recovery_completion_grant_issue"
-                    ]
-                  }
+                  "const": "recovery_completion_grant_issue"
                 }
               }
             }
@@ -103,15 +95,7 @@
       ],
       "properties": {
         "schema": {
-          "const": "ak.schema.recovery_completion_attestation.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "recovery-authority.schema.json#/$defs/recovery_completion_attestation/properties/schema",
-            "owner": "recovery-authority.schema.json#/$defs/recovery_completion_attestation/properties/schema",
-            "values": [
-              "ak.schema.recovery_completion_attestation.v1"
-            ]
-          }
+          "const": "ak.schema.recovery_completion_attestation.v1"
         },
         "transaction_id": {
           "$ref": "#/$defs/transaction_id"
@@ -155,11 +139,7 @@
               "const": "Ed25519",
               "x-arkret-value-ownership": {
                 "class": "external_literal",
-                "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1",
-                "owner": "recovery-authority.schema.json#/$defs/recovery_completion_attestation/properties/signature_proof/properties/signature_algorithm",
-                "values": [
-                  "Ed25519"
-                ]
+                "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
               }
             },
             "signature": {

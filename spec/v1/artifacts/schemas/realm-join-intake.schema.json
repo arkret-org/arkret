@@ -81,15 +81,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "invite_accept",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "realm-join-intake.schema.json#/$defs/join_intent/oneOf/0/properties/kind",
-                "owner": "realm-join-intake.schema.json#/$defs/join_intent/oneOf/0/properties/kind",
-                "values": [
-                  "invite_accept"
-                ]
-              }
+              "const": "invite_accept"
             },
             "invite_id": {
               "$ref": "#/$defs/invite_id"
@@ -107,16 +99,7 @@
               "enum": [
                 "member_join",
                 "knock"
-              ],
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "realm-join-intake.schema.json#/$defs/join_intent/oneOf/1/properties/kind",
-                "owner": "realm-join-intake.schema.json#/$defs/join_intent/oneOf/1/properties/kind",
-                "values": [
-                  "member_join",
-                  "knock"
-                ]
-              }
+              ]
             }
           },
           "additionalProperties": false
@@ -129,15 +112,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "invite_link_accept",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "realm-join-intake.schema.json#/$defs/join_intent/oneOf/2/properties/kind",
-                "owner": "realm-join-intake.schema.json#/$defs/join_intent/oneOf/2/properties/kind",
-                "values": [
-                  "invite_link_accept"
-                ]
-              }
+              "const": "invite_link_accept"
             },
             "realm_invite_link_id": {
               "$ref": "./realm-invite-link.schema.json#/$defs/realm_invite_link_id"
@@ -506,30 +481,7 @@
             "ak.reaction.add",
             "ak.reaction.remove",
             "ak.strand.read"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "realm-join-intake.schema.json#/$defs/owned_agent_content_intent/properties/action",
-            "owner": "realm-join-intake.schema.json#/$defs/owned_agent_content_intent/properties/action",
-            "values": [
-              "ak.call.join",
-              "ak.call.record",
-              "ak.call.screen_share",
-              "ak.call.signal.send",
-              "ak.call.transcribe",
-              "ak.event.read",
-              "ak.message.create",
-              "ak.message.redact.own",
-              "ak.message.revise.own",
-              "ak.object.read",
-              "ak.object.read_content",
-              "ak.object.read_history",
-              "ak.object.read_metadata",
-              "ak.reaction.add",
-              "ak.reaction.remove",
-              "ak.strand.read"
-            ]
-          }
+          ]
         },
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/effective_scope"

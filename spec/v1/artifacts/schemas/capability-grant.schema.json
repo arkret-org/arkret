@@ -16,15 +16,7 @@
       ],
       "properties": {
         "kind": {
-          "const": "owned_agent",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "capability-grant.schema.json#/$defs/owned_agent_authority_ref/properties/kind",
-            "owner": "capability-grant.schema.json#/$defs/owned_agent_authority_ref/properties/kind",
-            "values": [
-              "owned_agent"
-            ]
-          }
+          "const": "owned_agent"
         },
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -52,15 +44,7 @@
         "properties": {
           "actions": {
             "contains": {
-              "const": "ak.realm.member_origin.read",
-              "x-arkret-value-ownership": {
-                "owner": "capability-grant.schema.json#/$defs/member_origin_binding/if/properties/actions/contains",
-                "authority": "capability-grant.schema.json#/$defs/member_origin_binding/if/properties/actions/contains",
-                "values": [
-                  "ak.realm.member_origin.read"
-                ],
-                "class": "namespaced_symbol"
-              }
+              "const": "ak.realm.member_origin.read"
             }
           }
         }
@@ -89,14 +73,7 @@
               "properties": {
                 "kind": {
                   "const": "realm",
-                  "x-arkret-value-ownership": {
-                    "owner": "capability-grant.schema.json#/$defs/member_origin_binding/then/properties/resources/items/properties/kind",
-                    "authority": "resource-selector.schema.json#/properties/kind",
-                    "values": [
-                      "realm"
-                    ],
-                    "class": "owned_symbol"
-                  }
+                  "x-arkret-value-source": "resource-selector.schema.json#/properties/kind"
                 },
                 "realm_id": {
                   "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -116,15 +93,7 @@
               "not": {
                 "properties": {
                   "authority_regrant_allowed": {
-                    "const": true,
-                    "x-arkret-value-ownership": {
-                      "class": "numeric",
-                      "owner": "capability-grant.schema.json#/$defs/member_origin_binding/then/properties/constraints/items/not/properties/authority_regrant_allowed",
-                      "authority": "capability-grant.schema.json#/$defs/member_origin_binding/then/properties/constraints/items/not/properties/authority_regrant_allowed",
-                      "values": [
-                        true
-                      ]
-                    }
+                    "const": true
                   }
                 },
                 "required": [
@@ -171,15 +140,7 @@
       "pattern": "^ak:grant:[A-Za-z0-9_-]{44}$"
     },
     "schema": {
-      "const": "ak.schema.capability.v1",
-      "x-arkret-value-ownership": {
-        "class": "namespaced_symbol",
-        "authority": "capability-grant.schema.json#/properties/schema",
-        "owner": "capability-grant.schema.json#/properties/schema",
-        "values": [
-          "ak.schema.capability.v1"
-        ]
-      }
+      "const": "ak.schema.capability.v1"
     },
     "realm_id": {
       "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -201,15 +162,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "condition",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "capability-grant.schema.json#/properties/subject/oneOf/1/properties/kind",
-                "owner": "capability-grant.schema.json#/properties/subject/oneOf/1/properties/kind",
-                "values": [
-                  "condition"
-                ]
-              }
+              "const": "condition"
             },
             "required_claims": {
               "$ref": "./grant-constraint.schema.json#/properties/required_claims"
@@ -254,17 +207,7 @@
         "revoked",
         "relinquished"
       ],
-      "description": "Reducer-derived lifecycle status of this Grant (zh/authz/capabilities.md section 12.1). It is absent from the closed authoring body of ak.capability.grant and is materialised by the registered capability_status derivation, so an author-supplied value MUST be rejected rather than trusted. The two terminal values stay distinct because section 10.4 gives them different authorities: revoke is issuer or root-controller authority, relinquish is the target subject's own signature and MUST NOT require ak.capability.revoke. Collapsing them into revoked_at alone would erase which authority closed the Grant. A terminal value is final -- section 12.1 forbids resurrecting a closed grant_id -- and compaction MUST preserve it.",
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "capability-grant.schema.json#/properties/status",
-        "owner": "capability-grant.schema.json#/properties/status",
-        "values": [
-          "active",
-          "revoked",
-          "relinquished"
-        ]
-      }
+      "description": "Reducer-derived lifecycle status of this Grant (zh/authz/capabilities.md section 12.1). It is absent from the closed authoring body of ak.capability.grant and is materialised by the registered capability_status derivation, so an author-supplied value MUST be rejected rather than trusted. The two terminal values stay distinct because section 10.4 gives them different authorities: revoke is issuer or root-controller authority, relinquish is the target subject's own signature and MUST NOT require ak.capability.revoke. Collapsing them into revoked_at alone would erase which authority closed the Grant. A terminal value is final -- section 12.1 forbids resurrecting a closed grant_id -- and compaction MUST preserve it."
     },
     "updated_by": {
       "$ref": "./common-ids.schema.json#/$defs/actor_id",
@@ -296,15 +239,7 @@
             ],
             "properties": {
               "kind": {
-                "const": "grant",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "capability-grant.schema.json#/properties/issuer_authority_refs/items/oneOf/0/properties/kind",
-                  "owner": "capability-grant.schema.json#/properties/issuer_authority_refs/items/oneOf/0/properties/kind",
-                  "values": [
-                    "grant"
-                  ]
-                }
+                "const": "grant"
               },
               "grant_id": {
                 "$ref": "./common-ids.schema.json#/$defs/grant_id"
@@ -323,15 +258,7 @@
             ],
             "properties": {
               "kind": {
-                "const": "realm_root",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "capability-grant.schema.json#/properties/issuer_authority_refs/items/oneOf/1/properties/kind",
-                  "owner": "capability-grant.schema.json#/properties/issuer_authority_refs/items/oneOf/1/properties/kind",
-                  "values": [
-                    "realm_root"
-                  ]
-                }
+                "const": "realm_root"
               },
               "realm_id": {
                 "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -374,15 +301,7 @@
           ],
           "properties": {
             "kind": {
-              "const": "realm_root",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "capability-grant.schema.json#/properties/authority_root_ref/oneOf/0/properties/kind",
-                "owner": "capability-grant.schema.json#/properties/authority_root_ref/oneOf/0/properties/kind",
-                "values": [
-                  "realm_root"
-                ]
-              }
+              "const": "realm_root"
             },
             "realm_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -437,15 +356,7 @@
             ],
             "properties": {
               "kind": {
-                "const": "account",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "capability-grant.schema.json#/allOf/0/then/properties/issuer_id/properties/kind",
-                  "owner": "capability-grant.schema.json#/allOf/0/then/properties/issuer_id/properties/kind",
-                  "values": [
-                    "account"
-                  ]
-                }
+                "const": "account"
               }
             }
           },
@@ -456,15 +367,7 @@
             ],
             "properties": {
               "kind": {
-                "const": "account",
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "capability-grant.schema.json#/allOf/0/then/properties/subject/properties/kind",
-                  "owner": "capability-grant.schema.json#/allOf/0/then/properties/subject/properties/kind",
-                  "values": [
-                    "account"
-                  ]
-                }
+                "const": "account"
               }
             }
           },
@@ -484,37 +387,13 @@
               ],
               "properties": {
                 "constraint_kind": {
-                  "const": "authority_control",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "authority": "capability-grant.schema.json#/allOf/0/then/properties/constraints/contains/properties/constraint_kind",
-                    "owner": "capability-grant.schema.json#/allOf/0/then/properties/constraints/contains/properties/constraint_kind",
-                    "values": [
-                      "authority_control"
-                    ]
-                  }
+                  "const": "authority_control"
                 },
                 "max_authority_depth": {
-                  "const": 0,
-                  "x-arkret-value-ownership": {
-                    "class": "numeric",
-                    "authority": "capability-grant.schema.json#/allOf/0/then/properties/constraints/contains/properties/max_authority_depth",
-                    "owner": "capability-grant.schema.json#/allOf/0/then/properties/constraints/contains/properties/max_authority_depth",
-                    "values": [
-                      0
-                    ]
-                  }
+                  "const": 0
                 },
                 "authority_regrant_allowed": {
-                  "const": false,
-                  "x-arkret-value-ownership": {
-                    "class": "numeric",
-                    "owner": "capability-grant.schema.json#/allOf/0/then/properties/constraints/contains/properties/authority_regrant_allowed",
-                    "authority": "capability-grant.schema.json#/allOf/0/then/properties/constraints/contains/properties/authority_regrant_allowed",
-                    "values": [
-                      false
-                    ]
-                  }
+                  "const": false
                 }
               },
               "not": {
@@ -528,15 +407,7 @@
             "$ref": "#/$defs/owned_agent_authority_ref"
           },
           "authority_depth": {
-            "const": 1,
-            "x-arkret-value-ownership": {
-              "class": "numeric",
-              "authority": "capability-grant.schema.json#/allOf/0/then/properties/authority_depth",
-              "owner": "capability-grant.schema.json#/allOf/0/then/properties/authority_depth",
-              "values": [
-                1
-              ]
-            }
+            "const": 1
           }
         }
       },
@@ -556,15 +427,7 @@
         "properties": {
           "actions": {
             "contains": {
-              "const": "ak.sidecar.write",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "authority": "capability-grant.schema.json#/allOf/1/if/properties/actions/contains",
-                "owner": "capability-grant.schema.json#/allOf/1/if/properties/actions/contains",
-                "values": [
-                  "ak.sidecar.write"
-                ]
-              }
+              "const": "ak.sidecar.write"
             }
           }
         }
@@ -591,15 +454,7 @@
         "properties": {
           "actions": {
             "contains": {
-              "const": "ak.realm.ghost.resolve",
-              "x-arkret-value-ownership": {
-                "class": "namespaced_symbol",
-                "owner": "capability-grant.schema.json#/allOf/3/if/properties/actions/contains",
-                "authority": "capability-grant.schema.json#/allOf/3/if/properties/actions/contains",
-                "values": [
-                  "ak.realm.ghost.resolve"
-                ]
-              }
+              "const": "ak.realm.ghost.resolve"
             }
           }
         }
@@ -619,26 +474,10 @@
               ],
               "properties": {
                 "effect": {
-                  "const": "allow",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "owner": "capability-grant.schema.json#/allOf/3/then/properties/constraints/contains/properties/effect",
-                    "authority": "capability-grant.schema.json#/allOf/3/then/properties/constraints/contains/properties/effect",
-                    "values": [
-                      "allow"
-                    ]
-                  }
+                  "const": "allow"
                 },
                 "constraint_subkind": {
-                  "const": "applet_authority",
-                  "x-arkret-value-ownership": {
-                    "class": "owned_symbol",
-                    "owner": "capability-grant.schema.json#/allOf/3/then/properties/constraints/contains/properties/constraint_subkind",
-                    "authority": "capability-grant.schema.json#/allOf/3/then/properties/constraints/contains/properties/constraint_subkind",
-                    "values": [
-                      "applet_authority"
-                    ]
-                  }
+                  "const": "applet_authority"
                 }
               }
             },
@@ -652,15 +491,7 @@
                   ],
                   "properties": {
                     "constraint_kind": {
-                      "const": "authority_control",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "owner": "capability-grant.schema.json#/allOf/3/then/properties/constraints/allOf/0/contains/properties/constraint_kind",
-                        "authority": "capability-grant.schema.json#/allOf/3/then/properties/constraints/allOf/0/contains/properties/constraint_kind",
-                        "values": [
-                          "authority_control"
-                        ]
-                      }
+                      "const": "authority_control"
                     }
                   },
                   "not": {
@@ -679,15 +510,7 @@
                   ],
                   "properties": {
                     "constraint_subkind": {
-                      "const": "applet_authority",
-                      "x-arkret-value-ownership": {
-                        "class": "owned_symbol",
-                        "owner": "capability-grant.schema.json#/allOf/3/then/properties/constraints/allOf/1/contains/properties/constraint_subkind",
-                        "authority": "capability-grant.schema.json#/allOf/3/then/properties/constraints/allOf/1/contains/properties/constraint_subkind",
-                        "values": [
-                          "applet_authority"
-                        ]
-                      }
+                      "const": "applet_authority"
                     }
                   }
                 },
@@ -705,37 +528,13 @@
                 ],
                 "properties": {
                   "effect": {
-                    "const": "allow",
-                    "x-arkret-value-ownership": {
-                      "class": "owned_symbol",
-                      "owner": "capability-grant.schema.json#/allOf/3/then/properties/constraints/items/then/properties/effect",
-                      "authority": "capability-grant.schema.json#/allOf/3/then/properties/constraints/items/then/properties/effect",
-                      "values": [
-                        "allow"
-                      ]
-                    }
+                    "const": "allow"
                   },
                   "max_authority_depth": {
-                    "const": 0,
-                    "x-arkret-value-ownership": {
-                      "class": "numeric",
-                      "owner": "capability-grant.schema.json#/allOf/3/then/properties/constraints/items/then/properties/max_authority_depth",
-                      "authority": "capability-grant.schema.json#/allOf/3/then/properties/constraints/items/then/properties/max_authority_depth",
-                      "values": [
-                        0
-                      ]
-                    }
+                    "const": 0
                   },
                   "authority_regrant_allowed": {
-                    "const": false,
-                    "x-arkret-value-ownership": {
-                      "class": "numeric",
-                      "owner": "capability-grant.schema.json#/allOf/3/then/properties/constraints/items/then/properties/authority_regrant_allowed",
-                      "authority": "capability-grant.schema.json#/allOf/3/then/properties/constraints/items/then/properties/authority_regrant_allowed",
-                      "values": [
-                        false
-                      ]
-                    }
+                    "const": false
                   }
                 },
                 "not": {

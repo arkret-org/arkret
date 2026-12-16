@@ -34,17 +34,7 @@
         "setup",
         "moderation",
         "session"
-      ],
-      "x-arkret-value-ownership": {
-        "class": "owned_symbol",
-        "authority": "signal-envelope.schema.json#/properties/signal_class",
-        "owner": "signal-envelope.schema.json#/properties/signal_class",
-        "values": [
-          "setup",
-          "moderation",
-          "session"
-        ]
-      }
+      ]
     },
     "sent_at": {
       "$ref": "./time.schema.json#/$defs/timestamp"
@@ -67,15 +57,7 @@
       ],
       "properties": {
         "scheme": {
-          "const": "ak.signal_exporter_aead.v1",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "signal-envelope.schema.json#/properties/encrypted_payload/properties/scheme",
-            "owner": "signal-envelope.schema.json#/properties/encrypted_payload/properties/scheme",
-            "values": [
-              "ak.signal_exporter_aead.v1"
-            ]
-          }
+          "const": "ak.signal_exporter_aead.v1"
         },
         "key_ref": {
           "type": "object",
@@ -101,15 +83,7 @@
         },
         "purpose": {
           "const": "ak.signal.v1",
-          "description": "AEAD purpose for this domain. It is a nonce-derivation and AAD input, so it keeps a Signal nonce from colliding with a content-encryption nonce under the same key and epoch.",
-          "x-arkret-value-ownership": {
-            "class": "namespaced_symbol",
-            "authority": "signal-envelope.schema.json#/properties/encrypted_payload/properties/purpose",
-            "owner": "signal-envelope.schema.json#/properties/encrypted_payload/properties/purpose",
-            "values": [
-              "ak.signal.v1"
-            ]
-          }
+          "description": "AEAD purpose for this domain. It is a nonce-derivation and AAD input, so it keeps a Signal nonce from colliding with a content-encryption nonce under the same key and epoch."
         },
         "aead_profile": {
           "type": "string",
@@ -158,23 +132,10 @@
         "created_at": "sent_at"
       },
       "required": [
-        "kind",
         "verification_method",
-        "envelope_digest",
-        "jws"
+        "envelope_digest"
       ],
       "properties": {
-        "kind": {
-          "const": "detached_jws",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "signal-envelope.schema.json#/$defs/signal_proof/properties/kind",
-            "owner": "signal-envelope.schema.json#/$defs/signal_proof/properties/kind",
-            "values": [
-              "detached_jws"
-            ]
-          }
-        },
         "verification_method": {
           "type": "string",
           "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$",
@@ -201,10 +162,38 @@
         },
         "jws": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$"
+          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$",
+          "description": "Optional detached JWS retained only for non-Ed25519 profiles (e.g., ES256)."
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$",
+          "description": "Default Ed25519 raw unpadded Base64URL signature; verifier reconstructs fixed protected header {\"alg\":\"Ed25519\"}."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "signature"
+          ],
+          "not": {
+            "required": [
+              "jws"
+            ]
+          }
+        },
+        {
+          "required": [
+            "jws"
+          ],
+          "not": {
+            "required": [
+              "signature"
+            ]
+          }
+        }
+      ]
     }
   }
 }
